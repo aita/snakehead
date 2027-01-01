@@ -345,9 +345,9 @@ void basics()
         snakehead::shadow::root<24>(snk_roots_, snk_h_item46_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(46);
-        auto snk_held_87 = snk_h_item46_8;
-        snakehead::shadow::root<26>(snk_roots_, snk_held_87);
-        auto& [name, value] = snk_held_87;
+        auto snk_held_93 = snk_h_item46_8;
+        snakehead::shadow::root<26>(snk_roots_, snk_held_93);
+        auto& [name, value] = snk_held_93;
         snakehead::print(name, snakehead::repr(value));
         SNK_CHECK(47);
     }
@@ -667,7 +667,7 @@ void errors()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str,
               ::snk::configparser::ConfigParser*, ::snk::configparser::SectionProxy*);
     {
-        auto&& snk_held_88 = [] {
+        auto&& snk_held_94 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "x = 1\n",
                 "[a]\nnovalue\nother\n",
@@ -681,8 +681,8 @@ void errors()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_88);
-        for (snakehead::str text : snk_held_88) {
+        snakehead::shadow::root<0>(snk_roots_, snk_held_94);
+        for (snakehead::str text : snk_held_94) {
             snakehead::shadow::root<1>(snk_roots_, text);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(97);

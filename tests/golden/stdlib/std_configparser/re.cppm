@@ -1111,11 +1111,11 @@ template <class AnyStr> snakehead::dict<snakehead::str, std::variant<AnyStr, std
     snakehead::shadow::root<1>(snk_roots_, default_);
     snakehead::shadow::root<2>(snk_roots_, out_);
     {
-        auto&& snk_held_26 = re->_names.items();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_26);
-        for (auto snk_held_25 : snk_held_26) {
-            snakehead::shadow::root<4>(snk_roots_, snk_held_25);
-            auto& [name, i] = snk_held_25;
+        auto&& snk_held_28 = re->_names.items();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_28);
+        for (auto snk_held_27 : snk_held_28) {
+            snakehead::shadow::root<4>(snk_roots_, snk_held_27);
+            auto& [name, i] = snk_held_27;
             std::variant<AnyStr, std::monostate> part = _part(i);
             SNK_CHECK(309);
             out_.set(name, part.index() == 1 ? default_ : part);
@@ -1333,15 +1333,15 @@ template <class AnyStr> snakehead::str Match<AnyStr>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
-    auto snk_held_27 = span(std::variant<snakehead::Int,
+    auto snk_held_29 = span(std::variant<snakehead::Int,
                             snakehead::str>{std::in_place_index<0>, 0});
-    auto& [a, b] = snk_held_27;
+    auto& [a, b] = snk_held_29;
     SNK_CHECK(358);
     // L359: return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::Int, std::variant<AnyStr, std::monostate>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_27);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_29);
     snakehead::Int tmp_1 = snakehead::int_text(a);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(359);
@@ -1974,10 +1974,10 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     if (known != nullptr) {
         return known;
     }
-    auto snk_held_29 = ::snk::re::_parser::parse_template(::snk::re::_decoded<AnyStr>(repl),
+    auto snk_held_31 = ::snk::re::_parser::parse_template(::snk::re::_decoded<AnyStr>(repl),
                                                           _istext, this->groups, _names);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_29);
-    auto& [literals, groups] = snk_held_29;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_31);
+    auto& [literals, groups] = snk_held_31;
     SNK_CHECK(563);
     // L564: t = _Template([_encoded(repl, x) for x in literals], groups)
     snakehead::list<AnyStr> snk_h_comp_564_22;
@@ -2347,9 +2347,9 @@ template <class AnyStr> AnyStr escape(AnyStr pattern)
     snakehead::shadow::root<0>(snk_roots_, pattern);
     snakehead::shadow::root<1>(snk_roots_, out_);
     {
-        auto&& snk_held_32 = ::snk::re::_decoded<AnyStr>(pattern).chars();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_32);
-        for (snakehead::str c : snk_held_32) {
+        auto&& snk_held_34 = ::snk::re::_decoded<AnyStr>(pattern).chars();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_34);
+        for (snakehead::str c : snk_held_34) {
             snakehead::shadow::root<3>(snk_roots_, c);
             if (snakehead::text_has("()[]{}?*+-|^$\\.&~# \t\n\r\013\014", c)) {
                 out_.append("\\");

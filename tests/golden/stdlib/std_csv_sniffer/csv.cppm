@@ -419,7 +419,8 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
               snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
-              snakehead::str, snakehead::str, snakehead::str, SupportsWrite*);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::str,
+              SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
@@ -468,43 +469,47 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::str>(snakehead
     snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
     snakehead::shadow::root<9>(snk_roots_, nulls);
-    for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<10>(snk_roots_, name);
-        bool is_str = true;
-        snakehead::str text = restval;
-        snakehead::shadow::root<11>(snk_roots_, text);
-        if (rowdict.contains(name)) {
-            snakehead::shadow::root<10>(snk_roots_, name);
-            // L356: value = rowdict[name]
-            snakehead::str item_1{};
-            SNK_REQUIRE(rowdict.item(name, item_1), 356);
-            snakehead::str value = item_1;
-            snakehead::shadow::root<12>(snk_roots_, value);
-            snakehead::shadow::root<11>(snk_roots_, text = value);
-            is_str = ::snk::csv::_is_str(snakehead::box(value));
-            snakehead::shadow::root<12>(snk_roots_, value);
+    {
+        auto&& snk_held_43 = fieldnames;
+        snakehead::shadow::root<10>(snk_roots_, snk_held_43);
+        for (snakehead::str name : snk_held_43) {
+            snakehead::shadow::root<11>(snk_roots_, name);
+            bool is_str = true;
+            snakehead::str text = restval;
+            snakehead::shadow::root<12>(snk_roots_, text);
+            if (rowdict.contains(name)) {
+                snakehead::shadow::root<11>(snk_roots_, name);
+                // L356: value = rowdict[name]
+                snakehead::str item_1{};
+                SNK_REQUIRE(rowdict.item(name, item_1), 356);
+                snakehead::str value = item_1;
+                snakehead::shadow::root<13>(snk_roots_, value);
+                snakehead::shadow::root<12>(snk_roots_, text = value);
+                is_str = ::snk::csv::_is_str(snakehead::box(value));
+                snakehead::shadow::root<13>(snk_roots_, value);
+                snakehead::shadow::unroot<13>(snk_roots_);
+            } else {
+                snakehead::shadow::root<11>(snk_roots_, name);
+            }
+            bool wrap;
+            if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
+                wrap = true;
+            } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
+            how == ::snk::csv::_core::QUOTE_STRINGS) {
+                wrap = is_str;
+            } else {
+                wrap = false;
+            }
+            fields.append(text);
             snakehead::shadow::unroot<12>(snk_roots_);
-        } else {
-            snakehead::shadow::root<10>(snk_roots_, name);
+            quoted.append(wrap);
+            nulls.append(false);
         }
-        bool wrap;
-        if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
-            wrap = true;
-        } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
-        how == ::snk::csv::_core::QUOTE_STRINGS) {
-            wrap = is_str;
-        } else {
-            wrap = false;
-        }
-        fields.append(text);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        quoted.append(wrap);
-        nulls.append(false);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<13>(snk_roots_, self_1);
+    snakehead::shadow::root<14>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -520,7 +525,8 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
               snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
-              snakehead::str, snakehead::str, snakehead::Int, SupportsWrite*);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, snakehead::Int,
+              SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
@@ -569,44 +575,48 @@ template <> inline snakehead::Int DictWriter::writerow<snakehead::Int>(snakehead
     snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
     snakehead::shadow::root<9>(snk_roots_, nulls);
-    for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<10>(snk_roots_, name);
-        bool is_str = true;
-        snakehead::str text = restval;
-        snakehead::shadow::root<11>(snk_roots_, text);
-        if (rowdict.contains(name)) {
-            snakehead::shadow::root<10>(snk_roots_, name);
-            // L356: value = rowdict[name]
-            snakehead::Int item_1{};
-            SNK_REQUIRE(rowdict.item(name, item_1), 356);
-            snakehead::Int value = item_1;
-            snakehead::shadow::root<12>(snk_roots_, value);
-            snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
-            snakehead::shadow::root<12>(snk_roots_, value);
-            SNK_CHECK(357);
-            is_str = ::snk::csv::_is_str(snakehead::box(value));
-            snakehead::shadow::root<12>(snk_roots_, value);
-        } else {
-            snakehead::shadow::root<10>(snk_roots_, name);
+    {
+        auto&& snk_held_44 = fieldnames;
+        snakehead::shadow::root<10>(snk_roots_, snk_held_44);
+        for (snakehead::str name : snk_held_44) {
+            snakehead::shadow::root<11>(snk_roots_, name);
+            bool is_str = true;
+            snakehead::str text = restval;
+            snakehead::shadow::root<12>(snk_roots_, text);
+            if (rowdict.contains(name)) {
+                snakehead::shadow::root<11>(snk_roots_, name);
+                // L356: value = rowdict[name]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(rowdict.item(name, item_1), 356);
+                snakehead::Int value = item_1;
+                snakehead::shadow::root<13>(snk_roots_, value);
+                snakehead::shadow::root<12>(snk_roots_, text = snakehead::to_str(value));
+                snakehead::shadow::root<13>(snk_roots_, value);
+                SNK_CHECK(357);
+                is_str = ::snk::csv::_is_str(snakehead::box(value));
+                snakehead::shadow::root<13>(snk_roots_, value);
+            } else {
+                snakehead::shadow::root<11>(snk_roots_, name);
+            }
+            bool wrap;
+            if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
+                wrap = true;
+            } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
+            how == ::snk::csv::_core::QUOTE_STRINGS) {
+                wrap = is_str;
+            } else {
+                wrap = false;
+            }
+            fields.append(text);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            quoted.append(wrap);
+            nulls.append(false);
         }
-        bool wrap;
-        if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
-            wrap = true;
-        } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
-        how == ::snk::csv::_core::QUOTE_STRINGS) {
-            wrap = is_str;
-        } else {
-            wrap = false;
-        }
-        fields.append(text);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        quoted.append(wrap);
-        nulls.append(false);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<13>(snk_roots_, self_1);
+    snakehead::shadow::root<14>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -622,7 +632,7 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
               snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
-              snakehead::str, snakehead::str, SupportsWrite*);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
@@ -671,40 +681,44 @@ template <> inline snakehead::Int DictWriter::writerow<double>(snakehead::dict<s
     snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
     snakehead::shadow::root<9>(snk_roots_, nulls);
-    for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<10>(snk_roots_, name);
-        bool is_str = true;
-        snakehead::str text = restval;
-        snakehead::shadow::root<11>(snk_roots_, text);
-        if (rowdict.contains(name)) {
-            snakehead::shadow::root<10>(snk_roots_, name);
-            // L356: value = rowdict[name]
-            double item_1{};
-            SNK_REQUIRE(rowdict.item(name, item_1), 356);
-            double value = item_1;
-            snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
-            is_str = ::snk::csv::_is_str(snakehead::box(value));
-        } else {
-            snakehead::shadow::root<10>(snk_roots_, name);
+    {
+        auto&& snk_held_45 = fieldnames;
+        snakehead::shadow::root<10>(snk_roots_, snk_held_45);
+        for (snakehead::str name : snk_held_45) {
+            snakehead::shadow::root<11>(snk_roots_, name);
+            bool is_str = true;
+            snakehead::str text = restval;
+            snakehead::shadow::root<12>(snk_roots_, text);
+            if (rowdict.contains(name)) {
+                snakehead::shadow::root<11>(snk_roots_, name);
+                // L356: value = rowdict[name]
+                double item_1{};
+                SNK_REQUIRE(rowdict.item(name, item_1), 356);
+                double value = item_1;
+                snakehead::shadow::root<12>(snk_roots_, text = snakehead::to_str(value));
+                is_str = ::snk::csv::_is_str(snakehead::box(value));
+            } else {
+                snakehead::shadow::root<11>(snk_roots_, name);
+            }
+            bool wrap;
+            if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
+                wrap = true;
+            } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
+            how == ::snk::csv::_core::QUOTE_STRINGS) {
+                wrap = is_str;
+            } else {
+                wrap = false;
+            }
+            fields.append(text);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            quoted.append(wrap);
+            nulls.append(false);
         }
-        bool wrap;
-        if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
-            wrap = true;
-        } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
-        how == ::snk::csv::_core::QUOTE_STRINGS) {
-            wrap = is_str;
-        } else {
-            wrap = false;
-        }
-        fields.append(text);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        quoted.append(wrap);
-        nulls.append(false);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<12>(snk_roots_, self_1);
+    snakehead::shadow::root<13>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -720,7 +734,7 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rowdict), snakehead::list<snakehead::str>,
               snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<bool>, snakehead::list<bool>,
-              snakehead::str, snakehead::str, SupportsWrite*);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str, SupportsWrite*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, rowdict);
     if (extrasaction == "raise") {
@@ -769,40 +783,44 @@ template <> inline snakehead::Int DictWriter::writerow<bool>(snakehead::dict<sna
     snakehead::shadow::root<8>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
     snakehead::shadow::root<9>(snk_roots_, nulls);
-    for (snakehead::str name : fieldnames) {
-        snakehead::shadow::root<10>(snk_roots_, name);
-        bool is_str = true;
-        snakehead::str text = restval;
-        snakehead::shadow::root<11>(snk_roots_, text);
-        if (rowdict.contains(name)) {
-            snakehead::shadow::root<10>(snk_roots_, name);
-            // L356: value = rowdict[name]
-            bool item_1{};
-            SNK_REQUIRE(rowdict.item(name, item_1), 356);
-            bool value = item_1;
-            snakehead::shadow::root<11>(snk_roots_, text = snakehead::to_str(value));
-            is_str = ::snk::csv::_is_str(snakehead::box(value));
-        } else {
-            snakehead::shadow::root<10>(snk_roots_, name);
+    {
+        auto&& snk_held_46 = fieldnames;
+        snakehead::shadow::root<10>(snk_roots_, snk_held_46);
+        for (snakehead::str name : snk_held_46) {
+            snakehead::shadow::root<11>(snk_roots_, name);
+            bool is_str = true;
+            snakehead::str text = restval;
+            snakehead::shadow::root<12>(snk_roots_, text);
+            if (rowdict.contains(name)) {
+                snakehead::shadow::root<11>(snk_roots_, name);
+                // L356: value = rowdict[name]
+                bool item_1{};
+                SNK_REQUIRE(rowdict.item(name, item_1), 356);
+                bool value = item_1;
+                snakehead::shadow::root<12>(snk_roots_, text = snakehead::to_str(value));
+                is_str = ::snk::csv::_is_str(snakehead::box(value));
+            } else {
+                snakehead::shadow::root<11>(snk_roots_, name);
+            }
+            bool wrap;
+            if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
+                wrap = true;
+            } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
+            how == ::snk::csv::_core::QUOTE_STRINGS) {
+                wrap = is_str;
+            } else {
+                wrap = false;
+            }
+            fields.append(text);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            quoted.append(wrap);
+            nulls.append(false);
         }
-        bool wrap;
-        if (how == ::snk::csv::_core::QUOTE_ALL || how == ::snk::csv::_core::QUOTE_NOTNULL) {
-            wrap = true;
-        } else if (how == ::snk::csv::_core::QUOTE_NONNUMERIC ||
-        how == ::snk::csv::_core::QUOTE_STRINGS) {
-            wrap = is_str;
-        } else {
-            wrap = false;
-        }
-        fields.append(text);
-        snakehead::shadow::unroot<11>(snk_roots_);
-        quoted.append(wrap);
-        nulls.append(false);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L368: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     SupportsWrite* self_1 = _file;
-    snakehead::shadow::root<12>(snk_roots_, self_1);
+    snakehead::shadow::root<13>(snk_roots_, self_1);
     snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, _dialect);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);

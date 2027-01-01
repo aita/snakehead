@@ -447,9 +447,9 @@ void sizes(snakehead::str d)
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_37 = snakehead::list<snakehead::str>{"r.log.2", "r.log.1", "r.log"};
-        snakehead::shadow::root<10>(snk_roots_, snk_held_37);
-        for (snakehead::str name : snk_held_37) {
+        auto&& snk_held_39 = snakehead::list<snakehead::str>{"r.log.2", "r.log.1", "r.log"};
+        snakehead::shadow::root<10>(snk_roots_, snk_held_39);
+        for (snakehead::str name : snk_held_39) {
             snakehead::shadow::root<11>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(45);
@@ -742,12 +742,12 @@ void fails(snakehead::str d)
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, path);
     {
-        auto&& snk_held_38 = snakehead::list<snakehead::str>{::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, d}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "none"}, std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "x.log"}}),
+        auto&& snk_held_40 = snakehead::list<snakehead::str>{::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, d}, snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "none"}, std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "x.log"}}),
                                                              d,
                                                              snakehead::str(std::string_view("a\000b", 3))};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_38);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_40);
         snakehead::shadow::safe_point();
-        for (snakehead::str path_item_1 : snk_held_38) {
+        for (snakehead::str path_item_1 : snk_held_40) {
             snakehead::shadow::root<3>(snk_roots_, path_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, path = path_item_1);

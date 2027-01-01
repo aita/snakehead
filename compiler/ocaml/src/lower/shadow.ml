@@ -484,9 +484,26 @@ let safe_point_big x = C.s (C.ExprS (C.Call (C.Id safe_point_big_fn, [ x ])))
    display, a call, an operator): held by C++ alone (the range-for's hidden variable, with_'s parameter)
    while the body runs. Bound to a local of its own first, in a block with the statement, so
    that a slot keeps it. So is one that something else may let go of meanwhile: a local the body
-   assigns (its slot then holds the new value), and anything but a local (a field, a module's
-   variable, a closure's cell: whatever the body calls may store another there). *)
+   assigns (its slot then holds the new value), and anything but a local (a field, `this`'s own too, a
+   module's variable, a closure's cell: whatever the body calls may store another there). *)
 let hoisted = ref 0
+
+(* The parameters and locals of the function under way, by C++ name (frame_): one of them is assigned
+   only where its own body writes it. Any other name without a place before it is a field of `this` or
+   a variable outside the function, which what the body calls may store another into. *)
+let own_locals : (string, unit) Hashtbl.t = Hashtbl.create 16
+
+let rec note_locals (xs : C.stmt list) =
+  let note n = Hashtbl.replace own_locals n () in
+  List.iter (fun (x : C.stmt) ->
+      (match x.st with
+       | C.Decl (_, n, _) | C.ForEach (_, n, _, _) when n <> "" && n.[0] = '[' ->
+         List.iter (fun n -> note (String.trim n)) (String.split_on_char ',' (String.sub n 1 (String.length n - 2)))
+       | C.Decl (_, n, _) | C.ForEach (_, n, _, _) | C.WithGuard (_, _, Some n, _, _, _) -> note n
+       | C.TryGuard (_, hs, _, _) -> List.iter (fun (_, n, _) -> Option.iter note n) hs
+       | C.For (h, _) -> note h.fvar
+       | _ -> ());
+      note_locals (sub_stmts x)) xs
 
 let fresh_held () = incr hoisted; Printf.sprintf "%s%d" held_prefix !hoisted
 
@@ -516,7 +533,7 @@ let hoist (x : C.stmt) : C.stmt list =
     (before || List.exists stmt_calls body || List.exists stmt_collects body)
     && (match e with
         | C.Id "this" -> false
-        | C.Id n when plain n -> List.exists (stmt_writes n) body
+        | C.Id n when plain n && (is_held n || Hashtbl.mem own_locals n) -> List.exists (stmt_writes n) body
         | _ -> true) in
   let bind e k =
     let v = fresh_held () in
@@ -878,6 +895,9 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
        of stdlib/ that counts nothing may be called inside an expression, beside such a
        temporary; it has no safe point of its own, and what it calls of the program's code is a
        call that may raise, hoisted in its body as in any other. *)
+    Hashtbl.reset own_locals;
+    List.iter (fun (p, _) -> Hashtbl.replace own_locals p ()) params;
+    note_locals body;
     let body = if allocates && enter then with_safe_points body else if List.exists stmt_collects body then hoist_all body else body in
     if m = Live && not (List.exists stmt_collects body) then no_step body  (* no collection runs under it *)
     else

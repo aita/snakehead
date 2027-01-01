@@ -484,23 +484,28 @@ template <class K, class V> snakehead::str ChainMap<K, V>::repr_()
     std::uint64_t text_room = 0;
     text_room = 0;
     snakehead::str text = "";
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::dict<K, V>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::dict<K, V>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, text);
-    for (snakehead::dict<K, V> m : maps) {
-        snakehead::shadow::root<2>(snk_roots_, m);
-        if (snakehead::len(text) != 0) {
+    {
+        auto&& snk_held_9 = maps;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_9);
+        for (snakehead::dict<K, V> m : snk_held_9) {
+            snakehead::shadow::root<3>(snk_roots_, m);
+            if (snakehead::len(text) != 0) {
+                snakehead::shadow::root<1>(snk_roots_,
+                                           text = snakehead::own::append(text, text_room, ", "));
+                snakehead::shadow::root<1>(snk_roots_, text);
+            }
+            // L1146: text += repr(m)
+            snakehead::str tmp_1 = snakehead::str(repr_text(m));
+            snakehead::shadow::root<3>(snk_roots_, m);
+            SNK_CHECK(1146);
             snakehead::shadow::root<1>(snk_roots_,
-                                       text = snakehead::own::append(text, text_room, ", "));
+                                       text = snakehead::own::append(text, text_room, tmp_1));
             snakehead::shadow::root<1>(snk_roots_, text);
         }
-        // L1146: text += repr(m)
-        snakehead::str tmp_1 = snakehead::str(repr_text(m));
-        snakehead::shadow::root<2>(snk_roots_, m);
-        SNK_CHECK(1146);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   text = snakehead::own::append(text, text_room, tmp_1));
-        snakehead::shadow::root<1>(snk_roots_, text);
     }
     return snakehead::format("ChainMap(", text, ")");
 }

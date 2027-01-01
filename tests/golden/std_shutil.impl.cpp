@@ -103,9 +103,9 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
         snakehead::shadow::root<2>(snk_roots_, snk_h_item20_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(20);
-        auto snk_held_28 = snk_h_item20_8;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_28);
-        auto& [top, dirs, files] = snk_held_28;
+        auto snk_held_29 = snk_h_item20_8;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_29);
+        auto& [top, dirs, files] = snk_held_29;
         dirs.sort(false);
         snakehead::str name;
         snakehead::shadow::root<5>(snk_roots_, name);
@@ -785,11 +785,11 @@ void main()
     snakehead::str name;
     snakehead::shadow::root<24>(snk_roots_, name);
     {
-        auto&& snk_held_29 = snakehead::list<snakehead::str>{"one.py", "two.txt", "sub/three.py",
+        auto&& snk_held_30 = snakehead::list<snakehead::str>{"one.py", "two.txt", "sub/three.py",
                                                              "sub/deep/four.txt", "skip/five.py",
                                                              "n.pyc"};
-        snakehead::shadow::root<25>(snk_roots_, snk_held_29);
-        for (snakehead::str name_item_1 : snk_held_29) {
+        snakehead::shadow::root<25>(snk_roots_, snk_held_30);
+        for (snakehead::str name_item_1 : snk_held_30) {
             snakehead::shadow::root<26>(snk_roots_, name_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<24>(snk_roots_, name = name_item_1);
@@ -1055,10 +1055,10 @@ void main()
     SNK_CHECK(113);
     if (::snk::snakehead_sys::_sys_platform != "win32") {
         {
-            auto&& snk_held_30 = snakehead::list<snakehead::str>{"a", "b/x", "b/y", "c/z", "d/in/w",
+            auto&& snk_held_31 = snakehead::list<snakehead::str>{"a", "b/x", "b/y", "c/z", "d/in/w",
                                                                  "e"};
-            snakehead::shadow::root<41>(snk_roots_, snk_held_30);
-            for (snakehead::str name_item_2 : snk_held_30) {
+            snakehead::shadow::root<41>(snk_roots_, snk_held_31);
+            for (snakehead::str name_item_2 : snk_held_31) {
                 snakehead::shadow::root<42>(snk_roots_, name_item_2);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<24>(snk_roots_, name = name_item_2);
@@ -1070,9 +1070,9 @@ void main()
             }
         }
         {
-            auto&& snk_held_31 = snakehead::list<snakehead::str>{"b", "d/in"};
-            snakehead::shadow::root<43>(snk_roots_, snk_held_31);
-            for (snakehead::str name_item_3 : snk_held_31) {
+            auto&& snk_held_32 = snakehead::list<snakehead::str>{"b", "d/in"};
+            snakehead::shadow::root<43>(snk_roots_, snk_held_32);
+            for (snakehead::str name_item_3 : snk_held_32) {
                 snakehead::shadow::root<44>(snk_roots_, name_item_3);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<24>(snk_roots_, name = name_item_3);
@@ -1142,9 +1142,9 @@ void main()
             SNK_CHECK(130);
             snakehead::shadow::safe_point();
             {
-                auto&& snk_held_32 = snakehead::list<snakehead::str>{"b", "d/in"};
-                snakehead::shadow::root<47>(snk_roots_, snk_held_32);
-                for (snakehead::str name_item_4 : snk_held_32) {
+                auto&& snk_held_33 = snakehead::list<snakehead::str>{"b", "d/in"};
+                snakehead::shadow::root<47>(snk_roots_, snk_held_33);
+                for (snakehead::str name_item_4 : snk_held_33) {
                     snakehead::shadow::root<48>(snk_roots_, name_item_4);
                     snakehead::shadow::safe_point();
                     snakehead::shadow::root<24>(snk_roots_, name = name_item_4);

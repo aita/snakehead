@@ -266,14 +266,18 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
     SNK_ENTER();
     // L39: return Bag([x for x in self.xs if x in other])
     snakehead::list<snakehead::Int> snk_h_comp_39_19;
-    for (snakehead::Int snk_h_v_x_39_19 : xs) {
-        SNK_SAFEPOINT(39);
-        // L39: [x for x in self.xs if x in other])
-        bool _contains_1 = other->snk_u_ZuZucontains_Zu(snk_h_v_x_39_19);
-        SNK_CHECK(39);
-        if (_contains_1) {
-            snakehead::shadow::safe_point_with(this, other, snk_h_comp_39_19, snk_h_v_x_39_19);
-            snk_h_comp_39_19.append(snk_h_v_x_39_19);
+    {
+        auto snk_held_2 = xs;
+        for (snakehead::Int snk_h_v_x_39_19 : snk_held_2) {
+            SNK_SAFEPOINT(39);
+            // L39: [x for x in self.xs if x in other])
+            bool _contains_1 = other->snk_u_ZuZucontains_Zu(snk_h_v_x_39_19);
+            SNK_CHECK(39);
+            if (_contains_1) {
+                snakehead::shadow::safe_point_with(this, other, snk_h_comp_39_19, snk_held_2,
+                                                   snk_h_v_x_39_19);
+                snk_h_comp_39_19.append(snk_h_v_x_39_19);
+            }
         }
     }
     return snakehead::init(snakehead::make<Bag>(), snk_h_comp_39_19);

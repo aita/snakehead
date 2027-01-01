@@ -670,7 +670,7 @@ snakehead::str _flags_text(snakehead::Int flags)
 {
     snakehead::list<snakehead::str> names;
     {
-        auto&& snk_held_45 = [] {
+        auto&& snk_held_47 = [] {
             static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
                 {2, "re.IGNORECASE"},
                 {4, "re.LOCALE"},
@@ -683,8 +683,8 @@ snakehead::str _flags_text(snakehead::Int flags)
             };
             return snakehead::of_rows<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(snk_rows_);
         }();
-        for (auto snk_held_44 : snk_held_45) {
-            auto& [value, name] = snk_held_44;
+        for (auto snk_held_46 : snk_held_47) {
+            auto& [value, name] = snk_held_46;
             if ((flags & value) != 0) {
                 names.append(name);
                 flags = flags & snakehead::Int(value ^ -1);

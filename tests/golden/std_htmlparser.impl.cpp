@@ -292,15 +292,15 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::Int, Q*, snakehead::str);
     {
-        auto&& snk_held_34 = snakehead::list<bool>{true, false};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_34);
-        for (bool convert : snk_held_34) {
+        auto&& snk_held_36 = snakehead::list<bool>{true, false};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_36);
+        for (bool convert : snk_held_36) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(58);
             {
-                auto&& snk_held_35 = snakehead::list<snakehead::Int>{1, 7, 1000};
-                snakehead::shadow::root<1>(snk_roots_, snk_held_35);
-                for (snakehead::Int step : snk_held_35) {
+                auto&& snk_held_37 = snakehead::list<snakehead::Int>{1, 7, 1000};
+                snakehead::shadow::root<1>(snk_roots_, snk_held_37);
+                for (snakehead::Int step : snk_held_37) {
                     snakehead::shadow::root<2>(snk_roots_, step);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(59);

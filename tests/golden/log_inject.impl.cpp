@@ -53,9 +53,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "log_inject.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    auto snk_held_13 = std::pair<Out*, Out*>{snakehead::init(snakehead::make<Out>()),
+    auto snk_held_14 = std::pair<Out*, Out*>{snakehead::init(snakehead::make<Out>()),
                                              snakehead::init(snakehead::make<Out>())};
-    auto& [text, json] = snk_held_13;
+    auto& [text, json] = snk_held_14;
     // L20: log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide,
               snakehead::fn<void(::snk::_snakehead_log::Record*)>, std::pair<snakehead::Int,
@@ -68,7 +68,7 @@ void main()
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::str, snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_held_13);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_14);
     snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 = ::snk::_snakehead_log::Text(snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(text),
                                                                                              false,
                                                                                              false);
@@ -99,9 +99,9 @@ void main()
                                      std::monostate>{std::in_place_index<1>});
     SNK_CHECK(20);
     {
-        auto&& snk_held_14 = ::snk::log_inject::BAD;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_14);
-        for (snakehead::str s : snk_held_14) {
+        auto&& snk_held_15 = ::snk::log_inject::BAD;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_15);
+        for (snakehead::str s : snk_held_15) {
             snakehead::shadow::root<5>(snk_roots_, s);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(21);
@@ -317,10 +317,10 @@ void short_texts()
                 for (; at < at_end_1; at++) {
                     snakehead::shadow::safe_point();
                     {
-                        auto&& snk_held_15 = snakehead::list<snakehead::str>{"\n", "\"", "\\",
+                        auto&& snk_held_16 = snakehead::list<snakehead::str>{"\n", "\"", "\\",
                                                                              "\037", " ", "\177"};
-                        snakehead::shadow::root<4>(snk_roots_, snk_held_15);
-                        for (snakehead::str c : snk_held_15) {
+                        snakehead::shadow::root<4>(snk_roots_, snk_held_16);
+                        for (snakehead::str c : snk_held_16) {
                             snakehead::shadow::root<5>(snk_roots_, c);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(49);
@@ -401,10 +401,10 @@ snakehead::str ascii_only(snakehead::str s)
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_58_19);
     {
-        auto&& snk_held_16 = s.chars();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_16);
+        auto&& snk_held_17 = s.chars();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_17);
         snakehead::shadow::safe_point();
-        for (snakehead::str snk_h_v_c_58_19 : snk_held_16) {
+        for (snakehead::str snk_h_v_c_58_19 : snk_held_17) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_c_58_19);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(58);

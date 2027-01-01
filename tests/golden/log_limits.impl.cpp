@@ -607,9 +607,9 @@ void deep()
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_13 = snakehead::list<snakehead::Int>{1, 62, 63, 64, 65, 100000};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_13);
-        for (snakehead::Int n : snk_held_13) {
+        auto&& snk_held_15 = snakehead::list<snakehead::Int>{1, 62, 63, 64, 65, 100000};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_15);
+        for (snakehead::Int n : snk_held_15) {
             snakehead::shadow::root<3>(snk_roots_, n);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(51);

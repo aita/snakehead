@@ -440,9 +440,9 @@ void main()
     Out* out_ = snakehead::init(snakehead::make<Out>());
     snakehead::shadow::root<21>(snk_roots_, out_);
     {
-        auto&& snk_held_52 = snakehead::list<snakehead::str>{"excel", "excel-tab", "unix", "pipes"};
-        snakehead::shadow::root<22>(snk_roots_, snk_held_52);
-        for (snakehead::str dialect : snk_held_52) {
+        auto&& snk_held_65 = snakehead::list<snakehead::str>{"excel", "excel-tab", "unix", "pipes"};
+        snakehead::shadow::root<22>(snk_roots_, snk_held_65);
+        for (snakehead::str dialect : snk_held_65) {
             snakehead::shadow::root<23>(snk_roots_, dialect);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(46);
@@ -722,9 +722,9 @@ void main()
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_53 = snakehead::list<snakehead::str>{"", "ab"};
-        snakehead::shadow::root<41>(snk_roots_, snk_held_53);
-        for (snakehead::str bad : snk_held_53) {
+        auto&& snk_held_66 = snakehead::list<snakehead::str>{"", "ab"};
+        snakehead::shadow::root<41>(snk_roots_, snk_held_66);
+        for (snakehead::str bad : snk_held_66) {
             snakehead::shadow::root<42>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(62);
@@ -767,9 +767,9 @@ void main()
     snakehead::shadow::root<44>(snk_roots_, sample);
     ::snk::csv::_core::Dialect* found;
     {
-        auto&& snk_held_54 = ::snk::std_csv_sniffer::SAMPLES;
-        snakehead::shadow::root<46>(snk_roots_, snk_held_54);
-        for (snakehead::str sample_item_1 : snk_held_54) {
+        auto&& snk_held_67 = ::snk::std_csv_sniffer::SAMPLES;
+        snakehead::shadow::root<46>(snk_roots_, snk_held_67);
+        for (snakehead::str sample_item_1 : snk_held_67) {
             snakehead::shadow::root<47>(snk_roots_, sample_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<44>(snk_roots_, sample = sample_item_1);

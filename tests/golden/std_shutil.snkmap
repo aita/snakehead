@@ -2871,200 +2871,200 @@ l 1609 1693
 1892 183 return copy2(src, dst)
 1905 193 def _ignore_patterns(path: str, names: list[str]) -> set[str]:
 1909 194 ignored_names: set[str] = set()
-1914 195 for pattern in kept:
-1918 196 for name in fnmatch.filter(names, pattern):
-1925 197 ignored_names.add(name)
-1930 198 return ignored_names
-1943 186 def ignore_patterns(*patterns: str) -> Callable[[str, list[str]], set[str]]:
-1949 191 kept = list(patterns)
-1950 193 def _ignore_patterns(path: str, names: list[str]) -> set[str]:
-1953 199 return _ignore_patterns
-1994 202 def copytree(src: StrPath, dst: StrPath, symlinks: bool = False, ignore: Callable[[str, list[str]], set[str]] | None = None,
-2002 243 errors: list[tuple[str, str, str]] = []
-2011 244 result = _copytree(errors, os.fspath(src), os.fspath(dst), symlinks, ignore,
-2018 246 if errors:
-2020 247 raise Error(str(errors))
-2023 248 return result
-2031 251 def _copytree(errors: list[tuple[str, str, str]], src: str, dst: str, symlinks: bool,
-2041 254 entries = list(os.scandir(src))
-2079 255 ignored_names: set[str] = set()
-2081 256 if ignore is not None:
-2083 257 ignored_names = ignore(src, [x.name for x in entries])
-2101 258 os.makedirs(dst, exist_ok=dirs_exist_ok)
-2104 259 for srcentry in entries:
-2109 260 if srcentry.name in ignored_names:
-2110 261 continue
-2112 262 srcname = os.path.join(src, srcentry.name)
-2117 263 dstname = os.path.join(dst, srcentry.name)
-2122 264 try:
-2132 265 if srcentry.is_symlink() and symlinks:
-2136 269 os.symlink(os.readlink(srcname), dstname)
-2146 270 copystat(srcname, dstname, False)
-2152 271 continue
-2157 273 if srcentry.is_symlink() and ignore_dangling_symlinks and not os.path.exists(os.readlink(srcname)):
-2170 274 continue
-2179 275 if srcentry.is_dir():
-2182 276 _copytree(errors, srcname, dstname, symlinks, ignore, copy_function, ignore_dangling_symlinks, dirs_exist_ok)
-2187 279 copy_function(srcname, dstname)
-l 2123 2192
-2197 281 errors.append((srcname, dstname, str(why)))
-l 2193 2201
-2204 264 try:
-2210 282 try:
-2213 283 copystat(src, dst)
-l 2211 2218
-2221 286 if sys.platform != "win32":
-2223 287 errors.append((src, dst, str(why)))
-l 2219 2230
-2231 282 try:
-2232 288 return dst
-2236 291 def _unlink(path: str) -> None:
-2241 292 os.unlink(path)
-2247 295 def _rmdir(path: str) -> None:
-2252 296 os.rmdir(path)
-2258 299 def _list(path: str) -> None:
-2263 300 os.listdir(path)
-2281 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
-2293 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
-2302 315 if n < 0:
-2304 316 raise os_error(n)
-2308 317 if n == 0 or ignore_errors:
-2309 318 return
-2338 319 for note in taken(n).split(b"\0"):
-2347 320 if not note:
-2348 321 continue
-2350 322 what = chr(note[0])
-2353 323 space = note.find(b" ")
-2355 324 failed = decode_name(note[space + 1:])
-2360 325 e = path_error(int(note[1:space].decode("ascii")), failed)
-2371 326 if what == "i":
-2372 327 e = OSError("Cannot call rmtree on a symbolic link")
-2375 328 if onexc is None:
-2376 329 if what == "u" and sys.platform != "win32":
-2378 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
-2393 332 raise e
-2395 333 if what == "u" and sys.platform != "win32":
-2397 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
-2407 336 if what == "r":
-2408 338 try:
-2411 339 os.rmdir(failed)
-2414 340 continue
-l 2409 2415
-2418 342 continue
-l 2416 2419
-2422 344 e = again
-l 2420 2423
-2424 338 try:
-2428 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-2468 348 def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
-2473 378 a = os.fspath(src)
-2474 379 b = os.fspath(dst)
-2475 380 real_dst = b
-2497 381 if os.path.isdir(b):
-2507 382 if _samefile(a, b) and not os.path.islink(a):
-2514 385 os.rename(a, b)
-2519 386 return b
-2522 388 altsep = os.path.altsep
-2524 389 seps = os.path.sep if altsep is None else os.path.sep + altsep
-2529 390 real_dst = os.path.join(b, os.path.basename(a.rstrip(seps)))
-2535 391 if os.path.exists(real_dst):
-2541 392 raise Error(f"Destination path '{real_dst}' already exists")
-2545 393 try:
-2548 394 os.rename(a, real_dst)
-l 2546 2553
-2570 396 if os.path.islink(a):
-2575 397 os.symlink(os.readlink(a), real_dst)
-2585 398 os.unlink(a)
-2600 399 elif os.path.isdir(a):
-2607 400 if _destinsrc(a, b):
-2611 401 raise Error(f"Cannot move a directory '{a}' into itself '{b}'.")
-2614 402 copytree(a, real_dst, copy_function=copy_function, symlinks=True)
-2620 403 rmtree(a)
-2625 405 if copy_function is None:
-2626 406 copy2(a, real_dst)
-2633 408 copy_function(a, real_dst)
-2638 409 os.unlink(a)
-l 2554 2643
-2644 393 try:
-2645 410 return real_dst
-2653 413 def _destinsrc(src: str, dst: str) -> bool:
-2658 414 a = os.path.realpath(src)
-2669 415 b = os.path.realpath(dst)
-2677 416 if not a.endswith(os.path.sep):
-2678 417 a += os.path.sep
-2682 418 if not b.endswith(os.path.sep):
-2683 419 b += os.path.sep
-2687 420 return b.startswith(a)
-2699 435 def disk_usage(path: StrPath) -> usage:
-2702 441 p = os.fspath(path)
-2707 442 encoded = encode_path(p)
-2710 443 total = lib.sys_disk(encoded, 0)
-2716 444 if total < 0:
-2718 445 raise path_error(total, p)
-2724 446 return usage(total, lib.sys_disk(encoded, 1), lib.sys_disk(encoded, 2))
-2743 449 def _size_of(name: str) -> int:
-2749 450 try:
-2753 451 return int(os.environ[name])
-l 2750 2758
-2760 453 return 0
-l 2759 2761
-2763 450 try:
-2789 456 def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
-2795 476 columns = _size_of("COLUMNS")
-2797 477 lines = _size_of("LINES")
-2799 479 if columns <= 0 or lines <= 0:
-2800 480 found_columns = 0
-2802 481 found_lines = 0
-2804 482 try:
-2807 483 size = os.get_terminal_size(1)
-2809 484 found_columns = size.columns
-2810 485 found_lines = size.lines
-l 2805 2811
-l 2812 2813
-2814 482 try:
-2815 489 if columns <= 0:
-2816 490 columns = found_columns if found_columns else fallback[0]
-2820 491 if lines <= 0:
-2821 492 lines = found_lines if found_lines else fallback[1]
-2826 493 return os.terminal_size((columns, lines))
-2835 499 def _access_check(fn: str, mode: int) -> bool:
-2842 500 return os.path.exists(fn) and os.access(fn, mode) and not os.path.isdir(fn)
-2876 503 def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
-2893 516 dirname, name = os.path.split(os.fspath(cmd))
-2898 517 places: list[str] = []
-2900 518 if dirname:
-2901 519 places.append(dirname)
-2904 523 where = os.fspath(path) if path is not None else os.environ["PATH"] if "PATH" in os.environ else os.defpath
-2926 526 if not where:
-2927 527 return None
-2929 528 places = where.split(os.pathsep)
-2932 529 if sys.platform == "win32":
-2933 530 places.insert(0, os.curdir)
-2936 531 files = [name]
-2938 532 if sys.platform == "win32":
-2940 534 source = os.environ["PATHEXT"] if "PATHEXT" in os.environ else ""
-2952 535 if not source:
-2953 536 source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
-2956 537 pathext = [ext.rstrip(".") for ext in source.split(os.pathsep) if ext]
-2973 538 files = [name + ext for ext in pathext]
-2981 543 normcmd = name.upper()
-2985 544 if not (mode & os.X_OK) or any([normcmd.endswith(ext.upper()) for ext in pathext]):
-3007 545 files.insert(0, name)
-3010 546 seen: set[str] = set()
-3012 547 for place in places:
-3014 548 normdir = os.path.normcase(place)
-3017 549 if normdir not in seen:
-3019 550 seen.add(normdir)
-3021 551 for thefile in files:
-3023 552 found = os.path.join(place, thefile)
-3030 553 if _access_check(found, mode):
-3033 554 return found
-3043 555 return None
-3047 2 """Utility functions for copying and archiving files and directory trees.
-3052 12 import fnmatch
-3053 13 import os
-3055 23 _BUFSIZE = 256 * 1024
-3059 2 """Utility functions for copying and archiving files and directory trees.
+1915 195 for pattern in kept:
+1922 196 for name in fnmatch.filter(names, pattern):
+1929 197 ignored_names.add(name)
+1935 198 return ignored_names
+1948 186 def ignore_patterns(*patterns: str) -> Callable[[str, list[str]], set[str]]:
+1954 191 kept = list(patterns)
+1955 193 def _ignore_patterns(path: str, names: list[str]) -> set[str]:
+1958 199 return _ignore_patterns
+1999 202 def copytree(src: StrPath, dst: StrPath, symlinks: bool = False, ignore: Callable[[str, list[str]], set[str]] | None = None,
+2007 243 errors: list[tuple[str, str, str]] = []
+2016 244 result = _copytree(errors, os.fspath(src), os.fspath(dst), symlinks, ignore,
+2023 246 if errors:
+2025 247 raise Error(str(errors))
+2028 248 return result
+2036 251 def _copytree(errors: list[tuple[str, str, str]], src: str, dst: str, symlinks: bool,
+2046 254 entries = list(os.scandir(src))
+2084 255 ignored_names: set[str] = set()
+2086 256 if ignore is not None:
+2088 257 ignored_names = ignore(src, [x.name for x in entries])
+2106 258 os.makedirs(dst, exist_ok=dirs_exist_ok)
+2109 259 for srcentry in entries:
+2114 260 if srcentry.name in ignored_names:
+2115 261 continue
+2117 262 srcname = os.path.join(src, srcentry.name)
+2122 263 dstname = os.path.join(dst, srcentry.name)
+2127 264 try:
+2137 265 if srcentry.is_symlink() and symlinks:
+2141 269 os.symlink(os.readlink(srcname), dstname)
+2151 270 copystat(srcname, dstname, False)
+2157 271 continue
+2162 273 if srcentry.is_symlink() and ignore_dangling_symlinks and not os.path.exists(os.readlink(srcname)):
+2175 274 continue
+2184 275 if srcentry.is_dir():
+2187 276 _copytree(errors, srcname, dstname, symlinks, ignore, copy_function, ignore_dangling_symlinks, dirs_exist_ok)
+2192 279 copy_function(srcname, dstname)
+l 2128 2197
+2202 281 errors.append((srcname, dstname, str(why)))
+l 2198 2206
+2209 264 try:
+2215 282 try:
+2218 283 copystat(src, dst)
+l 2216 2223
+2226 286 if sys.platform != "win32":
+2228 287 errors.append((src, dst, str(why)))
+l 2224 2235
+2236 282 try:
+2237 288 return dst
+2241 291 def _unlink(path: str) -> None:
+2246 292 os.unlink(path)
+2252 295 def _rmdir(path: str) -> None:
+2257 296 os.rmdir(path)
+2263 299 def _list(path: str) -> None:
+2268 300 os.listdir(path)
+2286 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
+2298 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
+2307 315 if n < 0:
+2309 316 raise os_error(n)
+2313 317 if n == 0 or ignore_errors:
+2314 318 return
+2343 319 for note in taken(n).split(b"\0"):
+2352 320 if not note:
+2353 321 continue
+2355 322 what = chr(note[0])
+2358 323 space = note.find(b" ")
+2360 324 failed = decode_name(note[space + 1:])
+2365 325 e = path_error(int(note[1:space].decode("ascii")), failed)
+2376 326 if what == "i":
+2377 327 e = OSError("Cannot call rmtree on a symbolic link")
+2380 328 if onexc is None:
+2381 329 if what == "u" and sys.platform != "win32":
+2383 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+2398 332 raise e
+2400 333 if what == "u" and sys.platform != "win32":
+2402 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+2412 336 if what == "r":
+2413 338 try:
+2416 339 os.rmdir(failed)
+2419 340 continue
+l 2414 2420
+2423 342 continue
+l 2421 2424
+2427 344 e = again
+l 2425 2428
+2429 338 try:
+2433 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
+2473 348 def move(src: StrPath, dst: StrPath, copy_function: Callable[[str, str], str] | None = None) -> str:
+2478 378 a = os.fspath(src)
+2479 379 b = os.fspath(dst)
+2480 380 real_dst = b
+2502 381 if os.path.isdir(b):
+2512 382 if _samefile(a, b) and not os.path.islink(a):
+2519 385 os.rename(a, b)
+2524 386 return b
+2527 388 altsep = os.path.altsep
+2529 389 seps = os.path.sep if altsep is None else os.path.sep + altsep
+2534 390 real_dst = os.path.join(b, os.path.basename(a.rstrip(seps)))
+2540 391 if os.path.exists(real_dst):
+2546 392 raise Error(f"Destination path '{real_dst}' already exists")
+2550 393 try:
+2553 394 os.rename(a, real_dst)
+l 2551 2558
+2575 396 if os.path.islink(a):
+2580 397 os.symlink(os.readlink(a), real_dst)
+2590 398 os.unlink(a)
+2605 399 elif os.path.isdir(a):
+2612 400 if _destinsrc(a, b):
+2616 401 raise Error(f"Cannot move a directory '{a}' into itself '{b}'.")
+2619 402 copytree(a, real_dst, copy_function=copy_function, symlinks=True)
+2625 403 rmtree(a)
+2630 405 if copy_function is None:
+2631 406 copy2(a, real_dst)
+2638 408 copy_function(a, real_dst)
+2643 409 os.unlink(a)
+l 2559 2648
+2649 393 try:
+2650 410 return real_dst
+2658 413 def _destinsrc(src: str, dst: str) -> bool:
+2663 414 a = os.path.realpath(src)
+2674 415 b = os.path.realpath(dst)
+2682 416 if not a.endswith(os.path.sep):
+2683 417 a += os.path.sep
+2687 418 if not b.endswith(os.path.sep):
+2688 419 b += os.path.sep
+2692 420 return b.startswith(a)
+2704 435 def disk_usage(path: StrPath) -> usage:
+2707 441 p = os.fspath(path)
+2712 442 encoded = encode_path(p)
+2715 443 total = lib.sys_disk(encoded, 0)
+2721 444 if total < 0:
+2723 445 raise path_error(total, p)
+2729 446 return usage(total, lib.sys_disk(encoded, 1), lib.sys_disk(encoded, 2))
+2748 449 def _size_of(name: str) -> int:
+2754 450 try:
+2758 451 return int(os.environ[name])
+l 2755 2763
+2765 453 return 0
+l 2764 2766
+2768 450 try:
+2794 456 def get_terminal_size(fallback: tuple[int, int] = (80, 24)) -> os.terminal_size:
+2800 476 columns = _size_of("COLUMNS")
+2802 477 lines = _size_of("LINES")
+2804 479 if columns <= 0 or lines <= 0:
+2805 480 found_columns = 0
+2807 481 found_lines = 0
+2809 482 try:
+2812 483 size = os.get_terminal_size(1)
+2814 484 found_columns = size.columns
+2815 485 found_lines = size.lines
+l 2810 2816
+l 2817 2818
+2819 482 try:
+2820 489 if columns <= 0:
+2821 490 columns = found_columns if found_columns else fallback[0]
+2825 491 if lines <= 0:
+2826 492 lines = found_lines if found_lines else fallback[1]
+2831 493 return os.terminal_size((columns, lines))
+2840 499 def _access_check(fn: str, mode: int) -> bool:
+2847 500 return os.path.exists(fn) and os.access(fn, mode) and not os.path.isdir(fn)
+2881 503 def which(cmd: StrPath, mode: int = 1, path: StrPath | None = None) -> str | None:
+2898 516 dirname, name = os.path.split(os.fspath(cmd))
+2903 517 places: list[str] = []
+2905 518 if dirname:
+2906 519 places.append(dirname)
+2909 523 where = os.fspath(path) if path is not None else os.environ["PATH"] if "PATH" in os.environ else os.defpath
+2931 526 if not where:
+2932 527 return None
+2934 528 places = where.split(os.pathsep)
+2937 529 if sys.platform == "win32":
+2938 530 places.insert(0, os.curdir)
+2941 531 files = [name]
+2943 532 if sys.platform == "win32":
+2945 534 source = os.environ["PATHEXT"] if "PATHEXT" in os.environ else ""
+2957 535 if not source:
+2958 536 source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
+2961 537 pathext = [ext.rstrip(".") for ext in source.split(os.pathsep) if ext]
+2978 538 files = [name + ext for ext in pathext]
+2986 543 normcmd = name.upper()
+2990 544 if not (mode & os.X_OK) or any([normcmd.endswith(ext.upper()) for ext in pathext]):
+3012 545 files.insert(0, name)
+3015 546 seen: set[str] = set()
+3017 547 for place in places:
+3019 548 normdir = os.path.normcase(place)
+3022 549 if normdir not in seen:
+3024 550 seen.add(normdir)
+3026 551 for thefile in files:
+3028 552 found = os.path.join(place, thefile)
+3035 553 if _access_check(found, mode):
+3038 554 return found
+3048 555 return None
+3052 2 """Utility functions for copying and archiving files and directory trees.
+3057 12 import fnmatch
+3058 13 import os
+3060 23 _BUFSIZE = 256 * 1024
+3064 2 """Utility functions for copying and archiving files and directory trees.
 file std_shutil.cppm std_shutil.py
 74 66 attempt("same", lambda: shutil.copyfile(a, a))
 82 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))

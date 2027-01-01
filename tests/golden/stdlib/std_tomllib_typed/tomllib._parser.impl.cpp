@@ -157,21 +157,26 @@ void Flags::finalize_pending()
     SNK_LIB_FRAME(void);
     snakehead::Any key = snakehead::dyn::unbound();
     snakehead::Any flag = snakehead::dyn::unbound();
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any,
+              snakehead::shadow::ErasedWide, snakehead::Any, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::root<2>(snk_roots_, flag);
-    for (snakehead::Any snk_h_item196_12 : _pending_flags) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_item196_12);
-        auto snk_held_81 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snk_h_item196_12, 2));
-        snakehead::shadow::root<4>(snk_roots_, snk_held_81);
-        auto& [_dyn_key_196_8, _dyn_flag_196_8] = snk_held_81;
-        SNK_CHECK(196);
-        snakehead::shadow::root<1>(snk_roots_, key = _dyn_key_196_8);
-        snakehead::shadow::root<2>(snk_roots_, flag = _dyn_flag_196_8);
-        set(key, flag, snakehead::box(false));
-        SNK_CHECK(197);
+    {
+        auto&& snk_held_83 = _pending_flags;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_83);
+        for (snakehead::Any snk_h_item196_12 : snk_held_83) {
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item196_12);
+            auto snk_held_84 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snk_h_item196_12,
+                                                                                2));
+            snakehead::shadow::root<5>(snk_roots_, snk_held_84);
+            auto& [_dyn_key_196_8, _dyn_flag_196_8] = snk_held_84;
+            SNK_CHECK(196);
+            snakehead::shadow::root<1>(snk_roots_, key = _dyn_key_196_8);
+            snakehead::shadow::root<2>(snk_roots_, flag = _dyn_flag_196_8);
+            set(key, flag, snakehead::box(false));
+            SNK_CHECK(197);
+        }
     }
     _pending_flags.clear();
     SNK_CHECK(198);

@@ -747,9 +747,9 @@ void First_::add(Node_* node)
         } else if (op == BRANCH_ || op == GROUPREF_EXISTS_) {
             snakehead::shadow::safe_point();
             {
-                auto&& snk_held_12 = node->alts;
-                snakehead::shadow::root<2>(snk_roots_, snk_held_12);
-                for (Node_* alt : snk_held_12) {
+                auto&& snk_held_14 = node->alts;
+                snakehead::shadow::root<2>(snk_roots_, snk_held_14);
+                for (Node_* alt : snk_held_14) {
                     snakehead::shadow::root<3>(snk_roots_, alt);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(621);
@@ -885,9 +885,9 @@ void Program::init_(snakehead::list<snakehead::Int> code, snakehead::Int groups,
             SNK_REQUIRE(code.item(5, item_4), 663);
             snakehead::shadow::root<10>(snk_roots_, item_4);
             {
-                auto&& snk_held_13 = code.slice(7, 7 + item_4);
-                snakehead::shadow::root<11>(snk_roots_, snk_held_13);
-                for (snakehead::Int c : snk_held_13) {
+                auto&& snk_held_15 = code.slice(7, 7 + item_4);
+                snakehead::shadow::root<11>(snk_roots_, snk_held_15);
+                for (snakehead::Int c : snk_held_15) {
                     snakehead::shadow::root<12>(snk_roots_, c);
                     if (istext) {
                         ::snk::re::_engine::_utf8(c, part);
@@ -1694,9 +1694,9 @@ void _mark_alternatives(Node_* start)
             Node_* alt;
             if (op == BRANCH_) {
                 {
-                    auto&& snk_held_15 = node->alts;
-                    snakehead::shadow::root<4>(snk_roots_, snk_held_15);
-                    for (Node_* alt_item_1 : snk_held_15) {
+                    auto&& snk_held_17 = node->alts;
+                    snakehead::shadow::root<4>(snk_roots_, snk_held_17);
+                    for (Node_* alt_item_1 : snk_held_17) {
                         snakehead::shadow::root<5>(snk_roots_, alt_item_1);
                         snakehead::shadow::root<3>(snk_roots_, alt = alt_item_1);
                         ::snk::re::_engine::_mark_alternative(alt);
@@ -1706,9 +1706,9 @@ void _mark_alternatives(Node_* start)
                 }
             } else if (op == GROUPREF_EXISTS_) {
                 {
-                    auto&& snk_held_14 = node->alts;
-                    snakehead::shadow::root<6>(snk_roots_, snk_held_14);
-                    for (Node_* alt_item_2 : snk_held_14) {
+                    auto&& snk_held_16 = node->alts;
+                    snakehead::shadow::root<6>(snk_roots_, snk_held_16);
+                    for (Node_* alt_item_2 : snk_held_16) {
                         snakehead::shadow::root<3>(snk_roots_, alt = alt_item_2);
                         seen.append(alt->nxt);
                     }

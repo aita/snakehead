@@ -337,10 +337,10 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                 snakehead::shadow::root<27>(snk_roots_, mapping);
                 std::int64_t j;
                 {
-                    auto&& snk_held_6 = code.slice(i, i.value() + 64);
-                    snakehead::shadow::root<28>(snk_roots_, snk_held_6);
+                    auto&& snk_held_8 = code.slice(i, i.value() + 64);
+                    snakehead::shadow::root<28>(snk_roots_, snk_held_8);
                     snakehead::shadow::root<5>(snk_roots_, i);
-                    for (snakehead::Int word : snk_held_6) {
+                    for (snakehead::Int word : snk_held_8) {
                         snakehead::shadow::root<29>(snk_roots_, word);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(741);
@@ -856,9 +856,9 @@ void _compile_in(snakehead::list<snakehead::Int> code,
     snakehead::shadow::root<0>(snk_roots_, code);
     snakehead::shadow::root<1>(snk_roots_, flags);
     snakehead::shadow::root<2>(snk_roots_, mode);
-    auto snk_held_7 = ::snk::re::_compiler::_optimize_charset(items, mode);
-    snakehead::shadow::root<3>(snk_roots_, snk_held_7);
-    auto& [charset, hascased] = snk_held_7;
+    auto snk_held_9 = ::snk::re::_compiler::_optimize_charset(items, mode);
+    snakehead::shadow::root<3>(snk_roots_, snk_held_9);
+    auto& [charset, hascased] = snk_held_9;
     SNK_CHECK(104);
     if (snakehead::len(charset) == 0) {
         code.append(::snk::re::_constants::FAILURE);
@@ -900,9 +900,9 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
     snakehead::shadow::root<2>(snk_roots_, flags);
     snakehead::shadow::root<3>(snk_roots_, mode);
     {
-        auto&& snk_held_8 = pattern->data;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_8);
-        for (::snk::re::_parser::Item* item : snk_held_8) {
+        auto&& snk_held_10 = pattern->data;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_10);
+        for (::snk::re::_parser::Item* item : snk_held_10) {
             snakehead::shadow::root<5>(snk_roots_, item);
             SNK_SAFEPOINT(127);
             snakehead::Int op = item->op;
@@ -1005,9 +1005,9 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
                     if (item->arg >= 0) {
                         code.append(0);
                     } else {
-                        auto snk_held_9 = sub->getwidth();
-                        snakehead::shadow::root<10>(snk_roots_, snk_held_9);
-                        auto& [lo, hi] = snk_held_9;
+                        auto snk_held_11 = sub->getwidth();
+                        snakehead::shadow::root<10>(snk_roots_, snk_held_11);
+                        auto& [lo, hi] = snk_held_11;
                         SNK_CHECK(189);
                         if (lo > ::snk::re::_constants::MAXCODE) {
                             // L191: raise PatternError("looks too much behind")
@@ -1774,9 +1774,9 @@ Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, snakehead:
     snakehead::shadow::root<3>(snk_roots_, mode);
     bool snk_h_broke531_4 = false;
     {
-        auto&& snk_held_10 = pattern->data;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_10);
-        for (::snk::re::_parser::Item* item : snk_held_10) {
+        auto&& snk_held_12 = pattern->data;
+        snakehead::shadow::root<4>(snk_roots_, snk_held_12);
+        for (::snk::re::_parser::Item* item : snk_held_12) {
             snakehead::shadow::root<5>(snk_roots_, item);
             SNK_SAFEPOINT(531);
             if (item->op == ::snk::re::_constants::LITERAL) {
@@ -1944,13 +1944,13 @@ void _compile_info(snakehead::list<snakehead::Int> code, ::snk::re::_parser::Sub
     snakehead::shadow::root<2>(snk_roots_, flags);
     snakehead::stack<Prefix_> _prefix_obj;
     snakehead::shadow::root<3>(snk_roots_, _prefix_obj);
-    auto snk_held_11 = pattern->getwidth();
-    snakehead::shadow::root<4>(snk_roots_, snk_held_11);
-    auto& [lo, hi] = snk_held_11;
+    auto snk_held_13 = pattern->getwidth();
+    snakehead::shadow::root<4>(snk_roots_, snk_held_13);
+    auto& [lo, hi] = snk_held_13;
     SNK_CHECK(611);
     if (hi > ::snk::re::_constants::MAXCODE) {
         hi = ::snk::re::_constants::MAXCODE;
-        snakehead::shadow::root<4>(snk_roots_, snk_held_11);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_13);
     }
     if (lo == 0) {
         code.extend(snakehead::list<snakehead::Int>{::snk::re::_constants::INFO, 4, 0, lo, hi});

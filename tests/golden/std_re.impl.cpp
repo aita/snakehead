@@ -439,9 +439,9 @@ void the_match()
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_27 = snakehead::list<snakehead::Int>{5, -1};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_27);
-        for (snakehead::Int bad : snk_held_27) {
+        auto&& snk_held_29 = snakehead::list<snakehead::Int>{5, -1};
+        snakehead::shadow::root<9>(snk_roots_, snk_held_29);
+        for (snakehead::Int bad : snk_held_29) {
             snakehead::shadow::root<10>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
@@ -1204,7 +1204,7 @@ void errors()
               std::variant<snakehead::bytes, snakehead::str, std::monostate>, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str);
     {
-        auto&& snk_held_28 = [] {
+        auto&& snk_held_30 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
                 "(",
                 "a**",
@@ -1218,8 +1218,8 @@ void errors()
             };
             return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
         }();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_28);
-        for (snakehead::str bad : snk_held_28) {
+        snakehead::shadow::root<0>(snk_roots_, snk_held_30);
+        for (snakehead::str bad : snk_held_30) {
             snakehead::shadow::root<1>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);

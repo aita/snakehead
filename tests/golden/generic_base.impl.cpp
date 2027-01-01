@@ -158,11 +158,15 @@ snakehead::Int ItemBox::weight()
     // L125: return self.item.w + sum([i.w for i in self.log])
     snakehead::Int tmp_1 = item->w;
     snakehead::Int snk_h_sum_of_comp_125_33 = 0;
-    for (Item* snk_h_v_i_125_33 : log) {
-        snakehead::shadow::safe_point_with(this, tmp_1, snk_h_sum_of_comp_125_33, snk_h_v_i_125_33);
-        SNK_SAFEPOINT(125);
-        snk_h_sum_of_comp_125_33 = snakehead::own::add<1>(snk_h_sum_of_comp_125_33,
-                                                          snk_h_v_i_125_33->w);
+    {
+        auto snk_held_1 = log;
+        for (Item* snk_h_v_i_125_33 : snk_held_1) {
+            snakehead::shadow::safe_point_with(this, tmp_1, snk_h_sum_of_comp_125_33, snk_held_1,
+                                               snk_h_v_i_125_33);
+            SNK_SAFEPOINT(125);
+            snk_h_sum_of_comp_125_33 = snakehead::own::add<1>(snk_h_sum_of_comp_125_33,
+                                                              snk_h_v_i_125_33->w);
+        }
     }
     return tmp_1 + snk_h_sum_of_comp_125_33;
 }

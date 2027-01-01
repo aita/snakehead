@@ -151,10 +151,14 @@ snakehead::Int DictWriter::writeheader()
 {
     SNK_LIB_FRAME(snakehead::Int);
     snakehead::dict<snakehead::str, snakehead::str> header;
-    for (snakehead::str name : fieldnames) {
-        header.set(name, name);
+    {
+        auto&& snk_held_24 = fieldnames;
+        for (snakehead::str name : snk_held_24) {
+            header.set(name, name);
+        }
     }
     // L341: return self.writerow(header)
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
     snakehead::Int writerow_1 = writerow<snakehead::str>(header);
     SNK_CHECK(341);
     return writerow_1;

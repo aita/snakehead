@@ -517,8 +517,9 @@ void Connection::_give_back(Statement_* statement)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any oldest = snakehead::dyn::unbound();
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(statement), snakehead::Any, snakehead::str,
-              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(statement), snakehead::Any,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::dict<snakehead::str,
+              snakehead::Any>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, statement);
     snakehead::shadow::root<2>(snk_roots_, oldest);
@@ -527,24 +528,29 @@ void Connection::_give_back(Statement_* statement)
     if (_cache_size > 0 && _is_open) {
         _cache.pop(statement->sql, snakehead::Any());
         if (snakehead::len(_cache) >= _cache_size) {
-            for (snakehead::str _dyn_oldest_834_16 : _cache) {
-                snakehead::shadow::root<3>(snk_roots_, _dyn_oldest_834_16);
-                snakehead::shadow::root<2>(snk_roots_, oldest = snakehead::box(_dyn_oldest_834_16));
-                snakehead::shadow::root<3>(snk_roots_, _dyn_oldest_834_16);
-                break;
+            {
+                auto&& snk_held_7 = _cache;
+                snakehead::shadow::root<3>(snk_roots_, snk_held_7);
+                for (snakehead::str _dyn_oldest_834_16 : snk_held_7) {
+                    snakehead::shadow::root<4>(snk_roots_, _dyn_oldest_834_16);
+                    snakehead::shadow::root<2>(snk_roots_,
+                                               oldest = snakehead::box(_dyn_oldest_834_16));
+                    snakehead::shadow::root<4>(snk_roots_, _dyn_oldest_834_16);
+                    break;
+                }
             }
             // L836: self._cache.pop(oldest, None)
             snakehead::dict<snakehead::str, snakehead::Any> snk_u = _cache;
-            snakehead::shadow::root<4>(snk_roots_, snk_u);
+            snakehead::shadow::root<5>(snk_roots_, snk_u);
             snakehead::Any tmp_1 = snakehead::dyn::bound(oldest, "oldest");
             SNK_CHECK(836);
             snakehead::str tmp_2 = snakehead::dyn::to_str(tmp_1);
-            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(836);
             snk_u.pop(tmp_2, snakehead::Any());
-            snakehead::shadow::root<5>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
         }
         _cache.set(statement->sql, snakehead::box(statement));
         snakehead::shadow::root<1>(snk_roots_, statement);
@@ -1173,10 +1179,10 @@ void Row::init_(Cursor* cursor, snakehead::tuple_of<snakehead::Any> data)
         snakehead::list<snakehead::str> snk_h_comp_470_62;
         snakehead::shadow::root<5>(snk_roots_, snk_h_comp_470_62);
         {
-            auto&& snk_held_2 = *std::get_if<0>(&described);
-            snakehead::shadow::root<6>(snk_roots_, snk_held_2);
+            auto&& snk_held_3 = *std::get_if<0>(&described);
+            snakehead::shadow::root<6>(snk_roots_, snk_held_3);
             snakehead::shadow::root<3>(snk_roots_, described);
-            for (snakehead::Any snk_h_v_d_470_62 : snk_held_2) {
+            for (snakehead::Any snk_h_v_d_470_62 : snk_held_3) {
                 snakehead::shadow::root<7>(snk_roots_, snk_h_v_d_470_62);
                 // L470: [str(d[0]) for d in described]
                 snakehead::Any tmp_1 = snakehead::dyn::getitem(snk_h_v_d_470_62,
@@ -1241,8 +1247,8 @@ snakehead::Any Row::snk_u_ZuZugetitem_Zu(snakehead::Any key)
     snakehead::Any i = snakehead::dyn::unbound();
     snakehead::Any name = snakehead::dyn::unbound();
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::Any, snakehead::Any,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::str);
+              snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::str, snakehead::Any, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::root<2>(snk_roots_, i);
@@ -1282,69 +1288,73 @@ snakehead::Any Row::snk_u_ZuZugetitem_Zu(snakehead::Any key)
     if (snakehead::any_is_str(key)) {
         snakehead::shadow::root<1>(snk_roots_, key);
         snakehead::shadow::root<2>(snk_roots_, i = snakehead::box(snakehead::Int(0)));
-        for (snakehead::str _dyn_name_490_12 : _names) {
-            snakehead::shadow::root<6>(snk_roots_, _dyn_name_490_12);
-            snakehead::shadow::root<3>(snk_roots_, name = snakehead::box(_dyn_name_490_12));
-            snakehead::shadow::root<6>(snk_roots_, _dyn_name_490_12);
-            // L491: if name == key or (name.isascii() and key.isascii() and name.lower() == key.lower()):
-            //           return self._data[i]
-            bool tmp_6 = snakehead::dyn::eq(name, key);
-            SNK_CHECK(491);
-            bool or_2 = tmp_6;
-            if (!or_2) {
-                snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_isascii_1, name, {});
+        {
+            auto&& snk_held_4 = _names;
+            snakehead::shadow::root<6>(snk_roots_, snk_held_4);
+            for (snakehead::str _dyn_name_490_12 : snk_held_4) {
+                snakehead::shadow::root<7>(snk_roots_, _dyn_name_490_12);
+                snakehead::shadow::root<3>(snk_roots_, name = snakehead::box(_dyn_name_490_12));
+                snakehead::shadow::root<7>(snk_roots_, _dyn_name_490_12);
+                // L491: if name == key or (name.isascii() and key.isascii() and name.lower() == key.lower()):
+                //           return self._data[i]
+                bool tmp_6 = snakehead::dyn::eq(name, key);
                 SNK_CHECK(491);
-                bool tmp_8 = snakehead::dyn::truth(tmp_7);
-                SNK_CHECK(491);
-                bool and_1 = tmp_8;
-                if (and_1) {
-                    snakehead::str tmp_9 = snakehead::unbox_str(key, nullptr);
-                    snakehead::shadow::root<7>(snk_roots_, tmp_9);
-                    snakehead::shadow::root<1>(snk_roots_, key);
+                bool or_2 = tmp_6;
+                if (!or_2) {
+                    snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_isascii_1, name, {});
                     SNK_CHECK(491);
-                    and_1 = tmp_9.isascii_();
-                    snakehead::shadow::unroot<7>(snk_roots_);
+                    bool tmp_8 = snakehead::dyn::truth(tmp_7);
+                    SNK_CHECK(491);
+                    bool and_1 = tmp_8;
+                    if (and_1) {
+                        snakehead::str tmp_9 = snakehead::unbox_str(key, nullptr);
+                        snakehead::shadow::root<8>(snk_roots_, tmp_9);
+                        snakehead::shadow::root<1>(snk_roots_, key);
+                        SNK_CHECK(491);
+                        and_1 = tmp_9.isascii_();
+                        snakehead::shadow::unroot<8>(snk_roots_);
+                    }
+                    if (and_1) {
+                        snakehead::Any tmp_10 = snakehead::dyn::callmethod(site_lower_1, name, {});
+                        snakehead::shadow::root<9>(snk_roots_, tmp_10);
+                        SNK_CHECK(491);
+                        snakehead::str tmp_11 = snakehead::unbox_str(key, nullptr);
+                        snakehead::shadow::root<10>(snk_roots_, tmp_11);
+                        snakehead::shadow::root<1>(snk_roots_, key);
+                        SNK_CHECK(491);
+                        bool tmp_12 = snakehead::dyn::eq(tmp_10, snakehead::box(tmp_11.lower()));
+                        snakehead::shadow::unroot<9>(snk_roots_);
+                        snakehead::shadow::unroot<10>(snk_roots_);
+                        SNK_CHECK(491);
+                        and_1 = tmp_12;
+                    }
+                    or_2 = and_1;
                 }
-                if (and_1) {
-                    snakehead::Any tmp_10 = snakehead::dyn::callmethod(site_lower_1, name, {});
-                    snakehead::shadow::root<8>(snk_roots_, tmp_10);
-                    SNK_CHECK(491);
-                    snakehead::str tmp_11 = snakehead::unbox_str(key, nullptr);
-                    snakehead::shadow::root<9>(snk_roots_, tmp_11);
-                    snakehead::shadow::root<1>(snk_roots_, key);
-                    SNK_CHECK(491);
-                    bool tmp_12 = snakehead::dyn::eq(tmp_10, snakehead::box(tmp_11.lower()));
-                    snakehead::shadow::unroot<8>(snk_roots_);
-                    snakehead::shadow::unroot<9>(snk_roots_);
-                    SNK_CHECK(491);
-                    and_1 = tmp_12;
+                if (or_2) {
+                    // L492: return self._data[i]
+                    snakehead::Any tmp_13 = snakehead::dyn::getitem(_data, i);
+                    SNK_CHECK(492);
+                    return tmp_13;
                 }
-                or_2 = and_1;
+                snakehead::shadow::root<2>(snk_roots_,
+                                           i = snakehead::dyn::iadd(i, snakehead::box(snakehead::Int(1))));
+                SNK_CHECK(493);
             }
-            if (or_2) {
-                // L492: return self._data[i]
-                snakehead::Any tmp_13 = snakehead::dyn::getitem(_data, i);
-                SNK_CHECK(492);
-                return tmp_13;
-            }
-            snakehead::shadow::root<2>(snk_roots_,
-                                       i = snakehead::dyn::iadd(i, snakehead::box(snakehead::Int(1))));
-            SNK_CHECK(493);
         }
         // L494: raise IndexError("No item with that key" if self._names else f"No item with key {key!r}")
         snakehead::str value_1;
-        snakehead::shadow::root<10>(snk_roots_, value_1);
+        snakehead::shadow::root<11>(snk_roots_, value_1);
         if (snakehead::len(_names) != 0) {
-            snakehead::shadow::root<10>(snk_roots_, value_1 = "No item with that key");
+            snakehead::shadow::root<11>(snk_roots_, value_1 = "No item with that key");
         } else {
             snakehead::str tmp_14 = snakehead::unbox_str(key, nullptr);
-            snakehead::shadow::root<11>(snk_roots_, tmp_14);
+            snakehead::shadow::root<12>(snk_roots_, tmp_14);
             snakehead::shadow::root<1>(snk_roots_, key);
             SNK_CHECK(494);
-            snakehead::shadow::root<10>(snk_roots_,
+            snakehead::shadow::root<11>(snk_roots_,
                                         value_1 = snakehead::format("No item with key ", snakehead::repr(tmp_14)));
-            snakehead::shadow::root<11>(snk_roots_, tmp_14);
-            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::root<12>(snk_roots_, tmp_14);
+            snakehead::shadow::unroot<12>(snk_roots_);
         }
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(value_1)), 494);
     } else {
@@ -1694,9 +1704,9 @@ void Cursor::_bind_all(Statement_* statement, snakehead::Any parameters)
     if (or_1) {
         snakehead::shadow::root<4>(snk_roots_, i = snakehead::box(snakehead::Int(0)));
         {
-            auto&& snk_held_4 = statement->names;
-            snakehead::shadow::root<8>(snk_roots_, snk_held_4);
-            for (snakehead::str _dyn_name_573_12 : snk_held_4) {
+            auto&& snk_held_6 = statement->names;
+            snakehead::shadow::root<8>(snk_roots_, snk_held_6);
+            for (snakehead::str _dyn_name_573_12 : snk_held_6) {
                 snakehead::shadow::root<9>(snk_roots_, _dyn_name_573_12);
                 snakehead::shadow::root<5>(snk_roots_, name = snakehead::box(_dyn_name_573_12));
                 snakehead::shadow::root<9>(snk_roots_, _dyn_name_573_12);

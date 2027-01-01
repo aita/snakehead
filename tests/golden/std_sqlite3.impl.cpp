@@ -713,9 +713,9 @@ void cursors(::snk::sqlite3::Connection* con)
         for (; _ < _end_1; _++) {
             snakehead::shadow::safe_point();
             {
-                auto&& snk_held_5 = snakehead::list<::snk::sqlite3::Cursor*>{a, b};
-                snakehead::shadow::root<23>(snk_roots_, snk_held_5);
-                for (::snk::sqlite3::Cursor* c : snk_held_5) {
+                auto&& snk_held_8 = snakehead::list<::snk::sqlite3::Cursor*>{a, b};
+                snakehead::shadow::root<23>(snk_roots_, snk_held_8);
+                for (::snk::sqlite3::Cursor* c : snk_held_8) {
                     snakehead::shadow::root<24>(snk_roots_, c);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(104);
@@ -827,14 +827,14 @@ void errors(::snk::sqlite3::Connection* con)
               snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, con);
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::str>{"insert into t (id) values (1)",
+        auto&& snk_held_9 = snakehead::list<snakehead::str>{"insert into t (id) values (1)",
                                                             "insert into t (name) values ('one')",
                                                             "select * from missing", "selec 1",
                                                             "select abs(-9223372036854775808)",
                                                             "insert into t (id) values ('no int')"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<1>(snk_roots_, snk_held_9);
         snakehead::shadow::safe_point();
-        for (snakehead::str sql : snk_held_6) {
+        for (snakehead::str sql : snk_held_9) {
             snakehead::shadow::root<2>(snk_roots_, sql);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(122);
@@ -1294,9 +1294,9 @@ void dropped()
     snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(219);
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::str>{"t", "u", "w"};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_7);
-        for (snakehead::str name : snk_held_7) {
+        auto&& snk_held_10 = snakehead::list<snakehead::str>{"t", "u", "w"};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_10);
+        for (snakehead::str name : snk_held_10) {
             snakehead::shadow::root<3>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(220);
@@ -1969,10 +1969,10 @@ void factories()
             snakehead::Any _getitem_2 = tmp_2->snk_u_ZuZugetitem_Zu(snakehead::box(snakehead::str("name")));
             snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(344);
-            auto snk_held_8 = std::pair<snakehead::Any, snakehead::Any>{_getitem_1, _getitem_2};
-            snakehead::shadow::root<10>(snk_roots_, snk_held_8);
+            auto snk_held_11 = std::pair<snakehead::Any, snakehead::Any>{_getitem_1, _getitem_2};
+            snakehead::shadow::root<10>(snk_roots_, snk_held_11);
             snakehead::shadow::unroot<8>(snk_roots_);
-            auto& [key, name] = snk_held_8;
+            auto& [key, name] = snk_held_11;
             if (snakehead::any_is_int(key) && snakehead::any_is_str(name)) {
                 // L346: print(key + 1, name.upper(), len(row), row.keys(), show(row[0]), show(row[-2]), [show(v) for v in row][:2])
                 snakehead::Int tmp_3 = snakehead::unbox_int(key, nullptr);

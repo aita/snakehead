@@ -1907,25 +1907,30 @@ snakehead::set<snakehead::str> _ignore_patterns_closure_0::operator()(snakehead:
 {
     SNK_LIB_FRAME(snakehead::set<snakehead::str>);
     snakehead::set<snakehead::str> ignored_names;
-    SNK_ROOTS(snakehead::ctx(), decltype(names), snakehead::set<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(names), snakehead::set<snakehead::str>,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::shadow::root<1>(snk_roots_, ignored_names);
-    for (snakehead::str pattern : kept) {
-        snakehead::shadow::root<2>(snk_roots_, pattern);
-        // L196: for name in fnmatch.filter(names, pattern):
-        //           ignored_names.add(name)
-        snakehead::list<snakehead::str> filter_1 = ::snk::fnmatch::filter(snakehead::iter_list(names),
-                                                                          pattern);
-        snakehead::shadow::root<3>(snk_roots_, filter_1);
-        snakehead::shadow::root<0>(snk_roots_, names);
-        SNK_CHECK(196);
-        for (snakehead::str name : filter_1) {
-            snakehead::shadow::root<4>(snk_roots_, name);
-            ignored_names.add(name);
-            snakehead::shadow::root<4>(snk_roots_, name);
+    {
+        auto&& snk_held_27 = kept;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_27);
+        for (snakehead::str pattern : snk_held_27) {
+            snakehead::shadow::root<3>(snk_roots_, pattern);
+            // L196: for name in fnmatch.filter(names, pattern):
+            //           ignored_names.add(name)
+            snakehead::list<snakehead::str> filter_1 = ::snk::fnmatch::filter(snakehead::iter_list(names),
+                                                                              pattern);
+            snakehead::shadow::root<4>(snk_roots_, filter_1);
+            snakehead::shadow::root<0>(snk_roots_, names);
+            SNK_CHECK(196);
+            for (snakehead::str name : filter_1) {
+                snakehead::shadow::root<5>(snk_roots_, name);
+                ignored_names.add(name);
+                snakehead::shadow::root<5>(snk_roots_, name);
+            }
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
     }
     return ignored_names;
 }
@@ -2890,10 +2895,10 @@ std::variant<snakehead::str, std::monostate> which(std::variant<::snk::snakehead
     snakehead::shadow::root<0>(snk_roots_, cmd);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, path);
-    auto snk_held_27 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_28 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, ::snk::snakehead_files::fspath(cmd)});
-    snakehead::shadow::root<3>(snk_roots_, snk_held_27);
-    auto& [dirname, name] = snk_held_27;
+    snakehead::shadow::root<3>(snk_roots_, snk_held_28);
+    auto& [dirname, name] = snk_held_28;
     SNK_CHECK(516);
     snakehead::list<snakehead::str> places;
     snakehead::shadow::root<4>(snk_roots_, places);

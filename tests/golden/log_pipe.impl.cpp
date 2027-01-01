@@ -405,9 +405,9 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::_snakehead_log::Capture* cap;
     {
-        auto&& snk_held_11 = ::snk::_snakehead_log::capture();
-        snakehead::shadow::root<11>(snk_roots_, snk_held_11);
-        snakehead::with_(snk_fn_, 55, snk_held_11, [&](::snk::_snakehead_log::Capture* cap_1) {
+        auto&& snk_held_12 = ::snk::_snakehead_log::capture();
+        snakehead::shadow::root<11>(snk_roots_, snk_held_12);
+        snakehead::with_(snk_fn_, 55, snk_held_12, [&](::snk::_snakehead_log::Capture* cap_1) {
             SNK_FRAME(void);
             snakehead::shadow::root<12>(snk_roots_, cap_1);
             snakehead::shadow::root<10>(snk_roots_, cap = cap_1);

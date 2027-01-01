@@ -1656,7 +1656,7 @@ list<double> list_as_floats(const list<T>& given)
 
 // min(xs, key=f) and max(xs, key=f): the key of each element once, in order; a later element
 // replaces the best only when its key compares less (greater). With default=, an empty list
-// gives it; without, ValueError.
+// gives it; without, ValueError. (The list by value: the key may store another where it was read.)
 template <class T, class F>
 T list_min_by_(const list<T>& xs, T best, F key)   // (best: its first; the key may change the list on the way)
 {
@@ -1714,7 +1714,7 @@ T list_max_by_(const list<T>& xs, T best, F key)   // (best: its first; the key 
     return best;
 }
 template <class T, class F>
-SNAKEHEAD_INLINE T list_min_by(const list<T>& xs, F key)
+SNAKEHEAD_INLINE T list_min_by(list<T> xs, F key)
 {
     const std::optional<T> first = xs.at_now(0);
     if (!first) [[unlikely]] {
@@ -1724,7 +1724,7 @@ SNAKEHEAD_INLINE T list_min_by(const list<T>& xs, F key)
     return list_min_by_(xs, *first, key);
 }
 template <class T, class F>
-SNAKEHEAD_INLINE T list_max_by(const list<T>& xs, F key)
+SNAKEHEAD_INLINE T list_max_by(list<T> xs, F key)
 {
     const std::optional<T> first = xs.at_now(0);
     if (!first) [[unlikely]] {
@@ -1734,13 +1734,13 @@ SNAKEHEAD_INLINE T list_max_by(const list<T>& xs, F key)
     return list_max_by_(xs, *first, key);
 }
 template <class T, class F>
-T list_min_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
+T list_min_by(list<T> xs, F key, std::type_identity_t<T> fallback)
 {
     const std::optional<T> first = xs.at_now(0);
     return first ? list_min_by_(xs, *first, key) : fallback;
 }
 template <class T, class F>
-T list_max_by(const list<T>& xs, F key, std::type_identity_t<T> fallback)
+T list_max_by(list<T> xs, F key, std::type_identity_t<T> fallback)
 {
     const std::optional<T> first = xs.at_now(0);
     return first ? list_max_by_(xs, *first, key) : fallback;

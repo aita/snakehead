@@ -994,9 +994,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             snakehead::shadow::root<19>(snk_roots_, c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
-                    auto&& snk_held_32 = terminator.chars();
-                    snakehead::shadow::root<20>(snk_roots_, snk_held_32);
-                    for (snakehead::str c_item_3 : snk_held_32) {
+                    auto&& snk_held_34 = terminator.chars();
+                    snakehead::shadow::root<20>(snk_roots_, snk_held_34);
+                    for (snakehead::str c_item_3 : snk_held_34) {
                         snakehead::shadow::root<21>(snk_roots_, c_item_3);
                         snakehead::shadow::root<19>(snk_roots_, c = c_item_3);
                         if (field.contains(c)) {
@@ -1066,9 +1066,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     snakehead::list<snakehead::str> chars;
                     snakehead::shadow::root<23>(snk_roots_, chars);
                     {
-                        auto&& snk_held_33 = field.chars();
-                        snakehead::shadow::root<24>(snk_roots_, snk_held_33);
-                        for (snakehead::str c_item_4 : snk_held_33) {
+                        auto&& snk_held_35 = field.chars();
+                        snakehead::shadow::root<24>(snk_roots_, snk_held_35);
+                        for (snakehead::str c_item_4 : snk_held_35) {
                             snakehead::shadow::root<25>(snk_roots_, c_item_4);
                             snakehead::shadow::root<19>(snk_roots_, c = c_item_4);
                             if (c == delimiter || std::variant<snakehead::str,
@@ -1260,9 +1260,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             snakehead::shadow::root<19>(snk_roots_, c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
-                    auto&& snk_held_30 = terminator.chars();
-                    snakehead::shadow::root<27>(snk_roots_, snk_held_30);
-                    for (snakehead::str c_item_1 : snk_held_30) {
+                    auto&& snk_held_32 = terminator.chars();
+                    snakehead::shadow::root<27>(snk_roots_, snk_held_32);
+                    for (snakehead::str c_item_1 : snk_held_32) {
                         snakehead::shadow::root<28>(snk_roots_, c_item_1);
                         snakehead::shadow::root<19>(snk_roots_, c = c_item_1);
                         if (field.contains(c)) {
@@ -1332,9 +1332,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     snakehead::list<snakehead::str> chars;
                     snakehead::shadow::root<23>(snk_roots_, chars);
                     {
-                        auto&& snk_held_31 = field.chars();
-                        snakehead::shadow::root<29>(snk_roots_, snk_held_31);
-                        for (snakehead::str c_item_2 : snk_held_31) {
+                        auto&& snk_held_33 = field.chars();
+                        snakehead::shadow::root<29>(snk_roots_, snk_held_33);
+                        for (snakehead::str c_item_2 : snk_held_33) {
                             snakehead::shadow::root<30>(snk_roots_, c_item_2);
                             snakehead::shadow::root<19>(snk_roots_, c = c_item_2);
                             if (c == delimiter || std::variant<snakehead::str,

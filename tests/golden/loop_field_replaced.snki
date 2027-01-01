@@ -1,0 +1,45 @@
+snakehead-interface 1
+module loop_field_replaced (loop_field_replaced.py)
+imports gc
+class Cell: heap
+  field n: int
+  field name: str
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+def collect() -> None: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+class Holder: heap
+  field data: list[Cell]
+  field pair: tuple[Cell, ...]
+  field table: dict[str, Cell]
+  def __init__() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+  def fill() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+  def drop(c: Cell) -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def whole() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def here() -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def of_tuple() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def counted() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def turned() -> list[int]: may raise ValueError, AssertionError, KeyboardInterrupt, RecursionError; may allocate
+  def both() -> list[int]: may raise ValueError, AssertionError, KeyboardInterrupt, RecursionError; may allocate
+  def values() -> list[int]: may raise RuntimeError, AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def items() -> list[str]: may raise RuntimeError, AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def listed() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def asked() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def tupled() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def numbered() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def twice() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def keyed() -> dict[int, int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def distinct() -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def total() -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def some() -> bool: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def every() -> bool: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def length() -> int: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+  def mapped() -> list[int]: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
+  def ordered() -> list[int]: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
+  def greatest() -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
+  def least() -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self
+  def greatest_or(c: Cell) -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self, c
+  def least_or(c: Cell) -> int: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt; may allocate; escapes self, c
+def of_another(h: Holder) -> list[int]: may raise AssertionError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt, RuntimeError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt, RuntimeError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, AssertionError, ValueError, KeyboardInterrupt, RuntimeError, UnicodeEncodeError; may allocate
+cpp-interface 42db165d42c1282625237d016678f3e8

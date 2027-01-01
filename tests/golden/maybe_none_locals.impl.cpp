@@ -157,10 +157,10 @@ void main()
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_26 = snakehead::list<std::variant<snakehead::list<snakehead::Int>, std::monostate>>{q};
-        snakehead::shadow::root<10>(snk_roots_, snk_held_26);
+        auto&& snk_held_28 = snakehead::list<std::variant<snakehead::list<snakehead::Int>, std::monostate>>{q};
+        snakehead::shadow::root<10>(snk_roots_, snk_held_28);
         for (std::variant<snakehead::list<snakehead::Int>,
-             std::monostate> snk_h_item38_8 : snk_held_26) {
+             std::monostate> snk_h_item38_8 : snk_held_28) {
             snakehead::shadow::root<11>(snk_roots_, snk_h_item38_8);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(38);
@@ -229,10 +229,10 @@ void main()
     SNK_REQUIRE(snakehead::not_none_or(h, "cannot unpack non-iterable NoneType object"), 47);
     snakehead::shadow::root<14>(snk_roots_, h);
     snakehead::shadow::safe_point();
-    auto snk_held_27 = snakehead::not_none(h);
-    snakehead::shadow::root<16>(snk_roots_, snk_held_27);
+    auto snk_held_29 = snakehead::not_none(h);
+    snakehead::shadow::root<16>(snk_roots_, snk_held_29);
     snakehead::shadow::unroot<14>(snk_roots_);
-    auto& [j, k] = snk_held_27;
+    auto& [j, k] = snk_held_29;
     snakehead::print(i, j, k);
     snakehead::shadow::root<15>(snk_roots_, i);
     snakehead::shadow::unroot<15>(snk_roots_);

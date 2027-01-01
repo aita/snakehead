@@ -314,10 +314,10 @@ void read()
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_24 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"\"a\"b"},
+        auto&& snk_held_33 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"\"a\"b"},
                                                                               snakehead::list<snakehead::str>{"\"abc"}};
-        snakehead::shadow::root<17>(snk_roots_, snk_held_24);
-        for (snakehead::list<snakehead::str> bad : snk_held_24) {
+        snakehead::shadow::root<17>(snk_roots_, snk_held_33);
+        for (snakehead::list<snakehead::str> bad : snk_held_33) {
             snakehead::shadow::root<18>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(30);
@@ -456,12 +456,12 @@ void write()
     w->writerows(table);
     SNK_CHECK(48);
     {
-        auto&& snk_held_25 = snakehead::list<snakehead::Int>{::snk::csv::_core::QUOTE_ALL,
+        auto&& snk_held_34 = snakehead::list<snakehead::Int>{::snk::csv::_core::QUOTE_ALL,
                                                              ::snk::csv::_core::QUOTE_NONNUMERIC,
                                                              ::snk::csv::_core::QUOTE_STRINGS,
                                                              ::snk::csv::_core::QUOTE_NOTNULL};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_25);
-        for (snakehead::Int quoting : snk_held_25) {
+        snakehead::shadow::root<3>(snk_roots_, snk_held_34);
+        for (snakehead::Int quoting : snk_held_34) {
             snakehead::shadow::root<4>(snk_roots_, quoting);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
@@ -612,9 +612,9 @@ void write()
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_26 = out_->parts;
-        snakehead::shadow::root<10>(snk_roots_, snk_held_26);
-        for (snakehead::str part : snk_held_26) {
+        auto&& snk_held_35 = out_->parts;
+        snakehead::shadow::root<10>(snk_roots_, snk_held_35);
+        for (snakehead::str part : snk_held_35) {
             snakehead::shadow::root<11>(snk_roots_, part);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(55);
@@ -948,9 +948,9 @@ void snk_h_top()
     ::snk::csv::_core::unregister_dialect("pipes");
     SNK_CHECK(87);
     {
-        auto&& snk_held_27 = snakehead::list<snakehead::str>{"pipes", "nope"};
-        snakehead::shadow::root<5>(snk_roots_, snk_held_27);
-        for (snakehead::str name_item_1 : snk_held_27) {
+        auto&& snk_held_36 = snakehead::list<snakehead::str>{"pipes", "nope"};
+        snakehead::shadow::root<5>(snk_roots_, snk_held_36);
+        for (snakehead::str name_item_1 : snk_held_36) {
             snakehead::shadow::root<6>(snk_roots_, name_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_csv::name = name_item_1;
@@ -993,9 +993,9 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_28 = snakehead::list<snakehead::Int>{0, 1};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_28);
-        for (snakehead::Int n_item_1 : snk_held_28) {
+        auto&& snk_held_37 = snakehead::list<snakehead::Int>{0, 1};
+        snakehead::shadow::root<8>(snk_roots_, snk_held_37);
+        for (snakehead::Int n_item_1 : snk_held_37) {
             snakehead::shadow::root<9>(snk_roots_, n_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_csv::n = n_item_1;

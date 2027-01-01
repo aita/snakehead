@@ -1,0 +1,215 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+25 19 def _collect() -> None: ...
+38 45 def collect(generation: int = 2) -> None:
+43 47 if generation < 0 or generation > 2:
+45 48 raise ValueError("invalid generation")
+49 49 _collect()
+file loop_field_replaced.cppm loop_field_replaced.py
+23 6 class Cell:
+38 131 return min(self.data, key=lambda c: -self.drop(c)).n
+45 137 return min(self.data, key=lambda c: -self.drop(c), default=c).n
+52 18 class Holder:
+file loop_field_replaced.impl.cpp loop_field_replaced.py
+23 7 def __init__(self, n: int) -> None:
+28 8 self.n = n
+32 9 self.name = "c" + str(n)
+f 24 37 7 __init__
+63 19 def __init__(self) -> None:
+70 20 self.data: list[Cell] = []
+72 21 self.pair: tuple[Cell, ...] = ()
+74 22 self.table: dict[str, Cell] = {}
+78 23 self.fill()
+f 64 80 19 __init__
+83 25 def fill(self) -> None:
+88 26 self.data = [Cell(i) for i in range(12)]
+110 27 self.pair = tuple([Cell(i) for i in range(12)])
+131 28 self.table = {"k" + str(i): Cell(i) for i in range(12)}
+f 84 151 25 fill
+154 30 def drop(self, c: Cell) -> int:
+162 31 self.data = []
+164 32 self.pair = ()
+166 33 self.table = {}
+170 34 if c.n < 3:
+171 35 collect()
+174 36 return c.n + len(c.name)
+f 155 175 30 drop
+178 38 def whole(self) -> list[int]:
+183 39 out: list[int] = []
+188 40 for c in self.data:
+196 41 out.append(self.drop(c))
+201 42 return out
+f 179 202 38 whole
+205 44 def here(self) -> int:
+210 45 t = 0
+215 46 for c in self.data:
+222 47 self.data = []
+223 48 collect()
+225 49 t += c.n + len(c.name)
+229 50 return t
+f 206 230 44 here
+233 52 def of_tuple(self) -> list[int]:
+238 53 out: list[int] = []
+243 54 for c in self.pair:
+251 55 out.append(self.drop(c))
+256 56 return out
+f 234 257 52 of_tuple
+260 58 def counted(self) -> list[int]:
+265 59 out: list[int] = []
+266 60 for i, c in enumerate(self.data):
+284 61 out.append(self.drop(c) * 100 + i)
+289 62 return out
+f 261 290 58 counted
+293 64 def turned(self) -> list[int]:
+298 65 out: list[int] = []
+306 66 for c in reversed(self.data):
+314 67 out.append(self.drop(c))
+319 66 for c in reversed(self.data):
+320 68 return out
+f 294 321 64 turned
+324 70 def both(self) -> list[int]:
+329 71 out: list[int] = []
+338 72 for a, b in zip(self.data, self.pair):
+350 73 out.append(self.drop(a) * 100 + b.n)
+355 72 for a, b in zip(self.data, self.pair):
+356 74 return out
+f 325 357 70 both
+360 76 def values(self) -> list[int]:
+365 77 out: list[int] = []
+370 78 for c in self.table.values():
+379 79 out.append(self.drop(c))
+384 78 for c in self.table.values():
+385 80 return out
+f 361 386 76 values
+389 82 def items(self) -> list[str]:
+394 83 out: list[str] = []
+399 84 for k, c in self.table.items():
+409 85 out.append(k + str(self.drop(c)))
+416 84 for k, c in self.table.items():
+417 86 return out
+f 390 418 82 items
+421 88 def listed(self) -> list[int]:
+426 89 return [self.drop(c) for c in self.data]
+f 422 445 88 listed
+448 91 def asked(self) -> list[int]:
+453 92 return [c.n for c in self.data if self.drop(c) != 4]
+f 449 474 91 asked
+477 94 def tupled(self) -> list[int]:
+482 95 return [self.drop(c) for c in self.pair]
+f 478 501 94 tupled
+504 97 def numbered(self) -> list[int]:
+509 98 return [self.drop(c) * 100 + i for i, c in enumerate(self.data)]
+f 505 534 97 numbered
+537 100 def twice(self) -> list[int]:
+542 101 return [self.drop(c) + i for i in range(2) for c in self.data]
+f 538 570 100 twice
+573 103 def keyed(self) -> dict[int, int]:
+578 104 return {c.n: self.drop(c) for c in self.data}
+f 574 599 103 keyed
+602 106 def distinct(self) -> list[int]:
+608 107 return sorted({self.drop(c) for c in self.data})
+f 603 627 106 distinct
+630 109 def total(self) -> int:
+636 110 return sum(self.drop(c) for c in self.data)
+f 631 655 109 total
+658 112 def some(self) -> bool:
+664 113 return any(self.drop(c) > 12 for c in self.data)
+f 659 684 112 some
+687 115 def every(self) -> bool:
+693 116 return all(self.drop(c) < 12 for c in self.data)
+f 688 713 115 every
+716 118 def length(self) -> int:
+722 119 return len([self.drop(c) for c in self.data])
+f 717 738 118 length
+741 121 def mapped(self) -> list[int]:
+747 122 return list(map(self.drop, self.data))
+f 742 772 121 mapped
+775 124 def ordered(self) -> list[int]:
+780 125 return [c.n for c in sorted(self.data, key=self.drop, reverse=True)]
+f 776 799 124 ordered
+802 127 def greatest(self) -> int:
+810 128 return max(self.data, key=self.drop).n
+f 803 815 127 greatest
+818 130 def least(self) -> int:
+824 131 return min(self.data, key=lambda c: -self.drop(c)).n
+f 819 832 130 least
+835 133 def greatest_or(self, c: Cell) -> int:
+844 134 return max(self.data, key=self.drop, default=c).n
+f 836 851 133 greatest_or
+854 136 def least_or(self, c: Cell) -> int:
+860 137 return min(self.data, key=lambda c: -self.drop(c), default=c).n
+f 855 868 136 least_or
+885 131 return min(self.data, key=lambda c: -self.drop(c)).n
+f 886 897 131 <lambda>
+900 137 return min(self.data, key=lambda c: -self.drop(c), default=c).n
+f 901 912 137 <lambda>
+915 12 def collect() -> None:
+920 13 made = [[i, i + 1] for i in range(50)]
+932 14 assert len(made) == 50
+938 15 gc.collect()
+f 916 941 12 collect
+944 140 def of_another(h: Holder) -> list[int]:
+949 141 out: list[int] = []
+954 142 for c in h.data:
+962 143 out.append(h.drop(c))
+967 144 return out
+f 945 968 140 of_another
+971 147 def main() -> None:
+977 148 h = Holder()
+982 149 print(h.whole())
+987 150 h.fill()
+990 151 print(h.here())
+995 152 h.fill()
+998 153 print(h.of_tuple())
+1003 154 h.fill()
+1006 155 print(h.counted())
+1011 156 h.fill()
+1014 157 print(h.turned())
+1019 158 h.fill()
+1022 159 print(h.both())
+1027 160 h.fill()
+1030 161 print(h.values())
+1035 162 h.fill()
+1038 163 print(h.items())
+1043 164 h.fill()
+1046 165 print(h.listed())
+1051 166 h.fill()
+1054 167 print(h.asked())
+1059 168 h.fill()
+1062 169 print(h.tupled())
+1067 170 h.fill()
+1070 171 print(h.numbered())
+1075 172 h.fill()
+1078 173 print(h.twice())
+1083 174 h.fill()
+1086 175 print(h.keyed())
+1091 176 h.fill()
+1094 177 print(h.distinct())
+1099 178 h.fill()
+1102 179 print(h.total())
+1107 180 h.fill()
+1110 181 print(h.some())
+1114 182 h.fill()
+1117 183 print(h.every())
+1121 184 h.fill()
+1124 185 print(h.length())
+1129 186 h.fill()
+1132 187 print(h.mapped())
+1137 188 h.fill()
+1140 189 print(h.ordered())
+1145 190 h.fill()
+1148 191 print(h.greatest())
+1153 192 h.fill()
+1156 193 print(h.least())
+1161 194 h.fill()
+1164 195 print(h.greatest_or(Cell(99)))
+1174 196 h.fill()
+1177 197 print(h.least_or(Cell(99)))
+1187 198 h.fill()
+1190 199 print(of_another(h))
+f 972 1196 147 main
+1199 3 import gc
+1204 202 main()
+f 1200 1207 1 <module>
+1210 3 import gc
