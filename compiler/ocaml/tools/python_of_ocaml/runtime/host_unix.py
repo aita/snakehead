@@ -17,7 +17,7 @@ from enum import Enum
 
 import ocaml_rt
 from ocaml_rt import Cons, SysError
-from snk_os import console_raw as _console_raw, console_read as _console_read, console_restore as _console_restore, console_signals as _console_signals, console_utf8 as _console_utf8, console_wait as _console_wait, dup2 as _dup2, executable as _executable, keep_terminal as _keep_terminal, kill as _kill, lock as _lock, next_signal as _next_signal, raw_terminal as _raw_terminal, readable as _readable, restore_terminal as _restore_terminal, set_nonblock as _set_nonblock, set_signal as _set_signal, signal_number as _signal_number, spawn as _spawn, tell_end as _tell_end, terminal_size as _terminal_size, wait as _wait, wait_any as _wait_any
+from snk_os import console_raw as _console_raw, console_read as _console_read, console_restore as _console_restore, console_signals as _console_signals, console_utf8 as _console_utf8, console_wait as _console_wait, dup2 as _dup2, executable as _executable, keep_terminal as _keep_terminal, kill as _kill, lock as _lock, next_signal as _next_signal, raw_terminal as _raw_terminal, readable as _readable, restore_terminal as _restore_terminal, set_nonblock as _set_nonblock, set_signal as _set_signal, signal_number as _signal_number, spawn as _spawn, tell_end as _tell_end, terminal_size as _terminal_size, vm_inside as _vm_inside, wait as _wait, wait_any as _wait_any
 
 
 @dataclass(slots=True, frozen=True)
@@ -509,6 +509,10 @@ def open_shell(command: bytes) -> tuple[int, int, int]:
 
 def random_bits() -> int:
     return ocaml_rt.random_bits()
+
+
+def vm_inside() -> bool:
+    return _vm_inside()
 
 
 def executable_name() -> bytes:

@@ -36,8 +36,23 @@
 #endif
 #endif
 
+#if defined(SNK_OS_WITH_VM)
+extern "C" int snakehead_shvm_main(int argc, char** argv);   // (runtime/vm/shvm_main.cpp, by runtime/vm/build.py --embed)
+#endif
+
 namespace snk_os {
 namespace {
+// Runs the register VM where the arguments are its: EXE --as-vm IMAGE...
+bool as_vm([[maybe_unused]] int argc, [[maybe_unused]] char** argv, [[maybe_unused]] int& code)
+{
+#if defined(SNK_OS_WITH_VM)
+    if (argc > 1 && std::strcmp(argv[1], "--as-vm") == 0) {
+        code = snakehead_shvm_main(argc, argv);
+        return true;
+    }
+#endif
+    return false;
+}
 
 // The bytes of a text given as Latin-1 (in UTF-8)
 std::string bytes_of(std::string_view text)
@@ -284,6 +299,8 @@ void* begin(void* p)
 int run(void (*entry)(), int argc, char** argv, const char*) noexcept
 {
     Start s{entry, argc, argv, 1};
+    if (as_vm(argc, argv, s.code))
+        return s.code;
     pthread_attr_t with;
     pthread_t thread;
     if (pthread_attr_init(&with) == 0 && pthread_attr_setstacksize(&with, std::size_t{1} << 30) == 0 &&
@@ -645,6 +662,8 @@ DWORD WINAPI begin(void* p)
 int run(void (*entry)(), int argc, char** argv, const char*) noexcept
 {
     Start s{entry, argc, argv, 1};
+    if (as_vm(argc, argv, s.code))
+        return s.code;
     const HANDLE thread = CreateThread(nullptr, std::size_t{1} << 30, begin, &s, STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr);
     if (thread == nullptr)
         begin(&s);
@@ -733,4 +752,12 @@ void console_utf8(bool on) noexcept
 
 #endif
 
+bool vm_inside() noexcept
+{
+#if defined(SNK_OS_WITH_VM)
+    return true;
+#else
+    return false;
+#endif
+}
 }  // namespace snk_os

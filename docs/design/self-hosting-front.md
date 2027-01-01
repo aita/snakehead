@@ -18,11 +18,27 @@ python tests/self_host_test.py            # its answers against the OCaml's
 1. `dune` builds the OCaml compiler and the translator.
 2. The translator writes the whole compiler as Python: the front end, the lowering, the C++ and the bytecode generators, the
    formatter, the driver, the terminal and the commands. Nothing of it may be left untranslated.
-3. The OCaml compiler builds that Python, as `snakehead build` builds any program: to an executable, or with
-   `--standalone` to the register VM and the image in one file.
+3. `runtime/vm/build.py --embed` compiles the register VM as a library (the next section).
+4. The OCaml compiler builds the Python with it, as `snakehead build` builds any program: an executable.
+
+The compiler is not made as bytecode that the VM interprets (decided, 2027-01-01): its start alone took 4 s.
 
 What is generated is in no commit. It is some 100 MB of C++ that would change in most of its files with every change of the
 compiler, and it can be made again from the same commit. A machine without OCaml gets the compiler as a release's binary.
+
+## The VM in the executable
+
+`run`, `test` and `repl` run programs on the register VM. The translated compiler has it in itself: it starts itself again as
+`snakehead --as-vm IMAGE ARGS`, which `snk_os::run` hands to shvm's own main before the compiler's starts. So a program runs in
+a process that has nothing of the compiler but its file.
+
+The VM's runtime and the compiler's differ in how they are compiled (the collector, the dynamic code), so both are there:
+`--embed` compiles shvm's in the namespace `snakehead_vm`, and the C names with `vm_` before them, by macros alone. It is the same
+VM otherwise, JIT included. `hashlib` is the one C library it has. A program that needs another, or a VM of other options (`--gc`,
+`[vm]`), gets one built for it as before, and `--shvm` and `SNAKEHEAD_SHVM` name one. A bundle (`--vm --standalone`) is not made of
+this executable but of a small shvm: a release's `lib/shvm`, or one that is built.
+
+The OCaml compiler has no VM in it: `Host_unix.vm_inside` says which it is.
 
 ## What the compiler's OCaml may use
 

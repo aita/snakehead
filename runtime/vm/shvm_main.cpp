@@ -93,15 +93,28 @@ bool read_stdin(void*, std::uint8_t* buf, std::size_t n)
 const std::uint8_t* snakehead::vm::border::standard_image(std::size_t* size) { return *size = 0, nullptr; }
 #endif
 
+namespace {
 int status = 0;
 int g_argc;
 char** g_argv;
 void body();
+}  // namespace
 
+#if defined(SNAKEHEAD_VM_EMBEDDED)
+// (in a program that has a main of its own, and calls this on a thread of its own or before all else: build.py --embed)
+// Its arguments: EXE --as-vm, then shvm's
+extern "C" int snakehead_shvm_main(int argc, char** argv)
+#else
 int main(int argc, char** argv)
+#endif
 {
+#if defined(SNAKEHEAD_VM_EMBEDDED)
+    g_argc = argc - 1;
+    g_argv = argv + 1;
+#else
     g_argc = argc;
     g_argv = argv;
+#endif
     if (snakehead::vm::linked.runner != nullptr) {
         const int r = snakehead::vm::linked.runner(body, argc, argv);
         return status != 0 ? status : r;
@@ -157,12 +170,14 @@ void run_image(const char* who, const std::vector<std::uint32_t>& words, std::si
     snakehead::catch_sigint();   // (Ctrl+C: KeyboardInterrupt at the next safe point, as in a compiled program)
     status = snakehead::vm::run(im);
 }
-}  // namespace
 
 void body()
 {
     const int argc = g_argc;
     char** argv = g_argv;
+#if defined(SNAKEHEAD_VM_EMBEDDED)
+    snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(1), snakehead::Int(argc + 1));
+#endif
     if (const snakehead::vm::Attached a = snakehead::vm::attached_image(); a.any) {
         const char* const who = argc > 0 ? argv[0] : "shvm";
         if (!a.error.empty()) {
@@ -218,3 +233,10 @@ void body()
     snakehead::set_program_place(directory_of(snakehead::sys::argv[snakehead::Int(0)].view()).c_str());
     run_image("shvm", buf, bytes.size());
 }
+}  // namespace
+
+#if defined(SNAKEHEAD_VM_EMBEDDED)
+#if defined(SNAKEHEAD_VM_WITH_HASHLIB)
+#include "../native/hashlib_vm.cpp"
+#endif
+#endif

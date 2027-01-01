@@ -125,10 +125,11 @@ let native_key_args ?runtime ~(project : Semantic.Project.t) dir =
       if not (Sys.file_exists file) then Driver.Toolchain.write_file_atomic file text;
       [ "--native-key"; file ]
 
-(* The shvm that a release has beside the compiler (bin/shvm), built to be shipped and with what programs that load modules
+(* The shvm that a release has beside the compiler (bin/shvm, or lib/shvm where the compiler has
+   the VM in itself and this one is for the bundles), built to be shipped and with what programs that load modules
    need: for a program that asks for no other options and needs no C library that this one lacks. None in the source tree. *)
 let shvm_of_release root ~opts ~libs =
-  let exe = Filename.concat root (if Sys.win32 then "bin/shvm.exe" else "bin/shvm") in
+  let exe = Filename.concat root (if Host_unix.vm_inside () then "lib/shvm" else "bin/shvm") ^ (if Sys.win32 then ".exe" else "") in
   let has () =
     match Driver.Native.needed () with
     | [] -> true
@@ -138,7 +139,16 @@ let shvm_of_release root ~opts ~libs =
       List.for_all (fun (l : Driver.Native.t) -> List.mem l.name there && (libs <> Driver.Native.System || Driver.Native.in_repository l)) needed in
   if opts = [] && released root && Sys.file_exists exe && has () then Some exe else None
 
-(* shvm: SNAKEHEAD_SHVM, a release's own, or built from the runtime (runtime/vm/build.py) into build/vm (with
+(* This executable, where it has the VM in itself and that is the one asked for: no other options, and no C library but the one it has *)
+let own_vm ~opts ~libs =
+  if Host_unix.vm_inside () && opts = [] && libs <> Driver.Native.System
+     && List.for_all (fun (l : Driver.Native.t) -> l.name = "hashlib") (Driver.Native.needed ()) then Some Sys.executable_name
+  else None
+
+(* The arguments of the VM [exe] (what [shvm] gives) *)
+let vm_args exe args = if Host_unix.vm_inside () && exe = Sys.executable_name then "--as-vm" :: args else args
+
+(* shvm: SNAKEHEAD_SHVM, the compiler itself (own_vm), a release's own, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
    build/vm-native-zlib). *)
 let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Auto) ?(building = fun () -> ()) ?(loading = false) () =
@@ -149,7 +159,10 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
     let opts = vm_option_args project in
     (* (a release's takes no modules compiled to C++, whose key names the compiler that made both: a program that says native = true in [load] has one built here) *)
     let native = loading && project.load_native = Some true in
-    match if native then None else shvm_of_release root ~opts ~libs with
+    let at_hand = if native then None else match own_vm ~opts ~libs with
+        | Some exe -> Some exe
+        | None -> shvm_of_release root ~opts ~libs in
+    match at_hand with
     | Some exe -> exe
     | None ->
     let out = Filename.concat (built_in root) (match opts with
@@ -434,7 +447,7 @@ let run ?runtime ?pgo ~libs ~(project : Semantic.Project.t) ~out ~args glue =
       shvm_with_host ?runtime ?entry ~loading ~libs ~project ~program ~glue:(absolute host) ~modules (Filename.remove_extension out ^ ".shvm")
     | _ -> shvm ?runtime ~project ~libs ~loading ~building () in
   (* (the host's driver runs the image linked into it: no image argument) *)
-  let args = if project.main <> None then args else out :: args in
+  let args = vm_args exe (if project.main <> None then args else out :: args) in
   match pgo with
   | None -> Driver.Toolchain.run ~program:true exe args
   | Some path -> recording ~path ~out (fun env -> Driver.Toolchain.run ~env ~program:true exe args)
@@ -445,5 +458,7 @@ let repl ~project ?runtime ~device ~dynamic ~program () =
   let device = match device with
     | Some d -> "exec " ^ d
     (* (exec: no shell between, which Ctrl-C would end) *)
-    | None -> (if Sys.win32 then "" else "exec ") ^ Filename.quote_command (shvm ?runtime ~project ~building ()) ("--repl" :: program) in
+    | None ->
+      let exe = shvm ?runtime ~project ~building () in
+      (if Sys.win32 then "" else "exec ") ^ Filename.quote_command exe (vm_args exe ("--repl" :: program)) in
   Repl.run ~project ~device ~dynamic ~program ()

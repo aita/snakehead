@@ -4,12 +4,11 @@
 
     python tools/self_host.py                      # build/self-host/snakehead, by clang
     python tools/self_host.py --cc gcc
-    python tools/self_host.py --kind bundle        # the register VM and its image in one file
     python tools/self_host.py --translate          # the Python alone, in build/self-host/python
     python tools/self_host.py --check              # and Snakehead's check of it
 
 The steps: dune builds the OCaml compiler and the translator; the translator writes the Python (half a minute); the
-OCaml compiler builds that. The last takes 8 GB of memory and, on four processors, most of an hour. Each step's seconds and the
+OCaml compiler builds that, with the register VM in it. The last takes some 11 GB of memory and, on four processors, a quarter of an hour. Each step's seconds and the
 sizes are printed and kept in OUT/times.json. docs/design/self-hosting-front.md says how it stands."""
 from __future__ import annotations
 
@@ -63,15 +62,25 @@ def translate(out: Path) -> None:
     run([OCAML, "stubgen", "snk_os.snkstub"], cwd=out, quiet=True)
 
 
+def with_vm(cc: str, python: Path, out: Path) -> None:
+    """The register VM (shvm) in the executable too, which starts itself as the VM by --as-vm (host/snk_os.cpp): compiled apart, its runtime in
+    a namespace of its own"""
+    kind, _, path = cc.partition("=")
+    cxx = path or os.environ.get("CXX") or {"gcc": "g++"}.get(kind, "clang++")
+    run([sys.executable, ROOT / "runtime" / "vm" / "build.py", "--embed", "--cxx", cxx, "-o", out], quiet=True)
+    library = next(out.glob("*shvm.[al]*"))
+    # (in [host], the file's last table)
+    text = (TOOL / "runtime" / "snakehead.toml").read_text(encoding="utf-8")
+    (python / "snakehead.toml").write_text(f"{text}defines = [\"SNK_OS_WITH_VM\"]\nlibraries = [{json.dumps(library.as_posix())}]\n", encoding="utf-8", newline="\n")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
     p.add_argument("--out", type=Path, default=ROOT / "build" / "self-host")
     p.add_argument("--cc", default="clang", help="clang, gcc, or either with =PATH")
-    kind = p.add_mutually_exclusive_group()
-    kind.add_argument("--vm", action="store_true", help="an image for the register VM, not an executable compiled from C++")
-    kind.add_argument("--standalone", action="store_true", help="the VM and the image in one file")
     p.add_argument("--size", choices=("normal", "small"), default="normal")
     p.add_argument("--lto", action="store_true", help="link-time optimisation (clang): it needs more memory")
+    p.add_argument("--no-vm", action="store_true", help="without the register VM in the executable: run, test and repl build one apart")
     p.add_argument("--translate", action="store_true", help="only the Python")
     p.add_argument("--check", action="store_true", help="the Python, and Snakehead's check of it")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
@@ -95,14 +104,15 @@ def main() -> None:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
     compiled = ["--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", "-j", str(o.jobs)]
-    form = ["--vm"] if o.vm else ["--vm", "--standalone"] if o.standalone else compiled
-    step("build", lambda: run([OCAML, "build", program, *form, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
-    # (the newest that the build wrote: DIR/<toolchain>-<profile>/, DIR/bundle-<system>/, DIR/bytecode/)
-    made = max((f for f in (out / "build").glob("*/snakehead*") if f.suffix in ("", ".exe", ".shbc")), key=lambda f: f.stat().st_mtime)
-    final = out / ("snakehead" if not o.vm else "snakehead.shbc")
+    if not o.no_vm:
+        step("the VM", lambda: with_vm(o.cc, program.parent, out / "vm"))
+    step("build", lambda: run([OCAML, "build", program, *compiled, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
+    # (the newest that the build wrote: DIR/<toolchain>-<profile>/)
+    made = max((f for f in (out / "build").glob("*/snakehead*") if f.suffix in ("", ".exe")), key=lambda f: f.stat().st_mtime)
+    final = out / "snakehead"
     shutil.copy(made, final)
     sizes = {"as built": made.stat().st_size}
-    if not o.vm and not o.standalone and shutil.which("strip"):
+    if shutil.which("strip"):
         run(["strip", final])
     sizes["distributed"] = final.stat().st_size
     (out / "times.json").write_text(json.dumps({"seconds": seconds, "bytes": sizes}, indent=1) + "\n", encoding="utf-8")

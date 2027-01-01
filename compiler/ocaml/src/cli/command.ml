@@ -785,7 +785,7 @@ let test o ~libs ~(project : Semantic.Project.t) ~given file =
     let out = Kinds.image_path ~build_dir t.source in
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
     let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
-    Test_cmd.run ~t ~dir:build_dir ~each:o.each_file ~options:o.tests (shvm, [ out ]) ~note:None
+    Test_cmd.run ~t ~dir:build_dir ~each:o.each_file ~options:o.tests (shvm, Vm_cmd.vm_args shvm [ out ]) ~note:None
   end
 
 (* The commands that compile a program: [cmd] is check, build, run, test, or emit's cpp or hir *)
