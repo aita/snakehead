@@ -504,7 +504,7 @@ change(A())
 
 def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
     """A typed dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
-    a value of another type is a TypeError, at the latest where typed code reads it."""
+    a value of another type is a TypeError, at the latest where typed code reads it (with the hints read, as in a program of typed code too)."""
     src = out / "typed_dict.py"
     for key, value, first, second, one, two in (("int", "int", "1", "2", "3", "4"), ("str", "int", "'a'", "'b'", "3", "-4"), ("str", "float", "'a'", "'b'", "1.5", "2.0"),
                                                 ("str", "bool", "'a'", "'b'", "True", "False"), ("bool", "str", "True", "False", "'x'", "'y'")):
@@ -513,7 +513,7 @@ def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
             text = text.replace(name, given)
         src.write_text(text)
         r = subprocess.run([str(snakehead), "run", str(src), "--build-dir", str(out / "run")],
-                           capture_output=True, text=True, env=env, timeout=300)
+                           capture_output=True, text=True, env={**env, "SNAKEHEAD_PLAIN_HINTS": "0"}, timeout=300)
         want = f"{{{first}: {one}}}\n" * 2 + f"[{{{first}: {one}}}]\n{{{first}: {one}, {second}: {two}}} {two.strip(chr(39))}\nrefused\n"
         if r.stdout != want:
             print(f"FAIL typed dict: a dict[{key}, {value}] in dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
