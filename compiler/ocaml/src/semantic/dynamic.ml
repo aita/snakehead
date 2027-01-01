@@ -240,8 +240,11 @@ let rec assigned_fields ~surely (body : A.stmt list) =
       | A.Match (_, cases) -> if surely then [] else List.concat_map (fun (c : A.match_case) -> block c.mbody) cases
       | _ -> []) body
 
-(* The orders in which the paths through a block may first assign the fields of self *)
-let rec field_orders (body : A.stmt list) =
+(* The orders in which the paths through a block may first assign the fields of self. [above]: and where they call the __init__ of a class above, which
+   assigns that one's, by this name among them *)
+let above_init = "<__init__>"
+let rec field_orders ?(above = false) (body : A.stmt list) =
+  let field_orders = field_orders ~above in
   let add seen x = if List.mem x seen then seen else seen @ [ x ] in
   let distinct xs = List.sort_uniq compare xs in
   let after a b = distinct (List.concat_map (fun x -> List.map (List.fold_left add x) b) a) in
@@ -259,6 +262,7 @@ let rec field_orders (body : A.stmt list) =
           let raised = [] :: List.concat_map (fun (h : A.handler) -> let h = field_orders h.hbody in h @ after body h) hs in
           after (after body (field_orders b) @ raised) (field_orders c)
         | A.Match (_, cases) -> [] :: List.concat_map (fun (c : A.match_case) -> field_orders c.mbody) cases
+        | A.Expr { desc = A.Call ({ desc = A.Attribute (_, "__init__"); _ }, _, _); _ } when above -> [ [ above_init ] ]
         | _ -> [ [] ])) [ [] ] body
 
 (* The classes vars() refuses an object of, as the order in which its attributes were first set is not known: by
@@ -266,6 +270,7 @@ let rec field_orders (body : A.stmt list) =
    attribute, which comes before those of a class below. With each, the attributes it is for: those that an exception holds
    itself are none of vars()'s (Check.dyn_vars). Lifetime: one program (Front.load_program). *)
 let unordered : (string, string list) Hashtbl.t = Hashtbl.create 4
+let asks_vars = ref false   (* (whether the module at hand asks for the dict of an object's attributes) *)
 let not_in_order_now : (string * string list) list ref = ref []   (* those of the module being loaded, the last first (Library_store) *)
 let not_in_order n xs =
   not_in_order_now := (n, xs) :: !not_in_order_now;
@@ -324,6 +329,14 @@ let fields ~cname ~may_lack ~methods annotated (body : A.stmt list) =
       let later = assigned_fields ~surely:true rest in
       let some = List.filter (fun x -> not (List.mem x sure)) (unseen (assigned_fields ~surely:false [ s ])) in
       let again, lacked = List.partition (fun x -> not may_lack || List.mem x later) some in
+      (* (those that one path assigns before the __init__ above runs and another after it: where the module asks for vars(), attributes too, which the
+         object has in the order that it gets them; else a program that asks elsewhere is refused them) *)
+      let moved =
+        let rec before = function x :: rest when x <> above_init -> x :: before rest | _ -> [] in
+        let firsts = List.map before (List.filter (List.mem above_init) (field_orders ~above:true [ s ])) in
+        List.filter (fun x -> List.exists (List.mem x) firsts && not (List.for_all (List.mem x) firsts)) sure in
+      if moved <> [] && not (may_lack && !asks_vars) then not_in_order cname moved;
+      let sure, lacked = if may_lack && !asks_vars then (List.filter (fun x -> not (List.mem x moved)) sure, lacked @ moved) else (sure, lacked) in
       let sure = match List.sort_uniq compare (List.filter_map (fun order ->
           let mine = List.filter (fun x -> List.mem x sure || List.mem x lacked) order in
           if List.for_all (fun x -> List.mem x mine) sure then Some mine else None) (field_orders [ s ])) with
@@ -2806,6 +2819,10 @@ let tell_again ~path:p (stores, named) =
 
 let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =
   path := p;
+  asks_vars := (let found = ref false in
+                List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) -> (match e.desc with
+                    | A.Name "vars" | A.Attribute (_, "__dict__") | A.Constant (A.Str "__dict__") -> found := true | _ -> ()); e) s)) m.body;
+                !found);
   let m = { A.body = decorated_methods m.body } in   (* (first: such a method is an attribute that the class is given) *)
   if not !adapters then note_stores ~std:(Stdmods.in_dir p) m.body;
   let stores = m in
