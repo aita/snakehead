@@ -75,7 +75,7 @@ def with_vm(cc: str, python: Path, out: Path) -> None:
     kind, _, path = cc.partition("=")
     cxx = path or os.environ.get("CXX") or {"gcc": "g++"}.get(kind, "clang++")
     run([sys.executable, ROOT / "runtime" / "vm" / "build.py", "--embed", "--cxx", cxx, "-o", out], quiet=True)
-    library = next(out.glob("*shvm.[al]*"))
+    library = next(f for f in (out / "libshvm.a", out / "shvm.lib") if f.exists())   # (not by a pattern: shvm.lock is there too)
     # (in [host], the file's last table)
     text = (TOOL / "runtime" / "snakehead.toml").read_text(encoding="utf-8")
     (python / "snakehead.toml").write_text(f"{text}defines = [\"SNK_OS_WITH_VM\"]\nlibraries = [{json.dumps(library.as_posix())}]\n", encoding="utf-8", newline="\n")

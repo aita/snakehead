@@ -217,6 +217,27 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(std
    | None -> ());
   code
 
+(* Windows takes no command longer than 32,767 characters, which the objects of a program of hundreds of modules are: the arguments are
+   then in a file, [beside].rsp, which the compilers read for @FILE. clang++ and g++ read a word in quotes with \\ as an escape in it, and
+   cl takes a \\ as it is *)
+let in_a_file ~beside prog args =
+  let length = List.fold_left (fun n a -> n + String.length a + 3) (String.length prog) args in
+  if not Sys.win32 || length < 30000 then args
+  else begin
+    let msvc = String.lowercase_ascii (Filename.basename prog) = "cl.exe" in
+    let quoted a =
+      let b = Buffer.create (String.length a + 2) in
+      Buffer.add_char b '"';
+      String.iter (fun c -> if c = '"' || (c = '\\' && not msvc) then Buffer.add_char b '\\'; Buffer.add_char b c) a;
+      Buffer.add_char b '"';
+      Buffer.contents b in
+    let file = beside ^ ".rsp" in
+    let oc = open_out_bin file in
+    output_string oc (String.concat "\n" (List.map quoted args) ^ "\n");
+    close_out oc;
+    [ "@" ^ file ]
+  end
+
 let run_exn ?env ?quiet prog args =
   let code = run ?env ?quiet prog args in
   if code <> 0 then failwith (Printf.sprintf "%s failed (exit status %d)" (Filename.basename prog) code)
@@ -960,7 +981,7 @@ let write_manifest exe =
 let link ?cache ?output t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
   let prog, env, loud, args = link_command ~note:true ?cache ?output ~as_needed t ~libraries ~undefined objs exe in
-  run_exn ?env ~quiet:(not loud) prog args
+  run_exn ?env ~quiet:(not loud) prog (in_a_file ~beside:exe prog args)
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
    whole command line (every flag, the libraries as named, the symbols pulled) and the identity
