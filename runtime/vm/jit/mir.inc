@@ -40,6 +40,9 @@ bool never_marks = false;
 #endif
 #if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 #define SNAKEHEAD_MIR_MAKES 1
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+#error "MIR's JIT stores references without telling a collector by generations (gc.hpp, changed)"
+#endif
 #else
 #define SNAKEHEAD_MIR_MAKES 0
 #endif
@@ -779,7 +782,7 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         if (e == nullptr)
             e = &own;
         Word pair[2] = {x[0], x[1]};
-        known = dyn_attr_fast(op, pair, const_name(im, w >> 8), e, &v, nullptr, false);   // (a property: the baseline's)
+        known = dyn_attr_fast(op, pair, const_name(im, w >> 8), e, &v);
         const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
         // (its place, and what it holds: 0 an Any's word, 1 an int, 2 a bool, 3 a float)
         if (known && !raised() && e->c == c && e->i >= 0 && c->set_slot < 0 && (cls >> 48) == 0 && c->image != nullptr
@@ -941,72 +944,6 @@ extern "C" [[gnu::naked]] void mir_shade()
         movups %xmm13, 208(%rsp)
         movq %rax, %rdi
         call mir_shade_word
-        movups (%rsp), %xmm0
-        movups 16(%rsp), %xmm1
-        movups 32(%rsp), %xmm2
-        movups 48(%rsp), %xmm3
-        movups 64(%rsp), %xmm4
-        movups 80(%rsp), %xmm5
-        movups 96(%rsp), %xmm6
-        movups 112(%rsp), %xmm7
-        movups 128(%rsp), %xmm8
-        movups 144(%rsp), %xmm9
-        movups 160(%rsp), %xmm10
-        movups 176(%rsp), %xmm11
-        movups 192(%rsp), %xmm12
-        movups 208(%rsp), %xmm13
-        leaq -64(%rbp), %rsp
-        popq %r11
-        popq %r10
-        popq %r9
-        popq %r8
-        popq %rdi
-        popq %rsi
-        popq %rdx
-        popq %rcx
-        popq %rbp
-        ret
-    )");
-}
-// A cell that the code took itself while the collector sweeps (unit.py, cell), in rax; every register stays as it was
-extern "C" [[gnu::used]] void mir_taken_cell([[maybe_unused]] char* p)
-{
-#if SNAKEHEAD_MIR_MAKES
-    auto* const page = snakehead::gc::detail::page_of(p);
-    snakehead::gc::detail::taken_while_sweeping(snakehead::gc::current_heap(), page, snakehead::gc::detail::cell_index(page, static_cast<std::size_t>(p - reinterpret_cast<char*>(page)) - snakehead::gc::detail::page_header));
-#endif
-}
-extern "C" [[gnu::naked]] void mir_taken()
-{
-    __asm__(R"(
-        pushq %rbp
-        movq %rsp, %rbp
-        pushq %rcx
-        pushq %rdx
-        pushq %rsi
-        pushq %rdi
-        pushq %r8
-        pushq %r9
-        pushq %r10
-        pushq %r11
-        subq $264, %rsp
-        andq $-16, %rsp
-        movups %xmm0, (%rsp)
-        movups %xmm1, 16(%rsp)
-        movups %xmm2, 32(%rsp)
-        movups %xmm3, 48(%rsp)
-        movups %xmm4, 64(%rsp)
-        movups %xmm5, 80(%rsp)
-        movups %xmm6, 96(%rsp)
-        movups %xmm7, 112(%rsp)
-        movups %xmm8, 128(%rsp)
-        movups %xmm9, 144(%rsp)
-        movups %xmm10, 160(%rsp)
-        movups %xmm11, 176(%rsp)
-        movups %xmm12, 192(%rsp)
-        movups %xmm13, 208(%rsp)
-        movq %rax, %rdi
-        call mir_taken_cell
         movups (%rsp), %xmm0
         movups 16(%rsp), %xmm1
         movups 32(%rsp), %xmm2
@@ -1437,11 +1374,7 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
             const auto what = static_cast<int>(w & 0xff), in = static_cast<int>(DOp::IAdd);
             v = dyn_binary(static_cast<DOp>(what >= in ? what - in : what), two[0], two[1], what >= in, 1);
         } else {
-            const auto op = static_cast<DOp>(w & 0xff);
-            Word* const x = pair ? two : R + opB(ins);
-            const VClass* const c = op == DOp::GetAttr || op == DOp::SetAttr ? script_class(x[0]) : nullptr;   // (a property's function: h_attr)
-            if (c == nullptr || !dyn_attr_fast(op, x, const_name(im, w >> 8), (ins & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c), &v))
-                v = dyn_exec(op, const_name(im, w >> 8), x, pair ? 2 : opC(ins));
+            v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), pair ? two : R + opB(ins), pair ? 2 : opC(ins));
         }
         nframes--;
         }
@@ -1526,14 +1459,12 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 #if SNAKEHEAD_MIR_MAKES
     namespace gd = snakehead::gc::detail;
     using List = ListObject<Word>;
-    static_assert(snakehead::gc::page_size == 0x10000 && gd::page_header == 0x630 && offsetof(gd::PageHeader, alloc) == 0x28 && snakehead::gc::alignment == 16);
-    static_assert(sizeof(gd::SizeClass) == 24 && offsetof(gd::SizeClass, limit) == 8 && offsetof(gd::SizeClass, free) == 16);
-    static_assert(offsetof(gd::State, sweeping) == offsetof(gd::State, marking) + 1 && offsetof(gd::State, marking) % 8 == 0);
+    static_assert(sizeof(gd::SizeClass) == 24 && offsetof(gd::SizeClass, cursor) == 0 && offsetof(gd::SizeClass, limit) == 8);
+    static_assert(snakehead::gc::alignment == 8 && snakehead::gc::class_of(24) == 24 / 8 - 1);   // (unit.py, class_of)
     static_assert(sizeof(List) == 40 && snakehead::detail::buffer_header == 16 && align8(sizeof(VObj)) == 16);
-    // (the code takes cells of whole pairs of words, though there are smaller ones, in steps of cell_step: as jit.inc's in_cell)
-    const auto cells_of = [](std::size_t pairs) -> const void* { return &snakehead::gc::current_heap().state.classes[snakehead::gc::small_class(16 * pairs)]; };
+    gd::SizeClass* const classes = snakehead::gc::current_heap().state.classes;
 #endif
-    static const std::uint64_t none[3] = {};   // (no cell is free: the VM makes it)
+    static const std::uint64_t none[3] = {};   // (a run at its end: the VM makes it)
     switch (what) {
     case 0: return &im->classrefs[n].vc->gctype;
     case 2: return list_type_of(static_cast<int>(n));
@@ -1566,7 +1497,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 #if SNAKEHEAD_MIR_MAKES
     {
         if (what == 4)
-            return cells_of(n + 1);
+            return &classes[n];
         if (what == 11) {   // (the class of objects is made ready with the first)
             static_assert(offsetof(DynIter, count) == 16 && offsetof(DynIter, mode) == 52);
             if (sizeof(DynIter) != 64)   // (for a program that holds the VM it has one word more)
@@ -1574,12 +1505,12 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
             for (const DynIterKind kind : {DI_SEQ, DI_RANGE})
                 if (const DynIterName c = dyniter_name(kind); dyniter_classes[c.at].gctype.trace == nullptr)
                     (void)new_dyniter_of(dyniter_classes[c.at], c.name, wp(nullptr), kind, 0);
-            return cells_of(64 / 16);
+            return &classes[snakehead::gc::class_of(64)];
         }
         const VClass* const c = im->classrefs[n & 0xFFFFF].vc;
         const std::size_t fields = n >> 20;
         if (c != nullptr && !c->exception && c->field_offset == 16 && c->fields.size() == fields && !c->gctype.rescan && c->gctype.finalize == nullptr)
-            return cells_of((16 + 8 * fields + 15) / 16);
+            return &classes[snakehead::gc::class_of(16 + 8 * fields)];
     }
 #endif
     return none;
@@ -1770,10 +1701,10 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
                                                 &dyniter_classes[0].gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &handling_here,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
-                                                reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken), reinterpret_cast<const void*>(&mir_splice),
+                                                reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_splice),
                                                 reinterpret_cast<const void*>(&mir_tuple_of), reinterpret_cast<const void*>(&mir_new_set), &set_class.gctype, reinterpret_cast<const void*>(&mir_square), reinterpret_cast<const void*>(&mir_walk),
                                                 reinterpret_cast<const void*>(&mir_append), reinterpret_cast<const void*>(&mir_share), &VDictA::gc_type, dict_a_strs(), reinterpret_cast<const void*>(&mir_set_add)};
-            if (which == 90)   // (unit.py, THROWN)
+            if (which == 89)   // (unit.py, THROWN)
                 return &loop->thrown;
             return quick[which - 60];
         }
@@ -1955,7 +1886,7 @@ extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f)
     switch (static_cast<Op>(ins & 0xff)) {
     case NEW: R[a] = wp(new_object(im->classrefs[opBx(ins)].vc)); return 0;
     case NEWLIST: {
-        // (as the code makes one, not with its items in its own cell: the allocation finds free cells of these sizes for the code's next)
+        // (as the code makes one, not with its items in its own cell: the allocation finds runs of cells of these sizes for the code's next)
         const std::uint32_t kind = ip[1], n = opC(ins);
         if (SNAKEHEAD_MIR_MAKES && (kind <= 2 || kind == 4) && !mir_marks()) {
             WordList* const xs = mir_new_list(list_type_of(static_cast<int>(kind)), n);
