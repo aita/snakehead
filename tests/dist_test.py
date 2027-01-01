@@ -186,9 +186,10 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
         home, snakehead = placed.home, placed.exe
         before = tree(home)
 
-        for f in ("README.md", *(() if placed.form == "deb" else ("LICENSE", "THIRD-PARTY-NOTICES.txt")), "snakehead-release.txt", f"bin/snakehead{EXE}", f"bin/shvm{EXE}", "lib/standard.shbc", "lib/library-cpp/typed/made", "runtime/LICENSE-CPYTHON", "runtime/LICENSE-UNICODE",
+        for f in ("README.md", *(() if placed.form == "deb" else ("LICENSE", "THIRD-PARTY-NOTICES.txt")), "snakehead-release.txt", f"bin/snakehead{EXE}", "lib/standard.shbc", "lib/library-cpp/typed/made", "runtime/LICENSE-CPYTHON", "runtime/LICENSE-UNICODE",
                   "runtime/THIRD-PARTY-NOTICES.txt", "runtime/modules/snakehead.cppm", "runtime/vm/build.py", "stdlib/LICENSE-CPYTHON", "stdlib/heapq.py", "cpython-compat/snakehead/types.py"):
             expect(f in before, f"it has {f}")
+        expect(f"lib/shvm{EXE}" in before and f"bin/shvm{EXE}" not in before, "the compiler has the VM in itself: shvm is there for the bundles alone")
         expect(not [f for f in before if re.match(r"runtime/(tests|bench)/|.*__pycache__", f)], "it has no tests")
         readme = (home / "README.md").read_text(encoding="utf-8")
         expect(re.search(r"\{\w*\}", readme) is None, "README.md is filled in")

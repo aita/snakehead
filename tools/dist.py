@@ -52,13 +52,15 @@ class Front:
     exe: str
     notices: tuple[str, ...]               # in tools/release: of what is linked into it
     notices_windows: tuple[str, ...] = ()  # and there also
+    has_vm: bool = False                   # it runs programs by itself: shvm is then for the bundles alone, in lib/ and not in bin/
+    library_checked: bool = False          # it can keep what it made of the standard modules (snakehead library-units)
 
 
 FRONTS = {
     # translated from the OCaml and compiled by Snakehead to C++ (docs/design/self-hosting-front.md)
-    "self-host": Front((("python", "tools/self_host.py"),), f"build/self-host/snakehead{EXE}", ("NOTICES-SELF-HOST.txt",)),
+    "self-host": Front((("python", "tools/self_host.py"),), f"build/self-host/snakehead{EXE}", ("NOTICES-SELF-HOST.txt",), has_vm=True),
     "ocaml": Front((("dune", "build", "compiler/ocaml/src/cli/main.exe"),), "_build/default/compiler/ocaml/src/cli/main.exe",
-                   ("NOTICES-OCAML.txt",), ("NOTICES-OCAML-WINDOWS.txt",)),
+                   ("NOTICES-OCAML.txt",), ("NOTICES-OCAML-WINDOWS.txt",), library_checked=True),
 }
 RELEASED = ("self-host",)   # those that a release has: its files are of each
 
@@ -148,13 +150,13 @@ def standard_image(compiler: Path, out: Path) -> bytes:
     return data
 
 
-def library(compiler: Path, out: Path) -> Files:
+def library(front: Front, compiler: Path, out: Path) -> Files:
     """What the compiler made of the standard modules (library-checked) and their C++ for development builds (library-cpp), which each user's first
     checks and builds would make: some minutes on one processor."""
     print("dist.py: compiling the standard library", file=sys.stderr, flush=True)
     files: Files = {}
     with tempfile.TemporaryDirectory(dir=out) as tmp:
-        for name, command in (("library-checked", "library-units"), ("library-cpp", "prebuild")):
+        for name, command in ((("library-checked", "library-units"),) if front.library_checked else ()) + (("library-cpp", "prebuild"),):
             place = Path(tmp, name)
             out_of(str(compiler.resolve()), command, "-o", str(place))
             files |= {f"lib/{p.relative_to(tmp).as_posix()}": (p.read_bytes(), False) for p in sorted(place.rglob("*")) if p.is_file() and p.name != "used"}
@@ -220,7 +222,7 @@ def deb(out: Path, tree: Files, version: str, cpu: str, name: str, when: int) ->
     arch = {"x86_64": "amd64", "arm64": "arm64"}[cpu]
     files = {**{f"{HOME}/{p}": f for p, f in tree.items() if p not in ("LICENSE", "THIRD-PARTY-NOTICES.txt")},
              f"usr/share/doc/{name}/copyright": (b"Snakehead: https://github.com/aita/snakehead\n\n" + tree["LICENSE"][0] + b"\n" + tree["THIRD-PARTY-NOTICES.txt"][0], False)}
-    links = {"usr/bin/snakehead": "../lib/snakehead/bin/snakehead", "usr/bin/shvm": "../lib/snakehead/bin/shvm"}
+    links = {"usr/bin/snakehead": "../lib/snakehead/bin/snakehead", "usr/bin/shvm": "../lib/snakehead/" + next(p for p in ("lib/shvm", "bin/shvm") if p in tree)}
     debian = version.replace("-", "~")     # (0.5.0-dev is before 0.5.0)
     # (Recommends: apt installs them unless told not to. The VM runs without; `build` and what is compiled to C++ need them)
     control = f"""Package: {name}
@@ -359,18 +361,19 @@ def sums(directory: Path) -> int:
 def tree_of(front: Front, compiler: Path, shvm: Path, image: bytes, made: Files, target: str, about: dict[str, str]) -> Files:
     """What the archive has in its directory, but for README.md."""
     executables: Files = {}
-    for name, exe in (("snakehead", compiler), ("shvm", shvm)):
+    place = "lib" if front.has_vm else "bin"
+    for name, exe in (("bin/snakehead", compiler), (f"{place}/shvm", shvm)):
         data = exe.read_bytes()
         if target.startswith("linux"):
             with tempfile.TemporaryDirectory() as tmp:
-                copy = Path(tmp, name)
+                copy = Path(tmp, Path(name).name)
                 shutil.copyfile(exe, copy)
                 copy.chmod(0o755)
                 out_of("strip", str(copy))   # (without its symbols: a third of the size)
                 asks, data = glibc_of(copy), copy.read_bytes()
             if asks > GLIBC:
                 fail(f"{exe} asks for glibc {asks[0]}.{asks[1]}: README.md says {GLIBC[0]}.{GLIBC[1]} (build on the older system, or change GLIBC)")
-        executables[f"bin/{name}{EXE}"] = (data, True)
+        executables[f"{name}{EXE}"] = (data, True)
     # (snakehead-release.txt: the mark by which the compiler knows that it is a release, place_of_compiler.ml)
     texts = {"LICENSE": (ROOT / "LICENSE").read_text(encoding="utf-8"), "THIRD-PARTY-NOTICES.txt": notices(front, target.startswith("windows")),
              "snakehead-release.txt": "".join(f"{k} {v}\n" for k, v in about.items())}
@@ -440,10 +443,10 @@ def main() -> int:
     for front in fronts:
         name = "snakehead" if front in RELEASED else f"snakehead-{front}"   # (another is made by hand, beside a release's)
         full = f"{name}-{version}-{target}"
-        tree = tree_of(FRONTS[front], compilers[front], shvm, image, library(compilers[front], out), target,
+        tree = tree_of(FRONTS[front], compilers[front], shvm, image, library(FRONTS[front], compilers[front], out), target,
                        {"version": version, "system": target, "commit": commit, "front": front})
         if os_name == "macos":
-            tree = signed(tree, ["bin/snakehead", "bin/shvm"])
+            tree = signed(tree, [p for p, (_, runs) in tree.items() if runs])
         for form in formats:
             files = {**tree, "README.md": readme(target, full, version, form)}
             if form == "archive":
