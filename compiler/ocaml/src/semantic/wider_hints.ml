@@ -22,6 +22,8 @@ let off = Sys.getenv_opt "SNAKEHEAD_WIDER_HINTS" = Some "0"
 type level = All | Known | Off
 let level = ref All
 let added = ref 0
+(* [f ()] with what nothing is known of taken to be no None *)
+let seen_alone f () = let was = !level in if was = All then level := Known; Fun.protect ~finally:(fun () -> level := was) f
 let written = ref false   (* whether a None is written where a hint says another type: the other defaults of the kind are looked for at once *)
 let note_written () = if not (!written || off || !level = Off) then (written := true; asked := true)
 let told = ref false   (* whether the program passed, and what is warned of is being told *)
