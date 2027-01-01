@@ -94,6 +94,7 @@ PARTIAL_INTO_BOUND = "an empty list first passed to a generic function with a bo
 PLACEHOLDER_USE = "a use the inference run cannot type yet: a value whose type is still a placeholder (an unannotated parameter or result) at that point"
 LATE_FIELD_IN_OVERRIDE = "a late field an override assigns, called from a base's __init__ that a class above skips (item 6): with every hint stripped, the override is checked before its class's __init__ declares the field (each unit recovers alone)"
 SKIPPED_INIT_ORDER = "a base whose __init__ a subclass skips or calls late (item 6): with the base __init__'s hints stripped, its fields are not declared when the subclass's __init__ is checked"
+NUMBER_FOR_COMPLEX = "an int, a float or a bool where the hint says complex: inference writes what the calls give, or the default alone"
 INT_FOR_FLOAT = "an int where the hint says float (numeric promotion: a default, argument or return of an int): inference writes int, or cannot join it with a float"
 ALIAS_OF_NAMED_TYPE = "a hint written as an alias of a type named by one word (Score: TypeAlias = int, Target = Ship): inference writes the word, so that the alias does not rename every hint of that type"
 ALIAS_UNREACHED = "a hint written as an alias the stripped program no longer uses (MaybeShip, Path): only the aliases the program reaches are declared, so inference writes the type, or another alias of it"
@@ -154,7 +155,6 @@ WIDER_TUPLES = "the callers give tuples of narrower items than the tuple written
 INNER_NAME = "a class defined inside a class, written by its bare name in the body around it: inference writes A.B, the same class"
 NOT_IMPORTED = "a type that the calls give and the module does not import by its name (`srv` of a function of socket.create_server()): inference cannot write it"
 KNOWN_GAPS: dict[str, str] = {
-    "tests/cases/any_callable_args.py::maybe": ANY_LOOKED_FOR,
     "tests/cases/barrier_moves.py::Node.__init__:self.next": PARTIAL_TYPES,
     "tests/cases/barrier_moves.py::Node.__init__:self.any": PARTIAL_TYPES,
     "tests/cases/barrier_moves.py::move_items:row": PARTIAL_TYPES,
@@ -299,8 +299,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/gc_freeze_protocol.py::Bag.size": PROTOCOL_CONFORMANCE,
     "tests/cases/gc_freeze_protocol.py::Rope.size": PROTOCOL_CONFORMANCE,
     "tests/cases/dynamic_declined_by_name.py::T.__eq__": DYNAMIC_MODULE,
-    "tests/cases/dynamic_declined_by_name.py::T.__lt__": DYNAMIC_MODULE,
-    "tests/cases/dynamic_declined_by_name.py::M.__le__": DYNAMIC_MODULE,
     "tests/cases/gc_long_lists.py::total": RESULT_INSIDE_EXPRESSION,
     "tests/cases/generator_closed_at_collect.py::C.__exit__": WITH_UNHINTED,
     "tests/cases/generator_closed_at_collect.py::deep": RESULT_INSIDE_EXPRESSION,
@@ -354,8 +352,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/abstract_class_methods.py::A.p": BY_DESIGN_ABSTRACT,
     "tests/cases/abstract_class_methods.py::A.s": BY_DESIGN_ABSTRACT,
     "tests/cases/dynamic_declined_by_name.py::T.__eq__": BY_DESIGN_DYNAMIC,
-    "tests/cases/dynamic_declined_by_name.py::T.__lt__": BY_DESIGN_DYNAMIC,
-    "tests/cases/dynamic_declined_by_name.py::M.__le__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__eq__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Named.__hash__": BY_DESIGN_DYNAMIC,
     "tests/cases/dyn_eq_object.py::Louder.__eq__": BY_DESIGN_DYNAMIC,
@@ -699,6 +695,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exception_late_parts.py::show": BASE_CLASS_PARAMETER,
     "tests/cases/exception_late_parts.py::text_first": BASE_CLASS_PARAMETER,
     "tests/cases/exception_late_parts.py::again": BASE_CLASS_PARAMETER,
+    "tests/cases/complex_of_real.py::turned": NUMBER_FOR_COMPLEX,
+    "tests/cases/complex_of_real.py::size": NUMBER_FOR_COMPLEX,
+    "tests/cases/complex_of_real.py::half": NUMBER_FOR_COMPLEX,
+    "tests/cases/complex_of_real.py::maybe": NUMBER_FOR_COMPLEX,
     "tests/cases/std_re_types.py::shout": BY_DESIGN_ANY,
     "tests/cases/std_re_types.py::parse": BY_DESIGN_ANY,
     "tests/cases/std_re_types.py::number": FUNCTION_VALUE_ONLY,

@@ -975,7 +975,7 @@ Going h_oper(Word* R, const std::uint32_t* ip)
             }
         }
     } else if ((op == DOp::Pow || op == DOp::IPow) && (anyw::is_float(a) || anyw::is_float(b)) && (anyw::is_float(a) || anyw::is_int48(a))
-               && (anyw::is_float(b) || anyw::is_int48(b))) {
+               && (anyw::is_float(b) || anyw::is_int48(b)) && (as_float(a) >= 0.0 || std::floor(as_float(b)) == as_float(b))) {   // (else a complex)
         const double r = fpow(as_float(a), as_float(b));
         if (raised())
             return raises(fr, ip);

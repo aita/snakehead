@@ -56,6 +56,14 @@ let callables = ref false
 (* ... and a Callable of typed code's an Any (function_text, below) *)
 let function_box : (ty -> string -> string option) ref = ref (fun _ _ -> None)
 
+(* Whether a value of the type may be a typed list, or a tuple with one in it *)
+let rec typed_list_in (t : ty) = match t with
+  | TList TAny -> false
+  | TList _ -> true
+  | TTuple ts | TUnion ts -> List.exists typed_list_in ts
+  | TOptional t | TMaybe t | TTupleOf t -> typed_list_in t
+  | _ -> false
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -64,7 +72,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   (* a Protocol's value is a wrapper of the object here (Protocol_cpp), which dynamic code does not know *)
   | TClass k | TOptional (TClass k) when is_protocol k || is_typeddict k -> None
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
-  | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
+  | TTuple ts when List.for_all (fun t -> not (typed_list_in t) && box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* ... with a typed list in it: that one by reference *)
   | TTuple ts when List.for_all (fun t -> box_text t "" <> None) ts -> Some ("snakehead::dyn::boxed(" ^ c ^ ")")

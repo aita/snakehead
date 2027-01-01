@@ -1,0 +1,8 @@
+Ref.__init__: noraise; noalloc
+Name.__init__: noraise; noalloc
+State.__init__: noraise; may allocate: line 31 allocates a list
+same: noraise; noalloc
+result_of: noraise; may allocate: line 45 allocates a Name object (it escapes: passed to Some(), which keeps it at line 46)
+main: noraise; may allocate: line 53 allocates a Ref object (it escapes: passed to State(), which keeps it at line 53)
+$init: noraise; may allocate: line 60 calls main, which allocates a Ref object (it escapes: passed to State(), which keeps it at line 53) (line 53)
+$start: noraise; may allocate: line 60 calls $init, which calls main, which allocates a Ref object (it escapes: passed to State(), which keeps it at line 53) (line 53)
