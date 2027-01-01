@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from cpp.cpp import File
+from cpp.cpp import Decl, DNamespace, File
 from cpp.cycle_unit import CycleMember, forwarding_header, forwarding_module, line_namespaces, merge
 from cpp.emit import FuncRecord, LambdaRecord, Printed, Record, StmtRecord, print_file, record_line
-from cpp.spelling import give, mentions, names_of
+from cpp.spelling import forget_source_unions, give, in_force, mentions, name_unions, names_of
 from cpp.split import entry_point, hide_closures, split, split_module
 from cpp.tree_json import Cycle, Module, Program
 
@@ -155,8 +155,13 @@ class Generator:
             return Unit(None, print_file(source, True), two.header)
         if u is None:
             two = hide_closures(split(m.tree, self.p.split_members, m.name + ".hpp", [i + ".hpp" for i in m.imports], m.closure))
+            unions = name_unions(two)
             two = give(self.all_names, self.spelled[m.name], two)
-            return Unit(print_file(with_cstdint(two.header)), print_file(two.source), None)
+            source_text = print_file(having(m.namespace, unions.source, two.source))
+            forget_source_unions()
+            header_text = print_file(having(m.namespace, unions.header, with_cstdint(two.header)))
+            in_force.unions.clear()
+            return Unit(header_text, source_text, None)
         c = self.cycles[u]
         imports = [i + ".hpp" for i in m.imports if i not in c.members]
         two = give(self.all_names, self.spelled[m.name], split(m.tree, True, u + ".hpp", imports, c.closure))
@@ -227,6 +232,13 @@ class Generator:
                 sections.append(source_map(p, m, c.unit + interface_end, thunks, own))
         out.append(OutFile(p.name + ".snkmap", "".join(sections)))
         return out
+
+
+def having(namespace: str, ds: list[Decl], f: File) -> File:
+    if not ds:
+        return f
+    first: list[Decl] = [DNamespace(namespace, False, ds)]
+    return replace(f, decls=first + f.decls)
 
 
 def with_cstdint(f: File) -> File:

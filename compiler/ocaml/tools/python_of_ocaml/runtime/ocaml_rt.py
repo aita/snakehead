@@ -2135,6 +2135,11 @@ def _hash_any(x, depth: int, seen: set[int]) -> int:
         seen.discard(i)
 
 
+def float_key(x: float) -> bytes:
+    """A float in a key: -0.0 is 0.0 there, and nan itself, as compare has them"""
+    return repr(x + 0.0).encode() + b","
+
+
 def any_key(x: Any) -> bytes:
     """What says whether two keys of a type known only at run time (a generic function's) are the same. The text that the
     translator writes for a type it knows, but for a class's, which has its name"""
@@ -2145,7 +2150,7 @@ def any_key(x: Any) -> bytes:
     if isinstance(x, int):
         return string_of_int(x) + b","
     if isinstance(x, float):
-        return repr(x).encode() + b","
+        return float_key(x)
     if isinstance(x, bytes):
         return string_of_int(len(x)) + b":" + x
     if isinstance(x, bytearray):

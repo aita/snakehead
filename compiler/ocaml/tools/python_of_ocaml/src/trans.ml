@@ -796,7 +796,7 @@ let functor_type t = match desc t with
 
 let rec key_text loc t v : string =
   match class_of t with
-  | Number when fst (head t) = "float" -> unsupported loc "a float in a key"
+  | Number when fst (head t) = "float" -> strf "%s(%s)" (rt "float_key") v
   | Number -> strf "%s(%s) + b\",\"" (rt "string_of_int") v
   | Bytes -> strf "%s(len(%s)) + b\":\" + %s" (rt "string_of_int") v v
   | Bool -> strf "(b\"1\" if %s else b\"0\")" v
