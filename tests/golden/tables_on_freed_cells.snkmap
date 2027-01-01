@@ -5,51 +5,41 @@ file gc.impl.cpp ../../stdlib/gc.py
 45 57 def collect(generation: int = 2) -> None:
 49 59 if generation < 0 or generation > 2:
 51 60 raise ValueError("invalid generation")
-54 61 _collect()
+53 61 _collect()
 file tables_on_freed_cells.cppm tables_on_freed_cells.py
 file tables_on_freed_cells.impl.cpp tables_on_freed_cells.py
 29 7 def fill(n: int) -> int:
 33 8 total = 0
-37 9 for i in range(n):
-48 10 junk = [7 + i + k for k in range(4 + i % 60)]
-57 11 total += len(junk)
-64 10 junk = [7 + i + k for k in range(4 + i % 60)]
-73 11 total += len(junk)
-77 12 return total
-f 30 78 7 fill
-81 15 def tables(n: int) -> tuple[int, int, int]:
-85 16 found = 0
-86 17 held = 0
-87 18 looked = 0
-98 19 for i in range(n):
-117 20 some = {i, i + 1, i + 2}
-119 21 names = {str(i), "x"}
-121 22 by: dict[int, str] = {i: "a", i + 5: "b"}
-123 23 more = set(range(i % 40))
-140 24 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
-144 25 held += len(some) + len(names) + len(by) + len(more)
-148 26 for held_one in (more, some, set(by)):
-154 27 looked += sum([k for k in sorted(held_one)])
-170 20 some = {i, i + 1, i + 2}
-171 21 names = {str(i), "x"}
-172 22 by: dict[int, str] = {i: "a", i + 5: "b"}
-174 23 more = set(range(i % 40))
-198 24 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
-202 25 held += len(some) + len(names) + len(by) + len(more)
-206 26 for held_one in (more, some, set(by)):
-212 27 looked += sum([k for k in sorted(held_one)])
-226 28 return found, held, looked
-f 82 227 15 tables
-230 31 def zeros(n: int) -> int:
-235 32 return sum(sum([b for b in bytearray(k)]) for k in range(n))
-f 231 274 31 zeros
-277 35 def main() -> None:
-281 36 for _ in range(3):
-285 37 print(fill(3000))
-287 38 gc.collect()
-289 39 print(tables(300), zeros(300))
-f 278 295 35 main
-298 4 import gc
-302 42 main()
-f 299 303 1 <module>
-307 4 import gc
+34 9 for i in range(n):
+37 10 junk = [7 + i + k for k in range(4 + i % 60)]
+45 11 total += len(junk)
+48 12 return total
+f 30 49 7 fill
+52 15 def tables(n: int) -> tuple[int, int, int]:
+56 16 found = 0
+57 17 held = 0
+58 18 looked = 0
+63 19 for i in range(n):
+66 20 some = {i, i + 1, i + 2}
+67 21 names = {str(i), "x"}
+68 22 by: dict[int, str] = {i: "a", i + 5: "b"}
+70 23 more = set(range(i % 40))
+78 24 found += (i + 1 in some) + ("x" in names) + (i + 5 in by) + (i + 9 in some) + (i + 9 in by)
+81 25 held += len(some) + len(names) + len(by) + len(more)
+85 26 for held_one in (more, some, set(by)):
+91 27 looked += sum([k for k in sorted(held_one)])
+103 28 return found, held, looked
+f 53 104 15 tables
+107 31 def zeros(n: int) -> int:
+112 32 return sum(sum([b for b in bytearray(k)]) for k in range(n))
+f 108 126 31 zeros
+129 35 def main() -> None:
+133 36 for _ in range(3):
+137 37 print(fill(3000))
+139 38 gc.collect()
+141 39 print(tables(300), zeros(300))
+f 130 147 35 main
+150 4 import gc
+154 42 main()
+f 151 155 1 <module>
+159 4 import gc

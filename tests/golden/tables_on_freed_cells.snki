@@ -7,4 +7,4 @@ def zeros(n: int) -> int: may raise OverflowError, ValueError, MemoryError, Keyb
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, Exception, OverflowError, MemoryError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, Exception, OverflowError, MemoryError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, Exception, OverflowError, MemoryError; may allocate
-cpp-interface 7732e6c9679a1d274ebddc7d53afb840
+cpp-interface 0005da82af7e40a8e833654322873058

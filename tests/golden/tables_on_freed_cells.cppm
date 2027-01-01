@@ -9,6 +9,7 @@
 //         all the same.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -26,13 +27,13 @@ using py::Int;
 export namespace snk::tables_on_freed_cells {
 
 // L7: def fill(n: int) -> int:
-Int fill(Int n);
+std::int64_t fill(std::int64_t n);
 
 // L15: def tables(n: int) -> tuple[int, int, int]:
-std::tuple<Int, Int, Int> tables(Int n);
+std::tuple<Int, Int, Int> tables(std::int64_t n);
 
 // L31: def zeros(n: int) -> int:
-Int zeros(Int n);
+Int zeros(std::int64_t n);
 
 // L35: def main() -> None:
 void main();
