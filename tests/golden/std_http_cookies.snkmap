@@ -1,10 +1,28 @@
 snakehead-sourcemap 1
 file http.cppm ../../stdlib/http/__init__.py
 file http.impl.cpp ../../stdlib/http/__init__.py
-35 19 _PHRASES: dict[int, str] = {
-105 84 _DESCRIPTIONS: dict[int, str] = {
-176 149 _METHODS: dict[str, str] = {
-194 19 _PHRASES: dict[int, str] = {
+37 233 def phrase(self) -> str:
+42 234 return _PHRASES[self.value]
+48 237 def description(self) -> str:
+53 238 return _DESCRIPTIONS[self.value]
+59 241 def is_informational(self) -> bool:
+62 242 return 100 <= self.value <= 199
+67 245 def is_success(self) -> bool:
+70 246 return 200 <= self.value <= 299
+75 249 def is_redirection(self) -> bool:
+78 250 return 300 <= self.value <= 399
+83 253 def is_client_error(self) -> bool:
+86 254 return 400 <= self.value <= 499
+91 257 def is_server_error(self) -> bool:
+94 258 return 500 <= self.value <= 599
+99 278 def description(self) -> str:
+104 279 return _METHODS[self.value]
+110 274 def __repr__(self) -> str:
+112 275 return "<HTTPMethod." + self.name + ">"
+116 19 _PHRASES: dict[int, str] = {
+186 84 _DESCRIPTIONS: dict[int, str] = {
+257 149 _METHODS: dict[str, str] = {
+275 19 _PHRASES: dict[int, str] = {
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
@@ -4945,126 +4963,128 @@ g 4541
 g 4545
 4546 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file _dyn_enums_http.cppm <http.py> (its Enums in dynamic code)
-30 162 
-60 261 
+31 162 
+61 261 
 file _dyn_enums_http.impl.cpp <http.py> (its Enums in dynamic code)
 25 233 
-128 162 
-f 26 132 233 phrase
-135 237 
-238 162 
-f 136 242 237 description
-245 241 
-349 162 
-f 246 353 241 is_informational
-356 245 
-459 162 
-f 357 463 245 is_success
-466 249 
-570 162 
-f 467 574 249 is_redirection
-577 253 
-681 162 
-f 578 685 253 is_client_error
-688 257 
-792 162 
-f 689 796 257 is_server_error
-799 274 
-824 261 
-f 800 828 274 __repr__
-831 278 
-856 261 
-f 832 860 278 description
-867 282 
-869 283 
-873 291 
-875 292 
-883 1 # snakehead: dynamic
-887 0 
-991 162 
-1227 165 
-1243 166 
-1260 167 
-1276 168 
-1292 169 
-1308 170 
-1324 171 
-1340 172 
-1357 173 
-1373 174 
-1390 175 
-1407 176 
-1424 177 
-1441 178 
-1457 179 
-1474 180 
-1491 181 
-1507 182 
-1523 183 
-1540 184 
-1556 185 
-1573 186 
-1590 187 
-1606 188 
-1623 189 
-1640 190 
-1656 191 
-1672 192 
-1689 193 
-1706 194 
-1723 195 
-1740 196 
-1756 197 
-1772 198 
-1789 199 
-1806 200 
-1823 201 
-1840 202 
-1857 203 
-1874 204 
-1891 205 
-1907 206 
-1924 207 
-1941 208 
-1957 209 
-1974 210 
-1990 211 
-2007 212 
-2024 213 
-2041 214 
-2058 215 
-2075 216 
-2092 217 
-2109 218 
-2125 219 
-2142 220 
-2159 221 
-2176 222 
-2193 223 
-2210 224 
-2227 225 
-2244 226 
-2261 227 
-2278 228 
-2295 229 
-2312 230 
-2347 261 
-2354 264 
-2370 265 
-2386 266 
-2402 267 
-2418 268 
-2434 269 
-2450 270 
-2466 271 
-2482 272 
-2497 286 
-2500 281 
-2813 290 
-f 884 2995 1 <module>
-2999 1 # snakehead: dynamic
-g 3360
-3361 1 # snakehead: dynamic
+126 162 
+f 26 131 233 phrase
+134 237 
+235 162 
+f 135 241 237 description
+244 241 
+345 162 
+f 245 349 241 is_informational
+352 245 
+453 162 
+f 353 457 245 is_success
+460 249 
+561 162 
+f 461 565 249 is_redirection
+568 253 
+669 162 
+f 569 673 253 is_client_error
+676 257 
+777 162 
+f 677 781 257 is_server_error
+784 274 
+809 261 
+f 785 813 274 __repr__
+816 278 
+840 261 
+f 817 846 278 description
+853 282 
+858 283 
+f 854 861 282 _own_HTTPStatus
+864 291 
+869 292 
+f 865 872 291 _own_HTTPMethod
+879 1 # snakehead: dynamic
+883 0 
+987 162 
+1223 165 
+1239 166 
+1256 167 
+1272 168 
+1288 169 
+1304 170 
+1320 171 
+1336 172 
+1353 173 
+1369 174 
+1386 175 
+1403 176 
+1420 177 
+1437 178 
+1453 179 
+1470 180 
+1487 181 
+1503 182 
+1519 183 
+1536 184 
+1552 185 
+1569 186 
+1586 187 
+1602 188 
+1619 189 
+1636 190 
+1652 191 
+1668 192 
+1685 193 
+1702 194 
+1719 195 
+1736 196 
+1752 197 
+1768 198 
+1785 199 
+1802 200 
+1819 201 
+1836 202 
+1853 203 
+1870 204 
+1887 205 
+1903 206 
+1920 207 
+1937 208 
+1953 209 
+1970 210 
+1986 211 
+2003 212 
+2020 213 
+2037 214 
+2054 215 
+2071 216 
+2088 217 
+2105 218 
+2121 219 
+2138 220 
+2155 221 
+2172 222 
+2189 223 
+2206 224 
+2223 225 
+2240 226 
+2257 227 
+2274 228 
+2291 229 
+2308 230 
+2343 261 
+2350 264 
+2366 265 
+2382 266 
+2398 267 
+2414 268 
+2430 269 
+2446 270 
+2462 271 
+2478 272 
+2493 286 
+2496 281 
+2809 290 
+f 880 2991 1 <module>
+2995 1 # snakehead: dynamic
+g 3356
+3357 1 # snakehead: dynamic
 file std_http_cookies.cppm std_http_cookies.py
 37 40 for f in (lambda: m.set("path", 1, 1), lambda: m.set("a b", 1, 1), lambda: m.set("a", "x\r", "x\r"), lambda: m.update({"nope": 1}), lambda: b.load("a=b; path=/\x01")):
 file std_http_cookies.impl.cpp std_http_cookies.py

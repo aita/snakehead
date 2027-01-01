@@ -12,14 +12,15 @@ export module _dyn_enums_http;
 
 import snakehead;
 import _enum;
+import http;
 
 namespace snk::_dyn_enums_http {
 
 namespace py = snakehead;
 using py::Any, py::str;
 
-Any _own_HTTPStatus(Any m);
-Any _own_HTTPMethod(Any m);
+::snk::http::HTTPStatus _own_HTTPStatus(Any m);
+::snk::http::HTTPMethod _own_HTTPMethod(Any m);
 
 }  // namespace snk::_dyn_enums_http
 
@@ -230,10 +231,10 @@ inline bool snk_h_set_Zudyncls_HTTPMethodZd_TRACE{};
 namespace snk::_dyn_enums_http {
 
 // L282: 
-SNK_SMALL Any _own_HTTPStatus(Any m);
+SNK_SMALL ::snk::http::HTTPStatus _own_HTTPStatus(Any m);
 
 // L291: 
-SNK_SMALL Any _own_HTTPMethod(Any m);
+SNK_SMALL ::snk::http::HTTPMethod _own_HTTPMethod(Any m);
 
 }  // namespace snk::_dyn_enums_http
 

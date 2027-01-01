@@ -1164,9 +1164,11 @@ and load_unit_anew ~again ~may st (u : unit_) =
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
             if !Syntax.Plain_hints.on && not dynamic then raise Syntax.Plain_hints.Typed_code;
             if !Syntax.Plain_hints.on && !Syntax.Plain_hints.found = None && List.exists Syntax.Diag.anywhere Syntax.Plain_hints.of_hints then raise Syntax.Plain_hints.Hints_looked_at;
-            let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
+            (* (the Enums of typed code that the compiler writes out for dynamic code: their hints are what brings a member to its class) *)
+            let plain = !Syntax.Plain_hints.on && not (Hashtbl.mem Enum_twins.made u.pyname) in
+            let parsed = if plain then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
-            let parsed = if !Syntax.Plain_hints.on then Syntax.Plain_hints.without_unread parsed else parsed in
+            let parsed = if plain then Syntax.Plain_hints.without_unread parsed else parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Std_names.module_ ~dynamic:(is_dynamic st.dialects ~name:u.pyname u.path src parsed)
             ~up:(List.length (String.split_on_char '.' u.pyname) - if Filename.basename u.path = "__init__.py" && not (String.ends_with ~suffix:"__init__" u.pyname) then 0 else 1) parsed in
@@ -4542,7 +4544,8 @@ let load_as_hinted ?(project : Project.t = Project.empty) source : program =
 (* ... and without the hints of its modules, where all of them are in python mode and nothing but they calls them (Syntax.Plain_hints) *)
 let load_program ?(project : Project.t = Project.empty) source : program =
   let alone = Syntax.Plain_hints.allowed && not (Project.has_host project) && project.register = Project.Reg_none && !loaded = None
-              && not !Dynamic.late_names && !Dynamic.forced = [] && not !making_units in
+              && not !Dynamic.late_names && !Dynamic.forced = [] && not !making_units
+              && Filename.basename source <> "<standard>.py" (* (the library's modules for a program that loads: what it writes itself has the hints it needs) *) in
   if not alone then load_as_hinted ~project source
   else
     let warnings = !Syntax.Diag.warnings in

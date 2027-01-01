@@ -328,10 +328,14 @@ file http.impl.cpp ../../stdlib/http/__init__.py
 86 254 return 400 <= self.value <= 499
 91 257 def is_server_error(self) -> bool:
 94 258 return 500 <= self.value <= 599
-99 19 _PHRASES: dict[int, str] = {
-169 84 _DESCRIPTIONS: dict[int, str] = {
-240 149 _METHODS: dict[str, str] = {
-258 19 _PHRASES: dict[int, str] = {
+99 278 def description(self) -> str:
+104 279 return _METHODS[self.value]
+111 274 def __repr__(self) -> str:
+113 275 return "<HTTPMethod." + self.name + ">"
+117 19 _PHRASES: dict[int, str] = {
+187 84 _DESCRIPTIONS: dict[int, str] = {
+258 149 _METHODS: dict[str, str] = {
+276 19 _PHRASES: dict[int, str] = {
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1647 34 def fspath(path: StrPath) -> str:
@@ -4863,126 +4867,128 @@ g 5512
 g 5515
 5516 4 """This module provides socket operations and some related functions.
 file _dyn_enums_http.cppm <http.py> (its Enums in dynamic code)
-30 162 
-60 261 
+31 162 
+61 261 
 file _dyn_enums_http.impl.cpp <http.py> (its Enums in dynamic code)
 25 233 
-128 162 
+127 162 
 f 26 132 233 phrase
 135 237 
-238 162 
-f 136 242 237 description
-245 241 
+237 162 
+f 136 243 237 description
+246 241 
 349 162 
-f 246 353 241 is_informational
+f 247 353 241 is_informational
 356 245 
 459 162 
 f 357 463 245 is_success
 466 249 
-570 162 
-f 467 574 249 is_redirection
-577 253 
-681 162 
-f 578 685 253 is_client_error
-688 257 
-792 162 
-f 689 796 257 is_server_error
-799 274 
-824 261 
-f 800 828 274 __repr__
-831 278 
-856 261 
-f 832 860 278 description
-867 282 
-869 283 
-873 291 
-875 292 
-883 1 # snakehead: dynamic
-887 0 
-991 162 
-1227 165 
-1244 166 
-1262 167 
-1279 168 
-1296 169 
-1313 170 
-1330 171 
-1347 172 
-1366 173 
-1383 174 
-1401 175 
-1419 176 
-1437 177 
-1455 178 
-1472 179 
-1490 180 
-1508 181 
-1525 182 
-1542 183 
-1560 184 
-1577 185 
-1595 186 
-1613 187 
-1630 188 
-1648 189 
-1666 190 
-1683 191 
-1700 192 
-1718 193 
-1736 194 
-1755 195 
-1773 196 
-1790 197 
-1807 198 
-1825 199 
-1843 200 
-1861 201 
-1879 202 
-1897 203 
-1915 204 
-1933 205 
-1950 206 
-1968 207 
-1986 208 
-2003 209 
-2021 210 
-2038 211 
-2056 212 
-2074 213 
-2092 214 
-2111 215 
-2130 216 
-2148 217 
-2166 218 
-2183 219 
-2201 220 
-2219 221 
-2238 222 
-2257 223 
-2275 224 
-2293 225 
-2311 226 
-2330 227 
-2349 228 
-2367 229 
-2386 230 
-2422 261 
-2429 264 
-2446 265 
-2463 266 
-2480 267 
-2497 268 
-2514 269 
-2531 270 
-2548 271 
-2565 272 
-2581 286 
-2584 281 
-2910 290 
-f 884 3101 1 <module>
-3105 1 # snakehead: dynamic
-g 3517
-3518 1 # snakehead: dynamic
+569 162 
+f 467 573 249 is_redirection
+576 253 
+679 162 
+f 577 683 253 is_client_error
+686 257 
+789 162 
+f 687 793 257 is_server_error
+796 274 
+821 261 
+f 797 825 274 __repr__
+828 278 
+852 261 
+f 829 858 278 description
+865 282 
+870 283 
+f 866 873 282 _own_HTTPStatus
+876 291 
+881 292 
+f 877 884 291 _own_HTTPMethod
+891 1 # snakehead: dynamic
+895 0 
+999 162 
+1235 165 
+1252 166 
+1270 167 
+1287 168 
+1304 169 
+1321 170 
+1338 171 
+1355 172 
+1374 173 
+1391 174 
+1409 175 
+1427 176 
+1445 177 
+1463 178 
+1480 179 
+1498 180 
+1516 181 
+1533 182 
+1550 183 
+1568 184 
+1585 185 
+1603 186 
+1621 187 
+1638 188 
+1656 189 
+1674 190 
+1691 191 
+1708 192 
+1726 193 
+1744 194 
+1763 195 
+1781 196 
+1798 197 
+1815 198 
+1833 199 
+1851 200 
+1869 201 
+1887 202 
+1905 203 
+1923 204 
+1941 205 
+1958 206 
+1976 207 
+1994 208 
+2011 209 
+2029 210 
+2046 211 
+2064 212 
+2082 213 
+2100 214 
+2119 215 
+2138 216 
+2156 217 
+2174 218 
+2191 219 
+2209 220 
+2227 221 
+2246 222 
+2265 223 
+2283 224 
+2301 225 
+2319 226 
+2338 227 
+2357 228 
+2375 229 
+2394 230 
+2430 261 
+2437 264 
+2454 265 
+2471 266 
+2488 267 
+2505 268 
+2522 269 
+2539 270 
+2556 271 
+2573 272 
+2589 286 
+2592 281 
+2918 290 
+f 892 3109 1 <module>
+3113 1 # snakehead: dynamic
+g 3525
+3526 1 # snakehead: dynamic
 file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py

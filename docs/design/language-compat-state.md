@@ -45,6 +45,9 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
 4. `print(x, file=o)` writes the text and its end in one `o.write()`, CPython in two.
 5. The small stops of the packages, then the survey again (`tests/cpython_survey.py`), with its row in language-gaps.md.
 
+6. `tests/cases/dyn_typed_*.py` were about dynamic code that gives typed code a value its hint does not have. Of dynamic code alone, they
+   check now that the value stays. What the hints refuse wants programs of two modules.
+
 ## Tools
 
 - `python tests/pypi_packages.py`: the 30 packages (the network is needed).

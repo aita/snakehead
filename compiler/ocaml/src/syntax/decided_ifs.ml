@@ -97,6 +97,8 @@ let module_ ~dynamic ~standard (m : A.module_) : A.module_ =
       | _ -> [ s ] in
     let rec block ~top ~cond body = List.concat_map (stmt ~top ~cond) body
     and stmt ~top ~cond (s : A.stmt) : A.stmt list = match s.s with
+      (* (read for types, and run nowhere) *)
+      | A.If _ when W.type_checking_block s <> None -> [ s ]
       | A.If (t, a, b) when has_import s -> (
         match value t with
         | Some v -> block ~top ~cond (if v then a else b)
