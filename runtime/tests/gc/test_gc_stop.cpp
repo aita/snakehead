@@ -37,6 +37,10 @@ struct World {
     std::vector<TestRegion *> regions;
     std::vector<At> at;
     bool collect = true;  /* false: as at the global idle point, never while threads run */
+    /* The chains published since the last stop (churn()): so many of them ask for one, whatever the threads' pace. A thread comes
+     * to a safe point after each that it publishes, so no more than one of each thread's are added before the world stands. */
+    static constexpr std::uint64_t most_between = 500;
+    std::atomic<std::uint64_t> published{0};
     /* what the runs report */
     int stops = 0, withdrawn = 0;
     std::vector<double> pauses_us;
@@ -68,7 +72,7 @@ struct World {
     {
         if (stop.load(std::memory_order_relaxed))
             wait_as(i, At::stopped, [] { return true; });
-        else if (collect && gc::shared_pressure() > 1.0 / 3.0 && gc::shared_work())
+        else if (collect && (published.load(std::memory_order_relaxed) >= most_between || (gc::shared_pressure() > 1.0 / 3.0 && gc::shared_work())))
             collect_shared(i);
     }
     /* A shared cycle with every other thread stopped; false if the stop was withdrawn. */
@@ -107,6 +111,7 @@ struct World {
             }
             CHECK(!gc::shared_marking());
             finish_shared_sweep();
+            published.store(0, std::memory_order_relaxed);
             stops += 1;
             pauses_us.push_back(std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count());
         } else {
@@ -145,6 +150,7 @@ void churn(World &w, Globals &globals, std::mutex &slots, std::size_t i, int rou
             CHECK(globals.set(static_cast<int>(i % 4), head) == Access::ok);
             seen = static_cast<Thing *>(globals.raw(static_cast<int>((i + n) % 4)));
         }
+        w.published.fetch_add(1, std::memory_order_relaxed);
         r.locals = {seen};
         w.safe_point(i);
         int length = 0;
@@ -222,13 +228,16 @@ Result run(std::size_t threads, int rounds, bool collect)
 
 TEST(shared_heap_collected_with_threads_stopped_at_safe_points)
 {
-    const Result with = run(4, 6000, true);
-    CHECK(with.stops > 0);
-    /* what is live at the end: a chain in each module slot and in each thread's hand at most, of 24000 published
-     * (the regions' pages say how far they grew, which is the machine's load as well) */
+    constexpr std::uint64_t threads = 4, rounds = 6000, between = World::most_between + threads;
+    const Result with = run(threads, rounds, true);
+    CHECK(static_cast<std::uint64_t>(with.stops) >= threads * rounds / between);
+    /* what is live at the end: a chain in each module slot and in each thread's hand at most, of 24000 published */
     CHECK(with.live <= (4 + 4) * chain + 1);
-    const Result without = run(4, 6000, false);
+    const Result without = run(threads, rounds, false);
     CHECK_EQ(without.stops, 0);
+    /* What a stop freed is used again: a region holds no more than what it published between two stops, twice (the cells that the
+     * one before found dead are free once it ends), where without stops it holds all. At the worst each region was at some time the
+     * only one to run: 4 * 2 * 504 chains of the 24000, a sixth, however the threads were scheduled. */
     CHECK(with.pages < without.pages);
 }
 
