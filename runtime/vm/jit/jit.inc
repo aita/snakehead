@@ -1748,8 +1748,9 @@ struct Compiler {
     {
         Piece& p = emit(id, pc);
 #if !defined(SNAKEHEAD_GC_MINI)
-        const std::size_t pairs = (bytes - 1) / 16, cell = (pairs + 1) * 16;   // (the stencils write 16 bytes at a time)
-        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[snakehead::gc::class_of(cell)]);
+        // (the class that new_object() and make_tuple() take a cell of `bytes` from, which find it its next run)
+        const std::size_t k = snakehead::gc::class_of(bytes), cell = (k + 1) * snakehead::gc::alignment;
+        p.v[H_P] = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.classes[k]);
         p.v[H_CLS] = reinterpret_cast<std::uint64_t>(c);
         p.v[H_N] = cell;
 #endif
@@ -1758,10 +1759,11 @@ struct Compiler {
     void make_object(VClass* c, std::uint32_t pc)
     {
 #if SNAKEHEAD_VM_JIT_CELLS
-        static constexpr StencilId sizes[] = {ST_NEW_0, ST_NEW_1, ST_NEW_2, ST_NEW_3, ST_NEW_4};
-        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), pairs = (bytes - 1) / 16;
-        if (!c->exception && !c->gctype.rescan && c->gctype.finalize == nullptr && pairs < std::size(sizes)) {
-            Piece& p = in_cell(sizes[pairs], pc, bytes, c);
+        static constexpr StencilId sizes[] = {ST_NEW_0, ST_NEW_1, ST_NEW_2, ST_NEW_3, ST_NEW_4, ST_NEW_5, ST_NEW_6, ST_NEW_7, ST_NEW_8};
+        const std::size_t bytes = c->field_offset + c->fields.size() * sizeof(Word), words = snakehead::gc::class_of(bytes) + 1 - 2;
+        static_assert(snakehead::gc::alignment == 8 && snakehead::gc::least_cell == 16);
+        if (!c->exception && !c->gctype.rescan && c->gctype.finalize == nullptr && words < std::size(sizes)) {
+            Piece& p = in_cell(sizes[words], pc, bytes, c);
             p.slow = ST_NEW;
             p.v[H_OFS] = c->fields.size();
             return;

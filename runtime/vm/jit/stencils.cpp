@@ -696,7 +696,7 @@ STENCIL(NEW)
 #if SNAKEHEAD_VM_GC_INCREMENTAL
 // An object of a class whose size is known (new_object, and gc::detail::take_cell in it): the next cell of the run that its size
 // class (J_P) allocates from, J_N the cell's bytes. While the collector marks or sweeps, where a step is due, and where the
-// run is at its end: NEW, in the cold code. WORDS: two at a time after the first two
+// run is at its end: NEW, in the cold code, which finds the next run of the same class: the class is of the object's own size. WORDS: after the first two
 struct SizeClass {
     char* cursor;
     char* limit;
@@ -720,18 +720,20 @@ struct SizeClass {
 #else
 #define ZERO(at) __asm__("movups %1, %0" : "=m"(*(at)) : "x"(Pair{}))
 #endif
-#define NEW_CELL(NAME, PAIRS) \
+#define NEW_CELL(NAME, WORDS) \
     STENCIL(NAME) \
     { \
         TAKE_CELL; \
         reinterpret_cast<u64*>(p)[1] = HS(OFS); \
-        for (int i = 1; i <= PAIRS; i++) \
+        for (int i = 1; i <= WORDS / 2; i++) \
             ZERO(reinterpret_cast<Pair*>(p + 16 * i)); \
+        if (WORDS % 2 != 0) \
+            reinterpret_cast<u64*>(p)[1 + WORDS] = 0; \
         t = static_cast<i64>(at); \
         REG(A).i = t; \
         NEXT; \
     }
-// a tuple of the N registers from B on; J_IM2 its count and its type (VTuple). An odd one's cell has a word more
+// a tuple of the N registers from B on; J_IM2 its count and its type (VTuple)
 #define NEW_TUPLE(NAME, N) \
     STENCIL(NAME) \
     { \
@@ -741,14 +743,13 @@ struct SizeClass {
             reinterpret_cast<u64*>(p)[2 + i] = (&REG(B))[i].u; \
             __asm__("" : : : "memory"); \
         } \
-        if (N % 2 != 0) \
-            reinterpret_cast<u64*>(p)[2 + N] = 0; \
         t = static_cast<i64>(at); \
         REG(A).i = t; \
         NEXT; \
     }
 using Pair = u64 __attribute__((vector_size(16)));
-NEW_CELL(NEW_0, 0) NEW_CELL(NEW_1, 1) NEW_CELL(NEW_2, 2) NEW_CELL(NEW_3, 3) NEW_CELL(NEW_4, 4)
+NEW_CELL(NEW_0, 0) NEW_CELL(NEW_1, 1) NEW_CELL(NEW_2, 2) NEW_CELL(NEW_3, 3) NEW_CELL(NEW_4, 4) NEW_CELL(NEW_5, 5) NEW_CELL(NEW_6, 6) NEW_CELL(NEW_7, 7)
+NEW_CELL(NEW_8, 8)
 NEW_TUPLE(TUPLE_1, 1) NEW_TUPLE(TUPLE_2, 2) NEW_TUPLE(TUPLE_3, 3) NEW_TUPLE(TUPLE_4, 4)
 #endif
 
