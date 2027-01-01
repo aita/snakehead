@@ -1,0 +1,120 @@
+snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+25 18 def attributes(f: Any, /) -> Any:
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 11 def note(module, docs):
+36 12 for name in docs:
+48 13 held = _noted.setdefault(name, [])
+52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+57 15 held.append((module, docs[name]))
+68 47 def module_of(x):
+75 48 """x.__module__, x maybe a function"""
+81 49 if isinstance(x, type):
+86 50 return x.__module__
+89 51 name = getattr(x, "__qualname__", None)
+91 52 if name is None:
+93 53 return type(x).__module__
+97 54 own = attributes(x)
+100 55 if own is not None and "__module__" in own:
+104 56 return own["__module__"]
+109 57 found = _noted.get(name)
+111 58 if found is None:
+113 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+123 60 if len(found) > 1:
+129 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+130 61 raise TypeError(
+131 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+136 64 return found[0][0]
+166 6 from _dyn_class_parts import attributes
+170 0 
+173 8 _noted = {}
+179 6 from _dyn_class_parts import attributes
+file dynamic_none_returned.cppm dynamic_none_returned.py
+53 8 class P:
+98 60 tried(lambda: local(False) + 1)
+119 61 tried(lambda: local(True) + 1)
+140 62 tried(lambda: [ret(0), ret(1), ret(2)])
+147 63 tried(lambda: only())
+154 64 tried(lambda: only().n)
+161 74 tried(lambda: sum(xs))
+file dynamic_none_returned.impl.cpp dynamic_none_returned.py
+30 9 def __init__(self, n: int) -> None:
+32 10 self.n = n
+36 8 class P:
+f 37 64 8 __repr__
+67 13 def num(i: int) -> int | None:
+69 14 return i if i > 0 else None
+73 17 def tried(f: Callable[[], object]) -> None:
+77 18 try:
+79 19 print("gives", f())
+l 78 81
+83 21 print(type(e).__name__, e)
+l 82 85
+f 74 86 17 tried
+89 27 def local(c: bool) -> int:
+93 28 k: int = None
+94 29 q: P = None
+95 30 if c:
+96 31 k = 4
+97 32 q = P(k)
+99 33 print(k, q is None)
+100 34 return k
+f 90 101 27 local
+104 37 def ret(c: int) -> int:
+106 38 if c == 0:
+107 39 return None
+109 40 if c == 1:
+110 41 return
+112 42 return 5
+116 45 def only() -> P:
+118 46 return None
+122 49 def nothing(v):
+124 50 return v
+128 53 def use(p: P) -> bool:
+130 54 return p is None
+133 60 tried(lambda: local(False) + 1)
+f 134 142 60 <lambda>
+f 145 153 60 <lambda>
+f 156 164 60 <lambda>
+166 61 tried(lambda: local(True) + 1)
+f 167 175 61 <lambda>
+f 178 186 61 <lambda>
+f 189 197 61 <lambda>
+199 62 tried(lambda: [ret(0), ret(1), ret(2)])
+f 200 208 62 <lambda>
+210 63 tried(lambda: only())
+f 211 215 63 <lambda>
+217 64 tried(lambda: only().n)
+f 218 225 64 <lambda>
+227 74 tried(lambda: sum(xs))
+f 228 237 74 <lambda>
+240 5 from typing import Callable
+248 0 
+252 5 from typing import Callable
+261 24 x: int = None
+263 57 v = None
+266 58 w = nothing(None)
+269 59 print(use(v), use(w), use(nothing(v)))
+279 60 tried(lambda: local(False) + 1)
+280 61 tried(lambda: local(True) + 1)
+281 62 tried(lambda: [ret(0), ret(1), ret(2)])
+282 63 tried(lambda: only())
+283 64 tried(lambda: only().n)
+284 65 print(x)
+285 66 x = 3
+286 67 print(x + 1)
+287 68 xs: list[int] = [1, None, 3]
+290 69 d: dict[str, P] = {"a": None, "b": P(2)}
+292 70 t: tuple[int, str] = (None, "a")
+294 71 xs.append(None)
+295 72 d["c"] = None
+297 73 print(xs, d["a"], d["b"].n, t, sorted(d))
+311 74 tried(lambda: sum(xs))
+f 241 312 1 <module>
+316 5 from typing import Callable
+g 381
+382 5 from typing import Callable
+g 385
+386 5 from typing import Callable

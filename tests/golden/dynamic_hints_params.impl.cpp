@@ -415,7 +415,6 @@ void snk_h_start()
 void Key::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->number);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Key, "Key", "__main__");
@@ -434,7 +433,6 @@ const py::Descriptor Key2::descriptor{"Key2", &Key::descriptor, &Key2::gc_type, 
 void Name::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Name, "Name", "__main__");
@@ -442,24 +440,22 @@ SNK_CLASS_TABLES(Name, "Name", "__main__");
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
 const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
         py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
-void Q::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Q::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Q, "Q", "__main__");
+const py::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>};
 
 void PP::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType PP::gc_type{sizeof(PP), &py::trace_object<PP>, nullptr, false, 0, &PP::descriptor};
@@ -485,8 +481,7 @@ static const py::dyn::Method snk_dyn_Key_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Key_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fields_, 1,
-        snk_dyn_Key_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1,
+        snk_dyn_Key_methods_, 2, nullptr, 0, nullptr, snk_dyn_Key_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Key>(), a0_))); },
@@ -528,8 +523,7 @@ static const py::dyn::Method snk_dyn_Name_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Name_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Name_{&Name::descriptor, snk_dyn_Name_fields_, 1,
-        snk_dyn_Name_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Name*>(o)->dyn_attrs_; }, snk_dyn_Name_init_, 1,
+        snk_dyn_Name_methods_, 2, nullptr, 0, nullptr, snk_dyn_Name_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Name>(), a0_))); },
@@ -554,8 +548,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        snk_dyn_P_methods_, 2, nullptr, 0, nullptr, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
@@ -563,7 +556,7 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Q>())); }, "Q", 0, nullptr, 0,
         &py::dyn::clone_object<Q>};
@@ -587,8 +580,7 @@ static const py::dyn::Method snk_dyn_PP_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_PP_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_PP_{&PP::descriptor, snk_dyn_PP_fields_, 1,
-        snk_dyn_PP_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<PP*>(o)->dyn_attrs_; }, snk_dyn_PP_init_, 1,
+        snk_dyn_PP_methods_, 2, nullptr, 0, nullptr, snk_dyn_PP_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<PP>(), a0_))); },

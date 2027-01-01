@@ -5,11 +5,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// None put into a set of objects that typed code holds: refused where the program is compiled to
-//         C++, taken as in CPython on the VM
+// None put into a set that a hint says holds objects: taken, as in CPython
 module;
 
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -20,7 +18,7 @@ import snakehead;
 namespace snk::dyn_typed_none_sets {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::set, py::str;
+using py::Any, py::Object, py::dict, py::fn, py::str;
 
 }  // namespace snk::dyn_typed_none_sets
 
@@ -38,16 +36,12 @@ struct Animal : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Animal* o) {
-         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
-inline bool key_equal(Animal* a, Animal* b) { return a == b; }
-inline void hashes_by_identity(Animal*) {}
 
 // L12: class Zoo:
 struct Zoo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Animal*> some = py::unfilled<set<Animal*>>();
+    Any some{};
     Any dyn_attrs_{};
 
     // L13: def __init__(self) -> None:
@@ -56,7 +50,7 @@ struct Zoo : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any CASES{};
+inline dict<str, fn<void(Zoo*)>> CASES = dict<str, fn<void(Zoo*)>>::of_object(nullptr);
 
 // L17: def ior(s, x):
 SNK_SMALL void ior(Any s, Any x);
@@ -66,77 +60,28 @@ void main();
 
 // L22: lambda z:
 struct lambda_closure_0 {
-    Any operator()(Any z);
+    void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L23: lambda z:
 struct lambda_closure_1 {
-    Any operator()(Any z);
+    void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L24: lambda z:
 struct lambda_closure_2 {
-    Any operator()(Any z);
+    void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L25: lambda z:
 struct lambda_closure_3 {
-    Any operator()(Any z);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L23: lambda z:
-struct lambda_closure_4 {
-    Any operator()(Any z);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L24: lambda z:
-struct lambda_closure_5 {
-    Any operator()(Any z);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L25: lambda z:
-struct lambda_closure_6 {
-    Any operator()(Any z);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L22: lambda z:
-struct lambda_closure_7 {
-    Any operator()(Any z);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L23: lambda z:
-struct lambda_closure_8 {
-    Any operator()(Any z);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L24: lambda z:
-struct lambda_closure_9 {
-    Any operator()(Any z);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L25: lambda z:
-struct lambda_closure_10 {
-    Any operator()(Any z);
+    void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;
 };

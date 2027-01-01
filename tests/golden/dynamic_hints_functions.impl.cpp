@@ -124,10 +124,10 @@ SNK_SMALL void Keeper::init_(Base* animal, py::fn<Int(Int, Base*)> care)
 // L84: def go(self, n: int) -> int:
 SNK_SMALL Int Keeper::go(Int n)
 {
-    SNK_DEF("go", 84, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("go", 84, Int);
 
     // L85: return self.care(n, self.animal)
-    Int result_1 = this->care(n, this->animal);  SNK_KEEP(result_1); SNK_CHECK_GC(85);
+    Int result_1 = this->care(n, this->animal);  SNK_CHECK(85); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -533,7 +533,6 @@ void snk_h_start()
 void A::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(A, "A", "__main__");
@@ -541,7 +540,6 @@ SNK_CLASS_TABLES(A, "A", "__main__");
 void B::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
@@ -550,7 +548,6 @@ void Task::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->fn);
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Task, "Task", "__main__");
@@ -569,17 +566,16 @@ void Sched::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->total);
     py::trace(t, this->tasks);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sched, "Sched", "__main__");
 
-void Base::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Base::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Cat::trace_fields(py::Tracer& t) const
 {
@@ -620,7 +616,6 @@ void Keeper::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->animal);
     py::trace(t, this->care);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Keeper, "Keeper", "__main__");
@@ -628,7 +623,6 @@ SNK_CLASS_TABLES(Keeper, "Keeper", "__main__");
 void Table::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->d);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Table, "Table", "__main__");
@@ -696,8 +690,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
-        snk_dyn_A_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
+        snk_dyn_A_methods_, 1, nullptr, 0, nullptr, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },
@@ -718,8 +711,7 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_B_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 1,
-        snk_dyn_B_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, snk_dyn_B_init_, 1,
+        snk_dyn_B_methods_, 1, nullptr, 0, nullptr, snk_dyn_B_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B>(), a0_))); },
@@ -743,8 +735,7 @@ static const py::dyn::Method snk_dyn_Task_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Task_init_[] = {{"fn", 0, false}, {"data", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Task_{&Task::descriptor, snk_dyn_Task_fields_, 2,
-        snk_dyn_Task_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Task*>(o)->dyn_attrs_; }, snk_dyn_Task_init_, 2,
+        snk_dyn_Task_methods_, 2, nullptr, 0, nullptr, snk_dyn_Task_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Task>(), a[0], a[1])));
         }, "Task.__init__", 0, nullptr, 0, &py::dyn::clone_object<Task>};
@@ -777,15 +768,14 @@ static const py::dyn::Method snk_dyn_Sched_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Sched_{&Sched::descriptor, snk_dyn_Sched_fields_, 2,
-        snk_dyn_Sched_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Sched*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Sched_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sched>()))); },
         "Sched.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sched>};
 static const bool snk_dyn_Sched_registered_ = py::dyn::register_class(&snk_dyn_Sched_);
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; }, nullptr, 0,
+        0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
         &py::dyn::clone_object<Base>};
@@ -859,9 +849,7 @@ static const py::dyn::Method snk_dyn_Keeper_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Keeper_init_[] = {{"animal", 0, false}, {"care", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Keeper_{&Keeper::descriptor, snk_dyn_Keeper_fields_, 2,
-        snk_dyn_Keeper_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Keeper*>(o)->dyn_attrs_; },
-        snk_dyn_Keeper_init_, 2,
+        snk_dyn_Keeper_methods_, 2, nullptr, 0, nullptr, snk_dyn_Keeper_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Base>(a[0], false);
         const auto a1_ = py::dyn::to_callable<Int, Int, Base*>(a[1], "Callable[[int, Base], int]",
@@ -892,8 +880,7 @@ static const py::dyn::Method snk_dyn_Table_methods_[] = {
         return py::dyn::boxed(static_cast<Table*>(o)->remove(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Table_{&Table::descriptor, snk_dyn_Table_fields_, 1,
-        snk_dyn_Table_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Table*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Table_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Table>()))); },
         "Table.__init__", 0, nullptr, 0, &py::dyn::clone_object<Table>};

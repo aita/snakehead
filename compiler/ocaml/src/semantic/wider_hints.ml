@@ -22,7 +22,9 @@ let off = Sys.getenv_opt "SNAKEHEAD_WIDER_HINTS" = Some "0"
 type level = All | Known | Off
 let level = ref All
 let added = ref 0
-let reset () = Hashtbl.reset known; asked := false; added := 0
+let written = ref false   (* whether a None is written where a hint says another type: the other defaults of the kind are looked for at once *)
+let note_written () = if not (!written || off || !level = Off) then (written := true; asked := true)
+let reset () = Hashtbl.reset known; Hashtbl.reset modules; written := false; asked := false; added := 0
 let any () = Hashtbl.length known > 0
 let in_module md = Hashtbl.fold (fun (m, _) _ n -> if m = md then n + 1 else n) known 0
 
@@ -90,7 +92,7 @@ let item = among (fun h -> match head h.part with
 let component i = among (fun h -> match head h.part with "tuple" | "Tuple" -> step h i | _ -> None)
 (* what a generator of that hint yields, and returns; what a coroutine gives *)
 let yielded = among (fun h -> match head h.part with "Iterator" | "Iterable" | "Generator" -> step h 0 | _ -> None)
-let returned h = match head h.part with "Generator" -> step h 2 | _ -> None
+let returned h = match head h.part with "Generator" -> step h 2 | "Iterator" | "Iterable" -> None | _ -> Some h   (* (a coroutine's own) *)
 
 (* Whether the whole hint takes None, as it is written *)
 let rec says_none (e : A.expr) = match (read e).desc, head (read e) with
@@ -100,9 +102,35 @@ let rec says_none (e : A.expr) = match (read e).desc, head (read e) with
 
 let or_none (e : A.expr) = { e with desc = A.BinOp (e, A.BitOr, { e with desc = A.Constant A.None_ }) }
 
+(* The hints of the module that have a None for their default or their value: `def f(p: P = None)`, `self.p: P = None`. Those of plain types and of the
+   module's own classes, which are as they look; any other is found where it is checked *)
+let none_defaults md (m : A.module_) =
+  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some c.cname | _ -> None) m.body in
+  let is_none = function Some { A.desc = A.Constant A.None_; _ } -> true | _ -> false in
+  let plain h = match (read h).desc, head (read h) with
+    | A.Name n, _ -> List.mem n [ "int"; "float"; "str"; "bool"; "bytes" ] || List.mem n classes
+    | _, n -> List.mem n [ "list"; "dict"; "set"; "tuple"; "Callable" ] in
+  let note h = Option.iter (fun h -> if plain h then Option.iter (fun h -> ignore (add h)) (of_hint md h)) h in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.FunctionDef f ->
+       let a = f.fargs in
+       let ps = a.posonlyargs @ a.args in
+       let first = List.length ps - List.length a.defaults in
+       List.iteri (fun i (x : A.arg) -> if i >= first && is_none (Some (List.nth a.defaults (i - first))) then note x.annotation) ps;
+       List.iter2 (fun (x : A.arg) d -> if is_none d then note x.annotation) a.kwonlyargs a.kw_defaults;
+       List.iter stmt f.body
+     | A.ClassDef c -> List.iter stmt c.cbody
+     | A.AnnAssign (_, h, v, _) when is_none v -> note (Some h)
+     | _ -> List.iter (List.iter stmt) (Ast_walk.blocks s)) in
+  let before = !asked in
+  List.iter stmt m.body;
+  asked := before
+
 (* The module with the hints that are known. [whole]: every name of it is an Any, and such a hint too: a `T | None` is used there after a test of None alone *)
 let module_ ~whole ~path md (m : A.module_) : A.module_ =
   Hashtbl.replace modules path md;
+  if !written && not off && !level <> Off then none_defaults md m;
   if in_module md = 0 then m
   else begin
     let or_none (e : A.expr) = if whole then { e with desc = A.Name Decorate.any_name } else or_none e in

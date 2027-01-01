@@ -64,7 +64,6 @@ struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int number{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, v: int) -> None:
     SNK_SMALL void init_(Int v);
@@ -91,7 +90,6 @@ struct Name : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str text{};
-    Any dyn_attrs_{};
 
     // L28: def __init__(self, s: str) -> None:
     SNK_SMALL void init_(str s);
@@ -288,7 +286,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
@@ -305,9 +302,8 @@ struct P : Object {
 struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 template <class T> struct Bag;
@@ -358,14 +354,17 @@ template <class T> SNK_SMALL void Bag<T>::init_()
 // L116: def has(self, x: T) -> bool:
 template <class T> bool Bag<T>::has(T x)
 {
-    SNK_DEF("has", 116, bool);  SNK_ROOTS(this, x, (T) y);
+    SNK_DEF("has", 116, bool);  SNK_ROOTS(this, x, (py::shadow::ErasedWide) held, (T) y);
 
-    for (T y : this->items) {  SNK_KEEP(y); SNK_GC_POLL(117);
-        // L118: if y == x:
-        //           return True
-        bool order_1 = py::param_eq<T>(y, x);  SNK_CHECK(118);
-        if (order_1) {
-            return true;
+    {
+        auto&& held = this->items;  SNK_KEEP(held);
+        for (T y : held) {  SNK_KEEP(y); SNK_GC_POLL(117);
+            // L118: if y == x:
+            //           return True
+            bool order_1 = py::param_eq<T>(y, x);  SNK_CHECK(118);
+            if (order_1) {
+                return true;
+            }
         }
     }
     return false;
@@ -472,14 +471,17 @@ template <class T> SNK_SMALL void Set<T>::init_(Int n)
 // L159: def has_some(self, fn: Callable[[T], bool]) -> bool:
 template <class T> bool Set<T>::has_some(py::fn<bool(T)> fn)
 {
-    SNK_DEF("has_some", 159, bool);  SNK_ROOTS(this, fn, (T) x);
+    SNK_DEF("has_some", 159, bool);  SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held, (T) x);
 
-    for (T x : this->items) {  SNK_KEEP(x); SNK_GC_POLL(160);
-        // L161: if fn(x):
-        //           return True
-        bool result_1 = fn(x);  SNK_CHECK(161);
-        if (result_1) {
-            return true;
+    {
+        auto&& held = this->items;  SNK_KEEP(held);
+        for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(160);
+            // L161: if fn(x):
+            //           return True
+            bool result_1 = fn(x);  SNK_CHECK(161);
+            if (result_1) {
+                return true;
+            }
         }
     }
     return false;
@@ -590,7 +592,6 @@ struct PP : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    Any dyn_attrs_{};
 
     // L179: def __init__(self, v: int) -> None:
     SNK_SMALL void init_(Int v);
@@ -642,11 +643,11 @@ template <class T> bool lambda_closure_1<T>::operator()(T it)
 // L175: lambda it:
 template <class T_of_Set> bool lambda_closure_2<T_of_Set>::operator()(T_of_Set it)
 {
-    SNK_DEF("<lambda>", 175, bool);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 175, bool);
 
     // L175: it is x
-    Any tmp_1 = py::box(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
-    bool tmp_2 = py::dyn::is_same(tmp_1, x);  SNK_DROP(tmp_1); SNK_CHECK_GC(175);
+    Any tmp_1 = py::box(it);  SNK_CHECK(175); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::is_same(tmp_1, x);  SNK_CHECK_GC(175);
     return tmp_2;
 }
 

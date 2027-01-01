@@ -5,8 +5,8 @@ from enum import Enum
 
 class A(Enum):
     name = 1
+    other = 2
 
 
-xs = [A.name, "a", 1]
-xs.append(2.5)
-print(xs)
+print([A.name, "a", 1])
+print(A.other.value, A.other)

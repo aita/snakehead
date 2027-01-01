@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_none_used;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_none_used {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Int, py::Object, py::Optional, py::fn;
 
 }  // namespace snk::dynamic_none_used
 
@@ -27,7 +28,6 @@ struct P : Object {
     static const py::Descriptor descriptor;
     Int n{};
     py::member<P> next{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, n: int, next: P | None = None) -> None:
     SNK_SMALL void init_(Int n, P* next = nullptr);
@@ -38,11 +38,9 @@ struct P : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any i{};
-inline bool snk_h_set_i{};
 inline P* chain{};
-inline Int _dyn_i_95_0{};
-inline bool snk_h_set_Zudyn_i_95_0{};
+inline Int i{};
+inline bool snk_h_set_i{};
 
 // L19: def pick(i: int) -> P | None:
 SNK_SMALL P* pick(Int i);
@@ -63,7 +61,7 @@ Int until(P* p);
 void branched(P* p, bool flag);
 
 // L73: def drop() -> None:
-struct drop_closure_5 {
+struct drop_closure_3 {
     py::Cell<P*>* p;
     void operator()();
 
@@ -77,39 +75,25 @@ void changed(P* p_arg);
 SNK_SMALL void named(P* p);
 
 // L87: def tried(f) -> None:
-void tried(Any f);
+void tried(fn<Optional<Int>()> f);
 
 // L96: lambda:
 struct lambda_closure_0 {
-    Any operator()();
+    Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L100: lambda:
 struct lambda_closure_1 {
-    Any operator()();
+    Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L103: lambda:
 struct lambda_closure_2 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L103: lambda:
-struct lambda_closure_3 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L103: lambda:
-struct lambda_closure_4 {
-    Any operator()();
+    Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -117,9 +101,8 @@ struct lambda_closure_4 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, i);
     py::trace(tracer, chain);
-    py::trace(tracer, _dyn_i_95_0);
+    py::trace(tracer, i);
 }
 
 // dynamic_none_used.py's top, which the initialisation runs.

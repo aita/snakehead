@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -49,8 +50,42 @@ void tried(fn<Any()> f)
 // L18: def f(a: int, b: int) -> int:
 Int f(Optional<Int> a, Optional<Int> b)
 {
-    SNK_DEF("f", 18, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = py::dyn::quick_boxed(a);
+            const Any b_1 = py::dyn::quick_boxed(b);
+            if (!(a_1.is_none() || a_1.type() == &py::int_type))
+                break;
+            if (!(b_1.is_none() || b_1.type() == &py::int_type))
+                break;
+            if (b_1.is_none()) {
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(a_1, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(b_1, n_2))
+                    break;
+                std::int64_t n_3 = 0;
+                if (!py::quick_mul(n_1, n_2, n_3))
+                    break;
+                return Int(n_3);
+            }
+            std::int64_t n_4 = 0;
+            if (!py::dyn::quick_small(a_1, n_4))
+                break;
+            std::int64_t n_5 = 0;
+            if (!py::dyn::quick_small(b_1, n_5))
+                break;
+            std::int64_t n_6 = 0;
+            if (!py::quick_mul(n_4, n_5, n_6))
+                break;
+            return Int(n_6);
+        }
+    }
+    static constexpr py::Function fn_{"f", snk_file_, 18};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L19: return a * b
     Optional<Int> part_none_left = a;
     Optional<Int> part_none_right = b;
@@ -85,22 +120,71 @@ SNK_SMALL str s(Optional<str> a)
 // L26: def ix(xs: list[int], i: int) -> int:
 SNK_SMALL Int ix(Optional<list<Int>> xs, Optional<Int> i)
 {
-    SNK_DEF_LEAF("ix", 26, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any i_1 = py::dyn::quick_boxed(i);
+        if (xs == none)
+            break;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(i_1, n_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(n_1, py::dyn::quick_size(*xs), at_1))
+            break;
+        std::int64_t item_1 = 0;
+        if (!py::quick_int(py::dyn::quick_item(*xs, at_1), item_1))
+            break;
+        return Int(item_1);
+    }
+    static constexpr py::Function fn_{"ix", snk_file_, 26};
+    SNK_FRAME(Int);
     // L27: return xs[i]
     SNK_REQUIRE(py::not_none_or(xs, "'NoneType' object is not subscriptable"), 27);
     list<Int> tmp_1 = py::not_none(xs);
     SNK_REQUIRE(py::not_none_or(i, "list indices must be integers or slices, not NoneType"), 27);
-    Int item_1{};
-    SNK_REQUIRE(tmp_1.item(py::not_none(i), item_1), 27);
-    return item_1;
+    Int item_2{};
+    SNK_REQUIRE(tmp_1.item(py::not_none(i), item_2), 27);
+    return item_2;
 }
 
 // L30: def it(xs: list[int]) -> int:
 Int it(Optional<list<Int>> xs)
 {
-    SNK_DEF("it", 30, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (xs == none)
+                break;
+            bool left_1 = false;
+            std::int64_t t_1 = 0;
+            for (std::int64_t i_1 = 0; i_1 < py::dyn::quick_size(*xs); i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t t_2 = t_1;
+                std::int64_t x_1 = 0;
+                if (!py::quick_int(py::dyn::quick_item(*xs, i_1), x_1)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(t_2, x_1, n_1)) {
+                    left_1 = true;
+                    break;
+                }
+                t_1 = n_1;
+                continue;
+            }
+            if (left_1)
+                break;
+            const std::int64_t t_3 = t_1;
+            return Int(t_3);
+        }
+    }
+    static constexpr py::Function fn_{"it", snk_file_, 30};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     Int t = 0;  SNK_ROOTS(xs, t, (py::shadow::ErasedWide) held, (Int) x);
     // L32: for x in xs:
     //          t += x
@@ -126,8 +210,36 @@ SNK_SMALL Optional<list<Int>> lst(Int i)
 // L41: def cmp(a: int, b: int) -> bool:
 bool cmp(Optional<Int> a, Optional<Int> b)
 {
-    SNK_DEF("cmp", 41, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = py::dyn::quick_boxed(a);
+            const Any b_1 = py::dyn::quick_boxed(b);
+            if (!(a_1.is_none() || a_1.type() == &py::int_type))
+                break;
+            if (!(b_1.is_none() || b_1.type() == &py::int_type))
+                break;
+            if (b_1.is_none()) {
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(a_1, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(b_1, n_2))
+                    break;
+                return n_1 < n_2;
+            }
+            std::int64_t n_3 = 0;
+            if (!py::dyn::quick_small(a_1, n_3))
+                break;
+            std::int64_t n_4 = 0;
+            if (!py::dyn::quick_small(b_1, n_4))
+                break;
+            return n_3 < n_4;
+        }
+    }
+    static constexpr py::Function fn_{"cmp", snk_file_, 41};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L42: return a < b
     Optional<Int> part_none_left = a;
     Optional<Int> part_none_right = b;
@@ -207,8 +319,19 @@ str cat(Optional<str> a, Optional<str> b)
 // L65: def neg(a: int) -> int:
 SNK_SMALL Int neg(Optional<Int> a)
 {
-    SNK_DEF_LEAF("neg", 65, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any a_1 = py::dyn::quick_boxed(a);
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(a_1, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_sub(0, n_1, n_2))
+            break;
+        return Int(n_2);
+    }
+    static constexpr py::Function fn_{"neg", snk_file_, 65};
+    SNK_FRAME(Int);
     // L66: return -a
     SNK_REQUIRE(py::not_none_or(a, "bad operand type for unary -: 'NoneType'"), 66);
     return -py::not_none(a);

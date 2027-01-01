@@ -26,8 +26,19 @@ constexpr const char* snk_file_ = "dyn_callable_given.py";
 // L46: def m(self, n: int) -> int:
 SNK_SMALL Int A::m(Optional<Int> n)
 {
-    SNK_DEF_LEAF("m", 46, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any n_1 = py::dyn::quick_boxed(n);
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(n_1, n_2))
+            break;
+        std::int64_t n_3 = 0;
+        if (!py::quick_mul(n_2, 3, n_3))
+            break;
+        return Int(n_3);
+    }
+    static constexpr py::Function fn_{"m", snk_file_, 46};
+    SNK_FRAME(Int);
     // L47: return n * 3
     SNK_REQUIRE(py::not_none_or(n, "unsupported operand type(s) for *: 'NoneType' and 'int'"), 47);
     return py::not_none(n) * 3;
@@ -182,8 +193,19 @@ SNK_SMALL Int maybe(fn<Int(list<Int>)> f)
 // L25: def inc(n: int) -> int:
 SNK_SMALL Int inc(Optional<Int> n)
 {
-    SNK_DEF_LEAF("inc", 25, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any n_1 = py::dyn::quick_boxed(n);
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(n_1, n_2))
+            break;
+        std::int64_t n_3 = 0;
+        if (!py::quick_add(n_2, 1, n_3))
+            break;
+        return Int(n_3);
+    }
+    static constexpr py::Function fn_{"inc", snk_file_, 25};
+    SNK_FRAME(Int);
     // L26: return n + 1
     SNK_REQUIRE(py::not_none_or(n, "unsupported operand type(s) for +: 'NoneType' and 'int'"), 26);
     return py::not_none(n) + 1;

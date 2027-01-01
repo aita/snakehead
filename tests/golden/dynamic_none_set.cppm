@@ -53,7 +53,7 @@ export namespace snk::dynamic_none_set {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self, n: int) -> None:

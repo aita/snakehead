@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -22,15 +23,15 @@ using py::AttributeError, py::Exception, py::Int, py::Optional, py::TypeError, p
         py::str;
 
 // L8: def __init__(self, n: int):
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L61: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(Int v)
+SNK_SMALL void Node::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
     this->left = nullptr;
 }
 
@@ -41,7 +42,7 @@ SNK_SMALL Node* Node::succ()
 }
 
 // L12: def pick(i: int) -> P | None:
-SNK_SMALL P* pick(Int i)
+SNK_SMALL P* pick(std::int64_t i)
 {
     SNK_DEF("pick", 12, P*);
 
@@ -49,9 +50,9 @@ SNK_SMALL P* pick(Int i)
 }
 
 // L16: def show(p: P) -> int:
-SNK_SMALL Int show(P* p)
+SNK_SMALL std::int64_t show(P* p)
 {
-    SNK_DEF_LEAF("show", 16, Int);
+    SNK_DEF_LEAF("show", 16, std::int64_t);
 
     // L17: return p.n
     SNK_REQUIRE(py::not_none_attr_ok(p, "n"), 17);
@@ -59,7 +60,7 @@ SNK_SMALL Int show(P* p)
 }
 
 // L20: def num(i: int) -> int | None:
-SNK_SMALL Optional<Int> num(Int i)
+SNK_SMALL Optional<Int> num(std::int64_t i)
 {
     return i > 0 ? Optional<Int>{py::some, i} : Optional<Int>{py::nothing};
 }
@@ -75,7 +76,7 @@ SNK_SMALL Int inc(Optional<Int> i)
 }
 
 // L69: def go(z: Node, c: bool) -> int:
-SNK_SMALL Int go(Node* z, bool c)
+SNK_SMALL std::int64_t go(Node* z, bool c)
 {
     Node* y;
     if (c) {
@@ -99,13 +100,13 @@ void snk_h_top()
     // L28: print(show(pick(3)), inc(num(2)))
 
     P* pick_1 = dynamic_hints_optional::pick(3);  SNK_KEEP(pick_1); SNK_CHECK_GC(28);
-    Int show_1 = dynamic_hints_optional::show(pick_1);  SNK_DROP(pick_1); SNK_CHECK(28);
+    std::int64_t show_1 = dynamic_hints_optional::show(pick_1);  SNK_DROP(pick_1); SNK_CHECK(28);
     Int inc_1 = dynamic_hints_optional::inc(dynamic_hints_optional::num(2));  SNK_CHECK(28);
     py::print(show_1, inc_1);  SNK_CHECK_GC(28);
     SNK_TRY {
         // L30: print(show(pick(0)))
         P* pick_2 = dynamic_hints_optional::pick(0);  SNK_CHECK(30);
-        Int show_2 = dynamic_hints_optional::show(pick_2);  SNK_CHECK(30);
+        std::int64_t show_2 = dynamic_hints_optional::show(pick_2);  SNK_CHECK(30);
         py::print(show_2);  SNK_CHECK_GC(30);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
         py::print("raised");  SNK_GC();

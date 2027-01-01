@@ -445,11 +445,11 @@ Any tried(Any v)
 // L83: def inner(x):
 SNK_SMALL Optional<Int> inner(Any x)
 {
-    SNK_DEF("inner", 83, Optional<Int>);  SNK_ROOTS((Optional<Int>) tmp_1);
+    SNK_DEF("inner", 83, Optional<Int>);
 
     // L84: return f(x)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(x, "int | None");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
+            SNK_CHECK(84); SNK_GC_WITH(tmp_1);
     return dynamic_hint_guarded::f(tmp_1);
 }
 
@@ -497,11 +497,11 @@ SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v)
 // L120: def reads():
 SNK_SMALL Optional<Int> reads()
 {
-    SNK_DEF("reads", 120, Optional<Int>);  SNK_ROOTS((Optional<Int>) tmp_1);
+    SNK_DEF("reads", 120, Optional<Int>);
 
     // L121: return f(word)
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(dynamic_hint_guarded::word,
-            "int | None");  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
+            "int | None");  SNK_CHECK(121); SNK_GC_WITH(tmp_1);
     return dynamic_hint_guarded::f(tmp_1);
 }
 

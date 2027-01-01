@@ -1269,7 +1269,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       let ast = Super_args.module_ ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ ~any:((dynamic || !Flow.all_names) && !Flow.solved) u.path ast else ast in
-      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || Class_consts.is_adapter u.pyname) then Wider_hints.module_ ~whole:(dynamic && whole) ~path:u.path u.cname ast else ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || Class_consts.is_adapter u.pyname || !loaded <> None && not (List.mem u.path !Dynamic.forced)) then Wider_hints.module_ ~whole:(dynamic && whole) ~path:u.path u.cname ast else ast in
       let ast = Class_copies.module_ ~file:u.display ast in
       let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
@@ -4021,6 +4021,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
           else if n < 4 && (!Anys.imports_asked || Whose.disproved ()) then (Anys.imports_asked := false; load false (n + 1))
           else if !Anys.imports_asked || Whose.disproved () then None
           else Some p
+        | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when n < 12 && later_none () ->
+          Anys.failures := []; Anys.flow_blamed := []; Anys.flow_failed := false;
+          load false (n + 1)
         (* (a class that a hint names is imported for the types alone, and a class's constant is moved: the same load again) *)
         | exception Anys.Widened when n < 4 && !Anys.imports_asked && !Anys.failures = [] && not !Anys.flow_failed && !Anys.flow_blamed = [] ->
           Anys.imports_asked := false; load false (n + 1)
@@ -4728,8 +4731,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
 
   let load_program ~project source = Flow.gave_up := false; load_program ~project source in
   (* (a program that does not pass with None where its hints say T, or only with every name of a module an Any, has the None let through where
-     one is known to come alone, and then nowhere: Wider_hints. Nor is it at the prompt, whose next line goes on with the types of this one, or in
-     a module that a program loads) *)
+     one is known to come alone, and then nowhere: Wider_hints. In a module that a program loads only the second; at the prompt none, where
+     the code of earlier lines stays as it is: Dynamic.erase_hints) *)
   let load_program ~project source =
     let at level = Wider_hints.reset (); Wider_hints.level := level; load_program ~project source in
     let whole () = Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false in
@@ -4739,10 +4742,18 @@ let load_program ?(project : Project.t = Project.empty) source : program =
         && List.exists (fun (f : field) -> match class_default_of c f.fname with
             | Some { fdefault = Some { e = None_ | Int _ | Float _ | Bool _ | Str _ | ToFloat _; _ }; _ } | None -> false
             | Some _ -> (match Types.field_hint c f with Some h -> Wider_hints.is_known h | None -> false)) (List.concat_map (fun (k : cls) -> k.fields) (Unset.chain c))) !all_classes in
-    let unfit () = if whole () then Some ("every name of a module would be an Any: " ^ !Anys.whole_for) else if lacks_default () then Some "the class default of a field" else None in
+    let forced = !loaded <> None in   (* (every name is an Any there from the start) *)
+    let unfit () = if whole () && not forced then Some ("every name of a module would be an Any: " ^ !Anys.whole_for) else if lacks_default () then Some "the class default of a field" else None in
     let tell why = if !Dynamic.why then prerr_endline (Printf.sprintf "the hints stay as they are written%s, for: %s" (if !Wider_hints.level = All then " but where a None is seen to come" else "") why) in
-    let rec go ~passed = function
-      | [] -> at Off
+    (* (one that does not pass so either is refused for what it was first: a None that is written there is no error of it) *)
+    let rec go ?refused ~passed = function
+      | [] ->
+        (match at Off with
+         | p -> p
+         | exception (Syntax.Diag.Error (_, m) as e) ->
+           (match refused with
+            | Some (file, first) when not passed && String.ends_with ~suffix:", got None" m -> Syntax.Diag.file := file; raise first
+            | _ -> raise e))
       | level :: less ->
         match at level with
         | p when not (Wider_hints.any ()) || unfit () = None -> p
@@ -4753,11 +4764,12 @@ let load_program ?(project : Project.t = Project.empty) source : program =
           let q = go ~passed:true less in
           (* (it is so anyway) *)
           if passed || unfit () = None then q else (ignore p; from_start (); Syntax.Diag.warnings := said; at level)
-        | exception Syntax.Diag.Error (l, m) when Wider_hints.any () ->
+        | exception (Syntax.Diag.Error (l, m) as e) when Wider_hints.any () ->
+          let file = !Syntax.Diag.file in
           tell (Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m);
-          from_start (); go ~passed less in
+          from_start (); go ~refused:(Option.value refused ~default:(file, e)) ~passed less in
     Fun.protect ~finally:(fun () -> Wider_hints.level := All) (fun () ->
-        go ~passed:false (if !Dynamic.forced <> [] || !Dynamic.late_names || !loaded <> None then [] else [ All; Known ])) in
+        go ~passed:false (if !Dynamic.late_names then [] else if forced then [ Known ] else [ All; Known ])) in
   let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
   Bare_hints.any_seen := false;
   let p = as_written () in
