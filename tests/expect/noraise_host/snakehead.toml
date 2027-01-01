@@ -2,4 +2,4 @@
 
 [host]
 sources = ["../../hosts/boundary/gate.cppm"]
-stubs = ["gate_stub.py"]
+stubs = ["gate.stubgen.py"]

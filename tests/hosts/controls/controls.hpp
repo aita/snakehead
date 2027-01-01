@@ -1,5 +1,5 @@
 // The controls test's host API as a header (hand-written host code): host functions that take several
-// values, each a std::span<const T>: an *args (controls_stub.py: args=), or `T | list[T]`, one value or
+// values, each a std::span<const T>: an *args (controls.stubgen.py: args=), or `T | list[T]`, one value or
 // a list of them; and keyword-only parameters. `snakehead stubgen` writes controls.pyi and
 // controls_trace.cpp, and controls.py is the CPython twin.
 #pragma once

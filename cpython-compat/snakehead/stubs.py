@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """snakehead.stubs: what the file that describes a C++ host's API says (docs/hosts.md, "The stub").
 
-    # arena_stub.py
+    # arena.stubgen.py
     from snakehead.stubs import function, stubgen
 
     stubgen(
@@ -12,8 +12,8 @@
         functions={"arena::Node::pos": function(property=True)},
     )
 
-`snakehead stubgen arena_stub.py` reads the calls and does not run the file, so their arguments are literals. `python arena_stub.py`
-runs that command, with the arguments it was given (--check). Imported, the file does nothing.
+`snakehead stubgen arena.stubgen.py` reads the calls and does not run the file, so their arguments are literals. `python arena.stubgen.py`
+runs that command, with the arguments it was given (--check). Its name is that of no module, so that no import takes it for the host's.
 """
 from __future__ import annotations
 

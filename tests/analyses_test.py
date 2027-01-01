@@ -184,7 +184,7 @@ def main() -> int:
         out = Path(tmp)
         tests = ROOT / "tests"
         programs = [p for d in ("cases", "escapes", "ranges", "ffi", "warnings") for p in sorted((tests / d).glob("*.py"))]
-        programs += [tests / "analyses" / "leaves.py", *sorted(p for p in (tests / "hosts").glob("*/*.py") if not p.name.endswith("_stub.py")), *(ROOT / "compiler" / "python" / f"{n}.py" for n in ("run_vmgen", "print_passes", "print_analyses"))]
+        programs += [tests / "analyses" / "leaves.py", *sorted(p for p in (tests / "hosts").glob("*/*.py") if not p.name.endswith(".stubgen.py")), *(ROOT / "compiler" / "python" / f"{n}.py" for n in ("run_vmgen", "print_passes", "print_analyses"))]
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"

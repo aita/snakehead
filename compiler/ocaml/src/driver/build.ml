@@ -1005,7 +1005,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
        | [] -> (None, [], ""))
   | Toolchain.Gcc _ | Toolchain.Emscripten _ -> (None, [], "")
 
-(* snakehead stubgen: each NAME_stub.py's stub, generated with clang (module interfaces
+(* snakehead stubgen: each NAME.stubgen.py's stub, generated with clang (module interfaces
    importing `snakehead` read the runtime module built for that clang), with the project's
    include directories ([include_dirs]: the headers its C++ is compiled with). *)
 let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (specs : Semantic.Project.stubspec list) =

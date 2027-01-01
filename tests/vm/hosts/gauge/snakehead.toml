@@ -1,4 +1,4 @@
 # The gauge test (tests/vm_test.py): a program against a header host with classes.
 
 [host]
-stubs = ["gauge_stub.py"]
+stubs = ["gauge.stubgen.py"]

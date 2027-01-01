@@ -110,7 +110,7 @@ def main() -> int:
         (out / "questions").write_text("\n".join(asked) + "\n", encoding="utf-8")
         tests = ROOT / "tests"
         # (hosts' and C's functions too: a job reaches none)
-        programs = [*sorted((tests / "cases").glob("*.py")), *sorted((tests / "ffi").glob("*.py")), *sorted(p for p in (tests / "hosts").glob("*/*.py") if not p.name.endswith("_stub.py")),
+        programs = [*sorted((tests / "cases").glob("*.py")), *sorted((tests / "ffi").glob("*.py")), *sorted(p for p in (tests / "hosts").glob("*/*.py") if not p.name.endswith(".stubgen.py")),
                     tests / "checker_parts" / "leaves.py", *sorted((tests / "ranges").glob("*.py")), ROOT / "compiler" / "python" / "run_vmgen.py", ROOT / "compiler" / "python" / "print_passes.py"]
 
         # (what the program's int holds: the operands of a fold are such)

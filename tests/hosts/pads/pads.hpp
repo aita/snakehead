@@ -1,6 +1,6 @@
 // The pads test's host API as a header (hand-written host code): host classes as containers. A class
 // that declares snakehead_operators has len() as its __len__ and at() as its __getitem__, and nothing
-// else by those names; `snakehead stubgen` (pads_stub.py) writes pads.pyi and pads_trace.cpp, and
+// else by those names; `snakehead stubgen` (pads.stubgen.py) writes pads.pyi and pads_trace.cpp, and
 // pads.py is the CPython twin.
 #pragma once
 

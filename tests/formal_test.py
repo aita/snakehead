@@ -429,7 +429,7 @@ def interp(exe: Path, f: Path, *options: str) -> subprocess.CompletedProcess:
     part from it (its run then carries the compiled program's output and exit status)."""
     r = subprocess.run([str(exe), "interp", str(f), *options], capture_output=True, text=True, timeout=120,
                        env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
-    if r.returncode == 2 and not options and any(f.parent.glob("*_stub.py")):
+    if r.returncode == 2 and not options and any(f.parent.glob("*.stubgen.py")):
         return replayed(exe, f) or r
     return r
 
@@ -1238,7 +1238,7 @@ def main() -> int:
         failed += verified_infer(args.formal, args.update)
         failed += controls(args.formal, args.update)
     if args.corpus:
-        corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted(p for p in (ROOT / "tests" / "expect").glob("*/*.py") if not p.name.endswith("_stub.py"))
+        corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted(p for p in (ROOT / "tests" / "expect").glob("*/*.py") if not p.name.endswith(".stubgen.py"))
         corpus += sorted((ROOT / "tests" / "ranges").rglob("*.py")) + sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
         corpus = args.shard.of(corpus)
         n: Counter[str] = Counter()

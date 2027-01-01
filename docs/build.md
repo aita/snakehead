@@ -18,7 +18,7 @@ snakehead build app.py --cc msvc                                  # build/msvc-d
 snakehead build --vm app.py                                       # build/bytecode/app.shbc, for the register VM (below)
 snakehead build app.py -o app                                     # ./app, with what it needs beside it
 snakehead build app.py --release                                  # build/clang-18-linux-release/app.exe (Windows: clang-18-release): optimised (below)
-snakehead stubgen tests/hosts/reentry/host_stub.py                  # host.pyi from host.cppm
+snakehead stubgen tests/hosts/reentry/host.stubgen.py                  # host.pyi from host.cppm
 snakehead build tests/hosts/reentry/reentry.py                    # as tests/hosts/reentry/snakehead.toml says
 snakehead stubgen --check --manifest-path tests/hosts/counter/snakehead.toml
 snakehead run app.py                                                # on the register VM; all below are compiled to C++

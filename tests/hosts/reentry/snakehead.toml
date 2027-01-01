@@ -3,4 +3,4 @@
 [host]
 main = "reentry_run.cpp"
 sources = ["host.cppm"]
-stubs = ["host_stub.py"]
+stubs = ["host.stubgen.py"]

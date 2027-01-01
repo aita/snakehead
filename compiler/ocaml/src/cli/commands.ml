@@ -54,7 +54,7 @@ let table = [
     about = "The record of the hints written is snakehead.hints beside the project file.\n\
              --check and --diff change nothing, and exit with 1 where a file lacks hints.\n";
     takes = [ "check"; "diff"; "dynamic"; "manifest-path"; "config"; "record" ] };
-  { name = "stubgen"; args = "[NAME_stub.py ...]"; summary = "write the stubs (.pyi) of a C++ host's API"; sources = false;
+  { name = "stubgen"; args = "[NAME.stubgen.py ...]"; summary = "write the stubs (.pyi) of a C++ host's API"; sources = false;
     about = "Without files: those of stubs in [host] of snakehead.toml. --check writes nothing, and exits with 1 where a\n\
              stub is out of date.\n";
     takes = [ "check"; "manifest-path"; "config"; "runtime"; "cc"; "build-dir" ] };

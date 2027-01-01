@@ -1,6 +1,6 @@
 // The tree test's host (hand-written host code): host nodes with parent and child links into
 // the script heap, declared as fields of reference types (SPEC.md 5.2 B3, decision D2, as
-// Unreal declares UPROPERTY fields). `snakehead stubgen` (tree_stub.py) generates TreeNode's trace
+// Unreal declares UPROPERTY fields). `snakehead stubgen` (tree.stubgen.py) generates TreeNode's trace
 // function from those declarations into tree_trace.cpp, and its collector type and descriptor
 // there too (descriptors=True); every store through them shades (the
 // write barrier). Also callbacks, lists and strings across the boundary (SPEC.md 9.5 S5): a
@@ -53,7 +53,7 @@ struct Loose : snakehead::Object {
 
 // Links child as the last child of parent, unlinking it from its old parent first, and queues
 // a link event for the handlers. Grows a child vector on the script heap: @allocates
-// (tree_stub.py). ValueError when child is parent or one of its ancestors.
+// (tree.stubgen.py). ValueError when child is parent or one of its ancestors.
 void link(TreeNode* parent, TreeNode* child) noexcept;
 
 // Unlinks node from its parent (nothing when it has none).

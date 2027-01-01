@@ -2,4 +2,4 @@
 
 [host]
 sources = ["interrupter.cppm"]
-stubs = ["interrupter_stub.py"]
+stubs = ["interrupter.stubgen.py"]

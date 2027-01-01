@@ -1,4 +1,4 @@
 # The pads test (tests/corpus_test.py, tests/vm_test.py): host classes as containers.
 
 [host]
-stubs = ["pads_stub.py"]
+stubs = ["pads.stubgen.py"]
