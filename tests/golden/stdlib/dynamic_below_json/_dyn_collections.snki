@@ -27,4 +27,4 @@ class DictBase: heap
   def _snk_merge(d: Any, what: Any, args: Any, kwds: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes d, what, args, kwds
 def _fill(d: Any, other: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, Exception, KeyboardInterrupt, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes d, other
 def $init() -> None: may allocate
-cpp-interface a7d7895bddb2164f4a5b2ffe1790a650
+cpp-interface aabb6aa2d4b4812ee01fc4fba4702d87

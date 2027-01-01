@@ -20,6 +20,9 @@ let params : (int, string) Hashtbl.t = Hashtbl.create 16
 let locals : (int, func) Hashtbl.t = Hashtbl.create 16
 let reset () = Hashtbl.reset params; Hashtbl.reset locals
 
+(* Whether a local is the closure f itself, of its own type *)
+let is_local (f : func) = Hashtbl.fold (fun _ g found -> found || g == f) locals false
+
 let is_param (p : param) = Hashtbl.mem params p.pvar.vid
 
 (* The names of their types, for the template's head *)

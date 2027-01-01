@@ -523,6 +523,7 @@ vm_dynamic_operator_methods
 vm_dynamic_pickle_deep
 vm_dynamic_pickle_objects
 vm_dynamic_place_caches
+vm_dynamic_property_places
 vm_dynamic_property_set_in_init
 vm_dynamic_range_bounds
 vm_dynamic_recursion_limit

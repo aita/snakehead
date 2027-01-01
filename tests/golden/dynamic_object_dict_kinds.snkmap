@@ -46,31 +46,30 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 259 87 def pop(self, key, *default):
 271 88 if default:
 274 89 return self._snk_d.pop(key, default[0])
-282 90 return self._snk_d.pop(key)
-287 92 def popitem(self):
-293 93 return self._snk_d.popitem()
-300 95 def clear(self):
-305 96 self._snk_d.clear()
-311 98 def update(self, /, *args, **kwds):
-318 99 self._snk_merge(self._snk_d, "update", args, kwds)
-322 101 def _snk_merge(self, d, what, args, kwds):
-326 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-332 103 if len(args) > 1:
-335 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-345 105 for other in args:
-348 106 _fill(d, other)
-354 107 for key in kwds:
-358 108 d[key] = kwds[key]
-361 107 for key in kwds:
-370 111 def _fill(d, other):
-378 113 if isinstance(other, DictBase):
-380 114 d.update(other._snk_held())
-386 116 d.update(other)
-395 0 
-401 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-403 826 def update(self, other=(), /, **kwds):
-409 0 
-g 484
+284 90 return self._snk_d.pop(key)
+289 92 def popitem(self):
+295 93 return self._snk_d.popitem()
+302 95 def clear(self):
+307 96 self._snk_d.clear()
+313 98 def update(self, /, *args, **kwds):
+320 99 self._snk_merge(self._snk_d, "update", args, kwds)
+324 101 def _snk_merge(self, d, what, args, kwds):
+328 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+334 103 if len(args) > 1:
+337 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+347 105 for other in args:
+350 106 _fill(d, other)
+356 107 for key in kwds:
+360 108 d[key] = kwds[key]
+363 107 for key in kwds:
+372 111 def _fill(d, other):
+379 113 if isinstance(other, DictBase):
+381 114 d.update(other._snk_held())
+389 116 d.update(other)
+398 0 
+404 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+406 826 def update(self, other=(), /, **kwds):
+412 0 
 g 487
 g 490
 g 493
@@ -85,12 +84,13 @@ g 517
 g 520
 g 523
 g 526
-g 531
-g 536
-g 540
+g 529
+g 534
+g 539
 g 543
 g 546
-g 551
+g 549
+g 554
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 41 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
@@ -327,31 +327,31 @@ l 358 364
 f 348 366 4 f
 file dynamic_object_dict_kinds.impl.cpp dynamic_object_dict_kinds.py
 36 17 def __init__(self): self.p2 = 1; self.p1 = 2; self.setup()
-f 37 43 17 __init__
-46 18 def setup(self): self.late = 0
-f 47 52 18 setup
-55 20 def setup(self): self.late = 2; self.other = 1
-f 56 63 20 setup
-66 22 def pr(self): return 1
-72 26 def __init__(self): self.a = 1
-f 73 77 26 __init__
-80 28 def __init__(self): super().__init__(); self.c = 2
-f 81 95 28 __init__
-98 0 
-112 7 p = P(); p.b = 1; p.a = 2
-118 8 print(f(p), f(3), f("a"), f(P()))
-126 14 print(f(D([1])), D(1).__dict__)
-133 16 k = 1
-137 23 print(f(A()), f(B()))
-142 25 __slots__ = ("a",)
-146 30 try: SL().__dict__
-l 147 150
-151 31 except (AttributeError, TypeError): print("AE")
-l 151 152
-f 99 153 1 <module>
-157 0 
-g 296
+f 37 46 17 __init__
+49 18 def setup(self): self.late = 0
+f 50 55 18 setup
+58 20 def setup(self): self.late = 2; self.other = 1
+f 59 66 20 setup
+69 22 def pr(self): return 1
+75 26 def __init__(self): self.a = 1
+f 76 80 26 __init__
+83 28 def __init__(self): super().__init__(); self.c = 2
+f 84 98 28 __init__
+101 0 
+115 7 p = P(); p.b = 1; p.a = 2
+121 8 print(f(p), f(3), f("a"), f(P()))
+129 14 print(f(D([1])), D(1).__dict__)
+136 16 k = 1
+140 23 print(f(A()), f(B()))
+145 25 __slots__ = ("a",)
+149 30 try: SL().__dict__
+l 150 153
+154 31 except (AttributeError, TypeError): print("AE")
+l 154 155
+f 102 156 1 <module>
+160 0 
 g 299
-g 318
-g 337
-g 362
+g 302
+g 321
+g 340
+g 365
