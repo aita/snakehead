@@ -12682,6 +12682,7 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
         | Some r -> r
         | None -> Implicit.wait k; Implicit.partial_var k "none")
       | Some a when Implicit.is_placeholder p.pty -> (unwiden (check_expr fs a)).ty
+      | Some a when is_dynamic_any p && not (dynamic_now ()) -> ignore (given_to_dynamic fs a); TAny
       | Some a -> ignore (expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a)); p.pty
       | None -> (
         match p.pdefault with

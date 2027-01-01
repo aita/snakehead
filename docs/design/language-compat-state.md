@@ -10,19 +10,20 @@ packages of PyPI and what stops each. This note is for whoever goes on.
 | Stage | Done | Left |
 |---|---|---|
 | 0: the modes by name | built: `mode=` in the comment, `[build]`, `[[overrides]]` and `--mode`, which wins where ([options.md](../options.md#the-language-mode)); an installed package is `python` by itself; `dynamic` and `repl --typed` are gone | |
-| 1: hints say nothing in `python` | in a program of dynamic code alone ([no-hints.md](../no-hints.md), "Hints in dynamic code"); private names of other modules | a program with typed code, with a host, with `build(register=...)`, and the prompt; fixed-width types as an error; functions that nothing calls are compiled |
-| 2: the border | nothing | all of it; `configparser.getfloat`'s fallback and `TimeoutExpired.timeout` make an int a float until then (`tests/infer_compat`) |
+| 1: hints say nothing in `python` | in every program without a host ([no-hints.md](../no-hints.md), "Hints in dynamic code"), with typed code in it too (`Semantic.Border`); private names of other modules; `Final` and `@final`; a fixed width as a hint is an error | a program with typed code that does not compile without the hints is compiled with them (generic classes, decorators, class attributes, overridden methods of dynamic modules that typed code uses); hosts, `modules` in `[exports]` and the prompt |
+| 2: the border | what typed code gets of a dynamic module is tested by its hint | an int where a `float` is wanted and a bool where an `int` is are still converted there; the library's hints; `configparser.getfloat`'s fallback and `TimeoutExpired.timeout` make an int a float until then (`tests/infer_compat`) |
 | 3 to 5 | nothing | the VM's images and the prompt, `snakehead` mode's own rules, the rest |
 
 SPEC.md 3.2 has the two modes as decided, and what of them is built.
 
 ## How stage 1 works
 
-- `Front.load_program` loads a program without its hints first (`Syntax.Plain_hints`). A module that is no dynamic code raises `Typed_code`, and the program is
-  loaded as before, its hints read.
+- `Front.load_program` loads a program without the hints of its python modules first (`Syntax.Plain_hints`). What typed code is told of them is kept apart
+  (`Plain_hints.shown`), and `Semantic.Border` tests each call, field and variable of such a module by it in the checker, so that both back ends have one rule. Where the
+  program has both kinds of code and that fails, it is loaded as before, its hints read; `SNAKEHEAD_DYNAMIC_WHY=1` says why ("its hints bind, for").
 - The hint of a dataclass's, a NamedTuple's or a TypedDict's field is a guess (`Plain_hints.guessed`): what gives the field a value is looked at as for a type
   that inference found, and the first value that does not prove it drops the hint (`Dropped_hints`). A program that the guesses leave without types is loaded once more without them.
-- A method whose class must fit a Protocol of typed code keeps its hints: the load fails without them, and is done again (`Plain_hints.kept`).
+- A method whose class must fit a Protocol of typed code gets a bridge of the Protocol's types (`Types.want_bridge`, `Decl.protocol_bridges`): the program is loaded again with it.
 - The warnings `untyped` and `unchecked-any` are those of the program with its hints: where one of them is asked for, a load with the hints finds them first
   (`Plain_hints.looking`).
 - A program that dynamic code does not compile is no longer taken by typed code's rules there, which converted an int without an error.
@@ -33,10 +34,10 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
 
 ## To do first
 
-1. A `TypeVar` that only hints read goes with them, and a module that imports it from there finds no such name (`semver`, `itsdangerous`): a fault of
-   `Plain_hints.without_unread`.
-2. Typed test programs run with `--mode=python` that did before stage 1 and do not now: 18, most with an error that says why. Two print something else:
-   `genexp_stop_consumer` (a `StopIteration` from `__bool__` in `any()`) and `yield_from_iterators` (`iter(d.keys())` held as a value is a generator).
+1. Typed test programs run with `--mode=python` that print something else than CPython: `genexp_stop_consumer` (a `StopIteration` from `__bool__` in `any()`),
+   `yield_from_iterators` (`iter(d.keys())` held as a value is a generator), `eq_reflected` (`s == d`, the class of `d` below that of `s`, asks `s` first, in a program with a
+   dataclass that has a field of their base) and `numeric_bound` (`i32(n)` given to a function without hints no longer wraps).
+2. A list that dynamic code made with a hint and that typed code keeps is no longer one list (`tests/modules/dynkept`), until B6.
 3. A function of dynamic code with many calls in `try` needs more than the VM's 256 registers sooner than with its hints read, and is refused
    (`e` and the names that the compiler makes for a call's arguments take one each, for the whole function): names of parts that never
    run together could share one.

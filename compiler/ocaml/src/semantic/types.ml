@@ -1423,7 +1423,10 @@ let dynamic_now () = Hashtbl.length dynamic_mods > 0 && not !typed_only && (!box
 (* The parameters of dynamic modules' functions (their variables): an Any one takes what dynamic code
    boxes, a tuple or a function too, from a typed caller *)
 let dynamic_params : (int, unit) Hashtbl.t = Hashtbl.create 16
-let is_dynamic_any (p : param) = p.pty = TAny && Hashtbl.mem dynamic_params p.pvar.vid
+(* (one that became an Any in this run, after its function's signature was made, too) *)
+let is_dynamic_any (p : param) = p.pty = TAny
+                                 && (Hashtbl.mem dynamic_params p.pvar.vid
+                                     || match Hashtbl.find_opt param_places p.pvar.vid with Some (m, _) -> Hashtbl.mem dynamic_mods m | None -> false)
 let for_dynamic f = boxing_for_dynamic := true; Fun.protect ~finally:(fun () -> boxing_for_dynamic := false) f
 
 (* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
