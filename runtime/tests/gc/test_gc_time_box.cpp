@@ -408,7 +408,7 @@ TEST(gc_time_box_churns_in_test_mode)
 }
 
 /* When a mark is due (SNAKEHEAD_GC_PACE not set): after twice what is live; of a heap with little in it, after 1 MiB,
- * or 2 MiB in the program's own heap, which waits longer while it is small. */
+ * or 8 MiB in the program's own heap, which waits longer while it is small. */
 TEST(gc_mark_is_due_at_twice_what_is_live)
 {
     const auto until_due = [] {
@@ -423,7 +423,7 @@ TEST(gc_mark_is_due_at_twice_what_is_live)
     };
     const auto near = [](std::uint64_t got, std::uint64_t want) { return got + 4096 >= want && got <= want + 4096; };
     CHECK(snakehead::gc::collect() == Status::ok);
-    CHECK(near(until_due(), std::max<std::uint64_t>(2 << 20, 2 * snakehead::gc::stats().live_bytes)));
+    CHECK(near(until_due(), std::max<std::uint64_t>(8 << 20, 2 * snakehead::gc::stats().live_bytes)));
     CHECK(snakehead::gc::collect() == Status::ok);
     /* (the program's own heap, with little live: eight times that, up to 64 MiB; then twice) */
     for (const int chains : {3, 9, 30}) {
@@ -656,7 +656,7 @@ TEST(gc_time_box_counts_references_marked)
     CHECK(most_marks >= 1024);
     /* so a slice traced about 11 wide nodes, not 256 */
     CHECK(most <= 1024 / one_object + 2);
-    CHECK_EQ(marks, COUNT * one_object + 2);  /* (+2: the leaf's own references) */
+    CHECK_EQ(marks, COUNT * one_object - 1);  /* (-1: the first one's `next`; a null one, the leaf's two too, is no mark) */
     CHECK_EQ(snakehead::gc::stats().live_objects, COUNT + 1);
     snakehead::gc::set_clock(nullptr);
     snakehead::gc::remove_root_tracer(&trace_wide_head, &head);

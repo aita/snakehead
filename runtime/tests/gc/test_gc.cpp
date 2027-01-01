@@ -684,14 +684,15 @@ const Type Dropped::info{sizeof(Dropped), &trace_dropped, &count_dropped, true, 
 constexpr std::size_t many_dropped = 10000;
 
 /* many_dropped dropped generators, each holding a node, then garbage enough for a mark to be
- * due (at least 1 MiB allocated). */
+ * due (a small heap waits for 8 MiB). */
 void drop_many() noexcept
 {
+    const std::uint64_t before = snakehead::gc::allocated_bytes();
     for (std::size_t i = 0; i < many_dropped; ++i) {
         Dropped *d = make<Dropped>();
         d->held = make<Node>();
     }
-    for (std::size_t i = 0; i < 70000; ++i)
+    while (snakehead::gc::allocated_bytes() - before < (std::uint64_t{9} << 20))
         (void)make<Node>();
 }
 
