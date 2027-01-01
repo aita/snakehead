@@ -2314,6 +2314,9 @@ let note_stores ~std (body : A.stmt list) =
     | A.Call ({ desc = A.Name "getattr"; _ }, o :: { desc = A.Constant (A.Str "__dict__"); _ } :: _, []) when not std -> Some o
     | _ -> None in
   let bound = lazy (bound_names body) in
+  let has_json = lazy (Hashtbl.find_opt (Lazy.force bound) "json" = Some 1 && List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "json" && (a.asname = None || a.asname = Some "json")) names
+      | _ -> false) body) in
   (* vars(o)[name] = v; None: of any name *)
   let through o (name : A.expr option) =
     dicts_stored := true;
@@ -2344,6 +2347,9 @@ let note_stores ~std (body : A.stmt list) =
       read d; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
     | A.Call ({ desc = A.Name ("len" | "sorted" | "list" | "dict" | "set" | "tuple" | "str" | "repr" | "bool" | "print" as n); _ }, args, kws) when not (Hashtbl.mem (Lazy.force bound) n) ->
       List.iter read args; List.iter (fun (k : A.keyword) -> read k.value) kws
+    (* (json.dumps(vars(o)): it goes over the dict, which comes to no function of the program) *)
+    | A.Call ({ desc = A.Attribute ({ desc = A.Name "json"; _ }, ("dumps" | "dump")); _ }, args, kws) when Lazy.force has_json ->
+      List.iter read args; List.iter (fun (k : A.keyword) -> expr k.value) kws
     | A.Compare _ | A.FormattedValue _ | A.BinOp _ -> List.iter read (Ast_walk.children e)
     | A.Dict (ks, vs) -> List.iter (Option.iter expr) ks; List.iter2 (fun k v -> if k = None then read v else expr v) ks vs
     | A.Call (f, args, kws) when List.exists (fun (k : A.keyword) -> k.arg = None && dict_of k.value <> None) kws ->
