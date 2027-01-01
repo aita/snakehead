@@ -755,7 +755,8 @@ let hoist (x : C.stmt) : C.stmt list =
   let bind e k =
     let v = fresh_held () in
     (* (a value of its own where another thread may store another between two reads of the place) *)
-    let t = match e with C.Id _ -> "auto&&" | _ -> if !Syntax.Threads.on then "auto" else "auto&&" in
+    (* (and of an element of a tuple made there: std::get gives a reference into the tuple, which ends with the declaration) *)
+    let t = match e with C.Id _ -> "auto&&" | C.Call (C.Id f, _) when String.starts_with ~prefix:"std::get<" f -> "auto" | _ -> if !Syntax.Threads.on then "auto" else "auto&&" in
     [ { x with st = C.Block [ C.s (C.Decl (t, v, C.Eq e)); k (C.Id v) ] } ] in
   (* a loop whose step is unpacked (for (auto [k, v] : d)): the same of each step's value, where a
      collection may run in the body, which may have let go of it (d[k] = ...) *)

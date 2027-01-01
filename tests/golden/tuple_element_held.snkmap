@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file tuple_element_held.cppm tuple_element_held.py
+32 6 class Held:
+file tuple_element_held.impl.cpp tuple_element_held.py
+30 7 def __init__(self, n: int) -> None:
+32 8 self.n = n
+36 10 def __enter__(self) -> int:
+40 11 print("in", self.n)
+41 12 return self.n
+f 37 42 10 __enter__
+45 14 def __exit__(self, *args: object) -> None:
+49 15 print("out", self.n)
+f 46 51 14 __exit__
+54 18 def pair(n: int) -> tuple[list[str], dict[str, int]]:
+58 19 return [f"a{n}", f"b{n}"], {f"k{n}": n}
+f 55 60 18 pair
+63 22 def main() -> None:
+74 23 with (Held(1), Held(2))[0] as a, (Held(3), 4, "x")[0] as b:
+86 24 print(a + b)
+l 84 87
+89 23 with (Held(1), Held(2))[0] as a, (Held(3), 4, "x")[0] as b:
+l 78 90
+96 25 for s in pair(5)[0]:
+101 26 print(s, [0] * 3)
+106 27 for s in ([s + "!" for s in pair(6)[0]], 7)[0]:
+118 28 print(s, [0] * 3)
+124 29 for k, v in pair(8)[1].items():
+130 30 print(k, v)
+134 31 print([s for s in pair(9)[0]], sum(len(s) for s in pair(10)[0]))
+f 64 151 22 main
+154 34 main()
+f 155 159 1 <module>

@@ -763,13 +763,45 @@ FUSED_IN_CPYTHON: dict[str, dict[int, tuple[str, str]]] = {
 }
 
 
+# ... on Windows, where CPython asks the system's C library and a program has one linked in (docs/differences.md)
+WINDOWS_LAST_DIGITS: dict[str, dict[int, tuple[str, str]]] = {
+    "vm_dynamic_std_numbers": {16: ("0.8413447460685429", "0.8413447460685428")},
+}
+# ... and where a line has many values, by line: those that differ, by their place between the "; "
+FUSED_VALUES_IN_CPYTHON: dict[str, dict[int, list[tuple[int, str, str]]]] = {
+    "std_cmath": {
+        35: [(5, "(0.26878933424118456-2.0009283853833404j)", "(0.2687893342411846-2.0009283853833404j)")],
+        36: [(5, "(-0.26878933424118456-2.0009283853833404j)", "(-0.2687893342411846-2.0009283853833404j)")],
+        37: [(2, "(0.3494390628572133+0.9261330313501823j)", "(0.34943906285721327+0.9261330313501823j)"), (3, "(0.3494390628572133-0.9261330313501823j)", "(0.34943906285721327-0.9261330313501823j)"), (12, "(0.0007037289545762147-7.259116870949315j)", "(0.0007037289545762146-7.259116870949315j)")],
+        45: [(12, "(-0.7853979157796553-7.605689718377165j)", "(-0.7853979157796552-7.605689718377165j)")],
+        51: [(4, "(0.9261330313501823+0.3494390628572133j)", "(0.9261330313501823+0.34943906285721327j)")],
+        52: [(4, "(-0.9261330313501823+0.3494390628572133j)", "(-0.9261330313501823+0.34943906285721327j)")],
+        54: [(2, "(-2.0009283853833404+0.26878933424118456j)", "(-2.0009283853833404+0.2687893342411846j)"), (3, "(-2.0009283853833404-0.26878933424118456j)", "(-2.0009283853833404-0.2687893342411846j)")],
+        61: [(4, "(-7.259116870949315+0.0007037289545762147j)", "(-7.259116870949315+0.0007037289545762146j)"), (12, "(-7.605689718377165-0.7853979157796553j)", "(-7.605689718377165-0.7853979157796552j)")],
+        237: [(2, "(-0.1955970633934354+0.842986085086952j)", "(-0.19559706339343538+0.8429860850869519j)"), (3, "(-0.1955970633934354-0.842986085086952j)", "(-0.19559706339343538-0.8429860850869519j)")],
+        243: [(12, "(0.842986085086952-0.1955970633934354j)", "(0.8429860850869519-0.19559706339343538j)")],
+        244: [(12, "(-0.842986085086952-0.1955970633934354j)", "(-0.8429860850869519-0.19559706339343538j)")],
+    },
+}
+
+
 def fused_output_known(program: str, out: str, py_out: str) -> bool:
-    """Whether the output is CPython's but for these lines, each as it is written here, on arm64."""
-    pinned = FUSED_IN_CPYTHON.get(program)
-    if pinned is None or platform.machine() not in ("aarch64", "arm64"):
+    """Whether the output is CPython's but for these lines, each as it is written here, on arm64 or on Windows."""
+    arm64 = platform.machine() in ("aarch64", "arm64")
+    pinned = FUSED_IN_CPYTHON.get(program, {}) if arm64 else WINDOWS_LAST_DIGITS.get(program, {}) if sys.platform == "win32" else {}
+    values = FUSED_VALUES_IN_CPYTHON.get(program, {}) if arm64 else {}
+    if not pinned and not values:
         return False
     lines, py_lines = out.split("\n"), py_out.split("\n")
-    return len(lines) == len(py_lines) and all((a, b) == pinned.get(i, (a, a)) for i, (a, b) in enumerate(zip(lines, py_lines), 1))
+
+    def known(i: int, a: str, b: str) -> bool:
+        if i in values:
+            parts, py_parts = a.split("; "), b.split("; ")
+            different = [(j, x.split()[-1], y.split()[-1]) for j, (x, y) in enumerate(zip(parts, py_parts)) if x != y]
+            return len(parts) == len(py_parts) and different == values[i]
+        return (a, b) == pinned.get(i, (a, a))
+
+    return len(lines) == len(py_lines) and all(known(i, a, b) for i, (a, b) in enumerate(zip(lines, py_lines), 1))
 
 
 def statement_output_known(program: str, out: str, py_out: str) -> bool:
@@ -1129,6 +1161,9 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     ),
 }
 
+COMPLEX_LOOPS = ("21.416666666666668\n(17.416666666666668+3.3333333333333335j)\nnan\nnan\n"
+                 "zero to a negative power None [('<module>', 20), ('total', 10)]\n")
+
 # The same on WebAssembly only (SPEC.md 8.1 item 3): the recursion limit there is 200, a depth
 # V8's default JavaScript stack holds (4.3), so a program that prints the depth it reached
 # prints another number. Each side starts with its pinned text; the rest of the two is the same.
@@ -1142,6 +1177,8 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "recursion_limit": ("200\n", "1000\n"),
     "recursion_leaf": ("[True, True, True, True, True, True, True] False\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n0\n",
                        "[True, True, True, True, True, True, True] True\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n800\n"),
+    # (musl's text of ERANGE)
+    "vm_dynamic_complex_loops": (COMPLEX_LOOPS + "(34, 'Result not representable') None\n", COMPLEX_LOOPS + "(34, 'Numerical result out of range') None\n"),
     # (musl's pow(), whose last digit is another where it has no fused multiply-add)
     **dict.fromkeys(("float_pow_last_digit", "dynamic_pow_last_digit"),
                     ("1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22\n",
@@ -1169,8 +1206,16 @@ MSVC_MODULES_NOT_BUILT: dict[str, str] = {
 KNOWN_WASM_DEPTH = {"functools_cache_depth", "rep_deep_leg"}
 
 
+# (the functions of musl, whose last digits are others: the same text but for those)
+WASM_LAST_DIGITS = {"std_cmath", "vm_dynamic_math_objects"}
+
+
 def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
     """Whether [out] differs from [cpython_out] only by KNOWN_WASM_STDOUT's text for [program]."""
+    if program in WASM_LAST_DIGITS:
+        number = r"\d+\.?\d*(?:e[+-]?\d+)?"
+        return (re.sub(number, "#", out) == re.sub(number, "#", cpython_out)
+                and all(math.isclose(float(x), float(y), rel_tol=1e-14) for x, y in zip(re.findall(number, out), re.findall(number, cpython_out))))
     pinned = KNOWN_WASM_STDOUT.get(program)
     return (pinned is not None and out.startswith(pinned[0]) and cpython_out.startswith(pinned[1])
             and out[len(pinned[0]):] == cpython_out[len(pinned[1]):])

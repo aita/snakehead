@@ -3,7 +3,8 @@
 those. Typed code's are errors, which the checker reported; the messages are not ported.
 
 A match statement's flag ($matched_...: whether a case that is no `elif` has matched) is followed through the paths, so
-that a match whose every case assigns a name is seen to."""
+that a match whose every case assigns a name is seen to. The flag of a loop with an else ($broke...) likewise: after the
+loop what every break's path has assigned is, where the flag says that a break ended it."""
 
 from __future__ import annotations
 
@@ -109,8 +110,12 @@ def plus(st: State, bits: int) -> State:
     return [Path(p.assigned | bits, p.flags) for p in st]
 
 
+def is_broke(v: Var) -> bool:
+    return v.name.startswith("$broke") and v.name[6:7].isdigit()
+
+
 def is_flag(v: Var) -> bool:
-    return v.name.startswith("$matched_")
+    return v.name.startswith("$matched_") or is_broke(v)
 
 
 def flag_value(p: Path, v: Var) -> bool | None:
@@ -455,7 +460,8 @@ class Unbound:
         runs = self.block([p for p in st if flag_value(p, v) != (not value)], then)
         out = normalise(runs + self.block([p for p in st if flag_value(p, v) != value], orelse))
         # (`if matched_alt:`, the last test of a | pattern's flag: its value is not kept after it)
-        return normalise([Path(p.assigned, drop_flag(p.flags, v)) for p in out]) if value else out
+        # (the else of a loop is the one place that asks its flag)
+        return normalise([Path(p.assigned, drop_flag(p.flags, v)) for p in out]) if value or is_broke(v) else out
 
     def while_(self, st: State, c: Expr, body: list[Stmt]) -> State:
         head = self.forget(st, False, False, body)
@@ -467,13 +473,13 @@ class Unbound:
             case _:
                 pass
         yes, no = self.cond(everywhere(head), c)
-        self.loop(plus(head, yes), body)
+        ends = self.loop(plus(head, yes), body)
         # left where the test fails, or by a break of the body, which runs where it held
-        return self.forget(plus(st, yes & no if breaks(body) else no), False, True, body)
+        return self.forget(normalise(plus(st, no) + ends), False, True, body)
 
     def each(self, st: State, v: Var, body: list[Stmt]) -> State:
-        self.loop(self.add(self.forget(st, False, False, body), v), body)
-        return self.forget(st, False, True, body)
+        ends = self.loop(self.add(self.forget(st, False, False, body), v), body)
+        return self.forget(normalise(st + ends), False, True, body)
 
     def loop(self, st: State, body: list[Stmt]) -> State:
         """A loop's body; the states at its breaks."""

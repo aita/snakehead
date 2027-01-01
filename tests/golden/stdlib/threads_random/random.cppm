@@ -90,6 +90,8 @@ struct Random : Object {
     list<std::uint32_t> _state = py::unfilled<list<std::uint32_t>>();
     Int _index{};
     SNK_FIELD(Any) gauss_next{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     SNK_SMALL void init_(Optional<Int> x = Optional<Int>{py::nothing});
 

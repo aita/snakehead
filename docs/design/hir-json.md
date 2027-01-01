@@ -74,7 +74,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 16: `dynamic_to` and a parameter have `lent`.
 - Version 17: a parameter's `lent` may be `bytes`.
 - Version 18: a module has `mode`.
-- Version 19: a class has `only_its_attributes`.
+- Version 19: a class has `only_its_attributes` and `enum_members`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
 
@@ -221,6 +221,7 @@ module, assigned by its `init`.
 | `final_names` | [str] | the names of its body that are `Final` |
 | `object_values` | [str] | its fields that its body binds too: an object that has none reads the class's |
 | `only_its_attributes` | bool | of a class of dynamic code: no object of it gets an attribute that the class does not have, so it needs no place for others |
+| `enum_members` | [{`name`, `member`}] | of an Enum of dynamic code: its members' names, each with the one it is an alias of (or its own) |
 
 ### `fields`
 
@@ -520,7 +521,7 @@ version.
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
    `init`, `rebound`, `flag`, `traceback_name`, `exceptions_pass`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
-   `only_its_attributes`, `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
+   `only_its_attributes`, `enum_members`, `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.
 10. **The lowering reads the source text**: for comments, and `Decls.guard_call_line` parses it again for the

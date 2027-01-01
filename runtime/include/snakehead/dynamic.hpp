@@ -2399,7 +2399,7 @@ SNAKEHEAD_INLINE Any truediv(Any a, Any b)
 SNAKEHEAD_INLINE Any power(Any a, Any b)
 {
     if (two_floats(a, b) && a.float_value() > 0.0) [[likely]]
-        if (const double r = std::pow(a.float_value(), b.float_value()); std::isfinite(r)) [[likely]]
+        if (const double r = library_pow(a.float_value(), b.float_value()); std::isfinite(r)) [[likely]]
             return Any::of_float(r);
     return arith(Op::Pow, a, b);
 }

@@ -506,7 +506,7 @@ Int Holder::walk_inner()
 
     std::int64_t t = 0;  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) c);
     {
-        auto&& held = std::get<0>(this->one);  SNK_KEEP(held); SNK_GC();
+        auto held = std::get<0>(this->one);  SNK_KEEP(held); SNK_GC();
         for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(131);
             // L132: t += self.seen(c) + c.v
             std::int64_t seen_1 = seen(c);  SNK_CHECK(132);

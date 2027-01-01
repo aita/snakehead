@@ -76,7 +76,7 @@ def read(text: str, pattern: str) -> dict[str, str]:
     out = {}
     for line in text.splitlines():
         for name in WANT:
-            for prefix in (f"{name} = ", f"(snakehead::Int) {name} = "):
+            for prefix in (f"{name} = ", f"(snakehead::Int) {name} = ", f"(int64_t) {name} = "):
                 if line.strip().startswith(prefix) and pattern in line:
                     out[name] = line.strip()[len(prefix):].strip()
     return out
@@ -103,7 +103,7 @@ def main() -> int:
                        "-ex", "run", "-ex", "info args", exe]
             else:
                 cmd = ["lldb", "-b", "-o", f"command script import {DEBUG / 'snakehead_lldb.py'}",
-                       "-o", "breakpoint set -f ints.cpp -p 'a \\+ b'", "-o", "run", "-o", "frame variable a b c d", exe]
+                       "-o", "breakpoint set -f ints.cpp -p 'a\\)? \\+ b'", "-o", "run", "-o", "frame variable a b c d", exe]
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
             got = read(r.stdout, "")
             want = {k: str(v) for k, v in WANT.items()}

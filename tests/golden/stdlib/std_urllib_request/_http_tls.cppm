@@ -66,6 +66,8 @@ struct HTTPSServer : ::snk::http::server::HTTPServer {
     SNK_FIELD(Any) keyfile{};
     SNK_FIELD(Any) password{};
     SNK_FIELD(Any) alpn_protocols{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L66: def __init__(self, server_address: Any, RequestHandlerClass: Any, bind_and_activate:
     //         bool = True, *, certfile: Any, keyfile: Any = None, password: Any = None,
