@@ -33,7 +33,7 @@ def tcp(family, host):
     srv.bind((host, 0))
     srv.listen()
     port = srv.getsockname()[1]
-    print(srv.family, repr(srv.family), srv.type, srv.proto, len(srv.getsockname()), srv.getsockname()[0])
+    print(srv.family == family, srv.family.name, srv.type, srv.proto, len(srv.getsockname()), srv.getsockname()[0])
 
     seen = []
 
@@ -205,7 +205,8 @@ if six:
 udp(socket.AF_INET, "127.0.0.1")
 if six:
     udp(socket.AF_INET6, "::1")
-unix()
+if os.name == "posix":   # (CPython has no AF_UNIX on Windows)
+    unix()
 bad()
 print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
 print(socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM), socket.getaddrinfo(None, 0, socket.AF_INET, 1, 0, socket.AI_PASSIVE))
