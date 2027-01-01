@@ -73,6 +73,7 @@ def sets(tmp: Path) -> None:
     mac = plan(tmp, "0.4", "", "macos")
     expect("macos" not in every and names(mac["mac"]) == {"macos"} and mac["systems"] == '["macos-15"]', "macOS is in no set, and runs where it is asked for")
     expect("dist-macos" not in every and {f"dist-{s}" for s in ("linux", "arm64", "windows", "macos")} <= set(ci.FETCHES), "a release's archives are never carried, and macOS's is made by hand")
+    expect("translated" in first(push) and push["translate"] == "true" and plan(tmp, "work", "x\n\nCI-Jobs: docs")["translate"] == "false", "every push to a release branch translates the compiler")
     both = plan(tmp, "0.4", "x\n\nCI-Jobs: release by-self-host")
     expect(both["compiler"] == "self-host" and both["test"] == release["test"] and both["later"] == release["later"] and push["compiler"] == "ocaml", "a release by the self-hosted compiler has the same jobs")
     expect(set(json.loads(both["self_host"])) == {"ubuntu-24.04", "ubuntu-24.04-arm", "windows-2022"} and push["self_host"] == "", "which is built where its tests run, and not on a push")

@@ -53,6 +53,7 @@ jobs:
       later: ${{ steps.matrix.outputs.later }}
       whole: ${{ steps.matrix.outputs.whole }}
       self_host: ${{ steps.matrix.outputs.self_host }}
+      translate: ${{ steps.matrix.outputs.translate }}
       compiler: ${{ steps.matrix.outputs.compiler }}
       carry: ${{ steps.matrix.outputs.carry }}
       test_parallel: ${{ steps.matrix.outputs.test_parallel }}
@@ -187,9 +188,11 @@ jobs:
           retention-days: 1
       # the compiler as Python, the same for every system, of which the jobs self-host-* build a release's compiler, without OCaml (docs/design/self-hosting-front.md)
       - name: The compiler, translated
-        if: env.SYSTEM == 'ubuntu-24.04' && needs.plan.outputs.self_host != ''
+        if: env.SYSTEM == 'ubuntu-24.04' && needs.plan.outputs.translate == 'true'
+        id: translate
+        continue-on-error: true   # (the jobs that want it fail then, and the tests of the OCaml one run)
         run: python3 tools/self_host.py --translate
-      - if: env.SYSTEM == 'ubuntu-24.04' && needs.plan.outputs.self_host != ''
+      - if: steps.translate.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: translated
@@ -316,6 +319,11 @@ jobs:
         with:
           name: formal-${{ matrix.os }}
           path: _build/default/compiler/ocaml
+      - if: contains(matrix.tools, 'translated')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: translated
+          path: build/self-host/python
       # the compiler of a release: in its place for the release's files, beside the OCaml one to compare them, or instead of it for all tests
       - if: contains(matrix.tools, 'dist') || contains(matrix.tools, 'both') || needs.plan.outputs.compiler == 'self-host'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

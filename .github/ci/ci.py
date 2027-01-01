@@ -101,6 +101,7 @@ BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's ke
 ARM64 = Tools(ARM, ("llvm", "pip"))
 APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
 SELF_HOSTED = (LINUX, WINDOWS, ARM, MAC)
+TRANSLATED = Tools(LINUX, ("translated",))          # (the compiler as Python, which the compiler's job on Linux writes)
 BOTH = Tools(LINUX, ("llvm", "both"))               # (both: the self-hosted compiler beside the OCaml one, never in its place)
 DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
@@ -446,6 +447,8 @@ JOBS = [
         some("--cc", "clang", "--modules", turn=(1,)),
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
     ], 3),
+    # a change of the OCaml that cannot be translated, or whose Python Snakehead refuses, is found by its own push
+    Job("translated", PUSH, TRANSLATED, [py("tools/self_host.py", "--translated", "--check")]),
     # the self-hosted compiler gives what the OCaml one gives (docs/design/self-hosting-front.md)
     Job("self-host", WEEK, BOTH, [py("tests/self_host_test.py", sharded=True)], 4),
     # the files of a release (docs/releases.md): each made on its system, and tried by itself. What a release's run leaves is what
@@ -527,6 +530,7 @@ def matrix() -> int:
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
                "whole": json.dumps(whole),
                "self_host": json.dumps(self_hosted) if self_hosted else "",
+               "translate": json.dumps(bool(self_hosted) or any("translated" in j.tools.names for j in jobs)),
                "compiler": "self-host" if by_self_host else "ocaml",
                **{f"{stage}_parallel": str(AT_NIGHT[i] if set(words.split()) & set(TURN) else 256) for i, stage in enumerate(("test", "windows"))}}
     write_outputs(outputs)
