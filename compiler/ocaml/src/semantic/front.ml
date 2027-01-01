@@ -1172,8 +1172,10 @@ and load_unit_anew ~again ~may st (u : unit_) =
             (* (a typed module's Enums as dynamic code has them, Enum_twins, keep its hints) *)
             let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname) in
             if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
+            if !Syntax.Plain_hints.on && not (in_loaded u.path) then
+              (if dynamic then Syntax.Crossing_names.note_python u.pyname else Syntax.Crossing_names.note_typed) ~absolute:(from_module u) parsed;
             if !Syntax.Plain_hints.on && dynamic && !Syntax.Plain_hints.found = None && List.exists Syntax.Diag.anywhere Syntax.Plain_hints.of_hints then raise Syntax.Plain_hints.Hints_looked_at;
-            let parsed = if plain then Syntax.Plain_hints.module_ (Syntax.Singledispatch.module_ parsed) else parsed in
+            let parsed = if plain then Syntax.Plain_hints.module_ ~keeps:(Syntax.Crossing_names.keeps u.pyname) (Syntax.Singledispatch.module_ parsed) else parsed in
             let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
             let parsed = if plain then Syntax.Plain_hints.without_unread parsed else parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
@@ -4620,9 +4622,10 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   else
     let warnings = !Syntax.Diag.warnings in
     let module P = Syntax.Plain_hints in
+    Syntax.Crossing_names.reset ();
     Hashtbl.reset P.unread; Hashtbl.reset P.gone; P.found := None; P.guessed := []; P.no_guess := false; P.typed_code := false; P.python_code := false;
     let plain () =
-      Hashtbl.reset P.shown; Hashtbl.reset P.origins;
+      Hashtbl.reset P.shown; Hashtbl.reset P.origins; Hashtbl.reset P.functions;
       Fun.protect ~finally:(fun () -> P.on := false) (fun () -> P.on := true; load_as_hinted ~project source) in
     let ids = !next_id, !next_site, Context.pctx.var_count in
     let again () = let a, b, c = ids in next_id := a; next_site := b; Context.pctx.var_count <- c; reset_by_id (); Syntax.Diag.warnings := warnings in
@@ -4650,16 +4653,24 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     let both = function Syntax.Diag.Error _ | Failure _ -> not !Dynamic.late_names && !P.typed_code && !P.python_code | _ -> false in
     match Syntax.Diag.held_back ~again:both loaded with
     | p -> p
-    (* (with typed code in it: what goes between the two may need the hints still, as a generic class of dynamic code that typed code names with its
-       type arguments does. One that does not compile with them either has the first error) *)
+    (* (with typed code in it: what goes between the two may need hints still, as a generic class of dynamic code that typed code names with its
+       type arguments does. Those of the names that cross are kept: Syntax.Crossing_names. One that does not compile so either has the first error) *)
     | exception e when both e ->
-      if !Dynamic.why then prerr_endline (Printf.sprintf "%s: its hints bind, for: %s" !Syntax.Diag.file (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d: %s" l.line (l.col + 1) m | e -> Printexc.to_string e));
       let file = !Syntax.Diag.file in
-      again ();
-      Hashtbl.reset P.shown;
-      match load_as_hinted ~project source with
-      | p -> p
-      | exception again_ when both again_ -> Syntax.Diag.file := file; raise e
+      let rec kept = function
+        | [] -> Syntax.Diag.file := file; raise e
+        | all :: rest ->
+          if not (Syntax.Crossing_names.keep ~all) then kept rest
+          else begin
+            if !Dynamic.why then prerr_endline (Printf.sprintf "%s: the hints of %s bind, for: %s" file
+                                                  (String.concat ", " (List.sort compare (Hashtbl.fold (fun (m, n) () l -> (m ^ "." ^ n) :: l) Syntax.Crossing_names.kept [])))
+                                                  (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d: %s" l.line (l.col + 1) m | e -> Printexc.to_string e));
+            again ();
+            match Syntax.Diag.held_back ~again:(fun e -> rest <> [] && both e) loaded with
+            | p -> p
+            | exception again_ when both again_ -> if !Dynamic.why then (match again_ with Syntax.Diag.Error (l, m) -> prerr_endline (Printf.sprintf "%s: still %d:%d: %s" !Syntax.Diag.file l.line (l.col + 1) m) | _ -> ()); kept rest
+          end in
+      kept [ false; true ]
 
 (* `snakehead library-unit NAME`: the standard module [name] and those that it imports, loaded by a program that does nothing else, and
    checked whole, in typed code and in dynamic code: gives the file of each, by its C++ name *)

@@ -184,7 +184,14 @@ The other way, a value that dynamic code gives to a hint of typed code is tested
 
 **Hints of dynamic code still bind, for now**, where typed code needs them to know what something is: a generic class or function of the dynamic module
 (`Box[int]`), a method that a typed class overrides, a decorator or a class attribute that typed code uses. If the program does not compile without
-the hints, it is compiled with them, in all its modules. They bind too in a program that a host calls, whose C++ has their types. A hint that Snakehead
+them, the hints of the names that typed code uses bind, and every other stays a comment, in the same module too. These bind then:
+
+- a class that typed code names (`lib.Box`, `from lib import Box`): its type parameters, bases, fields and methods;
+- a function that it names and that has type parameters, a decorator, or `Callable`, `TypeIs`, `TypeGuard` or `Self` in its hints;
+- what the hints, bases and decorators of those name in turn, also where it is from another module in python mode;
+- if that is not enough, every other function and variable that typed code names.
+
+They all bind in a program that a host calls, whose C++ has their types. A hint that Snakehead
 cannot make a type of (`n: range`) counts as none there, and so does that of a name given an `Any` that cannot be read as its type
 (`words: list[list[bytes]]`, given a list whose items' type only the run knows). Any other keeps its meaning: `x: float` converts an int, one that the
 program contradicts (`n: int = "a"`) is an error, and a value of another type that only the run shows is a TypeError.

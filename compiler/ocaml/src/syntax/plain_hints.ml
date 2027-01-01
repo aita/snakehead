@@ -133,6 +133,8 @@ let shown : (string * string, A.expr) Hashtbl.t = Hashtbl.create 16
 let origins : (string * string, string * string) Hashtbl.t = Hashtbl.create 16
 (* ... and the parameters' hints of each function of the module's, for one that typed code has as a value *)
 let shown_params : (string * string, A.expr list) Hashtbl.t = Hashtbl.create 16
+(* ... and which of those names are of functions: a decorator's result under one has another type than what the function gives *)
+let functions : (string * string, unit) Hashtbl.t = Hashtbl.create 16
 let note_shown (m : A.module_) =
   let file = !Diag.file in
   let note n h = Hashtbl.replace shown (file, n) h in
@@ -144,6 +146,7 @@ let note_shown (m : A.module_) =
     (* (one that has several: overloads, a property's setter after its getter) *)
     | A.FunctionDef f when List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, ("setter" | "deleter")) -> true | _ -> is [ "overload" ] d) f.decorators -> ()
     | A.FunctionDef f ->
+      Hashtbl.replace functions (file, pre ^ f.fname) ();
       (match f.returns with
        | Some h when not (f.is_async || W.contains_yield f.body) -> note (pre ^ f.fname) h
        | _ -> Hashtbl.remove shown (file, pre ^ f.fname));
@@ -159,7 +162,8 @@ let note_shown (m : A.module_) =
     | _ -> List.iter (List.iter (stmt pre)) (W.blocks s) in
   List.iter (stmt "") m.body
 
-let module_ (m : A.module_) : A.module_ =
+(* [keeps]: the names of the module's top whose hints stay (Crossing_names) *)
+let module_ ?(keeps = fun _ -> false) (m : A.module_) : A.module_ =
   used_order := false; used_any := false;
   python_code := true;
   note_shown m;
@@ -186,7 +190,7 @@ let module_ (m : A.module_) : A.module_ =
   let rec classes (s : A.stmt) =
     (match s.s with
      | A.ClassDef c ->
-       if c.ctype_params <> [] || List.exists (fun (b : A.expr) -> match b.desc with A.Subscript (b, _) -> is [ "Generic"; "Protocol" ] b | _ -> false) c.bases then Hashtbl.replace generic c.cname ();
+       if c.ctype_params <> [] || List.exists (fun (b : A.expr) -> match b.desc with A.Subscript (b, _) -> is [ "Generic"; "Protocol" ] b | _ -> false) c.bases then if not (keeps c.cname) then Hashtbl.replace generic c.cname ();
        List.iter classes c.cbody
      | A.FunctionDef f -> List.iter classes f.body
      | _ -> ());
@@ -195,6 +199,7 @@ let module_ (m : A.module_) : A.module_ =
   let bases bs = List.filter_map (fun (b : A.expr) -> match b.desc with
       | _ when is [ "Generic" ] b -> None
       | A.Subscript (b, _) when is [ "Generic" ] b -> None
+      | A.Subscript ({ desc = A.Name n; _ }, _) when keeps n -> Some b
       | A.Subscript (({ desc = A.Name _ | A.Attribute _; _ } as b), _) -> Some b
       | _ -> Some b) bs in
   let expr (e : A.expr) = match e.desc with
@@ -241,7 +246,10 @@ let module_ (m : A.module_) : A.module_ =
     | _ -> [ W.map_blocks (fun b -> if b = [] then [] else block ?within ~fields b) s ] in
   (* (a block of imports for type checkers stays where the module reads one of their names as it runs: that read is CPython's NameError,
      Front.type_only_guards) *)
-  let top (s : A.stmt) = if W.type_checking_block s <> None then [ s ] else stmt ~fields:false s in
+  let stays (s : A.stmt) = match s.s with
+    | A.FunctionDef { fname = n; _ } | A.ClassDef { cname = n; _ } | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> keeps n
+    | _ -> false in
+  let top (s : A.stmt) = if W.type_checking_block s <> None || stays s then [ s ] else stmt ~fields:false s in
   let body = List.concat_map top m.body in
   let body = List.concat_map (fun (s : A.stmt) -> match W.type_checking_block s with
       | Some block when not (List.exists (fun n -> Implicit_import.reads n (List.filter (fun t -> W.type_checking_block t = None) body)) (List.concat_map W.import_names block)) -> []

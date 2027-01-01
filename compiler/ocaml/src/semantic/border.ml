@@ -25,7 +25,8 @@ let hint_of ?named (x : expr) =
   | Call (Func f, _, _) -> hint f.fmod f.name
   | Call (Method m, _, _) -> member m.mcls m.mname
   | Field (_, c, f) -> member (Option.value (field c f.fname) ~default:c) f.fname
-  | Local { vglobal = Some m; vname; _ } -> hint m vname
+  | Local { vglobal = Some m; vname; _ } ->
+    Option.bind (hint m vname) (fun (_, file, _ as h) -> if Hashtbl.mem Syntax.Plain_hints.functions (file, vname) then None else Some h)
   | _ -> None
 
 (* Its type, by the names of that module and, for one that only its hints read, of the module it is from. None: one that says nothing here
