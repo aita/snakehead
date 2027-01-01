@@ -267,7 +267,7 @@ a host with a build of its own that includes a generated header needs the option
   the loop that calls it. It takes 10% of the instructions of `tests/corpus/aobench.py` and 15% of the load churn of
   `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
-- **Debug information is a separate choice**, `--debug=full`, `lines` or `none`, in both profiles (or `debug = "lines"` under `[build]` in
+- **Debug information is a separate choice**, `--debug=full`, `lines` or `none`, in both profiles (or `debug = "lines"` under `[profile.NAME]` in
   snakehead.toml, which the command line overrides): `-g` (and on Windows
   `-gcodeview`; `/Zi` with MSVC) by default, and in a release build with clang or GCC on other systems that of the lines, `-g1`: the lines and
   the calls expanded in place, without the types and the variables. A release build after an edit takes 20 to

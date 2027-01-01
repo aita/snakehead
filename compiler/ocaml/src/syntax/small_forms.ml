@@ -43,11 +43,13 @@ let property_methods (c : A.classdef) (body : A.stmt list) =
           | _ -> false) ->
         let names = [ "fget"; "fset"; "fdel"; "doc" ] in
         let bound = List.mapi (fun i e -> (List.nth_opt names i, e)) given @ List.map (fun (k : A.keyword) -> (k.arg, k.value)) kws in
-        let part n = match List.assoc_opt (Some n) bound with
-          | Some { desc = A.Constant A.None_; _ } | None -> `None
-          | Some e -> (match accessor e with Some a -> `Some a | None -> `Other) in
-        (match part "fget", part "fset", part "fdel" with
-         | `Some get, ((`Some _ | `None) as set), ((`Some _ | `None) as del) when List.length given <= 4 && List.for_all (fun (n, _) -> n <> None && List.mem (Option.get n) names) bound ->
+        let part n = Option.bind (List.assoc_opt (Some n) bound) accessor in
+        let another n = match List.assoc_opt (Some n) bound with
+          | Some { desc = A.Constant A.None_; _ } | None -> false
+          | Some e -> Option.is_none (accessor e) in
+        let set = part "fset" and del = part "fdel" in
+        (match part "fget" with
+         | Some get when not (another "fset" || another "fdel") && List.length given <= 4 && List.for_all (fun (n, _) -> n <> None && List.mem (Option.get n) names) bound ->
            let at k d = A.mk d { loc with A.end_col = loc.end_col + k } in
            let def k name params decorators (made : A.expr) returned =
              let l = (at k (A.Name "")).loc in
@@ -62,15 +64,15 @@ let property_methods (c : A.classdef) (body : A.stmt list) =
                let news = List.combine (self :: List.map (fun (a : A.arg) -> a.name) more) params in
                W.replace_names (fun n l -> Option.map (fun p -> A.mk (A.Name p) l) (List.assoc_opt n news)) b in
            let fits a n = match a with `Lambda (_, more, _) -> List.length more = n - 1 | `Method _ -> true in
-           if not (fits get 1 && (match set with `Some a -> fits a 2 | `None -> true) && (match del with `Some a -> fits a 1 | `None -> true)) then [ s ]
+           if not (fits get 1 && (match set with Some a -> fits a 2 | None -> true) && (match del with Some a -> fits a 1 | None -> true)) then [ s ]
            else
              def 1 x [ "self" ] [ at 1 (A.Name "property") ] (call 1 get [ "self" ]) true
              :: (match set with
-                 | `Some a -> [ def 2 x [ "self"; "value" ] [ at 2 (A.Attribute (at 2 (A.Name x), "setter")) ] (call 2 a [ "self"; "value" ]) false ]
-                 | `None -> [])
+                 | Some a -> [ def 2 x [ "self"; "value" ] [ at 2 (A.Attribute (at 2 (A.Name x), "setter")) ] (call 2 a [ "self"; "value" ]) false ]
+                 | None -> [])
              @ (match del with
-                 | `Some a -> [ def 3 (deleter_prefix ^ x) [ "self" ] [] (call 3 a [ "self" ]) false ]
-                 | `None -> [])
+                 | Some a -> [ def 3 (deleter_prefix ^ x) [ "self" ] [] (call 3 a [ "self" ]) false ]
+                 | None -> [])
          | _ -> [ s ])
       | _ -> [ s ]) body
 

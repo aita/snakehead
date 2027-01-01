@@ -47,7 +47,7 @@ namespace {
 void wait_longer() noexcept
 {
     snakehead::gc::Settings s = snakehead::gc::settings();
-    s.small_heap_wait = std::uint64_t{512} << 20;
+    s.small_heap_wait = std::uint64_t{256} << 20;
     snakehead::gc::set_settings(s);
 }
 

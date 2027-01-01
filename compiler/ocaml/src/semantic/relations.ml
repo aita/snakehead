@@ -2269,7 +2269,7 @@ let forget (body : stmt list) =
           if Phys.mem expr_bounds y then Phys.replace expr_bounds y (None, None)) x) (block_exprs body);
   List.iter (iter_stmt (fun (s : stmt) -> Hashtbl.remove aug_bounds s.id)) body
 
-let walk ?key ~name ~text ~(params : var list) (body : stmt list) =
+let walk_once ?key ~name ~text ~(params : var list) (body : stmt list) =
   let atoms = Hashtbl.create 64 in
   let log = if !C.file = None then None else Some (C.start name (fun a ->
       let i : atom_info = Hashtbl.find atoms a in
@@ -2361,7 +2361,6 @@ let take_back (body : stmt list) =
       List.iter (fun t -> Phys.remove t y) [ nonzeros; counts; filled ])) (block_exprs body);
   List.iter (iter_stmt (fun (s : stmt) -> Hashtbl.remove aug_bounds s.id)) body
 
-let walk_once = walk
 let walk ~key ~again ~name ~text ~params body =
   let anew () =
     if again then take_back body;

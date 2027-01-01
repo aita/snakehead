@@ -2216,6 +2216,14 @@ and destructure env (p : pattern) (v : pe) : env * block =
     let env, pre, v = named () in
     let env', b = List.fold_left (fun (env', b) (_, l, q) -> let env', b' = destructure env' q (atom (v.t ^ "." ^ field_name p.pat_loc l)) in (env', b @ b')) (env, []) fs in
     (env', pre @ b)
+  (* (the one constructor of its type) *)
+  | Tpat_construct (_, c, ps, _) when c.cstr_consts + c.cstr_nonconsts = 1 && (match desc t with T.Tconstr (q, _, _) -> (match type_of_path q with User (_, _, { kind = Union _; _ }) -> true | _ -> false) | _ -> false) ->
+    let fields = match desc t with
+      | T.Tconstr (q, _, _) -> (match type_of_path q with User (_, _, { kind = Union [ (_, (k : ctor)) ]; _ }) -> k.fields | _ -> [])
+      | _ -> [] in
+    let env, pre, v = named () in
+    let env', b = List.fold_left2 (fun (env', b) n q -> let env', b' = destructure env' q (atom (v.t ^ "." ^ n)) in (env', b @ b')) (env, []) fields ps in
+    (env', pre @ b)
   | _ -> unsupported p.pat_loc "this pattern in a let"
 
 (* -- functions ------------------------------------------------------------------------------- *)

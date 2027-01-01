@@ -26,6 +26,9 @@ let first_number = 901
 
 (* Lifetime of these: one program. A copy: its number (0: the class itself), its name, and the bases that it derives from in place of
    those written. By the file as errors name it, and the place of the class or the def *)
+(* What may be copied, by its number *)
+type subject = A_class of int | A_function of int
+
 type copy = { index : int; name : string; bases : (string * string) list }
 let copies : (string * A.loc, copy list) Hashtbl.t = Hashtbl.create 8
 (* The names that calls call instead: by the call's place and the copy that it stands in *)
@@ -161,7 +164,7 @@ let rec kinds ~own depth v : kind list = match v with
     List.fold_left (fun acc a -> match one a with Some k -> joined acc [ k ] | None -> acc) [] (S.elements x)
 
 and joined a b =
-  let add acc (Kind (n, parts)) =
+  let add acc k = match k with Kind (n, parts) ->
     if List.exists (fun (Kind (m, _)) -> m = n) acc then
       List.map (fun (Kind (m, ps) as k) -> if m = n && ps <> [] && parts <> [] then Kind (m, List.map2 joined ps parts) else k) acc
     else Kind (n, parts) :: acc in
@@ -169,7 +172,7 @@ and joined a b =
 
 (* Whether what holds [a] and what holds [b] are no worse as one: at no place more kinds than one of them has there already *)
 let rec alike a b =
-  let names ks = List.sort compare (List.map (fun (Kind (n, _)) -> n) ks) in
+  let names ks = List.sort compare (List.map (function Kind (n, _) -> n) ks) in
   let na = names a and nb = names b in
   let field = function Kind (n, _) :: _ -> n.[0] = '.' | [] -> false in
   a = [] || b = []
@@ -296,7 +299,7 @@ let decide (units : unit_in list) used =
     | None -> let r = (match place_of x with (Some p, a) -> Some (p, enclosing p a) | (None, _) -> None) in Hashtbl.replace stands x r; r in
   (* the calls: of a function that is its caller's object's, each place that calls it so (Flow.passed), by that object *)
   let stands (t, x) = match t with
-    | `Fn f when Hashtbl.mem passed (f, x) ->
+    | A_function f when Hashtbl.mem passed (f, x) ->
       List.filter_map (fun at -> match Hashtbl.find_opt site_at at with
           | None -> None
           | Some ((m, l) as p) ->
@@ -308,10 +311,10 @@ let decide (units : unit_in list) used =
                   | _ -> None) in
             Some (p, node)) (Hashtbl.find_all passed (f, x))
     | _ -> Option.to_list (stands x) in
-  let things = List.map (fun (c, x) -> (`Object c, x)) all @ List.map (fun (f, x) -> (`Fn f, x)) fn_places in
+  let things = List.map (fun (c, x) -> (A_class c, x)) all @ List.map (fun (f, x) -> (A_function f, x)) fn_places in
   let unite_things (a, x) (b, y) = match a, b with
-    | `Object c, `Object d -> unite_objects (c, x) (d, y)
-    | `Fn f, `Fn g when f = g -> unite (Of_fn (f, x)) (Of_fn (f, y))
+    | A_class c, A_class d -> unite_objects (c, x) (d, y)
+    | A_function f, A_function g when f = g -> unite (Of_fn (f, x)) (Of_fn (f, y))
     | _ -> () in
   let paths v =   (* the objects that a value leads to, by the way there *)
     let out = ref [] in
@@ -430,11 +433,11 @@ let decide (units : unit_in list) used =
         List.iteri (fun i _ -> if i > 0 then Hashtbl.add imports g.name (variant g.name i)) gs) fn_copies;
     List.iter (fun (t, x) -> List.iter (fun ((m, l), around) ->
           let n, node = match t with
-            | `Object c -> ((cls_of c).cdef.cname, Of_class (c, x))
-            | `Fn f -> ((fn_of f).name, Of_fn (f, x)) in
+            | A_class c -> ((cls_of c).cdef.cname, Of_class (c, x))
+            | A_function f -> ((fn_of f).name, Of_fn (f, x)) in
           let name = variant n (match t with
-              | `Object c when not (List.mem_assoc c with_copies) -> 0
-              | `Fn f when not (List.mem_assoc f fn_copies) -> 0
+              | A_class c when not (List.mem_assoc c with_copies) -> 0
+              | A_function f when not (List.mem_assoc f fn_copies) -> 0
               | _ -> number node) in
           let file = match Hashtbl.find_opt s.by_cname m with Some u -> u.display | None -> "" in
           let ins = match around with None | Some [] -> [ 0 ] | Some ns -> List.sort_uniq compare (List.map number ns) in

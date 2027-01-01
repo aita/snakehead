@@ -87,11 +87,11 @@ larger bound (every second of the 174 programs that take the OCaml more than 0.3
 | the bound | `check` | `emit cpp` | the largest peak |
 |---|---:|---:|---:|
 | 64 MiB | 1.53 | 1.55 | 726 MB |
-| 256 MiB | 1.38 | 1.38 | 760 MB |
-| 512 MiB, what it has (`snk_os.cpp`) | 1.33 | 1.31 | 982 MB |
+| 256 MiB, what it has (`snk_os.cpp`) | 1.38 | 1.38 | 760 MB |
+| 512 MiB | 1.33 | 1.31 | 982 MB |
 | 1024 MiB | 1.30 | 1.29 | 1437 MB |
 
-Where the rest of the time goes: [checker-speed.md](checker-speed.md).
+(Decided, 2027-01-01: no program of these is to take a gigabyte.) Where the rest of the time goes: [checker-speed.md](checker-speed.md).
 
 The build (four processors, 16 GB): 13 to 17 minutes; 56 MB by clang 18, 69 by GCC 13 (of an earlier state). The OCaml compiler is 32 MB.
 
