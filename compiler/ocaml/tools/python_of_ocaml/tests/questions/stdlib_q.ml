@@ -482,6 +482,17 @@ let () =
   (try List.iteri (fun i x -> if i = 2 then raise Exit else ignore (say "-" x)) [ 7; 8; 9; 10 ] with Exit -> ignore (say " exit" 0));
   ignore (List.for_all (fun x -> say "f" x < 2) [ 1; 2; 3 ]);
   print_endline ("loop.order " ^ Buffer.contents order);
+  let timed : (string * float, int) Hashtbl.t = Hashtbl.create 4 in
+  List.iteri (fun i k -> Hashtbl.replace timed k i) [ ("a", 1.5); ("a", 0.0); ("b", 1.5); ("a", -0.0); ("a", 1.5); ("c", nan); ("c", nan); ("d", 1e300); ("d", infinity) ];
+  print_endline ("key.float " ^ show_ints (Hashtbl.length timed :: List.sort compare (Hashtbl.fold (fun _ v l -> v :: l) timed [])) ^ " " ^ show_opt string_of_int (Hashtbl.find_opt timed ("a", 0.0)));
+  Hashtbl.iter (fun (s, _) v -> print_endline ("key.float.order " ^ s ^ string_of_int v)) timed;
+  let did = Buffer.create 16 in
+  let noted on x = if on then (Buffer.add_string did ("noted " ^ x ^ ";"); fun n -> n + String.length x) else fun _ -> 0 in
+  let noted_too x = noted true x in
+  let of_kind = function `On x -> noted_too x | `Off -> fun n -> -n in
+  let f = noted_too "abc" and g = of_kind (`On "de") and h = of_kind `Off in
+  Buffer.add_string did "made;";
+  print_endline ("staged.if " ^ show_ints [ f 1; f 2; g 1; h 3; noted false "x" 1 ] ^ " " ^ Buffer.contents did);
   let b = Buffer.create 16 in
   let p fmt = Printf.bprintf b fmt in
   p "%s of %d%%, " "50%d" 3; p "100%%";

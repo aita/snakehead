@@ -42,6 +42,7 @@ dynamic_bytes_errors
 dynamic_bytes_like
 dynamic_bytes_objects
 dynamic_call_errors
+dynamic_callable_alias
 dynamic_callee_keeps
 dynamic_calls_handed_on
 dynamic_class_answers
@@ -214,6 +215,7 @@ dynowncalls
 dynsigs
 enum_as_iterable
 enum_many_members
+eq_asked_more
 eq_other_types
 exception_groups
 features_generics_unions
@@ -240,6 +242,7 @@ generic_optional
 generic_optional_generators
 generic_optional_none
 generic_protocol_bound
+generic_union_nested_match
 generic_union_none_param
 generic_value_order
 genericbase
@@ -387,6 +390,7 @@ type_as_function
 types_closable
 types_closable_files
 typevar_generics
+union_many_kept
 union_numbers
 unpacked_loop_roots
 value_classes
