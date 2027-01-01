@@ -92,7 +92,9 @@ def main() -> int:
     made = out / "mir.o"
     subprocess.run(["ld", "-r", "--gc-sections", "-u", "snkmir_open", "-u", "snkmir_loop", "-u", "snkmir_tidy", "-u", "snkmir_note", "-e", "snkmir_open", "--force-group-allocation", "-o", str(whole),
                     *map(str, sorted(obj.glob("*.o")))], check=True)  # fmt: skip
-    subprocess.run(["objcopy", "--keep-global-symbol=snkmir_open", "--keep-global-symbol=snkmir_loop", "--keep-global-symbol=snkmir_tidy", "--keep-global-symbol=snkmir_note", str(whole), str(made)], check=True)
+    # (what the runtime's files do before main waits for the first request: shim.cpp, start_runtime)
+    subprocess.run(["objcopy", "--keep-global-symbol=snkmir_open", "--keep-global-symbol=snkmir_loop", "--keep-global-symbol=snkmir_tidy", "--keep-global-symbol=snkmir_note",
+                    "--rename-section", ".init_array=mir_starts,alloc,load,data,contents", str(whole), str(made)], check=True)
     subprocess.run(["size", str(made)], check=True, stdout=sys.stderr)
     if a.no_vm:
         return 0
