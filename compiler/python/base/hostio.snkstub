@@ -1,7 +1,0 @@
-"""Reading and writing files (hostio.hpp) as the stub hostio.pyi."""
-stubgen(
-    header="hostio.hpp",
-    namespace="hostio",
-    output="hostio.pyi",
-    module="hostio",
-)

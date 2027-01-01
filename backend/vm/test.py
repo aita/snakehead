@@ -37,6 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATS = re.compile(r"mir: (\d+) loops compiled, (\d+) refused, (\d+) dropped, \d+ learnt, (\d+) guards.*\n?")
+TOOK = re.compile(r"\b\d+\.\d+ m?s\b")
 
 TWO = '''
 def float_loop(n: int, x: float) -> float:
@@ -3752,7 +3753,6 @@ main()
 '''
 
 
-
 class Runner:
     def __init__(self, shvm: str, snakehead: str, more: str) -> None:
         self.more = more
@@ -3780,7 +3780,8 @@ class Runner:
             return -999, "", "", (0, 0, 0, 0)
         err = r.stderr.decode(errors="replace")
         m = STATS.search(err)
-        return r.returncode, r.stdout.decode(errors="replace"), STATS.sub("", err), tuple(map(int, m.groups())) if m else (0, 0, 0, 0)
+        # (how long something took, as a program of the corpus says it, is another number each time, or by chance the same twice)
+        return r.returncode, r.stdout.decode(errors="replace"), TOOK.sub("", STATS.sub("", err)), tuple(map(int, m.groups())) if m else (0, 0, 0, 0)
 
 
 def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:

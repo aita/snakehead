@@ -56,7 +56,7 @@ let runtime ~cpu ~scratch =
       Toolchain.mkdir_p dir;
       let missing why = failwith (Printf.sprintf "AppImage's runtime could not be fetched (%s): put %s where SNAKEHEAD_APPIMAGE_RUNTIME names it" why url) in
       let part = Printf.sprintf "%s.%d" file (Unix.getpid ()) in
-      prerr_endline ("note: fetching AppImage's runtime, once: " ^ url);
+      Syntax.Diag.notice ("note: fetching AppImage's runtime, once: " ^ url);
       (match Toolchain.run "curl" [ "--fail"; "--silent"; "--show-error"; "--location"; "--output"; part; url ] with
        | 0 -> ()
        | n -> remove part; missing (Printf.sprintf "curl: exit status %d" n)
@@ -127,7 +127,7 @@ let note_needed ~out ~libraries data =
   let beside = List.map Filename.basename libraries in
   match List.filter (fun l -> not (List.mem (Filename.basename l) beside)) (needed data) with
   | [] -> ()
-  | ls -> prerr_endline (Printf.sprintf "note: %s needs %s where it runs, which %s not in it" out (String.concat ", " ls) (if List.length ls = 1 then "is" else "are"))
+  | ls -> Syntax.Diag.notice (Printf.sprintf "note: %s needs %s where it runs, which %s not in it" out (String.concat ", " ls) (if List.length ls = 1 then "is" else "are"))
 
 (* -- .AppImage --------------------------------------------------------------------------- *)
 
@@ -239,7 +239,7 @@ let appimage ~runtime_dir ~notices ~(project : Semantic.Project.t) ~dir ~program
   Unix.chmod part 0o755;
   Sys.rename part out;
   (match List.fold_left (fun acc f -> max acc (glibc_of (read f))) (glibc_of data) libraries with
-   | Some v -> prerr_endline (Printf.sprintf "note: %s needs glibc 2.%d or later where it runs: to serve older systems, build on the oldest of them" out v)
+   | Some v -> Syntax.Diag.notice (Printf.sprintf "note: %s needs glibc 2.%d or later where it runs: to serve older systems, build on the oldest of them" out v)
    | None -> ());
   note_needed ~out ~libraries data;
   out
@@ -320,6 +320,6 @@ let app ~notices ~(project : Semantic.Project.t) ~dir ~program ~libraries exe =
   let codesign = "/usr/bin/codesign" in
   let sign f = Toolchain.run ~quiet:true codesign [ "--force"; "--sign"; "-"; f ] = 0 in
   if not (Sys.file_exists codesign) then
-    prerr_endline (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --deep --sign - %s" out (Filename.quote out))
+    Syntax.Diag.notice (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --deep --sign - %s" out (Filename.quote out))
   else if not (List.for_all sign (libraries @ [ out ])) then failwith (Printf.sprintf "codesign could not sign %s" out);
   out

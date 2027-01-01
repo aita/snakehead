@@ -75,7 +75,7 @@ to be the distributed `snakehead` ([the note](../../../../docs/design/self-hosti
 |---|---|
 | `snakehead.py`, `snakehead.toml` | the program's entry, and how it is built |
 | `host_unix.py` | what stands in place of `Host_unix`, the one module of the compiler that asks things of the system |
-| `host/snk_os.hpp`, `.cpp`, `.snkstub` | what `os` has not: processes, signals, locks, the terminal, the stack; `snk_os.py` is the same under CPython |
+| `host/snk_os.hpp`, `.cpp`, `snk_os.stubgen.py` | what `os` has not: processes, signals, locks, the terminal, the stack; `snk_os.py` is the same under CPython |
 | `kept_same.py` | in place of `Kept_same`, what the compiler checks of the values it keeps between modules |
 
 ## A value as bytes

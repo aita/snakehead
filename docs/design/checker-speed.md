@@ -29,7 +29,7 @@
 | PGO | 1.21 | 1.48 |
 | PGO と BOLT | 1.19 | 1.46 |
 | PGO と BOLT (16 本) | 1.20 | 1.42 |
-| さらに `--no-interrupt-checks`、学習を 411 本に (16 本) | 1.17 | 1.38 |
+| さらに `interrupt-checks = false`、学習を 411 本に (16 本) | 1.17 | 1.38 |
 | **深さを数えない、割り込みの検査あり (16 本)** | **1.16** | 1.36 |
 | 深さを数えず、割り込みの検査もなし (16 本) | 1.12 | 1.32 |
 
@@ -124,17 +124,17 @@ OCaml と違う値になりうるのは、63 ビットに入らない float の 
 
 ## 作り方と測り方
 
-1. `tools/self_host.py` の `translate` と同じ呼び方で、`syntax h1 hir semantic host` と `check_q` を翻訳する。`snk_os` は `.hpp`、`.cpp`、`.snkstub` を使い、
+1. `tools/self_host.py` の `translate` と同じ呼び方で、`syntax h1 hir semantic host` と `check_q` を翻訳する。`snk_os` は `.hpp`、`.cpp`、`.stubgen.py` を使い、
    `snakehead.build` を置く。入口は `threading` を使わず `sys.setrecursionlimit(1_000_000)` だけにしたもの。
-2. `snakehead emit cpp --int 64 --cpython-may-diff-warnings=off`、`ulimit -s unlimited` で。1 コアで 7 分、C++ は 109 MB、205 個。
-3. 各 `.cpp` を clang 18 の `-O2` で、フラグは `snakehead build --release --no-debug --separate-methods` が渡すもの (小さいプログラムのビルドで、
+2. `snakehead emit cpp --config=build.int=64`、`ulimit -s unlimited` で。1 コアで 7 分、C++ は 109 MB、205 個。
+3. 各 `.cpp` を clang 18 の `-O2` で、フラグは `snakehead build --release --config='profile.release.debug="none"' --config=profile.release.separate-methods=true` が渡すもの (小さいプログラムのビルドで、
    `clang++` の代わりの小さいスクリプトに書き出させた)。4 コアで 8〜12 分。
 4. PGO: `-fprofile-generate` で作り、学習の集合を走らせ、`-fprofile-use` で作る。BOLT: `-Wl,--emit-relocs` でリンクし、
    `llvm-bolt -instrument` の版を同じ集合で走らせる。フラグは `Toolchain.lay_out` にある。1 つのプログラムなら
    `snakehead build --bolt FILE -- ARGS` が全部をする。
 5. 走らせるときは `SNAKEHEAD_GC_PACE=8`、`ulimit -s unlimited`。時間は共有機で大きく動くので、命令数とキャッシュのミス (callgrind の `--cache-sim=yes`) も見る。
 
-`--no-interrupt-checks` は翻訳したコンパイラでは使える (入口が `snk_os::run`)。Ctrl-C はすぐプロセスを終える (OCaml と同じ)。Windows では
+`interrupt-checks = false` は翻訳したコンパイラでは使える (入口が `snk_os::run`)。Ctrl-C はすぐプロセスを終える (OCaml と同じ)。Windows では
 まだ効かなくなるので使わない。
 
 ## 次にすること

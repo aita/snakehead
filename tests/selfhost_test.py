@@ -58,7 +58,7 @@ from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 PORT = ROOT / "compiler" / "python"
-FORMS = {"headers": "--cxx-modules=off", "modules": "--cxx-modules"}
+FORMS = {"headers": "--config=build.cxx-modules=false", "modules": "--config=build.cxx-modules=true"}
 
 # what `snakehead emit cpp --cxx-modules` rejects, by design: a host header that includes the runtime's
 MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
@@ -433,10 +433,10 @@ def main() -> int:
     effects_py = str(PORT / "check_effects.py")
     vmgen_py = str(PORT / "run_vmgen.py")
     for file in (main_py, effects_py, vmgen_py):
-        r = run([str(args.snakehead), "check", "--cpython-may-diff-warnings=off", file])
+        r = run([str(args.snakehead), "check", '--config=lints.cpython-may-diff="off"', file])
         ok &= r.returncode == 0
         print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
-    r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.toml")])
+    r = run([str(args.snakehead), "stubgen", "--check", "--manifest-path", str(PORT / "snakehead.toml")])
     ok &= r.returncode == 0
     if r.returncode != 0:
         print(f"stale stub: {r.stdout}{r.stderr}")
@@ -477,7 +477,7 @@ def main() -> int:
         if args.compiled:
             build = ROOT / "build" / "compiler" / "python"
             for file, built in ((main_py, ports), (effects_py, effects_ports), (vmgen_py, vmgen_ports)):
-                r = run([str(args.snakehead), "build", f"--{args.profile}", "--cpython-may-diff-warnings=off", "--build-dir", str(build), file], cwd=ROOT)
+                r = run([str(args.snakehead), "build", f"--profile={args.profile}", '--config=lints.cpython-may-diff="off"', "--build-dir", str(build), file], cwd=ROOT)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
                     return 1

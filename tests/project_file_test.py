@@ -8,7 +8,7 @@
 - [bin.NAME]: by --bin, and by the program's path; its keys over [build]'s, and the command line's and the comment's over both;
 - [[overrides]]: which modules a pattern names, the last that names one, what a module's own comment says over it;
 - [profile.NAME]: what one inherits, and that a build has it;
-- --config: over the file, the comment and [bin.NAME], and under an option of the command line;
+- --config: over the file, the comment and [bin.NAME], the last of two;
 - the errors, each with its place in the file.
 
 How TOML itself is read: tests/toml_test.py.
@@ -52,7 +52,7 @@ CASES: list[tuple[str, dict[str, str], list[str], bool, str]] = [
     ("--config without a file", {}, ["check", "--report=options", "--config=build.gc=\"mini\"", "app.py"], True, "\0gc=mini                      --config\n"),
     ("--config over [bin]", {"snakehead.toml": '[bin.app]\npath = "app.py"\nint = 32\n'}, ["check", "--report=options", "--config", "build.int=64", "app.py"], True, "\0int=64                       --config\n"),
     ("--config over the comment", {"app.py": "# snakehead: int=32\n" + APP}, ["check", "--report=options", "--config", "build.int=64", "app.py"], True, "\0int=64                       --config\n"),
-    ("an option over --config", {}, ["check", "--report=options", "--int=32", "--config", "build.int=64", "app.py"], True, "\0int=32                       the command line\n"),
+    ("the last --config", {}, ["check", "--report=options", "--config=build.int=32", "--config", "build.int=64", "app.py"], True, "\0int=64                       --config\n"),
     ("--config of a profile", {"snakehead.toml": '[build]\nprofile = "release"\n[profile.release]\ncpu = "x86-64-v2"\n'}, ["check", "--report=options", "--config", 'profile.release.opt-level="s"', "app.py"], True,
      "\0profile=release              snakehead.toml\nopt-level=s                  the profile release\ncpu=x86-64-v2                the profile release\n"),
     ("--config of a warning, over a module's comment", {"tidy.py": "# snakehead: cpython-diff-warnings=off\ndef g(x: int) -> int:\n    y: float = 2\n    print(y)\n    return x\n"},
@@ -73,16 +73,16 @@ CASES: list[tuple[str, dict[str, str], list[str], bool, str]] = [
     ("the nearest", {"snakehead.toml": '[build]\ngc = "mini"\n', "in/pyproject.toml": '[tool.snakehead.build]\ngc = "incremental"\n', "in/a.py": "print(1)\n"}, ["check", "--report=options", "in/a.py"], True,
      "\0gc=incremental               pyproject.toml\n"),
     ("above one of others", {"snakehead.toml": '[build]\ngc = "mini"\n', "in/pyproject.toml": "[tool.ruff]\n", "in/a.py": "print(1)\n"}, ["check", "--report=options", "in/a.py"], True, "\0gc=mini                      snakehead.toml\n"),
-    ("--project", {"snakehead.toml": '[build]\ngc = "mini"\n', "other.toml": '[build]\ngc = "incremental"\n'}, ["check", "--report=options", "--project", "other.toml", "app.py"], True,
+    ("--manifest-path", {"snakehead.toml": '[build]\ngc = "mini"\n', "other.toml": '[build]\ngc = "incremental"\n'}, ["check", "--report=options", "--manifest-path", "other.toml", "app.py"], True,
      "\0gc=incremental               other.toml\n"),
-    ("--project of a pyproject.toml without the table", {"pyproject.toml": "[project]\n"}, ["check", "--project", "pyproject.toml", "app.py"], False, "pyproject.toml has no [tool.snakehead]"),
+    ("--manifest-path of a pyproject.toml without the table", {"pyproject.toml": "[project]\n"}, ["check", "--manifest-path", "pyproject.toml", "app.py"], False, "pyproject.toml has no [tool.snakehead]"),
     ("the old file", {"snakehead.build": "build()\n"}, ["check", "app.py"], False, "snakehead.build is no project file any more: write it as snakehead.toml"),
     # [bin.NAME]
     ("--bin", {"snakehead.toml": '[build]\ngc = "mini"\nint = "big"\n[bin.app]\npath = "app.py"\nint = 64\n'}, ["check", "--report=options", "--bin", "app"], True,
      "\0gc=mini                      snakehead.toml\nint=64                       snakehead.toml\napp.py: ok"),
     ("a program by its path", {"snakehead.toml": '[bin.app]\npath = "./app.py"\nint = 64\n[bin.tidy]\npath = "tidy.py"\n'}, ["check", "--report=options", "app.py"], True, "\0int=64                       snakehead.toml\n"),
     ("another program", {"snakehead.toml": '[bin.app]\npath = "app.py"\nint = 64\n'}, ["check", "--report=options", "tidy.py"], True, "\0tidy.py: ok"),
-    ("the command line over [bin]", {"snakehead.toml": '[bin.app]\npath = "app.py"\nint = 64\n'}, ["check", "--report=options", "--bin", "app", "--int=32"], True, "\0int=32                       the command line\n"),
+    ("the command line over [bin]", {"snakehead.toml": '[bin.app]\npath = "app.py"\nint = 64\n'}, ["check", "--report=options", "--bin", "app", "--config=build.int=32"], True, "\0int=32                       --config\n"),
     ("the comment over [bin]", {"app.py": "# snakehead: int=32\n" + APP, "snakehead.toml": '[bin.app]\npath = "app.py"\nint = 64\n'}, ["check", "--report=options", "--bin", "app"], True, "\0int=32                       app.py:1\n"),
     ("run --bin", {"snakehead.toml": '[bin.app]\npath = "app.py"\n'}, ["run", "--bin", "app"], True, "4 6\n"),
     ("--bin of none", {"snakehead.toml": '[bin.app]\npath = "app.py"\n'}, ["check", "--bin", "ap"], False, "snakehead.toml has [bin.app]"),
@@ -105,7 +105,7 @@ CASES: list[tuple[str, dict[str, str], list[str], bool, str]] = [
     ("... its comment over it", {"legacy/old.py": "# snakehead: cpython-diff-warnings=off\ndef f(x: int) -> int:\n    y: float = 2\n    print(y)\n    return x\n",
                                  "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nlints.cpython-diff = "error"\n'}, ["check", "app.py"], True, "\0app.py: ok"),
     ("... the command line over both", {"legacy/old.py": "def f(x: int) -> int:\n    y: float = 2\n    print(y)\n    return x\n",
-                                        "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nlints.cpython-diff = "error"\n'}, ["check", "--cpython-diff-warnings=off", "app.py"], True, "\0app.py: ok"),
+                                        "snakehead.toml": '[[overrides]]\nmodule = "legacy.*"\nlints.cpython-diff = "error"\n'}, ["check", '--config=lints.cpython-diff="off"', "app.py"], True, "\0app.py: ok"),
 ]
 
 # A project file, and what is said of it (from its start, but for the file's name)
@@ -172,9 +172,9 @@ def main() -> int:
         (d / "snakehead.toml").write_text('[profile.release]\nopt-level = "s"\n[profile.quick]\ninherits = "dev"\ndebug-checks = false\n[profile.checked]\ninherits = "release"\nopt-level = 3\ndebug-checks = true\n', encoding="utf-8")
         out: list[str] = []
         plain = 0
-        for options, where, checks in (([], "-dev", True), (["--profile", "quick"], "-dev", False), (["--release"], "-release-small", False), (["--release", "--size=normal"], "-release", False),
+        for options, where, checks in (([], "-dev", True), (["--profile", "quick"], "-dev", False), (["--release"], "-release-small", False), (["--release", "--config=profile.release.opt-level=3"], "-release", False),
                                        (["--profile", "checked"], "-release", True), (["--config", "profile.dev.opt-level=3"], "-release", True)):
-            r = subprocess.run([exe, "build", "a.py", "--static-cxx", *options], cwd=d, capture_output=True, text=True, encoding="utf-8")
+            r = subprocess.run([exe, "build", "a.py", "--config=build.static-cxx=true", *options], cwd=d, capture_output=True, text=True, encoding="utf-8")
             made = d / r.stdout.strip().splitlines()[-1] if r.returncode == 0 else d
             # (a dev build has a text that only the checks have; a release drops it, and is larger with them)
             data = made.read_bytes() if r.returncode == 0 else b""

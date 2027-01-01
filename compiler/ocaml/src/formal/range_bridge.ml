@@ -140,7 +140,7 @@ let say st r =
   st.said <- range r :: st.said;
   taken (Marked_at (st.marked - 1)) (range r)
 
-(* the size of an int (--int) *)
+(* the size of an int (int in [build]) *)
 let size () = if !Syntax.Int_mode.bigint then F.AnySize else F.Bits (Z.of_int (Syntax.Int_mode.word_bits ()))
 
 (* a local the rules follow (Ranges.factable); any other is read as its type says *)

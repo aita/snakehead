@@ -2,4 +2,4 @@
 
 [host]
 sources = ["hidden.cppm"]
-stubs = ["hidden.snkstub"]
+stubs = ["hidden.stubgen.py"]

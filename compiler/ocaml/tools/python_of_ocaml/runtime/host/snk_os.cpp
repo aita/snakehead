@@ -301,7 +301,7 @@ struct Start {
     int code;
 };
 #if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
-// Built with --no-interrupt-checks the program never looks whether a Ctrl-C came, which run_main has the runtime keep for
+// Built with interrupt-checks = false the program never looks whether a Ctrl-C came, which run_main has the runtime keep for
 // it: the signal does what it did before (it ends the process, as the OCaml's).
 struct sigaction sigint_before;
 void (*program)();

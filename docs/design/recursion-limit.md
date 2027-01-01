@@ -29,7 +29,7 @@ cost, in the checker translated from OCaml (functions that call and do little el
 - **Not taken: a limit that does nothing** but be given back. It is as fast, but a program that raises the limit on a thread
   with a larger stack, and one that lowers it, should see it work.
 - **Not built: the interrupt check in the same test** (a request writes `stack_low`, as another thread's new limit does). A build
-  with `--no-interrupt-checks` has no such check at all, which took 3% off the checker's instructions: that is the most this could
+  with `interrupt-checks = false` has no such check at all, which took 3% off the checker's instructions: that is the most this could
   give, and only to programs that keep the check.
 
 ## How it is built

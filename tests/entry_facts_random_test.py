@@ -139,7 +139,7 @@ def main() -> int:
             want = subprocess.run([sys.executable, str(source)], capture_output=True, text=True, timeout=120)
             if want.returncode != 0:
                 return f"seed {seed}: CPython failed:\n{want.stderr[-1000:]}", 0, 0
-            made = subprocess.run([str(args.snakehead), "build", str(source), "--cc", args.cc, "--debug-checks", "--build-dir", str(build)], capture_output=True, text=True)
+            made = subprocess.run([str(args.snakehead), "build", str(source), "--cc", args.cc, "--config=profile.dev.debug-checks=true", "--build-dir", str(build)], capture_output=True, text=True)
             if made.returncode != 0:
                 return f"seed {seed}: not built:\n{made.stderr[-1500:]}", 0, 0
             exe = Path(made.stdout.split("\n")[-2])

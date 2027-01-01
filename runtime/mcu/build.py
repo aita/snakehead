@@ -278,7 +278,7 @@ def main() -> int:
     size = "native" if a.no_bigint else a.int
     if a.vm and size not in (None, "big"):
         raise SystemExit("build.py: --int and --no-bigint are of programs compiled to C++, not of --vm")
-    int_mode = ["-X", "native-bits=" + ("64" if a.board == "posix" else "32")] + (["--int", size] if size else [])
+    int_mode = ["-X", "native-bits=" + ("64" if a.board == "posix" else "32")] + (["--config", f"build.int={size if size in ('64', '32') else repr(size)}"] if size else [])
     vm_program = a.vm and a.program is not None
     if not a.vm:
         program = pathlib.Path(a.program).resolve()

@@ -25,7 +25,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // round(x) of a float: the nearest int, a half to the even one; nan is a ValueError and an
 // infinity an OverflowError, as CPython raises them (pending, the result 0); a result beyond 64
-// bits is a big int (with --int=native an int's overflow, a fault).
+// bits is a big int (with int = "native" an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
 {
     expect_clear();
@@ -65,7 +65,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigit
 }
 
 // round(n, ndigits) of an int: n itself for ndigits >= 0, otherwise rounded to a multiple of
-// 10 ** -ndigits, a half to even (with --int=native a result beyond 64 bits wraps modulo 2**64, as
+// 10 ** -ndigits, a half to even (with int = "native" a result beyond 64 bits wraps modulo 2**64, as
 // int arithmetic does, specification 3.3).
 #if SNAKEHEAD_BIGINT
 inline Int round_int_digits(Int n, Int ndigits)

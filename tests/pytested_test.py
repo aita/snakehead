@@ -62,6 +62,7 @@ def by_pytest(here: Path, *args: str) -> tuple[int, Outcomes]:
 
 
 def by_snakehead(exe: Path, here: Path, options: list[str], *args: str) -> tuple[int, Outcomes, dict[str, str], str]:
+    args = tuple("--config=test.continue-on-collection-errors=true" if a == "--continue-on-collection-errors" else a for a in args)   # (a setting here)
     r = subprocess.run([str(exe), "test", "app.py", *args, *options], cwd=here, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", timeout=900)
     out: Outcomes = []
     said: dict[str, str] = {}
@@ -124,7 +125,7 @@ def main() -> int:
                 outcome, _, name = line.partition("\t")
                 runs[-1][2].append((name, outcome))
         for mode in ["vm"] * (not args.native) + ["native"] * (not args.vm):
-            options = [] if mode == "vm" else ["--native"] + ["--dev"] * args.dev
+            options = [] if mode == "vm" else ["--native"] + ["--profile=dev"] * args.dev
             before = len(failures)
             for run, status, want in runs:
                 got_status, got, why, output = by_snakehead(exe, here, options, *run)

@@ -1,4 +1,4 @@
-"""Host properties that may be None and that a script also writes (shapes.snkstub): a std::optional of
+"""Host properties that may be None and that a script also writes (shapes.stubgen.py): a std::optional of
 a value, and a pointer with optional=True, whose None is a null pointer."""
 
 from shapes import Labeled, Point, Tag

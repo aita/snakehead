@@ -196,7 +196,7 @@ let find_runtime ?runtime () =
   | None ->
     match Semantic.Place_of_compiler.find "runtime" ~has:"modules/snakehead.cppm" with
     | Some r -> r
-    | None -> failwith "the snakehead runtime was not found: pass --runtime DIR"
+    | None -> failwith "the snakehead runtime was not found: pass -X runtime=DIR"
 
 (* (not __pycache__: Python writes there when a debugger loads runtime/debug's views, or the VM is
    built, and no build reads it) *)
@@ -211,7 +211,7 @@ let rec newest_mtime dir =
    an include directory of every build already) and its source is src/gc/gc.cpp. *)
 let gc_source runtime =
   (* the mini collector (src/gc/mini.cpp, docs/design/microcontroller.md) when the build defines
-     SNAKEHEAD_GC_MINI: `--gc mini`, or SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI" *)
+     SNAKEHEAD_GC_MINI: `gc = "mini"`, or SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI" *)
   let file = if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then "mini.cpp" else "gc.cpp" in
   Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" file))
 
@@ -448,7 +448,7 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
         Sys.rename made header
       | exception ((Failure _ | Sys_error _) as e) ->
         let why = match e with Failure why | Sys_error why -> why | _ -> "" in
-        prerr_endline ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
+        Syntax.Diag.notice ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
     end;
     if Sys.file_exists header then [ "-DSNAKEHEAD_VM_JIT=1"; "-I" ^ place ] else []
   | None -> []
@@ -465,8 +465,8 @@ let check_loads (t : Toolchain.t) ~modules =
    | Msvc _ -> no "MSVC does not compile (--cc clang)"
    | Emscripten _ -> no "a WebAssembly build cannot have yet: build it with --vm"
    | Clang _ | Gcc _ -> ());
-  if modules then no "is not built as C++ modules yet (--cxx-modules=off)";
-  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not --gc mini)"
+  if modules then no "is not built as C++ modules yet (cxx-modules = false)";
+  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not gc = \"mini\")"
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
@@ -725,7 +725,7 @@ let program_pch (t : Toolchain.t) ~runtime ~defines ~dir ~program ~base ~base_ma
     end
   | _ -> None
 
-(* snakehead stubgen: each .snkstub's stub, generated with clang, with the project's include directories ([include_dirs]: the
+(* snakehead stubgen: the stub of each NAME.stubgen.py, generated with clang, with the project's include directories ([include_dirs]: the
    headers its C++ is compiled with). A source is read without C++ modules, as not every clang has them; one that
    imports a module beside `snakehead` is read with the runtime's module, built for that clang. *)
 let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (specs : Semantic.Project.stubspec list) =
@@ -965,14 +965,17 @@ let rec build (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?r
   with Generate.Runtime_header_host why when modules ->
     (* the module form imports the runtime as the module snakehead, whose entities such a header
        would declare again outside it: the program is built in the header form, as --cc gcc's is *)
-    prerr_endline ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
+    Syntax.Diag.notice ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
     build t ?loadable ~project ?runtime ~explain ~modules:false ~shipping ~libs ?jobs ~build_dir file
 
 and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ~libs ?jobs ~build_dir file =
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
-    failwith "--no-interrupt-checks builds a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+    failwith "interrupt-checks = false in [build] is of a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+  (match t.kind with
+   | Toolchain.Gcc _ when project.fma -> failwith "fma = true in [build]: GCC has no such switch for the program's own modules alone: compile with clang or MSVC"
+   | _ -> ());
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && Toolchain.modules_supported t in
@@ -981,7 +984,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
    | sps ->
      (* file times say only "maybe" (a fresh checkout sets them arbitrarily); snakehead stubgen --check is exact *)
      List.iter (fun (sp : Semantic.Project.stubspec) ->
-         prerr_endline ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
+         Syntax.Diag.notice ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
   let runtime = find_runtime ?runtime () in
   (* the runtime's newest file: a key of every object, and the runtime's own; it walks three
      trees, so one build reads it once *)
@@ -1113,7 +1116,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
          failwith "import of threading: a WebAssembly build has no threads (its main thread cannot wait: SPEC.md 5.3)"
        | _ -> ());
       if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then
-        failwith "import of threading: the mini collector (--gc mini) has one heap and no threads"
+        failwith "import of threading: the mini collector (gc = \"mini\") has one heap and no threads"
     end;
     Toolchain.write_file places_file (String.concat "\n" !Syntax.Place.named);
     let module_files, main_cpp, register_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
@@ -1566,7 +1569,7 @@ let with_profile (t : Toolchain.t) ~bolt ~build_dir ~args build =
   let env = Array.append [| "LLVM_PROFILE_FILE=" ^ Filename.concat dir "%p-%m.profraw" |]
       (Array.of_list (List.filter (fun v -> not (String.starts_with ~prefix:"LLVM_PROFILE_FILE=" v)) (Array.to_list (Unix.environment ())))) in
   let train exe =
-    prerr_endline ("note: --pgo: the training run: " ^ String.concat " " (exe :: args));
+    Syntax.Diag.notice ("note: --pgo: the training run: " ^ String.concat " " (exe :: args));
     match Toolchain.run ~env ~program:true ~stdout:Unix.stderr exe args with
     | 0 -> ()
     | n -> failwith (Printf.sprintf "--pgo: the training run ended with exit status %d: nothing is built from its profile" n) in

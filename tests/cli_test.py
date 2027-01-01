@@ -25,27 +25,27 @@ CASES = [
     (["check", "tests/no_such_program.py"], "snakehead: error: tests/no_such_program.py: No such file or directory"),
     (["build", "tests/corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
     # no interrupt checks only under a host: a stand-alone program keeps them
-    (["build", "tests/corpus/aobench.py", "--no-interrupt-checks"],
-     "snakehead: error: --no-interrupt-checks builds a program under a host (main or runner in [host] "
+    (["build", "tests/corpus/aobench.py", "--config=build.interrupt-checks=false"],
+     "snakehead: error: interrupt-checks = false in [build] is of a program under a host (main or runner in [host] "
      "of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
     (["build", "tests/corpus/aobench.py", "--pgo", "--vm"],
      "snakehead: error: --pgo is of a program compiled to C++: --vm compiles none"),
     # the VM refuses the int it does not have, and what is of compiled C++ alone
-    (["run", "tests/corpus/aobench.py", "--int=native"],
-     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (int in [build] of the project file) "
+    (["run", "tests/corpus/aobench.py", '--config=build.int="native"'],
+     "snakehead: error: the register VM has Python's int only: int = 64, 32 or \"native\" in [build] of the project file "
      "is of programs compiled to C++"),
     (["run", "tests/corpus/aobench.py", "--release"],
      "snakehead: error: --release is of a program compiled to C++, and `snakehead run` uses the VM: write snakehead run --native --release"),
     (["run", "tests/ffi/args.py"],
      "tests/ffi/args.py:7:1: error: import of _tiny: the VM has no snakehead.ffi: `snakehead run --native tests/ffi/args.py` compiles it to C++"),
-    (["test", "tests/corpus/aobench.py", "--dev"], "snakehead: error: --dev is of compiled C++: give it with test --native"),
+    (["test", "tests/corpus/aobench.py", "--profile=dev"], "snakehead: error: --profile=dev is of compiled C++: give it with test --native"),
     (["build", "tests/corpus/aobench.py", "--", "x"],
      "snakehead: error: build runs nothing, so it takes no arguments after --: they are for --pgo, or for snakehead run"),
-    # the profiles are options of build and run (--release, --dev), not files
-    (["run", "--native", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
+    # the profiles are options of build and run (--release, --profile dev), not files
+    (["run", "--native", "tests/corpus/aobench.py", "--release", "--profile=dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),
-    (["build", "tests/corpus/aobench.py", "--release", "--cpu", "a b"],
-     "snakehead: error: --cpu takes a processor's name (x86-64-v3, native, baseline), not \"a b\""),
+    (["build", "tests/corpus/aobench.py", "--release", '--config=profile.release.cpu="a b"'],
+     "snakehead: error: cpu takes a processor's name (x86-64-v3, native, baseline), not \"a b\""),
     # a WebAssembly report needs the program's .wasm beside its .js
     (["symbolize", "build/wasm/no_such_program.js"], "snakehead: error: build/wasm/no_such_program.wasm: No such file or directory"),
     # an error of a whole file: a program built with a generated main needs an entry point
@@ -54,7 +54,7 @@ CASES = [
      "tests/rejects/modules/lib/helpers.py: error: no entry point: add `if __name__ == \"__main__\": main()`, "
      "or entry or main in [host] of snakehead.toml"),
     # the header form includes the hosts as headers: a host given as a C++ module needs modules
-    (["emit", "cpp", "tests/hosts/reentry/reentry.py", "--cxx-modules=off"],
+    (["emit", "cpp", "tests/hosts/reentry/reentry.py", "--config=build.cxx-modules=false"],
      "snakehead: error: the host API host that reentry.py imports is a C++ module: the header form "
      "(the default, cxx-modules = false in [build], or --cc gcc) needs its host API as a header (__cpp_header__)"),
 ]
@@ -68,13 +68,23 @@ WRONG = [
     (["check"], "snakehead check: it needs a FILE"),
     (["check", "x.py", "y.py"], "snakehead check: one FILE, and y.py is another (what a program is given follows --)"),
     (["run", "x.py", "--relaese"], "snakehead run: there is no option --relaese: did you mean --release?"),
-    (["run", "x.py", "-q"], "snakehead run: there is no option -q"),
+    (["run", "x.py", "-z"], "snakehead run: there is no option -z"),
+    (["check", "x.py", "-v", "-q"], "snakehead check: --verbose and --quiet: one or the other"),
+    (["check", "x.py", "--color=red"], "snakehead check: --color takes auto, always or never, not red"),
     (["check", "x.py", "--release"], "snakehead check: --release is no option of check, but of run, build or test"),
-    (["check", "x.py", "--shvm", "shvm"], "snakehead check: --shvm is no option of check, but of run, build, test or repl"),
+    (["check", "x.py", "--shvm", "/shvm"], "snakehead check: there is no option --shvm: it is a setting of the project file (docs/options.md), for once --config 'vm.path=\"/shvm\"'"),
     (["run", "x.py", "--pgo"], "snakehead run: --pgo is no option of run, but of build"),
     (["run", "x.py", "-o", "y"], "snakehead run: -o is no option of run, but of build, merge-pgo, prebuild or emit"),
-    (["emit", "cpp", "x.py", "--no-interrupt-checks"], "snakehead emit: --no-interrupt-checks is no option of emit, but of run or build"),
-    (["build", "x.py", "--size", "tiny"], "snakehead build: --size takes small or normal, not tiny"),
+    (["emit", "cpp", "x.py", "--jobs", "2"], "snakehead emit: --jobs is no option of emit, but of run, build, test or prebuild"),
+    (["build", "x.py", "--config=profile.release.opt-level=2"], "snakehead build: --config profile.release.opt-level=2: opt-level in [profile.release] takes 0 (quick to compile), 3 (for speed) or \"s\" (for size)"),
+    # settings of the project file, which were options: what --config says instead
+    (["build", "x.py", "--int", "64"], "snakehead build: there is no option --int: it is a setting of the project file (docs/options.md), for once --config build.int=64"),
+    (["build", "x.py", "--release", "--no-debug"], "snakehead build: there is no option --no-debug: it is a setting of the project file (docs/options.md), for once --config 'profile.dev.debug=\"none\"'"),
+    (["check", "x.py", "--untyped-warnings=warn"], "snakehead check: there is no option --untyped-warnings: it is a setting of the project file (docs/options.md), for once --config 'lints.untyped=\"warn\"'"),
+    (["test", "x.py", "--each-file"], "snakehead test: there is no option --each-file: it is a setting of the project file (docs/options.md), for once --config test.each-file=true"),
+    (["build", "x.py", "--explain"], "snakehead build: there is no option --explain any more: write --verbose"),
+    (["build", "x.py", "--dev"], "snakehead build: there is no option --dev any more: write --profile=dev"),
+    (["check", "x.py", "--project", "a.toml"], "snakehead check: there is no option --project any more: write --manifest-path"),
     (["build", "x.py", "--pedantic=no"], "snakehead build: --pedantic takes on or off, not no"),
     (["build", "x.py", "--release=yes"], "snakehead build: --release takes no value"),
     (["build", "x.py", "-j", "0"], "snakehead build: --jobs takes a number of jobs, not 0"),
@@ -83,9 +93,9 @@ WRONG = [
     # the options before 0.5, by their names now
     (["build", "x.py", "--kind=bundle"], "snakehead build: there is no option --kind any more: write --vm --standalone"),
     (["run", "x.py", "--kind=native"], "snakehead run: there is no option --kind any more: write --native"),
-    (["check", "x.py", "--no-bigint"], "snakehead check: there is no option --no-bigint any more: write --int=native"),
+    (["check", "x.py", "--no-bigint"], "snakehead check: there is no option --no-bigint any more: write --config 'build.int=\"native\"'"),
     (["check", "x.py", "--show-inferred"], "snakehead check: there is no option --show-inferred any more: write --report=types"),
-    (["check", "x.py", "--no-untyped-warnings"], "snakehead check: there is no option --no-untyped-warnings any more: write --untyped-warnings=off"),
+    (["check", "x.py", "--no-untyped-warnings"], "snakehead check: there is no option --no-untyped-warnings any more: write --config 'lints.untyped=\"off\"'"),
     # those for work on the compiler are apart
     (["check", "x.py", "--no-ast-compare"], "snakehead check: --no-ast-compare is written -X no-ast-compare: it is for work on the compiler"),
     (["check", "x.py", "-X", "pedantic"], "snakehead check: -X pedantic is written --pedantic"),
@@ -109,11 +119,23 @@ def words(snakehead: Path) -> int:
         if r.returncode != 2 or r.stdout or not (first == want or want.endswith(", ") and first.startswith(want)) or argv and r.stderr.count("\n") != 2:
             print(f"FAIL snakehead {' '.join(argv)}: expected {want!r}, got exit {r.returncode}, {r.stderr!r}")
             failed += 1
-    general = run("--help")
-    commands = [ln.split()[0] for ln in general.stdout.split("\n\n")[1].splitlines()]
-    if general.returncode != 0 or general.stderr or "check" not in commands or len(commands) != 12:
-        print(f"FAIL --help: exit {general.returncode}, {commands}, {general.stderr!r}")
+    general, every = run("--help"), run("--list")
+    everyday = [ln.split()[0] for ln in general.stdout.split("\n\n")[1].splitlines()]
+    commands = [ln.split()[0] for ln in every.stdout.splitlines()]
+    if general.returncode != 0 or general.stderr or everyday != ["run", "build", "check", "test", "repl", "fmt"] or every.returncode != 0 or len(commands) != 12 or not set(everyday) < set(commands):
+        print(f"FAIL --help, --list: exit {general.returncode}, {every.returncode}, {everyday}, {commands}, {general.stderr!r}")
         failed += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        wrong, right = Path(tmp) / "wrong.py", Path(tmp) / "right.py"
+        wrong.write_text('x: int = "a"\n', encoding="utf-8")
+        right.write_text("print(1)\n", encoding="utf-8")
+        for argv, out, err in ((["check", str(right)], f"{right}: ok\n", ""), (["check", "-q", str(right)], "", ""), (["run", "-q", str(right)], "1\n", ""),
+                               (["check", str(wrong)], "", f"{wrong}:1:10: error: expected int, got str\n"),
+                               (["check", "--color=always", str(wrong)], "", f"{wrong}:1:10: \033[1;31merror:\033[0m expected int, got str\n")):
+            r = run(*argv)
+            if (r.stdout, r.stderr) != (out, err):
+                print(f"FAIL snakehead {' '.join(argv)}: {r.stdout!r}, {r.stderr!r}")
+                failed += 1
     for command in commands:
         r, same = run(command, "--help"), run("--help", command)
         if r.returncode != 0 or r.stderr or not r.stdout.startswith(f"usage: snakehead {command}") or same.stdout != r.stdout:
@@ -136,18 +158,18 @@ def words(snakehead: Path) -> int:
 
 
 def small(snakehead: Path) -> int:
-    """opt-level = "s" in [profile.release] and --size: the release for size has a directory of its own, and `snakehead cpp`
-    says it to a build by other means (runtime/mcu/build.py); --size=normal overrides the project file."""
+    """opt-level = "s" in [profile.release]: the release for size has a directory of its own, and `snakehead cpp`
+    says it to a build by other means (runtime/mcu/build.py); --config overrides the project file."""
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "hi.py"
         src.write_text('def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n')
         (Path(tmp) / "snakehead.toml").write_text('[profile.release]\nopt-level = "s"\n')
         said = []
-        for i, options in enumerate(([], ["--size=normal"])):
+        for i, options in enumerate(([], ["--config=profile.release.opt-level=3"])):
             r = subprocess.run([str(snakehead), "emit", "cpp", str(src), "-o", f"{tmp}/{i}", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             said.append(r.returncode == 0 and "// size: small" in (Path(tmp) / str(i) / "hi_main.cpp").read_text())
         if said != [True, False]:
-            print(f"FAIL size: snakehead cpp with opt-level = \"s\" in [profile.release], then with --size=normal: {said}")
+            print(f"FAIL size: snakehead cpp with opt-level = \"s\" in [profile.release], then with opt-level = 3: {said}")
             return 1
         if shutil.which("clang++"):
             r = subprocess.run([str(snakehead), "run", "--native", str(src), "--release", "--build-dir", f"{tmp}/build"], capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -158,7 +180,7 @@ def small(snakehead: Path) -> int:
 
 
 def cpu(snakehead: Path) -> int:
-    """cpu in [profile.release] and --cpu: such a release has a directory of its own; --cpu=baseline overrides the project file."""
+    """cpu in [profile.release]: such a release has a directory of its own; --config overrides the project file."""
     if not shutil.which("clang++") or platform.machine() not in ("x86_64", "AMD64"):
         return 0
     with tempfile.TemporaryDirectory() as tmp:
@@ -166,10 +188,54 @@ def cpu(snakehead: Path) -> int:
         src.write_text('def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n')
         # (a level that every machine of the last ten years has)
         (Path(tmp) / "snakehead.toml").write_text('[profile.release]\ncpu = "x86-64-v2"\n')
-        for options, directory in (([], "*-release-x86-64-v2"), (["--cpu=baseline"], "*-release"), (["--cpu", "native"], "*-release-native")):
+        for options, directory in (([], "*-release-x86-64-v2"), (['--config=profile.release.cpu="baseline"'], "*-release"), (['--config=profile.release.cpu="native"'], "*-release-native")):
             r = subprocess.run([str(snakehead), "run", "--native", str(src), "--release", "--build-dir", f"{tmp}/build", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if r.stdout != "hi\n" or not list(Path(tmp, "build").glob(directory + "/hi.exe")):
                 print(f"FAIL cpu {options}: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
+                return 1
+    return 0
+
+
+def fma(snakehead: Path) -> int:
+    """fma = true in [build]: a product and a sum of one expression are rounded once in the program's own modules, in a method of a header
+    too, and not in the standard ones; the C++ and its lines are else as without it. The VM rounds twice, and GCC is refused."""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "point.py").write_text("class P:\n    def __init__(self, a: float) -> None:\n        self.a = a\n\n"
+                                    "    def f(self, b: float, c: float) -> float:\n        return self.a * b + c\n")
+        (t / "app.py").write_text("import statistics\nimport sys\nfrom point import P\n\n\ndef f(a: float, b: float, c: float) -> float:\n    return a * b + c\n\n\n"
+                                  "def g(a: float, b: float, c: float) -> float:\n    d = a * b\n    return d + c\n\n\n"
+                                  "x = len(sys.argv) / 10\nprint(f(x, 10.0, -1.0) != 0, P(x).f(10.0, -1.0) != 0, g(x, 10.0, -1.0) != 0)\n"   # (not constants: clang folds those)
+                                  "print(statistics.fmean([0.1, 0.2, 0.7]), statistics.correlation([1.0, 2.0, 4.0], [0.1, 0.3, 0.2]))\n")
+
+        def run(*argv: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run([str(snakehead), *argv], capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        for form in ("false", "true"):
+            for on in ("false", "true"):
+                r = run("emit", "cpp", "app.py", "-q", f"--config=build.cxx-modules={form}", f"--config=build.fma={on}", "-o", f"{form}-{on}")
+                if r.returncode != 0:
+                    print(f"FAIL fma: emit cpp: {r.stderr}")
+                    return 1
+            for plain in (t / f"{form}-false").iterdir():
+                with_it = (t / f"{form}-true" / plain.name).read_text()
+                own = plain.name.split(".")[0] in ("app", "point") and plain.suffix in (".hpp", ".cpp", ".cppm") and plain.name != "app_main.cpp"
+                if with_it.replace("  SNK_FMA_ON", "").replace("SNK_FMA_OFF\n", "") != plain.read_text() or own != ("SNK_FMA_ON" in with_it):
+                    print(f"FAIL fma: {form}, {plain.name}")
+                    return 1
+        refused = run("build", "app.py", "--cc", "gcc", "--config=build.fma=true")
+        if refused.returncode != 1 or "GCC has no such switch" not in refused.stderr:
+            print(f"FAIL fma with gcc: exit {refused.returncode}, {refused.stderr!r}")
+            return 1
+        has = platform.machine() in ("arm64", "aarch64") or Path("/proc/cpuinfo").exists() and " fma " in Path("/proc/cpuinfo").read_text()
+        if not shutil.which("clang++") or not has:
+            return 0
+        cpu = ["--config=profile.release.cpu='native'", "--release"]
+        want = subprocess.run([sys.executable, "app.py"], capture_output=True, text=True, cwd=t).stdout
+        for what, argv, out in (("the VM", ["run", "app.py"], want), ("without it", ["run", "--native", "app.py", *cpu], want),
+                                ("with it", ["run", "--native", "app.py", *cpu], want.replace("False False", "True True", 1))):
+            r = run(*argv, *([] if what == "without it" else ["--config=build.fma=true"]))
+            if r.stdout != out:
+                print(f"FAIL fma, {what}: {r.stdout!r}, not {out!r}; {r.stderr[-1500:]}")
                 return 1
     return 0
 
@@ -186,7 +252,7 @@ def pgo(snakehead: Path) -> int:
         if sys.platform == "linux" and any(shutil.which(f"llvm-bolt{v}") for v in ("", "-18", "-19", "-20", "-21")):
             runs.append(("--bolt", ["ok", "3"], 0))
         for how, args, code in runs:
-            r = subprocess.run([str(snakehead), "build", how, str(src), "--debug=none", "--build-dir", f"{tmp}/build", "--", *args],
+            r = subprocess.run([str(snakehead), "build", how, str(src), '--config=profile.release.debug="none"', "--build-dir", f"{tmp}/build", "--", *args],
                                capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if "--bolt needs" in r.stderr:   # (of another version than clang's)
                 print("skip --bolt: " + r.stderr.strip())
@@ -372,7 +438,7 @@ def object_collisions(snakehead: Path) -> int:
             "from hello_main import f\n\n\ndef main() -> None:\n    print(f())\n\n\n"
             "if __name__ == \"__main__\":\n    main()\n", encoding="utf-8")
         (t / "hello_main.py").write_text("def f() -> int:\n    return 42\n", encoding="utf-8")
-        r = subprocess.run([str(snakehead), "build", "hello.py", "--cc", "clang", "--cxx-modules", "--build-dir", str(t / "out")],
+        r = subprocess.run([str(snakehead), "build", "hello.py", "--cc", "clang", "--config=build.cxx-modules=true", "--build-dir", str(t / "out")],
                            capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
         if r.returncode == 0 or "same object file" not in r.stderr:
             print(f"FAIL a module named hello_main beside the entry point: exit {r.returncode}, {r.stderr!r}")
@@ -539,7 +605,7 @@ main()
 
 
 def static_cxx(snakehead: Path) -> int:
-    """--static-cxx and static-cxx = true in [build]: a program that needs no libstdc++.so (Linux),
+    """static-cxx = true in [build], and by --config: a program that needs no libstdc++.so (Linux),
     refused on macOS, which has no static C++ standard library."""
     if sys.platform == "win32":
         return 0
@@ -554,10 +620,10 @@ def static_cxx(snakehead: Path) -> int:
         uname.write_text("#!/bin/sh\necho Darwin\n", encoding="utf-8")
         uname.chmod(0o755)
         if shutil.which("clang++"):
-            r = subprocess.run([str(snakehead), "build", "alone.py", "--static-cxx", "--build-dir", str(t / "mac")], capture_output=True, text=True, cwd=t,
+            r = subprocess.run([str(snakehead), "build", "alone.py", "--config=build.static-cxx=true", "--build-dir", str(t / "mac")], capture_output=True, text=True, cwd=t,
                                stdin=subprocess.DEVNULL, env=dict(os.environ, PATH=f"{t / 'bin'}{os.pathsep}{os.environ['PATH']}"))
             if r.returncode == 0 or "macOS has no static C++ standard library to link" not in r.stderr:
-                print(f"FAIL --static-cxx on macOS: exit {r.returncode}, {r.stderr!r}")
+                print(f"FAIL static-cxx on macOS: exit {r.returncode}, {r.stderr!r}")
                 failed += 1
         if not sys.platform.startswith("linux") or not shutil.which("ldd"):
             return failed
@@ -568,10 +634,10 @@ def static_cxx(snakehead: Path) -> int:
             for how, static in (("option", True), ("none", False), ("project", True)):
                 project = t / "snakehead.toml"
                 project.write_text('[build]\nstatic-cxx = true\n' if how == "project" else '\n', encoding="utf-8")
-                r = subprocess.run([str(snakehead), "build", "alone.py", "--cc", cc, "--build-dir", str(t / "out"), *(["--static-cxx"] if how == "option" else [])],
+                r = subprocess.run([str(snakehead), "build", "alone.py", "--cc", cc, "--build-dir", str(t / "out"), *(["--config=build.static-cxx=true"] if how == "option" else [])],
                                    capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
                 if r.returncode != 0:
-                    print(f"FAIL --static-cxx, {cc}, {how}: {r.stderr}")
+                    print(f"FAIL static-cxx, {cc}, {how}: {r.stderr}")
                     failed += 1
                     continue
                 exe = str(t / r.stdout.split("\n")[-2])
@@ -579,7 +645,7 @@ def static_cxx(snakehead: Path) -> int:
                 ran = subprocess.run([exe], capture_output=True, text=True, stdin=subprocess.DEVNULL)
                 shared = any(lib in needs for lib in ("libstdc++", "libc++", "libgcc_s"))
                 if shared == static or "libc.so" not in needs or (ran.returncode, ran.stdout, ran.stderr) != (0, want, ""):
-                    print(f"FAIL --static-cxx, {cc}, {how}: needs\n{needs}exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
+                    print(f"FAIL static-cxx, {cc}, {how}: needs\n{needs}exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
                     failed += 1
     return failed
 
@@ -614,7 +680,7 @@ def long_link(snakehead: Path) -> int:
 
 
 def no_debug_link(snakehead: Path) -> int:
-    """--release --debug=none leaves the symbol table and what nothing refers to out of the program
+    """A release with debug = "none" leaves the symbol table and what nothing refers to out of the program
     (Linux): not a library's registry, and the program's reports are the same."""
     if not sys.platform.startswith("linux"):
         return 0
@@ -629,10 +695,10 @@ def no_debug_link(snakehead: Path) -> int:
                 continue
             subprocess.run([driver, "-c", "registry.cpp", "-o", "registry.o"], cwd=t, check=True)
             for debug in (True, False):
-                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "--build-dir", str(t / "out"), *([] if debug else ["--debug=none"])],
+                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "--build-dir", str(t / "out"), *([] if debug else ['--config=profile.release.debug="none"'])],
                                    capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
                 if r.returncode != 0:
-                    print(f"FAIL --debug=none link, {cc}, debug {debug}: {r.stderr}")
+                    print(f"FAIL no-debug link, {cc}, debug {debug}: {r.stderr}")
                     failed += 1
                     continue
                 exe = t / r.stdout.split("\n")[-2]
@@ -640,7 +706,7 @@ def no_debug_link(snakehead: Path) -> int:
                 ran = subprocess.run([str(exe)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
                 error = ran.stderr.strip().split("\n")[-1]
                 if symbols != debug or (ran.returncode, ran.stdout, error) != (1, "registry 42\n1\n", "ZeroDivisionError: division by zero"):
-                    print(f"FAIL --debug=none link, {cc}, debug {debug}: a symbol table {symbols}, exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
+                    print(f"FAIL no-debug link, {cc}, debug {debug}: a symbol table {symbols}, exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
                     failed += 1
     return failed
 
@@ -734,7 +800,7 @@ def main() -> int:
     failed += no_debug_link(args.snakehead) + long_link(args.snakehead)
     failed += release_debug_lines(args.snakehead)
     failed += small(args.snakehead)
-    failed += cpu(args.snakehead)
+    failed += cpu(args.snakehead) + fma(args.snakehead)
     failed += pgo(args.snakehead)
     return 1 if failed else 0
 
