@@ -41,10 +41,30 @@ class Code:
         self.at: list[int] = []  # by pc: the next instruction's; -1: none begins there
         self.starts: list[int] = []
         self.is_start: list[bool] = []
+        self.grows: dict[int, list[int]] = {}  # by region: the registers that hold how long a str's object may be (APPEND)
+        self.walk = -1  # the number of the native `dict.walk`, for whoever knows the image
 
     def parts(self, pc: int) -> tuple[int, int, int, int]:
         w = self.f.code[pc]
         return w & 255, w >> 8 & 255, w >> 16 & 255, w >> 24
+
+    def beside(self, pc: int) -> list[int]:
+        """The registers that an instruction writes beside its own, A."""
+        op, a, b, c = self.parts(pc)
+        if op == RESUME and self.f.code[pc + 1] & 127 in [1, 6, 7]:  # (and whether it ended)
+            return [a + 1]
+        if op == CALLN and self.f.code[pc + 1] == self.walk:  # (the place, how many entries are left, the key, the value)
+            return [a + 1, a + 2, a + 5, a + 6]
+        if op == APPEND:  # (how long the str's object may be)
+            return [c]
+        return [b] if op == SHARE else []
+
+    def rooms(self, pc: int) -> list[int]:
+        """The registers that hold how long the object of a str may be that grows in place (APPEND), where the instruction is: words that are no ints of
+        the VM's, whatever is put there."""
+        if not self.grows:
+            return []
+        return self.grows.get(self.f.region(pc) if self.f.regions else -1, [])
 
     def decode(self) -> None:
         code = self.f.code
@@ -55,8 +75,12 @@ class Code:
         for h in self.f.handlers:
             self.is_start[h.target] = True
         pc = 0
+        self.grows = {}
         while pc < n:
             nxt = pc + LENGTHS[code[pc] & 255]
+            if code[pc] & 255 in [APPEND, SHARE]:
+                i = self.f.region(pc) if self.f.regions else -1
+                self.grows[i] = self.grows.get(i, []) + self.beside(pc)
             self.at[pc] = nxt
             to = self.jump(pc)
             if to >= 0:

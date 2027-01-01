@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 
 namespace py = snakehead;
 static constexpr const char* snk_file_ = "shim.cpp";
@@ -22,12 +23,18 @@ static void start()
 }
 
 // What was asked, one after another, into the file that SNAKEHEAD_VM_MIR_KEEP names: replay.py does it again without the VM. 0: an image,
-// 1: a loop; then numbers of 64 bits, and before each list how long it is
+// 1: a loop, 2: what it gave, and how many ns that took; then numbers of 64 bits, and before each list how long it is
 static std::FILE* kept()
 {
     static const char* const name = std::getenv("SNAKEHEAD_VM_MIR_KEEP");
     static std::FILE* const file = name != nullptr ? std::fopen(name, "wb") : nullptr;
     return file;
+}
+static std::int64_t now()
+{
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return std::int64_t{t.tv_sec} * 1000000000 + t.tv_nsec;
 }
 static void keep(std::int64_t n) { std::fwrite(&n, 8, 1, kept()); }
 template <class T>
@@ -78,8 +85,8 @@ extern "C" [[gnu::visibility("default")]] long snkmir_loop(long image, const cha
         keep(name, length);
         keep(held, nregs);
         keep(seen, nseen);
-        std::fflush(kept());
     }
+    const std::int64_t began = now();
     const bool raised = snakehead::guarded_call([&] {
         SNK_DEF("loop", 1, void);
         py::list<py::Int> a, b, c, r, why;
@@ -106,6 +113,11 @@ extern "C" [[gnu::visibility("default")]] long snkmir_loop(long image, const cha
         }
     });
     snakehead::collect_step();   // (this heap's: nothing else would collect it)
+    if (kept() != nullptr) {
+        for (const std::int64_t x : {std::int64_t{2}, raised ? 0 : std::int64_t{n}, now() - began})
+            keep(x);
+        std::fflush(kept());
+    }
     if (raised) {
         std::strncpy(said, snakehead::fault_name(), said_room - 1);
         return 0;

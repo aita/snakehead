@@ -48,8 +48,8 @@ FEW = {"sieve": [2], "matmul": [1], "words": [0, 30], "counted": [1 << 70]}
 BIG = 2 << 40  # the word of 2^40
 
 
-# not translated since the VM's image of version 36: a loop over a dict (`dict.walk` writes registers beside its result), and `s += t`
-# of a str (APPEND, SHARE). In the VM's JIT the baseline runs them
+# not translated by this form (front.py) since the VM's image of version 36: a loop over a dict (`dict.walk` writes registers beside its result), and
+# `s += t` of a str (APPEND, SHARE). The VM's units do them (unit.py; `backend/vm/test.py entries`)
 NOT_YET = ["words", "text"]
 for name in NOT_YET:
     TYPED.pop(name, None)

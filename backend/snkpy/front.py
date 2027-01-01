@@ -89,12 +89,13 @@ for code in [DDEL, *range(JFEQI, JFGEF + 1), LAPPEND, *range(LAPPENDI, LAPPENDR 
 for code in [FORLT, FORGT, DSET, LSET, *range(LSETI, LSETR + 1), LSETV]:
     READS[code] = R_ABC
 # (what is not translated, and may read more than its fields say: any register, for all that is known here)
-for code in [CALLM, ECHO, QDYN, HALT, FIX, APPEND, SHARE]:
+for code in [CALLM, ECHO, QDYN, HALT, FIX]:
     READS[code] = R_ANY
+READS[APPEND], READS[SHARE] = R_ABC, R_AB
 READS[GEN], READS[YIELD] = R_NONE, R_A
 READS[SETF], READS[SETFS], READS[NEWEXC], READS[CHECK] = R_AC, R_AC, R_NEWEXC, R_CHECK
 WRITES = [True] * 256  # its register a
-for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE, SETFS, LSET, LAPPEND, INTO, GEN, YIELD]:
+for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE, SETFS, LSET, LAPPEND, INTO, GEN, YIELD, SHARE]:
     WRITES[code] = False
 for code in [*range(JFEQI, JFGEF + 1), *range(LSETI, LAPPENDR + 1)]:
     WRITES[code] = False
@@ -129,6 +130,7 @@ class Front(Code):
         self.k = kinds
         self.kit = kinds.kit
         self.image = kinds.image
+        self.walk = self.image.natives.index("dict.walk") if "dict.walk" in self.image.natives else -1
         self.flow = Flow(kinds.image, func, kinds.image.signatures)  # what the instructions that are the same for both forms give
         self.seen: dict[int, list[str]] = {}  # by pc and operand: the kinds of value a run recorded
         self.versions = 0  # of a block at most, if that is said
@@ -170,6 +172,8 @@ class Front(Code):
     def read_mask(self, pc: int) -> int:
         op, a, b, c = self.parts(pc)
         how = READS[op]
+        if op == CALLN and self.f.code[pc + 1] == self.walk:
+            return 15 << a + 1
         if how == R_NONE:
             return 0
         if how == R_ANY:
@@ -203,6 +207,8 @@ class Front(Code):
     def reads(self, pc: int) -> list[int]:
         op, a, b, c = self.parts(pc)
         how = READS[op]
+        if op == CALLN and self.f.code[pc + 1] == self.walk:
+            return list(range(a + 1, a + 5))
         if how == R_NONE:
             return []
         if how == R_A:
@@ -257,9 +263,9 @@ class Front(Code):
                     if WRITES[w & 255]:
                         bit = 1 << (w >> 8 & 255)
                         now = (now | bit) - bit
-                    if w & 255 == RESUME and code[pc + 1] & 127 in [1, 6, 7]:  # (and whether it ended)
-                        bit = 2 << (w >> 8 & 255)
-                        now = (now | bit) - bit
+                    if w & 255 in [RESUME, CALLN, APPEND, SHARE]:
+                        for r in self.beside(pc):
+                            now = (now | 1 << r) - (1 << r)
                     now |= self.masks[pc]
                     if caught:  # (what raises has written nothing)
                         for h in caught[pc]:

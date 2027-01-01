@@ -70,8 +70,12 @@ def main() -> None:
     profile = cProfile.Profile()
     n = 0
     while kept.at < len(kept.data):
-        if kept.number() == 0:
+        kind = kept.number()
+        if kind == 0:
             session.open(kept.raw(), signatures)
+            continue
+        if kind == 2:  # (what the VM was given, and the time)
+            kept.at += 16
             continue
         image, head, fail, every, regs, lose, layout = [kept.number() for _ in range(7)]
         name = kept.raw().decode("utf-8", "surrogateescape")

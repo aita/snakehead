@@ -25,9 +25,9 @@ INTS += [FORLT, FORGT, LGETI]
 FLOATS = [ADDF, SUBF, MULF, DIVF, FDIVF, MODF, POWF, NEGF, I2F, DIVI, PARSEF, ABSF, LGETF]
 BOOLS = [LOADB, EQI, NEI, LTI, LEI, GTI, GEI, EQF, NEF, LTF, LEF, GTF, GEF, EQS, NES, LTS, LES, GTS, GES, CMPIF, EQT, IS, NOT]
 BOOLS += [LIN, DIN, SIN, TRUTH, ISINST, ANYIS, LGETB]
-STRS = [SGET, CONCAT, STRMUL, SLICE, JOIN, TOSTR, REPR, FIXED, EXCSTR]
+STRS = [SGET, CONCAT, APPEND, STRMUL, SLICE, JOIN, TOSTR, REPR, FIXED, EXCSTR]
 NOTHING = [NOP, SETG, JMP, JT, JF, LOOP, RET, RET0, SETF, SETFS, LSET, LAPPEND, LSETI, LSETF, LSETB, LSETR, LAPPENDI, LAPPENDF]
-NOTHING += [LAPPENDB, LAPPENDR, LSETV, LAPPENDV, DSET, DDEL, PRINT, RAISE, RERAISE, ECHO, CHECK, NOTNONE, GEN, HALT]
+NOTHING += [LAPPENDB, LAPPENDR, LSETV, LAPPENDV, DSET, DDEL, PRINT, RAISE, RERAISE, ECHO, CHECK, NOTNONE, GEN, HALT, SHARE]
 NOTHING += [INTO, JFEQI, JFNEI, JFLTI, JFLEI, JFGTI, JFGEI, JFEQF, JFNEF, JFLTF, JFLEF, JFGTF, JFGEF]
 
 Types = dict[int, list[int]]
@@ -39,6 +39,7 @@ class Flow(Code):
         super().__init__(func)
         self.image = image
         self.natives = natives
+        self.walk = image.natives.index("dict.walk") if "dict.walk" in image.natives else -1
         self.before: dict[int, Types] = {}
         self.regs: Types = {}
         self.at_write = False  # the instruction before wrote a register
@@ -70,6 +71,8 @@ class Flow(Code):
         word = self.f.code[pc + 1] if self.at[pc] > pc + 1 else 0
         if op in NOTHING:
             return []
+        if op == LOADI and a in self.rooms(pc):
+            return REFERENCE
         if op in INTS or op == ORD:
             return T_BOOL if op == ORD and word >> 29 else T_INT
         if op in FLOATS:
@@ -192,6 +195,8 @@ class Flow(Code):
         sig = self.natives.get(name)
         if sig is None:
             return UNKNOWN
+        if name == "dict.walk":  # (it is compared as an int)
+            return T_INT
         first = self.get(a) if n else UNKNOWN
         simple = {"i": T_INT, "f": T_FLOAT, "b": T_BOOL, "s": T_STR, "n": T_NONE, "a": T_ANY, "e": T_EXC, "E": T_EXC, "T": T_TYPE}
         lists = {"S": self.list_of(T_STR, 4), "J": self.list_of(T_INT, 1), "F": self.list_of(T_FLOAT, 2), "L": self.list_of(T_ANY, 0)}
@@ -214,6 +219,12 @@ class Flow(Code):
         if r in ["k", "v"]:
             return self.typed(first[1 if r == "k" else 2]) if first[0] == im.DICT else UNKNOWN
         return REFERENCE if r == "r" else UNKNOWN
+
+    def entry_of(self, t: list[int]) -> tuple[list[int], list[int]]:
+        """The types of a dict's keys and values."""
+        if t[0] == im.DICT:
+            return self.typed(t[1]), self.typed(t[2])
+        return (T_ANY, T_ANY) if t == T_ANY else (UNKNOWN, UNKNOWN)
 
     def joined(self, a: list[int], b: list[int]) -> list[int]:
         if a == b:
@@ -243,9 +254,16 @@ class Flow(Code):
             if c:
                 self.regs[b] = self.typed(self.f.type_at(pc, b)) if self.f.type_at(pc, b) >= 0 else T_ANY if c == 2 else UNKNOWN
             return
+        if op == SHARE or op == APPEND:
+            self.regs[self.beside(pc)[0]] = REFERENCE
         t = self.result(pc)
         if not t:
             return
+        if op == CALLN and self.f.code[pc + 1] == self.walk:
+            a = self.f.code[pc] >> 8 & 255
+            key, value = self.entry_of(self.get(a + 4))
+            self.regs[a + 1] = self.regs[a + 2] = T_INT
+            self.regs[a + 5], self.regs[a + 6] = key, value
         a = self.f.code[pc] >> 8 & 255
         declared = self.f.type_at(pc, a)
         if declared >= 0 and (t[0] != T_GEN[0] or self.typed(declared) != T_GEN):  # a variable's register (the image does not say what a generator yields)

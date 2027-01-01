@@ -12,7 +12,7 @@ dicts, natives). **Next**, by what stops loops now:
   `Bounce` are level with PyPy (1.07 to 1.16). `pyperformance`: 1.93 (richards 1.65, nqueens 2.15, fannkuch 1.76, nbody 1.45, chaos 3.45, deltablue 1.64). **The goal is reached on the first in the mean, on the second nearly, and there by two of six if each is asked for.**
 - **Next**: 1. `pyperformance`: `nbody`, `deltablue`, `richards`, `fannkuch`: the ends of sections 17 and 18 say where the time of the first three is. `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
   10 to 150 ms (`re`: 1 to 2 s in all), on the program's own thread (`deltablue` 0.4 s, `DeltaBlue` 0.75 s in all). 3. the key types of new dicts, more natives. 4. the back end: stages 0 to 3 of `backend-structure.md` (on `claude/05-backend-design`) are done (`mir-x64.md`, 5a); 4 (`.s` with `.cfi_*` and `.loc`) and 5 (allocators that can be exchanged, `copy`) are for 0.6.
-- **Merged with `claude/05-next` at `b7c09f5c0`** (2026-12-31; its CI had not run): `mir-functions.md`, 19. Left of it: loops over dicts (`dict.walk`) and `s += t` (`APPEND`) are not translated; `Json`, `Bounce` and `Towers` are 1.2 to 1.35 times slower than before.
+- **Merged with `claude/05-next` at `b7c09f5c0`** (2026-12-31; its CI had not run): `mir-functions.md`, 19; what that had made slower or left out is done (20): `Json`, `Bounce`, `Towers`, loops over dicts, `s += t`. `tests/golden` of `barrier_moves` and `std_http_server` is older than these programs there.
 - **The optimising JIT, in this order** (the owner: P2 is not waited for; the coordinating session took the order): 1. *measure* whether the record of `runtime/vm/record.inc` (P0), given to the first compile, saves compiles; now a unit learns by itself (`Session.shared`, `mir.inc: seen`).
   2. a thread for the compiler (`mir-thread.md`; 700 to 1,200 lines by guess): a request's copy, a queue, the answer made known (`mir_epoch` counts what changes), learning again without waiting, a form that waits for the tests. 3. on by default: limits of time and code, the build. Threads in the VM are 0.6's: the code has
   the addresses of registers, frames and the collector's state in it. For the turns of 0.5, `unit_last`, `mir_nested` and `mir_held` have to be put aside with the rest (`threads.inc`): not done, not tried.
@@ -43,6 +43,8 @@ dicts, natives). **Next**, by what stops loops now:
 - What goes into other functions has to be right in a function's middle: the marks in an instruction's fields that are no registers (`moved`), and the pcs behind a body, which the VM does not have (`in_function`).
 - One instruction that is refused in a body that went in takes the unit around it with it, unless the unit is made again without it (`avoids`): after a change to what goes in, run all of `are-we-fast-yet`, not only what was to gain.
 - A register that nothing reads later is still read by today's JIT if a `MOV` made it the same as another (`find_twins`).
+- An instruction's result may go to an operand's register: what it asks of the operands' types it asks before (`checks`).
+- **To look at a unit**: `SNAKEHEAD_VM_MIR_KEEP=FILE`, then `replay.py FILE --at N --places`. Two runs of `vm_jit_test.py` at once write into one directory: one after the other. After a change to `runtime/`, run `EXE run` of anything once before the tests: it makes its VM anew, which takes longer than they wait.
 - An instruction's guards come before anything it stores, and before the call of the VM.
 - Where a register's type is not known (`UNSET`, `K_CLASH`) but it is live, its value is written all the same.
 - An int from a list, a call or a field may be a large one: `K_INT`, not `K_SMALL`.
@@ -61,7 +63,7 @@ dicts, natives). **Next**, by what stops loops now:
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkgen -p snkpy -p snkx64                        # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkgen, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|entries|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300; conformance.py --backend x64; insts_test.py; alloc_test.py IMAGES
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler

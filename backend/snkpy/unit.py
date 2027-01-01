@@ -68,14 +68,14 @@ FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFG
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
 for number in [CALL, CALLV, CALLF, RET, RET0, ABSI]:
     ALLOWED[number] = True
-ALLOWED[RESUME] = ALLOWED[GEN] = ALLOWED[YIELD] = True
+ALLOWED[RESUME] = ALLOWED[GEN] = ALLOWED[YIELD] = ALLOWED[APPEND] = ALLOWED[SHARE] = True
 PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records"]
 INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS = range(30)
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE = range(QUICK, QUICK + 24)
-NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SQUARE]]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_DICT, Q_DICT_STRS = range(QUICK, QUICK + 29)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
@@ -207,8 +207,9 @@ class Unit(Front):
         ask.decode()
         out = 0
         for own in reversed(ask.block(pc - into.start)):
-            if ask.writes(own) >= 0:
-                out &= ~(1 << ask.writes(own))
+            for r in [*ask.beside(own), ask.writes(own)]:
+                if r >= 0:
+                    out &= ~(1 << r)
             out |= ask.read_mask(own)
         return out << into.shift
 
@@ -240,6 +241,8 @@ class Unit(Front):
                                 self.twins[pc] = []
                             self.twins[pc].append((r, q))
             w = self.writes(pc)
+            for r in self.beside(pc):
+                groups = [[x for x in g if x != r] for g in groups]
             base = self.window(pc)
             if base >= 0:  # (what is behind the arguments is the other function's)
                 groups = [[r for r in g if r < base] for g in groups]
@@ -279,9 +282,9 @@ class Unit(Front):
             if self.body[s]:
                 for pc in self.block(s):
                     self.touched |= self.masks[pc]
-                    w = self.writes(pc)
-                    if w >= 0:
-                        self.touched |= 1 << w
+                    for w in [*self.beside(pc), self.writes(pc)]:
+                        if w >= 0:
+                            self.touched |= 1 << w
 
     def reached(self) -> list[bool]:
         """What is reached from the head."""
@@ -340,6 +343,19 @@ class Unit(Front):
                 return
         if op in [GETF, GETFC] and not self.plain_class(b) or op in [SETF, SETFS] and not self.plain_class(a):
             raise Refused("a field of an object that has them elsewhere")
+        if op == LOADI and a in self.rooms(pc):
+            self.regs[a] = K_OBJECT
+            return
+        if op == SHARE or op == APPEND:
+            if self.get(a) != K_STR or op == APPEND and self.get(b) != K_STR or self.get(self.beside(pc)[0]) != K_OBJECT:
+                raise Refused("a str that grows and is not known to be one")
+            self.regs[self.beside(pc)[0]] = K_OBJECT
+            return
+        if op == CALLN and self.f.code[pc + 1] == self.walk:
+            self.regs[a] = self.regs[a + 1] = self.regs[a + 2] = K_SMALL
+            for r, t, at in self.walked(pc):
+                self.regs[r] = self.kind_met(at, t)
+            return
         how = self.by_any(pc)
         if how != UNSET:
             self.regs[a] = how
@@ -423,6 +439,103 @@ class Unit(Front):
             self.regs[a] = self.checks(pc, gives)
         if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
             raise Refused("a value that is made an Any")
+
+    def walked(self, pc: int) -> list[tuple[int, int, int]]:
+        """What a step over a dict (`dict.walk`) gives: the registers of the key and the value, their types, and the pcs by which it is kept what an Any was
+        there (the second is the instruction's second word, where nothing else is)."""
+        a = self.f.code[pc] >> 8 & 255
+        key, value = self.flow.entry_of(self.type_of(a + 4))
+        if UNKNOWN in [key, value]:
+            raise Refused("a dict whose entries are not known")
+        for r in range(a + 1, a + 4):
+            if self.get(r) > K_INT:
+                raise Refused("a place in a dict that is no int")
+        return [(a + 5, self.k.of(key), pc + 1), (a + 6, self.k.of(value), pc)]
+
+    def kind_met(self, at: int, t: int) -> int:
+        """The type of what is read at a place: of an Any what was met there, if that is a number or an object."""
+        if t != K_ANY or at not in self.seen_words:
+            return t
+        held = self.inside(self.seen_words[at])[0]
+        return K_SMALL if held == K_INT else K_ANY if held in [K_BOOL, K_NONE] else held
+
+    def walks(self, pc: int) -> None:
+        """A step over a dict. Where the next entry is there it is read in the code; else a function of the VM's looks for it, and leaves the key and the value
+        in the VM's registers. Where it would raise it says so, and the VM does the instruction."""
+        m = self.b
+        a = self.f.code[pc] >> 8 & 255
+        no: list[int] = []
+        zero, two = m.number(T_I64, 0), m.number(T_I64, 2)
+        self.fails()
+        d = self.read(a + 4, self.k.ref) if self.get(a + 4) != K_ANY else self.core("ref of", [self.have(a + 4)])
+        at, left, size = self.have(a + 1), self.have(a + 2), self.have(a + 3)
+        some = [(r, t, where, self.regs_after[r]) for r, t, where in self.walked(pc) if t != K_NONE]
+        slow: list[int] = []
+        over: list[int] = []
+        there: list[int] = []
+        # (how long an entry is: a dict of dynamic code has larger ones; which it is its type says)
+        keys = self.k.all[self.get(a + 4)]
+        key = self.image.types[keys[1]][0] if keys[0] == im.DICT else -1
+        anys = self.get(a + 4) == K_ANY
+        if anys or key == im.INT or key == im.STR:
+            if anys or key == im.STR and self.image.types[keys[2]] == T_ANY:
+                of = self.core("load word in fixed", [d])
+                for which in [Q_DICT] if anys else [Q_DICT, Q_DICT_STRS]:
+                    self.unless_so(self.core("is set" if anys else "none of", [of, self.core("word of", [self.place(which)])]), slow)
+            used = self.core("load word in vm", [self.offset(d, 72)])
+            self.unless_so(self.core("is set", [self.core("add", [used, used]), size]), slow)
+            i = self.core("ashr", [at, m.number(T_I64, 1)])
+            end, on = m.branch(self.core("not under", [i, self.core("load word in vm", [self.offset(d, 16)])]), -1, no, -1, no)
+            over.append(end)
+            m.enter([on] if on >= 0 else no, no, 0)
+            self.unless_so(self.core("none of", [left, zero]), slow)
+            far = self.core("shl", [i, m.number(T_I64, 5)]) if anys else self.core("add", [self.core("shl", [i, m.number(T_I64, 4)]), self.core("shl", [i, m.number(T_I64, 3)])])
+            e = self.core("ptradd", [self.core("load ptr in vm", [self.offset(d, 8)]), far])
+            self.unless_so(self.core("none of", [self.core("and", [self.core("load word in vm", [self.offset(e, 16)]), m.number(T_I64, 255)]), zero]), slow)
+            there.append(m.go(-1, [e, self.core("add", [at, two])]))
+            m.enter([x for x in slow if x >= 0], no, 0)
+        regs = self.offset(self.file, 8 * a)
+        found = self.runtime(f"vm {Q_WALK}", [regs, d, at, left, size], [T_PTR, T_PTR, T_I64, T_I64, T_I64], [T_I64, T_I64], ["writes(vm)"])
+        self.guard(self.core("none of", [found, m.number(T_I64, 4)]))
+        end, on = m.branch(self.core("none of", [found, zero]), -1, no, -1, no)
+        over.append(end)
+        m.enter([on] if on >= 0 else no, no, 0)
+        there.append(m.go(-1, [self.offset(self.file, 8 * (a + 5)), found + 1]))
+        e, on = m.enter([x for x in there if x >= 0], [T_PTR, T_I64], 2)
+        got = [self.loaded_from(where, self.offset(e, 8 * (r - a - 5)), t, gives, "vm") for r, t, where, gives in some]
+        here, m.here = m.here, -1
+        m.enter([x for x in over if x >= 0], no, 0)
+        # (where none is left the loop is over: what comes next is the branch that asks for it)
+        nxt = self.at[pc]
+        ends = self.f.code[nxt] & 255 == JFNEI and self.f.code[nxt] >> 8 & 255 == a and m.is_int(self.env[self.f.code[nxt] >> 16 & 255], 0)
+        self.env[a], self.env[a + 1] = zero, at
+        types = [self.passed(gives) if gives <= K_ANY else self.mir(gives) for _, _, _, gives in some]
+        others = [self.nothing_of(t) for t in types]
+        for k in range(len(some)):
+            self.env[some[k][0]] = others[k]
+        out = [two, on, left, *got]
+        if ends:
+            self.pc = nxt
+            self.go(self.jump(nxt))
+            self.pc = pc
+            m.here = here
+            out[2] = self.core("sub", [left, two])
+        else:
+            far_over = m.go(-1, [zero, at, left, *others])
+            m.here = here
+            out[2] = self.core("sub", [left, two])
+            out = m.enter([x for x in [far_over, m.go(-1, out)] if x >= 0], [T_I64, T_I64, T_I64, *types], 3 + len(types))
+        self.env[a], self.env[a + 1], self.env[a + 2] = out[0], out[1], out[2]
+        for k in range(len(some)):
+            self.env[some[k][0]] = out[3 + k]
+        self.dirty |= 99 << a  # (the five that it writes)
+
+    def unless_so(self, c: int, ways: list[int]) -> None:
+        """Goes on where c is not so; the way where it is goes to `ways`."""
+        no: list[int] = []
+        so, on = self.b.branch(c, -1, no, -1, no)
+        ways.append(so)
+        self.b.enter([on] if on >= 0 else no, no, 0)
 
     def checks(self, pc: int, gives: int) -> int:
         """Whether an instruction is taken with the types of its operands; what it gives, which is `gives` or closer."""
@@ -1168,7 +1281,7 @@ class Unit(Front):
                 if t != K_FLOAT and t != K_ANY:
                     break
                 return t == K_ANY
-            if self.jump(pc) >= 0 or self.writes(pc) == r:
+            if self.jump(pc) >= 0 or self.writes(pc) == r or r in self.beside(pc):
                 t = self.declared(pc, r)
                 if t != K_FLOAT and t != K_ANY:
                     break
@@ -1528,6 +1641,22 @@ class Unit(Front):
             return
         if op == YIELD:
             self.yields(pc)
+            return
+        if op == LOADI and a in self.rooms(pc):
+            self.env[a] = self.nothing_of(self.k.ref)
+            return
+        if op == SHARE or op == APPEND:  # (s += t, into the object of s where it has room: str.cpp, append_pieces)
+            room = self.beside(pc)[0]
+            texts = [self.read(a, self.k.ref), self.read(room, self.k.ref)]
+            if op == SHARE:
+                self.runtime(f"vm {Q_SHARE}", texts, [T_PTR, T_PTR], [], ["writes(vm)"])
+                self.env[room] = self.nothing_of(self.k.ref)
+            else:
+                out = self.runtime(f"vm {Q_APPEND}", [*texts, self.read(b, self.k.ref)], [T_PTR, T_PTR, T_PTR], [T_PTR, T_PTR], ["writes(vm)"])
+                self.env[a], self.env[room] = out, out + 1
+            return
+        if op == CALLN and self.f.code[pc + 1] == self.walk:
+            self.walks(pc)
             return
         if op == BOX and self.is_tuple(self.regs_after[a]) or op == UNBOX and self.is_tuple(self.regs_after[a]) and self.get(b) == self.regs_after[a]:
             self.env[a] = self.have(b)

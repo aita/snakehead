@@ -378,8 +378,41 @@ What the merge asked of MIR's JIT, for whoever merges next:
 - **A function value is 64 bytes** (`FN_SIZE`), a list that the VM makes has its items in its own cell. The code still makes lists of 40 bytes with a block beside them, and found no free cell of that size ever, as the VM took none: every list was made by the VM (`Storage` 1.7 times slower). `mir_do` makes a list as the code does now.
 - The commands are `snakehead run`, `build --vm`, `emit cpp`; `backend/vm/build.py`, `test.py` and `bench/vm_jit/mir.py` use them.
 
-**Not translated**: a loop over a dict, since `dict.walk` writes a[1], a[2], a[5] and a[6] beside its result (`may_call` refuses it; before, it was three natives with one result each); `s += t` of a str in a loop (`APPEND`). The baseline runs such units. `py_test.py`, `NOT_YET`, has the two.
+(Section 20 has done what follows here.) **Not translated**: a loop over a dict, since `dict.walk` writes a[1], a[2], a[5] and a[6] beside its result (`may_call` refuses it; before, it was three natives with one result each); `s += t` of a str in a loop (`APPEND`). The baseline runs such units. `py_test.py`, `NOT_YET`, has the two.
 
 **Slower than before the merge**, by one run each, not looked into: `Json` 54 to 67 ms, `Bounce` 50 to 60, `Towers` 5.1 to 6.9. The compiler puts small functions into others itself now (`inline.ml`), so the units are of other forms.
 `Json` has the VM do `STRLEN` and `SGET` 22 million times, and one unit of it is dropped. The other eleven are within 10%; `pyperformance` has 1.91 of PyPy (1.93 before).
 
+## 20. What the merge had made slower, loops over dicts, and strs that grow (2027-01-01, on `claude/05-mir-objects`)
+
+**Why three programs were slower than before the merge.** The compiler puts small functions into others itself now, so a unit has other forms; each of the three met something else. Both VMs by turns, each with its own compiler's images, the fastest of three runs, ms:
+
+| | before the merge | merged | now | why |
+|---|---:|---:|---:|---|
+| `Json` | 53.3 | 63.5 | 55.1 | **an error**: `IS r6, r6, r8`, whose result goes where an operand was. The result's type was written first, and the operand then looked like a truth value: refused, and the unit that reads numbers was dropped. So with the length and the operations of an `Any`; all are asked by the types before now (`checks`) |
+| `Bounce` | 47.4 | 58.1 | 50.2 | the whole benchmark went into the loop around it, and the inner loop's values no longer had registers. **A way out that makes no call was not known as one** (`alloc.py`, `is_exit`), so what it reads lived through the loop. Who builds the unit says now which blocks are ways out (`Flat.exits`) |
+| `Towers` | 5.1 (6.3) | 6.5 (7.3) | 6.3 (6.7) | `_move_disks` has 115 instructions with what the compiler put in, and went into itself up to 60 (`inline.py`, `ITSELF`): 125 now. In brackets the median of later rounds; run on, it is 7.1 before and now: the 5.1 is one round, the second |
+
+The mark of the ways out is a gain of its own: `Sieve` 45.1 to 39.7, `fannkuch` 52.3 to 48.3. `Bounce` stays 6% behind, not looked into.
+
+**An instruction may write registers beside its own** (`opcodes.py`, `beside`): a generator's step did already, and had its own lines in three places; now all go by that list: what is read later, what a loop touches, registers that hold the same.
+
+- **A loop over a typed dict** (`dict.walk`; `unit.py`, `walks`). Where the next entry is alive it is read in the code, from the dict's own table (`mir.inc`, `mir_walkable`, says what has to be where; a dict of dynamic code has entries of 32 bytes, the others of 24). Else `mir_walk` looks for the next.
+  Where the dict changed meanwhile nothing is done, and the VM does the instruction, and raises. Where none is left the code goes straight to where the loop ends, without the branch that asks.
+- **`s += t`** (`APPEND`, `SHARE`): by functions of two results, the str and how long its object may be. That length is no int of the VM's, so its register is a word of which nothing is known (`rooms`).
+
+| ns | the baseline | MIR before (the baseline runs the loop) | MIR | PyPy | C++ |
+|---|---:|---:|---:|---:|---:|
+| `for k, v in d.items()`, 1,000 entries | 15.6 | 8.6 | 2.7 | 3.4 | 2.2 |
+| `for k in d` | 15.2 | 8.5 | 2.8 | 2.5 | 1.8 |
+| `s += "ab"`, to 2,000 bytes | 23.7 | 13.7 | 11.3 | 105.7 | 10.3 |
+
+A loop over a dict of no known type goes by an iterator, as before: `for k in d` by the VM, `d.items()` is refused ("a generator").
+
+**`x ** 2.0` is the compiler's matter** (the owner: 「最適化はコンパイラ側でやって」). `pow()` in the runtime no longer asks whether its exponent is 2. Where a compiler sees a constant 2 it calls `fsquare` (C++) or `mir_square` (the JIT): the product, where its error says that `pow` gives the same, else `pow`.
+`x * x` alone is another number for 102 thousand of 120 million floats; `fsquare` for none of 240 million. The interpreter and the baseline call `pow`, which makes `x ** 2.0` slower there (not measured).
+
+**What the VM asked for can be done again without it**: `SNAKEHEAD_VM_MIR_KEEP=FILE`, then `backend/vm/replay.py FILE`: the same units by CPython, with where each value is, the instructions, or Python's profiler.
+
+**Tested**: `test.py entries` is new, two programs, 146 ways each; the others; 700 random programs; the repository's programs (1,980 the same, none differs, 13 differ from themselves); `py_test.py`, `x64_test.py`, `alloc_test.py`, `vm_jit_test.py` with MIR's JIT and without; `float_pow_last_digit.py` and
+`dynamic_pow_last_digit.py` in eight ways. Not tested: several threads; the stress collector with the new programs.

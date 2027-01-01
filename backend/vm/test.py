@@ -11,6 +11,7 @@
 python backend/vm/test.py ... generators # from yield to yield, by whoever takes the values
 python backend/vm/test.py ... mixed     # tuples as Anys, isinstance, powers, int(), ints of 32 bits, methods of the VM's own objects
 python backend/vm/test.py ... cases     # methods of a few classes that go in, `and` and `or` of fields, loops over ranges and lists as Anys
+python backend/vm/test.py ... entries   # loops over dicts that change or not, and strs that grow in place
 python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -3211,6 +3212,252 @@ main()
 
 
 # Tuples that are made Anys and tuples again, `isinstance`, powers, roots, int(), ints of 32 bits (in random), len and methods of the VM's own
+ENTRIES = '''
+from __future__ import annotations
+
+
+class Box:
+    def __init__(self, v: int) -> None:
+        self.v = v
+        self.text = ""
+        self.all: list[str] = []
+
+
+def by_str(d: dict[str, int], n: int) -> int:
+    s = 0
+    for i in range(n):
+        for k in d:
+            s += d[k] + len(k)
+        for k, v in d.items():
+            s += v * i
+            if v == 5:
+                continue
+            s ^= len(k)
+        for v in d.values():
+            if v > 90:
+                break
+            s += v
+    return s
+
+
+def by_int(d: dict[int, float], n: int) -> float:
+    s = 0.0
+    for i in range(n):
+        for k, v in d.items():
+            s += k * v
+        for k in d.keys():
+            s -= k
+    return s
+
+
+def objects(d: dict[str, Box], n: int) -> int:
+    s = 0
+    for i in range(n):
+        for k, b in d.items():
+            b.v += i
+            s += b.v
+            if i == 7:
+                b.text = k
+        for b in d.values():
+            s ^= b.v
+    return s
+
+
+def pairs(d: dict[tuple[int, str], list[int]], n: int) -> int:
+    s = 0
+    for i in range(n):
+        for (a, t), xs in d.items():
+            s += a * len(t) + xs[0]
+            xs[0] = i
+    return s
+
+
+def grown(d: dict[int, int], at: int) -> int:
+    s = 0
+    try:
+        for k in d:
+            s += k
+            if k == at:
+                d[1000 + at] = 1
+    except RuntimeError as e:
+        print(e, s)
+    return s
+
+
+def replaced(d: dict[int, int], at: int) -> int:
+    s = 0
+    try:
+        for k in d:
+            s += k
+            if k >= at:
+                del d[k]
+                d[k + 100] = k
+            if s > 100000:
+                break
+    except RuntimeError as e:
+        print(e, s)
+    return s
+
+
+def nested(d: dict[str, dict[str, int]], n: int) -> int:
+    s = 0
+    for i in range(n):
+        for k, inner in d.items():
+            for j, v in inner.items():
+                s += v + len(k) * len(j)
+    return s
+
+
+def joined(n: int, piece: str) -> str:
+    s = ""
+    for i in range(n):
+        s += piece
+        if i % 7 == 3:
+            s += "," + piece
+    return s
+
+
+def held(b: Box, n: int) -> str:
+    s = "x"
+    for i in range(n):
+        s += "ab"
+        if i % 5 == 2:
+            b.text = s
+        if i % 11 == 4:
+            b.all.append(s)
+        s += str(i)
+    return s
+
+
+def looked_at(n: int) -> int:
+    s = ""
+    t = ""
+    total = 0
+    for i in range(n):
+        s += chr(97 + i % 26)
+        total += len(s)
+        if s == t or s[i % len(s)] == "c":
+            total += 3
+        if len(s) > 50:
+            t = s
+            s = ""
+        s += s[:2]
+    return total + len(t)
+
+
+def twice(s: str, n: int) -> str:
+    for i in range(n):
+        if len(s) < 3000:
+            s += s
+        else:
+            s = s[:5]
+    return s
+
+
+def wide(n: int) -> str:
+    s = ""
+    for i in range(n):
+        s += "\\u00e9" if i % 3 else "\\U0001f600"
+    return s
+
+
+def main() -> None:
+    small = {"a": 1, "bb": 5, "ccc": 7}
+    large = {str(i): i for i in range(120)}
+    boxes = {c: Box(ord(c)) for c in "pqrs"}
+    for n in (1, 3, 40):
+        print(by_str(small, n), by_str(large, n), by_str({}, n), by_int({1: 0.5, 2**70: 2.0, -3: 1.5}, n), objects(boxes, n))
+        print(pairs({(1, "x"): [4], (2, "yy"): [5]}, n), nested({"k": small, "l": large, "m": {}}, n))
+        del large[str(n)]
+        large["new" + str(n)] = n
+        b = Box(1)
+        print(joined(n, "q"), held(b, n), b.text, b.all, looked_at(n * 9), len(twice("abc", n)), wide(n), joined(n, ""))
+    print([b.text for b in boxes.values()])
+    for at in (0, 5, 29, 31):
+        print(grown({i: i for i in range(30)}, at), replaced({i: i for i in range(30)}, at))
+
+
+main()
+'''
+
+ENTRIES_ANYS = '''
+def add(d, n):
+    s = 0
+    for i in range(n):
+        for k in d:
+            s += len(k)
+        for k, v in d.items():
+            s += v
+        for v in d.values():
+            s -= v * i
+    return s
+
+
+def mixed(d, n):
+    out = []
+    for i in range(n):
+        for k, v in d.items():
+            if isinstance(v, str):
+                out.append(v)
+            elif v is None:
+                out.append(k)
+            else:
+                out.append(v + 1)
+    return out
+
+
+def changed(d, at):
+    s = 0
+    try:
+        for i, k in enumerate(d):
+            s += 1
+            if i == at:
+                d["more"] = 1
+    except RuntimeError as e:
+        print(e, s)
+    try:
+        for k, v in d.items():
+            if v == at:
+                d.pop(k)
+    except RuntimeError as e:
+        print(e)
+    return s
+
+
+def text(xs, n):
+    s = ""
+    for i in range(n):
+        for x in xs:
+            s += x
+            if len(s) > 400:
+                s = s[3:9]
+        s += str(i)
+    return s
+
+
+def kept(n):
+    s = "a"
+    out = []
+    for i in range(n):
+        s += "b"
+        if i % 4 == 1:
+            out.append(s)
+        s += "c"
+    return s, out
+
+
+def main():
+    for n in (1, 2, 30):
+        print(add({"a": 1, "bcd": 2}, n), add({"a": 1.5, "b": 2}, n), add({"a": 2**80, "b": 1}, n), add({}, n))
+        print(mixed({1: "s", "t": None, 2.5: 3, (1, 2): 4.5, None: True}, n))
+        print(text(["x", "yz", "\\u20ac"], n), kept(n))
+    for at in (0, 1, 2, 9):
+        print(changed({"a": 0, "b": 1, "c": 2}, at))
+
+
+main()
+'''
+
 MIXED_ANYS = '''
 import math
 import random
@@ -3541,7 +3788,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -3563,14 +3810,16 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases"]:
-            bad = one_program(t, d, "mixed_anys", MIXED_ANYS, "--dynamic") if a.what == "mixed" else one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS, "cases": CASES}[a.what])
+        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries"]:
+            bad = one_program(t, d, "mixed_anys", MIXED_ANYS, "--dynamic") if a.what == "mixed" else one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS, "cases": CASES, "entries": ENTRIES}[a.what])
             if a.what == "makes":
                 bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
             if a.what == "slices":
                 bad += one_program(t, d, "slices_anys", SLICES_ANYS, "--dynamic")
             if a.what == "generators":
                 bad += one_program(t, d, "generators_anys", GENERATORS_ANYS, "--dynamic")
+            if a.what == "entries":
+                bad += one_program(t, d, "entries_anys", ENTRIES_ANYS, "--dynamic")
             if a.what == "cases":
                 bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic") + one_program(t, d, "cases_named", CASES_NAMED, "--dynamic")
         elif a.what == "corpus":

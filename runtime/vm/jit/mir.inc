@@ -1301,6 +1301,49 @@ extern "C" std::uint64_t mir_tuple_of(std::uint64_t of)
     mir_words(&fields_of(to)[0].u, xs->data, xs->size);
     return wp(to).u;
 }
+// What a walk reads in the code itself (unit.py, walks): in a dict, of whatever keys, its entries as a list has its items, how many live, and in an entry its key,
+// its value and whether it is there
+template <class D>
+constexpr bool mir_walkable(std::size_t size)
+{
+    using T = decltype(D::table);
+    using E = typename T::Entry;
+    return offsetof(D, table) == 8 && offsetof(T, entries) == 0 && offsetof(T, used) == 64 && sizeof(E) == size && offsetof(E, value) == 8 && offsetof(E, live) == 16;
+}
+static_assert(sizeof(void*) != 8 || (mir_walkable<VDictS>(24) && mir_walkable<VDictI>(24) && mir_walkable<VDictA>(32)));
+// A step of the native dict.walk: {2: there is an entry, 0: none is left, 4: it would raise, and nothing was done; the place behind it}. The key is in a[5], the
+// value in a[6]
+extern "C" MirWord mir_walk(Word* a, Object* d, Word at, Word left, Word size)
+{
+    const auto step = [&](const auto& t, const auto& key_word) -> MirWord {
+        if (static_cast<std::int64_t>(t.used) != iv(size).value()) [[unlikely]]
+            return {4, 0};
+        std::size_t i = std::max(static_cast<std::size_t>(iv(at).value()), t.front);
+        const std::size_t n = t.entries.size();
+        const auto* const all = t.entries.begin();
+        while (i < n && !all[i].live)
+            ++i;
+        if (i >= n)
+            return {0, at.u};
+        if (iv(left).value() == 0) [[unlikely]]
+            return {4, 0};
+        a[5] = key_word(all[i].key);
+        a[6] = all[i].value;
+        return {2, wi(static_cast<std::int64_t>(i) + 1).u};
+    };
+    if (is_dict_s(d))
+        return step(static_cast<VDictS*>(d)->table, [](const str& k) { return of_str(k); });
+    if (d->type == &VDictA::gc_type || is_a_dict(d))
+        return step(static_cast<VDictA*>(d)->table, [](const AnyKey& k) { return k.w; });
+    return step(static_cast<VDictI*>(d)->table, [](Int k) { return wI(k); });
+}
+// APPEND and SHARE
+extern "C" MirWord mir_append(Word s, Word room, Word piece)
+{
+    const Word r = str_append(s, piece, room);
+    return {r.u, room.u};
+}
+extern "C" void mir_share(Word s, Word room) { str_share(s, room); }
 extern "C" std::uint64_t mir_new_set() { return wp(new_set()).u; }
 static_assert(SF_USED == 2);   // (unit.py, length: behind the 16 bytes that an object begins with)
 // x ** y where nothing can be raised
@@ -1417,7 +1460,8 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
                                                 &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
                                                 reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken), reinterpret_cast<const void*>(&mir_splice),
-                                                reinterpret_cast<const void*>(&mir_tuple_of), reinterpret_cast<const void*>(&mir_new_set), &set_class.gctype, reinterpret_cast<const void*>(&mir_square)};
+                                                reinterpret_cast<const void*>(&mir_tuple_of), reinterpret_cast<const void*>(&mir_new_set), &set_class.gctype, reinterpret_cast<const void*>(&mir_square), reinterpret_cast<const void*>(&mir_walk),
+                                                reinterpret_cast<const void*>(&mir_append), reinterpret_cast<const void*>(&mir_share), &VDictA::gc_type, dict_a_strs()};
             return quick[which - 60];
         }
         if (which < 60)
