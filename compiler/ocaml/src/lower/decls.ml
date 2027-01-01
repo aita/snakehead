@@ -404,10 +404,12 @@ let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SM
 let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
 
 (* Whether f's body stands in the module's header, for what calls it from outside ([called_from_outside]: not in a
-   program's first module) *)
+   program's first module). Not in a dev build: its compiler takes little of it in, and a body has its Python lines, so that one line more in
+   the module would have every module that imports it compiled again (docs/design/build-speed.md). *)
 let called_from_outside = ref false
+let bodies_in_headers = ref true
 let inline_prefix (m : module_) (f : func) =
-  if !called_from_outside && !Lctx.init_of = None && not (List.mem f.name m.private_names) && Semantic.Small.in_header f
+  if !bodies_in_headers && !called_from_outside && !Lctx.init_of = None && not (List.mem f.name m.private_names) && Semantic.Small.in_header f
   then "inline " else ""
 
 (* A literal or a variable of the module's, as the quick way through a function reads it *)

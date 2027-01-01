@@ -1020,7 +1020,8 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     Semantic.Value_classes.enabled := true;
     Lowering.By_type.enabled := by_type;
     Semantic.Escape.through_closures := by_type;
-    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~loadable:(loadable <> None) ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
+    Lowering.Decls.bodies_in_headers := t.profile <> Toolchain.Dev;
+    let g = Fun.protect ~finally:(fun () -> Lowering.Decls.bodies_in_headers := true; Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~loadable:(loadable <> None) ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
     let loads = !Semantic.Front.loads && loadable = None in
     if loads || loadable <> None then check_loads t ~modules;

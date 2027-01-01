@@ -615,8 +615,35 @@ Clang 18, a Linux container of 4 processors; **one run a number, and the machine
 - **`-fpch-codegen`** (what the precompiled header instantiates is compiled once, for dev): 22.6 s for 20.6 of one source. Its functions are 1,100 of the 15,600 such that the source has.
 - **Names for the unions:** most were there already ([readable-cpp.md](readable-cpp.md)); 27,000 are written out, 4.5 MB.
 
-**Not done.** An edit still costs the whole front end, which takes nearly all of the build after an edit: it checks, analyses (twice, as the
-rewrites of the HIR change bodies) and prints every module each time. Tables do not take it below a minute by much; what would is to keep what was found of the modules that did not change
+**The whole compiler** (2027-01-01): since then `python_of_ocaml` translates all of the compiler, 385,000 statements, and with that program the front end was
+most of what a build after an edit took. Clang 18, the same kind of machine, `--release --debug=none --separate-methods` without link-time optimisation,
+as `tools/self_host.py` builds it; one run a number:
+
+| seconds | before | now |
+|---|---:|---:|
+| clean | 766 | 599 |
+| one function of `lower/analysis` edited (33 sources compiled) | 349 | 182 |
+| the front end alone, up to the C++ (`emit cpp`) | 254 | 96 |
+| dev, clean | not measured | 464 |
+| dev, a line more in `lower/analysis` (28 sources compiled before, 2 now) | 165, with most of the front end's gain in it | 106 |
+
+What the time was, and what was done; the C++ is the same but for the order of a few declarations:
+
+- **The second run of the analyses.** The rewrites of the HIR change few bodies (92 of 34,732 functions), and the raise sets were worked out from
+  nothing again. `Effects.raises_and_fails ~again` goes on from the solution before, with the changed bodies alone; where a cycle of calls is another, anew.
+- **Inference checked every body in each of its runs** once one function of the program had no hint. A typed body that names nothing that waits for a record
+  is left for the last run (`Infer.complete`, `Unchanged.is_complete`).
+- **Definite assignment compared every pair of the flags' states** of a function with many matches; they are sorted now: 15 s to 1.
+- **Tables whose keys all met.** The hash of a type was the same for every instance of a generic class, and this program is made of one list type. The key of
+  a function was a string made at each question.
+- **Sets and lists of classes** are joined by marks, the locals of definite assignment are Patricia tries (`Id_set`), and what the runtime may run for a type is one
+  node of the call graph and not an edge for each caller.
+
+A function so small that its body stands in its module's header has its Python lines there, so a line more in the module compiled every importer again. A dev build leaves
+these bodies in the source (`Decls.bodies_in_headers`). A release build has them, and pays that.
+
+**Not done.** An edit still costs the whole front end: it checks, analyses (twice) and prints every module each time, and what is left is spread over all of it: parsing 11 s, checking 14,
+the analyses 24, the rewrites and the second run 15, lowering and printing 27. Below that, what was found of the modules that did not change would have to be kept
 ([separate-compilation.md](separate-compilation.md)). In dev half of the machine code made is of functions that other sources make too (S4).
 
 ## The tasks
