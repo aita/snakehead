@@ -2200,6 +2200,7 @@ let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
 let any_own_stored = ref false
 let any_called = ref false
+let dicts_stored = ref false   (* something is stored through an object's vars(o) or o.__dict__, or may be: the dict goes where that is not seen *)
 let known_stored : (string, unit) Hashtbl.t = Hashtbl.create 8   (* the classes, by their own names *)
 let any_name_stored () = !any_stored || !any_own_stored || !any_called || Hashtbl.length known_stored > 0
 let known_alone () = not (!any_stored || !any_own_stored || !any_called)
@@ -2289,7 +2290,7 @@ let bound_once ~cls n =
 (* argparse sets its results by computed names, on the object the caller gives it if one is given *)
 let own_namespace = ref false
 let computed_std = ref false
-let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; any_called := false; Hashtbl.reset known_stored; Anys.named_known := None; own_namespace := false; computed_std := false
+let forget_stored () = List.iter Hashtbl.reset [ any_own; loose; dynamic_classes; getters ]; Hashtbl.reset bases; Hashtbl.reset class_values; Hashtbl.reset own_values; Hashtbl.reset store_places; Hashtbl.reset stored; Hashtbl.reset class_stored; any_stored := false; any_own_stored := false; any_called := false; dicts_stored := false; Hashtbl.reset known_stored; Anys.named_known := None; own_namespace := false; computed_std := false
 
 (* Whether the module being read has the classes below the program's for those of loaded modules (Driver.Adapters): the attributes that an
    object of theirs is given are none that typed code asks for *)
@@ -2307,12 +2308,48 @@ let note_stores ~std (body : A.stmt list) =
   let itself = ref false in  (* whether `self` is an object of it there *)
   let of_self (o : A.expr) = if o.desc = A.Name "self" && !itself then !own else None in
   let give c n = match c with Some c -> Hashtbl.add own_values n c | None -> Hashtbl.replace loose n () in
+  (* vars(o) and o.__dict__, which write o's attributes: o. A standard module's are of its own objects *)
+  let dict_of (e : A.expr) = match e.desc with
+    | A.Attribute (o, "__dict__") | A.Call ({ desc = A.Name "vars"; _ }, [ o ], []) when not std -> Some o
+    | A.Call ({ desc = A.Name "getattr"; _ }, o :: { desc = A.Constant (A.Str "__dict__"); _ } :: _, []) when not std -> Some o
+    | _ -> None in
+  let bound = lazy (bound_names body) in
+  (* vars(o)[name] = v; None: of any name *)
+  let through o (name : A.expr option) =
+    dicts_stored := true;
+    match Option.map (fun (e : A.expr) -> e.desc) name, of_self o with
+    | Some (A.Constant (A.Str n)), c -> store n; give c n
+    | _, Some c -> Hashtbl.replace any_own c (); any_own_stored := true
+    | _, None -> any_called := true in
   let rec target (t : A.expr) = match t.desc with
     | A.Attribute (o, n) -> store n; give (of_self o) n
+    | A.Subscript (d, k) -> Option.iter (fun o -> through o (Some k)) (dict_of d)
     | A.Tuple ts | A.List ts -> List.iter target ts
     | A.Starred t -> target t
     | _ -> () in
   let rec expr (e : A.expr) = match e.desc with
+    (* (what only reads the dict of an object, and what stores the names that it writes out) *)
+    | A.Subscript (d, k) when dict_of d <> None -> read d; expr k
+    | A.Call ({ desc = A.Attribute (d, ("items" | "keys" | "values" | "get" | "copy" | "__getitem__" | "__contains__" | "__len__" | "__iter__")); _ }, args, kws) when dict_of d <> None ->
+      read d; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Call ({ desc = A.Attribute (d, ("__setitem__" | "setdefault")); _ }, ((name :: _) as args), []) when dict_of d <> None ->
+      through (Option.get (dict_of d)) (Some name); read d; List.iter expr args
+    | A.Call ({ desc = A.Attribute (d, "update"); _ }, args, kws) when dict_of d <> None ->
+      let o = Option.get (dict_of d) in
+      let known : A.expr option list = List.concat_map (fun (a : A.expr) -> match a.desc with
+          | A.Dict (ks, _) -> ks
+          | _ -> [ None ]) args
+        @ List.map (fun (k : A.keyword) -> Option.map (fun n -> A.mk (A.Constant (A.Str n)) k.value.loc) k.arg) kws in
+      List.iter (through o) known;
+      read d; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Call ({ desc = A.Name ("len" | "sorted" | "list" | "dict" | "set" | "tuple" | "str" | "repr" | "bool" | "print" as n); _ }, args, kws) when not (Hashtbl.mem (Lazy.force bound) n) ->
+      List.iter read args; List.iter (fun (k : A.keyword) -> read k.value) kws
+    | A.Compare _ | A.FormattedValue _ | A.BinOp _ -> List.iter read (Ast_walk.children e)
+    | A.Dict (ks, vs) -> List.iter (Option.iter expr) ks; List.iter2 (fun k v -> if k = None then read v else expr v) ks vs
+    | A.Call (f, args, kws) when List.exists (fun (k : A.keyword) -> k.arg = None && dict_of k.value <> None) kws ->
+      List.iter expr (f :: args); List.iter (fun (k : A.keyword) -> if k.arg = None then read k.value else expr k.value) kws
+    | _ when dict_of e <> None -> through (Option.get (dict_of e)) None; read e
+    | A.Name "vars" when not std -> dicts_stored := true; any_called := true   (* (a value, called elsewhere) *)
     | A.Call ({ desc = A.Name ("setattr" | "_snk_of_attributes_put" | "_snk_of_attributes_store"); _ }, o :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ o; name; _ ] as rest), kws)
     | A.Call ({ desc = A.Attribute (o, ("__setattr__" | "_snk_set_attr")); _ }, name :: ([ _ ] as rest), kws) ->
       (match name.desc, of_self o with
@@ -2329,8 +2366,10 @@ let note_stores ~std (body : A.stmt list) =
       List.iter expr (Ast_walk.children e)
     | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
       List.iter (fun (c : A.comprehension) -> target c.target) cs;
-      List.iter expr (Ast_walk.children e)
-    | _ -> List.iter expr (Ast_walk.children e) in
+      List.iter (fun x -> if List.exists (fun (c : A.comprehension) -> c.iter == x) cs then read x else expr x) (Ast_walk.children e)
+    | _ -> List.iter expr (Ast_walk.children e)
+  (* ... of an object's dict, where it is only read *)
+  and read (e : A.expr) = match dict_of e with Some o -> expr o | None -> expr e in
   let rec stmt ~in_class (s : A.stmt) =
     at := Some s.sloc;
     let in_body ?(of_ = !own) n = store n; give of_ n; Hashtbl.replace class_stored n () in
@@ -2353,7 +2392,7 @@ let note_stores ~std (body : A.stmt list) =
        own := fst outer;
        itself := snd outer
      | _ -> ());
-    List.iter expr (Ast_walk.own_exprs s);
+    List.iter (match s.s with A.For _ -> read | _ -> expr) (Ast_walk.own_exprs s);
     match s.s with
     | A.ClassDef _ -> ()
     | A.FunctionDef f ->
@@ -2370,7 +2409,7 @@ let know_names (found : ((string * string) list option * (string * string) list 
   match found with
   | Some (Some sets, Some dicts, Some reads) ->
     let names l = List.sort_uniq compare (List.map (fun (_, c) -> Syntax.Nested.own_name c) l) in
-    let sets = names sets in
+    let sets = names (if !dicts_stored then sets @ dicts else sets) in
     if !why then List.iter (fun (what, l) -> if l <> [] then prerr_endline (Printf.sprintf "a computed name may be an attribute of, %s: %s" what (String.concat ", " l)))
         [ ("stored", sets); ("vars()", names dicts); ("read", names reads) ];
     if !any_called || !any_own_stored then begin

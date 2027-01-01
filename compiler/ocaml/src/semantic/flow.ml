@@ -4445,7 +4445,7 @@ let stored_over (cname, name) n =
                     || (let found = ref false in
                         for i = 0 to s.ncls - 1 do if is_c i && List.mem c s.classes.(i).mro then found := true done;
                         !found) in
-    holds (Wild n) || Hashtbl.fold (fun c () any -> any || related c) s.any_set false || List.exists (function (Field (c, _, _) | Cattr (c, _)) as k -> holds k && related c | _ -> false) (Hashtbl.find_all s.named n)
+    holds (Wild n) || List.exists (fun t -> Hashtbl.fold (fun c () any -> any || related c) t false) (if !Dynamic.dicts_stored then [ s.any_set; s.any_dict ] else [ s.any_set ]) || List.exists (function (Field (c, _, _) | Cattr (c, _)) as k -> holds k && related c | _ -> false) (Hashtbl.find_all s.named n)
 
 let () = if convert then
     Types.lists_own := (fun cname c n -> !solved && (match !full_state with

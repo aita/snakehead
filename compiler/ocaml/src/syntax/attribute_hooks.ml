@@ -18,6 +18,7 @@ module W = Ast_walk
 
 let own_module = "_dyn_attributes"
 let hidden n = "_snk_of_attributes_" ^ n
+let removes = [ hidden "remove"; hidden "remove_plain" ]   (* ... that delete an attribute, given its name *)
 
 (* (a __getattr__ below a __getattribute__ is asked where that one has raised AttributeError) *)
 let methods = [ ("__setattr__", "_snk_set_attr"); ("__delattr__", "_snk_del_attr"); ("__getattribute__", "_snk_get_attribute") ]

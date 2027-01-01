@@ -234,7 +234,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
 - In dynamic code an attribute that the module deletes (`del o.x`, `delattr(o, "x")`) comes after the others in `vars(o)` too. One that only
-  another module deletes, or whose class gives it a hint, cannot be deleted: a TypeError that says so.
+  another module deletes, or whose class gives it a hint, cannot be deleted: a TypeError that says so. So is one that `__init__` sets and that is
+  deleted by a computed name alone (`delattr(o, n)`).
+- In dynamic code a class is given no other method in the place of one that its body defines (`C.m = f`), and no new attribute by a name that is
+  computed (`setattr(C, n, v)`): a TypeError that says so, as is `parse_args(namespace=C)` of the class itself (`namespace=C()` works). An object takes them: `o.m = f`,
+  `setattr(o, n, f)` and `vars(o)["m"] = f` hide the method of its class, as in CPython. A property's name stored through `vars(o)` runs its setter,
+  or is the AttributeError of one without a setter; CPython puts it into the dict, where the property hides it.
 - Dynamic code's classes of `collections.abc` are asked by what an object has: an object of the program's that has every method of `Mapping`
   is one without deriving from it or being registered, where CPython says no. `keys()`, `items()` and `values()` of a class below `Mapping`
   give a dict's views of the keys and values as they are then. An abstract method that a class leaves out is no error when an object is made.
