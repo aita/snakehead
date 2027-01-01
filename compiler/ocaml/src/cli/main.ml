@@ -599,6 +599,7 @@ let emit_cpp o ?program ~(project : Semantic.Project.t) file =
   let g = try (if share then Driver.Build.generate_shared ~explain:o.explain ~file else fun make -> make ()) (fun () -> Driver.Build.generate ?program ~project ~modules file)
     with Driver.Build.Runtime_header_host why ->
       failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
+  if o.explain && not share && Driver.Build.library_setting () = Some "1" then Driver.Build.explain_unshared g;
   let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
   (* (for a build of the C++ by other means, runtime/mcu/build.py: what the project file asks for) *)
   if Option.value o.small ~default:project.small then

@@ -656,7 +656,7 @@ TEST(gc_time_box_counts_references_marked)
     CHECK(most_marks >= 1024);
     /* so a slice traced about 11 wide nodes, not 256 */
     CHECK(most <= 1024 / one_object + 2);
-    CHECK_EQ(marks, COUNT * one_object - 1);  /* (-1: the first one's `next`; a null one, the leaf's two too, is no mark) */
+    CHECK_EQ(marks, COUNT * one_object - 1);  /* (-1: the last has no next; the leaf's own places are empty too) */
     CHECK_EQ(snakehead::gc::stats().live_objects, COUNT + 1);
     snakehead::gc::set_clock(nullptr);
     snakehead::gc::remove_root_tracer(&trace_wide_head, &head);

@@ -317,7 +317,7 @@ TEST(gc_visiting_tracer_and_contains)
     CHECK_EQ(seen.got.size(), std::size_t{2});   /* left and raw (right is null) */
     CHECK(seen.got[0] == left);
     CHECK(seen.got[1] == in_b);
-    CHECK_EQ(visit.marks(), 2);
+    CHECK_EQ(visit.marks(), 2);   /* (nothing is marked for an empty place) */
     CHECK(snakehead::gc::contains(a, n));
     CHECK(snakehead::gc::contains(a, left));
     CHECK(!snakehead::gc::contains(a, in_b));

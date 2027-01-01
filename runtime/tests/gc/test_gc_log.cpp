@@ -508,8 +508,8 @@ TEST(gc_log_is_marked_in_slices_of_a_time_box)
     CHECK(finished);
     CHECK_EQ(static_cast<int>(last), static_cast<int>(Status::ok));
     CHECK_EQ(log_marked, MOVED);
-    CHECK(most >= 8);
-    CHECK(most < 8 + 4);   /* (past 8 by the one object traced last, which has four references) */
+    /* (a slice of the chain: three nodes of three marks, an empty `right` being none, the last begun before the eighth mark) */
+    CHECK_EQ(most, 9);
     snakehead::gc::set_test_mode(false);
     snakehead::gc::set_clock(nullptr);
     CHECK(snakehead::gc::collect() == Status::ok);

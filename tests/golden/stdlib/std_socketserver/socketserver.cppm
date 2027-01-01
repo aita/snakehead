@@ -212,6 +212,8 @@ struct BaseServer : Object {
     SNK_FIELD(Any) snk_u_ZuBaseServer_Zuis_shut_down{};
     SNK_FIELD(Any) snk_u_ZuBaseServer_Zushutdown_request{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L198: def __init__(self, server_address: Any, RequestHandlerClass: Any) -> None:
     // Constructor.  May be extended, do not override.
@@ -561,6 +563,8 @@ struct BaseRequestHandler : Object {
     SNK_FIELD(Any) client_address{};
     SNK_FIELD(Any) server{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L710: def __init__(self, request: Any, client_address: Any, server: Any) -> None:
     void init_(Any request, Any client_address, Any server);

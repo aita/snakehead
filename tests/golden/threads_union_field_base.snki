@@ -1,0 +1,17 @@
+snakehead-interface 1
+module threads_union_field_base (threads_union_field_base.py)
+imports threading
+class Base: heap
+  field v: int | str
+  def __init__(v: int | str) -> None: noalloc; escapes v
+class Sub(Base): heap
+  def name() -> str: virtual; may raise ValueError, RecursionError; may allocate; overridden in threads_union_field_base.Deep
+class Deep(Sub): heap
+  field w: tuple[int, int]
+  def __init__(v: int | str, w: tuple[int, int]) -> None: may raise RecursionError; noalloc; escapes v, w
+  def name() -> str: may raise ValueError, RecursionError; may allocate
+def fill(out: list[Sub], k: int) -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes k
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, UnicodeEncodeError, RecursionError, IndexError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, UnicodeEncodeError, RecursionError, IndexError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, UnicodeEncodeError, RecursionError, IndexError; may allocate
+cpp-interface 2af83c17bb60e7800a02a3f481f55eda
