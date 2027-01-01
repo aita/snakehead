@@ -64,9 +64,9 @@ SNK_SMALL Any P::twice()
     }
     static constexpr py::Function fn_{"twice", snk_file_, 18};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L19: return self.x * 2
-    Any tmp_1 = py::dyn::mul(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    Any tmp_1 = py::dyn::mul(this->x, py::box(Int(2)));  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -98,10 +98,10 @@ Any tried(fn<Any()> f)
 {
     SNK_DEF("tried", 38, Any);
 
-    Any result = {};  SNK_ROOTS(f, result, (Any) result_1, (str) tmp_1, (str) tmp_2);
+    Any result = {};  SNK_ROOTS(f, result, (str) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L40: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(40);
+        Any result_1 = f();  SNK_CHECK(40); SNK_GC_WITH(result_1);
         result = result_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {
         // L42: return type(e).__name__ + ": " + str(e)
@@ -200,14 +200,30 @@ Any look(Any o)
 {
     SNK_DEF("look", 45, Any);
 
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_1;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_2;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_3;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_4;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_5;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_6;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_7;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_none_1{"none"};
     static constinit const py::dyn::Site site_gone_1{"gone"};
-            SNK_ROOTS(o, (Any) tried_1, (Any) tried_2, (Any) tried_3, (Any) tried_4, (Any) tried_5,
+            SNK_ROOTS(o, lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_4,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_5,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_6,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_7,
+                    (Any) tried_1, (Any) tried_2, (Any) tried_3, (Any) tried_4, (Any) tried_5,
                     (Any) tried_6, (Any) tried_7, (Any) tried_8, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+                    (Any) tmp_3, (Any) tmp_4);
     // L46: return [
     //          tried(lambda: getattr(o, "x")),
     //          tried(lambda: getattr(o, "kind")),
@@ -225,28 +241,36 @@ Any look(Any o)
     //              hasattr(o, "gone"),
     //          ],
     //      ]
-    Any tried_1 = dynamic_named_attributes::tried(lambda_closure_1{o});
-            SNK_KEEP(tried_1); SNK_CHECK_GC(47);
-    Any tried_2 = dynamic_named_attributes::tried(lambda_closure_2{o});
-            SNK_KEEP(tried_2); SNK_CHECK(48);
-    Any tried_3 = dynamic_named_attributes::tried(lambda_closure_3{o});
-            SNK_KEEP(tried_3); SNK_CHECK(49);
-    Any tried_4 = dynamic_named_attributes::tried(lambda_closure_4{o});
-            SNK_KEEP(tried_4); SNK_CHECK(50);
-    Any tried_5 = dynamic_named_attributes::tried(lambda_closure_5{o});
-            SNK_KEEP(tried_5); SNK_CHECK(51);
-    Any tried_6 = dynamic_named_attributes::tried(lambda_closure_6{o});
-            SNK_KEEP(tried_6); SNK_CHECK(52);
-    Any tried_7 = dynamic_named_attributes::tried(lambda_closure_7{o});
-            SNK_KEEP(tried_7); SNK_CHECK(53);
-    Any tried_8 = dynamic_named_attributes::tried(lambda_closure_8{o});
+    Any tried_1 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame.make(lambda_closure_1{o})));
+            SNK_KEEP(tried_1); SNK_CHECK_GC(47); SNK_KEEP(lambda_frame_1);
+    Any tried_2 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame_1.make(lambda_closure_2{o})));
+            SNK_KEEP(tried_2); SNK_CHECK(48); SNK_KEEP(lambda_frame_2);
+    Any tried_3 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame_2.make(lambda_closure_3{o})));
+            SNK_KEEP(tried_3); SNK_CHECK(49); SNK_KEEP(lambda_frame_3);
+    Any tried_4 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame_3.make(lambda_closure_4{o})));
+            SNK_KEEP(tried_4); SNK_CHECK(50); SNK_KEEP(lambda_frame_4);
+    Any tried_5 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame_4.make(lambda_closure_5{o})));
+            SNK_KEEP(tried_5); SNK_CHECK(51); SNK_KEEP(lambda_frame_5);
+    Any tried_6 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame_5.make(lambda_closure_6{o})));
+            SNK_KEEP(tried_6); SNK_CHECK(52); SNK_KEEP(lambda_frame_6);
+    Any tried_7 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame_6.make(lambda_closure_7{o})));
+            SNK_KEEP(tried_7); SNK_CHECK(53); SNK_KEEP(lambda_frame_7);
+    Any tried_8 = dynamic_named_attributes::tried(
+            py::in_frame(lambda_frame_7.make(lambda_closure_8{o})));
             SNK_KEEP(tried_8); SNK_CHECK(54);
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_x_1, o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
     Any tmp_2 = py::box(py::dyn::hasattr_of(site_m_1, o));  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
     Any tmp_3 = py::box(py::dyn::hasattr_of(site_twice_1, o));  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
     Any tmp_4 = py::box(py::dyn::hasattr_of(site_none_1, o));  SNK_KEEP(tmp_4); SNK_CHECK_GC(59);
     Any tmp_5 = py::box(py::dyn::hasattr_of(site_gone_1, o));
-            SNK_KEEP(tmp_5); SNK_DROP(o); SNK_CHECK_GC(60);
+            SNK_DROP(o); SNK_CHECK(60); SNK_GC_WITH(tmp_5);
     return py::box(list<Any>{
             tried_1,
             tried_2,
@@ -287,15 +311,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_new_5{"new"};
     static constinit const py::dyn::Site site_m_1{"m"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (S*) s_1, (py::shadow::ErasedWide) held,
-                    (Any) o_item_1, (Any) held70, (Any) held71, (Any) held72, (Any) held73,
-                    (Any) held74, (Any) held77, (Any) object_dict_1, (Int) held77_2, (Int) i_1,
-                    (Any) held77_3, (Any) attributes_to_sort_1, (Any) held77_4, (list<Any>) comp,
-                    (Any) xs_1, (list<Any>) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) held80, (Any) xs_2, (Any) tmp_7, (Any) held80_2, (list<Any>) comp_2,
-                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (py::shadow::ErasedWide) held_2, (Any) f_2, (list<str>) comp_3,
-                    (py::shadow::ErasedWide) held_3, (Int) v);
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+                    (Any) held70, (Any) held71, (Any) held72, (Any) held73, (Any) held74,
+                    (Any) held77, (Any) object_dict_1, (Int) held77_2, (Int) i_1, (Any) held77_3,
+                    (Any) attributes_to_sort_1, (Any) held77_4, (list<Any>) comp, (Any) xs_1,
+                    (list<Any>) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held80,
+                    (Any) xs_2, (Any) tmp_7, (Any) held80_2, (list<Any>) comp_2, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (py::shadow::ErasedWide) held_2, (Any) f_2, (list<str>) comp_3);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_named_attributes::snk_u_Zudyncls_PZd_kind = py::stored_global<Any>(py::dyn::unbound());
     dynamic_named_attributes::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -316,13 +339,13 @@ void snk_h_top()
             // L66: for o in (P(1), F(2), S(3), P("t")):
             //          print(look(o))
             Any tmp_1 = py::box(py::init(py::make<P>(), py::box(Int(1))));  SNK_KEEP(tmp_1);
-            Any tmp_2 = py::box(py::init_rooted(py::make<F>(), Optional<Int>{py::some, 2}));
+            Any tmp_2 = py::box(py::init_fresh(py::make<F>(), Optional<Int>{py::some, 2}));
                     SNK_KEEP(tmp_2);
             S* s_1 = py::init(py::make<S>(), 3);  SNK_KEEP(s_1); SNK_CHECK(66);
             {
                 auto&& held = list<Any>{tmp_1, tmp_2, py::box(s_1),
                         py::box(py::init(py::make<P>(), py::box(str("t"))))};  SNK_KEEP(held);
-                for (Any o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+                for (Any o_item_1 : held) {  SNK_GC_WITH(o_item_1);
                     dynamic_named_attributes::o = o_item_1;  SNK_POLL(66);
                     dynamic_named_attributes::snk_h_set_o = true;
                     // L67: print(look(o))
@@ -374,12 +397,12 @@ void snk_h_top()
                     py::box(dynamic_named_attributes::p));
                     SNK_KEEP(attributes_to_sort_1); SNK_CHECK(77);
             Any held77_4 = py::dyn::run(py::dyn::Op(49), "sorted", {attributes_to_sort_1});
-                    SNK_KEEP(held77_4); SNK_DROP(attributes_to_sort_1, object_dict_1);
-                    SNK_CHECK(77);
-            py::print_in_turn(held77, held77_2, held77_3, held77_4);
-                    SNK_DROP(held77, held77_3, held77_4); SNK_CHECK(77);
+                    SNK_KEEP(held77_4); SNK_CHECK(77);
+            py::print_in_turn(held77, held77_2, held77_3, held77_4);  SNK_CHECK(77);
             // L78: print(tried(lambda: vars(i)))
-            Any tried_1 = dynamic_named_attributes::tried(lambda_closure_0{});  SNK_CHECK(78);
+            Any tried_1 = dynamic_named_attributes::tried(fn<Any()>::anew(lambda_closure_0{}));
+                    SNK_DROP(attributes_to_sort_1, object_dict_1, held77, held77_3, held77_4);
+                    SNK_CHECK(78);
             py::print(tried_1);  SNK_CHECK(78);
         }
     }
@@ -444,13 +467,13 @@ void snk_h_top()
     // L82: print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
     list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     {
-        auto&& held_3 = list<Int>{0, 255, -1, py::int_constant<std::int64_t{4611686018427387904}>(),
+        auto held_3 = list<Int>{0, 255, -1, py::int_constant<std::int64_t{4611686018427387904}>(),
                 py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return py::bigint::constant_int(k);
-                }())};  SNK_KEEP(held_3);
-        for (Int v : held_3) {  SNK_KEEP(v); SNK_GC_POLL(82);
+                }())};
+        for (Int v : held_3) {  SNK_GC_WITH(held_3, v); SNK_POLL(82);
             comp_3.append(py::format_int(v, "#x"));
         }
     }

@@ -31,11 +31,11 @@ using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str, py::tuple_
 void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, attr, (Any) attrs, (Any) name, (Any) _dyn_name_328_8,
-            (py::dyn::Loop) loop_1);
 
-    Any attrs = py::box(_dyn_attrs);  SNK_KEEP(attrs);
-    Any name = py::dyn::unbound();  SNK_KEEP(name);
+    Any attrs = py::box(_dyn_attrs);
+    Any name = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, attr, attrs, name, (Any) _dyn_name_328_8,
+                    (py::dyn::Loop) loop_1);
     // L327: self._snk_attrs = (attr,) + attrs
     Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);  SNK_CHECK(327);
     this->_snk_attrs = py::stored<Any>(this, tmp_1);
@@ -117,31 +117,6 @@ str attrgetter::repr_()
     return py::format("operator.attrgetter(", str(", ").join(comp), ")");
 }
 
-// L64: def mul(a, b, /):
-// Same as a * b.
-SNK_SMALL Any mul(Any a, Any b)
-{
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        double left_1 = 0.0;
-        double right_1 = 0.0;
-        if (!py::dyn::quick_floats(a, b, left_1, right_1))
-            break;
-        const double real_4 = left_1 * right_1;
-        return py::box(real_4);
-    }
-    while (true) {
-        Any sum_1 = {};
-        if (!py::dyn::quick_mul(a, b, sum_1))
-            break;
-        return sum_1;
-    }
-    SNK_LIB_FRAME(Any);
-    // L66: return a * b
-    Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(66);
-    return tmp_1;
-}
-
 }  // namespace snk::_dyn_operator
 
 namespace snk::_dyn_operator {
@@ -165,7 +140,7 @@ Any _resolve(Any obj, Any attr)
         name = _dyn_name_312_4;  SNK_KEEP(name);
         obj = py::dyn::run(py::dyn::Op(49), "getattr", {obj, name});  SNK_KEEP(obj); SNK_CHECK(313);
     }
-            SNK_KEEP(_dyn_name_312_4); SNK_CHECK(312);
+            SNK_CHECK(312);
     return obj;
 }
 

@@ -36,11 +36,11 @@ SNK_SMALL void Reader::init_(Iterator<Any>* lines)
 // L44: def line(self) -> Any:
 SNK_SMALL Any Reader::line()
 {
-    SNK_DEF("line", 44, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("line", 44, Any);  SNK_ROOTS(this);
 
     // L45: return next(self.lines, "end")
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->lines, py::box(str("end"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -3572,19 +3572,18 @@ Optional<Int> total(Iterator<Any>* it)
     SNK_DEF("total", 7, Optional<Int>);
 
     Any n = py::dyn::unbound();
-            SNK_ROOTS(it, n, (Any) x, (Iterator<Any>*) generator_1, (Optional<Int>) tmp_1);
-    n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
-    Any x;  SNK_KEEP(x);
+    n = py::box(Int(0));  SNK_GC_WITH(it, n);
+    Any x;
     // L9: for x in it:
     //         n += x
-    Iterator<Any>* generator_1 = it;  SNK_KEEP(generator_1); SNK_DROP(it);
+    Iterator<Any>* generator_1 = it;  SNK_ROOTS(n, x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(9);
         n = py::dyn::iadd(n, x);  SNK_KEEP(n); SNK_CHECK(10);
     }
             SNK_DROP(generator_1, x); SNK_CHECK(9);
     // L11: return n
     Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(n, "int | None");
-            SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(11);
+            SNK_DROP(n); SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -3604,14 +3603,14 @@ SNK_SMALL Int some(Iterator<Any>* it)
     SNK_DEF("some", 36, Int);
 
     // L37: return 0 if it is None else len(list(it))
-    Int value_1;  SNK_ROOTS(it, value_1, (Any) tmp_1);
+    Int value_1;
     if (it == none) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
-    } else {
+        value_1 = Int(0);
+    } else {  SNK_ROOTS(it, value_1);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(it)});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+                SNK_DROP(it); SNK_CHECK(37); SNK_GC_WITH(tmp_1);
         Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(37);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -3627,11 +3626,11 @@ Any first_or(Iterator<Any>* it)
 {
     SNK_DEF("first_or", 76, Any);
 
-    Any result = {};  SNK_ROOTS(it, result, (Any) tmp_1);
+    Any result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L78: return next(it)
-        Any tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
-        result = tmp_1;  SNK_KEEP(result);
+        Any tmp_1 = py::next_or_stop(it);  SNK_CHECK(78); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
     } SNK_EXCEPT(StopIteration) {
         result = py::box(str("none"));  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
@@ -3654,7 +3653,7 @@ Int two(Iterator<Any>* it)
     while (generator_1->next(_)) {  SNK_KEEP(_); SNK_GC_POLL(87);
         n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
     }
-            SNK_DROP(_, generator_1); SNK_CHECK_GC(87);
+            SNK_CHECK(87);
     return n;
 }
 
@@ -3899,111 +3898,102 @@ void snk_h_top()
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     dynamic_iterator_any::u = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_GROUPS(((Any) part_settled, (Any) tmp_1, (str) tmp_3,
+            SNK_ROOTS_GROUPS(((Any) part_settled, (Any) tmp_1,
                     (fn<Iterator<Any>*(Any)>) _genexpr_23_12, (Any) tmp_4,
                     (Iterator<Any>*) result_1, (Iterator<Any>*) part_settled_walk,
                     (Iterator<Any>*) part_settled_iter, (Iterator<Any>*) part_settled_result,
-                    (Optional<Int>) total_1, (Any) part_settled_2, (Any) tmp_5, (str) tmp_7,
+                    (Optional<Int>) total_1, (Any) part_settled_2, (Any) tmp_5,
                     (fn<Iterator<Any>*(Any)>) _genexpr_24_12, (Any) tmp_8,
                     (Iterator<Any>*) result_2, (Iterator<Any>*) part_settled_walk_2,
                     (Iterator<Any>*) part_settled_iter_2, (Iterator<Any>*) part_settled_result_2,
-                    (Optional<Int>) held24, (Any) part_settled_3, (Any) tmp_9, (str) tmp_11,
+                    (Optional<Int>) held24, (Any) part_settled_3, (Any) tmp_9,
                     (fn<Iterator<Any>*(Any)>) _genexpr_24_33, (Any) tmp_12,
                     (Iterator<Any>*) result_3, (Iterator<Any>*) part_settled_walk_3,
                     (Iterator<Any>*) part_settled_iter_3, (Iterator<Any>*) part_settled_result_3,
-                    (Any) held24_2, (Any) part_settled_4, (Any) tmp_13, (str) tmp_15,
+                    (Any) held24_2, (Any) part_settled_4, (Any) tmp_13,
                     (fn<Iterator<Any>*(Any)>) _genexpr_24_52, (Any) tmp_16,
                     (Iterator<Any>*) result_4, (Iterator<Any>*) part_settled_walk_4,
                     (Iterator<Any>*) part_settled_iter_4, (Iterator<Any>*) part_settled_result_4,
-                    (Any) held24_3, (Any) part_settled_5, (Any) tmp_17, (str) tmp_19,
+                    (Any) held24_3, (Any) part_settled_5, (Any) tmp_17,
                     (fn<Iterator<Any>*(Any)>) _genexpr_26_12, (Any) tmp_20,
                     (Iterator<Any>*) result_5, (Iterator<Any>*) part_settled_walk_5,
                     (Iterator<Any>*) part_settled_iter_5, (Iterator<Any>*) part_settled_result_5,
-                    (Any) held26, (Any) part_settled_6, (Any) tmp_21, (str) tmp_23,
+                    (Any) held26, (Any) part_settled_6, (Any) tmp_21,
                     (fn<Iterator<Any>*(Any)>) _genexpr_26_22, (Any) tmp_24,
                     (Iterator<Any>*) result_6, (Iterator<Any>*) part_settled_walk_6,
                     (Iterator<Any>*) part_settled_iter_6, (Iterator<Any>*) part_settled_result_6,
                     (Any) held26_2, (Int) held26_3, (Any) first_1, (Any) part_settled_7,
-                    (Any) tmp_25), ((str) tmp_27, (fn<Iterator<Any>*(Any)>) _genexpr_29_10,
-                    (Any) tmp_28, (Iterator<Any>*) result_7, (Iterator<Any>*) part_settled_walk_7,
-                    (Iterator<Any>*) part_settled_iter_7, (Iterator<Any>*) part_settled_result_7,
-                    (Any) held29, (Any) tmp_29, (Any) part_settled_8, (Any) tmp_30, (str) tmp_32,
+                    (Any) tmp_25, (fn<Iterator<Any>*(Any)>) _genexpr_29_10, (Any) tmp_28,
+                    (Iterator<Any>*) result_7, (Iterator<Any>*) part_settled_walk_7,
+                    (Iterator<Any>*) part_settled_iter_7, (Iterator<Any>*) part_settled_result_7),
+                    ((Any) held29, (Any) tmp_29, (Any) part_settled_8, (Any) tmp_30,
                     (fn<Iterator<Any>*(Any)>) _genexpr_30_10, (Any) tmp_33,
                     (Iterator<Any>*) result_8, (Iterator<Any>*) part_settled_walk_8,
                     (Iterator<Any>*) part_settled_iter_8, (Iterator<Any>*) part_settled_result_8,
-                    (Any) held30, (Any) tmp_34, (Any) part_settled_9, (Any) tmp_35, (str) tmp_37,
+                    (Any) held30, (Any) tmp_34, (Any) part_settled_9, (Any) tmp_35,
                     (fn<Iterator<Any>*(Any)>) _genexpr_31_10, (Any) tmp_38,
                     (Iterator<Any>*) result_9, (Iterator<Any>*) part_settled_walk_9,
                     (Iterator<Any>*) part_settled_iter_9, (Iterator<Any>*) part_settled_result_9,
-                    (Any) held31, (Any) part_settled_10, (Any) tmp_39, (str) tmp_41,
+                    (Any) held31, (Any) part_settled_10, (Any) tmp_39,
                     (fn<Iterator<Any>*(Any)>) _genexpr_32_10, (Any) tmp_42,
                     (Iterator<Any>*) result_10, (Iterator<Any>*) part_settled_walk_10,
                     (Iterator<Any>*) part_settled_iter_10, (Iterator<Any>*) part_settled_result_10,
-                    (Any) held32, (Any) part_settled_11, (Any) tmp_43, (str) tmp_45,
+                    (Any) held32, (Any) part_settled_11, (Any) tmp_43,
                     (fn<Iterator<Any>*(Any)>) _genexpr_55_11, (Any) tmp_46,
                     (Iterator<Any>*) result_11, (Iterator<Any>*) part_settled_walk_11,
                     (Iterator<Any>*) part_settled_iter_11, (Iterator<Any>*) part_settled_result_11,
                     (Reader*) reader_1, (Any) held56, (Int) held56_2, (Any) held56_3,
                     (Any) held56_4, (Any) held56_5, (Any) part_settled_12, (Any) tmp_47,
-                    (str) tmp_49, (Iterator<Any>*) value_1,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_57_11, (Any) tmp_50,
-                    (Iterator<Any>*) result_12, (Iterator<Any>*) part_settled_iter_12,
-                    (Iterator<Any>*) part_settled_result_12),
-                    ((Int) some_1, (Int) some_2, (Iterator<Int>*) generator_1, (Int) x_1,
-                    (Int) held60, (Any) part_settled_13, (Any) tmp_51, (str) tmp_53,
+                    (Iterator<Any>*) value_1, (fn<Iterator<Any>*(Any)>) _genexpr_57_11,
+                    (Iterator<Any>*) part_settled_iter_12, (Iterator<Any>*) part_settled_result_12,
+                    (Int) some_1, (Int) some_2, (Iterator<Int>*) generator_1, (Int) x_1,
+                    (Int) held60, (Any) part_settled_13, (Any) tmp_51,
                     (fn<Iterator<Any>*(Any)>) _genexpr_60_19, (Any) held60_2, (Any) value_2,
-                    (Any) part_settled_14, (Any) tmp_55, (str) tmp_57,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_61_12, (Any) tmp_58,
-                    (Iterator<Any>*) result_14, (list<Int>) comp, (Int) elt,
-                    (Iterator<Int>*) generator_2, (Any) tmp_59, (Any) tmp_60, (Any) part_settled_15,
-                    (Any) tmp_61, (str) tmp_63, (fn<Iterator<Any>*(Any)>) _genexpr_63_10,
-                    (Any) tmp_64, (Iterator<Any>*) result_15, (Any) part_settled_16, (Any) tmp_65,
-                    (str) tmp_67, (fn<Iterator<Any>*(Any)>) _genexpr_73_16, (Any) tmp_68,
-                    (Iterator<Any>*) result_16, (Iterator<Any>*) part_settled_walk_16,
+                    (Any) part_settled_14, (Any) tmp_55, (fn<Iterator<Any>*(Any)>) _genexpr_61_12,
+                    (list<Int>) comp), ((Int) elt, (Iterator<Int>*) generator_2, (Any) tmp_60,
+                    (Any) part_settled_15, (Any) tmp_61, (fn<Iterator<Any>*(Any)>) _genexpr_63_10,
+                    (Any) part_settled_16, (Any) tmp_65, (fn<Iterator<Any>*(Any)>) _genexpr_73_16,
+                    (Any) tmp_68, (Iterator<Any>*) result_16, (Iterator<Any>*) part_settled_walk_16,
                     (Iterator<Any>*) part_settled_iter_16, (Iterator<Any>*) part_settled_result_16,
-                    (Any) held73, (str) held73_2, (Any) part_settled5, (Any) tmp_69, (str) tmp_71,
+                    (Any) held73, (str) held73_2, (Any) part_settled5, (Any) tmp_69,
                     (fn<Iterator<Any>*(Any)>) _genexpr_73_40, (Any) tmp_72,
                     (Iterator<Any>*) result_17, (Iterator<Any>*) part_settled_walk_17,
                     (Iterator<Any>*) part_settled_iter_17, (Iterator<Any>*) part_settled5_result,
-                    (Any) held73_3, (Any) part_settled_17, (Any) tmp_73, (str) tmp_75,
+                    (Any) held73_3, (Any) part_settled_17, (Any) tmp_73,
                     (fn<Iterator<Any>*(Any)>) _genexpr_112_15, (Any) tmp_76,
                     (Iterator<Any>*) result_18, (Iterator<Any>*) part_settled_walk_18,
                     (Iterator<Any>*) part_settled_iter_18, (Iterator<Any>*) part_settled_result_17,
                     (Any) held112, (Int) held112_2, (Any) part_settled_18, (Any) tmp_77,
-                    (str) tmp_79, (Iterator<Any>*) value_3),
-                    ((fn<Iterator<Any>*(Any)>) _genexpr_112_28, (Any) tmp_80,
-                    (Iterator<Any>*) result_19, (Iterator<Any>*) part_settled_iter_19,
-                    (Iterator<Any>*) part_settled_result_18, (Int) held112_3, (Int) held112_4,
-                    (Any) part_settled_19, (Any) tmp_81, (str) tmp_83,
+                    (Iterator<Any>*) value_3, (fn<Iterator<Any>*(Any)>) _genexpr_112_28,
+                    (Iterator<Any>*) part_settled_iter_19, (Iterator<Any>*) part_settled_result_18,
+                    (Int) held112_3, (Int) held112_4, (Any) part_settled_19, (Any) tmp_81,
                     (fn<Iterator<Any>*(Any)>) _genexpr_112_46, (Any) tmp_84,
                     (Iterator<Any>*) result_20, (Iterator<Any>*) part_settled_walk_20,
                     (Iterator<Any>*) part_settled_iter_20, (Iterator<Any>*) part_settled_result_19,
-                    (Any) held112_5, (Int) two_1, (Any) part_settled_20, (Any) tmp_85, (str) tmp_87,
+                    (Any) held112_5, (Int) two_1, (Any) part_settled_20, (Any) tmp_85,
                     (Iterator<Any>*) value_4, (fn<Iterator<Any>*(Any)>) _genexpr_113_21,
-                    (Any) tmp_88, (Iterator<Any>*) result_21, (Iterator<Any>*) part_settled_iter_21,
-                    (Iterator<Any>*) part_settled_result_20, (Int) two_2, (Any) tmp_89,
-                    (Any) part_settled_21, (Any) tmp_90, (str) tmp_92, (Iterator<Any>*) value_5,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_113_36, (Any) tmp_93,
-                    (Iterator<Any>*) result_22, (Iterator<Any>*) part_settled_iter_22,
-                    (Iterator<Any>*) part_settled_result_21, (Int) two_3, (Any) part_settled_22,
-                    (Any) tmp_94, (str) tmp_96, (fn<Iterator<Any>*(Any)>) _genexpr_115_15,
-                    (Any) tmp_97, (Iterator<Any>*) result_23, (Iterator<Any>*) part_settled_walk_23,
+                    (Iterator<Any>*) part_settled_iter_21, (Iterator<Any>*) part_settled_result_20,
+                    (Int) two_2, (Any) tmp_89, (Any) part_settled_21, (Any) tmp_90,
+                    (Iterator<Any>*) value_5), ((fn<Iterator<Any>*(Any)>) _genexpr_113_36,
+                    (Iterator<Any>*) part_settled_iter_22, (Iterator<Any>*) part_settled_result_21,
+                    (Int) two_3, (Any) part_settled_22, (Any) tmp_94,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_115_15, (Any) tmp_97,
+                    (Iterator<Any>*) result_23, (Iterator<Any>*) part_settled_walk_23,
                     (Iterator<Any>*) part_settled_iter_23, (Iterator<Any>*) part_settled_result_22,
-                    (Any) first_or_1, (Any) part_settled_23, (Any) tmp_98, (str) tmp_100,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_117_13, (Any) tmp_101,
-                    (Iterator<Any>*) result_24, (str) tmp_102, (Any) part_settled_24, (Any) tmp_103,
-                    (str) tmp_105, (fn<Iterator<Any>*(Any)>) _genexpr_120_15, (Any) tmp_106,
+                    (Any) first_or_1, (Any) part_settled_23, (Any) tmp_98,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_117_13, (Any) part_settled_24, (Any) tmp_103,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_120_15, (Any) tmp_106,
                     (Iterator<Any>*) result_25, (Iterator<Any>*) part_settled_walk_25,
-                    (Iterator<Any>*) part_settled_iter_25),
-                    ((Iterator<Any>*) part_settled_result_24, (Any) first_or_2, (Any) tmp_107,
-                    (Any) tmp_108, (Any) tmp_109, (Any) tmp_110, (list<Any>) comp_2,
-                    (py::shadow::ErasedWide) held, (Any) x_2, (Any) part_settled_25, (Any) tmp_111,
-                    (str) tmp_113, (fn<Iterator<Any>*(Any)>) Zugenexpr_122_11, (Int) two_4,
-                    (list<Any>) comp_3, (Any) tmp_115, (Any) tmp_116, (Any) tmp_117,
-                    (py::shadow::ErasedWide) held_2, (Any) x_3, (Any) part_settled_26,
-                    (Any) tmp_118, (str) tmp_120, (fn<Iterator<Any>*(Any)>) Zugenexpr_123_16,
-                    (Any) tmp_122, (Any) tmp_123, (list<Any>) comp_4, (Any) part_settled_27,
-                    (Any) tmp_124, (str) tmp_126, (fn<Iterator<Any>*(Any)>) Zugenexpr_125_16));
+                    (Iterator<Any>*) part_settled_iter_25, (Iterator<Any>*) part_settled_result_24,
+                    (Any) first_or_2, (Any) tmp_107, (Any) tmp_108, (Any) tmp_109, (Any) tmp_110,
+                    (list<Any>) comp_2, (py::shadow::ErasedWide) held, (Any) x_2,
+                    (Any) part_settled_25, (Any) tmp_111,
+                    (fn<Iterator<Any>*(Any)>) Zugenexpr_122_11, (list<Any>) comp_3, (Any) tmp_115,
+                    (Any) tmp_116, (Any) tmp_117, (py::shadow::ErasedWide) held_2, (Any) x_3,
+                    (Any) part_settled_26, (Any) tmp_118,
+                    (fn<Iterator<Any>*(Any)>) Zugenexpr_123_16, (Any) tmp_122, (Any) tmp_123,
+                    (list<Any>) comp_4, (Any) part_settled_27, (Any) tmp_124,
+                    (fn<Iterator<Any>*(Any)>) Zugenexpr_125_16));
     // L23: print(total(iter([1])))
 
     Any part_settled = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
@@ -4014,7 +4004,7 @@ void snk_h_top()
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(23);
     if (!tmp_2) {
         str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled}));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+                SNK_CHECK(23); SNK_GC_WITH(tmp_3);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_3)),
                 23);
     }
@@ -4040,7 +4030,7 @@ void snk_h_top()
     bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(24);
     if (!tmp_6) {
         str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_2}));
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
+                SNK_CHECK(24); SNK_GC_WITH(tmp_7);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_7)),
                 24);
     }
@@ -4059,7 +4049,7 @@ void snk_h_top()
     bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(24);
     if (!tmp_10) {
         str tmp_11 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_3}));
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(24);
+                SNK_CHECK(24); SNK_GC_WITH(tmp_11);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_11)),
                 24);
     }
@@ -4079,7 +4069,7 @@ void snk_h_top()
     bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(24);
     if (!tmp_14) {
         str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_4}));
-                SNK_KEEP(tmp_15); SNK_CHECK_GC(24);
+                SNK_CHECK(24); SNK_GC_WITH(tmp_15);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_15)),
                 24);
     }
@@ -4103,7 +4093,7 @@ void snk_h_top()
     bool tmp_18 = py::dyn::truth(tmp_17);  SNK_CHECK(26);
     if (!tmp_18) {
         str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_5}));
-                SNK_KEEP(tmp_19); SNK_CHECK_GC(26);
+                SNK_CHECK(26); SNK_GC_WITH(tmp_19);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_19)),
                 26);
     }
@@ -4122,7 +4112,7 @@ void snk_h_top()
     bool tmp_22 = py::dyn::truth(tmp_21);  SNK_CHECK(26);
     if (!tmp_22) {
         str tmp_23 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_6}));
-                SNK_KEEP(tmp_23); SNK_CHECK_GC(26);
+                SNK_CHECK(26); SNK_GC_WITH(tmp_23);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_23)),
                 26);
     }
@@ -4154,7 +4144,7 @@ void snk_h_top()
     bool tmp_26 = py::dyn::truth(tmp_25);  SNK_CHECK(29);
     if (!tmp_26) {
         str tmp_27 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_7}));
-                SNK_KEEP(tmp_27); SNK_CHECK_GC(29);
+                SNK_CHECK(29); SNK_GC_WITH(tmp_27);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_27)),
                 29);
     }
@@ -4174,7 +4164,7 @@ void snk_h_top()
     bool tmp_31 = py::dyn::truth(tmp_30);  SNK_CHECK(30);
     if (!tmp_31) {
         str tmp_32 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_8}));
-                SNK_KEEP(tmp_32); SNK_CHECK_GC(30);
+                SNK_CHECK(30); SNK_GC_WITH(tmp_32);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_32)),
                 30);
     }
@@ -4196,7 +4186,7 @@ void snk_h_top()
     bool tmp_36 = py::dyn::truth(tmp_35);  SNK_CHECK(31);
     if (!tmp_36) {
         str tmp_37 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_9}));
-                SNK_KEEP(tmp_37); SNK_CHECK_GC(31);
+                SNK_CHECK(31); SNK_GC_WITH(tmp_37);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_37)),
                 31);
     }
@@ -4215,7 +4205,7 @@ void snk_h_top()
     bool tmp_40 = py::dyn::truth(tmp_39);  SNK_CHECK(32);
     if (!tmp_40) {
         str tmp_41 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_10}));
-                SNK_KEEP(tmp_41); SNK_CHECK_GC(32);
+                SNK_CHECK(32); SNK_GC_WITH(tmp_41);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_41)),
                 32);
     }
@@ -4239,7 +4229,7 @@ void snk_h_top()
     bool tmp_44 = py::dyn::truth(tmp_43);  SNK_CHECK(55);
     if (!tmp_44) {
         str tmp_45 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_11}));
-                SNK_KEEP(tmp_45); SNK_CHECK_GC(55);
+                SNK_CHECK(55); SNK_GC_WITH(tmp_45);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_45)),
                 55);
     }
@@ -4250,7 +4240,7 @@ void snk_h_top()
     Iterator<Any>* part_settled_iter_11 = part_settled_walk_11;  SNK_KEEP(part_settled_iter_11);
     Iterator<Any>* part_settled_result_11 = part_settled_iter_11;  SNK_KEEP(part_settled_result_11);
     Reader* reader_1 = py::init_rooted(py::make<Reader>(), part_settled_result_11);
-            SNK_KEEP(reader_1); SNK_CHECK_GC(55);
+            SNK_KEEP(reader_1); SNK_CHECK(55);
     dynamic_iterator_any::r = py::stored_global<Reader*>(reader_1);  SNK_CHECK(55);
     // L56: print(r.line(), next(g), r.line(), r.line(), r.line())
     Any held56 = dynamic_iterator_any::r->line();  SNK_KEEP(held56); SNK_CHECK(56);
@@ -4270,7 +4260,7 @@ void snk_h_top()
         if (!tmp_48) {
             str tmp_49 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_12}));
-                    SNK_KEEP(tmp_49); SNK_CHECK_GC(57);
+                    SNK_CHECK(57); SNK_GC_WITH(tmp_49);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any] | None, got " + tmp_49)), 57);
         }
@@ -4283,10 +4273,10 @@ void snk_h_top()
     } else {
         fn<Iterator<Any>*(Any)> _genexpr_57_11 = _genexpr_57_11_closure_12{};
                 SNK_KEEP(_genexpr_57_11);
-        Any tmp_50 = py::dyn::iterator_of(part_settled_12);  SNK_KEEP(tmp_50); SNK_CHECK_GC(57);
+        Any tmp_50 = py::dyn::iterator_of(part_settled_12);  SNK_CHECK(57); SNK_GC_WITH(tmp_50);
         Iterator<Any>* result_12 = _genexpr_57_11(tmp_50);
-                SNK_KEEP(result_12); SNK_DROP(_genexpr_57_11, tmp_50); SNK_CHECK_GC(57);
-        Iterator<Any>* part_settled_walk_12 = result_12;  SNK_DROP(result_12);
+                SNK_DROP(_genexpr_57_11); SNK_CHECK(57); SNK_GC_WITH(result_12);
+        Iterator<Any>* part_settled_walk_12 = result_12;
         value_1 = part_settled_walk_12;  SNK_KEEP(value_1);
     }
             SNK_GC();
@@ -4314,7 +4304,7 @@ void snk_h_top()
         if (!tmp_52) {
             str tmp_53 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_13}));
-                    SNK_KEEP(tmp_53); SNK_CHECK(60);
+                    SNK_CHECK(60);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any], got " + tmp_53)), 60);
         }
@@ -4343,7 +4333,7 @@ void snk_h_top()
         if (!tmp_56) {
             str tmp_57 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_14}));
-                    SNK_KEEP(tmp_57); SNK_CHECK_GC(61);
+                    SNK_CHECK(61); SNK_GC_WITH(tmp_57);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any], got " + tmp_57)), 61);
         }
@@ -4351,10 +4341,10 @@ void snk_h_top()
         fn<Iterator<Any>*(Any)> _genexpr_61_12 = _genexpr_61_12_closure_14{};
                 SNK_KEEP(_genexpr_61_12);
         Any tmp_58 = py::dyn::iterator_of(part_settled_14);
-                SNK_KEEP(tmp_58); SNK_DROP(part_settled_14); SNK_CHECK_GC(61);
+                SNK_DROP(part_settled_14); SNK_CHECK(61); SNK_GC_WITH(tmp_58);
         Iterator<Any>* result_14 = _genexpr_61_12(tmp_58);
-                SNK_KEEP(result_14); SNK_DROP(_genexpr_61_12, tmp_58); SNK_CHECK_GC(61);
-        Iterator<Any>* part_settled_walk_14 = result_14;  SNK_DROP(result_14);
+                SNK_DROP(_genexpr_61_12); SNK_CHECK(61); SNK_GC_WITH(result_14);
+        Iterator<Any>* part_settled_walk_14 = result_14;
         Iterator<Any>* part_settled_iter_14 = part_settled_walk_14;
         Iterator<Any>* part_settled_result_14 = part_settled_iter_14;
         Any first_2 = dynamic_iterator_any::first(part_settled_result_14);  SNK_CHECK(61);
@@ -4367,8 +4357,8 @@ void snk_h_top()
             comp.append(elt);
         }
                 SNK_KEEP(elt); SNK_DROP(generator_2); SNK_CHECK(61);
-        Any tmp_59 = py::dyn::box_copy(comp);  SNK_KEEP(tmp_59); SNK_DROP(comp); SNK_CHECK_GC(61);
-        value_2 = tmp_59;  SNK_KEEP(value_2); SNK_DROP(tmp_59);
+        Any tmp_59 = py::dyn::box_copy(comp);  SNK_DROP(comp); SNK_CHECK(61); SNK_GC_WITH(tmp_59);
+        value_2 = tmp_59;  SNK_KEEP(value_2);
     }
     py::print(value_2);  SNK_CHECK_GC(61);
     SNK_TRY {
@@ -4383,7 +4373,7 @@ void snk_h_top()
         if (!tmp_62) {
             str tmp_63 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_15}));
-                    SNK_KEEP(tmp_63); SNK_CHECK_GC(63);
+                    SNK_CHECK(63); SNK_GC_WITH(tmp_63);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any], got " + tmp_63)), 63);
         }
@@ -4391,10 +4381,10 @@ void snk_h_top()
         fn<Iterator<Any>*(Any)> _genexpr_63_10 = _genexpr_63_10_closure_15{};
                 SNK_KEEP(_genexpr_63_10);
         Any tmp_64 = py::dyn::iterator_of(part_settled_15);
-                SNK_KEEP(tmp_64); SNK_DROP(part_settled_15); SNK_CHECK_GC(63);
+                SNK_DROP(part_settled_15); SNK_CHECK(63); SNK_GC_WITH(tmp_64);
         Iterator<Any>* result_15 = _genexpr_63_10(tmp_64);
-                SNK_KEEP(result_15); SNK_DROP(_genexpr_63_10, tmp_64); SNK_CHECK_GC(63);
-        Iterator<Any>* part_settled_walk_15 = result_15;  SNK_DROP(result_15);
+                SNK_DROP(_genexpr_63_10); SNK_CHECK(63); SNK_GC_WITH(result_15);
+        Iterator<Any>* part_settled_walk_15 = result_15;
         Iterator<Any>* part_settled_iter_15 = part_settled_walk_15;
         Iterator<Any>* part_settled_result_15 = part_settled_iter_15;
         dynamic_iterator_any::first(part_settled_result_15);  SNK_CHECK(63);
@@ -4412,7 +4402,7 @@ void snk_h_top()
     bool tmp_66 = py::dyn::truth(tmp_65);  SNK_CHECK(73);
     if (!tmp_66) {
         str tmp_67 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_16}));
-                SNK_KEEP(tmp_67); SNK_CHECK_GC(73);
+                SNK_CHECK(73); SNK_GC_WITH(tmp_67);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_67)),
                 73);
     }
@@ -4432,7 +4422,7 @@ void snk_h_top()
     bool tmp_70 = py::dyn::truth(tmp_69);  SNK_CHECK(73);
     if (!tmp_70) {
         str tmp_71 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled5}));
-                SNK_KEEP(tmp_71); SNK_CHECK_GC(73);
+                SNK_CHECK(73); SNK_GC_WITH(tmp_71);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_71)),
                 73);
     }
@@ -4456,7 +4446,7 @@ void snk_h_top()
     bool tmp_74 = py::dyn::truth(tmp_73);  SNK_CHECK(112);
     if (!tmp_74) {
         str tmp_75 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_17}));
-                SNK_KEEP(tmp_75); SNK_CHECK_GC(112);
+                SNK_CHECK(112); SNK_GC_WITH(tmp_75);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_75)),
                 112);
     }
@@ -4481,7 +4471,7 @@ void snk_h_top()
         if (!tmp_78) {
             str tmp_79 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_18}));
-                    SNK_KEEP(tmp_79); SNK_CHECK_GC(112);
+                    SNK_CHECK(112); SNK_GC_WITH(tmp_79);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any] | None, got " + tmp_79)), 112);
         }
@@ -4494,10 +4484,10 @@ void snk_h_top()
     } else {
         fn<Iterator<Any>*(Any)> _genexpr_112_28 = _genexpr_112_28_closure_23{};
                 SNK_KEEP(_genexpr_112_28);
-        Any tmp_80 = py::dyn::iterator_of(part_settled_18);  SNK_KEEP(tmp_80); SNK_CHECK_GC(112);
+        Any tmp_80 = py::dyn::iterator_of(part_settled_18);  SNK_CHECK(112); SNK_GC_WITH(tmp_80);
         Iterator<Any>* result_19 = _genexpr_112_28(tmp_80);
-                SNK_KEEP(result_19); SNK_DROP(_genexpr_112_28, tmp_80); SNK_CHECK_GC(112);
-        Iterator<Any>* part_settled_walk_19 = result_19;  SNK_DROP(result_19);
+                SNK_DROP(_genexpr_112_28); SNK_CHECK(112); SNK_GC_WITH(result_19);
+        Iterator<Any>* part_settled_walk_19 = result_19;
         value_3 = part_settled_walk_19;  SNK_KEEP(value_3);
     }
             SNK_GC();
@@ -4515,7 +4505,7 @@ void snk_h_top()
     bool tmp_82 = py::dyn::truth(tmp_81);  SNK_CHECK(112);
     if (!tmp_82) {
         str tmp_83 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_19}));
-                SNK_KEEP(tmp_83); SNK_CHECK_GC(112);
+                SNK_CHECK(112); SNK_GC_WITH(tmp_83);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_83)),
                 112);
     }
@@ -4540,7 +4530,7 @@ void snk_h_top()
         if (!tmp_86) {
             str tmp_87 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_20}));
-                    SNK_KEEP(tmp_87); SNK_CHECK_GC(113);
+                    SNK_CHECK(113); SNK_GC_WITH(tmp_87);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any] | None, got " + tmp_87)), 113);
         }
@@ -4553,10 +4543,10 @@ void snk_h_top()
     } else {
         fn<Iterator<Any>*(Any)> _genexpr_113_21 = _genexpr_113_21_closure_25{};
                 SNK_KEEP(_genexpr_113_21);
-        Any tmp_88 = py::dyn::iterator_of(part_settled_20);  SNK_KEEP(tmp_88); SNK_CHECK_GC(113);
+        Any tmp_88 = py::dyn::iterator_of(part_settled_20);  SNK_CHECK(113); SNK_GC_WITH(tmp_88);
         Iterator<Any>* result_21 = _genexpr_113_21(tmp_88);
-                SNK_KEEP(result_21); SNK_DROP(_genexpr_113_21, tmp_88); SNK_CHECK_GC(113);
-        Iterator<Any>* part_settled_walk_21 = result_21;  SNK_DROP(result_21);
+                SNK_DROP(_genexpr_113_21); SNK_CHECK(113); SNK_GC_WITH(result_21);
+        Iterator<Any>* part_settled_walk_21 = result_21;
         value_4 = part_settled_walk_21;  SNK_KEEP(value_4);
     }
             SNK_GC();
@@ -4574,7 +4564,7 @@ void snk_h_top()
         if (!tmp_91) {
             str tmp_92 =
                     py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_21}));
-                    SNK_KEEP(tmp_92); SNK_CHECK_GC(113);
+                    SNK_CHECK(113); SNK_GC_WITH(tmp_92);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any] | None, got " + tmp_92)), 113);
         }
@@ -4587,10 +4577,10 @@ void snk_h_top()
     } else {
         fn<Iterator<Any>*(Any)> _genexpr_113_36 = _genexpr_113_36_closure_26{};
                 SNK_KEEP(_genexpr_113_36);
-        Any tmp_93 = py::dyn::iterator_of(part_settled_21);  SNK_KEEP(tmp_93); SNK_CHECK_GC(113);
+        Any tmp_93 = py::dyn::iterator_of(part_settled_21);  SNK_CHECK(113); SNK_GC_WITH(tmp_93);
         Iterator<Any>* result_22 = _genexpr_113_36(tmp_93);
-                SNK_KEEP(result_22); SNK_DROP(_genexpr_113_36, tmp_93); SNK_CHECK_GC(113);
-        Iterator<Any>* part_settled_walk_22 = result_22;  SNK_DROP(result_22);
+                SNK_DROP(_genexpr_113_36); SNK_CHECK(113); SNK_GC_WITH(result_22);
+        Iterator<Any>* part_settled_walk_22 = result_22;
         value_5 = part_settled_walk_22;  SNK_KEEP(value_5);
     }
             SNK_GC();
@@ -4608,7 +4598,7 @@ void snk_h_top()
     bool tmp_95 = py::dyn::truth(tmp_94);  SNK_CHECK(115);
     if (!tmp_95) {
         str tmp_96 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_22}));
-                SNK_KEEP(tmp_96); SNK_CHECK_GC(115);
+                SNK_CHECK(115); SNK_GC_WITH(tmp_96);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_96)),
                 115);
     }
@@ -4632,7 +4622,7 @@ void snk_h_top()
         if (!tmp_99) {
             str tmp_100 = py::dyn::as_str(
                     py::dyn::run(py::dyn::Op(49), "typename", {part_settled_23}));
-                    SNK_KEEP(tmp_100); SNK_CHECK_GC(117);
+                    SNK_CHECK(117); SNK_GC_WITH(tmp_100);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any], got " + tmp_100)), 117);
         }
@@ -4640,17 +4630,17 @@ void snk_h_top()
         fn<Iterator<Any>*(Any)> _genexpr_117_13 = _genexpr_117_13_closure_28{};
                 SNK_KEEP(_genexpr_117_13);
         Any tmp_101 = py::dyn::iterator_of(part_settled_23);
-                SNK_KEEP(tmp_101); SNK_DROP(part_settled_23); SNK_CHECK_GC(117);
+                SNK_DROP(part_settled_23); SNK_CHECK(117); SNK_GC_WITH(tmp_101);
         Iterator<Any>* result_24 = _genexpr_117_13(tmp_101);
-                SNK_KEEP(result_24); SNK_DROP(_genexpr_117_13, tmp_101); SNK_CHECK_GC(117);
-        Iterator<Any>* part_settled_walk_24 = result_24;  SNK_DROP(result_24);
+                SNK_DROP(_genexpr_117_13); SNK_CHECK(117); SNK_GC_WITH(result_24);
+        Iterator<Any>* part_settled_walk_24 = result_24;
         Iterator<Any>* part_settled_iter_24 = part_settled_walk_24;
         Iterator<Any>* part_settled_result_23 = part_settled_iter_24;
         dynamic_iterator_any::first_or(part_settled_result_23);  SNK_CHECK(117);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L119: print(e)
-        str tmp_102 = py::exception_str(e);  SNK_KEEP(tmp_102); SNK_CHECK_GC(119);
-        py::print(tmp_102);  SNK_DROP(tmp_102); SNK_CHECK_GC(119);
+        str tmp_102 = py::exception_str(e);  SNK_CHECK(119); SNK_GC_WITH(tmp_102);
+        py::print(tmp_102);  SNK_CHECK_GC(119);
     } SNK_END_TRY
     // L120: print(first_or(b))
     Any part_settled_24 = py::dyn::from_iterator(dynamic_iterator_any::b);
@@ -4660,7 +4650,7 @@ void snk_h_top()
     bool tmp_104 = py::dyn::truth(tmp_103);  SNK_CHECK(120);
     if (!tmp_104) {
         str tmp_105 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {part_settled_24}));
-                SNK_KEEP(tmp_105); SNK_CHECK_GC(120);
+                SNK_CHECK(120); SNK_GC_WITH(tmp_105);
         SNK_RAISE(py::exception_with<TypeError>(py::box("expected Iterator[Any], got " + tmp_105)),
                 120);
     }
@@ -4698,7 +4688,7 @@ void snk_h_top()
                 if (!tmp_112) {
                     str tmp_113 = py::dyn::as_str(
                             py::dyn::run(py::dyn::Op(49), "typename", {part_settled_25}));
-                            SNK_KEEP(tmp_113); SNK_CHECK(122);
+                            SNK_CHECK(122);
                     SNK_RAISE(py::exception_with<TypeError>(
                             py::box("expected Iterator[Any] | None, got " + tmp_113)), 122);
                 }
@@ -4719,8 +4709,7 @@ void snk_h_top()
                     SNK_DROP(part_settled_25);
             Iterator<Any>* part_settled_iter_26 = value_6;
             Iterator<Any>* part_settled_result_25 = part_settled_iter_26;
-            Int two_4 = dynamic_iterator_any::two(part_settled_result_25);
-                    SNK_KEEP(two_4); SNK_CHECK(122);
+            Int two_4 = dynamic_iterator_any::two(part_settled_result_25);  SNK_CHECK(122);
             comp_2.append(py::box(two_4));  SNK_CHECK(122);
         }
     }
@@ -4743,7 +4732,7 @@ void snk_h_top()
             if (!tmp_119) {
                 str tmp_120 = py::dyn::as_str(
                         py::dyn::run(py::dyn::Op(49), "typename", {part_settled_26}));
-                        SNK_KEEP(tmp_120); SNK_CHECK(123);
+                        SNK_CHECK(123);
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box("expected Iterator[Any], got " + tmp_120)), 123);
             }
@@ -4781,7 +4770,7 @@ void snk_h_top()
             if (!tmp_125) {
                 str tmp_126 = py::dyn::as_str(
                         py::dyn::run(py::dyn::Op(49), "typename", {part_settled_27}));
-                        SNK_KEEP(tmp_126); SNK_CHECK(125);
+                        SNK_CHECK(125);
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box("expected Iterator[Any], got " + tmp_126)), 125);
             }

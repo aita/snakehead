@@ -75,31 +75,31 @@ f 70 76 24 inc
 88 75 return -1
 90 76 return y.v
 94 28 print(show(pick(3)), inc(num(2)))
-106 29 try:
-108 30 print(show(pick(0)))
-l 107 111
-112 32 print("raised")
-l 112 113
-114 33 try:
-116 34 print(inc(num(0)))
-l 115 118
-119 36 print("raised")
-l 119 120
-123 53 v: Vector[int] = Vector(3)
-127 54 v.put(2, 7)
-129 55 w: Vector[str] = Vector()
-133 56 w.put(1, "x")
-135 57 print(v.items, v.at(1), v.at(2), v.pairs, w.items, w.pairs)
-143 79 n = Node(1)
-144 80 print(go(n, True), go(n, False))
-146 81 n.left = Node(5)
-147 82 print(go(n, True), go(n, False))
-150 105 m = GNode(1)
-151 106 walk: Walk[int] = Walk()
-152 107 print(walk.go(m, True), walk.go(m, False))
-157 108 m.left = GNode(5)
-158 109 print(walk.go(m, True), walk.go(m, False))
-164 135 t: Tree[int, str] = Tree()
-167 136 print(t.go(3, "a"))
-f 95 169 1 <module>
-173 28 print(show(pick(3)), inc(num(2)))
+105 29 try:
+107 30 print(show(pick(0)))
+l 106 110
+111 32 print("raised")
+l 111 112
+113 33 try:
+115 34 print(inc(num(0)))
+l 114 117
+118 36 print("raised")
+l 118 119
+122 53 v: Vector[int] = Vector(3)
+124 54 v.put(2, 7)
+126 55 w: Vector[str] = Vector()
+128 56 w.put(1, "x")
+130 57 print(v.items, v.at(1), v.at(2), v.pairs, w.items, w.pairs)
+138 79 n = Node(1)
+139 80 print(go(n, True), go(n, False))
+141 81 n.left = Node(5)
+142 82 print(go(n, True), go(n, False))
+145 105 m = GNode(1)
+146 106 walk: Walk[int] = Walk()
+147 107 print(walk.go(m, True), walk.go(m, False))
+152 108 m.left = GNode(5)
+153 109 print(walk.go(m, True), walk.go(m, False))
+159 135 t: Tree[int, str] = Tree()
+162 136 print(t.go(3, "a"))
+f 95 164 1 <module>
+168 28 print(show(pick(3)), inc(num(2)))

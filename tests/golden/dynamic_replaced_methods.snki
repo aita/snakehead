@@ -60,4 +60,4 @@ class Field(A): heap
   def __init__(f: Any) -> None: noalloc; escapes f
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 9b09cdd415ca8397daba8c3c7af83f76
+cpp-interface d3174177c6da53217b525da3f33a3046

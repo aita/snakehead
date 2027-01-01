@@ -48,11 +48,11 @@ SNK_SMALL void Cat::init_(str name, std::int64_t lives)
 // L18: def says(self) -> str:
 SNK_SMALL str Cat::says()
 {
-    SNK_DEF("says", 18, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("says", 18, str);  SNK_ROOTS(this);
 
     // L19: return f"{self.name} says meow ({self.lives})"
     str value_1 = py::format(this->name, " says meow (", this->lives, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(19);
+            SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -70,9 +70,8 @@ str chorus(tuple_of<Animal*> animals, str end)
     SNK_DEF("chorus", 26, str);
 
     // L27: return ", ".join([a.says() for a in animals]) + end
-    list<str> comp = list<str>::with_room(py::room_of(animals));
-            SNK_ROOTS(animals, end, comp, (Animal*) a);
-    for (Animal* a : animals) {  SNK_KEEP(a); SNK_GC_POLL(27);
+    list<str> comp = list<str>::with_room(py::room_of(animals));  SNK_ROOTS(animals, end, comp);
+    for (Animal* a : animals) {  SNK_GC_WITH(a); SNK_POLL(27);
         str says_1 = a->says();  SNK_CHECK(27);
         comp.append(says_1);
     }
@@ -100,11 +99,11 @@ SNK_SMALL Cat* another(list<Cat*> cats, str name)
 // L39: def passed_on(*cats: Cat) -> str:
 SNK_SMALL str passed_on(tuple_of<Cat*> cats)
 {
-    SNK_DEF("passed_on", 39, str);  SNK_ROOTS(cats, (str) chorus_1);
+    SNK_DEF("passed_on", 39, str);  SNK_ROOTS(cats);
 
     // L40: return chorus(*cats, end="!")
     str chorus_1 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(cats)), "!");
-            SNK_KEEP(chorus_1); SNK_DROP(cats); SNK_CHECK_GC(40);
+            SNK_DROP(cats); SNK_CHECK(40); SNK_GC_WITH(chorus_1);
     return chorus_1;
 }
 
@@ -112,28 +111,27 @@ SNK_SMALL str passed_on(tuple_of<Cat*> cats)
 void main()
 {
     SNK_DEF("main", 48, void);
-    SNK_ROOTS((py::stack<Zoo>) zoo_obj, (list<Cat*>) cats, (str) chorus_1, (Animal*) animal_1,
-            (Kitten*) kitten_2, (str) chorus_2, (tuple_of<Animal*>) held, (Int) snk_u,
-            (Int) snk_u_1, (Animal*) item_1, (tuple_of<Animal*>) held55, (Cat*) another_1,
-            (str) chorus_3, (str) passed_on_1, (std::pair<Cat*, Kitten*>) pair, (str) chorus_4,
-            (Zoo*) zoo_1, (Animal*) a);
 
-    py::stack<Zoo> zoo_obj;  SNK_KEEP(zoo_obj);
+    py::stack<Zoo> zoo_obj;
     // L49: cats = [Cat("Tom", 9), Kitten("Kit", 8)]
     Cat* cat_1 = py::init(py::make<Cat>(), "Tom", 9);  SNK_CHECK(49);
     Kitten* kitten_1 = py::init(py::make<Kitten>(), "Kit", 8);  SNK_CHECK(49);
-    list<Cat*> cats{cat_1, kitten_1};  SNK_KEEP(cats);
+    list<Cat*> cats{cat_1, kitten_1};
+            SNK_ROOTS((py::stack<Zoo>) zoo_obj, cats, (Animal*) animal_1, (Kitten*) kitten_2,
+                    (tuple_of<Animal*>) held, (Int) snk_u, (Int) snk_u_1, (Animal*) item_1,
+                    (tuple_of<Animal*>) held55, (Cat*) another_1, (std::pair<Cat*, Kitten*>) pair,
+                    (str) chorus_4, (Animal*) a);
     // L50: print(chorus(*cats))
     str chorus_1 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(cats)), ".");
-            SNK_KEEP(chorus_1); SNK_CHECK_GC(50);
-    py::print(chorus_1);  SNK_DROP(chorus_1); SNK_CHECK_GC(50);
+            SNK_CHECK(50); SNK_GC_WITH(chorus_1);
+    py::print(chorus_1);  SNK_CHECK_GC(50);
     // L51: print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
     Animal* animal_1 = py::init(py::make<Animal>(), "Ant");  SNK_KEEP(animal_1);
     Kitten* kitten_2 = py::init(py::make<Kitten>(), "Mia", 7);  SNK_KEEP(kitten_2); SNK_CHECK(51);
     str chorus_2 = star_args_derived::chorus(
             tuple_of<Animal*>::of(animal_1, py::spread(cats), kitten_2), "?");
-            SNK_KEEP(chorus_2); SNK_DROP(animal_1, kitten_2); SNK_CHECK_GC(51);
-    py::print(chorus_2);  SNK_DROP(chorus_2); SNK_CHECK_GC(51);
+            SNK_DROP(animal_1, kitten_2); SNK_CHECK(51); SNK_GC_WITH(chorus_2);
+    py::print(chorus_2);  SNK_CHECK_GC(51);
     tuple_of<Animal*> held = star_args_derived::kept(tuple_of<Animal*>::of(py::spread(cats)));
             SNK_KEEP(held); SNK_GC();
     // L53: cats.append(Cat("Sue", 5))
@@ -150,22 +148,22 @@ void main()
     tuple_of<Animal*> held55 = tuple_of<Animal*>::of(py::spread(cats));  SNK_KEEP(held55); SNK_GC();
     Cat* another_1 = star_args_derived::another(cats, "Pip");  SNK_KEEP(another_1); SNK_CHECK(55);
     str chorus_3 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(held55), another_1),
-            ".");  SNK_KEEP(chorus_3); SNK_DROP(another_1, held55); SNK_CHECK_GC(55);
-    py::print(chorus_3);  SNK_DROP(chorus_3); SNK_CHECK_GC(55);
+            ".");  SNK_DROP(another_1, held55); SNK_CHECK(55); SNK_GC_WITH(chorus_3);
+    py::print(chorus_3);  SNK_CHECK_GC(55);
     // L56: print(passed_on(*cats))
     str passed_on_1 = star_args_derived::passed_on(tuple_of<Cat*>::of(py::spread(cats)));
-            SNK_KEEP(passed_on_1); SNK_CHECK_GC(56);
-    py::print(passed_on_1);  SNK_DROP(passed_on_1); SNK_CHECK_GC(56);
+            SNK_CHECK(56); SNK_GC_WITH(passed_on_1);
+    py::print(passed_on_1);  SNK_CHECK_GC(56);
     // L57: pair = (Cat("Ann", 1), Kitten("Bob", 2))
     Cat* cat_3 = py::init(py::make<Cat>(), "Ann", 1);  SNK_CHECK(57);
     Kitten* kitten_3 = py::init(py::make<Kitten>(), "Bob", 2);  SNK_CHECK(57);
     std::pair<Cat*, Kitten*> pair = std::pair<Cat*, Kitten*>{cat_3, kitten_3};  SNK_KEEP(pair);
     // L58: print(chorus(*pair), len(Zoo(*cats).animals))
     str chorus_4 = star_args_derived::chorus(tuple_of<Animal*>::of(py::spread(pair)), ".");
-            SNK_KEEP(chorus_4); SNK_DROP(pair); SNK_CHECK_GC(58);
+            SNK_KEEP(chorus_4); SNK_DROP(pair); SNK_CHECK_GC(58); SNK_KEEP(zoo_obj);
     Zoo* zoo_1 = py::init_rooted(zoo_obj.make(), tuple_of<Animal*>::of(py::spread(cats)));
-            SNK_KEEP(zoo_1); SNK_DROP(cats); SNK_CHECK_GC(58);
-    py::print(chorus_4, py::len(zoo_1->animals));  SNK_DROP(chorus_4, zoo_1); SNK_CHECK_GC(58);
+            SNK_DROP(cats); SNK_CHECK_GC(58);
+    py::print(chorus_4, py::len(zoo_1->animals));  SNK_DROP(chorus_4); SNK_CHECK_GC(58);
     for (Animal* a : held) {  SNK_KEEP(a); SNK_POLL(59);
         if (py::is<Cat>(a)) {  SNK_GC();
             py::print(static_cast<Cat*>(a)->lives);  SNK_CHECK(61);

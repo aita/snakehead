@@ -89,28 +89,27 @@ Tally* tally(str name, Int n, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(name, step, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Int>) parts);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(name, n, step, comp, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(32);
+                    SNK_GC_WITH(name, n, step, comp, i_from_1, i_to_1, i_range_1, i_big_1);
+                    SNK_POLL(32);
             comp.append(i_big_1 * step);
         }
-                SNK_GC();
+                SNK_GC_WITH(name, n, step, comp, i_from_1, i_to_1);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(32);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {
+                    SNK_GC_WITH(name, n, step, comp, i_from_1, i_to_1); SNK_POLL(32);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(name, n, step, comp, i_from_1, i_to_1);
                 comp.append(Int(i) * step);
             }
         }
     }
-            SNK_DROP(step);
-    list<Int> parts = comp;  SNK_KEEP(parts); SNK_DROP(comp);
-    return py::init_rooted(py::make<Tally>(), name.upper(), py::list_sum(parts), parts);
+    list<Int> parts = comp;  SNK_ROOTS(name, parts);
+    return py::init_fresh(py::make<Tally>(), name.upper(), py::list_sum(parts), parts);
 }
 
 // L36: def collatz(start: int, limit: int) -> int:
@@ -136,12 +135,12 @@ Int collatz(Int start, Int limit)
 // L47: def label(pair: tuple[str, int], scale: float) -> str:
 SNK_SMALL str label(std::pair<str, Int> pair, double scale)
 {
-    SNK_DEF("label", 47, str);  SNK_ROOTS(pair, (str) tmp_1);
+    SNK_DEF("label", 47, str);
 
     // L48: return f"{pair[0]}={pair[1] * scale:.1f}"
-    str tmp_1 = std::get<0>(pair);  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_1 = std::get<0>(pair);
     double value_1{};
-    SNK_REQUIRE(py::to_float(std::get<1>(pair), value_1), 48);  SNK_DROP(pair); SNK_GC();
+    SNK_REQUIRE(py::to_float(std::get<1>(pair), value_1), 48);  SNK_ROOTS(tmp_1);
     return py::format(tmp_1, "=", py::fixed(value_1 * scale, 1));
 }
 
@@ -149,15 +148,14 @@ SNK_SMALL str label(std::pair<str, Int> pair, double scale)
 str weigh(tuple_of<double> xs, tuple_of<std::pair<str, Int>> words)
 {
     SNK_DEF("weigh", 51, str);
-    SNK_ROOTS(xs, words, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (Int) tmp_2, (Int) tmp_3,
-            (std::pair<str, Int>) item_1);
+    SNK_ROOTS(xs, words, (Int) tmp_2, (Int) tmp_3, (std::pair<str, Int>) item_1);
 
     // L52: total = sum(xs, 0.0) + sum(n for _, n in words)
     double tmp_1 = py::list_fsum(xs, 0.0);  SNK_GC();
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (auto held : words) {  SNK_KEEP(held);
+    Int sum_of_comp = 0;
+    for (auto held : words) {
         auto& [ZuZu52_30, n] = held;  SNK_POLL(52);
-        sum_of_comp += n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+        sum_of_comp += n;  SNK_GC_BIG_WITH(sum_of_comp, sum_of_comp);
     }
     double value_1{};
     SNK_REQUIRE(py::to_float(sum_of_comp, value_1), 52);
@@ -218,7 +216,7 @@ void main()
             (py::Future<str>*) d, (py::Future<py::NoneType>*) e, (list<Int>) tmp_2, (Tally*) t,
             (Int) snk_u, (Tally*) tmp_3, (Int) item_1, (py::Future<Int>*) c, (str) tmp_5,
             (tuple_of<double>) xs, (tuple_of<std::pair<str, Int>>) words, (py::Future<str>*) w,
-            (str) tmp_6, (py::Future<Int>*) tmp_7, (py::Future<Int>*) kept);
+            (str) tmp_6, (py::Future<Int>*) kept);
 
     py::Executor* executor = py::make_executor(3);  SNK_KEEP(executor); SNK_CHECK_GC(62);
     py::Executor* ex;
@@ -292,9 +290,9 @@ void main()
         // L86: f = ex.submit(collatz, 27, 10)
         py::Future<Int>* tmp_7 = py::submit_job(ex,
                 +[](Int a0, Int a1) -> Int { return jobs_basic::collatz(a0, a1); }, 27, 10);
-                SNK_KEEP(tmp_7); SNK_DROP(a, b, cs, d, e, comp, t, tmp_2);
-                SNK_DROP(tmp_3, tmp_5, tmp_6, w, words, xs); SNK_CHECK_GC(86);
-        f = tmp_7;  SNK_KEEP(f); SNK_DROP(tmp_7);
+                SNK_DROP(a, b, cs, d, e, comp, t, tmp_2);
+                SNK_DROP(tmp_3, tmp_5, tmp_6, w, words, xs); SNK_CHECK(86); SNK_GC_WITH(tmp_7);
+        f = tmp_7;  SNK_KEEP(f);
         for (std::int64_t _ = 0; _ < 2; _++) {  SNK_GC();
             SNK_TRY {
                 f->result();  SNK_CHECK(89);

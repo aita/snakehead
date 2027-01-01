@@ -6,6 +6,8 @@
    that is missing is made at its first use, by a process of its own: `snakehead library-unit OPTIONS DIR NAME` writes the files
    of the module and of those that it imports. `snakehead library-units [-o DIR]` makes all of them. *)
 
+module Unix = Host_unix
+
 module Store = Semantic.Library_store
 
 let name = "library-checked"
@@ -24,12 +26,8 @@ let write (o : Store.options) root name =
   let project = { Semantic.Project.empty with files = Some o.files } in
   let name_of_dir = Store.dir_name o in
   Toolchain.mkdir_p (Filename.concat root name_of_dir);
-  List.iter (fun (cname, (f : _ Store.file)) ->
-      let path = Store.path_in root name_of_dir cname in
-      (* (another process may have made it of the same source: the same) *)
-      match Store.read path with
-      | Some (there : _ Store.file) when there.source = f.source -> ()
-      | _ -> Store.write ~path f) (Semantic.Front.library_unit ~project name)
+  List.iter (fun (cname, f) ->
+      Library_bytes.put ~path:(Store.path_in root name_of_dir cname) f) (Semantic.Front.library_unit ~project name)
 
 let command root o name = [| Sys.executable_name; "library-unit"; Store.options_text o; root; name |]
 

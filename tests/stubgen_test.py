@@ -8,8 +8,11 @@ clang++-17 ... clang++-29, or those given) and the stub must say each of them wh
 else. A class that declares snakehead_operators has methods of the shapes its special methods ask for,
 or stubgen says which one has not; a std::span parameter is `T | list[T]` or *args. Then clangs whose dumps are changed on the way (a script around the first): one whose JSON
 has the text needs no second dump, and one whose plain dump has no annotations stops stubgen.
+A module interface is read as plain C++, without modules, which Xcode's clang does not have: what it exports, in each way
+there is to write it, is in the stub, and nothing else. With --hosts the stubs of tests/hosts are compared too, as
+corpus_test does where it tests clang.
 
-    python tests/stubgen_test.py [--cc clang=PATH ...] [--snakehead PATH]
+    python tests/stubgen_test.py [--cc clang=PATH ...] [--snakehead PATH] [--hosts]
 """
 from __future__ import annotations
 
@@ -20,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -52,7 +56,7 @@ SAYS(allocates) Node* make_macro() noexcept;
 SAYS(reenters) bool run_macro(std::int64_t n) noexcept;
 }
 """
-SNKSTUB = 'stubgen(header="api.hpp", namespace="api", output="api.pyi", module="api")\n'
+STUB_FILE = 'from snakehead.stubs import function, stubgen\nstubgen(header="api.hpp", namespace="api", output="api.pyi", module="api")\n'
 
 EXPECTED = {
     "plain": set(), "other": set(), "direct": {"allocates"}, "macro": {"allocates"}, "gnu": {"allocates"},
@@ -120,7 +124,7 @@ SHAPES = [
     ("a base's again", " : Base { std::int64_t len() const noexcept;", "Base has len already"),
 ]
 
-# a function's parameters, what the .snkstub says of it, and the stub's line or stubgen's words
+# a function's parameters, what the stub file says of it, and the stub's line or stubgen's words
 PARAMETER_HEADER = """
 #pragma once
 #include <cstdint>
@@ -150,7 +154,7 @@ PARAMETERS = [
 ]
 
 
-# a class's constructor and init(), what the .snkstub says of api::Vec, and the decorators of its __init__ in
+# a class's constructor and init(), what the stub file says of api::Vec, and the decorators of its __init__ in
 # the stub, or stubgen's words
 CONSTRUCTOR_HEADER = """
 #pragma once
@@ -170,13 +174,67 @@ CONSTRUCTORS: list[tuple[str, str, set[str] | str]] = [
     ("Vec() noexcept; double x() noexcept;", '"api::Vec::Vec": function(noraise=True)', "the stub has no __init__ to say this of"),
 ]
 
+# a module interface: what it exports, and what only looks like an export or an import
+INTERFACE = r'''// a host
+/* import one;
+import two;
+*/
+module;
+#include <cstdint>
+#include "near.hpp"
+#define TEXT "/* not a comment"
+#if 0
+#error it isn't here
+#endif
+export module api;   // export module other;
+/* before */ import snakehead;
+import <vector>;
+import "near.hpp";
+
+const char* const raw = R"x(
+import three;
+export module four; )" )x";
+constexpr int many = 1'000'000; constexpr char quote = '"';
+constexpr Near nearer = 3;
+int module_level(int module, int import);
+
+namespace api { struct Hidden { int x; }; std::int64_t hidden() noexcept; using Count = snakehead::dict<snakehead::str, snakehead::Int>; }
+extern "C++" { extern "C++" { namespace api { std::int64_t linked() noexcept; } } }
+export namespace api {
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    [[clang::annotate("snakehead::noraise")]] virtual void step() {}
+    std::int64_t near(std::int64_t n) const noexcept;
+};
+std::int64_t first(Count c) noexcept;
+}
+export {
+namespace api { bool second(double x = 0.5) noexcept; }
+}
+namespace api {
+export [[clang::annotate("snakehead::allocates")]] Node* third() noexcept;
+export
+std::int64_t fourth() noexcept;
+export extern "C" { std::int64_t fifth() noexcept; }
+export extern "C" std::int64_t sixth() noexcept;
+export template <class T> T no_template(T x) noexcept;
+export using Number = double;
+}
+module :private;
+namespace api { std::int64_t own() noexcept { return 1; } }
+'''
+INTERFACE_STUB_FILE = 'from snakehead.stubs import stubgen\n\nstubgen(module_interface="api.cppm", output="api.pyi", module="api")\n'
+INTERFACE_EXPECTED = {"step": {"noraise", "virtual"}, "near": set(), "first": set(), "second": set(), "third": {"allocates"},
+                      "fourth": set(), "fifth": set(), "sixth": set()}
+
 
 def stub(snakehead: Path, clang: str, tmp: Path, header: str = HEADER, functions: str = "") -> tuple[int, str, str]:
     (tmp / "api.hpp").write_text(header)
-    (tmp / "api.snkstub").write_text(SNKSTUB.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else SNKSTUB)
+    (tmp / "api.stubgen.py").write_text(STUB_FILE.replace(')\n', f", attributes=True, functions={{{functions}}})\n") if functions else STUB_FILE)
     out = tmp / "api.pyi"
     out.unlink(missing_ok=True)
-    r = subprocess.run([str(snakehead), "stubgen", str(tmp / "api.snkstub"), "--cc", f"clang={clang}"],
+    r = subprocess.run([str(snakehead), "stubgen", str(tmp / "api.stubgen.py"), "--cc", f"clang={clang}"],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp)
     return r.returncode, r.stdout + r.stderr, out.read_text() if out.exists() else ""
 
@@ -200,6 +258,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cc", action="append", help="clang=PATH (default: every clang++ found)")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
+    ap.add_argument("--hosts", action="store_true", help="the stubs of tests/hosts too, with each clang")
     args = ap.parse_args()
     clangs = [c.removeprefix("clang=") for c in args.cc] if args.cc else \
         [p for n in ("clang++", *(f"clang++-{v}" for v in range(17, 30))) if (p := shutil.which(n))]
@@ -220,6 +279,32 @@ def main() -> None:
             wrong = [f"{n}: {sorted(got.get(n, {'(not in the stub)'}))}, expected {sorted(e)}"
                      for n, e in EXPECTED.items() if got.get(n) != e]
             report(clang, log if code else "; ".join(wrong))
+            api = tmp / "interface"
+            api.mkdir(exist_ok=True)
+            (api / "near.hpp").write_text("#pragma once\n#include <cstdint>\nusing Near = std::int64_t;\n")
+            (api / "api.stubgen.py").write_text(INTERFACE_STUB_FILE)
+            for what, source in (("", INTERFACE), (", CRLF", INTERFACE.replace("\n", "\r\n")), (", a mistake in it", INTERFACE.replace("Number = double", "Number = doubel"))):
+                (api / "api.cppm").write_text(source, encoding="utf-8", newline="")
+                (api / "api.pyi").unlink(missing_ok=True)
+                r = subprocess.run([str(args.snakehead), "stubgen", str(api / "api.stubgen.py"), "--cc", f"clang={clang}"],
+                                   capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp)
+                log = r.stdout + r.stderr
+                if "mistake" in what:
+                    line = source[:source.index("doubel")].count("\n") + 1
+                    report(f"{clang}: a module interface{what}", "" if r.returncode and f"api.cppm:{line}:" in log else f"exit {r.returncode}, {log!r}")
+                else:
+                    got = said((api / "api.pyi").read_text()) if r.returncode == 0 else {}
+                    report(f"{clang}: a module interface{what}", "" if got == INTERFACE_EXPECTED else f"{log}{got}, expected {INTERFACE_EXPECTED}")
+        if args.hosts:
+            projects = [(c, p) for c in clangs for p in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.toml"))]
+
+            def current(pair: tuple[str, Path]) -> str:
+                r = subprocess.run([str(args.snakehead), "stubgen", "--check", "--manifest-path", str(pair[1]), "--cc", f"clang={pair[0]}"],
+                                   capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp, check=False)
+                return r.stdout + r.stderr if r.returncode else ""
+            with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+                for (clang, project), log in zip(projects, pool.map(current, projects)):
+                    report(f"{clang}: the stubs of {project.parent.name}", log)
         for (what, methods, why) in SHAPES:
             header = SHAPE_HEADER % methods
             code, log, text = stub(args.snakehead, clangs[0], tmp, header)
@@ -232,6 +317,23 @@ def main() -> None:
             code, log, text = stub(args.snakehead, clangs[0], tmp, CONSTRUCTOR_HEADER % declared, says)
             good = code != 0 and expected in log if isinstance(expected, str) else said(text).get("__init__") == expected
             report(f"constructors: {declared} {says}", "" if good else f"exit {code}, {log!r}, {text!r}, expected {expected!r}")
+        # the same file run by CPython writes the same stub
+        code, log, want = stub(args.snakehead, clangs[0], tmp)
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "SNAKEHEAD": str(args.snakehead), "PYTHONDONTWRITEBYTECODE": "1"}
+        (tmp / "api.pyi").unlink()
+        python = [sys.executable, "api.stubgen.py", "--check"], [sys.executable, "api.stubgen.py"]
+        ends = []
+        for command in python:
+            r = subprocess.run(command, capture_output=True, text=True, stdin=subprocess.DEVNULL, cwd=tmp, env=env)
+            ends.append((r.returncode, (tmp / "api.pyi").read_text() if (tmp / "api.pyi").exists() else None))
+        report("python api.stubgen.py", "" if code == 0 and ends == [(1, None), (0, want)] else f"{ends}, {log!r}")
+        for what, text, why in (("no import", 'stubgen(header="api.hpp", output="api.pyi", module="api")\n', "not_read.stubgen.py:1:1: error: stubgen is not imported"),
+                                ("function without its import", 'from snakehead.stubs import stubgen\nstubgen(functions={"f": function()})\n', ":2:25: error: function is not imported"),
+                                ("code", "import os\n", "is read, not run"),
+                                ("two calls", "from snakehead.stubs import stubgen\n" + 'stubgen(header="a", output="b", module="c")\n' * 2, "has one call stubgen(...)")):
+            (tmp / "not_read.stubgen.py").write_text(text, encoding="utf-8")
+            r = subprocess.run([str(args.snakehead), "stubgen", "not_read.stubgen.py"], capture_output=True, text=True, cwd=tmp)
+            report(f"refused: {what}", "" if r.returncode == 1 and why in r.stderr else r.stderr)
         # a stub and a program of 0.2, whose names all came from the package itself
         old = tmp / "old"
         shutil.copytree(ROOT / "tests" / "hosts" / "counter", old, ignore=shutil.ignore_patterns("build", "__pycache__"))

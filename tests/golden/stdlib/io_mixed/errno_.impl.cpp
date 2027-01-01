@@ -23,7 +23,6 @@ module;
 
 #include <cstddef>
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module errno_;
@@ -1594,8 +1593,8 @@ namespace snk::errno_ {
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), (dict<Int, str>) comp, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (Int) sys_errno_70, (Int) sys_errno_71);
+    SNK_ROOTS_IN(py::ctx(), (dict<Int, str>) comp, (py::shadow::ErasedWide) held, (Int) i,
+            (str) name, (Int) sys_errno_70);
 
     // L21: EPERM = lib.sys_errno(0)
 
@@ -1888,8 +1887,8 @@ void snk_h_top()
         auto&& held = errno_::_names;  SNK_KEEP(held);
 
         for (str counted104_19 : held) {
-            auto held_2 = std::pair<Int, str>{count104_19, counted104_19};  SNK_KEEP(held_2);
-            auto& [i, name] = held_2;
+            Int i = py::small(count104_19);  SNK_KEEP(i);
+            str name = counted104_19;  SNK_KEEP(name);
 
             count104_19 += 1;
             // L102: {
@@ -1900,12 +1899,11 @@ void snk_h_top()
                     py::host_call(ffi_fn_snakehead_system_sys_errno_, i));
                     SNK_KEEP(sys_errno_70); SNK_CHECK(103);
             Int sys_errno_71 = py::ffi::int_result(
-                    py::host_call(ffi_fn_snakehead_system_sys_errno_, i));
-                    SNK_KEEP(sys_errno_71); SNK_CHECK(103);
+                    py::host_call(ffi_fn_snakehead_system_sys_errno_, i));  SNK_CHECK(103);
 
             comp.set(
                     py::line_arg(sys_errno_70),
-                    sys_errno_71 > 10000 ? "WSA" + name : name);
+                    sys_errno_71 > 10000 ? "WSA" + name : name);  SNK_DROP(name);
         }
     }
 

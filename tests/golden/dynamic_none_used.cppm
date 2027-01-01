@@ -79,6 +79,7 @@ void tried(fn<Optional<Int>()> f);
 
 // L96: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -86,6 +87,7 @@ struct lambda_closure_0 {
 
 // L100: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -93,6 +95,7 @@ struct lambda_closure_1 {
 
 // L103: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;

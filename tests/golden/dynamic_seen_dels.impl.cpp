@@ -59,18 +59,17 @@ Int rounds(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) part);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(t, i_range_1, i_big_1, (list<Int>) part);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
             list<Int> part = list<Int>{i_big_1} * 2;  SNK_KEEP(part);
             t = py::own::add<1>(t, py::list_sum(part));  SNK_KEEP(t); SNK_DROP(part);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(t, (list<Int>) part);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(20);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -103,7 +102,7 @@ Any read_after(Any n)
     Any x = py::dyn::unbound();
     x = n;
     // L38: del x
-    x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_2);
+    x = py::dyn::unbound();  SNK_ROOTS(result);
     SNK_TRY {
         // L40: return x
         Any tmp_1 = py::dyn::bound(x, "x");  SNK_CHECK(40);
@@ -112,10 +111,10 @@ Any read_after(Any n)
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
         // L42: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(42); SNK_GC_WITH(tmp_2);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -128,25 +127,25 @@ Any maybe(Any n)
 
     Any result = {};
     bool returning = false;
-    Any x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_3);
+    Any x = py::dyn::unbound();  SNK_ROOTS(result, x);
     // L46: if n:
     //          x = 1
-    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK_GC(46);
+    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK(46);
     if (tmp_1) {
         x = py::box(Int(1));  SNK_KEEP(x); SNK_GC();
     }
     SNK_TRY {
         // L49: del x
         Any tmp_2 = py::dyn::bound(x, "x");  SNK_CHECK(49);
-        x = py::dyn::unbound();  SNK_KEEP(x);
+        x = py::dyn::unbound();
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L51: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(51);
-        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_3);
+        result = py::box(tmp_3);  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
+        return result;
     return py::box(str("gone"));
 }
 
@@ -160,9 +159,7 @@ Any again(Any n)
     static constinit const py::dyn::Site site_append_3{"append"};
     Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS(n, out_, x, (Int) i_from_1, (Any) tmp_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_7, (str) tmp_8);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(n, out_, x);
     // L57: for i in range(n):
     //          if i:
     //              try:
@@ -171,9 +168,11 @@ Any again(Any n)
     //                  out.append(str(e))
     //          x = i
     //          del x
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(57);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(57);
+    Int i_from_1 = Int(0);
+            SNK_ROOTS(n, out_, x, i_from_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Any) tmp_7, (str) tmp_8);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_DROP(n); SNK_CHECK(57); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(57);
     Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
@@ -199,7 +198,7 @@ Any again(Any n)
                             SNK_DROP(tmp_7, tmp_8); SNK_CHECK(62);
                 } SNK_END_TRY
             }
-            x = py::box(i_big_1);  SNK_KEEP(x);
+            x = py::box(i_big_1);
             // L64: del x
             x = py::dyn::unbound();  SNK_KEEP(x);
         }
@@ -218,17 +217,17 @@ Any twice(Any n)
     Any x = py::dyn::unbound();
     x = n;
     // L70: del x
-    x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_2);
+    x = py::dyn::unbound();  SNK_ROOTS(result);
     SNK_TRY {
         // L72: del x
         Any tmp_1 = py::dyn::bound(x, "x");  SNK_CHECK(72);
-        x = py::dyn::unbound();  SNK_KEEP(x);
+        x = py::dyn::unbound();
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L74: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(74);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(74); SNK_GC_WITH(tmp_2);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -246,7 +245,7 @@ void snk_h_top()
                     (Any) held77_6, (Any) held77_7, (Any) held77_8, (Any) held77_9,
                     (Any) held77_10);
 
-    Int held77_2 = dynamic_seen_dels::last(4);  SNK_KEEP(held77_2); SNK_CHECK_GC(77);
+    Int held77_2 = dynamic_seen_dels::last(4);  SNK_KEEP(held77_2); SNK_CHECK(77);
 
     Int held77_3 = dynamic_seen_dels::rounds(3);  SNK_KEEP(held77_3); SNK_CHECK(77);
 

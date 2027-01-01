@@ -37,9 +37,8 @@ void snk_h_top()
 
     dynamic_except_as_module::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_except_as_module::snk_h_set_s = false;
-            SNK_ROOTS((Any) s_1, (str) tmp_1, (Any) rd_1, (str) tmp_3);
     dynamic_except_as_module::s = py::stored_global<Any>(py::box(Int(5)));  SNK_GC();
-    dynamic_except_as_module::snk_h_set_s = true;
+    dynamic_except_as_module::snk_h_set_s = true;  SNK_ROOTS((Any) s_1, (str) tmp_1, (Any) rd_1);
 
     SNK_TRY {
         // L10: raise ValueError("v")
@@ -66,8 +65,8 @@ void snk_h_top()
         py::print(rd_2);  SNK_CHECK_GC(14);
     } SNK_EXCEPT(NameError, x) {
         // L16: print(x)
-        str tmp_3 = py::exception_str(x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(16);
+        str tmp_3 = py::exception_str(x);  SNK_CHECK(16); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(16);
     } SNK_END_TRY
 }
 

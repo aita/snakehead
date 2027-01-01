@@ -3,4 +3,4 @@ module math (../../stdlib/math.py)
 imports 
 def prod[T](iterable: Iterator[T], start: T) -> T: may raise ValueError; may allocate; escapes start
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface e0ff6e04561b653bae9d9c473124c5be
+cpp-interface 24a2a1d9e2a6a157913d13bc6378fd7b

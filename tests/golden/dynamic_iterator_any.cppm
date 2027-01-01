@@ -1373,6 +1373,7 @@ Int two(Iterator<Any>* it);
 
 // L23: iter([1])
 struct _genexpr_23_12_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1380,6 +1381,7 @@ struct _genexpr_23_12_closure_0 {
 
 // L24: iter([1, 2])
 struct _genexpr_24_12_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1387,6 +1389,7 @@ struct _genexpr_24_12_closure_1 {
 
 // L24: iter("ab")
 struct _genexpr_24_33_closure_2 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1394,6 +1397,7 @@ struct _genexpr_24_33_closure_2 {
 
 // L24: iter((1, "x"))
 struct _genexpr_24_52_closure_3 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1401,6 +1405,7 @@ struct _genexpr_24_52_closure_3 {
 
 // L26: a
 struct _genexpr_26_12_closure_4 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1408,6 +1413,7 @@ struct _genexpr_26_12_closure_4 {
 
 // L26: a
 struct _genexpr_26_22_closure_5 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1415,6 +1421,7 @@ struct _genexpr_26_22_closure_5 {
 
 // L29: reversed([1, 2])
 struct _genexpr_29_10_closure_6 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1422,6 +1429,7 @@ struct _genexpr_29_10_closure_6 {
 
 // L30: iter({1: 2})
 struct _genexpr_30_10_closure_7 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1429,6 +1437,7 @@ struct _genexpr_30_10_closure_7 {
 
 // L31: str
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     str operator()(Int snk_h_key);
 
     void trace_fields(py::Tracer&) const;
@@ -1436,6 +1445,7 @@ struct lambda_closure_8 {
 
 // L31: map(str, [1])
 struct _genexpr_31_10_closure_9 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1443,6 +1453,7 @@ struct _genexpr_31_10_closure_9 {
 
 // L32: zip([1], "a")
 struct _genexpr_32_10_closure_10 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1450,6 +1461,7 @@ struct _genexpr_32_10_closure_10 {
 
 // L55: g
 struct _genexpr_55_11_closure_11 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1457,6 +1469,7 @@ struct _genexpr_55_11_closure_11 {
 
 // L57: iter([1, 2])
 struct _genexpr_57_11_closure_12 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1464,6 +1477,7 @@ struct _genexpr_57_11_closure_12 {
 
 // L60: b
 struct _genexpr_60_19_closure_13 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1471,6 +1485,7 @@ struct _genexpr_60_19_closure_13 {
 
 // L61: b
 struct _genexpr_61_12_closure_14 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1478,6 +1493,7 @@ struct _genexpr_61_12_closure_14 {
 
 // L63: iter([0][:0])
 struct _genexpr_63_10_closure_15 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1485,6 +1501,7 @@ struct _genexpr_63_10_closure_15 {
 
 // L73: c
 struct _genexpr_73_16_closure_16 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1492,6 +1509,7 @@ struct _genexpr_73_16_closure_16 {
 
 // L73: c
 struct _genexpr_73_40_closure_17 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1499,6 +1517,7 @@ struct _genexpr_73_40_closure_17 {
 
 // L73: c
 struct _genexpr_73_40_closure_18 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1506,6 +1525,7 @@ struct _genexpr_73_40_closure_18 {
 
 // L73: c
 struct _genexpr_73_40_closure_19 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1513,6 +1533,7 @@ struct _genexpr_73_40_closure_19 {
 
 // L73: c
 struct _genexpr_73_40_closure_20 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1520,6 +1541,7 @@ struct _genexpr_73_40_closure_20 {
 
 // L73: c
 struct _genexpr_73_40_closure_21 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1527,6 +1549,7 @@ struct _genexpr_73_40_closure_21 {
 
 // L112: u
 struct _genexpr_112_15_closure_22 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1534,6 +1557,7 @@ struct _genexpr_112_15_closure_22 {
 
 // L112: u
 struct _genexpr_112_28_closure_23 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1541,6 +1565,7 @@ struct _genexpr_112_28_closure_23 {
 
 // L112: u
 struct _genexpr_112_46_closure_24 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1548,6 +1573,7 @@ struct _genexpr_112_46_closure_24 {
 
 // L113: iter([])
 struct _genexpr_113_21_closure_25 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1555,6 +1581,7 @@ struct _genexpr_113_21_closure_25 {
 
 // L113: iter({1, 2})
 struct _genexpr_113_36_closure_26 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1562,6 +1589,7 @@ struct _genexpr_113_36_closure_26 {
 
 // L115: b
 struct _genexpr_115_15_closure_27 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1569,6 +1597,7 @@ struct _genexpr_115_15_closure_27 {
 
 // L117: b
 struct _genexpr_117_13_closure_28 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1576,6 +1605,7 @@ struct _genexpr_117_13_closure_28 {
 
 // L120: b
 struct _genexpr_120_15_closure_29 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1583,6 +1613,7 @@ struct _genexpr_120_15_closure_29 {
 
 // L122: x
 struct _genexpr_122_11_closure_30 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1590,6 +1621,7 @@ struct _genexpr_122_11_closure_30 {
 
 // L123: x
 struct _genexpr_123_16_closure_31 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1597,6 +1629,7 @@ struct _genexpr_123_16_closure_31 {
 
 // L125: k
 struct _genexpr_125_16_closure_32 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

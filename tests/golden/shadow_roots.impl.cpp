@@ -278,16 +278,16 @@ Int inner(std::int64_t i)
 {
     SNK_DEF("inner", 58, Int);
 
-    Int result = 0;  SNK_ROOTS(result, (Boom*) boom_1);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L60: raise Boom("inner" + str(i))
         Boom* boom_1 = py::init_rooted(py::make<Boom>(), py::format("inner", i));
-                SNK_KEEP(boom_1); SNK_CHECK_GC(60);
+                SNK_CHECK(60); SNK_GC_WITH(boom_1);
         SNK_RAISE(boom_1, 60);
     } SNK_EXCEPT(Boom, e) {
         // L62: return churn(3) + len(e.tag)
-        std::int64_t churn_1 = shadow_roots::churn(3);  SNK_CHECK_GC(62);
-        result = py::small(churn_1 + py::len(e->tag).value());  SNK_KEEP(result);
+        std::int64_t churn_1 = shadow_roots::churn(3);  SNK_CHECK(62);
+        result = py::small(churn_1 + py::len(e->tag).value());
     } SNK_END_TRY
     return result;
 }
@@ -311,7 +311,7 @@ SNK_SMALL list<Int> made(std::int64_t i)
     SNK_DEF("made", 69, list<Int>);
 
     list<Int> ys{i, i + 1};  SNK_ROOTS(ys);
-    shadow_roots::churn(1);  SNK_CHECK_GC(71);
+    shadow_roots::churn(1);  SNK_CHECK(71);
     return ys;
 }
 
@@ -334,7 +334,7 @@ Int generators()
         total = py::own::add<1>(total, Int(py::len(item_1).value() + py::len(c[-1]).value()));
                 SNK_KEEP(total);
     }
-            SNK_KEEP(c); SNK_DROP(chunks_1); SNK_CHECK_GC(77);
+            SNK_KEEP(c); SNK_DROP(chunks_1); SNK_CHECK(77);
     std::pair<str, list<Int>> item79_8 = py::unset<std::pair<str, list<Int>>>();
             SNK_KEEP(item79_8);
     shadow_roots::pairs* pairs_1 = py::make<shadow_roots::pairs>(300);  SNK_KEEP(pairs_1);
@@ -360,8 +360,8 @@ Int generators()
     while (chunks_2->snk_h_next(c_2)) {  SNK_KEEP(c_2); SNK_GC_POLL(85);
         sum_of_comp = py::own::add<1>(sum_of_comp, py::len(c_2));  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(c_2); SNK_CHECK(85);
-    total = py::own::add<1>(total, sum_of_comp);  SNK_KEEP(total);
+            SNK_CHECK(85);
+    total = py::own::add<1>(total, sum_of_comp);
     return total;
 }
 
@@ -369,16 +369,16 @@ Int generators()
 Int withs()
 {
     SNK_DEF("withs", 89, Int);
-    SNK_ROOTS((py::stack<Resource>) resource_obj, (py::stack<Resource>) resource_obj_1, (Int) total,
-            (Resource*) r, (list<str>) names, (py::shadow::ErasedWide) held, (list<str>) more);
 
-    py::stack<Resource> resource_obj;  SNK_KEEP(resource_obj);
-    py::stack<Resource> resource_obj_1;  SNK_KEEP(resource_obj_1);
-    Int total = 0;  SNK_KEEP(total);
+    py::stack<Resource> resource_obj;
+    py::stack<Resource> resource_obj_1;
+    Int total = 0;
+            SNK_ROOTS((py::stack<Resource>) resource_obj, (py::stack<Resource>) resource_obj_1,
+                    total, (list<str>) names, (list<str>) more);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(91);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            Resource* r = py::init(resource_obj.make(), py::to_str(Int(i)));  SNK_KEEP(r);
+        for (; i < i_end_1; i++) {  SNK_GC(); SNK_KEEP(resource_obj);
+            Resource* r = py::init(resource_obj.make(), py::to_str(Int(i)));
             SNK_WITH(r, 93, list<str> names) {
                         SNK_KEEP(names);
                 // L94: total += churn(4)
@@ -389,8 +389,8 @@ Int withs()
                 SNK_REQUIRE(names.item(0, item_1), 95);
                 total += py::len(item_1).value() + py::len(names).value();  SNK_KEEP(total);
             } SNK_END_WITH  SNK_PASS();
-            {
-                auto&& held = py::init(resource_obj_1.make(), py::format("n", i));  SNK_KEEP(held);
+            {  SNK_KEEP(resource_obj_1);
+                auto&& held = py::init(resource_obj_1.make(), py::format("n", i));
                 SNK_WITH(held, 96, list<str> more) {
                             SNK_KEEP(more);
                     // L97: total += churn(2) + len(more[2])
@@ -480,7 +480,7 @@ SNK_SMALL Int big(std::int64_t i)
 {
     SNK_DEF("big", 128, Int);
 
-    shadow_roots::churn(1);  SNK_CHECK_GC(129);
+    shadow_roots::churn(1);  SNK_CHECK(129);
     return (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {971519961u, 1061846039u, 981399809u, 2022032u}}; return py::bigint::constant_int(k);
@@ -521,12 +521,12 @@ Int dead(std::int64_t n, Resource* first)
 
     Int total = py::len(first->name);
             SNK_ROOTS(total, (list<Int>) before, (list<Int>) a, (list<Int>) b, (list<Int>) c);
-    list<Int> before = shadow_roots::made(n);  SNK_KEEP(before); SNK_CHECK_GC(146);
+    list<Int> before = shadow_roots::made(n);  SNK_CHECK(146);
     total += py::len(before);  SNK_KEEP(total);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(148);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<Int> a = shadow_roots::made(i);  SNK_KEEP(a); SNK_CHECK(149);
+            list<Int> a = shadow_roots::made(i);  SNK_CHECK(149);
             if (py::mod64(i, 3) == 0) {
                 total += py::len(a);  SNK_KEEP(total);
                 continue;
@@ -554,7 +554,7 @@ str nested(Quiet* q, Mgr* m, bool flag)
     SNK_DEF("nested", 189, str);
 
     str result = {};
-    std::int64_t t = 0;  SNK_ROOTS(m, result, (Res*) r);
+    std::int64_t t = 0;  SNK_ROOTS(q, m, result, (Res*) r);
     if (flag) {
         py::with_(q, [&](str) {
             t = 1;
@@ -562,7 +562,7 @@ str nested(Quiet* q, Mgr* m, bool flag)
     }
     SNK_WITH(m, 194, Res* r) {
                 SNK_KEEP(r);
-        shadow_roots::churn(20 + t);  SNK_CHECK_GC(195);
+        shadow_roots::churn(20 + t);  SNK_CHECK(195);
         result = r->name;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
@@ -574,7 +574,7 @@ str text_first(Quiet* q, Mgr* m, bool flag)
     SNK_DEF("text_first", 211, str);
 
     str result = {};
-    str out_ = "";  SNK_ROOTS(m, result, out_, (str) x, (Res*) r);
+    str out_ = "";  SNK_ROOTS(q, m, result, out_, (str) x, (Res*) r);
     if (flag) {
         py::with_(q, [&](str x) {
                     SNK_KEEP(x);
@@ -583,7 +583,7 @@ str text_first(Quiet* q, Mgr* m, bool flag)
     }
     SNK_WITH(m, 216, Res* r) {
                 SNK_KEEP(r);
-        shadow_roots::churn(20);  SNK_CHECK_GC(217);
+        shadow_roots::churn(20);  SNK_CHECK(217);
         result = out_ + r->name;  SNK_KEEP(result); SNK_GC();
     } SNK_END_WITH  SNK_PASS();
     return result;
@@ -593,17 +593,17 @@ str text_first(Quiet* q, Mgr* m, bool flag)
 str replaced()
 {
     SNK_DEF("replaced", 221, str);
-    SNK_ROOTS((py::stack<Named>) named_obj, (py::stack<Named>) named_obj_1, (Named*) m, (str) out_,
-            (py::shadow::ErasedWide) held, (str) n);
 
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Named> named_obj_1;  SNK_KEEP(named_obj_1);
+    py::stack<Named> named_obj;
+    py::stack<Named> named_obj_1;
+            SNK_ROOTS(named_obj, (py::stack<Named>) named_obj_1, (Named*) m, (str) out_,
+                    (py::shadow::ErasedWide) held, (str) n);
     Named* m = py::init(named_obj.make(), py::format("first", 1));  SNK_KEEP(m); SNK_GC();
     str out_;  SNK_KEEP(out_);
     {
         auto&& held = m;  SNK_KEEP(held);
         SNK_WITH(held, 223, str n) {
-                    SNK_KEEP(n);
+                    SNK_KEEP(n, named_obj_1);
             m = py::init(named_obj_1.make(), "second");  SNK_KEEP(m); SNK_GC();
             shadow_roots::churn(20);  SNK_CHECK(225);
             out_ = n;  SNK_KEEP(out_);
@@ -631,9 +631,8 @@ str local()
     SNK_DEF("local", 245, str);
 
     std::uint64_t out_room = 0;
-            SNK_ROOTS((list<str>) q, (str) out_, (py::shadow::ErasedWide) held, (str) e,
-                    (str) item_1);
-    list<str> q = shadow_roots::fresh(0);  SNK_KEEP(q); SNK_CHECK_GC(246);
+            SNK_ROOTS((list<str>) q, (str) out_, (py::shadow::ErasedWide) held, (str) e);
+    list<str> q = shadow_roots::fresh(0);  SNK_KEEP(q); SNK_CHECK(246);
     out_room = 0;
     str out_ = "";  SNK_KEEP(out_);
     {
@@ -646,7 +645,7 @@ str local()
     }
     // L252: return out + q[0]
     str item_1{};
-    SNK_REQUIRE(q.item(0, item_1), 252);  SNK_KEEP(item_1);
+    SNK_REQUIRE(q.item(0, item_1), 252);
     return out_ + item_1;
 }
 
@@ -663,14 +662,15 @@ str closure()
     SNK_DEF("closure", 255, str);
 
     std::uint64_t out_room = 0;
-    py::Cell<list<str>>* q = py::make<py::Cell<list<str>>>();
-            SNK_ROOTS(q, (list<str>) fresh_1, (fn<void()>) swap, (str) out_,
-                    (py::shadow::ErasedWide) held, (str) e, (str) item_1);
+    py::stack<py::fn_object<fn<void()>, swap_closure_0>> swap_frame;
+            SNK_ROOTS((py::stack<py::fn_object<fn<void()>, swap_closure_0>>) swap_frame,
+                    (py::Cell<list<str>>*) q, (str) out_, (py::shadow::ErasedWide) held, (str) e);
     // L256: q = fresh(10)
-    list<str> fresh_1 = shadow_roots::fresh(10);  SNK_KEEP(fresh_1); SNK_CHECK_GC(256);
-    q->value = py::stored<list<str>>(q, fresh_1);  SNK_DROP(fresh_1); SNK_CHECK(256);
+    list<str> fresh_1 = shadow_roots::fresh(10);  SNK_CHECK(256);
+    py::Cell<list<str>>* q = py::make<py::Cell<list<str>>>();  SNK_KEEP(q);
+    q->value = py::stored<list<str>>(q, fresh_1);  SNK_CHECK(256); SNK_KEEP(swap_frame);
 
-    fn<void()> swap = swap_closure_0{q};  SNK_KEEP(swap);
+    fn<void()> swap = py::in_frame(swap_frame.make(swap_closure_0{q}));
 
     out_room = 0;
     str out_ = "";  SNK_KEEP(out_);
@@ -682,10 +682,9 @@ str closure()
             out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_);
         }
     }
-            SNK_DROP(swap);
     // L267: return out + q[0]
     str item_1{};
-    SNK_REQUIRE(q->value.item(0, item_1), 267);  SNK_KEEP(item_1);
+    SNK_REQUIRE(q->value.item(0, item_1), 267);
     return out_ + item_1;
 }
 
@@ -702,12 +701,10 @@ str module_var()
 {
     SNK_DEF("module_var", 275, str);
 
-    std::uint64_t out_room = 0;
-            SNK_ROOTS((list<str>) fresh_1, (str) out_, (py::shadow::ErasedWide) held, (str) e);
+    std::uint64_t out_room = 0;  SNK_ROOTS((str) out_, (py::shadow::ErasedWide) held, (str) e);
     // L277: GLOBAL = fresh(20)
-    list<str> fresh_1 = shadow_roots::fresh(20);  SNK_KEEP(fresh_1); SNK_CHECK_GC(277);
-    shadow_roots::GLOBAL = py::stored_global<list<str>>(fresh_1);
-            SNK_DROP(fresh_1); SNK_CHECK(277);
+    list<str> fresh_1 = shadow_roots::fresh(20);  SNK_CHECK(277);
+    shadow_roots::GLOBAL = py::stored_global<list<str>>(fresh_1);  SNK_CHECK(277);
     out_room = 0;
     str out_ = "";  SNK_KEEP(out_);
     {
@@ -734,11 +731,10 @@ str field(Box* b)
 {
     SNK_DEF("field", 290, str);
 
-    std::uint64_t out_room = 0;
-            SNK_ROOTS(b, (list<str>) fresh_1, (str) out_, (py::shadow::ErasedWide) held, (str) e);
+    std::uint64_t out_room = 0;  SNK_ROOTS(b, (str) out_, (py::shadow::ErasedWide) held, (str) e);
     // L291: b.items = fresh(30)
-    list<str> fresh_1 = shadow_roots::fresh(30);  SNK_KEEP(fresh_1); SNK_CHECK_GC(291);
-    b->items = py::stored<list<str>>(b, fresh_1);  SNK_DROP(fresh_1);
+    list<str> fresh_1 = shadow_roots::fresh(30);  SNK_CHECK(291);
+    b->items = py::stored<list<str>>(b, fresh_1);
     out_room = 0;
     str out_ = "";  SNK_KEEP(out_);
     {
@@ -816,23 +812,22 @@ str numbered()
     SNK_DEF("numbered", 320, str);
 
     std::uint64_t out_room = 0;
-            SNK_ROOTS((list<str>) q, (str) out_, (py::shadow::ErasedWide) held, (str) counted323_16,
-                    (py::shadow::ErasedWide) held_2);
-    list<str> q = shadow_roots::fresh(40);  SNK_KEEP(q); SNK_CHECK_GC(321);
+            SNK_ROOTS((list<str>) q, (str) out_, (py::shadow::ErasedWide) held, (Int) i, (str) e);
+    list<str> q = shadow_roots::fresh(40);  SNK_KEEP(q); SNK_CHECK(321);
     out_room = 0;
     str out_ = "";  SNK_KEEP(out_);
     std::int64_t count323_16 = 0;
     {
         auto&& held = q;  SNK_KEEP(held);
-        for (str counted323_16 : held) {  SNK_KEEP(counted323_16); SNK_GC_POLL(323);
-            auto held_2 = std::pair<Int, str>{count323_16, counted323_16};  SNK_KEEP(held_2);
-            auto& [i, e] = held_2;
+        for (str counted323_16 : held) {  SNK_GC_WITH(counted323_16); SNK_POLL(323);
+            Int i = py::small(count323_16);  SNK_KEEP(i);
+            str e = counted323_16;  SNK_KEEP(e);
             count323_16 += 1;
             q = list<str>{"other"};  SNK_KEEP(q);
             shadow_roots::churn(3);  SNK_CHECK(325);
             // L326: out += e + str(i)
             str tmp_1 = py::to_str(i);  SNK_CHECK(326);
-            out_ = py::own::append(out_, out_room, e, tmp_1);  SNK_KEEP(out_);
+            out_ = py::own::append(out_, out_room, e, tmp_1);  SNK_KEEP(out_); SNK_DROP(e);
         }
     }
     return py::own::share(out_, out_room);
@@ -842,24 +837,23 @@ str numbered()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Resource>) resource_obj, (py::stack<Quiet>) quiet_obj,
-            (py::stack<Mgr>) mgr_obj, (py::stack<Quiet>) quiet_obj_1, (py::stack<Mgr>) mgr_obj_1,
-            (py::stack<Box>) box_obj, (Int) dead_1, (str) nested_1, (str) text_first_1,
-            (str) local_1, (str) closure_1, (str) module_var_1, (Box*) box_1, (Int) mapping_1,
-            (str) text_1);
 
-    py::stack<Resource> resource_obj;  SNK_KEEP(resource_obj);
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    py::stack<Mgr> mgr_obj;  SNK_KEEP(mgr_obj);
-    py::stack<Quiet> quiet_obj_1;  SNK_KEEP(quiet_obj_1);
-    py::stack<Mgr> mgr_obj_1;  SNK_KEEP(mgr_obj_1);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Resource> resource_obj;
+    py::stack<Quiet> quiet_obj;
+    py::stack<Mgr> mgr_obj;
+    py::stack<Quiet> quiet_obj_1;
+    py::stack<Mgr> mgr_obj_1;
+    py::stack<Box> box_obj;
 
     shadow_roots::GLOBAL = py::stored_global<list<str>>(list<str>::to_fill());
-
+            SNK_ROOTS(resource_obj, (py::stack<Quiet>) quiet_obj, (py::stack<Mgr>) mgr_obj,
+                    (py::stack<Quiet>) quiet_obj_1, (py::stack<Mgr>) mgr_obj_1,
+                    (py::stack<Box>) box_obj, (str) local_1, (str) closure_1, (str) module_var_1,
+                    (Int) mapping_1, (str) text_1);
     // L330: print(dead(100, Resource("first")))
+
     Int dead_1 = shadow_roots::dead(100, py::init(resource_obj.make(), "first"));
-            SNK_KEEP(dead_1); SNK_CHECK_GC(330);
+            SNK_CHECK(330); SNK_GC_WITH(dead_1);
     py::print(dead_1);  SNK_CHECK_GC(330);
     // L331: print(generators())
     Int generators_1 = shadow_roots::generators();  SNK_CHECK(331);
@@ -875,24 +869,25 @@ void snk_h_top()
     py::print(calls_1);  SNK_CHECK_GC(334);
     // L335: print(bigints())
     Int bigints_1 = shadow_roots::bigints();  SNK_CHECK(335);
-    py::print(bigints_1);  SNK_CHECK_GC(335);
+    py::print(bigints_1);  SNK_CHECK_GC(335); SNK_KEEP(mgr_obj, quiet_obj);
     // L336: print(nested(Quiet(), Mgr(), True))
     str nested_1 = shadow_roots::nested(quiet_obj.make(), mgr_obj.make(), true);
-            SNK_KEEP(nested_1); SNK_CHECK_GC(336);
-    py::print(nested_1);  SNK_DROP(nested_1); SNK_CHECK_GC(336);
+            SNK_CHECK(336); SNK_GC_WITH(nested_1);
+    py::print(nested_1);  SNK_CHECK_GC(336); SNK_KEEP(mgr_obj_1, quiet_obj_1);
     // L337: print(text_first(Quiet(), Mgr(), True))
     str text_first_1 = shadow_roots::text_first(quiet_obj_1.make(), mgr_obj_1.make(), true);
-            SNK_KEEP(text_first_1); SNK_CHECK_GC(337);
-    py::print(text_first_1);  SNK_DROP(text_first_1); SNK_CHECK_GC(337);
+            SNK_CHECK(337); SNK_GC_WITH(text_first_1);
+    py::print(text_first_1);  SNK_CHECK_GC(337);
     // L338: print(replaced())
     str replaced_1 = shadow_roots::replaced();  SNK_CHECK(338);
     py::print(replaced_1);  SNK_CHECK_GC(338);
     // L339: print(local(), closure(), module_var(), field(Box()))
     str local_1 = shadow_roots::local();  SNK_KEEP(local_1); SNK_CHECK(339);
     str closure_1 = shadow_roots::closure();  SNK_KEEP(closure_1); SNK_CHECK(339);
-    str module_var_1 = shadow_roots::module_var();  SNK_KEEP(module_var_1); SNK_CHECK(339);
-    Box* box_1 = py::init_rooted(box_obj.make());  SNK_KEEP(box_1); SNK_CHECK_GC(339);
-    str field_1 = shadow_roots::field(box_1);  SNK_DROP(box_1); SNK_CHECK(339);
+    str module_var_1 = shadow_roots::module_var();
+            SNK_KEEP(module_var_1); SNK_CHECK(339); SNK_KEEP(box_obj);
+    Box* box_1 = py::init_rooted(box_obj.make());  SNK_CHECK_GC(339);
+    str field_1 = shadow_roots::field(box_1);  SNK_CHECK(339);
     py::print(local_1, closure_1, module_var_1, field_1);
             SNK_DROP(closure_1, local_1, module_var_1); SNK_CHECK_GC(339);
     // L340: print(mapping(), text(), numbered())

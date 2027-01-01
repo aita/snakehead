@@ -32,16 +32,15 @@ constexpr const char* snk_file_ = "io_read_sizes.py";
 void main()
 {
     SNK_DEF("main", 10, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) size, (list<Int>) comp, (bytes) tmp_1,
-            (bytes) data, (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) f,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) size, (bytes) data,
+            (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) f,
             (::snk::io::BufferedReader*) g, (::snk::io::BufferedReader*) tmp_3,
-            (::snk::io::BufferedReader*) g_1, (bytes) read_2, (bytes) read_3,
-            (py::shadow::ErasedWide) held_2, (Int) step, (::snk::io::BufferedReader*) tmp_4,
-            (::snk::io::BufferedReader*) g_2, (list<bytes>) parts,
-            (::snk::io::BufferedReader*) tmp_5, (::snk::io::BufferedReader*) g_3, (bytes) first,
-            (bytes) read_5, (::snk::io::BufferedWriter*) tmp_6, (::snk::io::BufferedWriter*) a,
-            (bytes) read_6, (::snk::io::FileIO*) fileio_1, (::snk::io::FileIO*) r, (bytes) read_7,
-            (bytes) read_8, (str) dirname_1);
+            (::snk::io::BufferedReader*) g_1, (py::shadow::ErasedWide) held_2, (Int) step,
+            (::snk::io::BufferedReader*) tmp_4, (::snk::io::BufferedReader*) g_2,
+            (list<bytes>) parts, (::snk::io::BufferedReader*) tmp_5,
+            (::snk::io::BufferedReader*) g_3, (bytes) first, (::snk::io::BufferedWriter*) tmp_6,
+            (::snk::io::BufferedWriter*) a, (::snk::io::FileIO*) fileio_1, (::snk::io::FileIO*) r,
+            (str) dirname_1);
 
     {
         auto&& held = [] {
@@ -62,14 +61,14 @@ void main()
         }();  SNK_KEEP(held);
         for (Int size : held) {  SNK_KEEP(size); SNK_GC_POLL(11);
             // L12: data = bytes([i * 7 % 251 for i in range(1000)]) * (size // 1000 + 1)
-            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-            for (std::int64_t i = 0; i < 1000; i++) {  SNK_GC();
+            list<Int> comp = list<Int>::to_fill();
+            for (std::int64_t i = 0; i < 1000; i++) {  SNK_GC_WITH(comp);
                 comp.append(py::small(py::mod64(i * 7, 251)));
             }
-            bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK(12);
+            bytes tmp_1 = bytes::of_ints(comp);  SNK_CHECK(12);
             bytes value_1 = tmp_1 * py::own::add<1>(py::floordiv(size, Int(1000)), Int(1));
-                    SNK_DROP(tmp_1); SNK_CHECK(12);
-            bytes data = value_1;  SNK_KEEP(data);
+                    SNK_CHECK(12);
+            bytes data = value_1;
             data = data.slice(0, size);  SNK_KEEP(data);
             // L14: with open(NAME, "wb") as f:
             //          f.write(data)
@@ -109,14 +108,12 @@ void main()
                 bytes read_1 = g->read(Optional<Int>{py::some, -1});  SNK_CHECK(17);
                 bool and_1 = read_1 == data;
                 if (and_1) {
-                    bytes read_2 = g->read(Optional<Int>{py::some, -1});
-                            SNK_KEEP(read_2); SNK_CHECK(17);
-                    and_1 = read_2 == py::bytes_literal<"">();  SNK_DROP(read_2);
+                    bytes read_2 = g->read(Optional<Int>{py::some, -1});  SNK_CHECK(17);
+                    and_1 = read_2 == py::bytes_literal<"">();
                 }
                 if (and_1) {
-                    bytes read_3 = g->read(Optional<Int>{py::some, 5});
-                            SNK_KEEP(read_3); SNK_CHECK(17);
-                    and_1 = read_3 == py::bytes_literal<"">();  SNK_DROP(read_3);
+                    bytes read_3 = g->read(Optional<Int>{py::some, 5});  SNK_CHECK(17);
+                    and_1 = read_3 == py::bytes_literal<"">();
                 }
                 if (!and_1) {
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(17);
@@ -185,12 +182,11 @@ void main()
                 g = g_3;  SNK_KEEP(g);
                 bytes first = g->read(Optional<Int>{py::some, 10});  SNK_KEEP(first); SNK_CHECK(25);
                 // L26: assert first + g.read() == data
-                bytes read_5 = g->read(Optional<Int>{py::some, -1});
-                        SNK_KEEP(read_5); SNK_CHECK(26);
+                bytes read_5 = g->read(Optional<Int>{py::some, -1});  SNK_CHECK(26);
                 if (!(first + read_5 == data)) {
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(26);
                 }
-                        SNK_DROP(first, read_5);
+                        SNK_DROP(first);
                 // L27: with open(NAME, "ab") as a:   # (it grows)
                 //          a.write(b"more")
                 std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
@@ -209,12 +205,10 @@ void main()
                     a->write(py::bytes_literal<"more">());  SNK_CHECK(28);
                 } SNK_END_WITH  SNK_PASS();
                 // L29: assert g.read(100000) == b"more"
-                bytes read_6 = g->read(Optional<Int>{py::some, 100000});
-                        SNK_KEEP(read_6); SNK_CHECK(29);
+                bytes read_6 = g->read(Optional<Int>{py::some, 100000});  SNK_CHECK(29);
                 if (!(read_6 == py::bytes_literal<"more">())) {
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(29);
                 }
-                        SNK_DROP(read_6);
             } SNK_END_WITH  SNK_PASS();
             // L30: with io.FileIO(NAME) as r:
             //          assert r.read(1 << 20) == data + b"more" and r.read(1 << 20) == b""
@@ -225,13 +219,11 @@ void main()
             SNK_WITH(fileio_1, 30, ::snk::io::FileIO* r) {
                         SNK_KEEP(r);
                 // L31: assert r.read(1 << 20) == data + b"more" and r.read(1 << 20) == b""
-                bytes read_7 = r->read(Optional<Int>{py::some, 1048576});
-                        SNK_KEEP(read_7); SNK_CHECK(31);
-                bool and_2 = read_7 == data + py::bytes_literal<"more">();  SNK_DROP(read_7);
+                bytes read_7 = r->read(Optional<Int>{py::some, 1048576});  SNK_CHECK(31);
+                bool and_2 = read_7 == data + py::bytes_literal<"more">();
                 if (and_2) {
-                    bytes read_8 = r->read(Optional<Int>{py::some, 1048576});
-                            SNK_KEEP(read_8); SNK_CHECK(31);
-                    and_2 = read_8 == py::bytes_literal<"">();  SNK_DROP(read_8);
+                    bytes read_8 = r->read(Optional<Int>{py::some, 1048576});  SNK_CHECK(31);
+                    and_2 = read_8 == py::bytes_literal<"">();
                 }
                 if (!and_2) {
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(31);
@@ -241,7 +233,7 @@ void main()
         }
     }
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            io_read_sizes::NAME});  SNK_CHECK_GC(33);
+            io_read_sizes::NAME});  SNK_CHECK(33);
     // L34: os.rmdir(os.path.dirname(NAME))
     str dirname_1 = ::snk::os::path::dirname(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -256,7 +248,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();  SNK_ROOTS((std::variant<::snk::snakehead_files::PathLike*, str>) a);
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::os::snk_h_init();  SNK_CHECK(4);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(5);
 
     // L7: NAME = os.path.join(tempfile.mkdtemp(), "data")

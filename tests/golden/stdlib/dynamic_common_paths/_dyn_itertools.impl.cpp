@@ -36,9 +36,9 @@ using py::Any, py::Object, py::tuple_of;
 // L82: def __init__(self, *iterables):
 void snk_h_type_chain::init_(tuple_of<Any> _dyn_iterables)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Any) iterables);
+    SNK_LIB_FRAME(void);
 
-    Any iterables = py::box(_dyn_iterables);  SNK_KEEP(iterables);
+    Any iterables = py::box(_dyn_iterables);  SNK_ROOTS_IN(py::ctx(), this, iterables);
     // L83: self._snk_items = _chain(iterables)
     Any tmp_1 = py::dyn::chain_of(iterables);  SNK_CHECK(83);
     this->_snk_items = py::stored<Any>(this, tmp_1);
@@ -64,7 +64,7 @@ Any snk_h_type_chain::from_iterable(Any iterable)
     static constinit const py::dyn::Site site_snk_items_2{"_snk_items"};
     static constinit const py::dyn::Site site_snk_source_1{"_snk_source"};
     Any c = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), iterable, c, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), iterable, (Any) c, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L90: c = chain()
     snk_h_type_chain* chain_1 = py::init_rooted(py::make<snk_h_type_chain>(), tuple_of<Any>());
             SNK_CHECK(90);
@@ -128,8 +128,8 @@ Any snk_h_type_chain::snk_u_ZuZunext_Zu()
         // L109: for element in active:
         //           return element
         py::dyn::Loop loop_1 = py::dyn::loop(active);  SNK_KEEP(loop_1); SNK_CHECK(109);
-        while (loop_1.next(_dyn_element_109_12)) {  SNK_KEEP(_dyn_element_109_12);
-            element = _dyn_element_109_12;  SNK_KEEP(element);
+        while (loop_1.next(_dyn_element_109_12)) {
+            element = _dyn_element_109_12;
             return element;
         }
                 SNK_DROP(_dyn_element_109_12, loop_1); SNK_CHECK(109);

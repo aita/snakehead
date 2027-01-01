@@ -66,6 +66,7 @@ void places();
 
 // L106: lambda h, x:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     void operator()(list<Int> h, Int x);
 
     void trace_fields(py::Tracer&) const;

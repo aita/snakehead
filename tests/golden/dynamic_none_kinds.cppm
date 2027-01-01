@@ -70,6 +70,11 @@ struct NT : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Optional<str> b = Optional<str>{py::nothing});
+    inline void init_fresh_(Int a, Optional<str> b = Optional<str>{py::nothing})
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Optional<str>>(this, b);
+    }
 
     // L17: NamedTuple
     SNK_SMALL str repr_();

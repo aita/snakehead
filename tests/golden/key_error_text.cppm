@@ -158,6 +158,11 @@ struct Spot : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, str tag);
+    inline void init_fresh_(Int x, str tag)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->tag = py::stored_fresh<str>(this, tag);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

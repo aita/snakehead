@@ -46,22 +46,19 @@ void main()
     double f = 1234.5;
     std::int64_t w = 12;
     std::int64_t p = 2;
-            SNK_ROOTS_GROUPS(((str) tmp_1, (str) tmp_2, (str) tmp_4, (str) tmp_5, (str) tmp_6,
-                    (str) tmp_7, (str) tmp_8, (str) tmp_10, (str) tmp_11, (str) tmp_12,
-                    (str) tmp_13, (str) tmp_14, (str) tmp_15, (str) tmp_16, (str) tmp_17,
-                    (str) tmp_18, (str) tmp_19, (str) tmp_20, (str) tmp_21, (str) tmp_22,
-                    (str) tmp_23, (str) tmp_24, (str) tmp_25, (str) tmp_26, (str) tmp_27,
-                    (str) tmp_28, (str) tmp_29, (str) tmp_31, (str) tmp_33, (str) tmp_34,
-                    (str) tmp_35, (str) tmp_37, (str) tmp_38, (str) s, (Int) snk_u, (Int) snk_u_1,
-                    (Int) snk_u_2, (Int) snk_u_3, (Int) tmp_39, (Int) tmp_40,
-                    (std::tuple<str, str, str>) tmp_41, (std::tuple<str, str, str>) tmp_42,
-                    (std::tuple<str, str, str>) tmp_43, (std::tuple<str, str, str>) tmp_44,
+            SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7,
+                    (str) tmp_8, (str) tmp_10, (str) tmp_11, (str) tmp_12, (str) tmp_13,
+                    (str) tmp_14, (str) tmp_15, (str) tmp_16, (str) tmp_17, (str) tmp_18,
+                    (str) tmp_19, (str) tmp_20, (str) tmp_21, (str) tmp_22, (str) tmp_23,
+                    (str) tmp_24, (str) tmp_25, (str) tmp_26, (str) tmp_27, (str) tmp_28,
+                    (str) tmp_29, (str) tmp_31, (str) tmp_33, (str) tmp_34, (str) tmp_35,
+                    (str) tmp_37, (str) tmp_38, (str) s, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
+                    (Int) snk_u_3, (Int) tmp_39, (std::tuple<str, str, str>) tmp_41,
+                    (std::tuple<str, str, str>) tmp_42, (std::tuple<str, str, str>) tmp_43,
                     (list<str>) tmp_45, (list<str>) tmp_46, (list<str>) tmp_47, (list<str>) snk_u_4,
-                    (list<str>) snk_u_5, (list<str>) snk_u_6, (list<str>) tmp_48,
-                    (list<str>) tmp_49, (str) snk_u_7, (str) tmp_50, (str) tmp_51, (str) tmp_52,
-                    (str) snk_u_8, (str) snk_u_9, (str) value_1, (str) formatted_2,
-                    (str) formatted_3, (str) formatted_4, (str) snk_u_10, (str) formatted_5),
-                    ((str) code, (str) tmp_53));
+                    (list<str>) snk_u_5, (list<str>) snk_u_6, (list<str>) tmp_48, (str) snk_u_7,
+                    (str) tmp_50, (str) tmp_51, (str) snk_u_8, (str) snk_u_9, (str) formatted_2,
+                    (str) formatted_3, (str) snk_u_10, (str) code, (str) tmp_53);
     py::print(py::format("[", py::format_int(n, "08,"), "] [", py::format_int(n, "09,"), "] [",
             py::format_int(n, "010,"), "] [", py::format_int(-n, "010,"), "] [",
             py::format_int(n, "07,"), "] [", py::format_int(n, "06,"), "] [",
@@ -195,7 +192,7 @@ void main()
     Int snk_u_2 = s.count("", 2, 5);  SNK_KEEP(snk_u_2); SNK_GC();
     Int snk_u_3 = s.count("", 20);  SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_39 = s.index("wör", 2);  SNK_KEEP(tmp_39); SNK_CHECK_GC(38);
-    Int tmp_40 = s.rindex("l", 0, -3);  SNK_KEEP(tmp_40); SNK_CHECK_GC(38);
+    Int tmp_40 = s.rindex("l", 0, -3);  SNK_CHECK(38); SNK_GC_WITH(tmp_40);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_39, tmp_40);  SNK_CHECK_GC(38);
     py::print(s.startswith("llo", 2), s.startswith("llo", 2, 4), s.endswith("wör", 0, 9),
             s.startswith("", 18), s.startswith("", 19));  SNK_GC();
@@ -211,9 +208,8 @@ void main()
     std::tuple<str, str, str> tmp_41 = s.partition(", ");  SNK_KEEP(tmp_41); SNK_CHECK_GC(43);
     std::tuple<str, str, str> tmp_42 = s.partition("#");  SNK_KEEP(tmp_42); SNK_CHECK_GC(43);
     std::tuple<str, str, str> tmp_43 = s.rpartition("héllo");  SNK_KEEP(tmp_43); SNK_CHECK_GC(43);
-    std::tuple<str, str, str> tmp_44 = s.rpartition("#");  SNK_KEEP(tmp_44); SNK_CHECK_GC(43);
-    py::print(tmp_41, tmp_42, tmp_43, tmp_44);
-            SNK_DROP(tmp_41, tmp_42, tmp_43, tmp_44); SNK_CHECK_GC(43);
+    std::tuple<str, str, str> tmp_44 = s.rpartition("#");  SNK_CHECK(43); SNK_GC_WITH(tmp_44);
+    py::print(tmp_41, tmp_42, tmp_43, tmp_44);  SNK_DROP(tmp_41, tmp_42, tmp_43); SNK_CHECK_GC(43);
     py::print(str("a-b-c-d").replace("-", "+", 2), str("ab").replace("", "-", 2),
             str("ab").replace("", "-", 5), str("aaa").replace("a", "b", 0),
             str("ab").replace("", "-", -1));  SNK_CHECK_GC(44);
@@ -231,9 +227,9 @@ void main()
     list<str> snk_u_5 = str("a b c").split_whitespace(1, false);  SNK_KEEP(snk_u_5); SNK_GC();
     list<str> snk_u_6 = str("a b c").split_whitespace(0, true);  SNK_KEEP(snk_u_6); SNK_GC();
     list<str> tmp_48 = str("x--y--z").split("--", 1);  SNK_KEEP(tmp_48); SNK_CHECK_GC(46);
-    list<str> tmp_49 = str("").rsplit(",");  SNK_KEEP(tmp_49); SNK_CHECK_GC(46);
+    list<str> tmp_49 = str("").rsplit(",");  SNK_CHECK(46); SNK_GC_WITH(tmp_49);
     py::print(snk_u_4, snk_u_5, snk_u_6, tmp_48, tmp_49);
-            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_48, tmp_49); SNK_CHECK_GC(46);
+            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_48); SNK_CHECK_GC(46);
     py::print(str("one\ntwo\r\nthree\rfour\013fivesix seven\n").splitlines(),
             str("a\n\nb\r\n").splitlines(true), str("").splitlines(), str("x").splitlines(true));
             SNK_CHECK_GC(47);
@@ -254,13 +250,13 @@ void main()
     // L51: print("{:{}.{}f}".format(2.71828, 8, 3), "{n:#x} {n:08b}".format(n=255), "{}".format([1,
     //         2]))
     str tmp_52 = py::format_float(2.71828, py::format(8, ".", 3, "f"));
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(51);
-    str snk_u_8 = py::format(tmp_52);  SNK_KEEP(snk_u_8); SNK_DROP(tmp_52); SNK_GC();
+            SNK_CHECK(51); SNK_GC_WITH(tmp_52);
+    str snk_u_8 = py::format(tmp_52);  SNK_KEEP(snk_u_8); SNK_GC();
     str snk_u_9 = py::format(py::format_int(255, "#x"), " ", py::format_int(255, "08b"));
             SNK_KEEP(snk_u_9); SNK_GC();
     list<Int> arg0{1, 2};
-    str value_1 = py::format(arg0);  SNK_KEEP(value_1); SNK_CHECK_GC(51);
-    str formatted = value_1;  SNK_DROP(value_1);
+    str value_1 = py::format(arg0);  SNK_CHECK(51); SNK_GC_WITH(value_1);
+    str formatted = value_1;
     py::print(snk_u_8, snk_u_9, formatted);  SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(51);
     // L52: print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4),
     //         noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
@@ -280,15 +276,15 @@ void main()
     std::int64_t arg0_4 = noisy_6;
     std::int64_t noisy_7 = formatting::noisy(7);  SNK_CHECK(52);
     std::int64_t arg1_3 = noisy_7;
-    str formatted_4 = py::format(arg1_3, arg0_4);  SNK_KEEP(formatted_4); SNK_GC();
+    str formatted_4 = py::format(arg1_3, arg0_4);  SNK_GC_WITH(formatted_4);
     py::print(formatted_2, formatted_3, formatted_4);
-            SNK_DROP(formatted_2, formatted_3, formatted_4); SNK_CHECK_GC(52);
+            SNK_DROP(formatted_2, formatted_3); SNK_CHECK_GC(52);
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
     str snk_u_10 = py::format("k", "=", py::format_int(7, "d"));  SNK_KEEP(snk_u_10); SNK_GC();
     std::int64_t noisy_8 = formatting::noisy(8);  SNK_CHECK(53);
     std::int64_t arg0_5 = noisy_8;
-    str formatted_5 = py::format(arg0_5, arg0_5);  SNK_KEEP(formatted_5); SNK_GC();
-    py::print(snk_u_10, formatted_5);  SNK_DROP(formatted_5, snk_u_10); SNK_CHECK_GC(53);
+    str formatted_5 = py::format(arg0_5, arg0_5);  SNK_GC_WITH(formatted_5);
+    py::print(snk_u_10, formatted_5);  SNK_DROP(snk_u_10); SNK_CHECK_GC(53);
     str code = py::len(py::sys::argv) > 0 ? str("q") : str("d");  SNK_KEEP(code); SNK_GC();
     // L55: print(f"{n:{code}}")
     str tmp_53 = py::format_int(n, py::format(code));

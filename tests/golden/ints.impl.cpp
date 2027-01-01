@@ -61,10 +61,11 @@ double mixed(std::int64_t n)
 // L30: def floors() -> None:
 void floors()
 {
-    SNK_DEF("floors", 30, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a);
+    SNK_DEF("floors", 30, void);
 
     {
-        auto&& held = list<Int>{-7, -1, 0, 1, 7};  SNK_KEEP(held);
+        auto&& held = list<Int>{-7, -1, 0, 1, 7};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a); SNK_KEEP(held);
         for (Int a : held) {  SNK_KEEP(a); SNK_GC_POLL(31);
             py::print(py::floordiv(a, Int(2)), a % 3, py::own::floordiv<1>(-a, Int(3)), a % -4);
                     SNK_CHECK(32);
@@ -78,28 +79,10 @@ Int weighted(list<Int> xs)
     SNK_DEF("weighted", 35, Int);
 
     Int s = 0;
-    // L37: for i in range(len(xs)):
-    //          s += (i + 1) * xs[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, s, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, s, i_range_1, i_big_1); SNK_POLL(37);
-            s = py::own::add<3>(s, py::small(i_big_1.value() + 1) * xs.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(s);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, s); SNK_POLL(37);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, s);
-                s = py::own::add<3>(s, py::small(i + 1) * xs.unchecked(i));
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, s); SNK_POLL(37);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, s);
+            s = py::own::add<3>(s, py::small(i + 1) * xs.unchecked(i));
         }
     }
     return s;
@@ -111,30 +94,11 @@ std::int64_t last_index(list<Int> xs, std::int64_t target)
     SNK_DEF("last_index", 42, std::int64_t);
 
     std::int64_t found = -1;
-    // L44: for i in range(len(xs)):
-    //          if xs[i] == target:
-    //              found = i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(44);
-            if (xs.unchecked(i_big_1.value()) == py::small(target)) {
-                found = i_big_1.value();
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(44);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (xs.unchecked(i) == py::small(target)) {
-                    found = i;
-                }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_POLL(44);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (xs.unchecked(i) == py::small(target)) {
+                found = i;
             }
         }
     }
@@ -164,8 +128,7 @@ void main()
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
     std::int64_t triangle_1 = ints::triangle(LIMIT);  SNK_CHECK(58);
     double mixed_1 = ints::mixed(5);  SNK_CHECK(58);
-    Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});
-            SNK_CHECK(58); SNK_GC_WITH(weighted_1);
+    Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});  SNK_CHECK(58);
     py::print(triangle_1, mixed_1, weighted_1);  SNK_CHECK_GC(58);
     ints::floors();  SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)

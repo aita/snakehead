@@ -160,10 +160,16 @@ inline constexpr py::TypeTable Dis_Zutable_{reflect_pool_, Dis_Zumembers_, Dis_Z
 export namespace snk::re::_compiler {
 
 // L34: def unicode_tolower(c: int, /) -> int:
-SNK_SMALL Int unicode_tolower(Int c);
+inline SNK_SMALL Int unicode_tolower(Int c)
+{
+    return py::re::lower(c);
+}
 
 // L38: def unicode_iscased(c: int, /) -> bool:
-SNK_SMALL bool unicode_iscased(Int c);
+inline SNK_SMALL bool unicode_iscased(Int c)
+{
+    return py::re::iscased(c);
+}
 
 }  // namespace snk::re::_compiler
 

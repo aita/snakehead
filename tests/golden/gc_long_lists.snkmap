@@ -24,12 +24,12 @@ f 35 46 12 total
 70 26 return held
 f 50 71 19 nest
 74 29 def main() -> None:
-81 30 deep = nest(7, 520)
-82 31 texts = [[str(i * 1000 + j) for j in range(3)] for i in range(40)]
-94 32 for turn in range(3):
-97 33 gc.collect()
-98 34 junk = [Item(i, NONE) for i in range(300)]   # (takes the place of what was freed by mistake)
-107 35 print(turn, len(junk), total(deep), sum(len(t) for row in texts for t in row))
+80 30 deep = nest(7, 520)
+81 31 texts = [[str(i * 1000 + j) for j in range(3)] for i in range(40)]
+93 32 for turn in range(3):
+96 33 gc.collect()
+97 34 junk = [Item(i, NONE) for i in range(300)]   # (takes the place of what was freed by mistake)
+106 35 print(turn, len(junk), total(deep), sum(len(t) for row in texts for t in row))
 116 36 deep.append(Item(turn, NONE))
 f 75 119 29 main
 122 3 import gc

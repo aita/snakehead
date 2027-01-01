@@ -61,8 +61,7 @@ Any Items_::snk_u_ZuZunext_Zu()
         SNK_RAISE(py::with_cause(py::exception_with<StopIteration>(), nullptr), 24);
     } SNK_END_TRY
     Any aug_item25_8 = this->_snk_next;  SNK_KEEP(aug_item25_8);
-    aug_item25_8 = py::dyn::iadd(aug_item25_8, py::box(Int(1)));
-            SNK_KEEP(aug_item25_8); SNK_CHECK(25);
+    aug_item25_8 = py::dyn::iadd(aug_item25_8, py::box(Int(1)));  SNK_CHECK(25);
     this->_snk_next = py::stored<Any>(this, aug_item25_8);
     return value;
 }
@@ -169,7 +168,7 @@ bool Sequence::snk_u_ZuZucontains_Zu(Any value)
             return true;
         }
     }
-            SNK_KEEP(_dyn_v_118_8); SNK_CHECK(118);
+            SNK_CHECK(118);
     return false;
 }
 
@@ -180,7 +179,7 @@ Any Sequence::index(Any value, Any start, Any stop)
 
     Any i = py::dyn::unbound();
     Any v = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, value, start, stop, i, v, (Int) tmp_2, (Any) tmp_3,
+            SNK_ROOTS_IN(py::ctx(), this, value, start, stop, (Any) i, v, (Int) tmp_2, (Any) tmp_3,
                     (Int) tmp_5);
     // L124: if start < 0:
     //           start = max(len(self) + start, 0)
@@ -242,7 +241,6 @@ Any Sequence::index(Any value, Any start, Any stop)
         }
         i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(136);
     }
-            SNK_DROP(i, stop, v, value);
     // L137: raise ValueError
     SNK_RAISE(py::exception_with<ValueError>(), 137);
 }
@@ -314,7 +312,7 @@ bool MutableSequence::snk_u_ZuZucontains_Zu(Any value)
             return true;
         }
     }
-            SNK_KEEP(_dyn_v_156_8); SNK_CHECK(156);
+            SNK_CHECK(156);
     return false;
 }
 
@@ -350,7 +348,7 @@ Any MutableSequence::index(Any value, Any start, Any stop)
 
     Any i = py::dyn::unbound();
     Any v = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, value, start, stop, i, v, (Int) tmp_2, (Any) tmp_3,
+            SNK_ROOTS_IN(py::ctx(), this, value, start, stop, (Any) i, v, (Int) tmp_2, (Any) tmp_3,
                     (Int) tmp_5);
     // L165: if start < 0:
     //           start = max(len(self) + start, 0)
@@ -412,7 +410,6 @@ Any MutableSequence::index(Any value, Any start, Any stop)
         }
         i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(177);
     }
-            SNK_DROP(i, stop, v, value);
     // L178: raise ValueError
     SNK_RAISE(py::exception_with<ValueError>(), 178);
 }
@@ -420,10 +417,10 @@ Any MutableSequence::index(Any value, Any start, Any stop)
 // L180: def append(self, value):
 SNK_SMALL void MutableSequence::append(Any value)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, value, (Int) tmp_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, value);
 
     // L181: self.insert(len(self), value)
-    Int tmp_1 = py::dyn::len(py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(181);
+    Int tmp_1 = py::dyn::len(py::box(this));  SNK_CHECK(181);
     insert(py::box(tmp_1), value);
 }
 
@@ -447,10 +444,10 @@ void MutableSequence::reverse()
 
     Any n = py::dyn::unbound();
     Any i = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, n, i, (Int) _dyn_i_192_8_from_1, (Any) tmp_2,
+            SNK_ROOTS_IN(py::ctx(), this, (Any) n, i, (Int) _dyn_i_192_8_from_1, (Any) tmp_2,
                     (py::RangeLoop<true>) _dyn_i_192_8_range_1, (Int) _dyn_i_192_8_big_1,
-                    (Any) snk_u, (Any) tmp_5, (Any) tmp_7, (py::shadow::ErasedWide) held,
-                    (Any) snk_u_1, (Any) tmp_9);
+                    (Any) snk_u, (Any) tmp_5, (Any) unpacked193, (Any) unpacked193_2, (Any) snk_u_1,
+                    (Any) tmp_7);
     // L191: n = len(self)
     Int tmp_1 = py::dyn::len(py::box(this));  SNK_CHECK(191);
     n = py::box(tmp_1);  SNK_KEEP(n);
@@ -478,17 +475,17 @@ void MutableSequence::reverse()
             Any snk_u = py::box(this);  SNK_KEEP(snk_u);
             Any tmp_5 = py::dyn::sub(n, i);  SNK_KEEP(tmp_5); SNK_CHECK(193);
             Any tmp_6 = py::dyn::sub(tmp_5, py::box(Int(1)));  SNK_DROP(tmp_5); SNK_CHECK(193);
-            Any tmp_7 = py::dyn::getitem(snk_u, tmp_6);
-                    SNK_KEEP(tmp_7); SNK_DROP(snk_u); SNK_CHECK(193);
-            Any tmp_8 = py::dyn::getitem(py::box(this), i);  SNK_CHECK(193);
-            auto held = std::pair<Any, Any>{tmp_7, tmp_8};  SNK_KEEP(held); SNK_DROP(tmp_7);
-            auto& [unpacked193, unpacked193_2] = held;
-            py::dyn::setitem(py::box(this), i, unpacked193);  SNK_CHECK(193);
+            Any unpacked193 = py::dyn::getitem(snk_u, tmp_6);
+                    SNK_KEEP(unpacked193); SNK_DROP(snk_u); SNK_CHECK(193);
+            Any unpacked193_2 = py::dyn::getitem(py::box(this), i);
+                    SNK_KEEP(unpacked193_2); SNK_CHECK(193);
+            py::dyn::setitem(py::box(this), i, unpacked193);  SNK_DROP(unpacked193); SNK_CHECK(193);
             // L193: self[i], self[n - i - 1] = self[n - i - 1], self[i]
             Any snk_u_1 = py::box(this);  SNK_KEEP(snk_u_1);
-            Any tmp_9 = py::dyn::sub(n, i);  SNK_KEEP(tmp_9); SNK_CHECK(193);
-            Any tmp_10 = py::dyn::sub(tmp_9, py::box(Int(1)));  SNK_DROP(tmp_9); SNK_CHECK(193);
-            py::dyn::setitem(snk_u_1, tmp_10, unpacked193_2);  SNK_DROP(snk_u_1); SNK_CHECK(193);
+            Any tmp_7 = py::dyn::sub(n, i);  SNK_KEEP(tmp_7); SNK_CHECK(193);
+            Any tmp_8 = py::dyn::sub(tmp_7, py::box(Int(1)));  SNK_DROP(tmp_7); SNK_CHECK(193);
+            py::dyn::setitem(snk_u_1, tmp_8, unpacked193_2);
+                    SNK_DROP(unpacked193_2, snk_u_1); SNK_CHECK(193);
         }
     }
 }
@@ -501,7 +498,7 @@ void MutableSequence::extend(Any values)
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, values, v, (Any) _dyn_v_198_8, (py::dyn::Loop) loop_1);
     if (py::same_object(values, this)) {
-        values = py::dyn::run(py::dyn::Op(49), "list", {values});  SNK_KEEP(values); SNK_CHECK(197);
+        values = py::dyn::run(py::dyn::Op(49), "list", {values});  SNK_CHECK(197);
     }
     Any _dyn_v_198_8;  SNK_KEEP(_dyn_v_198_8);
     // L198: for v in values:
@@ -512,7 +509,7 @@ void MutableSequence::extend(Any values)
         v = _dyn_v_198_8;  SNK_KEEP(v);
         append(v);  SNK_CHECK(199);
     }
-            SNK_KEEP(_dyn_v_198_8); SNK_CHECK(198);
+            SNK_CHECK(198);
 }
 
 // L201: def pop(self, index=-1):
@@ -520,7 +517,7 @@ SNK_SMALL Any MutableSequence::pop(Any index)
 {
     SNK_LIB_FRAME(Any);
 
-    Any v = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, index, v);
+    Any v = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, index, (Any) v);
     v = py::dyn::getitem(py::box(this), index);  SNK_KEEP(v); SNK_CHECK(202);
     py::dyn::delitem(py::box(this), index);  SNK_CHECK(203);
     return v;
@@ -529,10 +526,10 @@ SNK_SMALL Any MutableSequence::pop(Any index)
 // L206: def remove(self, value):
 SNK_SMALL void MutableSequence::remove(Any value)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, value, (Any) snk_u);
+    SNK_LIB_FRAME(void);
 
     // L207: del self[self.index(value)]
-    Any snk_u = py::box(this);  SNK_KEEP(snk_u);
+    Any snk_u = py::box(this);  SNK_ROOTS_IN(py::ctx(), this, value, snk_u);
     Any index_1 = index(value, py::box(Int(0)), Any());  SNK_DROP(value); SNK_CHECK(207);
     py::dyn::delitem(snk_u, index_1);  SNK_CHECK(207);
 }
@@ -552,18 +549,18 @@ Any Mapping::get(Any key, Any default_)
     SNK_LIB_FRAME(Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, key, default_, result);
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), default_, result);
     SNK_TRY {
         // L223: return self[key]
         Any tmp_1 = py::box(this);  SNK_CHECK(223);
         Any tmp_2 = py::dyn::getitem(tmp_1, key);  SNK_CHECK(223);
-        result = tmp_2;  SNK_KEEP(result);
+        result = tmp_2;
         returning = true;
     } SNK_EXCEPT(KeyError) {
         returning = false;
-        result = default_;  SNK_KEEP(result);
+        result = default_;
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(default_, key); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(default_); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -575,7 +572,7 @@ bool Mapping::snk_u_ZuZucontains_Zu(Any key)
     SNK_LIB_FRAME(bool);
 
     bool result = false;
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, key);
+    bool returning = false;
     SNK_TRY {
         // L229: self[key]
         Any tmp_1 = py::box(this);  SNK_CHECK(229);
@@ -586,7 +583,7 @@ bool Mapping::snk_u_ZuZucontains_Zu(Any key)
     } SNK_ELSE {
         result = true;
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(key); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;
     py::unreachable();
@@ -601,9 +598,8 @@ Any Mapping::keys()
     // L236: return dict([(k, None) for k in self]).keys()
     list<Any> comp = list<Any>::to_fill();
     Any k;
-            SNK_ROOTS_IN(py::ctx(), this, comp, k, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (Any) tmp_2);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(236);
+    Any tmp_1 = py::box(this);  SNK_CHECK(236);
+            SNK_ROOTS_IN(py::ctx(), this, comp, k, tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(236);
     while (loop_1.next(k)) {  SNK_KEEP(k);
         comp.append(py::box(std::pair<Any, Any>{k, Any()}));  SNK_CHECK(236);
@@ -626,13 +622,14 @@ Any Mapping::items()
     static constinit const py::dyn::Site site_items_1{"items"};
     // L239: return dict([(k, self[k]) for k in self]).items()
     list<Any> comp = list<Any>::to_fill();
-    Any k;  SNK_ROOTS(this, comp, k, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(239);
+    Any k;
+    Any tmp_1 = py::box(this);  SNK_CHECK(239); SNK_GC_WITH(this, comp, k, tmp_1);
+            SNK_ROOTS(this, comp, k, tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_4);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(239);
     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(239);
         Any tmp_2 = py::box(this);  SNK_CHECK(239);
-        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_KEEP(tmp_3); SNK_CHECK(239);
-        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_DROP(tmp_3); SNK_CHECK(239);
+        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_CHECK(239);
+        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_CHECK(239);
     }
             SNK_KEEP(k); SNK_CHECK_GC(239);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
@@ -653,14 +650,13 @@ Any Mapping::values()
     // L242: return dict([(k, self[k]) for k in self]).values()
     list<Any> comp = list<Any>::to_fill();
     Any k;
-            SNK_ROOTS_IN(py::ctx(), this, comp, k, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_3,
-                    (Any) tmp_4);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(242);
+    Any tmp_1 = py::box(this);  SNK_CHECK(242);
+            SNK_ROOTS_IN(py::ctx(), this, comp, k, tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_4);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(242);
     while (loop_1.next(k)) {  SNK_KEEP(k);
         Any tmp_2 = py::box(this);  SNK_CHECK(242);
-        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_KEEP(tmp_3); SNK_CHECK(242);
-        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_DROP(tmp_3); SNK_CHECK(242);
+        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_CHECK(242);
+        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_CHECK(242);
     }
             SNK_KEEP(k); SNK_CHECK(242);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
@@ -680,7 +676,7 @@ bool Mapping::eq_(Any other)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(this, other, (Any) items_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS(this, other, (Any) items_1, (Any) tmp_3, (Any) tmp_4);
     // L245: if not isinstance(other, Mapping):
     //           return NotImplemented
     bool tmp_1 =
@@ -701,7 +697,7 @@ bool Mapping::eq_(Any other)
             ? py::dyn::as_a<MutableMapping>(other)->items()
             : py::dyn::callmethod(site_items_1, other, {});  SNK_KEEP(tmp_4); SNK_CHECK(247);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_4});
-            SNK_KEEP(tmp_5); SNK_DROP(items_1, other, tmp_4); SNK_CHECK_GC(247);
+            SNK_DROP(items_1, other, tmp_4); SNK_CHECK(247); SNK_GC_WITH(tmp_5);
     bool tmp_6 = py::dyn::eq(tmp_3, tmp_5);  SNK_CHECK(247);
     return tmp_6;
 }
@@ -754,7 +750,7 @@ bool Set::snk_u_ZuZule_Zu(Any other)
             return false;
         }
     }
-            SNK_KEEP(_dyn_elem_349_8); SNK_CHECK(349);
+            SNK_CHECK(349);
     return true;
 }
 
@@ -855,7 +851,7 @@ bool Set::snk_u_ZuZuge_Zu(Any other)
             return false;
         }
     }
-            SNK_KEEP(_dyn_elem_369_8); SNK_CHECK(369);
+            SNK_CHECK(369);
     return true;
 }
 
@@ -864,7 +860,7 @@ bool Set::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_3, (Int) tmp_4, (Any) tmp_6);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Int) tmp_4);
     // L375: if not isinstance(other, Set):
     //           return NotImplemented
     bool tmp_1 =
@@ -877,12 +873,12 @@ bool Set::eq_(Any other)
         return tmp_2;
     }
     // L377: return len(self) == len(other) and self <= other
-    Any tmp_3 = py::box(this);  SNK_KEEP(tmp_3); SNK_CHECK_GC(377);
-    Int tmp_4 = py::dyn::len(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(377);
+    Any tmp_3 = py::box(this);  SNK_CHECK(377); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::dyn::len(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(377);
     Int tmp_5 = py::dyn::len(other);  SNK_CHECK(377);
     bool and_1 = tmp_4 == tmp_5;
     if (and_1) {
-        Any tmp_6 = py::box(this);  SNK_KEEP(tmp_6); SNK_CHECK_GC(377);
+        Any tmp_6 = py::box(this);  SNK_CHECK(377); SNK_GC_WITH(tmp_6);
         bool tmp_7 = py::dyn::le(tmp_6, other);  SNK_CHECK(377);
         and_1 = tmp_7;
     }
@@ -895,19 +891,18 @@ Any Set::isdisjoint(Any other)
     SNK_LIB_FRAME(Any);
 
     Any value = py::dyn::unbound();
-    Any _dyn_value_380_8;
-            SNK_ROOTS_IN(py::ctx(), this, value, _dyn_value_380_8, (py::dyn::Loop) loop_1);
+    Any _dyn_value_380_8;  SNK_ROOTS_IN(py::ctx(), this, _dyn_value_380_8, (py::dyn::Loop) loop_1);
     // L380: for value in other:
     //           if value in self:
     //               return False
     py::dyn::Loop loop_1 = py::dyn::loop(other);  SNK_KEEP(loop_1); SNK_CHECK(380);
     while (loop_1.next(_dyn_value_380_8)) {  SNK_KEEP(_dyn_value_380_8);
-        value = _dyn_value_380_8;  SNK_KEEP(value);
+        value = _dyn_value_380_8;
         if (snk_u_ZuZucontains_Zu(value)) {
             return py::box(false);
         }
     }
-            SNK_DROP(_dyn_value_380_8, loop_1, value); SNK_CHECK(380);
+            SNK_CHECK(380);
     return py::box(true);
 }
 
@@ -929,19 +924,18 @@ Any MutableSet::isdisjoint(Any other)
     SNK_LIB_FRAME(Any);
 
     Any value = py::dyn::unbound();
-    Any _dyn_value_399_8;
-            SNK_ROOTS_IN(py::ctx(), this, value, _dyn_value_399_8, (py::dyn::Loop) loop_1);
+    Any _dyn_value_399_8;  SNK_ROOTS_IN(py::ctx(), this, _dyn_value_399_8, (py::dyn::Loop) loop_1);
     // L399: for value in other:
     //           if value in self:
     //               return False
     py::dyn::Loop loop_1 = py::dyn::loop(other);  SNK_KEEP(loop_1); SNK_CHECK(399);
     while (loop_1.next(_dyn_value_399_8)) {  SNK_KEEP(_dyn_value_399_8);
-        value = _dyn_value_399_8;  SNK_KEEP(value);
+        value = _dyn_value_399_8;
         if (snk_u_ZuZucontains_Zu(value)) {
             return py::box(false);
         }
     }
-            SNK_DROP(_dyn_value_399_8, loop_1, value); SNK_CHECK(399);
+            SNK_CHECK(399);
     return py::box(true);
 }
 
@@ -963,12 +957,12 @@ Any MutableSet::pop()
     SNK_LIB_FRAME(Any);
 
     Any it = py::dyn::unbound();
-    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, it, value);
+    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, (Any) it, value);
     it = py::dyn::iterator_of(py::box(this));  SNK_KEEP(it); SNK_CHECK(410);
     SNK_TRY {
         // L412: value = next(it)
         Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(412);
-        value = tmp_1;  SNK_KEEP(value);
+        value = tmp_1;
     } SNK_EXCEPT(StopIteration) {
         // L414: raise KeyError from None
         SNK_RAISE(py::with_cause(py::exception_with<KeyError>(), nullptr), 414);
@@ -996,18 +990,18 @@ Any MutableMapping::get(Any key, Any default_)
     SNK_LIB_FRAME(Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, key, default_, result);
+    bool returning = false;  SNK_ROOTS_IN(py::ctx(), default_, result);
     SNK_TRY {
         // L261: return self[key]
         Any tmp_1 = py::box(this);  SNK_CHECK(261);
         Any tmp_2 = py::dyn::getitem(tmp_1, key);  SNK_CHECK(261);
-        result = tmp_2;  SNK_KEEP(result);
+        result = tmp_2;
         returning = true;
     } SNK_EXCEPT(KeyError) {
         returning = false;
-        result = default_;  SNK_KEEP(result);
+        result = default_;
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(default_, key); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(default_); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -1019,7 +1013,7 @@ bool MutableMapping::snk_u_ZuZucontains_Zu(Any key)
     SNK_LIB_FRAME(bool);
 
     bool result = false;
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, key);
+    bool returning = false;
     SNK_TRY {
         // L267: self[key]
         Any tmp_1 = py::box(this);  SNK_CHECK(267);
@@ -1030,7 +1024,7 @@ bool MutableMapping::snk_u_ZuZucontains_Zu(Any key)
     } SNK_ELSE {
         result = true;
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(key); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;
     py::unreachable();
@@ -1045,9 +1039,8 @@ Any MutableMapping::keys()
     // L274: return dict([(k, None) for k in self]).keys()
     list<Any> comp = list<Any>::to_fill();
     Any k;
-            SNK_ROOTS_IN(py::ctx(), this, comp, k, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (Any) tmp_2);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(274);
+    Any tmp_1 = py::box(this);  SNK_CHECK(274);
+            SNK_ROOTS_IN(py::ctx(), this, comp, k, tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(274);
     while (loop_1.next(k)) {  SNK_KEEP(k);
         comp.append(py::box(std::pair<Any, Any>{k, Any()}));  SNK_CHECK(274);
@@ -1070,13 +1063,14 @@ Any MutableMapping::items()
     static constinit const py::dyn::Site site_items_1{"items"};
     // L277: return dict([(k, self[k]) for k in self]).items()
     list<Any> comp = list<Any>::to_fill();
-    Any k;  SNK_ROOTS(this, comp, k, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(277);
+    Any k;
+    Any tmp_1 = py::box(this);  SNK_CHECK(277); SNK_GC_WITH(this, comp, k, tmp_1);
+            SNK_ROOTS(this, comp, k, tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_4);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(277);
     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(277);
         Any tmp_2 = py::box(this);  SNK_CHECK(277);
-        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_KEEP(tmp_3); SNK_CHECK(277);
-        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_DROP(tmp_3); SNK_CHECK(277);
+        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_CHECK(277);
+        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_CHECK(277);
     }
             SNK_KEEP(k); SNK_CHECK_GC(277);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
@@ -1097,14 +1091,13 @@ Any MutableMapping::values()
     // L280: return dict([(k, self[k]) for k in self]).values()
     list<Any> comp = list<Any>::to_fill();
     Any k;
-            SNK_ROOTS_IN(py::ctx(), this, comp, k, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_3,
-                    (Any) tmp_4);
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(280);
+    Any tmp_1 = py::box(this);  SNK_CHECK(280);
+            SNK_ROOTS_IN(py::ctx(), this, comp, k, tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_4);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(280);
     while (loop_1.next(k)) {  SNK_KEEP(k);
         Any tmp_2 = py::box(this);  SNK_CHECK(280);
-        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_KEEP(tmp_3); SNK_CHECK(280);
-        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_DROP(tmp_3); SNK_CHECK(280);
+        Any tmp_3 = py::dyn::getitem(tmp_2, k);  SNK_CHECK(280);
+        comp.append(py::box(std::pair<Any, Any>{k, tmp_3}));  SNK_CHECK(280);
     }
             SNK_KEEP(k); SNK_CHECK(280);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
@@ -1124,7 +1117,7 @@ bool MutableMapping::eq_(Any other)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(this, other, (Any) items_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS(this, other, (Any) items_1, (Any) tmp_3, (Any) tmp_4);
     // L283: if not isinstance(other, Mapping):
     //           return NotImplemented
     bool tmp_1 =
@@ -1145,7 +1138,7 @@ bool MutableMapping::eq_(Any other)
             ? py::dyn::as_a<MutableMapping>(other)->items()
             : py::dyn::callmethod(site_items_1, other, {});  SNK_KEEP(tmp_4); SNK_CHECK(285);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_4});
-            SNK_KEEP(tmp_5); SNK_DROP(items_1, other, tmp_4); SNK_CHECK_GC(285);
+            SNK_DROP(items_1, other, tmp_4); SNK_CHECK(285); SNK_GC_WITH(tmp_5);
     bool tmp_6 = py::dyn::eq(tmp_3, tmp_5);  SNK_CHECK(285);
     return tmp_6;
 }
@@ -1157,10 +1150,9 @@ Any MutableMapping::pop(Any key, tuple_of<Any> _dyn_default)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS_IN(py::ctx(), this, key, result, (Any) default_, (Any) value);
 
-    Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
-    Any value = py::dyn::unbound();  SNK_KEEP(value);
+    Any default_ = py::box(_dyn_default);
+    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, key, result, default_, value);
     SNK_TRY {
         // L289: value = self[key]
         Any tmp_1 = py::box(this);  SNK_CHECK(289);
@@ -1173,7 +1165,7 @@ Any MutableMapping::pop(Any key, tuple_of<Any> _dyn_default)
         if (tmp_3) {
             // L292: return default[0]
             Any tmp_4 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_CHECK(292);
-            result = tmp_4;  SNK_KEEP(result);
+            result = tmp_4;
             returning = true;
             return;
         }
@@ -1183,7 +1175,7 @@ Any MutableMapping::pop(Any key, tuple_of<Any> _dyn_default)
         // L295: del self[key]
         Any tmp_5 = py::box(this);  SNK_CHECK(295);
         py::dyn::delitem(tmp_5, key);  SNK_CHECK(295);
-        result = value;  SNK_KEEP(result);
+        result = value;
         returning = true;
     } SNK_END_GUARD  SNK_DROP(default_, key, value); SNK_PASS();
     if (returning)
@@ -1240,19 +1232,18 @@ void MutableMapping::update(Any other, dict<str, Any> _dyn_kwds)
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_keys_2{"keys"};
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS_IN(py::ctx(), this, other, _dyn_kwds, (Any) kwds, (Any) key, (Any) value,
-                    (Any) _dyn_key_316_12, (py::dyn::Loop) loop_1, (Any) tmp_3,
-                    (Any) _dyn_key_319_12, (py::dyn::Loop) loop_2, (Any) tmp_8, (Any) item322_16,
-                    (py::dyn::Loop) loop_3, (py::shadow::ErasedWide) held, (Any) item324_12,
-                    (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held_2);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);
 
-    Any key = py::dyn::unbound();  SNK_KEEP(key);
+    Any key = py::dyn::unbound();
 
-    Any value = py::dyn::unbound();  SNK_KEEP(value);
-
+    Any value = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, other, _dyn_kwds, kwds, key, value, (Any) _dyn_key_316_12,
+                    (py::dyn::Loop) loop_1, (Any) _dyn_key_319_12, (py::dyn::Loop) loop_2,
+                    (Any) item322_16, (py::dyn::Loop) loop_3, (Any) item324_12,
+                    (py::dyn::Loop) loop_4);
     // L314: ()
+
     bool tmp_1 = py::dyn::is_omitted(other);  SNK_CHECK(314);
     if (tmp_1) {
         // L314: ()
@@ -1281,9 +1272,9 @@ void MutableMapping::update(Any other, dict<str, Any> _dyn_kwds)
         while (loop_1.next(_dyn_key_316_12)) {  SNK_KEEP(_dyn_key_316_12);
             key = _dyn_key_316_12;  SNK_KEEP(key);
             // L317: self[key] = other[key]
-            Any tmp_3 = py::dyn::getitem(other, key);  SNK_KEEP(tmp_3); SNK_CHECK(317);
+            Any tmp_3 = py::dyn::getitem(other, key);  SNK_CHECK(317);
             Any tmp_4 = py::box(this);  SNK_CHECK(317);
-            py::dyn::setitem(tmp_4, key, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(317);
+            py::dyn::setitem(tmp_4, key, tmp_3);  SNK_CHECK(317);
         }
                 SNK_DROP(_dyn_key_316_12, loop_1); SNK_CHECK(316);
     } else {
@@ -1308,9 +1299,9 @@ void MutableMapping::update(Any other, dict<str, Any> _dyn_kwds)
             while (loop_2.next(_dyn_key_319_12)) {  SNK_KEEP(_dyn_key_319_12);
                 key = _dyn_key_319_12;  SNK_KEEP(key);
                 // L320: self[key] = other[key]
-                Any tmp_8 = py::dyn::getitem(other, key);  SNK_KEEP(tmp_8); SNK_CHECK(320);
+                Any tmp_8 = py::dyn::getitem(other, key);  SNK_CHECK(320);
                 Any tmp_9 = py::box(this);  SNK_CHECK(320);
-                py::dyn::setitem(tmp_9, key, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(320);
+                py::dyn::setitem(tmp_9, key, tmp_8);  SNK_CHECK(320);
             }
                     SNK_DROP(_dyn_key_319_12, loop_2); SNK_CHECK(319);
         } else {
@@ -1319,7 +1310,7 @@ void MutableMapping::update(Any other, dict<str, Any> _dyn_kwds)
             //           self[key] = value
             py::dyn::Loop loop_3 = py::dyn::loop_apart(other);  SNK_KEEP(loop_3); SNK_CHECK(322);
             while (loop_3.next(item322_16)) {  SNK_KEEP(item322_16);
-                auto held = py::dyn::as_pair(py::dyn::unpacked(item322_16, 2));  SNK_KEEP(held);
+                auto held = py::dyn::as_pair(py::dyn::unpacked(item322_16, 2));
                 auto& [_dyn_key_322_12, _dyn_value_322_12] = held;  SNK_CHECK(322);
                 key = _dyn_key_322_12;  SNK_KEEP(key);
                 value = _dyn_value_322_12;  SNK_KEEP(value);
@@ -1340,7 +1331,7 @@ void MutableMapping::update(Any other, dict<str, Any> _dyn_kwds)
             : py::dyn::callmethod(site_items_1, kwds, {});  SNK_DROP(kwds); SNK_CHECK(324);
     py::dyn::Loop loop_4 = py::dyn::loop_apart(tmp_11);  SNK_KEEP(loop_4); SNK_CHECK(324);
     while (loop_4.next(item324_12)) {  SNK_KEEP(item324_12);
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item324_12, 2));  SNK_KEEP(held_2);
+        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item324_12, 2));
         auto& [_dyn_key_324_8, _dyn_value_324_8] = held_2;  SNK_CHECK(324);
         key = _dyn_key_324_8;  SNK_KEEP(key);
         value = _dyn_value_324_8;  SNK_KEEP(value);
@@ -1348,7 +1339,7 @@ void MutableMapping::update(Any other, dict<str, Any> _dyn_kwds)
         Any tmp_12 = py::box(this);  SNK_CHECK(325);
         py::dyn::setitem(tmp_12, key, value);  SNK_CHECK(325);
     }
-            SNK_KEEP(item324_12); SNK_CHECK(324);
+            SNK_CHECK(324);
 }
 
 // L327: def setdefault(self, key, default=None):

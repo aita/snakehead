@@ -63,15 +63,12 @@ void main()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "bye"},
             std::variant<Int, str, std::monostate>{std::in_place_index<2>}};
     std::variant<Int, str, std::monostate> code;
-            SNK_ROOTS(codes, code, (std::variant<Int, str, std::monostate>) code_item_1,
-                    (std::variant<Int, str, std::monostate>) tmp_1, (Int) snk_u, (str) tmp_2,
-                    (std::variant<Int, str, std::monostate>) tmp_3,
+            SNK_ROOTS(codes, code, (std::variant<Int, str, std::monostate>) tmp_1, (Int) snk_u,
+                    (str) tmp_2, (std::variant<Int, str, std::monostate>) tmp_3,
                     (std::variant<Int, str, std::monostate>) tmp_4, (str) snk_u_1,
                     (std::variant<Int, str, std::monostate>) tmp_5, (str) tmp_6,
-                    (std::variant<Int, str, std::monostate>) tmp_7,
-                    (std::variant<Int, str, std::monostate>) tmp_8);
-    for (std::variant<Int, str, std::monostate> code_item_1 : codes) {
-                SNK_KEEP(code_item_1); SNK_GC();
+                    (std::variant<Int, str, std::monostate>) tmp_7);
+    for (std::variant<Int, str, std::monostate> code_item_1 : codes) {  SNK_GC_WITH(code_item_1);
         code = code_item_1;  SNK_KEEP(code); SNK_POLL(27);
         SNK_TRY {
             system_exit::leave(code);  SNK_CHECK(29);
@@ -143,8 +140,8 @@ void main()
     } SNK_EXCEPT(SystemExit, e) {
         // L59: code = e.code
         std::variant<Int, str, std::monostate> tmp_8 = py::exception_code(e);
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(59);
-        code = tmp_8;  SNK_KEEP(code); SNK_DROP(tmp_8);
+                SNK_CHECK(59); SNK_GC_WITH(tmp_8);
+        code = tmp_8;  SNK_KEEP(code);
         if (code.index() == 1) {
             py::print((*std::get_if<1>(&code)).upper());  SNK_CHECK_GC(61);
         }
@@ -166,7 +163,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    system_exit::main();  SNK_CHECK_GC(72);
+    system_exit::main();  SNK_CHECK(72);
     py::print("not reached");  SNK_GC();
 }
 

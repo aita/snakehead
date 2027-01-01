@@ -34,34 +34,32 @@ void main()
     SNK_DEF("main", 9, void);
 
     list<P*> comp = list<P*>::to_fill();
-            SNK_ROOTS(comp, (list<P*>) ps, (dict<P*, Int>) comp_2, (P*) p_2, (dict<P*, Int>) d,
-                    (list<P*>) comp_3, (P*) p_3, (dict<P*, Int>) comp_4, (P*) p_4, (Int) item_1,
-                    (list<P*>) comp_5, (P*) p, (Int) snk_u, (P*) p_5, (Int) item_2,
-                    (list<Int>) comp_7, (py::shadow::ErasedWide) held, (P*) p_6, (list<Int>) few,
-                    (list<list<Int>>) comp_8, (list<list<Int>>) junk, (list<Int>) comp_9,
-                    (py::shadow::ErasedWide) held_2, (P*) p_7, (set<Int>) comp_10, (P*) p_8);
-    for (std::int64_t i = 0; i < 60000; ) {  SNK_GC_POLL(10);
+    for (std::int64_t i = 0; i < 60000; ) {  SNK_GC_WITH(comp); SNK_POLL(10);
         const std::int64_t i_end_1 = py::range_block_end(i, 60000, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             comp.append(py::init(py::make<P>(), i));
         }
     }
-    list<P*> ps = comp;  SNK_KEEP(ps); SNK_DROP(comp);
-    dict<P*, Int> comp_2;  SNK_KEEP(comp_2);
-    for (P* p_2 : ps) {  SNK_KEEP(p_2); SNK_GC_POLL(11);
+    list<P*> ps = comp;
+    dict<P*, Int> comp_2;
+    for (P* p_2 : ps) {  SNK_GC_WITH(comp, ps, comp_2, p_2); SNK_POLL(11);
         comp_2.set(p_2, p_2->n);
     }
-    dict<P*, Int> d = comp_2;  SNK_KEEP(d); SNK_DROP(comp_2);
+    dict<P*, Int> d = comp_2;
+            SNK_ROOTS(ps, d, (dict<P*, Int>) comp_4, (P*) p_4, (Int) item_1, (P*) p, (Int) snk_u,
+                    (P*) p_5, (Int) item_2, (list<Int>) comp_7, (py::shadow::ErasedWide) held,
+                    (P*) p_6, (list<Int>) few, (list<list<Int>>) junk, (list<Int>) comp_9,
+                    (py::shadow::ErasedWide) held_2, (P*) p_7, (set<Int>) comp_10, (P*) p_8);
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(12);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
-            list<P*> comp_3 = list<P*>::to_fill();  SNK_KEEP(comp_3);
-            for (P* p_3 : ps) {  SNK_KEEP(p_3); SNK_POLL(13);
-                if (py::mod64(p_3->n, 3) != r) {  SNK_GC();
+            list<P*> comp_3 = list<P*>::to_fill();
+            for (P* p_3 : ps) {  SNK_POLL(13);
+                if (py::mod64(p_3->n, 3) != r) {  SNK_GC_WITH(comp_3, p_3);
                     comp_3.append(p_3);
                 }
             }
-            ps = comp_3;  SNK_KEEP(ps); SNK_DROP(comp_3);
+            ps = comp_3;  SNK_KEEP(ps);
             dict<P*, Int> comp_4;  SNK_KEEP(comp_4);
             for (P* p_4 : ps) {  SNK_KEEP(p_4); SNK_GC_POLL(14);
                 // L14: {p: d[p] for p in ps}
@@ -71,14 +69,14 @@ void main()
             }
             d = comp_4;  SNK_KEEP(d); SNK_DROP(comp_4);
             // L15: ps += [P(-1 - i) for i in range(8000)]
-            list<P*> comp_5 = list<P*>::to_fill();  SNK_KEEP(comp_5);
-            for (std::int64_t i_2 = 0; i_2 < 8000; ) {  SNK_GC_POLL(15);
+            list<P*> comp_5 = list<P*>::to_fill();
+            for (std::int64_t i_2 = 0; i_2 < 8000; ) {  SNK_GC_WITH(comp_5); SNK_POLL(15);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 8000, 1);
-                for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+                for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_5);
                     comp_5.append(py::init(py::make<P>(), -1 - i_2));
                 }
             }
-            ps += comp_5;  SNK_KEEP(ps); SNK_DROP(comp_5);
+            ps += comp_5;  SNK_KEEP(ps);
             for (P* p : ps) {  SNK_KEEP(p); SNK_GC_POLL(16);
                 if (!d.contains(p)) {
                     d.set(p, p->n);
@@ -107,14 +105,14 @@ void main()
         }
     }
     list<Int> few = comp_7;  SNK_KEEP(few); SNK_DROP(comp_7);
-    list<list<Int>> comp_8 = list<list<Int>>::to_fill();  SNK_KEEP(comp_8);
-    for (std::int64_t i_3 = 0; i_3 < 60000; ) {  SNK_GC_POLL(21);
+    list<list<Int>> comp_8 = list<list<Int>>::to_fill();
+    for (std::int64_t i_3 = 0; i_3 < 60000; ) {  SNK_GC_WITH(comp_8); SNK_POLL(21);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 60000, 1);
-        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
+        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_8);
             comp_8.append(list<Int>{i_3});
         }
     }
-    list<list<Int>> junk = comp_8;  SNK_KEEP(junk); SNK_DROP(comp_8);
+    list<list<Int>> junk = comp_8;  SNK_KEEP(junk);
     // L22: print(
     //          few == [id(p) for p in ps[:20]],
     //          len(set(id(p) for p in ps)) == len(ps),
@@ -142,7 +140,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    identity_numbers::main();  SNK_CHECK_GC(29);
+    identity_numbers::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (identity_numbers.py's top): it runs once, at the first import of the

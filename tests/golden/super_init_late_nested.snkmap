@@ -66,16 +66,16 @@ f 154 161 66 show
 l 177 179
 180 76 print(k, e)
 l 180 181
-184 77 t = Tried()
-185 78 t.show()
-186 79 try:
-187 80 Named()
-l 187 188
-190 82 print(e)
-l 189 192
-193 83 try:
-194 84 Tested()
-l 194 195
-197 86 print(e)
-l 196 199
-f 165 200 70 main
+185 77 t = Tried()
+186 78 t.show()
+187 79 try:
+189 80 Named()
+l 188 190
+192 82 print(e)
+l 191 194
+195 83 try:
+197 84 Tested()
+l 196 198
+200 86 print(e)
+l 199 202
+f 165 203 70 main

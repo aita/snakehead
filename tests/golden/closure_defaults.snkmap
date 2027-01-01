@@ -48,8 +48,8 @@ f 94 103 31 default_read_in_closure
 127 47 return x + y
 f 112 128 41 keywords_in_order_written
 131 50 def main() -> None:
-137 51 print(computed_defaults([1, 2, 3]))
-141 52 print(defaults_per_def())
-144 53 print(default_read_in_closure(7)())
-150 54 print(keywords_in_order_written())
-f 132 152 50 main
+136 51 print(computed_defaults([1, 2, 3]))
+140 52 print(defaults_per_def())
+143 53 print(default_read_in_closure(7)())
+149 54 print(keywords_in_order_written())
+f 132 151 50 main

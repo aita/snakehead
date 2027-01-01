@@ -86,10 +86,10 @@ template <class U> inline Int snk_h_countdown_mono(Int x, U tag)
     if (x <= 0) {
         return 0;
     }
-            SNK_ROOTS(x, (Int) countdown_1);
+            SNK_ROOTS(x);
     // L24: return 1 + countdown(x - 1, tag)
     Int countdown_1 = generic_partial_constrained::countdown<Int, U>(x - 1, tag);
-            SNK_KEEP(countdown_1); SNK_DROP(x); SNK_CHECK_GC(24);
+            SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(countdown_1);
     return 1 + countdown_1;
 }
 

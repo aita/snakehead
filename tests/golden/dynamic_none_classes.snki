@@ -30,4 +30,4 @@ def cb(f: Callable[[int | None], int] | None) -> int: may raise BaseException, R
 def one(i: int | None) -> int: noalloc; escapes i
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 6d1896203209be75c407a8868b3d9ad0
+cpp-interface 76b7af5f396bce5790e707ea260c3ea8

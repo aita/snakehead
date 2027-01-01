@@ -5,4 +5,4 @@ def first(n: int) -> Any: may raise TypeError, AttributeError, ValueError, Index
 def $called_sqrt_of_math(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
-cpp-interface 4f803ab2f977f4d15af5c18f2ffaf66e
+cpp-interface bcc2c7be9f1d946ae26976de5261ac4b

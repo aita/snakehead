@@ -35,6 +35,11 @@ struct Vec : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double x, double y);
+    inline void init_fresh_(double x, double y)
+    {
+        this->x = x;
+        this->y = y;
+    }
 
     // L14: def length2(self) -> float:
     SNK_SMALL double length2();

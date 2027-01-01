@@ -1,6 +1,6 @@
 # The Snakehead compiler (OCaml)
 
-The compiler of the specification (`SPEC.md`): Python, with or without type hints, to a header and a source per Python module (or, with `--cxx-modules`, one
+The compiler of the specification (`SPEC.md`): Python, with or without type hints, to a header and a source per Python module (or, with `cxx-modules = true`, one
 C++20 module per module), against the runtime in `runtime/`. Experimental, like the rest of
 Snakehead.
 
@@ -85,7 +85,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Exceptions | built in part | [docs/design/exceptions.md](docs/design/exceptions.md) |
 | Integers | built in part | [docs/design/integers.md](docs/design/integers.md) |
 | Integers: where the work stands | built | [docs/design/integers-status.md](docs/design/integers-status.md) |
-| The size of `int` as an option: `--int big`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
+| The size of `int` as an option: `int = "big"`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
 | Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
 | Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
@@ -152,6 +152,8 @@ experiment (made to measure, not a part of a release); dropped.
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
+| The speed of the checker translated from the OCaml: where the time goes, and what is next (in Japanese) | in progress | [docs/design/checker-speed.md](docs/design/checker-speed.md) |
+| Self-hosting: the distributed compiler, translated from its OCaml | being built | [docs/design/self-hosting-front.md](docs/design/self-hosting-front.md) |
 | Self-hosting: the files a part of the checker is tested with | built | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | Checking types on the HIR in place of the syntax tree | the checker of bodies reads it, for 0.5 | [docs/design/hir-check.md](docs/design/hir-check.md) |
 | One grammar for two parsers: polypact | built | [docs/design/parser-generator.md](docs/design/parser-generator.md) |

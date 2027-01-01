@@ -49,13 +49,13 @@ SNK_SMALL Any Vec::_make(Any iterable)
     SNK_DEF("_make", 9, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
-    // L9: NamedTuple
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
+    // L9: NamedTuple
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(9);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(9);
+            SNK_DROP(iterable, made); SNK_CHECK(9); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(9);
     return tmp_3;
 }
@@ -100,8 +100,8 @@ void dicts(double n)
     Int snk_u = py::len(d);  SNK_KEEP(snk_u);
     Int item_2{};
     SNK_REQUIRE(d.item(n, item_2), 38);  SNK_KEEP(item_2);
-    Optional<Int> snk_u_1 = d.get_or_none(n);  SNK_KEEP(snk_u_1); SNK_GC();
-    bool snk_u_2 = d.contains(n);  SNK_GC();
+    Optional<Int> snk_u_1 = d.get_or_none(n);  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = d.contains(n);
     Int snk_u_3 = d.setdefault(n, 9);  SNK_KEEP(snk_u_3); SNK_GC();
     py::print(d, snk_u, item_2, nan_containers_dynamic::union_text_(snk_u_1), snk_u_2, snk_u_3);
             SNK_DROP(snk_u_1); SNK_CHECK_GC(38);
@@ -162,23 +162,23 @@ void lists(Any n)
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_remove_1{"remove"};
-            SNK_ROOTS(n, (py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1,
-                    (py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Any) v,
-                    (list<double>) xs, (Any) tmp_3, (Any) tmp_4, (Any) held68_2, (Any) tmp_5,
-                    (Any) held68_3, (Any) tmp_6, (Any) tmp_7, (list<std::pair<double, Int>>) ts,
-                    (Any) snk_u, (Any) tmp_9, (Int) tmp_12, (Int) snk_u_1, (Any) snk_u_2,
-                    (Any) tmp_14, (Any) tmp_16, (Vec*) vec_1, (Any) held75_3, (Any) held75_4,
-                    (Any) tmp_23, (Optional<double>) tmp_24, (list<Optional<double>>) os,
-                    (Any) tmp_25, (std::variant<double, str>) tmp_26,
-                    (list<std::variant<double, str>>) us, (Any) tmp_27, (Any) tmp_29, (Any) tmp_31,
-                    (Any) tmp_33, (Any) held79_4, (Box*) box_1);
-    py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
-    py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
+    py::stack<Vec> vec_obj;
+    py::stack<Vec> vec_obj_1;
     static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_count_2{"count"};
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    Any v = py::dyn::unbound();  SNK_KEEP(v);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    Any v = py::dyn::unbound();
+            SNK_ROOTS(n, (py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1,
+                    (py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, v, (list<double>) xs,
+                    (Any) tmp_3, (Any) tmp_4, (Any) held68_2, (Any) tmp_5, (Any) held68_3,
+                    (Any) tmp_6, (Any) tmp_7, (list<std::pair<double, Int>>) ts, (Any) snk_u,
+                    (Any) tmp_9, (Int) tmp_12, (Int) snk_u_1, (Any) snk_u_2, (Any) tmp_14,
+                    (Any) tmp_16, (Vec*) vec_1, (Any) held75_3, (Any) held75_4, (Any) tmp_23,
+                    (Optional<double>) tmp_24, (list<Optional<double>>) os, (Any) tmp_25,
+                    (std::variant<double, str>) tmp_26, (list<std::variant<double, str>>) us,
+                    (Any) tmp_27, (Any) tmp_29, (Any) tmp_31, (Any) tmp_33, (Any) held79_4,
+                    (Box*) box_1);
     // L67: xs = [1.0, n, 2.0, n]
     double tmp_1 = py::unbox_float(n, nullptr);  SNK_CHECK_GC(67);
     double tmp_2 = py::unbox_float(n, nullptr);  SNK_CHECK_GC(67);
@@ -234,10 +234,10 @@ void lists(Any n)
     bool tmp_20 = py::dyn::eq_pair(py::box(std::tuple<Any>{n}), py::box(Int(1)),
             py::box(std::pair<Any, Any>{py::box(std::tuple<Any>{n}), py::box(Int(1))}));
             SNK_CHECK_GC(73);
-    double tmp_21 = py::dyn::to_float(n);  SNK_CHECK(73);
-    Vec* vec_1 = py::init_rooted(vec_obj.make(), tmp_21, 1);  SNK_KEEP(vec_1); SNK_GC();
-    double tmp_22 = py::dyn::to_float(n);  SNK_CHECK(73);
-    py::print(tmp_18, tmp_19, tmp_20, vec_1->eq_(py::init_rooted(vec_obj_1.make(), tmp_22, 1)));
+    double tmp_21 = py::dyn::to_float(n);  SNK_CHECK(73); SNK_KEEP(vec_obj);
+    Vec* vec_1 = py::init_fresh(vec_obj.make(), tmp_21, 1);  SNK_KEEP(vec_1); SNK_GC();
+    double tmp_22 = py::dyn::to_float(n);  SNK_CHECK(73); SNK_KEEP(vec_obj_1);
+    py::print(tmp_18, tmp_19, tmp_20, vec_1->eq_(py::init_fresh(vec_obj_1.make(), tmp_22, 1)));
             SNK_GC();
     v = py::box(std::pair<Any, Any>{n, py::box(1.0)});  SNK_KEEP(v); SNK_GC();
     // L75: print(n in v, v == (n, 1.0), v.index(n), v.count(n))
@@ -292,10 +292,10 @@ void lists(Any n)
     // L80: print(n == n, n != n, Box(n) == Box(n))
     bool tmp_35 = py::dyn::eq(n, n);  SNK_CHECK(80);
     bool tmp_36 = py::dyn::ne(n, n);  SNK_CHECK(80);
-    double tmp_37 = py::dyn::to_float(n);  SNK_CHECK(80);
-    Box* box_1 = py::init_rooted(box_obj.make(), tmp_37);  SNK_KEEP(box_1); SNK_GC();
-    double tmp_38 = py::dyn::to_float(n);  SNK_DROP(n); SNK_CHECK(80);
-    py::print(tmp_35, tmp_36, box_1->eq_(py::init_rooted(box_obj_1.make(), tmp_38)));
+    double tmp_37 = py::dyn::to_float(n);  SNK_CHECK(80); SNK_KEEP(box_obj);
+    Box* box_1 = py::init_fresh(box_obj.make(), tmp_37);  SNK_KEEP(box_1); SNK_GC();
+    double tmp_38 = py::dyn::to_float(n);  SNK_DROP(n); SNK_CHECK(80); SNK_KEEP(box_obj_1);
+    py::print(tmp_35, tmp_36, box_1->eq_(py::init_fresh(box_obj_1.make(), tmp_38)));
             SNK_DROP(box_1); SNK_GC();
 }
 
@@ -307,8 +307,8 @@ void main()
     static constinit const py::dyn::Site site_cache_info_1{"cache_info"};
     static constinit const py::dyn::Site site_cache_info_2{"cache_info"};
     Any n = py::dyn::unbound();
-            SNK_ROOTS(n, (list<str>) held93, (Any) held93_2, (Any) held93_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_7, (Any) tmp_8);
+            SNK_ROOTS((Any) n, (list<str>) held93, (Any) held93_2, (Any) held93_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_7);
     // L84: n = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(84);
     n = py::box(tmp_1);  SNK_KEEP(n); SNK_GC();
@@ -358,19 +358,18 @@ void main()
             {py::box(std::pair<Any, Any>{n, py::box(Int(1))})});  SNK_KEEP(tmp_7); SNK_CHECK_GC(94);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{n, py::box(Int(1))})});
-            SNK_KEEP(tmp_8); SNK_DROP(n, held93, held93_2, held93_3, tmp_4, tmp_5);
-            SNK_CHECK_GC(94);
-    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7, tmp_8); SNK_CHECK(94);
+            SNK_DROP(n, held93, held93_2, held93_3, tmp_4, tmp_5); SNK_CHECK(94);
+            SNK_GC_WITH(tmp_8);
+    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7); SNK_CHECK(94);
     py::print(tmp_6, tmp_9);  SNK_GC();
 }
 
 // nan_containers_dynamic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) lru_cache_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) lru_cache_1, (Any) tmp_1, (Any) tmp_2);
 
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(5);
     nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
 
@@ -407,7 +406,7 @@ void snk_h_top()
             [](const fn<Int(double, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-            SNK_KEEP(tmp_3); SNK_DROP(lru_cache_1, tmp_1, tmp_2); SNK_CHECK_GC(28);
+            SNK_DROP(lru_cache_1, tmp_1, tmp_2); SNK_CHECK(28); SNK_GC_WITH(tmp_3);
     Any cache_1 = ::snk::_dyn_functools::cache(tmp_3);  SNK_CHECK(28);
     nan_containers_dynamic::pair = py::stored_global<Any>(cache_1);  SNK_CHECK(28);
 

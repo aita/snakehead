@@ -153,7 +153,7 @@ of `check.ml`, whose test is that the HIR stays the same.
 
 | | Now | To be able to say |
 |---|---|---|
-| Width of ints | `int` as the program's `--int` has it; `i8` to `u64`, which wrap | per operation or type: exact, wraps, or fails on overflow, whatever the program's `--int`; division and remainder toward zero as well as down; a shift by more than the width |
+| Width of ints | `int` as the program's `int` has it; `i8` to `u64`, which wrap | per operation or type: exact, wraps, or fails on overflow, whatever the program's `int`; division and remainder toward zero as well as down; a shift by more than the width |
 | Exceptions | a call's `raises` are found by analysis; a failing operation raises Python's class and text | which operations fail, and with what: an exception, a stop of the program, or a promise that it cannot happen (which the verifier tests or a check in the code keeps) |
 | Order of evaluation | `order` for calls; other nodes have Python's order or their own (`dict_set`: the value first) | for each node with operands one stated order; another order is written by putting operands into locals first. A language that leaves it open says so, and the compiler may choose |
 

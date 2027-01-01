@@ -64,23 +64,21 @@ void main()
 {
     SNK_DEF("main", 22, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a, (py::shadow::ErasedWide) held_2, (Int) b,
-            (str) s, (py::shadow::ErasedWide) held_3, (str) s_item_1, (list<str>) comp,
-            (py::shadow::ErasedWide) held_4, (str) s_2, (py::shadow::ErasedWide) held_5,
-            (str) s_item_2, (std::pair<list<str>, dict<str, Int>>) pair_3,
+            (str) s, (py::shadow::ErasedWide) held_3, (list<str>) comp,
+            (py::shadow::ErasedWide) held_5, (std::pair<list<str>, dict<str, Int>>) pair_3,
             (py::shadow::ErasedWide) held_6, (py::shadow::ErasedWide) held_7, (list<str>) comp_2,
-            (py::shadow::ErasedWide) held_8, (str) s_3, (Int) sum_of_comp,
-            (py::shadow::ErasedWide) held_9, (str) s_4);
+            (Int) sum_of_comp);
 
     {
         auto held =
                 std::get<0>(std::pair<Held*, Held*>{py::init(py::make<Held>(), 1),
-                py::init(py::make<Held>(), 2)});  SNK_KEEP(held); SNK_GC();
+                py::init(py::make<Held>(), 2)});  SNK_KEEP(held);
         SNK_WITH(held, 23, Int a) {
                     SNK_KEEP(a);
             {
                 auto held_2 =
                         std::get<0>(std::tuple<Held*, Int, str>{py::init(py::make<Held>(), 3), 4,
-                        "x"});  SNK_KEEP(held_2); SNK_GC();
+                        "x"});  SNK_KEEP(held_2);
                 SNK_WITH(held_2, 23, Int b) {
                             SNK_KEEP(b);
                     py::print(a + b);  SNK_CHECK_GC(24);
@@ -95,8 +93,8 @@ void main()
     //          print(s, [0] * 3)
     std::pair<list<str>, dict<str, Int>> pair_1 = tuple_element_held::pair(5);  SNK_CHECK(25);
     {
-        auto held_3 = std::get<0>(pair_1);  SNK_KEEP(held_3); SNK_GC();
-        for (str s_item_1 : held_3) {  SNK_KEEP(s_item_1); SNK_GC();
+        auto held_3 = std::get<0>(pair_1);  SNK_KEEP(held_3);
+        for (str s_item_1 : held_3) {  SNK_GC_WITH(s_item_1);
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(25);
             py::print(s, list<Int>::filled(3, 0));  SNK_CHECK(26);
         }
@@ -106,14 +104,14 @@ void main()
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     std::pair<list<str>, dict<str, Int>> pair_2 = tuple_element_held::pair(6);  SNK_CHECK(27);
     {
-        auto held_4 = std::get<0>(pair_2);  SNK_KEEP(held_4); SNK_GC();
-        for (str s_2 : held_4) {  SNK_KEEP(s_2); SNK_GC_POLL(27);
+        auto held_4 = std::get<0>(pair_2);
+        for (str s_2 : held_4) {  SNK_GC_WITH(held_4, s_2); SNK_POLL(27);
             comp.append(s_2 + "!");
         }
     }
     {
-        auto held_5 = std::get<0>(std::pair<list<str>, Int>{comp, 7});  SNK_KEEP(held_5); SNK_GC();
-        for (str s_item_2 : held_5) {  SNK_KEEP(s_item_2); SNK_GC();
+        auto held_5 = std::get<0>(std::pair<list<str>, Int>{comp, 7});  SNK_KEEP(held_5);
+        for (str s_item_2 : held_5) {  SNK_GC_WITH(s_item_2);
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(27);
             py::print(s, list<Int>::filled(3, 0));  SNK_CHECK(28);
         }
@@ -134,16 +132,16 @@ void main()
     list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     std::pair<list<str>, dict<str, Int>> pair_4 = tuple_element_held::pair(9);  SNK_CHECK(31);
     {
-        auto held_8 = std::get<0>(pair_4);  SNK_KEEP(held_8); SNK_GC();
-        for (str s_3 : held_8) {  SNK_KEEP(s_3); SNK_GC_POLL(31);
+        auto held_8 = std::get<0>(pair_4);
+        for (str s_3 : held_8) {  SNK_GC_WITH(held_8, s_3); SNK_POLL(31);
             comp_2.append(s_3);
         }
     }
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     std::pair<list<str>, dict<str, Int>> pair_5 = tuple_element_held::pair(10);  SNK_CHECK(31);
     {
-        auto held_9 = std::get<0>(pair_5);  SNK_KEEP(held_9); SNK_GC();
-        for (str s_4 : held_9) {  SNK_KEEP(s_4); SNK_GC_POLL(31);
+        auto held_9 = std::get<0>(pair_5);
+        for (str s_4 : held_9) {  SNK_GC_WITH(held_9, s_4); SNK_POLL(31);
             sum_of_comp += py::len(s_4);  SNK_KEEP(sum_of_comp);
         }
     }
@@ -155,7 +153,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    tuple_element_held::main();  SNK_CHECK_GC(34);
+    tuple_element_held::main();  SNK_CHECK(34);
 }
 
 // The module's initialisation (tuple_element_held.py's top): it runs once, at the first import of

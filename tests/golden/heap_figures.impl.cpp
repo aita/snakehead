@@ -74,7 +74,7 @@ SNK_SMALL Int kept_over(Int us)
 {
     SNK_DEF("kept_over", 36, Int);  SNK_ROOTS(us, (Node*) kept, (Int) total_1);
 
-    Node* kept = heap_figures::build(300);  SNK_KEEP(kept); SNK_CHECK_GC(38);
+    Node* kept = heap_figures::build(300);  SNK_KEEP(kept); SNK_CHECK(38);
     // L39: seen = [total(build(20)), int(collect_for(us)) * 0, total(kept)]
     Node* build_1 = heap_figures::build(20);  SNK_CHECK(39);
     Int total_1 = heap_figures::total(build_1);  SNK_KEEP(total_1); SNK_CHECK(39);

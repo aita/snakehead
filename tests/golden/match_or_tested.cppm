@@ -34,6 +34,10 @@ struct Neg : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int of);
+    inline void init_fresh_(Int of)
+    {
+        this->of = py::stored_fresh<Int>(this, of);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -48,6 +52,11 @@ struct Test : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str kind, Int of);
+    inline void init_fresh_(str kind, Int of)
+    {
+        this->kind = py::stored_fresh<str>(this, kind);
+        this->of = py::stored_fresh<Int>(this, of);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -61,6 +70,10 @@ struct Leaf : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,6 +87,10 @@ struct Holder : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<Leaf*, Neg*, Test*> e);
+    inline void init_fresh_(std::variant<Leaf*, Neg*, Test*> e)
+    {
+        this->e = py::stored_fresh<std::variant<Leaf*, Neg*, Test*>>(this, e);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

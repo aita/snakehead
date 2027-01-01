@@ -7,7 +7,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -28,11 +27,10 @@ str same(str s)
     SNK_DEF("same", 6, str);
 
     // L7: return "".join([c for c in s])   # an object of its own
-    list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(s, comp);
     {
-        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(7);
+        auto held = s.each_char();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(7);
             comp.append(c);
         }
     }
@@ -99,14 +97,13 @@ SNK_SMALL list<bool> literal(str s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) p_item_1, (py::shadow::ErasedWide) held_2,
-            (str) q_item_1, (str) p_1, (str) q_1, (Int) tmp_1, (str) same_1, (str) p_6,
-            (list<bool>) literal_1, (str) same_7, (list<bool>) maybe_1,
-            (std::variant<Int, str, std::monostate>) x, (list<bool>) three_1, (Optional<str>) x_1,
-            (list<bool>) maybe_2, (list<bool>) three_2, (list<bool>) three_3,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) p_1, (str) q_1,
+            (Int) tmp_1, (str) same_1, (str) p_6, (list<bool>) literal_1, (str) same_7,
+            (list<bool>) maybe_1, (std::variant<Int, str, std::monostate>) x, (list<bool>) three_1,
+            (Optional<str>) x_1, (list<bool>) maybe_2, (list<bool>) three_2, (list<bool>) three_3,
             (list<bool>) optionals_2, (dict<str, Int>) comp, (py::shadow::ErasedWide) held_3,
-            (str) counted47_28, (py::shadow::ErasedWide) held_4, (list<Int>) comp_2,
-            (py::shadow::ErasedWide) held_5, (str) w_2, (str) same_12, (str) text_3, (str) text_4);
+            (Int) i, (list<Int>) comp_2, (py::shadow::ErasedWide) held_4, (str) same_12,
+            (str) text_3, (str) text_4);
 
     str_equal::words = py::stored_global<list<str>>(
             list<str>{"", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc",
@@ -116,12 +113,12 @@ void snk_h_top()
             "a long literal, of more thaN thirty-two bytes"});  SNK_GC();
     {
         auto&& held = str_equal::words;  SNK_KEEP(held);
-        for (str p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (str p_item_1 : held) {  SNK_GC_WITH(p_item_1);
             str_equal::p = p_item_1;  SNK_POLL(38);
             str_equal::snk_h_set_p = true;
             {
                 auto&& held_2 = str_equal::words;  SNK_KEEP(held_2);
-                for (str q_item_1 : held_2) {  SNK_KEEP(q_item_1); SNK_GC();
+                for (str q_item_1 : held_2) {  SNK_GC_WITH(q_item_1);
                     str_equal::q = q_item_1;  SNK_POLL(39);
                     str_equal::snk_h_set_q = true;
                     // L40: assert (p == q) == (words.index(p) == words.index(q))
@@ -212,9 +209,9 @@ void snk_h_top()
     std::int64_t count47_28 = 0;
     {
         auto&& held_3 = str_equal::words;  SNK_KEEP(held_3);
-        for (str counted47_28 : held_3) {  SNK_KEEP(counted47_28); SNK_GC_POLL(47);
-            auto held_4 = std::pair<Int, str>{count47_28, counted47_28};  SNK_KEEP(held_4);
-            auto& [i, w] = held_4;
+        for (str counted47_28 : held_3) {  SNK_GC_WITH(counted47_28); SNK_POLL(47);
+            Int i = py::small(count47_28);  SNK_KEEP(i);
+            str w = counted47_28;
             count47_28 += 1;
             // L47: {same(w): i for i, w in enumerate(words)}
             str same_10 = str_equal::same(w);  SNK_CHECK(47);
@@ -225,8 +222,8 @@ void snk_h_top()
     // L48: print([d[same(w)] for w in words], same("nope") in d)
     list<Int> comp_2 = list<Int>::with_room(py::room_of(str_equal::words));  SNK_KEEP(comp_2);
     {
-        auto&& held_5 = str_equal::words;  SNK_KEEP(held_5);
-        for (str w_2 : held_5) {  SNK_KEEP(w_2); SNK_GC_POLL(48);
+        auto&& held_4 = str_equal::words;  SNK_KEEP(held_4);
+        for (str w_2 : held_4) {  SNK_GC_WITH(w_2); SNK_POLL(48);
             str same_11 = str_equal::same(w_2);  SNK_CHECK(48);
             Int item_1{};
             SNK_REQUIRE(str_equal::d.item(same_11, item_1), 48);

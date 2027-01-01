@@ -68,35 +68,6 @@ SNK_SMALL str _safe_str(BaseException* exc)
 
 namespace snk::traceback {
 
-// L221: def format_exception_only(exc: BaseException | None, /) -> list[str]:
-// Format the exception part of a traceback.
-//
-// The return value is a list of strings, each ending in a newline.
-//
-// The list contains the exception's message, which is
-// normally a single string; however, for :exc:`SyntaxError` exceptions, it
-// contains several lines that (when printed) display detailed information
-// about where the syntax error occurred. Following the message, the list
-// contains the exception's ``__notes__``.
-//
-// When *show_group* is ``True``, and the exception is an instance of
-// :exc:`BaseExceptionGroup`, the nested exceptions are included as
-// well, recursively, with indentation relative to their nesting depth.
-//
-// Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-SNK_SMALL list<str> format_exception_only(BaseException* exc)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L240: return _exception_only(exc)
-    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(240);
-    return _exception_only_1;
-}
-
-}  // namespace snk::traceback
-
-namespace snk::traceback {
-
 // L243: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 list<str> _exception_only(BaseException* exc)
@@ -107,7 +78,7 @@ list<str> _exception_only(BaseException* exc)
         return list<str>{"NoneType: None\n"};
     }
             SNK_ROOTS_IN(py::ctx(), exc, (str) text, (list<str>) lines, (list<str>) notes,
-                    (str) note, (list<str>) tmp_2, (str) part);
+                    (str) note);
     str text = py::exception_report_str(exc);  SNK_KEEP(text);
     list<str> lines{text != "" ? py::format(py::exception_type_name(exc), ": ", text, "\n")
             : py::format(py::exception_type_name(exc), "\n")};  SNK_KEEP(lines); SNK_DROP(text);
@@ -122,11 +93,10 @@ list<str> _exception_only(BaseException* exc)
     for (str note : notes) {  SNK_KEEP(note);
         // L254: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        list<str> tmp_2 = note.split("\n");  SNK_KEEP(tmp_2); SNK_CHECK(254);
-        for (str part : tmp_2) {  SNK_KEEP(part);
+        list<str> tmp_2 = note.split("\n");  SNK_CHECK(254);
+        for (str part : tmp_2) {
             lines.append(part + "\n");
         }
-                SNK_DROP(tmp_2);
     }
     return lines;
 }

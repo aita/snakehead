@@ -109,6 +109,10 @@ struct D1 : H0 {
 
     // (the __init__ @dataclass generates)
     void init_(Any a);
+    inline void init_fresh_(Any a)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -122,6 +126,10 @@ struct D2 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a);
+    inline void init_fresh_(Any a)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -135,6 +143,10 @@ struct D5 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a);
+    inline void init_fresh_(Any a)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+    }
 
     // L25: def __hash__(self):
     SNK_SMALL Int hash_();
@@ -161,6 +173,11 @@ struct D7 : D5 {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b = py::box(Int(2)));
+    inline void init_fresh_(Any a, Any b = py::box(Int(2)))
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -174,6 +191,10 @@ struct D8 : H0 {
 
     // (the __init__ @dataclass generates)
     void init_(Any a);
+    inline void init_fresh_(Any a)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

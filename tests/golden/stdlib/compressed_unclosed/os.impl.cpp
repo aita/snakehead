@@ -1644,16 +1644,16 @@ Int open(std::variant<::snk::snakehead_files::PathLike*, str> path, Int flags, I
     SNK_LIB_FRAME(Int);
 
     str p = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, flags, mode, p, (bytes) encoded);
+            SNK_ROOTS_IN(py::ctx(), path, flags, mode, p, (bytes) encoded, (Int) r);
     bytes encoded = ::snk::snakehead_files::encode_path(p);  SNK_KEEP(encoded); SNK_CHECK(504);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_open_as_,
-            py::ffi::of_bytes(encoded), flags, mode));  SNK_CHECK(505);
+            py::ffi::of_bytes(encoded), flags, mode));  SNK_KEEP(r); SNK_CHECK(505);
     while (r == ::snk::snakehead_files::EINTR_) {
         py::check_signals();  SNK_CHECK(507);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_open_as_,
-                py::ffi::of_bytes(encoded), flags, mode));  SNK_CHECK(508);
+                py::ffi::of_bytes(encoded), flags, mode));  SNK_KEEP(r); SNK_CHECK(508);
     }
             SNK_DROP(encoded, flags, mode);
     if (r < 0) {
@@ -1724,15 +1724,16 @@ SNK_SMALL Optional<str> getenv(str key, Optional<str> default_)
 // Return a bytes object containing random bytes suitable for cryptographic use.
 bytes urandom(Int size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), size);
+    SNK_LIB_FRAME(bytes);
 
     if (size < 0) {
         // L667: raise ValueError("negative argument not allowed")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative argument not allowed"))),
                 667);
     }
+            SNK_ROOTS_IN(py::ctx(), size, (Int) n);
     Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_random_, size));
-            SNK_DROP(size); SNK_CHECK(668);
+            SNK_KEEP(n); SNK_DROP(size); SNK_CHECK(668);
     if (n < 0) {
         // L670: raise os_error(n)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(670);

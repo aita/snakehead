@@ -74,10 +74,9 @@ void snk_h_top()
 
     list_of_containers::a = py::stored_global<list<list<Int>>>(
             list<list<Int>>{list<Int>{1}, list<Int>{2, 3}, list<Int>{1}});
-            SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
-                    (Int) tmp_7, (Int) snk_u_10, (Int) tmp_9, (Int) tmp_11, (list<list<Int>>) comp,
-                    (py::shadow::ErasedWide) held, (list<Int>) i, (str) tmp_12, (str) tmp_13,
-                    (Int) tmp_14, (Int) tmp_15, (Int) tmp_16, (Int) snk_u_17, (Int) tmp_17);
+            SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_7,
+                    (list<list<Int>>) comp, (py::shadow::ErasedWide) held, (list<Int>) i,
+                    (Int) tmp_14, (Int) tmp_15, (Int) tmp_16);
     // L15: print([1] in a, [9] in a, [9] not in a, a.index([2, 3]), a.count([1]))
     bool snk_u = py::py_contains(list_of_containers::a, list<Int>{1});  SNK_GC();
     bool snk_u_1 = py::py_contains(list_of_containers::a, list<Int>{9});  SNK_GC();
@@ -111,7 +110,7 @@ void snk_h_top()
     list_of_containers::t = py::stored_global<list<std::pair<Int, str>>>(
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"}});
     // L27: print((2, "b") in t, t.index((2, "b")), t.count((1, "a")))
-    bool snk_u_5 = list_of_containers::t.contains(std::pair<Int, str>{2, "b"});  SNK_GC();
+    bool snk_u_5 = list_of_containers::t.contains(std::pair<Int, str>{2, "b"});
     Int tmp_4 = list_of_containers::t.index(std::pair<Int, str>{2, "b"});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
     py::print(snk_u_5, tmp_4, list_of_containers::t.count(std::pair<Int, str>{1, "a"}));
@@ -140,7 +139,7 @@ void snk_h_top()
     bool snk_u_8 = py::py_contains(list_of_containers::n,
             list<list<Int>>{list<Int>{2}, list<Int>::to_fill()});  SNK_GC();
     Int tmp_6 = py::py_index(list_of_containers::n, list<list<Int>>{list<Int>{1}});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(tmp_6);
     py::print(snk_u_8, tmp_6);  SNK_CHECK_GC(35);
     list_of_containers::k = py::stored_global<list<list<K*>>>(
             list<list<K*>>{list<K*>{py::init(py::make<K>(), 1)},
@@ -151,7 +150,7 @@ void snk_h_top()
     Int tmp_7 = py::py_index(list_of_containers::k, list<K*>{py::init(py::make<K>(), 2)});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(37);
     Int snk_u_10 = py::py_count(list_of_containers::k, list<K*>{py::init(py::make<K>(), 1)});
-            SNK_KEEP(snk_u_10); SNK_GC();
+            SNK_GC_WITH(snk_u_10);
     py::print(snk_u_9, tmp_7, snk_u_10);  SNK_CHECK_GC(37);
     list_of_containers::f = py::stored_global<list<list<double>>>(
             list<list<double>>{list<double>{1.5}, list<double>{2.5}});
@@ -175,7 +174,7 @@ void snk_h_top()
     bool snk_u_12 = py::py_contains(list_of_containers::tl,
             std::pair<Int, list<Int>>{3, list<Int>{4}});  SNK_GC();
     Int tmp_9 = py::py_index(list_of_containers::tl, std::pair<Int, list<Int>>{3, list<Int>{4}});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(tmp_9);
     py::print(snk_u_12, tmp_9);  SNK_CHECK_GC(60);
     // L61: print(among([2], [1]), among())
     bool among_1 = list_of_containers::among(tuple_of<list<Int>>{list<Int>{2}, list<Int>{1}});
@@ -190,7 +189,7 @@ void snk_h_top()
             SNK_CHECK_GC(63);
     Int tmp_11 = py::py_count(list_of_containers::kk,
             list<N*>{py::init(py::make<N>(), 1), py::init(py::make<N>(), 2)});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(63);
+            SNK_CHECK(63); SNK_GC_WITH(tmp_11);
     py::print(tmp_10, tmp_11);  SNK_CHECK_GC(63);
     list_of_containers::b = py::stored_global<list<list<bool>>>(
             list<list<bool>>{list<bool>{true}, list<bool>{false}});
@@ -221,15 +220,15 @@ void snk_h_top()
         py::py_remove(list_of_containers::x, list<Int>{5});  SNK_CHECK_GC(73);
     } SNK_EXCEPT(ValueError, e) {
         // L75: print(e)
-        str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(75);
-        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(75);
+        str tmp_12 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_12);
+        py::print(tmp_12);  SNK_CHECK_GC(75);
     } SNK_END_TRY
     SNK_TRY {
         py::py_index(list_of_containers::x, list<Int>{5});  SNK_CHECK_GC(77);
     } SNK_EXCEPT(ValueError, e) {
         // L79: print(e)
-        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(79);
-        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(79);
+        str tmp_13 = py::exception_str(e);  SNK_CHECK(79); SNK_GC_WITH(tmp_13);
+        py::print(tmp_13);  SNK_CHECK_GC(79);
     } SNK_END_TRY
 
     list_of_containers::uv = py::stored_global<list<std::variant<Int, list<Int>>>>(
@@ -279,7 +278,7 @@ void snk_h_top()
     Int tmp_16 = py::py_index(list_of_containers::uk, item_1);  SNK_KEEP(tmp_16); SNK_CHECK_GC(95);
     std::variant<K*, Int> item_2{};
     SNK_REQUIRE(list_of_containers::uk.item(1, item_2), 95);
-    Int snk_u_17 = py::py_count(list_of_containers::uk, item_2);  SNK_KEEP(snk_u_17); SNK_GC();
+    Int snk_u_17 = py::py_count(list_of_containers::uk, item_2);  SNK_GC_WITH(snk_u_17);
     py::print(snk_u_16, tmp_16, snk_u_17);  SNK_CHECK_GC(95);
     list_of_containers::ut = py::stored_global<list<std::pair<Int, std::variant<Int, list<Int>>>>>(
             list<std::pair<Int, std::variant<Int, list<Int>>>>{
@@ -291,7 +290,7 @@ void snk_h_top()
     bool snk_u_18 = py::py_contains(list_of_containers::ut, list_of_containers::ut.unchecked(1));
             SNK_GC();
     Int tmp_17 = py::py_index(list_of_containers::ut, list_of_containers::ut.unchecked(1));
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(97);
+            SNK_CHECK(97); SNK_GC_WITH(tmp_17);
     py::print(snk_u_18, tmp_17);  SNK_CHECK_GC(97);
 }
 

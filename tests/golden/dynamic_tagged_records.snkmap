@@ -4,7 +4,7 @@ file dynamic_tagged_records.cppm dynamic_tagged_records.py
 file dynamic_tagged_records.impl.cpp dynamic_tagged_records.py
 34 6 def ops(n):
 43 7 out = [("bg", 1.5)]
-55 8 for i in range(n):
+53 8 for i in range(n):
 67 9 if i % 3 == 0:
 69 10 out.append(("line", i, i + 1, "red"))
 76 11 elif i % 3 == 1:
@@ -37,13 +37,13 @@ f 132 213 23 draw
 220 36 k = op[0]
 221 37 if k != "line":
 222 38 return len(op)
-225 39 return op[1] + op[2]
-f 217 230 35 one
-232 53 vis.sort(key=lambda e: -e[0])
-f 233 241 53 <lambda>
-244 45 def mixed(n):
-254 46 vis = []
-265 47 for i in range(n):
+226 39 return op[1] + op[2]
+f 217 231 35 one
+233 53 vis.sort(key=lambda e: -e[0])
+f 234 242 53 <lambda>
+245 45 def mixed(n):
+255 46 vis = []
+262 47 for i in range(n):
 278 48 if i % 2:
 280 49 vis.append((i * 0.5, 0, [1, 2, i], 1.5))
 292 51 vis.append((i * 1.5, 3, "s%d" % i, 2.5))
@@ -61,7 +61,7 @@ g 317
 361 61 print(u, depth + z)
 364 63 print(t, depth)
 368 64 return r
-f 245 369 45 mixed
+f 246 369 45 mixed
 372 69 def both(xs, ys):
 379 70 put = xs.append
 380 71 put(1)
@@ -76,16 +76,16 @@ f 391 407 75 folded
 410 40 x = 3
 416 41 if len(sys.argv) > 5:
 417 42 x = "a"
-425 43 draw(ops(7))
-428 44 print(one(("line", 1, 2)), one(("text", "a", "b")), x)
-439 65 print(mixed(5))
-443 82 print(both([], []))
-447 83 print(folded([1, 2, 7]))
-452 84 for bad in ([1, 2.5], [1, "a"]):
-458 85 try:
-460 86 print(folded(bad))
-l 459 465
-467 88 print(e)
-l 466 469
-f 411 472 1 <module>
-476 40 x = 3
+424 43 draw(ops(7))
+427 44 print(one(("line", 1, 2)), one(("text", "a", "b")), x)
+438 65 print(mixed(5))
+442 82 print(both([], []))
+446 83 print(folded([1, 2, 7]))
+451 84 for bad in ([1, 2.5], [1, "a"]):
+457 85 try:
+459 86 print(folded(bad))
+l 458 464
+466 88 print(e)
+l 465 468
+f 411 471 1 <module>
+475 40 x = 3

@@ -164,33 +164,27 @@ void pairs()
     SNK_DEF("pairs", 24, void);
 
     dict<Int, Int> comp;
-            SNK_ROOTS(comp, (dict<Int, Int>) d, (Int) total, (Int) k, (Int) v,
-                    (py::shadow::ErasedWide) held, (std::pair<Int, Int>) item28_8,
-                    (py::shadow::ErasedWide) held_2, (std::pair<Int, Int>) item37_8,
-                    (dict<str, double>) texts, (list<std::pair<str, double>>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
-                    (dict<double, str>) comp_3, (py::shadow::ErasedWide) held_5,
-                    (py::shadow::ErasedWide) held_6, (py::shadow::ErasedWide) held_7,
-                    (std::pair<str, double>) t, (py::shadow::ErasedWide) held_8,
-                    (dict<std::pair<Int, Int>, dict<str, list<Int>>>) nested,
-                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10,
-                    (py::shadow::ErasedWide) held_11, (dict<str, list<Int>>) inner,
-                    (py::shadow::ErasedWide) held_12, (py::shadow::ErasedWide) held_13,
-                    (py::shadow::ErasedWide) held_14, (str) tmp_1, (py::shadow::ErasedWide) held_15,
-                    (Iterator<std::pair<Int, Int>>*) it, (std::pair<Int, Int>) first,
-                    (Int) len_of_comp, (std::pair<Int, Int>) elt,
-                    (Iterator<std::pair<Int, Int>>*) generator_1);
-    for (std::int64_t i = 0; i < 12; i++) {  SNK_GC();
+    for (std::int64_t i = 0; i < 12; i++) {  SNK_GC_WITH(comp);
         comp.set(i, i * i);
     }
-    dict<Int, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
-    Int total = 0;  SNK_KEEP(total);
-    Int k = 0;  SNK_KEEP(k);
-    Int v = 0;  SNK_KEEP(v);
+    dict<Int, Int> d = comp;
+    Int total = 0;
+    Int k = 0;
+    Int v = 0;
     bool broke28_4 = false;
+            SNK_ROOTS(d, total, k, v, (dict<str, double>) texts,
+                    (list<std::pair<str, double>>) comp_2, (dict<double, str>) comp_3,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
+                    (dict<std::pair<Int, Int>, dict<str, list<Int>>>) nested,
+                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_11,
+                    (dict<str, list<Int>>) inner, (py::shadow::ErasedWide) held_12,
+                    (py::shadow::ErasedWide) held_13, (py::shadow::ErasedWide) held_14,
+                    (py::shadow::ErasedWide) held_15, (Iterator<std::pair<Int, Int>>*) it,
+                    (std::pair<Int, Int>) first, (Int) len_of_comp, (std::pair<Int, Int>) elt,
+                    (Iterator<std::pair<Int, Int>>*) generator_1);
     {
-        auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<Int, Int> item28_8 : held) {  SNK_KEEP(item28_8); SNK_GC_POLL(28);
+        auto held = d.items();  SNK_GC_WITH(held);
+        for (std::pair<Int, Int> item28_8 : held) {  SNK_GC_WITH(held, item28_8); SNK_POLL(28);
             // L28: for k, v in d.items():
             std::pair<Int, Int> values_1 = item28_8;
             k = values_1.first;  SNK_KEEP(k);
@@ -210,8 +204,8 @@ void pairs()
     }
     py::print(total, k, v);  SNK_CHECK_GC(36);
     {
-        auto&& held_2 = d.items();  SNK_KEEP(held_2); SNK_GC();
-        for (std::pair<Int, Int> item37_8 : held_2) {  SNK_KEEP(item37_8); SNK_GC_POLL(37);
+        auto held_2 = d.items();  SNK_GC_WITH(held_2);
+        for (std::pair<Int, Int> item37_8 : held_2) {  SNK_GC_WITH(held_2, item37_8); SNK_POLL(37);
             // L37: for k, v in d.items():
             std::pair<Int, Int> values_2 = item37_8;
             k = values_2.first;  SNK_KEEP(k);
@@ -226,16 +220,16 @@ void pairs()
     list<std::pair<str, double>> comp_2 = list<std::pair<str, double>>::to_fill();
             SNK_KEEP(comp_2);
     {
-        auto&& held_3 = texts.items();  SNK_KEEP(held_3); SNK_GC();
-        for (auto held_4 : held_3) {  SNK_KEEP(held_4); SNK_GC();
+        auto held_3 = texts.items();  SNK_GC_WITH(held_3);
+        for (auto held_4 : held_3) {  SNK_GC_WITH(held_3, held_4);
             auto& [k_2, v_2] = held_4;  SNK_POLL(41);
             comp_2.append(std::pair<str, double>{k_2, v_2});
         }
     }
     dict<double, str> comp_3;  SNK_KEEP(comp_3);
     {
-        auto&& held_5 = texts.items();  SNK_KEEP(held_5); SNK_GC();
-        for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+        auto held_5 = texts.items();  SNK_GC_WITH(held_5);
+        for (auto held_6 : held_5) {  SNK_GC_WITH(held_5, held_6);
             auto& [k_3, v_3] = held_6;  SNK_POLL(41);
             comp_3.set(v_3, k_3);
         }
@@ -244,7 +238,7 @@ void pairs()
     py::print(comp_2, comp_3);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(41);
     {
         auto&& held_7 = texts.items();  SNK_KEEP(held_7); SNK_GC();
-        for (std::pair<str, double> t : held_7) {  SNK_KEEP(t); SNK_GC_POLL(42);
+        for (std::pair<str, double> t : held_7) {  SNK_GC_WITH(t); SNK_POLL(42);
             auto held_8 = t;  SNK_KEEP(held_8);
             auto& [x, y] = held_8;
             py::print(t, x, y);  SNK_CHECK(44);
@@ -258,7 +252,7 @@ void pairs()
     // L46: for (p, q), inner in nested.items():
     {
         auto&& held_9 = nested.items();  SNK_KEEP(held_9); SNK_GC();
-        for (auto held_10 : held_9) {  SNK_KEEP(held_10); SNK_GC();
+        for (auto held_10 : held_9) {  SNK_GC_WITH(held_10);
             auto& [unpacked46, unpacked46_2] = held_10;  SNK_POLL(46);
             auto held_11 = unpacked46;  SNK_KEEP(held_11);
             auto& [p, q] = held_11;
@@ -289,8 +283,8 @@ void pairs()
                 SNK_CHECK(50);
     } SNK_EXCEPT(RuntimeError, e) {
         // L54: print(e, k, v)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        py::print(tmp_1, k, v);  SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1, k, v);  SNK_CHECK_GC(54);
     } SNK_END_TRY
     SNK_TRY {
         {
@@ -330,7 +324,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    keys_of_tuples::plain();  SNK_CHECK_GC(67);
+    keys_of_tuples::plain();  SNK_CHECK(67);
     keys_of_tuples::pairs();  SNK_CHECK(68);
 }
 

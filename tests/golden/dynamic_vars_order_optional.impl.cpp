@@ -56,9 +56,9 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS((Some*) some_1, (Some*) some_2, (Some*) some_3, (py::shadow::ErasedWide) held,
-                    (Some*) b_item_1, (Any) held22, (list<Any>) comp, (Any) item22_26,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_2, (Any) held22_2);
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+                    (Any) held22, (list<Any>) comp, (Any) item22_26, (py::dyn::Loop) loop_1,
+                    (Any) held22_2);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
     // L21: for b in (Some(True, 3), Some(True, None), Some(False, 0)):
     //          print(vars(b), [k for k, v in vars(b).items()])
@@ -71,7 +71,7 @@ void snk_h_top()
     {
         auto&& held = list<Some*>{some_1, some_2, some_3};  SNK_KEEP(held);
 
-        for (Some* b_item_1 : held) {  SNK_KEEP(b_item_1); SNK_GC();
+        for (Some* b_item_1 : held) {  SNK_GC_WITH(b_item_1);
             dynamic_vars_order_optional::b = b_item_1;  SNK_POLL(21);
 
 
@@ -88,7 +88,7 @@ void snk_h_top()
             Any tmp_3 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(22);
             py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(22);
             while (loop_1.next(item22_26)) {  SNK_KEEP(item22_26); SNK_GC_POLL(22);
-                auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item22_26, 2));  SNK_KEEP(held_2);
+                auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item22_26, 2));
                 auto& [k, v] = held_2;  SNK_CHECK(22);
                 comp.append(k);  SNK_CHECK(22);
             }

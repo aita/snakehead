@@ -41,7 +41,7 @@ void main()
         return py::of_rows<list<str>>(snk_rows_);
     }();
             SNK_ROOTS(names, (py::shadow::ErasedWide) held, (str) pattern, (str) snk_u,
-                    (list<str>) comp, (str) n, (list<str>) filter_1, (list<str>) filterfalse_1);
+                    (list<str>) comp, (str) n);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -78,12 +78,12 @@ void main()
     }
     // L11: print(fnmatch.filter(names, "*.py"))
     list<str> filter_1 = ::snk::fnmatch::filter(py::iter_list(names), "*.py");
-            SNK_KEEP(filter_1); SNK_CHECK_GC(11);
-    py::print(filter_1);  SNK_DROP(filter_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(filter_1);
+    py::print(filter_1);  SNK_CHECK_GC(11);
     // L12: print(fnmatch.filterfalse(names, "*.py"))
     list<str> filterfalse_1 = ::snk::fnmatch::filterfalse(py::iter_list(names), "*.py");
-            SNK_KEEP(filterfalse_1); SNK_DROP(names); SNK_CHECK_GC(12);
-    py::print(filterfalse_1);  SNK_DROP(filterfalse_1); SNK_CHECK_GC(12);
+            SNK_DROP(names); SNK_CHECK(12); SNK_GC_WITH(filterfalse_1);
+    py::print(filterfalse_1);  SNK_CHECK_GC(12);
     // L13: print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
     bool fnmatch_1 = ::snk::fnmatch::fnmatch("main.py", "main.*");  SNK_CHECK(13);
     bool fnmatchcase_2 = ::snk::fnmatch::fnmatchcase("main.py", "MAIN.*");  SNK_CHECK(13);
@@ -99,7 +99,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::fnmatch::snk_h_init();  SNK_GC();
+    ::snk::fnmatch::snk_h_init();
 }
 
 // The module's initialisation (std_fnmatch.py's top): it runs once, at the first import of the

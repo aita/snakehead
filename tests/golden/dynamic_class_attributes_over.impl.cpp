@@ -80,16 +80,14 @@ str Shown::repr_()
     SNK_DEF("__repr__", 37, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+
     // L37: class Shown:
     //          def __init__(self, x): self.x = x
-
-    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
-            SNK_KEEP(module_of_1); SNK_CHECK_GC(37);
-    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
-            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(37);
+            SNK_CHECK(37); SNK_GC_WITH(module_of_1);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(37);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(37);
     Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
@@ -99,7 +97,7 @@ str Shown::repr_()
     Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(37);
     Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(37);
+            SNK_DROP(tmp_5); SNK_CHECK(37); SNK_GC_WITH(tmp_6);
     str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(37);
     return tmp_7;
 }
@@ -116,13 +114,12 @@ SNK_SMALL std::pair<Int, Int> of(Any o)
     SNK_DEF("of", 16, std::pair<Int, Int>);
 
     static constinit const py::dyn::Site site_a_1{"a"};
-    static constinit const py::dyn::Site site_b_1{"b"};
-            SNK_ROOTS(o, (Any) tmp_1, (Int) tmp_2, (Int) tmp_4);
+    static constinit const py::dyn::Site site_b_1{"b"};  SNK_ROOTS(o, (Int) tmp_2);
     // L16: return o.a, o.b
-    Any tmp_1 = py::dyn::getattr(site_a_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::getattr(site_a_1, o);  SNK_CHECK(16);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
     Any tmp_3 = py::dyn::getattr(site_b_1, o);  SNK_DROP(o); SNK_CHECK(16);
-    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(16); SNK_GC_WITH(tmp_4);
     return {tmp_2, tmp_4};
 }
 
@@ -132,11 +129,11 @@ SNK_SMALL Int store(Any o)
     SNK_DEF("store", 34, Int);
 
     static constinit const py::dyn::Site site_a_1{"a"};
-    static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o, (Int) tmp_2);
+    static constinit const py::dyn::Site site_a_2{"a"};  SNK_ROOTS(o);
     py::dyn::setattr(site_a_1, o, py::box(Int(7)));  SNK_CHECK_GC(34);
     // L34: return o.a
     Any tmp_1 = py::dyn::getattr(site_a_2, o);  SNK_DROP(o); SNK_CHECK(34);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(34); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -301,6 +298,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_iter_1{"__iter__"};
     static constinit const py::dyn::Site site_contains_1{"__contains__"};
     static constinit const py::dyn::Site site_add_1{"__add__"};
+    py::stack<Shown> shown_obj;
+    py::stack<Shown> shown_obj_1;
+    static constinit const py::dyn::Site site_a_18{"a"};
+    static constinit const py::dyn::Site site_a_19{"a"};
             SNK_ROOTS_GROUPS(((py::stack<Shown>) shown_obj, (py::stack<Shown>) shown_obj_1,
                     (Any) module_1, (Any) tmp_1, (Any) held15, (Any) held15_2, (Any) held15_3,
                     (Any) held15_4, (Any) held15_5, (Any) held15_6, (Any) held15_7, (Any) held15_8,
@@ -317,13 +318,8 @@ void snk_h_top()
                     (std::variant<Body*, E*>) b_3, (E*) a_2, (Any) snk_u_1,
                     (std::variant<Body*, E*>) b_4, (E*) a_3, (Any) snk_u_2, (E*) a_4, (E*) a_5,
                     (std::variant<Body*, E*>) b_5, (Any) held55_8, (Any) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17), ((Any) tmp_18, (py::shadow::ErasedWide) held_2, (Any) f_item_1,
-                    (Any) tmp_20, (S*) s_2, (Any) tmp_21));
-    py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
-    py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
-    static constinit const py::dyn::Site site_a_18{"a"};
-    static constinit const py::dyn::Site site_a_19{"a"};
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(3);
+                    (Any) tmp_17), ((Any) tmp_18, (py::shadow::ErasedWide) held_2, (S*) s_2));
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(3);
     ::snk::snakehead_sys::snk_h_init();
     dynamic_class_attributes_over::snk_u_Zudyncls_SZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -427,12 +423,11 @@ void snk_h_top()
     std::variant<Body*, E*> part_union_object = b_1;  SNK_KEEP(part_union_object);
     if (part_union_object.index() == 0) {
         Body* part_union_member0 = *std::get_if<0>(&part_union_object);
-                SNK_KEEP(part_union_member0); SNK_GC();
+                SNK_KEEP(part_union_member0);
         py::dyn::setattr(site_a_14, py::box(part_union_member0), py::box(Int(held_value33_18)));
                 SNK_DROP(part_union_member0); SNK_CHECK_GC(33);
     } else {
-        E* part_union_member1 = *std::get_if<1>(&part_union_object);
-                SNK_KEEP(part_union_member1); SNK_GC();
+        E* part_union_member1 = *std::get_if<1>(&part_union_object);  SNK_KEEP(part_union_member1);
         py::dyn::setattr(site_a_15, py::box(part_union_member1), py::box(Int(held_value33_18)));
                 SNK_DROP(part_union_member1); SNK_CHECK_GC(33);
     }
@@ -453,7 +448,7 @@ void snk_h_top()
     py::print(store_1, store_2, store_3);  SNK_CHECK_GC(35);
     if (::snk::snakehead_sys::_sys_platform == "aix") {
         // L43: Shown.__repr__ = lambda self: "x"
-        Any tmp_3 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+        Any tmp_3 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -461,7 +456,7 @@ void snk_h_top()
                 });  SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
         py::dyn::setattr(site_repr_1, py::box(&Shown::descriptor), tmp_3);  SNK_CHECK_GC(43);
         // L44: Shown.__str__ = lambda self: "s"
-        Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+        Any tmp_4 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -469,7 +464,8 @@ void snk_h_top()
                 });  SNK_KEEP(tmp_4); SNK_CHECK_GC(44);
         py::dyn::setattr(site_str_1, py::box(&Shown::descriptor), tmp_4);  SNK_CHECK_GC(44);
         // L45: E.__eq__ = lambda self, o: True
-        Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_2{}),
+        Any tmp_5 =
+                py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_2{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"o", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
@@ -477,7 +473,7 @@ void snk_h_top()
                  return f(a[0], a[1]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(45);
         py::dyn::setattr(site_eq_1, py::box(&E::descriptor), tmp_5);  SNK_CHECK_GC(45);
         // L46: E.__hash__ = lambda self: 1
-        Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_3{}),
+        Any tmp_6 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_3{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -485,7 +481,7 @@ void snk_h_top()
                 });  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
         py::dyn::setattr(site_hash_1, py::box(&E::descriptor), tmp_6);  SNK_CHECK_GC(46);
         // L47: H.__len__ = lambda self: 0
-        Any tmp_7 = py::dyn::function(fn<Any(Any)>(lambda_closure_4{}),
+        Any tmp_7 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_4{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -493,7 +489,7 @@ void snk_h_top()
                 });  SNK_KEEP(tmp_7); SNK_CHECK_GC(47);
         py::dyn::setattr(site_len_1, py::box(&H::descriptor), tmp_7);  SNK_CHECK_GC(47);
         // L48: H.__bool__ = lambda self: False
-        Any tmp_8 = py::dyn::function(fn<Any(Any)>(lambda_closure_5{}),
+        Any tmp_8 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_5{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -501,7 +497,8 @@ void snk_h_top()
                 });  SNK_KEEP(tmp_8); SNK_CHECK_GC(48);
         py::dyn::setattr(site_bool_1, py::box(&H::descriptor), tmp_8);  SNK_CHECK_GC(48);
         // L49: H.__getitem__ = lambda self, i: 0
-        Any tmp_9 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_6{}),
+        Any tmp_9 =
+                py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_6{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"i", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
@@ -509,7 +506,7 @@ void snk_h_top()
                  return f(a[0], a[1]); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(49);
         py::dyn::setattr(site_getitem_1, py::box(&H::descriptor), tmp_9);  SNK_CHECK_GC(49);
         // L50: H.__call__ = lambda self: 0
-        Any tmp_10 = py::dyn::function(fn<Any(Any)>(lambda_closure_7{}),
+        Any tmp_10 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_7{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -517,7 +514,7 @@ void snk_h_top()
                 });  SNK_KEEP(tmp_10); SNK_CHECK_GC(50);
         py::dyn::setattr(site_call_1, py::box(&H::descriptor), tmp_10);  SNK_CHECK_GC(50);
         // L51: H.__iter__ = lambda self: iter([])
-        Any tmp_11 = py::dyn::function(fn<Any(Any)>(lambda_closure_8{}),
+        Any tmp_11 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_8{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -525,7 +522,8 @@ void snk_h_top()
                 });  SNK_KEEP(tmp_11); SNK_CHECK_GC(51);
         py::dyn::setattr(site_iter_1, py::box(&H::descriptor), tmp_11);  SNK_CHECK_GC(51);
         // L52: H.__contains__ = lambda self, x: True
-        Any tmp_12 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_9{}),
+        Any tmp_12 = py::dyn::function(
+                fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_9{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"x", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
@@ -533,7 +531,8 @@ void snk_h_top()
                  return f(a[0], a[1]); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(52);
         py::dyn::setattr(site_contains_1, py::box(&H::descriptor), tmp_12);  SNK_CHECK_GC(52);
         // L53: H.__add__ = lambda self, x: 1
-        Any tmp_13 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_10{}),
+        Any tmp_13 = py::dyn::function(
+                fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_10{})),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"x", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
@@ -554,11 +553,11 @@ void snk_h_top()
     dynamic_class_attributes_over::b =
             py::stored_global<std::variant<Body*, E*>>(
             std::variant<Body*, E*>{std::in_place_index<1>, unpacked54});
-    dynamic_class_attributes_over::snk_h_set_b = true;
+    dynamic_class_attributes_over::snk_h_set_b = true;  SNK_KEEP(shown_obj);
     // L55: print(repr(Shown(1)).startswith("<__main__.Shown object"), str(Shown(1))[:12], a == b, a
     //         != b, a == a, len({a, b}), bool(H()), callable(H()))
     str tmp_14 = str(repr_text(py::init(shown_obj.make(), 1)));  SNK_KEEP(tmp_14); SNK_CHECK_GC(55);
-    bool held55 = tmp_14.startswith("<__main__.Shown object");  SNK_GC();
+    bool held55 = tmp_14.startswith("<__main__.Shown object");  SNK_GC(); SNK_KEEP(shown_obj_1);
     str _str_1 = py::init(shown_obj_1.make(), 1)->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(55);
     str held55_2 = _str_1.slice(0, 12);  SNK_KEEP(held55_2); SNK_GC();
     E* a_1 = dynamic_class_attributes_over::a;  SNK_KEEP(a_1);
@@ -575,7 +574,7 @@ void snk_h_top()
     bool held55_5 = py::dyn::eq(snk_u_2, py::box(a_4));  SNK_CHECK_GC(55);
     E* a_5 = dynamic_class_attributes_over::a;  SNK_KEEP(a_5);
     std::variant<Body*, E*> b_5 = dynamic_class_attributes_over::b;  SNK_KEEP(b_5);
-    std::int64_t held55_6 = py::len(set<E*>{a_5, *std::get_if<1>(&b_5)}).value();  SNK_GC();
+    std::int64_t held55_6 = py::len(set<E*>{a_5, *std::get_if<1>(&b_5)}).value();
     bool held55_7 = py::dyn::truth(py::box(py::make<H>()));  SNK_CHECK_GC(55);
     Any held55_8 = py::dyn::run(py::dyn::Op(49), "callable", {py::box(py::make<H>())});
             SNK_KEEP(held55_8); SNK_CHECK_GC(55);
@@ -584,22 +583,22 @@ void snk_h_top()
     // L56: for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
     //          try: print(f())
     //          except TypeError as e: print("TypeError")
-    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
+    Any tmp_15 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_11{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_15); SNK_CHECK_GC(56);
-    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_12{}),
+    Any tmp_16 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_12{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_16); SNK_CHECK_GC(56);
-    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_13{}),
+    Any tmp_17 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_13{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_17); SNK_CHECK_GC(56);
-    Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
+    Any tmp_18 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_14{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -611,7 +610,7 @@ void snk_h_top()
             SNK_DROP(values_1); SNK_CHECK_GC(56);
     {
         auto&& held_2 = list<Any>{tmp_15, tmp_16, tmp_17, tmp_18};  SNK_KEEP(held_2);
-        for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
             dynamic_class_attributes_over::f = f_item_1;  SNK_POLL(56);
             dynamic_class_attributes_over::snk_h_set_f = true;
             SNK_TRY {
@@ -629,9 +628,9 @@ void snk_h_top()
     dynamic_class_attributes_over::s = py::stored_global<S*>(py::make<S>());
     dynamic_class_attributes_over::snk_h_set_s = true;
     // L63: s.a = 2; print(s.a)
-    Any tmp_20 = py::box(Int(2));  SNK_KEEP(tmp_20); SNK_GC();
+    Any tmp_20 = py::box(Int(2));  SNK_GC_WITH(tmp_20);
     S* s_1 = dynamic_class_attributes_over::s;
-    py::set_field(s_1, &S::a, &S::fields_set_, 0) = py::stored<Any>(s_1, tmp_20);  SNK_DROP(tmp_20);
+    py::set_field(s_1, &S::a, &S::fields_set_, 0) = py::stored<Any>(s_1, tmp_20);
     S* s_2 = dynamic_class_attributes_over::s;  SNK_KEEP(s_2);
     SNK_REQUIRE(py::field_set_ok(s_2, &S::fields_set_, 0, "a"), 63);
     py::print(py::get_field(s_2, &S::a, &S::fields_set_, 0, "a"));  SNK_DROP(s_2); SNK_CHECK_GC(63);
@@ -640,8 +639,8 @@ void snk_h_top()
     }
     // L65: print(hasattr(S(), "a"))
     Any tmp_21 = py::box(py::dyn::hasattr_of(site_a_19, py::box(py::make<S>())));
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(65);
-    py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(65);
+            SNK_CHECK(65); SNK_GC_WITH(tmp_21);
+    py::print(tmp_21);  SNK_CHECK_GC(65);
 }
 
 // The module's initialisation (dynamic_class_attributes_over.py's top): it runs once, at the first

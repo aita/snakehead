@@ -1,41 +1,41 @@
 snakehead-sourcemap 1
 file str_equal.cppm str_equal.py
 file str_equal.impl.cpp str_equal.py
-26 6 def same(s: str) -> str:
-31 7 return "".join([c for c in s])   # an object of its own
-f 27 40 6 same
-43 10 def pairs(a: str, b: str) -> None:
-47 11 print(a == b, a != b, b == a, len(a), len(b))
-f 44 48 10 pairs
-51 14 def maybe(x: str | None) -> list[bool]:
-55 15 return [x == "", x == "a", x == "ab", x == "a\0b", x != "abc", "abc" == x, "abd" != x, x == "日本"]
-f 52 57 14 maybe
-60 18 def three(x: str | int | None, y: str) -> list[bool]:
-64 19 return [x == y, x != y, y == x, y != x, x == "12", x != "12", x == 12]
-f 61 66 18 three
-69 22 def optionals(x: str | None, y: str | None) -> list[bool]:
-73 23 return [x == y, x != y]
-f 70 74 22 optionals
-77 26 def text(n: int) -> str:
-81 27 print("text", n)
-83 28 return "a" * n
-f 78 85 26 text
-88 31 def literal(s: str) -> list[bool]:
-92 32 return [s == "", s == "a", s == "ab", s == "abc", s == "a\0b", s == "a long literal, of more than thirty-two bytes",
-f 89 96 31 literal
-99 36 words = ["", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc", "a\0b", "a\0c", "é", "è", "日本", "日木",
-117 38 for p in words:
-122 39 for q in words:
-128 40 assert (p == q) == (words.index(p) == words.index(q))
-139 41 assert (same(p) == same(q)) == (same(p) == q) == (not same(p) != q)
-162 42 pairs(p, same(p))
-168 43 print(literal(same(p)), maybe(same(p)), three(p, same(p)), optionals(p, same(p)))
-193 44 pairs("abc", "axc")
-194 45 pairs("ab", "abc")
-197 46 print(maybe(None), three(12, "12"), three(None, "None"), optionals(None, ""), optionals(None, None))
-211 47 d = {same(w): i for i, w in enumerate(words)}
-226 48 print([d[same(w)] for w in words], same("nope") in d)
-238 49 m: str | None = "aaa"
-240 50 print(m == text(3), text(2) != m, text(1) == text(1))
-f 100 247 1 <module>
-251 36 words = ["", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc", "a\0b", "a\0c", "é", "è", "日本", "日木",
+25 6 def same(s: str) -> str:
+30 7 return "".join([c for c in s])   # an object of its own
+f 26 38 6 same
+41 10 def pairs(a: str, b: str) -> None:
+45 11 print(a == b, a != b, b == a, len(a), len(b))
+f 42 46 10 pairs
+49 14 def maybe(x: str | None) -> list[bool]:
+53 15 return [x == "", x == "a", x == "ab", x == "a\0b", x != "abc", "abc" == x, "abd" != x, x == "日本"]
+f 50 55 14 maybe
+58 18 def three(x: str | int | None, y: str) -> list[bool]:
+62 19 return [x == y, x != y, y == x, y != x, x == "12", x != "12", x == 12]
+f 59 64 18 three
+67 22 def optionals(x: str | None, y: str | None) -> list[bool]:
+71 23 return [x == y, x != y]
+f 68 72 22 optionals
+75 26 def text(n: int) -> str:
+79 27 print("text", n)
+81 28 return "a" * n
+f 76 83 26 text
+86 31 def literal(s: str) -> list[bool]:
+90 32 return [s == "", s == "a", s == "ab", s == "abc", s == "a\0b", s == "a long literal, of more than thirty-two bytes",
+f 87 94 31 literal
+97 36 words = ["", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc", "a\0b", "a\0c", "é", "è", "日本", "日木",
+114 38 for p in words:
+119 39 for q in words:
+125 40 assert (p == q) == (words.index(p) == words.index(q))
+136 41 assert (same(p) == same(q)) == (same(p) == q) == (not same(p) != q)
+159 42 pairs(p, same(p))
+165 43 print(literal(same(p)), maybe(same(p)), three(p, same(p)), optionals(p, same(p)))
+190 44 pairs("abc", "axc")
+191 45 pairs("ab", "abc")
+194 46 print(maybe(None), three(12, "12"), three(None, "None"), optionals(None, ""), optionals(None, None))
+208 47 d = {same(w): i for i, w in enumerate(words)}
+223 48 print([d[same(w)] for w in words], same("nope") in d)
+235 49 m: str | None = "aaa"
+237 50 print(m == text(3), text(2) != m, text(1) == text(1))
+f 98 244 1 <module>
+248 36 words = ["", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc", "a\0b", "a\0c", "é", "è", "日本", "日木",

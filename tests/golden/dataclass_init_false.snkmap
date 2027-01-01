@@ -24,17 +24,17 @@ f 77 86 23 __init__
 89 29 def size(self) -> int:
 91 30 return self.high - self.low
 95 33 def main() -> None:
-111 34 t = Temp(100.0)
-113 35 print(t, t.fahrenheit())
-115 36 print(t == Temp(100.0), t == Temp(0.0))
-117 37 r = Range(5)
-119 38 print(r, r.size())
-121 39 try:
+110 34 t = Temp(100.0)
+112 35 print(t, t.fahrenheit())
+114 36 print(t == Temp(100.0), t == Temp(0.0))
+116 37 r = Range(5)
+118 38 print(r, r.size())
+120 39 try:
 122 40 Range(-1)
-l 122 123
+l 121 123
 124 42 print("caught", e)
 l 124 125
 126 44 x = Range(3)
 127 45 y = Range(3)
 129 46 print(x, y, x == y, x == r)
-f 96 133 33 main
+f 96 132 33 main

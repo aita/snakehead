@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module suspended_at_end;

@@ -76,6 +76,7 @@ from hir.hir import (
     TBool,
     TByteArray,
     TBytes,
+    TClass,
     TDict,
     TDictView,
     TEnum,
@@ -110,6 +111,7 @@ from hir.hir import (
     exists_expr,
     find_method,
     generic_of,
+    is_default_text,
     stmt_blocks,
     stmt_exprs,
     sub_blocks,
@@ -515,7 +517,15 @@ class Allocations:
         return func_key(f) in self.steps or func_key(f) in self.stopping
 
     def meth_steps(self, m: Meth) -> bool:
-        return meth_key(m) in self.steps or meth_key(m) in self.stopping
+        if meth_key(m) in self.steps or meth_key(m) in self.stopping:
+            return True
+        if not is_default_text(m):
+            return False
+        # a default __str__ or __format__ has no body that says what it runs: the __repr__ or __str__ of the program's, its
+        # overrides, and those of what a generated one shows
+        e = self.effects
+        shown = e.default_runs(m) + e.generated_text_runs(m.cls)
+        return any(r is not m and self.virtual_steps(r) for r in shown) or any(self.func_steps(f) for f in e.texts.enum_texts(TClass(m.cls.index), True))
 
     def func_site(self, f: Func) -> Unsafe | None:
         if self.for_steps and not f.host and not self.func_steps(f):

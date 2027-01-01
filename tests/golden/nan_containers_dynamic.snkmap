@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
-25 18 def attributes(f: Any, /) -> Any:
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 27 6 from _dyn_class_parts import attributes
@@ -30,88 +30,89 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 91 60 self._snk_misses = 0
 92 61 _copy_attributes(self, function)
 96 63 def __call__(self, *args, **kwds):
-115 65 key = args
-124 66 if kwds:
-126 67 key = key + _kwd_mark
-130 68 for item in kwds.items():
-134 69 key = key + item
-144 70 if self._snk_typed:
-147 71 key = key + tuple([type(a) for a in args])
-160 72 if kwds:
-163 73 key = key + tuple([type(v) for v in kwds.values()])
-179 74 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
-215 75 key = key[0]
-218 76 results = self._snk_results
-219 77 result = results.get(key, _missing)
-227 78 if result is not _missing:
-229 79 self._snk_hits += 1
-233 80 if self._snk_maxsize is not None:   # the last used is the last in the dict
-234 81 del results[key]
-235 82 results[key] = result
-237 83 return result
-239 84 self._snk_misses += 1
-244 85 result = self.__wrapped__(*args, **kwds)
-249 86 if self._snk_maxsize is None:
-250 87 results[key] = result
-256 88 elif self._snk_maxsize > 0:
-260 89 if key not in results and len(results) >= self._snk_maxsize:
-267 90 del results[next(iter(results))]
-274 91 results[key] = result
-277 92 return result
-282 94 def cache_info(self):
-303 96 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
-314 98 def cache_clear(self):
-319 100 self._snk_results.clear()
-320 101 self._snk_hits = 0
-321 102 self._snk_misses = 0
-325 104 def cache_parameters(self):
-330 105 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
-340 121 def decorating_function(user_function):
-345 122 return _lru_cache_wrapper(user_function, maxsize, typed)
-356 108 def lru_cache(maxsize=128, typed=False):
-364 114 if isinstance(maxsize, int):
-366 115 maxsize = max(maxsize, 0)
-368 116 elif maxsize is not None:
-372 117 if not callable(maxsize):
-377 118 raise TypeError("Expected first argument to be an integer, a callable, or None")
-382 119 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
-388 121 def decorating_function(user_function):
-392 124 return decorating_function
-g 397
-404 127 def cache(user_function, /):
-409 129 return _lru_cache_wrapper(user_function, None, False)
-420 275 def _copy_attributes(wrapper, wrapped):
-424 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-428 277 theirs = _attributes(wrapped)
-429 278 if theirs is not None:
-433 279 for name in theirs:
-437 280 setattr(wrapper, name, theirs[name])
-450 15 from _dyn_class_parts import attributes as _attributes
-454 16 from _dyn_docs import doc_of as _doc_of
-455 0 
-461 18 _missing = object()
-464 21 def reduce(function, iterable, initial=_missing, /):
-468 38 _kwd_mark = (object(),)
-473 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-480 15 from _dyn_class_parts import attributes as _attributes
-g 553
-554 15 from _dyn_class_parts import attributes as _attributes
-g 556
-557 15 from _dyn_class_parts import attributes as _attributes
+108 65 key = args
+123 66 if kwds:
+125 67 key = key + _kwd_mark
+129 68 for item in kwds.items():
+133 69 key = key + item
+143 70 if self._snk_typed:
+146 71 key = key + tuple([type(a) for a in args])
+159 72 if kwds:
+162 73 key = key + tuple([type(v) for v in kwds.values()])
+178 74 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
+214 75 key = key[0]
+217 76 results = self._snk_results
+218 77 result = results.get(key, _missing)
+226 78 if result is not _missing:
+228 79 self._snk_hits += 1
+231 80 if self._snk_maxsize is not None:   # the last used is the last in the dict
+232 81 del results[key]
+233 82 results[key] = result
+235 83 return result
+237 84 self._snk_misses += 1
+242 85 result = self.__wrapped__(*args, **kwds)
+247 86 if self._snk_maxsize is None:
+248 87 results[key] = result
+254 88 elif self._snk_maxsize > 0:
+258 89 if key not in results and len(results) >= self._snk_maxsize:
+265 90 del results[next(iter(results))]
+272 91 results[key] = result
+275 92 return result
+280 94 def cache_info(self):
+301 96 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
+311 98 def cache_clear(self):
+316 100 self._snk_results.clear()
+317 101 self._snk_hits = 0
+318 102 self._snk_misses = 0
+322 104 def cache_parameters(self):
+327 105 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
+337 121 def decorating_function(user_function):
+342 122 return _lru_cache_wrapper(user_function, maxsize, typed)
+353 108 def lru_cache(maxsize=128, typed=False):
+358 114 if isinstance(maxsize, int):
+360 115 maxsize = max(maxsize, 0)
+362 116 elif maxsize is not None:
+366 117 if not callable(maxsize):
+371 118 raise TypeError("Expected first argument to be an integer, a callable, or None")
+376 119 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
+382 121 def decorating_function(user_function):
+386 124 return decorating_function
+g 391
+398 127 def cache(user_function, /):
+403 129 return _lru_cache_wrapper(user_function, None, False)
+414 275 def _copy_attributes(wrapper, wrapped):
+418 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+422 277 theirs = _attributes(wrapped)
+423 278 if theirs is not None:
+427 279 for name in theirs:
+431 280 setattr(wrapper, name, theirs[name])
+435 279 for name in theirs:
+444 15 from _dyn_class_parts import attributes as _attributes
+448 16 from _dyn_docs import doc_of as _doc_of
+449 0 
+455 18 _missing = object()
+458 21 def reduce(function, iterable, initial=_missing, /):
+462 38 _kwd_mark = (object(),)
+465 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+472 15 from _dyn_class_parts import attributes as _attributes
+g 545
+546 15 from _dyn_class_parts import attributes as _attributes
+g 548
+549 15 from _dyn_class_parts import attributes as _attributes
+g 586
+587 15 from _dyn_class_parts import attributes as _attributes
+g 589
+590 15 from _dyn_class_parts import attributes as _attributes
 g 594
 595 15 from _dyn_class_parts import attributes as _attributes
 g 597
 598 15 from _dyn_class_parts import attributes as _attributes
-g 602
-603 15 from _dyn_class_parts import attributes as _attributes
-g 605
-606 15 from _dyn_class_parts import attributes as _attributes
-g 608
-609 15 from _dyn_class_parts import attributes as _attributes
+g 600
+601 15 from _dyn_class_parts import attributes as _attributes
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):
-83 15 class Box:
+88 15 class Box:
 file nan_containers_dynamic.impl.cpp nan_containers_dynamic.py
 0 98 main()
 g 41
@@ -157,7 +158,7 @@ l 151 152
 l 153 154
 f 139 155 53 sets
 158 66 def lists(n):
-181 67 xs = [1.0, n, 2.0, n]
+171 67 xs = [1.0, n, 2.0, n]
 187 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
 201 69 xs.remove(n)
 203 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
@@ -186,18 +187,18 @@ f 159 300 66 lists
 354 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
 f 304 365 83 main
 368 5 from functools import cache, lru_cache
-374 0 
-377 9 class Vec(NamedTuple):
-381 19 calls: list[str] = []
-384 22 @lru_cache(maxsize=2)
-g 392
-393 22 @lru_cache(maxsize=2)
-401 28 @cache
-g 407
-408 28 @cache
-f 369 415 1 <module>
-419 5 from functools import cache, lru_cache
-438 83 def main() -> None:
-443 98 main()
-g 482
-483 98 main()
+373 0 
+376 9 class Vec(NamedTuple):
+380 19 calls: list[str] = []
+383 22 @lru_cache(maxsize=2)
+g 391
+392 22 @lru_cache(maxsize=2)
+400 28 @cache
+g 406
+407 28 @cache
+f 369 414 1 <module>
+418 5 from functools import cache, lru_cache
+437 83 def main() -> None:
+442 98 main()
+g 481
+482 98 main()

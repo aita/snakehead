@@ -128,6 +128,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(P* a, Optional<Int> b);
+    inline void init_fresh_(P* a, Optional<Int> b)
+    {
+        this->a.fresh(a);
+        this->b = py::stored_fresh<Optional<Int>>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -276,6 +281,7 @@ void shaped(Shape* s);
 
 // L119: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -283,6 +289,7 @@ struct lambda_closure_0 {
 
 // L119: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -290,6 +297,7 @@ struct lambda_closure_1 {
 
 // L119: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -297,6 +305,7 @@ struct lambda_closure_2 {
 
 // L120: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -304,6 +313,7 @@ struct lambda_closure_3 {
 
 // L121: lambda:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -311,6 +321,7 @@ struct lambda_closure_4 {
 
 // L122: lambda:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -318,6 +329,7 @@ struct lambda_closure_5 {
 
 // L123: lambda:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -325,6 +337,7 @@ struct lambda_closure_6 {
 
 // L124: lambda:
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -332,6 +345,7 @@ struct lambda_closure_7 {
 
 // L125: lambda:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -339,6 +353,7 @@ struct lambda_closure_8 {
 
 // L126: lambda:
 struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -346,6 +361,7 @@ struct lambda_closure_9 {
 
 // L127: lambda:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -353,6 +369,7 @@ struct lambda_closure_10 {
 
 // L128: lambda:
 struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -360,6 +377,7 @@ struct lambda_closure_11 {
 
 // L128: lambda:
 struct lambda_closure_12 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -367,6 +385,7 @@ struct lambda_closure_12 {
 
 // L128: lambda:
 struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -374,6 +393,7 @@ struct lambda_closure_13 {
 
 // L129: lambda:
 struct lambda_closure_14 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -381,6 +401,7 @@ struct lambda_closure_14 {
 
 // L129: lambda:
 struct lambda_closure_15 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -388,6 +409,7 @@ struct lambda_closure_15 {
 
 // L129: lambda:
 struct lambda_closure_16 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -395,6 +417,7 @@ struct lambda_closure_16 {
 
 // L130: lambda:
 struct lambda_closure_17 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -402,6 +425,7 @@ struct lambda_closure_17 {
 
 // L130: lambda:
 struct lambda_closure_18 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -409,6 +433,7 @@ struct lambda_closure_18 {
 
 // L130: lambda:
 struct lambda_closure_19 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -416,6 +441,7 @@ struct lambda_closure_19 {
 
 // L131: lambda:
 struct lambda_closure_20 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -423,6 +449,7 @@ struct lambda_closure_20 {
 
 // L132: lambda:
 struct lambda_closure_21 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -430,6 +457,7 @@ struct lambda_closure_21 {
 
 // L133: lambda:
 struct lambda_closure_22 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -437,6 +465,7 @@ struct lambda_closure_22 {
 
 // L135: lambda:
 struct lambda_closure_23 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -444,6 +473,7 @@ struct lambda_closure_23 {
 
 // L136: lambda:
 struct lambda_closure_24 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -451,6 +481,7 @@ struct lambda_closure_24 {
 
 // L142: lambda:
 struct lambda_closure_25 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -458,6 +489,7 @@ struct lambda_closure_25 {
 
 // L143: lambda:
 struct lambda_closure_26 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -465,6 +497,7 @@ struct lambda_closure_26 {
 
 // L146: lambda:
 struct lambda_closure_27 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

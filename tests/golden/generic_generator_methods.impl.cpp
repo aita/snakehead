@@ -115,7 +115,7 @@ Int total(Box<Int>* b)
         }
                 SNK_KEEP(y); SNK_DROP(Box_every_1); SNK_CHECK(97);
     }
-            SNK_KEEP(x); SNK_DROP(Box_walk_1, b); SNK_CHECK_GC(96);
+            SNK_CHECK(96);
     return t;
 }
 
@@ -123,20 +123,22 @@ Int total(Box<Int>* b)
 void main()
 {
     SNK_DEF("main", 109, void);
-    SNK_ROOTS((py::stack<Largest<Item*>>) largest_obj, (Box<Int>*) b, (Box<Int>*) add_1,
-            (Box<Int>*) add_2, (list<Int>) comp, (Int) elt,
-            (generic_generator_methods::Box_walk<Int>*) Box_walk_1, (Int) total_1, (Int) count_1,
-            (Int) x, (generic_generator_methods::Box_guarded<Int>*) Box_guarded_1,
-            (generic_generator_methods::Box_guarded<Int>*) Box_guarded_2, (Named*) s,
-            (Box<str>*) add_3, (str) w, (generic_generator_methods::Named_shout*) Named_shout_1,
-            (generic_generator_methods::Box_walk<str>*) Box_walk_2, (Int) k,
-            (generic_generator_methods::Box_repeat<Int>*) Box_repeat_1, (Box<Item*>*) objs, (Int) t,
-            (Item*) o, (generic_generator_methods::Box_every<Item*>*) Box_every_1,
-            (list<Base<Int>*>) bases, (Base<Int>*) h, (Int) v, (Iterator<Int>*) generator_1,
-            (Largest<Item*>*) big, (Item*) offer_1, (Int) snk_u, (Int) value_1);
 
-    py::stack<Largest<Item*>> largest_obj;  SNK_KEEP(largest_obj);
-    Box<Int>* b = py::init_rooted(py::make<Box<Int>>());  SNK_KEEP(b); SNK_CHECK_GC(110);
+    py::stack<Largest<Item*>> largest_obj;
+            SNK_ROOTS((py::stack<Largest<Item*>>) largest_obj, (Box<Int>*) b, (Box<Int>*) add_1,
+                    (Box<Int>*) add_2, (list<Int>) comp, (Int) elt,
+                    (generic_generator_methods::Box_walk<Int>*) Box_walk_1, (Int) total_1,
+                    (Int) count_1, (Int) x,
+                    (generic_generator_methods::Box_guarded<Int>*) Box_guarded_1,
+                    (generic_generator_methods::Box_guarded<Int>*) Box_guarded_2, (Named*) s,
+                    (Box<str>*) add_3, (str) w,
+                    (generic_generator_methods::Named_shout*) Named_shout_1,
+                    (generic_generator_methods::Box_walk<str>*) Box_walk_2, (Int) k,
+                    (generic_generator_methods::Box_repeat<Int>*) Box_repeat_1, (Box<Item*>*) objs,
+                    (Int) t, (Item*) o, (generic_generator_methods::Box_every<Item*>*) Box_every_1,
+                    (list<Base<Int>*>) bases, (Base<Int>*) h, (Int) v, (Iterator<Int>*) generator_1,
+                    (Item*) offer_1, (Int) snk_u, (Int) value_1);
+    Box<Int>* b = py::init_rooted(py::make<Box<Int>>());  SNK_KEEP(b); SNK_CHECK(110);
     // L111: b.add(1).add(2).add(3)
     Box<Int>* add_1 = b->add(1);  SNK_KEEP(add_1);
     Box<Int>* add_2 = add_1->add(2);  SNK_KEEP(add_2); SNK_DROP(add_1);
@@ -184,7 +186,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         py::print("raised", py::text_of_exception(e));  SNK_CHECK_GC(122);
     } SNK_END_TRY
-    Named* s = py::init_rooted(py::make<Named>());  SNK_KEEP(s); SNK_CHECK_GC(123);
+    Named* s = py::init_rooted(py::make<Named>());  SNK_KEEP(s); SNK_CHECK(123);
     // L124: s.add("a").add("b")
     Box<str>* add_3 = s->add("a");  SNK_KEEP(add_3);
     add_3->add("b");  SNK_DROP(add_3, b);
@@ -209,7 +211,7 @@ void main()
         py::print(k);  SNK_CHECK(130);
     }
             SNK_KEEP(k); SNK_DROP(Box_repeat_1); SNK_CHECK(129);
-    Box<Item*>* objs = py::init_rooted(py::make<Box<Item*>>());  SNK_KEEP(objs); SNK_CHECK_GC(131);
+    Box<Item*>* objs = py::init_rooted(py::make<Box<Item*>>());  SNK_KEEP(objs); SNK_CHECK(131);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(132);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -243,8 +245,8 @@ void main()
             py::close_generator(generator_1);
         } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(140);
     }
-            SNK_DROP(bases);
-    Largest<Item*>* big = py::init_rooted(largest_obj.make());  SNK_KEEP(big); SNK_CHECK_GC(142);
+            SNK_DROP(bases); SNK_KEEP(largest_obj);
+    Largest<Item*>* big = py::init_rooted(largest_obj.make());  SNK_CHECK_GC(142);
     // L143: print(big.offer(Item(3)) is None)
     Item* offer_1 = big->offer(py::init(py::make<Item>(), 3));  SNK_KEEP(offer_1);
     py::print(offer_1 == none);  SNK_DROP(offer_1); SNK_GC();
@@ -252,14 +254,14 @@ void main()
     // L145: print(old.n if old is not None else 0, big.best.n if big.best is not None else 0,
     //         len(big.seen))
     Int snk_u = old != none ? py::small(old->n) : Int(0);  SNK_KEEP(snk_u);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (big->best != none) {
         SNK_REQUIRE(py::not_none_attr_ok(big->best, "n"), 145);
         value_1 = py::small(py::not_none(big->best)->n);  SNK_KEEP(value_1);
     } else {
         value_1 = Int(0);  SNK_KEEP(value_1);
     }
-    py::print(snk_u, value_1, py::len(big->seen));  SNK_DROP(big); SNK_CHECK_GC(145);
+    py::print(snk_u, value_1, py::len(big->seen));  SNK_CHECK_GC(145);
 }
 
 // generic_generator_methods.py's top, which the initialisation runs.
@@ -267,7 +269,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_generator_methods::main();  SNK_CHECK_GC(148);
+    generic_generator_methods::main();  SNK_CHECK(148);
 }
 
 // The module's initialisation (generic_generator_methods.py's top): it runs once, at the first

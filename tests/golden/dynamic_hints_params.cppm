@@ -354,11 +354,12 @@ template <class T> SNK_SMALL void Bag<T>::init_()
 // L116: def has(self, x: T) -> bool:
 template <class T> bool Bag<T>::has(T x)
 {
-    SNK_DEF("has", 116, bool);  SNK_ROOTS(this, x, (py::shadow::ErasedWide) held, (T) y);
+    SNK_DEF("has", 116, bool);
 
     {
-        auto&& held = this->items;  SNK_KEEP(held);
-        for (T y : held) {  SNK_KEEP(y); SNK_GC_POLL(117);
+        auto&& held = this->items;
+                SNK_ROOTS(this, x, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (T y : held) {  SNK_GC_WITH(y); SNK_POLL(117);
             // L118: if y == x:
             //           return True
             bool order_1 = py::param_eq<T>(y, x);  SNK_CHECK(118);
@@ -471,11 +472,12 @@ template <class T> SNK_SMALL void Set<T>::init_(Int n)
 // L159: def has_some(self, fn: Callable[[T], bool]) -> bool:
 template <class T> bool Set<T>::has_some(py::fn<bool(T)> fn)
 {
-    SNK_DEF("has_some", 159, bool);  SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held, (T) x);
+    SNK_DEF("has_some", 159, bool);
 
     {
-        auto&& held = this->items;  SNK_KEEP(held);
-        for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(160);
+        auto&& held = this->items;
+                SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(160);
             // L161: if fn(x):
             //           return True
             bool result_1 = fn(x);  SNK_CHECK(161);
@@ -554,11 +556,11 @@ struct IdSet : Set<T_of_Set> {
 // L174: def contains(self, x: Any) -> bool:
 template <class T_of_Set> SNK_SMALL bool IdSet<T_of_Set>::contains(T_of_Set x)
 {
-    SNK_LIB_DEF(bool);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_LIB_DEF(bool);
 
     // L174: def contains(self, x: Any) -> bool:
     //           return self.has_some(lambda it: it is x)
-    Any tmp_1 = py::box(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(174);
+    Any tmp_1 = py::box(x);  SNK_CHECK(174); SNK_GC_WITH(this, x, tmp_1);  SNK_ROOTS(this);
     bool own_8_contains_IdSet_1 = this->snk_h_own_8_contains_IdSet(tmp_1);  SNK_CHECK(174);
     return own_8_contains_IdSet_1;
 }

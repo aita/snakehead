@@ -42,11 +42,11 @@ str Walker::where()
 
     // L34: return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
     Int tmp_1 = py::int_text(this->at.x);  SNK_CHECK(34); SNK_GC_WITH(this, tmp_1);
-    Int tmp_2 = py::int_text(this->at.y);  SNK_CHECK(34); SNK_GC_WITH(this, tmp_1, tmp_2);
+    Int tmp_2 = py::int_text(this->at.y);  SNK_CHECK(34); SNK_GC_WITH(tmp_1, tmp_2);
     str item_1{};
     SNK_REQUIRE(tables::NAMES.item(0, item_1), 34);
     str value_1 = py::format(tmp_1, ",", tmp_2, " ", item_1, " ", tables::SCALE);
-            SNK_CHECK(34); SNK_GC_WITH(this, value_1);
+            SNK_CHECK(34); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -67,7 +67,7 @@ SNK_SMALL std::int64_t counted()
 {
     SNK_DEF("counted", 41, std::int64_t);
 
-    ::snk::lazy::snk_h_init();  SNK_CHECK_GC(42);
+    ::snk::lazy::snk_h_init();  SNK_CHECK(42);
     ::snk::lazy::calls.append(py::len(::snk::lazy::calls));
     return py::len(::snk::lazy::calls).value();
 }
@@ -76,19 +76,19 @@ SNK_SMALL std::int64_t counted()
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS((py::stack<Walker>) walker_obj, (str) where_1, (str) snk_u, (str) snk_u_1);
 
-    py::stack<Walker> walker_obj;  SNK_KEEP(walker_obj);
+    py::stack<Walker> walker_obj;
+            SNK_ROOTS((py::stack<Walker>) walker_obj, (str) where_1, (str) snk_u, (str) snk_u_1);
     py::print(::snk::registry::EVENTS);  SNK_CHECK_GC(48);
     ::snk::registry::items.append(3);
     ::snk::registry::bump();  SNK_CHECK(50);
     py::print(::snk::registry::items, py::len(::snk::registry::items), ::snk::registry::LEVELS);
-            SNK_CHECK_GC(51);
+            SNK_CHECK_GC(51); SNK_KEEP(walker_obj);
     // L52: print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
     str where_1 = py::init(walker_obj.make())->where();  SNK_KEEP(where_1); SNK_CHECK_GC(52);
     str snk_u = ::snk::registry::HERO->name;  SNK_KEEP(snk_u);
     str snk_u_1 = py::init_rooted(py::make<::snk::registry::Player>(), "z")->name;
-            SNK_KEEP(snk_u_1); SNK_GC();
+            SNK_KEEP(snk_u_1);
     py::print(where_1, snk_u, snk_u_1, py::len(::snk::registry::REGISTRY));
             SNK_DROP(snk_u, snk_u_1, where_1); SNK_CHECK_GC(52);
     tables::NAMES.append("c");
@@ -108,7 +108,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::registry::snk_h_init();  SNK_CHECK_GC(9);
+    ::snk::registry::snk_h_init();  SNK_CHECK(9);
     ::snk::rules::snk_h_init();  SNK_CHECK(11);
 
     tables::ORIGIN = py::stored_global<Vec>(Vec{1, 2});

@@ -46,7 +46,7 @@ inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L25: lambda:
 struct lambda_closure_0 {
-    py::Cell<Any>* big;
+    Any big;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;

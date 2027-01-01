@@ -39,8 +39,7 @@ void Headers::init_(Any headers)
 
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, headers, k, v, (Any) item49_12, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), this, headers, k, v, (Any) item49_12, (py::dyn::Loop) loop_1);
     headers = !headers.is_none() ? headers : py::box(list<Any>::to_fill());  SNK_KEEP(headers);
     if (!py::any_is_list(headers)) {
         // L47: raise TypeError("Headers must be a list of name/value tuples")
@@ -54,21 +53,21 @@ void Headers::init_(Any headers)
     //          self._convert_string_type(v, False)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(headers);  SNK_KEEP(loop_1); SNK_CHECK(49);
     while (loop_1.next(item49_12)) {  SNK_KEEP(item49_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item49_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item49_12, 2));
         auto& [_dyn_k_49_8, _dyn_v_49_8] = held;  SNK_CHECK(49);
         k = _dyn_k_49_8;  SNK_KEEP(k);
         v = _dyn_v_49_8;  SNK_KEEP(v);
         _convert_string_type(k, py::box(true));  SNK_CHECK(50);
         _convert_string_type(v, py::box(false));  SNK_CHECK(51);
     }
-            SNK_KEEP(item49_12); SNK_CHECK(49);
+            SNK_CHECK(49);
 }
 
 // L53: def _convert_string_type(self, value, name):
 // Convert/check value type.
 Any Headers::_convert_string_type(Any value, Any name)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, value, name, (str) arg0, (str) formatted);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, value, name, (str) arg0);
 
     if (py::dyn::is_str(value)) {
         // L56: if _disallowed(value, name):
@@ -86,7 +85,6 @@ Any Headers::_convert_string_type(Any value, Any name)
     //          " of type str (got {0})".format(repr(value)))
     str arg0 = py::dyn::as_str(py::dyn::repr_text(value));  SNK_KEEP(arg0); SNK_CHECK(59);
     str formatted = py::format("Header names/values must be of type str (got ", arg0, ")");
-            SNK_KEEP(formatted); SNK_DROP(arg0);
     SNK_RAISE(py::exception_with<AssertionError>(py::box(formatted)), 59);
 }
 
@@ -222,7 +220,7 @@ list<str> Headers::get_all(str name)
             comp.append(tmp_5);
         }
     }
-            SNK_KEEP(kv); SNK_CHECK(105);
+            SNK_CHECK(105);
     return comp;
 }
 
@@ -235,7 +233,7 @@ Any Headers::get(str name, Any default_)
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, name, default_, k, v, (Any) item111_12,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_1);
+                    (py::dyn::Loop) loop_1, (Any) tmp_1);
     // L110: name = self._convert_string_type(name.lower(), True)
     Any _convert_string_type_1 = _convert_string_type(py::box(name.lower()), py::box(true));
             SNK_CHECK(110);
@@ -247,7 +245,7 @@ Any Headers::get(str name, Any default_)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(111);
     while (loop_1.next(item111_12)) {  SNK_KEEP(item111_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item111_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item111_12, 2));
         auto& [_dyn_k_111_8, _dyn_v_111_8] = held;  SNK_CHECK(111);
         k = _dyn_k_111_8;  SNK_KEEP(k);
         v = _dyn_v_111_8;  SNK_KEEP(v);
@@ -259,7 +257,7 @@ Any Headers::get(str name, Any default_)
             return v;
         }
     }
-            SNK_KEEP(item111_12); SNK_CHECK(111);
+            SNK_CHECK(111);
     return default_;
 }
 
@@ -275,20 +273,18 @@ list<str> Headers::keys()
     SNK_LIB_FRAME(list<str>);
 
     list<str> comp = list<str>::to_fill();
-    Any item125_22;
-            SNK_ROOTS_IN(py::ctx(), this, comp, item125_22, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+    Any item125_22;  SNK_ROOTS_IN(py::ctx(), this, comp, item125_22, (py::dyn::Loop) loop_1);
     // L125: [k for k, v in self._headers]
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(125);
     while (loop_1.next(item125_22)) {  SNK_KEEP(item125_22);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item125_22, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item125_22, 2));
         auto& [k, v] = held;  SNK_CHECK(125);
         // L125: [k for k, v in self._headers]
         str tmp_1 = py::dyn::to_str(k);  SNK_CHECK(125);
         comp.append(tmp_1);
     }
-            SNK_KEEP(item125_22); SNK_CHECK(125);
+            SNK_CHECK(125);
     return comp;
 }
 
@@ -304,20 +300,18 @@ list<str> Headers::values()
     SNK_LIB_FRAME(list<str>);
 
     list<str> comp = list<str>::to_fill();
-    Any item135_22;
-            SNK_ROOTS_IN(py::ctx(), this, comp, item135_22, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+    Any item135_22;  SNK_ROOTS_IN(py::ctx(), this, comp, item135_22, (py::dyn::Loop) loop_1);
     // L135: [v for k, v in self._headers]
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(135);
     while (loop_1.next(item135_22)) {  SNK_KEEP(item135_22);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item135_22, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item135_22, 2));
         auto& [k, v] = held;  SNK_CHECK(135);
         // L135: [v for k, v in self._headers]
         str tmp_1 = py::dyn::to_str(v);  SNK_CHECK(135);
         comp.append(tmp_1);
     }
-            SNK_KEEP(item135_22); SNK_CHECK(135);
+            SNK_CHECK(135);
     return comp;
 }
 
@@ -370,16 +364,16 @@ str Headers::str_()
     Any text = py::dyn::unbound();
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, text, k, v, (Any) item154_12, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_2);
-    text = py::box(str(""));  SNK_KEEP(text);
-    Any item154_12;  SNK_KEEP(item154_12);
+    text = py::box(str(""));
+    Any item154_12;
+            SNK_ROOTS_IN(py::ctx(), this, text, k, v, item154_12, (py::dyn::Loop) loop_1,
+                    (Any) tmp_2);
     // L154: for k, v in self._headers:
     //           text += k + ": " + v + "\r\n"
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(154);
     while (loop_1.next(item154_12)) {  SNK_KEEP(item154_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item154_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item154_12, 2));
         auto& [_dyn_k_154_8, _dyn_v_154_8] = held;  SNK_CHECK(154);
         k = _dyn_k_154_8;  SNK_KEEP(k);
         v = _dyn_v_154_8;  SNK_KEEP(v);
@@ -456,10 +450,10 @@ void Headers::add_header(str _name, Any _value, dict<str, Any> _params)
     Any parts = py::dyn::unbound();
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
+    parts = py::box(list<Any>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, _name, _value, _params, parts, k, v,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Any) tmp_1,
-                    (Any) tmp_3, (Any) tmp_5, (Any) _convert_string_type_1, (str) tmp_6);
-    parts = py::box(list<Any>::to_fill());  SNK_KEEP(parts);
+                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
+                    (Any) _convert_string_type_1, (str) tmp_6);
     if (!_value.is_none()) {
         _value = _convert_string_type(_value, py::box(false));  SNK_KEEP(_value); SNK_CHECK(192);
         py::dyn::callmethod(site_append_1, parts, {_value});  SNK_CHECK(193);
@@ -467,7 +461,7 @@ void Headers::add_header(str _name, Any _value, dict<str, Any> _params)
     // L194: for k, v in _params.items():
     {
         auto held = _params.items();  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+        for (auto held_2 : held) {
             auto& [_dyn_k_194_8, _dyn_v_194_8] = held_2;
             k = py::box(_dyn_k_194_8);  SNK_KEEP(k);
             v = _dyn_v_194_8;  SNK_KEEP(v);
@@ -541,7 +535,7 @@ Any _disallowed(Any text, Any name)
             return py::box(true);
         }
     }
-            SNK_KEEP(_dyn_c_23_4); SNK_DROP(loop_1); SNK_CHECK(23);
+            SNK_CHECK(23);
     return py::box(false);
 }
 

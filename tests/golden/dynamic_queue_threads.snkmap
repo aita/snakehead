@@ -4,11 +4,12 @@ file threading.cppm ../../stdlib/threading.py
 97 126 class RLock:
 147 192 class Condition:
 224 577 class Thread:
-331 652 def run() -> None:
-343 653 function()
-352 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-354 652 def run() -> None:
-355 654 return run
+284 34 def get_ident() -> int:
+334 652 def run() -> None:
+346 653 function()
+355 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+357 652 def run() -> None:
+358 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -107,75 +108,75 @@ file threading.impl.cpp ../../stdlib/threading.py
 318 254 lock.release()
 319 255 return False
 321 256 return True
-324 257 rlock = self._rlock
-325 258 assert rlock is not None
-328 259 return rlock._is_owned()
-341 261 def wait(self, timeout: float | None = None) -> bool:
-348 272 if not self._is_owned():
-351 273 raise RuntimeError("cannot wait on un-acquired lock")
-354 274 waiter = Lock()
-355 275 waiter.acquire()
-356 276 self._waiters.append(waiter)
-357 277 rlock = self._rlock
-358 278 count = 0
-359 279 if rlock is not None:
-360 280 count = rlock._release_save()
-362 282 self.release()
-364 283 gotit = False
-365 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
-366 285 if timeout is None:
-368 286 gotit = waiter.acquire()
-370 287 elif timeout > 0:
-372 288 gotit = waiter.acquire(True, timeout)
-376 290 gotit = waiter.acquire(False)
-l 366 379
-380 292 if rlock is not None:
-381 293 rlock._acquire_restore(count, get_ident())
-382 294 elif self._lock is not None:
-384 295 _lock_restore(self._lock)
-388 296 if not gotit and waiter in self._waiters:
-389 297 self._waiters.remove(waiter)
-l 380 391
-392 298 return gotit
-401 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
-405 307 waittime = timeout
-406 308 endtime = -1.0
-407 309 result = predicate()
-408 310 while not result:
-409 311 if waittime is not None:
-410 312 if endtime < 0:
-411 313 endtime = _time() + waittime
-413 315 waittime = endtime - _time()
-415 316 if waittime <= 0:
-416 317 break
-420 318 self.wait(waittime)
-421 319 result = predicate()
-423 320 return result
-431 322 def notify(self, n: int = 1) -> None:
-437 328 if not self._is_owned():
-440 329 raise RuntimeError("cannot notify on un-acquired lock")
-443 330 waiters = self._waiters
-444 331 while len(waiters) > 0 and n > 0:
-445 332 waiter = waiters.pop(0)
-446 333 waiter.release()
-447 334 n -= 1
-456 336 def notify_all(self) -> None:
-460 342 self.notify(len(self._waiters))
-470 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-474 593 self._target = target
-476 595 self.name = _newname(_target_name) if name is None or name == "" else name
-484 596 self._ident: int = 0  # set before the thread runs
-485 597 self._started: int = 0
-486 598 self._done: int = 0
-494 600 def start(self) -> None:
-498 606 _thread_start(self, self.name, self.run)
-508 608 def run(self) -> None:
-512 615 target = self._target
-513 616 if target is not None:
-514 617 target()
-524 619 def join(self, timeout: float | None = None) -> None:
-528 626 if self._started == 0:
-530 627 raise RuntimeError("cannot join thread before it is started")
+323 257 rlock = self._rlock
+324 258 assert rlock is not None
+327 259 return rlock._is_owned()
+340 261 def wait(self, timeout: float | None = None) -> bool:
+347 272 if not self._is_owned():
+350 273 raise RuntimeError("cannot wait on un-acquired lock")
+353 274 waiter = Lock()
+354 275 waiter.acquire()
+355 276 self._waiters.append(waiter)
+356 277 rlock = self._rlock
+357 278 count = 0
+358 279 if rlock is not None:
+359 280 count = rlock._release_save()
+361 282 self.release()
+363 283 gotit = False
+364 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+365 285 if timeout is None:
+367 286 gotit = waiter.acquire()
+369 287 elif timeout > 0:
+371 288 gotit = waiter.acquire(True, timeout)
+375 290 gotit = waiter.acquire(False)
+l 365 378
+379 292 if rlock is not None:
+380 293 rlock._acquire_restore(count, get_ident())
+381 294 elif self._lock is not None:
+383 295 _lock_restore(self._lock)
+387 296 if not gotit and waiter in self._waiters:
+388 297 self._waiters.remove(waiter)
+l 379 390
+391 298 return gotit
+400 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+404 307 waittime = timeout
+405 308 endtime = -1.0
+406 309 result = predicate()
+407 310 while not result:
+408 311 if waittime is not None:
+409 312 if endtime < 0:
+410 313 endtime = _time() + waittime
+412 315 waittime = endtime - _time()
+414 316 if waittime <= 0:
+415 317 break
+419 318 self.wait(waittime)
+420 319 result = predicate()
+422 320 return result
+430 322 def notify(self, n: int = 1) -> None:
+436 328 if not self._is_owned():
+439 329 raise RuntimeError("cannot notify on un-acquired lock")
+442 330 waiters = self._waiters
+443 331 while len(waiters) > 0 and n > 0:
+444 332 waiter = waiters.pop(0)
+445 333 waiter.release()
+446 334 n -= 1
+455 336 def notify_all(self) -> None:
+459 342 self.notify(len(self._waiters))
+469 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+473 593 self._target = target
+475 595 self.name = _newname(_target_name) if name is None or name == "" else name
+483 596 self._ident: int = 0  # set before the thread runs
+484 597 self._started: int = 0
+485 598 self._done: int = 0
+493 600 def start(self) -> None:
+497 606 _thread_start(self, self.name, self.run)
+507 608 def run(self) -> None:
+511 615 target = self._target
+512 616 if target is not None:
+513 617 target()
+523 619 def join(self, timeout: float | None = None) -> None:
+527 626 if self._started == 0:
+529 627 raise RuntimeError("cannot join thread before it is started")
 533 628 if self._ident == get_ident():
 535 629 raise RuntimeError("cannot join current thread")
 538 630 if timeout is None:
@@ -187,315 +188,316 @@ l 380 391
 551 640 return ident if ident != 0 else None
 556 642 def is_alive(self) -> bool:
 558 644 return self._started != 0 and not _thread_done(self)
-564 34 def get_ident() -> int:
-574 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-584 49 def _lock_release(lock: Lock) -> None: ...
-592 53 def _lock_locked(lock: Lock) -> bool: ...
-598 58 def _lock_restore(lock: Lock) -> None: ...
-604 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-612 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-622 70 def _thread_done(thread: Thread) -> bool: ...
-628 74 def _isnan(x: float) -> bool: ...
-634 77 def _check_range(timeout: float) -> None:
-638 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-640 79 raise ValueError("Invalid value NaN (not a number)")
-643 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-646 81 raise OverflowError("timestamp out of range for platform time_t")
-652 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-656 85 _check_range(timeout)
-657 86 if not blocking and timeout != -1.0:
-659 87 raise ValueError("can't specify a timeout for a non-blocking call")
-662 88 if timeout < 0 and timeout != -1.0:
-664 89 raise ValueError("timeout value must be a non-negative number")
-670 346 def _time() -> float: ...
-676 567 def _newname(target: str) -> str:
+566 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+576 49 def _lock_release(lock: Lock) -> None: ...
+584 53 def _lock_locked(lock: Lock) -> bool: ...
+590 58 def _lock_restore(lock: Lock) -> None: ...
+596 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+604 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+614 70 def _thread_done(thread: Thread) -> bool: ...
+620 74 def _isnan(x: float) -> bool: ...
+626 77 def _check_range(timeout: float) -> None:
+630 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+632 79 raise ValueError("Invalid value NaN (not a number)")
+635 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+638 81 raise OverflowError("timestamp out of range for platform time_t")
+644 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+648 85 _check_range(timeout)
+649 86 if not blocking and timeout != -1.0:
+651 87 raise ValueError("can't specify a timeout for a non-blocking call")
+654 88 if timeout < 0 and timeout != -1.0:
+656 89 raise ValueError("timeout value must be a non-negative number")
+662 346 def _time() -> float: ...
+668 567 def _newname(target: str) -> str:
+673 569 with _counter_lock:
+676 570 _counter += 1
+678 571 n = _counter
+l 675 679
 681 569 with _counter_lock:
-684 570 _counter += 1
-686 571 n = _counter
-l 683 687
-689 569 with _counter_lock:
-690 572 if target != "":
-692 573 return f"Thread-{n} ({target})"
-697 574 return f"Thread-{n}"
-706 30 TIMEOUT_MAX: float = 9223372036.0
-710 400 _counter_lock = Lock()
-712 401 _counter: int = 0
-717 30 TIMEOUT_MAX: float = 9223372036.0
+682 572 if target != "":
+684 573 return f"Thread-{n} ({target})"
+689 574 return f"Thread-{n}"
+698 30 TIMEOUT_MAX: float = 9223372036.0
+702 400 _counter_lock = Lock()
+704 401 _counter: int = 0
+709 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
+40 41 def monotonic() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 41 def monotonic() -> float:
 file collections.cppm ../../stdlib/collections.py
-73 77 class deque[T]:
-178 49 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
-218 50 i = 0
-219 51 while True:
-220 52 if d._state != state:
-222 53 raise RuntimeError("deque mutated during iteration")
-227 54 if i >= len(d):
-228 55 return
-232 56 yield d[i]
-237 57 i += 1
-282 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
-326 61 i = len(d)
-327 62 while True:
-328 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
-329 64 return
-332 65 if d._state != state:
-334 66 raise RuntimeError("deque mutated during iteration")
-339 67 i -= 1
-341 68 yield d[i]
-394 86 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
-400 87 if maxlen is not None and _size(maxlen) < 0:
-404 88 raise ValueError("maxlen must be non-negative")
-408 89 self._left: list[T] = []
-409 90 self._right: list[T] = []
-410 91 self._limit = -1 if maxlen is None else maxlen
-412 92 self._state = 0
-413 93 self._in_repr = False
-414 94 if iterable is not None:
-415 95 self.extend(iterable)
-421 98 def maxlen(self) -> int | None:
-423 100 return None if self._limit < 0 else self._limit
-429 102 def _fill_left(self) -> None:
-433 104 n = (len(self._right) + 1) // 2
-434 105 for i in range(n - 1, -1, -1):
-436 106 self._left.append(self._right[i])
-442 107 del self._right[:n]
-447 109 def _fill_right(self) -> None:
-451 111 n = (len(self._left) + 1) // 2
-452 112 for i in range(n - 1, -1, -1):
-454 113 self._right.append(self._left[i])
-460 114 del self._left[:n]
-465 116 def append(self, x: T, /) -> None:
-469 118 self._right.append(x)
-470 119 self._state += 1
-472 120 if self._limit >= 0 and len(self) > self._limit:
-473 121 self.popleft()
-479 123 def appendleft(self, x: T, /) -> None:
-483 125 self._left.append(x)
-484 126 self._state += 1
-486 127 if self._limit >= 0 and len(self) > self._limit:
-487 128 self.pop()
-493 130 def pop(self) -> T:
-497 132 if not self._right:
-498 133 if not self._left:
-500 134 raise IndexError("pop from an empty deque")
-502 135 self._fill_right()
-504 136 self._state += 1
-506 137 return self._right.pop()
-512 139 def popleft(self) -> T:
-516 141 if not self._left:
-517 142 if not self._right:
-519 143 raise IndexError("pop from an empty deque")
-521 144 self._fill_left()
-523 145 self._state += 1
-525 146 return self._left.pop()
-531 148 def extend(self, iterable: Iterable[T], /) -> None:
+72 77 class deque[T]:
+177 49 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
+217 50 i = 0
+218 51 while True:
+219 52 if d._state != state:
+221 53 raise RuntimeError("deque mutated during iteration")
+226 54 if i >= len(d):
+227 55 return
+231 56 yield d[i]
+236 57 i += 1
+281 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
+325 61 i = len(d)
+326 62 while True:
+327 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+328 64 return
+331 65 if d._state != state:
+333 66 raise RuntimeError("deque mutated during iteration")
+338 67 i -= 1
+340 68 yield d[i]
+393 86 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
+399 87 if maxlen is not None and _size(maxlen) < 0:
+403 88 raise ValueError("maxlen must be non-negative")
+407 89 self._left: list[T] = []
+408 90 self._right: list[T] = []
+409 91 self._limit = -1 if maxlen is None else maxlen
+410 92 self._state = 0
+411 93 self._in_repr = False
+412 94 if iterable is not None:
+413 95 self.extend(iterable)
+419 98 def maxlen(self) -> int | None:
+421 100 return None if self._limit < 0 else self._limit
+427 102 def _fill_left(self) -> None:
+431 104 n = (len(self._right) + 1) // 2
+432 105 for i in range(n - 1, -1, -1):
+434 106 self._left.append(self._right[i])
+439 107 del self._right[:n]
+444 109 def _fill_right(self) -> None:
+448 111 n = (len(self._left) + 1) // 2
+449 112 for i in range(n - 1, -1, -1):
+451 113 self._right.append(self._left[i])
+456 114 del self._left[:n]
+461 116 def append(self, x: T, /) -> None:
+465 118 self._right.append(x)
+466 119 self._state += 1
+467 120 if self._limit >= 0 and len(self) > self._limit:
+469 121 self.popleft()
+475 123 def appendleft(self, x: T, /) -> None:
+479 125 self._left.append(x)
+480 126 self._state += 1
+481 127 if self._limit >= 0 and len(self) > self._limit:
+483 128 self.pop()
+489 130 def pop(self) -> T:
+493 132 if not self._right:
+494 133 if not self._left:
+496 134 raise IndexError("pop from an empty deque")
+498 135 self._fill_right()
+500 136 self._state += 1
+502 137 return self._right.pop()
+508 139 def popleft(self) -> T:
+512 141 if not self._left:
+513 142 if not self._right:
+515 143 raise IndexError("pop from an empty deque")
+517 144 self._fill_left()
+519 145 self._state += 1
+521 146 return self._left.pop()
+527 148 def extend(self, iterable: Iterable[T], /) -> None:
+534 150 for x in iterable:
+536 151 self.append(x)
 538 150 for x in iterable:
-540 151 self.append(x)
-547 153 def extendleft(self, iterable: Iterable[T], /) -> None:
+543 153 def extendleft(self, iterable: Iterable[T], /) -> None:
+550 155 for x in iterable:
+552 156 self.appendleft(x)
 554 155 for x in iterable:
-556 156 self.appendleft(x)
-562 158 def _items(self) -> list[T]:
-566 159 items = self._left[::-1]
-568 160 items.extend(self._right)
-569 161 return items
-573 163 def __len__(self) -> int:
-575 164 return len(self._left) + len(self._right)
-580 166 def __iter__(self) -> Iterator[T]:
-582 167 return _deque_items(self, self._state)
-586 169 def _iter_of(self, other: "deque[T]") -> Iterator[T]:
-591 172 return iter(self._items()) if other is self else iter(other)
-604 174 def __reversed__(self) -> Iterator[T]:
-606 176 return _deque_items_reversed(self, self._state)
-610 178 def __getitem__(self, i: int, /) -> T:
-614 179 n = len(self._left)
-615 180 if i < 0:
-616 181 i += n + len(self._right)
-618 182 if i < 0 or i >= n + len(self._right):
-620 183 raise _bad_index(i)
-623 184 if i < n:
-625 185 return self._left[n - 1 - i]
-630 186 return self._right[i - n]
-636 188 def __setitem__(self, i: int, x: T, /) -> None:
-640 189 n = len(self._left)
-641 190 if i < 0:
-642 191 i += n + len(self._right)
-644 192 if i < 0 or i >= n + len(self._right):
-646 193 raise _bad_index(i)
-649 194 if i < n:
-650 195 self._left[n - 1 - i] = x
-652 197 self._right[i - n] = x
-657 199 def __delitem__(self, i: int, /) -> None:
-661 200 n = len(self._left)
-662 201 if i < 0:
-663 202 i += n + len(self._right)
-666 203 if i < 0 or i >= n + len(self._right):
-668 204 raise _bad_index(i)
-671 205 if i < n:
-672 206 del self._left[n - 1 - i]
-674 208 del self._right[i - n]
-676 209 self._state += 1
-680 211 def __contains__(self, x: T, /) -> bool:
-684 212 state = self._state
-692 213 for i in range(len(self)):
-706 214 item = (self[i],)
-708 215 found = x in item
-709 216 if self._state != state:
-711 217 raise RuntimeError("deque mutated during iteration")
-714 218 if found:
-715 219 return True
-721 214 item = (self[i],)
-723 215 found = x in item
-724 216 if self._state != state:
-726 217 raise RuntimeError("deque mutated during iteration")
-729 218 if found:
-730 219 return True
-734 220 return False
-738 222 def __repr__(self) -> str:
-744 223 if self._in_repr:   # it holds itself, as an item whose repr shows it
-745 224 return "[...]"
-747 225 self._in_repr = True
-749 226 try:
-750 227 if self._limit < 0:
-752 228 return f"deque({self._items()!r})"
-758 229 return f"deque({self._items()!r}, maxlen={self._limit})"
-l 750 762
-763 231 self._in_repr = False
-l 763 764
-765 226 try:
-770 233 def clear(self) -> None:
-772 235 if len(self) == 0:
-773 236 return
-775 237 self._left.clear()
-776 238 self._right.clear()
-777 239 self._state += 1
-782 241 def copy(self) -> "deque[T]":
-787 243 return deque(self._items(), self.maxlen)
-795 245 def __copy__(self) -> "deque[T]":
-800 247 return self.copy()
-806 249 def reverse(self) -> None:
-808 251 self._left, self._right = self._right, self._left
-816 253 def rotate(self, n: int = 1, /) -> None:
-820 255 size = len(self)
-821 256 _size(n)
-822 257 if size <= 1:
-823 258 return
-825 259 n %= size
-826 260 right = n <= size // 2
-827 261 if not right:
-828 262 n = size - n
-831 263 while n > 0:   # as many items at a time as one end's list has
-833 264 if right:
-834 265 if not self._right:
-835 266 self._fill_right()
-837 267 k = min(n, len(self._right))
-838 268 _move(self._right, self._left, k)
-841 270 if not self._left:
-842 271 self._fill_left()
-844 272 k = min(n, len(self._left))
-845 273 _move(self._left, self._right, k)
-848 274 n -= k
-850 275 self._state += 1
-855 277 def insert(self, i: int, x: T, /) -> None:
-859 279 _size(i)
-860 280 n = len(self._left)
-861 281 size = n + len(self._right)
-863 282 if size == self._limit:
-865 283 raise IndexError("deque already at its maximum size")
-868 284 if i < 0:
-869 285 i = max(i + size, 0)
-870 286 elif i > size:
-871 287 i = size
-873 288 if i <= n:
-874 289 self._left.insert(n - i, x)
-876 291 self._right.insert(i - n, x)
-878 292 self._state += 1
-883 294 def count(self, x: T, /) -> int:
-887 296 state = self._state
-888 297 n = 0
-895 298 for i in range(len(self)):
-909 299 item = (self[i],)
-911 300 if x in item:
-912 301 n += 1
-915 302 if self._state != state:
-917 303 raise RuntimeError("deque mutated during iteration")
-924 299 item = (self[i],)
-926 300 if x in item:
-927 301 n += 1
-930 302 if self._state != state:
-932 303 raise RuntimeError("deque mutated during iteration")
-937 304 return n
-944 306 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
-948 311 size = len(self)
-949 312 if start < 0:
-950 313 start = max(start + size, 0)
-954 314 end = size if stop is None else stop
-955 315 if end < 0:
-956 316 end += size
-958 317 state = self._state
-959 318 for i in range(start, min(end, size)):
-966 319 item = (self[i],)
-968 320 found = x in item
-969 321 if self._state != state:
-971 322 raise RuntimeError("deque mutated during iteration")
-974 323 if found:
-975 324 return i
-980 325 raise ValueError("deque.index(x): x not in deque")
-985 327 def remove(self, value: T, /) -> None:
-989 329 state = self._state
-998 330 for i in range(len(self)):
-1012 331 item = (self[i],)
-1014 332 found = value in item
-1015 333 if self._state != state:
-1017 334 raise IndexError("deque mutated during iteration")
-1020 335 if found:
-1021 336 del self[i]
-1022 337 return
-1028 331 item = (self[i],)
-1030 332 found = value in item
-1031 333 if self._state != state:
-1033 334 raise IndexError("deque mutated during iteration")
-1036 335 if found:
-1037 336 del self[i]
-1038 337 return
-1043 338 raise ValueError("deque.remove(x): x not in deque")
-1047 340 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
-1051 341 self.extend(value)
-1052 342 return self
-1056 344 def __add__(self, value: "deque[T]", /) -> "deque[T]":
-1062 345 d = self.copy()
-1065 346 for x in value._items():
-1067 347 d.append(x)
-1069 348 return d
-1073 350 def __mul__(self, value: int, /) -> "deque[T]":
-1078 351 d = self.copy()
-1079 352 d *= value
-1080 353 return d
-1084 355 def __imul__(self, value: int, /) -> "deque[T]":
-1088 356 if value <= 0:
-1089 357 self.clear()
-1090 358 return self
-1094 359 items = self._items()
-1098 360 for _ in range(value - 1):
-1108 361 for x in items:
-1109 362 self.append(x)
-1114 361 for x in items:
-1115 362 self.append(x)
-1119 363 return self
-1123 365 def __eq__(self, other: object) -> bool:
-1129 368 return self._items() == other._items()
-1147 71 def _move[T](a: list[T], b: list[T], n: int) -> None:
-1153 73 for _ in range(n):
-1165 74 b.append(a.pop())
+558 158 def _items(self) -> list[T]:
+562 159 items = self._left[::-1]
+564 160 items.extend(self._right)
+565 161 return items
+569 163 def __len__(self) -> int:
+571 164 return len(self._left) + len(self._right)
+576 166 def __iter__(self) -> Iterator[T]:
+578 167 return _deque_items(self, self._state)
+582 169 def _iter_of(self, other: "deque[T]") -> Iterator[T]:
+587 172 return iter(self._items()) if other is self else iter(other)
+600 174 def __reversed__(self) -> Iterator[T]:
+602 176 return _deque_items_reversed(self, self._state)
+606 178 def __getitem__(self, i: int, /) -> T:
+610 179 n = len(self._left)
+611 180 if i < 0:
+612 181 i += n + len(self._right)
+614 182 if i < 0 or i >= n + len(self._right):
+616 183 raise _bad_index(i)
+619 184 if i < n:
+621 185 return self._left[n - 1 - i]
+626 186 return self._right[i - n]
+632 188 def __setitem__(self, i: int, x: T, /) -> None:
+636 189 n = len(self._left)
+637 190 if i < 0:
+638 191 i += n + len(self._right)
+640 192 if i < 0 or i >= n + len(self._right):
+642 193 raise _bad_index(i)
+645 194 if i < n:
+646 195 self._left[n - 1 - i] = x
+648 197 self._right[i - n] = x
+653 199 def __delitem__(self, i: int, /) -> None:
+657 200 n = len(self._left)
+658 201 if i < 0:
+659 202 i += n + len(self._right)
+661 203 if i < 0 or i >= n + len(self._right):
+663 204 raise _bad_index(i)
+666 205 if i < n:
+667 206 del self._left[n - 1 - i]
+669 208 del self._right[i - n]
+671 209 self._state += 1
+675 211 def __contains__(self, x: T, /) -> bool:
+679 212 state = self._state
+687 213 for i in range(len(self)):
+698 214 item = (self[i],)
+700 215 found = x in item
+701 216 if self._state != state:
+703 217 raise RuntimeError("deque mutated during iteration")
+706 218 if found:
+707 219 return True
+713 214 item = (self[i],)
+715 215 found = x in item
+716 216 if self._state != state:
+718 217 raise RuntimeError("deque mutated during iteration")
+721 218 if found:
+722 219 return True
+726 220 return False
+730 222 def __repr__(self) -> str:
+736 223 if self._in_repr:   # it holds itself, as an item whose repr shows it
+737 224 return "[...]"
+739 225 self._in_repr = True
+741 226 try:
+742 227 if self._limit < 0:
+744 228 return f"deque({self._items()!r})"
+750 229 return f"deque({self._items()!r}, maxlen={self._limit})"
+l 742 754
+755 231 self._in_repr = False
+l 755 756
+757 226 try:
+762 233 def clear(self) -> None:
+764 235 if len(self) == 0:
+765 236 return
+767 237 self._left.clear()
+768 238 self._right.clear()
+769 239 self._state += 1
+774 241 def copy(self) -> "deque[T]":
+779 243 return deque(self._items(), self.maxlen)
+787 245 def __copy__(self) -> "deque[T]":
+792 247 return self.copy()
+798 249 def reverse(self) -> None:
+800 251 self._left, self._right = self._right, self._left
+808 253 def rotate(self, n: int = 1, /) -> None:
+812 255 size = len(self)
+813 256 _size(n)
+814 257 if size <= 1:
+815 258 return
+817 259 n %= size
+818 260 right = n <= size // 2
+819 261 if not right:
+820 262 n = size - n
+823 263 while n > 0:   # as many items at a time as one end's list has
+825 264 if right:
+826 265 if not self._right:
+827 266 self._fill_right()
+829 267 k = min(n, len(self._right))
+830 268 _move(self._right, self._left, k)
+833 270 if not self._left:
+834 271 self._fill_left()
+836 272 k = min(n, len(self._left))
+837 273 _move(self._left, self._right, k)
+840 274 n -= k
+842 275 self._state += 1
+847 277 def insert(self, i: int, x: T, /) -> None:
+851 279 _size(i)
+852 280 n = len(self._left)
+853 281 size = n + len(self._right)
+854 282 if size == self._limit:
+856 283 raise IndexError("deque already at its maximum size")
+859 284 if i < 0:
+860 285 i = max(i + size, 0)
+861 286 elif i > size:
+862 287 i = size
+864 288 if i <= n:
+865 289 self._left.insert(n - i, x)
+867 291 self._right.insert(i - n, x)
+869 292 self._state += 1
+874 294 def count(self, x: T, /) -> int:
+878 296 state = self._state
+879 297 n = 0
+886 298 for i in range(len(self)):
+897 299 item = (self[i],)
+899 300 if x in item:
+900 301 n += 1
+902 302 if self._state != state:
+904 303 raise RuntimeError("deque mutated during iteration")
+911 299 item = (self[i],)
+913 300 if x in item:
+914 301 n += 1
+916 302 if self._state != state:
+918 303 raise RuntimeError("deque mutated during iteration")
+923 304 return n
+930 306 def index(self, x: T, start: int = 0, stop: int | None = None, /) -> int:
+934 311 size = len(self)
+935 312 if start < 0:
+936 313 start = max(start + size, 0)
+938 314 end = size if stop is None else stop
+939 315 if end < 0:
+940 316 end += size
+942 317 state = self._state
+943 318 for i in range(start, min(end, size)):
+952 319 item = (self[i],)
+954 320 found = x in item
+955 321 if self._state != state:
+957 322 raise RuntimeError("deque mutated during iteration")
+960 323 if found:
+961 324 return i
+966 325 raise ValueError("deque.index(x): x not in deque")
+971 327 def remove(self, value: T, /) -> None:
+975 329 state = self._state
+984 330 for i in range(len(self)):
+998 331 item = (self[i],)
+1000 332 found = value in item
+1001 333 if self._state != state:
+1003 334 raise IndexError("deque mutated during iteration")
+1006 335 if found:
+1007 336 del self[i]
+1008 337 return
+1014 331 item = (self[i],)
+1016 332 found = value in item
+1017 333 if self._state != state:
+1019 334 raise IndexError("deque mutated during iteration")
+1022 335 if found:
+1023 336 del self[i]
+1024 337 return
+1029 338 raise ValueError("deque.remove(x): x not in deque")
+1033 340 def __iadd__(self, value: Iterable[T], /) -> "deque[T]":
+1037 341 self.extend(value)
+1038 342 return self
+1042 344 def __add__(self, value: "deque[T]", /) -> "deque[T]":
+1048 345 d = self.copy()
+1051 346 for x in value._items():
+1053 347 d.append(x)
+1055 348 return d
+1059 350 def __mul__(self, value: int, /) -> "deque[T]":
+1064 351 d = self.copy()
+1065 352 d *= value
+1066 353 return d
+1070 355 def __imul__(self, value: int, /) -> "deque[T]":
+1074 356 if value <= 0:
+1075 357 self.clear()
+1076 358 return self
+1080 359 items = self._items()
+1084 360 for _ in range(value - 1):
+1094 361 for x in items:
+1095 362 self.append(x)
+1100 361 for x in items:
+1101 362 self.append(x)
+1105 363 return self
+1109 365 def __eq__(self, other: object) -> bool:
+1115 368 return self._items() == other._items()
+1133 71 def _move[T](a: list[T], b: list[T], n: int) -> None:
+1139 73 for _ in range(n):
+1150 74 b.append(a.pop())
 file collections.impl.cpp ../../stdlib/collections.py
-53 37 def _size(n: int) -> int:
-57 39 if not -sys.maxsize - 1 <= n <= sys.maxsize:
-60 40 raise OverflowError("Python int too large to convert to C ssize_t")
-63 41 return n
-67 44 def _bad_index(i: int) -> IndexError:
-71 45 fits = -sys.maxsize - 1 <= i <= sys.maxsize
-73 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
+52 37 def _size(n: int) -> int:
+56 39 if not -sys.maxsize - 1 <= n <= sys.maxsize:
+59 40 raise OverflowError("Python int too large to convert to C ssize_t")
+62 41 return n
+66 44 def _bad_index(i: int) -> IndexError:
+70 45 fits = -sys.maxsize - 1 <= i <= sys.maxsize
+72 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 file queue.cppm ../../stdlib/queue.py
 42 23 class Empty(Exception):
 51 27 class Full(Exception):
@@ -517,163 +519,163 @@ file queue.cppm ../../stdlib/queue.py
 216 57 def _get(self) -> T:
 221 58 return self.queue.popleft()
 234 60 def task_done(self) -> None:
-239 70 with self.all_tasks_done:
-242 71 unfinished = self.unfinished_tasks - 1
-243 72 if unfinished <= 0:
-244 73 if unfinished < 0:
-246 74 raise ValueError("task_done() called too many times")
-249 75 self.all_tasks_done.notify_all()
-251 76 self.unfinished_tasks = unfinished
-l 241 252
-254 70 with self.all_tasks_done:
-259 78 def join(self) -> None:
-263 80 with self.all_tasks_done:
-266 81 while self.unfinished_tasks:
-267 82 self.all_tasks_done.wait()
-l 265 269
-271 80 with self.all_tasks_done:
-276 84 def qsize(self) -> int:
-281 86 with self.mutex:
-284 87 return self._qsize()
-l 283 285
-287 86 with self.mutex:
-293 89 def empty(self) -> bool:
-298 91 with self.mutex:
-301 92 return not self._qsize()
-l 300 302
-304 91 with self.mutex:
-310 94 def full(self) -> bool:
-315 96 with self.mutex:
-319 97 return 0 < self.maxsize <= self._qsize()
-l 317 321
-323 96 with self.mutex:
-339 99 def put(self, item: T, block: bool = True, timeout: float | None = None) -> None:
-343 112 with self.not_full:
-346 113 if self.is_shutdown:
-348 114 raise ShutDown
-350 115 if self.maxsize > 0:
-351 116 if not block:
-352 117 if self._qsize() >= self.maxsize:
-354 118 raise Full
-356 119 elif timeout is None:
-357 120 while self._qsize() >= self.maxsize:
-358 121 self.not_full.wait()
-360 122 if self.is_shutdown:
-362 123 raise ShutDown
-365 124 elif timeout < 0:
-367 125 raise ValueError("'timeout' must be a non-negative number")
-370 127 endtime = time.monotonic() + timeout
-371 128 while self._qsize() >= self.maxsize:
-372 129 remaining = endtime - time.monotonic()
-373 130 if remaining <= 0.0:
-375 131 raise Full
-377 132 self.not_full.wait(remaining)
-379 133 if self.is_shutdown:
-381 134 raise ShutDown
-386 135 self._put(item)
-387 136 self.unfinished_tasks += 1
-389 137 self.not_empty.notify()
-l 345 390
-392 112 with self.not_full:
-408 139 def get(self, block: bool = True, timeout: float | None = None) -> T:
-413 153 with self.not_empty:
-416 154 if self.is_shutdown and not self._qsize():
-418 155 raise ShutDown
-420 156 if not block:
-421 157 if not self._qsize():
-423 158 raise Empty
-425 159 elif timeout is None:
-426 160 while not self._qsize():
-427 161 self.not_empty.wait()
-428 162 if self.is_shutdown and not self._qsize():
-430 163 raise ShutDown
-433 164 elif timeout < 0:
-435 165 raise ValueError("'timeout' must be a non-negative number")
-438 167 endtime = time.monotonic() + timeout
-439 168 while not self._qsize():
-440 169 remaining = endtime - time.monotonic()
-441 170 if remaining <= 0.0:
-443 171 raise Empty
-445 172 self.not_empty.wait(remaining)
-447 173 if self.is_shutdown and not self._qsize():
-449 174 raise ShutDown
-453 175 item = self._get()
-454 176 self.not_full.notify()
-455 177 return item
-l 415 456
-458 153 with self.not_empty:
-464 179 def put_nowait(self, item: T) -> None:
-468 181 self.put(item, False)
-473 183 def get_nowait(self) -> T:
-478 185 return self.get(False)
-489 187 def shutdown(self, immediate: bool = False) -> None:
-493 195 with self.mutex:
-496 196 self.is_shutdown = True
-497 197 if immediate:
-498 198 while self._qsize():
-499 199 self._get()
-500 200 if self.unfinished_tasks > 0:
-501 201 self.unfinished_tasks -= 1
-505 202 self.all_tasks_done.notify_all()
-507 203 self.not_empty.notify_all()
-508 204 self.not_full.notify_all()
-l 495 509
-511 195 with self.mutex:
+238 70 with self.all_tasks_done:
+243 71 unfinished = self.unfinished_tasks - 1
+244 72 if unfinished <= 0:
+245 73 if unfinished < 0:
+247 74 raise ValueError("task_done() called too many times")
+250 75 self.all_tasks_done.notify_all()
+252 76 self.unfinished_tasks = unfinished
+l 242 253
+255 70 with self.all_tasks_done:
+260 78 def join(self) -> None:
+264 80 with self.all_tasks_done:
+268 81 while self.unfinished_tasks:
+269 82 self.all_tasks_done.wait()
+l 267 271
+273 80 with self.all_tasks_done:
+278 84 def qsize(self) -> int:
+283 86 with self.mutex:
+288 87 return self._qsize()
+l 287 289
+291 86 with self.mutex:
+297 89 def empty(self) -> bool:
+302 91 with self.mutex:
+306 92 return not self._qsize()
+l 305 307
+309 91 with self.mutex:
+315 94 def full(self) -> bool:
+320 96 with self.mutex:
+325 97 return 0 < self.maxsize <= self._qsize()
+l 323 327
+329 96 with self.mutex:
+345 99 def put(self, item: T, block: bool = True, timeout: float | None = None) -> None:
+349 112 with self.not_full:
+353 113 if self.is_shutdown:
+355 114 raise ShutDown
+357 115 if self.maxsize > 0:
+358 116 if not block:
+359 117 if self._qsize() >= self.maxsize:
+361 118 raise Full
+363 119 elif timeout is None:
+364 120 while self._qsize() >= self.maxsize:
+365 121 self.not_full.wait()
+367 122 if self.is_shutdown:
+369 123 raise ShutDown
+372 124 elif timeout < 0:
+374 125 raise ValueError("'timeout' must be a non-negative number")
+377 127 endtime = time.monotonic() + timeout
+378 128 while self._qsize() >= self.maxsize:
+379 129 remaining = endtime - time.monotonic()
+380 130 if remaining <= 0.0:
+382 131 raise Full
+384 132 self.not_full.wait(remaining)
+386 133 if self.is_shutdown:
+388 134 raise ShutDown
+393 135 self._put(item)
+394 136 self.unfinished_tasks += 1
+396 137 self.not_empty.notify()
+l 352 397
+399 112 with self.not_full:
+415 139 def get(self, block: bool = True, timeout: float | None = None) -> T:
+420 153 with self.not_empty:
+425 154 if self.is_shutdown and not self._qsize():
+427 155 raise ShutDown
+429 156 if not block:
+430 157 if not self._qsize():
+432 158 raise Empty
+434 159 elif timeout is None:
+435 160 while not self._qsize():
+436 161 self.not_empty.wait()
+437 162 if self.is_shutdown and not self._qsize():
+439 163 raise ShutDown
+442 164 elif timeout < 0:
+444 165 raise ValueError("'timeout' must be a non-negative number")
+447 167 endtime = time.monotonic() + timeout
+448 168 while not self._qsize():
+449 169 remaining = endtime - time.monotonic()
+450 170 if remaining <= 0.0:
+452 171 raise Empty
+454 172 self.not_empty.wait(remaining)
+456 173 if self.is_shutdown and not self._qsize():
+458 174 raise ShutDown
+462 175 item = self._get()
+463 176 self.not_full.notify()
+464 177 return item
+l 424 465
+467 153 with self.not_empty:
+473 179 def put_nowait(self, item: T) -> None:
+477 181 self.put(item, False)
+482 183 def get_nowait(self) -> T:
+487 185 return self.get(False)
+498 187 def shutdown(self, immediate: bool = False) -> None:
+502 195 with self.mutex:
+506 196 self.is_shutdown = True
+507 197 if immediate:
+508 198 while self._qsize():
+509 199 self._get()
+510 200 if self.unfinished_tasks > 0:
+511 201 self.unfinished_tasks -= 1
+515 202 self.all_tasks_done.notify_all()
+517 203 self.not_empty.notify_all()
+518 204 self.not_full.notify_all()
+l 505 519
+521 195 with self.mutex:
 file queue.impl.cpp ../../stdlib/queue.py
 37 15 import threading
 file math.cppm ../../stdlib/math.py
+64 54 def sqrt(x: float, /) -> float:
+77 66 def exp(x: float, /) -> float:
+130 153 def log2(x: int | float, /) -> float:
+134 155 if isinstance(x, int):
+136 156 return _log_int(x, 1)
+140 157 return _log2(x)
+146 190 def sin(x: float, /) -> float:
+159 196 def cos(x: float, /) -> float:
+174 217 def acos(x: float, /) -> float:
+190 371 def lgamma(x: float, /) -> float:
+219 399 def floor(x: int | float, /) -> int:
+223 404 if isinstance(x, int):
+224 405 return x
+227 406 return _floor(x)
+235 413 def ceil(x: int | float, /) -> int:
+239 418 if isinstance(x, int):
+240 419 return x
+243 420 return _ceil(x)
+249 438 def fabs(x: float, /) -> float:
+256 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-51 54 def sqrt(x: float, /) -> float:
-64 66 def exp(x: float, /) -> float:
-80 87 def _log(x: float, /) -> float: ...
-92 90 def _ln(x: int | float) -> float:
-96 93 if isinstance(x, int):
-98 94 return _log_int(x, 0)
-102 95 return _log(x)
-107 99 def _log2(x: float, /) -> float: ...
-117 103 def _log10(x: float, /) -> float: ...
-128 106 def _log_by(x: float, which: int) -> float:
-133 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-154 111 def _log_int(x: int, which: int) -> float:
-158 114 if x <= 0:
-160 115 raise ValueError("expected a positive input")
-162 116 e = _bit_length(x)
-163 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-165 118 return _log_by(float(x), which)
-170 119 m = x >> (e - 64)
-171 120 if m << (e - 64) != x:
-172 121 m |= 1   # (what is cut off, for the rounding of float(m))
-175 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-197 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-201 144 if base is None:
-203 145 return _ln(x)
-207 146 return _ln(x) / _ln(base)
-216 153 def log2(x: int | float, /) -> float:
-220 155 if isinstance(x, int):
-222 156 return _log_int(x, 1)
-226 157 return _log2(x)
-232 190 def sin(x: float, /) -> float:
-245 196 def cos(x: float, /) -> float:
-260 217 def acos(x: float, /) -> float:
-276 371 def lgamma(x: float, /) -> float:
-292 380 def _floor(x: float, /) -> int: ...
-302 384 def _ceil(x: float, /) -> int: ...
-319 399 def floor(x: int | float, /) -> int:
-323 404 if isinstance(x, int):
-324 405 return x
-327 406 return _floor(x)
-335 413 def ceil(x: int | float, /) -> int:
-339 418 if isinstance(x, int):
-340 419 return x
-343 420 return _ceil(x)
-349 438 def fabs(x: float, /) -> float:
-356 564 def isfinite(x: float, /) -> bool:
-367 727 def _bit_length(n: int) -> int:
-369 729 return n.bit_length()
-377 46 inf: Final = float("inf")
-385 47 nan: Final = float("nan")
-388 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-394 46 inf: Final = float("inf")
+50 87 def _log(x: float, /) -> float: ...
+62 90 def _ln(x: int | float) -> float:
+66 93 if isinstance(x, int):
+68 94 return _log_int(x, 0)
+72 95 return _log(x)
+77 99 def _log2(x: float, /) -> float: ...
+87 103 def _log10(x: float, /) -> float: ...
+98 106 def _log_by(x: float, which: int) -> float:
+103 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+124 111 def _log_int(x: int, which: int) -> float:
+128 114 if x <= 0:
+130 115 raise ValueError("expected a positive input")
+132 116 e = _bit_length(x)
+133 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+135 118 return _log_by(float(x), which)
+140 119 m = x >> (e - 64)
+141 120 if m << (e - 64) != x:
+142 121 m |= 1   # (what is cut off, for the rounding of float(m))
+145 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+167 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+171 144 if base is None:
+173 145 return _ln(x)
+177 146 return _ln(x) / _ln(base)
+189 380 def _floor(x: float, /) -> int: ...
+199 384 def _ceil(x: float, /) -> int: ...
+214 727 def _bit_length(n: int) -> int:
+216 729 return n.bit_length()
+224 46 inf: Final = float("inf")
+232 47 nan: Final = float("nan")
+235 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+241 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 177 607 class _Shared(Random):
@@ -683,13 +685,14 @@ file random.cppm ../../stdlib/random.py
 223 369 for i in range(len(x) - 1, 0, -1):
 224 371 j = self._randbelow(i + 1)
 226 372 x[i], x[j] = x[j], x[i]
-239 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-244 376 pool = list(population)
-254 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
-269 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-275 382 w = None if weights is None else list(weights)
-294 383 c = None if cum_weights is None else list(cum_weights)
-309 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+240 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+245 376 pool = list(population)
+255 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
+270 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+276 382 w = None if weights is None else list(weights)
+295 383 c = None if cum_weights is None else list(cum_weights)
+310 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+335 81 def random() -> float:
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -724,412 +727,402 @@ file random.impl.cpp ../../stdlib/random.py
 172 132 i = 1
 173 133 j = 0
 175 134 for k in range(max(624, len(key))):
-201 135 prev = mt[i - 1]
-205 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-217 137 i += 1
-218 138 j += 1
-219 139 if i >= 624:
-221 140 mt[0] = mt[623]
-224 141 i = 1
-226 142 if j >= len(key):
-227 143 j = 0
-233 135 prev = mt[i - 1]
-237 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-249 137 i += 1
-250 138 j += 1
-251 139 if i >= 624:
-253 140 mt[0] = mt[623]
-256 141 i = 1
-258 142 if j >= len(key):
-259 143 j = 0
-263 144 for k in range(623):
-266 145 prev = mt[i - 1]
-270 146 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
-281 147 i += 1
-282 148 if i >= 624:
-284 149 mt[0] = mt[623]
-287 150 i = 1
-290 151 mt[0] = u32(0x80000000)
-291 152 self._state = mt
-292 153 self._index = 624
-296 155 def _next(self) -> u32:
-300 156 mt = self._state
-301 157 i = self._index  # (read once: another thread may draw from the same generator)
-303 158 if i >= 624:
-304 159 for k in range(624):
-307 160 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
-316 161 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
-326 162 i = 0
-329 163 y = mt[i]
-332 164 self._index = i + 1
-333 165 y ^= y >> 11
-334 166 y ^= (y << 7) & u32(0x9D2C5680)
-337 167 y ^= (y << 15) & u32(0xEFC60000)
-340 168 y ^= y >> 18
-341 169 return y
-346 171 def random(self) -> float:
-351 173 a = float(self._next() >> 5)
-356 174 b = float(self._next() >> 6)
-360 175 return (a * 67108864.0 + b) * _RECIP_BPF
-365 177 def getrandbits(self, k: int) -> int:
-369 180 if k > _INT_BITS and _FIXED:
-371 181 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
-376 182 if k < 0:
-378 183 raise ValueError("Cannot convert negative int")
-380 184 if k == 0:
-381 185 return 0
-383 186 if k <= 32:
-385 187 return int(self._next() >> (32 - k))
-389 188 if not _FIXED:
-391 189 return int.from_bytes(self._bytes_of_bits(k), "little")
-395 190 result = 0
-396 191 shift = 0
-397 192 while k > 0:
-398 193 r = self._next()
-399 194 if k < 32:
-400 195 r >>= 32 - k
-402 196 result |= int(r) << shift
-405 197 shift += 32
-406 198 k -= 32
-408 199 return result
-413 201 def randbytes(self, n: int) -> bytes:
-417 203 if n < 0:
-419 204 raise ValueError("negative argument not allowed")
-422 205 if _FIXED:
-424 206 return self._bytes_of_bits(n * 8)
-428 207 return self.getrandbits(n * 8).to_bytes(n, "little")
-435 209 def _bytes_of_bits(self, k: int) -> bytes:
-441 211 out = bytearray((k + 7) // 8)
-443 212 at = 0
-444 213 while k > 0:
-445 214 r = self._next()
-446 215 if k < 32:
-447 216 r >>= 32 - k
-449 217 for i in range(at, min(at + 4, len(out))):
-456 218 out[i] = int(r & 255)
-460 219 r >>= 8
-463 220 at += 4
-464 221 k -= 32
-467 222 return bytes(out)
-473 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
-477 227 k = 0
-478 228 n = last + 1
-480 229 if n == 0:
-481 230 k = 65
-483 231 while n != 0:
-484 232 n >>= 1
-485 233 k += 1
-487 234 while True:
-488 235 r = u64(0)
-489 236 fits = True
-498 237 for i in range(0, k, 32):
-510 238 w = u64(self._next())
-512 239 if k - i < 32:
-513 240 w >>= 32 - (k - i)
-516 241 if i < 64:
-517 242 r |= w << i
-519 243 elif w != 0:
-520 244 fits = False
-526 238 w = u64(self._next())
-528 239 if k - i < 32:
-529 240 w >>= 32 - (k - i)
-531 241 if i < 64:
-532 242 r |= w << i
-533 243 elif w != 0:
-534 244 fits = False
-538 245 if fits and r <= last:
-539 246 return int(i64(u64(start) + r * step))
-551 248 def _randbelow(self, n: int) -> int:
-555 250 k = n.bit_length()
-556 251 r = self.getrandbits(k)  # 0 <= r < 2**k
-557 252 while r >= n:
-558 253 r = self.getrandbits(k)
-560 254 return r
-565 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-571 260 if stop is None:
-572 261 if step != 1:
-574 262 raise TypeError("Missing a non-None stop argument")
-577 263 if start > 0:
-579 264 return self._randbelow(start)
-583 265 raise ValueError("empty range for randrange()")
-585 266 width = stop - start
-586 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-589 269 if step > 0 and stop > start:
-592 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-606 271 if step < 0 and stop < start:
-609 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-625 273 if step == 1:
-626 274 if width > 0:
-628 275 return start + self._randbelow(width)
-632 276 raise ValueError(f"empty range in randrange({start}, {stop})")
-638 277 if step > 0:
-639 278 n = (width + step - 1) // step
-640 279 elif step < 0:
-641 280 n = (width + step + 1) // step
-644 282 raise ValueError("zero step for randrange()")
-646 283 if n <= 0:
-648 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-655 285 return start + step * self._randbelow(n)
-661 287 def randint(self, a: int, b: int) -> int:
-665 289 if b < a:
-667 290 raise ValueError(f"empty range in randint({a}, {b})")
-671 291 n = b - a + 1
-672 292 if n <= 0:  # (past an int of a fixed size)
-674 293 return self._step_below(a, u64(b) - u64(a), u64(1))
-683 294 return a + self._randbelow(n)
-688 298 def _index_below(self, n: int) -> int:
-692 299 if not n:
-694 300 raise IndexError("Cannot choose from an empty sequence")
-698 301 return self._randbelow(n)
-703 303 def _sample_indices(self, n: int, k: int) -> list[int]:
-710 304 if not 0 <= k <= n:
-712 305 raise ValueError("Sample larger than population or is negative")
-715 306 result: list[int] = []
-716 307 setsize = 21  # size of a small set minus size of an empty list
-717 308 if k > 5:
-719 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-730 310 if n <= setsize:
-732 311 pool = list(range(n))
-738 312 for i in range(k):
-749 313 j = self._randbelow(n - i)
-751 314 result.append(pool[j])
-755 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-761 313 j = self._randbelow(n - i)
-763 314 result.append(pool[j])
-767 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-773 317 selected: set[int] = set()
-780 318 for i in range(k):
-791 319 j = self._randbelow(n)
-792 320 while j in selected:
-793 321 j = self._randbelow(n)
-795 322 selected.add(j)
-796 323 result.append(j)
-800 319 j = self._randbelow(n)
-801 320 while j in selected:
-802 321 j = self._randbelow(n)
-804 322 selected.add(j)
-805 323 result.append(j)
-809 324 return result
-814 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-825 328 if cum_weights is None:
-826 329 if weights is None:
-828 330 fn = float(n)
-831 331 return [_math.floor(self.random() * fn) for i in range(k)]
-865 332 cum: list[float] = []
-866 333 total = 0.0
-867 334 for w in weights:
-871 335 total += w
-872 336 cum.append(total)
-875 337 elif weights is not None:
-877 338 raise TypeError("Cannot specify both weights and cumulative weights")
-880 340 cum = cum_weights
-883 341 if len(cum) != n:
-885 342 raise ValueError("The number of weights does not match the population")
-889 343 total = cum[-1] + 0.0
-892 344 if total <= 0.0:
-894 345 raise ValueError("Total of weights must be greater than zero")
-897 346 if not _math.isfinite(total):
-899 347 raise ValueError("Total of weights must be finite")
-903 348 hi = n - 1
-904 349 out: list[int] = []
-905 350 for i in range(k):
-930 351 x = self.random() * total
-932 352 lo = 0
-933 353 top = hi
-934 354 while lo < top:
-935 355 mid = (lo + top) // 2
-940 356 if x < cum[mid]:
-943 357 top = mid
-945 359 lo = mid + 1
-948 360 out.append(lo)
-953 351 x = self.random() * total
-955 352 lo = 0
-956 353 top = hi
-957 354 while lo < top:
-958 355 mid = (lo + top) // 2
-963 356 if x < cum[mid]:
-966 357 top = mid
-968 359 lo = mid + 1
-971 360 out.append(lo)
-974 361 return out
-978 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
-983 388 return start + step * self._index_below(_range_length(start, stop, step))
-991 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
-997 392 w = None if weights is None else list(weights)
-1015 393 c = None if cum_weights is None else list(cum_weights)
-1030 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
-1042 398 def uniform(self, a: float, b: float) -> float:
-1047 400 return a + (b - a) * self.random()
-1054 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-1058 404 u = self.random()
-1060 405 if mode is None:
-1061 406 c = 0.5
-1062 407 elif high == low:
-1063 408 return low
-1066 410 c = (mode - low) / (high - low)
-1070 411 if u > c:
-1071 412 u = 1.0 - u
-1072 413 c = 1.0 - c
-1074 414 low, high = high, low
-1079 415 return low + (high - low) * _math.sqrt(u * c)
-1085 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1090 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1096 420 while True:
-1097 421 u1 = self.random()
-1099 422 u2 = 1.0 - self.random()
-1102 423 z = magic * (u1 - 0.5) / u2
-1105 424 zz = z * z / 4.0
-1108 425 if zz <= -_math.log(u2):
-1111 426 break
-1114 427 return mu + z * sigma
-1119 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1123 431 held = self.gauss_next
-1124 432 self.gauss_next = None
-1125 433 if held is not None:
-1127 434 return mu + narrow(float, held) * sigma
-1131 435 x2pi = self.random() * (2.0 * _math.pi)
-1134 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1140 437 self.gauss_next = _math.sin(x2pi) * g2rad
-1143 438 return mu + _math.cos(x2pi) * g2rad * sigma
-1149 440 def lognormvariate(self, mu: float, sigma: float) -> float:
-1154 442 return _math.exp(self.normalvariate(mu, sigma))
-1161 444 def expovariate(self, lambd: float = 1.0) -> float:
-1166 446 return -_math.log(1.0 - self.random()) / lambd
-1177 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1181 450 twopi = 2.0 * _math.pi
-1182 451 if kappa <= 1e-6:
-1184 452 return twopi * self.random()
-1188 453 s = 0.5 / kappa
-1192 454 r = s + _math.sqrt(1.0 + s * s)
-1195 455 while True:
-1196 456 u1 = self.random()
-1197 457 z = _math.cos(_math.pi * u1)
-1199 458 d = z / (r + z)
-1202 459 u2 = self.random()
-1205 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1211 461 break
-1215 462 q = 1.0 / r
-1219 463 f = (q + z) / (1.0 + q * z)
-1222 464 u3 = self.random()
-1224 465 if u3 > 0.5:
-1226 466 theta = (mu + _math.acos(f)) % twopi
-1232 468 theta = (mu - _math.acos(f)) % twopi
-1237 469 return theta
-1242 471 def gammavariate(self, alpha: float, beta: float) -> float:
-1246 473 if alpha <= 0.0 or beta <= 0.0:
-1248 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1253 475 if alpha > 1.0:
-1254 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1256 477 bbb = alpha - _math.log(4.0)
-1259 478 ccc = alpha + ainv
-1260 479 while True:
-1261 480 u1 = self.random()
-1262 481 if not 1e-7 < u1 < 0.9999999:
-1263 482 continue
-1266 483 u2 = 1.0 - self.random()
-1269 484 v = _math.log(u1 / (1.0 - u1)) / ainv
-1279 485 x = alpha * _math.exp(v)
-1281 486 z = u1 * u1 * u2
-1282 487 r = bbb + ccc * v - x
-1285 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1297 489 return x * beta
-1300 490 elif alpha == 1.0:
-1302 491 return -_math.log(1.0 - self.random()) * beta
-1308 493 while True:
-1309 494 u = self.random()
-1310 495 b = (_math.e + alpha) / _math.e
-1311 496 p = b * u
-1312 497 if p <= 1.0:
-1314 498 x = p ** (1.0 / alpha)
-1321 500 x = -_math.log((b - p) / alpha)
-1329 501 u1 = self.random()
-1330 502 if p > 1.0:
-1333 503 if u1 <= x ** (alpha - 1.0):
-1336 504 break
-1341 505 elif u1 <= _math.exp(-x):
-1343 506 break
-1347 507 return x * beta
-1354 509 def betavariate(self, alpha: float, beta: float) -> float:
-1358 511 y = self.gammavariate(alpha, 1.0)
-1359 512 if y:
-1361 513 return y / (y + self.gammavariate(beta, 1.0))
-1366 514 return 0.0
-1371 516 def paretovariate(self, alpha: float) -> float:
-1376 518 u = 1.0 - self.random()
-1379 519 return float(u ** (-1.0 / alpha))
-1388 521 def weibullvariate(self, alpha: float, beta: float) -> float:
-1393 523 u = 1.0 - self.random()
-1396 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1410 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1415 535 if n < 0:
-1417 536 raise ValueError("n must be non-negative")
-1419 537 if p <= 0.0 or p >= 1.0:
-1420 538 if p == 0.0:
-1421 539 return 0
-1423 540 if p == 1.0:
-1424 541 return n
-1427 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1431 545 if n == 1:
-1433 546 return 1 if self.random() < p else 0
-1437 549 if p > 0.5:
-1439 550 return n - self.binomialvariate(n, 1.0 - p)
-1461 552 if n * p < 10.0:
-1464 554 x = 0
-1465 555 y = 0
-1466 556 c = _math.log2(1.0 - p)
-1468 557 if not c:
-1469 558 return x
-1471 559 while True:
-1472 560 u = self.random()
-1473 561 if u == 0.0:
-1474 562 continue  # Reject case where random() returned 0.0
-1477 563 y += _math.floor(_math.log2(u) / c) + 1
-1484 564 if y > n:
-1485 565 return x
-1487 566 x += 1
-1491 569 setup_complete = False
-1493 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1496 571 b = 1.15 + 2.53 * spq
-1497 572 a = -0.0873 + 0.0248 * b + 0.01 * p
-1499 573 c = n * p + 0.5
-1503 574 vr = 0.92 - 4.2 / b
-1506 575 alpha = 0.0
-1507 576 lpq = 0.0
-1508 577 m = 0
-1509 578 h = 0.0
-1511 580 while True:
-1513 581 u = self.random()
-1514 582 u -= 0.5
-1515 583 us = 0.5 - _math.fabs(u)
-1517 584 k = _math.floor((2.0 * a / us + b) * u + c)
-1522 585 if k < 0 or k > n:
-1523 586 continue
-1525 587 v = self.random()
-1527 591 if us >= 0.07 and v <= vr:
-1528 592 return k
-1531 594 if not setup_complete:
-1533 595 alpha = (2.83 + 5.1 / b) * spq
-1537 596 lpq = _math.log(p / (1.0 - p))
-1543 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1548 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1555 599 setup_complete = True  # Only needs to be done once
-1559 602 v *= alpha / (a / (us * us) + b)
-1567 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1579 604 return k
-1591 77 def _seed(n: int, /) -> None: ...
-1602 81 def random() -> float:
-1612 87 def _word() -> int: ...
-1619 91 def _entropy() -> int:
-1625 96 def _range_length(start: int, stop: int, step: int) -> int:
-1629 97 if step == 0:
-1631 98 raise ValueError("range() arg 3 must not be zero")
-1636 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1648 100 return n if n > 0 else 0
-1656 57 import math as _math
-1661 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1665 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1670 623 _inst: _Shared = _Shared()
-1677 57 import math as _math
+190 135 prev = mt[i - 1]
+194 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+205 137 i += 1
+206 138 j += 1
+207 139 if i >= 624:
+209 140 mt[0] = mt[623]
+212 141 i = 1
+214 142 if j >= len(key):
+215 143 j = 0
+218 144 for k in range(623):
+221 145 prev = mt[i - 1]
+225 146 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
+236 147 i += 1
+237 148 if i >= 624:
+239 149 mt[0] = mt[623]
+242 150 i = 1
+245 151 mt[0] = u32(0x80000000)
+246 152 self._state = mt
+247 153 self._index = 624
+251 155 def _next(self) -> u32:
+255 156 mt = self._state
+256 157 i = self._index  # (read once: another thread may draw from the same generator)
+258 158 if i >= 624:
+259 159 for k in range(624):
+262 160 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+271 161 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
+281 162 i = 0
+284 163 y = mt[i]
+287 164 self._index = i + 1
+288 165 y ^= y >> 11
+289 166 y ^= (y << 7) & u32(0x9D2C5680)
+292 167 y ^= (y << 15) & u32(0xEFC60000)
+295 168 y ^= y >> 18
+296 169 return y
+301 171 def random(self) -> float:
+306 173 a = float(self._next() >> 5)
+311 174 b = float(self._next() >> 6)
+315 175 return (a * 67108864.0 + b) * _RECIP_BPF
+320 177 def getrandbits(self, k: int) -> int:
+324 180 if k > _INT_BITS and _FIXED:
+327 181 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
+331 182 if k < 0:
+333 183 raise ValueError("Cannot convert negative int")
+335 184 if k == 0:
+336 185 return 0
+338 186 if k <= 32:
+340 187 return int(self._next() >> (32 - k))
+344 188 if not _FIXED:
+346 189 return int.from_bytes(self._bytes_of_bits(k), "little")
+350 190 result = 0
+351 191 shift = 0
+352 192 while k > 0:
+353 193 r = self._next()
+354 194 if k < 32:
+355 195 r >>= 32 - k
+357 196 result |= int(r) << shift
+359 197 shift += 32
+360 198 k -= 32
+362 199 return result
+367 201 def randbytes(self, n: int) -> bytes:
+371 203 if n < 0:
+373 204 raise ValueError("negative argument not allowed")
+376 205 if _FIXED:
+378 206 return self._bytes_of_bits(n * 8)
+383 207 return self.getrandbits(n * 8).to_bytes(n, "little")
+390 209 def _bytes_of_bits(self, k: int) -> bytes:
+394 211 out = bytearray((k + 7) // 8)
+396 212 at = 0
+397 213 while k > 0:
+398 214 r = self._next()
+399 215 if k < 32:
+400 216 r >>= 32 - k
+402 217 for i in range(at, min(at + 4, len(out))):
+408 218 out[i] = int(r & 255)
+412 219 r >>= 8
+415 220 at += 4
+416 221 k -= 32
+418 222 return bytes(out)
+424 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
+428 227 k = 0
+429 228 n = last + 1
+431 229 if n == 0:
+432 230 k = 65
+434 231 while n != 0:
+435 232 n >>= 1
+436 233 k += 1
+438 234 while True:
+439 235 r = u64(0)
+440 236 fits = True
+449 237 for i in range(0, k, 32):
+461 238 w = u64(self._next())
+463 239 if k - i < 32:
+464 240 w >>= 32 - (k - i)
+467 241 if i < 64:
+468 242 r |= w << i
+470 243 elif w != 0:
+471 244 fits = False
+477 238 w = u64(self._next())
+479 239 if k - i < 32:
+480 240 w >>= 32 - (k - i)
+482 241 if i < 64:
+483 242 r |= w << i
+484 243 elif w != 0:
+485 244 fits = False
+489 245 if fits and r <= last:
+490 246 return int(i64(u64(start) + r * step))
+501 248 def _randbelow(self, n: int) -> int:
+505 250 k = n.bit_length()
+506 251 r = self.getrandbits(k)  # 0 <= r < 2**k
+507 252 while r >= n:
+508 253 r = self.getrandbits(k)
+510 254 return r
+515 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+519 260 if stop is None:
+520 261 if step != 1:
+522 262 raise TypeError("Missing a non-None stop argument")
+525 263 if start > 0:
+527 264 return self._randbelow(start)
+532 265 raise ValueError("empty range for randrange()")
+534 266 width = stop - start
+537 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+540 269 if step > 0 and stop > start:
+543 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+557 271 if step < 0 and stop < start:
+560 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+576 273 if step == 1:
+577 274 if width > 0:
+579 275 return start + self._randbelow(width)
+583 276 raise ValueError(f"empty range in randrange({start}, {stop})")
+589 277 if step > 0:
+590 278 n = (width + step - 1) // step
+591 279 elif step < 0:
+592 280 n = (width + step + 1) // step
+595 282 raise ValueError("zero step for randrange()")
+597 283 if n <= 0:
+599 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+606 285 return start + step * self._randbelow(n)
+612 287 def randint(self, a: int, b: int) -> int:
+616 289 if b < a:
+618 290 raise ValueError(f"empty range in randint({a}, {b})")
+621 291 n = b - a + 1
+622 292 if n <= 0:  # (past an int of a fixed size)
+624 293 return self._step_below(a, u64(b) - u64(a), u64(1))
+633 294 return a + self._randbelow(n)
+638 298 def _index_below(self, n: int) -> int:
+642 299 if not n:
+644 300 raise IndexError("Cannot choose from an empty sequence")
+649 301 return self._randbelow(n)
+654 303 def _sample_indices(self, n: int, k: int) -> list[int]:
+658 304 if not 0 <= k <= n:
+660 305 raise ValueError("Sample larger than population or is negative")
+663 306 result: list[int] = []
+664 307 setsize = 21  # size of a small set minus size of an empty list
+665 308 if k > 5:
+667 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+678 310 if n <= setsize:
+682 311 pool = list(range(n))
+688 312 for i in range(k):
+699 313 j = self._randbelow(n - i)
+701 314 result.append(pool[j])
+705 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+711 313 j = self._randbelow(n - i)
+713 314 result.append(pool[j])
+717 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+723 317 selected: set[int] = set()
+730 318 for i in range(k):
+740 319 j = self._randbelow(n)
+741 320 while j in selected:
+742 321 j = self._randbelow(n)
+744 322 selected.add(j)
+745 323 result.append(j)
+749 319 j = self._randbelow(n)
+750 320 while j in selected:
+751 321 j = self._randbelow(n)
+753 322 selected.add(j)
+754 323 result.append(j)
+758 324 return result
+763 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+770 328 if cum_weights is None:
+771 329 if weights is None:
+773 330 fn = float(n)
+776 331 return [_math.floor(self.random() * fn) for i in range(k)]
+808 332 cum: list[float] = []
+809 333 total = 0.0
+810 334 for w in weights:
+814 335 total += w
+815 336 cum.append(total)
+818 337 elif weights is not None:
+820 338 raise TypeError("Cannot specify both weights and cumulative weights")
+823 340 cum = cum_weights
+825 341 if len(cum) != n:
+827 342 raise ValueError("The number of weights does not match the population")
+831 343 total = cum[-1] + 0.0
+834 344 if total <= 0.0:
+836 345 raise ValueError("Total of weights must be greater than zero")
+840 346 if not _math.isfinite(total):
+842 347 raise ValueError("Total of weights must be finite")
+845 348 hi = n - 1
+846 349 out: list[int] = []
+847 350 for i in range(k):
+871 351 x = self.random() * total
+873 352 lo = 0
+874 353 top = hi
+875 354 while lo < top:
+876 355 mid = (lo + top) // 2
+881 356 if x < cum[mid]:
+884 357 top = mid
+886 359 lo = mid + 1
+889 360 out.append(lo)
+894 351 x = self.random() * total
+896 352 lo = 0
+897 353 top = hi
+898 354 while lo < top:
+899 355 mid = (lo + top) // 2
+904 356 if x < cum[mid]:
+907 357 top = mid
+909 359 lo = mid + 1
+912 360 out.append(lo)
+915 361 return out
+919 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+924 388 return start + step * self._index_below(_range_length(start, stop, step))
+932 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+938 392 w = None if weights is None else list(weights)
+956 393 c = None if cum_weights is None else list(cum_weights)
+971 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+983 398 def uniform(self, a: float, b: float) -> float:
+988 400 return a + (b - a) * self.random()
+995 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+999 404 u = self.random()
+1001 405 if mode is None:
+1002 406 c = 0.5
+1003 407 elif high == low:
+1004 408 return low
+1007 410 c = (mode - low) / (high - low)
+1011 411 if u > c:
+1012 412 u = 1.0 - u
+1013 413 c = 1.0 - c
+1015 414 low, high = high, low
+1020 415 return low + (high - low) * _math.sqrt(u * c)
+1026 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1031 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+1037 420 while True:
+1038 421 u1 = self.random()
+1040 422 u2 = 1.0 - self.random()
+1043 423 z = magic * (u1 - 0.5) / u2
+1046 424 zz = z * z / 4.0
+1049 425 if zz <= -_math.log(u2):
+1052 426 break
+1055 427 return mu + z * sigma
+1060 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+1064 431 held = self.gauss_next
+1065 432 self.gauss_next = None
+1066 433 if held is not None:
+1068 434 return mu + narrow(float, held) * sigma
+1072 435 x2pi = self.random() * (2.0 * _math.pi)
+1075 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1081 437 self.gauss_next = _math.sin(x2pi) * g2rad
+1084 438 return mu + _math.cos(x2pi) * g2rad * sigma
+1090 440 def lognormvariate(self, mu: float, sigma: float) -> float:
+1095 442 return _math.exp(self.normalvariate(mu, sigma))
+1102 444 def expovariate(self, lambd: float = 1.0) -> float:
+1107 446 return -_math.log(1.0 - self.random()) / lambd
+1118 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1122 450 twopi = 2.0 * _math.pi
+1123 451 if kappa <= 1e-6:
+1125 452 return twopi * self.random()
+1129 453 s = 0.5 / kappa
+1133 454 r = s + _math.sqrt(1.0 + s * s)
+1136 455 while True:
+1137 456 u1 = self.random()
+1138 457 z = _math.cos(_math.pi * u1)
+1140 458 d = z / (r + z)
+1143 459 u2 = self.random()
+1146 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1152 461 break
+1156 462 q = 1.0 / r
+1160 463 f = (q + z) / (1.0 + q * z)
+1163 464 u3 = self.random()
+1165 465 if u3 > 0.5:
+1167 466 theta = (mu + _math.acos(f)) % twopi
+1173 468 theta = (mu - _math.acos(f)) % twopi
+1178 469 return theta
+1183 471 def gammavariate(self, alpha: float, beta: float) -> float:
+1187 473 if alpha <= 0.0 or beta <= 0.0:
+1189 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1194 475 if alpha > 1.0:
+1195 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1197 477 bbb = alpha - _math.log(4.0)
+1200 478 ccc = alpha + ainv
+1201 479 while True:
+1202 480 u1 = self.random()
+1203 481 if not 1e-7 < u1 < 0.9999999:
+1204 482 continue
+1207 483 u2 = 1.0 - self.random()
+1210 484 v = _math.log(u1 / (1.0 - u1)) / ainv
+1220 485 x = alpha * _math.exp(v)
+1222 486 z = u1 * u1 * u2
+1223 487 r = bbb + ccc * v - x
+1226 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1238 489 return x * beta
+1241 490 elif alpha == 1.0:
+1243 491 return -_math.log(1.0 - self.random()) * beta
+1249 493 while True:
+1250 494 u = self.random()
+1251 495 b = (_math.e + alpha) / _math.e
+1252 496 p = b * u
+1253 497 if p <= 1.0:
+1255 498 x = p ** (1.0 / alpha)
+1262 500 x = -_math.log((b - p) / alpha)
+1270 501 u1 = self.random()
+1271 502 if p > 1.0:
+1274 503 if u1 <= x ** (alpha - 1.0):
+1277 504 break
+1282 505 elif u1 <= _math.exp(-x):
+1284 506 break
+1288 507 return x * beta
+1295 509 def betavariate(self, alpha: float, beta: float) -> float:
+1299 511 y = self.gammavariate(alpha, 1.0)
+1300 512 if y:
+1302 513 return y / (y + self.gammavariate(beta, 1.0))
+1307 514 return 0.0
+1312 516 def paretovariate(self, alpha: float) -> float:
+1317 518 u = 1.0 - self.random()
+1320 519 return float(u ** (-1.0 / alpha))
+1329 521 def weibullvariate(self, alpha: float, beta: float) -> float:
+1334 523 u = 1.0 - self.random()
+1337 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1351 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1355 535 if n < 0:
+1357 536 raise ValueError("n must be non-negative")
+1359 537 if p <= 0.0 or p >= 1.0:
+1360 538 if p == 0.0:
+1361 539 return 0
+1363 540 if p == 1.0:
+1364 541 return n
+1367 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1371 545 if n == 1:
+1373 546 return 1 if self.random() < p else 0
+1377 549 if p > 0.5:
+1379 550 return n - self.binomialvariate(n, 1.0 - p)
+1401 552 if n * p < 10.0:
+1405 554 x = 0
+1406 555 y = 0
+1407 556 c = _math.log2(1.0 - p)
+1409 557 if not c:
+1410 558 return x
+1412 559 while True:
+1413 560 u = self.random()
+1414 561 if u == 0.0:
+1415 562 continue  # Reject case where random() returned 0.0
+1418 563 y += _math.floor(_math.log2(u) / c) + 1
+1425 564 if y > n:
+1426 565 return x
+1428 566 x += 1
+1432 569 setup_complete = False
+1434 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1437 571 b = 1.15 + 2.53 * spq
+1438 572 a = -0.0873 + 0.0248 * b + 0.01 * p
+1440 573 c = n * p + 0.5
+1444 574 vr = 0.92 - 4.2 / b
+1447 575 alpha = 0.0
+1448 576 lpq = 0.0
+1449 577 m = 0
+1450 578 h = 0.0
+1452 580 while True:
+1454 581 u = self.random()
+1455 582 u -= 0.5
+1456 583 us = 0.5 - _math.fabs(u)
+1458 584 k = _math.floor((2.0 * a / us + b) * u + c)
+1463 585 if k < 0 or k > n:
+1464 586 continue
+1466 587 v = self.random()
+1468 591 if us >= 0.07 and v <= vr:
+1469 592 return k
+1472 594 if not setup_complete:
+1474 595 alpha = (2.83 + 5.1 / b) * spq
+1478 596 lpq = _math.log(p / (1.0 - p))
+1484 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1489 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1496 599 setup_complete = True  # Only needs to be done once
+1500 602 v *= alpha / (a / (us * us) + b)
+1508 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1520 604 return k
+1531 77 def _seed(n: int, /) -> None: ...
+1541 87 def _word() -> int: ...
+1548 91 def _entropy() -> int:
+1554 96 def _range_length(start: int, stop: int, step: int) -> int:
+1558 97 if step == 0:
+1560 98 raise ValueError("range() arg 3 must not be zero")
+1565 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1577 100 return n if n > 0 else 0
+1585 57 import math as _math
+1590 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1594 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1599 623 _inst: _Shared = _Shared()
+1606 57 import math as _math
 file dynamic_queue_threads.cppm dynamic_queue_threads.py
 file dynamic_queue_threads.impl.cpp dynamic_queue_threads.py
 31 5 def worker():
@@ -1139,13 +1132,13 @@ file dynamic_queue_threads.impl.cpp dynamic_queue_threads.py
 41 9 results.append(item ** 2); q.task_done()
 f 32 44 5 worker
 47 3 import threading, queue, time, random, collections
-61 4 q = queue.Queue(); results = []
-69 10 ts = [threading.Thread(target=worker) for _ in range(3)]
-86 11 for t in ts: t.start()
-99 12 for i in range(10): q.put(i)
-110 13 q.join()
-111 14 for _ in ts: q.put(None)
-122 15 for t in ts: t.join()
-137 16 print(sorted(results))
-f 48 139 1 <module>
-143 3 import threading, queue, time, random, collections
+59 4 q = queue.Queue(); results = []
+65 10 ts = [threading.Thread(target=worker) for _ in range(3)]
+82 11 for t in ts: t.start()
+96 12 for i in range(10): q.put(i)
+107 13 q.join()
+108 14 for _ in ts: q.put(None)
+119 15 for t in ts: t.join()
+133 16 print(sorted(results))
+f 48 135 1 <module>
+139 3 import threading, queue, time, random, collections

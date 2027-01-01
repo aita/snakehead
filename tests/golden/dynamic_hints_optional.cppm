@@ -142,7 +142,7 @@ template <class T> SNK_SMALL void Vector<T>::put(std::int64_t i, T x)
     // L50: self.items[i] = x
     SNK_REQUIRE(py::holds_member<0>(this->items, "field 'items' of 'Vector'", "list",
             "list|NoneType"), 50);
-    SNK_REQUIRE((*this->items).put(i, py::some_of<T>(x)), 50);  SNK_GC_WITH(this);
+    SNK_REQUIRE((*this->items).put(i, py::some_of<T>(x)), 50);
 }
 
 template <class T> void Vector<T>::trace_fields(py::Tracer& t) const

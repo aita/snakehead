@@ -33,22 +33,22 @@ SNK_SMALL void Node::init_(std::int64_t n)
 void main()
 {
     SNK_DEF("main", 10, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (list<Node*>) xs, (Node*) local, (list<Int>) comp,
-            (Node*) x, (list<Int>) ids, (dict<Int, Int>) d, (set<Int>) s, (list<Int>) others,
-            (set<Int>) tmp_1, (Int) snk_u, (set<Int>) tmp_2, (Int) snk_u_1, (set<Int>) tmp_3,
-            (list<Node*>) from0_1_item20_29, (list<Int>) from1_1_item20_29,
-            (py::shadow::ErasedWide) held, (Int) tmp_4, (Int) item_1, (Int) tmp_5, (Int) item_2,
-            (Int) tmp_6, (Int) item_4, (Int) tmp_7, (Int) item_5);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<Node*> xs = list<Node*>::to_fill();  SNK_KEEP(xs);
-    for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(12);
+    py::stack<Node> node_obj;
+    list<Node*> xs = list<Node*>::to_fill();
+    for (std::int64_t i = 0; i < 100; ) {  SNK_GC_WITH(xs); SNK_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs);
             xs.append(py::init(py::make<Node>(), i));
         }
     }
-    Node* local = py::init(node_obj.make(), -1);  SNK_KEEP(local); SNK_GC();
+            SNK_ROOTS(node_obj, xs, (list<Int>) comp, (Node*) x, (list<Int>) ids,
+                    (dict<Int, Int>) d, (set<Int>) s, (list<Int>) others, (Int) snk_u,
+                    (Int) snk_u_1, (set<Int>) tmp_3, (list<Node*>) from0_1_item20_29,
+                    (list<Int>) from1_1_item20_29, (py::shadow::ErasedWide) held, (Int) tmp_4,
+                    (Int) item_1, (Int) tmp_5, (Int) item_2, (Int) tmp_6, (Int) item_4, (Int) tmp_7,
+                    (Int) item_5);
+    Node* local = py::init(node_obj.make(), -1);  SNK_GC();
     list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
         comp.append(py::id_of(x));
@@ -59,10 +59,10 @@ void main()
     list<Int> others{py::id_of(local), py::id_of(xs), py::id_of(d), py::id_of(s), py::id_of(ids)};
             SNK_KEEP(others); SNK_DROP(d, s); SNK_GC();
     // L19: print(len(set(ids)), len(set(others)), len(set(ids + others)))
-    set<Int> tmp_1 = py::set_of(ids);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    Int snk_u = py::len(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
-    set<Int> tmp_2 = py::set_of(others);  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    Int snk_u_1 = py::len(tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2);
+    set<Int> tmp_1 = py::set_of(ids);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+    Int snk_u = py::len(tmp_1);  SNK_KEEP(snk_u);
+    set<Int> tmp_2 = py::set_of(others);  SNK_CHECK(19); SNK_GC_WITH(tmp_2);
+    Int snk_u_1 = py::len(tmp_2);  SNK_KEEP(snk_u_1);
     set<Int> tmp_3 = py::set_of(ids + others);  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     py::print(snk_u, snk_u_1, py::len(tmp_3));  SNK_DROP(tmp_3); SNK_GC();
     // L20: print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
@@ -90,7 +90,7 @@ void main()
         }
     }
             SNK_DROP(from0_1_item20_29, from1_1_item20_29);
-    Int tmp_4 = py::id_of(local);  SNK_KEEP(tmp_4); SNK_DROP(local); SNK_GC();
+    Int tmp_4 = py::id_of(local);  SNK_KEEP(tmp_4); SNK_GC();
     Int item_1{};
     SNK_REQUIRE(others.item(0, item_1), 20);  SNK_KEEP(item_1);
     py::print(comp_2, tmp_4 == item_1);  SNK_GC();
@@ -120,7 +120,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    id_numbers::main();  SNK_CHECK_GC(26);
+    id_numbers::main();  SNK_CHECK(26);
 }
 
 // The module's initialisation (id_numbers.py's top): it runs once, at the first import of the

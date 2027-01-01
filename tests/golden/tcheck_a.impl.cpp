@@ -29,7 +29,7 @@ SNK_SMALL str describe(::snk::tcheck_shapes::Shape* s)
     SNK_DEF("describe", 13, str);
 
     // L14: return "a " + s.label()
-    str label_1 = s->label();  SNK_CHECK(14); SNK_GC_WITH(label_1);
+    str label_1 = s->label();  SNK_CHECK(14);
     return "a " + label_1;
 }
 
@@ -39,7 +39,7 @@ SNK_SMALL str named(::snk::tcheck_b::B* x)
     SNK_DEF("named", 17, str);
 
     // L18: return "named " + x.text()
-    str text_1 = x->text();  SNK_CHECK(18); SNK_GC_WITH(text_1);
+    str text_1 = x->text();  SNK_CHECK(18);
     return "named " + text_1;
 }
 

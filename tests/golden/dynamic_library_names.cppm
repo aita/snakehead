@@ -41,6 +41,7 @@ export namespace snk::dynamic_library_names {
 
 // L19: lambda a, b:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int a, Int b);
 
     void trace_fields(py::Tracer&) const;

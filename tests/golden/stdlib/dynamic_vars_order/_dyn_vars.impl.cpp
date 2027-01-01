@@ -42,7 +42,7 @@ Any ObjectDict::_snk_held()
     Any known = py::dyn::unbound();
     Any d = py::dyn::unbound();
     Any held = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, known, d, held, (Any) comp, (Any) name,
+            SNK_ROOTS_IN(py::ctx(), this, (Any) known, d, held, (Any) comp, (Any) name,
                     (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4);
     known = py::dyn::known_vars(this->_snk_of);  SNK_KEEP(known); SNK_CHECK(47);
     if (!known.is_none()) {
@@ -91,7 +91,7 @@ Any ObjectDict::_snk_held()
                     py::line_arg(tmp_4));  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(62);
         }
     }
-            SNK_KEEP(name); SNK_CHECK(62);
+            SNK_CHECK(62);
     return comp;
 }
 
@@ -164,8 +164,7 @@ bool ObjectDict::eq_(Any other)
         ObjectDict* tmp_1 = py::unbox_object<ObjectDict>(other, nullptr);
                 SNK_KEEP(tmp_1); SNK_CHECK(84);
         Any _snk_named_2 = tmp_1->_snk_named();  SNK_DROP(tmp_1); SNK_CHECK(84);
-        bool tmp_2 = py::dyn::eq(_snk_named_1, _snk_named_2);
-                SNK_DROP(_snk_named_1); SNK_CHECK(84);
+        bool tmp_2 = py::dyn::eq(_snk_named_1, _snk_named_2);  SNK_CHECK(84);
         return tmp_2;
     }
     // L85: if type(other) is dict:
@@ -255,16 +254,14 @@ Any ObjectDict::get(Any key, Any default_)
     Any _snk_named_1 = _snk_named();  SNK_KEEP(_snk_named_1); SNK_CHECK(101);
     Any tmp_1 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(_snk_named_1)
             ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(_snk_named_1)->get(key, default_)
-            : py::dyn::callmethod(site_get_1, _snk_named_1, {key, default_});
-            SNK_KEEP(key, default_); SNK_CHECK(101);
+            : py::dyn::callmethod(site_get_1, _snk_named_1, {key, default_});  SNK_CHECK(101);
     return tmp_1;
 }
 
 // L103: def __setitem__(self, key, value):
 void ObjectDict::snk_u_ZuZusetitem_Zu(Any key, Any value)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, key, value, (Any) tmp_1, (str) tmp_2, (str) tmp_5);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key, value, (Any) tmp_1, (str) tmp_2);
 
     // L105: if isinstance(key, str) and hasattr(type(self._snk_of), "_snk_descr_" + key):
     //           key = "_snk_cached_" + key
@@ -276,8 +273,8 @@ void ObjectDict::snk_u_ZuZusetitem_Zu(Any key, Any value)
         bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(105);
         if (tmp_4) {
             // L106: key = "_snk_cached_" + key
-            str tmp_5 = py::unbox_str(key, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK(106);
-            key = py::box("_snk_cached_" + tmp_5);  SNK_KEEP(key); SNK_DROP(tmp_5);
+            str tmp_5 = py::unbox_str(key, nullptr);  SNK_CHECK(106);
+            key = py::box("_snk_cached_" + tmp_5);  SNK_KEEP(key);
         }
     }
     py::dyn::run(py::dyn::Op(49), "setattr", {this->_snk_of, key, value});  SNK_CHECK(107);
@@ -296,7 +293,6 @@ void ObjectDict::snk_u_ZuZudelitem_Zu(Any key)
         // L111: raise KeyError(key)
         SNK_RAISE(py::exception_with<KeyError>(key), 111);
     }
-            SNK_DROP(key);
     // L112: raise TypeError(
     //           "removing an attribute through __dict__ is not supported by Snakehead yet: del
     //         x.name"
@@ -374,7 +370,7 @@ Any ObjectDict::snk_u_ZuZuior_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, other);
 
-    update(tuple_of<Any>{other}, dict<str, Any>());  SNK_DROP(other); SNK_CHECK(131);
+    update(tuple_of<Any>{other}, dict<str, Any>());  SNK_CHECK(131);
     // L132: return self
     Any tmp_1 = py::box(this);  SNK_CHECK(132);
     return tmp_1;
@@ -395,7 +391,7 @@ Any ObjectDict::setdefault(Any key, Any default_)
 {
     SNK_LIB_FRAME(Any);
 
-    Any d = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, key, default_, d);
+    Any d = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, key, default_, (Any) d);
     d = _snk_named();  SNK_KEEP(d); SNK_CHECK(138);
     // L139: if key not in d:
     //           self[key] = default
@@ -414,10 +410,10 @@ Any ObjectDict::setdefault(Any key, Any default_)
 // L144: def pop(self, key, *default):
 Any ObjectDict::pop(Any key, tuple_of<Any> _dyn_default)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, key, (Any) default_, (Any) d);
+    SNK_LIB_FRAME(Any);
 
-    Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
-    Any d = py::dyn::unbound();  SNK_KEEP(d);
+    Any default_ = py::box(_dyn_default);
+    Any d = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, key, default_, (Any) d);
     d = _snk_named();  SNK_KEEP(d); SNK_CHECK(145);
     // L146: if key not in d:
     //           if default:
@@ -451,7 +447,8 @@ Any ObjectDict::popitem()
     static constinit const py::dyn::Site site_popitem_1{"popitem"};
     Any d = py::dyn::unbound();
     Any key = py::dyn::unbound();
-    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, d, key, value, (Any) tmp_1);
+    Any value = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, (Any) d, (Any) key, (Any) value, (Any) tmp_1);
     d = _snk_held();  SNK_KEEP(d); SNK_CHECK(154);
     // L155: key, value = d.popitem()
     Any tmp_1 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(d)
@@ -472,32 +469,32 @@ void ObjectDict::clear()
     SNK_LIB_FRAME(void);
 
     Any key = py::dyn::unbound();
-    Any _dyn_key_160_8;  SNK_ROOTS_IN(py::ctx(), this, key, _dyn_key_160_8, (py::dyn::Loop) loop_1);
+    Any _dyn_key_160_8;  SNK_ROOTS_IN(py::ctx(), this, _dyn_key_160_8, (py::dyn::Loop) loop_1);
     // L160: for key in self._snk_named():
     //           del self[key]
     Any _snk_named_1 = _snk_named();  SNK_CHECK(160);
     py::dyn::Loop loop_1 = py::dyn::loop(_snk_named_1);  SNK_KEEP(loop_1); SNK_CHECK(160);
     while (loop_1.next(_dyn_key_160_8)) {  SNK_KEEP(_dyn_key_160_8);
-        key = _dyn_key_160_8;  SNK_KEEP(key);
+        key = _dyn_key_160_8;
         snk_u_ZuZudelitem_Zu(key);  SNK_CHECK(161);
     }
-            SNK_KEEP(_dyn_key_160_8); SNK_CHECK(160);
+            SNK_CHECK(160);
 }
 
 // L163: def update(self, /, *args, **kwds):
 void ObjectDict::update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) d, (Any) key,
-            (Int) tmp_1, (Any) tmp_3, (Any) snk_u, (Any) _dyn_key_168_8, (py::dyn::Loop) loop_1);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    Any d = py::dyn::unbound();  SNK_KEEP(d);
-    Any key = py::dyn::unbound();  SNK_KEEP(key);
+    Any kwds = py::box(_dyn_kwds);
+    Any d = py::dyn::unbound();
+    Any key = py::dyn::unbound();
     bool value_1;
     bool quick_1 = false;
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, d, key, (Int) tmp_1,
+                    (Any) tmp_3, (Any) snk_u, (Any) _dyn_key_168_8, (py::dyn::Loop) loop_1);
     while (!quick_1) {
         std::int64_t size_1 = 0;
         if (!py::dyn::quick_length(args, size_1))
@@ -555,7 +552,7 @@ void ObjectDict::update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
         Any tmp_7 = py::dyn::getitem(d, key);  SNK_CHECK(169);
         snk_u_ZuZusetitem_Zu(key, tmp_7);  SNK_CHECK(169);
     }
-            SNK_KEEP(_dyn_key_168_8); SNK_CHECK(168);
+            SNK_CHECK(168);
 }
 
 }  // namespace snk::_dyn_vars
@@ -631,7 +628,7 @@ Any attributes_to_sort(Any of)
         Any tmp_2 = py::dyn::getitem(d, name);  SNK_CHECK(175);
         py::dyn::include_item(comp, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(175);
     }
-            SNK_KEEP(name); SNK_CHECK(175);
+            SNK_CHECK(175);
     return comp;
 }
 

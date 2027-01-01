@@ -59,11 +59,12 @@ void main()
     static constinit const py::dyn::Site site_y_2{"y"};
     static constinit const py::dyn::Site site_init_2{"__init__"};
     Any o = py::dyn::unbound();
-            SNK_ROOTS(o, (py::shadow::ErasedWide) held, (const py::Descriptor*) c, (A*) tcall_value,
-                    (const py::Descriptor*) tcall_type, (Int) held19, (Int) held19_2,
-                    (Any) held19_3, (Any) f, (Int) tmp_1);
     {
-        auto&& held = list<const py::Descriptor*>{&A::descriptor, &B::descriptor};  SNK_KEEP(held);
+        auto&& held = list<const py::Descriptor*>{&A::descriptor, &B::descriptor};
+                SNK_ROOTS(o, (py::shadow::ErasedWide) held, (const py::Descriptor*) c,
+                        (A*) tcall_value, (const py::Descriptor*) tcall_type, (Int) held19,
+                        (Int) held19_2, (Any) held19_3, (Any) f, (Int) tmp_1);
+                SNK_KEEP(held);
         for (const py::Descriptor* c : held) {  SNK_KEEP(c); SNK_GC_POLL(15);
             A* tcall_value;
             // L16: o = [c][0](1)
@@ -118,7 +119,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_init_again::main();  SNK_CHECK_GC(29);
+    dynamic_init_again::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (dynamic_init_again.py's top): it runs once, at the first import of

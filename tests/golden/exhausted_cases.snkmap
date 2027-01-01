@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file exhausted_cases.cppm exhausted_cases.py
 93 9 class Circle:
-106 14 class Rect:
-120 20 class Dot:
-129 25 class Pair(NamedTuple):
-146 123 class Box[T]:
-159 124 def __init__(self, x: T) -> None:
-161 125 self.x = x
-176 166 class Holder:
+110 14 class Rect:
+129 20 class Dot:
+138 25 class Pair(NamedTuple):
+160 123 class Box[T]:
+173 124 def __init__(self, x: T) -> None:
+175 125 self.x = x
+190 166 class Holder:
 file exhausted_cases.impl.cpp exhausted_cases.py
 52 167 def __init__(self, held: Circle | Rect) -> None:
 54 168 self.held = held
@@ -44,81 +44,81 @@ f 98 108 45 keywords
 131 62 return f"rect {w}"
 132 63 case None:
 133 64 return "none"
-135 65 case Circle(0.0) | Circle(_):
-136 66 return "circle"
-138 68 assert_never(s)
-145 56 match s:
-f 112 146 55 nested
-149 71 def values(v: Dot | Pair | int | str) -> str:
-153 73 case Dot(x, y):
-157 74 return f"dot {x} {y}"
-159 75 case Pair(a, b):
-163 76 return f"pair {a} {b}"
-165 77 case int(n):
-168 78 return f"int {n}"
-171 80 return "str " + v
-f 150 173 71 values
-176 85 def tests(v: Circle | Rect | None) -> int:
-178 86 if v is None:
-179 87 return 0
-181 88 if isinstance(v, Circle):
-182 89 return 1
-184 91 return 2
-188 95 def either(v: int | str | Circle) -> int:
-190 96 if isinstance(v, (int, str)):
-191 97 return 1
-193 99 return 2
-198 104 def optional(n: int | None) -> int:
-200 105 if n is None:
-201 106 return -1
-203 108 return n
-208 113 def colors(c: Color | Circle) -> str:
-212 115 case Color():
-213 116 return c.name
-215 117 case Circle(r):
-216 118 return str(r)
-f 209 218 113 colors
-221 128 def containers(v: list[int] | dict[str, int] | Box[int]) -> str:
-225 130 case list():
-226 131 return f"list {len(v)}"
-227 132 case dict():
-228 133 return f"dict {len(v)}"
-230 134 case Box():
-232 135 return f"box {v.x}"
-236 137 assert_never(v)
-f 222 242 128 containers
-245 140 def object_first(a: Circle | None) -> int:
-249 142 case Circle():
-250 143 return 1
-251 144 case None:
-252 145 return 0
-254 147 assert_never(a)
-f 246 257 140 object_first
-260 150 def object_tested(a: Circle | None) -> int:
-264 151 if isinstance(a, Circle):
-265 152 return 1
-267 153 if a is None:
-268 154 return 0
-270 155 assert_never(a)
-f 261 272 150 object_tested
-275 158 def number_tested(a: int | None) -> int:
-279 159 if isinstance(a, int):
-280 160 return 1
-282 161 if a is None:
-283 162 return 0
-285 163 assert_never(a)
-f 276 287 158 number_tested
-290 188 def main() -> None:
-301 189 c = Circle(2.0)
-302 190 r = Rect(3.0, 4.0)
-304 191 print(area(c), area(r), keywords(c), keywords(r))
-312 192 subjects: list[Circle | Rect | None] = [Rect(1.0, 7.0), Rect(200.0, 1.0), r, None, Circle(0.0), c]
-324 193 print([nested(s) for s in subjects])
-333 194 print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
-347 195 print(containers([1, 2]), containers({"a": 1}), containers(Box(3)))
-358 196 print(tests(None), tests(c), tests(r), either(1), either("a"), either(c), optional(None), optional(5))
-371 197 print(object_first(c), object_first(None), object_tested(None), number_tested(3), number_tested(None))
-382 198 print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(), Holder(c).kind(), Holder(r).kind())
-f 291 398 188 main
-401 201 main()
-f 402 406 1 <module>
+134 65 case Circle(0.0) | Circle(_):
+135 66 return "circle"
+137 68 assert_never(s)
+141 56 match s:
+f 112 142 55 nested
+145 71 def values(v: Dot | Pair | int | str) -> str:
+149 73 case Dot(x, y):
+153 74 return f"dot {x} {y}"
+155 75 case Pair(a, b):
+159 76 return f"pair {a} {b}"
+161 77 case int(n):
+164 78 return f"int {n}"
+167 80 return "str " + v
+f 146 169 71 values
+172 85 def tests(v: Circle | Rect | None) -> int:
+174 86 if v is None:
+175 87 return 0
+177 88 if isinstance(v, Circle):
+178 89 return 1
+180 91 return 2
+184 95 def either(v: int | str | Circle) -> int:
+186 96 if isinstance(v, (int, str)):
+187 97 return 1
+189 99 return 2
+194 104 def optional(n: int | None) -> int:
+196 105 if n is None:
+197 106 return -1
+199 108 return n
+204 113 def colors(c: Color | Circle) -> str:
+208 115 case Color():
+209 116 return c.name
+211 117 case Circle(r):
+212 118 return str(r)
+f 205 214 113 colors
+217 128 def containers(v: list[int] | dict[str, int] | Box[int]) -> str:
+221 130 case list():
+222 131 return f"list {len(v)}"
+223 132 case dict():
+224 133 return f"dict {len(v)}"
+225 134 case Box():
+227 135 return f"box {v.x}"
+231 137 assert_never(v)
+f 218 234 128 containers
+237 140 def object_first(a: Circle | None) -> int:
+241 142 case Circle():
+242 143 return 1
+243 144 case None:
+244 145 return 0
+246 147 assert_never(a)
+f 238 249 140 object_first
+252 150 def object_tested(a: Circle | None) -> int:
+256 151 if isinstance(a, Circle):
+257 152 return 1
+259 153 if a is None:
+260 154 return 0
+262 155 assert_never(a)
+f 253 264 150 object_tested
+267 158 def number_tested(a: int | None) -> int:
+271 159 if isinstance(a, int):
+272 160 return 1
+274 161 if a is None:
+275 162 return 0
+277 163 assert_never(a)
+f 268 279 158 number_tested
+282 188 def main() -> None:
+288 189 c = Circle(2.0)
+289 190 r = Rect(3.0, 4.0)
+291 191 print(area(c), area(r), keywords(c), keywords(r))
+304 192 subjects: list[Circle | Rect | None] = [Rect(1.0, 7.0), Rect(200.0, 1.0), r, None, Circle(0.0), c]
+316 193 print([nested(s) for s in subjects])
+325 194 print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
+339 195 print(containers([1, 2]), containers({"a": 1}), containers(Box(3)))
+350 196 print(tests(None), tests(c), tests(r), either(1), either("a"), either(c), optional(None), optional(5))
+363 197 print(object_first(c), object_first(None), object_tested(None), number_tested(3), number_tested(None))
+374 198 print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(), Holder(c).kind(), Holder(r).kind())
+f 283 390 188 main
+393 201 main()
+f 394 398 1 <module>

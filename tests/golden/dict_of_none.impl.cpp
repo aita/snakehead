@@ -23,20 +23,18 @@ constexpr const char* snk_file_ = "dict_of_none.py";
 void first(dict<str, py::NoneType> d)
 {
     SNK_DEF("first", 1, void);
-    SNK_ROOTS(d, (py::NoneType) v, (py::shadow::ErasedWide) held,
-            (std::pair<str, py::NoneType>) item3_8, (dict<str, py::NoneType>) e, (Int) snk_u,
-            (std::pair<str, py::NoneType>) tmp_1, (str) snk_u_1, (py::shadow::ErasedWide) held_2,
-            (py::NoneType) v_item_1);
+    SNK_ROOTS(d, (py::shadow::ErasedWide) held, (dict<str, py::NoneType>) e, (Int) snk_u,
+            (py::shadow::ErasedWide) held_2);
 
     py::print(py::len(d), d.contains("a"));  SNK_GC();
-    py::NoneType v;  SNK_KEEP(v);
+    py::NoneType v;
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, py::NoneType> item3_8 : held) {  SNK_KEEP(item3_8); SNK_GC_POLL(3);
+        for (std::pair<str, py::NoneType> item3_8 : held) {  SNK_GC_WITH(item3_8); SNK_POLL(3);
             // L3: for k, v in d.items():
             std::pair<str, py::NoneType> values_1 = item3_8;
             str k = values_1.first;
-            v = values_1.second;  SNK_KEEP(v);
+            v = values_1.second;
             py::print(k, nullptr);  SNK_CHECK(4);
         }
     }
@@ -49,13 +47,13 @@ void first(dict<str, py::NoneType> d)
     e.pop("q");  SNK_CHECK_GC(10);
     // L11: print(len(e), e.popitem()[0])
     Int snk_u = py::len(e);  SNK_KEEP(snk_u);
-    std::pair<str, py::NoneType> tmp_1 = e.popitem();  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    str snk_u_1 = std::get<0>(tmp_1);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_1); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u_1); SNK_CHECK_GC(11);
+    std::pair<str, py::NoneType> tmp_1 = e.popitem();  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    str snk_u_1 = std::get<0>(tmp_1);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(11);
     {
         auto&& held_2 = e.values();  SNK_KEEP(held_2); SNK_GC();
-        for (py::NoneType v_item_1 : held_2) {  SNK_KEEP(v_item_1); SNK_GC();
-            v = v_item_1;  SNK_KEEP(v); SNK_POLL(12);
+        for (py::NoneType v_item_1 : held_2) {  SNK_GC_WITH(v_item_1);
+            v = v_item_1;  SNK_POLL(12);
             py::print(nullptr);
         }
     }
@@ -66,7 +64,7 @@ void main()
 {
     SNK_DEF("main", 16, void);  SNK_ROOTS((dict<Int, py::NoneType>) k);
 
-    dict_of_none::first(dict<str, py::NoneType>{{"a", nullptr}, {"b", nullptr}});  SNK_CHECK_GC(17);
+    dict_of_none::first(dict<str, py::NoneType>{{"a", nullptr}, {"b", nullptr}});  SNK_CHECK(17);
     dict_of_none::first(dict<str, py::NoneType>());  SNK_CHECK_GC(18);
     dict<Int, py::NoneType> k;  SNK_KEEP(k);
     k.set(3, nullptr);
@@ -78,7 +76,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_of_none::main();  SNK_CHECK_GC(24);
+    dict_of_none::main();  SNK_CHECK(24);
 }
 
 // The module's initialisation (dict_of_none.py's top): it runs once, at the first import of the

@@ -103,6 +103,7 @@ Any snk_h_ov200_rd(bytes d, str f, Any how = Any());
 
 // L9: lambda p:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any p);
 
     void trace_fields(py::Tracer&) const;

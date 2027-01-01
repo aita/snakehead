@@ -12,16 +12,16 @@ f 103 110 77 scaled
 113 84 def filled[T: (int, float)](x: T, n: int) -> T:
 117 85 y = x
 123 86 for i in range(n):
-136 87 while not False:
-137 88 y = y + x
-138 89 if i >= 0:
-139 90 break
-148 87 while not False:
-149 88 y = y + x
-150 89 if i >= 0:
-151 90 break
-157 91 return y
-f 114 158 84 filled
+135 87 while not False:
+136 88 y = y + x
+137 89 if i >= 0:
+138 90 break
+147 87 while not False:
+148 88 y = y + x
+149 89 if i >= 0:
+150 90 break
+156 91 return y
+f 114 157 84 filled
 file opt_simplify.impl.cpp opt_simplify.py
 0 114 main()
 35 57 return
@@ -58,8 +58,8 @@ f 158 193 13 conditions
 208 40 if x == 5:
 209 41 break
 212 43 total += x
-215 36 for x in xs:
-216 45 return -total
+214 36 for x in xs:
+215 45 return -total
 218 46 try:
 219 47 if total > 3:
 221 48 raise ValueError("large")
@@ -85,14 +85,14 @@ l 279 282
 l 283 284
 f 251 287 94 instances
 290 103 def main() -> None:
-298 104 instances()
-300 105 print(conditions(1), "/", conditions(3))
-304 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
-309 107 print(list(nothing()), list(one()), nested()(4))
-325 108 if DEBUG:
-326 109 print("debug")
-329 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-f 291 337 103 main
-340 5 DEBUG = False
-361 103 def main() -> None:
-366 114 main()
+297 104 instances()
+299 105 print(conditions(1), "/", conditions(3))
+303 106 print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
+308 107 print(list(nothing()), list(one()), nested()(4))
+324 108 if DEBUG:
+325 109 print("debug")
+328 110 print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
+f 291 336 103 main
+339 5 DEBUG = False
+360 103 def main() -> None:
+365 114 main()

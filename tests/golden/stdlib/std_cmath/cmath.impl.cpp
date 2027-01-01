@@ -54,10 +54,8 @@ SNK_SMALL Int _kind(double x)
     std::pair<double, double> item_1{};
     SNK_REQUIRE(table.item(py::own::add<1>(cmath::_kind(z->real) * 7, cmath::_kind(z->imag)),
             item_1), 155);
-    auto held = item_1;
-    auto& [real, imag] = held;
-            SNK_ROOTS_IN(py::ctx(), (py::shadow::ErasedWide) held); SNK_KEEP(held);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real, imag);
+    auto [real, imag] = item_1;
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real, imag);
 }
 
 // L159: def _finite(z: complex) -> bool:
@@ -93,12 +91,9 @@ namespace snk::cmath {
 ::snk::snakehead_complex::complex* acos(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (py::stack<::snk::snakehead_complex::complex>) complex_obj_1,
-            (::snk::snakehead_complex::complex*) s1, (::snk::snakehead_complex::complex*) s2);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
-    py::stack<::snk::snakehead_complex::complex> complex_obj_1;  SNK_KEEP(complex_obj_1);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+    py::stack<::snk::snakehead_complex::complex> complex_obj_1;
     if (!cmath::_finite(z)) {
         // L176: return _special(z, _ACOS)
         ::snk::snakehead_complex::complex* _special_1 = cmath::_special(z, cmath::ACOS_);
@@ -109,27 +104,30 @@ namespace snk::cmath {
         // L179: return complex(math.atan2(abs(z.imag), z.real),
         //         -math.copysign(math.log(c_hypot(z.real / 2.0, z.imag / 2.0)) + _LN2 * 2.0,
         //         z.imag))
-        double real = py::math::atan2(py::abs(z->imag), z->real);
+        double real = py::math::atan2(py::abs(z->imag), z->real);  SNK_ROOTS_IN(py::ctx(), z);
         double log_1 = ::snk::math::log(
                 std::variant<double, Int>{std::in_place_index<0>,
                 py::math::c_hypot(z->real / 2.0, z->imag / 2.0)},
                 std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(179);
         double snk_u = log_1 + LN2_ * 2.0;
         double imag = -py::math::copysign(snk_u, z->imag);
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real, imag);
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real, imag);
     }
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj,
+                    (py::stack<::snk::snakehead_complex::complex>) complex_obj_1,
+                    (::snk::snakehead_complex::complex*) s1,
+                    (::snk::snakehead_complex::complex*) s2);
     ::snk::snakehead_complex::complex* s1 =
-            cmath::sqrt(py::init_rooted(complex_obj.make(), 1.0 - z->real, -z->imag));
-            SNK_KEEP(s1); SNK_CHECK(180);
+            cmath::sqrt(py::init_fresh(complex_obj.make(), 1.0 - z->real, -z->imag));
+            SNK_KEEP(s1); SNK_CHECK(180); SNK_KEEP(complex_obj_1);
     ::snk::snakehead_complex::complex* s2 =
-            cmath::sqrt(py::init_rooted(complex_obj_1.make(), 1.0 + z->real, z->imag));
+            cmath::sqrt(py::init_fresh(complex_obj_1.make(), 1.0 + z->real, z->imag));
             SNK_KEEP(s2); SNK_DROP(z); SNK_CHECK(181);
     // L182: return complex(2.0 * math.atan2(s1.real, s2.real), math.asinh(s2.real * s1.imag -
     //         s2.imag * s1.real))
     double real_1 = 2.0 * py::math::atan2(s1->real, s2->real);
-    double tmp_1 = py::math::asinh(s2->real * s1->imag - s2->imag * s1->real);
-            SNK_DROP(s1, s2); SNK_CHECK(182);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real_1, tmp_1);
+    double tmp_1 = py::math::asinh(s2->real * s1->imag - s2->imag * s1->real);  SNK_CHECK(182);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real_1, tmp_1);
 }
 
 // L185: def acosh(z: complex, /) -> complex:
@@ -137,19 +135,16 @@ namespace snk::cmath {
 ::snk::snakehead_complex::complex* acosh(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (py::stack<::snk::snakehead_complex::complex>) complex_obj_1,
-            (::snk::snakehead_complex::complex*) s1, (::snk::snakehead_complex::complex*) s2);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
-    py::stack<::snk::snakehead_complex::complex> complex_obj_1;  SNK_KEEP(complex_obj_1);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+    py::stack<::snk::snakehead_complex::complex> complex_obj_1;
     if (!cmath::_finite(z)) {
         // L188: return _special(z, _ACOSH)
         ::snk::snakehead_complex::complex* _special_1 = cmath::_special(z, cmath::ACOSH_);
                 SNK_CHECK(188);
         return _special_1;
     }
-    if (py::abs(z->real) > LARGE_ || py::abs(z->imag) > LARGE_) {
+    if (py::abs(z->real) > LARGE_ || py::abs(z->imag) > LARGE_) {  SNK_ROOTS_IN(py::ctx(), z);
         // L190: return complex(math.log(c_hypot(z.real / 2.0, z.imag / 2.0)) + _LN2 * 2.0,
         //         math.atan2(z.imag, z.real))
         double log_1 = ::snk::math::log(
@@ -157,19 +152,23 @@ namespace snk::cmath {
                 py::math::c_hypot(z->real / 2.0, z->imag / 2.0)},
                 std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(190);
         double real = log_1 + LN2_ * 2.0;
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real,
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real,
                 py::math::atan2(z->imag, z->real));
     }
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj,
+                    (py::stack<::snk::snakehead_complex::complex>) complex_obj_1,
+                    (::snk::snakehead_complex::complex*) s1,
+                    (::snk::snakehead_complex::complex*) s2);
     ::snk::snakehead_complex::complex* s1 =
-            cmath::sqrt(py::init_rooted(complex_obj.make(), z->real - 1.0, z->imag));
-            SNK_KEEP(s1); SNK_CHECK(191);
+            cmath::sqrt(py::init_fresh(complex_obj.make(), z->real - 1.0, z->imag));
+            SNK_KEEP(s1); SNK_CHECK(191); SNK_KEEP(complex_obj_1);
     ::snk::snakehead_complex::complex* s2 =
-            cmath::sqrt(py::init_rooted(complex_obj_1.make(), z->real + 1.0, z->imag));
+            cmath::sqrt(py::init_fresh(complex_obj_1.make(), z->real + 1.0, z->imag));
             SNK_KEEP(s2); SNK_DROP(z); SNK_CHECK(192);
     // L193: return complex(math.asinh(s1.real * s2.real + s1.imag * s2.imag), 2.0 *
     //         math.atan2(s1.imag, s2.real))
     double tmp_1 = py::math::asinh(s1->real * s2->real + s1->imag * s2->imag);  SNK_CHECK(193);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), tmp_1,
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), tmp_1,
             2.0 * py::math::atan2(s1->imag, s2->real));
 }
 
@@ -178,14 +177,12 @@ namespace snk::cmath {
 SNK_SMALL ::snk::snakehead_complex::complex* asin(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (::snk::snakehead_complex::complex*) s);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj);
     ::snk::snakehead_complex::complex* s =
-            cmath::asinh(py::init_rooted(complex_obj.make(), -z->imag, z->real));
-            SNK_KEEP(s); SNK_DROP(z); SNK_CHECK(198);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
+            cmath::asinh(py::init_fresh(complex_obj.make(), -z->imag, z->real));  SNK_CHECK(198);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
 }
 
 // L202: def asinh(z: complex, /) -> complex:
@@ -193,19 +190,16 @@ SNK_SMALL ::snk::snakehead_complex::complex* asin(::snk::snakehead_complex::comp
 ::snk::snakehead_complex::complex* asinh(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (py::stack<::snk::snakehead_complex::complex>) complex_obj_1,
-            (::snk::snakehead_complex::complex*) s1, (::snk::snakehead_complex::complex*) s2);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
-    py::stack<::snk::snakehead_complex::complex> complex_obj_1;  SNK_KEEP(complex_obj_1);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+    py::stack<::snk::snakehead_complex::complex> complex_obj_1;
     if (!cmath::_finite(z)) {
         // L205: return _special(z, _ASINH)
         ::snk::snakehead_complex::complex* _special_1 = cmath::_special(z, cmath::ASINH_);
                 SNK_CHECK(205);
         return _special_1;
     }
-    if (py::abs(z->real) > LARGE_ || py::abs(z->imag) > LARGE_) {
+    if (py::abs(z->real) > LARGE_ || py::abs(z->imag) > LARGE_) {  SNK_ROOTS_IN(py::ctx(), z);
         // L207: size = math.log(c_hypot(z.real / 2.0, z.imag / 2.0)) + _LN2 * 2.0
         double log_1 = ::snk::math::log(
                 std::variant<double, Int>{std::in_place_index<0>,
@@ -214,19 +208,23 @@ SNK_SMALL ::snk::snakehead_complex::complex* asin(::snk::snakehead_complex::comp
         double size = log_1 + LN2_ * 2.0;
         double real = z->imag >= 0.0 ? py::math::copysign(size, z->real)
                 : -py::math::copysign(size, -z->real);
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real,
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real,
                 py::math::atan2(z->imag, py::abs(z->real)));
     }
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj,
+                    (py::stack<::snk::snakehead_complex::complex>) complex_obj_1,
+                    (::snk::snakehead_complex::complex*) s1,
+                    (::snk::snakehead_complex::complex*) s2);
     ::snk::snakehead_complex::complex* s1 =
-            cmath::sqrt(py::init_rooted(complex_obj.make(), 1.0 + z->imag, -z->real));
-            SNK_KEEP(s1); SNK_CHECK(210);
+            cmath::sqrt(py::init_fresh(complex_obj.make(), 1.0 + z->imag, -z->real));
+            SNK_KEEP(s1); SNK_CHECK(210); SNK_KEEP(complex_obj_1);
     ::snk::snakehead_complex::complex* s2 =
-            cmath::sqrt(py::init_rooted(complex_obj_1.make(), 1.0 - z->imag, z->real));
+            cmath::sqrt(py::init_fresh(complex_obj_1.make(), 1.0 - z->imag, z->real));
             SNK_KEEP(s2); SNK_CHECK(211);
     // L212: return complex(math.asinh(s1.real * s2.imag - s2.real * s1.imag), math.atan2(z.imag,
     //         s1.real * s2.real - s1.imag * s2.imag))
     double tmp_1 = py::math::asinh(s1->real * s2->imag - s2->real * s1->imag);  SNK_CHECK(212);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), tmp_1,
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), tmp_1,
             py::math::atan2(z->imag, s1->real * s2->real - s1->imag * s2->imag));
 }
 
@@ -235,14 +233,12 @@ SNK_SMALL ::snk::snakehead_complex::complex* asin(::snk::snakehead_complex::comp
 SNK_SMALL ::snk::snakehead_complex::complex* atan(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (::snk::snakehead_complex::complex*) s);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj);
     ::snk::snakehead_complex::complex* s =
-            cmath::atanh(py::init_rooted(complex_obj.make(), -z->imag, z->real));
-            SNK_KEEP(s); SNK_DROP(z); SNK_CHECK(217);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
+            cmath::atanh(py::init_fresh(complex_obj.make(), -z->imag, z->real));  SNK_CHECK(217);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
 }
 
 // L221: def atanh(z: complex, /) -> complex:
@@ -250,47 +246,45 @@ SNK_SMALL ::snk::snakehead_complex::complex* atan(::snk::snakehead_complex::comp
 ::snk::snakehead_complex::complex* atanh(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_DEF_RECURSIVE(::snk::snakehead_complex::complex*);
-    SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _special_1,
-            (::snk::snakehead_complex::complex*) atanh_1, (ValueError*) _domain_1);
 
     if (!cmath::_finite(z)) {
         // L224: return _special(z, _ATANH)
         ::snk::snakehead_complex::complex* _special_1 = cmath::_special(z, cmath::ATANH_);
-                SNK_KEEP(_special_1); SNK_CHECK_GC(224);
+                SNK_CHECK(224); SNK_GC_WITH(_special_1);
         return _special_1;
     }
-    if (z->real < 0.0) {
+    if (z->real < 0.0) {  SNK_ROOTS(z, (::snk::snakehead_complex::complex*) atanh_1);
         // L227: return -atanh(-z)
         ::snk::snakehead_complex::complex* atanh_1 = cmath::atanh(z->snk_u_ZuZuneg_Zu());
                 SNK_KEEP(atanh_1); SNK_CHECK_GC(227);
         return atanh_1->snk_u_ZuZuneg_Zu();
     }
     double ay = py::abs(z->imag);
-    if (z->real > SQRT_LARGE_ || ay > SQRT_LARGE_) {
+    if (z->real > SQRT_LARGE_ || ay > SQRT_LARGE_) {  SNK_ROOTS(z);
         double h = py::math::c_hypot(z->real / 2.0, z->imag / 2.0);  SNK_GC();
         // L233: return complex(z.real / 4.0 / h / h, math.copysign(_PI / 2.0, z.imag))
         double div_1{};
         SNK_REQUIRE(py::div(z->real / 4.0, h, div_1), 233);
         double div_2{};
         SNK_REQUIRE(py::div(div_1, h, div_2), 233);
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), div_2,
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), div_2,
                 py::math::copysign(PI_ / 2.0, z->imag));
     }
     if (z->real == 1.0 && ay < SQRT_DBL_MIN_) {
         if (ay == 0.0) {
             // L236: raise _domain()
-            ValueError* _domain_1 = cmath::_domain();  SNK_KEEP(_domain_1); SNK_GC();
+            ValueError* _domain_1 = cmath::_domain();  SNK_GC_WITH(_domain_1);
             SNK_RAISE(_domain_1, 236);
         }
         // L237: return complex(-math.log(math.sqrt(ay) / math.sqrt(c_hypot(ay, 2.0))),
         //         math.copysign(math.atan2(2.0, -ay) / 2, z.imag))
-        double tmp_1 = py::math::sqrt(ay);  SNK_CHECK(237);
+        double tmp_1 = py::math::sqrt(ay);  SNK_CHECK(237);  SNK_ROOTS(z);
         double tmp_2 = py::math::sqrt(py::math::c_hypot(ay, 2.0));  SNK_CHECK_GC(237);
         double div_3{};
         SNK_REQUIRE(py::div(tmp_1, tmp_2, div_3), 237);
         double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, div_3},
                 std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(237);
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), -log_1,
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), -log_1,
                 py::math::copysign(py::math::atan2(2.0, -ay) / 2.0, z->imag));
     }
     // L238: return complex(math.log1p(4.0 * z.real / ((1 - z.real) * (1 - z.real) + ay * ay)) /
@@ -298,8 +292,9 @@ SNK_SMALL ::snk::snakehead_complex::complex* atan(::snk::snakehead_complex::comp
     //                      -math.atan2(-2.0 * z.imag, (1 - z.real) * (1 + z.real) - ay * ay) / 2.0)
     double div_4{};
     SNK_REQUIRE(py::div(4.0 * z->real, (1.0 - z->real) * (1.0 - z->real) + ay * ay, div_4), 238);
+            SNK_ROOTS(z);
     double tmp_3 = py::math::log1p(div_4);  SNK_CHECK_GC(238);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), tmp_3 / 4.0,
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), tmp_3 / 4.0,
             -py::math::atan2(-2.0 *
             z->imag, (1.0 -
             z->real) * (1.0 +
@@ -311,12 +306,12 @@ SNK_SMALL ::snk::snakehead_complex::complex* atan(::snk::snakehead_complex::comp
 SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj);
     // L244: return cosh(complex(-z.imag, z.real))
     ::snk::snakehead_complex::complex* cosh_1 =
-            cmath::cosh(py::init_rooted(complex_obj.make(), -z->imag, z->real));  SNK_CHECK(244);
+            cmath::cosh(py::init_fresh(complex_obj.make(), -z->imag, z->real));  SNK_CHECK(244);
     return cosh_1;
 }
 
@@ -325,7 +320,6 @@ SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::compl
 ::snk::snakehead_complex::complex* cosh(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::shadow::ErasedWide) held);
 
     if (!cmath::_finite(z)) {
         if (py::math::isinf(z->imag) && z->real == z->real) {
@@ -333,16 +327,17 @@ SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::compl
             ValueError* _domain_1 = cmath::_domain();
             SNK_RAISE(_domain_1, 251);
         }
+                SNK_ROOTS_IN(py::ctx(), z);
         if (py::math::isinf(z->real) && py::math::isfinite(z->imag) && z->imag != 0.0) {
             // L253: real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF,
             //         math.sin(z.imag))
             double tmp_1 = py::math::cos(z->imag);  SNK_CHECK(253);
-            double tmp_2 = py::math::copysign(cmath::INF_, tmp_1);
-            double tmp_3 = py::math::sin(z->imag);  SNK_CHECK(253);
-            auto held = std::pair<double, double>{tmp_2, py::math::copysign(cmath::INF_, tmp_3)};
-                    SNK_KEEP(held);
-            auto& [real, imag] = held;
-            return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real,
+            double real = py::math::copysign(cmath::INF_, tmp_1);
+            // L253: real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF,
+            //         math.sin(z.imag))
+            double tmp_2 = py::math::sin(z->imag);  SNK_CHECK(253);
+            double imag = py::math::copysign(cmath::INF_, tmp_2);
+            return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real,
                     z->real > 0 ? imag : -imag);
         }
         // L255: return _special(z, _COSH)
@@ -350,29 +345,29 @@ SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::compl
                 SNK_CHECK(255);
         return _special_1;
     }
-    if (py::abs(z->real) > LOG_LARGE_) {
+    if (py::abs(z->real) > LOG_LARGE_) {  SNK_ROOTS_IN(py::ctx(), z);
         double x = z->real - py::math::copysign(1.0, z->real);
         // L260: return _in_range(complex(math.cos(z.imag) * math.cosh(x) * e, math.sin(z.imag) *
         //         math.sinh(x) * e))
-        double tmp_4 = py::math::cos(z->imag);  SNK_CHECK(260);
-        double tmp_5 = py::math::cosh(x);  SNK_CHECK(260);
-        double real_1 = tmp_4 * tmp_5 * cmath::e;
-        double tmp_6 = py::math::sin(z->imag);  SNK_CHECK(260);
-        double tmp_7 = py::math::sinh(x);  SNK_CHECK(260);
+        double tmp_3 = py::math::cos(z->imag);  SNK_CHECK(260);
+        double tmp_4 = py::math::cosh(x);  SNK_CHECK(260);
+        double real_1 = tmp_3 * tmp_4 * cmath::e;
+        double tmp_5 = py::math::sin(z->imag);  SNK_CHECK(260);
+        double tmp_6 = py::math::sinh(x);  SNK_CHECK(260);
         ::snk::snakehead_complex::complex* _in_range_1 =
-                cmath::_in_range(py::init_rooted(py::make<::snk::snakehead_complex::complex>(),
-                real_1, tmp_6 * tmp_7 * cmath::e));  SNK_CHECK(260);
+                cmath::_in_range(py::init_fresh(py::make<::snk::snakehead_complex::complex>(),
+                real_1, tmp_5 * tmp_6 * cmath::e));  SNK_CHECK(260);
         return _in_range_1;
     }
     // L261: return _in_range(complex(math.cos(z.imag) * math.cosh(z.real), math.sin(z.imag) *
     //         math.sinh(z.real)))
-    double tmp_8 = py::math::cos(z->imag);  SNK_CHECK(261);
-    double tmp_9 = py::math::cosh(z->real);  SNK_CHECK(261);
-    double tmp_10 = py::math::sin(z->imag);  SNK_CHECK(261);
-    double tmp_11 = py::math::sinh(z->real);  SNK_DROP(z); SNK_CHECK(261);
+    double tmp_7 = py::math::cos(z->imag);  SNK_CHECK(261);  SNK_ROOTS_IN(py::ctx(), z);
+    double tmp_8 = py::math::cosh(z->real);  SNK_CHECK(261);
+    double tmp_9 = py::math::sin(z->imag);  SNK_CHECK(261);
+    double tmp_10 = py::math::sinh(z->real);  SNK_CHECK(261);
     ::snk::snakehead_complex::complex* _in_range_2 =
-            cmath::_in_range(py::init_rooted(py::make<::snk::snakehead_complex::complex>(),
-            tmp_8 * tmp_9, tmp_10 * tmp_11));  SNK_CHECK(261);
+            cmath::_in_range(py::init_fresh(py::make<::snk::snakehead_complex::complex>(),
+            tmp_7 * tmp_8, tmp_9 * tmp_10));  SNK_CHECK(261);
     return _in_range_2;
 }
 
@@ -382,8 +377,8 @@ SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::compl
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
 
-    double size;  SNK_ROOTS_IN(py::ctx(), z);
-    if (!cmath::_finite(z)) {
+    double size;
+    if (!cmath::_finite(z)) {  SNK_ROOTS_IN(py::ctx(), z);
         if (py::math::isinf(z->imag) && (py::math::isfinite(z->real) || z->real > 0)) {
             // L268: raise _domain()
             ValueError* _domain_1 = cmath::_domain();
@@ -396,7 +391,7 @@ SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::compl
             double tmp_1 = py::math::cos(z->imag);  SNK_CHECK(271);
             double real = py::math::copysign(size, tmp_1);
             double tmp_2 = py::math::sin(z->imag);  SNK_CHECK(271);
-            return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real,
+            return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real,
                     py::math::copysign(size, tmp_2));
         }
         // L272: return _special(z, _EXP)
@@ -411,7 +406,7 @@ SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::compl
         double real_1 = size * tmp_3 * cmath::e;
         double tmp_4 = py::math::sin(z->imag);  SNK_CHECK(275);
         ::snk::snakehead_complex::complex* _in_range_1 =
-                cmath::_in_range(py::init_rooted(py::make<::snk::snakehead_complex::complex>(),
+                cmath::_in_range(py::init_fresh(py::make<::snk::snakehead_complex::complex>(),
                 real_1, size * tmp_4 * cmath::e));  SNK_CHECK(275);
         return _in_range_1;
     }
@@ -419,9 +414,9 @@ SNK_SMALL ::snk::snakehead_complex::complex* cos(::snk::snakehead_complex::compl
     // L277: return _in_range(complex(size * math.cos(z.imag), size * math.sin(z.imag)))
     double tmp_5 = py::math::cos(z->imag);  SNK_CHECK(277);
     double real_2 = size * tmp_5;
-    double tmp_6 = py::math::sin(z->imag);  SNK_DROP(z); SNK_CHECK(277);
+    double tmp_6 = py::math::sin(z->imag);  SNK_CHECK(277);
     ::snk::snakehead_complex::complex* _in_range_2 =
-            cmath::_in_range(py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real_2,
+            cmath::_in_range(py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real_2,
             size * tmp_6));  SNK_CHECK(277);
     return _in_range_2;
 }
@@ -434,7 +429,6 @@ namespace snk::cmath {
 ::snk::snakehead_complex::complex* _log(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     if (!cmath::_finite(z)) {
         // L282: return _special(z, _LOG)
@@ -442,10 +436,10 @@ namespace snk::cmath {
                 SNK_CHECK(282);
         return _special_1;
     }
-    auto held = std::pair<double, double>{py::abs(z->real), py::abs(z->imag)};  SNK_KEEP(held);
-    auto& [ax, ay] = held;
+    double ax = py::abs(z->real);
+    double ay = py::abs(z->imag);
     double real;
-    if (ax > LARGE_ || ay > LARGE_) {
+    if (ax > LARGE_ || ay > LARGE_) {  SNK_ROOTS_IN(py::ctx(), z);
         // L285: real = math.log(c_hypot(ax / 2.0, ay / 2.0)) + _LN2
         double log_1 = ::snk::math::log(
                 std::variant<double, Int>{std::in_place_index<0>,
@@ -454,9 +448,10 @@ namespace snk::cmath {
         real = log_1 + LN2_;
     } else if (ax < snk_u_ZuDBL_MIN && ay < snk_u_ZuDBL_MIN) {
         if (ax == 0.0 && ay == 0.0) {
-            return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), -cmath::INF_,
+            return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), -cmath::INF_,
                     py::math::atan2(z->imag, z->real));
         }
+                SNK_ROOTS_IN(py::ctx(), z);
         // L290: real = math.log(c_hypot(math.ldexp(ax, 53), math.ldexp(ay, 53))) - 53 * _LN2
         double tmp_1 = py::math::ldexp(ax, 53);  SNK_CHECK(290);
         double tmp_2 = py::math::ldexp(ay, 53);  SNK_CHECK(290);
@@ -464,12 +459,12 @@ namespace snk::cmath {
                 std::variant<double, Int>{std::in_place_index<0>, py::math::c_hypot(tmp_1, tmp_2)},
                 std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(290);
         real = log_2 - 53.0 * LN2_;
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), z, (py::shadow::ErasedWide) held);
         double h = py::math::c_hypot(ax, ay);
         if (0.71 <= h && h <= 1.73) {
-            auto held_2 = ax > ay ? std::pair<double, double>{ax, ay}
-                    : std::pair<double, double>{ay, ax};  SNK_KEEP(held_2);
-            auto& [am, an] = held_2;
+            auto held = ax > ay ? std::pair<double, double>{ax, ay}
+                    : std::pair<double, double>{ay, ax};  SNK_KEEP(held);
+            auto& [am, an] = held;
             // L295: real = math.log1p((am - 1) * (am + 1) + an * an) / 2.0
             double tmp_3 = py::math::log1p((am - 1.0) * (am + 1.0) + an * an);  SNK_CHECK(295);
             real = tmp_3 / 2.0;
@@ -479,7 +474,7 @@ namespace snk::cmath {
                     SNK_CHECK(297);
         }
     }
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real,
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real,
             py::math::atan2(z->imag, z->real));
 }
 
@@ -510,21 +505,16 @@ namespace snk::cmath {
         ::snk::snakehead_complex::complex* base)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), base, (::snk::snakehead_complex::complex*) _log_1,
-            (py::shadow::ErasedWide) held);
 
     if (base == none) {
         // L313: return _of_nonzero(z)
         ::snk::snakehead_complex::complex* _of_nonzero_1 = cmath::_of_nonzero(z);  SNK_CHECK(313);
         return _of_nonzero_1;
     }
-    // L314: x, y = _log(z), _of_nonzero(base)   # (log(0, base) is no error, as in CPython)
-    ::snk::snakehead_complex::complex* _log_1 = cmath::_log(z);  SNK_KEEP(_log_1); SNK_CHECK(314);
-    ::snk::snakehead_complex::complex* _of_nonzero_2 = cmath::_of_nonzero(base);
+            SNK_ROOTS_IN(py::ctx(), base, (::snk::snakehead_complex::complex*) x);
+    ::snk::snakehead_complex::complex* x = cmath::_log(z);  SNK_KEEP(x); SNK_CHECK(314);
+    ::snk::snakehead_complex::complex* y = cmath::_of_nonzero(base);
             SNK_DROP(base); SNK_CHECK(314);
-    auto held = std::pair<::snk::snakehead_complex::complex*, ::snk::snakehead_complex::complex*>{
-            _log_1, _of_nonzero_2};  SNK_KEEP(held); SNK_DROP(_log_1);
-    auto& [x, y] = held;
     if (y->real == 0.0 && y->imag == 0.0) {
         // L316: raise _domain()
         ValueError* _domain_1 = cmath::_domain();
@@ -541,10 +531,9 @@ namespace snk::cmath {
 SNK_SMALL ::snk::snakehead_complex::complex* log10(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), (::snk::snakehead_complex::complex*) r);
 
-    ::snk::snakehead_complex::complex* r = cmath::_of_nonzero(z);  SNK_KEEP(r); SNK_CHECK(322);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), r->real / LN10_,
+    ::snk::snakehead_complex::complex* r = cmath::_of_nonzero(z);  SNK_CHECK(322);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), r->real / LN10_,
             r->imag / LN10_);
 }
 
@@ -553,14 +542,12 @@ SNK_SMALL ::snk::snakehead_complex::complex* log10(::snk::snakehead_complex::com
 SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (::snk::snakehead_complex::complex*) s);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj);
     ::snk::snakehead_complex::complex* s =
-            cmath::sinh(py::init_rooted(complex_obj.make(), -z->imag, z->real));
-            SNK_KEEP(s); SNK_DROP(z); SNK_CHECK(328);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
+            cmath::sinh(py::init_fresh(complex_obj.make(), -z->imag, z->real));  SNK_CHECK(328);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
 }
 
 // L332: def sinh(z: complex, /) -> complex:
@@ -568,7 +555,6 @@ SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::compl
 ::snk::snakehead_complex::complex* sinh(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::shadow::ErasedWide) held);
 
     if (!cmath::_finite(z)) {
         if (py::math::isinf(z->imag) && z->real == z->real) {
@@ -576,16 +562,17 @@ SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::compl
             ValueError* _domain_1 = cmath::_domain();
             SNK_RAISE(_domain_1, 336);
         }
+                SNK_ROOTS_IN(py::ctx(), z);
         if (py::math::isinf(z->real) && py::math::isfinite(z->imag) && z->imag != 0.0) {
             // L338: real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF,
             //         math.sin(z.imag))
             double tmp_1 = py::math::cos(z->imag);  SNK_CHECK(338);
-            double tmp_2 = py::math::copysign(cmath::INF_, tmp_1);
-            double tmp_3 = py::math::sin(z->imag);  SNK_CHECK(338);
-            auto held = std::pair<double, double>{tmp_2, py::math::copysign(cmath::INF_, tmp_3)};
-                    SNK_KEEP(held);
-            auto& [real, imag] = held;
-            return py::init_rooted(py::make<::snk::snakehead_complex::complex>(),
+            double real = py::math::copysign(cmath::INF_, tmp_1);
+            // L338: real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF,
+            //         math.sin(z.imag))
+            double tmp_2 = py::math::sin(z->imag);  SNK_CHECK(338);
+            double imag = py::math::copysign(cmath::INF_, tmp_2);
+            return py::init_fresh(py::make<::snk::snakehead_complex::complex>(),
                     z->real > 0 ? real : -real, imag);
         }
         // L340: return _special(z, _SINH)
@@ -593,29 +580,29 @@ SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::compl
                 SNK_CHECK(340);
         return _special_1;
     }
-    if (py::abs(z->real) > LOG_LARGE_) {
+    if (py::abs(z->real) > LOG_LARGE_) {  SNK_ROOTS_IN(py::ctx(), z);
         double x = z->real - py::math::copysign(1.0, z->real);
         // L343: return _in_range(complex(math.cos(z.imag) * math.sinh(x) * e, math.sin(z.imag) *
         //         math.cosh(x) * e))
-        double tmp_4 = py::math::cos(z->imag);  SNK_CHECK(343);
-        double tmp_5 = py::math::sinh(x);  SNK_CHECK(343);
-        double real_1 = tmp_4 * tmp_5 * cmath::e;
-        double tmp_6 = py::math::sin(z->imag);  SNK_CHECK(343);
-        double tmp_7 = py::math::cosh(x);  SNK_CHECK(343);
+        double tmp_3 = py::math::cos(z->imag);  SNK_CHECK(343);
+        double tmp_4 = py::math::sinh(x);  SNK_CHECK(343);
+        double real_1 = tmp_3 * tmp_4 * cmath::e;
+        double tmp_5 = py::math::sin(z->imag);  SNK_CHECK(343);
+        double tmp_6 = py::math::cosh(x);  SNK_CHECK(343);
         ::snk::snakehead_complex::complex* _in_range_1 =
-                cmath::_in_range(py::init_rooted(py::make<::snk::snakehead_complex::complex>(),
-                real_1, tmp_6 * tmp_7 * cmath::e));  SNK_CHECK(343);
+                cmath::_in_range(py::init_fresh(py::make<::snk::snakehead_complex::complex>(),
+                real_1, tmp_5 * tmp_6 * cmath::e));  SNK_CHECK(343);
         return _in_range_1;
     }
     // L344: return _in_range(complex(math.cos(z.imag) * math.sinh(z.real), math.sin(z.imag) *
     //         math.cosh(z.real)))
-    double tmp_8 = py::math::cos(z->imag);  SNK_CHECK(344);
-    double tmp_9 = py::math::sinh(z->real);  SNK_CHECK(344);
-    double tmp_10 = py::math::sin(z->imag);  SNK_CHECK(344);
-    double tmp_11 = py::math::cosh(z->real);  SNK_DROP(z); SNK_CHECK(344);
+    double tmp_7 = py::math::cos(z->imag);  SNK_CHECK(344);  SNK_ROOTS_IN(py::ctx(), z);
+    double tmp_8 = py::math::sinh(z->real);  SNK_CHECK(344);
+    double tmp_9 = py::math::sin(z->imag);  SNK_CHECK(344);
+    double tmp_10 = py::math::cosh(z->real);  SNK_CHECK(344);
     ::snk::snakehead_complex::complex* _in_range_2 =
-            cmath::_in_range(py::init_rooted(py::make<::snk::snakehead_complex::complex>(),
-            tmp_8 * tmp_9, tmp_10 * tmp_11));  SNK_CHECK(344);
+            cmath::_in_range(py::init_fresh(py::make<::snk::snakehead_complex::complex>(),
+            tmp_7 * tmp_8, tmp_9 * tmp_10));  SNK_CHECK(344);
     return _in_range_2;
 }
 
@@ -624,7 +611,6 @@ SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::compl
 ::snk::snakehead_complex::complex* sqrt(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::shadow::ErasedWide) held);
 
     if (!cmath::_finite(z)) {
         // L350: return _special(z, _SQRT)
@@ -633,19 +619,19 @@ SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::compl
         return _special_1;
     }
     if (z->real == 0.0 && z->imag == 0.0) {
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), 0.0, z->imag);
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), 0.0, z->imag);
     }
-    auto held = std::pair<double, double>{py::abs(z->real), py::abs(z->imag)};  SNK_KEEP(held);
-    auto& [ax, ay] = held;
-    double s;
+    double ax = py::abs(z->real);
+    double ay = py::abs(z->imag);
+    double s;  SNK_ROOTS_IN(py::ctx(), z);
     if (ax < snk_u_ZuDBL_MIN && ay < snk_u_ZuDBL_MIN) {
-        ax = py::math::ldexp(ax, 53);  SNK_KEEP(held); SNK_CHECK(356);
+        ax = py::math::ldexp(ax, 53);  SNK_CHECK(356);
         // L357: s = math.ldexp(math.sqrt(ax + c_hypot(ax, math.ldexp(ay, 53))), -27)
         double tmp_1 = py::math::ldexp(ay, 53);  SNK_CHECK(357);
         double tmp_2 = py::math::sqrt(ax + py::math::c_hypot(ax, tmp_1));  SNK_CHECK(357);
         s = py::math::ldexp(tmp_2, -27);  SNK_CHECK(357);
     } else {
-        ax /= 8.0;  SNK_KEEP(held);
+        ax /= 8.0;
         // L360: s = 2.0 * math.sqrt(ax + c_hypot(ax, ay / 8.0))
         double tmp_3 = py::math::sqrt(ax + py::math::c_hypot(ax, ay / 8.0));  SNK_CHECK(360);
         s = 2.0 * tmp_3;
@@ -655,10 +641,10 @@ SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::compl
     SNK_REQUIRE(py::div(ay, 2.0 * s, div_1), 361);
     double d = div_1;
     if (z->real >= 0.0) {
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), s,
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), s,
                 py::math::copysign(d, z->imag));
     }
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), d,
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), d,
             py::math::copysign(s, z->imag));
 }
 
@@ -667,23 +653,21 @@ SNK_SMALL ::snk::snakehead_complex::complex* sin(::snk::snakehead_complex::compl
 SNK_SMALL ::snk::snakehead_complex::complex* tan(::snk::snakehead_complex::complex* z)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (::snk::snakehead_complex::complex*) s);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+            SNK_ROOTS_IN(py::ctx(), z, complex_obj);
     ::snk::snakehead_complex::complex* s =
-            cmath::tanh(py::init_rooted(complex_obj.make(), -z->imag, z->real));
-            SNK_KEEP(s); SNK_DROP(z); SNK_CHECK(369);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
+            cmath::tanh(py::init_fresh(complex_obj.make(), -z->imag, z->real));  SNK_CHECK(369);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), s->imag, -s->real);
 }
 
 // L373: def tanh(z: complex, /) -> complex:
 // Return the hyperbolic tangent of z.
 ::snk::snakehead_complex::complex* tanh(::snk::snakehead_complex::complex* z)
 {
-    SNK_LIB_FRAME(::snk::snakehead_complex::complex*);  SNK_ROOTS_IN(py::ctx(), z);
+    SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
 
-    if (!cmath::_finite(z)) {
+    if (!cmath::_finite(z)) {  SNK_ROOTS_IN(py::ctx(), z);
         if (py::math::isinf(z->imag) && py::math::isfinite(z->real)) {
             // L377: raise _domain()
             ValueError* _domain_1 = cmath::_domain();
@@ -695,7 +679,7 @@ SNK_SMALL ::snk::snakehead_complex::complex* tan(::snk::snakehead_complex::compl
             double real = z->real > 0 ? 1.0 : -1.0;
             double tmp_1 = py::math::sin(z->imag);  SNK_CHECK(379);
             double tmp_2 = py::math::cos(z->imag);  SNK_CHECK(379);
-            return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real,
+            return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real,
                     py::math::copysign(0.0, 2.0 * tmp_1 * tmp_2));
         }
         // L380: return _special(z, _TANH)
@@ -703,20 +687,21 @@ SNK_SMALL ::snk::snakehead_complex::complex* tan(::snk::snakehead_complex::compl
                 SNK_CHECK(380);
         return _special_1;
     }
-    if (py::abs(z->real) > LOG_LARGE_) {
+    if (py::abs(z->real) > LOG_LARGE_) {  SNK_ROOTS_IN(py::ctx(), z);
         // L382: return complex(math.copysign(1.0, z.real), 4.0 * math.sin(z.imag) *
         //         math.cos(z.imag) * math.exp(-2.0 * abs(z.real)))
         double real_1 = py::math::copysign(1.0, z->real);
         double tmp_3 = py::math::sin(z->imag);  SNK_CHECK(382);
         double tmp_4 = py::math::cos(z->imag);  SNK_CHECK(382);
         double tmp_5 = py::math::exp(-2.0 * py::abs(z->real));  SNK_CHECK(382);
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real_1,
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real_1,
                 4.0 * tmp_3 * tmp_4 * tmp_5);
     }
+            SNK_ROOTS_IN(py::ctx(), z);
     double tx = py::math::tanh(z->real);  SNK_CHECK(383);
     double ty = py::math::tan(z->imag);  SNK_CHECK(384);
     // L385: cx = 1.0 / math.cosh(z.real)
-    double tmp_6 = py::math::cosh(z->real);  SNK_DROP(z); SNK_CHECK(385);
+    double tmp_6 = py::math::cosh(z->real);  SNK_CHECK(385);
     double div_1{};
     SNK_REQUIRE(py::div(1.0, tmp_6, div_1), 385);
     double cx = div_1;
@@ -727,14 +712,7 @@ SNK_SMALL ::snk::snakehead_complex::complex* tan(::snk::snakehead_complex::compl
     SNK_REQUIRE(py::div(tx * (1.0 + ty * ty), denom, div_2), 388);
     double div_3{};
     SNK_REQUIRE(py::div(ty, denom, div_3), 388);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), div_2, div_3 * cx * cx);
-}
-
-// L391: def phase(z: complex, /) -> float:
-// Return argument, also known as the phase angle, of a complex.
-SNK_SMALL double phase(::snk::snakehead_complex::complex* z)
-{
-    return py::math::atan2(z->imag, z->real);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), div_2, div_3 * cx * cx);
 }
 
 // L396: def polar(z: complex, /) -> tuple[float, float]:
@@ -760,10 +738,9 @@ std::pair<double, double> polar(::snk::snakehead_complex::complex* z)
 ::snk::snakehead_complex::complex* rect(double r, double phi)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), (py::stack<::snk::snakehead_complex::complex>) complex_obj,
-            (py::shadow::ErasedWide) held);
 
-    py::stack<::snk::snakehead_complex::complex> complex_obj;  SNK_KEEP(complex_obj);
+    py::stack<::snk::snakehead_complex::complex> complex_obj;
+            SNK_ROOTS_IN(py::ctx(), (py::stack<::snk::snakehead_complex::complex>) complex_obj);
     if (!py::math::isfinite(r) || !py::math::isfinite(phi)) {
         if (r != 0.0 && r == r && py::math::isinf(phi)) {
             // L410: raise _domain()
@@ -774,43 +751,29 @@ std::pair<double, double> polar(::snk::snakehead_complex::complex* z)
             // L412: real, imag = math.copysign(_INF, math.cos(phi)), math.copysign(_INF,
             //         math.sin(phi))
             double tmp_1 = py::math::cos(phi);  SNK_CHECK(412);
-            double tmp_2 = py::math::copysign(cmath::INF_, tmp_1);
-            double tmp_3 = py::math::sin(phi);  SNK_CHECK(412);
-            auto held = std::pair<double, double>{tmp_2, py::math::copysign(cmath::INF_, tmp_3)};
-                    SNK_KEEP(held);
-            auto& [real, imag] = held;
-            return r > 0 ? py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real,
-                    imag) : py::init_rooted(py::make<::snk::snakehead_complex::complex>(), -real,
-                    -imag);
+            double real = py::math::copysign(cmath::INF_, tmp_1);
+            // L412: real, imag = math.copysign(_INF, math.cos(phi)), math.copysign(_INF,
+            //         math.sin(phi))
+            double tmp_2 = py::math::sin(phi);  SNK_CHECK(412);
+            double imag = py::math::copysign(cmath::INF_, tmp_2);
+            return r > 0 ? py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real, imag)
+                    : py::init_fresh(py::make<::snk::snakehead_complex::complex>(), -real, -imag);
         }
+                SNK_KEEP(complex_obj);
         // L414: return _special(complex(r, phi), _RECT)
         ::snk::snakehead_complex::complex* _special_1 =
-                cmath::_special(py::init_rooted(complex_obj.make(), r, phi), cmath::RECT_);
+                cmath::_special(py::init_fresh(complex_obj.make(), r, phi), cmath::RECT_);
                 SNK_CHECK(414);
         return _special_1;
     }
     if (phi == 0.0) {
-        return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), r, r * phi);
+        return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), r, r * phi);
     }
     // L417: return complex(r * math.cos(phi), r * math.sin(phi))
-    double tmp_4 = py::math::cos(phi);  SNK_CHECK(417);
-    double real_1 = r * tmp_4;
-    double tmp_5 = py::math::sin(phi);  SNK_CHECK(417);
-    return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), real_1, r * tmp_5);
-}
-
-// L425: def isnan(z: complex, /) -> bool:
-// Checks if the real or imaginary part of z not a number (NaN).
-SNK_SMALL bool isnan(::snk::snakehead_complex::complex* z)
-{
-    return z->real != z->real || z->imag != z->imag;
-}
-
-// L430: def isinf(z: complex, /) -> bool:
-// Checks if the real or imaginary part of z is infinite.
-SNK_SMALL bool isinf(::snk::snakehead_complex::complex* z)
-{
-    return py::math::isinf(z->real) || py::math::isinf(z->imag);
+    double tmp_3 = py::math::cos(phi);  SNK_CHECK(417);
+    double real_1 = r * tmp_3;
+    double tmp_4 = py::math::sin(phi);  SNK_CHECK(417);
+    return py::init_fresh(py::make<::snk::snakehead_complex::complex>(), real_1, r * tmp_4);
 }
 
 // L435: def isclose(a: complex, b: complex, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) ->
@@ -867,9 +830,9 @@ void snk_h_top()
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(23);
     cmath::nan = tmp_2;  SNK_CHECK(23);
     cmath::infj = py::stored_global<::snk::snakehead_complex::complex*>(
-            py::init_rooted(py::make<::snk::snakehead_complex::complex>(), 0.0, cmath::inf));
+            py::init_fresh(py::make<::snk::snakehead_complex::complex>(), 0.0, cmath::inf));
     cmath::nanj = py::stored_global<::snk::snakehead_complex::complex*>(
-            py::init_rooted(py::make<::snk::snakehead_complex::complex>(), 0.0, cmath::nan));
+            py::init_fresh(py::make<::snk::snakehead_complex::complex>(), 0.0, cmath::nan));
     // L31: _INF: Final = float("inf")
     double tmp_3 = py::parse_float("inf");  SNK_CHECK(31);
     cmath::INF_ = tmp_3;  SNK_CHECK(31);

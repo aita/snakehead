@@ -46,7 +46,7 @@ void snk_h_top()
     list_display_compare::b = py::stored_global<B*>(py::make<B>());
     // L20: print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
     bool f_1 = list_display_compare::f(list<A*>{list_display_compare::b}, list_display_compare::b);
-            SNK_CHECK_GC(20);
+            SNK_CHECK(20);
     bool f_2 = list_display_compare::f(list<A*>{py::make<A>()}, list_display_compare::b);
             SNK_CHECK(20);
     bool g_1 = list_display_compare::g(list<A*>{list_display_compare::b}, list_display_compare::b);

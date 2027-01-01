@@ -18,23 +18,23 @@ first form where the project file says another. Add `--release` to an executable
 refuse it, as nothing of them is compiled from C++.
 
 The first is the fastest and supports the most. The register VM covers less of the language: no
-[C libraries](ffi.md), no `--int 64`; its threads [take turns](concurrency.md).
+[C libraries](ffi.md), no `int = 64`; its threads [take turns](concurrency.md).
 
 - **What the register VM does not have** (`snakehead.ffi`, a host, a construct it does not support yet)
   is an error of the build with `--vm`, before any file is written:
   `app.py:1:1: error: import of _tiny: the VM has no snakehead.ffi: without --vm it is compiled to C++`.
-- **The options of compiled C++** (`--cc`, `--release`, `--threads=racy`...) are errors with `--vm`; in the project file and in the
+- **The options of compiled C++** (`--cc`, `--release`, `--pgo`...) are errors with `--vm`; in the project file and in the
   source's comment they are for the build that they concern.
 - **A bundle needs no C++ compiler where there is a shvm**, and it is for the system its shvm is for:
-  `snakehead build app.py --vm --standalone --shvm shvm.exe` on Linux makes `build/bundle-windows-x86_64/app.exe`. Without `--shvm`
+  `snakehead build app.py --vm --standalone --config 'vm.path="shvm.exe"'` on Linux makes `build/bundle-windows-x86_64/app.exe`. Without it
   (or `SNAKEHEAD_SHVM`) the build makes one for this system, once, and keeps it in the cache; `python runtime/vm/build.py --ship -o DIR`
-  makes one to give to `--shvm` (for Windows, there and with MSVC's libraries: MinGW is not supported for a program to distribute). It must run the images of this Snakehead (`shvm --version` names their version).
+  makes one for `path` (for Windows, there and with MSVC's libraries: MinGW is not supported for a program to distribute). It must run the images of this Snakehead (`shvm --version` names their version).
 - **Standard modules over a C library** (`zlib`, `sqlite3`, `hashlib`...): the build makes a shvm that has them, with the library linked in,
-  as in what `--pack` packs (`--c-libs=` says otherwise), and its licence in the notices. A shvm given with `--shvm` must have them
+  as in what `--pack` packs (`c-libs` says otherwise), and its licence in the notices. A shvm given so must have them
   (`runtime/vm/build.py --ship --native zlib`), or the build refuses it. So must the shvm that runs a `.shbc`.
 - A bundle takes every argument as the program's, and checks its image at each start: a file that was cut, stripped (`strip`
   drops the image) or changed says that it is damaged and ends with status 2.
-- **A bundle for macOS has not been run on a Mac**, nor has shvm been built there. The build signs it ad hoc with `codesign`;
+- **A bundle for macOS** runs on an Apple silicon Mac (macOS 15), where the CI tries one before a release. The build signs it ad hoc with `codesign`;
   made on another system it is not signed, and the build says the command to run on a Mac.
 
 ## What to give to someone else
@@ -43,7 +43,7 @@ The first is the fastest and supports the most. The register VM covers less of t
 licences of what is linked into your program; keep the two together.
 
 Python is not needed where the program runs. On Linux an executable from C++ uses the system's C and C++
-libraries (`libc`, `libstdc++`). Build with `--static-cxx` to link the C++ library into the program. A
+libraries (`libc`, `libstdc++`). Build with `static-cxx = true` to link the C++ library into the program. A
 program needs the `glibc` of the machine that built it, or a later one, so build on the oldest system you
 serve. A bundle needs only the C library.
 
@@ -76,7 +76,7 @@ terminal = false
   `APPIMAGE_EXTRACT_AND_RUN=1`. Arguments that begin with `--appimage-` are the runtime's.
 - **glibc**: an AppImage does not carry it. The program needs that of the machine it, or its shvm, was built on, or a later one; the build
   prints which. To serve older systems, build on the oldest of them, in a container say.
-- **The C++ library** is linked in, in an executable from C++ as with `--static-cxx`; a bundle always has it.
+- **The C++ library** is linked in, in an executable from C++ as with `static-cxx = true`; a bundle always has it.
 - **Libraries of `snakehead.ffi`** that are files are in it. Another library that one of them needs is not found there.
   A shared library file of `libraries` in `[host]` is an error, in an `.app` too: link the static one. One that the linker found by
   its name must be where the program runs, and the build names it.
@@ -112,7 +112,7 @@ directory. The program finds them as under CPython, `Path(__file__).parent / "im
   `Contents/Resources`. The program finds it from its own file, wherever that was moved. Ship the data with it: without
   it, opening a file is a FileNotFoundError that names the place. An executable in a `bin/` looks in `../share/<program>` first, where
   there is one, as an installed program does.
-- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `--no-debug` leaves
+- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `debug = "none"` leaves
   that out.
 - `wasm` in a browser: `__file__` is in the root of Emscripten's own file system, and the build puts no data there.
 
@@ -124,11 +124,11 @@ directory. The program finds them as under CPython, `Path(__file__).parent / "im
 | Windows, MSVC | tested in CI |
 | Windows, clang | supported |
 | WebAssembly (`--target=wasm`, needs Emscripten; run by node) | tested in CI |
-| macOS | **not tested**: no build has run on a Mac |
+| macOS 15, Apple silicon, Xcode's clang | the files of a release are tried in CI, with some programs; the whole test suite has not run there |
 | Microcontrollers and game consoles | experiments, on the register VM or cross-compiled ([Commands](usage.md#the-register-vm-and-the-repl)) |
 
 Cross-compiling an executable from C++ from one desktop system to another is not provided. A bundle can be
-made for another system from that system's `shvm` (`--shvm`).
+made for another system from that system's `shvm` (`path` in `[vm]`).
 
 `subprocess` is not there on Windows and WebAssembly yet: importing it raises `ImportError` when the program
 runs.

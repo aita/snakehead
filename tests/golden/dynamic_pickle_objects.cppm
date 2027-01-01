@@ -96,6 +96,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b);
+    inline void init_fresh_(Any a, Any b)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -266,6 +271,11 @@ struct Named : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b);
+    inline void init_fresh_(Int a, str b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     // L48: NamedTuple
     SNK_SMALL Any _make(Any iterable);
@@ -313,6 +323,14 @@ struct Table : Object {
     // (the __init__ @dataclass generates)
     void init_(list<Int> ints, list<list<Int>> rows, list<std::pair<Int, str>> pairs,
             dict<str, Any> table);
+    inline void init_fresh_(list<Int> ints, list<list<Int>> rows, list<std::pair<Int, str>> pairs,
+            dict<str, Any> table)
+    {
+        this->ints = py::stored_fresh<list<Int>>(this, ints);
+        this->rows = py::stored_fresh<list<list<Int>>>(this, rows);
+        this->pairs = py::stored_fresh<list<std::pair<Int, str>>>(this, pairs);
+        this->table = py::stored_fresh<dict<str, Any>>(this, table);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -476,6 +494,7 @@ SNK_SMALL Any local();
 
 // L134: (x for x in "ab")
 struct _genexpr_134_32_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -483,6 +502,7 @@ struct _genexpr_134_32_closure_0 {
 
 // L134: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

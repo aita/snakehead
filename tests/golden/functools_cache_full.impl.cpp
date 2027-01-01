@@ -41,14 +41,15 @@ Int snk_h_cached_f(std::int64_t how, Int x)
     SNK_LIB_FRAME(Int);
 
     std::pair<Int, Int> key = std::pair<Int, Int>{how, x};
-    Int result;  SNK_ROOTS_IN(py::ctx(), x, key, result);
+    Int result;
 
     if (functools_cache_full::snk_h_cache_f.contains(key)) {
         functools_cache_full::snk_h_hits_f += 1;
         functools_cache_full::snk_h_hits_f =
                 py::stored_global<Int>(functools_cache_full::snk_h_hits_f);
+                SNK_ROOTS_IN(py::ctx(), key, result);
 
-        result = functools_cache_full::snk_h_cache_f.pop(key);  SNK_KEEP(result); SNK_CHECK(6);
+        result = functools_cache_full::snk_h_cache_f.pop(key);  SNK_CHECK(6);
 
         functools_cache_full::snk_h_cache_f.set(key, result);
 
@@ -59,10 +60,12 @@ Int snk_h_cached_f(std::int64_t how, Int x)
     functools_cache_full::snk_h_misses_f =
             py::stored_global<Int>(functools_cache_full::snk_h_misses_f);
 
-    result = functools_cache_full::_decorated_f(x);  SNK_KEEP(result); SNK_DROP(x);
+    result = functools_cache_full::_decorated_f(x);
 
     if (!functools_cache_full::snk_h_cache_f.contains(key)) {
         if (py::len(functools_cache_full::snk_h_cache_f) >= 10000) {
+                    SNK_ROOTS_IN(py::ctx(), key, result);
+
             functools_cache_full::snk_h_cache_f.drop_first();
         }
 
@@ -88,15 +91,14 @@ SNK_SMALL Int f(std::int64_t x)
     SNK_DEF("f", 6, Int);
 
     // L6: lru_cache(maxsize=10000)
-    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, py::small(x));
-            SNK_CHECK(6); SNK_GC_WITH(cached_f_1);
+    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, py::small(x));  SNK_CHECK(6);
     return cached_f_1;
 }
 
 // L6: he(maxsize=10000) def f(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_f()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache_full::snk_h_hits_f, functools_cache_full::snk_h_misses_f,
             Optional<Int>{py::some, 10000}, py::len(functools_cache_full::snk_h_cache_f));
 }
@@ -116,15 +118,15 @@ void queue()
 {
     SNK_DEF("queue", 17, void);
 
-    dict<Int, Int> comp;  SNK_ROOTS(comp, (dict<Int, Int>) d, (Int) k, (Int) k_item_2);
-    for (std::int64_t i = 0; i < 50000; ) {  SNK_GC_POLL(18);
+    dict<Int, Int> comp;
+    for (std::int64_t i = 0; i < 50000; ) {  SNK_GC_WITH(comp); SNK_POLL(18);
         const std::int64_t i_end_1 = py::range_block_end(i, 50000, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             comp.set(i, i);
         }
     }
-    dict<Int, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
-    Int k = -1;  SNK_KEEP(k);
+    dict<Int, Int> d = comp;
+    Int k = -1;  SNK_ROOTS(d, k);
     while (py::len(d) > 10) {  SNK_GC_POLL(20);
         for (Int k_item_1 : d) {
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
@@ -137,7 +139,7 @@ void queue()
     d.erase(49995);  SNK_CHECK_GC(26);
     d.erase(49990);  SNK_CHECK_GC(27);
     d.popitem();  SNK_CHECK_GC(28);
-    for (Int k_item_2 : d) {  SNK_KEEP(k_item_2); SNK_GC();
+    for (Int k_item_2 : d) {  SNK_GC_WITH(k_item_2);
         k = k_item_2;  SNK_KEEP(k); SNK_POLL(29);
         py::print_with(" ", " ", k);  SNK_CHECK(30);
     }

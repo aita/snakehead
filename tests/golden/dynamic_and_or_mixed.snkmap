@@ -12,21 +12,20 @@ f 35 52 11 both
 60 16 return (told("a", a) or told("b", b)) and told("c", c)
 f 56 73 15 either
 76 19 def nested(a, b, c, d):
-85 20 x = a and b or c and d
-104 21 y = (a or b) and (c or d) or not a
-130 22 z = [a and b or c, (a and b or c) and d or a][1]
-169 23 return x, y, z
-f 77 170 19 nested
-173 26 def kind(o):
-178 27 return callable(o) and not isinstance(o, int) or isinstance(o, str)
-f 174 190 26 kind
-193 0 
-211 30 for a in [0, "x"]:
-225 31 for b in [None, 2.5]:
-238 32 for c in ["", [1]]:
-251 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
-288 34 print(kind("a"), kind(1), kind(kind))
-g 297
-298 34 print(kind("a"), kind(1), kind(kind))
-f 194 303 1 <module>
-307 0 
+84 20 x = a and b or c and d
+103 21 y = (a or b) and (c or d) or not a
+129 22 z = [a and b or c, (a and b or c) and d or a][1]
+165 23 return x, y, z
+f 77 166 19 nested
+169 26 def kind(o):
+174 27 return callable(o) and not isinstance(o, int) or isinstance(o, str)
+f 170 186 26 kind
+189 0 
+207 30 for a in [0, "x"]:
+221 31 for b in [None, 2.5]:
+234 32 for c in ["", [1]]:
+247 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
+284 34 print(kind("a"), kind(1), kind(kind))
+g 293
+f 190 298 1 <module>
+302 0 

@@ -99,10 +99,10 @@ template <> inline Any spread<std::pair<Int, Int>>(std::pair<Int, Int> t)
 
     Any b = py::dyn::unbound();
     std::pair<Int, Int> unpacked84_4 = t;
-            SNK_ROOTS(t, b, unpacked84_4, (Int) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
-    Int a = std::get<0>(unpacked84_4);  SNK_KEEP(a); SNK_GC();
-    b = py::box(list<Any>{py::box(std::get<1>(unpacked84_4))});  SNK_KEEP(b); SNK_GC();
+    Int a = std::get<0>(unpacked84_4);
+    b = py::box(list<Any>{py::box(std::get<1>(unpacked84_4))});  SNK_GC_WITH(t, b, unpacked84_4, a);
+            SNK_ROOTS(t, b, unpacked84_4, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6);
     // L85: return show(0, *b), show(a, *b, 9)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
@@ -131,9 +131,8 @@ template <> inline Any spread<std::pair<Int, Int>>(std::pair<Int, Int> t)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_7); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(85);
-    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7); SNK_CHECK(85);
+            SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK(85); SNK_GC_WITH(tmp_7);
+    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);  SNK_CHECK(85);
     return py::box(std::pair<Any, Any>{tmp_4, tmp_8});
 }
 
@@ -143,11 +142,11 @@ template <> inline Any spread<std::tuple<double, str, Int>>(std::tuple<double, s
 
     Any b = py::dyn::unbound();
     std::tuple<double, str, Int> unpacked84_4 = t;
-            SNK_ROOTS(t, b, unpacked84_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
-    double a = std::get<0>(unpacked84_4);  SNK_GC();
+    double a = std::get<0>(unpacked84_4);
     b = py::box(list<Any>{py::box(std::get<1>(unpacked84_4)), py::box(std::get<2>(unpacked84_4))});
-            SNK_KEEP(b); SNK_GC();
+            SNK_GC_WITH(t, b, unpacked84_4);
+            SNK_ROOTS(t, b, unpacked84_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6);
     // L85: return show(0, *b), show(a, *b, 9)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
@@ -176,9 +175,8 @@ template <> inline Any spread<std::tuple<double, str, Int>>(std::tuple<double, s
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_7); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(85);
-    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7); SNK_CHECK(85);
+            SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK(85); SNK_GC_WITH(tmp_7);
+    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);  SNK_CHECK(85);
     return py::box(std::pair<Any, Any>{tmp_4, tmp_8});
 }
 
@@ -188,10 +186,10 @@ template <> inline Any spread<std::tuple<Int>>(std::tuple<Int> t)
 
     Any b = py::dyn::unbound();
     std::tuple<Int> unpacked84_4 = t;
-            SNK_ROOTS(t, b, unpacked84_4, (Int) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
-    Int a = std::get<0>(unpacked84_4);  SNK_KEEP(a); SNK_GC();
-    b = py::box(list<Any>::to_fill());  SNK_KEEP(b); SNK_GC();
+    Int a = std::get<0>(unpacked84_4);
+    b = py::box(list<Any>::to_fill());  SNK_GC_WITH(t, b, unpacked84_4, a);
+            SNK_ROOTS(t, b, unpacked84_4, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6);
     // L85: return show(0, *b), show(a, *b, 9)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
@@ -220,9 +218,8 @@ template <> inline Any spread<std::tuple<Int>>(std::tuple<Int> t)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_7); SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(85);
-    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7); SNK_CHECK(85);
+            SNK_DROP(b, unpacked84_4, t, tmp_1, tmp_2, tmp_3); SNK_CHECK(85); SNK_GC_WITH(tmp_7);
+    Any tmp_8 = py::dyn::call_spread(tmp_5, tmp_6, tmp_7);  SNK_CHECK(85);
     return py::box(std::pair<Any, Any>{tmp_4, tmp_8});
 }
 

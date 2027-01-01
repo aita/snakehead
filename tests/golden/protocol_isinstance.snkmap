@@ -54,28 +54,28 @@ f 139 150 68 pattern
 153 83 def same(a: HasArea, b: Square) -> bool:
 155 84 return isinstance(a, Square) and a is b
 160 87 def both(s: HasArea) -> str:
-165 88 if isinstance(s, (Tile, Dot)):
-166 89 return "tile or dot"
-169 90 if not isinstance(s, Square):
-170 91 return "other"
-173 92 s = Dot()
-174 93 return "a dot now" if isinstance(s, Dot) else "?"
-f 161 175 87 both
-178 96 def main() -> None:
-216 97 sq = Square(3)
-218 98 print(side(sq), side(Tile(4)), side(Dot()))
-227 99 print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
-244 100 print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
-259 101 box = Box(Dot(), sq)
-262 102 print(box.spare_side(), sq.side, Box(sq, None).spare_side())
-268 103 print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
-278 104 print(both(sq), both(Dot()), both(Tile(2)))
-287 105 held: list[HasArea] = [sq, Dot(), Tile(8)]
-294 106 for h in held:
-295 107 if isinstance(h, Square) and h.side > 2:
-297 108 print(h.name)
-300 109 maybe: HasArea | None = held[0] if len(held) > 1 else None
-302 110 print(isinstance(maybe, Square), isinstance(maybe, Dot))
-f 179 304 96 main
-307 113 main()
-f 308 312 1 <module>
+166 88 if isinstance(s, (Tile, Dot)):
+167 89 return "tile or dot"
+170 90 if not isinstance(s, Square):
+171 91 return "other"
+174 92 s = Dot()
+175 93 return "a dot now" if isinstance(s, Dot) else "?"
+f 161 176 87 both
+179 96 def main() -> None:
+217 97 sq = Square(3)
+220 98 print(side(sq), side(Tile(4)), side(Dot()))
+229 99 print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
+248 100 print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
+263 101 box = Box(Dot(), sq)
+266 102 print(box.spare_side(), sq.side, Box(sq, None).spare_side())
+272 103 print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
+282 104 print(both(sq), both(Dot()), both(Tile(2)))
+292 105 held: list[HasArea] = [sq, Dot(), Tile(8)]
+299 106 for h in held:
+300 107 if isinstance(h, Square) and h.side > 2:
+302 108 print(h.name)
+305 109 maybe: HasArea | None = held[0] if len(held) > 1 else None
+307 110 print(isinstance(maybe, Square), isinstance(maybe, Dot))
+f 180 309 96 main
+312 113 main()
+f 313 317 1 <module>

@@ -32,9 +32,9 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L9: return f"K{self.x}"
-    str value_1 = py::format("K", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
+    str value_1 = py::format("K", this->x);  SNK_CHECK(9); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -50,8 +50,7 @@ bool K::eq_(Any other)
     SNK_DEF_RECURSIVE("__eq__", 14, bool);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_x_1{"x"};
-            SNK_ROOTS(this, other, (Int) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Int) tmp_1);
     if (py::len(dynamic_set_changed_by_eq::ACT) != 0) {
         dynamic_set_changed_by_eq::ACT.pop()();  SNK_CHECK_GC(16);
     }
@@ -59,7 +58,7 @@ bool K::eq_(Any other)
     Int tmp_1 = this->x;  SNK_KEEP(tmp_1);
     Int tmp_2 = py::dyn::is_exactly<K>(other) ? py::dyn::as_a<K>(other)->x
             : py::dyn::attr_as<Int>(site_x_1, other);
-            SNK_KEEP(tmp_2); SNK_DROP(other); SNK_CHECK_GC(17);
+            SNK_DROP(other); SNK_CHECK(17); SNK_GC_WITH(tmp_2);
     return tmp_1 == tmp_2;
 }
 
@@ -68,7 +67,7 @@ void lambda_closure_0::operator()()
     SNK_DEF("<lambda>", 25, void);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
-    py::dyn::callmethod(site_clear_1, big->value, {});  SNK_CHECK_GC(25);
+    py::dyn::callmethod(site_clear_1, big, {});  SNK_CHECK_GC(25);
 }
 
 void lambda_closure_1::operator()()
@@ -130,20 +129,18 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
-    py::Cell<Any>* big = py::make<py::Cell<Any>>();
-    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
-    big->value = py::stored<Any>(big, py::dyn::unbound());
+    Any big = py::dyn::unbound();
+    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     s->value = py::stored<Any>(s, py::dyn::unbound());
     Any t = py::dyn::unbound();
     Any r = py::dyn::unbound();
-            SNK_ROOTS(big, s, t, r, (Any) comp, (Any) tmp_1, (Any) snk_u, (Int) tmp_2,
-                    (list<str>) ops, (str) op, (Any) comp_2, (Any) comp_3, (fn<void()>) tmp_3,
-                    (fn<void()>) tmp_4, (fn<void()>) tmp_5, (fn<void()>) tmp_6,
-                    (list<fn<void()>>) acts, (K*) x);
+            SNK_ROOTS((Any) big, s, t, r, (Any) comp, (Any) tmp_1, (Int) tmp_2, (list<str>) ops,
+                    (str) op, (Any) comp_2, (Any) comp_3, (fn<void()>) tmp_3, (fn<void()>) tmp_4,
+                    (fn<void()>) tmp_5, (fn<void()>) tmp_6, (list<fn<void()>>) acts, (K*) x);
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(24);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
@@ -152,16 +149,15 @@ void main()
                     SNK_CHECK(24);
         }
     }
-    big->value = py::stored<Any>(big, comp);
+    big = comp;  SNK_KEEP(big);
     dynamic_set_changed_by_eq::ACT.append(lambda_closure_0{big});  SNK_CHECK(25);
     // L26: big.add(K(-1, 2900))
-    Any tmp_1 = py::dyn::method_there(site_add_1, big->value);  SNK_KEEP(tmp_1); SNK_CHECK(26);
+    Any tmp_1 = py::dyn::method_there(site_add_1, big);  SNK_KEEP(tmp_1); SNK_CHECK(26);
     py::dyn::callmethod(site_add_2, tmp_1, {py::box(py::init(py::make<K>(), -1, 2900))});
             SNK_CHECK_GC(26);
     // L27: print(big, len(big))
-    Any snk_u = big->value;  SNK_KEEP(snk_u);
-    Int tmp_2 = py::dyn::len(big->value);  SNK_KEEP(tmp_2); SNK_CHECK(27);
-    py::print(snk_u, tmp_2);  SNK_CHECK_GC(27);
+    Int tmp_2 = py::dyn::len(big);  SNK_KEEP(tmp_2); SNK_CHECK(27);
+    py::print(big, tmp_2);  SNK_CHECK_GC(27);
     list<str> ops = [] {
         static constexpr py::TextRow snk_rows_[] = {
             "add",
@@ -289,7 +285,7 @@ void snk_h_top()
     dynamic_set_changed_by_eq::ACT =
             py::stored_global<list<fn<void()>>>(list<fn<void()>>::to_fill());
 
-    dynamic_set_changed_by_eq::main();  SNK_CHECK_GC(70);
+    dynamic_set_changed_by_eq::main();  SNK_CHECK(70);
 }
 
 // The module's initialisation (dynamic_set_changed_by_eq.py's top): it runs once, at the first

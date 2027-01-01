@@ -125,7 +125,7 @@ bool P::eq_(Any other)
     static constexpr py::Function fn_{"__eq__", snk_file_, 100};
     SNK_FRAME(bool);
     SNK_ENTER();
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (P*) tmp_2, (Int) tmp_3, (P*) tmp_4);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Int) tmp_3);
     if (!py::any_is_object<P>(other)) {
         // L102: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -135,16 +135,15 @@ bool P::eq_(Any other)
             SNK_GC();
     // L103: if other.x == 99:
     //           raise ValueError("99")
-    P* tmp_2 = py::unbox_object<P>(other, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(103);
+    P* tmp_2 = py::unbox_object<P>(other, nullptr);  SNK_CHECK(103); SNK_GC_WITH(tmp_2);
     if (tmp_2->x == 99) {
         // L104: raise ValueError("99")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("99"))), 104);
     }
-            SNK_DROP(tmp_2);
     // L105: return self.x == other.x
     Int tmp_3 = this->x;  SNK_KEEP(tmp_3);
     P* tmp_4 = py::unbox_object<P>(other, nullptr);
-            SNK_KEEP(tmp_4); SNK_DROP(other); SNK_CHECK_GC(105);
+            SNK_DROP(other); SNK_CHECK(105); SNK_GC_WITH(tmp_4);
     Int tmp_5 = tmp_4->x;
     return tmp_3 == tmp_5;
 }
@@ -201,18 +200,14 @@ void snk_h_top()
 
     dynamic_hints_params::t = py::stored_global<Tree<Key*, str>*>(
             py::init(py::make<Tree<Key*, str>>()));
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_item_1, (Key*) value_1,
-                    (list<Optional<str>>) comp, (Key*) first_1, (py::shadow::ErasedWide) held_2,
-                    (str) s_item_1, (Name*) key, (str) s_2, (Optional<double>) get_2,
-                    (Optional<double>) get_3, (Name*) first_2, (Bag<Int>*) bag_1,
-                    (Bag<double>*) bag_2, (Bag<str>*) bag_3, (Bag<P*>*) bag_4, (Bag<Q*>*) bag_5,
-                    (Bag<std::pair<Int, str>>*) bag_6, (Int) i_5, (Int) i_6, (Bag<str>*) c_1,
-                    (Int) i_7, (Int) i_8, (Int) i_9, (Int) i_10, (Int) snk_u, (Int) snk_u_1,
-                    (Int) snk_u_2, (Int) tmp_2, (Set<PP*>*) set_1, (IdSet<PP*>*) idset_1,
-                    (py::shadow::ErasedWide) held_3, (PP*) it_item_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Key*) value_1, (list<Optional<str>>) comp,
+                    (Key*) first_1, (py::shadow::ErasedWide) held_2, (Name*) key, (str) s_2,
+                    (Optional<double>) get_2, (Optional<double>) get_3, (Name*) first_2, (Int) i_5,
+                    (Int) i_6, (Bag<str>*) c_1, (Int) i_8, (Int) i_9, (Int) i_10, (Int) snk_u,
+                    (Int) snk_u_1, (Int) snk_u_2, (Int) tmp_2, (py::shadow::ErasedWide) held_3);
     {
         auto&& held = list<Int>{5, 3, 8, 1, 4, 9, 5};  SNK_KEEP(held);
-        for (Int i_item_1 : held) {  SNK_KEEP(i_item_1); SNK_GC();
+        for (Int i_item_1 : held) {  SNK_GC_WITH(i_item_1);
             dynamic_hints_params::i = i_item_1;  SNK_POLL(87);
             dynamic_hints_params::snk_h_set_i = true;
             // L88: t.put(Key(i) if i != 4 else Key2(i), f"n{i}")
@@ -246,7 +241,7 @@ void snk_h_top()
             py::init(py::make<Tree<Name*, double>>()));
     {
         auto&& held_2 = str("the quick brown fox jumps").split();  SNK_KEEP(held_2); SNK_GC();
-        for (str s_item_1 : held_2) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (str s_item_1 : held_2) {  SNK_GC_WITH(s_item_1);
             dynamic_hints_params::s = s_item_1;  SNK_POLL(91);
             dynamic_hints_params::snk_h_set_s = true;
             // L92: u.put(Name(s), len(s) / 2)
@@ -267,28 +262,25 @@ void snk_h_top()
             first_2->text);  SNK_DROP(first_2, get_2, get_3); SNK_CHECK_GC(93);
 
     // L130: a: Bag[int] = Bag()
-    Bag<Int>* bag_1 = py::init_rooted(py::make<Bag<Int>>());  SNK_KEEP(bag_1); SNK_CHECK_GC(130);
-    dynamic_hints_params::a = py::stored_global<Bag<Int>*>(bag_1);  SNK_DROP(bag_1); SNK_CHECK(130);
+    Bag<Int>* bag_1 = py::init_rooted(py::make<Bag<Int>>());  SNK_CHECK(130);
+    dynamic_hints_params::a = py::stored_global<Bag<Int>*>(bag_1);  SNK_CHECK(130);
     // L131: b: Bag[float] = Bag()
-    Bag<double>* bag_2 = py::init_rooted(py::make<Bag<double>>());
-            SNK_KEEP(bag_2); SNK_CHECK_GC(131);
-    dynamic_hints_params::b = py::stored_global<Bag<double>*>(bag_2);
-            SNK_DROP(bag_2); SNK_CHECK(131);
+    Bag<double>* bag_2 = py::init_rooted(py::make<Bag<double>>());  SNK_CHECK(131);
+    dynamic_hints_params::b = py::stored_global<Bag<double>*>(bag_2);  SNK_CHECK(131);
     // L132: c: Bag[str] = Bag()
-    Bag<str>* bag_3 = py::init_rooted(py::make<Bag<str>>());  SNK_KEEP(bag_3); SNK_CHECK_GC(132);
-    dynamic_hints_params::c = py::stored_global<Bag<str>*>(bag_3);  SNK_DROP(bag_3); SNK_CHECK(132);
+    Bag<str>* bag_3 = py::init_rooted(py::make<Bag<str>>());  SNK_CHECK(132);
+    dynamic_hints_params::c = py::stored_global<Bag<str>*>(bag_3);  SNK_CHECK(132);
     dynamic_hints_params::snk_h_set_c = true;
     // L133: d: Bag[P] = Bag()
-    Bag<P*>* bag_4 = py::init_rooted(py::make<Bag<P*>>());  SNK_KEEP(bag_4); SNK_CHECK_GC(133);
-    dynamic_hints_params::d = py::stored_global<Bag<P*>*>(bag_4);  SNK_DROP(bag_4); SNK_CHECK(133);
+    Bag<P*>* bag_4 = py::init_rooted(py::make<Bag<P*>>());  SNK_CHECK(133);
+    dynamic_hints_params::d = py::stored_global<Bag<P*>*>(bag_4);  SNK_CHECK(133);
     // L134: e: Bag[Q] = Bag()
-    Bag<Q*>* bag_5 = py::init_rooted(py::make<Bag<Q*>>());  SNK_KEEP(bag_5); SNK_CHECK_GC(134);
-    dynamic_hints_params::e = py::stored_global<Bag<Q*>*>(bag_5);  SNK_DROP(bag_5); SNK_CHECK(134);
+    Bag<Q*>* bag_5 = py::init_rooted(py::make<Bag<Q*>>());  SNK_CHECK(134);
+    dynamic_hints_params::e = py::stored_global<Bag<Q*>*>(bag_5);  SNK_CHECK(134);
     // L135: f: Bag[tuple[int, str]] = Bag()
     Bag<std::pair<Int, str>>* bag_6 = py::init_rooted(py::make<Bag<std::pair<Int, str>>>());
-            SNK_KEEP(bag_6); SNK_CHECK_GC(135);
-    dynamic_hints_params::f = py::stored_global<Bag<std::pair<Int, str>>*>(bag_6);
-            SNK_DROP(bag_6); SNK_CHECK(135);
+            SNK_CHECK(135);
+    dynamic_hints_params::f = py::stored_global<Bag<std::pair<Int, str>>*>(bag_6);  SNK_CHECK(135);
     // L136: nan = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(136);
     dynamic_hints_params::nan = tmp_1;  SNK_CHECK(136);
@@ -307,7 +299,7 @@ void snk_h_top()
                     ? dynamic_hints_params::nan : 1.5);  SNK_CHECK(140);
             // L141: c.add("x" * (i % 2))
             Bag<str>* c_1 = dynamic_hints_params::c;  SNK_KEEP(c_1);
-            Int i_7 = dynamic_hints_params::i;  SNK_KEEP(i_7);
+            Int i_7 = dynamic_hints_params::i;
             str value_3 = str("x") * static_cast<std::int64_t>(i_7.low_bits() & 1ULL);
                     SNK_CHECK(141);
             c_1->add(value_3);  SNK_DROP(c_1); SNK_CHECK(141);
@@ -353,19 +345,16 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L186: same: Set[PP] = Set()
-    Set<PP*>* set_1 = py::init_rooted(py::make<Set<PP*>>(), 4);  SNK_KEEP(set_1); SNK_CHECK_GC(186);
-    dynamic_hints_params::same = py::stored_global<Set<PP*>*>(set_1);
-            SNK_DROP(set_1); SNK_CHECK(186);
+    Set<PP*>* set_1 = py::init_rooted(py::make<Set<PP*>>(), 4);  SNK_CHECK(186);
+    dynamic_hints_params::same = py::stored_global<Set<PP*>*>(set_1);  SNK_CHECK(186);
     // L187: very: IdSet[PP] = IdSet()
-    IdSet<PP*>* idset_1 = py::init_rooted(py::make<IdSet<PP*>>(), 4);
-            SNK_KEEP(idset_1); SNK_CHECK_GC(187);
-    dynamic_hints_params::very = py::stored_global<IdSet<PP*>*>(idset_1);
-            SNK_DROP(idset_1); SNK_CHECK(187);
+    IdSet<PP*>* idset_1 = py::init_rooted(py::make<IdSet<PP*>>(), 4);  SNK_CHECK(187);
+    dynamic_hints_params::very = py::stored_global<IdSet<PP*>*>(idset_1);  SNK_CHECK(187);
     dynamic_hints_params::one = py::stored_global<PP*>(py::init(py::make<PP>(), 1));
     {
         auto&& held_3 = list<PP*>{dynamic_hints_params::one, py::init(py::make<PP>(), 1),
                 dynamic_hints_params::one, py::init(py::make<PP>(), 2)};  SNK_KEEP(held_3);
-        for (PP* it_item_1 : held_3) {  SNK_KEEP(it_item_1); SNK_GC();
+        for (PP* it_item_1 : held_3) {  SNK_GC_WITH(it_item_1);
             dynamic_hints_params::it = it_item_1;  SNK_POLL(189);
             dynamic_hints_params::snk_h_set_it = true;
             // L190: same.add(it)

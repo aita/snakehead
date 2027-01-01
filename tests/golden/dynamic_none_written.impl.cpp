@@ -273,9 +273,9 @@ Any lambda_closure_14::operator()()
 
 Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 68, Any);  SNK_ROOTS((py::stack<P>) p_obj);
+    SNK_DEF("<lambda>", 68, Any);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;  SNK_ROOTS(p_obj);
     // L68: f(P(1), s=None)
     bool f_1 = dynamic_none_written::f(py::init(p_obj.make(), 1), Optional<Int>{py::nothing},
             Optional<str>{py::nothing});  SNK_CHECK_GC(68);
@@ -284,9 +284,9 @@ Any lambda_closure_15::operator()()
 
 Any lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 68, Any);  SNK_ROOTS((py::stack<P>) p_obj);
+    SNK_DEF("<lambda>", 68, Any);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;  SNK_ROOTS(p_obj);
     // L68: f(P(1), s=None)
     bool f_1 = dynamic_none_written::f(py::init(p_obj.make(), 1), Optional<Int>{py::nothing},
             Optional<str>{py::nothing});  SNK_CHECK_GC(68);
@@ -295,9 +295,9 @@ Any lambda_closure_16::operator()()
 
 Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 68, Any);  SNK_ROOTS((py::stack<P>) p_obj);
+    SNK_DEF("<lambda>", 68, Any);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;  SNK_ROOTS(p_obj);
     // L68: f(P(1), s=None)
     bool f_1 = dynamic_none_written::f(py::init(p_obj.make(), 1), Optional<Int>{py::nothing},
             Optional<str>{py::nothing});  SNK_CHECK_GC(68);
@@ -397,17 +397,16 @@ void snk_h_top()
             Optional<str>{py::nothing}));
     // L56: print(n.v, n.next, n.name, n.kids, n.f is None)
     Optional<Int> held56 = dynamic_none_written::n->v;
-            SNK_ROOTS(held56, (Any) held56_2, (Optional<str>) held56_3, (Any) held56_4, (Any) snk_u,
-                    (Int) snk_u_1, (Node*) item_1);
-    Any held56_2 = py::box(dynamic_none_written::n->next);  SNK_KEEP(held56_2); SNK_GC();
-    Optional<str> held56_3 = dynamic_none_written::n->name;  SNK_KEEP(held56_3);
+    Any held56_2 = py::box(dynamic_none_written::n->next);  SNK_GC_WITH(held56, held56_2);
+    Optional<str> held56_3 = dynamic_none_written::n->name;
+            SNK_ROOTS(held56, held56_2, held56_3, (Any) held56_4, (Any) snk_u, (Int) snk_u_1,
+                    (Node*) item_1);
     Any held56_4 = py::dyn::boxed(dynamic_none_written::n->kids);
             SNK_KEEP(held56_4); SNK_CHECK_GC(56);
     bool held56_5 = dynamic_none_written::n->f == none;
     py::print_with(" ", " ", dynamic_none_written::union_text_(held56), held56_2,
-            dynamic_none_written::union_text_(held56_3));
-            SNK_DROP(held56_2, held56_3, held56); SNK_CHECK_GC(56);
-    py::print(held56_4, held56_5);  SNK_DROP(held56_4); SNK_CHECK_GC(56);
+            dynamic_none_written::union_text_(held56_3));  SNK_CHECK_GC(56);
+    py::print(held56_4, held56_5);  SNK_CHECK_GC(56);
     dynamic_none_written::n->set(py::init(py::make<Node>(), Optional<Int>{py::some, 1}, nullptr,
             Optional<str>{py::nothing}));
     dynamic_none_written::n->set(nullptr);
@@ -424,20 +423,21 @@ void snk_h_top()
             "list|NoneType"), 62);  SNK_GC();
     Int snk_u_1 = py::len(*dynamic_none_written::n->kids);  SNK_KEEP(snk_u_1);
     SNK_REQUIRE(py::holds_member<0>(dynamic_none_written::n->kids, "field 'kids' of 'Node'", "list",
-            "list|NoneType"), 62);  SNK_GC();
+            "list|NoneType"), 62);
     Node* item_1 = nullptr;
-    SNK_REQUIRE((*dynamic_none_written::n->kids).item(1, item_1), 62);  SNK_KEEP(item_1); SNK_GC();
-    py::print(snk_u, snk_u_1, py::box(item_1));  SNK_DROP(item_1, snk_u); SNK_CHECK_GC(62);
-    dynamic_none_written::tried(lambda_closure_2{});  SNK_CHECK(63);
-    dynamic_none_written::tried(lambda_closure_5{});  SNK_CHECK(64);
-    dynamic_none_written::tried(lambda_closure_8{});  SNK_CHECK(65);
-    dynamic_none_written::tried(lambda_closure_11{});  SNK_CHECK(66);
-    dynamic_none_written::tried(lambda_closure_14{});  SNK_CHECK(67);
-    dynamic_none_written::tried(lambda_closure_17{});  SNK_CHECK(68);
-    dynamic_none_written::tried(lambda_closure_20{});  SNK_CHECK(69);
-    dynamic_none_written::tried(lambda_closure_23{});  SNK_CHECK(70);
-    dynamic_none_written::tried(lambda_closure_24{});  SNK_CHECK(71);
-    dynamic_none_written::tried(lambda_closure_25{});  SNK_CHECK(72);
+    SNK_REQUIRE((*dynamic_none_written::n->kids).item(1, item_1), 62);  SNK_KEEP(item_1);
+    py::print(snk_u, snk_u_1, py::box(item_1));  SNK_CHECK_GC(62);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_2{}));  SNK_CHECK_GC(63);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_5{}));  SNK_CHECK_GC(64);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_8{}));  SNK_CHECK_GC(65);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_11{}));  SNK_CHECK_GC(66);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_14{}));  SNK_CHECK_GC(67);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_17{}));  SNK_CHECK_GC(68);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_20{}));  SNK_CHECK_GC(69);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_23{}));  SNK_CHECK_GC(70);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_24{}));  SNK_CHECK_GC(71);
+    dynamic_none_written::tried(fn<Any()>::anew(lambda_closure_25{}));
+            SNK_DROP(item_1, held56_2, held56_3, held56_4, held56, snk_u); SNK_CHECK_GC(72);
 }
 
 // The module's initialisation (dynamic_none_written.py's top): it runs once, at the first import of

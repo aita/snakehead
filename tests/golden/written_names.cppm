@@ -60,6 +60,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int snk_u_this_, Int other);
+    inline void init_fresh_(Int snk_u_this_, Int other)
+    {
+        this->snk_u_this_ = py::stored_fresh<Int>(this, snk_u_this_);
+        this->other = py::stored_fresh<Int>(this, other);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Pair* snk_h_other) const;
@@ -88,6 +93,10 @@ struct Base : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int other_);
+    inline void init_fresh_(Int other_)
+    {
+        this->other_ = py::stored_fresh<Int>(this, other_);
+    }
 
     // (the __eq__ @dataclass generates)
     virtual bool eq_(const Base* snk_h_other) const;
@@ -104,6 +113,11 @@ struct Derived : Base {
 
     // (the __init__ @dataclass generates)
     void init_(Int other_, Int other);
+    inline void init_fresh_(Int other_, Int other)
+    {
+        this->other_ = py::stored_fresh<Int>(this, other_);
+        this->other = py::stored_fresh<Int>(this, other);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Base* snk_h_other_) const override;

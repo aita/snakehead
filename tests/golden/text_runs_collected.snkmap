@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file text_runs_collected.cppm text_runs_collected.py
+27 5 class Shown:
+52 18 class Named(Shown):
+64 24 class Three:
+file text_runs_collected.impl.cpp text_runs_collected.py
+g 25
+g 31
+37 6 def __init__(self, x: int) -> None:
+41 7 self.x = x
+42 8 self.seen: list[str] = []
+f 38 43 6 __init__
+46 10 def __repr__(self) -> str:
+52 11 self.seen.append("s" * self.x + str(self.x))
+57 12 return f"<{self.seen[-1]}:{len(self.seen)}>"
+f 47 58 10 __repr__
+61 14 def twice(self) -> str:
+66 15 return f"{self} {len(self.seen)} {self}"
+f 62 70 14 twice
+73 19 def __str__(self) -> str:
+79 20 return "named " + repr(self)
+f 74 81 19 __str__
+g 93
+g 108
+g 114
+120 31 def joined(a: Shown, b: Shown) -> str:
+125 32 return str(a) + str(b) + f"{a}{b}"
+f 121 130 31 joined
+133 35 def both(t: Three) -> list[str]:
+139 36 return [str(t), repr(t), f"{t} {t}"]
+f 134 144 35 both
+147 39 xs: list[Shown] = [Shown(1), Named(2), Shown(3)]
+163 40 print([x.twice() for x in xs])
+173 41 print(joined(xs[0], xs[1]), joined(xs[1], xs[2]))
+185 42 three = Three(xs[0], xs[1], xs[2])
+194 43 print(both(three))
+197 44 print(f"{xs} {three} {(xs[0], xs[1])} {[{1: xs[2], 2: xs[0]}]}")
+213 45 print("%s %r %s" % (xs[1], xs[1], three), "{} {!r}".format(three, xs[0]))
+f 148 230 1 <module>
+234 39 xs: list[Shown] = [Shown(1), Named(2), Shown(3)]

@@ -24,18 +24,3 @@ module;
 module time;
 
 import snakehead;
-
-namespace snk::time {
-
-namespace py = snakehead;
-
-// L41: def monotonic() -> float:
-// monotonic() -> float
-//
-// Monotonic clock, cannot go backward.
-SNK_SMALL double monotonic()
-{
-    return py::time::perf_counter();
-}
-
-}  // namespace snk::time

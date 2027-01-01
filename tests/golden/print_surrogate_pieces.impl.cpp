@@ -27,15 +27,15 @@ constexpr const char* snk_file_ = "print_surrogate_pieces.py";
 // L8: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 8, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2, (str) tmp_3);
+    SNK_DEF("main", 8, void);
 
     // L9: print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
-    str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    str tmp_2 = py::chr(57343);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    py::print_stderr("x", tmp_1, "y" + tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    str tmp_1 = py::chr(55296);  SNK_CHECK(9);
+    str tmp_2 = py::chr(57343);  SNK_CHECK(9);  SNK_ROOTS(tmp_2, (str) tmp_3);
+    py::print_stderr("x", tmp_1, "y" + tmp_2);  SNK_DROP(tmp_2); SNK_GC();
     py::print_with("-", "!\n", "a", "b");  SNK_GC();
     // L11: print("ab", "c" + chr(0xD800))
-    str tmp_3 = py::chr(55296);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+    str tmp_3 = py::chr(55296);  SNK_KEEP(tmp_3); SNK_CHECK(11);
     py::print("ab", "c" + tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(11);
 }
 
@@ -44,7 +44,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    print_surrogate_pieces::main();  SNK_CHECK_GC(14);
+    print_surrogate_pieces::main();  SNK_CHECK(14);
 }
 
 // The module's initialisation (print_surrogate_pieces.py's top): it runs once, at the first import

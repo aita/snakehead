@@ -5,4 +5,4 @@ def isnan(x: float) -> bool: noalloc
 def isinf(x: float) -> bool: noalloc
 def isfinite(x: float) -> bool: noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 99dbd70e9aea952481463e5e0904205f
+cpp-interface 1fbcd9e6e90b0293126a9db854a93b97

@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -146,6 +145,7 @@ void numbers();
 
 // L115: (x for x in shapes):
 struct _genexpr_115_13_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

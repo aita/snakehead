@@ -237,7 +237,7 @@ Tests: `tests/modules/opt_spread`, `tests/modules/opt_spread_own`, and random pr
 - **The other arguments** run where the call's order of evaluation has them. Where the elements come from an
   iterator that is before they are taken: an argument that is not settled is then held in a hidden local before the
   loops.
-- **sum of ints** is exact, or modulo 2\*\*64 or 2\*\*32 where the program's int wraps (`--int`), so a start that is
+- **sum of ints** is exact, or modulo 2\*\*64 or 2\*\*32 where the program's int wraps (`int`), so a start that is
   not settled (a literal, or a local nothing assigns meanwhile) is evaluated after the loops, as before, and added last.
 - **sum of floats** makes the operations of `snakehead::list_fsum` in its order: the compensated sum of
   CPython 3.12. *Precondition*: the start is settled, since it is the first operand.
@@ -420,7 +420,7 @@ Tests: `tests/opts/literals.py`, `tests/cases/literals_looked_into.py`, `tests/c
   copy's place, and what is beyond a bound goes to the loop of `Any`s, so there is no third version.
 - Not on the VM, whose ints are tagged words either way, nor with ints of a fixed size.
 
-| columns of textured, shaded pixels (12.8 million), release | as it was | with | ints that wrap (`--int=native`) |
+| columns of textured, shaded pixels (12.8 million), release | as it was | with | ints that wrap (`int = "native"`) |
 |---|---|---|---|
 | with hints: instructions | 2,102 M | 1,090 M | 931 M |
 | the same, ms | 90 | 46 | 46 |
@@ -559,7 +559,7 @@ gives one of the runs the program had:
   items: such a loop has a quick copy with the method in it (quick-loops.md).
 
   *Where*: optimised native builds with clang, GCC or MSVC (`--release`, `--pgo`, `test --native`). Not the dev profile, where a
-  debugger steps into functions as they are written; not `--size=small`; not WebAssembly, where a fatal error reads the functions
+  debugger steps into functions as they are written; not `opt-level = "s"`; not WebAssembly, where a fatal error reads the functions
   from the engine's stack. The VM's code has a pass of its own (bytecode-opt.md, 7). `-X no-opt=inline` leaves it out,
   `SNAKEHEAD_INLINE=1` has it in every build and `=0` in none, for a test.
 

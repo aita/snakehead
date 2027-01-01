@@ -28,14 +28,12 @@ constexpr const char* snk_file_ = "complex_of_real.py";
 // L5: def turned(z: complex) -> complex:
 ::snk::snakehead_complex::complex* turned(::snk::snakehead_complex::complex* z)
 {
-    SNK_DEF("turned", 5, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _mul_1);
+    SNK_DEF("turned", 5, ::snk::snakehead_complex::complex*);  SNK_ROOTS(z);
 
     // L6: return z * 1j
     ::snk::snakehead_complex::complex* _mul_1 =
             z->operator*(std::variant<::snk::snakehead_complex::complex*, double, Int>{
-            std::in_place_index<0>, ::snk::snakehead_complex::imaginary(1.0)});
-            SNK_KEEP(_mul_1); SNK_DROP(z); SNK_CHECK_GC(6);
+            std::in_place_index<0>, ::snk::snakehead_complex::imaginary(1.0)});  SNK_CHECK(6);
     return _mul_1;
 }
 
@@ -73,15 +71,12 @@ void snk_h_top()
                     (::snk::snakehead_complex::complex*) held21_4,
                     (::snk::snakehead_complex::complex*) held25,
                     (::snk::snakehead_complex::complex*) held25_2,
-                    (::snk::snakehead_complex::complex*) part_compared, (Optional<bool>) part_asked,
-                    (py::shadow::ErasedWide) held, (::snk::snakehead_complex::complex*) z,
-                    (::snk::snakehead_complex::complex*) part_compared_2,
-                    (Optional<bool>) part_asked_2, (::snk::snakehead_complex::complex*) held27_3);
+                    (::snk::snakehead_complex::complex*) held27_3);
     // L21: print(turned(1.5), turned(2), turned(True), turned(1 + 2j))
 
     ::snk::snakehead_complex::complex* held21 =
             complex_of_real::turned(::snk::snakehead_complex::snk_u_snk_real_complex(1.5));
-            SNK_KEEP(held21); SNK_CHECK_GC(21);
+            SNK_KEEP(held21); SNK_CHECK(21);
 
     ::snk::snakehead_complex::complex* held21_2 =
             complex_of_real::turned(::snk::snakehead_complex::snk_u_snk_real_complex(2.0));
@@ -124,12 +119,10 @@ void snk_h_top()
             std::variant<::snk::snakehead_complex::complex*, double, Int>{std::in_place_index<0>,
             ::snk::snakehead_complex::imaginary(1.0)});  SNK_KEEP(held25_2); SNK_CHECK(25);
     ::snk::snakehead_complex::complex* part_compared = complex_of_real::half();
-            SNK_KEEP(part_compared);
     double part_compared_with = 0.5;
     Optional<bool> part_asked = part_compared->snk_h_eq_object(py::box(part_compared_with));
-            SNK_KEEP(part_asked); SNK_DROP(part_compared); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(part_asked);
     bool part_asked_result = part_asked == none ? false : *part_asked;
-            SNK_DROP(part_asked); SNK_GC();
     bool part_compared_with_result = part_asked_result;
     bool part_compared_result = part_compared_with_result;
     bool held25_3 = part_compared_result;
@@ -143,8 +136,8 @@ void snk_h_top()
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
     {
-        auto&& held = complex_of_real::zs;  SNK_KEEP(held);
-        for (::snk::snakehead_complex::complex* z : held) {  SNK_KEEP(z); SNK_GC_POLL(27);
+        auto held = complex_of_real::zs;
+        for (::snk::snakehead_complex::complex* z : held) {  SNK_GC_WITH(held, z); SNK_POLL(27);
             double item_of_comp = z->real;
             double next_of_comp = sum_of_comp + item_of_comp;
             if (py::abs(sum_of_comp) >= py::abs(item_of_comp)) {
@@ -160,13 +153,10 @@ void snk_h_top()
     }
     double held27 = sum_of_comp;
     ::snk::snakehead_complex::complex* part_compared_2 = complex_of_real::zs.unchecked(0);
-            SNK_KEEP(part_compared_2);
     std::int64_t part_compared_with_2 = 1;
     Optional<bool> part_asked_2 = part_compared_2->snk_h_eq_object(
-            py::box(Int(part_compared_with_2)));
-            SNK_KEEP(part_asked_2); SNK_DROP(part_compared_2); SNK_CHECK_GC(27);
+            py::box(Int(part_compared_with_2)));  SNK_CHECK(27); SNK_GC_WITH(part_asked_2);
     bool part_asked_result_2 = part_asked_2 == none ? false : *part_asked_2;
-            SNK_DROP(part_asked_2); SNK_GC();
     bool part_compared_with_result_2 = part_asked_result_2;
     bool part_compared_result_2 = part_compared_with_result_2;
     bool held27_2 = part_compared_result_2;

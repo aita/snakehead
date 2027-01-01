@@ -99,12 +99,12 @@ void snk_h_top()
     Int swap_2 = dynamic_hints_param_flow::b->swap(8);
     Int snk_u_1 = dynamic_hints_param_flow::b->get();
     str swap_3 = dynamic_hints_param_flow::d->swap("y");
-            SNK_ROOTS(swap_2, snk_u_1, swap_3, (str) snk_u_2, (list<Int>) snk_u_3,
-                    (list<Int>) swap_5, (Any) held94, (Int) held95, (Any) held96, (Any) held97,
-                    (Any) held98, (str) held99, (Any) held100);
     str snk_u_2 = swap_3 + dynamic_hints_param_flow::d->get();
-            SNK_KEEP(snk_u_2); SNK_DROP(swap_3); SNK_GC();
+            SNK_GC_WITH(swap_2, snk_u_1, swap_3, snk_u_2);
     bool swap_4 = dynamic_hints_param_flow::e->swap(false);
+            SNK_ROOTS(swap_2, snk_u_1, snk_u_2, (list<Int>) snk_u_3, (list<Int>) swap_5,
+                    (Any) held94, (Int) held95, (Any) held96, (Any) held97, (Any) held98,
+                    (str) held99, (Any) held100);
     py::print(swap_1, snk_u, swap_2 + 1, snk_u_1, snk_u_2, swap_4,
             dynamic_hints_param_flow::e->get());  SNK_DROP(snk_u_2); SNK_CHECK_GC(77);
     dynamic_hints_param_flow::got = py::stored_global<list<Int>>(

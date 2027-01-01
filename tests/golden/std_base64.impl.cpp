@@ -28,9 +28,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS_GROUPS(((bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
-            (bytes) tmp_6, (bytes) tmp_7, (list<Int>) comp, (bytes) tmp_8,
-            (py::shadow::ErasedWide) held, (bytes) data_item_1, (bytes) data_1, (bytes) b64encode_1,
-            (bytes) data_2, (bytes) standard_b64encode_1, (bytes) data_3,
+            (bytes) tmp_6, (bytes) tmp_7, (py::shadow::ErasedWide) held, (bytes) data_1,
+            (bytes) b64encode_1, (bytes) data_2, (bytes) standard_b64encode_1, (bytes) data_3,
             (bytes) urlsafe_b64encode_1, (bytes) data_4, (bytes) b64encode_2, (bytes) data_5,
             (bytes) b64encode_3, (bytes) b64decode_1, (bytes) data_6, (bytes) data_7,
             (bytes) urlsafe_b64encode_2, (bytes) urlsafe_b64decode_1, (bytes) data_8,
@@ -43,34 +42,33 @@ void snk_h_top()
             (bytes) b85encode_2, (bytes) data_22, (bytes) b85encode_3, (bytes) b85decode_1,
             (bytes) data_23, (bytes) data_24, (bytes) encodebytes_1, (bytes) data_25,
             (bytes) encodebytes_2, (bytes) decodebytes_1, (bytes) data_26,
-            (py::shadow::ErasedWide) held_2, (bytes) text_item_1),
-            ((py::shadow::ErasedWide) held_3, (std::pair<bool, bytes>) item17_8, (bytes) text_1,
-            (bytes) text_2, (bytes) mapped_1, (bytes) text_3, (py::shadow::ErasedWide) held_4,
-            (bytes) text_item_2, (bytes) text_4, (bytes) b16decode_2, (bytes) text_5,
-            (py::shadow::ErasedWide) held_5, (bytes) text_item_3, (bytes) text_6));
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (bytes) text_1,
+            (bytes) text_2, (bytes) mapped_1),
+            ((bytes) text_3, (py::shadow::ErasedWide) held_4, (bytes) text_4, (bytes) b16decode_2,
+            (bytes) text_5, (py::shadow::ErasedWide) held_5, (bytes) text_6));
 
-    ::snk::base64::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::base64::snk_h_init();  SNK_CHECK(2);
     ::snk::binascii::snk_h_init();
 
     // L5: samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", bytes(range(256)),
     //         b"\xff" * 7, b"\0" * 9]
-    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1); SNK_GC();
-    bytes tmp_2 = py::bytes_literal<"f">();  SNK_KEEP(tmp_2); SNK_GC();
-    bytes tmp_3 = py::bytes_literal<"fo">();  SNK_KEEP(tmp_3); SNK_GC();
-    bytes tmp_4 = py::bytes_literal<"foo">();  SNK_KEEP(tmp_4); SNK_GC();
-    bytes tmp_5 = py::bytes_literal<"foob">();  SNK_KEEP(tmp_5); SNK_GC();
-    bytes tmp_6 = py::bytes_literal<"fooba">();  SNK_KEEP(tmp_6); SNK_GC();
-    bytes tmp_7 = py::bytes_literal<"foobar">();  SNK_KEEP(tmp_7); SNK_GC();
+    bytes tmp_1 = py::bytes_literal<"">();  SNK_KEEP(tmp_1);
+    bytes tmp_2 = py::bytes_literal<"f">();  SNK_KEEP(tmp_2);
+    bytes tmp_3 = py::bytes_literal<"fo">();  SNK_KEEP(tmp_3);
+    bytes tmp_4 = py::bytes_literal<"foo">();  SNK_KEEP(tmp_4);
+    bytes tmp_5 = py::bytes_literal<"foob">();  SNK_KEEP(tmp_5);
+    bytes tmp_6 = py::bytes_literal<"fooba">();  SNK_KEEP(tmp_6);
+    bytes tmp_7 = py::bytes_literal<"foobar">();  SNK_KEEP(tmp_7);
 
-    list<Int> comp = py::range_list(0, 256, 1);  SNK_KEEP(comp); SNK_GC();
-    bytes tmp_8 = bytes::of_ints(comp);  SNK_KEEP(tmp_8); SNK_DROP(comp); SNK_CHECK_GC(5);
+    list<Int> comp = py::range_list(0, 256, 1);  SNK_GC_WITH(comp);
+    bytes tmp_8 = bytes::of_ints(comp);  SNK_CHECK(5); SNK_GC_WITH(tmp_8);
     std_base64::samples = py::stored_global<list<bytes>>(
             list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
             py::bytes_literal<"\377">() * 7, py::bytes_literal<"\000">() * 9});
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_GC();
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_GC();
     {
         auto&& held = std_base64::samples;  SNK_KEEP(held);
-        for (bytes data_item_1 : held) {  SNK_KEEP(data_item_1); SNK_GC();
+        for (bytes data_item_1 : held) {  SNK_GC_WITH(data_item_1);
             std_base64::data = data_item_1;  SNK_POLL(6);
             std_base64::snk_h_set_data = true;
             // L7: print(base64.b64encode(data), base64.standard_b64encode(data),
@@ -226,8 +224,8 @@ void snk_h_top()
                 py::bytes_literal<"mzxw6===">(), py::bytes_literal<"MZXW6==">(),
                 py::bytes_literal<"MZXW6YQ">(), py::bytes_literal<"1ZXW6===">(),
                 py::bytes_literal<"========">(), py::bytes_literal<"M1======">(),
-                py::bytes_literal<"MY======">()};  SNK_KEEP(held_2); SNK_GC();
-        for (bytes text_item_1 : held_2) {  SNK_KEEP(text_item_1); SNK_GC();
+                py::bytes_literal<"MY======">()};  SNK_KEEP(held_2);
+        for (bytes text_item_1 : held_2) {  SNK_GC_WITH(text_item_1);
             std_base64::text = text_item_1;  SNK_POLL(16);
             std_base64::snk_h_set_text = true;
             {
@@ -235,7 +233,7 @@ void snk_h_top()
                         std::pair<bool, bytes>{false, py::bytes_literal<"I">()},
                         std::pair<bool, bytes>{true, py::bytes_literal<"L">()}};  SNK_KEEP(held_3);
                 for (std::pair<bool, bytes> item17_8 : held_3) {
-                            SNK_KEEP(item17_8); SNK_GC_POLL(17);
+                            SNK_GC_WITH(item17_8); SNK_POLL(17);
                     // L17: for fold, mapped in [(False, b"I"), (True, b"L")]:
                     std::pair<bool, bytes> values_1 = item17_8;
                     std_base64::fold = values_1.first;
@@ -268,8 +266,8 @@ void snk_h_top()
     }
     {
         auto&& held_4 = list<bytes>{py::bytes_literal<"0A">(), py::bytes_literal<"0a">(),
-                py::bytes_literal<"0">(), py::bytes_literal<"0G">()};  SNK_KEEP(held_4); SNK_GC();
-        for (bytes text_item_2 : held_4) {  SNK_KEEP(text_item_2); SNK_GC();
+                py::bytes_literal<"0">(), py::bytes_literal<"0G">()};  SNK_KEEP(held_4);
+        for (bytes text_item_2 : held_4) {  SNK_GC_WITH(text_item_2);
             std_base64::text = text_item_2;  SNK_POLL(22);
             std_base64::snk_h_set_text = true;
             SNK_TRY {
@@ -292,9 +290,8 @@ void snk_h_top()
     }
     {
         auto&& held_5 = list<bytes>{py::bytes_literal<"~~~~~">(), py::bytes_literal<"ab,de">(),
-                py::bytes_literal<"a">(), py::bytes_literal<"abcdefg">()};
-                SNK_KEEP(held_5); SNK_GC();
-        for (bytes text_item_3 : held_5) {  SNK_KEEP(text_item_3); SNK_GC();
+                py::bytes_literal<"a">(), py::bytes_literal<"abcdefg">()};  SNK_KEEP(held_5);
+        for (bytes text_item_3 : held_5) {  SNK_GC_WITH(text_item_3);
             std_base64::text = text_item_3;  SNK_POLL(27);
             std_base64::snk_h_set_text = true;
             SNK_TRY {

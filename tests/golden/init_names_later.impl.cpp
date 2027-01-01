@@ -26,10 +26,10 @@ constexpr const char* snk_file_ = "init_names_later.py";
 // L16: def __init__(self) -> None:
 SNK_SMALL void Shelf::init_()
 {
-    SNK_DEF("__init__", 16, void);  SNK_ROOTS(this, (Bag*) bag_1);
+    SNK_DEF("__init__", 16, void);  SNK_ROOTS(this);
 
     // L17: self.bag = Bag(2)
-    Bag* bag_1 = py::init_rooted(py::make<Bag>(), 2, 10);  SNK_KEEP(bag_1); SNK_CHECK_GC(17);
+    Bag* bag_1 = py::init_rooted(py::make<Bag>(), 2, 10);  SNK_CHECK(17); SNK_GC_WITH(bag_1);
     this->bag = bag_1;
     this->count = 0;
 }
@@ -106,10 +106,10 @@ void Bag::init_(std::int64_t n, std::int64_t step)
 // L11: def take(self) -> int:
 Int Bag::take()
 {
-    SNK_DEF("take", 11, Int);  SNK_ROOTS(this, (Int) tmp_1);
+    SNK_DEF("take", 11, Int);  SNK_ROOTS(this);
 
     // L12: return next(self.items)
-    Int tmp_1 = py::next_or_stop(this->items);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    Int tmp_1 = py::next_or_stop(this->items);  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -117,24 +117,23 @@ Int Bag::take()
 void main()
 {
     SNK_DEF("main", 31, void);
-    SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Bag*) b, (Int) take_1, (Bag*) c, (Int) take_3,
-            (Shelf*) s);
 
-    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
-    Bag* b = py::init_rooted(py::make<Bag>(), 3, 10);  SNK_KEEP(b); SNK_CHECK_GC(32);
+    py::stack<Shelf> shelf_obj;
+            SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Bag*) b, (Int) take_1, (Bag*) c, (Int) take_3);
+    Bag* b = py::init_rooted(py::make<Bag>(), 3, 10);  SNK_KEEP(b); SNK_CHECK(32);
     // L33: print(b.take(), b.take(), b.tag.name)
     Int take_1 = b->take();  SNK_KEEP(take_1); SNK_CHECK(33);
     Int take_2 = b->take();  SNK_CHECK(33);
     py::print(take_1, take_2, b->tag->name);  SNK_DROP(b); SNK_CHECK_GC(33);
-    Bag* c = py::init_rooted(py::make<Bag>(), 2, 7);  SNK_KEEP(c); SNK_CHECK_GC(34);
+    Bag* c = py::init_rooted(py::make<Bag>(), 2, 7);  SNK_KEEP(c); SNK_CHECK(34);
     // L35: print(c.take(), c.take())
     Int take_3 = c->take();  SNK_KEEP(take_3); SNK_CHECK(35);
     Int take_4 = c->take();  SNK_DROP(c); SNK_CHECK(35);
-    py::print(take_3, take_4);  SNK_CHECK_GC(35);
-    Shelf* s = py::init_rooted(shelf_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(36);
+    py::print(take_3, take_4);  SNK_CHECK_GC(35); SNK_KEEP(shelf_obj);
+    Shelf* s = py::init_rooted(shelf_obj.make());  SNK_CHECK_GC(36);
     // L37: print(s.bag.take(), s.count)
     Int take_5 = s->bag->take();  SNK_CHECK(37);
-    py::print(take_5, s->count);  SNK_DROP(s); SNK_CHECK_GC(37);
+    py::print(take_5, s->count);  SNK_CHECK_GC(37);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -77,6 +77,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const P* snk_h_other) const;

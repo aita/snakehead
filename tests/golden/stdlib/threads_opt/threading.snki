@@ -5,7 +5,7 @@ def get_ident() -> int: may allocate
 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _lock_release(lock: Lock) -> None: may raise RuntimeError; noalloc
 def _lock_locked(lock: Lock) -> bool: noalloc
-def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, AssertionError, RuntimeError; may allocate; escapes thread, name, run
+def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, AssertionError, RuntimeError, KeyError; may allocate; escapes thread, name, run
 def _thread_join(thread: Thread, timeout: float) -> bool: may raise KeyboardInterrupt; noalloc
 def _thread_done(thread: Thread) -> bool: noalloc
 def _isnan(x: float) -> bool: noalloc
@@ -27,8 +27,8 @@ class Thread: heap
   field _started: int
   field _done: int
   def __init__(target: Callable[[], None] | None, name: str | None, _target_name: str) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError; may allocate; escapes target, name
-  def start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, AssertionError, RuntimeError; may allocate; escapes self
-  def run() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, AssertionError, RuntimeError; may allocate
+  def start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, AssertionError, RuntimeError, KeyError; may allocate; escapes self
+  def run() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, ValueError, AssertionError, RuntimeError, KeyError; may allocate
   def join(timeout: float | None) -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate; escapes timeout
   def ident() -> int | None: noalloc
   def is_alive() -> bool: noalloc
@@ -36,4 +36,4 @@ def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]: may al
 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]: may allocate; escapes function, a, b
 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]: may allocate; escapes function, a, b, c
 def $init() -> None: may allocate
-cpp-interface 0498aff5741d16152197d62804e4e8d0
+cpp-interface 730d4e44a6ab9c3038d5e89463fae154

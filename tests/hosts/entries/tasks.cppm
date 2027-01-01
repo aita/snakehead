@@ -29,7 +29,7 @@ struct Holder : snakehead::Object {
 // a fault in the script code it runs must stop the program (tests/expect/crossing).
 void run_unmarked(Task* task) noexcept { task->run(); }
 
-// A new task on the script heap: its stub marks it @allocates (tasks.snkstub).
+// A new task on the script heap: its stub marks it @allocates (tasks.stubgen.py).
 Task* fresh_task() noexcept { return snakehead::make<Task>(); }
 
 // The same without @allocates in its stub: calling it must stop the program

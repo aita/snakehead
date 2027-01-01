@@ -176,25 +176,24 @@ void snk_h_top()
 
     global_narrowed_code::g = py::stored_global<Iterator<Int>*>(
             py::make<global_narrowed_code::gen>());
-            SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (str) tmp_3, (py::shadow::ErasedWide) held,
-                    (fn<Int()>) f_item_1, (fn<Int()>) f_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_1);
     // L63: print(next(g))
-    Int tmp_1 = py::next_or_stop(global_narrowed_code::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
+    Int tmp_1 = py::next_or_stop(global_narrowed_code::g);  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(63);
     global_narrowed_code::cur = py::stored_global<N*>(nullptr);
     SNK_TRY {
         // L66: print(next(g))
-        Int tmp_2 = py::next_or_stop(global_narrowed_code::g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(66);
+        Int tmp_2 = py::next_or_stop(global_narrowed_code::g);  SNK_CHECK(66); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(66);
     } SNK_EXCEPT(AttributeError, e) {
         // L68: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(68);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(68);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(68); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(68);
     } SNK_END_TRY
     {
         auto&& held = list<fn<Int()>>{global_narrowed_code::text, global_narrowed_code::prop,
                 global_narrowed_code::same};  SNK_KEEP(held);
-        for (fn<Int()> f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (fn<Int()> f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             global_narrowed_code::f = f_item_1;  SNK_POLL(69);
             global_narrowed_code::snk_h_set_f = true;
             SNK_TRY {

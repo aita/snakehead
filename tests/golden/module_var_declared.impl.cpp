@@ -60,12 +60,12 @@ SNK_SMALL void grow()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj, (Int) tmp_1,
-            (py::shadow::ErasedWide) held, (Int) opened_1);
 
-    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;  SNK_KEEP(nullcontext_obj);
+    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;
+            SNK_ROOTS((py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
+                    (Int) opened_1);
 
-    ::snk::contextlib::snk_h_init();  SNK_GC();
+    ::snk::contextlib::snk_h_init();
 
     if (py::len("abc") > 5) {
         module_var_declared::size = 1;
@@ -76,7 +76,7 @@ void snk_h_top()
     module_var_declared::ratio = 2.0;
     SNK_TRY {
         // L27: cache = {"a": [int("7")]}
-        Int tmp_1 = py::parse_int("7");  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+        Int tmp_1 = py::parse_int("7");  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
         module_var_declared::cache = py::stored_global<dict<str, list<Int>>>(
                 dict<str, list<Int>>{{"a", list<Int>{tmp_1}}});
     } SNK_EXCEPT(ValueError) {
@@ -96,8 +96,8 @@ void snk_h_top()
     std::pair<Int, str> values_1 = std::pair<Int, str>{1, "s"};
     module_var_declared::left = py::stored_global<Int>(values_1.first);
     module_var_declared::right = py::stored_global<str>(values_1.second);
-    {
-        auto&& held = py::init(nullcontext_obj.make(), 3);  SNK_KEEP(held); SNK_GC();
+    {  SNK_KEEP(nullcontext_obj);
+        auto&& held = py::init(nullcontext_obj.make(), 3);  SNK_GC();
         SNK_WITH(held, 34, Int opened_1) {
                     SNK_KEEP(opened_1);
             module_var_declared::opened = py::stored_global<Int>(opened_1);

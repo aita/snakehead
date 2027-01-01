@@ -4,10 +4,10 @@ file dynamic_special_results.cppm dynamic_special_results.py
 46 24 class C:
 67 41 attempt(lambda: len(a))
 91 42 attempt(lambda: len(A(True)))
-112 43 attempt(lambda: float(a))
-120 44 attempt(lambda: bool(C(-1)))
-141 45 attempt(lambda: bool(C(0)))
-162 46 attempt(lambda: "yes" if C(-2) else "no")
+115 43 attempt(lambda: float(a))
+123 44 attempt(lambda: bool(C(-1)))
+147 45 attempt(lambda: bool(C(0)))
+171 46 attempt(lambda: "yes" if C(-2) else "no")
 file dynamic_special_results.impl.cpp dynamic_special_results.py
 24 13 def __init__(self, n):
 37 14 self.n = n
@@ -39,39 +39,39 @@ f 129 135 41 <lambda>
 137 42 attempt(lambda: len(A(True)))
 f 138 147 42 <lambda>
 f 150 159 42 <lambda>
-f 162 169 42 <lambda>
-171 43 attempt(lambda: float(a))
-f 172 178 43 <lambda>
-180 44 attempt(lambda: bool(C(-1)))
-f 181 189 44 <lambda>
-f 192 200 44 <lambda>
-f 203 209 44 <lambda>
-211 45 attempt(lambda: bool(C(0)))
-f 212 220 45 <lambda>
-f 223 231 45 <lambda>
-f 234 240 45 <lambda>
-242 46 attempt(lambda: "yes" if C(-2) else "no")
-f 243 250 46 <lambda>
-f 253 260 46 <lambda>
-f 263 270 46 <lambda>
-273 39 def main() -> None:
-277 40 a: Any = A(-1)
-278 41 attempt(lambda: len(a))
-279 42 attempt(lambda: len(A(True)))
-280 43 attempt(lambda: float(a))
-281 44 attempt(lambda: bool(C(-1)))
-282 45 attempt(lambda: bool(C(0)))
-283 46 attempt(lambda: "yes" if C(-2) else "no")
-f 274 284 39 main
-287 49 main()
-f 288 292 1 <module>
-g 386
-387 49 main()
-g 389
-390 49 main()
-g 392
-393 49 main()
-g 411
-412 49 main()
-g 415
-416 49 main()
+f 162 170 42 <lambda>
+172 43 attempt(lambda: float(a))
+f 173 179 43 <lambda>
+181 44 attempt(lambda: bool(C(-1)))
+f 182 190 44 <lambda>
+f 193 201 44 <lambda>
+f 204 210 44 <lambda>
+212 45 attempt(lambda: bool(C(0)))
+f 213 221 45 <lambda>
+f 224 232 45 <lambda>
+f 235 241 45 <lambda>
+243 46 attempt(lambda: "yes" if C(-2) else "no")
+f 244 251 46 <lambda>
+f 254 261 46 <lambda>
+f 264 271 46 <lambda>
+274 39 def main() -> None:
+280 40 a: Any = A(-1)
+283 41 attempt(lambda: len(a))
+285 42 attempt(lambda: len(A(True)))
+287 43 attempt(lambda: float(a))
+289 44 attempt(lambda: bool(C(-1)))
+290 45 attempt(lambda: bool(C(0)))
+291 46 attempt(lambda: "yes" if C(-2) else "no")
+f 275 293 39 main
+296 49 main()
+f 297 301 1 <module>
+g 395
+396 49 main()
+g 398
+399 49 main()
+g 401
+402 49 main()
+g 420
+421 49 main()
+g 424
+425 49 main()

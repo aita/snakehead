@@ -37,17 +37,15 @@ str P::repr_()
     SNK_DEF("__repr__", 9, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+
     // L9: class P:
     //         def __init__(self, n: int) -> None:
     //             self.n = n
-
-    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
-            SNK_KEEP(module_of_1); SNK_CHECK_GC(9);
-    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
-            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(9);
+            SNK_CHECK(9); SNK_GC_WITH(module_of_1);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(9);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
@@ -57,7 +55,7 @@ str P::repr_()
     Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(9);
     Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(9);
+            SNK_DROP(tmp_5); SNK_CHECK(9); SNK_GC_WITH(tmp_6);
     str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(9);
     return tmp_7;
 }
@@ -175,16 +173,17 @@ Int inner_closure_1::operator()(Optional<Int> z)
 void outer(Optional<Int> k)
 {
     SNK_DEF("outer", 73, void);
+    SNK_ROOTS(k, (fn<Int(Optional<Int>)>) inner, (Int) result_1, (Int) result_2, (Int) result_3);
 
-    fn<Int(Optional<Int>)> inner = inner_closure_1{};
-            SNK_ROOTS(k, inner, (Int) result_1, (Int) result_2, (Int) result_3, (Int) result_4);
+    fn<Int(Optional<Int>)> inner = fn<Int(Optional<Int>)>::anew(inner_closure_1{});
+            SNK_KEEP(inner); SNK_GC();
+
     // L77: print(inner(), inner(k), inner(None), inner(7))
-
     Int result_1 = inner(Optional<Int>{py::nothing});  SNK_KEEP(result_1); SNK_CHECK_GC(77);
     Int result_2 = inner(k);  SNK_KEEP(result_2); SNK_DROP(k); SNK_CHECK_GC(77);
     Int result_3 = inner(Optional<Int>{py::nothing});  SNK_KEEP(result_3); SNK_CHECK_GC(77);
     Int result_4 = inner(Optional<Int>{py::some, 7});
-            SNK_KEEP(result_4); SNK_DROP(inner); SNK_CHECK_GC(77);
+            SNK_DROP(inner); SNK_CHECK(77); SNK_GC_WITH(result_4);
     py::print(result_1, result_2, result_3, result_4);  SNK_CHECK_GC(77);
 }
 
@@ -194,11 +193,12 @@ SNK_SMALL Int cb(fn<Int(Optional<Int>)> f)
     SNK_DEF("cb", 84, Int);
 
     // L85: return -1 if f is None else f(None)
-    Int value_1;  SNK_ROOTS(f, (Int) result_1);
+    Int value_1;
     if (f == none) {
         value_1 = Int(-1);
-    } else {
-        Int result_1 = f(Optional<Int>{py::nothing});  SNK_KEEP(result_1); SNK_CHECK_GC(85);
+    } else {  SNK_ROOTS(f);
+        Int result_1 = f(Optional<Int>{py::nothing});
+                SNK_DROP(f); SNK_CHECK(85); SNK_GC_WITH(result_1);
         value_1 = result_1;
     }
     return value_1;
@@ -219,15 +219,15 @@ Int lambda_closure_0::operator()(Optional<Int> q)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (Any) module_1, (Any) tmp_1, (D*) print_arg0, (D*) print_arg1,
-            (D*) print_arg2, (py::shadow::ErasedWide) held, (Base*) b_item_1, (Base*) b_1,
-            (str) held65, (Base*) b_2, (str) held65_2, (Base*) b_3, (str) held65_3, (Base*) b_4,
-            (Any) held65_4, (Prop*) p_1, (Prop*) p_2, (Prop*) p_3, (Prop*) p_4,
-            (Optional<Int>) value_1, (Int) cb_1, (Int) cb_2);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
     static constinit const py::dyn::Site site_get_1{"get"};
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(5);
+            SNK_ROOTS((py::stack<P>) p_obj, (Any) module_1, (Any) tmp_1, (D*) print_arg0,
+                    (D*) print_arg1, (D*) print_arg2, (py::shadow::ErasedWide) held, (Base*) b_1,
+                    (str) held65, (Base*) b_2, (str) held65_2, (Base*) b_3, (str) held65_3,
+                    (Base*) b_4, (Any) held65_4, (Prop*) p_1, (Prop*) p_2, (Prop*) p_3, (Prop*) p_4,
+                    (Optional<Int>) value_1, (Int) cb_1, (Int) cb_2);
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(5);
     // L5: from dataclasses import dataclass
     Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -242,24 +242,24 @@ void snk_h_top()
     ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_CHECK(5);
 
     // L63: print(D(), D(1), D(b=None, g=None))
-    D* print_arg0 = py::init_rooted(py::make<D>(), Optional<Int>{py::nothing},
+    D* print_arg0 = py::init_fresh(py::make<D>(), Optional<Int>{py::nothing},
             Optional<str>{py::nothing}, nullptr, Optional<list<Int>>{py::nothing},
-            Optional<Int>{py::some, 3});  SNK_KEEP(print_arg0); SNK_GC();
+            Optional<Int>{py::some, 3});  SNK_KEEP(print_arg0);
 
-    D* print_arg1 = py::init_rooted(py::make<D>(), Optional<Int>{py::some, 1},
+    D* print_arg1 = py::init_fresh(py::make<D>(), Optional<Int>{py::some, 1},
             Optional<str>{py::nothing}, nullptr, Optional<list<Int>>{py::nothing},
-            Optional<Int>{py::some, 3});  SNK_KEEP(print_arg1); SNK_GC();
+            Optional<Int>{py::some, 3});  SNK_KEEP(print_arg1);
 
-    D* print_arg2 = py::init_rooted(py::make<D>(), Optional<Int>{py::nothing},
+    D* print_arg2 = py::init_fresh(py::make<D>(), Optional<Int>{py::nothing},
             Optional<str>{py::nothing}, nullptr, Optional<list<Int>>{py::nothing},
-            Optional<Int>{py::nothing});  SNK_KEEP(print_arg2); SNK_GC();
+            Optional<Int>{py::nothing});  SNK_KEEP(print_arg2);
 
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2));
             SNK_CHECK_GC(63);
 
     {
         auto&& held = list<Base*>{py::make<Base>(), py::make<Below>()};  SNK_KEEP(held);
-        for (Base* b_item_1 : held) {  SNK_KEEP(b_item_1); SNK_GC();
+        for (Base* b_item_1 : held) {  SNK_GC_WITH(b_item_1);
             dynamic_none_classes::b = b_item_1;  SNK_POLL(64);
             dynamic_none_classes::snk_h_set_b = true;
             // L65: print(b.run(), b.run(None), b.run(P(1)), b.get())
@@ -267,7 +267,7 @@ void snk_h_top()
             str held65 = b_1->run(nullptr);  SNK_KEEP(held65); SNK_DROP(b_1); SNK_CHECK(65);
             Base* b_2 = dynamic_none_classes::b;  SNK_KEEP(b_2);
             str held65_2 = b_2->run(nullptr);  SNK_KEEP(held65_2); SNK_DROP(b_2); SNK_CHECK(65);
-            Base* b_3 = dynamic_none_classes::b;  SNK_KEEP(b_3);
+            Base* b_3 = dynamic_none_classes::b;  SNK_KEEP(b_3, p_obj);
             str held65_3 = b_3->run(py::init(p_obj.make(), 1));
                     SNK_KEEP(held65_3); SNK_DROP(b_3); SNK_CHECK(65);
             Base* b_4 = dynamic_none_classes::b;  SNK_KEEP(b_4);
@@ -292,10 +292,8 @@ void snk_h_top()
     Prop* p_4 = dynamic_none_classes::p;  SNK_KEEP(p_4);
     Optional<Int> value_1 = p_4->v();  SNK_KEEP(value_1);
     SNK_REQUIRE(py::not_none_or(value_1, "unsupported operand type(s) for +: 'NoneType' and 'int'"),
-            70);
-            SNK_DROP(module_1, p_1, p_2, p_3, p_4, print_arg0, print_arg1, print_arg2);
-            SNK_DROP(tmp_1); SNK_GC();
-    py::print(py::not_none(value_1) + 1);  SNK_DROP(value_1); SNK_CHECK_GC(70);
+            70);  SNK_GC();
+    py::print(py::not_none(value_1) + 1);  SNK_CHECK_GC(70);
 
     dynamic_none_classes::outer(Optional<Int>{py::nothing});  SNK_CHECK(80);
     dynamic_none_classes::outer(Optional<Int>{py::some, 2});  SNK_CHECK(81);
@@ -303,7 +301,9 @@ void snk_h_top()
     // L88: print(cb(), cb(None), cb(lambda q: 1 if q is None else 2))
     Int cb_1 = dynamic_none_classes::cb(nullptr);  SNK_KEEP(cb_1); SNK_CHECK(88);
     Int cb_2 = dynamic_none_classes::cb(nullptr);  SNK_KEEP(cb_2); SNK_CHECK(88);
-    Int cb_3 = dynamic_none_classes::cb(lambda_closure_0{});  SNK_CHECK(88);
+    Int cb_3 = dynamic_none_classes::cb(fn<Int(Optional<Int>)>::anew(lambda_closure_0{}));
+            SNK_DROP(module_1, p_1, p_2, p_3, p_4, print_arg0, print_arg1, print_arg2);
+            SNK_DROP(tmp_1, value_1); SNK_CHECK(88); SNK_GC_WITH(cb_3);
     py::print(cb_1, cb_2, cb_3);  SNK_CHECK_GC(88);
 
     // L95: print(cb(one))

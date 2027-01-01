@@ -11,7 +11,6 @@
 module;
 
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module field_aug_stores;

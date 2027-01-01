@@ -108,16 +108,16 @@ SNK_SMALL str Tag::label()
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((py::stack<Tag>) tag_obj, (list<Shape*>) shapes, (Shape*) s);
 
-    py::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
-    list<Shape*> shapes{py::init(py::make<Square>(), 2.0),
-            py::init_rooted(py::make<Circle>(), 1.0)};  SNK_KEEP(shapes); SNK_GC();
-    for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(55);
+    py::stack<Tag> tag_obj;
+    list<Shape*> shapes{py::init(py::make<Square>(), 2.0), py::init_fresh(py::make<Circle>(), 1.0)};
+            SNK_ROOTS((py::stack<Tag>) tag_obj, shapes);
+    for (Shape* s : shapes) {  SNK_GC_WITH(s); SNK_POLL(55);
         // L56: print(s.describe())
         str describe_1 = s->describe();  SNK_CHECK(56);
         py::print(describe_1);  SNK_CHECK(56);
     }
+            SNK_KEEP(tag_obj);
     py::print(tag_obj.make()->label());  SNK_CHECK_GC(57);
     py::print(shapes.unchecked(0) != none);  SNK_DROP(shapes); SNK_GC();
 }

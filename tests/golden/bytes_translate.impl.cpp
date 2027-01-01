@@ -25,12 +25,12 @@ constexpr const char* snk_file_ = "bytes_translate.py";
 // L2: def attempt(table: bytes, data: bytes) -> None:
 void attempt(bytes table, bytes data)
 {
-    SNK_DEF("attempt", 2, void);  SNK_ROOTS(table, data, (bytes) tmp_1);
+    SNK_DEF("attempt", 2, void);  SNK_ROOTS(data);
 
     SNK_TRY {
         // L4: print(data.translate(table))
-        bytes tmp_1 = data.translate(table);  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+        bytes tmp_1 = data.translate(table);  SNK_CHECK(4); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(6);
     } SNK_END_TRY
@@ -39,7 +39,7 @@ void attempt(bytes table, bytes data)
 // L7: def pair(a: bytes, b: bytearray) -> None:
 void pair(bytes a, bytearray b)
 {
-    SNK_DEF("pair", 7, void);  SNK_ROOTS(a, b, (bytes) tmp_1);
+    SNK_DEF("pair", 7, void);  SNK_ROOTS((bytes) tmp_1);
 
     SNK_TRY {
         // L9: print(len(bytes.maketrans(a, b)))
@@ -54,8 +54,8 @@ void pair(bytes a, bytearray b)
 void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((bytes) t, (bytes) tmp_1, (bytes) snk_u, (bytes) tmp_2, (bytearray) b,
-            (bytearray) tmp_3, (bytearray) snk_u_1, (bytearray) tmp_4, (bytes) u, (bytes) tmp_5);
+    SNK_ROOTS((bytes) t, (bytes) tmp_1, (bytes) snk_u, (bytearray) b, (bytearray) tmp_3,
+            (bytearray) snk_u_1, (bytes) u);
 
     bytes t = py::bytes_maketrans(py::bytes_literal<"abc">(), py::bytes_literal<"xyz">());
             SNK_KEEP(t); SNK_CHECK_GC(13);
@@ -65,17 +65,17 @@ void main()
     bytes snk_u = py::bytes_literal<"abcd">().delete_bytes(py::bytes_literal<"bd">());
             SNK_KEEP(snk_u); SNK_GC();
     bytes tmp_2 = py::bytes_literal<"abcd">().translate(t, py::bytes_literal<"a">());
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-    py::print(tmp_1, snk_u, tmp_2);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_GC();
+            SNK_CHECK(14); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, snk_u, tmp_2);  SNK_DROP(snk_u, tmp_1); SNK_GC();
     bytearray b = bytearray::of_view(py::bytes_literal<"abc\000\377">());  SNK_KEEP(b); SNK_GC();
     // L16: print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
     bytearray tmp_3 = b.translate(t);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
     bytearray snk_u_1 = b.delete_bytes(py::bytes_literal<"">());  SNK_KEEP(snk_u_1); SNK_GC();
     bytearray tmp_4 = b.translate(bytearray::of_view(t), py::bytes_literal<"\377">());
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
-    py::print(tmp_3, b, snk_u_1, tmp_4);  SNK_DROP(b, snk_u_1, tmp_3, tmp_4); SNK_GC();
+            SNK_CHECK(16); SNK_GC_WITH(tmp_4);
+    py::print(tmp_3, b, snk_u_1, tmp_4);  SNK_DROP(b, snk_u_1, tmp_3); SNK_GC();
     bytes_translate::attempt(t.slice(0, 255), py::bytes_literal<"">());  SNK_CHECK_GC(17);
-    bytes_translate::attempt(t, py::bytes_literal<"">());  SNK_DROP(t); SNK_CHECK_GC(18);
+    bytes_translate::attempt(t, py::bytes_literal<"">());  SNK_DROP(t); SNK_CHECK(18);
     bytes_translate::pair(py::bytes_literal<"ab">(), bytearray::of_view(py::bytes_literal<"x">()));
             SNK_CHECK_GC(19);
     bytes_translate::pair(py::bytes_literal<"aa">(), bytearray::of_view(py::bytes_literal<"xy">()));
@@ -84,8 +84,8 @@ void main()
             SNK_KEEP(u); SNK_CHECK_GC(21);
     // L22: print(isinstance(u, bytes), b"aba".translate(u))
     bytes tmp_5 = py::bytes_literal<"aba">().translate(u);
-            SNK_KEEP(tmp_5); SNK_DROP(u); SNK_CHECK_GC(22);
-    py::print(true, tmp_5);  SNK_DROP(tmp_5); SNK_GC();
+            SNK_DROP(u); SNK_CHECK(22); SNK_GC_WITH(tmp_5);
+    py::print(true, tmp_5);  SNK_GC();
 }
 
 // bytes_translate.py's top, which the initialisation runs.
@@ -93,7 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    bytes_translate::main();  SNK_CHECK_GC(23);
+    bytes_translate::main();  SNK_CHECK(23);
 }
 
 // The module's initialisation (bytes_translate.py's top): it runs once, at the first import of the

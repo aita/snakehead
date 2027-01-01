@@ -24,37 +24,37 @@ f 41 47 33 m
 f 51 76 5 __init_subclass__
 79 8 def f(i):
 86 9 print("before", len(P.seen))
-89 10 class A(P, tag=i * 2):
-91 12 return A().hi()
-f 80 103 8 f
-106 14 def g(yes):
-110 15 if yes: return 0
+88 10 class A(P, tag=i * 2):
+90 12 return A().hi()
+f 80 102 8 f
+105 14 def g(yes):
+109 15 if yes: return 0
 113 16 class B(P): pass
 116 17 class C(B, tag=len(P.seen)): pass
 122 18 return C.__name__
-f 107 123 14 g
+f 106 123 14 g
 125 21 def inner(n):
 129 22 class D(P, tag=n): pass
 132 23 return D
 f 126 133 21 inner
 136 20 def deco():
 140 21 def inner(n):
-141 24 return inner
-f 137 142 20 deco
-145 26 def own():
-150 29 class R(Q): pass
-154 30 return R().__class__.__name__
-f 146 158 26 own
-161 0 
-172 4 seen = []
+142 24 return inner
+f 137 143 20 deco
+146 26 def own():
+151 29 class R(Q): pass
+155 30 return R().__class__.__name__
+f 147 159 26 own
+162 0 
+169 4 seen = []
 175 13 print(f(1), f(2))
 179 19 print(g(True), g(False), P.seen)
 185 25 print(deco()(7).__name__, P.seen[-1])
 194 31 print(own(), own())
-197 36 H().m("x"); H().m("y"); print(P.seen[-2:])
-f 162 203 1 <module>
-207 0 
-g 340
-g 361
-g 408
-g 446
+198 36 H().m("x"); H().m("y"); print(P.seen[-2:])
+f 163 204 1 <module>
+208 0 
+g 341
+g 362
+g 409
+g 447

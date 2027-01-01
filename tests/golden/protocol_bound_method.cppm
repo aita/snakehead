@@ -98,11 +98,11 @@ SNK_SMALL void main();
 // L24: def area_of(s: Shape) -> int:
 template <Shape_protocol Shape_s> SNK_SMALL Int area_of(Shape_s s)
 {
-    SNK_DEF("area_of", 24, Int);  SNK_ROOTS((fn<Int()>) g, (Int) result_1);
+    SNK_DEF("area_of", 24, Int);  SNK_ROOTS((fn<Int()>) g);
 
     fn<Int()> g = py::bind_method(s, &std::remove_pointer_t<Shape_s>::area);  SNK_KEEP(g); SNK_GC();
     // L26: return g()
-    Int result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(26);
+    Int result_1 = g();  SNK_DROP(g); SNK_CHECK(26); SNK_GC_WITH(result_1);
     return result_1;
 }
 

@@ -59,6 +59,7 @@ template <class K> struct Counter;
 // L823: lambda item:
 template <class K>
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(std::pair<K, Int> item);
     void trace_fields(py::Tracer&) const;
 };
@@ -374,14 +375,12 @@ template <class K> Int Counter<K>::total()
 // common to the least.  If n is None, then list all element counts.
 template <class K> list<std::pair<K, Int>> Counter<K>::most_common(Optional<Int> n)
 {
-    SNK_LIB_FRAME(list<std::pair<K, Int>>);
-    SNK_ROOTS_IN(py::ctx(), this, n, (list<std::pair<K, Int>>) items);
+    SNK_LIB_FRAME(list<std::pair<K, Int>>);  SNK_ROOTS_IN(py::ctx(), this, n);
 
     // L823: items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
     list<std::pair<K, Int>> snk_u = this->_d.items_view().list();
     fn<Int(std::pair<K, Int>)> snk_u_1 = lambda_closure_0<K>{};
-    list<std::pair<K, Int>> items = py::sorted_by(snk_u, snk_u_1, true);
-            SNK_KEEP(items); SNK_CHECK(823);
+    list<std::pair<K, Int>> items = py::sorted_by(snk_u, snk_u_1, true);  SNK_CHECK(823);
     if (n == none) {
         return items;
     }
@@ -512,17 +511,16 @@ template <class K> str Counter<K>::repr_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS_IN(py::ctx(), this, (dict<K, Int>) comp,
-                    (list<std::pair<K, Int>>) most_common_1, (py::shadow::ErasedWide) held,
-                    (dict<K, Int>) shown);
-    if (py::len(this->_d) == 0) {
+    if (py::len(this->_d) == 0) {  SNK_ROOTS_IN(py::ctx(), this);
         return "Counter()";
     }
-    dict<K, Int> comp;  SNK_KEEP(comp);
+    dict<K, Int> comp;
+            SNK_ROOTS_IN(py::ctx(), this, comp, (list<std::pair<K, Int>>) most_common_1,
+                    (dict<K, Int>) shown);
     // L879: {elem: count for elem, count in self.most_common()}
     list<std::pair<K, Int>> most_common_1 = most_common(Optional<Int>{py::nothing});
             SNK_KEEP(most_common_1); SNK_CHECK(879);
-    for (auto held : most_common_1) {  SNK_KEEP(held);
+    for (auto held : most_common_1) {
         auto& [elem, count] = held;
         comp.set(elem, count);
     }
@@ -825,12 +823,10 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
 
     // L975: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
-    list<K> comp = list<K>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<K> comp = list<K>::to_fill();  SNK_ROOTS_IN(py::ctx(), this, comp);
     {
-        auto&& held = this->_d.items();  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+        auto&& held = this->_d.items();
+        for (auto held_2 : held) {
             auto& [elem_2, count] = held_2;
             if (!(count > 0)) {
                 comp.append(elem_2);  SNK_CHECK(975);

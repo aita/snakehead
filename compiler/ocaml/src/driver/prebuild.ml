@@ -4,6 +4,8 @@
    calls yet among them. A unit is checked in a process of its own, as the checker's tables are one program's, and those that are asked for
    at the same time run beside each other. *)
 
+module Unix = Host_unix
+
 module F = Semantic.Front
 module Diag = Syntax.Diag
 
@@ -56,6 +58,9 @@ let check_unit ~(project : Semantic.Project.t) ~root name =
 
 (* -- many at the same time -------------------------------------------------------------------- *)
 
+(* The first child to end. (Not waitpid (-1), whose answer the self-hosted compiler's Host_unix does not give) *)
+let rec first_to_end () = try Unix.wait () with Unix.Unix_error (Unix.EINTR, _, _) -> first_to_end ()
+
 (* Runs this compiler with each of [commands], up to [jobs] at a time; what each says is printed when it ends, in their order. The number
    that failed *)
 let run_all ~jobs commands =
@@ -74,7 +79,7 @@ let run_all ~jobs commands =
     done;
     (* (any of them: Windows waits for one alone, the first) *)
     let pid, status = if Sys.win32 then Toolchain.waitpid (Hashtbl.fold (fun pid i best -> match best with Some (_, j) when j < i -> best | _ -> Some (pid, i)) running None |> Option.get |> fst)
-      else Toolchain.waitpid (-1) in
+      else first_to_end () in
     Option.iter (fun i -> Hashtbl.remove running pid; done_.(i) <- Some (status = Unix.WEXITED 0)) (Hashtbl.find_opt running pid);
     while !shown < n && done_.(!shown) <> None do
       print_string (try In_channel.with_open_bin logs.(!shown) In_channel.input_all with Sys_error _ -> "");
@@ -121,7 +126,7 @@ let run ~project ~root ~jobs ~objects ~out ~words names =
   let library = List.filter_map (fun k ->
       if out = None && Library_files.find k <> None then None
       else Option.map (fun d -> [ "prebuild"; "-X"; "library-cpp=" ^ Library_files.kind_name k; "-o"; d ]) (ship k)) Library_files.kinds in
-  if library = [] && Library_files.cached () = None && out = None then prerr_endline "note: there is no cache to keep the library's C++ in (SNAKEHEAD_CACHE_DIR, SNAKEHEAD_NO_CACHE)";
+  if library = [] && Library_files.cached () = None && out = None then Syntax.Diag.notice "note: there is no cache to keep the library's C++ in (SNAKEHEAD_CACHE_DIR, SNAKEHEAD_NO_CACHE)";
   let failed = run_all ~jobs library in
   if failed > 0 then failwith "prebuild: the library's C++ was not made";
   let units = if out <> None && names = [] then [] else if names = [] then all_names project ~root else names in

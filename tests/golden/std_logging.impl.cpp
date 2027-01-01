@@ -45,9 +45,9 @@ SNK_SMALL str Point::str_()
 {
     SNK_DEF("__str__", 18, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L19: return f"Point({self.x})"
-    str value_1 = py::format("Point(", this->x, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(19);
+    str value_1 = py::format("Point(", this->x, ")");  SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -94,11 +94,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::logging::Logger*) getLogger_1, (::snk::logging::Logger*) getLogger_2,
             (::snk::logging::Logger*) getLogger_3, (Int) getEffectiveLevel_1,
-            (::snk::logging::StreamHandler*) streamhandler_1,
-            (::snk::logging::Formatter*) formatter_1, (py::shadow::ErasedWide) held,
-            (Int) level_item_1, (Int) level_1, (Any) named_1);
+            (::snk::logging::StreamHandler*) streamhandler_1, (py::shadow::ErasedWide) held,
+            (Int) level_1);
 
-    ::snk::logging::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::logging::snk_h_init();  SNK_CHECK(2);
 
     // L22: log = logging.getLogger("app.db.pool")
     ::snk::logging::Logger* getLogger_1 =
@@ -144,9 +143,9 @@ void snk_h_top()
     ::snk::logging::Formatter* formatter_1 =
             py::init_rooted(py::make<::snk::logging::Formatter>(),
             Optional<str>{py::some, "own %(message)s"}, Optional<str>{py::nothing}, "%");
-            SNK_KEEP(formatter_1); SNK_DROP(getLogger_1, getLogger_2, getLogger_3, streamhandler_1);
-            SNK_CHECK_GC(46);
-    std_logging::own->setFormatter(py::box(formatter_1));  SNK_DROP(formatter_1); SNK_GC();
+            SNK_DROP(getLogger_1, getLogger_2, getLogger_3, streamhandler_1); SNK_CHECK(46);
+            SNK_GC_WITH(formatter_1);
+    std_logging::own->setFormatter(py::box(formatter_1));  SNK_GC();
     std_logging::own->setLevel(py::box(str("CRITICAL")));  SNK_CHECK_GC(47);
     std_logging::app->addHandler(py::box(std_logging::own));  SNK_CHECK_GC(48);
     std_logging::log->error(py::box(str("root alone")), tuple_of<Any>(), dict<str, Any>());
@@ -164,7 +163,7 @@ void snk_h_top()
             dict<str, Any>());  SNK_CHECK_GC(57);
     {
         auto&& held = list<Int>{35, 7};  SNK_KEEP(held);
-        for (Int level_item_1 : held) {  SNK_KEEP(level_item_1); SNK_GC();
+        for (Int level_item_1 : held) {  SNK_GC_WITH(level_item_1);
             std_logging::level = level_item_1;  SNK_POLL(58);
             std_logging::snk_h_set_level = true;
             // L59: named = logging.getLevelName(level)
@@ -174,14 +173,13 @@ void snk_h_top()
             std_logging::snk_h_set_named = true;
             // L60: if isinstance(named, str):
             //          print(named)
-            Any named_1 = std_logging::named;  SNK_KEEP(named_1);
+            Any named_1 = std_logging::named;
             if (py::any_is_str(named_1)) {
                 // L61: print(named)
                 Any named_2 = std_logging::named;
                 str tmp_1 = py::unbox_str(named_2, nullptr);  SNK_CHECK(61);
                 py::print(tmp_1);  SNK_CHECK(61);
             }
-                    SNK_DROP(named_1);
         }
     }
     SNK_TRY {

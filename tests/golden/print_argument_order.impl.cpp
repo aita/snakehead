@@ -52,43 +52,41 @@ SNK_SMALL std::int64_t g()
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
-            (py::stack<P>) p_obj_3, (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5, (P*) q,
-            (str) _str_1, (P*) print_arg0, (P*) print_arg0_2, (P*) print_arg0_3, (P*) print_arg0_4);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    py::stack<P> p_obj_3;  SNK_KEEP(p_obj_3);
-    py::stack<P> p_obj_4;  SNK_KEEP(p_obj_4);
-    py::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
-    P* q = py::init(p_obj.make(), 7);  SNK_KEEP(q); SNK_GC();
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<P> p_obj_2;
+    py::stack<P> p_obj_3;
+    py::stack<P> p_obj_4;
+    py::stack<P> p_obj_5;
+            SNK_ROOTS(p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2, (py::stack<P>) p_obj_3,
+                    (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5);
+    P* q = py::init(p_obj.make(), 7);  SNK_GC();
     py::print();  SNK_GC();
-    py::print("one");  SNK_GC();
+    py::print("one");  SNK_GC(); SNK_KEEP(p_obj_1);
     // L24: print(P(1))
-    str _str_1 = py::init(p_obj_1.make(), 1)->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(24);
-    py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(24);
+    str _str_1 = py::init(p_obj_1.make(), 1)->str_();  SNK_CHECK(24); SNK_GC_WITH(_str_1);
+    py::print(_str_1);  SNK_CHECK_GC(24); SNK_KEEP(p_obj_2);
     // L25: print(P(1), g())
-    P* print_arg0 = py::init(p_obj_2.make(), 1);  SNK_KEEP(print_arg0); SNK_GC();
+    P* print_arg0 = py::init(p_obj_2.make(), 1);  SNK_GC();
     std::int64_t g_1 = print_argument_order::g();  SNK_CHECK(25);
     std::int64_t print_arg1 = g_1;
-    py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(25);
+    py::print(py::text_of(print_arg0), print_arg1);  SNK_CHECK_GC(25); SNK_KEEP(p_obj_3);
     // L26: print(P(2), q.n)
-    P* print_arg0_2 = py::init(p_obj_3.make(), 2);  SNK_KEEP(print_arg0_2); SNK_GC();
-    std::int64_t print_arg1_2 = q->n;  SNK_DROP(q);
-    py::print(py::text_of(print_arg0_2), print_arg1_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(26);
+    P* print_arg0_2 = py::init(p_obj_3.make(), 2);  SNK_GC();
+    std::int64_t print_arg1_2 = q->n;
+    py::print(py::text_of(print_arg0_2), print_arg1_2);  SNK_CHECK_GC(26); SNK_KEEP(p_obj_4);
     // L27: print(P(3), g(), sep="-")
-    P* print_arg0_3 = py::init(p_obj_4.make(), 3);  SNK_KEEP(print_arg0_3); SNK_GC();
+    P* print_arg0_3 = py::init(p_obj_4.make(), 3);  SNK_GC();
     std::int64_t g_2 = print_argument_order::g();  SNK_CHECK(27);
     std::int64_t print_arg1_3 = g_2;
     py::print_with("-", "\n", py::text_of(print_arg0_3), print_arg1_3);
-            SNK_DROP(print_arg0_3); SNK_CHECK_GC(27);
+            SNK_CHECK_GC(27); SNK_KEEP(p_obj_5);
     // L28: print(P(4), g(), end="!")
-    P* print_arg0_4 = py::init(p_obj_5.make(), 4);  SNK_KEEP(print_arg0_4); SNK_GC();
+    P* print_arg0_4 = py::init(p_obj_5.make(), 4);  SNK_GC();
     std::int64_t g_3 = print_argument_order::g();  SNK_CHECK(28);
     std::int64_t print_arg1_4 = g_3;
-    py::print_with(" ", "!", py::text_of(print_arg0_4), print_arg1_4);
-            SNK_DROP(print_arg0_4); SNK_CHECK_GC(28);
+    py::print_with(" ", "!", py::text_of(print_arg0_4), print_arg1_4);  SNK_CHECK_GC(28);
     py::print();  SNK_GC();
 }
 

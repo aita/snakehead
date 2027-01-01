@@ -62,15 +62,13 @@ void Child::hook()
     SNK_DEF("hook", 27, void);
 
     py::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) = 30;
-    list<str> names = list<str>::to_fill();
-            SNK_ROOTS(names, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> names = list<str>::to_fill();  SNK_ROOTS(names, (dict<str, Any>) tmp_1);
     // L30: for k, v in vars(self).items():
     //          names.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(30);
             names.append(k);
         }
@@ -159,55 +157,53 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
     list<str> out_ = list<str>::to_fill();
     str k;
     Any v;
-            SNK_ROOTS(o, out_, k, v, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (std::pair<str, Any>) item88_12, (dict<str, Any>) tmp_2,
-                    (py::shadow::ErasedWide) held_2, (std::pair<str, Any>) item91_12,
-                    (dict<str, Any>) tmp_3, (py::shadow::ErasedWide) held_3,
-                    (std::pair<str, Any>) item94_12);
-    if (o.index() == 0) {
+    if (o.index() == 0) {  SNK_ROOTS(o, out_, (dict<str, Any>) tmp_1);
         // L88: for k, v in vars(o).items():
         //          out.append(k)
         dict<str, Any> tmp_1 = py::reflect::vars(*std::get_if<0>(&o));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
+                SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(88);
         {
-            auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-            for (std::pair<str, Any> item88_12 : held) {  SNK_KEEP(item88_12); SNK_GC_POLL(88);
+            auto held = tmp_1.items();  SNK_GC_WITH(held);
+            for (std::pair<str, Any> item88_12 : held) {
+                        SNK_GC_WITH(held, item88_12); SNK_POLL(88);
                 // L88: for k, v in vars(o).items():
                 std::pair<str, Any> values_1 = item88_12;
-                k = values_1.first;  SNK_KEEP(k);
-                v = values_1.second;  SNK_KEEP(v);
+                k = values_1.first;
+                v = values_1.second;
                 out_.append(k);
             }
         }
                 SNK_CHECK(88);
-    } else if (o.index() == 1) {
+    } else if (o.index() == 1) {  SNK_ROOTS(o, out_, (dict<str, Any>) tmp_2);
         // L91: for k, v in vars(o).items():
         //          out.append(k)
         dict<str, Any> tmp_2 = py::reflect::vars(*std::get_if<1>(&o));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(91);
+                SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(91);
         {
-            auto&& held_2 = tmp_2.items();  SNK_KEEP(held_2); SNK_GC();
-            for (std::pair<str, Any> item91_12 : held_2) {  SNK_KEEP(item91_12); SNK_GC_POLL(91);
+            auto held_2 = tmp_2.items();  SNK_GC_WITH(held_2);
+            for (std::pair<str, Any> item91_12 : held_2) {
+                        SNK_GC_WITH(held_2, item91_12); SNK_POLL(91);
                 // L91: for k, v in vars(o).items():
                 std::pair<str, Any> values_2 = item91_12;
-                k = values_2.first;  SNK_KEEP(k);
-                v = values_2.second;  SNK_KEEP(v);
+                k = values_2.first;
+                v = values_2.second;
                 out_.append(k);
             }
         }
                 SNK_CHECK(91);
-    } else {
+    } else {  SNK_ROOTS(o, out_, (dict<str, Any>) tmp_3);
         // L94: for k, v in vars(o).items():
         //          out.append(k)
         dict<str, Any> tmp_3 = py::reflect::vars(*std::get_if<2>(&o));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(94);
+                SNK_KEEP(tmp_3); SNK_DROP(o); SNK_CHECK_GC(94);
         {
-            auto&& held_3 = tmp_3.items();  SNK_KEEP(held_3); SNK_GC();
-            for (std::pair<str, Any> item94_12 : held_3) {  SNK_KEEP(item94_12); SNK_GC_POLL(94);
+            auto held_3 = tmp_3.items();  SNK_GC_WITH(held_3);
+            for (std::pair<str, Any> item94_12 : held_3) {
+                        SNK_GC_WITH(held_3, item94_12); SNK_POLL(94);
                 // L94: for k, v in vars(o).items():
                 std::pair<str, Any> values_3 = item94_12;
-                k = values_3.first;  SNK_KEEP(k);
-                v = values_3.second;  SNK_KEEP(v);
+                k = values_3.first;
+                v = values_3.second;
                 out_.append(k);
             }
         }
@@ -219,11 +215,11 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
 // L99: def show(name: str, o: Base | Point | Root) -> None:
 SNK_SMALL void show(str name, std::variant<Base*, Point*, Root*> o)
 {
-    SNK_DEF("show", 99, void);  SNK_ROOTS(name, (list<str>) names_1);
+    SNK_DEF("show", 99, void);  SNK_ROOTS(name);
 
     // L100: print(name, names(o))
-    list<str> names_1 = vars_assignment_order::names(o);  SNK_KEEP(names_1); SNK_CHECK_GC(100);
-    py::print(name, names_1);  SNK_DROP(name, names_1); SNK_CHECK_GC(100);
+    list<str> names_1 = vars_assignment_order::names(o);  SNK_CHECK(100);
+    py::print(name, names_1);  SNK_DROP(name); SNK_CHECK_GC(100);
 }
 
 // L103: def main() -> None:
@@ -234,7 +230,7 @@ void main()
             (Early*) early_1, (Leaf*) leaf_1, (Leaf*) leaf_2, (Mid*) mid_1);
 
     // L104: show("Child", Child())
-    Child* child_1 = py::init_rooted(py::make<Child>());  SNK_KEEP(child_1); SNK_CHECK_GC(104);
+    Child* child_1 = py::init_rooted(py::make<Child>());  SNK_KEEP(child_1); SNK_CHECK(104);
     vars_assignment_order::show("Child",
             std::variant<Base*, Point*, Root*>{std::in_place_index<0>, child_1});
             SNK_DROP(child_1); SNK_CHECK(104);

@@ -3,9 +3,9 @@ file dynamic_decorated_qualnames.cppm dynamic_decorated_qualnames.py
 29 37 class C:
 42 6 def inner(*args):
 56 15 @told
-72 26 def inner(*args):
-86 33 @names
-96 41 def b(): return 1
+73 26 def inner(*args):
+87 33 @names
+98 41 def b(): return 1
 file dynamic_decorated_qualnames.impl.cpp dynamic_decorated_qualnames.py
 27 6 def inner(*args):
 35 7 print("call", fn.__name__)
@@ -24,33 +24,33 @@ f 65 89 10 area
 93 16 def nested(x): return x
 97 14 def outer():
 102 15 @told
-g 111
-112 15 @told
+g 112
+113 15 @told
 116 17 return nested(3), nested.__name__
-f 98 120 14 outer
-123 19 def plain(fn): return fn
-129 20 @plain
-131 21 def same(x): return x
-134 26 def inner(*args):
-143 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
-f 135 148 26 inner
-151 25 def names(fn):
-155 26 def inner(*args):
-157 28 return inner
-g 162
-163 28 return inner
-f 152 166 25 names
-169 29 @names
-192 30 def size(w, h): return w * h
-f 170 194 29 size
-196 33 @names
-198 34 def nested(x): return x
-202 32 def around():
-206 33 @names
-g 215
-216 33 @names
+f 98 119 14 outer
+122 19 def plain(fn): return fn
+128 20 @plain
+130 21 def same(x): return x
+133 26 def inner(*args):
+142 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
+f 134 147 26 inner
+150 25 def names(fn):
+154 26 def inner(*args):
+156 28 return inner
+g 161
+162 28 return inner
+f 151 165 25 names
+168 29 @names
+191 30 def size(w, h): return w * h
+f 169 193 29 size
+195 33 @names
+197 34 def nested(x): return x
+201 32 def around():
+205 33 @names
+g 216
+217 33 @names
 220 35 return nested(3)
-f 203 223 32 around
+f 202 223 32 around
 225 41 def b(): return 1
 f 226 230 41 b
 233 40 def a():
@@ -72,8 +72,8 @@ g 291
 312 29 @names
 g 318
 319 29 @names
-326 31 print(size(2, 3))
-330 36 print(around())
-333 43 print(a().__qualname__, a().__name__, names(a())())
-f 249 342 1 <module>
-346 0 
+325 31 print(size(2, 3))
+329 36 print(around())
+332 43 print(a().__qualname__, a().__name__, names(a())())
+f 249 341 1 <module>
+345 0 

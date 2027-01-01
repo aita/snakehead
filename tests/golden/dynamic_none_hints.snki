@@ -40,4 +40,4 @@ def give(f: Callable[[int], P | None], i: int) -> P | None: may raise BaseExcept
 def shaped(s: Shape) -> None: may raise BaseException, RecursionError, KeyboardInterrupt, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate; escapes s
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, MemoryError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, MemoryError, UnicodeEncodeError; may allocate
-cpp-interface 08f0c1d936a0e439c6ce19564e0cf0fa
+cpp-interface 637bf06c419934acd7e2d23dcb5c7889

@@ -55,10 +55,10 @@ str label(Int i)
 // L19: def pair(i: int, name: str) -> tuple[str, int]:
 SNK_SMALL std::pair<str, Int> pair(Int i, str name)
 {
-    SNK_DEF("pair", 19, std::pair<str, Int>);  SNK_ROOTS(i, (str) value_1);
+    SNK_DEF("pair", 19, std::pair<str, Int>);  SNK_ROOTS(i);
 
     // L20: return (name + str(i), i * 2)
-    str value_1 = py::format(name, i);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
+    str value_1 = py::format(name, i);  SNK_CHECK(20); SNK_GC_WITH(value_1);
     return {value_1, i * 2};
 }
 
@@ -75,11 +75,10 @@ list<list<str>> grid(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, comp, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(comp, i_range_1, i_big_1, (str) tmp_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(24);
             // L24: [[str(i), str(i * i)] for i in range(n)]
@@ -88,7 +87,7 @@ list<list<str>> grid(Int n)
             comp.append(list<str>{tmp_1, tmp_2});  SNK_DROP(tmp_1);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(comp);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(24);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -102,11 +101,11 @@ list<list<str>> grid(Int n)
 // L27: def even(i: int) -> int:
 Int even(Int i)
 {
-    SNK_DEF("even", 27, Int);  SNK_ROOTS(i, (Odd*) odd_1);
+    SNK_DEF("even", 27, Int);
 
-    if (static_cast<std::int64_t>(i.low_bits() & 1ULL) == 1) {
+    if (static_cast<std::int64_t>(i.low_bits() & 1ULL) == 1) {  SNK_ROOTS(i);
         // L29: raise Odd(i)
-        Odd* odd_1 = py::init_rooted(py::make<Odd>(), i);  SNK_KEEP(odd_1); SNK_CHECK_GC(29);
+        Odd* odd_1 = py::init_rooted(py::make<Odd>(), i);  SNK_CHECK(29); SNK_GC_WITH(odd_1);
         SNK_RAISE(odd_1, 29);
     }
     return i;
@@ -187,7 +186,7 @@ void main()
     py::Future<std::pair<str, Int>>* item_1 = nullptr;
     SNK_REQUIRE(waiting.item(499, item_1), 50);  SNK_KEEP(item_1);
     std::pair<str, Int> tmp_5 = item_1->result();  SNK_KEEP(tmp_5); SNK_CHECK(50);
-    str snk_u = std::get<0>(tmp_5);  SNK_KEEP(snk_u); SNK_GC();
+    str snk_u = std::get<0>(tmp_5);  SNK_KEEP(snk_u);
     py::Future<std::pair<str, Int>>* item_2 = nullptr;
     SNK_REQUIRE(waiting.item(499, item_2), 50);  SNK_KEEP(item_2);
     bool snk_u_1 = item_2->done();

@@ -5,17 +5,17 @@ file class_constants.cppm class_constants.py
 187 66 class Right(Triangle):
 199 71 class Plain(Shape):
 208 76 class Item:
-233 88 class Stack[T]:
-249 92 def __init__(self) -> None:
-253 93 self.items: list[T] = []
-f 250 254 92 __init__
-257 95 def push(self, x: T) -> bool:
-259 96 if len(self.items) >= self.LIMIT:
-260 97 return False
-262 98 self.items.append(x)
-263 99 return True
-278 102 class AppError(Exception):
-293 107 class NotFound(AppError):
+238 88 class Stack[T]:
+254 92 def __init__(self) -> None:
+258 93 self.items: list[T] = []
+f 255 259 92 __init__
+262 95 def push(self, x: T) -> bool:
+264 96 if len(self.items) >= self.LIMIT:
+265 97 return False
+267 98 self.items.append(x)
+268 99 return True
+283 102 class AppError(Exception):
+298 107 class NotFound(AppError):
 file class_constants.impl.cpp class_constants.py
 g 37
 g 43
@@ -68,19 +68,19 @@ f 239 245 112 make
 337 135 print(type(e).__name__, e, e.code, e.text)
 f 249 343 117 main
 346 20 print("before")
-355 26 names = ["shape"]
-357 30 made = noisy("Shape")
-360 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
-362 32 note: ClassVar[str | None] = None
-364 33 pair = (1, "x")
-366 37 all_names = names + [area_unit]
-369 38 squares = [i * i for i in range(big // 5)]
-376 56 print("after")
-377 61 names = ["triangle", "tri"]
-379 67 names = Triangle.names + ["right"]
-382 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
-384 80 names = ["item"]
-386 138 main()
-388 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
-f 347 401 1 <module>
-405 20 print("before")
+354 26 names = ["shape"]
+356 30 made = noisy("Shape")
+359 31 weights: ClassVar[dict[str, float]] = {"a": 1.0}
+361 32 note: ClassVar[str | None] = None
+363 33 pair = (1, "x")
+365 37 all_names = names + [area_unit]
+368 38 squares = [i * i for i in range(big // 5)]
+374 56 print("after")
+375 61 names = ["triangle", "tri"]
+377 67 names = Triangle.names + ["right"]
+380 77 KINDS: ClassVar[tuple[str, ...]] = ("a", "b")
+382 80 names = ["item"]
+384 138 main()
+386 139 print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
+f 347 399 1 <module>
+403 20 print("before")

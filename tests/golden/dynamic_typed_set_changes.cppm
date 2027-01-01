@@ -53,6 +53,7 @@ void updates();
 
 // L48: def some():
 struct some_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Int>* operator()();
 
     void trace_fields(py::Tracer&) const;

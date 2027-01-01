@@ -106,50 +106,50 @@ l 470 471
 f 449 473 50 total
 476 97 def f():
 481 98 with M(3) as m:
-484 99 v = m.n
-485 100 return v + 1
-l 483 486
-488 98 with M(3) as m:
-f 477 490 97 f
-493 59 print(total(4), total(20))
-520 60 for i, w in Pairs(["a", "b"]):
-532 61 print(i, w)
-538 62 print([k * 2 for k in Even(9)], sum(R(4)), list(R(3)), max(Bag(5)))
-l 544 548
-l 549 550
-l 557 561
-l 562 563
-l 570 574
-l 575 576
-l 585 594
-l 595 596
-601 63 r = R(5)
-603 64 print(next(r), next(r), next(r, 9))
-614 65 for x in r:
-621 66 print(x)
-l 618 624
-l 625 626
-627 68 print("end")
-630 69 for b in Bag(2):
-638 70 print(b)
-l 635 641
-l 642 643
-645 71 print(next(r, 9))
-650 103 print(f())
-652 104 with Swallow() as k:
-657 105 print(k + 1)
-659 106 raise ValueError("x")
-l 654 660
-662 104 with Swallow() as k:
-663 107 with Sub(4) as s, Swallow() as z:
-673 108 print(s.n + z)
-l 670 675
-677 107 with Sub(4) as s, Swallow() as z:
-l 665 678
-683 135 above = Above(1, 2)
-686 136 print(above.grow(3), above.name(), Base(5).grow(1), above.n)
-692 137 xs = [Base(1), Above(2, 3)]
-695 138 for each in xs:
-701 139 print(each.name(), each.grow(1))
-f 494 708 1 <module>
-712 59 print(total(4), total(20))
+486 99 v = m.n
+487 100 return v + 1
+l 484 488
+490 98 with M(3) as m:
+f 477 492 97 f
+495 59 print(total(4), total(20))
+521 60 for i, w in Pairs(["a", "b"]):
+533 61 print(i, w)
+539 62 print([k * 2 for k in Even(9)], sum(R(4)), list(R(3)), max(Bag(5)))
+l 545 549
+l 550 551
+l 558 562
+l 563 564
+l 571 575
+l 576 577
+l 586 595
+l 596 597
+602 63 r = R(5)
+604 64 print(next(r), next(r), next(r, 9))
+615 65 for x in r:
+622 66 print(x)
+l 619 625
+l 626 627
+628 68 print("end")
+631 69 for b in Bag(2):
+639 70 print(b)
+l 636 642
+l 643 644
+646 71 print(next(r, 9))
+651 103 print(f())
+653 104 with Swallow() as k:
+658 105 print(k + 1)
+660 106 raise ValueError("x")
+l 655 661
+663 104 with Swallow() as k:
+664 107 with Sub(4) as s, Swallow() as z:
+674 108 print(s.n + z)
+l 671 676
+678 107 with Sub(4) as s, Swallow() as z:
+l 666 679
+684 135 above = Above(1, 2)
+687 136 print(above.grow(3), above.name(), Base(5).grow(1), above.n)
+693 137 xs = [Base(1), Above(2, 3)]
+696 138 for each in xs:
+702 139 print(each.name(), each.grow(1))
+f 496 709 1 <module>
+713 59 print(total(4), total(20))

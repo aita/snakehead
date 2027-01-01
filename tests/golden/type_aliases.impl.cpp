@@ -72,11 +72,11 @@ SNK_SMALL str describe(Ship* s)
 // L52: def show(x: Score) -> str:
 SNK_SMALL str show(std::variant<Int, str> x)
 {
-    SNK_DEF("show", 52, str);  SNK_ROOTS(x, (str) value_1);
+    SNK_DEF("show", 52, str);
 
-    if (x.index() == 0) {
+    if (x.index() == 0) {  SNK_ROOTS(x);
         // L54: return "int " + str(x)
-        str value_1 = py::format("int ", *std::get_if<0>(&x));  SNK_KEEP(value_1); SNK_CHECK_GC(54);
+        str value_1 = py::format("int ", *std::get_if<0>(&x));  SNK_CHECK(54); SNK_GC_WITH(value_1);
         return value_1;
     }
     return "str " + *std::get_if<1>(&x);
@@ -98,8 +98,7 @@ void main()
             type_aliases::add(std::pair<double, double>{1.0, 2.0},
             std::pair<double, double>{0.5, 0.25});  SNK_CHECK(63);
             SNK_ROOTS((dict<std::pair<Int, Int>, Int>) g, (Int) item_1, (str) show_1,
-                    (list<Box<Int>*>) bs, (Int) sum_of_comp, (Ship*) item_2, (Optional<Int>) o,
-                    (Optional<Int>) u, (Ship*) w);
+                    (Ship*) item_2, (Optional<Int>) o, (Optional<Int>) u, (Ship*) w);
     py::print(add_1);  SNK_GC();
     // L64: print(length([(1.0, -1.0), (2.0, 0.5)]))
     double length_1 = type_aliases::length(
@@ -124,13 +123,11 @@ void main()
             SNK_CHECK(69);
     py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(69);
     list<Box<Int>*> bs{py::init(py::make<Box<Int>>(), 1), py::init(py::make<Box<Int>>(), 2)};
-            SNK_KEEP(bs);
     // L71: print(sum(b.item for b in bs))
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    Int sum_of_comp = 0;
     for (Box<Int>* b : bs) {  SNK_POLL(71);
-        sum_of_comp += b->item;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+        sum_of_comp += b->item;  SNK_GC_BIG_WITH(sum_of_comp, bs, sum_of_comp);
     }
-            SNK_DROP(bs);
     py::print(sum_of_comp);  SNK_CHECK_GC(71);
     dict<str, Ship*> names = dict<str, Ship*>{{"s", py::init(py::make<Ship>(), "s")}};
     // L73: print(names["s"].name, mode_name("run"))

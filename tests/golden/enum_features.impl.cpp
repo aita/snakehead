@@ -36,8 +36,8 @@ str describe(Perm p)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "";  SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (Perm) m, (Optional<str>) n);
-    {
+    str out_ = "";
+    {  SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (Perm) m, (Optional<str>) n);
         auto&& held = enum_members_(Perm{});  SNK_KEEP(held); SNK_GC();
         for (Perm m : held) {  SNK_KEEP(m); SNK_GC_POLL(63);
             Optional<str> n = enum_name_or_none_(m);  SNK_KEEP(n);
@@ -56,16 +56,16 @@ void main()
     SNK_DEF("main", 70, void);
 
     Perm rw = Perm::R | Perm::W;
-            SNK_ROOTS(rw, (Perm) rx, (Perm) none, (list<Perm>) comp, (py::shadow::ErasedWide) held,
-                    (Perm) p, (list<Perm>) perms, (Perm) snk_u, (Perm) snk_u_1, (Perm) snk_u_2,
-                    (list<Optional<str>>) comp_2, (py::shadow::ErasedWide) held_2, (Perm) m_2,
-                    (list<Optional<str>>) names, (str) describe_1, (dict<Perm, str>) flags,
-                    (str) item_1, (Mode) m, (str) snk_u_3, (Optional<str>) snk_u_4, (Int) snk_u_5,
-                    (Mode) snk_u_6, (Mode) tmp_1, (str) snk_u_7, (Mode) snk_u_8, (str) snk_u_9,
-                    (list<Color>) comp_3, (py::shadow::ErasedWide) held_3, (Color) c,
-                    (list<Color>) colors, (Color) crimson, (str) snk_u_11, (Color) Color_parse_1,
-                    (Color) Color_first_1, (str) Color_mix_1, (Suit) print_arg0, (str) print_arg1,
-                    (list<Suit>) print_arg2, (str) print_arg3, (str) print_arg4, (str) print_text0);
+            SNK_ROOTS(rw, (Perm) rx, (Perm) none, (list<Perm>) comp, (list<Perm>) perms,
+                    (Perm) snk_u, (Perm) snk_u_1, (Perm) snk_u_2, (list<Optional<str>>) comp_2,
+                    (py::shadow::ErasedWide) held_2, (Perm) m_2, (list<Optional<str>>) names,
+                    (str) describe_1, (dict<Perm, str>) flags, (str) item_1, (Mode) m,
+                    (str) snk_u_3, (Optional<str>) snk_u_4, (Int) snk_u_5, (Mode) snk_u_6,
+                    (Mode) tmp_1, (str) snk_u_7, (Mode) snk_u_8, (str) snk_u_9,
+                    (list<Color>) comp_3, (list<Color>) colors, (Color) crimson, (str) snk_u_11,
+                    (Color) Color_parse_1, (Color) Color_first_1, (str) Color_mix_1,
+                    (Suit) print_arg0, (str) print_arg1, (list<Suit>) print_arg2, (str) print_arg3,
+                    (str) print_arg4, (str) print_text0);
     py::print(rw, str(repr_text(rw)), enum_features::union_text_(enum_name_or_none_(rw)),
             enum_value_(rw), rw == Perm::RW);  SNK_CHECK_GC(72);
     Perm rx = Perm::X | Perm::R;  SNK_KEEP(rx);
@@ -80,8 +80,8 @@ void main()
             SNK_DROP(none); SNK_GC();
     list<Perm> comp = list<Perm>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = enum_members_(Perm{});  SNK_KEEP(held); SNK_GC();
-        for (Perm p : held) {  SNK_KEEP(p); SNK_GC_POLL(79);
+        auto held = enum_members_(Perm{});  SNK_GC_WITH(held);
+        for (Perm p : held) {  SNK_GC_WITH(held, p); SNK_POLL(79);
             comp.append(p);
         }
     }
@@ -147,8 +147,8 @@ void main()
             enum_value_(Mode::B).value() * 2);  SNK_DROP(m, rw); SNK_CHECK_GC(87);
     list<Color> comp_3 = list<Color>::to_fill();  SNK_KEEP(comp_3);
     {
-        auto&& held_3 = enum_members_(Color{});  SNK_KEEP(held_3); SNK_GC();
-        for (Color c : held_3) {  SNK_KEEP(c); SNK_GC_POLL(88);
+        auto held_3 = enum_members_(Color{});  SNK_GC_WITH(held_3);
+        for (Color c : held_3) {  SNK_GC_WITH(held_3, c); SNK_POLL(88);
             comp_3.append(c);
         }
     }

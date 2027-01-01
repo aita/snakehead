@@ -37,15 +37,14 @@ let own_attr (c : cls) name = Hashtbl.mem attrs (c.cmod, c.cname, name) || List.
 let has (c : cls) name =
   (own_field c name <> None || own_method c name <> None || own_attr c name) && not (!Syntax.Own_member.is_ours c.cmod c.cname name)
 
-let any_class (_ : cls) = true
-
-(* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
+(* [may_be]: which classes it may be of, where that is known.
+   The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
    them or below it. Those this module's C++ may name; None: more have it than are asked for *)
-let families ?(most = most) ?(may_be = any_class) name =
+let families ?(most = most) ?may_be name =
   let all = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c -> Some (m, c) | _ -> None) m.items) !program in
   let first = List.filter (fun (_, c) -> has c name && not (List.exists (fun b -> has b name) (above c))) all in
-  let first = List.filter (fun (_, c) -> may_be c) first in
-  if List.length first > (if may_be == any_class then most else most + 1) then None
+  let first = match may_be with None -> first | Some may_be -> List.filter (fun (_, c) -> may_be c) first in
+  if List.length first > (if Option.is_none may_be then most else most + 1) then None
   else
     match List.find_opt (fun (m : module_) -> m.mod_name = !here) !program with
     | None -> None
@@ -121,9 +120,9 @@ let as_class ~(of_ : ty) (c : cls) (o : C.expr) = match o with
 let choose ?most ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
   (* (of an object whose class is known, those that it may be of) *)
   let may_be = match of_ with
-    | TClass k | TOptional (TClass k) -> (fun (c : cls) -> k == c || List.memq k (above c) || List.memq c (above k))
-    | _ -> any_class in
-  match if asks o then families ?most ~may_be name else None with
+    | TClass k | TOptional (TClass k) -> Some (fun (c : cls) -> k == c || List.memq k (above c) || List.memq c (above k))
+    | _ -> None in
+  match if asks o then families ?most ?may_be name else None with
   | None -> general
   | Some cs ->
     let alone, more = List.partition (fun (c : cls) -> c.subclasses = []) cs in

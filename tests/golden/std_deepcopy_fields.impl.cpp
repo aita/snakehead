@@ -59,20 +59,20 @@ void Tree::init_(str name, Tree* up)
     this->kids = py::stored<list<Tree*>>(this, list<Tree*>::to_fill());
     this->c = Color::RED;
     this->t = py::stored<std::tuple<Int, str, double>>(this,
-            std::tuple<Int, str, double>{1, "a", 2.5});  SNK_ROOTS(this, name, up);
+            std::tuple<Int, str, double>{1, "a", 2.5});
     this->tp = py::stored<std::pair<P*, Int>>(this,
-            std::pair<P*, Int>{py::init_rooted(py::make<P>(), 3), 4});  SNK_GC();
+            std::pair<P*, Int>{py::init_fresh(py::make<P>(), 3), 4});
     this->tt = py::stored<tuple_of<Int>>(this, tuple_of<Int>{1, 2, 3});
     this->o = py::stored<Optional<Int>>(this, Optional<Int>{py::nothing});
     this->u = py::stored<std::variant<Int, str>>(this,
             std::variant<Int, str>{std::in_place_index<1>, "u"});
-    this->b = py::stored<bytes>(this, py::bytes_literal<"ab">());  SNK_GC();
-    this->f = py::stored<fn<Int()>>(this, std_deepcopy_fields::hello);  SNK_DROP(name, up);
+    this->b = py::stored<bytes>(this, py::bytes_literal<"ab">());
+    this->f = py::stored<fn<Int()>>(this, std_deepcopy_fields::hello);
     this->any = py::stored<Any>(this,
-            py::box(dict<str, Any>{{"k", py::box(list<Any>{py::box(Int(1))})}}));  SNK_GC();
+            py::box(dict<str, Any>{{"k", py::box(list<Any>{py::box(Int(1))})}}));
+            SNK_GC_WITH(this);
     this->ps = py::stored<list<P*>>(this,
-            list<P*>{py::init_rooted(py::make<P>(), 1), py::init_rooted(py::make<P>(), 2)});
-            SNK_GC();
+            list<P*>{py::init_fresh(py::make<P>(), 1), py::init_fresh(py::make<P>(), 2)});
     this->pairs = py::stored<list<std::pair<Int, str>>>(this,
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "x"}, std::pair<Int, str>{2, "y"}});
     this->big = py::stored<Int>(this,
@@ -81,7 +81,8 @@ void Tree::init_(str name, Tree* up)
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()));
     this->fl = py::stored<list<double>>(this, list<double>{1.5});
     this->bs = py::stored<list<bool>>(this, list<bool>{true});
-    this->d = py::stored<dict<str, Any>>(this, dict<str, Any>{{"p", py::box(Int(1))}});  SNK_GC();
+    this->d = py::stored<dict<str, Any>>(this, dict<str, Any>{{"p", py::box(Int(1))}});
+            SNK_GC_WITH(this);
 }
 
 // L15: def hello() -> int:
@@ -94,27 +95,25 @@ SNK_SMALL Int hello()
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((Tree*) r, (Tree*) k, (Any) deepcopy_1, (Tree*) s, (str) snk_u, (str) snk_u_1,
+    SNK_ROOTS((Tree*) r, (Tree*) k, (Tree*) s, (str) snk_u, (str) snk_u_1,
             (std::tuple<Int, str, double>) snk_u_4, (std::pair<P*, Int>) snk_u_5,
             (tuple_of<Int>) snk_u_6, (Optional<Int>) snk_u_7, (std::variant<Int, str>) snk_u_8,
-            (bytes) snk_u_9, (Int) result_1, (Any) copy_1, (Tree*) s2, (str) snk_u_10,
-            (Tree*) item_3);
+            (bytes) snk_u_9, (Int) result_1, (Tree*) s2, (str) snk_u_10, (Tree*) item_3);
 
-    Tree* r = py::init_rooted(py::make<Tree>(), "r", nullptr);  SNK_KEEP(r); SNK_CHECK_GC(47);
-    Tree* k = py::init_rooted(py::make<Tree>(), "k", r);  SNK_KEEP(k); SNK_CHECK_GC(48);
+    Tree* r = py::init_rooted(py::make<Tree>(), "r", nullptr);  SNK_KEEP(r); SNK_CHECK(47);
+    Tree* k = py::init_rooted(py::make<Tree>(), "k", r);  SNK_KEEP(k); SNK_CHECK(48);
     r->kids.append(k);
     k->o = py::stored<Optional<Int>>(k, Optional<Int>{py::some, 4});
     // L51: s = copy.deepcopy(r)
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(r), Any());
-            SNK_KEEP(deepcopy_1); SNK_CHECK_GC(51);
-    Tree* s = py::dyn::to_object<Tree>(deepcopy_1, false);
-            SNK_KEEP(s); SNK_DROP(deepcopy_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(deepcopy_1);
+    Tree* s = py::dyn::to_object<Tree>(deepcopy_1, false);  SNK_KEEP(s); SNK_CHECK_GC(51);
     k->name = py::stored<str>(k, "changed");
     // L53: r.ps[0].x = 9
     P* item_1 = nullptr;
     SNK_REQUIRE(r->ps.item(0, item_1), 53);
     item_1->x = 9;
-    std::get<0>(r->tp)->x = 8;  SNK_GC();
+    std::get<0>(r->tp)->x = 8;
     // L55: print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o,
     //         s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
     str snk_u = s->name;  SNK_KEEP(snk_u);
@@ -136,9 +135,8 @@ void main()
             SNK_DROP(s, snk_u, snk_u_1, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8);
             SNK_DROP(snk_u_9); SNK_CHECK_GC(55);
     // L56: s2 = copy.copy(r)
-    Any copy_1 = ::snk::copy::copy(py::box(r));  SNK_KEEP(copy_1); SNK_CHECK_GC(56);
-    Tree* s2 = py::dyn::to_object<Tree>(copy_1, false);
-            SNK_KEEP(s2); SNK_DROP(copy_1); SNK_CHECK_GC(56);
+    Any copy_1 = ::snk::copy::copy(py::box(r));  SNK_CHECK(56); SNK_GC_WITH(copy_1);
+    Tree* s2 = py::dyn::to_object<Tree>(copy_1, false);  SNK_KEEP(s2); SNK_CHECK_GC(56);
     // L57: print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
     str snk_u_10 = s2->name;  SNK_KEEP(snk_u_10);
     bool snk_u_11 = py::py_eq(s2->ps, r->ps);  SNK_DROP(r); SNK_GC();
@@ -153,7 +151,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
 
     std_deepcopy_fields::main();  SNK_CHECK(60);
 }

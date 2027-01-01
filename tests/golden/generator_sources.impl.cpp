@@ -212,23 +212,23 @@ void snk_h_top()
                     (generator_sources::c*) c_10, (Int) tmp_1, (Int) max_of_comp_2, (Int) elt_15,
                     (generator_sources::c*) c_11, (dict<str, Int>) comp_14,
                     (std::pair<str, Int>) item20_62, (Iterator<std::pair<str, Int>>*) generator_5,
-                    (py::shadow::ErasedWide) held, (list<Int>) comp_15, (Int) elt_16,
-                    (generator_sources::c*) c_12, (dict<Int, Int>) comp_16, (Int) count23_15,
-                    (Int) counted23_15, (generator_sources::c*) c_13),
-                    ((py::shadow::ErasedWide) held_2, (Int) tmp_2, (list<Int>) comp_17,
-                    (Int) elt_17, (generator_sources::c*) c_14, (str) min_of_comp_2, (str) elt_18,
-                    (generator_sources::s*) s_3, (list<std::pair<Int, str>>) comp_18,
-                    (std::pair<Int, str>) x_3, (Iterator<std::pair<Int, str>>*) generator_6,
-                    (list<Int>) comp_19, (Int) elt_19, (Iterator<Int>*) generator_7,
-                    (list<std::pair<Int, Int>>) comp_20, (Int) count28_45, (Int) counted28_45,
-                    (generator_sources::c*) c_15, (list<Int>) comp_21, (Int) elt_21,
-                    (Iterator<Int>*) generator_8, (Int) count30_12, (Int) counted30_12,
+                    (list<Int>) comp_15, (Int) elt_16, (generator_sources::c*) c_12,
+                    (dict<Int, Int>) comp_16, (Int) count23_15, (Int) counted23_15,
+                    (generator_sources::c*) c_13, (Int) tmp_2),
+                    ((list<Int>) comp_17, (Int) elt_17, (generator_sources::c*) c_14,
+                    (str) min_of_comp_2, (str) elt_18, (generator_sources::s*) s_3,
+                    (list<std::pair<Int, str>>) comp_18, (std::pair<Int, str>) x_3,
+                    (Iterator<std::pair<Int, str>>*) generator_6, (list<Int>) comp_19, (Int) elt_19,
+                    (Iterator<Int>*) generator_7, (list<std::pair<Int, Int>>) comp_20,
+                    (Int) count28_45, (Int) counted28_45, (generator_sources::c*) c_15,
+                    (list<Int>) comp_21, (Int) elt_21, (Iterator<Int>*) generator_8,
+                    (Int) count30_12, (Int) counted30_12,
                     (Generator<Int, py::NoneType, py::NoneType>*) generator_9, (list<str>) comp_22,
                     (str) elt_22, (fn<str(Int, str)>) snk_u_16, (Iterator<Int>*) snk_u_17,
-                    (Generator<str, py::NoneType, py::NoneType>*) snk_u_18, (Iterator<str>*) tmp_3,
+                    (Generator<str, py::NoneType, py::NoneType>*) snk_u_18,
                     (Iterator<str>*) generator_10, (list<Int>) comp_23, (Int) elt_23,
                     (fn<Int(Int, Int)>) snk_u_19, (Iterator<Int>*) snk_u_20,
-                    (Iterator<Int>*) snk_u_21, (Iterator<Int>*) generator_11, (Int) tmp_4,
+                    (Iterator<Int>*) snk_u_21, (Iterator<Int>*) generator_11,
                     (list<std::tuple<Int, Int, Int>>) comp_24, (std::tuple<Int, Int, Int>) elt_24,
                     (Iterator<Int>*) snk_u_22, (Iterator<Int>*) snk_u_23,
                     (Generator<Int, py::NoneType, py::NoneType>*) snk_u_24,
@@ -245,7 +245,7 @@ void snk_h_top()
             max_of_comp = elt;  SNK_KEEP(max_of_comp);
         }
     }
-            SNK_KEEP(elt); SNK_DROP(c_1); SNK_CHECK_GC(15);
+            SNK_KEEP(elt); SNK_DROP(c_1); SNK_CHECK(15);
 
     if (!seen_of_comp) {
         max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(15);
@@ -296,7 +296,6 @@ void snk_h_top()
         while (generator_1->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(16);
             comp.append(elt_4);
         }
-                SNK_KEEP(elt_4);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt_4); SNK_CHECK(16);
@@ -312,7 +311,6 @@ void snk_h_top()
         while (generator_2->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(16);
             comp_2.append(elt_5);
         }
-                SNK_KEEP(elt_5);
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_5); SNK_CHECK(16);
@@ -457,11 +455,10 @@ void snk_h_top()
             SNK_KEEP(generator_5); SNK_GC();
     SNK_TRY {
         while (generator_5->next(item20_62)) {  SNK_KEEP(item20_62); SNK_GC_POLL(20);
-            auto held = item20_62;  SNK_KEEP(held);
+            auto held = item20_62;
             auto& [key_of, value_of] = held;
             comp_14.set(key_of, value_of);
         }
-                SNK_KEEP(item20_62);
     } SNK_FINALLY {
         py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_5, item20_62); SNK_CHECK(20);
@@ -482,8 +479,8 @@ void snk_h_top()
     Int counted23_15;  SNK_KEEP(counted23_15);
     generator_sources::c* c_13 = py::make<generator_sources::c>(2);  SNK_KEEP(c_13);
     while (c_13->snk_h_next(counted23_15)) {  SNK_KEEP(counted23_15); SNK_GC_POLL(23);
-        auto held_2 = std::pair<Int, Int>{count23_15, counted23_15};  SNK_KEEP(held_2);
-        auto& [key_of_2, value_of_2] = held_2;
+        Int key_of_2 = count23_15;
+        Int value_of_2 = counted23_15;
         count23_15 += 1;  SNK_KEEP(count23_15);
         comp_16.set(key_of_2, value_of_2);
     }
@@ -603,13 +600,12 @@ void snk_h_top()
     Generator<str, py::NoneType, py::NoneType>* snk_u_18 = py::make<generator_sources::s>(5);
             SNK_KEEP(snk_u_18);
     Iterator<str>* tmp_3 = py::map_iter(snk_u_16, py::borrow(snk_u_17), snk_u_18);
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_16, snk_u_17, snk_u_18); SNK_CHECK_GC(33);
-    Iterator<str>* generator_10 = tmp_3;  SNK_KEEP(generator_10); SNK_DROP(tmp_3);
+            SNK_DROP(snk_u_16, snk_u_17, snk_u_18); SNK_CHECK(33); SNK_GC_WITH(tmp_3);
+    Iterator<str>* generator_10 = tmp_3;  SNK_KEEP(generator_10);
     SNK_TRY {
         while (generator_10->next(elt_22)) {  SNK_KEEP(elt_22); SNK_GC_POLL(33);
             comp_22.append(elt_22);
         }
-                SNK_KEEP(elt_22);
     } SNK_FINALLY {
         py::close_generator(generator_10);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_10, elt_22); SNK_CHECK(33);
@@ -629,7 +625,7 @@ void snk_h_top()
         comp_23.append(elt_23);
     }
             SNK_KEEP(elt_23); SNK_DROP(generator_11); SNK_CHECK(41);
-    Int tmp_4 = py::next_or(generator_sources::held, -1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
+    Int tmp_4 = py::next_or(generator_sources::held, -1);  SNK_CHECK(41); SNK_GC_WITH(tmp_4);
     py::print(comp_23, tmp_4);  SNK_DROP(comp_23); SNK_CHECK_GC(41);
     generator_sources::held = py::stored_global<Iterator<Int>*>(py::make<generator_sources::c>(3));
     // L43: print(list(zip(held, one(), c(2))), list(held))
@@ -648,7 +644,6 @@ void snk_h_top()
         while (generator_12->next(elt_24)) {  SNK_KEEP(elt_24); SNK_GC_POLL(43);
             comp_24.append(elt_24);
         }
-                SNK_KEEP(elt_24);
     } SNK_FINALLY {
         py::close_generator(generator_12);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_12, elt_24); SNK_CHECK(43);

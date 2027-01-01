@@ -179,7 +179,10 @@ SNK_SMALL ::snk::snakehead_complex::complex* tan(::snk::snakehead_complex::compl
 
 // L391: def phase(z: complex, /) -> float:
 // Return argument, also known as the phase angle, of a complex.
-SNK_SMALL double phase(::snk::snakehead_complex::complex* z);
+inline SNK_SMALL double phase(::snk::snakehead_complex::complex* z)
+{
+    return py::math::atan2(z->imag, z->real);
+}
 
 // L396: def polar(z: complex, /) -> tuple[float, float]:
 // Convert a complex from rectangular coordinates to polar coordinates.
@@ -193,11 +196,17 @@ std::pair<double, double> polar(::snk::snakehead_complex::complex* z);
 
 // L425: def isnan(z: complex, /) -> bool:
 // Checks if the real or imaginary part of z not a number (NaN).
-SNK_SMALL bool isnan(::snk::snakehead_complex::complex* z);
+inline SNK_SMALL bool isnan(::snk::snakehead_complex::complex* z)
+{
+    return z->real != z->real || z->imag != z->imag;
+}
 
 // L430: def isinf(z: complex, /) -> bool:
 // Checks if the real or imaginary part of z is infinite.
-SNK_SMALL bool isinf(::snk::snakehead_complex::complex* z);
+inline SNK_SMALL bool isinf(::snk::snakehead_complex::complex* z)
+{
+    return py::math::isinf(z->real) || py::math::isinf(z->imag);
+}
 
 // L435: def isclose(a: complex, b: complex, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) ->
 //         bool:

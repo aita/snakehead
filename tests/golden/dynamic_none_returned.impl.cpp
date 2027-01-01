@@ -38,17 +38,15 @@ str P::repr_()
     SNK_DEF("__repr__", 8, str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+
     // L8: class P:
     //         def __init__(self, n: int) -> None:
     //             self.n = n
-
-    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
-            SNK_KEEP(module_of_1); SNK_CHECK_GC(8);
-    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
-            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(8);
+            SNK_CHECK(8); SNK_GC_WITH(module_of_1);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(8);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
@@ -58,7 +56,7 @@ str P::repr_()
     Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(8);
     Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(8);
+            SNK_DROP(tmp_5); SNK_CHECK(8); SNK_GC_WITH(tmp_6);
     str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(8);
     return tmp_7;
 }
@@ -91,11 +89,12 @@ SNK_SMALL Optional<Int> local(bool c)
     SNK_DEF("local", 27, Optional<Int>);
 
     Optional<Int> k = Optional<Int>{py::nothing};
-    P* q = nullptr;  SNK_ROOTS(k, q);
+    P* q = nullptr;
     if (c) {
-        k = Optional<Int>{py::some, 4};  SNK_KEEP(k);
-        q = py::init(py::make<P>(), *k);  SNK_KEEP(q); SNK_GC();
+        k = Optional<Int>{py::some, 4};
+        q = py::init(py::make<P>(), *k);
     }
+            SNK_ROOTS(k, q);
     py::print(dynamic_none_returned::union_text_(k), q == none);  SNK_DROP(q); SNK_CHECK_GC(33);
     return k;
 }
@@ -226,13 +225,13 @@ Any lambda_closure_8::operator()()
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 74, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 74, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L74: sum(xs)
     Any tmp_1 = py::dyn::box_list(dynamic_none_returned::xs, "list[int | None]");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(74);
+            SNK_DROP(tmp_1); SNK_CHECK(74); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -240,11 +239,12 @@ Any lambda_closure_9::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) module_1, (Any) tmp_1, (P*) tmp_2, (P*) tmp_3, (Any) v_2, (P*) tmp_4,
-            (list<Optional<Int>>) held73, (Any) held73_2, (Optional<Int>) held73_3,
-            (std::pair<Optional<Int>, str>) held73_4, (list<str>) held73_5);
+    SNK_ROOTS((Any) module_1, (Any) tmp_1, (Any) v_1, (P*) tmp_2, (P*) tmp_3, (Any) v_2, (P*) tmp_4,
+            (list<Optional<Int>>) held73, (P*) item_1, (Any) held73_2, (P*) item_2,
+            (Optional<Int>) held73_3, (std::pair<Optional<Int>, str>) held73_4,
+            (list<str>) held73_5);
 
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(5);
     dynamic_none_returned::v = py::stored_global<Any>(py::dyn::unbound());
     dynamic_none_returned::snk_h_set_v = false;
     dynamic_none_returned::w = py::stored_global<Any>(py::dyn::unbound());
@@ -256,7 +256,7 @@ void snk_h_top()
             py::box(str("nothing")), Any(), py::box(str("num")), Any(), py::box(str("only")), Any(),
             py::box(str("ret")), Any(), py::box(str("tried")), Any(), py::box(str("use")), Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1, tmp_1); SNK_CHECK(5);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_CHECK(5);
 
     dynamic_none_returned::x = py::stored_global<Optional<Int>>(Optional<Int>{py::nothing});
 
@@ -266,21 +266,21 @@ void snk_h_top()
     dynamic_none_returned::w = py::stored_global<Any>(dynamic_none_returned::nothing(Any()));
             SNK_GC();
     // L59: print(use(v), use(w), use(nothing(v)))
-    Any v_1 = dynamic_none_returned::v;
+    Any v_1 = dynamic_none_returned::v;  SNK_KEEP(v_1);
     P* tmp_2 = py::dyn::to_object<P>(v_1, true);  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-    bool snk_u = dynamic_none_returned::use(tmp_2);  SNK_DROP(tmp_2);
+    bool snk_u = dynamic_none_returned::use(tmp_2);
     P* tmp_3 = py::dyn::to_object<P>(dynamic_none_returned::w, true);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(59);
-    bool snk_u_1 = dynamic_none_returned::use(tmp_3);  SNK_DROP(tmp_3);
+    bool snk_u_1 = dynamic_none_returned::use(tmp_3);
     Any v_2 = dynamic_none_returned::v;  SNK_KEEP(v_2);
     P* tmp_4 = py::dyn::to_object<P>(dynamic_none_returned::nothing(v_2), true);
-            SNK_KEEP(tmp_4); SNK_DROP(v_2); SNK_CHECK_GC(59);
-    py::print(snk_u, snk_u_1, dynamic_none_returned::use(tmp_4));  SNK_DROP(tmp_4); SNK_GC();
-    dynamic_none_returned::tried(lambda_closure_2{});  SNK_CHECK(60);
-    dynamic_none_returned::tried(lambda_closure_5{});  SNK_CHECK(61);
-    dynamic_none_returned::tried(lambda_closure_6{});  SNK_CHECK(62);
-    dynamic_none_returned::tried(lambda_closure_7{});  SNK_CHECK(63);
-    dynamic_none_returned::tried(lambda_closure_8{});  SNK_CHECK(64);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(59);
+    py::print(snk_u, snk_u_1, dynamic_none_returned::use(tmp_4));  SNK_GC();
+    dynamic_none_returned::tried(fn<Any()>::anew(lambda_closure_2{}));  SNK_CHECK_GC(60);
+    dynamic_none_returned::tried(fn<Any()>::anew(lambda_closure_5{}));  SNK_CHECK_GC(61);
+    dynamic_none_returned::tried(fn<Any()>::anew(lambda_closure_6{}));  SNK_CHECK_GC(62);
+    dynamic_none_returned::tried(fn<Any()>::anew(lambda_closure_7{}));  SNK_CHECK_GC(63);
+    dynamic_none_returned::tried(fn<Any()>::anew(lambda_closure_8{}));  SNK_CHECK_GC(64);
     py::print(dynamic_none_returned::union_text_(dynamic_none_returned::x));  SNK_CHECK_GC(65);
     dynamic_none_returned::x = py::stored_global<Optional<Int>>(Optional<Int>{py::some, 3});
     py::print(*dynamic_none_returned::x + 1);  SNK_CHECK_GC(67);
@@ -296,19 +296,21 @@ void snk_h_top()
     // L73: print(xs, d["a"], d["b"].n, t, sorted(d))
     list<Optional<Int>> held73 = dynamic_none_returned::xs;  SNK_KEEP(held73);
     P* item_1 = nullptr;
-    SNK_REQUIRE(dynamic_none_returned::d.item("a", item_1), 73);
+    SNK_REQUIRE(dynamic_none_returned::d.item("a", item_1), 73);  SNK_KEEP(item_1);
     Any held73_2 = py::box(item_1);  SNK_KEEP(held73_2); SNK_GC();
     P* item_2 = nullptr;
-    SNK_REQUIRE(dynamic_none_returned::d.item("b", item_2), 73);
+    SNK_REQUIRE(dynamic_none_returned::d.item("b", item_2), 73);  SNK_KEEP(item_2);
     SNK_REQUIRE(py::not_none_attr_ok(item_2, "n"), 73);
     Optional<Int> held73_3 = py::not_none(item_2)->n;  SNK_KEEP(held73_3);
     std::pair<Optional<Int>, str> held73_4 = dynamic_none_returned::t;  SNK_KEEP(held73_4);
     list<str> held73_5 = py::sorted(dynamic_none_returned::d.keys_view().list(), false);
             SNK_KEEP(held73_5); SNK_GC();
-    py::print_with(" ", " ", held73);  SNK_DROP(held73); SNK_CHECK_GC(73);
+    py::print_with(" ", " ", held73);  SNK_CHECK_GC(73);
     py::print_with(" ", "\n", held73_2, dynamic_none_returned::union_text_(held73_3), held73_4,
-            held73_5);  SNK_DROP(held73_2, held73_3, held73_4, held73_5); SNK_CHECK_GC(73);
-    dynamic_none_returned::tried(lambda_closure_9{});  SNK_CHECK(74);
+            held73_5);  SNK_CHECK_GC(73);
+    dynamic_none_returned::tried(fn<Any()>::anew(lambda_closure_9{}));
+            SNK_DROP(item_1, item_2, module_1, held73_2, held73_3, held73_4, held73_5, held73);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, v_1, v_2); SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (dynamic_none_returned.py's top): it runs once, at the first import

@@ -91,10 +91,9 @@ struct Labeler : Object {
     {
         SNK_DEF("tag", 100, std::pair<str, T>);
 
-        this->count = py::counted(this->count, 1, "Labeler.count");
-                SNK_ROOTS(this, x, (str) value_1);
+        this->count = py::counted(this->count, 1, "Labeler.count");  SNK_ROOTS(this, x);
         // L102: return (self.prefix + str(self.count), x)
-        str value_1 = py::format(this->prefix, this->count);  SNK_KEEP(value_1); SNK_CHECK_GC(102);
+        str value_1 = py::format(this->prefix, this->count);  SNK_CHECK(102); SNK_GC_WITH(value_1);
         return {value_1, x};
     }
 
@@ -203,10 +202,10 @@ template <class T> SNK_SMALL T first(list<T> xs)
 // L74: def apply[T, U](f: Callable[[T], U], x: T) -> U:
 template <class T, class U> SNK_SMALL U apply(fn<U(T)> f, T x)
 {
-    SNK_DEF("apply", 74, U);  SNK_ROOTS(f, (U) result_1);
+    SNK_DEF("apply", 74, U);  SNK_ROOTS(f);
 
     // L75: return f(x)
-    U result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(75);
+    U result_1 = f(x);  SNK_DROP(f); SNK_CHECK(75); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -221,11 +220,11 @@ struct count_closure_0 {
 
 template <class T> Int count_closure_0<T>::operator()(T y)
 {
-    SNK_DEF("count", 79, Int);  SNK_ROOTS(y, (list<T>) pad_1);
+    SNK_DEF("count", 79, Int);  SNK_ROOTS(y);
 
     // L80: return len(pad(xs, y, len(xs) + 2))
     list<T> pad_1 = generic_features::pad<T>(xs, y, py::small(py::len(xs).value() + 2));
-            SNK_KEEP(pad_1); SNK_DROP(y); SNK_CHECK_GC(80);
+            SNK_DROP(y); SNK_CHECK(80); SNK_GC_WITH(pad_1);
     return py::len(pad_1);
 }
 
@@ -254,7 +253,7 @@ struct lambda_closure_1 {
 
 template <class T> T lambda_closure_1<T>::operator()(T v)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 87, T);
+    SNK_DEF("<lambda>", 87, T);
 
     // L87: f(v)
     T result_1 = f(v);  SNK_CHECK(87); SNK_GC_WITH(result_1);
@@ -271,12 +270,14 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
 {
     SNK_DEF("map_with", 84, list<T>);
 
+    py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>> lambda_frame;
     list<T> out_ = list<T>::with_room(py::room_of(xs));
-            SNK_ROOTS(xs, f, times, out_, (T) x, (fn<T(T)>) step, (T) y,
+            SNK_ROOTS(xs, f, times,
+                    (py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>>) lambda_frame, out_,
                     (py::RangeLoop<true>) _range_1, (Int) _big_1);
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(86);
-        fn<T(T)> step = lambda_closure_1<T>{f};  SNK_KEEP(step);
-        T y = x;  SNK_KEEP(y);
+    for (T x : xs) {  SNK_GC_WITH(x); SNK_POLL(86); SNK_KEEP(lambda_frame);
+        fn<T(T)> step = py::in_frame(lambda_frame.make(lambda_closure_1<T>{f}));
+        T y = x;
         // L89: for _ in range(times):
         //          y = step(y)
         Int _from_1 = Int(0);
@@ -290,23 +291,22 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
                     SNK_KEEP(_range_1);
             Int _big_1;  SNK_KEEP(_big_1);
             for (; _range_1.next(_big_1); ) {
-                        SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(89);
+                        SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_WITH(y); SNK_POLL(89);
                 // L90: y = step(y)
                 T result_1 = step(y);  SNK_CHECK(90);
-                y = result_1;  SNK_KEEP(y);
+                y = result_1;
             }
         } else {
-            for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(89);
+            for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(y); SNK_POLL(89);
                 const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-                for (; _ < _end_1; _++) {  SNK_GC();
+                for (; _ < _end_1; _++) {  SNK_GC_WITH(y);
                     // L90: y = step(y)
                     T result_2 = step(y);  SNK_CHECK(90);
-                    y = result_2;  SNK_KEEP(y);
+                    y = result_2;
                 }
             }
         }
-                SNK_DROP(step);
-        out_.append(y);  SNK_DROP(y);
+        out_.append(y);
     }
     return out_;
 }

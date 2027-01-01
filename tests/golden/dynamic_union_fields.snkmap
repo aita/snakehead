@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_union_fields.cppm dynamic_union_fields.py
 56 9 class Num:
-76 14 class Neg:
+80 14 class Neg:
 file dynamic_union_fields.impl.cpp dynamic_union_fields.py
 g 35
 g 44
@@ -23,17 +23,17 @@ g 86
 260 36 print({x.plain: 1}[(1, 2)])
 f 93 273 23 look
 276 39 def put(x, v):
-285 40 x.of = v
-286 41 x.mixed = v
-288 42 print(x.of is v, x.mixed is v, x)
-f 277 295 39 put
-298 45 n = Num(1)
-306 46 g = Neg(n, (n, Num(2)), (n, 7), (1, 2), (n,), n)
-319 47 look(g)
-322 48 print(n, g)
-326 49 a = g
-328 50 look(a)
-331 51 put(g, None)
-334 52 put(g, Num(5))
-f 299 338 1 <module>
-342 45 n = Num(1)
+284 40 x.of = v
+285 41 x.mixed = v
+287 42 print(x.of is v, x.mixed is v, x)
+f 277 294 39 put
+297 45 n = Num(1)
+303 46 g = Neg(n, (n, Num(2)), (n, 7), (1, 2), (n,), n)
+316 47 look(g)
+320 48 print(n, g)
+324 49 a = g
+326 50 look(a)
+329 51 put(g, None)
+332 52 put(g, Num(5))
+f 298 336 1 <module>
+340 45 n = Num(1)

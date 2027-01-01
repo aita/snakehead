@@ -46,7 +46,7 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any x_y)
 {
     SNK_DEF("__getitem__", 11, Any);
     SNK_ROOTS(this, x_y, (py::shadow::ErasedWide) held, (list<double>) tmp_1, (Any) value_1,
-            (Any) tmp_2, (Any) part_index, (Int) value_2, (Any) tmp_5);
+            (Any) part_index, (Int) value_2);
 
     auto held = py::dyn::as_pair(py::dyn::unpacked(x_y, 2));  SNK_KEEP(held); SNK_GC();
     auto& [x, y] = held;  SNK_CHECK(12);
@@ -54,7 +54,7 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any x_y)
     SNK_REQUIRE(py::field_set_ok(this, &Grid::fields_set_, 1, "cells"), 13);
     list<double> tmp_1 = py::get_field(this, &Grid::cells, &Grid::fields_set_, 1, "cells");
             SNK_KEEP(tmp_1);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     while (!quick_1) {
         if (!py::field_is_set(this, &Grid::fields_set_, 0))
@@ -99,25 +99,24 @@ Any Grid::snk_u_ZuZugetitem_Zu(Any x_y)
         Any tmp_2 =
                 py::dyn::mul(y,
                 py::box(py::get_field(this, &Grid::width, &Grid::fields_set_, 0, "width")));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-        Any tmp_3 = py::dyn::add(tmp_2, x);  SNK_DROP(tmp_2); SNK_CHECK(13);
+                SNK_CHECK(13); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::add(tmp_2, x);  SNK_CHECK(13);
         value_1 = tmp_3;  SNK_KEEP(value_1); SNK_CHECK(13);
     }
     Any part_index = value_1;  SNK_KEEP(part_index);
     Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(part_index)) {
         Int tmp_4 = py::dyn::to_int(part_index);  SNK_CHECK(13);
-        value_2 = tmp_4;  SNK_KEEP(value_2);
+        value_2 = tmp_4;
     } else {
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "seq_index", {part_index, py::box(str("list"))});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(13);
-        Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(13);
-        value_2 = tmp_6;  SNK_KEEP(value_2);
+                SNK_CHECK(13); SNK_GC_WITH(tmp_5);
+        Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_CHECK(13);
+        value_2 = tmp_6;
     }
-            SNK_DROP(part_index, value_1, x_y); SNK_GC();
     Int part_index_result = value_2;
     double item_1{};
-    SNK_REQUIRE(tmp_1.item(part_index_result, item_1), 13);  SNK_DROP(tmp_1);
+    SNK_REQUIRE(tmp_1.item(part_index_result, item_1), 13);
     return py::box(item_1);
 }
 
@@ -137,10 +136,10 @@ SNK_SMALL Any Named::snk_u_ZuZugetitem_Zu(Any name)
 {
     SNK_DEF("__getitem__", 21, Any);
 
-    static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS(this, name, (Any) tmp_1);
+    static constinit const py::dyn::Site site_get_1{"get"};  SNK_ROOTS(this, name);
     // L22: return self.cells.get(name, "nothing")
     Any tmp_1 = py::dyn::callmethod(site_get_1, this->snk_h_own0_cells,
-            {name, py::box(str("nothing"))});  SNK_KEEP(tmp_1); SNK_DROP(name); SNK_CHECK_GC(22);
+            {name, py::box(str("nothing"))});  SNK_DROP(name); SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -148,21 +147,21 @@ SNK_SMALL Any Named::snk_u_ZuZugetitem_Zu(Any name)
 std::variant<double, Int> total(Int n, const py::Descriptor* make)
 {
     SNK_DEF("total", 25, std::variant<double, Int>);
-    SNK_ROOTS(n, (py::stack<Named>) named_obj, (py::stack<Grid>) grid_obj, (Grid*) tcall_value,
-            (const py::Descriptor*) tcall_type, (Int) tcall_arg0, (Int) tcall_arg1, (Grid*) g,
-            (list<Any>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1);
 
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
-    Grid* tcall_value;
+    py::stack<Named> named_obj;
+    py::stack<Grid> grid_obj;
+    Grid* tcall_value = nullptr;
     // L26: g = make(n, n)
-    const py::Descriptor* tcall_type = make;  SNK_KEEP(tcall_type);
-    Int tcall_arg0 = n;  SNK_KEEP(tcall_arg0);
-    Int tcall_arg1 = n;  SNK_KEEP(tcall_arg1);
-    if (tcall_type == &Named::descriptor) {
+    const py::Descriptor* tcall_type = make;
+    Int tcall_arg0 = n;
+    Int tcall_arg1 = n;
+            SNK_ROOTS(n, (py::stack<Named>) named_obj, (py::stack<Grid>) grid_obj, tcall_value,
+                    tcall_type, tcall_arg0, tcall_arg1, (Grid*) g, (list<Any>) comp,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    if (tcall_type == &Named::descriptor) {  SNK_KEEP(named_obj);
         tcall_value = py::init_rooted(named_obj.make(), py::box(tcall_arg0), py::box(tcall_arg1));
                 SNK_KEEP(tcall_value); SNK_CHECK_GC(26);
-    } else if (tcall_type == &Grid::descriptor) {
+    } else if (tcall_type == &Grid::descriptor) {  SNK_KEEP(grid_obj);
         tcall_value = py::init_rooted(grid_obj.make(), tcall_arg0, tcall_arg1);
                 SNK_KEEP(tcall_value); SNK_CHECK_GC(26);
     } else {
@@ -211,7 +210,7 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
                 py::box(str("generator raised StopIteration"))), part_stop), 27);
     } SNK_END_TRY
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
-            SNK_KEEP(tmp_1); SNK_DROP(g, n, comp, tcall_type, tcall_value); SNK_CHECK_GC(27);
+            SNK_DROP(g, n, comp, tcall_type, tcall_value); SNK_CHECK(27); SNK_GC_WITH(tmp_1);
     std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_CHECK(27);
     return tmp_2;
 }
@@ -220,16 +219,13 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
 SNK_SMALL str names(Any n)
 {
     SNK_DEF("names", 30, str);
-    SNK_ROOTS(n, (py::stack<Named>) named_obj, (Named*) named_1, (Any) _getitem_1, (str) tmp_1);
 
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
+    py::stack<Named> named_obj;  SNK_ROOTS(n, named_obj);
     // L31: return Named(n, n)["a"]
-    Named* named_1 = py::init_rooted(named_obj.make(), n, n);
-            SNK_KEEP(named_1); SNK_DROP(n); SNK_CHECK_GC(31);
+    Named* named_1 = py::init_rooted(named_obj.make(), n, n);  SNK_DROP(n); SNK_CHECK_GC(31);
     Any _getitem_1 = named_1->snk_u_ZuZugetitem_Zu(py::box(str("a")));
-            SNK_KEEP(_getitem_1); SNK_DROP(named_1); SNK_CHECK_GC(31);
-    str tmp_1 = py::unbox_str(_getitem_1, nullptr);
-            SNK_KEEP(tmp_1); SNK_DROP(_getitem_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(_getitem_1);
+    str tmp_1 = py::unbox_str(_getitem_1, nullptr);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -254,48 +250,48 @@ SNK_SMALL Any twice(Any x)
     }
     static constexpr py::Function fn_{"twice", snk_file_, 34};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(x);
     // L35: return x * 2
-    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L46: def read(k, x):
 Any snk_h_ov200_read(Int k, Int x)
 {
-    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1);
 
     // L47: return READ[k](x)
     Any tmp_1 = py::dyn::getitem(dynamic_unread_table::READ, py::box(k));
             SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(47);
     Any tmp_2 = py::dyn::call(tmp_1, {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(47);
+            SNK_DROP(tmp_1, x); SNK_CHECK(47); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L46: def read(k, x):
 Any snk_h_ov250_read(Int k, str x)
 {
-    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1);
 
     // L47: return READ[k](x)
     Any tmp_1 = py::dyn::getitem(dynamic_unread_table::READ, py::box(k));
             SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(47);
     Any tmp_2 = py::dyn::call(tmp_1, {py::box(x)});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(47);
+            SNK_DROP(tmp_1, x); SNK_CHECK(47); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L46: def read(k, x):
 Any snk_h_ov300_read(Int k, list<double> x)
 {
-    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("read", 46, Any);  SNK_ROOTS(k, x, (Any) tmp_1);
 
     // L47: return READ[k](x)
     Any tmp_1 = py::dyn::getitem(dynamic_unread_table::READ, py::box(k));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     Any tmp_2 = py::dyn::box_list(x, "list[float]");
-            SNK_KEEP(tmp_2); SNK_DROP(k, x); SNK_CHECK_GC(47);
+            SNK_DROP(k, x); SNK_CHECK(47); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call(tmp_1, {tmp_2});  SNK_CHECK(47);
     return tmp_3;
 }
@@ -309,7 +305,7 @@ void main()
 
     // L51: print(total(4, Grid))
     std::variant<double, Int> total_1 = dynamic_unread_table::total(4, &Grid::descriptor);
-            SNK_KEEP(total_1); SNK_CHECK_GC(51);
+            SNK_KEEP(total_1); SNK_CHECK(51);
     py::print(dynamic_unread_table::union_text_(total_1));  SNK_DROP(total_1); SNK_CHECK_GC(51);
     // L52: print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
     Any held52 = dynamic_unread_table::snk_h_ov200_read(0, 3);  SNK_KEEP(held52); SNK_CHECK(52);
@@ -328,7 +324,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_unread_table::READ = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS((Any) tmp_1);
 
     dynamic_unread_table::BENCHMARKS = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_unread_table::ALSO = py::stored_global<Any>(Any());  SNK_GC();
@@ -348,9 +344,9 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"names", ps, 1}; return &info; }(),
             [](const fn<str(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::box(f(a[0])); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
+             return py::box(f(a[0])); });  SNK_CHECK(43); SNK_GC_WITH(tmp_2);
     dynamic_unread_table::READ = py::stored_global<Any>(py::box(std::pair<Any, Any>{tmp_1, tmp_2}));
-            SNK_DROP(tmp_1, tmp_2); SNK_GC();
+            SNK_DROP(tmp_1); SNK_GC();
 }
 
 // The module's initialisation (dynamic_unread_table.py's top): it runs once, at the first import of

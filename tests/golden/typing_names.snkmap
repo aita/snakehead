@@ -32,7 +32,7 @@ f 136 142 12 again
 156 36 again("negative")
 f 146 160 30 positive
 164 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
-174 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
+172 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
 f 166 193 39 old
 196 43 def literal(q: LiteralString) -> str:
 198 44 return q + "!"
@@ -45,24 +45,24 @@ f 166 193 39 old
 214 55 def some(x: int | str | None) -> bool:
 216 56 return isinstance(x, int | None)
 220 69 def main() -> None:
-232 70 print(positive(3), Parser("12").number())
-237 71 for x in (None, -1):
-241 72 try:
-243 73 print(positive(x))
-l 242 245
-246 75 print("ValueError", e)
-l 246 247
-250 76 try:
-251 77 Parser("x").number()
-l 251 252
-253 79 print("SyntaxError", e)
-l 253 254
-256 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-260 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-273 82 n = assert_type(len("abc"), int)
-275 83 print(n, list(numbers()))
-283 84 row: Row = {"a": 1, "b": "x"}
-284 85 print(row["a"])
-f 221 285 69 main
-288 88 main()
-f 289 293 1 <module>
+228 70 print(positive(3), Parser("12").number())
+235 71 for x in (None, -1):
+239 72 try:
+241 73 print(positive(x))
+l 240 243
+244 75 print("ValueError", e)
+l 244 245
+248 76 try:
+250 77 Parser("x").number()
+l 249 251
+252 79 print("SyntaxError", e)
+l 252 253
+255 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+259 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+272 82 n = assert_type(len("abc"), int)
+274 83 print(n, list(numbers()))
+282 84 row: Row = {"a": 1, "b": "x"}
+283 85 print(row["a"])
+f 221 284 69 main
+287 88 main()
+f 288 292 1 <module>

@@ -51,15 +51,13 @@ SNK_SMALL std::variant<Int, str> pick(std::int64_t n)
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Int) largest_1, (str) largest_2,
-            (py::shadow::ErasedWide) held, (str) tmp_1, (Int) tmp_2, (list<std::int32_t>) heap);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
+    py::stack<Quiet> quiet_obj;
     // L37: print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-    Int largest_1 = snakehead_types::largest<Int>(list<Int>{3, 9, 4});
-            SNK_KEEP(largest_1); SNK_CHECK(37);
-    str largest_2 = snakehead_types::largest<str>(list<str>{"b", "a"});
-            SNK_KEEP(largest_2); SNK_CHECK(37);
+    Int largest_1 = snakehead_types::largest<Int>(list<Int>{3, 9, 4});  SNK_CHECK(37);
+    str largest_2 = snakehead_types::largest<str>(list<str>{"b", "a"});  SNK_CHECK(37);
+            SNK_ROOTS((py::stack<Quiet>) quiet_obj, largest_1, largest_2, (str) tmp_1,
+                    (list<std::int32_t>) heap);
     py::print(largest_1, largest_2, static_cast<double>(static_cast<float>(0.1)) + 1.0);
             SNK_DROP(largest_2); SNK_CHECK_GC(37);
     py::print(static_cast<std::int64_t>(
@@ -68,8 +66,8 @@ void main()
             static_cast<std::int32_t>(1))),
             static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(255),
             static_cast<std::uint8_t>(1))));  SNK_GC();
-    {
-        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+    {  SNK_KEEP(quiet_obj);
+        auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 39, std::int32_t n) {
             py::print(static_cast<std::int64_t>(n));  SNK_GC();
             // L41: raise ValueError("kept")
@@ -80,7 +78,7 @@ void main()
     // L42: print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
     bool snk_u = py::len(py::third_party_notices()) > 0;  SNK_GC();
     str tmp_1 = py::narrow_member<1>(snakehead_types::pick(1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-    Int tmp_2 = py::narrow_member<0>(snakehead_types::pick(0));  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
+    Int tmp_2 = py::narrow_member<0>(snakehead_types::pick(0));  SNK_CHECK(42); SNK_GC_WITH(tmp_2);
     py::print(snk_u, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(42);
     list<std::int32_t> heap{static_cast<std::int32_t>(3), static_cast<std::int32_t>(1)};
             SNK_KEEP(heap);
@@ -96,7 +94,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    snakehead_types::main();  SNK_CHECK_GC(48);
+    snakehead_types::main();  SNK_CHECK(48);
 }
 
 // The module's initialisation (snakehead_types.py's top): it runs once, at the first import of the

@@ -100,17 +100,17 @@ Any attempt(fn<Any()> f)
 {
     SNK_DEF("attempt", 5, Any);
 
-    Any result = {};  SNK_ROOTS(f, result, (Any) result_1, (Any) tmp_1, (str) tmp_2);
+    Any result = {};  SNK_ROOTS(f, result, (Any) tmp_1);
     SNK_TRY {
         // L7: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(7);
+        Any result_1 = f();  SNK_CHECK(7); SNK_GC_WITH(result_1);
         result = result_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (ValueError, TypeError), e) {
         // L9: return type(e).__name__, str(e)
         Any tmp_1 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(9); SNK_GC_WITH(tmp_2);
         result = py::box(std::pair<Any, Any>{tmp_1, py::box(tmp_2)});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -125,9 +125,8 @@ Any walk(Any it)
     static constinit const py::dyn::Site site_append_3{"append"};
     Any got = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS(it, got, x, (Any) _dyn_x_15_8, (py::dyn::Loop) loop_1, (Any) tmp_1,
-                    (str) tmp_2);
-    got = py::box(list<Any>::to_fill());  SNK_KEEP(got); SNK_GC();
+    got = py::box(list<Any>::to_fill());  SNK_GC_WITH(it, got, x);
+            SNK_ROOTS(got, x, (Any) _dyn_x_15_8, (py::dyn::Loop) loop_1, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         Any _dyn_x_15_8;  SNK_KEEP(_dyn_x_15_8);
         // L15: for x in it:
@@ -151,12 +150,12 @@ Any walk(Any it)
 // L22: def total(*a):
 SNK_SMALL Any total(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("total", 22, Any);  SNK_ROOTS(_dyn_a, (Any) a, (Any) tmp_1);
+    SNK_DEF("total", 22, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);  SNK_ROOTS(_dyn_a, a);
     // L23: return sum(a)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {a});
-            SNK_KEEP(tmp_1); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(23);
+            SNK_DROP(_dyn_a, a); SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -197,18 +196,15 @@ Any lambda_closure_2::operator()()
 
     // L56: [a for a, b in zip([1, 2], [3], strict=True)]
     list<Any> comp = list<Any>::to_fill();
-    Any item56_83;
-            SNK_ROOTS(comp, item56_83, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+    Any item56_83;  SNK_ROOTS(comp, item56_83, (py::dyn::Loop) loop_1);
     // L56: [a for a, b in zip([1, 2], [3], strict=True)]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "zip/strict",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(list<Any>{py::box(Int(3))}), py::box(true)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);
-            SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(56);
+            SNK_CHECK(56); SNK_GC_WITH(tmp_1);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(56);
     while (loop_1.next(item56_83)) {  SNK_KEEP(item56_83); SNK_GC_POLL(56);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item56_83, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item56_83, 2));
         auto& [a, b] = held;  SNK_CHECK(56);
         comp.append(a);  SNK_CHECK(56);
     }
@@ -425,10 +421,10 @@ void snk_h_top()
     // L50: print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
     Any held50 = py::dyn::run(py::dyn::Op(42), "", {dynamic_zip_strict::z});
             SNK_KEEP(held50); SNK_CHECK_GC(50);
-    Any held50_2 = dynamic_zip_strict::attempt(lambda_closure_0{});
-            SNK_KEEP(held50_2); SNK_CHECK(50);
-    Any held50_3 = dynamic_zip_strict::attempt(lambda_closure_1{});
-            SNK_KEEP(held50_3); SNK_CHECK(50);
+    Any held50_2 = dynamic_zip_strict::attempt(fn<Any()>::anew(lambda_closure_0{}));
+            SNK_KEEP(held50_2); SNK_CHECK_GC(50);
+    Any held50_3 = dynamic_zip_strict::attempt(fn<Any()>::anew(lambda_closure_1{}));
+            SNK_KEEP(held50_3); SNK_CHECK_GC(50);
     py::print_in_turn(held50, held50_2, held50_3);  SNK_CHECK_GC(50);
     dynamic_zip_strict::first = py::stored_global<Iterator<Int>*>(
             py::iter_list(list<Int>{1, 2, 3, 4}));  SNK_GC();
@@ -478,23 +474,23 @@ void snk_h_top()
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "zip/strict",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}), py::box(true)});
-            SNK_KEEP(tmp_29);
-            SNK_DROP(generator_1, loop_5, comp_5, held47_3, held47_2, held47, held48_2, held48);
-            SNK_DROP(held48_3, held50_2, held50_3, held50, held53_2, held53_3, held53, item54_4);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28); SNK_CHECK_GC(56);
-    py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_29);
-            SNK_KEEP(loop_6); SNK_DROP(tmp_29); SNK_CHECK_GC(56);
+            SNK_KEEP(tmp_29); SNK_CHECK_GC(56);
+    py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_29);  SNK_KEEP(loop_6); SNK_CHECK_GC(56);
     while (loop_6.next(item56_17)) {  SNK_KEEP(item56_17); SNK_GC_POLL(56);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item56_17, 2));  SNK_KEEP(held_2);
         auto& [a_2, b] = held_2;  SNK_CHECK(56);
         Any tmp_30 = py::dyn::add(a_2, b);  SNK_CHECK(56);
         comp_6.append(tmp_30);  SNK_CHECK(56);
     }
-            SNK_DROP(loop_6, item56_17); SNK_CHECK_GC(56);
-    Any held56 = py::box(comp_6);  SNK_KEEP(held56); SNK_DROP(comp_6); SNK_GC();
-    Any held56_2 = dynamic_zip_strict::attempt(lambda_closure_2{});
-            SNK_KEEP(held56_2); SNK_CHECK(56);
+            SNK_KEEP(item56_17); SNK_CHECK_GC(56);
+    Any held56 = py::box(comp_6);  SNK_KEEP(held56); SNK_GC();
+    Any held56_2 = dynamic_zip_strict::attempt(fn<Any()>::anew(lambda_closure_2{}));
+            SNK_KEEP(held56_2);
+            SNK_DROP(generator_1, loop_5, loop_6, comp_5, comp_6, held47_3, held47_2, held47);
+            SNK_DROP(held48_2, held48, held48_3, held50_2, held50_3, held50, held53_2, held53_3);
+            SNK_DROP(held53, item54_4, item56_17, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
+            SNK_DROP(tmp_28, tmp_29); SNK_CHECK_GC(56);
     py::print_in_turn(held56, held56_2);  SNK_DROP(held56_2, held56); SNK_CHECK_GC(56);
 }
 

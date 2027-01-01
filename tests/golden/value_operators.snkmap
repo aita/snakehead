@@ -1,52 +1,52 @@
 snakehead-sourcemap 1
 file value_operators.cppm value_operators.py
-29 8 class M:
-76 48 class Holder:
+28 8 class M:
+75 48 class Holder:
 file value_operators.impl.cpp value_operators.py
-g 26
-32 11 def __matmul__(self, o: "M") -> "M":
-34 12 return M(self.x * o.x)
-38 14 def __mul__(self, o: "M") -> "M":
-40 15 return M(self.x + o.x)
-44 17 def __floordiv__(self, k: float) -> "M":
-49 18 return M(self.x // k)
-f 45 52 17 __floordiv__
-55 20 def __mod__(self, k: float) -> float:
-60 21 return self.x % k
-f 56 63 20 __mod__
-66 23 def __pow__(self, k: int) -> "M":
-71 24 return M(self.x**k)
-f 67 76 23 __pow__
-79 26 def __and__(self, o: "M") -> bool:
-81 27 return self.x > 0 and o.x > 0
-85 29 def __or__(self, o: "M") -> bool:
-87 30 return self.x > 0 or o.x > 0
-91 32 def __xor__(self, o: "M") -> bool:
-93 33 return (self.x > 0) != (o.x > 0)
-97 35 def __lshift__(self, k: int) -> "M":
-102 36 return M(self.x * 2**k)
-f 98 107 35 __lshift__
-110 38 def __rshift__(self, k: int) -> "M":
-115 39 return M(self.x / 2**k)
-f 111 122 38 __rshift__
-125 41 def __rmatmul__(self, k: float) -> "M":
-127 42 return M(k * self.x)
-131 44 def __radd__(self, k: float) -> "M":
-133 45 return M(k + self.x)
-137 49 def __init__(self) -> None:
-141 50 self.m = M(3.0)
-142 51 self.ms = [M(1.0), M(2.0)]
-f 138 143 49 __init__
-146 54 def main() -> None:
-153 55 a, b = M(2.0), M(5.0)
-156 56 print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
-164 57 a @= b
-165 58 a <<= 1
-166 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
+g 25
+31 11 def __matmul__(self, o: "M") -> "M":
+33 12 return M(self.x * o.x)
+37 14 def __mul__(self, o: "M") -> "M":
+39 15 return M(self.x + o.x)
+43 17 def __floordiv__(self, k: float) -> "M":
+48 18 return M(self.x // k)
+f 44 51 17 __floordiv__
+54 20 def __mod__(self, k: float) -> float:
+59 21 return self.x % k
+f 55 62 20 __mod__
+65 23 def __pow__(self, k: int) -> "M":
+70 24 return M(self.x**k)
+f 66 75 23 __pow__
+78 26 def __and__(self, o: "M") -> bool:
+80 27 return self.x > 0 and o.x > 0
+84 29 def __or__(self, o: "M") -> bool:
+86 30 return self.x > 0 or o.x > 0
+90 32 def __xor__(self, o: "M") -> bool:
+92 33 return (self.x > 0) != (o.x > 0)
+96 35 def __lshift__(self, k: int) -> "M":
+101 36 return M(self.x * 2**k)
+f 97 106 35 __lshift__
+109 38 def __rshift__(self, k: int) -> "M":
+114 39 return M(self.x / 2**k)
+f 110 121 38 __rshift__
+124 41 def __rmatmul__(self, k: float) -> "M":
+126 42 return M(k * self.x)
+130 44 def __radd__(self, k: float) -> "M":
+132 45 return M(k + self.x)
+136 49 def __init__(self) -> None:
+140 50 self.m = M(3.0)
+141 51 self.ms = [M(1.0), M(2.0)]
+f 137 142 49 __init__
+145 54 def main() -> None:
+150 55 a, b = M(2.0), M(5.0)
+153 56 print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
+163 57 a @= b
+164 58 a <<= 1
+165 59 print(a, 3.0 @ b, 1.5 + b, a @ b @ b)
 168 60 h = Holder()
 169 61 h.m @= b
 172 62 h.ms[1] @= h.m
 179 63 print(h.m, h.ms, (h.m @ M(2.0)).x)
-f 147 180 54 main
+f 146 180 54 main
 183 66 main()
 f 184 188 1 <module>

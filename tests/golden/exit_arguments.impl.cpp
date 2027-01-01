@@ -40,21 +40,20 @@ bool Manager::exit_(const py::Descriptor* exc_type, BaseException* exc, py::Trac
     SNK_DEF("__exit__", 14, bool);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, (str) print_arg0, (str) print_arg2, (str) print_arg3,
-                    (str) print_text1);
-    if (exc_type == none) {
+    if (exc_type == none) {  SNK_ROOTS(this);
         py::print(this->name, "clean:", exc == none, tb == none);  SNK_CHECK_GC(17);
         return false;
     }
+            SNK_ROOTS(this, (str) print_arg0, (str) print_arg2, (str) print_arg3);
     bool shown = tb != none || py::type_attr_name(exc_type) == "GeneratorExit";  SNK_GC();
     // L21: print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
     str print_arg0 = this->name;  SNK_KEEP(print_arg0);
     str print_arg2 = py::type_attr_name(exc_type);  SNK_KEEP(print_arg2); SNK_GC();
     str print_arg3 = py::exception_repr_or_none(exc);  SNK_KEEP(print_arg3); SNK_CHECK_GC(21);
     py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(21);
-    str print_text1 = py::type_repr(exc_type);  SNK_KEEP(print_text1); SNK_GC();
+    str print_text1 = py::type_repr(exc_type);  SNK_GC_WITH(print_text1);
     py::print(print_text1, print_arg2, print_arg3, shown);
-            SNK_DROP(print_arg2, print_arg3, print_text1); SNK_CHECK_GC(21);
+            SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(21);
     return this->name == "swallow";
 }
 
@@ -177,8 +176,7 @@ void main()
     SNK_DEF("main", 41, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
             (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) n,
-            (exit_arguments::numbers*) numbers_1, (Generator<Int, py::NoneType, py::NoneType>*) g,
-            (Int) tmp_1);
+            (exit_arguments::numbers*) numbers_1, (Generator<Int, py::NoneType, py::NoneType>*) g);
 
     {
         auto&& held = py::init(py::make<Manager>(), "swallow");  SNK_KEEP(held);
@@ -220,14 +218,14 @@ void main()
         while (numbers_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(53);
             py::print(n);  SNK_CHECK(54);
         }
-                SNK_KEEP(n); SNK_CHECK_GC(53);
+                SNK_KEEP(n); SNK_CHECK(53);
     } SNK_FINALLY {
         py::close_generator(numbers_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(numbers_1); SNK_PASS();
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<exit_arguments::numbers>();
             SNK_KEEP(g);
     // L56: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(56);
     py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(57);
 }
@@ -237,7 +235,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exit_arguments::main();  SNK_CHECK_GC(60);
+    exit_arguments::main();  SNK_CHECK(60);
 }
 
 // The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the

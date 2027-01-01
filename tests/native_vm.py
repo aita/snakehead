@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import subprocess
+import sys
 import threading
 from pathlib import Path
 
@@ -29,4 +30,7 @@ def shvm_with(snakehead: Path, *libraries: str) -> Path:
         r = subprocess.run([str(snakehead), "run", str(program), "--build-dir", str(out / "imports")], capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             raise SystemExit(f"shvm with {', '.join(libraries)} was not built:\n{r.stdout}{r.stderr}")
+        # (a release's compiler has a VM with hashlib in itself, and builds none for that)
+        if libraries == ("hashlib",) and not any((out / name).exists() for name in ("shvm", "shvm.exe")):
+            subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--native", "hashlib", "-o", str(out)], check=True, stdout=subprocess.DEVNULL)
     return out / "shvm"

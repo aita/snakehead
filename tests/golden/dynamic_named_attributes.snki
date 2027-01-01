@@ -17,4 +17,4 @@ def tried(f: Callable[[], Any]) -> Any: may raise BaseException, NameError, Valu
 def look(o: Any) -> Any: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Exception, TypeError, AttributeError; may allocate; escapes o
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface a40adb79ef60be4fe45b9d13a732fa02
+cpp-interface 32e0f766fe6f8472099bf08f141edf42

@@ -33,14 +33,13 @@ str R::repr_()
 
     py::Unrooted unrooted_;
     list<list<Int>> comp = list<list<Int>>::to_fill();
-            SNK_ROOTS(this, comp, (list<list<Int>>) junk, (str) value_1);
-    for (std::int64_t i = 0; i < 300; i++) {  SNK_GC();
+    for (std::int64_t i = 0; i < 300; i++) {  SNK_GC_WITH(this, comp);
         comp.append(list<Int>{i});
     }
-    list<list<Int>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
+    list<list<Int>> junk = comp;  SNK_ROOTS(this, junk);
     // L8: return "R" + str(self.n + len(junk))
     str value_1 = py::format("R", this->n + py::len(junk).value());
-            SNK_KEEP(value_1); SNK_DROP(junk); SNK_CHECK_GC(8);
+            SNK_DROP(junk); SNK_CHECK(8); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -87,7 +86,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    print_in_turn_kept::main();  SNK_CHECK_GC(23);
+    print_in_turn_kept::main();  SNK_CHECK(23);
 }
 
 // The module's initialisation (print_in_turn_kept.py's top): it runs once, at the first import of

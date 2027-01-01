@@ -31,17 +31,16 @@ SNK_SMALL Int second(Box<Any>* box, Int y)
 // L19: def inside(box: Box[Any]) -> Any:
 SNK_SMALL std::variant<double, Int, str> inside(Box<Any>* box)
 {
-    SNK_DEF("inside", 19, std::variant<double, Int, str>);
-    SNK_ROOTS(box, (Any) tmp_1, (std::variant<double, Int, str>) tmp_2);
+    SNK_DEF("inside", 19, std::variant<double, Int, str>);  SNK_ROOTS(box);
 
     // L20: return box.get()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {box->get(), py::box(str("float | int | str")), py::box(&py::float_type),
             py::box(&py::int_type), py::box(&py::StrObject::descriptor)});
-            SNK_KEEP(tmp_1); SNK_DROP(box); SNK_CHECK_GC(20);
+            SNK_DROP(box); SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     std::variant<double, Int, str> tmp_2 =
             py::dyn::to_union<std::variant<double, Int, str>>(tmp_1, "float | int | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -49,20 +48,19 @@ SNK_SMALL std::variant<double, Int, str> inside(Box<Any>* box)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box<Any>>) box_obj, (py::stack<Box<Any>>) box_obj_1,
-            (py::stack<Box<Int>>) box_obj_2, (Int) snk_u,
-            (std::variant<double, Int, str>) inside_1);
 
-    py::stack<Box<Any>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<Any>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box<Int>> box_obj_2;  SNK_KEEP(box_obj_2);
-
+    py::stack<Box<Any>> box_obj;
+    py::stack<Box<Any>> box_obj_1;
+    py::stack<Box<Int>> box_obj_2;
+            SNK_ROOTS(box_obj, (py::stack<Box<Any>>) box_obj_1, (py::stack<Box<Int>>) box_obj_2,
+                    (Int) snk_u, (std::variant<double, Int, str>) inside_1);
     // L23: print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
+
     Int snk_u = dynamic_generic_class::second(py::init(box_obj.make(), py::box(Int(1))), 2);
-            SNK_KEEP(snk_u); SNK_GC();
+            SNK_KEEP(snk_u); SNK_GC(); SNK_KEEP(box_obj_1);
     std::variant<double, Int, str> inside_1 =
             dynamic_generic_class::inside(py::init(box_obj_1.make(), py::box(str("text"))));
-            SNK_KEEP(inside_1); SNK_CHECK_GC(23);
+            SNK_KEEP(inside_1); SNK_CHECK_GC(23); SNK_KEEP(box_obj_2);
     py::print(snk_u, dynamic_generic_class::union_text_(inside_1),
             py::init(box_obj_2.make(), 3)->get() + 1);  SNK_DROP(inside_1); SNK_CHECK_GC(23);
 }

@@ -26,13 +26,12 @@ constexpr const char* snk_file_ = "std_ssl_typed.py";
 // L5: def show(context: ssl.SSLContext) -> None:
 SNK_SMALL void show(::snk::ssl::SSLContext* context)
 {
-    SNK_DEF("show", 5, void);  SNK_ROOTS(context, (::snk::snakehead_tls::VerifyMode) verify_mode_1);
+    SNK_DEF("show", 5, void);  SNK_ROOTS(context);
 
     // L6: print(context.verify_mode == ssl.CERT_REQUIRED, context.check_hostname,
     //         context.minimum_version is ssl.TLSVersion.TLSv1_2)
-    ::snk::snakehead_tls::VerifyMode verify_mode_1 = context->verify_mode();
-            SNK_KEEP(verify_mode_1); SNK_CHECK_GC(6);
-    bool snk_u = verify_mode_1 == ::snk::snakehead_tls::CERT_REQUIRED;  SNK_DROP(verify_mode_1);
+    ::snk::snakehead_tls::VerifyMode verify_mode_1 = context->verify_mode();  SNK_CHECK(6);
+    bool snk_u = verify_mode_1 == ::snk::snakehead_tls::CERT_REQUIRED;
     bool check_hostname_1 = context->check_hostname();  SNK_CHECK(6);
     ::snk::snakehead_tls::TLSVersion minimum_version_1 = context->minimum_version();  SNK_CHECK(6);
     bool snk_u_1 = minimum_version_1 == ::snk::snakehead_tls::TLSVersion::TLSv1_2;
@@ -42,20 +41,17 @@ SNK_SMALL void show(::snk::ssl::SSLContext* context)
 // std_ssl_typed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::ssl::SSLContext*) create_default_context_1,
-            (::snk::ssl::SSLContext*) create_default_context_2, (str) snk_u, (Optional<Int>) tmp_1,
-            (Int) snk_u_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) snk_u, (Optional<Int>) tmp_1, (Int) snk_u_2);
 
-    ::snk::ssl::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::ssl::snk_h_init();  SNK_CHECK(2);
 
     // L9: client = ssl.create_default_context()
     ::snk::ssl::SSLContext* create_default_context_1 =
             ::snk::ssl::create_default_context(
             ::snk::ssl::snk_h_default_create_default_contextZd_purpose, Any(), Any(), Any());
-            SNK_KEEP(create_default_context_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(create_default_context_1);
     std_ssl_typed::client = py::stored_global<::snk::ssl::SSLContext*>(create_default_context_1);
-            SNK_DROP(create_default_context_1); SNK_CHECK(9);
+            SNK_CHECK(9);
     std_ssl_typed::show(std_ssl_typed::client);  SNK_CHECK(10);
     std_ssl_typed::client->snk_h_set_check_hostname(false);  SNK_CHECK(11);
     std_ssl_typed::client->snk_h_set_verify_mode(::snk::snakehead_tls::CERT_NONE);  SNK_CHECK(12);
@@ -63,9 +59,9 @@ void snk_h_top()
     // L14: server = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
     ::snk::ssl::SSLContext* create_default_context_2 =
             ::snk::ssl::create_default_context(::snk::snakehead_tls::Purpose::CLIENT_AUTH, Any(),
-            Any(), Any());  SNK_KEEP(create_default_context_2); SNK_CHECK_GC(14);
+            Any(), Any());  SNK_CHECK(14); SNK_GC_WITH(create_default_context_2);
     std_ssl_typed::server = py::stored_global<::snk::ssl::SSLContext*>(create_default_context_2);
-            SNK_DROP(create_default_context_2); SNK_CHECK(14);
+            SNK_CHECK(14);
     std_ssl_typed::show(std_ssl_typed::server);  SNK_CHECK(15);
     SNK_TRY {
         std_ssl_typed::server->load_cert_chain(py::box(str("/nonesuch.pem")), Any(), Any());

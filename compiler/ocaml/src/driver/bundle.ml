@@ -130,11 +130,12 @@ let write ~shvm ~needs ~build_dir ~program image =
   let out = Filename.concat dir (program ^ if sys.os = "windows" then ".exe" else "") in
   let part = out ^ ".part" in
   (try Sys.remove part with Sys_error _ -> ());
-  Out_channel.with_open_gen [ Open_wronly; Open_creat; Open_trunc; Open_binary ] 0o755 part (fun oc -> output_string oc data);
+  Out_channel.with_open_bin part (fun oc -> output_string oc data);
+  if not Sys.win32 then Host_unix.chmod part 0o755;
   if sys.os = "macos" then begin
     (* an arm64 Mac starts nothing unsigned *)
     let signed = Sys.file_exists "/usr/bin/codesign" && Toolchain.run ~quiet:true "/usr/bin/codesign" [ "--force"; "--sign"; "-"; part ] = 0 in
-    if not signed then prerr_endline (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --sign - %s" out out)
+    if not signed then Syntax.Diag.notice (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --sign - %s" out out)
   end;
   Sys.rename part out;
   (out, dir, libraries)

@@ -15,7 +15,7 @@
   repl_chunk
   hir
   hirjson
-  unix))
+  host))
 
 ; What the files of the standard modules are kept by (Semantic.Library_store): the source of all that they come from
 (rule

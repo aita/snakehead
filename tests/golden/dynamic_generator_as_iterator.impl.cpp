@@ -197,19 +197,15 @@ list<std::variant<Int, str>> take(Int n)
     list<std::variant<Int, str>> comp = list<std::variant<Int, str>>::to_fill();
     std::variant<Int, str> elt;
     Iterator<std::variant<Int, str>>* iterable = py::make<dynamic_generator_as_iterator::gen>();
-            SNK_ROOTS(n, comp, elt, (Iterator<std::variant<Int, str>>*) islice_1,
-                    (Iterator<std::variant<Int, str>>*) generator_1);
+            SNK_ROOTS(n, comp, elt, (Iterator<std::variant<Int, str>>*) generator_1);
     Iterator<std::variant<Int, str>>* islice_1 =
             ::snk::itertools::islice<std::variant<Int, str>>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});
-            SNK_KEEP(islice_1); SNK_DROP(n); SNK_CHECK_GC(9);
-    Iterator<std::variant<Int, str>>* generator_1 = islice_1;
-            SNK_KEEP(generator_1); SNK_DROP(islice_1);
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});  SNK_DROP(n); SNK_CHECK(9);
+    Iterator<std::variant<Int, str>>* generator_1 = islice_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(9);
             comp.append(elt);
         }
-                SNK_KEEP(elt);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(9);
@@ -223,7 +219,7 @@ void snk_h_top()
     SNK_ROOTS((list<std::variant<Int, str>>) held13, (Any) iterable, (Any) islice_1, (Any) held13_2,
             (Any) iterable_1, (Any) islice_2, (Any) held13_3);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(2);
     // L13: print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1,
     //         2]), 2)))
     list<std::variant<Int, str>> held13 = dynamic_generator_as_iterator::take(1);

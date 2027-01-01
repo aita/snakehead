@@ -35,19 +35,19 @@ f 90 111 24 bad
 114 39 def tree(depth):
 118 41 if depth == 0:
 120 42 return [depth]
-122 43 kids = [None] * 3
-123 44 for i in range(3):
-127 45 kids[i] = tree(depth - 1)
-132 46 return kids
-f 115 133 39 tree
-136 49 def count(t):
-140 50 n = 0
-144 51 for x in t:
-147 52 n += count(x) if isinstance(x, list) else 1
-157 53 return n
-f 137 158 49 count
-161 56 def main():
-165 57 xs = [None] * 8
+123 43 kids = [None] * 3
+124 44 for i in range(3):
+128 45 kids[i] = tree(depth - 1)
+133 46 return kids
+f 115 134 39 tree
+137 49 def count(t):
+141 50 n = 0
+145 51 for x in t:
+148 52 n += count(x) if isinstance(x, list) else 1
+158 53 return n
+f 138 159 49 count
+162 56 def main():
+166 57 xs = [None] * 8
 173 58 print(fill(xs, 8))
 176 59 print([x.k if isinstance(x, Node) else x for x in xs])
 191 60 bad(xs)
@@ -62,7 +62,7 @@ l 209 210
 217 68 same = xs
 218 69 same[5] = xs
 220 70 print(same[5] is xs, len(same[5]))
-f 162 226 56 main
+f 163 226 56 main
 229 73 main()
 f 230 234 1 <module>
 g 276

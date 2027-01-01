@@ -24,6 +24,7 @@ c 193 229 35 perms
 l 272 278
 l 279 280
 306 43 for i, (c, n) in enumerate(pairs()):
-324 44 print(i, c, n)
-f 257 330 1 <module>
-334 42 print(list(names()), list(pairs()), list(perms()))
+323 44 print(i, c, n)
+328 43 for i, (c, n) in enumerate(pairs()):
+f 257 329 1 <module>
+333 42 print(list(names()), list(pairs()), list(perms()))

@@ -185,13 +185,13 @@ Int it(Optional<list<Int>> xs)
     static constexpr py::Function fn_{"it", snk_file_, 30};
     SNK_FRAME(Int);
     SNK_ENTER();
-    Int t = 0;  SNK_ROOTS(xs, t, (py::shadow::ErasedWide) held, (Int) x);
+    Int t = 0;  SNK_ROOTS(xs, t);
     // L32: for x in xs:
     //          t += x
     SNK_REQUIRE(py::not_none_or(xs, "'NoneType' object is not iterable"), 32);  SNK_GC();
     {
-        auto&& held = py::not_none(xs);  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(32);
+        auto held = py::not_none(xs);
+        for (Int x : held) {  SNK_GC_WITH(held, x); SNK_POLL(32);
             t = py::own::add<1>(t, x);  SNK_KEEP(t);
         }
     }
@@ -296,8 +296,7 @@ str cat(Optional<str> a, Optional<str> b)
     // L62: return a + b
     Optional<str> part_none_left = a;
     Optional<str> part_none_right = b;
-    str value_1;
-            SNK_ROOTS(a, b, part_none_left, part_none_right, value_1, (str) part_none_right_result);
+    str value_1;  SNK_ROOTS(a, b, part_none_left, part_none_right, value_1);
     if (part_none_right == none) {
         SNK_REQUIRE(py::not_none_or(part_none_left,
                 "unsupported operand type(s) for +: 'NoneType' and 'NoneType'"), 62);  SNK_GC();
@@ -311,7 +310,7 @@ str cat(Optional<str> a, Optional<str> b)
             "can only concatenate str (not \"NoneType\") to str"), 62);
             SNK_DROP(a, b, part_none_left); SNK_GC();
     str part_none_right_result = value_1 + py::not_none(part_none_right);
-            SNK_KEEP(part_none_right_result); SNK_DROP(part_none_right, value_1); SNK_GC();
+            SNK_DROP(part_none_right, value_1); SNK_GC_WITH(part_none_right_result);
     str part_none_left_result = part_none_right_result;
     return part_none_left_result;
 }
@@ -340,13 +339,13 @@ SNK_SMALL Int neg(Optional<Int> a)
 // L69: def rng(a: int) -> int:
 SNK_SMALL Int rng(Optional<Int> a)
 {
-    SNK_DEF("rng", 69, Int);  SNK_ROOTS(a, (Any) tmp_1);
+    SNK_DEF("rng", 69, Int);  SNK_ROOTS(a);
 
     // L70: return len(range(a))
     SNK_REQUIRE(py::not_none_or(a, "'NoneType' object cannot be interpreted as an integer"), 70);
             SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(py::not_none(a))});
-            SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(70);
+            SNK_DROP(a); SNK_CHECK(70); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(70);
     return tmp_2;
 }
@@ -354,11 +353,11 @@ SNK_SMALL Int rng(Optional<Int> a)
 // L73: def call(f: Callable[[], int]) -> int:
 SNK_SMALL Int call(fn<Int()> f)
 {
-    SNK_DEF("call", 73, Int);  SNK_ROOTS(f, (Int) result_1);
+    SNK_DEF("call", 73, Int);  SNK_ROOTS(f);
 
     // L74: return f()
     SNK_REQUIRE(py::not_none_or(f, "'NoneType' object is not callable"), 74);  SNK_GC();
-    Int result_1 = py::not_none(f)();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(74);
+    Int result_1 = py::not_none(f)();  SNK_DROP(f); SNK_CHECK(74); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -372,7 +371,7 @@ fn<Int()> mk(Int i)
 {
     SNK_DEF("mk", 77, fn<Int()>);  SNK_ROOTS(i);
 
-    return i != 0 ? fn<Int()>(lambda_closure_45{}) : nullptr;
+    return i != 0 ? fn<Int()>(fn<Int()>::anew(lambda_closure_45{})) : nullptr;
 }
 
 Any lambda_closure_0::operator()()
@@ -525,7 +524,7 @@ Any lambda_closure_12::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_uses::snk_h_set_i, py::FaultKind::NameError,
             "name 'i' is not defined"), 86);  SNK_GC();
     Int ix_1 = dynamic_none_uses::ix(xs, dynamic_none_uses::num(dynamic_none_uses::i));
-            SNK_DROP(xs); SNK_CHECK(86);
+            SNK_CHECK(86);
     return py::box(ix_1);
 }
 
@@ -538,7 +537,7 @@ Any lambda_closure_13::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_uses::snk_h_set_i, py::FaultKind::NameError,
             "name 'i' is not defined"), 86);  SNK_GC();
     Int ix_1 = dynamic_none_uses::ix(xs, dynamic_none_uses::num(dynamic_none_uses::i));
-            SNK_DROP(xs); SNK_CHECK(86);
+            SNK_CHECK(86);
     return py::box(ix_1);
 }
 
@@ -551,7 +550,7 @@ Any lambda_closure_14::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_uses::snk_h_set_i, py::FaultKind::NameError,
             "name 'i' is not defined"), 86);  SNK_GC();
     Int ix_1 = dynamic_none_uses::ix(xs, dynamic_none_uses::num(dynamic_none_uses::i));
-            SNK_DROP(xs); SNK_CHECK(86);
+            SNK_CHECK(86);
     return py::box(ix_1);
 }
 
@@ -704,7 +703,7 @@ Any lambda_closure_27::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_uses::snk_h_set_i, py::FaultKind::NameError,
             "name 'i' is not defined"), 91);  SNK_GC();
     str fmt_1 = dynamic_none_uses::fmt(a, dynamic_none_uses::word(dynamic_none_uses::i));
-            SNK_DROP(a); SNK_CHECK(91);
+            SNK_CHECK(91);
     return py::box(fmt_1);
 }
 
@@ -719,7 +718,7 @@ Any lambda_closure_28::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_uses::snk_h_set_i, py::FaultKind::NameError,
             "name 'i' is not defined"), 91);  SNK_GC();
     str fmt_1 = dynamic_none_uses::fmt(a, dynamic_none_uses::word(dynamic_none_uses::i));
-            SNK_DROP(a); SNK_CHECK(91);
+            SNK_CHECK(91);
     return py::box(fmt_1);
 }
 
@@ -734,7 +733,7 @@ Any lambda_closure_29::operator()()
     SNK_REQUIRE(py::var_is_set(dynamic_none_uses::snk_h_set_i, py::FaultKind::NameError,
             "name 'i' is not defined"), 91);  SNK_GC();
     str fmt_1 = dynamic_none_uses::fmt(a, dynamic_none_uses::word(dynamic_none_uses::i));
-            SNK_DROP(a); SNK_CHECK(91);
+            SNK_CHECK(91);
     return py::box(fmt_1);
 }
 
@@ -921,10 +920,11 @@ Any lambda_closure_44::operator()()
 // dynamic_none_uses.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_value);
+    SNK_DEF("<module>", 1, void);
 
     {
-        auto&& held = list<Int>{0, 1};  SNK_KEEP(held);
+        auto&& held = list<Int>{0, 1};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_value); SNK_KEEP(held);
 
         for (Int i_value : held) {  SNK_KEEP(i_value); SNK_GC_POLL(81);
 
@@ -932,21 +932,21 @@ void snk_h_top()
             dynamic_none_uses::i = py::stored_global<Int>(i_value);
 
             dynamic_none_uses::snk_h_set_i = true;
-            dynamic_none_uses::tried(lambda_closure_2{});  SNK_CHECK(82);
-            dynamic_none_uses::tried(lambda_closure_5{});  SNK_CHECK(83);
-            dynamic_none_uses::tried(lambda_closure_8{});  SNK_CHECK(84);
-            dynamic_none_uses::tried(lambda_closure_11{});  SNK_CHECK(85);
-            dynamic_none_uses::tried(lambda_closure_14{});  SNK_CHECK(86);
-            dynamic_none_uses::tried(lambda_closure_17{});  SNK_CHECK(87);
-            dynamic_none_uses::tried(lambda_closure_20{});  SNK_CHECK(88);
-            dynamic_none_uses::tried(lambda_closure_23{});  SNK_CHECK(89);
-            dynamic_none_uses::tried(lambda_closure_26{});  SNK_CHECK(90);
-            dynamic_none_uses::tried(lambda_closure_29{});  SNK_CHECK(91);
-            dynamic_none_uses::tried(lambda_closure_32{});  SNK_CHECK(92);
-            dynamic_none_uses::tried(lambda_closure_35{});  SNK_CHECK(93);
-            dynamic_none_uses::tried(lambda_closure_38{});  SNK_CHECK(94);
-            dynamic_none_uses::tried(lambda_closure_41{});  SNK_CHECK(95);
-            dynamic_none_uses::tried(lambda_closure_44{});  SNK_CHECK(96);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_2{}));  SNK_CHECK(82);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_5{}));  SNK_CHECK(83);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_8{}));  SNK_CHECK(84);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_11{}));  SNK_CHECK(85);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_14{}));  SNK_CHECK(86);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_17{}));  SNK_CHECK(87);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_20{}));  SNK_CHECK(88);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_23{}));  SNK_CHECK(89);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_26{}));  SNK_CHECK(90);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_29{}));  SNK_CHECK(91);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_32{}));  SNK_CHECK(92);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_35{}));  SNK_CHECK(93);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_38{}));  SNK_CHECK(94);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_41{}));  SNK_CHECK(95);
+            dynamic_none_uses::tried(fn<Any()>::anew(lambda_closure_44{}));  SNK_CHECK(96);
         }
     }
 }

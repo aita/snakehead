@@ -147,7 +147,7 @@ void snk_h_top()
                     (Any) v_1, (Any) tmp_2, (Any) m_1, (P*) pick_2);
     // L37: q = Q()
 
-    Q* q_1 = py::init_rooted(py::make<Q>());  SNK_KEEP(q_1); SNK_CHECK_GC(37);
+    Q* q_1 = py::init_rooted(py::make<Q>());  SNK_KEEP(q_1); SNK_CHECK(37);
     dynamic_none_set::q = py::stored_global<Q*>(q_1);  SNK_CHECK(37);
     // L38: for n, v in [("p", pick(0)), ("k", num(0))]:
     //          setattr(q, n, v)
@@ -176,9 +176,9 @@ void snk_h_top()
     py::print(py::box(dynamic_none_set::q->p),
             dynamic_none_set::union_text_(dynamic_none_set::q->k));  SNK_CHECK_GC(40);
 
-    dynamic_none_set::tried(lambda_closure_0{});  SNK_CHECK(48);
+    dynamic_none_set::tried(fn<Any()>::anew(lambda_closure_0{}));  SNK_CHECK_GC(48);
     py::print(dynamic_none_set::union_text_(dynamic_none_set::q->k));  SNK_CHECK_GC(49);
-    dynamic_none_set::tried(lambda_closure_1{});  SNK_CHECK(50);
+    dynamic_none_set::tried(fn<Any()>::anew(lambda_closure_1{}));  SNK_CHECK_GC(50);
     // L51: m = getattr(q, "put")
     Any tmp_2 = py::dyn::getattr(site_put_1, py::box(dynamic_none_set::q));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(51);

@@ -46,11 +46,11 @@ f 213 226 37 through
 243 45 through(C())
 244 46 b = B()
 246 47 print(b.f(), b.g(), b.h())
-248 48 c: B = C()
-250 49 print(c.f(), c.f(x=4))
-253 50 items: list[A] = [A(), B(), C()]
-254 51 for it in items:
-256 52 print(it.f(), it.g())
-f 230 260 42 main
-263 55 main()
-f 264 268 1 <module>
+249 48 c: B = C()
+251 49 print(c.f(), c.f(x=4))
+254 50 items: list[A] = [A(), B(), C()]
+255 51 for it in items:
+257 52 print(it.f(), it.g())
+f 230 261 42 main
+264 55 main()
+f 265 269 1 <module>

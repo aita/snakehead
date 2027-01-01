@@ -62,10 +62,10 @@ SNK_SMALL void Holder::init_(Add* a, fn<str(str)> f)
 // L30: def apply(f: Callable[[int], int]) -> int:
 SNK_SMALL Int apply(fn<Int(Int)> f)
 {
-    SNK_DEF("apply", 30, Int);  SNK_ROOTS(f, (Int) result_1);
+    SNK_DEF("apply", 30, Int);  SNK_ROOTS(f);
 
     // L31: return f(1)
-    Int result_1 = f(Int(1));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(31);
+    Int result_1 = f(Int(1));  SNK_DROP(f); SNK_CHECK(31); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -84,13 +84,13 @@ SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g)
     SNK_DEF("either", 39, Int);
 
     // L40: return g(100)
-    Int value_1;  SNK_ROOTS(g, (Int) _call_1, (Int) result_1);
+    Int value_1;
     if (g.index() == 0) {
         Int _call_1 = (*std::get_if<0>(&g))->snk_u_ZuZucall_Zu(100, 0);
-                SNK_KEEP(_call_1); SNK_GC();
         value_1 = _call_1;
-    } else {
-        Int result_1 = (*std::get_if<1>(&g))(Int(100));  SNK_KEEP(result_1); SNK_CHECK_GC(40);
+    } else {  SNK_ROOTS(g);
+        Int result_1 = (*std::get_if<1>(&g))(Int(100));
+                SNK_DROP(g); SNK_CHECK(40); SNK_GC_WITH(result_1);
         value_1 = result_1;
     }
     return value_1;
@@ -139,21 +139,19 @@ fn<Int(Int, Int)> lambda_closure_7::operator()(Add* snk_u_ZuZusnakehead_self)
 void main()
 {
     SNK_DEF("main", 48, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Add>) add_obj, (py::stack<Add>) add_obj_1,
-            (Shout*) s, (Holder*) h, (Int) _call_1, (str) result_1, (list<fn<str(str)>>) hs,
-            (list<str>) comp, (fn<str(str)>) f, (list<Int>) comp_2, (fn<fn<Int(Int)>(Add*)>) tmp_1,
-            (fn<Int(Int)>) result_3, (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt,
-            (Int) now1_elt, (Int) asked1_elt, (list<str>) tmp_2, (list<Int>) comp_3,
-            (list<Int>) from4_elt, (Int) now3_elt, (Add*) m, (Int) either_1,
-            (fn<fn<Int(Int, Int)>(Add*)>) tmp_3, (fn<Int(Int, Int)>) result_5,
-            (fn<Int(Int, Int)>) g, (Int) result_6, (Int) result_7);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Add> add_obj;  SNK_KEEP(add_obj);
-    py::stack<Add> add_obj_1;  SNK_KEEP(add_obj_1);
-    Shout* s = py::make<Whisper>();  SNK_KEEP(s);
+    py::stack<Holder> holder_obj;
+    py::stack<Add> add_obj;
+    py::stack<Add> add_obj_1;
+    Shout* s = py::make<Whisper>();
+            SNK_ROOTS(holder_obj, (py::stack<Add>) add_obj, (py::stack<Add>) add_obj_1, s,
+                    (Int) _call_1, (str) result_1, (list<fn<str(str)>>) hs, (list<str>) comp,
+                    (fn<str(str)>) f, (list<Int>) comp_2, (fn<fn<Int(Int)>(Add*)>) tmp_1,
+                    (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt,
+                    (Int) asked1_elt, (Int) either_1, (fn<fn<Int(Int, Int)>(Add*)>) tmp_3,
+                    (fn<Int(Int, Int)>) g, (Int) result_6);
     Holder* h = py::init(holder_obj.make(), py::init(py::make<Add>(), 10),
-            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu));  SNK_KEEP(h); SNK_GC();
+            py::bind_method(s, &Shout::snk_u_ZuZucall_Zu));  SNK_GC();
     // L51: print(h.a(5), h.f("Abc"), s("Xyz"))
     Int _call_1 = h->a->snk_u_ZuZucall_Zu(5, 0);  SNK_KEEP(_call_1);
     str result_1 = h->f("Abc");  SNK_KEEP(result_1); SNK_CHECK(51);
@@ -173,8 +171,8 @@ void main()
     // L54: print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     fn<fn<Int(Int)>(Add*)> tmp_1 = lambda_closure_3{};  SNK_KEEP(tmp_1);
-    fn<Int(Int)> result_3 = tmp_1(h->a);  SNK_KEEP(result_3); SNK_DROP(h, tmp_1); SNK_CHECK_GC(54);
-    fn<Int(Int)> made1_elt = result_3;  SNK_KEEP(made1_elt); SNK_DROP(result_3);
+    fn<Int(Int)> result_3 = tmp_1(h->a);  SNK_DROP(tmp_1); SNK_CHECK(54); SNK_GC_WITH(result_3);
+    fn<Int(Int)> made1_elt = result_3;  SNK_KEEP(made1_elt);
     list<Int> from2_elt{1, 2};  SNK_KEEP(from2_elt);
     for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
         bool breaking = false;  SNK_POLL(54);
@@ -193,26 +191,25 @@ void main()
             SNK_DROP(from2_elt, made1_elt);
     list<str> tmp_2 = py::sorted_by(list<str>{"b", "A", "c"},
             py::bind_method(py::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu), false);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
-    py::print(comp_2, tmp_2);  SNK_DROP(comp_2, tmp_2); SNK_CHECK_GC(54);
+            SNK_CHECK(54); SNK_GC_WITH(tmp_2);
+    py::print(comp_2, tmp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(54);
     // L55: print(list(filter(lambda x: x > 1, [1, 2, 3])))
-    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
-    list<Int> from4_elt{1, 2, 3};  SNK_KEEP(from4_elt);
-    for (Int now3_elt : from4_elt) {  SNK_KEEP(now3_elt); SNK_POLL(55);
-        if (now3_elt > 1) {  SNK_GC();
+    list<Int> comp_3 = list<Int>::to_fill();
+    list<Int> from4_elt{1, 2, 3};
+    for (Int now3_elt : from4_elt) {  SNK_POLL(55);
+        if (now3_elt > 1) {  SNK_GC_WITH(comp_3, from4_elt, now3_elt);
             Int elt_2 = now3_elt;
             comp_3.append(elt_2);
         }
     }
-            SNK_DROP(from4_elt);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(55);
-    Add* m = py::init(add_obj.make(), 1);  SNK_KEEP(m); SNK_GC();
+    py::print(comp_3);  SNK_CHECK_GC(55); SNK_KEEP(add_obj);
+    Add* m = py::init(add_obj.make(), 1);  SNK_GC();
     if (m != none) {
         // L58: print(m(1))
         Int _call_3 = m->snk_u_ZuZucall_Zu(1, 0);
         py::print(_call_3);  SNK_CHECK_GC(58);
     }
-            SNK_DROP(m);
+            SNK_KEEP(add_obj_1);
     // L59: print(either(Add(1)), either(lambda x: x + 1))
     Int either_1 = callable_objects::either(
             std::variant<Add*, fn<Int(Int)>>{std::in_place_index<0>,
@@ -225,11 +222,11 @@ void main()
     fn<fn<Int(Int, Int)>(Add*)> tmp_3 = lambda_closure_7{};  SNK_KEEP(tmp_3);
     Add* make_1 = callable_objects::make(7);  SNK_CHECK(60);
     fn<Int(Int, Int)> result_5 = tmp_3(make_1);
-            SNK_KEEP(result_5); SNK_DROP(tmp_3); SNK_CHECK_GC(60);
-    fn<Int(Int, Int)> g = result_5;  SNK_KEEP(g); SNK_DROP(result_5);
+            SNK_DROP(tmp_3); SNK_CHECK(60); SNK_GC_WITH(result_5);
+    fn<Int(Int, Int)> g = result_5;  SNK_KEEP(g);
     // L61: print(g(1, 2), g(1, 2))
     Int result_6 = g(Int(1), Int(2));  SNK_KEEP(result_6); SNK_CHECK_GC(61);
-    Int result_7 = g(Int(1), Int(2));  SNK_KEEP(result_7); SNK_DROP(g); SNK_CHECK_GC(61);
+    Int result_7 = g(Int(1), Int(2));  SNK_DROP(g); SNK_CHECK(61); SNK_GC_WITH(result_7);
     py::print(result_6, result_7);  SNK_CHECK_GC(61);
 }
 
@@ -257,10 +254,10 @@ void snk_h_top()
     Int _call_1 = callable_objects::a->snk_u_ZuZucall_Zu(1, 0);
     Int _call_2 = callable_objects::a->snk_u_ZuZucall_Zu(1, 2);
     Int _call_3 = callable_objects::a->snk_u_ZuZucall_Zu(1, 2);
-            SNK_ROOTS(_call_1, _call_2, _call_3, (fn<Int(Int)>) result_1);
+            SNK_ROOTS(_call_1, _call_2, _call_3);
     fn<Int(Int)> result_1 = lambda_closure_1{}(callable_objects::a);
-            SNK_KEEP(result_1); SNK_CHECK_GC(44);
-    Int apply_1 = callable_objects::apply(result_1);  SNK_DROP(result_1); SNK_CHECK(44);
+            SNK_CHECK(44); SNK_GC_WITH(result_1);
+    Int apply_1 = callable_objects::apply(result_1);  SNK_CHECK(44);
     py::print(_call_1, _call_2, _call_3, apply_1, callable_objects::a->n);  SNK_CHECK_GC(44);
     // L45: print(make(5)(1), a.__call__(4))
     Add* make_1 = callable_objects::make(5);  SNK_CHECK(45);

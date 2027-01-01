@@ -38,10 +38,9 @@ SNK_SMALL void other()
 // threads_given_dict.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<void()>) _call0_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_dict::SEEN, py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_given_dict::MINE, py::stored_own_global<list<str>>(list<str>{"main"}));
@@ -57,11 +56,9 @@ void snk_h_top()
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(item_1, false);  SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "");
-            SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(20);
+            Optional<str>{py::nothing}, "");  SNK_DROP(_call0_1); SNK_CHECK(20);
     py::store_global(threads_given_dict::t,
-            py::stored_own_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(20);
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(20);
     py::load_own_global(threads_given_dict::t)->start();  SNK_CHECK(21);
     py::load_own_global(threads_given_dict::t)->join(Optional<double>{py::nothing});  SNK_CHECK(22);
     py::print(py::load_global(threads_given_dict::SEEN),

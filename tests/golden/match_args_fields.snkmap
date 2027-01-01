@@ -2,13 +2,13 @@ snakehead-sourcemap 1
 file match_args_fields.cppm match_args_fields.py
 31 8 class A:
 46 15 class K:
-61 23 class F:
-75 29 class W(K):
-88 34 class A2:
-101 39 class M(A2):
-110 44 class B(M):
-123 50 class N(A2):
-135 54 class T(NamedTuple):
+67 23 class F:
+86 29 class W(K):
+106 34 class A2:
+124 39 class M(A2):
+133 44 class B(M):
+152 50 class N(A2):
+170 54 class T(NamedTuple):
 file match_args_fields.impl.cpp match_args_fields.py
 83 59 def main() -> None:
 93 60 match A():

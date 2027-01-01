@@ -21,10 +21,22 @@ using py::Int, py::list;
 
 export namespace snk::pkg::slow {
 
+inline constexpr const char* snk_file_ = "pkg/slow.py";
+
 // L1: def fill(n: int) -> list[int]:
-SNK_SMALL list<Int> fill(Int n);
+inline SNK_SMALL list<Int> fill(Int n)
+{
+    SNK_DEF("fill", 1, list<Int>);
+
+    // L2: return [n] * n
+    list<Int> value_1 = list<Int>{n} * n;  SNK_CHECK(2); SNK_GC_WITH(value_1);
+    return value_1;
+}
 
 // L5: def thrice(n: int) -> int:
-SNK_SMALL std::int64_t thrice(std::int64_t n);
+inline SNK_SMALL std::int64_t thrice(std::int64_t n)
+{
+    return n + n + n;
+}
 
 }  // namespace snk::pkg::slow

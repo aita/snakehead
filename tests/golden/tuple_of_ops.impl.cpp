@@ -36,14 +36,13 @@ void main()
     tuple_of<Int> t = tuple_of<Int>{1, 2};
     std::tuple<Int, Int, Int> u = std::tuple<Int, Int, Int>{1, 2, 3};
             SNK_ROOTS(t, u, (tuple_of<Int>) v, (tuple_of<Int>) w, (list<tuple_of<Int>>) snk_u,
-                    (tuple_of<Int>) snk_u_1, (tuple_of<Int>) tmp_1, (tuple_of<Int>) r,
-                    (tuple_of<Int>) r2);
+                    (tuple_of<Int>) snk_u_1);
     py::print(t + tuple_of<Int>::of(py::spread(u)), tuple_of<Int>::of(py::spread(u)) + t, t * 2,
             2 * t, t * 0, t < tuple_of<Int>::of(py::spread(u)),
             py::py_eq(t, tuple_of<Int>::of(py::spread(u))),
             py::py_eq(tuple_of<Int>::of(py::spread(u)), t), tuple_of<Int>::of(py::spread(u)) < t,
             !py::py_eq(t, tuple_of<Int>::of(py::spread(u))));  SNK_DROP(u); SNK_CHECK_GC(12);
-    tuple_of<Int> v = tuple_of_ops::collect(tuple_of<Int>{1, 2});  SNK_KEEP(v);
+    tuple_of<Int> v = tuple_of_ops::collect(tuple_of<Int>{1, 2});
     tuple_of<Int> w = v;  SNK_KEEP(w);
     v = v + tuple_of<Int>{3};  SNK_KEEP(v); SNK_GC();
     py::print(v, w, tuple_of_ops::collect(tuple_of<Int>{1, 2}),
@@ -62,15 +61,15 @@ void main()
             tuple_of_ops::collect(tuple_of<Int>{0, 9}));  SNK_KEEP(snk_u_1); SNK_GC();
     tuple_of<Int> tmp_1 = py::list_min(
             list<tuple_of<Int>>{tuple_of_ops::collect(tuple_of<Int>{3}),
-            tuple_of_ops::collect(tuple_of<Int>{2, 1})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    py::print(snk_u, snk_u_1, tmp_1);  SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(17);
+            tuple_of_ops::collect(tuple_of<Int>{2, 1})});  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+    py::print(snk_u, snk_u_1, tmp_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(17);
     py::print(py::py_eq(tuple_of_ops::collect(tuple_of<Int>{1}) +
             tuple_of_ops::collect(tuple_of<Int>{2, 3}), tuple_of<Int>{1, 2, 3}),
             t <= tuple_of<Int>{1, 2}, t >= tuple_of<Int>{1, 2, 0});  SNK_DROP(t); SNK_GC();
-    tuple_of<Int> r = tuple_of_ops::collect(tuple_of<Int>{7});  SNK_KEEP(r);
-    tuple_of<Int> r2 = r;  SNK_KEEP(r2);
-    r = r * 3;  SNK_KEEP(r); SNK_GC();
-    py::print(r, r2);  SNK_DROP(r, r2); SNK_CHECK_GC(22);
+    tuple_of<Int> r = tuple_of_ops::collect(tuple_of<Int>{7});
+    tuple_of<Int> r2 = r;
+    r = r * 3;  SNK_GC_WITH(r, r2);
+    py::print(r, r2);  SNK_CHECK_GC(22);
 }
 
 // tuple_of_ops.py's top, which the initialisation runs.
@@ -78,7 +77,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    tuple_of_ops::main();  SNK_CHECK_GC(25);
+    tuple_of_ops::main();  SNK_CHECK(25);
 }
 
 // The module's initialisation (tuple_of_ops.py's top): it runs once, at the first import of the

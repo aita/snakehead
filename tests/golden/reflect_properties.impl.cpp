@@ -120,14 +120,14 @@ void show(Rect* o, str n)
 // L71: def write(o: Rect, n: str) -> None:
 void write(Rect* o, str n)
 {
-    SNK_DEF("write", 71, void);  SNK_ROOTS(o, n, (str) tmp_1);
+    SNK_DEF("write", 71, void);  SNK_ROOTS(o, n);
 
     SNK_TRY {
         py::reflect::setattr(o, n, py::box(3.0));  SNK_CHECK_GC(73);
     } SNK_EXCEPT(AttributeError, e) {
         // L75: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(75);
     } SNK_END_TRY
 }
 
@@ -135,29 +135,26 @@ void write(Rect* o, str n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Rect*) rect_1, (Square*) square_1, (py::shadow::ErasedWide) held, (Rect*) o_item_1,
-            (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) print_arg0, (str) print_arg0_2,
-            (list<str>) comp, (list<py::reflect::FieldInfo*>) tmp_1, (py::reflect::FieldInfo*) f,
-            (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held_3,
-            (std::pair<str, Any>) item88_4);
 
     // L65: for o in [Rect(2.0, 3.0), Square(4.0)]:
     //          for n in ["area", "broken", "bad", "w"]:
     //              show(o, n)
-
-    Rect* rect_1 = py::init_rooted(py::make<Rect>(), 2.0, 3.0);  SNK_KEEP(rect_1); SNK_GC();
-    Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_KEEP(square_1); SNK_CHECK(65);
+    Rect* rect_1 = py::init_fresh(py::make<Rect>(), 2.0, 3.0);
+    Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(65);
+            SNK_ROOTS(rect_1, square_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (str) print_arg0, (str) print_arg0_2,
+                    (list<str>) comp, (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held_3);
     {
         auto&& held = list<Rect*>{rect_1, square_1};  SNK_KEEP(held);
 
-        for (Rect* o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (Rect* o_item_1 : held) {  SNK_GC_WITH(o_item_1);
             reflect_properties::o = o_item_1;  SNK_POLL(65);
 
 
             reflect_properties::snk_h_set_o = true;
             {
                 auto&& held_2 = list<str>{"area", "broken", "bad", "w"};  SNK_KEEP(held_2);
-                for (str n_item_1 : held_2) {  SNK_KEEP(n_item_1); SNK_GC();
+                for (str n_item_1 : held_2) {  SNK_GC_WITH(n_item_1);
                     reflect_properties::n = n_item_1;  SNK_POLL(66);
                     reflect_properties::snk_h_set_n = true;
                     // L67: show(o, n)
@@ -168,8 +165,7 @@ void snk_h_top()
             }
         }
     }
-    reflect_properties::r = py::stored_global<Rect*>(py::init_rooted(py::make<Rect>(), 1.0, 1.0));
-            SNK_GC();
+    reflect_properties::r = py::stored_global<Rect*>(py::init_fresh(py::make<Rect>(), 1.0, 1.0));
 
     reflect_properties::write(reflect_properties::r, "area");  SNK_CHECK(78);
     SNK_TRY {
@@ -191,11 +187,10 @@ void snk_h_top()
     // L87: print([f.name for f in reflect.fields(r)])
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<py::reflect::FieldInfo*> tmp_1 = py::reflect::fields(reflect_properties::r);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
-    for (py::reflect::FieldInfo* f : tmp_1) {  SNK_KEEP(f); SNK_GC_POLL(87);
+            SNK_CHECK(87); SNK_GC_WITH(tmp_1);
+    for (py::reflect::FieldInfo* f : tmp_1) {  SNK_GC_WITH(tmp_1, f); SNK_POLL(87);
         comp.append(f->name);
     }
-            SNK_DROP(tmp_1);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(87);
     // L88: for k, v in vars(r).items():
     //          print(k)
@@ -203,7 +198,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(88);
     {
         auto&& held_3 = tmp_2.items();  SNK_KEEP(held_3); SNK_GC();
-        for (std::pair<str, Any> item88_4 : held_3) {  SNK_KEEP(item88_4); SNK_GC_POLL(88);
+        for (std::pair<str, Any> item88_4 : held_3) {  SNK_GC_WITH(item88_4); SNK_POLL(88);
             // L88: for k, v in vars(r).items():
             std::pair<str, Any> values_1 = item88_4;
             reflect_properties::k = py::stored_global<str>(values_1.first);

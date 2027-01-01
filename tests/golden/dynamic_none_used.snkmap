@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+32 38 def group_size(exc: BaseException, /) -> int:
 file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
-25 38 def group_size(exc: BaseException, /) -> int:
-33 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
-38 50 return _rest[0](group, taken)
-45 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
+26 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
+31 50 return _rest[0](group, taken)
+38 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
 60 277 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
@@ -37,8 +37,8 @@ file dynamic_none_used.cppm dynamic_none_used.py
 26 10 class P:
 64 73 def drop() -> None:
 81 96 tried(lambda: handled(pick(i)))
-88 100 tried(lambda: changed(pick(i)))
-95 103 tried(lambda: until(chain))
+89 100 tried(lambda: changed(pick(i)))
+97 103 tried(lambda: until(chain))
 file dynamic_none_used.impl.cpp dynamic_none_used.py
 26 11 def __init__(self, n: int, next: P | None = None) -> None:
 28 12 self.n = n
@@ -100,42 +100,42 @@ f 134 152 63 branched
 159 75 p = pick(0)
 f 155 161 73 drop
 164 72 def changed(p: P) -> None:
-170 73 def drop() -> None:
-173 77 print(p.n)
-175 78 drop()
-176 79 print(p is None)
-f 165 177 72 changed
-180 82 def named(p: P) -> None:
-186 83 print(p.__class__.__name__)
-189 84 print(p is None)
-f 181 190 82 named
-193 87 def tried(f) -> None:
-197 88 try:
-198 89 f()
-l 198 199
-200 91 print("AttributeError", e)
-l 200 201
-f 194 202 87 tried
-204 96 tried(lambda: handled(pick(i)))
-f 205 218 96 <lambda>
-220 100 tried(lambda: changed(pick(i)))
-f 221 234 100 <lambda>
-236 103 tried(lambda: until(chain))
-f 237 244 103 <lambda>
-247 7 from contextlib import suppress
-254 94 chain = P(1, P(2, None))
-256 95 for i in (0, 3):
-261 96 tried(lambda: handled(pick(i)))
-263 97 swallowed(pick(i))
-267 98 branched(pick(i), i > 0)
-272 99 branched(pick(i), False)
-275 100 tried(lambda: changed(pick(i)))
-277 101 named(pick(i))
-283 102 print(walked(chain), walked(pick(0)))
-288 103 tried(lambda: until(chain))
-f 248 289 1 <module>
-293 7 from contextlib import suppress
-g 352
-353 7 from contextlib import suppress
-g 358
-359 7 from contextlib import suppress
+171 73 def drop() -> None:
+174 77 print(p.n)
+176 78 drop()
+177 79 print(p is None)
+f 165 178 72 changed
+181 82 def named(p: P) -> None:
+187 83 print(p.__class__.__name__)
+190 84 print(p is None)
+f 182 191 82 named
+194 87 def tried(f) -> None:
+198 88 try:
+199 89 f()
+l 199 200
+201 91 print("AttributeError", e)
+l 201 202
+f 195 203 87 tried
+205 96 tried(lambda: handled(pick(i)))
+f 206 219 96 <lambda>
+221 100 tried(lambda: changed(pick(i)))
+f 222 235 100 <lambda>
+237 103 tried(lambda: until(chain))
+f 238 245 103 <lambda>
+248 7 from contextlib import suppress
+257 94 chain = P(1, P(2, None))
+259 95 for i in (0, 3):
+264 96 tried(lambda: handled(pick(i)))
+266 97 swallowed(pick(i))
+270 98 branched(pick(i), i > 0)
+275 99 branched(pick(i), False)
+278 100 tried(lambda: changed(pick(i)))
+281 101 named(pick(i))
+287 102 print(walked(chain), walked(pick(0)))
+292 103 tried(lambda: until(chain))
+f 249 294 1 <module>
+298 7 from contextlib import suppress
+g 357
+358 7 from contextlib import suppress
+g 363
+364 7 from contextlib import suppress

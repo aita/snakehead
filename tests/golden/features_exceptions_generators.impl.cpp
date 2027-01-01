@@ -617,8 +617,7 @@ std::int64_t risky(std::int64_t n)
     }
     if (n == 0) {
         // L50: raise NotFound("zero")
-        NotFound* notfound_1 = py::init_rooted(py::make<NotFound>(), "zero");
-                SNK_CHECK(50); SNK_GC_WITH(notfound_1);
+        NotFound* notfound_1 = py::init_rooted(py::make<NotFound>(), "zero");  SNK_CHECK(50);
         SNK_RAISE(notfound_1, 50);
     }
     return py::floordiv64(100, n);
@@ -631,22 +630,22 @@ str catch_(std::int64_t n)
 
     str result = {};
     bool returning = false;
-    std::int64_t r;  SNK_ROOTS(result, (str) tmp_1, (str) tmp_2, (str) tmp_3);
+    std::int64_t r;  SNK_ROOTS(result, (str) tmp_1);
     SNK_TRY {
         // L56: r = risky(n)
-        std::int64_t risky_1 = features_exceptions_generators::risky(n);  SNK_CHECK_GC(56);
+        std::int64_t risky_1 = features_exceptions_generators::risky(n);  SNK_CHECK(56);
         r = risky_1;
     } SNK_EXCEPT(NotFound, e) {
         // L58: return "notfound " + e.key + " " + str(e)
         str tmp_1 = e->key;  SNK_KEEP(tmp_1);
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(58);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(58); SNK_GC_WITH(tmp_2);
         result = py::format("notfound ", tmp_1, " ", tmp_2);
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
         returning = true;
     } SNK_EXCEPT_OF(Exception, (ValueError, ZeroDivisionError), e) {
         // L60: return "value " + str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(60);
-        result = "value " + tmp_3;  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(60); SNK_GC_WITH(tmp_3);
+        result = "value " + tmp_3;  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(Exception) {
         result = "other";  SNK_KEEP(result);
@@ -658,8 +657,8 @@ str catch_(std::int64_t n)
         py::print("finally", n);  SNK_GC();
     } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
-    py::unreachable();  SNK_GC();
+        return result;
+    py::unreachable();
 }
 
 // L69: def chain() -> None:
@@ -688,8 +687,7 @@ void chain()
 // L79: def chain_none() -> None:
 void chain_none()
 {
-    SNK_DEF("chain_none", 79, void);
-    SNK_ROOTS((str) print_arg0, (BaseException*) print_arg1, (str) print_text1);
+    SNK_DEF("chain_none", 79, void);  SNK_ROOTS((str) print_arg0, (BaseException*) print_arg1);
 
     SNK_TRY {
         // L81: raise AppError("a")
@@ -706,8 +704,8 @@ void chain_none()
             bool print_arg2 = py::exception_suppress_context(e);  SNK_GC();
             py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(86);
             str print_text1 = py::exception_str_or_none(print_arg1);
-                    SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(86);
-            py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(86);
+                    SNK_DROP(print_arg1); SNK_CHECK(86); SNK_GC_WITH(print_text1);
+            py::print(print_text1, print_arg2);  SNK_CHECK_GC(86);
         } SNK_END_TRY
     } SNK_END_TRY
 }
@@ -719,15 +717,14 @@ void main()
     SNK_ROOTS((str) catch_1, (str) catch_2, (str) catch_3, (py::shadow::ErasedWide) held,
             (Session*) s, (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
             (::snk::contextlib::GeneratorContextManager_<str>*) tag_1, (str) name,
-            (Generator<Int, Int, str>*) g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
-            (Generator<Int, py::NoneType, py::NoneType>*) c, (Int) tmp_4, (Int) tmp_5,
-            (list<Int>) comp, (Int) elt, (features_exceptions_generators::outer*) outer_1,
-            (Iterator<Int>*) d, (Int) tmp_6, (Int) tmp_7, (Int) tmp_8,
-            (Generator<Int, py::NoneType, py::NoneType>*) th, (Int) tmp_9, (Int) tmp_10,
-            (Optional<Int>) tmp_11, (Optional<Int>) x);
+            (Generator<Int, Int, str>*) g, (Generator<Int, py::NoneType, py::NoneType>*) c,
+            (Int) tmp_4, (list<Int>) comp, (Int) elt,
+            (features_exceptions_generators::outer*) outer_1, (Iterator<Int>*) d, (Int) tmp_6,
+            (Int) tmp_7, (Generator<Int, py::NoneType, py::NoneType>*) th, (Optional<Int>) tmp_11,
+            (Optional<Int>) x);
 
     // L129: print(catch(-1), catch(0), catch(1), catch(4))
-    str catch_1 = features_exceptions_generators::catch_(-1);  SNK_KEEP(catch_1); SNK_CHECK_GC(129);
+    str catch_1 = features_exceptions_generators::catch_(-1);  SNK_KEEP(catch_1); SNK_CHECK(129);
     str catch_2 = features_exceptions_generators::catch_(0);  SNK_KEEP(catch_2); SNK_CHECK(129);
     str catch_3 = features_exceptions_generators::catch_(1);  SNK_KEEP(catch_3); SNK_CHECK(129);
     str catch_4 = features_exceptions_generators::catch_(4);  SNK_CHECK(129);
@@ -775,13 +772,13 @@ void main()
     Generator<Int, Int, str>* g = py::make<features_exceptions_generators::counter>(10);
             SNK_KEEP(g);
     // L143: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(143); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(143);
     // L144: print(g.send(3))
-    Int tmp_2 = py::send(g, 3);  SNK_KEEP(tmp_2); SNK_CHECK_GC(144);
+    Int tmp_2 = py::send(g, 3);  SNK_CHECK(144); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(144);
     // L145: print(g.send(5))
-    Int tmp_3 = py::send(g, 5);  SNK_KEEP(tmp_3); SNK_CHECK_GC(145);
+    Int tmp_3 = py::send(g, 5);  SNK_CHECK(145); SNK_GC_WITH(tmp_3);
     py::print(tmp_3);  SNK_CHECK_GC(145);
     SNK_TRY {
         py::send(g, 1);  SNK_CHECK_GC(147);
@@ -793,7 +790,7 @@ void main()
             py::make<features_exceptions_generators::cleanup>(2);  SNK_KEEP(c);
     // L152: print(next(c), next(c))
     Int tmp_4 = py::next_or_stop(c);  SNK_KEEP(tmp_4); SNK_CHECK_GC(152);
-    Int tmp_5 = py::next_or_stop(c);  SNK_KEEP(tmp_5); SNK_CHECK_GC(152);
+    Int tmp_5 = py::next_or_stop(c);  SNK_CHECK(152); SNK_GC_WITH(tmp_5);
     py::print(tmp_4, tmp_5);  SNK_CHECK_GC(152);
     py::close_by_hand(c);  SNK_DROP(c); SNK_CHECK_GC(153);
     // L154: print(list(outer(3)))
@@ -811,17 +808,17 @@ void main()
     // L157: print(next(d, -1), next(d, -1), next(d, -1))
     Int tmp_6 = py::next_or(d, -1);  SNK_KEEP(tmp_6); SNK_CHECK_GC(157);
     Int tmp_7 = py::next_or(d, -1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(157);
-    Int tmp_8 = py::next_or(d, -1);  SNK_KEEP(tmp_8); SNK_DROP(d); SNK_CHECK_GC(157);
+    Int tmp_8 = py::next_or(d, -1);  SNK_DROP(d); SNK_CHECK(157); SNK_GC_WITH(tmp_8);
     py::print(tmp_6, tmp_7, tmp_8);  SNK_CHECK_GC(157);
 
     Generator<Int, py::NoneType, py::NoneType>* th =
             py::make<features_exceptions_generators::throwing>();  SNK_KEEP(th);
     // L160: print(next(th))
-    Int tmp_9 = py::next_or_stop(th);  SNK_KEEP(tmp_9); SNK_CHECK_GC(160);
+    Int tmp_9 = py::next_or_stop(th);  SNK_CHECK(160); SNK_GC_WITH(tmp_9);
     py::print(tmp_9);  SNK_CHECK_GC(160);
     // L161: print(th.throw(ValueError("boom")))
     Int tmp_10 = py::throw_into(th, py::exception_with<ValueError>(py::box(str("boom"))));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(161);
+            SNK_CHECK(161); SNK_GC_WITH(tmp_10);
     py::print(tmp_10);  SNK_CHECK_GC(161);
     // L162: print(next(th, None))
     Optional<Int> tmp_11 = py::next_or(th, Optional<Int>{py::nothing});
@@ -848,7 +845,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::contextlib::snk_h_init();  SNK_GC();
+    ::snk::contextlib::snk_h_init();
 
     features_exceptions_generators::main();  SNK_CHECK(172);
 }

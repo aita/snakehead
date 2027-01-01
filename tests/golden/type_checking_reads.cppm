@@ -38,6 +38,10 @@ struct Holder : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double pi = 2.0);
+    inline void init_fresh_(double pi = 2.0)
+    {
+        this->pi = pi;
+    }
 
     // L67: def get(self) -> float:
     SNK_SMALL double get();

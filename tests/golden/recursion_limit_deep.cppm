@@ -82,6 +82,11 @@ struct Sum : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<Leaf, Sum*> left, const Leaf& right);
+    inline void init_fresh_(std::variant<Leaf, Sum*> left, const Leaf& right)
+    {
+        this->left = py::stored_fresh<std::variant<Leaf, Sum*>>(this, left);
+        this->right = py::stored_fresh<Leaf>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -60,7 +60,7 @@ struct Vec : snakehead::Object {
 - A marked class whose method has a table's name and another shape (`double len()`, a virtual `add`, a static
   one, one not `noexcept`, two overloads of `mul`) stops stubgen with an error that names the method.
 
-**Parameters: `std::span<const T>` in the C++, the kinds in the `.snkstub`**, where the other facts of a
+**Parameters: `std::span<const T>` in the C++, the kinds in the stub file**, where the other facts of a
 function are (`property=`, `optional=`):
 
 ```cpp
@@ -91,7 +91,7 @@ functions={"ns::Controls::button": function(args="keys", allocates=True)}
 | `*args` | `py::args`, an untyped tuple | `nb::args` | `args=`, a typed span |
 
 They need the dunder names because a binding may name any function. Here the header is the description, and
-a list of eleven names is shorter than a `.snkstub` entry for each method.
+a list of eleven names is shorter than the stub file entry for each method.
 
 ## 2. The stub, and what mypy sees
 
@@ -175,7 +175,7 @@ Checked with mypy `--strict` on such a stub: `for`, `pads[1]`, `p in pads`, `v +
   as a claimed method is today.
 - **`@allocates`.** `add` ... `neg` that return a pointer to a class of the API are written `@allocates` without being
   asked, since a new object is what they are for. `len`, `eq` and `hash` never allocate. `at` allocates when the
-  `.snkstub` says so (a wrapper made on demand).
+  stub file says so (a wrapper made on demand).
 - **`@noalloc` code** may loop over a container, index it and compare; `a + b` breaks the claim, with the
   message of any `@allocates` method. An `at` that returns text copies it into a `str`, which allocates.
 - **Roots of temporaries.** Nothing new is needed, because an operator is a call of the method in the HIR (as an

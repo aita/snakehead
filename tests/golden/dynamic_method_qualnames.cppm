@@ -25,6 +25,7 @@ struct snk_u_fZpZflocalsZgZpB;
 
 // L6: def h():
 struct h_closure_6 {
+    static constexpr bool made_anew = true;
     void operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -104,6 +105,7 @@ SNK_SMALL const py::Descriptor* f();
 
 // L15: def inner():
 struct inner_closure_5 {
+    static constexpr bool made_anew = true;
     snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD* operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -114,6 +116,7 @@ snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD* outer();
 
 // L31: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -121,6 +124,7 @@ struct lambda_closure_0 {
 
 // L31: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -128,6 +132,7 @@ struct lambda_closure_1 {
 
 // L31: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -135,6 +140,7 @@ struct lambda_closure_2 {
 
 // L31: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -142,6 +148,7 @@ struct lambda_closure_3 {
 
 // L31: lambda:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

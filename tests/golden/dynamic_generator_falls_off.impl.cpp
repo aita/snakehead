@@ -287,7 +287,7 @@ void snk_h_top()
 
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(through_1); SNK_CHECK_GC(27);
+            SNK_KEEP(elt); SNK_DROP(through_1); SNK_CHECK(27);
 
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);

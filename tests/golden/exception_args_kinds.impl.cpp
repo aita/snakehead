@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "exception_args_kinds.py";
 // L10: def fail(k: int) -> None:
 void fail(std::int64_t k)
 {
-    SNK_DEF("fail", 10, void);  SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (dict<Int, Int>) d);
+    SNK_DEF("fail", 10, void);
 
     if (k == 0) {
         // L12: raise KeyError("a")
@@ -49,14 +49,15 @@ void fail(std::int64_t k)
         // L20: raise Odd(1.5, None)
         SNK_RAISE(py::exception_with<Odd>(py::box(1.5), Any()), 20);
     }
+            SNK_ROOTS((dict<Int, Int>) d);
     if (k == 5) {
         // L22: print({"x": 1}["it's"])
-        Int tmp_1 = py::literal_item("it's", "x", 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+        Int tmp_1 = py::literal_item("it's", "x", 1);  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(22);
     }
     if (k == 6) {
         // L24: print({1: 1}[2])
-        Int tmp_2 = py::literal_item(2, 1, 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+        Int tmp_2 = py::literal_item(2, 1, 1);  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(24);
     }
     if (k == 7) {

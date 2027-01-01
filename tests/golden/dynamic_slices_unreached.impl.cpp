@@ -86,9 +86,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_last_1{"last"};
-            SNK_ROOTS((H*) h_1, (Any) val, (::snk::_dyn_slice::slice*) slice_1, (Any) tmp_1,
-                    (Any) held15, (Any) held15_2);
-    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
+            SNK_ROOTS((Any) val, (Any) held15, (Any) held15_2);
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
     ::snk::re::snk_h_init();
     // L4: R = re.compile("[a]")
     ::snk::re::Pattern<str>* compile_1 =
@@ -97,17 +96,16 @@ void snk_h_top()
     dynamic_slices_unreached::R = py::stored_global<::snk::re::Pattern<str>*>(compile_1);
             SNK_CHECK(4);
     // L15: h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
-    H* h_1 = py::init_rooted(py::make<H>(), Any());  SNK_KEEP(h_1); SNK_CHECK_GC(15);
-    dynamic_slices_unreached::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(15);
+    H* h_1 = py::init_rooted(py::make<H>(), Any());  SNK_CHECK(15); SNK_GC_WITH(h_1);
+    dynamic_slices_unreached::h = py::stored_global<H*>(h_1);  SNK_CHECK(15);
     dynamic_slices_unreached::h->add("a", dict<str, Int>{{"b", 1}});  SNK_CHECK(15);
     dynamic_slices_unreached::h->add("c", dict<str, Int>());  SNK_CHECK_GC(15);
     Any val = py::box(Int(3));  SNK_KEEP(val); SNK_GC();
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), py::box(Int(2)),
-            Any(), tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(15);
-    Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(15);
-    dynamic_slices_unreached::h->snk_u_ZuZusetitem_Zu(tmp_1, val);
-            SNK_DROP(tmp_1, val); SNK_CHECK(15);
+            Any(), tuple_of<Any>());  SNK_CHECK(15); SNK_GC_WITH(slice_1);
+    Any tmp_1 = py::box(slice_1);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    dynamic_slices_unreached::h->snk_u_ZuZusetitem_Zu(tmp_1, val);  SNK_DROP(val); SNK_CHECK(15);
     dynamic_slices_unreached::h->clear(py::box(str("x")));  SNK_CHECK_GC(15);
     Any held15 = py::dyn::getattr(site_last_1, py::box(dynamic_slices_unreached::h));
             SNK_KEEP(held15); SNK_CHECK_GC(15);

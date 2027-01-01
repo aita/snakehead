@@ -87,7 +87,7 @@ template <class T> SNK_SMALL void Call_<T>::init_(
 // L58: def run(self) -> None:
 template <class T> void Call_<T>::run()
 {
-    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, (T) result, (T) result_2);
+    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, (T) result);
 
     // L59: if not self.future.set_running_or_notify_cancel():
     //          return
@@ -99,8 +99,8 @@ template <class T> void Call_<T>::run()
     T result = py::unset<T>();  SNK_KEEP(result);
     SNK_TRY {
         // L62: result = self.call()
-        T result_2 = py::load(this->call)();  SNK_KEEP(result_2); SNK_CHECK_GC(62);
-        result = result_2;  SNK_KEEP(result);
+        T result_2 = py::load(this->call)();  SNK_CHECK(62); SNK_GC_WITH(result_2);
+        result = result_2;
     } SNK_EXCEPT(BaseException, e) {
         py::load(this->future)->set_exception(e);  SNK_CHECK(64);
     } SNK_ELSE {
@@ -284,10 +284,10 @@ struct call_closure_2 {
 
 template <class T> T call_closure_2<T>::operator()()
 {
-    SNK_LIB_DEF_RECURSIVE(T);  SNK_ROOTS((T) result_1);
+    SNK_LIB_DEF_RECURSIVE(T);
 
     // L265: return fn()
-    T result_1 = fn();  SNK_KEEP(result_1); SNK_CHECK_GC(265);
+    T result_1 = fn();  SNK_CHECK(265); SNK_GC_WITH(result_1);
     return result_1;
 }
 

@@ -123,7 +123,7 @@ let rec static ~kind ~names (e : A.expr) = constant e || (match e.desc with
 
 (* The names of decorators that give a class no more than what it says itself, where the module has them by an import alone *)
 let plain_decorators = [ ("dataclasses", "dataclass"); ("functools", "total_ordering"); ("typing", "final"); ("typing", "runtime_checkable"); ("enum", "unique") ]
-let known_decorator known (d : A.expr) = match (match d.desc with A.Call (f, _, _) -> f | _ -> d).desc with
+let known_decorator (known : string -> [ `Known | `Other ]) (d : A.expr) = match (match d.desc with A.Call (f, _, _) -> f | _ -> d).desc with
   | A.Name n -> known n = `Known
   | A.Attribute ({ desc = A.Name m; _ }, a) -> List.exists (fun (_, n) -> n = a) plain_decorators && known m = `Known
   | _ -> false
@@ -157,7 +157,7 @@ let stores_in n (s : A.stmt) =
   stmt s
 
 (* What makes the class [c] of the statement [s] another one in each call, or what the module cannot hold *)
-let check ~known ~around ~above ~siblings (s : A.stmt) (c : A.classdef) =
+let check ~(known : string -> [ `Known | `Other ]) ~around ~above ~siblings (s : A.stmt) (c : A.classdef) =
   let refuse loc fmt = Printf.ksprintf (fun why -> error loc "the class %s, defined in a function, %s: not supported yet (define it in the module)" (Made.written_name c.cname) why) fmt in
   let kind = Nested.kind c in
   if not !marks then Option.iter (fun k -> refuse s.sloc "is a kind of %s" k) kind;

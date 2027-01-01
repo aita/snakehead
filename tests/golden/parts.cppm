@@ -24,6 +24,8 @@ using py::Object, py::str;
 
 export namespace snk::parts {
 
+inline constexpr const char* snk_file_ = "parts.py";
+
 // L5: class Part:
 struct Part : Object {
     static const py::GcType gc_type;
@@ -42,6 +44,17 @@ struct Part : Object {
 };
 
 // L15: def show(p: Part) -> str:
-SNK_SMALL str show(Part* p);
+inline SNK_SMALL str show(Part* p)
+{
+    SNK_DEF("show", 15, str);
+
+    // L16: return p.label + " / " + str(p.n)
+    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 1, "label"), 16);
+    str tmp_1 = py::get_field(p, &Part::label, &Part::fields_set_, 1, "label");
+    SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);  SNK_ROOTS(p, tmp_1);
+    str value_1 = py::format(tmp_1, " / ", py::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
+            SNK_DROP(p, tmp_1); SNK_CHECK(16); SNK_GC_WITH(value_1);
+    return value_1;
+}
 
 }  // namespace snk::parts

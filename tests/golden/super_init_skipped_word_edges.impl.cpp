@@ -588,90 +588,87 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
     list<str> names = list<str>::to_fill();
     str k;
     Any v;
-            SNK_ROOTS(o, names, k, v, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (std::pair<str, Any>) item523_12, (dict<str, Any>) tmp_2,
-                    (py::shadow::ErasedWide) held_2, (std::pair<str, Any>) item526_12,
-                    (dict<str, Any>) tmp_3, (py::shadow::ErasedWide) held_3,
-                    (std::pair<str, Any>) item529_12, (dict<str, Any>) tmp_4,
-                    (py::shadow::ErasedWide) held_4, (std::pair<str, Any>) item532_12,
-                    (dict<str, Any>) tmp_5, (py::shadow::ErasedWide) held_5,
-                    (std::pair<str, Any>) item535_12);
-    if (o.index() == 3) {
+    if (o.index() == 3) {  SNK_ROOTS(o, names, (dict<str, Any>) tmp_1);
         // L523: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_1 = py::reflect::vars(*std::get_if<3>(&o));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(523);
+                SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(523);
         {
-            auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-            for (std::pair<str, Any> item523_12 : held) {  SNK_KEEP(item523_12); SNK_GC_POLL(523);
+            auto held = tmp_1.items();  SNK_GC_WITH(held);
+            for (std::pair<str, Any> item523_12 : held) {
+                        SNK_GC_WITH(held, item523_12); SNK_POLL(523);
                 // L523: for k, v in vars(o).items():
                 std::pair<str, Any> values_1 = item523_12;
-                k = values_1.first;  SNK_KEEP(k);
-                v = values_1.second;  SNK_KEEP(v);
+                k = values_1.first;
+                v = values_1.second;
                 names.append(k);
             }
         }
                 SNK_CHECK(523);
-    } else if (o.index() == 4) {
+    } else if (o.index() == 4) {  SNK_ROOTS(o, names, (dict<str, Any>) tmp_2);
         // L526: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_2 = py::reflect::vars(*std::get_if<4>(&o));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(526);
+                SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(526);
         {
-            auto&& held_2 = tmp_2.items();  SNK_KEEP(held_2); SNK_GC();
-            for (std::pair<str, Any> item526_12 : held_2) {  SNK_KEEP(item526_12); SNK_GC_POLL(526);
+            auto held_2 = tmp_2.items();  SNK_GC_WITH(held_2);
+            for (std::pair<str, Any> item526_12 : held_2) {
+                        SNK_GC_WITH(held_2, item526_12); SNK_POLL(526);
                 // L526: for k, v in vars(o).items():
                 std::pair<str, Any> values_2 = item526_12;
-                k = values_2.first;  SNK_KEEP(k);
-                v = values_2.second;  SNK_KEEP(v);
+                k = values_2.first;
+                v = values_2.second;
                 names.append(k);
             }
         }
                 SNK_CHECK(526);
-    } else if (o.index() == 1) {
+    } else if (o.index() == 1) {  SNK_ROOTS(o, names, (dict<str, Any>) tmp_3);
         // L529: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_3 = py::reflect::vars(*std::get_if<1>(&o));
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(529);
+                SNK_KEEP(tmp_3); SNK_DROP(o); SNK_CHECK_GC(529);
         {
-            auto&& held_3 = tmp_3.items();  SNK_KEEP(held_3); SNK_GC();
-            for (std::pair<str, Any> item529_12 : held_3) {  SNK_KEEP(item529_12); SNK_GC_POLL(529);
+            auto held_3 = tmp_3.items();  SNK_GC_WITH(held_3);
+            for (std::pair<str, Any> item529_12 : held_3) {
+                        SNK_GC_WITH(held_3, item529_12); SNK_POLL(529);
                 // L529: for k, v in vars(o).items():
                 std::pair<str, Any> values_3 = item529_12;
-                k = values_3.first;  SNK_KEEP(k);
-                v = values_3.second;  SNK_KEEP(v);
+                k = values_3.first;
+                v = values_3.second;
                 names.append(k);
             }
         }
                 SNK_CHECK(529);
-    } else if (o.index() == 2) {
+    } else if (o.index() == 2) {  SNK_ROOTS(o, names, (dict<str, Any>) tmp_4);
         // L532: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_4 = py::reflect::vars(*std::get_if<2>(&o));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(532);
+                SNK_KEEP(tmp_4); SNK_DROP(o); SNK_CHECK_GC(532);
         {
-            auto&& held_4 = tmp_4.items();  SNK_KEEP(held_4); SNK_GC();
-            for (std::pair<str, Any> item532_12 : held_4) {  SNK_KEEP(item532_12); SNK_GC_POLL(532);
+            auto held_4 = tmp_4.items();  SNK_GC_WITH(held_4);
+            for (std::pair<str, Any> item532_12 : held_4) {
+                        SNK_GC_WITH(held_4, item532_12); SNK_POLL(532);
                 // L532: for k, v in vars(o).items():
                 std::pair<str, Any> values_4 = item532_12;
-                k = values_4.first;  SNK_KEEP(k);
-                v = values_4.second;  SNK_KEEP(v);
+                k = values_4.first;
+                v = values_4.second;
                 names.append(k);
             }
         }
                 SNK_CHECK(532);
-    } else {
+    } else {  SNK_ROOTS(o, names, (dict<str, Any>) tmp_5);
         // L535: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_5 = py::reflect::vars(*std::get_if<0>(&o));
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(535);
+                SNK_KEEP(tmp_5); SNK_DROP(o); SNK_CHECK_GC(535);
         {
-            auto&& held_5 = tmp_5.items();  SNK_KEEP(held_5); SNK_GC();
-            for (std::pair<str, Any> item535_12 : held_5) {  SNK_KEEP(item535_12); SNK_GC_POLL(535);
+            auto held_5 = tmp_5.items();  SNK_GC_WITH(held_5);
+            for (std::pair<str, Any> item535_12 : held_5) {
+                        SNK_GC_WITH(held_5, item535_12); SNK_POLL(535);
                 // L535: for k, v in vars(o).items():
                 std::pair<str, Any> values_5 = item535_12;
-                k = values_5.first;  SNK_KEEP(k);
-                v = values_5.second;  SNK_KEEP(v);
+                k = values_5.first;
+                v = values_5.second;
                 names.append(k);
             }
         }

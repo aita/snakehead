@@ -28,6 +28,13 @@ using py::Any;
 export namespace snk::_dyn_builtins {
 
 // L55: def id_(obj, /):
-SNK_SMALL Any id_(Any obj);
+inline SNK_SMALL Any id_(Any obj)
+{
+    SNK_LIB_FRAME(Any);
+
+    // L56: return id(obj)
+    Any tmp_1 = py::dyn::id_of(obj);  SNK_CHECK(56);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

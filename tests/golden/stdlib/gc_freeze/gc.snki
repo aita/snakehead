@@ -9,4 +9,4 @@ def collect(generation: int) -> None: may raise ValueError, KeyboardInterrupt; n
 def freeze() -> None: may raise KeyboardInterrupt; noalloc
 def unfreeze() -> None: noalloc
 def get_freeze_count() -> int: may allocate
-cpp-interface 025f49da14471d6263f3f32d66696b6e
+cpp-interface e62726f07e748578fe4e8738e6cdcfc2

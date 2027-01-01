@@ -80,13 +80,11 @@ Any lambda_closure_5::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item7_4, (Any) snk_u, (Any) snk_u_1, (Any) a_1,
-            (Any) b_1, (UnicodeDecodeError*) print_arg0, (Any) snk_u_2, (Any) snk_u_3, (Any) a_2,
-            (Any) b_2, (UnicodeEncodeError*) print_arg2, (Any) snk_u_4, (Any) a_3, (Any) b_3,
-            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held_2, (Any) f_item_1,
-            (str) print_arg1);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item7_4, (UnicodeDecodeError*) print_arg0,
+            (UnicodeEncodeError*) print_arg2, (Any) snk_u_4, (Any) a_3, (Any) b_3, (Any) tmp_2,
+            (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held_2, (str) print_arg1);
 
-    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+    ::snk::snakehead_sys::snk_h_init();
     ::snk::traceback::snk_h_init();
 
     {
@@ -119,21 +117,20 @@ void snk_h_top()
             //          "|",
             //          UnicodeEncodeError("x", "a\xe9\U0001f600", a, b, "bad"),
             //      )
-            Any snk_u = py::box(str("ascii"));  SNK_KEEP(snk_u);
-            Any snk_u_1 = py::box(py::bytes_literal<"a\351b">());  SNK_KEEP(snk_u_1);
-            Any a_1 = dynamic_unicode_errors::a;  SNK_KEEP(a_1);
-            Any b_1 = dynamic_unicode_errors::b;  SNK_KEEP(b_1);
+            Any snk_u = py::box(str("ascii"));
+            Any snk_u_1 = py::box(py::bytes_literal<"a\351b">());
+            Any a_1 = dynamic_unicode_errors::a;
+            Any b_1 = dynamic_unicode_errors::b;
             UnicodeDecodeError* print_arg0 =
                     py::exception_with<UnicodeDecodeError>(snk_u, snk_u_1, a_1, b_1,
-                    py::box(str("bad")));  SNK_KEEP(print_arg0); SNK_DROP(a_1, b_1, snk_u, snk_u_1);
-            Any snk_u_2 = py::box(str("x"));  SNK_KEEP(snk_u_2);
-            Any snk_u_3 = py::box(str("aé😀"));  SNK_KEEP(snk_u_3);
-            Any a_2 = dynamic_unicode_errors::a;  SNK_KEEP(a_2);
-            Any b_2 = dynamic_unicode_errors::b;  SNK_KEEP(b_2);
+                    py::box(str("bad")));  SNK_KEEP(print_arg0);
+            Any snk_u_2 = py::box(str("x"));
+            Any snk_u_3 = py::box(str("aé😀"));
+            Any a_2 = dynamic_unicode_errors::a;
+            Any b_2 = dynamic_unicode_errors::b;
             UnicodeEncodeError* print_arg2 =
                     py::exception_with<UnicodeEncodeError>(snk_u_2, snk_u_3, a_2, b_2,
-                    py::box(str("bad")));
-                    SNK_KEEP(print_arg2); SNK_DROP(a_2, b_2, snk_u_2, snk_u_3);
+                    py::box(str("bad")));  SNK_KEEP(print_arg2);
             py::print(py::own_text_of_exception(print_arg0), "|",
                     py::own_text_of_exception(print_arg2));
                     SNK_DROP(print_arg0, print_arg2); SNK_CHECK(19);
@@ -180,24 +177,24 @@ void snk_h_top()
     //              f()
     //          except UnicodeError as e:
     //              print(e, type(e).__name__)
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_2 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_3 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_5{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(40);
     {
         auto&& held_2 = list<Any>{tmp_2, tmp_3, tmp_4};  SNK_KEEP(held_2);
-        for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
             dynamic_unicode_errors::f = f_item_1;  SNK_POLL(40);
             dynamic_unicode_errors::snk_h_set_f = true;
             SNK_TRY {

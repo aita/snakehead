@@ -170,6 +170,7 @@ SNK_SMALL void show(T* t);
 
 // L100: orted([a, b])
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     bool operator()(U* snk_h_left, U* snk_h_right);
 
     void trace_fields(py::Tracer&) const;

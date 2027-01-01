@@ -49,7 +49,7 @@ SNK_SMALL std::variant<Int, list<Optional<str>>> either(std::int64_t n)
 // L60: def tree(depth: int) -> list[Any]:
 list<Any> tree(std::int64_t depth)
 {
-    SNK_DEF_RECURSIVE("tree", 60, list<Any>);  SNK_ROOTS((list<Any>) out_, (list<Any>) tree_1);
+    SNK_DEF_RECURSIVE("tree", 60, list<Any>);  SNK_ROOTS((list<Any>) out_);
 
     list<Any> out_ = list<Any>::filled(2, Any());  SNK_KEEP(out_); SNK_GC();
     if (depth > 0) {
@@ -57,8 +57,8 @@ list<Any> tree(std::int64_t depth)
             const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L64: out[i] = tree(depth - 1)
-                list<Any> tree_1 = none_times_n::tree(depth - 1);  SNK_KEEP(tree_1); SNK_CHECK(64);
-                out_.set_unchecked(i, py::box(tree_1));  SNK_DROP(tree_1);
+                list<Any> tree_1 = none_times_n::tree(depth - 1);  SNK_CHECK(64);
+                out_.set_unchecked(i, py::box(tree_1));
             }
         }
     }
@@ -69,19 +69,17 @@ list<Any> tree(std::int64_t depth)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Slots<Int>*) slots_1, (Int) k_1, (Slots<str>*) slots_2,
-            (Optional<list<Optional<str>>>) snk_u, (Slots<str>*) slots_3,
-            (Optional<list<Optional<str>>>) snk_u_1, (Slots<str>*) slots_4, (Slots<Node*>*) slots_5,
-            (Slots<Optional<Int>>*) slots_6, (std::variant<Int, list<Optional<str>>>) either_1,
+    SNK_ROOTS((Int) k_1, (Optional<list<Optional<str>>>) snk_u,
+            (Optional<list<Optional<str>>>) snk_u_1, (Slots<str>*) slots_4,
+            (std::variant<Int, list<Optional<str>>>) either_1,
             (std::variant<Int, list<Optional<str>>>) either_2,
             (std::variant<Int, list<Optional<str>>>) either_3, (Int) snk_u_2, (Any) item_1,
             (Any) item_2);
 
     // L38: ints: Slots[int] = Slots()
 
-    Slots<Int>* slots_1 = py::init_rooted(py::make<Slots<Int>>(), 0);
-            SNK_KEEP(slots_1); SNK_CHECK_GC(38);
-    none_times_n::ints = py::stored_global<Slots<Int>*>(slots_1);  SNK_DROP(slots_1); SNK_CHECK(38);
+    Slots<Int>* slots_1 = py::init_rooted(py::make<Slots<Int>>(), 0);  SNK_CHECK(38);
+    none_times_n::ints = py::stored_global<Slots<Int>*>(slots_1);  SNK_CHECK(38);
     for (std::int64_t k_i_1 = 0; k_i_1 < 5; ) {  SNK_GC_POLL(39);
         const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 5, 1);
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
@@ -95,33 +93,28 @@ void snk_h_top()
     py::print(none_times_n::union_text_(none_times_n::ints->items), none_times_n::ints->used);
             SNK_CHECK_GC(41);
     // L42: strs: Slots[str] = Slots(1)
-    Slots<str>* slots_2 = py::init_rooted(py::make<Slots<str>>(), 1);
-            SNK_KEEP(slots_2); SNK_CHECK_GC(42);
-    none_times_n::strs = py::stored_global<Slots<str>*>(slots_2);  SNK_DROP(slots_2); SNK_CHECK(42);
+    Slots<str>* slots_2 = py::init_rooted(py::make<Slots<str>>(), 1);  SNK_CHECK(42);
+    none_times_n::strs = py::stored_global<Slots<str>*>(slots_2);  SNK_CHECK(42);
     none_times_n::strs->add("a");  SNK_CHECK(43);
     none_times_n::strs->add("b");  SNK_CHECK(44);
     // L45: print(strs.items, Slots[str](3).items, Slots[str]().items)
     Optional<list<Optional<str>>> snk_u = none_times_n::strs->items;  SNK_KEEP(snk_u);
-    Slots<str>* slots_3 = py::init_rooted(py::make<Slots<str>>(), 3);
-            SNK_KEEP(slots_3); SNK_CHECK_GC(45);
-    Optional<list<Optional<str>>> snk_u_1 = slots_3->items;  SNK_KEEP(snk_u_1); SNK_DROP(slots_3);
+    Slots<str>* slots_3 = py::init_rooted(py::make<Slots<str>>(), 3);  SNK_CHECK(45);
+    Optional<list<Optional<str>>> snk_u_1 = slots_3->items;  SNK_KEEP(snk_u_1);
     Slots<str>* slots_4 = py::init_rooted(py::make<Slots<str>>(), 0);
-            SNK_KEEP(slots_4); SNK_CHECK_GC(45);
+            SNK_KEEP(slots_4); SNK_CHECK(45);
     py::print(none_times_n::union_text_(snk_u), none_times_n::union_text_(snk_u_1),
             none_times_n::union_text_(slots_4->items));
             SNK_DROP(slots_4, snk_u, snk_u_1); SNK_CHECK_GC(45);
     // L46: nodes: Slots[Node] = Slots()
-    Slots<Node*>* slots_5 = py::init_rooted(py::make<Slots<Node*>>(), 0);
-            SNK_KEEP(slots_5); SNK_CHECK_GC(46);
-    none_times_n::nodes = py::stored_global<Slots<Node*>*>(slots_5);
-            SNK_DROP(slots_5); SNK_CHECK(46);
+    Slots<Node*>* slots_5 = py::init_rooted(py::make<Slots<Node*>>(), 0);  SNK_CHECK(46);
+    none_times_n::nodes = py::stored_global<Slots<Node*>*>(slots_5);  SNK_CHECK(46);
     none_times_n::nodes->add(py::init(py::make<Node>(), "n"));  SNK_CHECK(47);
     py::print(none_times_n::union_text_(none_times_n::nodes->items));  SNK_CHECK_GC(48);
     // L49: maybe: Slots[int | None] = Slots(2)
     Slots<Optional<Int>>* slots_6 = py::init_rooted(py::make<Slots<Optional<Int>>>(), 2);
-            SNK_KEEP(slots_6); SNK_CHECK_GC(49);
-    none_times_n::maybe = py::stored_global<Slots<Optional<Int>>*>(slots_6);
-            SNK_DROP(slots_6); SNK_CHECK(49);
+            SNK_CHECK(49);
+    none_times_n::maybe = py::stored_global<Slots<Optional<Int>>*>(slots_6);  SNK_CHECK(49);
     none_times_n::maybe->add(Optional<Int>{py::nothing});  SNK_CHECK(50);
     none_times_n::maybe->add(Optional<Int>{py::some, 4});  SNK_CHECK(51);
     py::print(none_times_n::union_text_(none_times_n::maybe->items));  SNK_CHECK_GC(52);

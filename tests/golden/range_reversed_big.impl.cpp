@@ -85,17 +85,14 @@ list<Int> back(Int a, Int z)
     //             break
     Int i_from_1 = a;
     Int i_to_1 = z;
-    Int i_by_1 = Int(1);
-            SNK_ROOTS(out_, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
-                    (Int) i_big_1);
+    Int i_by_1 = Int(1);  SNK_ROOTS(out_, i_from_1, i_to_1, i_by_1);
     const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
     if (i_past_1) {
         py::RangeLoop<false> i_range_1 =
                 py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(8);
+                -1);  SNK_GC_WITH(i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(8);
             out_.append(i_big_1);
             if (py::len(out_) == 4) {
                 break;
@@ -119,12 +116,12 @@ list<Int> back(Int a, Int z)
 // L15: def by(a: int, z: int) -> list[int]:
 list<Int> by(Int a, Int z)
 {
-    SNK_DEF("by", 15, list<Int>);  SNK_ROOTS(a, z, (list<Int>) comp, (list<Int>) comp_2);
+    SNK_DEF("by", 15, list<Int>);  SNK_ROOTS(a, z, (list<Int>) comp);
 
     // L16: return [i for i in reversed(range(a, z, 3))] + [i for i in reversed(range(z, a, -3))]
     list<Int> comp = py::range_list(py::range_last(a, z, 3), a - 3, -3);  SNK_KEEP(comp); SNK_GC();
     list<Int> comp_2 = py::range_list(py::range_last(z, a, -3), z - -3, 3);
-            SNK_KEEP(comp_2); SNK_DROP(a, z); SNK_GC();
+            SNK_DROP(a, z); SNK_GC_WITH(comp_2);
     return comp + comp_2;
 }
 
@@ -142,17 +139,14 @@ Int total(Int n)
     //              return t
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
-    Int i_by_1 = Int(1);
-            SNK_ROOTS(n, t, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
-                    (Int) i_big_1);
+    Int i_by_1 = Int(1);  SNK_ROOTS(n, t, i_from_1, i_to_1, i_by_1);
     const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
     if (i_past_1) {
         py::RangeLoop<false> i_range_1 =
                 py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(21);
+                -1);  SNK_GC_WITH(i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(21);
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) == 0) {
                 continue;
             }
@@ -189,12 +183,12 @@ list<Int> reassigned(Int a, Int z)
     SNK_DEF("reassigned", 30, list<Int>);
 
     list<Int> out_ = list<Int>::to_fill();
-    Int i = 5;  SNK_ROOTS(a, out_, i, (Int) i_from_1, (py::RangeLoop<false>) i_range_1);
-    Int i_from_1 = py::range_last(a, z, 1);  SNK_KEEP(i_from_1); SNK_GC();
+    Int i = 5;  SNK_ROOTS(a, out_, i);
+    Int i_from_1 = py::range_last(a, z, 1);  SNK_GC_WITH(i_from_1);
     Int i_to_1 = a - 1;  SNK_DROP(a);
     py::RangeLoop<false> i_range_1 = py::RangeLoop<false>(i_from_1, i_to_1, -1);
-            SNK_KEEP(i_range_1); SNK_GC();
-    for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(33);
+            SNK_GC_WITH(i_range_1);
+    for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_GC_WITH(i_range_1); SNK_POLL(33);
         i *= 2;  SNK_KEEP(i);
         out_.append(i);
     }
@@ -273,7 +267,7 @@ void main()
         }
     }
     // L49: print(total(6), total(2**62 + 1), total(2**70))
-    Int total_1 = range_reversed_big::total(6);  SNK_KEEP(total_1); SNK_CHECK_GC(49);
+    Int total_1 = range_reversed_big::total(6);  SNK_KEEP(total_1); SNK_CHECK(49);
     Int total_2 = range_reversed_big::total(py::int_constant<std::int64_t{4611686018427387905}>());
             SNK_KEEP(total_2); SNK_CHECK(49);
     Int total_3 = range_reversed_big::total(
@@ -362,7 +356,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    range_reversed_big::main();  SNK_CHECK_GC(58);
+    range_reversed_big::main();  SNK_CHECK(58);
 }
 
 // The module's initialisation (range_reversed_big.py's top): it runs once, at the first import of

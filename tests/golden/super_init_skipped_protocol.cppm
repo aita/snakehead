@@ -271,14 +271,14 @@ template <Named_protocol Named_n> SNK_SMALL void rename(Named_n n, str to)
 // L65: def both(x: Labelled) -> str:
 template <Labelled_protocol Labelled_x> SNK_SMALL str both(Labelled_x x)
 {
-    SNK_DEF("both", 65, str);  SNK_ROOTS(x, (str) tmp_1, (str) value_1);
+    SNK_DEF("both", 65, str);  SNK_ROOTS(x, (str) tmp_1);
 
     // L66: return x.name + " " + str(x.size)
     SNK_REQUIRE(py::proto_ready(Labelled_name_(x), "name"), 66);  SNK_GC();
     str tmp_1 = py::proto_get(Labelled_name_(x), "name");  SNK_KEEP(tmp_1);
     SNK_REQUIRE(py::proto_ready(Labelled_size_(x), "size"), 66);  SNK_GC(); SNK_GC();
     str value_1 = py::format(tmp_1, " ", py::proto_get(Labelled_size_(x), "size"));
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, x); SNK_CHECK_GC(66);
+            SNK_DROP(tmp_1, x); SNK_CHECK(66); SNK_GC_WITH(value_1);
     return value_1;
 }
 

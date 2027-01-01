@@ -443,6 +443,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Optional<Int> x = Optional<Int>{py::some, 1});
+    inline void init_fresh_(Optional<Int> x = Optional<Int>{py::some, 1})
+    {
+        this->x = py::stored_fresh<Optional<Int>>(this, x);
+    }
 
     // L120: def __getattr__(self, name):
     SNK_SMALL Any snk_u_ZuZugetattr_Zu(Any name);

@@ -48,7 +48,7 @@ let stmt_comment src (loc : Syntax.Ast.loc) =
       let l = if n = loc.end_line && inside then String.sub l 0 loc.end_col else l in
       if k = 0 then prefix ^ String.sub l (min loc.col (String.length l)) (String.length l - min loc.col (String.length l))
       else
-        let drop = min loc.col (String.length l - String.length (String.trim l |> fun t -> t) |> max 0) in
+        let drop = min loc.col (max 0 (String.length l - String.length (String.trim l))) in
         let rest = if String.length l > drop then String.sub l drop (String.length l - drop) else "" in
         String.make (String.length prefix) ' ' ^ rest)
   |> List.map (fun l -> let n = String.length l in let k = ref n in while !k > 0 && l.[!k - 1] = ' ' do decr k done; String.sub l 0 !k)
@@ -59,7 +59,12 @@ let no_repeats (body : Cppgen.Cpp.stmt list) : Cppgen.Cpp.stmt list =
   let module C = Cppgen.Cpp in
   (* `L12: text` and what follows: the first line's number, and the lines *)
   let quoted = function
-    | first :: rest -> (match Scanf.sscanf_opt first "L%u: %n" (fun n k -> (n, k)) with
+    | first :: rest ->
+      let n = String.length first in
+      let rec digits i = if i < n && first.[i] >= '0' && first.[i] <= '9' then digits (i + 1) else i in
+      let rec blanks i = if i < n && first.[i] = ' ' then blanks (i + 1) else i in
+      let stop = digits 1 in
+      (match if n > 0 && first.[0] = 'L' && stop > 1 && stop < n && first.[stop] = ':' then Some (int_of_string (String.sub first 1 (stop - 1)), blanks (stop + 1)) else None with
         | Some (n, k) -> Some (n, List.map String.trim (String.sub first k (String.length first - k) :: rest))
         | None -> None)
     | [] -> None in

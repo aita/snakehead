@@ -34,30 +34,30 @@ file collections.cppm ../../stdlib/collections.py
 238 427 del self._d[key]
 242 429 def __repr__(self) -> str:
 248 430 shown = "None" if self.default_factory is None else self._shown
-250 431 if self._in_repr:   # it holds itself, as a value whose repr shows it
-251 432 return f"defaultdict({shown}, {{...}})"
-253 433 self._in_repr = True
-254 434 try:
-256 435 return f"defaultdict({shown}, {self._d!r})"
-l 255 258
-259 437 self._in_repr = False
-l 259 260
-261 434 try:
-269 439 def popitem(self) -> tuple[K, V]:
-274 445 return self._d.popitem()
-280 447 def copy(self) -> "defaultdict[K, V]":
-285 449 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
-293 451 def __copy__(self) -> "defaultdict[K, V]":
-298 453 return self.copy()
-303 455 def __eq__(self, other: object) -> bool:
-305 458 return self._d == other._d
-309 460 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-315 461 d = self.copy()
-316 462 d._d.update(value)
-317 463 return d
-321 465 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-326 466 self._d.update(value)
-327 467 return self
+249 431 if self._in_repr:   # it holds itself, as a value whose repr shows it
+250 432 return f"defaultdict({shown}, {{...}})"
+252 433 self._in_repr = True
+253 434 try:
+255 435 return f"defaultdict({shown}, {self._d!r})"
+l 254 257
+258 437 self._in_repr = False
+l 258 259
+260 434 try:
+268 439 def popitem(self) -> tuple[K, V]:
+273 445 return self._d.popitem()
+279 447 def copy(self) -> "defaultdict[K, V]":
+284 449 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+292 451 def __copy__(self) -> "defaultdict[K, V]":
+297 453 return self.copy()
+302 455 def __eq__(self, other: object) -> bool:
+304 458 return self._d == other._d
+308 460 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+314 461 d = self.copy()
+315 462 d._d.update(value)
+316 463 return d
+320 465 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+325 466 self._d.update(value)
+326 467 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file defaultdict_inside.cppm defaultdict_inside.py
 file defaultdict_inside.impl.cpp defaultdict_inside.py
@@ -67,10 +67,10 @@ file defaultdict_inside.impl.cpp defaultdict_inside.py
 f 28 36 7 factory
 39 2 from collections import defaultdict
 43 4 seen: list[defaultdict[str, int]] = []
-50 12 d: defaultdict[str, int] = defaultdict(factory)
-56 13 seen.append(d)
-58 14 print(d["k"], d["other"], d["k"], dict(d))
-66 15 d["n"] += 2
-71 16 print(dict(d))
-f 40 72 1 <module>
-76 2 from collections import defaultdict
+49 12 d: defaultdict[str, int] = defaultdict(factory)
+55 13 seen.append(d)
+57 14 print(d["k"], d["other"], d["k"], dict(d))
+65 15 d["n"] += 2
+70 16 print(dict(d))
+f 40 71 1 <module>
+75 2 from collections import defaultdict

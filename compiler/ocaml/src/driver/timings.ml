@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* snakehead build --timings: the report of what Syntax.Timing recorded during one build. A table
-   on stderr (stdout is the build's: --explain's lines and the executable), and the same numbers
+   on stderr (stdout is the build's: -v's lines and the executable), and the same numbers
    with more detail in <dir>/<program>.timings.json ("version": 1; written whole or not at all,
    and removed when a timed build begins, so a failed build leaves none):
 
@@ -30,7 +30,9 @@
 
    The total is the build's wall-clock time from its start to the notices written. *)
 
-let json_float f = `Float (Float.round (f *. 1e6) /. 1e6)
+module Json = Syntax.Json
+
+let json_float f = Json.Float (Float.round (f *. 1e6) /. 1e6)
 
 let report ~dir ~program ~unchanged ~functions ~facts ~context =
   let total = Syntax.Timing.now () -. !Syntax.Timing.start in
@@ -39,26 +41,26 @@ let report ~dir ~program ~unchanged ~functions ~facts ~context =
   let jobs = List.rev !Syntax.Timing.jobs in
   let details = List.rev !Syntax.Timing.details in
   let file = Filename.concat dir (program ^ ".timings.json") in
-  let json = `Assoc [
-      ("version", `Int 1);
-      ("program", `String program);
-      ("context", `Assoc (List.map (fun (k, v) -> (k, `String v)) context));
-      ("unchanged", `Bool unchanged);
+  let json = Json.Assoc [
+      ("version", Json.Int 1);
+      ("program", Json.String program);
+      ("context", Json.Assoc (List.map (fun (k, v) -> (k, Json.String v)) context));
+      ("unchanged", Json.Bool unchanged);
       ("total", json_float total);
-      ("stages", `List (List.map (fun (n, s) -> `Assoc [ ("stage", `String n); ("seconds", json_float s) ]) stages));
-      ("modules", `List (List.map (fun (st, m, s) -> `Assoc [ ("stage", `String st); ("module", `String m); ("seconds", json_float s) ]) details));
-      ("jobs", `List (List.map (fun (l, start, s, status) ->
-           `Assoc [ ("job", `String l); ("start", json_float start); ("seconds", json_float s); ("status", `Int status) ]) jobs));
-      ("functions", `Assoc (List.map (fun (m, fs) ->
-           (m, `List (List.map (fun (n, d) -> `Assoc [ ("name", `String n); ("digest", `String d) ]) fs))) functions));
+      ("stages", Json.List (List.map (fun (n, s) -> Json.Assoc [ ("stage", Json.String n); ("seconds", json_float s) ]) stages));
+      ("modules", Json.List (List.map (fun (st, m, s) -> Json.Assoc [ ("stage", Json.String st); ("module", Json.String m); ("seconds", json_float s) ]) details));
+      ("jobs", Json.List (List.map (fun (l, start, s, status) ->
+           Json.Assoc [ ("job", Json.String l); ("start", json_float start); ("seconds", json_float s); ("status", Json.Int status) ]) jobs));
+      ("functions", Json.Assoc (List.map (fun (m, fs) ->
+           (m, Json.List (List.map (fun (n, d) -> Json.Assoc [ ("name", Json.String n); ("digest", Json.String d) ]) fs))) functions));
       (* B6: the whole-program facts each function's, method's or class's lowering read, by
          owner, with the size of the record and a digest of it (sorted, so independent of the
          order lowering read them in). Two builds' files say which lowering would have to run
          again were the lowered C++ cached. *)
-      ("facts", `Assoc (List.map (fun (m, fs) ->
-           (m, `List (List.map (fun (owner, count, d) ->
-                `Assoc [ ("owner", `String owner); ("count", `Int count); ("digest", `String d) ]) fs))) facts)) ] in
-  Toolchain.write_file_atomic file (Yojson.Safe.pretty_to_string json ^ "\n");
+      ("facts", Json.Assoc (List.map (fun (m, fs) ->
+           (m, Json.List (List.map (fun (owner, count, d) ->
+                Json.Assoc [ ("owner", Json.String owner); ("count", Json.Int count); ("digest", Json.String d) ]) fs))) facts)) ] in
+  Toolchain.write_file_atomic file (Json.to_lines json ^ "\n");
   let line name s extra = prerr_endline (Printf.sprintf "  %-10s %8.3f%s" name s extra) in
   prerr_endline ("timings (seconds)" ^ if unchanged then ", nothing changed:" else ":");
   List.iter (fun (n, s) ->

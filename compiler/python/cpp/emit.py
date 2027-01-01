@@ -977,11 +977,16 @@ def roots_of(body: list[Stmt], at: int) -> RootsAt | None:
     if at >= len(body):
         return None
     context = ""
-    types: list[str] = []
+    types: dict[int, str] = {}   # (by the number of the slot: a function may have a frame in each of its branches)
     match body[at].st:
         case ExprS(Call(Id("SNK_ROOTS"), args)) if args:
             context = expr(args[0])
-            types = [expr(t) for t in args[1:]]
+            for a in args[1:]:
+                match a:
+                    case Index(Id(t), Id(k)):
+                        types[int(k)] = t
+                    case _:
+                        raise ValueError("a slot " + expr(a))
         case _:
             return None
     bare: set[int] = set()
@@ -993,7 +998,7 @@ def roots_of(body: list[Stmt], at: int) -> RootsAt | None:
                 r = root_store(e)
             case _:
                 pass
-        if r is None or types[r.slot].startswith(SHADOW_NS + "Erased"):
+        if r is None or r.slot in bare or r.slot not in types or types[r.slot].startswith(SHADOW_NS + "Erased"):
             break
         match r.value:
             case Id(v) if local(v) == slot_name(r.slot):
@@ -1001,7 +1006,7 @@ def roots_of(body: list[Stmt], at: int) -> RootsAt | None:
             case _:
                 break
         i += 1
-    elements = [slot_name(k) if k in bare else f"({t}) {slot_name(k)}" for k, t in enumerate(types)]
+    elements = [slot_name(k) if k in bare else f"({t}) {slot_name(k)}" for k, t in types.items()]
     name = "SNK_ROOTS"
     if len(elements) > 64:
         name = "SNK_ROOTS_GROUPS"
@@ -1495,7 +1500,7 @@ def func_body(o: Out, ind: int, body: list[Stmt]) -> None:
     if body:
         match body[0].st:
             # (a large frame's: the whole body is a lambda's, whose head follows)
-            case ExprS(Call(Id("SNK_LARGE_FRAME"), _)):
+            case ExprS(Call(Id("SNK_LARGE_FRAME" | "SNK_LARGE_FRAME_DEV"), _)):
                 stmt(o, ind, body[0])
                 func_body(o, ind, body[1:])
                 return

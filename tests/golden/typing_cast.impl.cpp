@@ -71,11 +71,11 @@ SNK_SMALL std::variant<Int, str> widen(std::int64_t n)
 // L39: def describe(v: int | str | None) -> str:
 SNK_SMALL str describe(std::variant<Int, str, std::monostate> v)
 {
-    SNK_DEF("describe", 39, str);  SNK_ROOTS(v, (str) value_1);
+    SNK_DEF("describe", 39, str);  SNK_ROOTS(v);
 
     // L40: return f"{v}"
     str value_1 = py::format(typing_cast::union_text_(v));
-            SNK_KEEP(value_1); SNK_DROP(v); SNK_CHECK_GC(40);
+            SNK_DROP(v); SNK_CHECK(40); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -103,14 +103,14 @@ SNK_SMALL Int as_int(Any v)
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((py::stack<Square>) square_obj, (std::variant<Int, str>) w, (str) describe_1,
-            (Square*) as_square_1, (Shape*) o, (Any) box, (Int) as_int_1, (list<Any>) values,
-            (Any) a, (Any) s, (str) tmp_1, (Any) xs, (list<Any>) tmp_2, (std::variant<Int, str>) u,
-            (str) tmp_3, (Any) sq, (Square*) tmp_4);
 
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    py::stack<Square> square_obj;
     // L52: print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
     double area_1 = typing_cast::pick(py::init(py::make<Square>(), 2.0))->area();
+            SNK_ROOTS((py::stack<Square>) square_obj, (std::variant<Int, str>) w, (str) describe_1,
+                    (Square*) as_square_1, (Any) box, (Int) as_int_1, (list<Any>) values, (Any) a,
+                    (str) tmp_1, (list<Any>) tmp_2, (std::variant<Int, str>) u, (str) tmp_3,
+                    (Any) sq, (Square*) tmp_4);
     py::print(area_1,
             py::type_attr_name(py::type_of(typing_cast::pick(py::init(py::make<Square>(), 1.0)))));
             SNK_CHECK_GC(52);
@@ -134,12 +134,12 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(60);
     } SNK_END_TRY
-    Shape* o = nullptr;  SNK_KEEP(o);
+    Shape* o = nullptr;
     SNK_TRY {
         py::narrow_object<Shape, Shape>(o);  SNK_CHECK_GC(63);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(65);
-    } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
+    } SNK_END_TRY
     Any box = py::box(Int(41));  SNK_KEEP(box); SNK_GC();
     // L67: print(as_int(box) + 1)
     Int as_int_1 = typing_cast::as_int(box);  SNK_KEEP(as_int_1); SNK_CHECK(67);
@@ -154,13 +154,13 @@ void main()
         } SNK_END_TRY
     }
             SNK_DROP(values);
-    Any s = py::box(str("text"));  SNK_KEEP(s); SNK_GC();
+    Any s = py::box(str("text"));  SNK_GC_WITH(s);
     // L75: print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-    str tmp_1 = py::narrow_any_str(s);  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(75);
+    str tmp_1 = py::narrow_any_str(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
     py::print(tmp_1.upper(), 2.5 * 2.0);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
-    Any xs = py::box(list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_KEEP(xs); SNK_GC();
+    Any xs = py::box(list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_GC_WITH(xs);
     // L77: print(len(narrow(list, xs)))
-    list<Any> tmp_2 = py::narrow_any_list(xs);  SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(77);
+    list<Any> tmp_2 = py::narrow_any_list(xs);  SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
     py::print(py::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
     std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<1>, "u"};  SNK_KEEP(u);
     // L79: print(narrow(str, u) + "!")
@@ -170,7 +170,7 @@ void main()
         py::narrow_member<0>(u);  SNK_CHECK_GC(81);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(83);
-    } SNK_END_GUARD  SNK_DROP(u); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(u); SNK_PASS(); SNK_KEEP(square_obj);
     Any sq = py::box(py::init(square_obj.make(), 2.0));  SNK_KEEP(sq); SNK_DROP(box); SNK_GC();
     // L85: print(narrow(Square, sq).area())
     Square* tmp_4 = py::narrow_any_object<Square>(sq);  SNK_KEEP(tmp_4); SNK_CHECK_GC(85);
@@ -187,7 +187,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    typing_cast::main();  SNK_CHECK_GC(92);
+    typing_cast::main();  SNK_CHECK(92);
 }
 
 // The module's initialisation (typing_cast.py's top): it runs once, at the first import of the

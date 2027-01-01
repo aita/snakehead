@@ -33,12 +33,12 @@ SNK_SMALL void Canvas::init_(std::int64_t w, std::int64_t h)
     SNK_DEF("__init__", 12, void);
 
     this->w = w;
-    this->h = h;  SNK_ROOTS(this, (bytearray) tmp_1, (list<double>) value_1);
+    this->h = h;  SNK_ROOTS(this);
     // L15: self.buf = bytearray(w * h * 3)
-    bytearray tmp_1 = bytearray::of_count(w * h * 3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    this->buf = py::stored<bytearray>(this, tmp_1);  SNK_DROP(tmp_1);
+    bytearray tmp_1 = bytearray::of_count(w * h * 3);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    this->buf = py::stored<bytearray>(this, tmp_1);
     // L16: self.depth = [0.0] * w
-    list<double> value_1 = list<double>::filled(w, 0.0);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    list<double> value_1 = list<double>::filled(w, 0.0);  SNK_CHECK(16); SNK_GC_WITH(value_1);
     this->depth = py::stored<list<double>>(this, value_1);
 }
 
@@ -49,15 +49,14 @@ void Canvas::clear(std::tuple<Int, Int, Int> rgb)
 
     // L19: self.buf[:] = bytes(rgb) * (self.w * self.h)
     std::tuple<Int, Int, Int> taken19_28 = rgb;
-            SNK_ROOTS(this, taken19_28, (list<Int>) taken_items19_28, (bytes) tmp_1,
-                    (bytes) value_1);
     list<Int> taken_items19_28{std::get<0>(taken19_28), std::get<1>(taken19_28),
-            std::get<2>(taken19_28)};  SNK_KEEP(taken_items19_28); SNK_DROP(taken19_28); SNK_GC();
+            std::get<2>(taken19_28)};
     bytes tmp_1 = bytes::of_ints(taken_items19_28);
-            SNK_KEEP(tmp_1); SNK_DROP(taken_items19_28); SNK_CHECK_GC(19);
+            SNK_CHECK(19); SNK_GC_WITH(this, rgb, taken19_28, taken_items19_28, tmp_1);
     bytes value_1 = tmp_1 * (this->w * this->h);
-            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(19);
-    this->buf.set_slice(nullptr, nullptr, value_1);  SNK_DROP(value_1); SNK_CHECK_GC(19);
+            SNK_CHECK(19); SNK_GC_WITH(this, rgb, taken19_28, taken_items19_28, tmp_1, value_1);
+            SNK_ROOTS(this);
+    this->buf.set_slice(nullptr, nullptr, value_1);  SNK_CHECK_GC(19);
 }
 
 // L31: def column(self, x, top, bottom, tex, u, shade):
@@ -88,27 +87,10 @@ void Canvas::column(std::int64_t x, double top, double bottom, bytes tex, std::i
     SNK_REQUIRE(py::to_float(y0, value_1), 40);
     double v = (value_1 - top) * step;
     std::int64_t base = (y0.value() * w + x) * 3;
-    // L42: for y in range(y0, y1):
-    //          c = int(tex[(int(v) & 15) * size + u] * shade)
-    //          if c > 255:
-    //              c = 255
-    //          buf[base] = c
-    //          buf[base + 1] = c >> 1
-    //          buf[base + 2] = c >> 2
-    //          base += w * 3
-    //          v += step
-    Int y_from_1 = y0;
-    Int y_to_1 = y1;
-    std::int64_t y_a_1 = 0;
-    std::int64_t y_b_1 = 0;
-    bool y_cut_1 = false;
-    py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-    if (y_cut_1) {
-        py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-                SNK_GC_WITH(this, tex, buf, y_range_1);
-        Int y_big_1;
-        for (; y_range_1.next(y_big_1); ) {
-                    SNK_GC_WITH(this, tex, buf, y_range_1, y_big_1); SNK_POLL(42);
+    for (std::int64_t y = y0.value(); y < y1.value(); ) {
+                SNK_GC_WITH(this, tex, buf, y0, y1); SNK_POLL(42);
+        const std::int64_t y_end_1 = py::range_block_end(y, y1.value(), 1);
+        for (; y < y_end_1; y++) {  SNK_GC_WITH(this, tex, buf, y0, y1);
             // L43: c = int(tex[(int(v) & 15) * size + u] * shade)
             Int tmp_3 = py::to_int(v);  SNK_CHECK(43);
             Int item_1{};
@@ -125,29 +107,6 @@ void Canvas::column(std::int64_t x, double top, double bottom, bytes tex, std::i
             SNK_REQUIRE(buf.put(base + 2, py::rshift(c, Int(2))), 48);
             base += w * 3;
             v += step;
-        }
-                SNK_GC_WITH(this);
-    } else {
-        for (std::int64_t y = y_a_1; y < y_b_1; ) {  SNK_GC_WITH(this, tex, buf); SNK_POLL(42);
-            const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
-            for (; y < y_end_1; y++) {  SNK_GC_WITH(this, tex, buf);
-                // L43: c = int(tex[(int(v) & 15) * size + u] * shade)
-                Int tmp_4 = py::to_int(v);  SNK_CHECK(43);
-                Int item_2{};
-                SNK_REQUIRE(tex.item(static_cast<std::int64_t>(tmp_4.low_bits() & 15ULL) * size + u,
-                        item_2), 43);
-                double value_3{};
-                SNK_REQUIRE(py::to_float(item_2, value_3), 43);
-                Int c = py::to_int(value_3 * shade);  SNK_CHECK(43);
-                if (c > 255) {
-                    c = 255;
-                }
-                SNK_REQUIRE(buf.put(base, c), 46);
-                SNK_REQUIRE(buf.put(base + 1, py::rshift(c, Int(1))), 47);
-                SNK_REQUIRE(buf.put(base + 2, py::rshift(c, Int(2))), 48);
-                base += w * 3;
-                v += step;
-            }
         }
     }
 }
@@ -186,7 +145,7 @@ void Canvas::rect(Int x0, Int y0, Int x1, Int y1, std::tuple<Int, Int, Int> rgb)
                 }
             }
         }
-                SNK_GC_WITH(this, held);
+                SNK_GC_WITH(this);
     }
 }
 
@@ -231,17 +190,16 @@ Int Canvas::total()
 void main()
 {
     SNK_DEF("main", 79, void);
-    SNK_ROOTS((py::stack<Canvas>) canvas_obj, (Canvas*) c, (list<Int>) comp, (bytes) tex,
-            (Int) total_1, (Int) snk_u_2, (Int) item_1);
 
-    py::stack<Canvas> canvas_obj;  SNK_KEEP(canvas_obj);
-    Canvas* c = py::init_rooted(canvas_obj.make(), 64, 40);  SNK_KEEP(c); SNK_CHECK_GC(80);
+    py::stack<Canvas> canvas_obj;
+            SNK_ROOTS(canvas_obj, (bytes) tex, (Int) total_1, (Int) snk_u_2, (Int) item_1);
+    Canvas* c = py::init_rooted(canvas_obj.make(), 64, 40);  SNK_CHECK_GC(80);
     // L81: tex = bytes((i * 7) & 255 for i in range(256))
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 256; i++) {  SNK_GC();
+    list<Int> comp = list<Int>::to_fill();
+    for (std::int64_t i = 0; i < 256; i++) {  SNK_GC_WITH(comp);
         comp.append(py::small(i * 7 & 255));
     }
-    bytes tex = bytes::of_ints(comp);  SNK_KEEP(tex); SNK_DROP(comp); SNK_CHECK_GC(81);
+    bytes tex = bytes::of_ints(comp);  SNK_KEEP(tex); SNK_CHECK_GC(81);
     c->clear(std::tuple<Int, Int, Int>{1, 2, 3});  SNK_CHECK(82);
     // L83: for x in range(c.w):
     //          dist = 1.0 + x / 16.0
@@ -275,7 +233,7 @@ void main()
     Int item_1{};
     SNK_REQUIRE(c->buf.item(300, item_1), 90);  SNK_KEEP(item_1);
     double item_2{};
-    SNK_REQUIRE(c->depth.item(5, item_2), 90);  SNK_DROP(c);
+    SNK_REQUIRE(c->depth.item(5, item_2), 90);
     py::print(dynamic_canvas::union_text_(dynamic_canvas::label), total_1, snk_u, snk_u_1, snk_u_2,
             item_1, item_2);  SNK_CHECK_GC(90);
 }
@@ -292,7 +250,7 @@ void snk_h_top()
     dynamic_canvas::label = py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<1>, "canvas"});
 
-    dynamic_canvas::main();  SNK_CHECK_GC(93);
+    dynamic_canvas::main();  SNK_CHECK(93);
 }
 
 // The module's initialisation (dynamic_canvas.py's top): it runs once, at the first import of the

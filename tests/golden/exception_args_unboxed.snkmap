@@ -13,16 +13,16 @@ g 32
 51 28 self.kind = kind
 f 46 52 26 __init__
 55 31 def main() -> None:
-60 32 try:
-62 33 raise ParseError(Pos(1, 2), ["a", "b"])
-l 61 63
-64 35 print(e.pos, e.expected)
-l 64 65
-66 36 try:
-68 37 raise KindError(Kind.PARSE, (3, 4))
-l 67 71
-73 39 print(k.kind, k, repr(k), len(k.args))
-l 72 78
-f 56 79 31 main
-82 42 main()
-f 83 87 1 <module>
+59 32 try:
+61 33 raise ParseError(Pos(1, 2), ["a", "b"])
+l 60 62
+63 35 print(e.pos, e.expected)
+l 63 64
+65 36 try:
+67 37 raise KindError(Kind.PARSE, (3, 4))
+l 66 70
+72 39 print(k.kind, k, repr(k), len(k.args))
+l 71 77
+f 56 78 31 main
+81 42 main()
+f 82 86 1 <module>

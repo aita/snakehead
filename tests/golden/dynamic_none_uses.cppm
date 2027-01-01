@@ -101,6 +101,7 @@ SNK_SMALL Int call(fn<Int()> f);
 
 // L78: lambda:
 struct lambda_closure_45 {
+    static constexpr bool made_anew = true;
     Int operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -111,6 +112,7 @@ fn<Int()> mk(Int i);
 
 // L82: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -118,6 +120,7 @@ struct lambda_closure_0 {
 
 // L82: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -125,6 +128,7 @@ struct lambda_closure_1 {
 
 // L82: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -132,6 +136,7 @@ struct lambda_closure_2 {
 
 // L83: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -139,6 +144,7 @@ struct lambda_closure_3 {
 
 // L83: lambda:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -146,6 +152,7 @@ struct lambda_closure_4 {
 
 // L83: lambda:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -153,6 +160,7 @@ struct lambda_closure_5 {
 
 // L84: lambda:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -160,6 +168,7 @@ struct lambda_closure_6 {
 
 // L84: lambda:
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -167,6 +176,7 @@ struct lambda_closure_7 {
 
 // L84: lambda:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -174,6 +184,7 @@ struct lambda_closure_8 {
 
 // L85: lambda:
 struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -181,6 +192,7 @@ struct lambda_closure_9 {
 
 // L85: lambda:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -188,6 +200,7 @@ struct lambda_closure_10 {
 
 // L85: lambda:
 struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -195,6 +208,7 @@ struct lambda_closure_11 {
 
 // L86: lambda:
 struct lambda_closure_12 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -202,6 +216,7 @@ struct lambda_closure_12 {
 
 // L86: lambda:
 struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -209,6 +224,7 @@ struct lambda_closure_13 {
 
 // L86: lambda:
 struct lambda_closure_14 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -216,6 +232,7 @@ struct lambda_closure_14 {
 
 // L87: lambda:
 struct lambda_closure_15 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -223,6 +240,7 @@ struct lambda_closure_15 {
 
 // L87: lambda:
 struct lambda_closure_16 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -230,6 +248,7 @@ struct lambda_closure_16 {
 
 // L87: lambda:
 struct lambda_closure_17 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -237,6 +256,7 @@ struct lambda_closure_17 {
 
 // L88: lambda:
 struct lambda_closure_18 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -244,6 +264,7 @@ struct lambda_closure_18 {
 
 // L88: lambda:
 struct lambda_closure_19 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -251,6 +272,7 @@ struct lambda_closure_19 {
 
 // L88: lambda:
 struct lambda_closure_20 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -258,6 +280,7 @@ struct lambda_closure_20 {
 
 // L89: lambda:
 struct lambda_closure_21 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -265,6 +288,7 @@ struct lambda_closure_21 {
 
 // L89: lambda:
 struct lambda_closure_22 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -272,6 +296,7 @@ struct lambda_closure_22 {
 
 // L89: lambda:
 struct lambda_closure_23 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -279,6 +304,7 @@ struct lambda_closure_23 {
 
 // L90: lambda:
 struct lambda_closure_24 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -286,6 +312,7 @@ struct lambda_closure_24 {
 
 // L90: lambda:
 struct lambda_closure_25 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -293,6 +320,7 @@ struct lambda_closure_25 {
 
 // L90: lambda:
 struct lambda_closure_26 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -300,6 +328,7 @@ struct lambda_closure_26 {
 
 // L91: lambda:
 struct lambda_closure_27 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -307,6 +336,7 @@ struct lambda_closure_27 {
 
 // L91: lambda:
 struct lambda_closure_28 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -314,6 +344,7 @@ struct lambda_closure_28 {
 
 // L91: lambda:
 struct lambda_closure_29 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -321,6 +352,7 @@ struct lambda_closure_29 {
 
 // L92: lambda:
 struct lambda_closure_30 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -328,6 +360,7 @@ struct lambda_closure_30 {
 
 // L92: lambda:
 struct lambda_closure_31 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -335,6 +368,7 @@ struct lambda_closure_31 {
 
 // L92: lambda:
 struct lambda_closure_32 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -342,6 +376,7 @@ struct lambda_closure_32 {
 
 // L93: lambda:
 struct lambda_closure_33 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -349,6 +384,7 @@ struct lambda_closure_33 {
 
 // L93: lambda:
 struct lambda_closure_34 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -356,6 +392,7 @@ struct lambda_closure_34 {
 
 // L93: lambda:
 struct lambda_closure_35 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -363,6 +400,7 @@ struct lambda_closure_35 {
 
 // L94: lambda:
 struct lambda_closure_36 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -370,6 +408,7 @@ struct lambda_closure_36 {
 
 // L94: lambda:
 struct lambda_closure_37 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -377,6 +416,7 @@ struct lambda_closure_37 {
 
 // L94: lambda:
 struct lambda_closure_38 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -384,6 +424,7 @@ struct lambda_closure_38 {
 
 // L95: lambda:
 struct lambda_closure_39 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -391,6 +432,7 @@ struct lambda_closure_39 {
 
 // L95: lambda:
 struct lambda_closure_40 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -398,6 +440,7 @@ struct lambda_closure_40 {
 
 // L95: lambda:
 struct lambda_closure_41 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -405,6 +448,7 @@ struct lambda_closure_41 {
 
 // L96: lambda:
 struct lambda_closure_42 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -412,6 +456,7 @@ struct lambda_closure_42 {
 
 // L96: lambda:
 struct lambda_closure_43 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -419,6 +464,7 @@ struct lambda_closure_43 {
 
 // L96: lambda:
 struct lambda_closure_44 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

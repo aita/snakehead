@@ -183,22 +183,19 @@ template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
     SNK_LIB_FRAME(list<Any>);
 
     list<Any> out_ = list<Any>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), this, out_, (list<str>) _findall_texts_1, (str) text,
-                    (list<tuple_of<str>>) _findall_groups_1, (tuple_of<str>) groups);
-    if (this->groups <= 1) {
+    if (this->groups <= 1) {  SNK_ROOTS_IN(py::ctx(), this, out_);
         // L452: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
-        list<str> _findall_texts_1 = _findall_texts(string, pos, endpos);
-                SNK_KEEP(_findall_texts_1); SNK_CHECK(452);
-        for (str text : _findall_texts_1) {  SNK_KEEP(text);
+        list<str> _findall_texts_1 = _findall_texts(string, pos, endpos);  SNK_CHECK(452);
+        for (str text : _findall_texts_1) {
             out_.append(py::box(text));  SNK_CHECK(453);
         }
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, out_);
         // L455: for groups in self._findall_groups(string, pos, endpos):
         //           out.append(groups)
         list<tuple_of<str>> _findall_groups_1 = _findall_groups(string, pos, endpos);
-                SNK_KEEP(_findall_groups_1); SNK_CHECK(455);
-        for (tuple_of<str> groups : _findall_groups_1) {  SNK_KEEP(groups);
+                SNK_CHECK(455);
+        for (tuple_of<str> groups : _findall_groups_1) {
             out_.append(py::box(groups));  SNK_CHECK(456);
         }
     }
@@ -213,22 +210,19 @@ template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
     SNK_LIB_FRAME(list<Any>);
 
     list<Any> out_ = list<Any>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), this, out_, (list<bytes>) _findall_texts_1, (bytes) text,
-                    (list<tuple_of<bytes>>) _findall_groups_1, (tuple_of<bytes>) groups);
-    if (this->groups <= 1) {
+    if (this->groups <= 1) {  SNK_ROOTS_IN(py::ctx(), this, out_);
         // L452: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
-        list<bytes> _findall_texts_1 = _findall_texts(string, pos, endpos);
-                SNK_KEEP(_findall_texts_1); SNK_CHECK(452);
-        for (bytes text : _findall_texts_1) {  SNK_KEEP(text);
+        list<bytes> _findall_texts_1 = _findall_texts(string, pos, endpos);  SNK_CHECK(452);
+        for (bytes text : _findall_texts_1) {
             out_.append(py::box(text));  SNK_CHECK(453);
         }
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, out_);
         // L455: for groups in self._findall_groups(string, pos, endpos):
         //           out.append(groups)
         list<tuple_of<bytes>> _findall_groups_1 = _findall_groups(string, pos, endpos);
-                SNK_KEEP(_findall_groups_1); SNK_CHECK(455);
-        for (tuple_of<bytes> groups : _findall_groups_1) {  SNK_KEEP(groups);
+                SNK_CHECK(455);
+        for (tuple_of<bytes> groups : _findall_groups_1) {
             out_.append(py::box(groups));  SNK_CHECK(456);
         }
     }
@@ -246,8 +240,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
 
     Template_<str>* template_ = nullptr;
             SNK_ROOTS_IN(py::ctx(), this, repl, string, count, template_, (re::_engine::State*) st,
-                    (list<str>) out_, (Int) n, (Match<str>*) _found_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
+                    (list<str>) out_, (Int) n, (Match<str>*) _found_1, (Int) i);
     if (repl.index() == 1) {
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(537);
     }
@@ -308,55 +301,25 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
             //           else:
             //               out.append(_marked(string, st, i - 1))
             //           out.append(template.literals[k + 1])
-            Int k_from_1 = Int(0);
-            Int k_to_1 = py::len(template_->groups);
-            std::int64_t k_a_1 = 0;
-            std::int64_t k_b_1 = 0;
-            bool k_cut_1 = false;
-            py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            if (k_cut_1) {
-                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1);
-                Int k_big_1;  SNK_KEEP(k_big_1);
-                for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                    // L553: i = template.groups[k]
-                    Int item_2{};
-                    SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 553);
-                    Int i = item_2;  SNK_KEEP(i);
-                    if (i == 0) {
-                        out_.append(re::_cut<str>(string,
-                                py::fixed_sub<std::int64_t>(st->start, st->begin),
-                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
-                    } else {
-                        // L557: out.append(_marked(string, st, i - 1))
-                        str _marked_1 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(557);
-                        out_.append(_marked_1);
-                    }
-                    // L558: out.append(template.literals[k + 1])
-                    str item_3{};
-                    SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 558);
-                    out_.append(item_3);
+            std::int64_t k_stop_1 = py::len(template_->groups).value();
+            for (std::int64_t k = 0; k < k_stop_1; k++) {
+                // L553: i = template.groups[k]
+                Int item_2{};
+                SNK_REQUIRE(template_->groups.item(k, item_2), 553);
+                Int i = item_2;  SNK_KEEP(i);
+                if (i == 0) {
+                    out_.append(re::_cut<str>(string,
+                            py::fixed_sub<std::int64_t>(st->start, st->begin),
+                            py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
+                } else {
+                    // L557: out.append(_marked(string, st, i - 1))
+                    str _marked_1 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(557);
+                    out_.append(_marked_1);
                 }
-            } else {
-                for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                    // L553: i = template.groups[k]
-                    Int item_4{};
-                    SNK_REQUIRE(template_->groups.item(k, item_4), 553);
-                    Int i = item_4;  SNK_KEEP(i);
-                    if (i == 0) {
-                        out_.append(re::_cut<str>(string,
-                                py::fixed_sub<std::int64_t>(st->start, st->begin),
-                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
-                    } else {
-                        // L557: out.append(_marked(string, st, i - 1))
-                        str _marked_2 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(557);
-                        out_.append(_marked_2);
-                    }
-                    // L558: out.append(template.literals[k + 1])
-                    str item_5{};
-                    SNK_REQUIRE(template_->literals.item(k + 1, item_5), 558);
-                    out_.append(item_5);
-                }
+                // L558: out.append(template.literals[k + 1])
+                str item_3{};
+                SNK_REQUIRE(template_->literals.item(k + 1, item_3), 558);
+                out_.append(item_3);
             }
         }
         n += 1;  SNK_KEEP(n);
@@ -383,8 +346,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
 
     Template_<bytes>* template_ = nullptr;
             SNK_ROOTS_IN(py::ctx(), this, repl, string, count, template_, (re::_engine::State*) st,
-                    (list<bytes>) out_, (Int) n, (Match<bytes>*) _found_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
+                    (list<bytes>) out_, (Int) n, (Match<bytes>*) _found_1, (Int) i);
     if (repl.index() == 1) {
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(537);
     }
@@ -445,55 +407,25 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
             //           else:
             //               out.append(_marked(string, st, i - 1))
             //           out.append(template.literals[k + 1])
-            Int k_from_1 = Int(0);
-            Int k_to_1 = py::len(template_->groups);
-            std::int64_t k_a_1 = 0;
-            std::int64_t k_b_1 = 0;
-            bool k_cut_1 = false;
-            py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            if (k_cut_1) {
-                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1);
-                Int k_big_1;  SNK_KEEP(k_big_1);
-                for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                    // L553: i = template.groups[k]
-                    Int item_2{};
-                    SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 553);
-                    Int i = item_2;  SNK_KEEP(i);
-                    if (i == 0) {
-                        out_.append(re::_cut<bytes>(string,
-                                py::fixed_sub<std::int64_t>(st->start, st->begin),
-                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
-                    } else {
-                        // L557: out.append(_marked(string, st, i - 1))
-                        bytes _marked_1 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(557);
-                        out_.append(_marked_1);
-                    }
-                    // L558: out.append(template.literals[k + 1])
-                    bytes item_3{};
-                    SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 558);
-                    out_.append(item_3);
+            std::int64_t k_stop_1 = py::len(template_->groups).value();
+            for (std::int64_t k = 0; k < k_stop_1; k++) {
+                // L553: i = template.groups[k]
+                Int item_2{};
+                SNK_REQUIRE(template_->groups.item(k, item_2), 553);
+                Int i = item_2;  SNK_KEEP(i);
+                if (i == 0) {
+                    out_.append(re::_cut<bytes>(string,
+                            py::fixed_sub<std::int64_t>(st->start, st->begin),
+                            py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
+                } else {
+                    // L557: out.append(_marked(string, st, i - 1))
+                    bytes _marked_1 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(557);
+                    out_.append(_marked_1);
                 }
-            } else {
-                for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                    // L553: i = template.groups[k]
-                    Int item_4{};
-                    SNK_REQUIRE(template_->groups.item(k, item_4), 553);
-                    Int i = item_4;  SNK_KEEP(i);
-                    if (i == 0) {
-                        out_.append(re::_cut<bytes>(string,
-                                py::fixed_sub<std::int64_t>(st->start, st->begin),
-                                py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
-                    } else {
-                        // L557: out.append(_marked(string, st, i - 1))
-                        bytes _marked_2 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(557);
-                        out_.append(_marked_2);
-                    }
-                    // L558: out.append(template.literals[k + 1])
-                    bytes item_5{};
-                    SNK_REQUIRE(template_->literals.item(k + 1, item_5), 558);
-                    out_.append(item_5);
-                }
+                // L558: out.append(template.literals[k + 1])
+                bytes item_3{};
+                SNK_REQUIRE(template_->literals.item(k + 1, item_3), 558);
+                out_.append(item_3);
             }
         }
         n += 1;  SNK_KEEP(n);
@@ -573,38 +505,16 @@ str _flags_text(Int flags)
             }
         }
     }
-            SNK_ROOTS_IN(py::ctx(), flags, names, (py::shadow::ErasedWide) slot_2,
-                    (py::shadow::ErasedWide) slot_3);
     if (flags != 0) {
         names.append(py::format_int(flags, "#x"));
     }
-            SNK_DROP(flags);
+            SNK_ROOTS_IN(py::ctx(), names);
     return str("|").join(names);
 }
 
 }  // namespace snk::re
 
 namespace snk::re {
-
-// L168: def __str__(self) -> str:
-SNK_SMALL str RegexFlag_str_(RegexFlag self)
-{
-    return str(repr_text(self));
-}
-
-// L165: def __repr__(self) -> str:
-SNK_SMALL str RegexFlag_repr_(RegexFlag self)
-{
-    // L166: return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-    str value_1;
-    if (enum_value_(self) != 0) {
-        str _flags_text_1 = re::_flags_text(enum_value_(self));
-        value_1 = _flags_text_1;
-    } else {
-        value_1 = "re.NOFLAG";
-    }
-    return value_1;
-}
 
 // ../../stdlib/re/__init__.py's top, which the initialisation runs.
 void snk_h_top()

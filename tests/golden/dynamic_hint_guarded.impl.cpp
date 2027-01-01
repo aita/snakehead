@@ -40,9 +40,9 @@ SNK_SMALL void Holder::init_(Any v)
 // L101: def go(self):
 Any Holder::go()
 {
-    SNK_DEF("go", 101, Any);  SNK_ROOTS(this, (Optional<Int>) tmp_1);
+    SNK_DEF("go", 101, Any);
 
-    if (this->ok) {
+    if (this->ok) {  SNK_ROOTS(this, (Optional<Int>) tmp_1);
         // L103: return f(self.v)
         Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(this->v, "int | None");
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
@@ -106,6 +106,7 @@ Any tests(Any v)
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any out_ = py::dyn::unbound();
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(v, out_);
             SNK_ROOTS(v, out_, (Any) tmp_2, (Optional<Int>) tmp_3, (Any) tmp_5,
                     (Optional<Int>) tmp_6, (Any) tmp_7, (Any) tmp_9, (Optional<Int>) tmp_10,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_15, (Optional<Int>) tmp_16,
@@ -117,7 +118,6 @@ Any tests(Any v)
                     (Optional<Int>) tmp_43, (Any) tmp_44, (Any) boolop, (Optional<Int>) tmp_47,
                     (Any) tmp_48, (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) x,
                     (Optional<Int>) tmp_50);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     // L17: if type(v) is int:
     //          out.append(f(v))
     bool tmp_1 =
@@ -235,7 +235,7 @@ Any tests(Any v)
     }
     // L33: if isinstance(v, int) or type(v) is bool:
     //          out.append(f(v))
-    bool or_1 = py::any_is_int(v);  SNK_GC();
+    bool or_1 = py::any_is_int(v);
     if (!or_1) {
         bool tmp_32 = py::dyn::as_bool(
                 py::dyn::run(py::dyn::Op(49), "typeis", {v, py::box(str("bool"))}));
@@ -337,16 +337,15 @@ Any tests(Any v)
 // L46: def flag(v):
 Any flag(Any v)
 {
-    SNK_DEF("flag", 46, Any);  SNK_ROOTS(v, (Optional<Int>) tmp_1);
+    SNK_DEF("flag", 46, Any);
 
-    bool ok = py::any_is_int(v);  SNK_GC();
-    if (ok) {
+    bool ok = py::any_is_int(v);
+    if (ok) {  SNK_ROOTS(v, (Optional<Int>) tmp_1);
         // L49: return f(v)
         Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(v, "int | None");
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
         return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_1));
     }
-            SNK_DROP(v);
     return py::box(str("no"));
 }
 
@@ -390,7 +389,6 @@ Any alias(Any raw)
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
         return std::visit([](const auto& v) { return py::box(v); }, dynamic_hint_guarded::f(tmp_2));
     }
-            SNK_DROP(raw, v);
     return py::box(str("no"));
 }
 
@@ -400,8 +398,8 @@ Any guard(str v)
     SNK_DEF("guard", 67, Any);
 
     Any x = py::dyn::unbound();
-    bool matched = false;  SNK_ROOTS(v, x, (Optional<Int>) tmp_2);
-    x = py::box(v);  SNK_KEEP(x); SNK_GC();
+    bool matched = false;
+    x = py::box(v);  SNK_GC_WITH(v, x);  SNK_ROOTS(v, x, (Optional<Int>) tmp_2);
     // L69: x
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {x, py::box(str("int"))}));
@@ -417,7 +415,7 @@ Any guard(str v)
     if (!matched) {
         return py::box(str("no"));
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
     return Any();
 }
 
@@ -468,7 +466,6 @@ Any caller(Any v)
         Optional<Int> inner_1 = dynamic_hint_guarded::inner(v);  SNK_KEEP(inner_1); SNK_CHECK(89);
         return std::visit([](const auto& v) { return py::box(v); }, inner_1);
     }
-            SNK_DROP(v);
     return py::box(str("no"));
 }
 
@@ -527,21 +524,21 @@ Any asks()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1, (Any) tests_1,
-            (Any) held131, (Any) held131_2, (Any) held131_3, (Any) held131_4, (Any) held131_5,
-            (Any) held131_6, (Holder*) holder_1, (Any) held132, (Holder*) holder_2,
-            (std::variant<Int, str>) held132_2, (Any) held132_3);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
+    py::stack<Holder> holder_obj;
+    py::stack<Holder> holder_obj_1;
     dynamic_hint_guarded::word = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_hint_guarded::word = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
-
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
+                    (Any) held131, (Any) held131_2, (Any) held131_3, (Any) held131_4,
+                    (Any) held131_5, (Any) held131_6, (Any) held132,
+                    (std::variant<Int, str>) held132_2, (Any) held132_3);
     // L130: print(tests("a"))
+
     Any tests_1 = dynamic_hint_guarded::tests(py::box(str("a")));
-            SNK_KEEP(tests_1); SNK_CHECK_GC(130);
-    py::print(tests_1);  SNK_DROP(tests_1); SNK_CHECK_GC(130);
+            SNK_CHECK(130); SNK_GC_WITH(tests_1);
+    py::print(tests_1);  SNK_CHECK_GC(130);
     // L131: print(flag("a"), early("a"), alias("a"), guard("a"), tried("a"), caller("a"))
     Any held131 = dynamic_hint_guarded::flag(py::box(str("a")));
             SNK_KEEP(held131); SNK_CHECK_GC(131);
@@ -556,15 +553,13 @@ void snk_h_top()
             SNK_KEEP(held131_6); SNK_CHECK_GC(131);
     py::print_in_turn(held131, held131_2, held131_3, held131_4, held131_5, held131_6);
             SNK_DROP(held131_2, held131_3, held131_4, held131_5, held131_6, held131);
-            SNK_CHECK_GC(131);
+            SNK_CHECK_GC(131); SNK_KEEP(holder_obj);
     // L132: print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
-    Holder* holder_1 = py::init_rooted(holder_obj.make(), py::box(str("a")));
-            SNK_KEEP(holder_1); SNK_CHECK_GC(132);
-    Any held132 = holder_1->go();  SNK_KEEP(held132); SNK_DROP(holder_1); SNK_CHECK(132);
-    Holder* holder_2 = py::init_rooted(holder_obj_1.make(), py::box(str("a")));
-            SNK_KEEP(holder_2); SNK_CHECK_GC(132);
+    Holder* holder_1 = py::init_rooted(holder_obj.make(), py::box(str("a")));  SNK_CHECK_GC(132);
+    Any held132 = holder_1->go();  SNK_KEEP(held132); SNK_CHECK(132); SNK_KEEP(holder_obj_1);
+    Holder* holder_2 = py::init_rooted(holder_obj_1.make(), py::box(str("a")));  SNK_CHECK_GC(132);
     std::variant<Int, str> held132_2 = dynamic_hint_guarded::by_name(holder_2, py::box(str("b")));
-            SNK_KEEP(held132_2); SNK_DROP(holder_2); SNK_CHECK_GC(132);
+            SNK_KEEP(held132_2); SNK_CHECK_GC(132);
     Any held132_3 = dynamic_hint_guarded::asks();  SNK_KEEP(held132_3); SNK_CHECK(132);
     py::print_with(" ", " ", held132, dynamic_hint_guarded::union_text_(held132_2));
             SNK_DROP(held132_2, held132); SNK_CHECK_GC(132);

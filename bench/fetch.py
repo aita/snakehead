@@ -71,11 +71,13 @@ def pypy() -> str | None:
 # The ways of running a program with Snakehead, and the options of each
 WAYS = {
     "Snakehead": [], "typed": [], "before": [],
-    "no-bigint": ["--int=native"],
+    "no-bigint": ['--config=build.int="native"'],
     "VM with JIT": ["--vm"], "VM": ["--vm"],
 }
 # ... and what a checkout from before 0.5's command line called them
 BEFORE = {"--int=native": "--no-bigint", "--vm": "--kind=bytecode", "--build-dir": "-o"}
+# ... and one from before the settings went to the project file
+OPTIONS = {'--config=build.int="native"': "--int=native"}
 
 
 class Snakehead:
@@ -101,14 +103,24 @@ class Snakehead:
 
     def build(self, source: Path, out: Path, *options: str) -> list[str]:
         """The command that builds a program, in the release profile."""
-        words = [str(self.exe), "build", str(source), *options, *WAYS[self.way], "--runtime", str(self.tree / "runtime"),
-                 *([] if self.vm else ["--cc", "clang", "--release", "--no-debug"]), "--build-dir", str(out)]
+        words = [str(self.exe), "build", str(source), *options, *WAYS[self.way], "-X", f"runtime={self.tree / 'runtime'}",
+                 *([] if self.vm else ["--cc", "clang", "--release", '--config=profile.release.debug="none"']), "--build-dir", str(out)]
         return self.spelled(words)
 
     def spelled(self, words: list[str]) -> list[str]:
         """The command line as this checkout's compiler has it."""
-        now = (self.tree / "compiler" / "ocaml" / "src" / "cli" / "commands.ml").exists()
-        return words if now else [BEFORE.get(w, w) for w in words]
+        source = self.tree / "compiler" / "ocaml" / "src"
+        if "as_config" in (source / "syntax" / "options.ml").read_text(encoding="utf-8"):
+            return words
+        # (--debug=none was --no-debug first)
+        none = "--no-debug" if '"no-debug"' in (source / "syntax" / "options.ml").read_text(encoding="utf-8") or not (source / "cli" / "commands.ml").exists() else "--debug=none"
+        old: list[str] = []
+        for w in words:
+            if w.startswith("runtime=") and old[-1:] == ["-X"]:
+                old[-1:] = ["--runtime", w.removeprefix("runtime=")]
+            else:
+                old.append(none if "debug=" in w else OPTIONS.get(w, w))
+        return old if (source / "cli" / "commands.ml").exists() else [BEFORE.get(w, w) for w in old]
 
     def command(self, source: Path, out: Path) -> list[str]:
         """The command that runs what build made."""

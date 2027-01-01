@@ -39,12 +39,12 @@ SNK_SMALL str NT::repr_()
 {
     SNK_DEF("__repr__", 17, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L17: NamedTuple
 
     str value_1 = py::format(py::type_attr_name(py::type_of(this)), "(a=", this->a, ", b=",
             str(dynamic_none_kinds::union_repr_(this->b)), ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(17);
+            SNK_CHECK(17); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -56,20 +56,20 @@ void A::init_(Optional<dict<str, Int>> m, Optional<Int> al, Optional<str> a, Any
     SNK_DEF("__init__", 23, void);
 
     // L32: self.m = {} if m is None else m
-    Any value_1;  SNK_ROOTS(this, m, al, a, o, u, t, value_1, (Any) tmp_2, (Optional<Int>) tmp_3);
+    Any value_1;  SNK_ROOTS(this, m, al, a, o, u, t, value_1);
     if (m == none) {
         Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(32);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::boxed(*m);  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+        Any tmp_2 = py::dyn::boxed(*m);  SNK_CHECK(32); SNK_GC_WITH(tmp_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     this->m = py::stored<Any>(this, value_1);
     this->al = py::stored<Optional<Int>>(this, al);
     this->a = py::stored<Optional<str>>(this, a);
     // L35: self.o = o
     Optional<Int> tmp_3 = py::dyn::to_union<Optional<Int>>(o, "int | None");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(tmp_3);
     this->o = py::stored<Optional<Int>>(this, tmp_3);
     this->u = py::stored<std::variant<double, Int, std::monostate>>(this, u);
     this->t = py::stored<Optional<std::pair<Int, str>>>(this, t);
@@ -224,12 +224,11 @@ list<Int> rec(Int n, Optional<list<Int>> acc)
     if (acc == none) {
         acc = Optional<list<Int>>{py::some, list<Int>::to_fill()};
     }
-            SNK_ROOTS(n, acc, (list<Int>) own78);
     if (n == 0) {
         return *acc;
     }
     // L78: acc.append(n)
-    list<Int> own78 = *acc;  SNK_KEEP(own78); SNK_GC();
+    list<Int> own78 = *acc;  SNK_ROOTS(n, acc, own78);
     py::dyn::own_list(own78);  SNK_CHECK_GC(78);
     own78.append(n);  SNK_DROP(own78);
     // L79: return rec(n - 1, acc)
@@ -288,8 +287,8 @@ void snk_h_top()
                     (list<Optional<Int>>) comp, (Optional<Int>) elt,
                     (dynamic_none_kinds::gen*) gen_1, (list<Optional<Int>>) comp_2,
                     (Optional<Int>) elt_2, (dynamic_none_kinds::gen*) gen_2, (list<Int>) rec_1,
-                    (Optional<Int>) find_1, (Optional<Int>) find_2, (py::shadow::ErasedWide) held,
-                    (Int) v_item_1, (Int) v_1, (Optional<Int>) snk_u, (Int) snk_u_1);
+                    (Optional<Int>) find_1, (Optional<Int>) find_2, (Optional<Int>) snk_u,
+                    (Int) snk_u_1);
 
     dynamic_none_kinds::T = py::stored_global<::snk::_dyn_typing::TypeVar*>(
             py::init(py::make<::snk::_dyn_typing::TypeVar>(), py::box(str("T")), tuple_of<Any>(),
@@ -416,8 +415,8 @@ void snk_h_top()
     }
             SNK_KEEP(elt_2); SNK_CHECK(69);
     py::print(comp, comp_2);  SNK_CHECK_GC(69);
-    py::print(py::init_rooted(py::make<NT>(), 1, Optional<str>{py::nothing}),
-            py::init_rooted(py::make<NT>(), 1, Optional<str>{py::nothing}));  SNK_CHECK_GC(70);
+    py::print(py::init_fresh(py::make<NT>(), 1, Optional<str>{py::nothing}),
+            py::init_fresh(py::make<NT>(), 1, Optional<str>{py::nothing}));  SNK_CHECK_GC(70);
 
     // L82: print(rec(4))
     list<Int> rec_1 = dynamic_none_kinds::rec(4, Optional<list<Int>>{py::nothing});
@@ -433,15 +432,15 @@ void snk_h_top()
             SNK_CHECK_GC(92);
     dynamic_none_kinds::best = py::stored_global<Optional<Int>>(Optional<Int>{py::nothing});
     {
-        auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
-        for (Int v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        auto held = list<Int>{3, 1, 2};
+        for (Int v_item_1 : held) {  SNK_GC_WITH(held, v_item_1);
             dynamic_none_kinds::v = v_item_1;  SNK_POLL(94);
             dynamic_none_kinds::snk_h_set_v = true;
             // L95: if best is None or v < best:
             //          best = v
             bool or_1 = dynamic_none_kinds::best == none;
             if (!or_1) {
-                Int v_1 = dynamic_none_kinds::v;  SNK_KEEP(v_1);
+                Int v_1 = dynamic_none_kinds::v;
                 SNK_REQUIRE(py::holds_member<0>(dynamic_none_kinds::best, nullptr, "int",
                         "int|NoneType"), 95);
                 or_1 = v_1 < *dynamic_none_kinds::best;

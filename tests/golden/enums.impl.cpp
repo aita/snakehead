@@ -103,20 +103,20 @@ SNK_SMALL str describe(State s, Mode m)
 void main()
 {
     SNK_DEF("main", 108, void);
-    SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Order>) order_obj, (State) s,
-            (py::shadow::ErasedWide) held, (State) s_item_1, (str) describe_1, (Unit*) u,
-            (dict<State, Int>) counts, (py::shadow::ErasedWide) held_2, (State) s_item_2,
-            (set<Mode>) seen, (Order*) o, (Tile) t, (str) snk_u, (State) snk_u_1,
-            (Int) Level_doubled_1, (Level) tmp_1, (str) tmp_2, (str) Color_shout_1, (Dir) d,
-            (Dir) Dir_turned_1, (Dir) Dir_opposite_1, (str) Dir_label_1, (str) Dir_label_2,
-            (str) name, (Dir) snk_u_2, (Dir) snk_u_3, (Int) snk_u_4, (str) value_1, (Int) value_2);
 
-    py::stack<Unit> unit_obj;  SNK_KEEP(unit_obj);
-    py::stack<Order> order_obj;  SNK_KEEP(order_obj);
-    State s = py::unset<State>();  SNK_KEEP(s);
+    py::stack<Unit> unit_obj;
+    py::stack<Order> order_obj;
+    State s{};
+            SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Order>) order_obj, s,
+                    (py::shadow::ErasedWide) held, (str) describe_1, (dict<State, Int>) counts,
+                    (py::shadow::ErasedWide) held_2, (set<Mode>) seen, (Order*) o, (Tile) t,
+                    (str) snk_u, (State) snk_u_1, (Int) Level_doubled_1, (Level) tmp_1, (str) tmp_2,
+                    (str) Color_shout_1, (Dir) d, (Dir) Dir_turned_1, (Dir) Dir_opposite_1,
+                    (str) Dir_label_1, (str) Dir_label_2, (str) name, (Dir) snk_u_2, (Dir) snk_u_3,
+                    (Int) snk_u_4, (str) value_1, (Int) value_2);
     {
         auto&& held = enum_members_(State{});  SNK_KEEP(held); SNK_GC();
-        for (State s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (State s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(109);
             py::print(s, str(repr_text(s)), str(enum_name_(s)), enum_value_(s));  SNK_CHECK(110);
         }
@@ -128,8 +128,8 @@ void main()
     str describe_1 = enums::describe(State::WALKING, Mode::SAFE);
             SNK_KEEP(describe_1); SNK_CHECK(113);
     str describe_2 = enums::describe(State::DEAD, Mode::FAST);  SNK_CHECK(113);
-    py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(113);
-    Unit* u = py::init(unit_obj.make(), "orc");  SNK_KEEP(u); SNK_GC();
+    py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(113); SNK_KEEP(unit_obj);
+    Unit* u = py::init(unit_obj.make(), "orc");  SNK_GC();
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(115);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -137,12 +137,11 @@ void main()
             py::print(u->name, u->state_, u->hp);  SNK_CHECK(117);
         }
     }
-            SNK_DROP(u);
     dict<State, Int> counts;  SNK_KEEP(counts);
     {
         auto&& held_2 = list<State>{State::IDLE, State::DEAD, State::IDLE, State::WALKING};
                 SNK_KEEP(held_2);
-        for (State s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
+        for (State s_item_2 : held_2) {  SNK_GC_WITH(s_item_2);
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(119);
             counts.add_or(s, 0, 1);
         }
@@ -153,8 +152,9 @@ void main()
     py::print(seen.contains(Mode::FAST), seen.contains(Mode::SAFE), py::len(seen));
             SNK_DROP(seen); SNK_GC();
     py::print(list<Mode>{Mode::SAFE, Mode::FAST},
-            py::format(str(repr_text(Mode::FAST)), " ", Mode::SAFE));  SNK_CHECK_GC(124);
-    Order* o = py::init_rooted(order_obj.make(), 7, Mode::FAST);  SNK_KEEP(o); SNK_GC();
+            py::format(str(repr_text(Mode::FAST)), " ", Mode::SAFE));
+            SNK_CHECK_GC(124); SNK_KEEP(order_obj);
+    Order* o = py::init_fresh(order_obj.make(), 7, Mode::FAST);  SNK_KEEP(o); SNK_GC();
     // L126: print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
     bool print_arg1 = o->mode == Mode::FAST;
     bool print_arg2 = o->mode != Mode::SAFE;

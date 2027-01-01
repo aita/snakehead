@@ -19,7 +19,6 @@
 module;
 
 #include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module _dyn_collections;

@@ -9,4 +9,4 @@ def heappop(heap: Any) -> Any: may raise TypeError, AttributeError, ValueError, 
 def _siftdown(heap: Any, startpos: Any, pos: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, Exception; may allocate; escapes heap, startpos, pos
 def _siftup(heap: Any, pos: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, Exception; may allocate; escapes heap, pos
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
-cpp-interface 043c1d515884a9154d6b86354aba45ee
+cpp-interface fa72fc5a0bd0a7784ba7b15cfaeaeb3e

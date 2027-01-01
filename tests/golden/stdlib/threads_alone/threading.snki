@@ -55,4 +55,4 @@ class Event: heap
   def clear() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError; may allocate
   def wait(timeout: float | None) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError; may allocate
 def $init() -> None: may allocate
-cpp-interface 6c96d060b28c2785ec5a0e11f9d6311a
+cpp-interface ed9e23148608f7cb071d123d916d9af0

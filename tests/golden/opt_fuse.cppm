@@ -36,6 +36,10 @@ struct Row : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<Int> cells);
+    inline void init_fresh_(list<Int> cells)
+    {
+        this->cells = py::stored_fresh<list<Int>>(this, cells);
+    }
 
     // L109: def total(self) -> int:
     Int total();
@@ -66,11 +70,7 @@ struct running final : Generator<Int, py::NoneType, py::NoneType> {
     Int snk_h_max_of_comp_127_17;
     bool snk_h_seen_of_comp_127_17;
     std::int64_t snk_h_len_of_comp_128_14 = 0;
-    Int k_from_1;
-    Int k_to_1;
-    std::int64_t k_a_1;
-    std::int64_t k_b_1;
-    bool k_cut_1;
+    std::int64_t k_stop_1;
     list<Int> snk_h_v_x_126_18_seq_1;
     py::iterator_of<list<Int>> snk_h_v_x_126_18_it_1;
     list<Int> snk_h_v_x_127_17_seq_1;
@@ -164,9 +164,8 @@ template <> inline Int largest<Int>(list<Int> xs)
             max_of_comp = x;
         }
     }
-            SNK_ROOTS(max_of_comp);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(143); SNK_GC_WITH(max_of_comp);
     }
     return max_of_comp;
 }
@@ -186,9 +185,8 @@ template <> inline str largest<str>(list<str> xs)
             max_of_comp = x;
         }
     }
-            SNK_ROOTS(max_of_comp);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<str>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
+        max_of_comp = py::list_max(list<str>::to_fill());  SNK_CHECK(143); SNK_GC_WITH(max_of_comp);
     }
     return max_of_comp;
 }

@@ -22,7 +22,7 @@ tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an 
   hint: write its type, `table: T`, or Any for T where any value is meant
 exit 1
 
-$ --pedantic --unchecked-any-warnings=warn
+$ --pedantic --config=lints.unchecked-any="warn"
 tests/pedantic/unchecked_any.py:14:12: warning: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/unchecked_any.py:24:14: warning: unchecked Any: an Any value where int is expected [unchecked-any]
@@ -43,14 +43,14 @@ tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an 
   hint: write its type, `table: T`, or Any for T where any value is meant
 exit 1
 
-$ --pedantic --unchecked-any-warnings=off
+$ --pedantic --config=lints.unchecked-any="off"
 tests/pedantic/unchecked_any.py:66:13: error: no type found: the parameter x of untyped is an Any: on line 66, a bound of type list[int] is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is) [untyped]
   hint: write its type, `x: T`, or Any for T where any value is meant
 tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an Any: on line 72, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
   hint: write its type, `table: T`, or Any for T where any value is meant
 exit 1
 
-$ --pedantic --untyped-warnings=off --unchecked-any-warnings=warn
+$ --pedantic --config=lints.untyped="off" --config=lints.unchecked-any="warn"
 tests/pedantic/unchecked_any.py:14:12: warning: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/unchecked_any.py:24:14: warning: unchecked Any: an Any value where int is expected [unchecked-any]

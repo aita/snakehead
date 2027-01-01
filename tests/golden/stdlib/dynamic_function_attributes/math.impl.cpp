@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -59,22 +59,6 @@ SNK_SMALL Int _floor(double x)
 }  // namespace snk::math
 
 namespace snk::math {
-
-// L399: def floor(x: int | float, /) -> int:
-// Return the floor of x as an Integral.
-//
-// This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L406: return _floor(x)
-    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
-    return tmp_1;
-}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()

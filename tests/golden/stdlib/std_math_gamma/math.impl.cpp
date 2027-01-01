@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -44,32 +44,6 @@ namespace snk::math {
 
 namespace py = snakehead;
 using py::Int;
-
-// L365: def gamma(x: float, /) -> float:
-// Gamma function at x.
-SNK_SMALL double gamma(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L365: def gamma(x: float, /) -> float:
-    //           """Gamma function at x."""
-    //           ...
-    double tmp_1 = py::math::gamma(x);  SNK_CHECK(365);
-    return tmp_1;
-}
-
-// L371: def lgamma(x: float, /) -> float:
-// Natural logarithm of absolute value of Gamma function at x.
-SNK_SMALL double lgamma(double x)
-{
-    SNK_LIB_FRAME(double);
-
-    // L371: def lgamma(x: float, /) -> float:
-    //           """Natural logarithm of absolute value of Gamma function at x."""
-    //           ...
-    double tmp_1 = py::math::lgamma(x);  SNK_CHECK(371);
-    return tmp_1;
-}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()

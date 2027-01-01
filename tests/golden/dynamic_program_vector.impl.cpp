@@ -118,12 +118,13 @@ bool Vec::eq_(Any o)
 {
     SNK_DEF_RECURSIVE("__eq__", 9, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    py::Unrooted unrooted_;
     // L9: return tuple(self) == tuple(o)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::box(this);  SNK_CHECK(9); SNK_GC_WITH(this, o, tmp_1);
+            SNK_ROOTS(this, o, tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "tuple", {o});
-            SNK_KEEP(tmp_3); SNK_DROP(o, tmp_1); SNK_CHECK_GC(9);
+            SNK_DROP(o, tmp_1); SNK_CHECK(9); SNK_GC_WITH(tmp_3);
     bool tmp_4 = py::dyn::eq(tmp_2, tmp_3);  SNK_CHECK(9);
     return tmp_4;
 }
@@ -133,12 +134,12 @@ str Vec::repr_()
 {
     SNK_DEF("__repr__", 10, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
     // L10: return "Vec(%s, %s)" % tuple(self)
     Any snk_u = py::box(str("Vec(%s, %s)"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+            SNK_DROP(tmp_1); SNK_CHECK(10); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::mod(snk_u, tmp_2);  SNK_CHECK(10);
     str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(10);
     return tmp_4;
@@ -183,23 +184,21 @@ Vec* Vec::operator/(Any k)
 // L13: def __abs__(self):
 Any Vec::snk_u_ZuZuabs_Zu()
 {
-    SNK_DEF("__abs__", 13, Any);
-    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("__abs__", 13, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3);
 
     // L13: return (self.x ** 2 + self.y ** 2) ** .5
     Any tmp_1 = py::dyn::power(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(13);
+    Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_CHECK(13); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK(13);
     Any tmp_4 = py::dyn::power(tmp_3, py::box(.5));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(13);
+            SNK_DROP(tmp_3); SNK_CHECK(13); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
 // L14: def __matmul__(self, o):
 Any Vec::snk_u_ZuZumatmul_Zu(Any o)
 {
-    SNK_DEF("__matmul__", 14, Any);
-    SNK_ROOTS(this, o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("__matmul__", 14, Any);  SNK_ROOTS(this, o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L14: return sum(map(operator.mul, self, o))
     Any tmp_1 =
@@ -214,20 +213,20 @@ Any Vec::snk_u_ZuZumatmul_Zu(Any o)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "map", {tmp_1, tmp_2, o});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(o, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(14);
+            SNK_DROP(o, tmp_1, tmp_2, tmp_3); SNK_CHECK(14); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
 // L15: def __round__(self, n=None):
 Vec* Vec::snk_u_ZuZuround_Zu(Any n)
 {
-    SNK_DEF("__round__", 15, Vec*);  SNK_ROOTS(this, n, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("__round__", 15, Vec*);  SNK_ROOTS(this, n, (Any) tmp_1);
 
     // L15: return Vec(round(self.x, n), round(self.y, n))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round", {this->x, n});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "round", {this->y, n});
-            SNK_KEEP(tmp_2); SNK_DROP(n); SNK_CHECK_GC(15);
+            SNK_DROP(n); SNK_CHECK(15); SNK_GC_WITH(tmp_2);
     return py::init(py::make<Vec>(), tmp_1, tmp_2);
 }
 
@@ -270,10 +269,10 @@ Any Vec::operator+(Any a0)
 Any lambda_closure_0::operator()(Any s, Any o)
 {
     SNK_DEF_RECURSIVE("<lambda>", 11, Any);
-    SNK_ROOTS(s, o, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     // L11: Vec(*map(operator.add, s, o))
-    Any snk_u = py::box(&Vec::descriptor);  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(&Vec::descriptor);  SNK_GC_WITH(s, o, snk_u);
+            SNK_ROOTS(s, o, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::add>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::add,
@@ -286,7 +285,7 @@ Any lambda_closure_0::operator()(Any s, Any o)
             SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
     Any tmp_3 = py::dyn::positional_of(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(11);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_4); SNK_DROP(o, s, tmp_1, tmp_2); SNK_CHECK_GC(11);
+            SNK_DROP(o, s, tmp_1, tmp_2); SNK_CHECK(11); SNK_GC_WITH(tmp_4);
     Any tmp_5 = py::dyn::call_spread(snk_u, tmp_3, tmp_4);  SNK_CHECK(11);
     return tmp_5;
 }
@@ -302,11 +301,11 @@ void snk_h_top()
                     (Vec*) print_arg3, (Vec*) print_arg4, (Any) tmp_7, (Any) tmp_8,
                     (Any) print_arg7, (Any) tmp_9, (Any) tmp_10, (Any) x, (Any) deepcopy_1,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) print_arg9,
-                    (Any) tmp_15, (str) tmp_16, (Any) tmp_17, (std::pair<Any, Any>) values_1,
-                    (Any) tmp_18, (Any) x_1, (Any) y_1, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
-                    (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) snk_u, (Any) tmp_25,
-                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29);
-    ::snk::copy::snk_h_init();  SNK_GC();
+                    (Any) tmp_15, (Any) tmp_17, (std::pair<Any, Any>) values_1, (Any) tmp_18,
+                    (Any) x_1, (Any) y_1, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
+                    (Any) tmp_23, (Any) tmp_24, (Any) snk_u, (Any) tmp_25, (Any) tmp_26,
+                    (Any) tmp_27, (Any) tmp_28);
+    ::snk::copy::snk_h_init();
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     dynamic_program_vector::snk_u_Zudyncls_VecZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -318,7 +317,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
     // L11: __add__ = lambda s, o: Vec(*map(operator.add, s, o))
-    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}, {"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Vec.<lambda>", ps, 2}; return &info; }(),
@@ -383,8 +382,8 @@ void snk_h_top()
         py::dyn::setattr(site_z_1, tmp_15, py::box(Int(1)));  SNK_DROP(tmp_15); SNK_CHECK_GC(20);
     } SNK_EXCEPT(AttributeError, e) {
         // L21: print(e)
-        str tmp_16 = py::exception_own_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(21);
-        py::print(tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(21);
+        str tmp_16 = py::exception_own_str(e);  SNK_CHECK(21); SNK_GC_WITH(tmp_16);
+        py::print(tmp_16);  SNK_CHECK_GC(21);
     } SNK_END_TRY
     // L22: x, y = v; print(x, y, *v, [*v, 5], max(v), dict(zip("xy", v)))
     Any tmp_17 = py::box(dynamic_program_vector::v);  SNK_KEEP(tmp_17); SNK_CHECK_GC(22);
@@ -431,12 +430,12 @@ void snk_h_top()
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "list*1000", {tmp_20, tmp_22, tmp_24, tmp_27});
             SNK_KEEP(tmp_28); SNK_CHECK_GC(22);
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_29);
             SNK_DROP(_truediv_1, deepcopy_1, print_arg0, print_arg1, print_arg2, print_arg3);
             SNK_DROP(print_arg4, print_arg7, print_arg9, snk_u, tmp_1, tmp_10, tmp_11, tmp_12);
             SNK_DROP(tmp_13, tmp_14, tmp_17, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
             SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, values_1, x, x_1, y_1); SNK_CHECK_GC(22);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, values_1, x, x_1, y_1); SNK_CHECK(22);
+            SNK_GC_WITH(tmp_29);
     py::dyn::call_spread(tmp_18, tmp_28, tmp_29);  SNK_CHECK(22);
 }
 

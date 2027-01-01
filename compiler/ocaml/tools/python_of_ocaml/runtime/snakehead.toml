@@ -1,0 +1,9 @@
+# How the translated compiler is built (python_of_ocaml): the program, and what it asks of the system in C++.
+
+[build]
+files = true
+
+[host]
+runner = "snk_os::run"
+sources = ["snk_os.cpp"]
+stubs = ["snk_os.stubgen.py"]

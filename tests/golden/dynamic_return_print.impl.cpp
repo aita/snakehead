@@ -82,13 +82,13 @@ void snk_h_top()
     static constinit const py::dyn::Site site_setitem_1{"__setitem__"};
 
     dynamic_return_print::s = py::stored_global<S*>(py::make<S>());
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) k_item_1, (Any) held29, (Any) held29_2,
-                    (Any) held29_3, (Any) held30, (Any) held30_2, (Any) held30_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) held29, (Any) held29_2, (Any) held29_3,
+                    (Any) held30, (Any) held30_2, (Any) held30_3);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), py::box(py::make<T>()),
                 py::box(list<Any>{py::box(py::make<T>()), py::box(Int(2))})};
                 SNK_KEEP(held); SNK_GC();
-        for (Any k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (Any k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             dynamic_return_print::k = k_item_1;  SNK_POLL(26);
             dynamic_return_print::snk_h_set_k = true;
             // L27: s[k] = k

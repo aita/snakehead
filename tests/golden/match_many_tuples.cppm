@@ -31,6 +31,10 @@ struct Num : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,6 +48,10 @@ struct Text : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str s);
+    inline void init_fresh_(str s)
+    {
+        this->s = py::stored_fresh<str>(this, s);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

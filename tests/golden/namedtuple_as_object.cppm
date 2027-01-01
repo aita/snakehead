@@ -35,6 +35,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, str y);
+    inline void init_fresh_(Int x, str y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<str>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -51,6 +56,11 @@ struct V : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b);
+    inline void init_fresh_(Int a, str b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -66,6 +76,10 @@ struct One : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str only);
+    inline void init_fresh_(str only)
+    {
+        this->only = py::stored_fresh<str>(this, only);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -84,6 +98,12 @@ struct Deep : Object {
 
     // (the __init__ @dataclass generates)
     void init_(P* p, std::pair<Int, Int> t, P* q);
+    inline void init_fresh_(P* p, std::pair<Int, Int> t, P* q)
+    {
+        this->p.fresh(p);
+        this->t = py::stored_fresh<std::pair<Int, Int>>(this, t);
+        this->q.fresh(q);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -107,6 +127,11 @@ struct Listed : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<Int> xs, Int k);
+    inline void init_fresh_(list<Int> xs, Int k)
+    {
+        this->xs = py::stored_fresh<list<Int>>(this, xs);
+        this->k = py::stored_fresh<Int>(this, k);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file frames.cppm frames.py
 0 79 main()
 30 10 class Vec:
-46 18 class Shape:
-61 26 class Circle(Shape):
+51 18 class Shape:
+66 26 class Circle(Shape):
 file frames.impl.cpp frames.py
 0 79 main()
 34 14 def length2(self) -> float:
@@ -29,7 +29,7 @@ file frames.impl.cpp frames.py
 92 50 return depth(n - 1) + int(v.y)
 f 81 95 46 depth
 98 53 def main() -> None:
-110 54 acc = 0.0
+107 54 acc = 0.0
 111 55 for i in range(5):
 114 56 v = Vec(float(i), 2.0)
 115 57 scale(v, 0.5)

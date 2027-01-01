@@ -22,12 +22,6 @@ SNK_SMALL void Err::init_(std::int64_t n)
     this->n = n;
 }
 
-// L1: def code() -> int:
-SNK_SMALL std::int64_t code()
-{
-    return 2;
-}
-
 // ---- The classes' tables: for the collector and for reflection ----
 
 void Err::trace_fields(py::Tracer& t) const

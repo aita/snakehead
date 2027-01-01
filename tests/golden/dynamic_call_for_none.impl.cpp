@@ -53,11 +53,10 @@ void Server::fail()
 // L20: def make(name):
 SNK_SMALL Server* make(str name)
 {
-    SNK_DEF("make", 20, Server*);  SNK_ROOTS(name, (Server*) server_1);
+    SNK_DEF("make", 20, Server*);  SNK_ROOTS(name);
 
     // L21: return Server(name)
-    Server* server_1 = py::init_rooted(py::make<Server>(), name);
-            SNK_KEEP(server_1); SNK_DROP(name); SNK_CHECK_GC(21);
+    Server* server_1 = py::init_rooted(py::make<Server>(), name);  SNK_CHECK(21);
     return server_1;
 }
 
@@ -79,7 +78,7 @@ void lambda_closure_0::operator()()
 
 void lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 30, void);  SNK_ROOTS((list<std::variant<Int, str>>) snk_u, (Int) serve_1);
+    SNK_DEF("<lambda>", 30, void);
 
     // L30: s.served.append(s.serve())
     if (!py::load(snk_h_is_set_s->value)) {
@@ -90,7 +89,7 @@ void lambda_closure_1::operator()()
                 30);
     }
     Server* read30 = py::load(s->value);
-    list<std::variant<Int, str>> snk_u = py::load(read30->served);  SNK_KEEP(snk_u);
+    list<std::variant<Int, str>> snk_u = py::load(read30->served);
     if (!py::load(snk_h_is_set_s->value)) {
         SNK_RAISE(py::exception_with<NameError>(
                 py::box(
@@ -98,8 +97,8 @@ void lambda_closure_1::operator()()
                 "cannot access free variable 's' where it is not associated with a value in enclosing scope"))),
                 30);
     }
-    Server* read30_2 = py::load(s->value);
-    Int serve_1 = read30_2->serve();  SNK_KEEP(serve_1); SNK_GC();
+    Server* read30_2 = py::load(s->value);  SNK_ROOTS(snk_u);
+    Int serve_1 = read30_2->serve();  SNK_GC_WITH(serve_1);
     std::variant<Int, str> snk_u_1 = std::variant<Int, str>{std::in_place_index<0>, serve_1};
     snk_u.append(snk_u_1);
 }
@@ -125,11 +124,13 @@ void main()
 {
     SNK_DEF("main", 24, void);
 
-    py::Cell<Server*>* s = py::make<py::Cell<Server*>>();
+    py::stack<py::fn_object<fn<void()>, lambda_closure_2>> lambda_frame;
     py::Cell<bool>* is_set_s = py::make<py::Cell<bool>>();
     py::store(is_set_s->value, false);
-            SNK_ROOTS(s, is_set_s, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
-                    (fn<void()>) _call0_2, (::snk::threading::Thread*) u, (fn<void()>) f);
+    py::Cell<Server*>* s = py::make<py::Cell<Server*>>();
+            SNK_ROOTS((py::stack<py::fn_object<fn<void()>, lambda_closure_2>>) lambda_frame,
+                    is_set_s, s, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
+                    (fn<void()>) _call0_2, (::snk::threading::Thread*) u);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(25);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -157,7 +158,9 @@ void main()
             py::print(py::load(py::load(s->value)->served));  SNK_CHECK(33);
         }
     }
-    fn<void()> f = lambda_closure_2{s, is_set_s};  SNK_KEEP(f); SNK_DROP(s, is_set_s);
+            SNK_KEEP(lambda_frame);
+    fn<void()> f = py::in_frame(lambda_frame.make(lambda_closure_2{s, is_set_s}));
+            SNK_DROP(s, is_set_s);
     SNK_TRY {
         f();  SNK_CHECK_GC(36);
     } SNK_EXCEPT(ValueError, e) {
@@ -170,7 +173,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     dynamic_call_for_none::main();  SNK_CHECK(41);
 }

@@ -30,8 +30,8 @@ void main()
     list<list<Int>> a{list<Int>{1}, list<Int>{2, 3}, list<Int>{2, 3}};
             SNK_ROOTS(a, (Int) tmp_1, (list<dict<Int, Int>>) d, (Int) tmp_2, (list<set<Int>>) s,
                     (list<std::pair<Int, list<Int>>>) t, (Int) tmp_3, (list<list<double>>) f,
-                    (list<Optional<list<str>>>) o, (list<list<list<Int>>>) n, (Int) tmp_4,
-                    (list<bytearray>) b, (Int) tmp_5, (str) tmp_6);
+                    (list<Optional<list<str>>>) o, (list<list<list<Int>>>) n, (list<bytearray>) b,
+                    (Int) tmp_5);
     // L6: print([2, 3] in a, [9] in a, [1] not in a, a.index([2, 3]), a.count([2, 3]))
     bool snk_u = py::py_contains(a, list<Int>{2, 3});  SNK_GC();
     bool snk_u_1 = py::py_contains(a, list<Int>{9});  SNK_GC();
@@ -70,7 +70,7 @@ void main()
     // L20: print([[1]] in n, n.index([[2]]))
     bool snk_u_5 = py::py_contains(n, list<list<Int>>{list<Int>{1}});  SNK_GC();
     Int tmp_4 = py::py_index(n, list<list<Int>>{list<Int>{2}});
-            SNK_KEEP(tmp_4); SNK_DROP(n); SNK_CHECK_GC(20);
+            SNK_DROP(n); SNK_CHECK(20); SNK_GC_WITH(tmp_4);
     py::print(snk_u_5, tmp_4);  SNK_CHECK_GC(20);
     list<bytearray> b{bytearray::of_view(py::bytes_literal<"a">()),
             bytearray::of_view(py::bytes_literal<"b">())};  SNK_KEEP(b); SNK_GC();
@@ -84,8 +84,8 @@ void main()
         py::py_remove(a, list<Int>{7});  SNK_CHECK_GC(24);
     } SNK_EXCEPT(ValueError, e) {
         // L26: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(26);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(26); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 
@@ -94,7 +94,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list_of_containers_search::main();  SNK_CHECK_GC(29);
+    list_of_containers_search::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (list_of_containers_search.py's top): it runs once, at the first

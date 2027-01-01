@@ -129,8 +129,7 @@ void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m)
 // L37: def loc(a: int | None, b: int | str, xs: list[int]) -> str:
 SNK_SMALL str loc(Optional<Int> a, std::variant<Int, str> b, list<Int> xs)
 {
-    SNK_DEF("loc", 37, str);
-    SNK_ROOTS(a, b, xs, (str) tmp_1, (str) tmp_2, (Int) tmp_3, (str) value_1);
+    SNK_DEF("loc", 37, str);  SNK_ROOTS(a, b, xs, (str) tmp_1, (str) tmp_2, (Int) tmp_3);
 
     // L38: return f"{a} {b} {xs.pop()} {a} {len(xs)} {b}"
     str tmp_1 = str(int_text_pieces::union_text_(a));  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
@@ -138,7 +137,7 @@ SNK_SMALL str loc(Optional<Int> a, std::variant<Int, str> b, list<Int> xs)
     Int tmp_3 = xs.pop();  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", int_text_pieces::union_text_(a),
             " ", py::len(xs), " ", int_text_pieces::union_text_(b));
-            SNK_KEEP(value_1); SNK_DROP(a, b, tmp_1, tmp_2, xs); SNK_CHECK_GC(38);
+            SNK_DROP(a, b, tmp_1, tmp_2, xs); SNK_CHECK(38); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -181,13 +180,11 @@ void h(D* d, D* e, std::variant<D*, str> w)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2,
-            (py::stack<D>) d_obj_3, (str) loc_1);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
-    py::stack<D> d_obj_2;  SNK_KEEP(d_obj_2);
-    py::stack<D> d_obj_3;  SNK_KEEP(d_obj_3);
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
+    py::stack<D> d_obj_2;
+    py::stack<D> d_obj_3;
 
     int_text_pieces::n = py::stored_global<Int>(
             (
@@ -256,11 +253,12 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()));
+            SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2,
+                    (py::stack<D>) d_obj_3, (str) loc_1);
 
     int_text_pieces::g(Optional<Int>{py::some, int_text_pieces::n},
             std::variant<Int, str>{std::in_place_index<0>, int_text_pieces::n},
-            std::variant<double, Int>{std::in_place_index<1>, int_text_pieces::n});
-            SNK_CHECK_GC(32);
+            std::variant<double, Int>{std::in_place_index<1>, int_text_pieces::n});  SNK_CHECK(32);
     int_text_pieces::g(Optional<Int>{py::nothing},
             std::variant<Int, str>{std::in_place_index<1>, "s"},
             std::variant<double, Int>{std::in_place_index<0>, 1.5});  SNK_CHECK(33);
@@ -274,14 +272,15 @@ void snk_h_top()
             SNK_KEEP(loc_1); SNK_CHECK(41);
     str loc_2 = int_text_pieces::loc(Optional<Int>{py::nothing},
             std::variant<Int, str>{std::in_place_index<0>, 2}, list<Int>{3});  SNK_CHECK(41);
-    py::print(loc_1, loc_2);  SNK_DROP(loc_1); SNK_CHECK_GC(41);
+    py::print(loc_1, loc_2);  SNK_DROP(loc_1); SNK_CHECK_GC(41); SNK_KEEP(d_obj, d_obj_1, d_obj_2);
 
-    int_text_pieces::h(py::init_rooted(d_obj.make(), int_text_pieces::n, nullptr),
-            py::init_rooted(d_obj_1.make(), 1,
-            py::init_rooted(py::make<D>(), int_text_pieces::n, nullptr)),
+    int_text_pieces::h(py::init_fresh(d_obj.make(), int_text_pieces::n, nullptr),
+            py::init_fresh(d_obj_1.make(), 1,
+            py::init_fresh(py::make<D>(), int_text_pieces::n, nullptr)),
             std::variant<D*, str>{std::in_place_index<0>,
-            py::init_rooted(d_obj_2.make(), int_text_pieces::n, nullptr)});  SNK_CHECK_GC(63);
-    int_text_pieces::h(py::init_rooted(d_obj_3.make(), 1, nullptr), nullptr,
+            py::init_fresh(d_obj_2.make(), int_text_pieces::n, nullptr)});
+            SNK_CHECK_GC(63); SNK_KEEP(d_obj_3);
+    int_text_pieces::h(py::init_fresh(d_obj_3.make(), 1, nullptr), nullptr,
             std::variant<D*, str>{std::in_place_index<1>, "s"});  SNK_CHECK_GC(64);
 }
 

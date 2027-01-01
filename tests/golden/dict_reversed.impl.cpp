@@ -38,11 +38,10 @@ void snk_h_top()
             dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}});
             SNK_ROOTS((Iterator<str>*) generator_1, (list<str>) comp, (str) elt,
                     (Iterator<str>*) generator_2, (list<str>) comp_2, (str) k_2,
-                    (Iterator<str>*) generator_3, (str) tmp_1, (list<Int>) comp_3, (Int) elt_2,
-                    (Iterator<Int>*) generator_4, (Int) tmp_2, (Iterator<Int>*) generator_5,
-                    (str) tmp_3, (dict<str, Int>) comp_4, (std::pair<str, Int>) item22_11,
-                    (Iterator<std::pair<str, Int>>*) generator_6, (py::shadow::ErasedWide) held,
-                    (::snk::collections::defaultdict<str, Int>*) defaultdict_1,
+                    (Iterator<str>*) generator_3, (list<Int>) comp_3, (Int) elt_2,
+                    (Iterator<Int>*) generator_4, (Iterator<Int>*) generator_5,
+                    (dict<str, Int>) comp_4, (std::pair<str, Int>) item22_11,
+                    (Iterator<std::pair<str, Int>>*) generator_6,
                     (::snk::collections::defaultdict<str, Int>*) object24_0,
                     (::snk::collections::defaultdict<str, Int>*) object25_0, (list<str>) comp_5,
                     (str) elt_3, (Iterator<str>*) generator_7);
@@ -76,8 +75,8 @@ void snk_h_top()
     }
             SNK_DROP(generator_3, k_2); SNK_CHECK(10);
     str tmp_1 = py::next_or_stop(py::reversed_view(dict_reversed::d.keys_view()));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-    py::print(comp, comp_2, tmp_1);  SNK_DROP(comp, comp_2, tmp_1); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(tmp_1);
+    py::print(comp, comp_2, tmp_1);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(10);
     dict_reversed::e = py::stored_global<dict<Int, list<Int>>>(dict<Int, list<Int>>());  SNK_GC();
     // L12: print(list(reversed(e)))
     list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
@@ -101,7 +100,7 @@ void snk_h_top()
     dict_reversed::it = py::stored_global<Iterator<Int>*>(
             py::reversed_view(dict_reversed::e.keys_view()));  SNK_GC();
     // L16: print(next(it))
-    Int tmp_2 = py::next_or_stop(dict_reversed::it);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+    Int tmp_2 = py::next_or_stop(dict_reversed::it);  SNK_CHECK(16); SNK_GC_WITH(tmp_2);
     py::print(tmp_2);  SNK_CHECK_GC(16);
     SNK_TRY {
         // L18: for n in reversed(e):
@@ -118,8 +117,8 @@ void snk_h_top()
                 SNK_DROP(generator_5); SNK_CHECK(18);
     } SNK_EXCEPT(RuntimeError, err) {
         // L21: print(err)
-        str tmp_3 = py::exception_str(err);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(21);
+        str tmp_3 = py::exception_str(err);  SNK_CHECK(21); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(21);
     } SNK_END_TRY
     // L22: print(dict(zip(reversed(d), [1, 2])))
     dict<str, Int> comp_4;  SNK_KEEP(comp_4);
@@ -128,7 +127,7 @@ void snk_h_top()
             py::zip_iter(py::borrow(py::reversed_view(dict_reversed::d.keys_view())),
             py::iter_list(list<Int>{1, 2}));  SNK_KEEP(generator_6); SNK_GC();
     while (generator_6->next(item22_11)) {  SNK_KEEP(item22_11); SNK_GC_POLL(22);
-        auto held = item22_11;  SNK_KEEP(held);
+        auto held = item22_11;
         auto& [key_of, value_of] = held;
         comp_4.set(key_of, value_of);
     }
@@ -138,9 +137,9 @@ void snk_h_top()
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(),
             lambda_closure_0{}, nullptr, Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");
-            SNK_KEEP(defaultdict_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23);
     dict_reversed::c = py::stored_global<::snk::collections::defaultdict<str, Int>*>(defaultdict_1);
-            SNK_DROP(defaultdict_1); SNK_CHECK(23);
+            SNK_CHECK(23);
     ::snk::collections::defaultdict<str, Int>* object24_0 = dict_reversed::c;  SNK_KEEP(object24_0);
     Int aug_item24_0 = object24_0->snk_u_ZuZugetitem_Zu("x");  SNK_CHECK(24);
     aug_item24_0 += 1;

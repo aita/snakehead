@@ -138,9 +138,9 @@ SNK_SMALL str Money::repr_()
 {
     SNK_DEF("__repr__", 81, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L82: return f"Money({self.cents})"
-    str value_1 = py::format("Money(", this->cents, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(82);
+    str value_1 = py::format("Money(", this->cents, ")");  SNK_CHECK(82); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -149,17 +149,17 @@ SNK_SMALL str Euros::format_(str spec)
 {
     SNK_DEF("__format__", 86, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, spec, (str) _str_1, (str) tmp_1);
-    if (spec == "") {
+    py::Unrooted unrooted_;
+    if (spec == "") {  SNK_ROOTS(this);
         // L88: return str(self)
-        str _str_1 = str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(88);
+        str _str_1 = str_();  SNK_CHECK(88); SNK_GC_WITH(_str_1);
         return _str_1;
     }
     // L89: return f"EUR {self.cents / 100:{spec}}"
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(this->cents, 100, truediv_1), 89);
+    SNK_REQUIRE(py::truediv(this->cents, 100, truediv_1), 89);  SNK_ROOTS(spec);
     str tmp_1 = py::format_float(truediv_1, py::format(spec));
-            SNK_KEEP(tmp_1); SNK_DROP(spec); SNK_CHECK_GC(89);
+            SNK_DROP(spec); SNK_CHECK(89); SNK_GC_WITH(tmp_1);
     return py::format("EUR ", tmp_1);
 }
 
@@ -168,9 +168,9 @@ SNK_SMALL str Euros::str_()
 {
     SNK_DEF("__str__", 91, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L92: return f"{self.cents} cents"
-    str value_1 = py::format(this->cents, " cents");  SNK_KEEP(value_1); SNK_CHECK_GC(92);
+    str value_1 = py::format(this->cents, " cents");  SNK_CHECK(92); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -204,10 +204,10 @@ SNK_SMALL str Pixel::str_()
 {
     SNK_DEF("__str__", 111, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L112: return f"pixel at {self.x},{self.y}"
     str value_1 = py::format("pixel at ", this->x, ",", this->y);
-            SNK_KEEP(value_1); SNK_CHECK_GC(112);
+            SNK_CHECK(112); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -237,9 +237,9 @@ SNK_SMALL str tagged_text(Tagged* x)
     SNK_DEF("tagged_text", 47, str);
 
     // L48: return str(x) + " " + repr(x) + " " + f"{x!r} {x!s} {x}"
-    str _str_1 = x->str_();  SNK_ROOTS(x, _str_1, (str) tmp_1, (str) tmp_2);
+    str _str_1 = x->str_();  SNK_ROOTS(x, _str_1, (str) tmp_1);
     str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = str(repr_text(x));  SNK_KEEP(tmp_2); SNK_GC();
+    str tmp_2 = str(repr_text(x));  SNK_GC_WITH(tmp_2);
     str _str_2 = x->str_();
     str _format_1 = x->format_("");  SNK_DROP(x);
     return py::format(_str_1, " ", tmp_1, " ", tmp_2, " ", _str_2, " ", _format_1);
@@ -252,11 +252,11 @@ SNK_SMALL str root_text(Root* x)
 
     // L68: return f"{x} {x!r} {x!s} " + str(x) + " " + repr(x) + " " + format(x, "")
     str _format_1 = x->format_("");
-            SNK_ROOTS(x, _format_1, (str) tmp_1, (str) _str_1, (str) _str_2, (str) tmp_2);
+            SNK_ROOTS(x, _format_1, (str) tmp_1, (str) _str_1, (str) _str_2);
     str tmp_1 = str(repr_text(x));  SNK_KEEP(tmp_1); SNK_GC();
     str _str_1 = x->str_();  SNK_KEEP(_str_1);
     str _str_2 = x->str_();  SNK_KEEP(_str_2);
-    str tmp_2 = str(repr_text(x));  SNK_KEEP(tmp_2); SNK_GC();
+    str tmp_2 = str(repr_text(x));  SNK_GC_WITH(tmp_2);
     str _format_2 = x->format_("");  SNK_DROP(x);
     return py::format(_format_1, " ", tmp_1, " ", _str_1, " ", _str_2, " ", tmp_2, " ", _format_2);
 }
@@ -279,7 +279,7 @@ SNK_SMALL str money_text(Money* x)
     SNK_ROOTS(x, (str) _format_1, (str) _format_2, (str) _format_3);
 
     // L96: return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
-    str _format_1 = x->format_("");  SNK_KEEP(_format_1); SNK_CHECK_GC(96);
+    str _format_1 = x->format_("");  SNK_KEEP(_format_1); SNK_CHECK(96);
     str _format_2 = x->format_("");  SNK_KEEP(_format_2); SNK_CHECK(96);
     str _format_3 = x->format_("");  SNK_KEEP(_format_3); SNK_CHECK(96);
     str _str_1 = x->str_();  SNK_DROP(x); SNK_CHECK(96);
@@ -295,7 +295,7 @@ str euros_text(Euros* x, str spec)
 
     // L100: return f"{x:.2f}|{x:>10.1f}|" + format(x, ".3f") + "|" + format(x, spec) +
     //         f"|{x:{spec}}|{x}"
-    str _format_1 = x->format_(".2f");  SNK_KEEP(_format_1); SNK_CHECK_GC(100);
+    str _format_1 = x->format_(".2f");  SNK_KEEP(_format_1); SNK_CHECK(100);
     str _format_2 = x->format_(">10.1f");  SNK_KEEP(_format_2); SNK_CHECK(100);
     str _format_3 = x->format_(".3f");  SNK_KEEP(_format_3); SNK_CHECK(100);
     str _format_4 = x->format_(py::format(spec));  SNK_KEEP(_format_4); SNK_CHECK_GC(100);
@@ -312,7 +312,7 @@ SNK_SMALL str point_text(Point* p)
     SNK_DEF("point_text", 115, str);  SNK_ROOTS(p, (str) _str_1, (str) tmp_1);
 
     // L116: return str(p) + " / " + repr(p) + " / " + f"{p}"
-    str _str_1 = p->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(116);
+    str _str_1 = p->str_();  SNK_KEEP(_str_1); SNK_CHECK(116);
     str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1); SNK_CHECK_GC(116);
     str _format_1 = p->format_("");  SNK_DROP(p); SNK_CHECK(116);
     return py::format(_str_1, " / ", tmp_1, " / ", _format_1);
@@ -331,107 +331,105 @@ SNK_SMALL void maybe(Root* x)
 // L141: def maybe_named(x: Named | None) -> None:
 SNK_SMALL void maybe_named(Named* x)
 {
-    SNK_DEF("maybe_named", 141, void);  SNK_ROOTS(x, (str) snk_u, (str) snk_u_1);
+    SNK_DEF("maybe_named", 141, void);  SNK_ROOTS(x, (str) snk_u);
 
     // L142: print(x, str(x), f"{x}")
     str snk_u = py::to_str(x);  SNK_KEEP(snk_u); SNK_GC();
-    str snk_u_1 = py::format(x);  SNK_KEEP(snk_u_1); SNK_GC();
-    py::print(x, snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1, x); SNK_CHECK_GC(142);
+    str snk_u_1 = py::format(x);  SNK_GC_WITH(snk_u_1);
+    py::print(x, snk_u, snk_u_1);  SNK_DROP(snk_u, x); SNK_CHECK_GC(142);
 }
 
 // L145: def either(x: Root | int) -> None:
 SNK_SMALL void either(std::variant<Root*, Int> x)
 {
-    SNK_DEF("either", 145, void);  SNK_ROOTS(x, (str) tmp_1, (str) value_1);
+    SNK_DEF("either", 145, void);  SNK_ROOTS(x);
 
     py::print(str_repr_family::union_text_(x));  SNK_CHECK_GC(146);
     // L147: print(str(x))
-    str tmp_1 = str(str_repr_family::union_text_(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(147);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(147);
+    str tmp_1 = str(str_repr_family::union_text_(x));  SNK_CHECK(147); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(147);
     // L148: print(f"{x}")
     str value_1 = py::format(str_repr_family::union_text_(x));
-            SNK_KEEP(value_1); SNK_DROP(x); SNK_CHECK_GC(148);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(148);
+            SNK_DROP(x); SNK_CHECK(148); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(148);
 }
 
 // L151: def main() -> None:
 void main()
 {
     SNK_DEF("main", 151, void);
-    SNK_ROOTS((py::stack<Three>) three_obj, (py::stack<Shown>) shown_obj,
-            (py::stack<Shown>) shown_obj_1, (py::stack<Shown>) shown_obj_2,
-            (py::stack<Shown>) shown_obj_3, (py::stack<Named>) named_obj,
-            (py::stack<Tagged>) tagged_obj, (py::stack<Labelled>) labelled_obj,
-            (py::stack<Tagged>) tagged_obj_1, (py::stack<Labelled>) labelled_obj_1,
-            (py::stack<Money>) money_obj, (py::stack<Root>) root_obj,
-            (py::stack<Middle>) middle_obj, (py::stack<Leaf>) leaf_obj,
-            (py::stack<Named>) named_obj_1, (py::stack<Labelled>) labelled_obj_2,
-            (py::stack<Root>) root_obj_1, (py::stack<Leaf>) leaf_obj_1, (Three*) t,
-            (Shown*) shown_1, (str) snk_u, (str) as_text_1, (str) snk_u_1, (Shown*) shown_2,
-            (str) as_text_2, (Shown*) shown_3, (str) _str_1, (Shown*) shown_4, (str) _format_2,
-            (str) named_text_1, (str) named_text_2, (str) named_text_3, (str) tagged_text_1,
-            (str) tagged_text_2, (py::shadow::ErasedWide) held, (Root*) r, (Money*) m, (Euros*) e,
-            (list<Euros*>) print_arg1, (Point*) p, (Pixel*) q, (list<Point*>) print_arg2,
-            (Color) snk_u_2, (str) snk_u_3, (str) tmp_1, (Shade) print_arg0, (str) print_arg1_2,
-            (str) print_arg2_2, (str) print_arg3, (str) print_arg4, (list<Shade>) print_arg5,
-            (str) print_text0);
 
-    py::stack<Three> three_obj;  SNK_KEEP(three_obj);
-    py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
-    py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
-    py::stack<Shown> shown_obj_2;  SNK_KEEP(shown_obj_2);
-    py::stack<Shown> shown_obj_3;  SNK_KEEP(shown_obj_3);
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Tagged> tagged_obj;  SNK_KEEP(tagged_obj);
-    py::stack<Labelled> labelled_obj;  SNK_KEEP(labelled_obj);
-    py::stack<Tagged> tagged_obj_1;  SNK_KEEP(tagged_obj_1);
-    py::stack<Labelled> labelled_obj_1;  SNK_KEEP(labelled_obj_1);
-    py::stack<Money> money_obj;  SNK_KEEP(money_obj);
-    py::stack<Root> root_obj;  SNK_KEEP(root_obj);
-    py::stack<Middle> middle_obj;  SNK_KEEP(middle_obj);
-    py::stack<Leaf> leaf_obj;  SNK_KEEP(leaf_obj);
-    py::stack<Named> named_obj_1;  SNK_KEEP(named_obj_1);
-    py::stack<Labelled> labelled_obj_2;  SNK_KEEP(labelled_obj_2);
-    py::stack<Root> root_obj_1;  SNK_KEEP(root_obj_1);
-    py::stack<Leaf> leaf_obj_1;  SNK_KEEP(leaf_obj_1);
-    Three* t = py::init(three_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(152);
-    py::print(t->s);  SNK_CHECK_GC(153);
+    py::stack<Three> three_obj;
+    py::stack<Shown> shown_obj;
+    py::stack<Shown> shown_obj_1;
+    py::stack<Shown> shown_obj_2;
+    py::stack<Shown> shown_obj_3;
+    py::stack<Named> named_obj;
+    py::stack<Tagged> tagged_obj;
+    py::stack<Labelled> labelled_obj;
+    py::stack<Tagged> tagged_obj_1;
+    py::stack<Labelled> labelled_obj_1;
+    py::stack<Money> money_obj;
+    py::stack<Root> root_obj;
+    py::stack<Middle> middle_obj;
+    py::stack<Leaf> leaf_obj;
+    py::stack<Named> named_obj_1;
+    py::stack<Labelled> labelled_obj_2;
+    py::stack<Root> root_obj_1;
+    py::stack<Leaf> leaf_obj_1;
+            SNK_ROOTS(three_obj, (py::stack<Shown>) shown_obj, (py::stack<Shown>) shown_obj_1,
+                    (py::stack<Shown>) shown_obj_2, (py::stack<Shown>) shown_obj_3,
+                    (py::stack<Named>) named_obj, (py::stack<Tagged>) tagged_obj,
+                    (py::stack<Labelled>) labelled_obj, (py::stack<Tagged>) tagged_obj_1,
+                    (py::stack<Labelled>) labelled_obj_1, (py::stack<Money>) money_obj,
+                    (py::stack<Root>) root_obj, (py::stack<Middle>) middle_obj,
+                    (py::stack<Leaf>) leaf_obj, (py::stack<Named>) named_obj_1,
+                    (py::stack<Labelled>) labelled_obj_2, (py::stack<Root>) root_obj_1,
+                    (py::stack<Leaf>) leaf_obj_1, (str) snk_u, (str) as_text_1, (str) as_text_2,
+                    (str) _str_1, (str) _format_2, (str) named_text_1, (str) named_text_2,
+                    (str) tagged_text_1, (py::shadow::ErasedWide) held, (Root*) r, (Euros*) e,
+                    (list<Euros*>) print_arg1, (Point*) p, (Pixel*) q, (list<Point*>) print_arg2,
+                    (Color) snk_u_2, (str) snk_u_3, (str) tmp_1, (Shade) print_arg0,
+                    (str) print_arg1_2, (str) print_arg2_2, (str) print_arg3, (str) print_arg4,
+                    (list<Shade>) print_arg5, (str) print_text0);
+    Three* t = py::init(three_obj.make());  SNK_CHECK_GC(152);
+    py::print(t->s);  SNK_CHECK_GC(153); SNK_KEEP(shown_obj);
     // L154: print(Shown().s)
-    Shown* shown_1 = py::init(shown_obj.make());  SNK_KEEP(shown_1); SNK_CHECK_GC(154);
-    py::print(shown_1->s);  SNK_DROP(shown_1); SNK_CHECK_GC(154);
+    Shown* shown_1 = py::init(shown_obj.make());  SNK_CHECK_GC(154);
+    py::print(shown_1->s);  SNK_CHECK_GC(154);
     // L155: print(str(t), as_text(t), f"{t}")
     str snk_u = t->str_();  SNK_KEEP(snk_u);
     str as_text_1 = str_repr_family::as_text(t);  SNK_KEEP(as_text_1); SNK_CHECK(155);
-    str _format_1 = t->format_("");  SNK_DROP(t);
-    str snk_u_1 = py::format(_format_1);  SNK_KEEP(snk_u_1); SNK_GC();
-    py::print(snk_u, as_text_1, snk_u_1);  SNK_DROP(as_text_1, snk_u, snk_u_1); SNK_CHECK_GC(155);
+    str _format_1 = t->format_("");
+    str snk_u_1 = py::format(_format_1);  SNK_GC_WITH(snk_u_1);
+    py::print(snk_u, as_text_1, snk_u_1);
+            SNK_DROP(as_text_1, snk_u); SNK_CHECK_GC(155); SNK_KEEP(shown_obj_1);
     // L156: print(as_text(Shown()), str(Shown()), f"{Shown()}")
-    Shown* shown_2 = py::init(shown_obj_1.make());  SNK_KEEP(shown_2); SNK_CHECK_GC(156);
+    Shown* shown_2 = py::init(shown_obj_1.make());  SNK_CHECK_GC(156);
     str as_text_2 = str_repr_family::as_text(shown_2);
-            SNK_KEEP(as_text_2); SNK_DROP(shown_2); SNK_CHECK(156);
-    Shown* shown_3 = py::init(shown_obj_2.make());  SNK_KEEP(shown_3); SNK_CHECK_GC(156);
-    str _str_1 = shown_3->str_();  SNK_KEEP(_str_1); SNK_DROP(shown_3);
-    Shown* shown_4 = py::init(shown_obj_3.make());  SNK_KEEP(shown_4); SNK_CHECK_GC(156);
-    str _format_2 = shown_4->format_("");  SNK_KEEP(_format_2); SNK_DROP(shown_4);
+            SNK_KEEP(as_text_2); SNK_CHECK(156); SNK_KEEP(shown_obj_2);
+    Shown* shown_3 = py::init(shown_obj_2.make());  SNK_CHECK_GC(156);
+    str _str_1 = shown_3->str_();  SNK_KEEP(_str_1, shown_obj_3);
+    Shown* shown_4 = py::init(shown_obj_3.make());  SNK_CHECK_GC(156);
+    str _format_2 = shown_4->format_("");  SNK_KEEP(_format_2);
     py::print(as_text_2, _str_1, py::format(_format_2));
-            SNK_DROP(_format_2, _str_1, as_text_2); SNK_CHECK_GC(156);
-
+            SNK_DROP(_format_2, _str_1, as_text_2); SNK_CHECK_GC(156); SNK_KEEP(named_obj);
     // L158: print(named_text(Named()), "|", named_text(Tagged()), "|", named_text(Labelled()))
+
     str named_text_1 = str_repr_family::named_text(named_obj.make());
-            SNK_KEEP(named_text_1); SNK_CHECK_GC(158);
+            SNK_KEEP(named_text_1); SNK_CHECK_GC(158); SNK_KEEP(tagged_obj);
     str named_text_2 = str_repr_family::named_text(tagged_obj.make());
-            SNK_KEEP(named_text_2); SNK_CHECK_GC(158);
+            SNK_KEEP(named_text_2); SNK_CHECK_GC(158); SNK_KEEP(labelled_obj);
     str named_text_3 = str_repr_family::named_text(labelled_obj.make());
-            SNK_KEEP(named_text_3); SNK_CHECK_GC(158);
+            SNK_CHECK(158); SNK_GC_WITH(named_text_3);
     py::print(named_text_1, "|", named_text_2, "|", named_text_3);
-            SNK_DROP(named_text_1, named_text_2, named_text_3); SNK_CHECK_GC(158);
+            SNK_DROP(named_text_1, named_text_2); SNK_CHECK_GC(158); SNK_KEEP(tagged_obj_1);
     // L159: print(tagged_text(Tagged()), "|", tagged_text(Labelled()))
     str tagged_text_1 = str_repr_family::tagged_text(tagged_obj_1.make());
-            SNK_KEEP(tagged_text_1); SNK_CHECK_GC(159);
+            SNK_KEEP(tagged_text_1); SNK_CHECK_GC(159); SNK_KEEP(labelled_obj_1);
     str tagged_text_2 = str_repr_family::tagged_text(labelled_obj_1.make());
-            SNK_KEEP(tagged_text_2); SNK_CHECK_GC(159);
-    py::print(tagged_text_1, "|", tagged_text_2);
-            SNK_DROP(tagged_text_1, tagged_text_2); SNK_CHECK_GC(159);
+            SNK_CHECK(159); SNK_GC_WITH(tagged_text_2);
+    py::print(tagged_text_1, "|", tagged_text_2);  SNK_DROP(tagged_text_1); SNK_CHECK_GC(159);
     py::print(list<Tagged*>{py::make<Tagged>(), py::make<Labelled>()});  SNK_CHECK_GC(160);
 
     {
@@ -447,12 +445,12 @@ void main()
         }
     }
     py::print(list<Root*>{py::make<Root>(), py::make<Middle>(), py::make<Leaf>()});
-            SNK_CHECK_GC(165);
+            SNK_CHECK_GC(165); SNK_KEEP(money_obj);
 
-    Money* m = py::init(money_obj.make(), 250);  SNK_KEEP(m); SNK_GC();
+    Money* m = py::init(money_obj.make(), 250);  SNK_GC();
     Euros* e = py::init(py::make<Euros>(), 1999);  SNK_KEEP(e);
     // L169: print(money_text(m))
-    str money_text_1 = str_repr_family::money_text(m);  SNK_DROP(m); SNK_CHECK(169);
+    str money_text_1 = str_repr_family::money_text(m);  SNK_CHECK(169);
     py::print(money_text_1);  SNK_CHECK_GC(169);
     // L170: print(money_text(e))
     str money_text_2 = str_repr_family::money_text(e);  SNK_CHECK(170);
@@ -464,8 +462,8 @@ void main()
     list<Euros*> print_arg1{e};  SNK_KEEP(print_arg1);
     py::print_in_turn(py::text_of(e), print_arg1);  SNK_DROP(e, print_arg1); SNK_CHECK_GC(172);
 
-    Point* p = py::init_rooted(py::make<Point>(), 1, 2);  SNK_KEEP(p); SNK_GC();
-    Pixel* q = py::init_rooted(py::make<Pixel>(), 3, 4);  SNK_KEEP(q); SNK_GC();
+    Point* p = py::init_fresh(py::make<Point>(), 1, 2);  SNK_KEEP(p);
+    Pixel* q = py::init_fresh(py::make<Pixel>(), 3, 4);  SNK_KEEP(q);
     // L176: print(point_text(p))
     str point_text_1 = str_repr_family::point_text(p);  SNK_CHECK(176);
     py::print(point_text_1);  SNK_CHECK_GC(176);
@@ -500,16 +498,17 @@ void main()
             SNK_DROP(print_arg1_2, print_arg2_2, print_arg3, print_arg4, print_arg5, print_text0);
             SNK_CHECK_GC(181);
 
-    str_repr_family::maybe(nullptr);  SNK_CHECK(183);
-    str_repr_family::maybe(root_obj.make());  SNK_CHECK_GC(184);
-    str_repr_family::maybe(middle_obj.make());  SNK_CHECK_GC(185);
+    str_repr_family::maybe(nullptr);  SNK_CHECK(183); SNK_KEEP(root_obj);
+    str_repr_family::maybe(root_obj.make());  SNK_CHECK_GC(184); SNK_KEEP(middle_obj);
+    str_repr_family::maybe(middle_obj.make());  SNK_CHECK_GC(185); SNK_KEEP(leaf_obj);
     str_repr_family::maybe(leaf_obj.make());  SNK_CHECK_GC(186);
-    str_repr_family::maybe_named(nullptr);  SNK_CHECK(187);
-    str_repr_family::maybe_named(named_obj_1.make());  SNK_CHECK_GC(188);
+    str_repr_family::maybe_named(nullptr);  SNK_CHECK(187); SNK_KEEP(named_obj_1);
+    str_repr_family::maybe_named(named_obj_1.make());  SNK_CHECK_GC(188); SNK_KEEP(labelled_obj_2);
     str_repr_family::maybe_named(labelled_obj_2.make());  SNK_CHECK_GC(189);
-    str_repr_family::either(std::variant<Root*, Int>{std::in_place_index<1>, 3});  SNK_CHECK(190);
+    str_repr_family::either(std::variant<Root*, Int>{std::in_place_index<1>, 3});
+            SNK_CHECK(190); SNK_KEEP(root_obj_1);
     str_repr_family::either(std::variant<Root*, Int>{std::in_place_index<0>, root_obj_1.make()});
-            SNK_CHECK_GC(191);
+            SNK_CHECK_GC(191); SNK_KEEP(leaf_obj_1);
     str_repr_family::either(std::variant<Root*, Int>{std::in_place_index<0>, leaf_obj_1.make()});
             SNK_CHECK_GC(192);
 }

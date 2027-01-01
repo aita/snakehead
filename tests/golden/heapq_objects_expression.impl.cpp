@@ -88,14 +88,14 @@ bool lambda_closure_4::operator()(V* left, V* right)
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<H>) h_obj, (H*) h, (py::shadow::ErasedWide) held, (Int) n, (Int) snk_u,
-            (dict<str, list<V*>>) rows, (list<V*>) item_2, (Int) snk_u_2);
 
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
-    H* h = py::init_rooted(h_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
+    py::stack<H> h_obj;
+            SNK_ROOTS(h_obj, (py::shadow::ErasedWide) held, (Int) snk_u, (dict<str, list<V*>>) rows,
+                    (Int) snk_u_2);
+    H* h = py::init_rooted(h_obj.make());  SNK_CHECK_GC(24);
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
-        for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(25);
+        for (Int n : held) {  SNK_GC_WITH(n); SNK_POLL(25);
             // L26: heapq.heappush(h.get(), V(n))
             list<V*> part_heap = h->get();  SNK_CHECK(26);
             // L26: heapq.heappush(h.get(), V(n))
@@ -122,8 +122,8 @@ void main()
             SNK_KEEP(rows);
     // L29: heapq.heapify(rows["a" + ""])
     list<V*> item_2 = py::unfilled<list<V*>>();
-    SNK_REQUIRE(rows.item(str("a") + str(""), item_2), 29);  SNK_KEEP(item_2); SNK_GC();
-    list<V*> part_heap_4 = item_2;  SNK_DROP(item_2);
+    SNK_REQUIRE(rows.item(str("a") + str(""), item_2), 29);  SNK_GC_WITH(item_2);
+    list<V*> part_heap_4 = item_2;
     ::snk::heapq::_heapify_objects<V*>(part_heap_4, lambda_closure_3{});  SNK_CHECK(29);
     py::NoneType part_heap_result_4 = nullptr;
     // L30: print(rows["a"][0].n, heapq.heappushpop(h.get(), V(0)).n)
@@ -132,7 +132,7 @@ void main()
     V* item_4 = nullptr;
     SNK_REQUIRE(item_3.item(0, item_4), 30);
     Int snk_u_2 = item_4->n;  SNK_KEEP(snk_u_2);
-    list<V*> part_heap_5 = h->get();  SNK_DROP(h); SNK_CHECK(30);
+    list<V*> part_heap_5 = h->get();  SNK_CHECK(30);
     V* item_5 = py::init(py::make<V>(), 0);
     fn<bool(V*, V*)> less_2 = lambda_closure_4{};
     V* part_heap_result_5 = ::snk::heapq::_heappushpop_objects<V*>(part_heap_5, item_5, less_2);
@@ -146,7 +146,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    heapq_objects_expression::main();  SNK_CHECK_GC(33);
+    heapq_objects_expression::main();  SNK_CHECK(33);
 }
 
 // The module's initialisation (heapq_objects_expression.py's top): it runs once, at the first

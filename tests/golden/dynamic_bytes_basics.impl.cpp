@@ -50,6 +50,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_hex_1{"hex"};
     dynamic_bytes_basics::name = py::stored_global<Any>(py::dyn::unbound());
     dynamic_bytes_basics::ba = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_bytes_basics::name = py::stored_global<Any>(py::box(py::bytes_literal<"POSS">()));
+            SNK_GC();
             SNK_ROOTS((Any) held6, (Any) held6_2, (Int) held6_3, (Any) held6_4, (Any) held6_5,
                     (bytes) tmp_1, (Int) item_1, (Any) tmp_2, (Any) held14, (Int) held14_2,
                     (Any) held14_3, (Any) held14_4, (py::dyn::Loop) loop_1, (Any) held19,
@@ -58,8 +60,6 @@ void snk_h_top()
                     (bytes) held35, (Any) held35_6, (Any) held35_7, (bytes) held36,
                     (bytes) held36_2, (Any) held36_3, (Any) held36_4, (Any) held36_5,
                     (Any) held36_6);
-    dynamic_bytes_basics::name = py::stored_global<Any>(py::box(py::bytes_literal<"POSS">()));
-            SNK_GC();
     py::print(dynamic_bytes_basics::name);  SNK_CHECK_GC(5);
     // L6: print(name[0], name[1:3], len(name), name[-1], name[::-1])
     Any held6 = py::dyn::getitem(dynamic_bytes_basics::name, py::box(Int(0)));
@@ -76,11 +76,11 @@ void snk_h_top()
     bytes tmp_1 = py::unbox_bytes(dynamic_bytes_basics::name, nullptr);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     dynamic_bytes_basics::d = py::stored_global<dict<bytes, Int>>(
-            dict<bytes, Int>{{tmp_1, 1}, {py::bytes_literal<"x">(), 2}});  SNK_GC();
+            dict<bytes, Int>{{tmp_1, 1}, {py::bytes_literal<"x">(), 2}});
     // L8: print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
     Int item_1{};
     SNK_REQUIRE(dynamic_bytes_basics::d.item(py::bytes_literal<"POSS">(), item_1), 8);
-            SNK_KEEP(item_1); SNK_GC();
+            SNK_KEEP(item_1);
     py::print(item_1,
             dynamic_bytes_basics::union_text_(
             dynamic_bytes_basics::d.get_or_none(py::bytes_literal<"x">())),
@@ -180,12 +180,12 @@ void snk_h_top()
     bool tmp_15 = py::dyn::eq(tmp_14, py::box(py::hash_bytes(py::bytes_literal<"POSS">())));
             SNK_CHECK_GC(33);
     py::print(snk_u_1, tmp_15);  SNK_GC();
-    dynamic_bytes_basics::e = py::stored_global<bytes>(py::bytes_literal<"">());  SNK_GC();
+    dynamic_bytes_basics::e = py::stored_global<bytes>(py::bytes_literal<"">());
     // L35: print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
     bytes held35 = dynamic_bytes_basics::e;  SNK_KEEP(held35);
     std::int64_t held35_2 = py::len(dynamic_bytes_basics::e).value();
     bool held35_3 = py::len(dynamic_bytes_basics::e) != 0;
-    bool held35_4 = dynamic_bytes_basics::e == py::bytes_literal<"">();  SNK_GC();
+    bool held35_4 = dynamic_bytes_basics::e == py::bytes_literal<"">();
     bool held35_5 = py::box(dynamic_bytes_basics::e).is_none();  SNK_GC();
     Any held35_6 =
             py::box(list<Any>{py::box(dynamic_bytes_basics::e), py::box(dynamic_bytes_basics::e)});

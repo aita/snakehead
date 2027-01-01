@@ -36,9 +36,9 @@ SNK_SMALL str C::repr_()
 {
     SNK_DEF("__repr__", 10, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L11: return f"C{self.n}"
-    str value_1 = py::format("C", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    str value_1 = py::format("C", this->n);  SNK_CHECK(11); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -179,12 +179,11 @@ void use(Any l, Int n)
 void nums(list<Int> l)
 {
     SNK_DEF("nums", 51, void);
-    SNK_ROOTS(l, (bytes) tmp_1, (bytearray) tmp_2, (py::set<Int>) tmp_3, (Int) snk_u, (Int) tmp_4,
-            (Int) tmp_5, (list<Int>) value_1, (list<Int>) unpacked53_4, (Int) x, (list<Int>) rest,
-            (list<Int>) ys);
 
     // L52: print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
-    bytes tmp_1 = bytes::of_ints(l);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+    bytes tmp_1 = bytes::of_ints(l);  SNK_CHECK(52); SNK_GC_WITH(l, tmp_1);
+            SNK_ROOTS(l, tmp_1, (bytearray) tmp_2, (py::set<Int>) tmp_3, (Int) snk_u, (Int) tmp_4,
+                    (Int) tmp_5, (list<Int>) value_1, (list<Int>) unpacked53_4, (list<Int>) ys);
     bytearray tmp_2 = bytearray::of_ints(l);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
     py::set<Int> tmp_3 = py::set_of(l);  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
     Int snk_u = py::list_sum(l);  SNK_KEEP(snk_u); SNK_GC();
@@ -201,10 +200,10 @@ void nums(list<Int> l)
                 py::len(unpacked53_4), ")"))), 53);
     }
             SNK_DROP(tmp_1, tmp_2, tmp_3, value_1);
-    Int x = unpacked53_4.unchecked(0);  SNK_KEEP(x);
+    Int x = unpacked53_4.unchecked(0);
     list<Int> rest = unpacked53_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(rest); SNK_DROP(unpacked53_4); SNK_GC();
-    py::print(x, rest);  SNK_DROP(rest); SNK_CHECK_GC(54);
+            SNK_DROP(unpacked53_4); SNK_GC_WITH(x, rest);
+    py::print(x, rest);  SNK_CHECK_GC(54);
     list<Int> ys = list<Int>::filled(5, 0);  SNK_KEEP(ys); SNK_GC();
     ys.set_slice(1, 3, l);  SNK_CHECK_GC(56);
     py::print(ys, true, py::type_attr_name(&py::list_type));  SNK_DROP(ys); SNK_CHECK_GC(57);
@@ -230,11 +229,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
             SNK_ROOTS((T*) t_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (str) tmp_9, (Any) tmp_10,
-                    (str) print_arg1);
+                    (Any) tmp_6, (Any) tmp_7, (str) print_arg1);
     // L66: t = T()
 
-    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK_GC(66);
+    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(66);
     dynamic_typed_list_reads::t = py::stored_global<T*>(t_1);  SNK_CHECK(66);
     py::print(str(",").join(dynamic_typed_list_reads::t->ss),
             str("").join(dynamic_typed_list_reads::t->ss.slice(1,
@@ -269,21 +267,21 @@ void snk_h_top()
         py::print(item_1);  SNK_CHECK_GC(74);
     } SNK_EXCEPT(IndexError, e) {
         // L76: print(e)
-        str tmp_8 = py::exception_own_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(76);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(76);
+        str tmp_8 = py::exception_own_str(e);  SNK_CHECK(76); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(76);
     } SNK_END_TRY
     SNK_TRY {
         SNK_REQUIRE(dynamic_typed_list_reads::t->xs.put(9, 1), 78);
     } SNK_EXCEPT(IndexError, e) {
         // L80: print(e)
-        str tmp_9 = py::exception_own_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(80);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(80);
+        str tmp_9 = py::exception_own_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_9);
+        py::print(tmp_9);  SNK_CHECK_GC(80);
     } SNK_END_TRY
     dynamic_typed_list_reads::t->cs.append(py::init(py::make<C>(), 5));
     SNK_TRY {
         // L83: fail(t.cs)
         Any tmp_10 = py::dyn::box_list(dynamic_typed_list_reads::t->cs, "list[C]");
-                SNK_KEEP(tmp_10); SNK_CHECK_GC(83);
+                SNK_CHECK(83); SNK_GC_WITH(tmp_10);
         dynamic_typed_list_reads::fail(tmp_10);  SNK_CHECK(83);
     } SNK_EXCEPT(ValueError, e) {
         // L85: print(e, repr(e))

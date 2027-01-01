@@ -88,10 +88,10 @@ SNK_SMALL bytes Compress_::flush(Int mode)
     // L196: if _c_int(mode) == Z_NO_FLUSH:
     //           return b""
     Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);
-            SNK_ROOTS_IN(py::ctx(), this, mode, (Any) reply);
     if (_c_int_1 == Z_NO_FLUSH) {
         return py::bytes_literal<"">();
     }
+            SNK_ROOTS_IN(py::ctx(), this, mode, (Any) reply);
     Any reply = py::zlib::deflate(this->_stream, py::bytes_literal<"">(), mode);
             SNK_KEEP(reply); SNK_DROP(mode); SNK_CHECK(198);
     zlib::_check(reply);  SNK_CHECK(199);
@@ -166,7 +166,7 @@ void Decompress_::_save(bytes data, Any reply)
         if (left != 0) {
             this->unused_data = py::stored<bytes>(this, this->unused_data + rest);
         }
-        left = 0;  SNK_KEEP(left);
+        left = 0;
     }
     if (left != 0 || py::len(this->unconsumed_tail) != 0) {
         this->unconsumed_tail = py::stored<bytes>(this, rest);
@@ -193,14 +193,14 @@ bytes Decompress_::decompress(bytes data, Int max_length)
     // L255: if _c_ssize_t(max_length) < 0:
     //           raise ValueError("max_length must be non-negative")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(max_length);  SNK_CHECK(255);
-            SNK_ROOTS_IN(py::ctx(), this, data, max_length, (Any) reply);
     if (_c_ssize_t_1 < 0) {
         // L256: raise ValueError("max_length must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("max_length must be non-negative"))),
                 256);
     }
+            SNK_ROOTS_IN(py::ctx(), this, data, (Any) reply);
     Any reply = py::zlib::inflate(this->_stream, data, this->_zdict, max_length, false);
-            SNK_KEEP(reply); SNK_DROP(max_length); SNK_CHECK(257);
+            SNK_KEEP(reply); SNK_CHECK(257);
     _save(data, reply);  SNK_CHECK(258);
     // L259: if _ended(reply):
     //           self.eof = True
@@ -226,14 +226,12 @@ bytes Decompress_::flush(Int length)
     // L270: if _c_ssize_t(length) <= 0:
     //           raise ValueError("length must be greater than zero")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(length);  SNK_CHECK(270);
-            SNK_ROOTS_IN(py::ctx(), this, length, (bytes) data, (Any) reply);
     if (_c_ssize_t_1 <= 0) {
         // L271: raise ValueError("length must be greater than zero")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("length must be greater than zero"))),
                 271);
     }
-            SNK_DROP(length);
-    bytes data = this->unconsumed_tail;  SNK_KEEP(data);
+    bytes data = this->unconsumed_tail;  SNK_ROOTS_IN(py::ctx(), this, data, (Any) reply);
     Any reply = py::zlib::inflate(this->_stream, data, py::bytes_literal<"">(), 0, true);
             SNK_KEEP(reply); SNK_CHECK(273);
     _save(data, reply);  SNK_CHECK(274);
@@ -253,13 +251,13 @@ bytes Decompress_::flush(Int length)
 // Return a copy of the decompression object.
 SNK_SMALL Decompress_* Decompress_::copy()
 {
-    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(py::ctx(), this, (Any) reply, (Decompress_*) other);
+    SNK_LIB_FRAME(Decompress_*);  SNK_ROOTS_IN(py::ctx(), this, (Any) reply);
 
     Any reply = py::zlib::copy(this->_stream);  SNK_KEEP(reply); SNK_CHECK(282);
     zlib::_check(reply);  SNK_CHECK(283);
     // L284: other = _Decompress(_made(reply), self._zdict)
     Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(284);
-    Decompress_* other = py::init(py::make<Decompress_>(), tmp_1, this->_zdict);  SNK_KEEP(other);
+    Decompress_* other = py::init(py::make<Decompress_>(), tmp_1, this->_zdict);
     other->unused_data = py::stored<bytes>(other, this->unused_data);
     other->unconsumed_tail = py::stored<bytes>(other, this->unconsumed_tail);
     other->eof = this->eof;
@@ -325,18 +323,16 @@ bytes ZlibDecompressor_::decompress(bytes data, Int max_length)
     SNK_LIB_FRAME(bytes);
 
     Int limit = zlib::_c_ssize_t(max_length);  SNK_CHECK(336);
-            SNK_ROOTS_IN(py::ctx(), this, data, limit, (bytes) given);
     if (this->eof) {
         // L338: raise EOFError("End of stream already reached")
         SNK_RAISE(py::exception_with<EOFError>(py::box(str("End of stream already reached"))), 338);
     }
     bytes given = py::len(this->_input) != 0 ? this->_input + data : data;
-            SNK_KEEP(given); SNK_DROP(data);
     this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
     bytes out_ = py::bytes_literal<"">();
     if (limit == 0) {
         this->_input = py::stored<bytes>(this, given);
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), this, limit, given);
         out_ = this->_stream->decompress(given, limit > 0 ? limit : Int(0));  SNK_CHECK(345);
         this->_input = py::stored<bytes>(this, this->_stream->unconsumed_tail);
     }
@@ -599,18 +595,6 @@ SNK_SMALL Decompress_* decompressobj(Int wbits, bytes zdict)
     // L429: return _Decompress(_made(reply), zdict)
     Any tmp_1 = py::zlib::made(reply);  SNK_CHECK(429);
     return py::init(py::make<Decompress_>(), tmp_1, zdict);
-}
-
-// L432: def crc32(data: bytes, value: int = 0, /) -> int:
-// Compute a CRC-32 checksum of data.
-//
-// value
-// Starting value of the checksum.
-//
-// The returned checksum is an integer.
-SNK_SMALL Int crc32(bytes data, Int value)
-{
-    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
 }
 
 // ../../stdlib/zlib.py's top, which the initialisation runs.

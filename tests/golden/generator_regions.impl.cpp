@@ -1839,7 +1839,7 @@ void main()
         while (nested_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(194);
             py::print("nested", n);  SNK_CHECK(195);
         }
-                SNK_KEEP(n); SNK_CHECK_GC(194);
+                SNK_KEEP(n); SNK_CHECK(194);
     } SNK_FINALLY {
         py::close_generator(nested_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_1); SNK_PASS();
@@ -1852,7 +1852,7 @@ void main()
                 break;
             }
         }
-                SNK_KEEP(n); SNK_CHECK_GC(196);
+                SNK_KEEP(n); SNK_CHECK(196);
     } SNK_FINALLY {
         py::close_generator(nested_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_2); SNK_PASS();
@@ -1863,7 +1863,7 @@ void main()
             while (nested_3->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(201);
                 py::print("nested", n);  SNK_CHECK(202);
             }
-                    SNK_KEEP(n); SNK_CHECK_GC(201);
+                    SNK_KEEP(n); SNK_CHECK(201);
         } SNK_FINALLY {
             py::close_generator(nested_3);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(nested_3); SNK_PASS();
@@ -1879,7 +1879,7 @@ void main()
 
             py::print("nested_except", n);  SNK_CHECK(207);
         }
-                SNK_KEEP(n); SNK_CHECK_GC(206);
+                SNK_KEEP(n); SNK_CHECK(206);
     } SNK_FINALLY {
         py::close_generator(nested_except_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_except_1); SNK_PASS();
@@ -1890,7 +1890,7 @@ void main()
         while (nested_except_2->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(208);
             py::print("nested_except", n);  SNK_CHECK(209);
         }
-                SNK_KEEP(n); SNK_CHECK_GC(208);
+                SNK_KEEP(n); SNK_CHECK(208);
     } SNK_FINALLY {
         py::close_generator(nested_except_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_except_2); SNK_PASS();
@@ -1901,7 +1901,7 @@ void main()
             py::print("nested_except", n);  SNK_CHECK(211);
             break;
         }
-                SNK_KEEP(n); SNK_CHECK_GC(210);
+                SNK_KEEP(n); SNK_CHECK(210);
     } SNK_FINALLY {
         py::close_generator(nested_except_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(nested_except_3); SNK_PASS();
@@ -1913,7 +1913,7 @@ void main()
 
             py::print("scoped", n);  SNK_CHECK(215);
         }
-                SNK_KEEP(n); SNK_CHECK_GC(214);
+                SNK_KEEP(n); SNK_CHECK(214);
     } SNK_FINALLY {
         py::close_generator(scoped_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_1); SNK_PASS();
@@ -1923,7 +1923,7 @@ void main()
         while (scoped_2->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(216);
             py::print("scoped", n);  SNK_CHECK(217);
         }
-                SNK_KEEP(n); SNK_CHECK_GC(216);
+                SNK_KEEP(n); SNK_CHECK(216);
     } SNK_FINALLY {
         py::close_generator(scoped_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_2); SNK_PASS();
@@ -1934,7 +1934,7 @@ void main()
             while (scoped_3->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(219);
                 py::print("scoped", n);  SNK_CHECK(220);
             }
-                    SNK_KEEP(n); SNK_CHECK_GC(219);
+                    SNK_KEEP(n); SNK_CHECK(219);
         } SNK_FINALLY {
             py::close_generator(scoped_3);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(scoped_3); SNK_PASS();
@@ -1950,7 +1950,7 @@ void main()
                 break;
             }
         }
-                SNK_KEEP(n); SNK_CHECK_GC(223);
+                SNK_KEEP(n); SNK_CHECK(223);
     } SNK_FINALLY {
         py::close_generator(scoped_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_4); SNK_PASS();
@@ -1961,7 +1961,7 @@ void main()
             py::print("scoped", n);  SNK_CHECK(228);
             break;
         }
-                SNK_KEEP(n); SNK_CHECK_GC(227);
+                SNK_KEEP(n); SNK_CHECK(227);
     } SNK_FINALLY {
         py::close_generator(scoped_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(scoped_5); SNK_PASS();
@@ -1974,7 +1974,7 @@ void main()
 
             py::print("in_clauses", s);  SNK_CHECK(232);
         }
-                SNK_KEEP(s); SNK_CHECK_GC(231);
+                SNK_KEEP(s); SNK_CHECK(231);
     } SNK_FINALLY {
         py::close_generator(in_clauses_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_1); SNK_PASS();
@@ -1984,7 +1984,7 @@ void main()
         while (in_clauses_2->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(233);
             py::print("in_clauses", s);  SNK_CHECK(234);
         }
-                SNK_KEEP(s); SNK_CHECK_GC(233);
+                SNK_KEEP(s); SNK_CHECK(233);
     } SNK_FINALLY {
         py::close_generator(in_clauses_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_2); SNK_PASS();
@@ -1997,7 +1997,7 @@ void main()
                 break;
             }
         }
-                SNK_KEEP(s); SNK_CHECK_GC(235);
+                SNK_KEEP(s); SNK_CHECK(235);
     } SNK_FINALLY {
         py::close_generator(in_clauses_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_3); SNK_PASS();
@@ -2010,7 +2010,7 @@ void main()
                 break;
             }
         }
-                SNK_KEEP(s); SNK_CHECK_GC(239);
+                SNK_CHECK(239);
     } SNK_FINALLY {
         py::close_generator(in_clauses_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(in_clauses_4, s); SNK_PASS();
@@ -2023,7 +2023,7 @@ void main()
             while (raising_finally_1->snk_h_next(r)) {  SNK_KEEP(r); SNK_GC_POLL(245);
                 py::print("raising_finally", r);  SNK_CHECK(246);
             }
-                    SNK_KEEP(r); SNK_CHECK_GC(245);
+                    SNK_KEEP(r); SNK_CHECK(245);
         } SNK_FINALLY {
             py::close_generator(raising_finally_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(raising_finally_1); SNK_PASS();
@@ -2038,7 +2038,7 @@ void main()
 
             py::print("broad", b);  SNK_CHECK(251);
         }
-                SNK_KEEP(b); SNK_CHECK_GC(250);
+                SNK_KEEP(b); SNK_CHECK(250);
     } SNK_FINALLY {
         py::close_generator(broad_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(broad_1); SNK_PASS();
@@ -2048,7 +2048,7 @@ void main()
             py::print("broad", b);  SNK_CHECK(253);
             break;
         }
-                SNK_KEEP(b); SNK_CHECK_GC(252);
+                SNK_KEEP(b); SNK_CHECK(252);
     } SNK_FINALLY {
         py::close_generator(broad_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(broad_2); SNK_PASS();
@@ -2061,7 +2061,7 @@ void main()
 
             py::print("jumps", j);  SNK_CHECK(257);
         }
-                SNK_KEEP(j); SNK_CHECK_GC(256);
+                SNK_KEEP(j); SNK_CHECK(256);
     } SNK_FINALLY {
         py::close_generator(jumps_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(jumps_1); SNK_PASS();
@@ -2071,7 +2071,7 @@ void main()
         while (jumps_2->snk_h_next(j)) {  SNK_KEEP(j); SNK_GC_POLL(258);
             py::print("jumps", j);  SNK_CHECK(259);
         }
-                SNK_KEEP(j); SNK_CHECK_GC(258);
+                SNK_KEEP(j); SNK_CHECK(258);
     } SNK_FINALLY {
         py::close_generator(jumps_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(jumps_2); SNK_PASS();
@@ -2084,7 +2084,7 @@ void main()
                 break;
             }
         }
-                SNK_KEEP(j); SNK_CHECK_GC(260);
+                SNK_KEEP(j); SNK_CHECK(260);
     } SNK_FINALLY {
         py::close_generator(jumps_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(jumps_3); SNK_PASS();
@@ -2097,7 +2097,7 @@ void main()
 
         py::print("clause_jumps", c);  SNK_CHECK(266);
     }
-            SNK_KEEP(c); SNK_DROP(clause_jumps_1); SNK_CHECK_GC(265);
+            SNK_KEEP(c); SNK_DROP(clause_jumps_1); SNK_CHECK(265);
     generator_regions::clause_jumps* clause_jumps_2 =
             py::make<generator_regions::clause_jumps>(list<Int>{-3, 4});  SNK_KEEP(clause_jumps_2);
     while (clause_jumps_2->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(267);

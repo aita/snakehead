@@ -94,13 +94,12 @@ SNK_SMALL std::int64_t go(Node* z, bool c)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((P*) pick_1, (Vector<Int>*) vector_1, (Vector<str>*) vector_2,
-            (Optional<list<Optional<Int>>>) snk_u, (Optional<Int>) at_1, (Optional<Int>) at_2);
+    SNK_ROOTS((Optional<list<Optional<Int>>>) snk_u, (Optional<Int>) at_1, (Optional<Int>) at_2);
 
     // L28: print(show(pick(3)), inc(num(2)))
 
-    P* pick_1 = dynamic_hints_optional::pick(3);  SNK_KEEP(pick_1); SNK_CHECK_GC(28);
-    std::int64_t show_1 = dynamic_hints_optional::show(pick_1);  SNK_DROP(pick_1); SNK_CHECK(28);
+    P* pick_1 = dynamic_hints_optional::pick(3);  SNK_CHECK(28);
+    std::int64_t show_1 = dynamic_hints_optional::show(pick_1);  SNK_CHECK(28);
     Int inc_1 = dynamic_hints_optional::inc(dynamic_hints_optional::num(2));  SNK_CHECK(28);
     py::print(show_1, inc_1);  SNK_CHECK_GC(28);
     SNK_TRY {
@@ -120,16 +119,12 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L53: v: Vector[int] = Vector(3)
-    Vector<Int>* vector_1 = py::init_rooted(py::make<Vector<Int>>(), 3);
-            SNK_KEEP(vector_1); SNK_CHECK_GC(53);
-    dynamic_hints_optional::v = py::stored_global<Vector<Int>*>(vector_1);
-            SNK_DROP(vector_1); SNK_CHECK(53);
+    Vector<Int>* vector_1 = py::init_rooted(py::make<Vector<Int>>(), 3);  SNK_CHECK(53);
+    dynamic_hints_optional::v = py::stored_global<Vector<Int>*>(vector_1);  SNK_CHECK(53);
     dynamic_hints_optional::v->put(2, 7);  SNK_CHECK(54);
     // L55: w: Vector[str] = Vector()
-    Vector<str>* vector_2 = py::init_rooted(py::make<Vector<str>>(), 0);
-            SNK_KEEP(vector_2); SNK_CHECK_GC(55);
-    dynamic_hints_optional::w = py::stored_global<Vector<str>*>(vector_2);
-            SNK_DROP(vector_2); SNK_CHECK(55);
+    Vector<str>* vector_2 = py::init_rooted(py::make<Vector<str>>(), 0);  SNK_CHECK(55);
+    dynamic_hints_optional::w = py::stored_global<Vector<str>*>(vector_2);  SNK_CHECK(55);
     dynamic_hints_optional::w->put(1, "x");  SNK_CHECK(56);
     // L57: print(v.items, v.at(1), v.at(2), v.pairs, w.items, w.pairs)
     Optional<list<Optional<Int>>> snk_u = dynamic_hints_optional::v->items;  SNK_KEEP(snk_u);

@@ -24,11 +24,11 @@ let error = Diag.error
    other thread can reach. Lifetime: one program. *)
 let on = ref false
 
-(* --threads=racy (T2): no lock and no atomic read, for a program that synchronises its shared use
+(* threads = "racy" (T2): no lock and no atomic read, for a program that synchronises its shared use
    itself. Lifetime: the process. *)
 let racy = ref false
 
-(* --threads=always: every program built as one that imports threading, a test of the runtime
+(* -X threads-always: every program built as one that imports threading, a test of the runtime
    (tests/corpus_test.py --all-threads). Lifetime: the process. *)
 let always = ref false
 

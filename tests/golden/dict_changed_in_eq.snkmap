@@ -45,19 +45,19 @@ f 126 139 49 drop_first
 154 57 print(len(xs), end="; ")
 f 143 155 55 garbage
 158 60 def main() -> None:
-164 61 for act in [pop, pop_all, add, pop_add, pops_adds, drop_first, garbage]:
-169 62 for x in [1, 3, 9]:
-172 63 d = {K(1): 1, K(2): 2, K(3): 3}
-175 64 print()
-176 65 D[:] = [d]
-178 66 DO[:] = [act]
-181 67 print(d.get(K(x)), d)
-185 68 DO[:] = [act]
-187 69 d[K(x)] = 7
-188 70 print(d)
-f 159 193 60 main
-196 4 D: list["dict[K, int]"] = []
-201 5 DO: list[Callable[[], None]] = []
-203 73 main()
-f 197 204 1 <module>
-208 4 D: list["dict[K, int]"] = []
+162 61 for act in [pop, pop_all, add, pop_add, pops_adds, drop_first, garbage]:
+171 62 for x in [1, 3, 9]:
+174 63 d = {K(1): 1, K(2): 2, K(3): 3}
+177 64 print()
+178 65 D[:] = [d]
+180 66 DO[:] = [act]
+183 67 print(d.get(K(x)), d)
+187 68 DO[:] = [act]
+189 69 d[K(x)] = 7
+190 70 print(d)
+f 159 195 60 main
+198 4 D: list["dict[K, int]"] = []
+203 5 DO: list[Callable[[], None]] = []
+205 73 main()
+f 199 206 1 <module>
+210 4 D: list["dict[K, int]"] = []

@@ -39,32 +39,29 @@ void main()
     d.set(2.5, "x");
     // L18: print(d, len(d), 0.5 in d, -0.0 in d, d.get(3.0, "none"), d[0.0])
     Int snk_u = py::len(d);
-            SNK_ROOTS(d, snk_u, (str) snk_u_3, (str) tmp_1, (dict<std::pair<Int, Int>, str>) grid,
+    bool snk_u_1 = d.contains(0.5);
+    bool snk_u_2 = d.contains(-0.0);
+            SNK_ROOTS(d, snk_u, (dict<std::pair<Int, Int>, str>) grid,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (set<std::pair<Int, str>>) seen, (set<double>) fs,
-                    (dict<std::pair<Int, Int>, Int>) comp, (Int) snk_u_6, (Int) item_3,
+                    (set<std::pair<Int, str>>) seen, (set<double>) fs, (Int) snk_u_6, (Int) item_3,
                     (set<std::tuple<Int, Int, Int>>) comp_2,
-                    (list<std::tuple<Int, Int, Int>>) snk_u_7,
-                    (dict<std::tuple<Int, double, str>, bool>) tri, (dict<double, Int>) comp_3,
-                    (dict<double, Int>) sq);
-    bool snk_u_1 = d.contains(0.5);  SNK_GC();
-    bool snk_u_2 = d.contains(-0.0);  SNK_GC();
-    str snk_u_3 = d.get(3.0, "none");  SNK_KEEP(snk_u_3); SNK_GC();
+                    (dict<std::tuple<Int, double, str>, bool>) tri, (dict<double, Int>) sq);
+    str snk_u_3 = d.get(3.0, "none");  SNK_GC_WITH(snk_u_3);
     str item_1{};
     SNK_REQUIRE(d.item(0.0, item_1), 18);
-    py::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, item_1);  SNK_DROP(snk_u_3); SNK_CHECK_GC(18);
+    py::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, item_1);  SNK_CHECK_GC(18);
     d.erase(0.5);  SNK_CHECK_GC(19);
     // L20: print(d, d.pop(2.5), d)
-    str tmp_1 = d.pop(2.5);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    py::print(d, tmp_1, d);  SNK_DROP(d, tmp_1); SNK_CHECK_GC(20);
+    str tmp_1 = d.pop(2.5);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+    py::print(d, tmp_1, d);  SNK_DROP(d); SNK_CHECK_GC(20);
     dict<std::pair<Int, Int>, str> grid =
             dict<std::pair<Int, Int>, str>{{std::pair<Int, Int>{0, 0}, "origin"},
             {std::pair<Int, Int>{1, 2}, "a"}};  SNK_KEEP(grid);
     grid.set(std::pair<Int, Int>{2, 1}, "b");
     grid.set(std::pair<Int, Int>{1, 2}, "c");
     // L24: print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
-    bool snk_u_4 = grid.contains(std::pair<Int, Int>{1, 2});  SNK_GC();
-    bool snk_u_5 = grid.contains(std::pair<Int, Int>{2, 2});  SNK_GC();
+    bool snk_u_4 = grid.contains(std::pair<Int, Int>{1, 2});
+    bool snk_u_5 = grid.contains(std::pair<Int, Int>{2, 2});
     str item_2{};
     SNK_REQUIRE(grid.item(std::pair<Int, Int>{2, 1}, item_2), 24);
     py::print(grid, snk_u_4, snk_u_5, item_2);  SNK_CHECK_GC(24);
@@ -84,11 +81,11 @@ void main()
             SNK_DROP(seen); SNK_CHECK_GC(31);
     set<double> fs = py::set_constant<double>({1.5, -0.0, 2.25, 0.0, 1.5});  SNK_KEEP(fs); SNK_GC();
     py::print(fs.sorted(), py::len(fs));  SNK_DROP(fs); SNK_GC();
-    dict<std::pair<Int, Int>, Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t x = 0; x < 10; x++) {  SNK_GC();
+    dict<std::pair<Int, Int>, Int> comp;
+    for (std::int64_t x = 0; x < 10; x++) {  SNK_GC_WITH(comp);
         comp.set(std::pair<Int, Int>{py::mod64(x, 2), py::mod64(x, 3)}, x);
     }
-    dict<std::pair<Int, Int>, Int> counts = comp;  SNK_DROP(comp);
+    dict<std::pair<Int, Int>, Int> counts = comp;
     py::print(counts);  SNK_CHECK_GC(35);
     dict<std::pair<Side, double>, Int> sides =
             dict<std::pair<Side, double>, Int>{{std::pair<Side, double>{Side::LEFT, 0.5}, 1}};
@@ -109,19 +106,19 @@ void main()
         }
     }
     list<std::tuple<Int, Int, Int>> snk_u_7 = comp_2.sorted();
-            SNK_KEEP(snk_u_7); SNK_DROP(comp_2); SNK_GC();
-    py::print(snk_u_6, item_3, snk_u_7);  SNK_DROP(snk_u_7); SNK_CHECK_GC(38);
+            SNK_DROP(comp_2); SNK_GC_WITH(snk_u_7);
+    py::print(snk_u_6, item_3, snk_u_7);  SNK_CHECK_GC(38);
     dict<std::tuple<Int, double, str>, bool> tri =
             dict<std::tuple<Int, double, str>, bool>{
             {std::tuple<Int, double, str>{1, 2.5, "x"}, true}};  SNK_KEEP(tri);
     py::print(tri, tri.get(std::tuple<Int, double, str>{1, 2.5, "x"}, false),
             tri.get(std::tuple<Int, double, str>{1, 2.5, "y"}, false));
             SNK_DROP(tri); SNK_CHECK_GC(40);
-    dict<double, Int> comp_3;  SNK_KEEP(comp_3);
-    for (std::int64_t x_2 = 0; x_2 < 5; x_2++) {  SNK_GC();
+    dict<double, Int> comp_3;
+    for (std::int64_t x_2 = 0; x_2 < 5; x_2++) {  SNK_GC_WITH(comp_3);
         comp_3.set(py::truediv(x_2, 2), x_2 * x_2);
     }
-    dict<double, Int> sq = comp_3;  SNK_KEEP(sq); SNK_DROP(comp_3);
+    dict<double, Int> sq = comp_3;  SNK_KEEP(sq);
     py::print(sq, sq.setdefault(9.5, 0), sq);  SNK_DROP(sq); SNK_CHECK_GC(42);
 }
 

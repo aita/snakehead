@@ -62,11 +62,11 @@ template <class T> SNK_SMALL void Items<T>::init_()
 // L9: def each(self, f: Callable[[T], None]) -> None:
 template <class T> void Items<T>::each(fn<void(T)> f)
 {
-    SNK_DEF("each", 9, void);  SNK_ROOTS(this, f, (py::shadow::ErasedWide) held, (T) x);
+    SNK_DEF("each", 9, void);
 
     {
-        auto&& held = this->xs;  SNK_KEEP(held);
-        for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(10);
+        auto&& held = this->xs;  SNK_ROOTS(this, f, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(10);
             f(x);  SNK_CHECK(11);
         }
     }
@@ -75,11 +75,11 @@ template <class T> void Items<T>::each(fn<void(T)> f)
 // L13: def some(self, f: Callable[[T], bool]) -> bool:
 template <class T> bool Items<T>::some(fn<bool(T)> f)
 {
-    SNK_DEF("some", 13, bool);  SNK_ROOTS(this, f, (py::shadow::ErasedWide) held, (T) x);
+    SNK_DEF("some", 13, bool);
 
     {
-        auto&& held = this->xs;  SNK_KEEP(held);
-        for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(14);
+        auto&& held = this->xs;  SNK_ROOTS(this, f, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(14);
             if (f(x)) {
                 return true;
             }

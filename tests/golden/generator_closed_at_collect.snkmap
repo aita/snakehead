@@ -51,34 +51,34 @@ c 328 357 38 bad
 c 396 428 45 plain
 455 50 def use(k: int) -> None:
 459 51 its = [g(i) for i in range(k)]
-468 52 for it in its:
-469 53 next(it)
-472 54 b = bad()
-473 55 next(b)
-474 56 p = plain()
-475 57 next(p)   # (the VM's collector may still see the last generator that ran)
-f 456 476 50 use
-479 60 def deep(n: int) -> int:
-483 61 if n == 0:
-484 62 use(1)
-485 63 gc.collect()
-486 64 x = len(log)
-487 65 return x
-490 66 s = "s" * n
-492 67 r = deep(n - 1)
-493 68 return r + len(s)
-f 480 494 60 deep
-497 3 import gc
-501 6 log: list[str] = []
-504 71 use(1)
-505 72 gc.collect()
-506 73 print(sorted(log))
-507 74 log.clear()
-509 75 print(deep(5), sorted(log))
-511 76 for i in range(3):
-516 77 n = len(log)
-519 78 use(2)
-520 79 gc.collect()
-522 80 print(len(log) - n)
-f 498 527 1 <module>
-531 3 import gc
+467 52 for it in its:
+468 53 next(it)
+471 54 b = bad()
+472 55 next(b)
+473 56 p = plain()
+474 57 next(p)   # (the VM's collector may still see the last generator that ran)
+f 456 475 50 use
+478 60 def deep(n: int) -> int:
+482 61 if n == 0:
+483 62 use(1)
+484 63 gc.collect()
+485 64 x = len(log)
+486 65 return x
+489 66 s = "s" * n
+491 67 r = deep(n - 1)
+492 68 return r + len(s)
+f 479 493 60 deep
+496 3 import gc
+500 6 log: list[str] = []
+503 71 use(1)
+504 72 gc.collect()
+505 73 print(sorted(log))
+506 74 log.clear()
+508 75 print(deep(5), sorted(log))
+510 76 for i in range(3):
+515 77 n = len(log)
+518 78 use(2)
+519 79 gc.collect()
+521 80 print(len(log) - n)
+f 497 526 1 <module>
+530 3 import gc

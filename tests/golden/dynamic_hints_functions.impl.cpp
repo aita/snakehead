@@ -42,11 +42,11 @@ SNK_SMALL void Task::init_(Any fn, Any data)
 // L23: def run(self, x: int) -> int:
 SNK_SMALL Int Task::run(Int x)
 {
-    SNK_DEF("run", 23, Int);  SNK_ROOTS(this, x, (Any) tmp_1);
+    SNK_DEF("run", 23, Int);  SNK_ROOTS(this, x);
 
     // L24: return self.fn(x, self.data)
     Any tmp_1 = py::dyn::call(this->fn, {py::box(x), this->data});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(24);
+            SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(24);
     return tmp_2;
 }
@@ -68,7 +68,7 @@ void Sched::make_a()
     py::fn<Int(Int, A*)> fn = fn_closure_15{this};
 
     // L41: self.make(A(1), fn)
-    A* data = py::init(py::make<A>(), 1);  SNK_ROOTS(this, fn, data, (Any) tmp_1);
+    A* data = py::init(py::make<A>(), 1);  SNK_ROOTS(this, fn, data);
     Any tmp_1 = py::dyn::function(py::fn<Int(Int, A*)>(fn),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"d", 0, false}};
@@ -77,7 +77,7 @@ void Sched::make_a()
             [](const py::fn<Int(Int, A*)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_int(a[0]);
             const auto a1_ = py::dyn::to_object<A>(a[1], false); if (py::raised()) return Any();
-            return py::box(f(a0_, a1_)); });  SNK_KEEP(tmp_1); SNK_DROP(fn); SNK_CHECK_GC(41);
+            return py::box(f(a0_, a1_)); });  SNK_DROP(fn); SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     make<A*>(data, tmp_1);  SNK_CHECK(41);
 }
 
@@ -89,7 +89,7 @@ void Sched::make_b()
     py::fn<Int(Int, B*)> fn = fn_closure_16{this};
 
     // L49: self.make(B("q"), fn)
-    B* data = py::init(py::make<B>(), "q");  SNK_ROOTS(this, fn, data, (Any) tmp_1);
+    B* data = py::init(py::make<B>(), "q");  SNK_ROOTS(this, fn, data);
     Any tmp_1 = py::dyn::function(py::fn<Int(Int, B*)>(fn),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"d", 0, false}};
@@ -98,7 +98,7 @@ void Sched::make_b()
             [](const py::fn<Int(Int, B*)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_int(a[0]);
             const auto a1_ = py::dyn::to_object<B>(a[1], false); if (py::raised()) return Any();
-            return py::box(f(a0_, a1_)); });  SNK_KEEP(tmp_1); SNK_DROP(fn); SNK_CHECK_GC(49);
+            return py::box(f(a0_, a1_)); });  SNK_DROP(fn); SNK_CHECK(49); SNK_GC_WITH(tmp_1);
     make<B*>(data, tmp_1);  SNK_CHECK(49);
 }
 
@@ -158,8 +158,6 @@ Int fn_closure_15::operator()(Int x, A* d)
 // L44: def fn(x: int, d: B) -> int:
 Int fn_closure_16::operator()(Int x, B* d)
 {
-    SNK_ROOTS_IN(py::ctx(), x, d);
-
     d->s = py::stored<str>(d, d->s + "x");
     self_->total += py::len(d->s);
     return py::len(d->s);
@@ -175,10 +173,10 @@ SNK_SMALL Int cat(Int n, Cat* c)
 // L93: def dog(n: int, d: Dog) -> int:
 SNK_SMALL Int dog(Int n, Dog* d)
 {
-    SNK_DEF_LEAF("dog", 93, Int);  SNK_ROOTS_IN(py::ctx(), n, d, (str) value_1);
+    SNK_DEF_LEAF("dog", 93, Int);
 
     // L94: d.tail += "!" * n
-    str value_1 = str("!") * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK(94);
+    str value_1 = str("!") * n;  SNK_CHECK(94);
     d->tail = py::stored<str>(d, d->tail + value_1);
     return py::len(d->tail);
 }
@@ -194,11 +192,11 @@ Int lambda_closure_13::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusn
 
     // L102: inner
     SNK_REQUIRE((py::narrowed_ok<Dog, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 102);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1, (Int) result_1);
+            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
     Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
             py::narrowed_cast<Dog, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_KEEP(result_1); SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-            SNK_CHECK_GC(102);
+            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(102);
+            SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -213,15 +211,16 @@ py::fn<Int(Int, Base*)> lambda_closure_14::operator()(
 // L98: def one() -> Keeper:
 Keeper* one()
 {
-    SNK_DEF("one", 98, Keeper*);
+    SNK_DEF("one", 98, Keeper*);  SNK_ROOTS((py::fn<Int(Int, Dog*)>) inner, (Puppy*) animal);
 
-    py::fn<Int(Int, Dog*)> inner = inner_closure_12{};
+    py::fn<Int(Int, Dog*)> inner = py::fn<Int(Int, Dog*)>::anew(inner_closure_12{});
+            SNK_KEEP(inner); SNK_GC();
 
     // L102: return Keeper(Puppy(), inner)
-    Puppy* animal = py::init(py::make<Puppy>());
-            SNK_ROOTS(animal, (py::fn<Int(Int, Base*)>) result_1);
-    py::fn<Int(Int, Base*)> result_1 = lambda_closure_14{}(inner);
-            SNK_KEEP(result_1); SNK_CHECK_GC(102);
+    Puppy* animal = py::init(py::make<Puppy>());  SNK_KEEP(animal);
+    py::fn<Int(Int, Base*)> result_1 =
+            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)>::anew(lambda_closure_14{})(
+            inner);  SNK_DROP(inner); SNK_CHECK(102); SNK_GC_WITH(result_1);
     return py::init(py::make<Keeper>(), animal, result_1);
 }
 
@@ -262,11 +261,11 @@ Int lambda_closure_0::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusna
 
     // L105: cat
     SNK_REQUIRE((py::narrowed_ok<Cat, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 105);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1, (Int) result_1);
+            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
     Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
             py::narrowed_cast<Cat, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_KEEP(result_1); SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-            SNK_CHECK_GC(105);
+            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(105);
+            SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -284,11 +283,11 @@ Int lambda_closure_2::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusna
 
     // L105: dog
     SNK_REQUIRE((py::narrowed_ok<Dog, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 105);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1, (Int) result_1);
+            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
     Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
             py::narrowed_cast<Dog, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_KEEP(result_1); SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-            SNK_CHECK_GC(105);
+            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(105);
+            SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -306,11 +305,11 @@ Int lambda_closure_4::operator()(Int snk_u_ZuZusnakehead_a0, Base* snk_u_ZuZusna
 
     // L114: cat
     SNK_REQUIRE((py::narrowed_ok<Cat, Base>(snk_u_ZuZusnakehead_a1, nullptr)), 114);
-            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1, (Int) result_1);
+            SNK_ROOTS(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
     Int result_1 = snk_u_ZuZusnakehead_called(snk_u_ZuZusnakehead_a0,
             py::narrowed_cast<Cat, Base>(snk_u_ZuZusnakehead_a1));
-            SNK_KEEP(result_1); SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1);
-            SNK_CHECK_GC(114);
+            SNK_DROP(snk_u_ZuZusnakehead_a0, snk_u_ZuZusnakehead_a1); SNK_CHECK(114);
+            SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -367,23 +366,22 @@ py::fn<void(Int)> lambda_closure_11::operator()(py::fn<Int(Int)> snk_u_ZuZusnake
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Sched*) sched_1, (py::shadow::ErasedWide) held, (Task*) t_item_1, (Task*) t_1,
-            (Cat*) animal, (py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>) tmp_1,
+    SNK_ROOTS((Sched*) sched_1, (py::shadow::ErasedWide) held, (Task*) t_1, (Cat*) animal,
+            (py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>) tmp_1,
             (py::fn<Int(Int, Base*)>) result_1, (Keeper*) keeper_1, (Dog*) animal_1,
             (py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)>) tmp_2,
-            (py::fn<Int(Int, Base*)>) result_2, (Keeper*) keeper_2, (list<Int>) comp,
-            (py::shadow::ErasedWide) held_2, (Keeper*) k, (Dog*) animal_2,
+            (py::fn<Int(Int, Base*)>) result_2, (Keeper*) keeper_2, (Keeper*) one_1,
+            (list<Int>) comp, (py::shadow::ErasedWide) held_2, (Keeper*) k, (Base*) pick_1,
+            (Int) cat_1, (Dog*) animal_2,
             (py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>) tmp_3,
             (py::fn<Int(Int, Base*)>) result_3, (Table*) table_1, (Shelf<Int>*) shelf_1,
             (py::fn<py::fn<void(Int)>(py::fn<Optional<str>(Int)>)>) tmp_5,
-            (py::fn<void(Int)>) result_4, (py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)>) tmp_6,
-            (py::fn<void(Int)>) result_5);
+            (py::fn<void(Int)>) result_4, (py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)>) tmp_6);
 
     // L52: s = Sched()
 
-    Sched* sched_1 = py::init_rooted(py::make<Sched>());  SNK_KEEP(sched_1); SNK_CHECK_GC(52);
-    dynamic_hints_functions::s = py::stored_global<Sched*>(sched_1);
-            SNK_DROP(sched_1); SNK_CHECK(52);
+    Sched* sched_1 = py::init_rooted(py::make<Sched>());  SNK_KEEP(sched_1); SNK_CHECK(52);
+    dynamic_hints_functions::s = py::stored_global<Sched*>(sched_1);  SNK_CHECK(52);
     dynamic_hints_functions::s->make_a();  SNK_CHECK(53);
     dynamic_hints_functions::s->make_b();  SNK_CHECK(54);
     for (std::int64_t i_i_1 = 0; i_i_1 < 5; ) {  SNK_GC_POLL(55);
@@ -393,7 +391,7 @@ void snk_h_top()
             dynamic_hints_functions::snk_h_set_i = true;
             {
                 auto&& held = dynamic_hints_functions::s->tasks;  SNK_KEEP(held);
-                for (Task* t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+                for (Task* t_item_1 : held) {  SNK_GC_WITH(t_item_1);
                     dynamic_hints_functions::t = t_item_1;  SNK_POLL(56);
                     dynamic_hints_functions::snk_h_set_t = true;
                     // L57: print(t.run(i))
@@ -409,22 +407,22 @@ void snk_h_top()
 
     // L105: ks = [Keeper(Cat(), cat), Keeper(Dog(), dog), one()]
     Cat* animal = py::init(py::make<Cat>());  SNK_KEEP(animal);
-    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)> tmp_1 = lambda_closure_1{};
-            SNK_KEEP(tmp_1);
+    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)> tmp_1 =
+            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>::anew(lambda_closure_1{});
+            SNK_KEEP(tmp_1); SNK_GC();
     py::fn<Int(Int, Base*)> result_1 = tmp_1(dynamic_hints_functions::cat);
-            SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(105);
-    Keeper* keeper_1 = py::init(py::make<Keeper>(), animal, result_1);
-            SNK_KEEP(keeper_1); SNK_DROP(animal, result_1);
+            SNK_KEEP(result_1); SNK_CHECK_GC(105);
+    Keeper* keeper_1 = py::init(py::make<Keeper>(), animal, result_1);  SNK_KEEP(keeper_1);
     Dog* animal_1 = py::init(py::make<Dog>());  SNK_KEEP(animal_1);
-    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)> tmp_2 = lambda_closure_3{};
-            SNK_KEEP(tmp_2);
+    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)> tmp_2 =
+            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Dog*)>)>::anew(lambda_closure_3{});
+            SNK_KEEP(tmp_2); SNK_GC();
     py::fn<Int(Int, Base*)> result_2 = tmp_2(dynamic_hints_functions::dog);
-            SNK_KEEP(result_2); SNK_DROP(tmp_2); SNK_CHECK_GC(105);
-    Keeper* keeper_2 = py::init(py::make<Keeper>(), animal_1, result_2);
-            SNK_KEEP(keeper_2); SNK_DROP(animal_1, result_2);
-    Keeper* one_1 = dynamic_hints_functions::one();  SNK_CHECK(105);
+            SNK_KEEP(result_2); SNK_CHECK_GC(105);
+    Keeper* keeper_2 = py::init(py::make<Keeper>(), animal_1, result_2);  SNK_KEEP(keeper_2);
+    Keeper* one_1 = dynamic_hints_functions::one();  SNK_KEEP(one_1); SNK_CHECK(105);
     dynamic_hints_functions::ks = py::stored_global<list<Keeper*>>(
-            list<Keeper*>{keeper_1, keeper_2, one_1});  SNK_DROP(keeper_1, keeper_2);
+            list<Keeper*>{keeper_1, keeper_2, one_1});
     // L106: print([k.go(2) for k in ks for _ in range(3)])
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
@@ -439,21 +437,23 @@ void snk_h_top()
             }
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(106);
+    py::print(comp);  SNK_CHECK_GC(106);
 
     // L113: print(cat(1, pick(1)))
-    Base* pick_1 = dynamic_hints_functions::pick(1);  SNK_CHECK(113);
+    Base* pick_1 = dynamic_hints_functions::pick(1);  SNK_KEEP(pick_1); SNK_CHECK(113);
     SNK_REQUIRE((py::narrowed_ok<Cat, Base>(pick_1, nullptr)), 113);
     Int cat_1 = dynamic_hints_functions::cat(1, py::narrowed_cast<Cat, Base>(pick_1));
+            SNK_KEEP(cat_1);
     py::print(cat_1);  SNK_CHECK_GC(113);
     // L114: bad = Keeper(Dog(), cat)
     Dog* animal_2 = py::init(py::make<Dog>());  SNK_KEEP(animal_2);
-    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)> tmp_3 = lambda_closure_5{};
-            SNK_KEEP(tmp_3);
+    py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)> tmp_3 =
+            py::fn<py::fn<Int(Int, Base*)>(py::fn<Int(Int, Cat*)>)>::anew(lambda_closure_5{});
+            SNK_KEEP(tmp_3); SNK_GC();
     py::fn<Int(Int, Base*)> result_3 = tmp_3(dynamic_hints_functions::cat);
-            SNK_KEEP(result_3); SNK_DROP(tmp_3); SNK_CHECK_GC(114);
+            SNK_KEEP(result_3); SNK_CHECK_GC(114);
     dynamic_hints_functions::bad = py::stored_global<Keeper*>(
-            py::init(py::make<Keeper>(), animal_2, result_3));  SNK_DROP(animal_2, result_3);
+            py::init(py::make<Keeper>(), animal_2, result_3));
     SNK_TRY {
         dynamic_hints_functions::bad->go(1);  SNK_CHECK(116);
     } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError), e) {
@@ -461,9 +461,8 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L138: table = Table()
-    Table* table_1 = py::init_rooted(py::make<Table>());  SNK_KEEP(table_1); SNK_CHECK_GC(138);
-    dynamic_hints_functions::table = py::stored_global<Table*>(table_1);
-            SNK_DROP(table_1); SNK_CHECK(138);
+    Table* table_1 = py::init_rooted(py::make<Table>());  SNK_KEEP(table_1); SNK_CHECK(138);
+    dynamic_hints_functions::table = py::stored_global<Table*>(table_1);  SNK_CHECK(138);
     for (std::int64_t i_i_2 = 0; i_i_2 < 5; i_i_2++) {  SNK_GC();
         dynamic_hints_functions::i = i_i_2;
         dynamic_hints_functions::snk_h_set_i = true;
@@ -476,27 +475,34 @@ void snk_h_top()
     }
     // L141: b: Shelf[int] = Shelf()
     Shelf<Int>* shelf_1 = py::init_rooted(py::make<Shelf<Int>>());
-            SNK_KEEP(shelf_1); SNK_CHECK_GC(141);
-    dynamic_hints_functions::b = py::stored_global<Shelf<Int>*>(shelf_1);
-            SNK_DROP(shelf_1); SNK_CHECK(141);
+            SNK_KEEP(shelf_1); SNK_CHECK(141);
+    dynamic_hints_functions::b = py::stored_global<Shelf<Int>*>(shelf_1);  SNK_CHECK(141);
     dynamic_hints_functions::b->items += list<Int>{1, 3, 9};  SNK_GC();
     // L143: b.each(table.remove)
-    py::fn<py::fn<void(Int)>(py::fn<Optional<str>(Int)>)> tmp_5 = lambda_closure_7{};
-            SNK_KEEP(tmp_5);
+    py::fn<py::fn<void(Int)>(py::fn<Optional<str>(Int)>)> tmp_5 =
+            py::fn<py::fn<void(Int)>(py::fn<Optional<str>(Int)>)>::anew(lambda_closure_7{});
+            SNK_KEEP(tmp_5); SNK_GC();
     py::fn<void(Int)> result_4 = tmp_5(
             py::bind_method(dynamic_hints_functions::table, &Table::remove));
-            SNK_KEEP(result_4); SNK_DROP(tmp_5); SNK_CHECK_GC(143);
-    dynamic_hints_functions::b->each(result_4);  SNK_DROP(result_4); SNK_CHECK(143);
+            SNK_KEEP(result_4); SNK_CHECK_GC(143);
+    dynamic_hints_functions::b->each(result_4);  SNK_CHECK(143);
     py::print(dynamic_hints_functions::table->d);  SNK_CHECK_GC(144);
     dynamic_hints_functions::seen = py::stored_global<list<Int>>(list<Int>::to_fill());
-    dynamic_hints_functions::b->each(lambda_closure_8{});  SNK_CHECK(146);
-    dynamic_hints_functions::b->each(lambda_closure_9{});  SNK_CHECK(147);
+    dynamic_hints_functions::b->each(py::fn<void(Int)>::anew(lambda_closure_8{}));
+            SNK_CHECK_GC(146);
+    dynamic_hints_functions::b->each(py::fn<void(Int)>::anew(lambda_closure_9{}));
+            SNK_CHECK_GC(147);
     py::print(dynamic_hints_functions::seen);  SNK_CHECK_GC(148);
 
     // L156: b.each(shown)
-    py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)> tmp_6 = lambda_closure_11{};  SNK_KEEP(tmp_6);
+    py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)> tmp_6 =
+            py::fn<py::fn<void(Int)>(py::fn<Int(Int)>)>::anew(lambda_closure_11{});
+            SNK_KEEP(tmp_6);
+            SNK_DROP(animal, animal_1, animal_2, keeper_1, keeper_2, one_1, pick_1, result_1);
+            SNK_DROP(result_2, result_3, result_4, sched_1, shelf_1, comp, table_1, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, tmp_5); SNK_GC();
     py::fn<void(Int)> result_5 = tmp_6(dynamic_hints_functions::shown);
-            SNK_KEEP(result_5); SNK_DROP(tmp_6); SNK_CHECK_GC(156);
+            SNK_DROP(tmp_6); SNK_CHECK(156); SNK_GC_WITH(result_5);
     dynamic_hints_functions::b->each(result_5);  SNK_CHECK(156);
 }
 

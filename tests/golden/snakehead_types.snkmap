@@ -3,42 +3,42 @@ file heapq.cppm ../../stdlib/heapq.py
 51 38 def heappop[T: Ordered](heap: list[T], /) -> T:
 55 40 if len(heap) == 0:
 57 41 raise IndexError("index out of range")  # CPython's _heapq message
-59 42 lastelt = heap.pop()
-60 43 if heap:
-61 44 returnitem = heap[0]
-62 45 heap[0] = lastelt
-63 46 _siftup(heap, 0)
-64 47 return returnitem
-66 48 return lastelt
-71 84 def heapify[T: Ordered](heap: list[T], /) -> None:
-75 86 n = len(heap)
-78 87 for i in reversed(range(n // 2)):
-84 88 _siftup(heap, i)
-93 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-98 290 newitem = heap[pos]
-101 291 while pos > startpos:
-102 292 parentpos = (pos - 1) >> 1
-104 293 parent = heap[parentpos]
-107 294 if newitem < parent:
-108 295 heap[pos] = parent
-109 296 pos = parentpos
-110 297 continue
-112 298 break
-114 299 heap[pos] = newitem
-118 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-122 303 endpos = len(heap)
-123 304 startpos = pos
-125 305 newitem = heap[pos]
-128 306 childpos = 2 * pos + 1
-129 307 while childpos < endpos:
-130 308 rightpos = childpos + 1
-133 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-139 310 childpos = rightpos
-143 311 heap[pos] = heap[childpos]
-146 312 pos = childpos
-147 313 childpos = 2 * pos + 1
-149 314 heap[pos] = newitem
-150 315 _siftdown(heap, startpos, pos)
+60 42 lastelt = heap.pop()
+61 43 if heap:
+62 44 returnitem = heap[0]
+63 45 heap[0] = lastelt
+64 46 _siftup(heap, 0)
+65 47 return returnitem
+67 48 return lastelt
+72 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+76 86 n = len(heap)
+79 87 for i in reversed(range(n // 2)):
+85 88 _siftup(heap, i)
+94 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+99 290 newitem = heap[pos]
+102 291 while pos > startpos:
+103 292 parentpos = (pos - 1) >> 1
+105 293 parent = heap[parentpos]
+108 294 if newitem < parent:
+109 295 heap[pos] = parent
+110 296 pos = parentpos
+111 297 continue
+113 298 break
+115 299 heap[pos] = newitem
+119 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+123 303 endpos = len(heap)
+124 304 startpos = pos
+126 305 newitem = heap[pos]
+129 306 childpos = 2 * pos + 1
+130 307 while childpos < endpos:
+131 308 rightpos = childpos + 1
+134 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+140 310 childpos = rightpos
+144 311 heap[pos] = heap[childpos]
+147 312 pos = childpos
+148 313 childpos = 2 * pos + 1
+150 314 heap[pos] = newitem
+151 315 _siftdown(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file snakehead_types.cppm snakehead_types.py
 28 12 class Quiet:
@@ -60,19 +60,19 @@ f 24 28 13 __enter__
 44 32 def pick(n: int) -> int | str:
 46 33 return "text" if n else 4
 51 36 def main() -> None:
-59 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-65 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
-71 39 with Quiet() as n:
-74 40 print(n)
-76 41 raise ValueError("kept")
-l 73 77
-79 39 with Quiet() as n:
-81 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
-85 43 heap = [i32(3), i32(1)]
-87 44 heapq.heapify(heap)
-89 45 print(heapq.heappop(heap))
-f 52 92 36 main
-95 4 import heapq
-99 48 main()
-f 96 100 1 <module>
-104 4 import heapq
+57 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
+63 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
+69 39 with Quiet() as n:
+72 40 print(n)
+74 41 raise ValueError("kept")
+l 71 75
+77 39 with Quiet() as n:
+79 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
+83 43 heap = [i32(3), i32(1)]
+85 44 heapq.heapify(heap)
+87 45 print(heapq.heappop(heap))
+f 52 90 36 main
+93 4 import heapq
+97 48 main()
+f 94 98 1 <module>
+102 4 import heapq

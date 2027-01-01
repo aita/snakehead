@@ -3,7 +3,7 @@ file dynamic_hasattr_iterators.cppm dynamic_hasattr_iterators.py
 27 2 def gen():
 54 22 f("genexp", (x for x in [1]))
 96 19 f("map", map(str, [1]))
-110 22 f("genexp", (x for x in [1]))
+112 22 f("genexp", (x for x in [1]))
 file dynamic_hasattr_iterators.impl.cpp dynamic_hasattr_iterators.py
 37 3 yield 1
 c 27 49 2 gen

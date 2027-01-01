@@ -65,13 +65,13 @@ SNK_SMALL Node* Owner::add(Int value)
     SNK_DEF("add", 25, Node*);
 
     Node* node = py::init(py::make<Node>(), value);
-    node->owner = this;  SNK_ROOTS(node, (Node*) last_1);
+    node->owner = this;
     if (this->first == none) {
         this->first = node;
     } else {
         // L31: self.first.last().next = node
         SNK_REQUIRE(py::not_none_attr_ok(this->first, "last"), 31);
-        Node* last_1 = py::not_none(this->first)->last();  SNK_KEEP(last_1); SNK_CHECK(31);
+        Node* last_1 = py::not_none(this->first)->last();  SNK_CHECK(31);  SNK_ROOTS(node, last_1);
         SNK_REQUIRE(py::not_none_store_ok(last_1, "next"), 31);  SNK_GC();
         py::not_none(last_1)->next = node;
     }
@@ -107,12 +107,12 @@ void main()
     Owner* o = py::init(py::make<Owner>(), "o");
     // L53: print(o.find(1) is None)
     Node* find_1 = o->find(1);  SNK_CHECK(53);
-            SNK_ROOTS(o, find_1, (py::shadow::ErasedWide) held, (Int) v, (Node*) found, (Int) snk_u,
+            SNK_ROOTS(o, find_1, (py::shadow::ErasedWide) held, (Node*) found, (Int) snk_u,
                     (Node*) find_2, (Node*) last_1);
     py::print(find_1 == none);  SNK_DROP(find_1); SNK_GC();
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(54);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(54);
             // L55: note(o.add(v))
             Node* add_1 = o->add(v);  SNK_CHECK(55);
             flow_none_joins::note(add_1);
@@ -146,7 +146,7 @@ void snk_h_top()
 
     flow_none_joins::latest = py::stored_global<Node*>(nullptr);
 
-    flow_none_joins::main();  SNK_CHECK_GC(64);
+    flow_none_joins::main();  SNK_CHECK(64);
 }
 
 // The module's initialisation (flow_none_joins.py's top): it runs once, at the first import of the

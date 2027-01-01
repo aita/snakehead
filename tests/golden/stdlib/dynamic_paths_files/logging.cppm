@@ -267,7 +267,10 @@ Logger* getLogger(Optional<str> name = Optional<str>{py::nothing});
 
 // L377: def disable(level: int = CRITICAL) -> None:
 // Disable all logging calls of severity 'level' and below.
-SNK_SMALL void disable(Int level);
+inline SNK_SMALL void disable(Int level)
+{
+    logging::_disable = py::stored_global<Int>(level);
+}
 
 // L383: def basicConfig(**kwargs: Any) -> None:
 void basicConfig(dict<str, Any> kwargs);

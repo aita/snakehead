@@ -34,11 +34,10 @@ SNK_SMALL void Rec::init_(dict<str, Any> _dyn_k)
     SNK_DEF("__init__", 9, void);
 
     static constinit const py::dyn::Site site_update_1{"update"};
-            SNK_ROOTS(this, (Any) k, (Any) object_dict_1);
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(this, _dyn_k, k);  SNK_ROOTS(this, k);
     // L10: self.__dict__.update(k)
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
-            SNK_KEEP(object_dict_1); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(object_dict_1);
     py::dyn::callmethod(site_update_1, object_dict_1, {k});  SNK_CHECK(10);
 }
 
@@ -51,7 +50,7 @@ void Told::init_(Any k)
     this->held = py::stored<Any>(this, k);
     Any name;
             SNK_ROOTS(this, k, name, (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_2,
-                    (Any) object_dict_1, (Any) attribute_of_2, (Any) comp, (Any) snk_u_1);
+                    (Any) attribute_of_2, (Any) comp, (Any) snk_u_1);
     // L18: for name in list(k):
     //          setattr(self, name, k[name])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
@@ -67,9 +66,9 @@ void Told::init_(Any k)
     // L20: self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
     // L20: self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
-            SNK_KEEP(object_dict_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(object_dict_1);
     Any attribute_of_2 = py::dyn::method_held(site_update_1, object_dict_1);
-            SNK_KEEP(attribute_of_2); SNK_DROP(object_dict_1); SNK_CHECK(20);
+            SNK_KEEP(attribute_of_2); SNK_CHECK(20);
     // L20: self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
     Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(20);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
@@ -85,9 +84,9 @@ Any Told::level()
 {
     SNK_DEF("level", 23, Any);
 
-    static constinit const py::dyn::Site site_level_1{"_level"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_level_1{"_level"};  SNK_ROOTS(this);
     // L24: return self._level
-    Any tmp_1 = py::dyn::getattr(site_level_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::getattr(site_level_1, py::box(this));  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -128,8 +127,8 @@ void snk_h_top()
                     (Any) held35_5, (Any) tmp_4, (Told*) told_1, (Told*) t_1, (Any) held37,
                     (Told*) t_2, (Any) held37_2, (Told*) t_3, (Any) held37_3, (Int) held37_4,
                     (Any) snk_u_2, (Any) tmp_5, (Any) comp, (Any) snk_u_3, (str) value_3,
-                    (Any) tmp_6, (Any) tmp_7, (Any) attributes_to_sort_2, (Any) tmp_8, (Any) tmp_9);
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+                    (Any) tmp_6, (Any) tmp_7, (Any) attributes_to_sort_2, (Any) tmp_8);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_vars_updated::snk_u_Zudyncls_ToldZd_seen = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_updated::snk_u_Zudyncls_ToldZd_seen =
             py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
@@ -188,7 +187,7 @@ void snk_h_top()
             {py::box(str("level")), py::box(str("high")), py::box(str("other")),
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("two"))})});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-    Told* told_1 = py::init_rooted(py::make<Told>(), tmp_4);  SNK_KEEP(told_1); SNK_CHECK_GC(36);
+    Told* told_1 = py::init_rooted(py::make<Told>(), tmp_4);  SNK_KEEP(told_1); SNK_CHECK(36);
     dynamic_vars_updated::t = py::stored_global<Told*>(told_1);  SNK_CHECK(36);
     dynamic_vars_updated::snk_h_set_t = true;
     // L37: print(t.level, t.other, t.z19, len(Told.seen))
@@ -220,10 +219,10 @@ void snk_h_top()
     Any tmp_8 = py::dyn::callmethod(site_items_1, attributes_to_sort_2, {});
             SNK_KEEP(tmp_8); SNK_CHECK(38);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
-            SNK_KEEP(tmp_9);
             SNK_DROP(attributes_to_sort_2, comp, held37_2, held37_3, held37, snk_u_2, t_1, t_2);
-            SNK_DROP(t_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, told_1); SNK_CHECK_GC(38);
-    py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(38);
+            SNK_DROP(t_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, told_1); SNK_CHECK(38);
+            SNK_GC_WITH(tmp_9);
+    py::print(tmp_9);  SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (dynamic_vars_updated.py's top): it runs once, at the first import of

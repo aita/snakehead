@@ -180,7 +180,7 @@ app.py:40: Body is an object: a field is assigned outside __init__ (app.py:77)
 app.py:60: Key is an object: a built-in that may show its identity takes it (app.py:91)
 ```
 
-`snakehead build --explain` prints the same lines. Where the compiler does not look, a line says why (`import copy` alone brings in dynamic code):
+`snakehead build -v` prints the same lines. Where the compiler does not look, a line says why (`import copy` alone brings in dynamic code):
 `no ordinary class is held by value: the program has dynamic code (copy)`. A class that must stay a value is written `@dataclass(frozen=True)`: then a store
 is an error and not a loss of speed ([classes.md](../classes.md) says so).
 

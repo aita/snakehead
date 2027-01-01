@@ -34,6 +34,11 @@ struct R : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b = "b");
+    inline void init_fresh_(Int a, str b = "b")
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     // L11: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
@@ -59,6 +64,10 @@ struct U : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a);
+    inline void init_fresh_(Int a)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+    }
 
     // L24: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);

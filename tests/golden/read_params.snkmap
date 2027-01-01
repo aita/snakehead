@@ -17,6 +17,7 @@ f 228 235 26 first
 238 26 def first[T](xs: Iterable[T], default: T) -> T:
 245 27 for x in xs:
 247 28 return x
+249 27 for x in xs:
 250 29 return default
 f 239 251 26 first
 254 32 def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
@@ -62,8 +63,8 @@ f 469 476 41 ends
 f 480 487 41 ends
 496 50 def swapped[K, V](d: Mapping[K, V]) -> list[tuple[V, K]]:
 500 51 return [(v, k) for k, v in d.items()]
-f 497 512 50 swapped
-545 138 count(range(10), lambda n: n % 3 == 0),
+f 497 511 50 swapped
+544 138 count(range(10), lambda n: n % 3 == 0),
 file read_params.impl.cpp read_params.py
 25 76 def __init__(self) -> None:
 29 77 self.items: list[int] = []
@@ -128,6 +129,7 @@ f 409 417 9 total
 424 10 n = 0
 428 11 for x in xs:
 430 12 n += x
+432 11 for x in xs:
 433 13 return n
 f 421 434 9 total
 437 16 def spread(xs: Iterable[int]) -> tuple[int, int]:
@@ -192,73 +194,73 @@ f 655 666 71 count
 f 670 684 71 count
 686 138 count(range(10), lambda n: n % 3 == 0),
 697 98 d = {1: "one", 2: "two"}
-729 100 total([1, 2]),
-730 101 total((3, 4)),
-732 102 total(numbers()),
-734 103 total(range(5)),
-737 104 total(d),
-739 105 total(d.keys()),
-741 106 total([]),
-742 99 print(
-743 100 total([1, 2]),
-744 101 total((3, 4)),
-745 102 total(numbers()),
-746 103 total(range(5)),
-747 104 total(d),
-748 105 total(d.keys()),
-749 106 total([]),
-751 108 print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
-766 110 first("xyz", "none"),
-768 111 first([1], 0),
-769 112 first((2.5,), 0.0),
-771 113 first(d.values(), ""),
-773 114 first({"k": 1}, "z"),
-776 109 print(
-777 110 first("xyz", "none"),
-778 111 first([1], 0),
-779 112 first((2.5,), 0.0),
-780 113 first(d.values(), ""),
-781 114 first({"k": 1}, "z"),
-784 116 print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
-798 117 print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
-813 118 print(
-815 121 swapped({"a": 1}),
-817 122 price({"x": 3, "other": 9}, "x"),
-819 123 price({"other": 9}, "y"),
-821 118 print(
-822 121 swapped({"a": 1}),
-823 122 price({"x": 3, "other": 9}, "x"),
-824 123 price({"other": 9}, "y"),
-834 126 maybe(),
-836 127 maybe([1, 2]),
-838 128 maybe((5,)),
-840 129 maybe(range(4)),
-843 130 words("abc"),
-845 131 words(["x", "y"], sep="+"),
-846 132 words(xs=("p", "q")),
-848 125 print(
-849 126 maybe(),
-850 127 maybe([1, 2]),
-851 128 maybe((5,)),
-852 129 maybe(range(4)),
-853 130 words("abc"),
-854 131 words(["x", "y"], sep="+"),
-855 132 words(xs=("p", "q")),
+727 100 total([1, 2]),
+728 101 total((3, 4)),
+730 102 total(numbers()),
+732 103 total(range(5)),
+735 104 total(d),
+737 105 total(d.keys()),
+739 106 total([]),
+740 99 print(
+741 100 total([1, 2]),
+742 101 total((3, 4)),
+743 102 total(numbers()),
+744 103 total(range(5)),
+745 104 total(d),
+746 105 total(d.keys()),
+747 106 total([]),
+749 108 print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
+764 110 first("xyz", "none"),
+766 111 first([1], 0),
+767 112 first((2.5,), 0.0),
+769 113 first(d.values(), ""),
+771 114 first({"k": 1}, "z"),
+774 109 print(
+775 110 first("xyz", "none"),
+776 111 first([1], 0),
+777 112 first((2.5,), 0.0),
+778 113 first(d.values(), ""),
+779 114 first({"k": 1}, "z"),
+782 116 print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
+796 117 print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5)))
+811 118 print(
+813 121 swapped({"a": 1}),
+815 122 price({"x": 3, "other": 9}, "x"),
+817 123 price({"other": 9}, "y"),
+819 118 print(
+820 121 swapped({"a": 1}),
+821 122 price({"x": 3, "other": 9}, "x"),
+822 123 price({"other": 9}, "y"),
+832 126 maybe(),
+834 127 maybe([1, 2]),
+836 128 maybe((5,)),
+838 129 maybe(range(4)),
+841 130 words("abc"),
+843 131 words(["x", "y"], sep="+"),
+844 132 words(xs=("p", "q")),
+846 125 print(
+847 126 maybe(),
+848 127 maybe([1, 2]),
+849 128 maybe((5,)),
+850 129 maybe(range(4)),
+851 130 words("abc"),
+852 131 words(["x", "y"], sep="+"),
+853 132 words(xs=("p", "q")),
+861 135 list(doubled([1, 2])),
+862 134 print(
 863 135 list(doubled([1, 2])),
-864 134 print(
-865 135 list(doubled([1, 2])),
+869 136 list(doubled((3,))),
+870 134 print(
 871 136 list(doubled((3,))),
-872 134 print(
-873 136 list(doubled((3,))),
+877 137 list(doubled(doubled(range(3)))),
+878 134 print(
 879 137 list(doubled(doubled(range(3)))),
-880 134 print(
-881 137 list(doubled(doubled(range(3)))),
-l 887 891
-l 892 893
-894 138 count(range(10), lambda n: n % 3 == 0),
-899 134 print(
-900 138 count(range(10), lambda n: n % 3 == 0),
-902 140 b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
-914 141 print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
-f 698 922 1 <module>
-926 98 d = {1: "one", 2: "two"}
+l 885 889
+l 890 891
+892 138 count(range(10), lambda n: n % 3 == 0),
+897 134 print(
+898 138 count(range(10), lambda n: n % 3 == 0),
+900 140 b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
+911 141 print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
+f 698 919 1 <module>
+923 98 d = {1: "one", 2: "two"}

@@ -79,6 +79,17 @@ struct D : Object {
             Optional<str> b = Optional<str>{py::nothing}, P* c = nullptr,
             Optional<list<Int>> e = Optional<list<Int>>{py::nothing},
             Optional<Int> g = Optional<Int>{py::some, 3});
+    inline void init_fresh_(Optional<Int> a = Optional<Int>{py::nothing},
+            Optional<str> b = Optional<str>{py::nothing}, P* c = nullptr,
+            Optional<list<Int>> e = Optional<list<Int>>{py::nothing},
+            Optional<Int> g = Optional<Int>{py::some, 3})
+    {
+        this->a = py::stored_fresh<Optional<Int>>(this, a);
+        this->b = py::stored_fresh<Optional<str>>(this, b);
+        this->c.fresh(c);
+        this->e = py::stored_fresh<Optional<list<Int>>>(this, e);
+        this->g = py::stored_fresh<Optional<Int>>(this, g);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -148,6 +159,7 @@ void tried(fn<Any()> f);
 
 // L74: def inner(z: int = None) -> int:
 struct inner_closure_1 {
+    static constexpr bool made_anew = true;
     Int operator()(Optional<Int> z = Optional<Int>{py::nothing});
 
     void trace_fields(py::Tracer&) const;
@@ -164,6 +176,7 @@ SNK_SMALL Int one(Optional<Int> i);
 
 // L88: lambda q:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Optional<Int> q);
 
     void trace_fields(py::Tracer&) const;

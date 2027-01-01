@@ -137,51 +137,135 @@ export namespace snk::hashlib {
 
 // L142: def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns an md5 hash object; optionally initialized with a string
-SNK_SMALL Hash_* md5(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* md5(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L144: return _made(0, data)
+    Hash_* _made_1 = hashlib::_made(0, data);  SNK_CHECK(144);
+    return _made_1;
+}
 
 // L147: def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha1 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha1(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha1(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L149: return _made(1, data)
+    Hash_* _made_1 = hashlib::_made(1, data);  SNK_CHECK(149);
+    return _made_1;
+}
 
 // L152: def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha224 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha224(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha224(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L154: return _made(2, data)
+    Hash_* _made_1 = hashlib::_made(2, data);  SNK_CHECK(154);
+    return _made_1;
+}
 
 // L157: def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha256 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha256(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha256(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L159: return _made(3, data)
+    Hash_* _made_1 = hashlib::_made(3, data);  SNK_CHECK(159);
+    return _made_1;
+}
 
 // L162: def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha384 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha384(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha384(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L164: return _made(4, data)
+    Hash_* _made_1 = hashlib::_made(4, data);  SNK_CHECK(164);
+    return _made_1;
+}
 
 // L167: def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha512 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha512(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha512(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L169: return _made(5, data)
+    Hash_* _made_1 = hashlib::_made(5, data);  SNK_CHECK(169);
+    return _made_1;
+}
 
 // L172: def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-224 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_224(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha3_224(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L174: return _made(6, data)
+    Hash_* _made_1 = hashlib::_made(6, data);  SNK_CHECK(174);
+    return _made_1;
+}
 
 // L177: def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-256 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_256(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha3_256(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L179: return _made(7, data)
+    Hash_* _made_1 = hashlib::_made(7, data);  SNK_CHECK(179);
+    return _made_1;
+}
 
 // L182: def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-384 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_384(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha3_384(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L184: return _made(8, data)
+    Hash_* _made_1 = hashlib::_made(8, data);  SNK_CHECK(184);
+    return _made_1;
+}
 
 // L187: def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a sha3-512 hash object; optionally initialized with a string
-SNK_SMALL Hash_* sha3_512(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* sha3_512(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L189: return _made(9, data)
+    Hash_* _made_1 = hashlib::_made(9, data);  SNK_CHECK(189);
+    return _made_1;
+}
 
 // L192: def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a shake-128 variable hash object; optionally initialized with a string
-SNK_SMALL Hash_* shake_128(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* shake_128(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L194: return _made(10, data)
+    Hash_* _made_1 = hashlib::_made(10, data);  SNK_CHECK(194);
+    return _made_1;
+}
 
 // L197: def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
 // Returns a shake-256 variable hash object; optionally initialized with a string
-SNK_SMALL Hash_* shake_256(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* shake_256(bytes data = py::bytes_literal<"">(), bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L199: return _made(11, data)
+    Hash_* _made_1 = hashlib::_made(11, data);  SNK_CHECK(199);
+    return _made_1;
+}
 
 }  // namespace snk::hashlib
 
@@ -203,22 +287,40 @@ export namespace snk::hashlib {
 //         node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False,
 //         usedforsecurity: bool = True) -> _Hash:
 // Return a new BLAKE2b hash object.
-SNK_SMALL Hash_* blake2b(bytes data = py::bytes_literal<"">(), Int digest_size = 64,
+inline SNK_SMALL Hash_* blake2b(bytes data = py::bytes_literal<"">(), Int digest_size = 64,
         bytes key = py::bytes_literal<"">(), bytes salt = py::bytes_literal<"">(),
         bytes person = py::bytes_literal<"">(), Int fanout = 1, Int depth = 1, Int leaf_size = 0,
         Int node_offset = 0, Int node_depth = 0, Int inner_size = 0, bool last_node = false,
-        bool usedforsecurity = true);
+        bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L239: return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size,
+    //         node_offset, node_depth, inner_size, last_node)
+    Hash_* _blake2_1 = hashlib::_blake2(12, data, digest_size, key, salt, person, fanout, depth,
+            leaf_size, node_offset, node_depth, inner_size, last_node);  SNK_CHECK(239);
+    return _blake2_1;
+}
 
 // L242: def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes =
 //         b"", person: bytes = b"", fanout: int = 1, depth: int = 1, leaf_size: int = 0,
 //         node_offset: int = 0, node_depth: int = 0, inner_size: int = 0, last_node: bool = False,
 //         usedforsecurity: bool = True) -> _Hash:
 // Return a new BLAKE2s hash object.
-SNK_SMALL Hash_* blake2s(bytes data = py::bytes_literal<"">(), Int digest_size = 32,
+inline SNK_SMALL Hash_* blake2s(bytes data = py::bytes_literal<"">(), Int digest_size = 32,
         bytes key = py::bytes_literal<"">(), bytes salt = py::bytes_literal<"">(),
         bytes person = py::bytes_literal<"">(), Int fanout = 1, Int depth = 1, Int leaf_size = 0,
         Int node_offset = 0, Int node_depth = 0, Int inner_size = 0, bool last_node = false,
-        bool usedforsecurity = true);
+        bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);
+
+    // L246: return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size,
+    //         node_offset, node_depth, inner_size, last_node)
+    Hash_* _blake2_1 = hashlib::_blake2(13, data, digest_size, key, salt, person, fanout, depth,
+            leaf_size, node_offset, node_depth, inner_size, last_node);  SNK_CHECK(246);
+    return _blake2_1;
+}
 
 }  // namespace snk::hashlib
 
@@ -235,7 +337,16 @@ export namespace snk::hashlib {
 // L257: def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
 // new(name, data=b'') - Return a new hashing object using the named algorithm;
 // optionally initialized with data (which must be a bytes-like object).
-SNK_SMALL Hash_* new_(str name, bytes data = py::bytes_literal<"">(), bool usedforsecurity = true);
+inline SNK_SMALL Hash_* new_(str name, bytes data = py::bytes_literal<"">(),
+        bool usedforsecurity = true)
+{
+    SNK_LIB_FRAME(Hash_*);  SNK_ROOTS_IN(py::ctx(), data);
+
+    // L261: return _made(_number_of(name), data)
+    Int _number_of_1 = hashlib::_number_of(name);  SNK_CHECK(261);
+    Hash_* _made_1 = hashlib::_made(_number_of_1, data);  SNK_CHECK(261);
+    return _made_1;
+}
 
 // L292: def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int |
 //         None = None) -> bytes:

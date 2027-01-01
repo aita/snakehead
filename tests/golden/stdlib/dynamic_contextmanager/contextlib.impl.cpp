@@ -64,10 +64,10 @@ bool suppress::exit_(const py::Descriptor* exctype, BaseException* excinst, py::
     if (exctype == none) {
         return false;
     }
-            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (const py::Descriptor*) e);
+            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
     {
         auto&& held = this->_exceptions;  SNK_KEEP(held);
-        for (const py::Descriptor* e : held) {  SNK_KEEP(e);
+        for (const py::Descriptor* e : held) {
             if (py::is_subtype(exctype, e)) {
                 return true;
             }

@@ -21,4 +21,4 @@ def churn() -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError; may allocate
-cpp-interface 57da754393d5373eaeed4fa42a6c0d0e
+cpp-interface ca834b8406371279f5933f9c6cbb3f09

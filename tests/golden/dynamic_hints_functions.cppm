@@ -184,11 +184,12 @@ template <class T> SNK_SMALL void Shelf<T>::init_()
 // L125: def each(self, fn: Callable[[T], None]) -> None:
 template <class T> void Shelf<T>::each(py::fn<void(T)> fn)
 {
-    SNK_DEF("each", 125, void);  SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held, (T) x);
+    SNK_DEF("each", 125, void);
 
     {
-        auto&& held = this->items;  SNK_KEEP(held);
-        for (T x : held) {  SNK_KEEP(x); SNK_GC_POLL(126);
+        auto&& held = this->items;
+                SNK_ROOTS(this, fn, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (T x : held) {  SNK_GC_WITH(x); SNK_POLL(126);
             fn(x);  SNK_CHECK(127);
         }
     }
@@ -253,6 +254,7 @@ SNK_SMALL Int dog(Int n, Dog* d);
 
 // L99: def inner(n: int, d: Dog) -> int:
 struct inner_closure_12 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n, Dog* d);
 
     void trace_fields(py::Tracer&) const;
@@ -268,6 +270,7 @@ struct lambda_closure_13 {
 
 // L102: inner
 struct lambda_closure_14 {
+    static constexpr bool made_anew = true;
     py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called);
 
     void trace_fields(py::Tracer&) const;
@@ -292,6 +295,7 @@ struct lambda_closure_0 {
 
 // L105: cat
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called);
 
     void trace_fields(py::Tracer&) const;
@@ -307,6 +311,7 @@ struct lambda_closure_2 {
 
 // L105: dog
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Dog*)> snk_u_ZuZusnakehead_called);
 
     void trace_fields(py::Tracer&) const;
@@ -322,6 +327,7 @@ struct lambda_closure_4 {
 
 // L114: cat
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     py::fn<Int(Int, Base*)> operator()(py::fn<Int(Int, Cat*)> snk_u_ZuZusnakehead_called);
 
     void trace_fields(py::Tracer&) const;
@@ -337,6 +343,7 @@ struct lambda_closure_6 {
 
 // L143: table.remove
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     py::fn<void(Int)> operator()(py::fn<Optional<str>(Int)> snk_u_ZuZusnakehead_called);
 
     void trace_fields(py::Tracer&) const;
@@ -344,6 +351,7 @@ struct lambda_closure_7 {
 
 // L146: lambda x:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     void operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
@@ -351,6 +359,7 @@ struct lambda_closure_8 {
 
 // L147: lambda x:
 struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
     void operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
@@ -366,6 +375,7 @@ struct lambda_closure_10 {
 
 // L156: shown
 struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
     py::fn<void(Int)> operator()(py::fn<Int(Int)> snk_u_ZuZusnakehead_called);
 
     void trace_fields(py::Tracer&) const;

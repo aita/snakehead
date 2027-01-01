@@ -50,8 +50,10 @@ A few faults cannot be caught with `except`: the memory runs out, the native sta
 breaks its rules, or a value appears that compiled code cannot hold. The program prints `Fatal error: ` and
 the kind, then the frames, and exits with status 1. No `finally` runs.
 
-Its line numbers come from the debug information, which builds have by default. `--no-debug` leaves it out
-and makes a smaller program; a fatal error may then lack the Python line.
+Its line numbers come from the debug information, which builds have by default. `debug = "none"` in `[profile.NAME]` leaves it out
+and makes a smaller program; a fatal error may then lack the Python line. `debug = "lines"` keeps the lines and
+leaves out what only a C++ debugger reads, the types and variables. A release build is made so (not on Windows)
+unless `debug = "full"` is given.
 
 ## C++ debuggers
 
@@ -69,7 +71,7 @@ and `runtime/debug/snakehead.natvis` for Visual Studio.
 ## More checks
 
 The `dev` profile has the runtime's debug checks. They find mistakes in C++ host code, not in a Python
-program. `--release --debug-checks` has them in an optimised build.
+program. `--release --config profile.release.debug-checks=true` has them in an optimised build.
 
 ## WebAssembly
 
@@ -82,5 +84,5 @@ node build/wasm-dev/app.js 2>&1 | snakehead symbolize build/wasm-dev/app.js
 
 ## A build that is slow or odd
 
-`--explain` prints what is compiled again and why the rest is not; `--timings` prints the seconds of each
+`-v` prints what is compiled again and why the rest is not; `--timings` prints the seconds of each
 stage.

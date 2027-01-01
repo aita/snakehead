@@ -40,10 +40,10 @@ void A::init_(std::int64_t n)
 // L14: def __init__(self, n: int) -> None:
 SNK_SMALL void B::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, (list<Int>) f_1);
+    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this);
 
     // L15: self.xs: list[int] = f(n)
-    list<Int> f_1 = init_containers_unmade::f(n);  SNK_KEEP(f_1); SNK_CHECK_GC(15);
+    list<Int> f_1 = init_containers_unmade::f(n);  SNK_CHECK(15); SNK_GC_WITH(f_1);
     py::set_field(this, &B::xs, &B::fields_set_, 0) = py::stored<list<Int>>(this, f_1);
     py::set_field(this, &B::s, &B::fields_set_, 1) = py::stored<set<Int>>(this, set<Int>{n});
 }
@@ -64,7 +64,7 @@ void C::init_(std::int64_t n)
 // L24: def show(self) -> None:
 void C::show()
 {
-    SNK_DEF("show", 24, void);  SNK_ROOTS(this, (list<Int>) snk_u, (str) tmp_1);
+    SNK_DEF("show", 24, void);  SNK_ROOTS(this, (list<Int>) snk_u);
 
     SNK_TRY {
         // L26: print(self.ys, self.xs)
@@ -74,8 +74,8 @@ void C::show()
                 SNK_DROP(snk_u); SNK_CHECK_GC(26);
     } SNK_EXCEPT(AttributeError, e) {
         // L28: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(28);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 
@@ -94,10 +94,11 @@ list<Int> f(std::int64_t n)
 // L29: def make(n: int) -> None:
 void make(std::int64_t n)
 {
-    SNK_DEF("make", 29, void);  SNK_ROOTS((py::stack<A>) a_obj);
+    SNK_DEF("make", 29, void);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj;  SNK_ROOTS((py::stack<A>) a_obj);
     SNK_TRY {
+                SNK_KEEP(a_obj);
         py::init_rooted(a_obj.make(), n);  SNK_CHECK_GC(31);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(33);
@@ -108,18 +109,17 @@ void make(std::int64_t n)
 SNK_SMALL void main()
 {
     SNK_DEF("main", 34, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (py::stack<C>) c_obj_1, (C*) c_1, (C*) c_2);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    init_containers_unmade::make(1);  SNK_CHECK_GC(35);
+    py::stack<C> c_obj;
+    py::stack<C> c_obj_1;  SNK_ROOTS((py::stack<C>) c_obj, (py::stack<C>) c_obj_1);
+    init_containers_unmade::make(1);  SNK_CHECK(35);
     init_containers_unmade::make(-1);  SNK_CHECK(36);
-    ::snk::gc::collect(2);  SNK_CHECK(37);
+    ::snk::gc::collect(2);  SNK_CHECK(37); SNK_KEEP(c_obj);
     // L38: C(2).show()
-    C* c_1 = py::init_rooted(c_obj.make(), 2);  SNK_KEEP(c_1); SNK_CHECK_GC(38);
-    c_1->show();  SNK_DROP(c_1); SNK_CHECK(38);
+    C* c_1 = py::init_rooted(c_obj.make(), 2);  SNK_CHECK_GC(38);
+    c_1->show();  SNK_CHECK(38); SNK_KEEP(c_obj_1);
     // L39: C(1).show()
-    C* c_2 = py::init_rooted(c_obj_1.make(), 1);  SNK_KEEP(c_2); SNK_CHECK_GC(39);
+    C* c_2 = py::init_rooted(c_obj_1.make(), 1);  SNK_CHECK_GC(39);
     c_2->show();  SNK_CHECK(39);
 }
 
@@ -128,7 +128,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    init_containers_unmade::main();  SNK_CHECK_GC(40);
+    init_containers_unmade::main();  SNK_CHECK(40);
 }
 
 // The module's initialisation (init_containers_unmade.py's top): it runs once, at the first import

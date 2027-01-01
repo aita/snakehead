@@ -32,11 +32,11 @@ SNK_SMALL void Animal::init_(str n)
 // L13: def __init__(self) -> None:
 SNK_SMALL void Zoo::init_()
 {
-    SNK_DEF("__init__", 13, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 13, void);  SNK_ROOTS(this);
 
     // L14: self.some: set[Animal] = {Animal("a")}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of",
-            {py::box(py::init(py::make<Animal>(), "a"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            {py::box(py::init(py::make<Animal>(), "a"))});  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     this->some = py::stored<Any>(this, tmp_1);
 }
 
@@ -66,10 +66,9 @@ SNK_SMALL void ior(Any s, Any x)
 void main()
 {
     SNK_DEF("main", 29, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Zoo*) z);
 
     // L30: for name, f in CASES.items():
-    {
+    {  SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Zoo*) z);
         auto&& held = dyn_typed_none_sets::CASES.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
             auto& [name, f] = held_2;  SNK_POLL(30);
@@ -109,19 +108,20 @@ void lambda_closure_2::operator()(Zoo* z)
     SNK_DEF("<lambda>", 24, void);
 
     // L24: ior(z.some, {None})
-    Any s = z->some;  SNK_ROOTS(z, s, (Any) tmp_1);
+    Any s = z->some;  SNK_ROOTS(z, s);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {Any()});
-            SNK_KEEP(tmp_1); SNK_DROP(z); SNK_CHECK_GC(24);
+            SNK_DROP(z); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     dyn_typed_none_sets::ior(s, tmp_1);  SNK_CHECK(24);
 }
 
 void lambda_closure_3::operator()(Zoo* z)
 {
-    SNK_DEF("<lambda>", 25, void);  SNK_ROOTS(z, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 25, void);
 
     // L25: setattr(z, "some", {None})
-    Any snk_u = py::box(z);  SNK_KEEP(snk_u); SNK_GC();
-    Any snk_u_1 = py::box(str("some"));  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u = py::box(z);  SNK_GC_WITH(z, snk_u);
+    Any snk_u_1 = py::box(str("some"));  SNK_GC_WITH(z, snk_u, snk_u_1);
+            SNK_ROOTS(z, snk_u, snk_u_1, (Any) tmp_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_1});
@@ -132,6 +132,7 @@ void lambda_closure_3::operator()(Zoo* z)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((fn<void(Zoo*)>) snk_u, (fn<void(Zoo*)>) snk_u_1, (fn<void(Zoo*)>) snk_u_2);
 
     // L21: CASES = {
     //          "add": lambda z: z.some.add(None),
@@ -139,10 +140,11 @@ void snk_h_top()
     //          "ior": lambda z: ior(z.some, {None}),
     //          "field": lambda z: setattr(z, "some", {None}),
     //      }
-    fn<void(Zoo*)> snk_u = lambda_closure_0{};
-    fn<void(Zoo*)> snk_u_1 = lambda_closure_1{};
-    fn<void(Zoo*)> snk_u_2 = lambda_closure_2{};
-    fn<void(Zoo*)> snk_u_3 = lambda_closure_3{};
+
+    fn<void(Zoo*)> snk_u = fn<void(Zoo*)>::anew(lambda_closure_0{});  SNK_KEEP(snk_u); SNK_GC();
+    fn<void(Zoo*)> snk_u_1 = fn<void(Zoo*)>::anew(lambda_closure_1{});  SNK_KEEP(snk_u_1); SNK_GC();
+    fn<void(Zoo*)> snk_u_2 = fn<void(Zoo*)>::anew(lambda_closure_2{});  SNK_KEEP(snk_u_2); SNK_GC();
+    fn<void(Zoo*)> snk_u_3 = fn<void(Zoo*)>::anew(lambda_closure_3{});  SNK_GC_WITH(snk_u_3);
     dict<str, fn<void(Zoo*)>> tmp_1 =
             dict<str, fn<void(Zoo*)>>{{"add", snk_u}, {"update", snk_u_1}, {"ior", snk_u_2},
             {"field", snk_u_3}};  SNK_CHECK(21);

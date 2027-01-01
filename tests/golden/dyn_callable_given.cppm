@@ -88,6 +88,7 @@ void fails(Any n);
 
 // L64: lambda n:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
@@ -95,6 +96,7 @@ struct lambda_closure_0 {
 
 // L65: lambda n:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -102,6 +104,7 @@ struct lambda_closure_1 {
 
 // L66: lambda s, x:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any s, Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -109,6 +112,7 @@ struct lambda_closure_2 {
 
 // L70: lambda n:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;

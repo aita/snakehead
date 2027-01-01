@@ -78,7 +78,7 @@ let build ?(reach = false) (roots : node list) (callees : int -> node -> node li
         | Some is -> is
         | None when reach -> let j = add c in Queue.add (j, c) pending; [ j ]
         | None -> []) (callees i n) in
-    Hashtbl.replace succ i (Array.of_list (List.sort_uniq compare targets))
+    Hashtbl.replace succ i (Array.of_list (List.sort_uniq Int.compare targets))
   done;
   Hashtbl.filter_map_inplace (fun _ is -> Some (List.rev is)) index;
   let nodes = Array.of_list (List.rev !found) in
@@ -89,14 +89,15 @@ let build ?(reach = false) (roots : node list) (callees : int -> node -> node li
    [i]): a virtual call is the method and every override's virtual call, so every override,
    directly or not. The fixed points over results that a call reads of what it may run (raise
    sets, escaping parameters, unsafe sites) evaluate a function again when one of these
-   changed; its readers: [readers]. *)
-let dispatch (roots : node list) (reads : int -> node -> node list) =
+   changed; its readers: [readers]. [group]: the edges of an [S], a node for several. *)
+let dispatch ?(group = fun (_ : int) -> []) (roots : node list) (reads : int -> node -> node list) =
   let nroots = List.length roots in
   build ~reach:true roots (fun i n ->
       match n with
       | V m -> M m :: List.map (fun o -> V o) m.moverrides
       | F _ | M _ when i < nroots -> reads i n
-      | F _ | M _ | S _ -> [])
+      | S k -> group k
+      | F _ | M _ -> [])
 
 (* The reverse edges: for each node, the nodes with an edge to it, in increasing order. *)
 let preds g =
@@ -185,7 +186,8 @@ module Worklist = struct
 
   type t = { mutable cur : S.t; mutable next : S.t; mutable at : int; mutable again : bool }
 
-  let create n = { cur = S.empty; next = S.of_list (List.init n Fun.id); at = -1; again = false }
+  (* [only]: the nodes to begin with, where not all [n] *)
+  let create ?only n = { cur = S.empty; next = S.of_list (match only with Some l -> l | None -> List.init n Fun.id); at = -1; again = false }
 
   let dirty w i = if i > w.at then w.cur <- S.add i w.cur else w.next <- S.add i w.next
 

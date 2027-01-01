@@ -14,4 +14,4 @@ def nothing(v: Any) -> Any: noalloc; escapes v
 def use(p: P | None) -> bool: noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 0206bc232fe84ac660a44f9edd935382
+cpp-interface 5ab3aa27d8aab7f4d1e37e09ca2aee92

@@ -60,6 +60,7 @@ void main();
 
 // L22: lambda z:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;
@@ -67,6 +68,7 @@ struct lambda_closure_0 {
 
 // L23: lambda z:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;
@@ -74,6 +76,7 @@ struct lambda_closure_1 {
 
 // L24: lambda z:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;
@@ -81,6 +84,7 @@ struct lambda_closure_2 {
 
 // L25: lambda z:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     void operator()(Zoo* z);
 
     void trace_fields(py::Tracer&) const;

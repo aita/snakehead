@@ -68,6 +68,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, P* y = nullptr);
+    inline void init_fresh_(Int x, P* y = nullptr)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y.fresh(y);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -89,6 +94,11 @@ struct Q : P {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, P* y = nullptr);
+    inline void init_fresh_(Int x, P* y = nullptr)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y.fresh(y);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;

@@ -64,6 +64,11 @@ struct Vec : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double x, Int y);
+    inline void init_fresh_(double x, Int y)
+    {
+        this->x = x;
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Vec* snk_h_other) const;
@@ -88,6 +93,10 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double w);
+    inline void init_fresh_(double w)
+    {
+        this->w = w;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Box* snk_h_other) const;

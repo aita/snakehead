@@ -68,18 +68,17 @@ SNK_SMALL void Late::init_(Int k)
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<Lazy>) lazy_obj, (py::stack<Lazy>) lazy_obj_1, (py::stack<Late>) late_obj,
-            (py::stack<Late>) late_obj_1, (Lazy*) a, (Lazy*) b, (Base*) x, (Base*) y, (Int) value_5,
-            (str) name, (Base*) ok, (Any) v, (str) tmp_1, (dict<str, Any>) tmp_2,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Lazy*) c, (Any) u,
-            (Int) tmp_4);
 
-    py::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
-    py::stack<Lazy> lazy_obj_1;  SNK_KEEP(lazy_obj_1);
-    py::stack<Late> late_obj;  SNK_KEEP(late_obj);
-    py::stack<Late> late_obj_1;  SNK_KEEP(late_obj_1);
-    Lazy* a = py::init(lazy_obj.make(), true);  SNK_KEEP(a); SNK_CHECK_GC(34);
-    Lazy* b = py::init(lazy_obj_1.make(), false);  SNK_KEEP(b); SNK_CHECK_GC(35);
+    py::stack<Lazy> lazy_obj;
+    py::stack<Lazy> lazy_obj_1;
+    py::stack<Late> late_obj;
+    py::stack<Late> late_obj_1;
+            SNK_ROOTS(lazy_obj, (py::stack<Lazy>) lazy_obj_1, (py::stack<Late>) late_obj,
+                    (py::stack<Late>) late_obj_1, (Int) value_5, (str) name, (Base*) ok, (Any) v,
+                    (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Lazy*) c, (Any) u);
+    Lazy* a = py::init(lazy_obj.make(), true);  SNK_CHECK_GC(34); SNK_KEEP(lazy_obj_1);
+    Lazy* b = py::init(lazy_obj_1.make(), false);  SNK_CHECK_GC(35);
     py::print(py::field_is_set(a, &Base::fields_set_, 0),
             py::field_is_set(b, &Base::fields_set_, 0), true,
             py::field_is_set(b, &Base::fields_set_, 1));  SNK_GC();
@@ -91,7 +90,6 @@ void main()
     } else {
         value_1 = Int(-1);
     }
-            SNK_DROP(a);
     Int value_2;
     if (py::field_is_set(b, &Base::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 37);
@@ -118,10 +116,9 @@ void main()
     } else {
         value_4 = "none";
     }
-            SNK_DROP(b);
-    py::print(snk_u, value_4);  SNK_CHECK_GC(39);
-    Base* x = py::init(late_obj.make(), 1);  SNK_KEEP(x); SNK_CHECK_GC(40);
-    Base* y = py::init(late_obj_1.make(), 0);  SNK_KEEP(y); SNK_CHECK_GC(41);
+    py::print(snk_u, value_4);  SNK_CHECK_GC(39); SNK_KEEP(late_obj);
+    Base* x = py::init(late_obj.make(), 1);  SNK_CHECK_GC(40); SNK_KEEP(late_obj_1);
+    Base* y = py::init(late_obj_1.make(), 0);  SNK_CHECK_GC(41);
     // L42: print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y,
     //         "extra", -1))
     bool and_1 = py::is<Late>(x);
@@ -149,7 +146,6 @@ void main()
     } else {
         value_5 = Int(-1);  SNK_KEEP(value_5);
     }
-            SNK_DROP(x);
     bool and_4 = py::is<Late>(y);
     if (and_4) {
         SNK_REQUIRE((py::narrowed_ok<Late, Base>(y, nullptr)), 42);
@@ -164,15 +160,14 @@ void main()
     } else {
         value_7 = Int(-1);
     }
-            SNK_DROP(y);
     py::print(and_1, and_2, value_5, value_7);  SNK_CHECK_GC(42);
     str name = str("la") + str("bel");  SNK_KEEP(name); SNK_GC();
     Base* ok = py::init(py::make<Base>(), 1);  SNK_KEEP(ok);
     Any v = py::reflect::getattr(ok, name);  SNK_KEEP(v); SNK_CHECK_GC(46);
     if (py::any_is_str(v)) {
         // L48: print(v)
-        str tmp_1 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        str tmp_1 = py::unbox_str(v, nullptr);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(48);
     }
             SNK_DROP(v); SNK_GC();
     // L49: for k, w in vars(ok).items():
@@ -192,10 +187,10 @@ void main()
     if (py::any_is_int(u)) {
         // L54: print(hasattr(c, name), u)
         bool tmp_3 = py::reflect::hasattr(c, name);  SNK_CHECK_GC(54);
-        Int tmp_4 = py::unbox_int(u, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
+        Int tmp_4 = py::unbox_int(u, nullptr);  SNK_CHECK(54); SNK_GC_WITH(tmp_4);
         py::print(tmp_3, tmp_4);  SNK_CHECK_GC(54);
     }
-            SNK_DROP(u); SNK_GC();
+            SNK_DROP(u);
     py::set_field(c, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
     // L56: print(c.n, hasattr(c, "n"))
     SNK_REQUIRE(py::field_set_ok(c, &Base::fields_set_, 0, "n"), 56);

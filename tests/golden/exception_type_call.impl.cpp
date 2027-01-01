@@ -23,21 +23,20 @@ constexpr const char* snk_file_ = "exception_type_call.py";
 ValueError* raiser(const py::Descriptor* t, str msg)
 {
     SNK_DEF("raiser", 1, ValueError*);
-    SNK_ROOTS(msg, (ValueError*) tcall_value, (const py::Descriptor*) tcall_type, (str) tcall_arg0);
 
-    ValueError* tcall_value;
+    ValueError* tcall_value = nullptr;
     // L2: return t(msg)
-    const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
-    str tcall_arg0 = msg;  SNK_KEEP(tcall_arg0);
+    const py::Descriptor* tcall_type = t;
+    str tcall_arg0 = msg;
     if (tcall_type == &E::descriptor) {
-        tcall_value = py::exception_with<E>(py::box(tcall_arg0));  SNK_KEEP(tcall_value); SNK_GC();
+        tcall_value = py::exception_with<E>(py::box(tcall_arg0));  SNK_GC_WITH(tcall_value);
     } else if (tcall_type == &UnicodeError::descriptor) {
         tcall_value = py::exception_with<UnicodeError>(py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
+                SNK_GC_WITH(tcall_value);
     } else if (tcall_type == &ValueError::descriptor) {
         tcall_value = py::exception_with<ValueError>(py::box(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
-    } else {
+                SNK_GC_WITH(tcall_value);
+    } else {  SNK_ROOTS(msg, tcall_value, tcall_type, tcall_arg0);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -53,8 +52,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L3: print(repr(raiser(ValueError, "a")))
-    ValueError* raiser_1 = exception_type_call::raiser(&ValueError::descriptor, "a");
-            SNK_CHECK(3); SNK_GC_WITH(raiser_1);
+    ValueError* raiser_1 = exception_type_call::raiser(&ValueError::descriptor, "a");  SNK_CHECK(3);
     str tmp_1 = py::exception_repr(raiser_1);  SNK_CHECK(3); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(3);
     // L5: print(repr(raiser(E, "a")))

@@ -12,56 +12,56 @@ f 33 42 7 __init__
 45 11 def __getitem__(self, x_y):
 51 12 x, y = x_y
 54 13 return self.cells[y * self.width + x]
-f 46 122 11 __getitem__
-125 17 def __init__(self, w, h):
-129 18 self.width = w
-131 19 self.cells = {}
-f 126 133 17 __init__
-136 21 def __getitem__(self, name):
-142 22 return self.cells.get(name, "nothing")
-f 137 145 21 __getitem__
-148 25 def total(n, make):
-159 26 g = make(n, n)
-177 27 return sum(g[i, i] for i in range(n))
-l 179 208
-l 209 212
-f 149 217 25 total
-220 30 def names(n):
-227 31 return Named(n, n)["a"]
-f 221 234 30 names
-237 34 def twice(x):
-259 35 return x * 2
-f 238 261 34 twice
-264 46 def read(k, x):
-269 47 return READ[k](x)
-f 265 274 46 read
-277 46 def read(k, x):
-282 47 return READ[k](x)
-f 278 287 46 read
-290 46 def read(k, x):
-295 47 return READ[k](x)
-f 291 301 46 read
-304 50 def main():
-311 51 print(total(4, Grid))
-315 52 print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
-f 305 323 50 main
-326 0 
-333 38 BENCHMARKS = {
-334 42 ALSO = [twice, -1, ("x", names)]
-336 43 READ = (twice, names)
-g 342
-343 43 READ = (twice, names)
-g 350
-351 43 READ = (twice, names)
-f 327 354 1 <module>
-358 0 
-377 50 def main():
-382 56 main()
+f 46 121 11 __getitem__
+124 17 def __init__(self, w, h):
+128 18 self.width = w
+130 19 self.cells = {}
+f 125 132 17 __init__
+135 21 def __getitem__(self, name):
+141 22 return self.cells.get(name, "nothing")
+f 136 144 21 __getitem__
+147 25 def total(n, make):
+155 26 g = make(n, n)
+176 27 return sum(g[i, i] for i in range(n))
+l 178 207
+l 208 211
+f 148 216 25 total
+219 30 def names(n):
+225 31 return Named(n, n)["a"]
+f 220 230 30 names
+233 34 def twice(x):
+255 35 return x * 2
+f 234 257 34 twice
+260 46 def read(k, x):
+265 47 return READ[k](x)
+f 261 270 46 read
+273 46 def read(k, x):
+278 47 return READ[k](x)
+f 274 283 46 read
+286 46 def read(k, x):
+291 47 return READ[k](x)
+f 287 297 46 read
+300 50 def main():
+307 51 print(total(4, Grid))
+311 52 print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
+f 301 319 50 main
+322 0 
+329 38 BENCHMARKS = {
+330 42 ALSO = [twice, -1, ("x", names)]
+332 43 READ = (twice, names)
+g 338
+339 43 READ = (twice, names)
+g 346
+347 43 READ = (twice, names)
+f 323 350 1 <module>
+354 0 
+373 50 def main():
+378 56 main()
+g 427
+428 56 main()
 g 431
 432 56 main()
-g 435
-436 56 main()
-g 457
-458 56 main()
-g 460
-461 56 main()
+g 453
+454 56 main()
+g 456
+457 56 main()

@@ -89,7 +89,7 @@ template <class T> SNK_SMALL void Call_<T>::init_(
 // L58: def run(self) -> None:
 template <class T> void Call_<T>::run()
 {
-    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, (T) result, (T) result_2);
+    SNK_LIB_DEF_RECURSIVE(void);  SNK_ROOTS(this, (T) result);
 
     // L59: if not self.future.set_running_or_notify_cancel():
     //          return
@@ -101,8 +101,8 @@ template <class T> void Call_<T>::run()
     T result = py::unset<T>();  SNK_KEEP(result);
     SNK_TRY {
         // L62: result = self.call()
-        T result_2 = py::load(this->call)();  SNK_KEEP(result_2); SNK_CHECK_GC(62);
-        result = result_2;  SNK_KEEP(result);
+        T result_2 = py::load(this->call)();  SNK_CHECK(62); SNK_GC_WITH(result_2);
+        result = result_2;
     } SNK_EXCEPT(BaseException, e) {
         py::load(this->future)->set_exception(e);  SNK_CHECK(64);
     } SNK_ELSE {
@@ -539,10 +539,10 @@ struct call_closure_4 {
 
 template <class T> T call_closure_4<T>::operator()()
 {
-    SNK_LIB_DEF_RECURSIVE(T);  SNK_ROOTS((T) result_1);
+    SNK_LIB_DEF_RECURSIVE(T);
 
     // L265: return fn()
-    T result_1 = fn();  SNK_KEEP(result_1); SNK_CHECK_GC(265);
+    T result_1 = fn();  SNK_CHECK(265); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -616,10 +616,10 @@ struct call_closure_6 {
 
 template <class A, class B, class T> T call_closure_6<A, B, T>::operator()()
 {
-    SNK_LIB_DEF_RECURSIVE(T);  SNK_ROOTS((T) result_1);
+    SNK_LIB_DEF_RECURSIVE(T);
 
     // L277: return fn(a, b)
-    T result_1 = fn(a, b);  SNK_KEEP(result_1); SNK_CHECK_GC(277);
+    T result_1 = fn(a, b);  SNK_CHECK(277); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -638,11 +638,10 @@ template <class A, class B,
 {
     SNK_LIB_DEF_RECURSIVE(::snk::concurrent::futures::_base::Future<T>*);
 
-    py::fn<T()> call = call_closure_6<A, B, T>{fn, a, b};
-            SNK_ROOTS(executor, fn, call, (::snk::concurrent::futures::_base::Future<T>*) _add_1);
+    py::fn<T()> call = call_closure_6<A, B, T>{fn, a, b};  SNK_ROOTS(executor, fn, call);
     // L278: return _add(executor, call)
     ::snk::concurrent::futures::_base::Future<T>* _add_1 = thread::_add<T>(executor, call);
-            SNK_KEEP(_add_1); SNK_CHECK_GC(278);
+            SNK_CHECK(278); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
@@ -764,7 +763,7 @@ template <class A, class T> Iterator<T>* _map1(ThreadPoolExecutor* executor, py:
                 thread::_submit1<A, T>(executor, fn, x);  SNK_CHECK(337);
         comp.append(_submit1_1);
     }
-            SNK_KEEP(x); SNK_CHECK(337);
+            SNK_CHECK(337);
     return py::make<thread::_results<T>>(comp, timeout, end_time);
 }
 
@@ -793,7 +792,7 @@ template <class A, class B, class T> Iterator<T>* _map2(ThreadPoolExecutor* exec
                 thread::_submit2<A, B, T>(executor, fn, x, y);  SNK_CHECK(343);
         comp.append(_submit2_1);
     }
-            SNK_KEEP(item343_54); SNK_CHECK(343);
+            SNK_CHECK(343);
     return py::make<thread::_results<T>>(comp, timeout, end_time);
 }
 

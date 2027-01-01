@@ -74,39 +74,33 @@ void main()
     SNK_DEF("main", 29, void);
 
     list<Move*> moves = list<Move*>::to_fill();
-            SNK_ROOTS(moves, (Move*) m, (Int) total, (Move*) m_item_1,
-                    (Optional<std::pair<Reg, Reg>>) p, (Optional<std::tuple<Reg, Reg, Reg>>) t,
-                    (Optional<std::pair<Reg, Reg>>) first);
-    Move* m;
-    for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(31);
+    Move* m = nullptr;
+    for (std::int64_t i = 0; i < 50; ) {  SNK_GC_WITH(moves, m); SNK_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            m = py::init(py::make<Move>());  SNK_KEEP(m);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(moves);
+            m = py::init(py::make<Move>());
             if (py::mod64(i, 2) == 0) {
                 m->assign(Reg{1, py::small(i)}, Reg{2, py::small(i + 1)});  SNK_CHECK(34);
             }
             moves.append(m);
         }
     }
-    Int total = 0;  SNK_KEEP(total);
-    for (Move* m_item_1 : moves) {  SNK_KEEP(m_item_1); SNK_GC();
-        m = m_item_1;  SNK_KEEP(m); SNK_POLL(37);
-        Optional<std::pair<Reg, Reg>> p = m->pair;  SNK_KEEP(p);
+    Int total = 0;
+    for (Move* m_item_1 : moves) {  SNK_GC_WITH(moves, total, m_item_1);
+        m = m_item_1;  SNK_POLL(37);
+        Optional<std::pair<Reg, Reg>> p = m->pair;
         if (p != none) {
-            total += std::get<0>(*p).index + std::get<1>(*p).index;  SNK_KEEP(total);
+            total += std::get<0>(*p).index + std::get<1>(*p).index;
         }
-                SNK_DROP(p);
         total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested);
-                SNK_KEEP(total);
         total += py::own::add<1>(std::get<0>(std::get<0>(m->wide)).kind + std::get<1>(m->wide),
-                std::get<2>(m->wide));  SNK_KEEP(total);
-        Optional<std::tuple<Reg, Reg, Reg>> t = m->triple;  SNK_KEEP(t);
+                std::get<2>(m->wide));
+        Optional<std::tuple<Reg, Reg, Reg>> t = m->triple;
         if (t != none) {
-            total += std::get<2>(*t).kind;  SNK_KEEP(total);
+            total += std::get<2>(*t).kind;
         }
-                SNK_DROP(t);
     }
-            SNK_DROP(m);
+            SNK_ROOTS(moves, (Optional<std::pair<Reg, Reg>>) first);
     py::print(total);  SNK_CHECK_GC(46);
     Optional<std::pair<Reg, Reg>> first = moves.unchecked(0)->pair;
             SNK_KEEP(first); SNK_DROP(moves);

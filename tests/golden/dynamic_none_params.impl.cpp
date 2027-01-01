@@ -66,24 +66,20 @@ SNK_SMALL void more(Optional<Int> x)
 // dynamic_none_params.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Vec<Optional<Int>>*) vec_1, (Optional<Int>) first_1, (Vec<P*>*) vec_2, (P*) first_2,
-            (Vec<Any>*) vec_3, (Vec<Int>*) vec_4, (str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Optional<Int>) first_1, (P*) first_2);
 
     // L36: a: Vec[int | None] = Vec(3)
 
-    Vec<Optional<Int>>* vec_1 = py::init_rooted(py::make<Vec<Optional<Int>>>(), 3);
-            SNK_KEEP(vec_1); SNK_CHECK_GC(36);
-    dynamic_none_params::a = py::stored_global<Vec<Optional<Int>>*>(vec_1);
-            SNK_DROP(vec_1); SNK_CHECK(36);
+    Vec<Optional<Int>>* vec_1 = py::init_rooted(py::make<Vec<Optional<Int>>>(), 3);  SNK_CHECK(36);
+    dynamic_none_params::a = py::stored_global<Vec<Optional<Int>>*>(vec_1);  SNK_CHECK(36);
     dynamic_none_params::a->put(1, Optional<Int>{py::some, 5});  SNK_CHECK(37);
     dynamic_none_params::a->each(dynamic_none_params::show);  SNK_CHECK(38);
     // L39: print(a.first())
     Optional<Int> first_1 = dynamic_none_params::a->first();  SNK_KEEP(first_1); SNK_CHECK(39);
     py::print(dynamic_none_params::union_text_(first_1));  SNK_DROP(first_1); SNK_CHECK_GC(39);
     // L40: b: Vec[P | None] = Vec(2)
-    Vec<P*>* vec_2 = py::init_rooted(py::make<Vec<P*>>(), 2);  SNK_KEEP(vec_2); SNK_CHECK_GC(40);
-    dynamic_none_params::b = py::stored_global<Vec<P*>*>(vec_2);  SNK_DROP(vec_2); SNK_CHECK(40);
+    Vec<P*>* vec_2 = py::init_rooted(py::make<Vec<P*>>(), 2);  SNK_CHECK(40);
+    dynamic_none_params::b = py::stored_global<Vec<P*>*>(vec_2);  SNK_CHECK(40);
     dynamic_none_params::b->put(1, py::init(py::make<P>(), 4));  SNK_CHECK(41);
     dynamic_none_params::b->each(dynamic_none_params::showp);  SNK_CHECK(42);
     // L43: print(b.first() is None)
@@ -91,21 +87,21 @@ void snk_h_top()
     py::print(first_2 == none);  SNK_DROP(first_2); SNK_GC();
 
     // L50: c: Vec[Any] = Vec(2)
-    Vec<Any>* vec_3 = py::init_rooted(py::make<Vec<Any>>(), 2);  SNK_KEEP(vec_3); SNK_CHECK_GC(50);
-    dynamic_none_params::c = py::stored_global<Vec<Any>*>(vec_3);  SNK_DROP(vec_3); SNK_CHECK(50);
+    Vec<Any>* vec_3 = py::init_rooted(py::make<Vec<Any>>(), 2);  SNK_CHECK(50);
+    dynamic_none_params::c = py::stored_global<Vec<Any>*>(vec_3);  SNK_CHECK(50);
     dynamic_none_params::c->put(1, py::box(Int(5)));  SNK_CHECK_GC(51);
     dynamic_none_params::c->each(dynamic_none_params::anything);  SNK_CHECK(52);
     // L53: d: Vec[int] = Vec(2)
-    Vec<Int>* vec_4 = py::init_rooted(py::make<Vec<Int>>(), 2);  SNK_KEEP(vec_4); SNK_CHECK_GC(53);
-    dynamic_none_params::d = py::stored_global<Vec<Int>*>(vec_4);  SNK_DROP(vec_4); SNK_CHECK(53);
+    Vec<Int>* vec_4 = py::init_rooted(py::make<Vec<Int>>(), 2);  SNK_CHECK(53);
+    dynamic_none_params::d = py::stored_global<Vec<Int>*>(vec_4);  SNK_CHECK(53);
     dynamic_none_params::d->put(1, 5);  SNK_CHECK(54);
 
     SNK_TRY {
         dynamic_none_params::d->each(dynamic_none_params::more);  SNK_CHECK(62);
     } SNK_EXCEPT(TypeError, e) {
         // L64: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(64);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(64); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(64);
     } SNK_END_TRY
     dynamic_none_params::d->put(0, 6);  SNK_CHECK(65);
     dynamic_none_params::d->each(dynamic_none_params::more);  SNK_CHECK(66);

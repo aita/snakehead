@@ -53,6 +53,7 @@ inline bool snk_h_set_bad{};
 
 // L17: lambda p:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any p);
 
     void trace_fields(py::Tracer&) const;
@@ -66,6 +67,7 @@ Int summed(Any given);
 
 // L41: orted([Key(3), Key(1), Key(2)])
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     bool operator()(Key* snk_h_left, Key* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -73,6 +75,7 @@ struct lambda_closure_0 {
 
 // L41: orted([Key(3), Key(1), Key(2)])
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     bool operator()(Key* snk_h_left, Key* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -80,6 +83,7 @@ struct lambda_closure_1 {
 
 // L41: orted([Key(3), Key(1), Key(2)])
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     bool operator()(Key* snk_h_left, Key* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -87,6 +91,7 @@ struct lambda_closure_2 {
 
 // L41: orted([Key(3), Key(1), Key(2)])
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     bool operator()(Key* snk_h_left, Key* snk_h_right);
 
     void trace_fields(py::Tracer&) const;

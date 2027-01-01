@@ -54,7 +54,7 @@ void serve()
                 py::bytes_literal<"HTTP/1.1 200 OK\015\012Transfer-Encoding: chunked\015\012\015\0125\015\012ab\012cd\015\0123\015\012\012xy\015\0120\015\012\015\012">(
                 ),
                 py::bytes_literal<"HTTP/1.1 404 Not Found\015\012Connection: close\015\012\015\012nothing here">(
-                )};  SNK_KEEP(held_2); SNK_GC();
+                )};  SNK_KEEP(held_2);
         for (bytes reply : held_2) {  SNK_KEEP(reply); SNK_GC_POLL(12);
             list<Any> head = list<Any>::to_fill();  SNK_KEEP(head);
             while (true) {  SNK_GC_POLL(16);
@@ -136,11 +136,11 @@ void snk_h_top()
                     (bytes) read_2, (bytes) read_3, (Any) body, (Any) tmp_4,
                     (::snk::http::client::HTTPResponse*) getresponse_2, (Int) held38,
                     (Any) held38_2, (bytes) held38_3, (bytes) held38_4, (bytes) held38_5,
-                    (bytes) held38_6, (Any) body_1, (Any) tmp_5, (Int) held41, (str) held41_2,
-                    (Any) held41_3, (bytes) held41_4, (Any) held41_5, (Any) held41_6,
-                    (str) held41_7, (py::shadow::ErasedWide) held, (str) bad_value,
-                    (::snk::http::client::HTTPConnection*) self_1, (str) print_arg0);
-    ::snk::threading::snk_h_init();  SNK_GC();
+                    (bytes) held38_6, (Any) body_1, (Int) held41, (str) held41_2, (Any) held41_3,
+                    (bytes) held41_4, (Any) held41_5, (Any) held41_6, (str) held41_7,
+                    (py::shadow::ErasedWide) held, (::snk::http::client::HTTPConnection*) self_1,
+                    (str) print_arg0);
+    ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(2);
     ::snk::http::snk_h_init();
     ::snk::http::client::snk_h_init();  SNK_CHECK(2);
@@ -160,7 +160,7 @@ void snk_h_top()
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "serve");  SNK_KEEP(thread_1); SNK_CHECK_GC(29);
+            Optional<str>{py::nothing}, "serve");  SNK_KEEP(thread_1); SNK_CHECK(29);
     py::store_global(std_http_client::t, py::stored_global<::snk::threading::Thread*>(thread_1));
             SNK_CHECK(29);
     py::load_global(std_http_client::t)->start();  SNK_CHECK(30);
@@ -244,13 +244,13 @@ void snk_h_top()
     Any body_1 = py::box(py::bytes_literal<"123">());  SNK_KEEP(body_1); SNK_GC();
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("Host")), py::box(str("test"))});
-            SNK_KEEP(tmp_5);
             SNK_DROP(_call0_1, body, create_server_1, getresponse_1, getresponse_2, getsockname_1);
             SNK_DROP(httpconnection_1, read_1, read_2, read_3, held34_8, held34_2, held34_4);
             SNK_DROP(held34_5, held34_6, held34_7, held38_2, held38_3, held38_4, held38_5);
-            SNK_DROP(held38_6, thread_1, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(39);
+            SNK_DROP(held38_6, thread_1, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(39);
+            SNK_GC_WITH(tmp_5);
     py::load_global(std_http_client::c)->request("PUT", "/q", body_1, tmp_5, false);
-            SNK_DROP(body_1, tmp_5); SNK_CHECK(39);
+            SNK_DROP(body_1); SNK_CHECK(39);
     // L40: r = c.getresponse()
     ::snk::http::client::HTTPResponse* getresponse_3 =
             py::load_global(std_http_client::c)->getresponse();  SNK_CHECK(40);
@@ -278,7 +278,8 @@ void snk_h_top()
     py::load_global(std_http_client::srv)->close();  SNK_CHECK(45);
     {
         auto held = list<str>{"a b", "x\r\ny"};  SNK_KEEP(held);
-        for (str bad_value : held) {  SNK_KEEP(bad_value); SNK_GC_POLL(46);
+        for (str bad_value : held) {  SNK_GC_WITH(bad_value);
+            SNK_REQUIRE(SNK_POLLED_WITH(bad_value), 46);
             py::store_global(std_http_client::bad, py::stored_global<str>(bad_value));
             py::store_global(std_http_client::snk_h_set_bad, true);
             SNK_TRY {

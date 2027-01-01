@@ -41,6 +41,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L7: Point = namedtuple("Point", "x y") class Same:
     SNK_SMALL str repr_();
@@ -89,6 +94,7 @@ inline bool snk_h_set_bad{};
 
 // L45: lambda w:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     std::pair<Any, Any> operator()(Any w);
 
     void trace_fields(py::Tracer&) const;
@@ -96,6 +102,7 @@ struct lambda_closure_0 {
 
 // L45: lambda w:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any w);
 
     void trace_fields(py::Tracer&) const;

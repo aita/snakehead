@@ -89,15 +89,16 @@ Int Deep::operator+(Int o)
 {
     SNK_DEF_RECURSIVE("__add__", 142, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (py::stack<Deep>) deep_obj, (Int) _add_1);
-    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
+    py::Unrooted unrooted_;
+    py::stack<Deep> deep_obj;
     if (this->n == 0) {
         return o;
     }
+            SNK_ROOTS(this, o, deep_obj);
     // L145: return Deep(self.n - 1) + (o + 1)
     Int _add_1 = py::init(deep_obj.make(),
             py::counted_to(this->n - 1, "Deep.__init__(n)"))->operator+(o + 1);
-            SNK_KEEP(_add_1); SNK_DROP(o); SNK_CHECK_GC(145);
+            SNK_DROP(o); SNK_CHECK(145); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
@@ -114,17 +115,14 @@ void own(V* v)
     SNK_DEF("own", 40, void);
 
     list<str> seen = list<str>::to_fill();
-            SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (V*) w, (V*) _sub_1,
-                    (str) tmp_4, (V*) _sub_2, (str) tmp_5, (V*) _sub_3, (V*) _sub_4, (str) tmp_6,
-                    (str) tmp_7, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_8,
-                    (Int) _add_3, (str) tmp_9);
+            SNK_ROOTS(v, seen, (V*) w, (V*) _sub_3, (V*) _sub_4, (Int) _add_3);
     SNK_TRY {
         v->operator+(2);  SNK_CHECK(43);
         seen.append("after a statement");
     } SNK_EXCEPT(ValueError, e) {
         // L46: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(46);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(46); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(46);
     } SNK_END_TRY
     SNK_TRY {
         Int y = v->operator+(2);  SNK_CHECK(48);
@@ -132,8 +130,8 @@ void own(V* v)
         py::print(y);  SNK_CHECK_GC(50);
     } SNK_EXCEPT(ValueError, e) {
         // L52: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(52);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(52); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: if v + 2 > 0:
@@ -145,43 +143,43 @@ void own(V* v)
         seen.append("after an if");
     } SNK_EXCEPT(ValueError, e) {
         // L58: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(58);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(58);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(58); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(58);
     } SNK_END_TRY
     V* w;
     SNK_TRY {
         // L60: w = v - 2
-        V* _sub_1 = v->operator-(2);  SNK_KEEP(_sub_1); SNK_CHECK_GC(60);
-        w = _sub_1;  SNK_KEEP(w); SNK_DROP(_sub_1);
+        V* _sub_1 = v->operator-(2);  SNK_CHECK(60);
+        w = _sub_1;  SNK_KEEP(w);
         seen.append("after a value");
         py::print(w->x);  SNK_CHECK_GC(62);
     } SNK_EXCEPT(ValueError, e) {
         // L64: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(64);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(64); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(64);
     } SNK_END_TRY
     SNK_TRY {
-        w = v;  SNK_KEEP(w);
+        w = v;
         // L67: w -= 2
-        V* _sub_2 = w->operator-(2);  SNK_KEEP(_sub_2); SNK_CHECK_GC(67);
-        w = _sub_2;  SNK_KEEP(w); SNK_DROP(_sub_2);
+        V* _sub_2 = w->operator-(2);  SNK_CHECK(67);
+        w = _sub_2;  SNK_KEEP(w);
         seen.append("after -=");
         py::print(w->x);  SNK_CHECK_GC(69);
     } SNK_EXCEPT(ValueError, e) {
         // L71: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(71);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(71);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(71); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(71);
     } SNK_END_GUARD  SNK_DROP(w); SNK_PASS();
     SNK_TRY {
         // L73: seen.append(str((v - 1 - 2).x))
-        V* _sub_3 = v->operator-(1);  SNK_KEEP(_sub_3); SNK_CHECK_GC(73);
+        V* _sub_3 = v->operator-(1);  SNK_KEEP(_sub_3); SNK_CHECK(73);
         V* _sub_4 = _sub_3->operator-(2);  SNK_KEEP(_sub_4); SNK_DROP(_sub_3); SNK_CHECK(73);
-        str tmp_6 = py::to_str(_sub_4->x);  SNK_KEEP(tmp_6); SNK_DROP(_sub_4); SNK_CHECK_GC(73);
-        seen.append(tmp_6);  SNK_DROP(tmp_6);
+        str tmp_6 = py::to_str(_sub_4->x);  SNK_DROP(_sub_4); SNK_CHECK(73); SNK_GC_WITH(tmp_6);
+        seen.append(tmp_6);
     } SNK_EXCEPT(ValueError, e) {
         // L75: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(75);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(75);
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(75);
     } SNK_END_TRY
     SNK_TRY {
         // L77: for i in range(v + 2):
@@ -195,10 +193,9 @@ void own(V* v)
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(77);
+                    SNK_GC_WITH(i_range_1);
+            Int i_big_1;
+            for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(77);
                 seen.append("a round");
             }
                     SNK_GC();
@@ -212,19 +209,19 @@ void own(V* v)
         }
     } SNK_EXCEPT(ValueError, e) {
         // L80: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(80);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(80);
+        str tmp_8 = py::exception_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(80);
     } SNK_END_TRY
     SNK_TRY {
         // L82: t = (v + 2, add(seen, "a later part"))
         Int _add_3 = v->operator+(2);  SNK_KEEP(_add_3); SNK_CHECK(82);
-        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");  SNK_GC();
+        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");
         std::pair<Int, Int> t = std::pair<Int, Int>{_add_3, add_1};
         py::print(2);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L85: print(e)
-        str tmp_9 = py::exception_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(85);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(85);
+        str tmp_9 = py::exception_str(e);  SNK_CHECK(85); SNK_GC_WITH(tmp_9);
+        py::print(tmp_9);  SNK_CHECK_GC(85);
     } SNK_END_GUARD  SNK_DROP(v); SNK_PASS();
     py::print(seen);  SNK_DROP(seen); SNK_CHECK_GC(86);
 }
@@ -234,18 +231,14 @@ void frozen(const F& v)
 {
     SNK_DEF("frozen", 89, void);
 
-    list<str> seen = list<str>::to_fill();
-            SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (F) w, (str) tmp_4,
-                    (str) tmp_5, (F) _sub_4, (str) tmp_6, (str) tmp_7,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_8, (Int) _add_3,
-                    (str) tmp_9);
+    list<str> seen = list<str>::to_fill();  SNK_ROOTS(v, seen, (F) w, (F) _sub_4, (Int) _add_3);
     SNK_TRY {
         v.operator+(2);  SNK_CHECK(92);
         seen.append("after a statement");
     } SNK_EXCEPT(ValueError, e) {
         // L95: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(95);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(95); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(95);
     } SNK_END_TRY
     SNK_TRY {
         Int y = v.operator+(2);  SNK_CHECK(97);
@@ -253,8 +246,8 @@ void frozen(const F& v)
         py::print(y);  SNK_CHECK_GC(99);
     } SNK_EXCEPT(ValueError, e) {
         // L101: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(101);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(101);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(101); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(101);
     } SNK_END_TRY
     SNK_TRY {
         // L103: if v + 2 > 0:
@@ -266,10 +259,10 @@ void frozen(const F& v)
         seen.append("after an if");
     } SNK_EXCEPT(ValueError, e) {
         // L107: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(107);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(107);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(107); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(107);
     } SNK_END_TRY
-    F w = py::unset<F>();  SNK_KEEP(w);
+    F w = py::unset<F>();
     SNK_TRY {
         // L109: w = v - 2
         F _sub_1 = v.operator-(2);  SNK_CHECK(109);
@@ -278,11 +271,11 @@ void frozen(const F& v)
         py::print(w.x);  SNK_CHECK_GC(111);
     } SNK_EXCEPT(ValueError, e) {
         // L113: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(113);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(113);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(113); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(113);
     } SNK_END_TRY
     SNK_TRY {
-        w = v;  SNK_KEEP(w);
+        w = v;
         // L116: w -= 2
         F _sub_2 = w.operator-(2);  SNK_CHECK(116);
         w = _sub_2;  SNK_KEEP(w);
@@ -290,19 +283,19 @@ void frozen(const F& v)
         py::print(w.x);  SNK_CHECK_GC(118);
     } SNK_EXCEPT(ValueError, e) {
         // L120: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(120);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(120);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(120); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(120);
     } SNK_END_GUARD  SNK_DROP(w); SNK_PASS();
     SNK_TRY {
         // L122: seen.append(str((v - 1 - 2).x))
         F _sub_3 = v.operator-(1);  SNK_CHECK(122);
         F _sub_4 = _sub_3.operator-(2);  SNK_KEEP(_sub_4); SNK_CHECK(122);
-        str tmp_6 = py::to_str(_sub_4.x);  SNK_KEEP(tmp_6); SNK_DROP(_sub_4); SNK_CHECK_GC(122);
-        seen.append(tmp_6);  SNK_DROP(tmp_6);
+        str tmp_6 = py::to_str(_sub_4.x);  SNK_DROP(_sub_4); SNK_CHECK(122); SNK_GC_WITH(tmp_6);
+        seen.append(tmp_6);
     } SNK_EXCEPT(ValueError, e) {
         // L124: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(124);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(124);
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(124); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(124);
     } SNK_END_TRY
     SNK_TRY {
         // L126: for i in range(v + 2):
@@ -316,10 +309,9 @@ void frozen(const F& v)
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(126);
+                    SNK_GC_WITH(i_range_1);
+            Int i_big_1;
+            for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(126);
                 seen.append("a round");
             }
                     SNK_GC();
@@ -333,19 +325,19 @@ void frozen(const F& v)
         }
     } SNK_EXCEPT(ValueError, e) {
         // L129: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(129);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(129);
+        str tmp_8 = py::exception_str(e);  SNK_CHECK(129); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(129);
     } SNK_END_TRY
     SNK_TRY {
         // L131: t = (v + 2, add(seen, "a later part"))
         Int _add_3 = v.operator+(2);  SNK_KEEP(_add_3); SNK_CHECK(131);
-        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");  SNK_GC();
+        std::int64_t add_1 = value_operators_raise::add(seen, "a later part");
         std::pair<Int, Int> t = std::pair<Int, Int>{_add_3, add_1};
         py::print(2);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L134: print(e)
-        str tmp_9 = py::exception_str(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(134);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(134);
+        str tmp_9 = py::exception_str(e);  SNK_CHECK(134); SNK_GC_WITH(tmp_9);
+        py::print(tmp_9);  SNK_CHECK_GC(134);
     } SNK_END_GUARD  SNK_DROP(v); SNK_PASS();
     py::print(seen);  SNK_DROP(seen); SNK_CHECK_GC(135);
 }
@@ -353,10 +345,11 @@ void frozen(const F& v)
 // L148: def deep(seen: list[str]) -> None:
 void deep(list<str> seen)
 {
-    SNK_DEF("deep", 148, void);  SNK_ROOTS(seen, (py::stack<Deep>) deep_obj);
+    SNK_DEF("deep", 148, void);
 
-    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
+    py::stack<Deep> deep_obj;  SNK_ROOTS(seen, (py::stack<Deep>) deep_obj);
     SNK_TRY {
+                SNK_KEEP(deep_obj);
         py::init(deep_obj.make(), 100000)->operator+(1);  SNK_CHECK_GC(150);
         seen.append("after a recursion");
     } SNK_EXCEPT(RecursionError) {
@@ -368,17 +361,15 @@ void deep(list<str> seen)
 void main()
 {
     SNK_DEF("main", 156, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (list<str>) seen, (Int) _add_1,
-            (F) _sub_2);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;  SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (list<str>) seen, (F) _sub_2);
     value_operators_raise::own(py::init(v_obj.make(), 3));  SNK_CHECK_GC(157);
     value_operators_raise::frozen(F{3});  SNK_CHECK(158);
     list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
-    value_operators_raise::deep(seen);  SNK_CHECK(160);
+    value_operators_raise::deep(seen);  SNK_CHECK(160); SNK_KEEP(v_obj_1);
     // L161: print(seen, V(3) + 1, (F(3) - 1 - 1).x)
-    Int _add_1 = py::init(v_obj_1.make(), 3)->operator+(1);  SNK_KEEP(_add_1); SNK_CHECK_GC(161);
+    Int _add_1 = py::init(v_obj_1.make(), 3)->operator+(1);  SNK_CHECK(161); SNK_GC_WITH(_add_1);
     F _sub_1 = F{3}.operator-(1);  SNK_CHECK(161);
     F _sub_2 = _sub_1.operator-(1);  SNK_KEEP(_sub_2); SNK_CHECK(161);
     py::print(seen, _add_1, _sub_2.x);  SNK_DROP(_sub_2, seen); SNK_CHECK_GC(161);

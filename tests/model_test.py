@@ -132,7 +132,7 @@ def main() -> int:
             image = out / f"{name}.shbc"
             cmd = [str(args.snakehead), "build", "--vm", source, "-o", str(image)]
         else:
-            cmd = [str(args.snakehead), "build", source, "--cc", args.cc, "--build-dir", str(out), "--cpython-may-diff-warnings=off",
+            cmd = [str(args.snakehead), "build", source, "--cc", args.cc, "--build-dir", str(out), '--config=lints.cpython-may-diff="off"',
                    *(["--release"] if args.release else [])]
         r = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
         if r.returncode != 0:

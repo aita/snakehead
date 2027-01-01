@@ -33,16 +33,15 @@ constexpr const char* snk_file_ = "std_hashlib_small_ints.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
-            (::snk::hashlib::Hash_*) sha256_1, (py::shadow::ErasedWide) held, (Int) offset,
-            (::snk::hashlib::Hash_*) blake2b_1, (bytes) data, (::snk::_zstd::ZstdCompressor*) z,
-            (bytes) compress_1, (bytes) flush_1, (bytes) out_, (bytes) decompress_1,
-            (Optional<Int>) snk_u_1, (str) tmp_1);
 
-    py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
+    py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;
+            SNK_ROOTS((py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
+                    (::snk::hashlib::Hash_*) sha256_1, (py::shadow::ErasedWide) held, (Int) offset,
+                    (::snk::hashlib::Hash_*) blake2b_1, (bytes) data, (bytes) compress_1,
+                    (bytes) out_, (Optional<Int>) snk_u_1);
     // L8: print(hashlib.sha256(b"abc").hexdigest())
     ::snk::hashlib::Hash_* sha256_1 = ::snk::hashlib::sha256(py::bytes_literal<"abc">(), true);
-            SNK_KEEP(sha256_1); SNK_CHECK_GC(8);
+            SNK_KEEP(sha256_1); SNK_CHECK(8);
     str hexdigest_1 = sha256_1->hexdigest(Optional<Int>{py::nothing});
             SNK_DROP(sha256_1); SNK_CHECK(8);
     py::print(hexdigest_1);  SNK_CHECK_GC(8);
@@ -63,23 +62,24 @@ void main()
     SNK_TRY {
         ::snk::hashlib::blake2s(py::bytes_literal<"">(), 32, py::bytes_literal<"">(),
                 py::bytes_literal<"">(), py::bytes_literal<"">(), 1, 1, 0,
-                std::int64_t{281474976710656}, 0, 0, false, true);  SNK_CHECK_GC(12);
+                std::int64_t{281474976710656}, 0, 0, false, true);  SNK_CHECK(12);
     } SNK_EXCEPT(OverflowError) {
         py::print("node_offset is too large");  SNK_GC();
     } SNK_END_TRY
-    bytes data = py::bytes_literal<"abc">() * 100;  SNK_KEEP(data); SNK_GC();
+    bytes data = py::bytes_literal<"abc">() * 100;
+            SNK_KEEP(data); SNK_GC(); SNK_KEEP(zstdcompressor_obj);
     ::snk::_zstd::ZstdCompressor* z =
             py::init_rooted(zstdcompressor_obj.make(), Optional<Int>{py::nothing},
-            Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_KEEP(z); SNK_CHECK_GC(16);
+            Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_CHECK_GC(16);
     z->set_pledged_input_size(Optional<Int>{py::some, py::len(data)});  SNK_CHECK(17);
     // L18: out = z.compress(data) + z.flush()
     bytes compress_1 = z->compress(data, 0);  SNK_KEEP(compress_1); SNK_CHECK(18);
-    bytes flush_1 = z->flush(2);  SNK_KEEP(flush_1); SNK_CHECK(18);
-    bytes out_ = compress_1 + flush_1;  SNK_KEEP(out_); SNK_DROP(compress_1, flush_1); SNK_GC();
+    bytes flush_1 = z->flush(2);  SNK_CHECK(18);
+    bytes out_ = compress_1 + flush_1;  SNK_KEEP(out_); SNK_DROP(compress_1); SNK_GC();
     // L19: print(zstd.decompress(out) == data, zstd.get_frame_info(out).decompressed_size)
     bytes decompress_1 = ::snk::_zstd::decompress(out_, Any(),
-            Optional<dict<Int, Int>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(19);
-    bool snk_u = decompress_1 == data;  SNK_DROP(data, decompress_1);
+            Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK(19); SNK_GC_WITH(decompress_1);
+    bool snk_u = decompress_1 == data;  SNK_DROP(data);
     ::snk::_zstd::FrameInfo* get_frame_info_1 = ::snk::_zstd::get_frame_info(out_);
             SNK_DROP(out_); SNK_CHECK(19);
     Optional<Int> snk_u_1 = get_frame_info_1->decompressed_size();  SNK_KEEP(snk_u_1);
@@ -89,8 +89,8 @@ void main()
         z->set_pledged_input_size(Optional<Int>{py::some, -1});  SNK_CHECK(21);
     } SNK_EXCEPT(ValueError, e) {
         // L23: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(23);
     } SNK_END_TRY
 }
 
@@ -99,7 +99,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::hashlib::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::hashlib::snk_h_init();  SNK_CHECK(3);
     ::snk::compression::zstd::snk_h_init();
 
     std_hashlib_small_ints::main();  SNK_CHECK(26);
