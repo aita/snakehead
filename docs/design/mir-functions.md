@@ -416,3 +416,26 @@ A loop over a dict of no known type goes by an iterator, as before: `for k in d`
 
 **Tested**: `test.py entries` is new, two programs, 146 ways each; the others; 700 random programs; the repository's programs (1,980 the same, none differs, 13 differ from themselves); `py_test.py`, `x64_test.py`, `alloc_test.py`, `vm_jit_test.py` with MIR's JIT and without; `float_pow_last_digit.py` and
 `dynamic_pow_last_digit.py` in eight ways. Not tested: several threads; the stress collector with the new programs.
+
+## 21. How often units are made anew, and what a record of types would save (2027-01-01, measured, nothing built)
+
+The question: what is the JIT's record of types ([bytecode-aot.md](bytecode-aot.md), 5.2, P0) worth to MIR's JIT? Today it begins without one: an `Any` from a field, a list or a call is recorded by the unit itself, and the unit is made anew with what was met.
+
+**How**: 32 programs (`are-we-fast-yet` with hints and without, `pyperformance`), 1,000 rounds before a unit is made, one run each. Each request to the compiler was kept with its time (`SNAKEHEAD_VM_MIR_KEEP`). "All known": the same program again, where the compiler is given from the start what the run before had learnt in the end;
+the best that any record could do. "Today's record": of that only what P0 notes, which are results of dynamic operations, operands of tests and conversions, and the functions called.
+
+| | units made | of these again | compiling, ms |
+|---|---:|---:|---:|
+| as it is | 729 | 212 (29%) | 2,745 |
+| with today's record | 686 | 172 | 2,567 |
+| all known | 525 | 19 | 1,679 |
+
+- **To make units again is 44% of the compiler's time**, as large units are made again more often. It is the programs without hints: `DeltaBlue` 43 of 92, `deltablue` 27 of 71, `CD` 26 of 66, `Havlak` 25 of 71, `nqueens` 10 of 17. Of the 24 others 14 have none.
+- **A full record saves 39% of it, and the first ten rounds take less**: `Havlak` 4.9 to 3.3 s, `DeltaBlue` 0.82 to 0.52, `deltablue` 0.17 to 0.10, `nqueens` 0.26 to 0.20, `Towers` 0.18 to 0.09; the others within 10%. (One run each: below 10% that says nothing. The fastest rounds were not compared.)
+- **Today's record saves little: 6%.** It knows 506 of the 1,085 places, and one that is missing is enough to make a unit again. What is missing is what fields, items, globals and calls give: `GETF` alone is 236 places. That agrees with what [bytecode-aot.md](bytecode-aot.md), 5.3, says to look at next.
+- **Of 167 units that were made again for what an `Any` held, 56 learnt nothing that the code could use** (271 ms of 959): objects, `None` and bools at places that are read as `Any`s all the same. They were made again only to be rid of the recording. 52 learnt a number, 59 a class at a test.
+- Other reasons: a place that met a second type 29 times, a body that was taken out 12, an index 4.
+
+**[Proposed]**, by what it is worth for its cost: 1. no new unit where nothing useful was learnt (up to 10% of the compiler's time; no record needed); 2. the baseline notes what fields, items, globals and calls give, one word each, and the first unit reads that: most of the 39%; 3. P0's sample as it is: not for this.
+
+**Not measured**: a record that was made by another input, which may be wrong; what noting costs the baseline; larger programs.
