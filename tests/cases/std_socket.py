@@ -33,7 +33,7 @@ def tcp(family, host):
     srv.bind((host, 0))
     srv.listen()
     port = srv.getsockname()[1]
-    print(srv.family, repr(srv.family), srv.type, srv.proto, len(srv.getsockname()), srv.getsockname()[0])
+    print(srv.family == family, srv.family.name, srv.type, srv.proto, len(srv.getsockname()), srv.getsockname()[0])
 
     seen = []
 
@@ -205,15 +205,19 @@ if six:
 udp(socket.AF_INET, "127.0.0.1")
 if six:
     udp(socket.AF_INET6, "::1")
-unix()
+if os.name == "posix":   # (CPython has no AF_UNIX on Windows)
+    unix()
 bad()
 print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
 print(socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM), socket.getaddrinfo(None, 0, socket.AF_INET, 1, 0, socket.AI_PASSIVE))
-print(socket.gethostbyname("127.0.0.1"), socket.gethostname() == open("/proc/sys/kernel/hostname").read().strip())
+print(socket.gethostbyname("127.0.0.1"), len(socket.gethostname()) > 0)
+if os.name == "posix":
+    print(socket.gethostname() == open("/proc/sys/kernel/hostname").read().strip())
 print(socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST | socket.NI_NUMERICSERV))
 print(socket.inet_aton("1.2.3.4"), socket.inet_ntoa(b"\1\2\3\4"), socket.inet_pton(socket.AF_INET6, "::1"), socket.inet_ntop(socket.AF_INET6, b"\0" * 15 + b"\2"))
 print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6, socket.timeout is TimeoutError, socket.error is OSError)
-print("lo" in [n for _, n in socket.if_nameindex()], socket.if_indextoname(socket.if_nametoindex("lo")))
+if os.name == "posix":
+    print("lo" in [n for _, n in socket.if_nameindex()], socket.if_indextoname(socket.if_nametoindex("lo")))
 socket.setdefaulttimeout(3)
 s = socket.socket()
 print(s.gettimeout(), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE, 4), s.get_inheritable())

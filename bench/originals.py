@@ -136,7 +136,8 @@ PORTED = {**{f"tools/bench_drafts/langs/{d}/{n}.{x}": n for n in PORTS for d, x 
 TOOLS = {f"bench/{x}" for x in (
     "bench.py fetch.py instructions.py originals.py selfhost.py awfy/measure.py awfy/typed.py dict/run.py duum/measure.py dynamic/measure.py "
     "host_frames/speed.py log/cost.py pyperformance/measure.py re/compare.py relations/measure.py shadow_stack/measure.py shadow_stack/versus.py "
-    "stdlib/measure.py threads/measure.py vm_jit/measure.py").split()}
+    "stdlib/measure.py threads/measure.py vm_jit/measure.py "
+    "vm_jit/mir.py vm_jit/rivals.py").split()}
 
 
 def programs() -> list[str]:

@@ -603,7 +603,7 @@ Sections 2 to 4 describe it. For what follows these matter (**read**, but where 
 - **What is known ends with the basic block**: one integer and one float are held in machine registers, no test covers the next instruction, no function is inlined.
 - **`Any`s are unpacked and packed at each operation.** The one exception is the compiler's: an innermost loop written twice, by types guessed from what the loop
   does ([dynamic-speed.md](dynamic-speed.md), 5). It does not reach values that come out of lists, attributes and calls.
-- It compiles on the program's own thread, needs a clang when the VM is built, is for x86-64 Linux, arm64 Linux and macOS, writes each fast path a second time,
+- It compiles on the program's own thread (the baseline alone: the optimising JIT has a thread of its own since 2027-01-01, [mir-thread.md](mir-thread.md)), needs a clang when the VM is built, is for x86-64 Linux, arm64 Linux and macOS, writes each fast path a second time,
   and has no unwind information (section 7). The VM runs one thread, and a program with `threading` loads no modules (9.11).
 
 ### 9.3 The tiers

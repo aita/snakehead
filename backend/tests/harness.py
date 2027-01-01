@@ -2,7 +2,7 @@
 """What the tests share: running a module's calls on the interpreter and on each backend, with the
 outcome written the same way everywhere, line by line, so that outcomes are compared as text.
 
-A line is `out X` (the program's own output), `$f = X, Y` (what a call returned) or `trap`, after
+A line is `out X` (the program's own output), `f = X, Y` (what a call returned) or `trap`, after
 which nothing more runs. A float is its bits as a double, or `nan`.
 """
 
@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from snkbe.cgen import COptions, mangle, write_c
+from snkbe.ext import full_table as samples
 from snkbe.interp import Host, Interpreter
 from snkbe.ir import Module
 from snkbe.machine import Machine, Ptr, Scalar, Trap
@@ -29,6 +30,13 @@ from snkbe.wasm.module import Options, write_wasm
 
 # the interpreter has no stack to run out of; random programs recurse with large frames
 DEEP = Options(stack=1 << 25)
+
+
+def full_table() -> Table:
+    """The package's table, and the tests' own ops and type."""
+    table = samples()
+    parse((HERE / "ops.mir").read_text(), table)
+    return table
 
 
 @dataclass
@@ -230,11 +238,9 @@ def compile_c(programs: list[Program], table: Table, folder: Path) -> dict[str, 
     """Each program through both compilers; where they differ, a line `error ...` says so."""
     out: dict[str, list[str]] = {}
     for p in programs:
-        text = p.text.replace("ptr<code>=32 ptr=32", "ptr<code>=64 ptr=64")
-        if "layout" not in text:
-            text = text.replace("mir 0", "mir 0\nlayout ptr=64 ptr<code>=64") if "mir 0" in text else (
-                "layout ptr=64 ptr<code>=64\n" + text
-            )
+        text = p.text.replace("code = 32, ptr = 32", "code = 64, ptr = 64")
+        if "#![layout" not in text:
+            text = "#![layout(code = 64, ptr = 64)]\n" + text
         module = parse(text, table)
         source = write_c(module, table, COptions(prefix="x_"), check=True) + c_main(module, p.calls)
         path = folder / f"{p.id}.c"

@@ -36,6 +36,7 @@ from snkbe.ir import (
 )
 from snkbe.layout import Array, Layout, MirError, Named
 from snkbe.lexer import plain_name
+from snkbe.expand import ERASE, EXPAND
 from snkbe.lower import lowering
 from snkbe.passes import run_passes
 from snkbe.table import Table, layout_of
@@ -59,8 +60,8 @@ MATH: dict[str, str] = {
 }  # fmt: skip
 KNOWN = [
     "sdiv", "srem", "shl", "lshr", "ashr", "clz", "ctz", "popcnt", "fneg", "icmp", "fcmp", "select",
-    "load", "store", "memcpy", "memmove", "memset", "slot", "addr", "ptradd", "add.ovf", "sub.ovf",
-    "add.ovfu", "sub.ovfu", "sext", "zext", "trunc", "fext", "fround", "stof", "utof", "ftos",
+    "load", "store", "memcpy", "memmove", "memset", "slot", "addr", "ptradd", "add_ovf", "sub_ovf",
+    "add_ovfu", "sub_ovfu", "sext", "zext", "trunc", "fext", "fround", "stof", "utof", "ftos",
     "ftou", "bitsf", "fbits", "ptoi", "itop", "call", "call_indirect", "br", "brif", "switch",
     "ret", "trap", "unreachable",
 ]  # fmt: skip
@@ -342,15 +343,15 @@ class CWriter:
         lines = [f"{r} = {self.expression(whole, t)};"]
         top = t.bits - 1
         match inst.op:
-            case "add.ovf":
+            case "add_ovf":
                 flag = f"(({a} ^ {r}) & ({b} ^ {r})) >> {top} & 1"
-            case "sub.ovf":
+            case "sub_ovf":
                 flag = f"(({a} ^ {b}) & ({a} ^ {r})) >> {top} & 1"
-            case "add.ovfu":
+            case "add_ovfu":
                 flag = f"{r} < {a}"
-            case "sub.ovfu":
+            case "sub_ovfu":
                 flag = f"{a} < {b}"
-            case "mul.ovf":
+            case "mul_ovf":
                 x, y = self.as_signed(inst.args[0]), self.as_signed(inst.args[1])
                 flag = f"(int64_t){x} * {y} != ({signed(t)}){r}"
             case _:
@@ -388,7 +389,7 @@ class CWriter:
             case "slot":
                 assert inst.layout is not None
                 return []
-            case "add.ovf" | "sub.ovf" | "mul.ovf" | "add.ovfu" | "sub.ovfu" | "mul.ovfu":
+            case "add_ovf" | "sub_ovf" | "mul_ovf" | "add_ovfu" | "sub_ovfu" | "mul_ovfu":
                 assert t is not None
                 return self.overflow(inst, t)
             case _:
@@ -598,12 +599,12 @@ class CWriter:
 
 def native(inst: Inst) -> bool:
     """Every core instruction but the 64-bit products' overflow, which has no wider type here."""
-    if inst.op in ["mul.ovf", "mul.ovfu"]:
+    if inst.op in ["mul_ovf", "mul_ovfu"]:
         return inst.type is not None and inst.type.bits < 64
     return inst.op in BINARY or inst.op in MATH or inst.op in KNOWN
 
 
 def write_c(module: Module, table: Table, options: COptions | None = None, check: bool = False) -> str:
     """Lowers the module in place, then writes it."""
-    run_passes(module, table, [lowering(native)], check)
+    run_passes(module, table, [EXPAND, ERASE, lowering(native)], check)
     return CWriter(module, table, options if options is not None else COptions()).write()

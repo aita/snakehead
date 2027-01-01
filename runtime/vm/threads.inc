@@ -44,6 +44,9 @@ void put_aside(VmThread& t)
     t.unrooted = snakehead::gc::unrooted_frames();
     t.vm_handling = vm_handling;
     t.native_image = native_image;
+#if SNAKEHEAD_VM_JIT
+    t.units = jit::change_units({});
+#endif
 #if SNAKEHEAD_VM_BORDER
     t.holding = Holding::innermost;
 #endif
@@ -63,6 +66,9 @@ void put_in_place(VmThread& t)
     snakehead::gc::set_unrooted_frames(t.unrooted);
     vm_handling = t.vm_handling;
     native_image = t.native_image;
+#if SNAKEHEAD_VM_JIT
+    (void)jit::change_units(t.units);
+#endif
 #if SNAKEHEAD_VM_BORDER
     Holding::innermost = t.holding;
 #endif
@@ -94,6 +100,7 @@ void take_turn(VmThread& t)
         resident = &t;
     }
     raised_here = &ctx().raised;
+    handling_here = &ctx().handling;
     if (!t.rooted) {
         t.rooted = true;
         unrooted_threads--;

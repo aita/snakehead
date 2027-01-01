@@ -1,0 +1,4 @@
+// wrong: the function says 'pure', and this may do 'reads(any)'
+static count: i32;
+#[pure]
+fn f() -> i32 { return load::<i32>(&count); }
