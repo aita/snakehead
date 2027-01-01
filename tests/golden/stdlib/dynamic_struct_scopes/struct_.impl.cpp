@@ -733,10 +733,9 @@ str _text(std::variant<bytes, str> format)
 list<Any> _items(str format, bytes buffer, Int start)
 {
     SNK_LIB_FRAME(list<Any>);
-    SNK_ROOTS_IN(py::ctx(), format, buffer, start, (list<Any>) out_,
-            (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+    SNK_ROOTS_IN(py::ctx(), format, buffer, start, (list<Any>) out_, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Int) at, (py::RangeLoop<true>) k_range_1,
+            (Int) k_big_1);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
@@ -759,9 +758,9 @@ list<Any> _items(str format, bytes buffer, Int start)
     //                   else:
     //                       out.append(_read_uint(buffer, at + k * size, size, little))
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
-            SNK_KEEP(_groups_1); SNK_DROP(format); SNK_CHECK(319);
+            SNK_DROP(format); SNK_CHECK(319);
     {
-        auto&& held = std::get<0>(_groups_1);  SNK_KEEP(held);
+        auto held = std::get<0>(_groups_1);  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [code, count, offset, size] = held_2;
             Int at = start + offset;  SNK_KEEP(at);
@@ -1025,11 +1024,9 @@ void _unchanged(bytearray out_, Int length)
 void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), format, out_, start, values,
-            (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) _as_int_1, (bytes) _char_2,
-            (Int) _as_int_2);
+    SNK_ROOTS_IN(py::ctx(), format, out_, start, values, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Int) at, (py::RangeLoop<true>) k_range_1,
+            (Int) k_big_1, (Int) _as_int_1, (bytes) _char_2, (Int) _as_int_2);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     std::int64_t length = py::len(out_).value();
@@ -1061,9 +1058,9 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
     //                       _unchanged(out, length)
     //                       _write_int(out, at + k * size, size, little, whole)
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
-            SNK_KEEP(_groups_1); SNK_DROP(format); SNK_CHECK(413);
+            SNK_DROP(format); SNK_CHECK(413);
     {
-        auto&& held = std::get<0>(_groups_1);  SNK_KEEP(held);
+        auto held = std::get<0>(_groups_1);  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [code, count, offset, size] = held_2;
             Int at = start + offset;  SNK_KEEP(at);
@@ -1192,18 +1189,17 @@ Int _expected(str format)
     SNK_LIB_FRAME(Int);
 
     Int n = 0;
-            SNK_ROOTS_IN(py::ctx(), n,
-                    (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+            SNK_ROOTS_IN(py::ctx(), n, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     // L444: for code, count, _offset, _size in _groups(format)[0]:
     //           if code in "sp":
     //               n += 1
     //           elif code != "x":
     //               n += count
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
-            SNK_KEEP(_groups_1); SNK_CHECK(444);
+            SNK_CHECK(444);
     {
-        auto&& held = std::get<0>(_groups_1);  SNK_KEEP(held);
+        auto held = std::get<0>(_groups_1);  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [code, count, _offset, _size] = held_2;
             if (py::text_has("sp", code)) {

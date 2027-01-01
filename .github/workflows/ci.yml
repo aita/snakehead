@@ -322,14 +322,21 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.CPYTHON_VERSION }}
-      # (the image's own OpenSSL 3, which programs that import ssl are linked with)
+      # (the image's own OpenSSL 3, which programs that import ssl are linked with. clang looks for MSVC's headers and libraries by itself only
+      # where INCLUDE and LIB are not set: so they are set with MSVC's own in them)
       - name: OpenSSL (Windows)
         if: runner.os == 'Windows'
         run: |
           lib=$(dirname "$(find '/c/Program Files/OpenSSL/lib' -ipath '*x64*/MD/libssl.lib' | head -1)")
           test -f "$lib/libssl.lib" && test -f '/c/Program Files/OpenSSL/include/openssl/ssl.h'
-          echo "INCLUDE=C:\Program Files\OpenSSL\include" >> "$GITHUB_ENV"
-          echo "LIB=$(cygpath -w "$lib")" >> "$GITHUB_ENV"
+          vs=$('/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe' -latest -products '*' -property installationPath | tr -d '\r')
+          printf '@call "%s\\VC\\Auxiliary\\Build\\vcvars64.bat" >nul\r\n@set\r\n' "$vs" > "$RUNNER_TEMP/vcvars.bat"
+          MSYS2_ARG_CONV_EXCL='*' cmd /c "$(cygpath -w "$RUNNER_TEMP/vcvars.bat")" | tr -d '\r' > "$RUNNER_TEMP/vcvars.txt"
+          include=$(sed -n 's/^INCLUDE=//Ip' "$RUNNER_TEMP/vcvars.txt")
+          libs=$(sed -n 's/^LIB=//Ip' "$RUNNER_TEMP/vcvars.txt")
+          test -n "$include" && test -n "$libs"
+          echo "INCLUDE=${include%;};C:\Program Files\OpenSSL\include" >> "$GITHUB_ENV"
+          echo "LIB=${libs%;};$(cygpath -w "$lib")" >> "$GITHUB_ENV"
           echo 'C:\Program Files\OpenSSL\bin' >> "$GITHUB_PATH"
       - name: The tests' Python packages
         if: contains(matrix.tools, 'pip')
