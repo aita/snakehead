@@ -391,6 +391,9 @@ const char* base_name(const std::string& path)
 
 extern bool (*own_text_hook)(BaseException* e, bool as_str, str& out);   // errors.cpp
 extern bool (*object_text_hook)(Object* o, bool as_str, str& out);       // errors.cpp
+#if defined(SNAKEHEAD_MCU)
+extern std::string (*group_text_hook)(const BaseException* top);         // errors.cpp
+#endif
 
 namespace {
 
@@ -1407,7 +1410,43 @@ struct GroupText {
 // traceback.format_exception's text (what CPython's default excepthook writes): the chain from the
 // first cause or context, each with its traceback, its last line and its notes, joined by
 // CPython's sentences, and a group's exceptions below it. An exception met again in the chain ends it (TracebackException's _seen).
+#if defined(SNAKEHEAD_MCU)
 std::string format_exception_text(const BaseException* top)
+{
+    if (group_text_hook != nullptr)
+        return group_text_hook(top);
+    std::vector<std::pair<const char*, const BaseException*>> chain;
+    const auto seen = [&chain](const BaseException* x) {
+        return std::any_of(chain.begin(), chain.end(), [x](const auto& link) { return link.second == x; });
+    };
+    for (const BaseException* e = top; e != nullptr;) {
+        chain.emplace_back(nullptr, e);
+        const BaseException* next = nullptr;
+        if (e->cause != nullptr && !seen(e->cause)) {
+            next = e->cause;
+            chain.back().first = "\nThe above exception was the direct cause of the following exception:\n\n";
+        } else if (e->context != nullptr && !e->suppress_context && !seen(e->context)) {
+            next = e->context;
+            chain.back().first = "\nDuring handling of the above exception, another exception occurred:\n\n";
+        }
+        e = next;
+    }
+    std::string out;
+    for (std::size_t k = chain.size(); k-- > 0;) {
+        if (chain[k].first != nullptr)
+            out += chain[k].first;
+        const std::string where = frames_text(chain[k].second->trace());
+        if (!where.empty())
+            out += "Traceback (most recent call last):\n" + where;
+        out += exception_only(chain[k].second);
+    }
+    return out;
+}
+
+std::string format_group_text(const BaseException* top)
+#else
+std::string format_exception_text(const BaseException* top)
+#endif
 {
     const std::vector<Shown> all = shown_of(top);
     GroupText text{all};
@@ -1626,4 +1665,8 @@ void add_source_lookup(SourceLookup find)
 
 // (called by the build's <program>_map.cpp before main: Driver.Build.map_text)
 extern "C" void snakehead_source_map_is(unsigned long long number);
+#if defined(SNAKEHEAD_MCU)
+extern "C" void snakehead_source_map_is(unsigned long long) {}   // (no map is read there)
+#else
 extern "C" void snakehead_source_map_is(unsigned long long number) { snakehead::map_number = number; }
+#endif
