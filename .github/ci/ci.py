@@ -174,6 +174,10 @@ JOBS = [
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
         py("tests/flow_random_test.py", "--count", "60"),
+        # (with a load for the solver alone for every program: docs/design/flow-types.md, 4)
+        py("tests/flow_test.py", SNAKEHEAD_FLOW_LATE="1"),
+        py("tests/flow_random_test.py", "--count", "60", SNAKEHEAD_FLOW_LATE="1"),
+        py("tests/dynamic_random_test.py", "--seeds", "300:600", SNAKEHEAD_FLOW_LATE="1"),
         py("tests/flow_tables_random_test.py", "--count", "200"),
         py("tests/index_apart_random_test.py"),
         py("tests/computed_reach_random_test.py", "--seeds", "0:200"),

@@ -3751,7 +3751,12 @@ and stmt ctx (st : A.stmt) =
            if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c);
            if in_any c then read_computed c
          end
-       | _, None -> decorated ctx d.decorators (one (Fn id)); given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
+       | _, None ->
+         (* (each decorator is called with what the one below it gives; the name holds anything all the same) *)
+         ignore (List.fold_left (fun v (x : A.expr) -> match x.desc with
+             | A.Name ("staticmethod" | "classmethod" | "property") | A.Attribute (_, ("setter" | "getter" | "deleter")) -> v
+             | _ -> join Top (call_value (ev x) [ v ] [] ~star:false)) (one (Fn id)) (List.rev d.decorators));
+         decorated ctx d.decorators (one (Fn id)); given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
        | None, Some _ -> (match resolve ctx d.fname with Place k -> add ~def:true k (one (Fn id)) | Builtin _ -> ()))
     | A.ClassDef c -> class_def ctx st c
 
@@ -4049,7 +4054,9 @@ let names_computed (units : unit_in list) =
           let use n = if not u.std && (n = "reflect" || String.starts_with ~prefix:"reflect." n || String.ends_with ~suffix:".reflect" n) then raise (Unreached.Open (Filename.basename u.display ^ ": snakehead.reflect")) in
           (* (getattr(o, n), hasattr(o, n) and setattr(o, n, v) are followed: read_named, store_named. What a standard module does so, it does
              to the objects that it is given: uses_of) *)
-          let computed n args l = if not (u.std || List.mem n [ "getattr"; "hasattr" ] && List.mem (List.length args) [ 2; 3 ] || n = "setattr" && List.length args = 3 || n = "delattr" && List.length args = 2) then
+          let computed n args l = if not (u.std || List.mem n [ "getattr"; "hasattr" ] && List.mem (List.length args) [ 2; 3 ] || n = "setattr" && List.length args = 3 || n = "delattr" && List.length args = 2
+                                                     (* (too few: a TypeError, with no name asked for) *)
+                                                     || List.mem n [ "getattr"; "setattr"; "hasattr"; "delattr" ] && List.length args < 2 && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) args)) then
               Unreached.open_at (n ^ "() of a name that is computed") l in
           let dicts = Hashtbl.create 8 in
           if not u.std then exprs_in (fun e -> match e.desc with
@@ -4645,6 +4652,14 @@ type var_hint = { vu : string; vloc : A.loc; target : string; hint : string }
 let solved = ref false
 (* (or found to be none that can be followed: Unreached.Open) *)
 let open_ = ref false
+(* A program whose first load ends before the solver has its turn (a name that only dynamic code has, a decorator without hints) is loaded once
+   more for the solver alone: its modules are dynamic code's, which have those names, and their trees are as the program is written, without what
+   Dynamic.module_ makes of them for the checker. The load ends when the solver is done or where it cannot go on (Front.load_program).
+   [own_load]: this is that load; [had_turn]: it was made, or a load came so far and the program is not seen whole. Lifetime: a program *)
+let own_load = ref false
+let had_turn = ref false
+(* SNAKEHEAD_FLOW_LATE=1, for the tests: so for every program, whose sets may then hold no less than what its runs show *)
+let always_late = Sys.getenv_opt "SNAKEHEAD_FLOW_LATE" = Some "1"
 (* The names tried without their Any in this load *)
 let live : (Anys.key, unit) Hashtbl.t = Hashtbl.create 64
 (* The names whose hint the checker did not take: Anys, as they were *)

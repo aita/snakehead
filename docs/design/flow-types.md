@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-26). Built: the solver, with the tests of locals (section 5) and the
+**Status: built in part** (checked 2027-01-01). Built: the solver, with the tests of locals (section 5) and the
 objects of container classes kept apart by the place that makes them (section 7); its types are the hints of a
 program's first load (section 9), an `Any` whose type it has proved is read as that type (section 10), and what stays an `Any`
 is tried once more (section 4). Not built: the types of section 7 carried to the checker,
@@ -115,6 +115,16 @@ came (`tests/table_calls_test.py`: scimark's loops lose their quick copies witho
 found once: in the first load (`Front.load_program_once`), where the modules with the marker are still taken as
 ordinary ones, after the unreached functions are left out and before the inference runs. Only for a program with
 dynamic code that is seen whole.
+
+**A load for the solver alone** (`Flow.own_load`). The first load may end before the solver has its turn, for an error that only an ordinary
+module has: `collections.namedtuple`, `functools.partial`, a decorator without hints, a module as a value. The next load is then the solver's: the
+modules are dynamic code's, so those names are there, but their trees are as the program is written. What makes dynamic code's own forms of them for the
+checker is left out (`Dynamic.module_`; class attributes as module variables, `vars()`, `del`, `__new__`, descriptors), since the solver
+knows the forms of Python and not those; `Dynamic.for_solver` is what stays, a namedtuple as a class, a cached property and a decorated method as the calls that they are.
+That load ends when the solver is done, and no tree of it is checked. If it ends before, the program is loaded as ever, without the solver.
+`SNAKEHEAD_FLOW_LATE=1` has such a load for every program with the marker: `tests/flow_test.py` and the random tests run with it too, so that what
+the solver says of these trees is held against CPython. Of the 954 programs of `tests/types_lost.py` 88 ended before the solver; it says nothing of
+11 now, which `tests/checks/types_lost.txt` lists with what is in its way. (Of the 2,957 names without hints in those 88, 2,202 were `Any`s, 2,048 now, 2027-01-01.)
 
 **With `SNAKEHEAD_FLOW_FIRST=0` the inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
 names that it left `Any` and for which the solver has one type are **tried**: the program is loaded once more with
