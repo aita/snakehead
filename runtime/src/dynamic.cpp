@@ -5314,6 +5314,9 @@ Any make_iter(const Any& v, bool stepped = true)
             return type_error(std::string("iter() returned non-iterator of type '") + tp_name(r) + "'"), Any();
         if (stepped && !is_iter(r))
             return steps_within(r);
+        // (iter(x) of an itertools object is x; what walks it has the runtime's own iterator within, stdlib/_dyn_itertools.py)
+        if (!stepped && is_iter(r) && v.type()->module != nullptr && std::string_view(v.type()->module).ends_with("itertools"))
+            return v;
         return r;
     }
     if (has_method(v, "__getitem__"_site)) {
