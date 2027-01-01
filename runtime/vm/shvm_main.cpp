@@ -102,15 +102,17 @@ void body();
 
 #if defined(SNAKEHEAD_VM_EMBEDDED)
 // (in a program that has a main of its own, and calls this on a thread of its own or before all else: build.py --embed)
-// Its arguments: EXE --as-vm, then shvm's
-extern "C" int snakehead_shvm_main(int argc, char** argv)
+// Its arguments: EXE, [own] of that program's (--as-vm), then shvm's
+static int own_arguments = 0;
+extern "C" int snakehead_shvm_main(int argc, char** argv, int own)
 #else
 int main(int argc, char** argv)
 #endif
 {
 #if defined(SNAKEHEAD_VM_EMBEDDED)
-    g_argc = argc - 1;
-    g_argv = argv + 1;
+    own_arguments = own;
+    g_argc = argc - own;
+    g_argv = argv + own;
 #else
     g_argc = argc;
     g_argv = argv;
@@ -176,7 +178,7 @@ void body()
     const int argc = g_argc;
     char** argv = g_argv;
 #if defined(SNAKEHEAD_VM_EMBEDDED)
-    snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(1), snakehead::Int(argc + 1));
+    snakehead::sys::argv = snakehead::sys::argv.slice(snakehead::Int(own_arguments), snakehead::Int(argc + own_arguments));
 #endif
     if (const snakehead::vm::Attached a = snakehead::vm::attached_image(); a.any) {
         const char* const who = argc > 0 ? argv[0] : "shvm";

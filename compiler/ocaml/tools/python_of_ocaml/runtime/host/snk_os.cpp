@@ -37,17 +37,20 @@
 #endif
 
 #if defined(SNK_OS_WITH_VM)
-extern "C" int snakehead_shvm_main(int argc, char** argv);   // (runtime/vm/shvm_main.cpp, by runtime/vm/build.py --embed)
+extern "C" int snakehead_shvm_main(int argc, char** argv, int own);   // (runtime/vm/shvm_main.cpp, by runtime/vm/build.py --embed)
 #endif
 
 namespace snk_os {
 namespace {
-// Runs the register VM where the arguments are its: EXE --as-vm IMAGE...
+// Runs the register VM where the arguments are its: EXE --as-vm IMAGE..., or a link to EXE that is named shvm
 bool as_vm([[maybe_unused]] int argc, [[maybe_unused]] char** argv, [[maybe_unused]] int& code)
 {
 #if defined(SNK_OS_WITH_VM)
-    if (argc > 1 && std::strcmp(argv[1], "--as-vm") == 0) {
-        code = snakehead_shvm_main(argc, argv);
+    const std::string_view name = argc > 0 ? argv[0] : "";
+    const std::string_view last = name.substr(name.find_last_of("/\\") + 1);
+    const int own = argc > 1 && std::strcmp(argv[1], "--as-vm") == 0 ? 1 : last == "shvm" || last == "shvm.exe" ? 0 : -1;
+    if (own >= 0) {
+        code = snakehead_shvm_main(argc, argv, own);
         return true;
     }
 #endif
