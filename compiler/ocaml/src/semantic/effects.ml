@@ -532,7 +532,7 @@ let note_raise_tables () =
 
 (* (asked of every call of a function value, again at each round, and a large program makes values of a thousand function types:
    what it found is kept by the type while [fn_raises] is the same list) *)
-let kept_value_raises : (cls list Types.by_function * (int, ty * cls list) Hashtbl.t) ref = ref (Types.by_function [], Hashtbl.create 1)
+let kept_value_raises : (cls list Types.by_function * (int, ty * cls list) Hashtbl.t) ref = ref (Types.by_function !fn_raises, Hashtbl.create 1)
 let value_raises (t : ty) =
   note_raise_tables ();
   if (fst !kept_value_raises).all != !fn_raises then kept_value_raises := (Types.by_function !fn_raises, Hashtbl.create 64);

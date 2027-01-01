@@ -637,7 +637,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
    the same with it or without, so no key holds it; it is made again when a header's text is another. None where it would
    not pay: [read] is how many bytes of these headers the units to compile read. *)
 let program_pch_from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_PROGRAM_PCH_FROM") int_of_string_opt) ~default:10_000_000   (* (the tests lower it) *)
-let program_pch (t : Toolchain.t) ~runtime ~defines ~dir ~program ~base ~read ~(headers : (string * string) list) =
+let program_pch (t : Toolchain.t) ~runtime ~defines ~dir ~program ~base ~base_made ~read ~(headers : (string * string) list) =
   match t.kind, base with
   | Toolchain.Clang _, Some base when read >= program_pch_from ->
     let name = program ^ "-pch" in
@@ -647,8 +647,9 @@ let program_pch (t : Toolchain.t) ~runtime ~defines ~dir ~program ~base ~read ~(
     let kf = pch ^ ".key" and read_ = pch ^ ".headers" in
     let stamp = Summary.digest (String.concat "\n" ("program pch 1" :: Toolchain.flags_key t :: String.concat " " defines
                                                     :: List.map (fun (n, h) -> n ^ " " ^ Summary.digest h) headers)) in
-    (* (clang refuses one whose headers, or whose base, were written since: [read_] has the time of each) *)
-    if Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current read_ then Some (pch, [])
+    (* (clang refuses one whose headers, or whose base, were written since: [read_] has the time of each; [base_made]: this build writes the
+       base, but has not yet) *)
+    if not base_made && Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current read_ then Some (pch, [])
     else begin
       if Sys.file_exists kf then Sys.remove kf;
       let steps = Toolchain.pch_steps t ~include_dir:(Filename.concat runtime "include") ~extra_includes:[ dir ]
@@ -1298,7 +1299,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
               | _ -> ()
             end in
           List.iter (fun (n, _, _) -> list n) g.headers;
-          match program_pch t ~runtime ~defines:project.defines ~dir ~program:g.program ~base:pch ~read ~headers:(List.rev !headers) with
+          match program_pch t ~runtime ~defines:project.defines ~dir ~program:g.program ~base:pch ~base_made:(pch_jobs <> []) ~read ~headers:(List.rev !headers) with
           | Some (p, jobs) -> whole_pch := Some p; jobs_rev := List.rev_append jobs !jobs_rev
           | None -> ()
         end;
