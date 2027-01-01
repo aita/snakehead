@@ -496,3 +496,19 @@ The owner's question: why is it slow? `are-we-fast-yet` without hints, the faste
 
 **[Proposed]**: 1. loops' heads at a multiple of 64 and the blocks in an order with fewer jumps: small, in `write.py` and `mir.inc`, but the measurement above says that it has to be tried on all programs, as it may lose as well; 2. the second question for the length by `ranges.py`: small to middle. Both together might give 5 to 15% by guess, not twice.
 
+**What each check costs, measured** (2027-01-01, `07b7f907` before it was rebased; same machine type): the loop's own instructions, as the JIT gives them without hints (`replay.py --rows`), in a program of their own, with some taken out. ms for 3,000 times 50 rounds of 100 balls, with what sets up the balls, the fastest of 60; the four numbers are the loop's head 0, 16, 32 and 48 bytes behind a multiple of 64. "No walls": the balls stand still, so no jump is hard to foresee.
+
+| | as in the benchmark | no walls |
+|---|---:|---:|
+| as it is | 40.6 43.8 39.9 43.8 | 34.0 34.2 34.3 34.7 |
+| the length asked for once | 42.2 39.6 38.6 39.6 | 32.4 32.3 32.4 32.9 |
+| the two questions of the VM's in each round taken out | 36.2 40.8 38.2 39.1 | 30.5 30.9 30.9 31.0 |
+| both | 35.1 37.6 37.3 45.5 | 28.8 29.0 29.1 29.3 |
+| no question whether a field is a small int | 35.1 36.9 45.3 37.6 | 30.2 30.3 30.8 31.0 |
+| ... whether the sum is too large | 39.5 39.0 38.4 40.5 | 30.4 30.4 30.6 31.2 |
+| ... whether the item is `None` | 40.0 39.3 39.1 40.2 | 32.3 32.2 32.4 33.0 |
+| none of these | 29.9 36.9 33.7 39.0 | 21.3 21.5 22.0 22.3 |
+
+- **The place matters only where the walls do**: without them the four are within 3%, with them 10 to 30% apart, and not in the same order from one version to the next. So it is most likely how the processor foresees those jumps, and a head at a multiple of 64 is no remedy. **The 6% are of that size and no regression of the code.**
+- **The walls are 6 to 9 of 40 to 44 ms.** In whole programs, with the balls standing still: MIR 42.7 to 34.7 ms, PyPy 51.9 to 35.1 (the fastest of three runs, in which the machine was noisy). So with PyPy too the rest is level.
+- **What can go without knowing more**: the second length (about 2 ms), and one question to the VM where there are two (at most half of 3.5). Together 3 to 4 ms, 7 to 9%. What the fields hold (small ints, no `None`) is another 6 to 8, and is only to be had where the class promises it. Twice PyPy is not in this loop.
