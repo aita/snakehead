@@ -159,6 +159,7 @@ void tcp(Any family, str host)
 {
     SNK_DEF("tcp", 30, void);
 
+    static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
@@ -182,16 +183,17 @@ void tcp(Any family, str host)
     static constinit const py::dyn::Site site_connect_1{"connect"};
     Any seen = py::dyn::unbound();
             SNK_ROOTS(family, host, seen, (::snk::socket::socket*) srv, (Any) getsockname_1,
-                    (Any) port, (Any) held36, (::snk::snakehead_sockets::AddressFamily) family_2,
-                    (str) held36_2, (Any) held36_3, (Int) held36_4, (Int) held36_5,
-                    (Any) getsockname_3, (Any) held36_6, (fn<void()>) serve, (fn<void()>) _call0_1,
+                    (Any) port, (::snk::snakehead_sockets::AddressFamily) family_1,
+                    (::snk::snakehead_sockets::AddressFamily) family_2, (Any) held36_2,
+                    (Any) held36_3, (Int) held36_4, (Int) held36_5, (Any) getsockname_3,
+                    (Any) held36_6, (fn<void()>) serve, (fn<void()>) _call0_1,
                     (::snk::threading::Thread*) t, (::snk::socket::socket*) c,
                     (::snk::socket::socket*) create_connection_1,
                     (::snk::socket::socket*) _dyn_as_48_54, (Any) _dyn_with_mgr_49_13,
                     (Any) _dyn_with_got_49_13, (Any) f, (Any) held55, (Any) held55_2, (Any) tmp_2,
                     (Any) r, (Int) held63, (Int) held63_2, (Any) held63_3, (Any) held63_4,
                     (Any) held65_2, (Int) held67, (Any) held67_2, (bytearray) big, (Int) got,
-                    (bytearray) value_3, (Any) tmp_8, (Any) tmp_9, (::snk::socket::socket*) s,
+                    (bytearray) value_4, (Any) tmp_8, (Any) tmp_9, (::snk::socket::socket*) s,
                     (Any) tmp_10, (Any) snk_u);
     ::snk::socket::socket* srv = py::init_rooted(py::make<::snk::socket::socket>(), family,
             py::box(::snk::snakehead_sockets::SOCK_STREAM_), -1, Optional<Int>{py::nothing});
@@ -204,13 +206,14 @@ void tcp(Any family, str host)
     Any getsockname_1 = srv->getsockname();  SNK_KEEP(getsockname_1); SNK_CHECK(35);
     Any port = py::dyn::getitem(getsockname_1, py::box(Int(1)));
             SNK_KEEP(port); SNK_DROP(getsockname_1); SNK_CHECK_GC(35);
-    // L36: print(srv.family, repr(srv.family), srv.type, srv.proto, len(srv.getsockname()),
-    //         srv.getsockname()[0])
-    ::snk::snakehead_sockets::AddressFamily family_1 = srv->family();  SNK_CHECK(36);
-    Any held36 = py::box(family_1);  SNK_KEEP(held36); SNK_GC();
+    // L36: print(srv.family == family, srv.family.name, srv.type, srv.proto,
+    //         len(srv.getsockname()), srv.getsockname()[0])
+    ::snk::snakehead_sockets::AddressFamily family_1 = srv->family();
+            SNK_KEEP(family_1); SNK_CHECK(36);
+    bool held36 = py::dyn::eq(py::box(family_1), family);  SNK_DROP(family_1); SNK_CHECK_GC(36);
     ::snk::snakehead_sockets::AddressFamily family_2 = srv->family();
             SNK_KEEP(family_2); SNK_CHECK(36);
-    str held36_2 = py::dyn::as_str(py::dyn::repr_text(py::box(family_2)));
+    Any held36_2 = py::dyn::getattr(site_name_1, py::box(family_2));
             SNK_KEEP(held36_2); SNK_DROP(family_2); SNK_CHECK_GC(36);
     ::snk::snakehead_sockets::SocketKind type_1 = srv->type_();  SNK_CHECK(36);
     Any held36_3 = py::box(type_1);  SNK_KEEP(held36_3); SNK_GC();
@@ -221,7 +224,7 @@ void tcp(Any family, str host)
     Any held36_6 = py::dyn::getitem(getsockname_3, py::box(Int(0)));
             SNK_KEEP(held36_6); SNK_DROP(getsockname_3); SNK_CHECK_GC(36);
     py::print_in_turn(held36, held36_2, held36_3, held36_4, held36_5, held36_6);
-            SNK_DROP(held36, held36_2, held36_3, held36_6); SNK_CHECK_GC(36);
+            SNK_DROP(held36_2, held36_3, held36_6); SNK_CHECK_GC(36);
 
     seen = py::box(list<Any>::to_fill());  SNK_KEEP(seen); SNK_GC();
 
@@ -351,14 +354,14 @@ void tcp(Any family, str host)
     Int got = 0;  SNK_KEEP(got);
     while (got < 300002) {  SNK_GC_POLL(73);
         // L74: n = c.recv_into(big if got == 0 else bytearray(70000), 70000)
-        bytearray value_3 = py::unset<bytearray>();
+        bytearray value_4 = py::unset<bytearray>();
         if (got == 0) {
-            value_3 = big;  SNK_KEEP(value_3);
+            value_4 = big;  SNK_KEEP(value_4);
         } else {
             bytearray tmp_7 = bytearray::of_count(70000);  SNK_CHECK(74);
-            value_3 = tmp_7;  SNK_KEEP(value_3);
+            value_4 = tmp_7;  SNK_KEEP(value_4);
         }
-        Int n = c->recv_into(py::box(value_3), 70000, 0);  SNK_DROP(value_3); SNK_CHECK(74);
+        Int n = c->recv_into(py::box(value_4), 70000, 0);  SNK_DROP(value_4); SNK_CHECK(74);
         got += n;  SNK_KEEP(got);
     }
     py::print(got, big.slice(0, 3));  SNK_DROP(big); SNK_CHECK_GC(76);
@@ -941,16 +944,16 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::socket::socket*) socket_1, (::snk::socket::socket*) _dyn_as_199_43,
-            (::snk::socket::socket*) probe_1, (list<Any>) getaddrinfo_1, (Any) held211,
-            (Any) held211_2, (str) gethostbyname_1, (str) gethostname_1,
+            (::snk::socket::socket*) probe_1, (list<Any>) getaddrinfo_1, (Any) held212,
+            (Any) held212_2, (str) gethostbyname_1, (str) gethostname_1,
             (::snk::io::TextIOWrapper*) tmp_1, (str) _snk_then_close_read_1, (bytes) inet_aton_1,
             (str) inet_ntoa_1, (bytes) inet_pton_1, (Int) htons_1, (Int) ntohl_1, (list<str>) comp,
-            (Optional<double>) held219, (::snk::socket::socket*) s_2, (Any) held219_2,
-            (::snk::socket::socket*) s_3, (Any) held219_3, (::snk::socket::socket*) s_4,
+            (Optional<double>) held220, (::snk::socket::socket*) s_2, (Any) held220_2,
+            (::snk::socket::socket*) s_3, (Any) held220_3, (::snk::socket::socket*) s_4,
             (::snk::socket::socket*) s_5, (::snk::socket::socket*) s_6,
             (::snk::socket::socket*) s_7, (::snk::socket::socket*) s_8,
-            (::snk::socket::socket*) s_9, (Any) held223_2, (::snk::socket::socket*) s_10,
-            (Any) held223_3, (::snk::socket::socket*) s_11, (str) snk_u_1,
+            (::snk::socket::socket*) s_9, (Any) held224_2, (::snk::socket::socket*) s_10,
+            (Any) held224_3, (::snk::socket::socket*) s_11, (str) snk_u_1,
             (::snk::socket::socket*) s_12, (str) tmp_3, (::snk::socket::socket*) s_13, (str) tmp_4,
             (::snk::socket::socket*) s_14);
 
@@ -991,156 +994,158 @@ void snk_h_top()
     if (py::load_global(std_socket::six)) {
         std_socket::udp(py::box(::snk::snakehead_sockets::AF_INET6_), "::1");  SNK_CHECK_GC(207);
     }
-    std_socket::unix();  SNK_CHECK(208);
-    std_socket::bad();  SNK_CHECK(209);
-    // L210: print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
+    if (py::load_global(::snk::os::name) == "posix") {
+        std_socket::unix();  SNK_CHECK(209);
+    }
+    std_socket::bad();  SNK_CHECK(210);
+    // L211: print(socket.getaddrinfo("127.0.0.1", 80, type=socket.SOCK_STREAM))
     list<Any> getaddrinfo_1 = ::snk::socket::getaddrinfo(py::box(str("127.0.0.1")),
             py::box(Int(80)), py::box(Int(0)), py::box(::snk::snakehead_sockets::SOCK_STREAM_), 0,
-            0);  SNK_KEEP(getaddrinfo_1); SNK_CHECK_GC(210);
-    py::print(py::box(getaddrinfo_1));  SNK_DROP(getaddrinfo_1); SNK_CHECK_GC(210);
-    // L211: print(socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM), socket.getaddrinfo(None,
+            0);  SNK_KEEP(getaddrinfo_1); SNK_CHECK_GC(211);
+    py::print(py::box(getaddrinfo_1));  SNK_DROP(getaddrinfo_1); SNK_CHECK_GC(211);
+    // L212: print(socket.getaddrinfo("::1", "80", 0, socket.SOCK_DGRAM), socket.getaddrinfo(None,
     //         0, socket.AF_INET, 1, 0, socket.AI_PASSIVE))
     list<Any> getaddrinfo_2 = ::snk::socket::getaddrinfo(py::box(str("::1")), py::box(str("80")),
             py::box(Int(0)), py::box(::snk::snakehead_sockets::SOCK_DGRAM_), 0, 0);
-            SNK_CHECK(211); SNK_GC_WITH(getaddrinfo_2);
-    Any held211 = py::box(getaddrinfo_2);  SNK_KEEP(held211); SNK_GC();
+            SNK_CHECK(212); SNK_GC_WITH(getaddrinfo_2);
+    Any held212 = py::box(getaddrinfo_2);  SNK_KEEP(held212); SNK_GC();
     list<Any> getaddrinfo_3 = ::snk::socket::getaddrinfo(Any(), py::box(Int(0)),
             py::box(::snk::snakehead_sockets::AF_INET_), py::box(Int(1)), 0,
             py::load_global(::snk::socket::AI_PASSIVE));
-            SNK_CHECK(211); SNK_GC_WITH(getaddrinfo_3);
-    Any held211_2 = py::box(getaddrinfo_3);  SNK_KEEP(held211_2); SNK_GC();
-    py::print_in_turn(held211, held211_2);  SNK_DROP(held211_2, held211); SNK_CHECK_GC(211);
-    // L212: print(socket.gethostbyname("127.0.0.1"), socket.gethostname() ==
+            SNK_CHECK(212); SNK_GC_WITH(getaddrinfo_3);
+    Any held212_2 = py::box(getaddrinfo_3);  SNK_KEEP(held212_2); SNK_GC();
+    py::print_in_turn(held212, held212_2);  SNK_DROP(held212_2, held212); SNK_CHECK_GC(212);
+    // L213: print(socket.gethostbyname("127.0.0.1"), socket.gethostname() ==
     //         open("/proc/sys/kernel/hostname").read().strip())
     str gethostbyname_1 = ::snk::socket::gethostbyname("127.0.0.1");
-            SNK_KEEP(gethostbyname_1); SNK_CHECK(212);
-    str gethostname_1 = ::snk::socket::gethostname();  SNK_KEEP(gethostname_1); SNK_CHECK(212);
+            SNK_KEEP(gethostbyname_1); SNK_CHECK(213);
+    str gethostname_1 = ::snk::socket::gethostname();  SNK_KEEP(gethostname_1); SNK_CHECK(213);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, "/proc/sys/kernel/hostname"}, "r", -1,
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
-            true);  SNK_CHECK(212);
+            true);  SNK_CHECK(213);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(212);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(213);
     str _snk_then_close_read_1 = tmp_1->_snk_then_close_read(Optional<Int>{py::some, -1});
-            SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_1); SNK_CHECK(212);
+            SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_1); SNK_CHECK(213);
     py::print(gethostbyname_1, gethostname_1 == _snk_then_close_read_1.strip());
-            SNK_DROP(_snk_then_close_read_1, gethostbyname_1, gethostname_1); SNK_CHECK_GC(212);
-    // L213: print(socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST |
+            SNK_DROP(_snk_then_close_read_1, gethostbyname_1, gethostname_1); SNK_CHECK_GC(213);
+    // L214: print(socket.getnameinfo(("127.0.0.1", 80), socket.NI_NUMERICHOST |
     //         socket.NI_NUMERICSERV))
     std::pair<str, str> getnameinfo_1 =
             ::snk::socket::getnameinfo(py::box(
             std::pair<Any, Any>{py::box(str("127.0.0.1")), py::box(Int(80))}),
             py::load_global(::snk::socket::NI_NUMERICHOST) | py::load_global(
-            ::snk::socket::NI_NUMERICSERV));  SNK_CHECK(213); SNK_GC_WITH(getnameinfo_1);
-    py::print(getnameinfo_1);  SNK_CHECK_GC(213);
-    // L214: print(socket.inet_aton("1.2.3.4"), socket.inet_ntoa(b"\1\2\3\4"),
+            ::snk::socket::NI_NUMERICSERV));  SNK_CHECK(214); SNK_GC_WITH(getnameinfo_1);
+    py::print(getnameinfo_1);  SNK_CHECK_GC(214);
+    // L215: print(socket.inet_aton("1.2.3.4"), socket.inet_ntoa(b"\1\2\3\4"),
     //         socket.inet_pton(socket.AF_INET6, "::1"), socket.inet_ntop(socket.AF_INET6, b"\0" *
     //         15 + b"\2"))
-    bytes inet_aton_1 = ::snk::socket::inet_aton("1.2.3.4");  SNK_KEEP(inet_aton_1); SNK_CHECK(214);
+    bytes inet_aton_1 = ::snk::socket::inet_aton("1.2.3.4");  SNK_KEEP(inet_aton_1); SNK_CHECK(215);
     str inet_ntoa_1 = ::snk::socket::inet_ntoa(py::box(py::bytes_literal<"\001\002\003\004">()));
-            SNK_KEEP(inet_ntoa_1); SNK_CHECK_GC(214);
+            SNK_KEEP(inet_ntoa_1); SNK_CHECK_GC(215);
     bytes inet_pton_1 = ::snk::socket::inet_pton(py::box(::snk::snakehead_sockets::AF_INET6_),
-            "::1");  SNK_KEEP(inet_pton_1); SNK_CHECK_GC(214);
+            "::1");  SNK_KEEP(inet_pton_1); SNK_CHECK_GC(215);
     str inet_ntop_1 = ::snk::socket::inet_ntop(py::box(::snk::snakehead_sockets::AF_INET6_),
             py::box(py::bytes_literal<"\000">() * 15 + py::bytes_literal<"\002">()));
-            SNK_CHECK(214); SNK_GC_WITH(inet_ntop_1);
+            SNK_CHECK(215); SNK_GC_WITH(inet_ntop_1);
     py::print(inet_aton_1, inet_ntoa_1, inet_pton_1, inet_ntop_1);
-            SNK_DROP(inet_aton_1, inet_ntoa_1, inet_pton_1); SNK_CHECK_GC(214);
-    // L215: print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6,
+            SNK_DROP(inet_aton_1, inet_ntoa_1, inet_pton_1); SNK_CHECK_GC(215);
+    // L216: print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6,
     //         socket.timeout is TimeoutError, socket.error is OSError)
-    Int htons_1 = ::snk::socket::htons(1);  SNK_KEEP(htons_1); SNK_CHECK(215);
-    Int ntohl_1 = ::snk::socket::ntohl(1);  SNK_KEEP(ntohl_1); SNK_CHECK(215);
+    Int htons_1 = ::snk::socket::htons(1);  SNK_KEEP(htons_1); SNK_CHECK(216);
+    Int ntohl_1 = ::snk::socket::ntohl(1);  SNK_KEEP(ntohl_1); SNK_CHECK(216);
     py::print(htons_1, ntohl_1, std_socket::union_text_(::snk::socket::getdefaulttimeout()),
             py::load_global(::snk::socket::has_ipv6),
             py::any_is(py::load_global(::snk::socket::timeout), py::box(&TimeoutError::descriptor)),
             py::any_is(py::load_global(::snk::socket::error), py::box(&OSError::descriptor)));
-            SNK_CHECK_GC(215);
-    // L216: print("lo" in [n for _, n in socket.if_nameindex()],
+            SNK_CHECK_GC(216);
+    // L217: print("lo" in [n for _, n in socket.if_nameindex()],
     //         socket.if_indextoname(socket.if_nametoindex("lo")))
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-    list<std::pair<Int, str>> if_nameindex_1 = ::snk::socket::if_nameindex();  SNK_CHECK(216);
+    list<std::pair<Int, str>> if_nameindex_1 = ::snk::socket::if_nameindex();  SNK_CHECK(217);
     for (auto held : if_nameindex_1) {  SNK_GC_WITH(if_nameindex_1, held);
-        auto& [ZuZu216_14, n] = held;
-        SNK_REQUIRE(SNK_POLLED_WITH(if_nameindex_1, held), 216);
+        auto& [ZuZu217_14, n] = held;
+        SNK_REQUIRE(SNK_POLLED_WITH(if_nameindex_1, held), 217);
         comp.append(n);
     }
     bool snk_u = comp.contains("lo");  SNK_DROP(comp); SNK_GC();
-    Int if_nametoindex_1 = ::snk::socket::if_nametoindex("lo");  SNK_CHECK(216);
-    str if_indextoname_1 = ::snk::socket::if_indextoname(if_nametoindex_1);  SNK_CHECK(216);
-    py::print(snk_u, if_indextoname_1);  SNK_CHECK_GC(216);
-    ::snk::socket::setdefaulttimeout(py::box(Int(3)));  SNK_CHECK_GC(217);
-    // L218: s = socket.socket()
+    Int if_nametoindex_1 = ::snk::socket::if_nametoindex("lo");  SNK_CHECK(217);
+    str if_indextoname_1 = ::snk::socket::if_indextoname(if_nametoindex_1);  SNK_CHECK(217);
+    py::print(snk_u, if_indextoname_1);  SNK_CHECK_GC(217);
+    ::snk::socket::setdefaulttimeout(py::box(Int(3)));  SNK_CHECK_GC(218);
+    // L219: s = socket.socket()
     ::snk::socket::socket* socket_2 =
             py::init_rooted(py::make<::snk::socket::socket>(), py::box(Int(-1)), py::box(Int(-1)),
-            -1, Optional<Int>{py::nothing});  SNK_CHECK(218); SNK_GC_WITH(socket_2);
+            -1, Optional<Int>{py::nothing});  SNK_CHECK(219); SNK_GC_WITH(socket_2);
     py::store_global(std_socket::s, py::stored_global<::snk::socket::socket*>(socket_2));
-            SNK_CHECK(218);
+            SNK_CHECK(219);
     py::store_global(std_socket::snk_h_set_s, true);
-    // L219: print(s.gettimeout(), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE),
+    // L220: print(s.gettimeout(), s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE),
     //         s.getsockopt(socket.SOL_SOCKET, socket.SO_TYPE, 4), s.get_inheritable())
     ::snk::socket::socket* s_1 = py::load_global(std_socket::s);
-    Optional<double> held219 = s_1->gettimeout();  SNK_KEEP(held219);
+    Optional<double> held220 = s_1->gettimeout();  SNK_KEEP(held220);
     ::snk::socket::socket* s_2 = py::load_global(std_socket::s);  SNK_KEEP(s_2);
-    Any held219_2 = s_2->getsockopt(py::load_global(::snk::socket::SOL_SOCKET_),
+    Any held220_2 = s_2->getsockopt(py::load_global(::snk::socket::SOL_SOCKET_),
             py::load_global(::snk::socket::SO_TYPE_), 0);
-            SNK_KEEP(held219_2); SNK_DROP(s_2); SNK_CHECK(219);
+            SNK_KEEP(held220_2); SNK_DROP(s_2); SNK_CHECK(220);
     ::snk::socket::socket* s_3 = py::load_global(std_socket::s);  SNK_KEEP(s_3);
-    Any held219_3 = s_3->getsockopt(py::load_global(::snk::socket::SOL_SOCKET_),
+    Any held220_3 = s_3->getsockopt(py::load_global(::snk::socket::SOL_SOCKET_),
             py::load_global(::snk::socket::SO_TYPE_), 4);
-            SNK_KEEP(held219_3); SNK_DROP(s_3); SNK_CHECK(219);
+            SNK_KEEP(held220_3); SNK_DROP(s_3); SNK_CHECK(220);
     ::snk::socket::socket* s_4 = py::load_global(std_socket::s);  SNK_KEEP(s_4);
-    bool held219_4 = s_4->get_inheritable();  SNK_DROP(s_4); SNK_CHECK(219);
-    py::print_with(" ", " ", std_socket::union_text_(held219));
-            SNK_DROP(held219); SNK_CHECK_GC(219);
-    py::print_in_turn(held219_2, held219_3, held219_4);
-            SNK_DROP(held219_2, held219_3); SNK_CHECK_GC(219);
-    // L220: s.set_inheritable(True)
+    bool held220_4 = s_4->get_inheritable();  SNK_DROP(s_4); SNK_CHECK(220);
+    py::print_with(" ", " ", std_socket::union_text_(held220));
+            SNK_DROP(held220); SNK_CHECK_GC(220);
+    py::print_in_turn(held220_2, held220_3, held220_4);
+            SNK_DROP(held220_2, held220_3); SNK_CHECK_GC(220);
+    // L221: s.set_inheritable(True)
     ::snk::socket::socket* s_5 = py::load_global(std_socket::s);  SNK_KEEP(s_5);
-    s_5->set_inheritable(true);  SNK_DROP(s_5); SNK_CHECK(220);
-    // L221: s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
+    s_5->set_inheritable(true);  SNK_DROP(s_5); SNK_CHECK(221);
+    // L222: s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, True)
     ::snk::socket::socket* s_6 = py::load_global(std_socket::s);  SNK_KEEP(s_6);
     s_6->setsockopt(py::load_global(::snk::socket::IPPROTO_TCP_),
             py::load_global(::snk::socket::TCP_NODELAY), py::box(true), -1);
-            SNK_DROP(s_6); SNK_CHECK_GC(221);
-    // L222: s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\1\0\0\0\0\0\0\0")
+            SNK_DROP(s_6); SNK_CHECK_GC(222);
+    // L223: s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, b"\1\0\0\0\0\0\0\0")
     ::snk::socket::socket* s_7 = py::load_global(std_socket::s);  SNK_KEEP(s_7);
     s_7->setsockopt(py::load_global(::snk::socket::SOL_SOCKET_),
             py::load_global(::snk::socket::SO_LINGER_),
             py::box(py::bytes_literal<"\001\000\000\000\000\000\000\000">()), -1);
-            SNK_DROP(s_7); SNK_CHECK_GC(222);
-    // L223: print(s.get_inheritable(), s.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
+            SNK_DROP(s_7); SNK_CHECK_GC(223);
+    // L224: print(s.get_inheritable(), s.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY),
     //         s.getsockopt(socket.SOL_SOCKET, socket.SO_LINGER, 8))
     ::snk::socket::socket* s_8 = py::load_global(std_socket::s);  SNK_KEEP(s_8);
-    bool held223 = s_8->get_inheritable();  SNK_DROP(s_8); SNK_CHECK(223);
+    bool held224 = s_8->get_inheritable();  SNK_DROP(s_8); SNK_CHECK(224);
     ::snk::socket::socket* s_9 = py::load_global(std_socket::s);  SNK_KEEP(s_9);
-    Any held223_2 = s_9->getsockopt(py::load_global(::snk::socket::IPPROTO_TCP_),
+    Any held224_2 = s_9->getsockopt(py::load_global(::snk::socket::IPPROTO_TCP_),
             py::load_global(::snk::socket::TCP_NODELAY), 0);
-            SNK_KEEP(held223_2); SNK_DROP(s_9); SNK_CHECK(223);
+            SNK_KEEP(held224_2); SNK_DROP(s_9); SNK_CHECK(224);
     ::snk::socket::socket* s_10 = py::load_global(std_socket::s);  SNK_KEEP(s_10);
-    Any held223_3 = s_10->getsockopt(py::load_global(::snk::socket::SOL_SOCKET_),
+    Any held224_3 = s_10->getsockopt(py::load_global(::snk::socket::SOL_SOCKET_),
             py::load_global(::snk::socket::SO_LINGER_), 8);
-            SNK_KEEP(held223_3); SNK_DROP(s_10); SNK_CHECK(223);
-    py::print_in_turn(held223, held223_2, held223_3);
-            SNK_DROP(held223_2, held223_3); SNK_CHECK_GC(223);
-    // L224: print(repr(s)[:17], repr(s)[repr(s).index(","):])
+            SNK_KEEP(held224_3); SNK_DROP(s_10); SNK_CHECK(224);
+    py::print_in_turn(held224, held224_2, held224_3);
+            SNK_DROP(held224_2, held224_3); SNK_CHECK_GC(224);
+    // L225: print(repr(s)[:17], repr(s)[repr(s).index(","):])
     ::snk::socket::socket* s_11 = py::load_global(std_socket::s);  SNK_KEEP(s_11);
-    str tmp_2 = str(repr_text(s_11));  SNK_DROP(s_11); SNK_CHECK(224); SNK_GC_WITH(tmp_2);
+    str tmp_2 = str(repr_text(s_11));  SNK_DROP(s_11); SNK_CHECK(225); SNK_GC_WITH(tmp_2);
     str snk_u_1 = tmp_2.slice(0, 17);  SNK_KEEP(snk_u_1); SNK_GC();
     ::snk::socket::socket* s_12 = py::load_global(std_socket::s);  SNK_KEEP(s_12);
-    str tmp_3 = str(repr_text(s_12));  SNK_KEEP(tmp_3); SNK_DROP(s_12); SNK_CHECK_GC(224);
+    str tmp_3 = str(repr_text(s_12));  SNK_KEEP(tmp_3); SNK_DROP(s_12); SNK_CHECK_GC(225);
     ::snk::socket::socket* s_13 = py::load_global(std_socket::s);  SNK_KEEP(s_13);
-    str tmp_4 = str(repr_text(s_13));  SNK_KEEP(tmp_4); SNK_DROP(s_13); SNK_CHECK_GC(224);
-    Int tmp_5 = tmp_4.index(",");  SNK_DROP(tmp_4); SNK_CHECK(224); SNK_GC_WITH(tmp_5);
+    str tmp_4 = str(repr_text(s_13));  SNK_KEEP(tmp_4); SNK_DROP(s_13); SNK_CHECK_GC(225);
+    Int tmp_5 = tmp_4.index(",");  SNK_DROP(tmp_4); SNK_CHECK(225); SNK_GC_WITH(tmp_5);
     str snk_u_2 = tmp_3.slice(tmp_5, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_DROP(tmp_3); SNK_GC_WITH(snk_u_2);
-    py::print(snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(224);
-    // L225: s.close()
+    py::print(snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(225);
+    // L226: s.close()
     ::snk::socket::socket* s_14 = py::load_global(std_socket::s);  SNK_KEEP(s_14);
-    s_14->close();  SNK_CHECK(225);
+    s_14->close();  SNK_CHECK(226);
 }
 
 // The module's initialisation (std_socket.py's top): it runs once, at the first import of the

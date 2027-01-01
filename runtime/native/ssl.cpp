@@ -194,6 +194,25 @@ void last_failure(Outcome& o)
 }
 void errno_failure(Outcome& o, int e) { o.fail(system_error - e, {}); }
 
+// The errno of a file that OpenSSL could not open, or 0. On Windows its library may have a C runtime of its own, and so an errno of its
+// own: there the system's error is the first that it noted.
+int file_errno()
+{
+    if (errno != 0)
+        return errno;
+#if defined(_WIN32)
+    if (const unsigned long e = ERR_peek_error(); ERR_GET_LIB(e) == ERR_LIB_SYS)
+        switch (ERR_GET_REASON(e)) {
+        case ERROR_FILE_NOT_FOUND:
+        case ERROR_PATH_NOT_FOUND: return ENOENT;
+        case ERROR_ACCESS_DENIED:
+        case ERROR_SHARING_VIOLATION: return EACCES;
+        default: break;
+        }
+#endif
+    return 0;
+}
+
 // PySSL_SetError(): what a call that gave `ret` failed with. `error`, `last` and `saved` were taken with the lock held.
 void connection_failure(Outcome& o, const Connection& c, int ret, int error, unsigned long e, int saved)
 {
@@ -663,9 +682,9 @@ Any load_cert_chain(const Any& context, const bytes& certificate, const bytes& k
                 ERR_clear_error();
                 o.fail(value_error, "password cannot be longer than 1024 bytes");
             }
-            else if (errno != 0) {
+            else if (const int e = file_errno(); e != 0) {
                 ERR_clear_error();
-                errno_failure(o, errno);
+                errno_failure(o, e);
             }
             else
                 last_failure(o);
@@ -701,8 +720,8 @@ Any load_verify_locations(const Any& context, const bytes& file, const bytes& di
         ERR_clear_error();
         errno = 0;
         if (SSL_CTX_load_verify_locations(c->ctx, f.empty() ? nullptr : f.c_str(), d.empty() ? nullptr : d.c_str()) != 1) {
-            if (errno != 0)
-                errno_failure(o, errno);
+            if (const int e = file_errno(); e != 0)
+                errno_failure(o, e);
             else
                 last_failure(o);
         }
@@ -842,7 +861,7 @@ Any set_keylog(const Any& context, const bytes& name)
         errno = 0;
         c->keylog = BIO_new_file(std::string(name.view()).c_str(), "a");
         if (c->keylog == nullptr) {
-            errno_failure(o, errno);
+            errno_failure(o, file_errno());
             ERR_clear_error();
         }
         else {

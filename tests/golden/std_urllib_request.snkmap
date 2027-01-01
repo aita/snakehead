@@ -14071,7 +14071,7 @@ f 213 217 98 do_PUT
 220 101 def log_message(self, format, *args):
 f 229 233 101 log_message
 236 109 def folder_text(text, folder):
-240 110 return text.replace(folder, "FOLDER")
+240 110 return text.replace(folder, "FOLDER").replace(urllib.request.pathname2url(folder), "FOLDER")   # (a URL has / on Windows too)
 f 237 241 109 process_request_thread
 244 112 
 248 113 def show(url, data=None, **kwargs):
@@ -14086,175 +14086,175 @@ f 262 271 127 teapot_open
 274 130 def http_error_404(self, req, fp, code, msg, hdrs):
 276 131 return fp
 280 109 def folder_text(text, folder):
-286 110 return text.replace(folder, "FOLDER")
-f 281 289 109 folder_text
-292 113 def show(url, data=None, **kwargs):
-313 114 try:
-317 115 with urllib.request.urlopen(url, data, 10, **kwargs) as r:
-g 324
-325 115 with urllib.request.urlopen(url, data, 10, **kwargs) as r:
-346 116 print(r.status, r.reason if hasattr(r, "reason") else "", r.geturl().split("/", 3)[3:], r.headers.get_content_type(), r.read())
-l 343 374
-375 115 with urllib.request.urlopen(url, data, 10, **kwargs) as r:
-l 375 391
-l 342 392
-l 393 397
-l 314 398
-400 118 print("HTTPError", e, e.code, e.reason, e.headers["Content-Length"], e.read())
-416 119 e.close()
-l 399 417
-419 121 print("URLError", type(e.reason).__name__, e if isinstance(e.reason, str) else "")
-l 418 426
-427 123 print("ValueError", e)
-l 427 428
-f 293 429 113 show
-432 134 def plain(base):
-462 135 show(base + "/a?b=1#frag")
-467 136 show(urllib.request.Request(base + "/b", headers={"X-one": "1"}))
-478 137 show(urllib.request.Request(base + "/c", method="HEAD"))
-487 138 show(base + "/form", ("a=1&b=" + urllib.parse.quote_plus("x y")).encode())
-496 139 show(urllib.request.Request(base + "/put", b"data", {"Content-Type": "text/x"}, method="PUT"))
-512 140 show(base + "/moved")
-516 141 show(base + "/moved", b"x=1")
-520 142 show(base + "/away")
-524 143 show(base + "/none")
-527 144 try:
-529 145 urllib.request.urlopen(base + "/again")
-l 528 534
-536 147 print(e.code, str(e).splitlines())
-544 148 e.close()
-l 535 545
-548 149 with urllib.request.urlopen(base + "/json") as r:
-559 150 print(json.loads(r.read().decode()), r.headers.get_content_charset())
-l 557 568
-569 149 with urllib.request.urlopen(base + "/json") as r:
-l 569 583
-l 556 584
-l 585 589
-590 151 show("nonsense")
-592 152 show("foo://bar/")
-594 153 show("data:text/plain;charset=utf-8,a%20b")
-596 154 show("data:;base64,aGVsbG8=")
-598 155 opener = urllib.request.build_opener(Teapot)
-602 156 print(opener.open("teapot://pot/"), opener.open(base + "/none").read())
-612 157 m = urllib.request.HTTPPasswordMgrWithDefaultRealm()
-615 158 m.add_password(None, base, "me", "pw")
-618 159 opener = urllib.request.build_opener(urllib.request.HTTPBasicAuthHandler(m))
-624 160 opener.addheaders = [("User-agent", "mine")]
-631 161 print(opener.open(base + "/secret").read(), opener.open(base + "/x").read())
-644 162 show(base + "/secret")
-f 433 647 134 plain
-649 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
-f 650 659 177 <lambda>
-662 165 def files(base):
-673 166 folder = tempfile.mkdtemp()
-700 167 path = os.path.join(folder, "a b.txt")
-713 168 with open(path, "w") as f:
-726 169 f.write("a file")
-l 723 727
-728 170 url = urllib.request.pathname2url(path, add_scheme=True)
-731 171 print(folder_text(url, folder), folder_text(urllib.request.url2pathname(url, require_scheme=True), folder))
-737 172 with urllib.request.urlopen(url) as r:
-747 173 print(r.read(), r.headers["Content-Length"], r.headers["Content-Type"])
-l 745 757
-758 172 with urllib.request.urlopen(url) as r:
-l 758 772
-l 744 773
-l 774 778
-780 174 show("file://" + folder + "/none")
-784 175 seen = []
-786 176 to = os.path.join(folder, "got")
-798 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
-g 807
-808 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
-813 178 print(name == to, headers["Content-Length"], seen)
-819 179 with open(to) as f:
-833 180 print(f.read())
-l 829 835
-836 181 os.unlink(to)
-838 182 os.unlink(path)
-841 183 os.rmdir(folder)
-f 663 849 165 files
-852 186 def proxied(base):
-857 188 handler = urllib.request.ProxyHandler({"http": base})
-869 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
-883 190 opener = urllib.request.build_opener(handler)
-887 191 print(opener.open("http://elsewhere.test/page").read())
-893 192 for n, v in saved.items():
-899 193 os.environ[n] = v
+290 110 return text.replace(folder, "FOLDER").replace(urllib.request.pathname2url(folder), "FOLDER")   # (a URL has / on Windows too)
+f 281 300 109 folder_text
+303 113 def show(url, data=None, **kwargs):
+324 114 try:
+328 115 with urllib.request.urlopen(url, data, 10, **kwargs) as r:
+g 335
+336 115 with urllib.request.urlopen(url, data, 10, **kwargs) as r:
+357 116 print(r.status, r.reason if hasattr(r, "reason") else "", r.geturl().split("/", 3)[3:], r.headers.get_content_type(), r.read())
+l 354 385
+386 115 with urllib.request.urlopen(url, data, 10, **kwargs) as r:
+l 386 402
+l 353 403
+l 404 408
+l 325 409
+411 118 print("HTTPError", e, e.code, e.reason, e.headers["Content-Length"], e.read())
+427 119 e.close()
+l 410 428
+430 121 print("URLError", type(e.reason).__name__, e if isinstance(e.reason, str) else "")
+l 429 437
+438 123 print("ValueError", e)
+l 438 439
+f 304 440 113 show
+443 134 def plain(base):
+473 135 show(base + "/a?b=1#frag")
+478 136 show(urllib.request.Request(base + "/b", headers={"X-one": "1"}))
+489 137 show(urllib.request.Request(base + "/c", method="HEAD"))
+498 138 show(base + "/form", ("a=1&b=" + urllib.parse.quote_plus("x y")).encode())
+507 139 show(urllib.request.Request(base + "/put", b"data", {"Content-Type": "text/x"}, method="PUT"))
+523 140 show(base + "/moved")
+527 141 show(base + "/moved", b"x=1")
+531 142 show(base + "/away")
+535 143 show(base + "/none")
+538 144 try:
+540 145 urllib.request.urlopen(base + "/again")
+l 539 545
+547 147 print(e.code, str(e).splitlines())
+555 148 e.close()
+l 546 556
+559 149 with urllib.request.urlopen(base + "/json") as r:
+570 150 print(json.loads(r.read().decode()), r.headers.get_content_charset())
+l 568 579
+580 149 with urllib.request.urlopen(base + "/json") as r:
+l 580 594
+l 567 595
+l 596 600
+601 151 show("nonsense")
+603 152 show("foo://bar/")
+605 153 show("data:text/plain;charset=utf-8,a%20b")
+607 154 show("data:;base64,aGVsbG8=")
+609 155 opener = urllib.request.build_opener(Teapot)
+613 156 print(opener.open("teapot://pot/"), opener.open(base + "/none").read())
+623 157 m = urllib.request.HTTPPasswordMgrWithDefaultRealm()
+626 158 m.add_password(None, base, "me", "pw")
+629 159 opener = urllib.request.build_opener(urllib.request.HTTPBasicAuthHandler(m))
+635 160 opener.addheaders = [("User-agent", "mine")]
+642 161 print(opener.open(base + "/secret").read(), opener.open(base + "/x").read())
+655 162 show(base + "/secret")
+f 444 658 134 plain
+660 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
+f 661 670 177 <lambda>
+673 165 def files(base):
+684 166 folder = tempfile.mkdtemp()
+711 167 path = os.path.join(folder, "a b.txt")
+724 168 with open(path, "w") as f:
+737 169 f.write("a file")
+l 734 738
+739 170 url = urllib.request.pathname2url(path, add_scheme=True)
+742 171 print(folder_text(url, folder), folder_text(urllib.request.url2pathname(url, require_scheme=True), folder))
+748 172 with urllib.request.urlopen(url) as r:
+758 173 print(r.read(), r.headers["Content-Length"], r.headers["Content-Type"])
+l 756 768
+769 172 with urllib.request.urlopen(url) as r:
+l 769 783
+l 755 784
+l 785 789
+791 174 show("file://" + folder + "/none")
+795 175 seen = []
+797 176 to = os.path.join(folder, "got")
+809 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
+g 818
+819 177 name, headers = urllib.request.urlretrieve(base + "/json", to, lambda n, size, total: seen.append((n, size, total)))
+824 178 print(name == to, headers["Content-Length"], seen)
+830 179 with open(to) as f:
+844 180 print(f.read())
+l 840 846
+847 181 os.unlink(to)
+849 182 os.unlink(path)
+852 183 os.rmdir(folder)
+f 674 860 165 files
+863 186 def proxied(base):
+868 188 handler = urllib.request.ProxyHandler({"http": base})
+880 189 saved = {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in os.environ}
+894 190 opener = urllib.request.build_opener(handler)
+898 191 print(opener.open("http://elsewhere.test/page").read())
 904 192 for n, v in saved.items():
-907 194 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
-f 853 918 186 proxied
-921 197 def secure():
-928 198 fd, server_file = tempfile.mkstemp()
-945 199 os.write(fd, SERVER.encode())
-948 200 os.close(fd)
-950 201 context = ssl.create_default_context(cadata=CA)
-971 202 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
-984 203 t = threading.Thread(target=server.serve_forever)
-994 204 t.start()
-996 205 port = server.server_address[1]
-1002 206 show(f"https://localhost:{port}/tls", context=context)
-1008 207 show(f"https://localhost:{port}/moved", context=context)
-1014 208 show(f"https://localhost:{port}/tls")
-1020 209 c = http.client.HTTPSConnection("localhost", port, context=context)
-1027 210 c.request("GET", "/direct")
-1028 211 r = c.getresponse()
-1030 212 print(r.status, r.read())
-1033 213 c.close()
-1034 214 server.shutdown()
-1035 215 t.join()
-l 976 1036
-1037 216 os.unlink(server_file)
-f 922 1039 197 secure
-1042 4 import http.client
-1059 5 import http.server
-1060 6 import json
-1061 7 import os
-1062 9 import ssl
-1063 10 import tempfile
-1064 12 import urllib.error
-1065 13 import urllib.parse
-1066 14 import urllib.request
-1067 0 
-1077 16 CA = """-----BEGIN CERTIFICATE-----
-1080 28 SERVER = """-----BEGIN CERTIFICATE-----
-1083 106 daemon_threads = False
-1085 107 
-1087 106 daemon_threads = False
-1099 219 with Threaded(("127.0.0.1", 0), Handler) as server:
-1111 220 t = threading.Thread(target=server.serve_forever)
-1123 221 t.start()
-1125 222 base = "http://127.0.0.1:%d" % server.server_address[1]
-1134 223 plain(base)
-1137 224 files(base)
-1140 225 proxied(base)
-1142 226 server.shutdown()
-1144 227 t.join()
-l 1102 1146
-1147 228 secure()
-1149 229 show(base + "/closed")
-f 1043 1154 1 <module>
-1158 4 import http.client
-g 1284
-1285 4 import http.client
-g 1288
-1289 4 import http.client
-g 1291
-1292 4 import http.client
-g 1294
-1295 4 import http.client
-g 1297
-1298 4 import http.client
-g 1300
-1301 4 import http.client
-g 1320
-1321 4 import http.client
-g 1324
-1325 4 import http.client
-g 1327
-1328 4 import http.client
-g 1393
-1394 4 import http.client
-g 1396
-1397 4 import http.client
+910 193 os.environ[n] = v
+915 192 for n, v in saved.items():
+918 194 print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}), urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
+f 864 929 186 proxied
+932 197 def secure():
+939 198 fd, server_file = tempfile.mkstemp()
+956 199 os.write(fd, SERVER.encode())
+959 200 os.close(fd)
+961 201 context = ssl.create_default_context(cadata=CA)
+982 202 with http.server.ThreadingHTTPSServer(("127.0.0.1", 0), Handler, certfile=server_file) as server:
+995 203 t = threading.Thread(target=server.serve_forever)
+1005 204 t.start()
+1007 205 port = server.server_address[1]
+1013 206 show(f"https://localhost:{port}/tls", context=context)
+1019 207 show(f"https://localhost:{port}/moved", context=context)
+1025 208 show(f"https://localhost:{port}/tls")
+1031 209 c = http.client.HTTPSConnection("localhost", port, context=context)
+1038 210 c.request("GET", "/direct")
+1039 211 r = c.getresponse()
+1041 212 print(r.status, r.read())
+1044 213 c.close()
+1045 214 server.shutdown()
+1046 215 t.join()
+l 987 1047
+1048 216 os.unlink(server_file)
+f 933 1050 197 secure
+1053 4 import http.client
+1070 5 import http.server
+1071 6 import json
+1072 7 import os
+1073 9 import ssl
+1074 10 import tempfile
+1075 12 import urllib.error
+1076 13 import urllib.parse
+1077 14 import urllib.request
+1078 0 
+1088 16 CA = """-----BEGIN CERTIFICATE-----
+1091 28 SERVER = """-----BEGIN CERTIFICATE-----
+1094 106 daemon_threads = False
+1096 107 
+1098 106 daemon_threads = False
+1110 219 with Threaded(("127.0.0.1", 0), Handler) as server:
+1122 220 t = threading.Thread(target=server.serve_forever)
+1134 221 t.start()
+1136 222 base = "http://127.0.0.1:%d" % server.server_address[1]
+1145 223 plain(base)
+1148 224 files(base)
+1151 225 proxied(base)
+1153 226 server.shutdown()
+1155 227 t.join()
+l 1113 1157
+1158 228 secure()
+1160 229 show(base + "/closed")
+f 1054 1165 1 <module>
+1169 4 import http.client
+g 1295
+1296 4 import http.client
+g 1299
+1300 4 import http.client
+g 1302
+1303 4 import http.client
+g 1305
+1306 4 import http.client
+g 1308
+1309 4 import http.client
+g 1311
+1312 4 import http.client
+g 1331
+1332 4 import http.client
+g 1335
+1336 4 import http.client
+g 1338
+1339 4 import http.client
+g 1404
+1405 4 import http.client
+g 1407
+1408 4 import http.client
