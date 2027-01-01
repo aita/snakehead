@@ -1233,6 +1233,8 @@ WASM_NOT_RUN = {
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
 # runs there: `import subprocess` itself is the ImportError)
 CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "std_subprocess_timeout", "dynamic_paths_files", "threads_children", "os_putenv"}
+# (ssl without threads: a program for WebAssembly has no OpenSSL)
+NEEDS_OPENSSL = {"std_ssl_typed"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
@@ -1568,6 +1570,9 @@ def main() -> int:
             continue
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
+            continue
+        if program in NEEDS_OPENSSL and toolchains == ["wasm"]:
+            rows.append(f"| {program} | | not run: it imports ssl, and there is no OpenSSL for WebAssembly | | | |")
             continue
         if program in CHILDREN and (sys.platform == "win32" or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports subprocess, which Windows and WebAssembly do not have yet | | | |")

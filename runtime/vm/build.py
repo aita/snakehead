@@ -256,6 +256,12 @@ def main() -> int:
 
     def run(cmd: list[str], src: pathlib.Path) -> str:
         r = subprocess.run(cmd, capture_output=True, text=True)
+        # (Windows: a scanner may have the file just written open as the compiler gives it its name)
+        for _ in range(4 if os.name == "nt" else 0):
+            if r.returncode == 0 or "permission denied" not in r.stderr:
+                break
+            time.sleep(1)
+            r = subprocess.run(cmd, capture_output=True, text=True)
         return f"{src}:\n{r.stderr}" if r.returncode != 0 else ""
 
     def compile_one(src: pathlib.Path, extra: list[str] = [], newest: float = 0.0, where: pathlib.Path = objdir) -> tuple[pathlib.Path, str]:
