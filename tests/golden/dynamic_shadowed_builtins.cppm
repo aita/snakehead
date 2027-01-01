@@ -190,6 +190,7 @@ struct E2 : ::snk::_enum::IntEnum {
 
 inline Any snk_u_Zudecorated_namedZd_2{};
 inline bool snk_h_set_Zudecorated_namedZd_2{};
+inline Any named{};
 inline Any snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OuterZpEZd_A{};
 inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
@@ -202,7 +203,6 @@ inline bool snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_E2Zd_ONE{};
 inline bool snk_h_set_Zudyncls_E2Zd_ONE{};
 inline ::snk::io::StringIO* buf{};
-inline Any named{};
 inline ::snk::_dyn_itertools::takewhile* tw{};
 inline CC* c{};
 inline bool snk_h_set_c{};
@@ -241,23 +241,15 @@ struct snk_u_Zudecorated_innerZd_2_closure_2 {
 // L21: def deco2(f):
 Any deco2(Any f);
 
-}  // namespace snk::dynamic_shadowed_builtins
-
-namespace snk::dynamic_shadowed_builtins {
-
 // L25: @deco @deco2 def named(a, b=2):
 // doc
 SNK_SMALL Any _decorated_named(Any a, Any b = py::box(Int(2)));
 
 // L58: nt((lambda *a, k=1: (a, k))(1, 2, k=3)) def pr(*a, **k):
-SNK_SMALL Any _snk_lambda_58_7(tuple_of<Any> _dyn_a, Any k = py::box(Int(1)));
-
-}  // namespace snk::dynamic_shadowed_builtins
-
-export namespace snk::dynamic_shadowed_builtins {
+SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k = 1);
 
 // L59: def pr(*a, **k):
-SNK_SMALL void pr(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
+SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k);
 
 // L61: def g(n):
 void g(const py::Descriptor* n);
@@ -288,6 +280,7 @@ struct lambda_closure_0 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudecorated_namedZd_2);
+    py::trace(tracer, named);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_A);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_P);
@@ -296,7 +289,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_E2Zd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_E2Zd_ONE);
     py::trace(tracer, buf);
-    py::trace(tracer, named);
     py::trace(tracer, tw);
     py::trace(tracer, c);
 }

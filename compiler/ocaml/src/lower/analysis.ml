@@ -129,7 +129,7 @@ type question = Lengths | Publish of string * (ty -> bool)
 let quiet_calls : (string * string, bool) Hashtbl.t = Hashtbl.create 64
 
 (* No appends and no calls that could append (through an alias) in the body: None, or what may
-   change a length, with its line (for `snakehead check --checks`). A comprehension's statements are
+   change a length, with its line (for `snakehead check --report=bounds`). A comprehension's statements are
    blocks of the statement holding it (blocks_of). *)
 let rec first_change (question : question) (body : stmt list) : string option =
   let publish = match question with Lengths -> false | Publish _ -> true in
@@ -391,7 +391,7 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
 
    The proofs of a function are made once (prove_indices, from Decls.make_fctx) into [verdicts],
    keyed by the index's list operand (the node itself), which the lowering asks (unchecked); an
-   index not found keeps its check. `snakehead check --checks` reports the list indexes that keep
+   index not found keeps its check. `snakehead check --report=bounds` reports the list indexes that keep
    theirs, with why (checks_report). *)
 
 type bounds = {
@@ -706,7 +706,7 @@ let answered_indexes (body : stmt list) =
   List.iter stmt body;
   List.rev !met
 
-(* `snakehead check --checks`: each list index of a module that keeps its bounds check, with why,
+(* `snakehead check --report=bounds`: each list index of a module that keeps its bounds check, with why,
    in source order, then how many keep it. *)
 let checks_report (m : module_) : string list =
   let lines = Array.of_list (String.split_on_char '\n' m.source) in

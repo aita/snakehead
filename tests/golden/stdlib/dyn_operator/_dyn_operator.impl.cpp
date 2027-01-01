@@ -13,6 +13,8 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <cmath>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -42,10 +44,37 @@ SNK_SMALL void itemgetter::init_(Any item, tuple_of<Any> _dyn_items)
 // L302: def __call__(self, obj, /):
 Any itemgetter::snk_u_ZuZucall_Zu(Any obj)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _snk_items_1 = this->_snk_items;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(_snk_items_1, size_1))
+            break;
+        if (size_1 == 1) {
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(_snk_items_1, size_2))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(0, size_2, at_1))
+                break;
+            const Any item_1 = py::dyn::quick_part(_snk_items_1, at_1);
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(item_1, n_1))
+                break;
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(obj, size_3))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_1, size_3, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(obj, at_2);
+            return item_2;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_1, (list<Any>) comp, (Any) i,
-            (py::dyn::Loop) loop_1);
-
+            SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_1, (list<Any>) comp, (Any) i,
+                    (py::dyn::Loop) loop_1);
     // L303: if len(self._snk_items) == 1:
     //           return obj[self._snk_items[0]]
     Int tmp_1 = py::dyn::len(this->_snk_items);  SNK_KEEP(tmp_1); SNK_CHECK(303);
@@ -56,7 +85,7 @@ Any itemgetter::snk_u_ZuZucall_Zu(Any obj)
         return tmp_3;
     }
     // L305: return tuple([obj[i] for i in self._snk_items])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any i;  SNK_KEEP(i);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_items);  SNK_KEEP(loop_1); SNK_CHECK(305);
     while (loop_1.next(i)) {  SNK_KEEP(i);
@@ -75,7 +104,7 @@ str itemgetter::repr_()
 
     py::Unrooted unrooted_;
     // L308: return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any i;  SNK_ROOTS_IN(py::ctx(), this, comp, i, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_items);  SNK_KEEP(loop_1); SNK_CHECK(308);
     while (loop_1.next(i)) {  SNK_KEEP(i);
@@ -96,8 +125,7 @@ void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
     Any attrs = py::box(_dyn_attrs);  SNK_KEEP(attrs);
     Any name = py::dyn::unbound();  SNK_KEEP(name);
     // L327: self._snk_attrs = (attr,) + attrs
-    Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);
-            SNK_DROP(attr, attrs); SNK_CHECK(327);
+    Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);  SNK_CHECK(327);
     this->_snk_attrs = py::stored<Any>(this, tmp_1);
     Any _dyn_name_328_8;  SNK_KEEP(_dyn_name_328_8);
     // L328: for name in self._snk_attrs:
@@ -112,57 +140,72 @@ void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
                     py::box(str("attribute name must be a string"))), 330);
         }
     }
-            SNK_KEEP(_dyn_name_328_8); SNK_CHECK(328);
+            SNK_DROP(_dyn_name_328_8, loop_1, name); SNK_CHECK(328);
+    // L331: self._snk_name = attr if not attrs and "." not in attr else None   # (the one plain
+    //         name)
+    bool tmp_2 = py::dyn::truth(attrs);  SNK_DROP(attrs); SNK_CHECK(331);
+    bool and_1 = !tmp_2;
+    if (and_1) {
+        bool tmp_3 = py::dyn::is_not_in(py::box(str(".")), attr);  SNK_CHECK(331);
+        and_1 = tmp_3;
+    }
+    this->_snk_name = py::stored<Any>(this, and_1 ? attr : Any());
 }
 
-// L332: def __call__(self, obj, /):
+// L333: def __call__(self, obj, /):
 Any attrgetter::snk_u_ZuZucall_Zu(Any obj)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_1, (list<Any>) comp, (Any) a,
+    SNK_ROOTS_IN(py::ctx(), this, obj, (Int) tmp_2, (list<Any>) comp, (Any) a,
             (py::dyn::Loop) loop_1);
 
-    // L333: if len(self._snk_attrs) == 1:
+    if (!this->_snk_name.is_none()) {
+        // L335: return getattr(obj, self._snk_name)
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
+                SNK_CHECK(335);
+        return tmp_1;
+    }
+    // L336: if len(self._snk_attrs) == 1:
     //           return _resolve(obj, self._snk_attrs[0])
-    Int tmp_1 = py::dyn::len(this->_snk_attrs);  SNK_KEEP(tmp_1); SNK_CHECK(333);
-    if (tmp_1 == 1) {
-        // L334: return _resolve(obj, self._snk_attrs[0])
-        Any tmp_2 = py::dyn::getitem(this->_snk_attrs, py::box(Int(0)));  SNK_CHECK(334);
-        Any _resolve_1 = _dyn_operator::_resolve(obj, tmp_2);  SNK_CHECK(334);
+    Int tmp_2 = py::dyn::len(this->_snk_attrs);  SNK_KEEP(tmp_2); SNK_CHECK(336);
+    if (tmp_2 == 1) {
+        // L337: return _resolve(obj, self._snk_attrs[0])
+        Any tmp_3 = py::dyn::getitem(this->_snk_attrs, py::box(Int(0)));  SNK_CHECK(337);
+        Any _resolve_1 = _dyn_operator::_resolve(obj, tmp_3);  SNK_CHECK(337);
         return _resolve_1;
     }
-    // L335: return tuple([_resolve(obj, a) for a in self._snk_attrs])
-    list<Any> comp;  SNK_KEEP(comp);
+    // L338: return tuple([_resolve(obj, a) for a in self._snk_attrs])
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(335);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(338);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        Any _resolve_2 = _dyn_operator::_resolve(obj, a);  SNK_CHECK(335);
-        comp.append(_resolve_2);  SNK_CHECK(335);
+        Any _resolve_2 = _dyn_operator::_resolve(obj, a);  SNK_CHECK(338);
+        comp.append(_resolve_2);  SNK_CHECK(338);
     }
-            SNK_KEEP(a); SNK_CHECK(335);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});  SNK_CHECK(335);
-    return tmp_3;
+            SNK_KEEP(a); SNK_CHECK(338);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});  SNK_CHECK(338);
+    return tmp_4;
 }
 
-// L337: def __repr__(self):
+// L340: def __repr__(self):
 str attrgetter::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    // L338: return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
-    list<str> comp;
+    // L341: return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
+    list<str> comp = list<str>::to_fill();
     Any a;  SNK_ROOTS_IN(py::ctx(), this, comp, a, (py::dyn::Loop) loop_1);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(338);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(341);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_CHECK(338);
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_CHECK(341);
         comp.append(tmp_1);
     }
-            SNK_KEEP(a); SNK_CHECK(338);
+            SNK_KEEP(a); SNK_CHECK(341);
     return py::format("operator.attrgetter(", str(", ").join(comp), ")");
 }
 
-// L349: def __init__(self, name, /, *args, **kwargs):
+// L352: def __init__(self, name, /, *args, **kwargs):
 void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
 {
     SNK_LIB_FRAME(void);
@@ -172,29 +215,28 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
     Any kwargs = py::box(_dyn_kwargs);
     this->_snk_name = py::stored<Any>(this, name);
     if (!py::any_is_str(this->_snk_name)) {
-        // L352: raise TypeError("method name must be a string")
-        SNK_RAISE(py::exception_with<TypeError>(py::box(str("method name must be a string"))), 352);
+        // L355: raise TypeError("method name must be a string")
+        SNK_RAISE(py::exception_with<TypeError>(py::box(str("method name must be a string"))), 355);
     }
     this->_snk_args = py::stored<Any>(this, args);
     this->_snk_kwargs = py::stored<Any>(this, kwargs);
 }
 
-// L356: def __call__(self, obj, /):
+// L359: def __call__(self, obj, /):
 SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u);
 
-    // L357: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
+    // L360: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
-            SNK_KEEP(tmp_1); SNK_CHECK(357);
+            SNK_KEEP(tmp_1); SNK_DROP(obj); SNK_CHECK(360);
     Any snk_u = this->_snk_args;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_snk_kwargs});
-            SNK_KEEP(tmp_2); SNK_CHECK(357);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(357);
+    Any tmp_2 = py::dyn::keywords_of(this->_snk_kwargs);  SNK_CHECK(360);
+    Any tmp_3 = py::dyn::call_spread(tmp_1, snk_u, tmp_2);  SNK_CHECK(360);
     return tmp_3;
 }
 
-// L359: def __repr__(self):
+// L362: def __repr__(self):
 str methodcaller::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -208,53 +250,64 @@ str methodcaller::repr_()
     static constinit const py::dyn::Site site_join_1{"join"};
     Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) a,
-                    (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (list<Any>) comp_2,
-                    (Any) item362_38, (Any) tmp_5, (py::dyn::Loop) loop_2,
-                    (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
-    // L360: args = [repr(self._snk_name)]
+                    (py::dyn::Loop) loop_1, (str) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (list<Any>) comp_2, (Any) item365_38, (Any) tmp_6, (py::dyn::Loop) loop_2,
+                    (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (Any) tmp_9,
+                    (str) tmp_10);
+    // L363: args = [repr(self._snk_name)]
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->_snk_name));
-            SNK_KEEP(tmp_1); SNK_CHECK(360);
+            SNK_KEEP(tmp_1); SNK_CHECK(363);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
-    // L361: args.extend([repr(a) for a in self._snk_args])
-    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(361);
-    list<Any> comp;  SNK_KEEP(comp);
+    // L364: args.extend([repr(a) for a in self._snk_args])
+    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(364);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(361);
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_args);  SNK_KEEP(loop_1); SNK_CHECK(364);
     while (loop_1.next(a)) {  SNK_KEEP(a);
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK(361);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(361);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(a));  SNK_KEEP(tmp_3); SNK_CHECK(364);
+        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(364);
     }
-            SNK_KEEP(a); SNK_CHECK(361);
-    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(361);
-    // L362: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
-    Any tmp_4 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_4); SNK_CHECK(362);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
-    Any item362_38;  SNK_KEEP(item362_38);
-    Any tmp_5 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
-            SNK_KEEP(tmp_5); SNK_CHECK(362);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK(362);
-    while (loop_2.next(item362_38)) {  SNK_KEEP(item362_38);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item362_38, 2));  SNK_KEEP(held);
-        auto& [k, v] = held;  SNK_CHECK(362);
-        str tmp_6 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_6); SNK_CHECK(362);
-        str tmp_7 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK(362);
-        comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
-                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(362);
+            SNK_KEEP(a); SNK_CHECK(364);
+    Any tmp_4 = py::dyn::callmethod(site_extend_2, tmp_2, {py::dyn::hand(py::box(comp), -99)});
+            SNK_KEEP(tmp_4); SNK_CHECK(364);
+    py::dyn::handed_over(tmp_4);
+    // L365: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+    Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(365);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
+    Any item365_38;  SNK_KEEP(item365_38);
+    Any tmp_6 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
+            SNK_KEEP(tmp_6); SNK_CHECK(365);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(365);
+    while (loop_2.next(item365_38)) {  SNK_KEEP(item365_38);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item365_38, 2));  SNK_KEEP(held);
+        auto& [k, v] = held;  SNK_CHECK(365);
+        str tmp_7 = py::dyn::as_str(py::dyn::plain_text(k));  SNK_KEEP(tmp_7); SNK_CHECK(365);
+        str tmp_8 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_8); SNK_CHECK(365);
+        comp_2.append(py::box(py::format(tmp_7, "=", tmp_8)));
+                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(365);
     }
-            SNK_KEEP(item362_38); SNK_CHECK(362);
-    py::dyn::callmethod(site_extend_4, tmp_4, {py::box(comp_2)});  SNK_CHECK(362);
-    // L363: return f"operator.methodcaller({', '.join(args)})"
-    str tmp_8 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_8); SNK_CHECK(363);
-    return py::format("operator.methodcaller(", tmp_8, ")");
+            SNK_KEEP(item365_38); SNK_CHECK(365);
+    Any tmp_9 = py::dyn::callmethod(site_extend_4, tmp_5, {py::dyn::hand(py::box(comp_2), -99)});
+            SNK_KEEP(tmp_9); SNK_CHECK(365);
+    py::dyn::handed_over(tmp_9);
+    // L366: return f"operator.methodcaller({', '.join(args)})"
+    str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
+            SNK_KEEP(tmp_10); SNK_CHECK(366);
+    return py::format("operator.methodcaller(", tmp_10, ")");
 }
 
 // L24: def eq(a, b, /):
 // Same as a == b.
 SNK_SMALL Any eq(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(a, b, is_1))
+            break;
+        return py::box(is_1);
+    }
     SNK_LIB_FRAME(Any);
-
     // L26: return a == b
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(26);
     return py::box(tmp_1);
@@ -275,8 +328,22 @@ SNK_SMALL Any is_(Any a, Any b)
 // Same as a + b.
 SNK_SMALL Any add(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 + right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L56: return a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(56);
     return tmp_1;
@@ -286,8 +353,22 @@ SNK_SMALL Any add(Any a, Any b)
 // Same as a - b.
 SNK_SMALL Any sub(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 - right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_sub(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L61: return a - b
     Any tmp_1 = py::dyn::sub(a, b);  SNK_CHECK(61);
     return tmp_1;
@@ -297,8 +378,22 @@ SNK_SMALL Any sub(Any a, Any b)
 // Same as a * b.
 SNK_SMALL Any mul(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 * right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_mul(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L66: return a * b
     Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(66);
     return tmp_1;
@@ -308,8 +403,20 @@ SNK_SMALL Any mul(Any a, Any b)
 // Same as a / b.
 SNK_SMALL Any truediv(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_real(a, real_1))
+            break;
+        double real_2 = 0.0;
+        if (!py::dyn::quick_real(b, real_2))
+            break;
+        if (real_2 == 0.0)
+            break;
+        const double ratio_1 = real_1 / real_2;
+        return py::box(ratio_1);
+    }
     SNK_LIB_FRAME(Any);
-
     // L71: return a / b
     Any tmp_1 = py::dyn::truediv(a, b);  SNK_CHECK(71);
     return tmp_1;
@@ -319,8 +426,18 @@ SNK_SMALL Any truediv(Any a, Any b)
 // Same as a | b.
 SNK_SMALL Any or_(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(a, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(b, n_2))
+            break;
+        const std::int64_t n_3 = n_1 | n_2;
+        return py::box(Int(n_3));
+    }
     SNK_LIB_FRAME(Any);
-
     // L91: return a | b
     Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(91);
     return tmp_1;
@@ -330,8 +447,18 @@ SNK_SMALL Any or_(Any a, Any b)
 // Same as a ^ b.
 SNK_SMALL Any xor_(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(a, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(b, n_2))
+            break;
+        const std::int64_t n_3 = n_1 ^ n_2;
+        return py::box(Int(n_3));
+    }
     SNK_LIB_FRAME(Any);
-
     // L96: return a ^ b
     Any tmp_1 = py::dyn::bit_xor(a, b);  SNK_CHECK(96);
     return tmp_1;
@@ -376,8 +503,15 @@ Any concat(Any a, Any b)
 // Same as -a.
 SNK_SMALL Any neg(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_float(a, real_1))
+            break;
+        const double real_2 = -real_1;
+        return py::box(real_2);
+    }
     SNK_LIB_FRAME(Any);
-
     // L123: return -a
     Any tmp_1 = py::dyn::neg(a);  SNK_CHECK(123);
     return tmp_1;
@@ -430,8 +564,17 @@ Any index(Any a)
 // Same as not a.
 SNK_SMALL Any not_(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(a, is_1))
+            break;
+        if (is_1) {
+            return py::box(false);
+        }
+        return py::box(true);
+    }
     SNK_LIB_FRAME(Any);
-
     // L162: return not a
     bool tmp_1 = py::dyn::truth(a);  SNK_CHECK(162);
     return py::box(!tmp_1);
@@ -441,8 +584,17 @@ SNK_SMALL Any not_(Any a)
 // Return True if a is true, False otherwise.
 SNK_SMALL Any truth(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(a, is_1))
+            break;
+        if (is_1) {
+            return py::box(true);
+        }
+        return py::box(false);
+    }
     SNK_LIB_FRAME(Any);
-
     // L167: return True if a else False
     bool tmp_1 = py::dyn::truth(a);  SNK_CHECK(167);
     return py::box(tmp_1 ? true : false);
@@ -452,8 +604,22 @@ SNK_SMALL Any truth(Any a)
 // Same as abs(a).
 SNK_SMALL Any abs(Any a)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_float(a, real_1))
+            break;
+        const double real_2 = std::fabs(real_1);
+        return py::box(real_2);
+    }
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(a, n_1))
+            break;
+        const std::int64_t n_2 = n_1 < 0 ? 0 - n_1 : n_1;
+        return py::box(Int(n_2));
+    }
     SNK_LIB_FRAME(Any);
-
     // L172: return _abs(a)
     Any abs_1 = ::snk::_dyn_builtins::abs_(a);  SNK_CHECK(172);
     return abs_1;
@@ -463,8 +629,14 @@ SNK_SMALL Any abs(Any a)
 // Same as b in a (note reversed operands).
 SNK_SMALL Any contains(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool in_1 = false;
+        if (!py::dyn::quick_contains(b, a, in_1))
+            break;
+        return py::box(in_1);
+    }
     SNK_LIB_FRAME(Any);
-
     // L177: return b in a
     bool tmp_1 = py::dyn::is_in(b, a);  SNK_CHECK(177);
     return py::box(tmp_1);
@@ -545,8 +717,21 @@ Any indexOf(Any a, Any b)
 // Same as a[b].
 SNK_SMALL Any getitem(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(b, n_1))
+            break;
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(a, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(n_1, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(a, at_1);
+        return item_1;
+    }
     SNK_LIB_FRAME(Any);
-
     // L199: return a[b]
     Any tmp_1 = py::dyn::getitem(a, b);  SNK_CHECK(199);
     return tmp_1;
@@ -565,17 +750,31 @@ SNK_SMALL void setitem(Any a, Any b, Any c)
 // Same as del a[b].
 SNK_SMALL void delitem(Any a, Any b)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, b);
+    SNK_LIB_FRAME(void);
 
-    py::dyn::run(py::dyn::Op(46), "", {a, b});  SNK_CHECK(209);
+    py::dyn::delitem(a, b);  SNK_CHECK(209);
 }
 
 // L212: def iadd(a, b, /):
 // Same as a += b.
 SNK_SMALL Any iadd(Any a, Any b)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 + right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(a, b, sum_1))
+            break;
+        return sum_1;
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a);
-
     a = py::dyn::iadd(a, b);  SNK_KEEP(a); SNK_CHECK(214);
     return a;
 }
@@ -651,6 +850,7 @@ const py::Descriptor itemgetter::descriptor{"operator.itemgetter", nullptr, &ite
 void attrgetter::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->_snk_attrs);
+    py::trace(t, this->_snk_name);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -709,6 +909,8 @@ static const bool snk_dyn_itemgetter_registered_ = py::dyn::register_class(&snk_
 static const py::dyn::Field snk_dyn_attrgetter_fields_[] = {
     py::dyn::any_field("_snk_attrs",
         [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->_snk_attrs; }),
+    py::dyn::any_field("_snk_name",
+        [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->_snk_name; }),
 };
 static const py::dyn::Param snk_dyn_attrgetter_params0_[] =
         {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
@@ -728,7 +930,7 @@ static const py::dyn::Method snk_dyn_attrgetter_methods_[] = {
 static const py::dyn::Param snk_dyn_attrgetter_init_[] =
         {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
 static const py::dyn::ClassTable snk_dyn_attrgetter_{&attrgetter::descriptor,
-        snk_dyn_attrgetter_fields_, 1, snk_dyn_attrgetter_methods_, 3, nullptr, 0,
+        snk_dyn_attrgetter_fields_, 2, snk_dyn_attrgetter_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->dyn_attrs_; },
         snk_dyn_attrgetter_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);

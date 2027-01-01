@@ -13,7 +13,7 @@ let bits = ref 64
 type size = Big | Bits of int | Native
 
 (* native's bits: 64 for every target the compiler builds for itself (WebAssembly's arithmetic is
-   64-bit too); --native-bits 32 from the build of a board whose pointers are 32 bits. *)
+   64-bit too); -X native-bits=32 from the build of a board whose pointers are 32 bits. *)
 let native_bits = ref 64
 
 let set = function
@@ -39,12 +39,12 @@ let wrap v = if narrow () then Int64.of_int32 (Int64.to_int32 v) else v
 (* The bits of the machine integers that hold an int, for messages. *)
 let word_bits () = if narrow () then 32 else 64
 
-(* --assert-ranges: every operation the lowering computes as a machine integer because I2 proved
+(* -X assert-ranges: every operation the lowering computes as a machine integer because I2 proved
    its range is computed as an int and checked against that range when the program runs
    (snakehead::proven; docs/design/integers.md, C9b): the soundness test of the range rules. *)
 let assert_ranges = ref false
 
 (* Eager freeing (docs/design/integers.md section 7): a big integer the compiler shows nothing
    holds any more (a temporary operand of + - * & | ^, the old value of an exclusive local) is
-   given back to the collector at once (snakehead::gc::release). --no-eager-free turns it off. *)
+   given back to the collector at once (snakehead::gc::release). -X no-eager-free turns it off. *)
 let eager_free = ref true

@@ -37,11 +37,12 @@ file math.impl.cpp ../../stdlib/math.py
 288 444 def copysign(x: float, y: float, /) -> float:
 295 558 def isinf(x: float, /) -> bool:
 302 564 def isfinite(x: float, /) -> bool:
-313 726 def _bit_length(n: int) -> int:
-315 728 return n.bit_length()
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
 323 46 inf: Final = float("inf")
 331 47 nan: Final = float("nan")
-337 46 inf: Final = float("inf")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
 file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
 70 63 class complex:
 file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
@@ -342,167 +343,172 @@ file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
 31 11 _complex_zero(complex(0.0, 0.0))
 38 8 import snakehead_complex
 file dynamic_types_kept.cppm dynamic_types_kept.py
-37 40 class Box:
-90 105 def in_turn(items):
-142 12 def clamp(low, x, high):
-146 13 return max(low, min(x, high))
-f 143 147 12 clamp
-149 12 def clamp(low, x, high):
-153 13 return max(low, min(x, high))
-f 150 154 12 clamp
-158 16 def smaller(a, b):
-163 17 return min(a, b)
-f 159 166 16 smaller
-168 16 def smaller(a, b):
-172 17 return min(a, b)
-f 169 173 16 smaller
-175 16 def smaller(a, b):
-180 17 return min(a, b)
-f 176 183 16 smaller
+72 40 class Box:
+127 105 def in_turn(items):
 185 16 def smaller(a, b):
 190 17 return min(a, b)
 f 186 193 16 smaller
 195 16 def smaller(a, b):
-200 17 return min(a, b)
-f 196 202 16 smaller
-204 16 def smaller(a, b):
-209 17 return min(a, b)
-f 205 212 16 smaller
-214 16 def smaller(a, b):
-219 17 return min(a, b)
-f 215 221 16 smaller
-223 16 def smaller(a, b):
-228 17 return min(a, b)
-f 224 231 16 smaller
-233 16 def smaller(a, b):
-238 17 return min(a, b)
-f 234 241 16 smaller
-243 16 def smaller(a, b):
-248 17 return min(a, b)
-f 244 251 16 smaller
-253 16 def smaller(a, b):
-258 17 return min(a, b)
-f 254 261 16 smaller
-263 16 def smaller(a, b):
-267 17 return min(a, b)
-f 264 268 16 smaller
-270 16 def smaller(a, b):
-274 17 return min(a, b)
-f 271 275 16 smaller
-277 16 def smaller(a, b):
-282 17 return min(a, b)
-f 278 285 16 smaller
-287 16 def smaller(a, b):
-292 17 return min(a, b)
-f 288 294 16 smaller
-296 16 def smaller(a, b):
-301 17 return min(a, b)
-f 297 304 16 smaller
+199 17 return min(a, b)
+f 196 200 16 smaller
+202 16 def smaller(a, b):
+221 17 return min(a, b)
+f 203 224 16 smaller
+226 16 def smaller(a, b):
+245 17 return min(a, b)
+f 227 248 16 smaller
+250 16 def smaller(a, b):
+255 17 return min(a, b)
+f 251 257 16 smaller
+259 16 def smaller(a, b):
+278 17 return min(a, b)
+f 260 281 16 smaller
+283 16 def smaller(a, b):
+299 17 return min(a, b)
+f 284 301 16 smaller
+303 16 def smaller(a, b):
+319 17 return min(a, b)
+f 304 322 16 smaller
+324 16 def smaller(a, b):
+329 17 return min(a, b)
+f 325 332 16 smaller
+334 16 def smaller(a, b):
+353 17 return min(a, b)
+f 335 356 16 smaller
+358 16 def smaller(a, b):
+374 17 return min(a, b)
+f 359 377 16 smaller
+379 16 def smaller(a, b):
+383 17 return min(a, b)
+f 380 384 16 smaller
+386 16 def smaller(a, b):
+390 17 return min(a, b)
+f 387 391 16 smaller
+393 16 def smaller(a, b):
+398 17 return min(a, b)
+f 394 401 16 smaller
+403 16 def smaller(a, b):
+408 17 return min(a, b)
+f 404 410 16 smaller
+412 16 def smaller(a, b):
+417 17 return min(a, b)
+f 413 420 16 smaller
 file dynamic_types_kept.impl.cpp dynamic_types_kept.py
-33 41 def __init__(self, w=COUNT, h=RATE):
-37 42 self.w = w
-38 43 self.h = h
-39 44 self.cells = [i * w for i in range(3)]
-f 34 47 41 __init__
-63 106 order = list(range(len(items)))
-86 107 left = order[:]
-97 108 while len(left) > 1:
-102 109 order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
-115 110 left = left[1:]
-118 111 yield tuple(items[i] for i in order)
-l 121 147
-l 148 156
-c 53 168 105 in_turn
-195 20 def total(row):
-199 21 n = 0
-204 22 for v in row:
-206 23 n = n + v
-209 24 return n
-f 196 210 20 total
-213 27 def scaled(x, by=RATE, times=COUNT):
-218 28 return x * by * times
-f 214 222 27 scaled
-225 31 def same(t=PAIR):
-227 32 return t
-231 35 def grown(xs=SHARED):
-235 36 xs.append(len(xs) + 1)
-237 37 return xs
-f 232 238 35 grown
-241 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
-290 0 
-302 6 COUNT = 3
-303 7 RATE = 1.5
-304 8 PAIR = (1, 2)
-306 9 SHARED = [1]
-308 27 def scaled(x, by=RATE, times=COUNT):
-314 31 def same(t=PAIR):
-316 35 def grown(xs=SHARED):
-318 41 def __init__(self, w=COUNT, h=RATE):
-323 47 COUNT = 10
-324 48 mixed = 1
-325 49 mixed = "text"
-326 50 print(mixed)
-329 53 print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
-335 54 print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b", "a"), smaller(1, 1.0), smaller(1.0, 1))
-352 55 print(max(2, 1), max(True, False), min([3, 1, 2]), max([True, False]), max(1, 2, 3), min(2.5, 1.5), max("x", "ab"))
-364 56 print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5), sum(x > 1 for x in [1, 2, 3]))
-386 57 print(round(2.5), round(2.567, 1), round(7), divmod(7, 2), divmod(7.5, 2), pow(2, 3), pow(2, -1), pow(2.0, 2))
-398 58 print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0, 1]), all([]), str(True), chr(97), ord("a"), hex(255))
-428 59 print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)), bytes(PAIR))
-440 62 squares = [i * i for i in range(3)]
-448 63 halves = [i / 2 for i in range(3)]
-454 64 print(squares, halves, [i > 0 for i in range(2)])
-462 65 squares.append(1.5)
-464 66 halves.append(1)
-466 67 squares.append(True)
-469 68 print(squares, halves, sum(squares), max(squares))
-476 69 grid = [[x * y for x in range(3)] for y in range(2)]
-488 70 for row in grid:
-493 71 for i in range(3):
-497 72 row[i] += i
-509 73 print(grid)
-510 74 names = [n for n in ("a", "b")]
-518 75 also = names
-519 76 also.append("c")
-522 77 print(names, also is names)
-525 78 held = [names, 1]
-527 79 held[0].append("d")
-530 80 print(names, held)
-535 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
-553 84 for v in PAIR:
-561 85 print(v, end=" ")
-564 84 for v in PAIR:
-565 86 for v in (1, 2.5, True, None, "s"):
-576 87 print(v, end=" ")
-580 88 odd = (1, "one", 1.0)
-584 89 for v in odd:
-594 90 print(v, end=" ")
-597 91 print()
-599 92 print([*PAIR, 3])
-603 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-628 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
-l 633 643
-l 644 650
-l 659 668
-l 669 675
-680 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
-697 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
-712 35 def grown(xs=SHARED):
-715 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-717 35 def grown(xs=SHARED):
-720 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-722 35 def grown(xs=SHARED):
-725 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-732 100 b = Box()
-739 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
-759 114 for one in in_turn((3, "b", 2.5)):
-775 115 print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in range(3))), len({one[i] for i in range(2)}))
-l 779 788
-l 789 795
-l 801 812
-l 813 819
-831 114 for one in in_turn((3, "b", 2.5)):
-f 242 832 1 <module>
-836 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
-g 921
-922 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+36 41 def __init__(self, w=COUNT, h=RATE):
+40 42 self.w = w
+41 43 self.h = h
+42 44 self.cells = [i * w for i in range(3)]
+f 37 51 41 __init__
+67 106 order = list(range(len(items)))
+90 107 left = order[:]
+101 108 while len(left) > 1:
+106 109 order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
+119 110 left = left[1:]
+122 111 yield tuple(items[i] for i in order)
+l 125 151
+l 152 160
+c 57 172 105 in_turn
+199 12 def clamp(low, x, high):
+203 13 return max(low, min(x, high))
+f 200 204 12 clamp
+207 12 def clamp(low, x, high):
+211 13 return max(low, min(x, high))
+f 208 212 12 clamp
+215 20 def total(row):
+219 21 n = 0
+223 22 for v in row:
+226 23 n = n + v
+231 24 return n
+f 216 232 20 total
+235 27 def scaled(x, by=RATE, times=COUNT):
+240 28 return x * by * times
+f 236 245 27 scaled
+248 27 def scaled(x, by=RATE, times=COUNT):
+250 28 return x * by * times
+254 27 def scaled(x, by=RATE, times=COUNT):
+259 28 return x * by * times
+f 255 264 27 scaled
+267 31 def same(t=PAIR):
+269 32 return t
+273 35 def grown(xs=SHARED):
+277 36 xs.append(len(xs) + 1)
+279 37 return xs
+f 274 280 35 grown
+283 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+329 0 
+335 6 COUNT = 3
+336 7 RATE = 1.5
+337 8 PAIR = (1, 2)
+339 9 SHARED = [1]
+341 27 def scaled(x, by=RATE, times=COUNT):
+357 31 def same(t=PAIR):
+359 35 def grown(xs=SHARED):
+361 41 def __init__(self, w=COUNT, h=RATE):
+367 47 COUNT = 10
+368 48 mixed = 1
+370 49 mixed = "text"
+372 50 print(mixed)
+375 53 print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
+383 54 print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b", "a"), smaller(1, 1.0), smaller(1.0, 1))
+400 55 print(max(2, 1), max(True, False), min([3, 1, 2]), max([True, False]), max(1, 2, 3), min(2.5, 1.5), max("x", "ab"))
+412 56 print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5), sum(x > 1 for x in [1, 2, 3]))
+434 57 print(round(2.5), round(2.567, 1), round(7), divmod(7, 2), divmod(7.5, 2), pow(2, 3), pow(2, -1), pow(2.0, 2))
+446 58 print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0, 1]), all([]), str(True), chr(97), ord("a"), hex(255))
+473 59 print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)), bytes(PAIR))
+485 62 squares = [i * i for i in range(3)]
+493 63 halves = [i / 2 for i in range(3)]
+500 64 print(squares, halves, [i > 0 for i in range(2)])
+508 65 squares.append(1.5)
+510 66 halves.append(1)
+511 67 squares.append(True)
+514 68 print(squares, halves, sum(squares), max(squares))
+521 69 grid = [[x * y for x in range(3)] for y in range(2)]
+533 70 for row in grid:
+538 71 for i in range(3):
+542 72 row[i] += i
+554 73 print(grid)
+555 74 names = [n for n in ("a", "b")]
+563 75 also = names
+564 76 also.append("c")
+566 77 print(names, also is names)
+570 78 held = [names, 1]
+574 79 held[0].append("d")
+577 80 print(names, held)
+582 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
+601 84 for v in PAIR:
+609 85 print(v, end=" ")
+612 84 for v in PAIR:
+613 86 for v in (1, 2.5, True, None, "s"):
+624 87 print(v, end=" ")
+628 88 odd = (1, "one", 1.0)
+632 89 for v in odd:
+642 90 print(v, end=" ")
+645 91 print()
+647 92 print([*PAIR, 3])
+651 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
+676 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
+l 681 691
+l 692 698
+l 715 724
+l 725 731
+736 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
+746 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
+761 35 def grown(xs=SHARED):
+764 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+767 35 def grown(xs=SHARED):
+770 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+773 35 def grown(xs=SHARED):
+776 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+782 100 b = Box()
+789 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
+812 114 for one in in_turn((3, "b", 2.5)):
+822 115 print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in range(3))), len({one[i] for i in range(2)}))
+l 826 835
+l 836 842
+l 847 858
+l 859 865
+877 114 for one in in_turn((3, "b", 2.5)):
+f 284 878 1 <module>
+882 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+g 981
+982 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <variant>
 #endif
 
@@ -100,7 +101,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log_of(double x, double r)
 }
 
 // CPython's PyLong_FromDouble of a whole float: an infinity or a nan pending (the result 0); past
-// 64 bits a big int (with --no-bigint an int's overflow, a fault)
+// 64 bits a big int (with --int=native an int's overflow, a fault)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 {
     expect_clear();
@@ -234,7 +235,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double pow(double x, double y)
             return -y;   // +inf
         return 0.0;
     }
-    const double r = std::pow(x, y);
+    const double r = library_pow(x, y);
     if (!std::isfinite(r)) [[unlikely]] {
         // a nan: a negative number to a non-integer power; an infinity: zero to a negative power
         // (a domain error), or an overflow
@@ -383,8 +384,8 @@ Any blank(const Any& type);  // an object of the class with no field set, or Non
 Any facts(const Any& type);
 // dumps() of protocol 4 or 5 of a value of the plain built-in types alone, and [the value] of loads() of such a stream: at
 // once. None: another value, another stream or one with a fault, which stdlib/pickle.py does itself
-Any plain_dumps(const Any& v, const Int& protocol);
-Any plain_loads(const bytes& data);
+Any plain_dumps(const Any& v, const Int& protocol, const str& modules);
+Any plain_loads(const bytes& data, const str& modules);
 
 }  // namespace snakehead::pickle
 
@@ -392,11 +393,23 @@ Any plain_loads(const bytes& data);
 SNAKEHEAD_EXPORT namespace snakehead::loading {
 
 Any import_module(const str& name);
+// ... what the imports of a compiled module that is loaded are (stdlib/_snakehead_load.py; docs/design/loading.md, 4)
+Any import_first(const str& name);
+Any import_from(const str& module, const str& name);
+void star(const str& module, const str& taken);
+bool star_has(const str& module, const str& name);
 list<str> search_path();
-void provide(const str& name, const str& names, const Any& get);   // a module of the program's (stdlib/importlib.py)
+void provide(const str& name, const str& names, const Any& get, const Any& set);   // a module of the program's (stdlib/importlib.py)
+// ... and the classes that a loaded module may derive from (runtime/vm/derived.inc)
+void derivable(const str& module, const str& facts, const Any& get);
+Any over(const Any& self, const str& name);
+Any over_value(const Any& self, const str& name, const Any& value);
+str plain_repr(const Any& self);
+inline void keep(const Any&) {}
 void note_refused(std::string_view why);   // something that CPython does was refused, by the exception that is raised now
 void note_hint(std::string_view type, std::string_view got);   // ... a value of another type than a hint of the program's says
 str refused();                             // the first of them since the last call; "": none (`snakehead test`)
+void standard(const str& names, const str& refused);   // the standard modules that the program gives beside its own, and those that it refuses
 
 }  // namespace snakehead::loading
 
@@ -477,7 +490,7 @@ SNAKEHEAD_INLINE double read_float(ByteView b, At at, Int size, bool little)
     if (exponent == 0)
         x = std::ldexp(mantissa, -24);
     else if (exponent == 31)
-        x = mantissa == 0 ? HUGE_VAL : NAN;
+        x = mantissa == 0 ? HUGE_VAL : std::numeric_limits<double>::quiet_NaN();
     else
         x = std::ldexp(1024 + mantissa, exponent - 25);
     return (v & 0x8000) != 0 ? -x : x;
@@ -929,7 +942,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
 // CPython raises them (pending, the result 0); a value beyond 64 bits is a big int (with
-// --no-bigint an int's overflow, a fault).
+// --int=native an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 {
     expect_clear();
@@ -968,7 +981,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t round_bits(double x) { return det
 // abs(x) for a float
 inline double abs(double x) { return std::fabs(x); }
 
-// abs(x) for an int (with --no-bigint the most negative int, whose negation does not fit, wraps
+// abs(x) for an int (with --int=native the most negative int, whose negation does not fit, wraps
 // to itself)
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
 

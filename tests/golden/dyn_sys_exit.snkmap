@@ -11,5 +11,5 @@ f 23 41 6 leave
 44 13 for v in (0, 3, None, "text", True, 2.5, [1]):
 69 14 leave(v)
 74 15 sys.exit({"code": 4}["code"])
-f 45 77 1 <module>
-81 13 for v in (0, 3, None, "text", True, 2.5, [1]):
+f 45 76 1 <module>
+80 13 for v in (0, 3, None, "text", True, 2.5, [1]):

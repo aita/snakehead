@@ -1,5 +1,6 @@
 snakehead-interface 1
 module math (../../stdlib/math.py)
 imports 
+def prod[T](iterable: Iterator[T], start: T) -> T: may raise ValueError, BaseException, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes start
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 5a9d67b1db103f422a9383f573dedfb2
+cpp-interface e0ff6e04561b653bae9d9c473124c5be

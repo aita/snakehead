@@ -1,7 +1,8 @@
 snakehead-interface 1
 module dynamic_float_power_args (dynamic_float_power_args.py)
 imports _dyn_snakehead_complex errno_
-def power[T](x: float, y: T) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, OverflowError; may allocate; escapes x, y
+def $ov200_power(x: float, y: float) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, OverflowError; may allocate; escapes x, y
+def $ov250_power(x: float, y: int) -> None: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
-cpp-interface 4617191c0f62c790aa8370639df9b6d4
+cpp-interface a1eb47feb54d2571353f567ff819caed

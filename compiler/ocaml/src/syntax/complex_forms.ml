@@ -21,6 +21,13 @@ let maker = "_snk_make_complex"
    (Front.load_program). *)
 let real_powers : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
 let open_powers : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
+(* The other function's places ([both]): within Ast.constant_copies_apart, as either function may be written again for what its calls pass. [place]:
+   that of a power as the tables have it, in whichever of these copies it is read *)
+let copy = A.constant_copies_apart - 2
+let in_copy (l : A.loc) =
+  let k = l.col / A.copy_columns mod A.loop_copies in
+  (if k < A.first_constant_copy then k else (k - A.first_constant_copy) mod A.constant_copies_apart) = copy
+let place l = if in_copy l then A.copied copy (A.written l) else A.written l
 
 (* A float as a literal *)
 let text f = let s = Printf.sprintf "%.17g" f in if String.exists (fun c -> c = '.' || c = 'e' || c = 'n') s then s else s ^ ".0"
@@ -141,8 +148,6 @@ let note_powers ~dynamic (body : A.stmt list) =
 let real_prefix = "_snk_real_"
 let is_real = String.starts_with ~prefix:real_prefix
 let not_real = "_snk_not_real"
-let copy = 150   (* (Ast.copied: the other function's places) *)
-let in_copy (l : A.loc) = l.col / A.copy_columns = copy
 
 let computes = [ "abs"; "len"; "range"; "min"; "max"; "sum"; "float"; "int"; "enumerate"; "zip"; "reversed"; "round"; "divmod" ]
 

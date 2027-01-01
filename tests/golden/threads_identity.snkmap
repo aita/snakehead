@@ -96,10 +96,10 @@ f 37 44 15 make
 69 25 t.start()
 70 26 t.join()
 74 27 print([id(k) for k in KEYS] == IDS, len(set(IDS)))
-f 48 87 22 main
-90 1 """id(): the same before an object is shared, after, and once the thread that made it has ended; no two
-96 11 IDS: list[int] = []
-97 12 KEYS: list[Key] = []
+f 48 88 22 main
+91 1 """id(): the same before an object is shared, after, and once the thread that made it has ended; no two
+97 11 IDS: list[int] = []
+98 12 KEYS: list[Key] = []
 100 30 main()
-f 91 101 1 <module>
+f 92 101 1 <module>
 105 1 """id(): the same before an object is shared, after, and once the thread that made it has ended; no two

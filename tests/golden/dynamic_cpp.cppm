@@ -26,6 +26,12 @@ SNK_SMALL double area(Int w, double h);
 // L11: def describe(v):
 SNK_SMALL str describe(Any v);
 
+// L11: def describe(v):
+str snk_h_ov200_describe(str v);
+
+// L11: def describe(v):
+str snk_h_ov250_describe(Int v);
+
 // L19: def total(xs):
 Int total(list<Int> xs);
 

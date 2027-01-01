@@ -3,7 +3,7 @@
 // << past 64 bits, ** (both forms) and round(n, -k); and the range() helpers that must not wrap
 // (range_last across most of the 64-bit span, range_step near the limit). Built and run by
 // tests/runtime_test.py with SNAKEHEAD_BIGINT 0 (runtime_test: no-bigint), the build option
-// --no-bigint: with big integers every one of these is exact (int_word.cpp).
+// --int=native: with big integers every one of these is exact (int_word.cpp).
 #include "snakehead/snakehead.hpp"
 
 #include <cstdint>

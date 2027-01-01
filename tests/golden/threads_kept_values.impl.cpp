@@ -136,7 +136,7 @@ SNK_SMALL Int chain(Node* a)
 // L80: def branches(a: Node, k: int) -> int:
 Int branches(Node* a, Int k)
 {
-    SNK_DEF("branches", 80, Int);  SNK_ROOTS(a, k, (py::stack<Node>) node_obj, (Int) out_);
+    SNK_DEF("branches", 80, Int);  SNK_ROOTS(a, (py::stack<Node>) node_obj, (Int) out_);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::kept_t<decltype(a->n)> snk_kept_1 = k;
@@ -146,7 +146,6 @@ Int branches(Node* a, Int k)
     } else if (k == 1) {
         a = py::init(node_obj.make(), 50, 0.0);  SNK_KEEP(a); SNK_GC();
     }
-            SNK_DROP(k);
     Int out_ = py::load(a->n);  SNK_KEEP(out_);
     for (std::int64_t _ = 0; _ < 3; _++) {  SNK_GC();
         out_ = py::own::add<1>(out_ * 2, py::load(a->n));  SNK_KEEP(out_);
@@ -260,7 +259,7 @@ void add(Shared* s, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -337,9 +336,9 @@ void main()
     bool big_1 = threads_kept_values::big(a);
     Int chain_1 = threads_kept_values::chain(a);  SNK_KEEP(chain_1); SNK_DROP(a); SNK_CHECK(158);
     py::print(two_names_1, two_names_2, through_calls_1, big_1,
-            py::line_arg(chain_1));  SNK_CHECK_GC(158);
+            py::line_arg(chain_1));  SNK_CHECK_GC(157);
     // L160: print([branches(Node(0, 0.0), k) for k in range(5)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -383,7 +382,8 @@ void main()
     py::print(published_1);  SNK_GC();
     t->join(Optional<double>{py::nothing});  SNK_CHECK(174);
     py::store(s, s->count, 0);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu176_9 = 0; ZuZu176_9 < 3; ) {  SNK_GC_POLL(176);
         const std::int64_t ZuZu176_9_end_1 = py::range_block_end(ZuZu176_9, 3, 1);
         for (; ZuZu176_9 < ZuZu176_9_end_1; ZuZu176_9++) {  SNK_GC();
@@ -465,7 +465,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->on);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Shared::trace_fields(py::Tracer& t) const
 {
@@ -479,6 +479,6 @@ void Shared::trace_fields(py::Tracer& t) const
     py::trace(t, this->seen);
 }
 
-SNK_CLASS_TABLES(Shared, "Shared", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shared, "Shared", "__main__");
 
 }  // namespace snk::threads_kept_values

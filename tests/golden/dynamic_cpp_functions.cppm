@@ -7,7 +7,6 @@
 module;
 
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -20,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_cpp_functions {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::list;
+using py::Any, py::Generator, py::Int, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -184,21 +183,21 @@ void values();
 
 // L61: lambda w:
 struct lambda_closure_9 {
-    Any operator()(Any w);
+    str operator()(str w);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L62: lambda w:
 struct lambda_closure_10 {
-    Any operator()(Any w);
+    std::pair<Int, str> operator()(str w);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L66: lambda v:
 struct lambda_closure_11 {
-    Any operator()(Any v);
+    Int operator()(Int v);
 
     void trace_fields(py::Tracer&) const;
 };

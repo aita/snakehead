@@ -6,4 +6,4 @@
 (library
  (name formal)
  (optional)
- (libraries syntax hir semantic lowering formal_hir zarith))
+ (libraries syntax h1 hir semantic lowering formal_hir zarith))

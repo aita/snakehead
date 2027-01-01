@@ -47,7 +47,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: import heapq def attempt(f, *args):
+// L0: """heapq's functions given what is no list: CPython's TypeError, before anything is
+//         changed.""" import heapq def attempt(f, *args):
 void snk_h_start();
 
 }  // namespace snk::dynamic_heapq_no_list

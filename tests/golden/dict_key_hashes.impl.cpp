@@ -46,7 +46,7 @@ bool Key::eq_(Key* other)
 // L23: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 23, Int);
+    SNK_DEF_LEAF("__hash__", 23, Int);
 
     dict_key_hashes::LOG->hashes = py::counted(dict_key_hashes::LOG->hashes, 1, "Log.hashes");
     if (dict_key_hashes::LOG->hashes == dict_key_hashes::LOG->fail_at) {
@@ -72,7 +72,7 @@ void main()
     SNK_DEF("main", 36, void);
 
     dict<Key*, Int> d;
-    list<Key*> comp;
+    list<Key*> comp = list<Key*>::to_fill();
             SNK_ROOTS(d, comp, (list<Key*>) keys, (Int) item_3, (Optional<Int>) tmp_2,
                     (Key*) target_1, (Int) item_6, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
                     (dict<Key*, Int>) c, (set<Key*>) s, (set<Key*>) tmp_7, (set<Key*>) value_1,
@@ -168,7 +168,7 @@ void main()
     dict_key_hashes::LOG->fail_at = -1;
     // L69: print(len(f), [q.n for q in f])
     Int tmp_11 = py::len(f);  SNK_KEEP(tmp_11); SNK_CHECK(69);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (Key* q : f) {  SNK_KEEP(q); SNK_GC_POLL(69);
         comp_2.append(q->n);
     }

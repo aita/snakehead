@@ -47,7 +47,7 @@ let function_rows ~default_of i (f : func) =
   let refused =
     if f.mono <> [] || f.fast.type_params <> [] then Some "it is generic"
     else if f.fast.is_async then Some "it is a coroutine function"
-    else match Dyn_tables.why_not ps f.fsig.ret with
+    else match Dyn_tables.why_not_by_name ps f.fsig.ret with
       | Some w -> Some w
       | None -> if List.mem None args then Some "a default of its parameters is not a value that can be written there" else None in
   let call =

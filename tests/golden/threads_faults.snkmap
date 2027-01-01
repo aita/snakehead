@@ -132,20 +132,26 @@ f 80 107 43 work
 110 57 def main() -> None:
 114 58 outs: list[list[str]] = [[] for _ in range(3)]
 126 59 ts = [Thread(target=work, args=(out,)) for out in outs]
-138 60 for t in ts:
-140 61 t.start()
-142 62 for t in ts:
-144 63 t.join()
-148 64 print(outs[0])
-156 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-158 65 print(
-159 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-160 65 print(
-f 111 173 57 main
-176 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-182 5 LIST: list[int] = [1, 2, 3]
-183 6 BYTES = bytearray(b"abc")
-f 177 186 1 <module>
-190 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-206 57 def main() -> None:
-211 73 main()
+139 60 for t in ts:
+141 61 t.start()
+143 62 for t in ts:
+145 63 t.join()
+149 64 print(outs[0])
+157 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+159 65 print(
+160 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+161 65 print(
+162 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+164 65 print(
+165 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+166 65 print(
+168 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+174 65 print(
+f 111 176 57 main
+179 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+185 5 LIST: list[int] = [1, 2, 3]
+186 6 BYTES = bytearray(b"abc")
+f 180 189 1 <module>
+193 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+209 57 def main() -> None:
+214 73 main()

@@ -27,6 +27,42 @@ let value n = "$value_" ^ n
 let info n = "$info_" ^ n
 let clear n = "$clear_" ^ n
 
+(* A cached function without all its hints: the wrappers written here name its types, which are found only when its calls are checked.
+   So the program is loaded without the decorator first ([ask]), the types that its def is given there are kept ([keep], which the
+   inference calls), and the next load has them as its hints. By the file and the def's place; [refused]: no one type was found, or
+   that load had an error, and the def is asked for its hints as before. Lifetime: one program *)
+type types = { params : (string * string) list; ret : string; line : string  (** as --report=types has it *) }
+let asked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
+let found : (string * Ast.loc, types) Hashtbl.t = Hashtbl.create 4
+let refused : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
+let reset () = Hashtbl.reset asked; Hashtbl.reset found; Hashtbl.reset refused
+let refuse_asked () =
+  let any = Hashtbl.length asked > 0 in
+  Hashtbl.iter (fun k () -> Hashtbl.replace refused k ()) asked; Hashtbl.reset asked; any
+
+let all_params (f : A.funcdef) = f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs
+let hinted ~self (f : A.funcdef) =
+  f.returns <> None && List.for_all (fun (x : A.arg) -> x.annotation <> None) (match all_params f with _ :: r when self -> r | r -> r)
+
+(* The def with the types found for it *)
+let with_found file (at : A.loc) (f : A.funcdef) =
+  match Hashtbl.find_opt found (file, at) with
+  | None -> f
+  | Some t ->
+    let hint text = Parse.expr_of_string text 0 (String.length text) at.line at.col in
+    let arg (x : A.arg) = match x.annotation, List.assoc_opt x.name t.params with
+      | None, Some h -> { x with annotation = Some (hint h) }
+      | _ -> x in
+    let a = f.fargs in
+    { f with fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; kwonlyargs = List.map arg a.kwonlyargs };
+             returns = (match f.returns with None -> Some (hint t.ret) | r -> r) }
+
+(* Whether the load is to go without the decorator *)
+let ask ~self file (at : A.loc) (f : A.funcdef) =
+  if hinted ~self f || Hashtbl.mem refused (file, at) || f.is_async || Ast_walk.contains_yield f.body || f.type_params <> []
+     || f.fargs.vararg <> None || f.fargs.kwarg <> None then false
+  else (Hashtbl.replace asked (file, at) (); true)
+
 (* The function a name above stands for, as the program names it *)
 let shown n =
   let rec strip = function

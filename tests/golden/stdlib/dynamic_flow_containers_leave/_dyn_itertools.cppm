@@ -6,9 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
-//         groupby, starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
@@ -37,7 +37,7 @@ using py::Any, py::Object;
 
 export namespace snk::_dyn_itertools {
 
-// L18: class accumulate:
+// L49: class accumulate:
 // Return series of accumulated sums (or other binary function results).
 struct accumulate : Object {
     static const py::GcType gc_type;
@@ -57,30 +57,42 @@ struct accumulate : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L273: class starmap:
+// L357: class starmap:
 // Return an iterator whose values are returned from the function evaluated with an argument tuple
 //         taken from the given sequence.
 struct starmap : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any _snk_items{};
     Any _snk_function{};
     Any _snk_it{};
     Any dyn_attrs_{};
 
-    // L276: def __init__(self, function, iterable, /):
+    // L360: def __init__(self, function, iterable, /):
     SNK_SMALL void init_(Any function, Any iterable);
 
-    // L280: def __iter__(self):
+    // L365: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L283: def __next__(self):
-    SNK_SMALL Any snk_u_ZuZunext_Zu();
+    // L368: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any _missing{};
 inline Any _nothing{};
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L25: def _starmap(function: Any, iterable: Any, /) -> Any:
+SNK_SMALL Any _starmap(Any function, Any iterable);
+
+}  // namespace snk::_dyn_itertools
+
+export namespace snk::_dyn_itertools {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

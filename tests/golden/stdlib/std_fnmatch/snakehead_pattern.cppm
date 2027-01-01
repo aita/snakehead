@@ -40,7 +40,7 @@ struct Piece : Object {
     static const py::Descriptor descriptor;
     Int kind{};
     str chars{};
-    list<std::pair<str, str>> ranges{};
+    list<std::pair<str, str>> ranges = py::unfilled<list<std::pair<str, str>>>();
 
     SNK_SMALL void init_(Int kind, str chars, list<std::pair<str, str>> ranges);
 
@@ -60,10 +60,11 @@ struct Pattern : Object {
     static const py::Descriptor descriptor;
     str _sep{};
     bool _fold{};
-    list<Piece*> _pieces{};
+    list<Piece*> _pieces = py::unfilled<list<Piece*>>();
     bool _ends{};
     str _before{};
     str _after{};
+    Int _star{};
 
     void init_(str pattern, bool fold, str sep = "");
 
@@ -88,11 +89,11 @@ namespace snk::snakehead_pattern {
 // The piece of [stuff].
 Piece* _set(str stuff);
 
-// L203: def _set_end(pat: str, i: int) -> int:
+// L223: def _set_end(pat: str, i: int) -> int:
 // The place of the ] that ends the set whose text starts at i, or pat's length.
 Int _set_end(str pat, Int i);
 
-// L216: def _chunks(pat: str, i: int, j: int) -> list[str]:
+// L236: def _chunks(pat: str, i: int, j: int) -> list[str]:
 // The text of a set, pat[i:j], cut at the hyphens that make ranges: each range is from the
 // last character of a chunk to the first of the next.
 list<str> _chunks(str pat, Int i, Int j);
@@ -101,10 +102,10 @@ list<str> _chunks(str pat, Int i, Int j);
 
 export namespace snk::snakehead_pattern {
 
-// L243: def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+// L263: def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
 std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_mark);
 
-// L293: def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+// L313: def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
 str join_translated_parts(list<str> parts, list<Int> star_indices);
 
 // The module variables that hold references: roots of the collector.

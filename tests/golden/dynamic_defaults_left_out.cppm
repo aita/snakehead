@@ -36,7 +36,9 @@ struct Vec : Object {
     Any dyn_attrs_{};
 
     // L6: def __init__(self, size=0, fill=None):
-    SNK_SMALL void init_(Int size = 0, Any fill = Any());
+    SNK_SMALL void init_(Int size = 0,
+            std::variant<Int, str, std::monostate> fill =
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>});
 
     // L9: def grow(self, by=2, fill=None):
     SNK_SMALL Int grow(Int by = 2, Optional<str> fill = Optional<str>{py::nothing});
@@ -47,7 +49,8 @@ struct Vec : Object {
 inline Any snk_u_Zudyndef_makeZd_other{};
 
 // L14: def make(n=3, label="v", flag=None, other=()):
-SNK_SMALL Any make(Any n = py::box(Int(3)), Any label = py::box(str("v")), Any flag = Any(),
+SNK_SMALL Any make(Optional<Int> n = Optional<Int>{py::some, 3},
+        Optional<str> label = Optional<str>{py::some, "v"}, Any flag = Any(),
         Any other = Any::of_type(&py::dyn::omitted));
 
 // L18: def main():

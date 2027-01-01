@@ -1,191 +1,228 @@
 snakehead-sourcemap 1
-file copy.cppm ../../stdlib/copy.py
-95 66 class Error(Exception):
-108 130 class _Nothing:
-file copy.impl.cpp ../../stdlib/copy.py
-82 73 def copy(x: Any) -> Any:
-92 74 """Shallow copy operation on arbitrary Python objects.
-98 78 cls = type(x)
-102 80 if cls is list or cls is dict or cls is set:
-117 81 return x.copy()
-120 82 if isinstance(x, BaseException):
-123 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-129 84 module = cls.__module__
-132 85 if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
-135 86 return __clone__(x)
-140 87 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
-143 88 return x.copy()
-147 90 copier = getattr(x, "__copy__", None)
-148 91 if copier is not None:
-150 92 return copier()
-154 94 rv = _reduced(x, "shallow")
-155 95 if rv is None:
-157 96 return __clone__(x)
-160 97 if isinstance(rv, str):
-161 98 return x
-164 99 return _reconstruct(x, None, *rv)
-g 174
-175 99 return _reconstruct(x, None, *rv)
-192 102 def _reduced(x, how):
-210 103 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-216 104 reductor = getattr(x, "__reduce_ex__", None)
-217 105 if reductor is not None:
-219 106 return reductor(4)
-222 107 reductor = getattr(x, "__reduce__", None)
-223 108 if reductor is not None:
-225 109 return reductor()
-235 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
-240 112 else "__setstate__" if getattr(x, "__setstate__", None) is not None
-247 113 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
-254 114 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
-261 115 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None
-268 116 else "__new__" if getattr(x, "_snk_new", None) is not None else None)   # (which CPython's copy calls: Syntax.New_method)
-287 111 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
-288 117 if name is not None:
-291 118 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
-300 119 return None
-311 122 def deepcopy(x: Any, memo: Any = None) -> Any:
-316 127 return _deepcopy(x, {} if memo is None else memo)
-333 137 def _deepcopy(x, memo):
-338 138 cls = type(x)
-348 140 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-371 141 return x
-374 143 d = id(x)
-375 144 y = memo.get(d, _nil)
-378 145 if y is not _nil:
-380 146 return y
-395 148 if cls is list:
-398 149 y = _deepcopy_list(x, memo)
-410 150 elif cls is dict:
-413 151 y = _deepcopy_dict(x, memo)
-423 152 elif cls is tuple:
-426 153 y = _deepcopy_tuple(x, memo)
-434 154 elif cls is set:
-438 155 y = set([_deepcopy(a, memo) for a in x])
-453 156 elif cls is frozenset:
-458 157 y = frozenset([_deepcopy(a, memo) for a in x])
-470 159 y = _deepcopy_other(x, cls, memo)
-485 162 if y is not x:
-487 163 memo[d] = y
-488 164 _keep_alive(x, memo) # Make sure x lives at least as long as d
-490 165 return y
-494 168 def _deepcopy_other(x, cls, memo):
-502 169 if isinstance(x, BaseException):
-510 170 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-517 171 module = cls.__module__
-520 172 if module == "builtins":   # a range, a function ...: itself
-523 173 return __clone__(x)
-529 174 if module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
-532 175 return _deepcopy_dict(x, memo)
-535 176 copier = getattr(x, "__deepcopy__", None)
-536 177 if copier is not None:
-538 178 return copier(memo)
-542 179 rv = _reduced(x, "deep")
-543 180 if rv is None:
-545 181 return _deepcopy_object(x, memo)
-549 182 if isinstance(rv, str):
-550 183 return x
-554 184 return _reconstruct(x, memo, *rv)
-g 564
-565 184 return _reconstruct(x, memo, *rv)
-580 187 def _deepcopy_list(x, memo):
-584 188 y: list = []
-590 189 memo[id(x)] = y
-599 190 for a in x:
-602 191 cls = type(a)
-605 193 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
-633 194 return y
-637 197 def _deepcopy_tuple(x, memo):
-641 198 for a in x:
-661 199 cls = type(a)
-664 200 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
-683 201 break
-688 198 for a in x:
-689 203 return x
-691 204 y = [_deepcopy(a, memo) for a in x]
-704 207 if id(x) in memo:
-708 208 return memo[id(x)]
-716 209 for k, j in zip(x, y):
-725 210 if k is not j:
-728 211 return tuple(y)
-734 212 return x
-738 215 def _deepcopy_dict(x, memo):
-743 216 y = {}
-750 217 memo[id(x)] = y
-755 218 for key, value in x.items():
-763 219 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-768 220 return y
-772 223 def _deepcopy_object(x, memo):
-777 224 y = __clone__(x)
-788 225 memo[id(x)] = y
-809 226 for name in __fields__(y):
-831 227 if hasattr(y, name):
-835 228 held = getattr(y, name)
-852 229 if type(held) is list and __alias__(y, name, y, name):
-864 232 key = ("field", id(held))
-867 233 first = memo.get(key)
-869 234 if first is None:
-870 235 __put__(y, name, [])
-872 236 memo[key] = (y, name)
-875 237 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-887 239 __alias__(y, name, first[0], first[1])
-897 241 __put__(y, name, _deepcopy(held, memo))
-907 242 return y
-911 245 def _keep_alive(x, memo):
-918 246 """Keeps a reference to the object x in the memo.
-921 255 kept = memo.get(id(memo), _nil)
-930 256 if kept is not _nil:
-932 257 kept.append(x)
-935 260 memo[id(memo)]=[x]
-942 263 def _reconstruct(x, memo, func, args,
-953 265 deep = memo is not None
-971 266 if deep and args:
-975 267 args = [_deepcopy(arg, memo) for arg in args]
-987 268 y = func(*args)
-993 269 if deep:
-996 270 memo[id(x)] = y
-1000 272 if state is not None:
-1003 273 if deep:
-1005 274 state = _deepcopy(state, memo)
-1020 275 if hasattr(y, '__setstate__'):
-1024 276 y.__setstate__(state)
-1030 278 if isinstance(state, tuple) and len(state) == 2:
-1038 279 state, slotstate = state
-1043 281 slotstate = None
-1045 282 if state is not None:
-1049 283 for key, value in state.items():
-1057 284 __put__(y, key, value)
-1062 285 if slotstate is not None:
-1066 286 for key, value in slotstate.items():
-1075 287 __put__(y, key, value)
-1085 289 if listiter is not None:
-1093 290 if deep:
-1099 291 for item in listiter:
-1102 292 item = _deepcopy(item, memo)
-1103 293 y.append(item)
-1110 295 for item in listiter:
-1113 296 y.append(item)
-1119 297 if dictiter is not None:
-1128 298 if deep:
-1135 299 for key, value in dictiter:
-1141 300 key = _deepcopy(key, memo)
-1142 301 value = _deepcopy(value, memo)
-1143 302 y[key] = value
-1150 304 for key, value in dictiter:
-1156 305 y[key] = value
-1162 306 return y
-1170 309 def replace(obj: Any, /, **changes: Any) -> Any:
-1174 310 """Return a new object replacing specified fields with new values.
-1176 315 func = getattr(obj, '__replace__', None)
-1178 316 if func is None:
-1180 317 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1186 318 return func(**changes)
-1194 0 
-1200 68 error = Error   # backward compatibility
-1202 134 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1207 0 
 file functools.cppm ../../stdlib/functools.py
+53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+59 47 if len(args) > 1:
+61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+65 49 it = iter(iterable)
+67 50 if len(args) == 1:
+68 51 value = args[0]
+70 53 first = _take(it)
+71 54 if len(first) == 0:
+73 55 raise TypeError("reduce() of empty iterable with no initial value")
+76 56 value = first[0]
+82 57 for element in it:
+85 58 value = function(value, element)
+89 59 return value
+97 62 def _take[T](it: Iterable[T]) -> list[T]:
+104 63 for x in it:
+106 64 return [x]
+109 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
+file operator_.cppm ../../stdlib/operator.py
+41 56 def add[T: (int, float, str)](a: T, b: T, /) -> T:
+45 58 return a + b
+file operator_.impl.cpp ../../stdlib/operator.py
+file copy.cppm ../../stdlib/copy.py
+95 72 class Error(Exception):
+108 136 class _Nothing:
+file copy.impl.cpp ../../stdlib/copy.py
+82 69 def _module_is(cls: Any, name: str, /) -> bool: ...
+92 79 def copy(x: Any) -> Any:
+101 80 """Shallow copy operation on arbitrary Python objects.
+107 84 cls = type(x)
+111 86 if cls is list or cls is dict or cls is set:
+126 87 return x.copy()
+129 88 if isinstance(x, BaseException):
+132 89 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+138 90 module = cls.__module__
+141 91 if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+144 92 return __clone__(x)
+149 93 if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+152 94 return x.copy()
+156 96 copier = getattr(x, "__copy__", None)
+157 97 if copier is not None:
+159 98 return copier()
+163 100 rv = _reduced(x, "shallow")
+164 101 if rv is None:
+166 102 return __clone__(x)
+169 103 if isinstance(rv, str):
+170 104 return x
+173 105 return _reconstruct(x, None, *rv)
+g 183
+184 105 return _reconstruct(x, None, *rv)
+202 108 def _reduced(x, how):
+214 109 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+219 110 reductor = getattr(x, "__reduce_ex__", None)
+220 111 if reductor is not None:
+222 112 return reductor(4)
+225 113 reductor = getattr(x, "__reduce__", None)
+226 114 if reductor is not None:
+228 115 return reductor()
+238 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+243 118 else "__setstate__" if getattr(x, "__setstate__", None) is not None
+250 119 else "__getnewargs__" if getattr(x, "__getnewargs__", None) is not None
+257 120 else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
+264 121 else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None
+271 122 else "__new__" if getattr(x, "_snk_new", None) is not None else None)   # (which CPython's copy calls: Syntax.New_method)
+288 117 name = ("__getstate__" if getattr(x, "__getstate__", None) is not None
+289 123 if name is not None:
+292 124 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+301 125 return None
+312 128 def deepcopy(x: Any, memo: Any = None) -> Any:
+317 133 return _deepcopy(x, {} if memo is None else memo)
+334 143 def _deepcopy(x, memo):
+339 144 cls = type(x)
+349 146 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+372 147 return x
+375 149 d = id(x)
+376 150 y = memo.get(d, _nil)
+379 151 if y is not _nil:
+381 152 return y
+396 154 if cls is list:
+399 155 y = _deepcopy_list(x, memo)
+411 156 elif cls is dict:
+414 157 y = _deepcopy_dict(x, memo)
+424 158 elif cls is tuple:
+427 159 y = _deepcopy_tuple(x, memo)
+435 160 elif cls is set:
+439 161 y = set([_deepcopy(a, memo) for a in x])
+454 162 elif cls is frozenset:
+459 163 y = frozenset([_deepcopy(a, memo) for a in x])
+471 165 y = _deepcopy_other(x, cls, memo)
+486 168 if y is not x:
+488 169 memo[d] = y
+489 170 _keep_alive(x, memo) # Make sure x lives at least as long as d
+491 171 return y
+495 174 def _deepcopy_other(x, cls, memo):
+501 175 if isinstance(x, BaseException):
+508 176 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+515 177 if _module_is(cls, "builtins"):   # a range, a function ...: itself
+517 178 return __clone__(x)
+522 179 if _module_is(cls, "_dyn_vars"):   # z.__dict__: a dict of its own, no longer z's attributes
+524 180 return _deepcopy_dict(x, memo)
+528 181 copier = getattr(x, "__deepcopy__", None)
+529 182 if copier is not None:
+531 183 return copier(memo)
+535 184 rv = _reduced(x, "deep")
+536 185 if rv is None:
+538 186 return _deepcopy_object(x, memo)
+542 187 if isinstance(rv, str):
+543 188 return x
+548 189 if type(rv) is tuple and len(rv) == 3:   # (a call that takes no tuple apart)
+555 190 return _reconstruct(x, memo, rv[0], rv[1], rv[2])
+564 191 return _reconstruct(x, memo, *rv)
+g 574
+575 191 return _reconstruct(x, memo, *rv)
+589 194 def _deepcopy_list(x, memo):
+593 195 y: list = []
+598 196 memo[id(x)] = y
+607 197 for a in x:
+610 198 cls = type(a)
+613 200 y.append(a if cls is int or cls is str or cls is float or cls is bool or a is None else _deepcopy(a, memo))
+641 201 return y
+645 204 def _deepcopy_tuple(x, memo):
+649 205 for a in x:
+669 206 cls = type(a)
+672 207 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+691 208 break
+696 205 for a in x:
+697 210 return x
+699 211 y = [_deepcopy(a, memo) for a in x]
+712 214 if id(x) in memo:
+716 215 return memo[id(x)]
+724 216 for k, j in zip(x, y):
+733 217 if k is not j:
+736 218 return tuple(y)
+742 219 return x
+746 222 def _deepcopy_dict(x, memo):
+751 223 y = {}
+758 224 memo[id(x)] = y
+763 225 for key, value in x.items():
+771 226 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+776 227 return y
+780 230 def _deepcopy_object(x, memo):
+785 231 y = __clone__(x)
+796 232 memo[id(x)] = y
+817 233 for name in __fields__(y):
+839 234 if hasattr(y, name):
+843 235 held = getattr(y, name)
+860 236 if type(held) is list and __alias__(y, name, y, name):
+872 239 key = ("field", id(held))
+875 240 first = memo.get(key)
+877 241 if first is None:
+878 242 __put__(y, name, [])
+880 243 memo[key] = (y, name)
+883 244 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+895 246 __alias__(y, name, first[0], first[1])
+905 248 __put__(y, name, _deepcopy(held, memo))
+915 249 return y
+919 252 def _flat_attributes(x):
+925 253 """The dict of an x.__dict__ whose values are all their own copies; else None. (Such a dict is made for each read of
+933 255 if getattr(x, "_snk_of", None) is None:
+935 256 return None
+938 257 held = x._snk_held()
+946 258 for key in held:
+949 259 a = held[key]
+950 260 cls = type(a)
+953 261 if not (cls is int or cls is str or cls is float or cls is bool or a is None):
+972 262 return None
+976 263 return held
+980 266 def _keep_alive(x, memo):
+987 267 """Keeps a reference to the object x in the memo.
+990 276 kept = memo.get(id(memo), _nil)
+999 277 if kept is not _nil:
+1001 278 kept.append(x)
+1004 281 memo[id(memo)]=[x]
+1012 284 def _reconstruct(x, memo, func, args,
+1022 286 deep = memo is not None
+1046 287 if type(args) is tuple and len(args) == 0:
+1055 288 y = func()
+1059 290 if deep and args:
+1063 291 args = [_deepcopy(arg, memo) for arg in args]
+1075 292 y = func(*args)
+1083 293 if deep:
+1086 294 memo[id(x)] = y
+1090 296 if state is not None:
+1094 297 if deep:
+1096 298 flat = _flat_attributes(state)
+1098 299 state = flat if flat is not None else _deepcopy(state, memo)
+1121 300 if hasattr(y, '__setstate__'):
+1125 301 y.__setstate__(state)
+1131 303 if isinstance(state, tuple) and len(state) == 2:
+1139 304 state, slotstate = state
+1144 306 slotstate = None
+1146 307 if state is not None:
+1150 308 for key, value in state.items():
+1159 309 __put__(y, key, value)
+1164 310 if slotstate is not None:
+1168 311 for key, value in slotstate.items():
+1178 312 __put__(y, key, value)
+1188 314 if listiter is not None:
+1196 315 if deep:
+1202 316 for item in listiter:
+1205 317 item = _deepcopy(item, memo)
+1206 318 y.append(item)
+1213 320 for item in listiter:
+1216 321 y.append(item)
+1222 322 if dictiter is not None:
+1231 323 if deep:
+1238 324 for key, value in dictiter:
+1245 325 key = _deepcopy(key, memo)
+1246 326 value = _deepcopy(value, memo)
+1247 327 y[key] = value
+1254 329 for key, value in dictiter:
+1261 330 y[key] = value
+1267 331 return y
+1275 334 def replace(obj: Any, /, **changes: Any) -> Any:
+1279 335 """Return a new object replacing specified fields with new values.
+1281 340 func = getattr(obj, '__replace__', None)
+1283 341 if func is None:
+1285 342 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1292 343 return func(**changes)
+1299 0 
+1305 74 error = Error   # backward compatibility
+1307 140 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1312 0 
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
@@ -218,10 +255,8 @@ l 59 63
 110 18 _missing = object()
 113 21 def reduce(function, iterable, initial=_missing, /):
 117 38 _kwd_mark = (object(),)
-122 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+122 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
 129 15 from _dyn_class_parts import attributes as _attributes
-file operator_.cppm ../../stdlib/operator.py
-file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
@@ -232,39 +267,39 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 68 188 given = yield value
 91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
 101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 167 for value in it:
-122 171 return None
-126 172 given = None
-127 173 thrown = None
-128 174 while True:
-129 175 try:
-130 176 if thrown is not None:
-131 177 if not hasattr(it, "throw"):
-143 178 raise thrown
-153 179 value = it.throw(thrown)
-160 180 elif given is None:
-161 181 value = next(it)
-169 183 value = it.send(given)
-l 130 177
-179 185 return stop.value
-l 178 181
-182 175 try:
-186 186 thrown = None
-189 187 try:
-198 190 if hasattr(it, "close"):
-202 191 it.close()
-205 192 raise
-209 187 try:
-213 194 thrown = e
+112 167 for value in it:
+121 171 return None
+125 172 given = None
+126 173 thrown = None
+127 174 while True:
+128 175 try:
+129 176 if thrown is not None:
+130 177 if not hasattr(it, "throw"):
+142 178 raise thrown
+152 179 value = it.throw(thrown)
+159 180 elif given is None:
+160 181 value = next(it)
+168 183 value = it.send(given)
+l 129 176
+178 185 return stop.value
+l 177 180
+181 175 try:
+185 186 thrown = None
+188 187 try:
+197 190 if hasattr(it, "close"):
+200 191 it.close()
+203 192 raise
+207 187 try:
+211 194 thrown = e
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 54 def add(a, b, /):
-35 56 return a + b
+31 54 def add(a, b, /):
+50 56 return a + b
 file dynamic_flow_wider.cppm dynamic_flow_wider.py
-34 10 class Num:
-67 43 class Told(Num):
-78 105 class Bag:
-92 114 class Turns:
+35 10 class Num:
+68 43 class Told(Num):
+79 105 class Bag:
+93 114 class Turns:
 111 156 class Known(Exception):
 124 161 class Below(Known):
 132 165 class Low(ValueError):
@@ -274,259 +309,260 @@ file dynamic_flow_wider.cppm dynamic_flow_wider.py
 208 100 def lists():
 235 173 def throwing():
 269 109 def __iter__(self):
+305 121 def __next__(self):
+336 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
 file dynamic_flow_wider.impl.cpp dynamic_flow_wider.py
 36 11 def __init__(self, n):
 40 12 self.n = n
 41 13 self.met = None
 f 37 42 11 __init__
 45 15 def __add__(self, o):
-50 16 self.met = o
-51 17 if isinstance(o, Num):
-53 18 return Num(self.n)
-59 19 return NotImplemented
-f 46 62 15 __add__
-65 21 def __radd__(self, o):
-69 22 self.met = o
-71 23 return Num(self.n)
-f 66 73 21 __radd__
-76 25 def __eq__(self, o):
-82 27 self.met = o
-84 28 return isinstance(o, Num) and self.n == o.n
-f 77 93 25 __eq__
-96 30 def __hash__(self):
-98 31 return 5
-102 33 def __lt__(self, o):
-108 34 return other_way(o, self)
-f 103 110 33 __lt__
-113 44 def __iadd__(self, o):
-117 45 self.met = o
-119 46 return 1.5 if o == 2 else self
-f 114 128 44 __iadd__
-131 115 def __init__(self):
-133 116 self.k = 0
-137 118 def __iter__(self):
-141 119 return self
-f 138 142 118 __iter__
-145 121 def __next__(self):
-149 122 self.k += 1
-150 123 if self.k > 3:
-152 124 raise StopIteration("done")
-154 125 return self.k if self.k < 3 else "three"
-f 146 155 121 __next__
-158 157 def __init__(self, what):
-160 158 self.what = what
-164 217 def __init__(self, xs):
-166 218 self.xs = xs
-167 219 self.own = None
-183 86 k = 0
-185 87 while k < n:
-187 88 got = yield k
-192 89 if got is not None:
-194 90 yield got
-200 91 k += 1
-203 92 return "end"
-c 174 209 85 numbers
-249 96 end = yield from numbers(n)
-265 97 yield end
-c 239 278 95 around
-317 101 for q in ([1], [2]):
-326 102 yield q
-c 308 336 100 lists
-372 175 yield 1
-c 366 384 173 throwing
-399 174 try:
-408 177 kept = e
-410 178 yield kept.what
-c 388 425 173 throwing
-469 110 for q in self.xs:
-474 111 yield q
-c 463 493 109 Bag___iter__
-507 110 for q in self.xs:
-c 497 528 109 Bag___iter__
-562 106 def __init__(self, xs):
-564 107 self.xs = xs
-568 109 def __iter__(self):
-f 569 573 109 __iter__
-576 37 def other_way(a, b):
-585 38 a.met = b.n
-591 39 made = type(a)(str(b.n))   # (an object of a class that is known here only by its object)
-597 40 return made.n > str(a.n)
-f 577 605 37 other_way
-608 49 def show(*xs):
-615 50 print(" ".join([type(x).__name__ for x in xs]))
-f 609 624 49 show
-627 53 def operators():
-647 54 a, b = Num(1), Num(2)
-671 55 c = a + b
-674 56 show(a.met, c, c.met)
-679 57 c = 3 + a
-682 58 show(a.met, c)
-687 59 c = b.__radd__("s")
-691 60 show(b.met, c)
-695 61 r = a.__add__(4)
-697 62 show(a.met, r)
-701 63 show(sum([a, b], a), a.met, b.met)
-709 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
-g 715
-716 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
-723 65 print(b in [a, Num(2)], {a: 1}.get(b), [a, b].index(Num(2)))
-736 66 show(a.met, b.met)
-742 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-767 68 t = Told(7)
-769 69 t += 1
-771 70 show(t, t.met)
-774 71 t += 2
-775 72 show(t)
-776 73 xs = [1]
-777 74 try:
-779 75 xs += Num(4)
-l 778 783
-785 77 print(e)
-l 784 787
-788 78 show(xs)
-793 79 for q in (Told(1), 2, "x"):
-799 80 w = q
-801 81 w += "y" if q == "x" else 1
-804 82 show(w)
-f 628 807 53 operators
-810 128 def generators():
-817 129 g = numbers(3)
-835 130 first = next(g)
-836 131 sent = g.send("sent")
-839 132 show(first, sent, next(g))
-842 133 print(list(around(2)))
-847 134 for q in lists():
-850 135 held = q
-851 136 held.append("s")
-853 137 show(held[0], held[-1])
-863 138 for q in list(Bag([[1], [2]])):
-871 139 q.append(None)
-873 140 show(q[-1])
-880 141 for q in Turns():
-884 142 last = q
-888 143 show(last, next(iter(Turns())), next(iter([]), None))
-898 144 print(",".join(Bag(["a", "b"])), any(Bag([0, 1])), sorted(Bag([2, 1])), dict(enumerate(Bag("xy"))))
-936 145 any_of = [Bag([2.5]), [1], "s"]
-939 146 for b in any_of:
-945 147 for q in b:
-948 148 x = q
-949 149 show(x)
-954 150 a, b = Bag([1, "two"])
-961 151 show(a, b)
-962 152 star, *rest = Bag([1.5, 2, "three"])
-990 153 show(star, rest[0], rest[1])
-f 811 995 128 generators
-998 169 def fail(e):
-1003 170 raise e
-f 999 1008 169 fail
-1011 181 def text(e):
-1016 182 return str(e) + "!"
-f 1012 1019 181 text
-1022 185 def exceptions():
-1033 186 for e in (Known("s"), Below(2), Low("low"), KeyError("k"), FileNotFoundError(2, "none")):
-1071 187 try:
-1072 188 fail(e)
-l 1072 1073
-1074 190 caught = k
-1076 191 show(caught, caught.what)
-l 1074 1080
-1081 193 caught = v
-1082 194 show(caught)
-1084 195 print(text(caught), isinstance(caught, Low))
-l 1081 1087
-1088 197 show(o)
-1090 198 print(o.errno)
-l 1088 1092
-1096 199 try:
-1098 200 raise Below(None)
-l 1097 1100
-1101 201 except TypeError as e:
-1103 202 show(e)
-l 1102 1104
-1105 201 except TypeError as e:
-l 1105 1106
-l 1101 1107
-1108 203 except Known as e:
-1110 204 show(e.what)
-l 1109 1111
-1112 203 except Known as e:
-l 1112 1113
-l 1108 1114
-1115 205 g = throwing()
-1116 206 next(g)
-1118 207 show(g.throw(Known(2.5)))
-1125 208 try:
-1127 209 fail(Below([1]))
-l 1126 1131
-1132 210 except Exception as e:
-1134 211 kept = e
-l 1133 1135
-1136 210 except Exception as e:
-l 1136 1137
-l 1132 1138
-1140 212 kept.what.append("s")
-1147 213 show(kept.what[-1])
-f 1023 1154 185 exceptions
-1157 222 def copies():
-1168 223 p = Part([1])
-1171 224 q = copy.deepcopy(p)
-1174 225 q.xs.append("s")
-1175 226 q.own = 1.5
-1177 227 show(q, q.xs[-1], p.xs[-1], p.own)
-1183 228 r = copy.copy(p)
-1185 229 r.xs.append(None)
-1187 230 show(p.xs[-1], r.xs[0])
-1190 231 r.xs = "other"
-1191 232 show(p.xs, r.xs)
-1193 233 show(copy.copy(3), copy.deepcopy((1, "a"))[1], copy.copy({"k": p})["k"].xs)
-f 1158 1208 222 copies
-1211 236 def until(n):
-1215 237 while True:
-1216 238 for i in range(3):
-1219 239 if i == n:
-1221 240 return n
-1224 242 break   # (it leaves the outer loop: the result may be None)
-1227 237 while True:
-f 1212 1228 236 until
-1231 245 def buffers():
-1238 246 b = bytearray(b"abc")
-1240 247 show(b[0], b[0:1], b + b"d", b"d" + b, b.decode(), b * 2, bytes(b).split(b"b")[0])
-1255 248 b += b"x"
-1257 249 show(until(1), until(5))
-1262 250 print(b, 98 in b, [q for q in b][-1], b.pop())
-f 1232 1270 245 buffers
-1273 5 import copy
-1278 6 import functools
-1280 253 operators()
-1281 254 generators()
-1282 255 exceptions()
-1283 256 copies()
-1284 257 buffers()
-f 1274 1285 1 <module>
-1289 5 import copy
-g 1465
-1466 5 import copy
-g 1468
-1469 5 import copy
-g 1471
-1472 5 import copy
-g 1474
-1475 5 import copy
-g 1477
-1478 5 import copy
-g 1480
-1481 5 import copy
-g 1495
-1496 5 import copy
-g 1512
-1513 5 import copy
-g 1515
-1516 5 import copy
-g 1532
-1533 5 import copy
-g 1535
-1536 5 import copy
-g 1538
-1539 5 import copy
-g 1586
-1587 5 import copy
+62 16 self.met = o
+63 17 if isinstance(o, Num):
+65 18 return Num(self.n)
+71 19 return NotImplemented
+f 46 74 15 __add__
+77 21 def __radd__(self, o):
+90 22 self.met = o
+92 23 return Num(self.n)
+f 78 94 21 __radd__
+97 25 def __eq__(self, o):
+127 27 self.met = o
+129 28 return isinstance(o, Num) and self.n == o.n
+f 98 138 25 __eq__
+141 30 def __hash__(self):
+143 31 return 5
+147 33 def __lt__(self, o):
+153 34 return other_way(o, self)
+f 148 155 33 __lt__
+158 44 def __iadd__(self, o):
+177 45 self.met = o
+179 46 return 1.5 if o == 2 else self
+f 159 188 44 __iadd__
+191 157 def __init__(self, what):
+193 158 self.what = what
+197 217 def __init__(self, xs):
+199 218 self.xs = xs
+200 219 self.own = None
+216 86 k = 0
+218 87 while k < n:
+220 88 got = yield k
+225 89 if got is not None:
+227 90 yield got
+233 91 k += 1
+236 92 return "end"
+c 207 242 85 numbers
+282 96 end = yield from numbers(n)
+298 97 yield end
+c 272 311 95 around
+350 101 for q in ([1], [2]):
+359 102 yield q
+c 341 369 100 lists
+405 175 yield 1
+c 399 417 173 throwing
+432 174 try:
+441 177 kept = e
+443 178 yield kept.what
+c 421 458 173 throwing
+502 110 for q in self.xs:
+507 111 yield q
+c 496 526 109 Bag___iter__
+540 110 for q in self.xs:
+c 530 561 109 Bag___iter__
+606 121 def __next__(self):
+l 610 621
+l 622 629
+676 106 def __init__(self, xs):
+678 107 self.xs = xs
+682 109 def __iter__(self):
+f 683 687 109 __iter__
+690 115 def __init__(self):
+692 116 self.k = 0
+696 118 def __iter__(self):
+700 119 return self
+f 697 701 118 __iter__
+704 121 def __next__(self):
+708 122 self.k += 1
+709 123 if self.k > 3:
+711 124 raise StopIteration("done")
+713 125 return self.k if self.k < 3 else "three"
+f 705 714 121 __next__
+717 121 def __next__(self):
+f 718 722 121 _snk_iterate
+725 37 def other_way(a, b):
+734 38 a.met = b.n
+740 39 made = type(a)(str(b.n))   # (an object of a class that is known here only by its object)
+746 40 return made.n > str(a.n)
+f 726 754 37 other_way
+757 49 def show(*xs):
+762 50 print(" ".join([type(x).__name__ for x in xs]))
+f 758 769 49 show
+771 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+f 772 779 67 <lambda>
+f 782 789 67 <lambda>
+f 792 799 67 <lambda>
+f 802 809 67 <lambda>
+812 53 def operators():
+831 54 a, b = Num(1), Num(2)
+854 55 c = a + b
+857 56 show(a.met, c, c.met)
+862 57 c = 3 + a
+865 58 show(a.met, c)
+870 59 c = b.__radd__("s")
+874 60 show(b.met, c)
+878 61 r = a.__add__(4)
+880 62 show(a.met, r)
+884 63 show(sum([a, b], a), a.met, b.met)
+892 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
+g 898
+899 64 show(functools.reduce(operator.add, [a, b, a]), a.met)
+906 65 print(b in [a, Num(2)], {a: 1}.get(b), [a, b].index(Num(2)))
+922 66 show(a.met, b.met)
+929 67 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+942 68 t = Told(7)
+944 69 t += 1
+946 70 show(t, t.met)
+949 71 t += 2
+950 72 show(t)
+951 73 xs = [1]
+952 74 try:
+954 75 xs += Num(4)
+l 953 958
+960 77 print(e)
+l 959 962
+963 78 show(xs)
+968 79 for q in (Told(1), 2, "x"):
+974 80 w = q
+976 81 w += "y" if q == "x" else 1
+979 82 show(w)
+f 813 982 53 operators
+985 128 def generators():
+992 129 g = numbers(3)
+1010 130 first = next(g)
+1011 131 sent = g.send("sent")
+1014 132 show(first, sent, next(g))
+1017 133 print(list(around(2)))
+1022 134 for q in lists():
+1025 135 held = q
+1026 136 held.append("s")
+1028 137 show(held[0], held[-1])
+1038 138 for q in list(Bag([[1], [2]])):
+1046 139 q.append(None)
+1048 140 show(q[-1])
+1055 141 for q in Turns():
+1059 142 last = q
+1063 143 show(last, next(iter(Turns())), next(iter([]), None))
+1074 144 print(",".join(Bag(["a", "b"])), any(Bag([0, 1])), sorted(Bag([2, 1])), dict(enumerate(Bag("xy"))))
+1112 145 any_of = [Bag([2.5]), [1], "s"]
+1115 146 for b in any_of:
+1121 147 for q in b:
+1124 148 x = q
+1125 149 show(x)
+1130 150 a, b = Bag([1, "two"])
+1137 151 show(a, b)
+1138 152 star, *rest = Bag([1.5, 2, "three"])
+1166 153 show(star, rest[0], rest[1])
+f 986 1171 128 generators
+1174 169 def fail(e):
+1179 170 raise e
+f 1175 1184 169 fail
+1187 181 def text(e):
+1192 182 return str(e) + "!"
+f 1188 1195 181 text
+1198 185 def exceptions():
+1209 186 for e in (Known("s"), Below(2), Low("low"), KeyError("k"), FileNotFoundError(2, "none")):
+1247 187 try:
+1248 188 fail(e)
+l 1248 1249
+1250 190 caught = k
+1252 191 show(caught, caught.what)
+l 1250 1256
+1257 193 caught = v
+1258 194 show(caught)
+1260 195 print(text(caught), isinstance(caught, Low))
+l 1257 1263
+1264 197 show(o)
+1266 198 print(o.errno)
+l 1264 1268
+1272 199 try:
+1274 200 raise Below(None)
+l 1273 1276
+1277 201 except TypeError as e:
+1279 202 show(e)
+l 1278 1280
+1281 201 except TypeError as e:
+l 1281 1282
+l 1277 1283
+1284 203 except Known as e:
+1286 204 show(e.what)
+l 1285 1287
+1288 203 except Known as e:
+l 1288 1289
+l 1284 1290
+1291 205 g = throwing()
+1292 206 next(g)
+1294 207 show(g.throw(Known(2.5)))
+1301 208 try:
+1303 209 fail(Below([1]))
+l 1302 1307
+1308 210 except Exception as e:
+1310 211 kept = e
+l 1309 1311
+1312 210 except Exception as e:
+l 1312 1313
+l 1308 1314
+1316 212 kept.what.append("s")
+1323 213 show(kept.what[-1])
+f 1199 1330 185 exceptions
+1333 222 def copies():
+1344 223 p = Part([1])
+1347 224 q = copy.deepcopy(p)
+1350 225 q.xs.append("s")
+1351 226 q.own = 1.5
+1353 227 show(q, q.xs[-1], p.xs[-1], p.own)
+1359 228 r = copy.copy(p)
+1361 229 r.xs.append(None)
+1363 230 show(p.xs[-1], r.xs[0])
+1366 231 r.xs = "other"
+1367 232 show(p.xs, r.xs)
+1369 233 show(copy.copy(3), copy.deepcopy((1, "a"))[1], copy.copy({"k": p})["k"].xs)
+f 1334 1384 222 copies
+1387 236 def until(n):
+1430 237 while True:
+1431 238 for i in range(3):
+1432 239 if i == n:
+1433 240 return n
+1436 242 break   # (it leaves the outer loop: the result may be None)
+1438 237 while True:
+f 1388 1439 236 until
+1442 245 def buffers():
+1450 246 b = bytearray(b"abc")
+1452 247 show(b[0], b[0:1], b + b"d", b"d" + b, b.decode(), b * 2, bytes(b).split(b"b")[0])
+1466 248 b += b"x"
+1468 249 show(until(1), until(5))
+1477 250 print(b, 98 in b, [q for q in b][-1], b.pop())
+f 1443 1485 245 buffers
+1488 0 
+1492 5 import copy
+1493 6 import functools
+1495 253 operators()
+1496 254 generators()
+1497 255 exceptions()
+1498 256 copies()
+1499 257 buffers()
+f 1489 1500 1 <module>
+1504 0 
+g 1699
+g 1702
+g 1705
+g 1708
+g 1711
+g 1714
+g 1729
+g 1746
+g 1749
+g 1766
+g 1769
+g 1772
+g 1775
+g 1823

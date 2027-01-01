@@ -56,7 +56,7 @@ struct Prop : Object {
 
     SNK_SMALL Int p();
 
-    SNK_SMALL Any zz();
+    SNK_SMALL Int zz();
 
     SNK_SMALL bool eq_(Any o);
 
@@ -67,12 +67,12 @@ struct Prop : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any reg{};
 inline Any V8{};
 inline bool snk_h_set_V8{};
 inline Any V9{};
 inline bool snk_h_set_V9{};
 inline list<Any> registry = list<Any>::of_object(nullptr);
-inline Any reg{};
 inline Prop* q{};
 inline Any gen{};
 inline list<Any> table = list<Any>::of_object(nullptr);
@@ -174,16 +174,8 @@ SNK_SMALL Any through(Any o);
 // L32: def register(f):
 SNK_SMALL Any register_(Any f);
 
-}  // namespace snk::dynamic_early_calls
-
-namespace snk::dynamic_early_calls {
-
 // L37: @register def reg():
-SNK_SMALL Any _decorated_reg();
-
-}  // namespace snk::dynamic_early_calls
-
-export namespace snk::dynamic_early_calls {
+SNK_SMALL Int _decorated_reg();
 
 // L42: def runs():
 void runs();
@@ -243,10 +235,10 @@ struct lambda_closure_6 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, reg);
     py::trace(tracer, V8);
     py::trace(tracer, V9);
     py::trace(tracer, registry);
-    py::trace(tracer, reg);
     py::trace(tracer, q);
     py::trace(tracer, gen);
     py::trace(tracer, table);

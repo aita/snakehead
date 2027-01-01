@@ -9,7 +9,10 @@
 //         fields'.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_canvas;
@@ -19,7 +22,31 @@ import snakehead;
 namespace snk::dynamic_canvas {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list;
+using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_canvas
 
@@ -32,7 +59,7 @@ struct Canvas : Object {
     Int w{};
     Int h{};
     bytearray buf{};
-    list<double> depth{};
+    list<double> depth = py::unfilled<list<double>>();
     Any dyn_attrs_{};
 
     // L12: def __init__(self, w=W, h=H):
@@ -56,9 +83,9 @@ struct Canvas : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any label{};
 inline Int W{};
 inline Int H{};
+inline std::variant<Int, str> label{};
 inline Int snk_h_default_CanvasZd_ZuZuinit_ZuZd_w{};
 inline Int snk_h_default_CanvasZd_ZuZuinit_ZuZd_h{};
 
@@ -68,9 +95,9 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, label);
     py::trace(tracer, W);
     py::trace(tracer, H);
+    py::trace(tracer, label);
     py::trace(tracer, snk_h_default_CanvasZd_ZuZuinit_ZuZd_w);
     py::trace(tracer, snk_h_default_CanvasZd_ZuZuinit_ZuZd_h);
 }
@@ -82,9 +109,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L0: """A canvas without hints: numbers and bytes go in, and every name has a type but the one
-//         that holds two (tests/checks/inferred). The methods that nothing calls say nothing of the
-//         fields'.""" W = 64 H = 40 label = 0 label = "canvas" class Canvas:
+// L5: W = 64 H = 40 label = 0 label = "canvas" class Canvas:
 void snk_h_start();
 
 }  // namespace snk::dynamic_canvas

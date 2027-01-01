@@ -44,7 +44,7 @@ void attempt(Int k, Int a)
     list<Int> xs{a, 3, -a, a + 1, 3};
     set<Int> s = set<Int>{a, 3, a + 1};
     dict<Int, Int> d = dict<Int, Int>{{a, a}, {3, a + 1}};
-            SNK_ROOTS(k, a, xs, s, d, (list<Int>) snk_u, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
+            SNK_ROOTS(a, xs, s, d, (list<Int>) snk_u, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
                     (Int) item_1, (list<Int>) tmp_4, (Int) tmp_5, (list<Int>) tmp_6,
                     (set<Int>) tmp_7, (Int) snk_u_3, (set<Int>) comp, (Int) x_2,
                     (list<Int>) snk_u_4, (list<Int>) comp_2, (Int) x_3, (std::pair<Int, Int>) t,
@@ -102,7 +102,7 @@ void attempt(Int k, Int a)
         py::print(snk_u_3, snk_u_4);  SNK_DROP(snk_u_4); SNK_CHECK_GC(20);
     } else if (k == 9) {
         // L21: print([x // 2 for x in xs], sum([a, a], a))
-        list<Int> comp_2;  SNK_KEEP(comp_2);
+        list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
         for (Int x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(21);
             comp_2.append(py::floordiv(x_3, Int(2)));
         }

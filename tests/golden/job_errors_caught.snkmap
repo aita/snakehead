@@ -13,36 +13,36 @@ c 32 55 17 gen
 f 83 91 8 bad
 94 13 def key(k: str) -> int:
 99 14 return {"a": 1}[k]
-f 95 102 13 key
-105 22 def main() -> None:
-112 23 try:
-113 24 InterpreterPoolExecutor(0)
-l 113 114
-116 26 print(e)
-l 115 118
-119 27 with InterpreterPoolExecutor(2) as ex:
-123 28 a = ex.submit(bad, 1)
-126 29 b = ex.submit(bad, 5)
-129 30 c = ex.submit(key, "z")
-133 31 print(a.result())
-135 32 for k in range(2):
-138 33 try:
-140 34 print(b.result() if k == 0 else c.result())
-l 139 149
-151 36 print(type(e).__name__, e)
-l 150 154
-l 122 158
-159 27 with InterpreterPoolExecutor(2) as ex:
-l 159 160
-161 37 try:
-162 38 ex.submit(bad, 1)
-l 162 164
-166 40 print(e)
-l 165 168
-169 41 n = 0
-171 42 for v in gen(5, 10**30):
-177 43 n += v
-178 44 if v > 8:
-179 45 break
-183 46 print(n)
-f 106 184 22 main
+f 95 101 13 key
+104 22 def main() -> None:
+111 23 try:
+112 24 InterpreterPoolExecutor(0)
+l 112 113
+115 26 print(e)
+l 114 117
+118 27 with InterpreterPoolExecutor(2) as ex:
+122 28 a = ex.submit(bad, 1)
+125 29 b = ex.submit(bad, 5)
+128 30 c = ex.submit(key, "z")
+132 31 print(a.result())
+134 32 for k in range(2):
+137 33 try:
+139 34 print(b.result() if k == 0 else c.result())
+l 138 148
+150 36 print(type(e).__name__, e)
+l 149 153
+l 121 157
+158 27 with InterpreterPoolExecutor(2) as ex:
+l 158 159
+160 37 try:
+161 38 ex.submit(bad, 1)
+l 161 163
+165 40 print(e)
+l 164 167
+168 41 n = 0
+170 42 for v in gen(5, 10**30):
+176 43 n += v
+177 44 if v > 8:
+178 45 break
+182 46 print(n)
+f 105 183 22 main

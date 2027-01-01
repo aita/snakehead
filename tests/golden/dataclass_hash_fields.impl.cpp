@@ -164,9 +164,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dataclass_hash_fields::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    dataclass_hash_fields::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
-    dataclass_hash_fields::main();  SNK_CHECK(71);
+    dataclass_hash_fields::main();  SNK_CHECK_GC(71);
 }
 
 // The module's initialisation (dataclass_hash_fields.py's top): it runs once, at the first import

@@ -76,13 +76,15 @@ void snk_h_top()
     static constinit const py::dyn::Site site_b_4{"b"};
             SNK_ROOTS((C*) c_1, (Any) copy_1, (Any) object_dict_2, (Any) deepcopy_1,
                     (Any) object_dict_3, (Any) deepcopy_2, (py::shadow::ErasedWide) held,
-                    (Any) d_item_1, (Any) snk_u, (Any) d_1, (Any) d_2, (Any) held22, (Any) d_3,
-                    (Any) tmp_1, (Any) deepcopy_3, (Any) e_1, (Any) held25, (Any) e_2,
+                    (Any) _dyn_d_20_0_item_1, (Any) snk_u, (Any) d_1, (Any) d_2, (Any) held22,
+                    (Any) d_3, (Any) tmp_1, (Any) deepcopy_3, (Any) e_1, (Any) held25, (Any) e_2,
                     (Any) held25_2, (Any) e_3, (Any) tmp_3);
 
     ::snk::copy::snk_h_init();  SNK_GC();
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_copied_vars::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_copied_vars::d = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_copied_vars::snk_h_set_d = false;
 
     // L19: c = C()
     C* c_1 = py::init_rooted(py::make<C>());  SNK_KEEP(c_1); SNK_CHECK_GC(19);
@@ -102,8 +104,11 @@ void snk_h_top()
             SNK_KEEP(deepcopy_2); SNK_DROP(object_dict_3); SNK_CHECK_GC(20);
     {
         auto&& held = list<Any>{copy_1, deepcopy_1, deepcopy_2};  SNK_KEEP(held);
-        for (Any d_item_1 : held) {  SNK_KEEP(d_item_1); SNK_GC();
-            dynamic_copied_vars::d = d_item_1;  SNK_POLL(20);
+        for (Any _dyn_d_20_0_item_1 : held) {  SNK_KEEP(_dyn_d_20_0_item_1); SNK_GC();
+            dynamic_copied_vars::_dyn_d_20_0 = _dyn_d_20_0_item_1;  SNK_POLL(20);
+            dynamic_copied_vars::snk_h_set_Zudyn_d_20_0 = true;
+            Any _dyn_d_20_0_1 = dynamic_copied_vars::_dyn_d_20_0;
+            dynamic_copied_vars::d = py::stored_global<Any>(_dyn_d_20_0_1);
             dynamic_copied_vars::snk_h_set_d = true;
             // L21: d["a"] = 5
             Any snk_u = py::box(Int(5));  SNK_KEEP(snk_u);

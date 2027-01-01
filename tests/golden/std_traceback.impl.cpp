@@ -73,7 +73,7 @@ list<Int> lines(py::Traceback* tb)
 {
     SNK_DEF("lines", 19, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(tb, out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(tb, out_);
     while (tb != none) {  SNK_GC_POLL(21);
         out_.append(py::traceback_lineno(tb));
         tb = py::traceback_next(tb);  SNK_KEEP(tb);
@@ -128,7 +128,8 @@ list<str> no_paths(list<str> parts)
 {
     SNK_DEF("no_paths", 47, list<str>);
 
-    list<str> out_;  SNK_ROOTS(parts, out_, (str) part, (list<str>) tmp_1, (str) ln, (Int) tmp_2);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS(parts, out_, (str) part, (list<str>) tmp_1, (str) ln, (Int) tmp_2);
     for (str part : parts) {  SNK_KEEP(part); SNK_GC_POLL(49);
         // L50: for ln in part.split("\n"):
         //          if ln.strip() != "" and ln.strip().strip("~^") == "":
@@ -170,8 +171,8 @@ void main()
             (list<Int>) lines_5, (str) format_exc_1, (::snk::traceback::FrameSummary*) made,
             (str) snk_u, (::snk::traceback::FrameSummary*) framesummary_3,
             (::snk::traceback::FrameSummary*) framesummary_4,
-            (::snk::traceback::FrameSummary*) framesummary_5, (list<str>) format_list_2,
-            (list<str>) format_exception_only_1, (Tagged*) tagged_2);
+            (::snk::traceback::FrameSummary*) framesummary_5, (list<str>) format_exception_only_1,
+            (Tagged*) tagged_2);
 
     SNK_TRY {
         // L71: raise ValueError("here")
@@ -195,15 +196,17 @@ void main()
                 SNK_KEEP(frames); SNK_CHECK(79);
         // L80: print([f.name for f in frames], [f.lineno for f in frames], [f.line for f in
         //         frames])
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::with_room(py::room_of(frames));  SNK_KEEP(comp);
         for (::snk::traceback::FrameSummary* f : frames) {  SNK_KEEP(f); SNK_GC_POLL(80);
             comp.append(f->name);
         }
-        list<Optional<Int>> comp_2;  SNK_KEEP(comp_2);
+        list<Optional<Int>> comp_2 = list<Optional<Int>>::with_room(py::room_of(frames));
+                SNK_KEEP(comp_2);
         for (::snk::traceback::FrameSummary* f_2 : frames) {  SNK_KEEP(f_2); SNK_GC_POLL(80);
             comp_2.append(f_2->lineno);
         }
-        list<Optional<str>> comp_3;  SNK_KEEP(comp_3);
+        list<Optional<str>> comp_3 = list<Optional<str>>::with_room(py::room_of(frames));
+                SNK_KEEP(comp_3);
         for (::snk::traceback::FrameSummary* f_3 : frames) {  SNK_KEEP(f_3); SNK_GC_POLL(80);
             comp_3.append(f_3->line);
         }
@@ -339,8 +342,8 @@ void main()
     py::print(format_list_1);  SNK_CHECK_GC(113);
     // L114: print(traceback.format_list([]))
     list<str> format_list_2 = ::snk::traceback::format_list(
-            list<::snk::traceback::FrameSummary*>());  SNK_KEEP(format_list_2); SNK_CHECK_GC(114);
-    py::print(format_list_2);  SNK_DROP(format_list_2); SNK_CHECK_GC(114);
+            list<::snk::traceback::FrameSummary*>::to_fill());  SNK_CHECK(114);
+    py::print(format_list_2);  SNK_CHECK_GC(114);
     // L115: print(traceback.format_exception_only(ValueError("plain")))
     list<str> format_exception_only_1 =
             ::snk::traceback::format_exception_only(

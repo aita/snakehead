@@ -16,7 +16,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -34,7 +33,7 @@ using py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::lis
         py::str, py::tuple_of;
 using py::operator*;
 
-// L44: def join(a: StrPath, *p: StrPath) -> str:
+// L46: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -62,23 +61,7 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
     return py::own::share(path, path_room);
 }
 
-// L96: def splitroot(p: StrPath) -> tuple[str, str, str]:
-// Split a pathname into drive, root and tail.
-//
-// The tail contains anything after the root.
-std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name);
-    if (!name.startswith("/")) {
-        return {"", "", name};
-    }
-    if (!name.startswith("//") || name.startswith("///")) {
-        return {"", "/", name.slice(1, py::len(name))};
-    }
-    return {"", "//", name.slice(2, py::len(name))};
-}
-
-// L134: def expanduser(path: StrPath) -> str:
+// L142: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
@@ -105,7 +88,7 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
 
 namespace snk::posixpath {
 
-// L150: def _is_word(c: str) -> bool:
+// L158: def _is_word(c: str) -> bool:
 SNK_SMALL bool _is_word(str c)
 {
     return c == "_" || c.isascii_() && c.isalnum_();
@@ -115,18 +98,18 @@ SNK_SMALL bool _is_word(str c)
 
 namespace snk::posixpath {
 
-// L154: def expandvars(path: StrPath) -> str:
+// L162: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     str name = ::snk::snakehead_files::fspath(path);
             SNK_ROOTS_IN(py::ctx(), path, name, (list<str>) parts, (Int) i, (Int) end,
-                    (str) variable, (Optional<str>) value);
+                    (Optional<str>) value);
     if (!name.contains("$")) {
         return name;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(name).value();
     while (i < py::small(n)) {
@@ -136,24 +119,24 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
             continue;
         }
         Int end;  SNK_KEEP(end);
-        str variable;  SNK_KEEP(variable);
+        str variable;
         if (i.value() + 1 < n && name.code_unchecked(i.value() + 1) == U'{') {
             end = name.find("}", i.value() + 2);  SNK_KEEP(end);
             if (end < 0) {
                 parts.append(name.slice(i, py::len(name)));
                 break;
             }
-            variable = name.slice(i.value() + 2, end);  SNK_KEEP(variable);
+            variable = name.slice(i.value() + 2, end);
             end += 1;  SNK_KEEP(end);
         } else {
             end = py::small(i.value() + 1);  SNK_KEEP(end);
             while (end < py::small(n) && posixpath::_is_word(name.unchecked(end.value()))) {
                 end += 1;  SNK_KEEP(end);
             }
-            variable = name.slice(i.value() + 1, end);  SNK_KEEP(variable);
+            variable = name.slice(i.value() + 1, end);
         }
         Optional<str> value = ::snk::snakehead_osbase::environ_->get(variable,
-                Optional<str>{py::nothing});  SNK_KEEP(value); SNK_DROP(variable);
+                Optional<str>{py::nothing});  SNK_KEEP(value);
         parts.append(value == none ? name.slice(i, end) : *value);  SNK_DROP(value);
         i = end;  SNK_KEEP(i);
     }
@@ -161,57 +144,39 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     return str("").join(parts);
 }
 
-// L186: def normpath(path: StrPath) -> str:
-// Normalize path, eliminating double slashes, etc.
-str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
-{
-    SNK_LIB_FRAME(str);
+}  // namespace snk::posixpath
 
-    str name = ::snk::snakehead_files::fspath(path);
-    if (py::len(name) == 0) {
-        return ".";
-    }
-            SNK_ROOTS_IN(py::ctx(), path, name, (str) root, (list<str>) kept, (list<str>) tmp_1,
-                    (str) part);
-    str root =
-            std::get<1>(posixpath::splitroot(
-            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name}));
-            SNK_KEEP(root);
-    list<str> kept;  SNK_KEEP(kept);
-    // L193: for part in name.split("/"):
-    //           if not part or part == ".":
-    //               continue
-    //           if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-    //               kept.append(part)
-    //           elif kept:
-    //               kept.pop()
-    list<str> tmp_1 = name.split("/");  SNK_KEEP(tmp_1); SNK_DROP(name); SNK_CHECK(193);
-    for (str part : tmp_1) {  SNK_KEEP(part);
-        if (py::len(part) == 0 || part == ".") {
-            continue;
-        }
-        if (part != ".." || py::len(root) == 0 && py::len(kept) == 0 || py::len(kept) != 0 &&
-                kept[-1] == "..") {
-            kept.append(part);
-        } else if (py::len(kept) != 0) {
-            kept.pop();
-        }
-    }
-            SNK_DROP(tmp_1);
-    str whole = root + str("/").join(kept);
-    return py::len(whole) != 0 ? whole : ".";
+namespace snk::posixpath {
+
+// L195: def _normal(name: str, /) -> str:
+SNK_SMALL str _normal(str name)
+{
+    return py::posix_normpath(name);
 }
 
-// L204: def abspath(path: StrPath) -> str:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L198: def normpath(path: StrPath) -> str:
+// Normalize path, eliminating double slashes, etc.
+SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
+{
+    SNK_ROOTS_IN(py::ctx(), path);
+
+    return py::posix_normpath(::snk::snakehead_files::fspath(path));
+}
+
+// L203: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
+str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     SNK_LIB_FRAME(str);
 
     str name = ::snk::snakehead_files::fspath(path);  SNK_ROOTS_IN(py::ctx(), path, name);
     if (!name.startswith("/")) {
-        // L208: name = join(getcwd(), name)
-        str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(208);
+        // L207: name = join(getcwd(), name)
+        str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(207);
         std::variant<::snk::snakehead_files::PathLike*, str> a =
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 getcwd_1};
@@ -221,14 +186,11 @@ SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 name}});  SNK_KEEP(name);
     }
-    // L209: return normpath(name)
-    str normpath_1 = posixpath::normpath(
-            std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name});
-            SNK_CHECK(209);
-    return normpath_1;
+    return posixpath::normpath(std::variant<::snk::snakehead_files::PathLike*, str>{
+            std::in_place_index<1>, name});
 }
 
-// L340: def isdir(s: StrPath | int) -> bool:
+// L339: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s)
 {
@@ -238,9 +200,9 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s)
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), s, (::snk::snakehead_osbase::stat_result*) st);
     ::snk::snakehead_osbase::stat_result* st;
     SNK_TRY {
-        // L343: st = stat(s)
+        // L342: st = stat(s)
         ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(s, true);
-                SNK_CHECK(343);
+                SNK_CHECK(342);
         st = stat_1;  SNK_KEEP(st);
     } SNK_EXCEPT_OF(Exception, (OSError, ValueError)) {
         result = false;
@@ -256,8 +218,8 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::errno_::snk_h_init();  SNK_CHECK(12);
-    ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(15);
+    ::snk::errno_::snk_h_init();  SNK_CHECK(13);
+    ::snk::snakehead_osbase::snk_h_init();  SNK_CHECK(17);
 
     posixpath::curdir = py::stored_global<str>(".");
     posixpath::pardir = py::stored_global<str>("..");

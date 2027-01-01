@@ -87,7 +87,7 @@ void main()
     grow += grow;  SNK_KEEP(grow); SNK_GC();
     alias *= 2;  SNK_KEEP(alias); SNK_CHECK_GC(42);
     py::print(grow, alias, py::len(alias));  SNK_DROP(alias, grow); SNK_CHECK_GC(43);
-    list<Int> zs;  SNK_KEEP(zs);
+    list<Int> zs = list<Int>::to_fill();  SNK_KEEP(zs);
     zs.clear();  SNK_GC();
     if (py::len(py::sys::argv) > 0) {
         // L47: print(zs.pop())

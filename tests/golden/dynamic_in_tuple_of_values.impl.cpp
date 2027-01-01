@@ -9,6 +9,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_in_tuple_of_values;
@@ -19,6 +20,8 @@ namespace snk::dynamic_in_tuple_of_values {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
+
+constexpr const char* snk_file_ = "dynamic_in_tuple_of_values.py";
 
 // L7: def __eq__(self, o):
 SNK_SMALL bool Never::eq_(Any o)
@@ -33,10 +36,11 @@ SNK_SMALL Int Never::hash_()
 }
 
 // L15: def __init__(self, a, b):
-SNK_SMALL void H::init_(Any a, Any b)
+SNK_SMALL void H::init_(std::variant<Never*, double, Int, str> a,
+        std::variant<Never*, double, str> b)
 {
-    this->a = py::stored<Any>(this, a);
-    this->b = py::stored<Any>(this, b);
+    this->a = py::stored<std::variant<Never*, double, Int, str>>(this, a);
+    this->b = py::stored<std::variant<Never*, double, str>>(this, b);
 }
 
 // L19: def one(self):
@@ -45,22 +49,57 @@ SNK_SMALL std::pair<bool, bool> H::one()
     SNK_DEF("one", 19, std::pair<bool, bool>);  SNK_ROOTS(this);
 
     // L20: return self.a in (self.b,), self.a not in (self.b, 2)
-    bool tmp_1 = py::dyn::is_in(this->a, py::box(std::tuple<Any>{this->b}));  SNK_CHECK_GC(20);
-    bool tmp_2 = py::dyn::is_not_in(this->a,
-            py::box(std::pair<Any, Any>{this->b, py::box(Int(2))}));  SNK_CHECK_GC(20);
+    bool tmp_1 = py::dyn::is_in(std::visit([](const auto& v) { return py::box(v); }, this->a),
+            py::box(std::tuple<std::variant<Never*, double, str>>{this->b}));  SNK_CHECK_GC(20);
+    bool tmp_2 = py::dyn::is_not_in(std::visit([](const auto& v) { return py::box(v); }, this->a),
+            py::box(std::pair<std::variant<Never*, double, str>, Int>{this->b, 2}));
+            SNK_CHECK_GC(20);
     return {tmp_1, tmp_2};
+}
+
+// L23: def g(x, y):
+SNK_SMALL bool g(Never* x, Never* y)
+{
+    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
+
+    // L24: return x in (y, None)
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
+            SNK_DROP(x, y); SNK_CHECK_GC(24);
+    return tmp_1;
+}
+
+// L23: def g(x, y):
+bool snk_h_ov200_g(double x, double y)
+{
+    SNK_DEF("g", 23, bool);
+
+    // L24: return x in (y, None)
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
+            SNK_CHECK_GC(24);
+    return tmp_1;
+}
+
+// L23: def g(x, y):
+bool snk_h_ov250_g(str x, Int y)
+{
+    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
+
+    // L24: return x in (y, None)
+    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
+            SNK_DROP(x, y); SNK_CHECK_GC(24);
+    return tmp_1;
 }
 
 // dynamic_in_tuple_of_values.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<H>) h_obj, (py::shadow::ErasedWide) held, (Any) item29_4, (Any) a_1,
-            (Any) b_1);
-
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) item29_4, (std::pair<Any, Any>) values_1,
+            (Any) a_1, (Any) tmp_2, (std::variant<Never*, double, Int, str>) tmp_3, (Any) b_1,
+            (std::variant<Never*, double, str>) tmp_5);
 
     // L27: n = float("nan")
+
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(27);
     dynamic_in_tuple_of_values::n = tmp_1;  SNK_CHECK(27);
     dynamic_in_tuple_of_values::o = py::stored_global<Never*>(py::make<Never>());
@@ -77,26 +116,40 @@ void snk_h_top()
         for (Any item29_4 : held) {  SNK_KEEP(item29_4); SNK_GC_POLL(29);
             // L29: for a, b in [(n, n), (o, o), ("a", "a"), (1, "a")]:
             std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item29_4, 2));
-                    SNK_CHECK(29);
+                    SNK_KEEP(values_1); SNK_CHECK(29);
             dynamic_in_tuple_of_values::a = py::stored_global<Any>(values_1.first);
             dynamic_in_tuple_of_values::b = py::stored_global<Any>(values_1.second);
             dynamic_in_tuple_of_values::snk_h_set_a = true;
             dynamic_in_tuple_of_values::snk_h_set_b = true;
             // L30: print(H(a, b).one())
             Any a_1 = dynamic_in_tuple_of_values::a;  SNK_KEEP(a_1);
+            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
+                    {a_1, py::box(str("Never | float | int | str")), py::box(&Never::descriptor),
+                    py::box(&py::float_type), py::box(&py::int_type),
+                    py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK(30);
+            std::variant<Never*, double, Int, str> tmp_3 =
+                    py::dyn::to_union<std::variant<Never*, double, Int, str>>(tmp_2,
+                    "Never | float | int | str");  SNK_KEEP(tmp_3); SNK_CHECK(30);
             Any b_1 = dynamic_in_tuple_of_values::b;  SNK_KEEP(b_1);
-            std::pair<bool, bool> one_1 = py::init(h_obj.make(), a_1, b_1)->one();
-                    SNK_DROP(a_1, b_1); SNK_CHECK(30);
+            Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
+                    {b_1, py::box(str("Never | float | str")), py::box(&Never::descriptor),
+                    py::box(&py::float_type), py::box(&py::StrObject::descriptor)});
+                    SNK_DROP(a_1, b_1, tmp_2, values_1); SNK_CHECK(30);
+            std::variant<Never*, double, str> tmp_5 =
+                    py::dyn::to_union<std::variant<Never*, double, str>>(tmp_4,
+                    "Never | float | str");  SNK_KEEP(tmp_5); SNK_CHECK(30);
+            std::pair<bool, bool> one_1 = py::init(py::make<H>(), tmp_3, tmp_5)->one();
+                    SNK_DROP(tmp_3, tmp_5); SNK_CHECK(30);
             py::print(one_1);
         }
     }
     // L31: print(g(n, n), g(o, o), g("a", 1))
-    bool g_1 = dynamic_in_tuple_of_values::g<double, double>(dynamic_in_tuple_of_values::n,
+    bool ov200_g_1 = dynamic_in_tuple_of_values::snk_h_ov200_g(dynamic_in_tuple_of_values::n,
             dynamic_in_tuple_of_values::n);  SNK_CHECK(31);
-    bool g_2 = dynamic_in_tuple_of_values::g<Never*, Never*>(dynamic_in_tuple_of_values::o,
+    bool g_1 = dynamic_in_tuple_of_values::g(dynamic_in_tuple_of_values::o,
             dynamic_in_tuple_of_values::o);  SNK_CHECK(31);
-    bool g_3 = dynamic_in_tuple_of_values::g<str, Int>("a", 1);  SNK_CHECK(31);
-    py::print(g_1, g_2, g_3);  SNK_GC();
+    bool ov250_g_1 = dynamic_in_tuple_of_values::snk_h_ov250_g("a", 1);  SNK_CHECK(31);
+    py::print(ov200_g_1, g_1, ov250_g_1);  SNK_GC();
 }
 
 // The module's initialisation (dynamic_in_tuple_of_values.py's top): it runs once, at the first
@@ -166,14 +219,25 @@ static const py::dyn::ClassTable snk_dyn_Never_{&Never::descriptor, nullptr, 0,
 static const bool snk_dyn_Never_registered_ = py::dyn::register_class(&snk_dyn_Never_);
 // the names of class H for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_H_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<H*>(o)->a; }),
-    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<H*>(o)->b; }),
+    {"a", [](Object* o) -> Any { return py::dyn::boxed(static_cast<H*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Never*, double, Int, str>>(v, "Never | float | int | str");
+        if (py::raised()) return; static_cast<H*>(o)->a =
+        py::stored<std::variant<Never*, double, Int, str>>(o, x); }},
+    {"b", [](Object* o) -> Any { return py::dyn::boxed(static_cast<H*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<Never*, double, str>>(v, "Never | float | str");
+        if (py::raised()) return; static_cast<H*>(o)->b =
+        py::stored<std::variant<Never*, double, str>>(o, x); }},
 };
 static const py::dyn::Param snk_dyn_H_params0_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::Method snk_dyn_H_methods_[] = {
     {"__init__", snk_dyn_H_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<H*>(o)->init_(a[0], a[1]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<Never*, double, Int, str>>(a[0],
+        "Never | float | int | str"); const auto a1_ =
+        py::dyn::to_union<std::variant<Never*, double, str>>(a[1], "Never | float | str");
+        if (py::raised()) return Any(); static_cast<H*>(o)->init_(a0_, a1_); return Any(); }},
     {"one", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<H*>(o)->one()); }},
@@ -183,7 +247,11 @@ static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 2
         snk_dyn_H_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; }, snk_dyn_H_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<H>(), a[0], a[1]))); },
+         const auto a0_ = py::dyn::to_union<std::variant<Never*, double, Int, str>>(a[0],
+        "Never | float | int | str"); const auto a1_ =
+        py::dyn::to_union<std::variant<Never*, double, str>>(a[1], "Never | float | str");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<H>(), a0_, a1_))); },
         "H.__init__", 0, nullptr, 0, &py::dyn::clone_object<H>};
 static const bool snk_dyn_H_registered_ = py::dyn::register_class(&snk_dyn_H_);
 

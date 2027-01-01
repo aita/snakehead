@@ -87,6 +87,18 @@ std::string to_text(double v)
     return std::string(buf, snk_float_repr(buf, v));
 }
 
+void detail::put_repr(std::string& out, std::int64_t v)
+{
+    char buf[snk_int_text_max];
+    out.append(buf, snk_i64_text(buf, v));
+}
+
+void detail::put_repr(std::string& out, double v)
+{
+    char buf[snk_float_repr_max];
+    out.append(buf, snk_float_repr(buf, v));
+}
+
 std::string fixed(double v, int digits)
 {
     if (!std::isfinite(v))   // CPython never writes a sign for a nan, whatever its sign bit

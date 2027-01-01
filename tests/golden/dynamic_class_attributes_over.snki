@@ -1,13 +1,13 @@
 snakehead-interface 1
 module dynamic_class_attributes_over (dynamic_class_attributes_over.py)
-imports snakehead_sys
+imports _dyn_docs snakehead_sys
 class P: heap
   def a() -> int: noalloc
   def b() -> int: noalloc
   def m() -> str: noalloc
 class Q(P): heap
 class R(P): heap
-def of(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
+def of(o: Any) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
 class T(Q): heap
 class Set: heap
   def a() -> Any: may raise RecursionError; noalloc
@@ -18,12 +18,13 @@ def store(o: Any) -> int: may raise TypeError, AttributeError, ValueError, Index
 class Shown: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class E: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
 class H: heap
 class S: heap
   field a: Any
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 1032069bb939eeb25941062189a3714f
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+cpp-interface 15d502400e1470bea3f487f5591cdb7d

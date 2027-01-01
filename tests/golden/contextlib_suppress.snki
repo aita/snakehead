@@ -14,8 +14,8 @@ class Only: heap
   def __init__(kind: type[BaseException], other: type[BaseException]) -> None: noalloc; escapes kind, other
   def __enter__() -> Only: noalloc; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool: may raise UnicodeEncodeError, RecursionError; may allocate; escapes exc_type
-def lookups() -> Generator[int, None, None]: generator; may raise IndexError, BaseException, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise IndexError, BaseException, KeyError, DiskError, UnicodeEncodeError, RecursionError, ValueError, ZeroDivisionError, SystemExit, KeyboardInterrupt; may allocate
-def $init() -> None: may raise IndexError, BaseException, KeyError, DiskError, UnicodeEncodeError, RecursionError, ValueError, ZeroDivisionError, SystemExit, KeyboardInterrupt; may allocate
-def $start() -> None: may raise IndexError, BaseException, KeyError, DiskError, UnicodeEncodeError, RecursionError, ValueError, ZeroDivisionError, SystemExit, KeyboardInterrupt; may allocate
-cpp-interface 2ef440c5ac5d17aeebbdfbf5a7dc4169
+def lookups() -> Generator[int, None, None]: generator; may raise RecursionError; may allocate
+def main() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, DiskError, KeyError, IndexError; may allocate
+def $init() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, DiskError, KeyError, IndexError; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, DiskError, KeyError, IndexError; may allocate
+cpp-interface 11800a9c1bbe29b34d56e397fbf3707b

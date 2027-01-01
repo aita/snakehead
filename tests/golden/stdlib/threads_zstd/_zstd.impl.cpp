@@ -264,7 +264,7 @@ SNK_SMALL bytes ZstdCompressor::_snk_run(bytes data, Int mode)
 // flush() method to finish the compression process.
 bytes ZstdCompressor::compress(bytes data, Int mode)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, data, mode);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, mode);
 
     if (!(0 <= mode && mode <= 2)) {
         // L493: raise ValueError("mode argument wrong value, it should be one of
@@ -407,7 +407,7 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     // L584: limit = _c_size(max_length)
     Int _c_size_1 = _zstd::_c_size(max_length);  SNK_CHECK(584);
             SNK_ROOTS_IN(py::ctx(), this, data, max_length, limit, given, reply, out_, left, rest,
-                    (Any) snk_u, (bytes) tmp_1, (Any) value_1, (Int) tmp_7, (Any) tmp_8);
+                    (Any) snk_u, (bytes) tmp_1, (Int) tmp_7, (Any) tmp_8);
     limit = py::box(_c_size_1);  SNK_KEEP(limit);
     if (py::load(this->eof)) {
         // L586: raise EOFError("Already at the end of a Zstandard frame.")
@@ -434,16 +434,16 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     left = py::box(tmp_5);  SNK_KEEP(left);
     // L594: rest = given[len(given) - left:] if left else b""
     bool tmp_6 = py::dyn::truth(left);  SNK_CHECK(594);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_6) {
         Int tmp_7 = py::dyn::len(given);  SNK_KEEP(tmp_7); SNK_CHECK(594);
         Any tmp_8 = py::dyn::sub(py::box(tmp_7), left);  SNK_KEEP(tmp_8); SNK_CHECK(594);
         Any tmp_9 = py::dyn::getslice(given, tmp_8, Any(), Any());  SNK_DROP(tmp_8); SNK_CHECK(594);
-        value_1 = tmp_9;  SNK_KEEP(value_1);
+        value_1 = tmp_9;
     } else {
-        value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
+        value_1 = py::box(py::bytes_literal<"">());
     }
-    rest = value_1;  SNK_KEEP(rest); SNK_DROP(value_1);
+    rest = value_1;  SNK_KEEP(rest);
     // L595: if _ended(reply):
     //           self.eof = True
     //           self.needs_input = False
@@ -745,7 +745,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     static constinit const py::dyn::Site site_join_3{"join"};
     Any each = py::dyn::unbound();
     Any chunks = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bytes sample;
     // L291: [sample for sample in samples]
     Iterator<bytes>* generator_1 = samples;
@@ -771,7 +771,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     bytes tmp_2 = py::dyn::to_bytes(chunks);  SNK_KEEP(tmp_2); SNK_CHECK(295);
     Any tmp_3 = py::dyn::method_there(site_join_2, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_3); SNK_CHECK(295);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any sample_2;  SNK_KEEP(sample_2);
     py::dyn::Loop loop_1 = py::dyn::loop(each);  SNK_KEEP(loop_1); SNK_CHECK(295);
     while (loop_1.next(sample_2)) {  SNK_KEEP(sample_2);
@@ -800,8 +800,7 @@ ZstdDict* train_dict(Iterator<bytes>* samples, Int dict_size)
     Any sizes = py::dyn::unbound();
     Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), samples, dict_size, chunks, sizes, reply,
-                    (std::pair<bytes, bytes>) _samples_1, (Int) _c_size_1, (bytes) tmp_1,
-                    (bytes) tmp_3);
+                    (std::pair<bytes, bytes>) _samples_1, (bytes) tmp_1, (bytes) tmp_3);
     // L306: chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
     std::pair<bytes, bytes> _samples_1 =
             _zstd::_samples(samples, "samples contained no data; can't train dictionary.");
@@ -812,7 +811,7 @@ ZstdDict* train_dict(Iterator<bytes>* samples, Int dict_size)
     sizes = values_1.second;  SNK_KEEP(sizes);
     // L307: if _c_size(dict_size) <= 0:
     //           raise ValueError("dict_size argument should be positive number.")
-    Int _c_size_1 = _zstd::_c_size(dict_size);  SNK_KEEP(_c_size_1); SNK_CHECK(307);
+    Int _c_size_1 = _zstd::_c_size(dict_size);  SNK_CHECK(307);
     if (_c_size_1 <= 0) {
         // L308: raise ValueError("dict_size argument should be positive number.")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -839,8 +838,8 @@ ZstdDict* finalize_dict(ZstdDict* zstd_dict, Iterator<bytes>* samples, Int dict_
     Any sizes = py::dyn::unbound();
     Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), zstd_dict, samples, dict_size, level, chunks, sizes, reply,
-                    (std::pair<bytes, bytes>) _samples_1, (Int) _c_size_1, (bytes) snk_u,
-                    (bytes) tmp_1, (bytes) tmp_3);
+                    (std::pair<bytes, bytes>) _samples_1, (bytes) snk_u, (bytes) tmp_1,
+                    (bytes) tmp_3);
     // L333: chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the
     //         dictionary.")
     std::pair<bytes, bytes> _samples_1 =
@@ -853,7 +852,7 @@ ZstdDict* finalize_dict(ZstdDict* zstd_dict, Iterator<bytes>* samples, Int dict_
     sizes = values_1.second;  SNK_KEEP(sizes);
     // L334: if _c_size(dict_size) <= 0:
     //           raise ValueError("dict_size argument should be positive number.")
-    Int _c_size_1 = _zstd::_c_size(dict_size);  SNK_KEEP(_c_size_1); SNK_CHECK(334);
+    Int _c_size_1 = _zstd::_c_size(dict_size);  SNK_CHECK(334);
     if (_c_size_1 <= 0) {
         // L335: raise ValueError("dict_size argument should be positive number.")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -959,10 +958,9 @@ void _set_dict(Any stream, Any zstd_dict, Int how)
     //           given = zstd_dict[0]
     //           how = zstd_dict[1]
     bool tmp_1 = py::dyn::is_tuple_value(zstd_dict);  SNK_CHECK(432);
-            SNK_ROOTS_IN(py::ctx(), stream, zstd_dict, how, given, (Int) tmp_2, (Any) tmp_3,
-                    (ZstdDict*) tmp_6);
+            SNK_ROOTS_IN(py::ctx(), stream, zstd_dict, how, given, (Any) tmp_3, (ZstdDict*) tmp_6);
     if (tmp_1) {
-        Int tmp_2 = py::dyn::len(zstd_dict);  SNK_KEEP(tmp_2); SNK_CHECK(432);
+        Int tmp_2 = py::dyn::len(zstd_dict);  SNK_CHECK(432);
         if (tmp_2 == 2) {
             Any tmp_3 = py::dyn::getitem(zstd_dict, py::box(Int(1)));
                     SNK_KEEP(tmp_3); SNK_CHECK(432);
@@ -1027,7 +1025,8 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
     static constinit const py::dyn::Site site_eof_1{"eof"};
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
     Any decomp = py::dyn::unbound();
-    list<bytes> results;  SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
+    list<bytes> results = list<bytes>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
     while (true) {
         // L634: decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
         ZstdDecompressor* zstddecompressor_1 =

@@ -6,4 +6,4 @@ def f(name: str, xs: Any) -> None: may raise UnicodeEncodeError, ValueError, Rec
 def g() -> None: may raise UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
 def $init() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
 def $start() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate
-cpp-interface 31e3475ff74f5b42ef0244352da2426f
+cpp-interface 6d60bb0acce496241c72a809311fde87

@@ -130,9 +130,9 @@ def main() -> int:
         out.mkdir(parents=True, exist_ok=True)
         if args.vm:
             image = out / f"{name}.shbc"
-            cmd = [str(args.snakehead), "vm", source, "-o", str(image)]
+            cmd = [str(args.snakehead), "build", "--vm", source, "-o", str(image)]
         else:
-            cmd = [str(args.snakehead), "build", source, "--cc", args.cc, "-o", str(out), "--no-cpython-may-diff-warnings",
+            cmd = [str(args.snakehead), "build", source, "--cc", args.cc, "--build-dir", str(out), "--cpython-may-diff-warnings=off",
                    *(["--release"] if args.release else [])]
         r = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
         if r.returncode != 0:

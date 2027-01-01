@@ -220,7 +220,7 @@ void comp_nested()
     std::int64_t n = py::len(_comp_17_12).value();
     std::int64_t k = 1;  SNK_ROOTS(_comp_17_12, (list<Int>) comp);
     if (k > 0) {
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(17);
             const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
             for (; j < j_end_1; j++) {  SNK_GC();
@@ -239,7 +239,7 @@ void comp_same_block()
 
     list<Int> _comp_24_8{10, 20, 30, 40};
     std::int64_t n = py::len(_comp_24_8).value();
-    list<Int> comp;  SNK_ROOTS(_comp_24_8, comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(_comp_24_8, comp);
     for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(24);
         const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
         for (; j < j_end_1; j++) {  SNK_GC();
@@ -257,7 +257,7 @@ void comp_variable()
 
     std::int64_t j_32_8 = 7;
     list<Int> xs{1, 2, 3};
-    list<Int> comp;  SNK_ROOTS(xs, comp, (Int) j);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Int) j);
     for (Int j : xs) {  SNK_KEEP(j); SNK_GC_POLL(32);
         comp.append(j * py::small(j_32_8));
     }
@@ -314,7 +314,7 @@ void reversed_start(Int a, Int n)
     SNK_DEF("reversed_start", 56, void);
 
     std::int64_t _start60_22 = -1;
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int start60_22 = a + 1;
     // L60: for i in reversed(range(a + 1, n)):
     //          out.append(i)
@@ -395,8 +395,8 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
 {
     SNK_DEF("subject_and_parts", 83, void);
     SNK_ROOTS(p, q, d, (py::stack<Point>) point_obj, (str) _subject_89_4, (str) _matched_89_4,
-            (str) _subject0_96_4, (str) _value, (Point*) subject, (Int) yy, (Int) subject0,
-            (Int) subject1, (Int) b, (dict<str, Int>) comp, (py::shadow::ErasedWide) held,
+            (str) _subject0_96_4, (str) _value, (Point*) subject, (Int) subject0, (Int) subject1,
+            (Int) a, (dict<str, Int>) comp, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
@@ -408,7 +408,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
             SNK_KEEP(subject); SNK_DROP(p); SNK_GC();
     bool matched = false;
     if (subject->x == 1) {
-        Int yy = subject->y;  SNK_KEEP(yy);
+        Int yy = subject->y;
         if (yy > 0) {
             matched = true;
             py::print("first", yy);  SNK_CHECK_GC(91);
@@ -425,13 +425,13 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
             SNK_DROP(subject);
     Int subject0 = std::get<0>(q);  SNK_KEEP(subject0); SNK_GC();
     Int subject1 = std::get<1>(q);  SNK_KEEP(subject1); SNK_DROP(q); SNK_GC();
-    Int b;  SNK_KEEP(b);
+    Int b;
     if (subject0 == 0) {
-        b = subject1;  SNK_KEEP(b);
+        b = subject1;
         py::print("zero", b);  SNK_CHECK_GC(98);
     } else {
-        Int a = subject0;
-        b = subject1;  SNK_KEEP(b);
+        Int a = subject0;  SNK_KEEP(a);
+        b = subject1;
         py::print("pair", a, b);  SNK_CHECK_GC(100);
     }
     // L102: {"a": 1, **rest}
@@ -493,7 +493,7 @@ void new_spellings()
     auto& [snk_u_snk_h_comp_120_8, snk_u_snk_h_v_x_120_8, snk_u_ZuZusnk_comp_120_8,
             snk_u_ZuZusnk_v_x_120_8] = held;
     list<Int> xs{1, 2, 3};
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<Int>) xs, (list<Int>) comp, (Int) x);
             SNK_KEEP(held, xs, comp);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(120);
@@ -531,7 +531,7 @@ void suspend_result()
 
     Generator<Int, py::NoneType, str>* g = py::make<hidden_names::outer>();
     // L150: print(list(g))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int elt;
     Generator<Int, py::NoneType, str>* generator_1 = g;  SNK_ROOTS(comp, elt, generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(150);
@@ -585,7 +585,7 @@ void main()
     hidden_names::reversed_start(0, 5);  SNK_CHECK(169);
     hidden_names::reversed_start(2, 2);  SNK_CHECK(170);
     hidden_names::any_all(list<Int>{1, 2, 0});  SNK_CHECK(171);
-    hidden_names::any_all(list<Int>());  SNK_CHECK_GC(172);
+    hidden_names::any_all(list<Int>::to_fill());  SNK_CHECK(172);
     hidden_names::sort_key(list<str>{"ccc", "a", "bb"});  SNK_CHECK(173);
     hidden_names::subject_and_parts(py::init_rooted(point_obj.make(), 0, 3),
             std::pair<Int, Int>{0, 9}, dict<str, Int>{{"a", 1}, {"b", 2}});  SNK_CHECK_GC(174);

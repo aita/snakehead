@@ -4,56 +4,54 @@ file dynamic_quick_loops_more.cppm dynamic_quick_loops_more.py
 file dynamic_quick_loops_more.impl.cpp dynamic_quick_loops_more.py
 29 8 def __init__(self, n):
 33 9 self.data = [array("d", [i + j * 0.5 for i in range(n)]) for j in range(n)]
-f 30 89 8 __init__
-92 11 def __getitem__(self, i):
-100 12 if isinstance(i, tuple):
-104 13 return self.data[i[1]][i[0]]
-113 15 return self.data[i]
-116 12 if isinstance(i, tuple):
-f 93 117 11 __getitem__
-120 17 def __setitem__(self, i, v):
-128 18 if isinstance(i, tuple):
-132 19 self.data[i[1]][i[0]] = v
-139 21 self.data[i] = v
-f 121 141 17 __setitem__
-144 24 def step(a, ii, j, n):
-148 25 for jj in range(j + 1, n):
-157 26 a[ii][jj] -= a[ii][j] * a[j][jj]
-f 145 178 24 step
-181 29 def dot(x, col, val, lo, hi):
-185 30 total = 0.5
-188 31 try:
-189 32 for i in range(lo, hi):
+f 30 86 8 __init__
+89 11 def __getitem__(self, i):
+94 15 return self.data[i]
+f 90 97 11 __getitem__
+100 17 def __setitem__(self, i, v):
+105 19 self.data[i[1]][i[0]] = v
+f 101 108 17 __setitem__
+111 17 def __setitem__(self, i, v):
+115 21 self.data[i] = v
+f 112 116 17 __setitem__
+119 24 def step(a, ii, j, n):
+123 25 for jj in range(j + 1, n):
+166 26 a[ii][jj] -= a[ii][j] * a[j][jj]
+f 120 180 24 step
+183 29 def dot(x, col, val, lo, hi):
+187 30 total = 0.5
+189 31 try:
+190 32 for i in range(lo, hi):
 234 33 total += x[col[i]] * val[i]
-l 189 244
+l 190 244
 245 35 print("IndexError", e)
 l 245 246
 247 36 return total
-f 182 248 29 dot
+f 184 248 29 dot
 251 39 r = Rows(4)
-267 40 step(r, 1, 0, 4)
-269 41 print([list(row) for row in r.data])
+269 40 step(r, 1, 0, 4)
+271 41 print([list(row) for row in r.data])
 280 42 r[3] = r[2]
-284 43 r[1, 2] = 7.0
-287 44 step(r, 3, 2, 4)
-288 45 step(r, 2, 2, 4)
-290 46 print([list(row) for row in r.data])
-300 47 for ii, j, n in ((1, 0, 5), (9, 0, 4), (-1, 0, 4), (1, -3, 3)):
-314 48 try:
-316 49 step(r, ii, j, n)
-l 315 321
-322 51 print("IndexError", e)
-l 322 323
-327 52 print([list(row) for row in r.data])
-339 53 x, val = array("d", [1, 2, 3]), array("d", [4, 5, 6, 7])
-350 54 for col in (array("i", [2, 0, 1]), array("b", [-1, 1, -3]), array("Q", [1, 1, 2]), array("i", [0, 5, 1]), array("Q", [0, (1 << 64) - 1])):
-370 55 print(dot(x, col, val, 0, 3), dot(x, col, val, 2, 2), dot(x, col, val, -2, 1))
-384 56 print(dot(x, array("i", [0, 1, 2, 0]), array("f", [0.1, 0.2, 0.3, 0.4]), 0, 4), dot(x, array("i", [0]), x, 1 << 70, (1 << 70) + 1))
-f 252 402 1 <module>
-406 39 r = Rows(4)
-g 451
-452 39 r = Rows(4)
-g 455
-456 39 r = Rows(4)
-g 458
-459 39 r = Rows(4)
+286 43 r[1, 2] = 7.0
+288 44 step(r, 3, 2, 4)
+289 45 step(r, 2, 2, 4)
+291 46 print([list(row) for row in r.data])
+299 47 for ii, j, n in ((1, 0, 5), (9, 0, 4), (-1, 0, 4), (1, -3, 3)):
+313 48 try:
+315 49 step(r, ii, j, n)
+l 314 320
+321 51 print("IndexError", e)
+l 321 322
+326 52 print([list(row) for row in r.data])
+335 53 x, val = array("d", [1, 2, 3]), array("d", [4, 5, 6, 7])
+346 54 for col in (array("i", [2, 0, 1]), array("b", [-1, 1, -3]), array("Q", [1, 1, 2]), array("i", [0, 5, 1]), array("Q", [0, (1 << 64) - 1])):
+366 55 print(dot(x, col, val, 0, 3), dot(x, col, val, 2, 2), dot(x, col, val, -2, 1))
+380 56 print(dot(x, array("i", [0, 1, 2, 0]), array("f", [0.1, 0.2, 0.3, 0.4]), 0, 4), dot(x, array("i", [0]), x, 1 << 70, (1 << 70) + 1))
+f 252 398 1 <module>
+402 39 r = Rows(4)
+g 457
+458 39 r = Rows(4)
+g 461
+462 39 r = Rows(4)
+g 465
+466 39 r = Rows(4)

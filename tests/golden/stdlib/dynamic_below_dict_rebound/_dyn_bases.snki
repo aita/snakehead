@@ -15,5 +15,5 @@ class DictObject(_dyn_collections.DictBase): heap
   def __ior__(other: Any) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, other
   def __ne__(other: Any) -> bool: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes other
   def $new_1_DictObject_0() -> DictObject: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in dynamic_below_dict_rebound.D, dynamic_below_dict_rebound.Zero, dynamic_below_dict_rebound.One
-def $init() -> None: may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 cpp-interface 8e5233d9541531bd1f2afc366ece11df

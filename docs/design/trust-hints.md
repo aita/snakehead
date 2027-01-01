@@ -114,7 +114,7 @@ programmer writes where the result matters and is not good enough:
 | 3. **a Protocol** | a parameter whose set is larger, or open because others may call the function, and whose body only calls methods and reads attributes that every class seen has with one signature | the template of a parameter that has a Protocol as its hint, an instance for each class | the type exists; making one from uses, no |
 | 4. **an `Any`** | all else: open sets, more than four with no common form, computed names | the box, tested at each use | exists |
 
-**It is inferred, never asked for first.** `check --show-inferred` prints which it was. A programmer who wants less than an `Any` writes a union or a Protocol, or tests with `isinstance()`, `match` or `narrow()`, which narrows a variant or an `Any` from there on.
+**It is inferred, never asked for first.** `check --report=types` prints which it was. A programmer who wants less than an `Any` writes a union or a Protocol, or tests with `isinstance()`, `match` or `narrow()`, which narrows a variant or an `Any` from there on.
 
 **What the solver has, and lacks.** Its set is an upper bound, so a variant made of it never meets another type. Of are-we-fast-yet's 3,061 sets 112 have two to four types and 59 are open, and yet 454 of 1,933 names end as `Any`s (**measured**, flow-types.md, 9): most of those are not for want of a set. It does not follow generators,
 `with`, most special methods, library functions that call back; and it solves nothing for a program with a host, `register=` or loaded modules. There row 4 is what comes, unless it is taught. (With the solver first and its proofs used, 405 of 1,934: **measured**, flow-types.md, 10.)
@@ -177,7 +177,7 @@ Not proposed:
 | **hints ignored** | **`ignore-hints`** | **`ignore-hints, dynamic`**, which is what `untyped` was to mean |
 
 **Today** (**read**): there is no mode `untyped`, only the warning tag of that name (names of dynamic code left open; [pedantic.md](pedantic.md), 2.7), so the new word should not be `untyped`. Neither cell of the lower row can be had for a program. Hints are taken off in two places, both dynamic code: a module compiled to be loaded
-(`snakehead vm --module`, `Syntax.Loaded`), and in part at the REPL's prompt (`Dynamic.erase_hints`: containers and functions, not numbers, strs and classes). `tests/hints_out_test.py` takes them out of the source and compiles it with `--dynamic`: the fourth cell, by hand.
+(`snakehead build --lib --vm`, `Syntax.Loaded`), and in part at the REPL's prompt (`Dynamic.erase_hints`: containers and functions, not numbers, strs and classes). `tests/hints_out_test.py` takes them out of the source and compiles it with `--dynamic`: the fourth cell, by hand.
 
 **What it does**: `# snakehead: ignore-hints` for a module, `--ignore-hints[=NAME,...]`, `build(ignore_hints=True)`. The hints of parameters, results and variables are taken out of the tree before anything reads it. What stays, as it is no hint or the program reads it:
 

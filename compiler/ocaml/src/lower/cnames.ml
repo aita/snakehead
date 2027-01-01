@@ -37,7 +37,7 @@ let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).sub
 let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.chost = None | None -> false
 
 (* == of [c]'s objects: their __eq__ is a class's own (not one @dataclass generates) *)
-let reflects_eq (c : cls) = reflecting c && own_method c "__eq__"
+let reflects_eq (c : cls) = reflecting c && (own_method c "__eq__" || List.exists Semantic.Types.replaces_gen_eq (Semantic.Types.subtree c))
 
 (* == of [c]'s objects may meet a __eq__ that returns NotImplemented for one of them: the other's is
    asked then (snakehead::asked) *)
@@ -45,7 +45,7 @@ let eq_declines (c : cls) = Semantic.Dunders.eq_may_decline c
 
 (* != of [c]'s objects: a class's own __ne__, the default one a __ne__ below overrides
    (Hir.ne_defaults), or not eq_ of a class's own __eq__ *)
-let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_default c <> None || own_method c "__eq__")
+let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_default c <> None || reflects_eq c)
 
 (* -- standard headers the module needs -------------------------------------------- *)
 
@@ -138,51 +138,58 @@ let union_text name c = union_helper := true; C.Call (C.Id (module_var_cpp !cur_
 let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q -> q
 
 (* A class's name as an identifier: its definition's, without type arguments *)
-let cls_name (c : cls) = qualify c.cmod (Semantic.Names.type_cpp c.cname)
+let cls_name (c : cls) = qualify c.cmod (Semantic.Names.type_cpp ~md:c.cmod c.cname)
 
 (* A module's constant as code names it: fully qualified where something else is named so too (a
    method would read its class's field of that name). *)
 let const_cpp (k : const) =
   let n = Semantic.Names.cpp k.kname in
-  if k.kmod <> "" && Hashtbl.mem Semantic.Names.hidden_types n then module_var_cpp k.kmod n else qualify k.kmod n
+  if k.kmod <> "" && Hashtbl.mem Semantic.Names.hidden_types (k.kmod, n) then module_var_cpp k.kmod n else qualify k.kmod n
 
-(* Fills Names.hidden_types for the program [p]. Not a class the code of a [host] names. *)
+(* Fills Names.hidden_types for the program [p]. Not a class the code of a [host] names. Any module's use of a name hides it in every
+   module that has a type of that name; where the library is compiled apart (Library_apart), its own modules' alone, as each names
+   those of another in full: a class has the names of its bases too. *)
 let note_hidden_types ~host (p : program) =
   let module N = Semantic.Names in
   Hashtbl.reset N.hidden_types;
-  let types = Hashtbl.create 64 in
-  let items f = List.iter (fun (m : module_) -> List.iter f m.items) p.modules in
-  items (function
+  let types = Hashtbl.create 64 in   (* (by the name, the modules) *)
+  let items f = List.iter (fun (m : module_) -> List.iter (f m.mod_name) m.items) p.modules in
+  let add md n = if not (List.mem md (Hashtbl.find_all types n)) then Hashtbl.add types n md in
+  items (fun md -> function
       | IClass c when c.chost = None && not (host && c.host_export) ->
-        Hashtbl.replace types (N.cpp c.cname) ();
+        add md (N.cpp c.cname);
         (* a Protocol's wrapper class (Types.wrapper_of) *)
-        if is_protocol c then Hashtbl.replace types (N.cpp (Semantic.Types.wrapper_name c)) ()
-      | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
-      | IConst k -> Hashtbl.replace types (N.cpp k.kname) ()
+        if is_protocol c then add md (N.cpp (Semantic.Types.wrapper_name c))
+      | IEnum en -> add md (N.cpp en.ename)
+      | IConst k -> add md (N.cpp k.kname)
       | _ -> ());
-  let taken n = if Hashtbl.mem types n then Hashtbl.replace N.hidden_types n () in
-  let body params (b : stmt list) =
-    List.iter (fun (q : param) -> taken q.pvar.cname_) params;
+  let apart = Semantic.Library_apart.apart () in
+  let taken md n = List.iter (fun m -> if m = md || not apart then Hashtbl.replace N.hidden_types (m, n) ()) (Hashtbl.find_all types n) in
+  let body md params (b : stmt list) =
+    List.iter (fun (q : param) -> taken md q.pvar.cname_) params;
     List.iter (iter_stmt (fun s ->
-        List.iter (fun (v : var) -> if v.vglobal = None then taken v.cname_)
+        List.iter (fun (v : var) -> if v.vglobal = None then taken md v.cname_)
           (Semantic.Cpp_shape.own_handler_vars (Semantic.Cpp_shape.own_vars s) s))) b in
-  let func (f : func) =
-    List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) f.fast.type_params;
-    body f.fsig.params f.body in
-  items (function
-      | IFunc f -> func f
+  let func md (f : func) =
+    List.iter (fun (t : Syntax.Ast.type_param) -> taken md (N.cpp t.tname)) f.fast.type_params;
+    body md f.fsig.params f.body in
+  let rec members md (c : cls) =
+    List.iter (fun (f : field) -> taken md (N.cpp f.fname)) c.fields;
+    List.iter (fun (k : const) -> taken md (N.cpp k.kname)) c.classvars;
+    List.iter (fun (me : meth) -> taken md (N.cpp me.mname)) c.methods;
+    if apart then Option.iter (fun b -> members md (generic_of b)) c.base in
+  items (fun md -> function
+      | IFunc f -> func md f
       | IClass c ->
-        List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) c.tparams;
-        List.iter (fun (f : field) -> taken (N.cpp f.fname)) c.fields;
-        List.iter (fun (k : const) -> taken (N.cpp k.kname)) c.classvars;
+        List.iter (fun (t : Syntax.Ast.type_param) -> taken md (N.cpp t.tname)) c.tparams;
+        members md c;
         List.iter (fun (me : meth) ->
-            taken (N.cpp me.mname);
-            List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) me.mast.type_params;
-            body me.msig.params me.mbody) c.methods
+            List.iter (fun (t : Syntax.Ast.type_param) -> taken md (N.cpp t.tname)) me.mast.type_params;
+            body md me.msig.params me.mbody) c.methods
       | _ -> ());
   List.iter (fun (m : module_) ->
-      List.iter (fun (f, _) -> func f) m.closures;
-      List.iter (fun (f, _) -> func f) m.method_closures) p.modules
+      List.iter (fun (f, _) -> func m.mod_name f) m.closures;
+      List.iter (fun (f, _) -> func m.mod_name f) m.method_closures) p.modules
 
 (* The static member that holds the constant [n] of [c]: under a hidden name where an object has a
    field of that name, a base's (`o.n` is the field's, `C.n` the constant), or the class has it *)
@@ -191,7 +198,7 @@ let const_member (c : cls) n =
 (* an Enum of the runtime's (reflect.Kind) is in namespace snakehead::reflect *)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
-  else qualify en.emod (Semantic.Names.type_cpp en.ename)
+  else qualify en.emod (Semantic.Names.type_cpp ~md:en.emod en.ename)
 (* The name a function is declared and defined under: its own, unqualified (a declarator is not
    qualified inside its namespace). *)
 let func_decl_cpp (f : func) = Semantic.Context.func_cname f

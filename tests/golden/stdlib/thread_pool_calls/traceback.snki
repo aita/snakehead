@@ -36,8 +36,8 @@ class _Text: heap
   field need_close: bool
   def __init__(limit: int | None, chain: bool) -> None: may allocate; escapes limit, chain
   def emit(texts: list[str], margin: str) -> None: may raise MemoryError, OverflowError; may allocate; escapes texts
-  def group(s: _Shown, frames: list[str]) -> None: may raise MemoryError, OverflowError, ValueError, IndexError, TypeError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, AssertionError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError; may allocate; escapes frames
-  def exception(top: _Shown) -> None: may raise TypeError, KeyboardInterrupt, ValueError, RecursionError, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, OverflowError, AssertionError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes top
-def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise IndexError, KeyError, TypeError, KeyboardInterrupt, ValueError, RecursionError, io.UnsupportedOperation, RuntimeError, TimeoutError, OverflowError, AssertionError, concurrent.futures._base.CancelledError, BaseException, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes exc, limit, chain
+  def group(s: _Shown, frames: list[str]) -> None: may raise MemoryError, OverflowError, ValueError, IndexError, TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes frames
+  def exception(top: _Shown) -> None: may raise TypeError, KeyboardInterrupt, IndexError, MemoryError, OverflowError, ValueError, RecursionError; may allocate; escapes top
+def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise IndexError, KeyError, TypeError, KeyboardInterrupt, MemoryError, OverflowError, ValueError, RecursionError; may allocate; escapes exc, limit, chain
 def $init() -> None: noalloc
-cpp-interface 15218c6317ceb04fdff647d51a63d13a
+cpp-interface d0ab9836d81fdf37aec2463c7a1076ab

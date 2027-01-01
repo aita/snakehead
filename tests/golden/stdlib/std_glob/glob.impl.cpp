@@ -283,7 +283,7 @@ list<str> glob(str pathname,
 
     // L45: return list(iglob(pathname, root_dir=root_dir, recursive=recursive,
     //         include_hidden=include_hidden))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     glob::iglob* iglob_1 = py::make<glob::iglob>(pathname, root_dir, recursive, include_hidden);
             SNK_ROOTS_IN(py::ctx(), root_dir, comp, elt, iglob_1);
@@ -326,10 +326,10 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
             value_1 = isdir_1;
         }
         bool there = value_1;
-        return there ? list<str>{basename} : list<str>();
+        return there ? list<str>{basename} : list<str>::to_fill();
     }
     if (recursive && basename == "**") {
-        list<str> found;  SNK_KEEP(found);
+        list<str> found = list<str>::to_fill();  SNK_KEEP(found);
         // L117: if not dirname or os.path.isdir(dirname):
         //           found.append("")
         bool or_1 = py::len(dirname) == 0;
@@ -358,7 +358,7 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
             ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, basename}), false, "");
             SNK_KEEP(pattern); SNK_DROP(basename); SNK_CHECK(122);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     // L123: [name for name in _names(dirname, dironly)
     //        if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
     list<str> _names_1 = glob::_names(dirname, dironly);
@@ -376,7 +376,8 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
             bool matches_1 = pattern->matches(
                     ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, name}));  SNK_CHECK(124);
-            if (matches_1) {
+            if (
+                    matches_1) {
                 comp.append(name);
             }
         }
@@ -394,7 +395,7 @@ list<str> _names(str dirname, bool dironly)
             SNK_ROOTS_IN(py::ctx(), dirname, result, (list<str>) comp, (::snk::os::DirEntry*) entry,
                     (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1);
     SNK_TRY {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         ::snk::os::DirEntry* entry = nullptr;
         // L130: [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not
         //         dironly or entry.is_dir()]
@@ -421,7 +422,7 @@ list<str> _names(str dirname, bool dironly)
                 SNK_KEEP(entry); SNK_CHECK(130);
         result = comp;  SNK_KEEP(result);
     } SNK_EXCEPT(OSError) {
-        result = list<str>();  SNK_KEEP(result);
+        result = list<str>::to_fill();  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -493,9 +494,9 @@ str escape(str pathname)
             SNK_KEEP(held); SNK_DROP(pathname);
     auto& [drive, rest] = held;
     // L159: return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held_2 = rest.chars();  SNK_KEEP(held_2);
+        auto&& held_2 = rest.each_char();  SNK_KEEP(held_2);
         for (str c : held_2) {  SNK_KEEP(c);
             comp.append(py::text_has("*?[", c) ? py::format("[", c, "]") : c);
         }
@@ -533,9 +534,9 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
     if (seps == none) {
         value_1 = list<str>{::snk::os::path::sep};  SNK_KEEP(value_1);
     } else {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         {
-            auto&& held = (*seps).chars();  SNK_KEEP(held);
+            auto&& held = (*seps).each_char();  SNK_KEEP(held);
             for (str c : held) {
                 comp.append(c);
             }
@@ -548,7 +549,7 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
         used.append(*altsep);
     }
     // L179: escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(used));  SNK_KEEP(comp_2);
     for (str s_2 : used) {  SNK_KEEP(s_2);
         comp_2.append(::snk::snakehead_pattern::SPECIAL.contains(s_2) ? "\\" + s_2 : s_2);
     }
@@ -574,7 +575,7 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
                 SNK_KEEP(any_last_segments);
     }
 
-    list<str> results;  SNK_KEEP(results);
+    list<str> results = list<str>::to_fill();  SNK_KEEP(results);
     {
         auto&& held_2 = used.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held_2);

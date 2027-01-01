@@ -10,7 +10,7 @@ from cpp.cpp import File
 from cpp.cycle_unit import CycleMember, forwarding_header, forwarding_module, line_namespaces, merge
 from cpp.emit import FuncRecord, LambdaRecord, Printed, Record, StmtRecord, print_file, record_line
 from cpp.spelling import give, mentions, names_of
-from cpp.split import entry_point, split, split_module
+from cpp.split import entry_point, hide_closures, split, split_module
 from cpp.tree_json import Cycle, Module, Program
 
 
@@ -154,7 +154,7 @@ class Generator:
             source = replace(source, module_name=u, imports=[i for i in source.imports if i not in inside])
             return Unit(None, print_file(source, True), two.header)
         if u is None:
-            two = split(m.tree, self.p.split_members, m.name + ".hpp", [i + ".hpp" for i in m.imports], m.closure)
+            two = hide_closures(split(m.tree, self.p.split_members, m.name + ".hpp", [i + ".hpp" for i in m.imports], m.closure))
             two = give(self.all_names, self.spelled[m.name], two)
             return Unit(print_file(with_cstdint(two.header)), print_file(two.source), None)
         c = self.cycles[u]
@@ -186,7 +186,7 @@ class Generator:
         return self.print_interface(c.unit, f) if modules else print_file(f)
 
     def files(self) -> list[OutFile]:
-        """The files `snakehead cpp` writes: each unit's, the entry point, the source map."""
+        """The files `snakehead emit cpp` writes: each unit's, the entry point, the source map."""
         p = self.p
         interface_end = ".cppm" if p.modules else ".hpp"
         source_end = ".impl.cpp" if p.modules else ".cpp"

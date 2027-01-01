@@ -126,6 +126,15 @@ class Pattern:
                     i = j + 1
             else:
                 self._pieces.append(Piece(LITERAL, c, none))
+        # the place of the pattern's one *: what comes after it is at the name's end
+        self._star = -1
+        if sep == "":
+            for k in range(len(self._pieces)):
+                if self._pieces[k].kind == STAR:
+                    if self._star >= 0:
+                        self._star = -1
+                        break
+                    self._star = k
 
     def matches(self, name: str) -> bool:
         if self._fold:
@@ -135,6 +144,17 @@ class Pattern:
         pieces = self._pieces
         n = len(name)
         m = len(pieces)
+        one = self._star
+        if one >= 0:
+            if n < m - 1:
+                return False
+            for k in range(m - 1, one, -1):
+                if not pieces[k].takes(name[n - m + k]):
+                    return False
+            for k in range(one):
+                if not pieces[k].takes(name[k]):
+                    return False
+            return True
         i = 0
         k = 0
         star = -1     # the last * met, and where in name what follows it is tried

@@ -1,5 +1,6 @@
 dynamic_canvas.py:5: W: int
 dynamic_canvas.py:6: H: int
+dynamic_canvas.py:7: label: int | str
 dynamic_canvas.py:12: def Canvas.__init__(self: Canvas, w: int = ..., h: int = ...) -> None
 dynamic_canvas.py:13: self.w: int
 dynamic_canvas.py:14: self.h: int
@@ -28,4 +29,4 @@ dynamic_canvas.py:80: c: Canvas
 dynamic_canvas.py:81: tex: bytes
 dynamic_canvas.py:84: dist: float
 dynamic_canvas.py:85: half: float
-dynamic_canvas.py: 55 names without hints: 1 are Any (parameters 0 of 18, results 0 of 6, locals 0 of 24, fields 0 of 4, module variables 1 of 3), 0 hold Any items
+dynamic_canvas.py: 55 names without hints: 0 are Any (parameters 0 of 18, results 0 of 6, locals 0 of 24, fields 0 of 4, module variables 0 of 3), 0 hold Any items

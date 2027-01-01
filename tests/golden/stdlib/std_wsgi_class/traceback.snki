@@ -1,0 +1,45 @@
+snakehead-interface 1
+module traceback (../../stdlib/traceback.py)
+imports 
+def _tb_name(tb: TracebackType) -> str: may allocate
+def _tb_filename(tb: TracebackType) -> str: may allocate
+def _tb_source(tb: TracebackType) -> str: may allocate
+def _type_name(exc: BaseException) -> str: may allocate
+def _safe_str(exc: BaseException) -> str: may allocate
+def _group_size(exc: BaseException) -> int: may allocate
+def _group_item(exc: BaseException, i: int) -> BaseException: noalloc; escapes exc
+class FrameSummary: heap
+  field filename: str
+  field lineno: int | None
+  field name: str
+  field line: str | None
+  def __init__(filename: str, lineno: int | None, name: str, line: str | None) -> None: may raise IndexError, ValueError; may allocate; escapes filename, lineno, name
+  def __eq__(other: FrameSummary) -> bool: noalloc
+  def __repr__() -> str: may raise ValueError; may allocate
+def extract_tb(tb: TracebackType | None, limit: int | None) -> list[FrameSummary]: may raise IndexError, ValueError; may allocate; escapes limit
+def _format_frame(frame: FrameSummary) -> str: may raise ValueError; may allocate
+def _repeated(count: int) -> str: may raise ValueError; may allocate; escapes count
+def _format_frames(frames: list[FrameSummary]) -> list[str]: may raise ValueError; may allocate
+def _exception_only(exc: BaseException | None) -> list[str]: may raise ValueError; may allocate
+class _Shown: heap
+  field exc: BaseException
+  field cause: _Shown | None
+  field context: _Shown | None
+  field below: list[_Shown]
+  def __init__(exc: BaseException) -> None: may allocate; escapes exc
+def _shown(exc: BaseException) -> _Shown: may raise IndexError, KeyError, TypeError; may allocate; escapes exc
+class _Text: heap
+  field limit: int | None
+  field chain: bool
+  field out: list[str]
+  field depth: int
+  field need_close: bool
+  def __init__(limit: int | None, chain: bool) -> None: may allocate; escapes limit, chain
+  def emit(texts: list[str], margin: str) -> None: may raise MemoryError, OverflowError; may allocate; escapes texts
+  def group(s: _Shown, frames: list[str]) -> None: may raise MemoryError, OverflowError, ValueError, IndexError, TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes frames
+  def exception(top: _Shown) -> None: may raise TypeError, KeyboardInterrupt, IndexError, MemoryError, OverflowError, ValueError, RecursionError; may allocate; escapes top
+def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise IndexError, KeyError, TypeError, KeyboardInterrupt, MemoryError, OverflowError, ValueError, RecursionError; may allocate; escapes exc, limit, chain
+def print_exception(exc: BaseException | None, limit: int | None, chain: bool) -> None: may raise IndexError, KeyError, TypeError, KeyboardInterrupt, MemoryError, OverflowError, ValueError, RecursionError; may allocate; escapes exc, limit, chain
+def print_exc(limit: int | None, chain: bool) -> None: may raise IndexError, KeyError, TypeError, KeyboardInterrupt, MemoryError, OverflowError, ValueError, RecursionError; may allocate; escapes limit, chain
+def $init() -> None: noalloc
+cpp-interface aaf02682b19cc613dbbe697dff25779e

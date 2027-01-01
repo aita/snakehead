@@ -40,18 +40,15 @@ void snk_h_top()
     // L10: print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
     dict<Int, list<Int>> comp;
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) k, (Int) say_1, (list<Int>) comp_2,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (dict<Int, dict<Int, Int>>) comp_3, (py::shadow::ErasedWide) held_2, (Int) k_2,
-                    (Int) say_4, (dict<Int, Int>) comp_4, (Int) i_from_1_2, (Int) i_to_1_2,
-                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
-                    (dict<Int, list<Int>>) comp_5, (py::shadow::ErasedWide) held_3, (Int) k_3,
-                    (list<Int>) comp_6, (Int) i_from_1_3, (Int) i_to_1_3,
-                    (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3,
-                    (dict<str, list<Int>>) comp_7, (py::shadow::ErasedWide) held_4, (Int) k_4,
-                    (list<Int>) comp_8, (Int) i_from_1_4, (Int) i_to_1_4,
-                    (py::RangeLoop<true>) i_range_1_4, (Int) i_big_1_4,
-                    (dict<Int, list<Int>>) comp_9, (py::shadow::ErasedWide) held_5, (Int) k_5,
-                    (Int) floordiv_1, (list<Int>) comp_10, (str) tmp_1);
+                    (Int) say_4, (dict<Int, Int>) comp_4, (py::RangeLoop<true>) i_range_1_2,
+                    (Int) i_big_1_2, (dict<Int, list<Int>>) comp_5, (py::shadow::ErasedWide) held_3,
+                    (Int) k_3, (list<Int>) comp_6, (py::RangeLoop<true>) i_range_1_3,
+                    (Int) i_big_1_3, (dict<str, list<Int>>) comp_7, (py::shadow::ErasedWide) held_4,
+                    (Int) k_4, (list<Int>) comp_8, (py::RangeLoop<true>) i_range_1_4,
+                    (Int) i_big_1_4, (dict<Int, list<Int>>) comp_9, (py::shadow::ErasedWide) held_5,
+                    (Int) k_5, (Int) floordiv_1, (list<Int>) comp_10, (str) tmp_1);
 
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
@@ -61,15 +58,14 @@ void snk_h_top()
 
             Int say_1 = comprehension_key_first::say(1, k);  SNK_KEEP(say_1); SNK_CHECK(10);
 
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
 
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = k;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = k;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -104,13 +100,12 @@ void snk_h_top()
         for (Int k_2 : held_2) {  SNK_KEEP(k_2); SNK_GC_POLL(11);
             Int say_4 = comprehension_key_first::say(3, k_2);  SNK_KEEP(say_4); SNK_CHECK(11);
             dict<Int, Int> comp_4;  SNK_KEEP(comp_4);
-            Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-            Int i_to_1_2 = k_2;  SNK_KEEP(i_to_1_2);
+            Int i_from_1_2 = Int(0);
+            Int i_to_1_2 = k_2;
             std::int64_t i_a_1_2 = 0;
             std::int64_t i_b_1_2 = 0;
             bool i_cut_1_2 = false;
             py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-                    SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                         SNK_KEEP(i_range_1_2);
@@ -138,14 +133,13 @@ void snk_h_top()
     {
         auto&& held_3 = list<Int>{2};  SNK_KEEP(held_3);
         for (Int k_3 : held_3) {  SNK_KEEP(k_3); SNK_GC_POLL(12);
-            list<Int> comp_6;  SNK_KEEP(comp_6);
-            Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
-            Int i_to_1_3 = k_3;  SNK_KEEP(i_to_1_3);
+            list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
+            Int i_from_1_3 = Int(0);
+            Int i_to_1_3 = k_3;
             std::int64_t i_a_1_3 = 0;
             std::int64_t i_b_1_3 = 0;
             bool i_cut_1_3 = false;
             py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_3, i_b_1_3, nullptr, &i_cut_1_3);
-                    SNK_KEEP(i_from_1_3, i_to_1_3);
             if (i_cut_1_3) {
                 py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
                         SNK_KEEP(i_range_1_3);
@@ -173,14 +167,13 @@ void snk_h_top()
     {
         auto&& held_4 = list<Int>{1};  SNK_KEEP(held_4);
         for (Int k_4 : held_4) {  SNK_KEEP(k_4); SNK_GC_POLL(13);
-            list<Int> comp_8;  SNK_KEEP(comp_8);
-            Int i_from_1_4 = Int(0);  SNK_KEEP(i_from_1_4);
-            Int i_to_1_4 = k_4;  SNK_KEEP(i_to_1_4);
+            list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
+            Int i_from_1_4 = Int(0);
+            Int i_to_1_4 = k_4;
             std::int64_t i_a_1_4 = 0;
             std::int64_t i_b_1_4 = 0;
             bool i_cut_1_4 = false;
             py::range_bounds(i_from_1_4, i_to_1_4, 1, i_a_1_4, i_b_1_4, nullptr, &i_cut_1_4);
-                    SNK_KEEP(i_from_1_4, i_to_1_4);
             if (i_cut_1_4) {
                 py::RangeLoop<true> i_range_1_4 = py::RangeLoop<true>(i_from_1_4, i_to_1_4, 1);
                         SNK_KEEP(i_range_1_4);
@@ -211,7 +204,7 @@ void snk_h_top()
             for (Int k_5 : held_5) {  SNK_KEEP(k_5); SNK_GC_POLL(15);
                 Int floordiv_1{};
                 SNK_REQUIRE(py::floordiv(Int(1), k_5, floordiv_1), 15);  SNK_KEEP(floordiv_1);
-                list<Int> comp_10;  SNK_KEEP(comp_10);
+                list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
                 for (std::int64_t i_5 = 0; i_5 < 2; ) {  SNK_GC_POLL(15);
                     const std::int64_t i_end_1_5 = py::range_block_end(i_5, 2, 1);
                     for (; i_5 < i_end_1_5; i_5++) {  SNK_GC();

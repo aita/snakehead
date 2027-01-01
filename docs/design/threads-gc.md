@@ -305,8 +305,8 @@ turns no proof back on.
 `--threads=racy` (`Threads.alone`): it has nobody to race with. `Thread_vars.find_alone` asks the checked program,
 all of it, reached or not. Any of these makes it an ordinary one: a constructor of `Thread` or of a class below it, or such a
 class as a value; reflection or dynamic code; an executor; a host's function or class, or a C library's, which may call back from a thread
-of its own. And only `snakehead build` and `run` of a stand-alone program do it: under a host, and in what `snakehead cpp`
-writes, nothing is left out. A thread started all the same is a fatal error, in every build. `snakehead check --opts` says which it is.
+of its own. And only `snakehead build` and `run` of a stand-alone program do it: under a host, and in what `snakehead emit cpp`
+writes, nothing is left out. A thread started all the same is a fatal error, in every build. `snakehead check --report=rewrites` says which it is.
 
 **An object's identity** (`id()`, a dict keyed by objects with no `__hash__`) is its address in a program
 with threads: no table, no lock, and the same through promotion and the end of its thread. This holds
@@ -460,7 +460,7 @@ whole program from what threads run: the functions given to a `Thread`, `run()` 
 they call, and the dunder methods of the classes whose values they may hold. Each module variable met on the way is shared.
 What the walk cannot see through widens it: a function value from elsewhere may be any that the program makes, an `Any`
 may run any dunder method, a Protocol's method is that name in any class, and dynamic code, reflection and the host's API
-may do anything, so that every variable is shared. `snakehead check --opts` says of each variable whether it is
+may do anything, so that every variable is shared. `snakehead check --report=rewrites` says of each variable whether it is
 shared and which function on the walk names it, or what shares them all ("every module variable is shared at the first
 start(): load runs dynamic code").
 
@@ -599,7 +599,7 @@ containers, the fields of a class, its bases and every class below it, and what 
 The fields of every other class are plain ones, and a store into one asks nothing.
 
 - What the walk cannot follow leaves no class out: an Any, a Protocol, an iterator, an exception, a type parameter
-  that is not its class's own, dynamic code, reflection, a C library, a job. `snakehead check --opts` says which it was, or the classes.
+  that is not its class's own, dynamic code, reflection, a C library, a job. `snakehead check --report=rewrites` says which it was, or the classes.
 - A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
 - **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
   naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.
@@ -900,3 +900,253 @@ SPEC.md 5.3 T8 (proposed) lets a program give up a part of T7 for single objects
   the time. Its worth is the promise that the program checks, and the classes that the walk cannot follow.
 - **Sealed** is for safety mostly: reads of a list or a dict take no lock and scale already. Elements of several words and sets still take it, and would gain.
 - **Racy** for single objects is the one with a measured gain: threads that each fill a shared list of their own pay 23 ns a store, and 2 under `--threads=racy`.
+
+## 14. A lock lent to the thread that keeps using it
+
+**The question.** With a second thread alive each change of a shared container took its lock: two atomic read-modify-writes, 15 to 20 ns
+for an operation that takes 2 to 5 without them. `tiles` of `bench/host_frames`, which stores into a list for each tile, took 4.5
+times the time of a program without threads then, and 2.1 once the second thread had ended. Most containers are changed by one
+thread for a long time, others now and then only.
+
+**Built** (`runtime/include/snakehead/lock.hpp`, "Lent"; `lend` and `take_back` in `runtime/src/threads.cpp`), for the locks that containers have in
+themselves (a list, a dict, a set, a bytearray):
+
+- *Lending.* Beside the lock's word is a second one, the note: which thread took the lock last, and how often it is still to take it in a row. After 64 times
+  the thread lets the lock go by lending it to itself: the word then has the fourth state and the thread's number, and the note keeps the count.
+- *Use.* A thread that finds its own number in the word writes the object's address into a place of its own (`LockOwner::in`), looks at
+  the word again, does the operation, and clears the place. None of it is a read-modify-write.
+- *Taking back.* Another thread that wants the lock changes the word to held, has the system order the memory of all threads
+  (`membarrier` on Linux, `FlushProcessWriteBuffers` on Windows), waits until the first thread's places do not name the object, and has the lock. Of the
+  first thread's look at the word and the other's at the places, one sees what the other wrote.
+- *Reading without the lock* (section 10) works for the thread it is lent to, as its word does not change. Another thread's read goes to the
+  lock and so takes it back; the count it then gets is one that no read has seen.
+- *While a cycle marks* nobody uses what was lent, and a tracer takes the lock with no more ado. A cycle begins and ends its marking
+  in a stop, so within no operation, as for racy's containers (section 12).
+- *What it may cost.* One call of `membarrier` took 0.3 microseconds here, and may take some more with more cores. Each time an object is taken back it is lent only after four
+  times as many uses (up to 65536), and a thread is lent another only if it took 512 locks for each that was taken back from it.
+- *Where the system has no such call* (macOS, or a Linux that refuses it) nothing is lent, and all is as before.
+
+**Nothing of T7 changes.** Who uses an object lent to it holds its lock, for every purpose: the same rule of what may be done meanwhile, and the same waiting of
+others, so also no new deadlock (what `threads-owner.md` ran into: there the owner let go only at a safe point). Nor does the order that threads see change. Of two
+threads that each change a container and then read the other's, one sees the change, since the second to look has to take something back.
+Letting a lock go with a plain store instead of an exchange would give half the gain on every system, but not keep that; it was tried and not taken.
+
+**Measured** (`bench/threads/operations.py`: one thread at work, a second alive; clang 18, `--release`, nanoseconds):
+
+| | `xs[i] = int` | `xs[i] = obj` | `append`, `pop` | `d[int] =` | `d[str] =` | `in` a set | `b[i] =` | `pairs[i][1]` |
+|---|---|---|---|---|---|---|---|---|
+| before | 19.4 | 19.5 | 20.6 | 18.4 | 21.2 | 16.5 | 16.8 | 16.2 |
+| lent | 3.7 | 4.0 | 5.4 | 7.0 | 15.3 | 5.3 | 5.2 | 5.0 |
+| racy | 2.7 | 3.3 | 1.2 | 8.3 | 20.0 | 7.4 | 2.8 | 2.8 |
+
+**A promotion without read-modify-writes.** `churn` publishes each object it makes, and three tenths of its time were the atomic operations on the page's bits. Which of a
+region's objects are promoted and scanned is written by its own thread alone, where every store publishes, so two plain steps do it (`put_own_bits`).
+
+**A cycle of the shared heap after 2 MiB, not 1.** While a cycle marks, each store into a shared object shades what it overwrites and what it stores, and in `churn` a cycle marked in a third
+of the frames. With 2 MiB promoted between two cycles (or as much as is live, if that is more) a frame of `churn` takes a quarter less time in the middle and a tenth less on average;
+4 MiB gave no more to speak of for more memory, and with 8 the caches hold less of it and it is slower again. What did not help: shorter waits between the marking's steps, and more steps in a host's one.
+
+**All together.** Time of a frame of `bench/host_frames` against no threads, all data shared, before and after (clang 18, `--release --no-debug`, 4 cores, the
+quarter from below of 24 runs taken in turn):
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| `+alive` (a second thread is there), before | 1.56 | 1.16 | 4.45 | 4.20 | 1.85 |
+| `+alive` | 1.6 to 1.7 | 1.18 | 2.6 | 3.0 | 1.7 |
+| `+held` (it has ended), before | 1.41 | 1.18 | 1.82 | 3.28 | 1.66 |
+| `+held` | 1.42 | 1.17 | 2.0 to 2.2 | 2.75 | 1.70 |
+
+Nothing shared (`+threads`): 0.96 to 1.05, before and after. The same instructions at other addresses move `lcg` and `tiles` by a tenth to a quarter, so their smaller differences say nothing.
+
+**The reads** of section 10 were what `lcg` and `pool` still paid. Another layout of their branches, one test in place of two, and leaving out the question whether one thread is left
+gained no more than the placement of the code moves. Section 15 is what did.
+
+**Tested.**
+
+- `tests/lend_model_test.py` goes through every interleaving of the lending with the stores' buffers of x86-64 in it, and finds each line left out.
+- `tests/runtime/threads_lent.cpp` has four threads take and let go of a few such locks as often as they can. Without the system's barrier, or without the wait for the
+  operation under way, it fails; without the second look at the word, or where a sleeper is forgotten (below), it does not: those two are the model's alone.
+- `tests/cases/threads_lent.py` has three threads change the same containers for long, and one look at them.
+- Under ThreadSanitizer and AddressSanitizer a lock is lent after two uses, so that every program with threads lends and takes back all the time. That found one
+  mistake that the model had no word for then: a thread that was woken in the place of all who sleep for a lock, and took it back from one that had been lent it
+  meanwhile, did not say that others still sleep.
+- Not tested: ARM64, whose looser order the model leaves out.
+
+## 15. What a loop notes of a shared list
+
+**The question.** A read in place (section 10) loads the lock's word, the block, the length, the word, the element and the word. In a loop over one list all but the element are the same each time.
+
+**Built, for lists whose elements are one word.** A loop notes the block and the length, with a stamp: the lock's word and its note (section 14), which lie side by side and are read as one
+(`detail::Stamp`, `ListNote`). As long as the stamp is the same nobody changed the list, but for an element, so a read is the stamp, the element, the stamp. The notes are:
+
+- in the iterator of `for x in xs` over a shared list;
+- in the local that a loop asks before it about a list (section 9, `find_asks`), in place of a bool: `xs.look()` for `xs.unshared()`. A list that no other thread reaches is read as before.
+
+*Why it holds.*
+
+- *Another thread's change* takes the lock, so the word changes, before the first of what it writes can be seen (section 10).
+- *This thread's own change* leaves the word as it is where the lock is lent to it, or where one thread is left. Then the operation adds one to the count: in the note of a lent lock, in the word
+  otherwise. So the compiler has nothing to prove of what a loop calls. The store of an element, `xs[i] = v`, adds none in these two cases, as it moves nothing.
+- *A block that is gone.* A safe point may let a sweep free a block that the list had. The stamp is therefore looked at before the element too: if it is the same, the list has the block still, and keeps it
+  until the thread's next safe point. The note is no root.
+- *A read that finds another stamp* goes the way of section 10, or takes the lock, and the loop notes anew.
+
+**Measured** as in section 14 (all data shared; before is with section 14):
+
+| | lcg | entities | tiles | pool |
+|---|---|---|---|---|
+| `+alive`, before | 1.74 | 1.18 | 2.58 | 1.70 |
+| `+alive` | 1.33 | 1.17 | 2.46 | 1.54 |
+| `+held`, before | 1.41 | 1.17 | 2.17 | 1.69 |
+| `+held` | 1.33 | 1.17 | 2.17 | 1.51 |
+
+With nothing shared the times are the same. `tiles` gains little: five of its seven reads for each tile are of lists in fields, or in a method that the loop calls, where no local has a note.
+
+**Tested:** `tests/cases/threads_noted.py` changes a list under a loop that reads it: by a call, through another name, by another thread, alone and beside others, and with collections in between. Without either
+count of this thread's own changes it fails, and without the first look at the stamp. Without the second it does not: a slot is written once in an operation, so what is read too early is there at its end;
+the look stays, as for every read of section 10.
+
+## 16. A field of several words
+
+**The question.** A tuple, a union or a class held by value in a field of a shared object was read and written under the object's lock, two atomic read-modify-writes each time. `churn` with
+its `Vec` as a frozen dataclass took 335 us a frame for the 82 of an object, though without threads it takes 13 for 26.
+
+**Built** (`core.hpp`, "a field of several words"):
+
+- *Two words side by side* at an address that 16 divides are read and written whole by one `movaps` on x86-64 with AVX, as Intel's and AMD's manuals promise. Such a field takes no lock, and nobody asks whether the
+  object is shared. `field_align` puts it at such an address, in the classes whose objects may be shared. While a cycle marks, a store takes the lock as before, to shade what goes out, and
+  writes with the same instruction, as readers take no lock.
+- *Any other number of words*, and two where the processor or the compiler has no such instruction: written under the lock, word by word, and read as in section 10, by the count beside the lock.
+- *Module variables and closures' cells* of several words, and elements of containers, are as they were.
+
+*What a program may see.* As before, never a part of one store and a part of another. In what order two threads see each other's stores to different fields is now that of a field of one word (release and
+acquire); the lock's operations gave more on x86-64. In CPython these values are references, and so fields of one word.
+
+**Classes held by value in a program with threads** (value-classes.md) were none. Now those are whose objects are nowhere but in locals and parameters, and of the others those of one word, or of two that are held
+by fields, locals, parameters and results alone: not by a container, a module variable or a cell, nor as one of several types.
+
+**Measured.** `churn` as a program of its own, all its data shared and a second thread alive, microseconds a frame, in the middle and on average (clang 18, `--release`):
+
+| | one thread | shared, a second thread |
+|---|---|---|
+| `Vec` an object | 21.6, 33 | 59.5, 93 |
+| `Vec` a value | 10.2, 12.5 | 29.5, 42 |
+
+(A program with a host, as those of `bench/host_frames`, has no ordinary class held by value; there a frozen dataclass takes 38 us.)
+
+**Tested:** `tests/cases/threads_values.py`: two threads that write fields of two, three and four words, at odd and even places, and two that read them. With the pair written in two stores, or without the second look at the
+count, each run fails. ThreadSanitizer does not look into the instruction, so under it a pair goes the other way.
+
+## 17. An open list
+
+**The question.** Sections 10, 14 and 15 made a shared list's elements cheap to read and to store, and still a stand-alone `tiles` took three times as long as without threads: each read looks at the lock before
+and after, each store says that it is under way. Most of such lists are made once and never change their length again. If one knew that, nothing would be left to ask.
+
+**Built, for lists whose elements are one word, in stand-alone programs and under a host that says `build(host_enters=True)`.** After every 1024 elements that a thread read or stored one by one the long way, it *opens* the list it is at (`open_sometimes`,
+`begin_opening`):
+
+- *Open*, a shared list shows its length again (`HeapVec`, `size_`), so that an element is read, and a small int, a float or a bool stored, on the way of a list that nobody else reaches. The two are one load with
+  acquire and one store with release, as before.
+- *Whatever wants more closes it first:* another length, all elements at one moment (a copy, a slice, `in`, `==`, a sort), a store of what is an object. To them the lock's word says that it is lent
+  (`lock_open`, the number of no thread), so each comes to `take_back`: it takes the word, hides the length, and waits until every other thread has been at a safe point or is in a wait (`wait_for_uses`, the steps of
+  `wait_for_readers`). Compiled code has no safe point between the test of an index and the element's use, so after that nobody is at an element that it found while the list was open. Then the lock is
+  held as any other, and the list is as section 14 has it.
+- *Who waits is not waited for.* A thread in the middle of an operation that waits for a lock, for another's stop, or for the end of such a wait as this uses no element. It says so (`WaitsHere`), or two threads
+  that each close a list would wait for each other.
+- *A tracer* looks at an open list with no lock: its thread is at a safe point, so nobody closes the list to the end before the tracer is through. The stores that go on meanwhile put a small int in the place of one.
+
+*How often.* Closing takes some 20 microseconds, and as long as the slowest thread needs to its next safe point. So a list is opened again after five times no more, and no list is once more than one in 256 of those that
+threads asked for were closed (and eight).
+
+*What a program may see.* Nothing else than before: each element is read and stored in one piece, in the order of release and acquire, and an operation on the whole list is of one moment.
+
+**Under a host only if it says so** (decided, 2026-12-30). The host's main thread may use the program's objects outside its entries (docs/hosts.md), where it comes to no safe point: whether it is at an element
+nobody could know. With `build(host_enters=True)` the host promises that it does not, and lists are opened. Its steps of the collector between two entries look at open lists all the same, so
+who closes one waits for the end of such a step (`Record::collects`). A host that opens or closes a list outside its entries is stopped with a fatal error; a mere read or store there nobody sees.
+Times of `bench/host_frames`, whose host says it, a second thread there, us a frame before and after: `tiles` 69 and 30, `pool` 6.2 and 5.2, `lcg` 60 and 49, `entities` 20 and 18.
+
+**And the store of an element whose lock is lent** is made in place now, not in a call: `tiles+alive` of `bench/host_frames` takes 69 us a frame for 74.
+
+**Measured:** the loads of `bench/host_frames` as stand-alone programs, all data shared, against no threads, before and after (clang 18, `--release`):
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| a second thread is there, before | 1.03 | 1.28 | 3.05 | 2.92 | 1.60 |
+| after | 1.00 | 1.13 | 1.14 | 2.90 | 1.64 |
+| it has ended, before | 1.03 | 1.28 | 2.47 | 2.86 | 1.54 |
+| after | 1.00 | 1.14 | 1.14 | 2.84 | 1.24 |
+
+With nothing shared the times are the same. `churn` and `pool` make some of their lists longer and shorter all the time. (These runs have 300 frames, 2 ms of `pool`, so that its figures say how it starts: section 19 has longer ones.)
+
+**Tested.**
+
+- `tests/open_model_test.py` goes through every interleaving of closing a list, with the stores' buffers of x86-64, and finds each line left out.
+- `tests/cases/threads_open.py`: five threads store and read elements while others copy, sort, lengthen and shorten the same lists and close two of them crosswise. Under the sanitizers a list is opened after three
+  elements, and as often as one likes, so that every program with threads opens and closes lists all the time. Seven lines left out one by one were each found: the wait and `pop`'s test by ThreadSanitizer in
+  every run, an int that is an object by the stress mode in one of three, a list that one thread alone closes and leaves open by the release build in one run of six, who waits by the hang.
+- `tests/hosts/enters`: a host's frames and a worker that closes the lists they use, also while the host collects; `tests/host_shares_test.py` has the host break its word. Without the wait for a host's collecting
+  thread no run fails: that line is the model's alone.
+- Not tested: ARM64.
+
+## 18. A list made anew of shared objects
+
+**The question.** `churn` still took three times as long as without threads. Each frame it makes a new list of the particles that live on and stores it where the last one was, `self.particles = kept`. All 2,400 particles
+but a hundred are shared already, and the store that publishes the list looked each of them up in its page's bits: a third of the frame.
+
+**Built.**
+
+- *A trace that publishes passes over what is shared by the object's header* (`Tracer::promotes`, `ListObject::unshared_ones`): one load and one test for each element of a list of objects. The header says so of every
+  shared object that anything refers to (`published_before`, core.hpp). Other containers and fields come to the same test in `Tracer::other`.
+- *One word of a field of several is read by itself* (`Lexpr.loaded_part`): `self.pos.x`, where `pos` is a value of two floats, is one atomic load of `x`, where it was a load of both, with the questions of section 16.
+  An item of a tuple in a field too.
+
+**Measured,** `churn` as a program of its own with the class `Vec` a value, all data shared, a second thread there, us a frame, in the middle and on average (clang 18, `--release`):
+
+| | one thread | before | after |
+|---|---|---|---|
+| in the middle | 10.5 | 28.8 | 19.7 |
+| on average | 13.0 | 36 | 26.5 |
+
+**What is left.** In the middle, the loop over the particles, which lie further apart than in a heap that only one thread uses, as the shared one gives cells back once in some 30 frames. On average, that cycle: it marks an object in
+about 80 ns, half of which are the two ends of the object's lock (section 20).
+
+**Tested:** `tests/cases/threads_republish.py`: lists of shared objects, new ones and None by turns, stored where another thread walks all that is below them; also with a whole collection at every safe point and freed cells poisoned. With new
+elements passed over as well each run fails.
+
+## 19. One more at the end of a list, and one less
+
+**The question.** `pool` keeps the free places of its bullets in a list, `free.append(i)` and `free.pop()`. Of what sharing still cost it, three quarters were these two: an append of a shared list went through four functions, which
+asked for the length and the room again and again.
+
+**Built.**
+
+- *Where the lock is lent to this thread* (section 14), and there is room, `append` and `pop` of a list whose elements are one word are done in the first function that is called (`append_full`, `pop_shared`, `HeapVec::append_room`). They raise the count as
+  before, by which a loop's note of the list holds no more.
+- *A list that is only walked,* `for x in xs`, is opened too (section 17): the first step of a loop counts the elements to come.
+
+**Measured** (clang 18, `--release`, all data shared, a second thread there):
+
+| | no threads | section 16 | section 18 | now |
+|---|---|---|---|---|
+| `pool` as a program of its own, us a frame of 300,000 | 3.91 | 6.05 | 5.04 | 4.72 |
+| `for x in xs` over 1,000 ints, us | | | 1.39 | 0.80 |
+
+**Tested:** by the programs of sections 14 to 17. Without the count of either operation `tests/cases/threads_noted.py` fails in each run.
+
+## 20. An object traced with no lock
+
+**The question.** A tracer takes the lock of each object that it traces, so that it sees no change half done, and says afterwards that the object was traced: three atomic read-modify-writes, beside the one that marks what it
+finds.
+
+**Built.** An object whose references are a word each needs none of the three (`Type::by_words`, `Lower.Decls.by_words`). A store into such a field while a cycle marks is one exchange, which gives back what was there, to be shaded
+(`store_marking`); a tracer that reads the field before it or after it is right, and no other operation changes the object under its lock. An object comes onto a tracer's stack once, from who marked it, so nobody asks
+whether it was traced; were two at it, they would find the same.
+
+The compiler says so of a class whose fields, and those of the classes above it, are numbers, `str`, lists, dicts, objects of the program's classes or None, and values with no reference in them. Not of a class with a tuple or
+a union that may refer to something, nor of one below a host's class or an exception. Containers keep their locks.
+
+**Measured** (clang 18, `--release`, a second thread there): 3 million objects made and stored into a shared list of chains, 400,000 objects live: 375 ms for 418. `churn` on average 25.3 us a frame for 26.5; in the middle, where no cycle marks, the same.
+The half of section 18's 80 ns was a guess from samples and too high: most of what is left is waiting for the objects' memory.
+
+**Tested:** `runtime/tests/gc/test_gc_concurrent.cpp` makes half of its data objects such ones: 4,000 random interleavings miss none, and each barrier left out is found. `tests/cases/threads_marked_words.py` has four threads move references from object to
+object while cycles mark, under ThreadSanitizer and with a collection at every safe point as well; a barrier left out it does not find, that is the first one's.

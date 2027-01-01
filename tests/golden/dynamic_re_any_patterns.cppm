@@ -10,6 +10,7 @@
 module;
 
 #include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_re_any_patterns;
@@ -28,7 +29,7 @@ export namespace snk::dynamic_re_any_patterns {
 
 inline Any cache{};
 inline Any r{};
-inline Any x{};
+inline std::variant<Int, str> x{};
 inline ::snk::_dyn_collections::deque* q{};
 inline ::snk::_dyn_collections::deque* dq{};
 inline list<Any> fs = list<Any>::of_object(nullptr);

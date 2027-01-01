@@ -638,7 +638,7 @@ void main()
 
     list<Base*> bs{py::init(py::make<Base>(), 1), py::init(py::make<Below>(), 2)};  SNK_KEEP(bs);
     // L373: print([j.who() for j in bs])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(bs));  SNK_KEEP(comp);
     for (Base* j_2 : bs) {  SNK_KEEP(j_2); SNK_GC_POLL(373);
         str who_1 = j_2->who();
         comp.append(who_1);

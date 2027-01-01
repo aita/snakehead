@@ -25,7 +25,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    state_::TRIES = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    state_::TRIES = py::stored_global<list<Int>>(list<Int>::to_fill());
 }
 
 // The module's initialisation (state.py's top): it runs once, at the first import of the module

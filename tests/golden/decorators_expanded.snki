@@ -17,7 +17,7 @@ def _decorated_nothing() -> None: may raise RecursionError; noalloc
 def nothing() -> None: may raise RecursionError; noalloc
 def _decorated_down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 cpp-interface 6f36334d7c6355789afad4b328f38100

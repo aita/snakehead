@@ -197,14 +197,14 @@ and field_opts = {
   fcompare : bool;  (** compared by the generated __eq__ and order methods *)
   fhash : bool option;  (** field(hash=...): None follows compare *)
   fkw_only : bool;  (** a keyword-only parameter (kw_only=True, or after KW_ONLY) *)
-  ffactory : Syntax.Ast.expr option;
+  ffactory : H1.Tree.expr option;
       (** field(default_factory=f): an expression making a new value, checked where the value is
           needed ([] for list, {} for dict, a call of a class or function, a lambda's body) *)
   mutable ffactory_x : expr option;  (** that expression checked, for a field not in __init__ *)
   finitvar : bool;  (** an InitVar: a parameter of __init__ passed to __post_init__, not stored *)
-  ftags_src : Syntax.Ast.expr list;  (** the extras of its Annotated[T, ...] annotation, as written *)
+  ftags_src : H1.Tree.expr list;  (** the extras of its Annotated[T, ...] annotation, as written *)
   mutable ftags : tagv list;  (** those extras as constants (N5), once the checker resolved them *)
-  fmeta_src : (string * Syntax.Ast.expr) list;  (** field(metadata={...}), as written *)
+  fmeta_src : (string * H1.Tree.expr) list;  (** field(metadata={...}), as written *)
   mutable fmeta : (string * tagv) list;  (** that metadata as constants *)
 }
 
@@ -227,7 +227,7 @@ and meth = {
   mutable mbody : stmt list;
   mloc : loc;
   mdoc : string option;
-  mast : Syntax.Ast.funcdef;
+  mast : H1.Tree.funcdef;
   mutable mraises : cls list;
   mutable mfails : bool;
   mutable mvirtual : bool;  (** virtual: a host class's, or overridden by a subclass *)
@@ -285,7 +285,7 @@ and func = {
   mutable body : stmt list;
   floc_ : loc;
   fdoc : string option;
-  fast : Syntax.Ast.funcdef;
+  fast : H1.Tree.funcdef;
   generator : ty option;  (** the element type of a generator *)
   mutable raises : cls list;
   mutable fails : bool;
@@ -704,13 +704,13 @@ let is_host_property (m : meth) =
 (* A script class's read-only property: a method decorated @property, which a script reads as
    `obj.name` (a call of the method on the object; reflection's step 2 reads it by name). *)
 let is_user_property (m : meth) =
-  m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name "property" -> true | _ -> false) m.mast.decorators
+  m.mhost = None && List.exists (H1.Tree.is_name "property") m.mast.decorators
 
 (* A method called on the class as well as on an object of it: decorated @staticmethod (it has
    no self) or @classmethod (its `cls` is the class of the receiver, type(self)). It is a method
    as any other, virtual where a subclass overrides it; `C.m()` runs it on [ClassObject]. *)
 let has_decorator n (m : meth) =
-  m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name k -> k = n | _ -> false) m.mast.decorators
+  m.mhost = None && List.exists (H1.Tree.is_name n) m.mast.decorators
 
 (** A parameter's default: of a method's **kwargs, [pdefault] is no such value but the name, self or cls, that a keyword
     argument of a call may not have (Decl.plain_signature; the runtimes look when they bind dynamic code's calls) *)
@@ -1459,6 +1459,11 @@ let pattern_fields : (string * loc, unit) Hashtbl.t = Hashtbl.create 16
 
 let mk e ty loc = { e; ty; loc }
 
+(* The names of code that the compiler put in the place of its call (Opt.Inline): $in1_x. A Comp whose value is one is that code,
+   and no comprehension: it has no loop, and does what its statements do. *)
+let taken_in_name k base = Printf.sprintf "$in%d_%s" k base
+let taken_in (v : var) = String.length v.vname > 3 && String.starts_with ~prefix:"$in" v.vname && v.vname.[3] >= '0' && v.vname.[3] <= '9'
+
 (* -- walking -------------------------------------------------------------------- *)
 
 (* A walker over the HIR is written as its special cases, then the default over the children:
@@ -1595,10 +1600,6 @@ let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)
 (* The parameters of the lambda that Check.check_lambda puts around one with defaults that are no constants *)
 let lambda_default = "_dyn_default_"
 
-(* What the source name of a function begins with that only makes the function a method's decorator is given (Dynamic.decorated_methods): the
-   method's __qualname__ follows, which is the made function's *)
-let method_maker = "<method>"
-
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
@@ -1638,7 +1639,9 @@ let closure_qualnames (m : module_) : (func * string) list =
             | _ -> List.find_map (List.find_map attr_of) (sub_blocks s) in
           List.find_map (function IFunc { name = "$init"; body; _ } -> List.find_map attr_of body | _ -> None) m.items in
         let q = match parent with
-          | Some p when String.starts_with ~prefix:method_maker p -> String.sub p (String.length method_maker) (String.length p - String.length method_maker)
+          (* (a decorated method's, which a function of the module makes: by its class. Dynamic.decorated_methods) *)
+          | Some p when String.starts_with ~prefix:Syntax.Made.of_class p ->
+            let n = String.length Syntax.Made.of_class in String.sub p n (String.length p - n) ^ "." ^ own c
           | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
           | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
         let q = Syntax.Redefined.written_name q in

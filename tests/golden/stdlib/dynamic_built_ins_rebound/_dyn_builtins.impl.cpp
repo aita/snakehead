@@ -12,6 +12,7 @@
 // the compiler's.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_builtins;
@@ -26,8 +27,14 @@ using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 // L69: def len_(obj, /):
 SNK_SMALL Any len_(Any obj)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(obj, size_1))
+            break;
+        return py::box(Int(size_1));
+    }
     SNK_LIB_FRAME(Any);
-
     // L70: return len(obj)
     Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
     return py::box(tmp_1);
@@ -43,7 +50,7 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L74: return max(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(74);
+    Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(74);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
     return tmp_2;
 }
@@ -58,7 +65,7 @@ SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L78: return min(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(78);
+    Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(78);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/*", {args, tmp_1});  SNK_CHECK(78);
     return tmp_2;
 }

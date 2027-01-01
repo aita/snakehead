@@ -59,11 +59,11 @@ $init: may raise ValueError; noalloc
 $init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 allocates a complex object (it escapes: passed to a built-in at line 11)
 [dynamic_when_run_mixed.py]
 p: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
-ip: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
-code: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls a function value, which may do anything
+$ov200_ip: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
+code: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls a function value, which may do anything
 a: may raise SystemExit; noalloc
 b: may raise SystemExit; noalloc
 c: may raise SystemExit; noalloc
 d: may raise SystemExit; noalloc
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 3 calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 3 calls $init, which calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)

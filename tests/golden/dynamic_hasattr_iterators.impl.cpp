@@ -186,7 +186,7 @@ void f(str name, Any v)
 {
     SNK_DEF("f", 6, void);
 
-    list<str> r;
+    list<str> r = list<str>::to_fill();
             SNK_ROOTS(name, v, r, (py::shadow::ErasedWide) held, (str) a, (str) tmp_3, (str) tmp_4);
     {
         auto&& held = [] {
@@ -228,7 +228,25 @@ void f(str name, Any v)
     py::print(name, r);  SNK_DROP(name, r); SNK_CHECK_GC(14);
 }
 
-Iterator<Any>* _genexpr_22_12_closure_0::operator()(Any _gen_iter)
+str lambda_closure_0::operator()(Int key)
+{
+    SNK_DEF("<lambda>", 19, str);  SNK_ROOTS((str) tmp_1);
+
+    // L19: str
+    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    return tmp_1;
+}
+
+str lambda_closure_1::operator()(Int key)
+{
+    SNK_DEF("<lambda>", 19, str);  SNK_ROOTS((str) tmp_1);
+
+    // L19: str
+    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    return tmp_1;
+}
+
+Iterator<Any>* _genexpr_22_12_closure_2::operator()(Any _gen_iter)
 {
     SNK_DEF("<genexpr>", 22, Iterator<Any>*);
 
@@ -268,7 +286,7 @@ void snk_h_top()
     dynamic_hasattr_iterators::f("enumerate", tmp_5);  SNK_CHECK(21);
     // L22: f("genexp", (x for x in [1]))
     // L22: f("genexp", (x for x in [1]))
-    fn<Iterator<Any>*(Any)> _genexpr_22_12 = _genexpr_22_12_closure_0{};  SNK_KEEP(_genexpr_22_12);
+    fn<Iterator<Any>*(Any)> _genexpr_22_12 = _genexpr_22_12_closure_2{};  SNK_KEEP(_genexpr_22_12);
     Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
     Iterator<Any>* result_1 = _genexpr_22_12(tmp_6);  SNK_KEEP(result_1); SNK_CHECK_GC(22);
@@ -358,6 +376,10 @@ const py::Descriptor _genexpr_22_12_gen::descriptor{"_genexpr_22_12_gen", nullpt
         &_genexpr_22_12_gen::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<_genexpr_22_12_gen>};
 
-void _genexpr_22_12_closure_0::trace_fields(py::Tracer&) const {}
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+void _genexpr_22_12_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_hasattr_iterators

@@ -12,12 +12,13 @@ module;
 module field_counters_dynamic;
 
 import snakehead;
+import _dyn_docs;
 import copy;
 
 namespace snk::field_counters_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "field_counters_dynamic.py";
 
@@ -37,6 +38,46 @@ SNK_SMALL void Hits::hit()
     this->left = py::counted(this->left, -256, "Hits.left");
     this->poked += 1;
     this->named += 1;
+}
+
+// L8: class Hits:
+str Hits::repr_()
+{
+    SNK_DEF("__repr__", 8, str);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    // L8: class Hits:
+    //         def __init__(self):
+    //             self.seen: int = 0
+    //             self.left: int = 2**47
+    //             self.poked: int = 0
+    //             self.named: int = 0
+    //
+    //         def hit(self):
+    //             self.seen += 1
+    //             self.left -= 256
+    //             self.poked += 1
+    //             self.named += 1
+
+    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
+            SNK_KEEP(module_of_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
+            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(8);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(8);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(8);
+    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(8);
+    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(8);
+    return tmp_7;
 }
 
 // (the __init__ @dataclass generates)
@@ -74,6 +115,8 @@ void read(Hits* o)
 {
     SNK_DEF("read", 30, void);
 
+    static constinit const py::dyn::Site site_seen_1{"seen"};
+    static constinit const py::dyn::Site site_seen_2{"seen"};
     // L31: print(o.seen, o.left, o.seen + 2**63, o.left * o.left, type(o.seen).__name__, getattr(o,
     //         "seen"), hasattr(o, "seen"))
     std::int64_t held31 = o->seen;
@@ -84,24 +127,21 @@ void read(Hits* o)
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }());
     Int held31_4 = py::small(o->left) * py::small(o->left);
             SNK_ROOTS(o, held31_3, held31_4, (str) held31_5, (Any) held31_6, (Any) held31_7,
-                    (Any) tmp_1, (Any) snk_u, (str) tmp_2);
+                    (dict<Int, str>) snk_u, (list<Int>) snk_u_1, (str) tmp_1);
     str held31_5 = py::type_attr_name(&py::int_type);  SNK_KEEP(held31_5); SNK_GC();
-    Any held31_6 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(o), py::box(str("seen"))});
-            SNK_KEEP(held31_6); SNK_CHECK_GC(31);
-    Any held31_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("seen"))});
+    Any held31_6 = py::dyn::getattr(site_seen_1, py::box(o));  SNK_KEEP(held31_6); SNK_CHECK_GC(31);
+    Any held31_7 = py::box(py::dyn::hasattr_of(site_seen_2, py::box(o)));
             SNK_KEEP(held31_7); SNK_CHECK_GC(31);
     py::print_in_turn(held31, held31_2, held31_3, held31_4, held31_5, held31_6, held31_7);
-            SNK_CHECK_GC(31);
+            SNK_DROP(held31_7, held31_5, held31_6); SNK_CHECK_GC(31);
     // L32: print({o.seen: "k"}, [o.left], o.seen == 3, o.seen in (3, 4), f"{o.left:>20}")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(Int(o->seen)), py::box(str("k"))});
-            SNK_KEEP(tmp_1); SNK_DROP(held31_7, held31_5, held31_6); SNK_CHECK_GC(32);
-    Any snk_u = py::box(list<Any>{py::box(Int(o->left))});  SNK_KEEP(snk_u); SNK_GC();
-    bool snk_u_1 = o->seen == 3;
-    bool snk_u_2 = o->seen == 3 || o->seen == 4;
-    str tmp_2 = py::format_int(o->left, ">20");  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(32);
-    py::print(tmp_1, snk_u, snk_u_1, snk_u_2, py::format(tmp_2));
-            SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(32);
+    dict<Int, str> snk_u = dict<Int, str>{{o->seen, "k"}};  SNK_KEEP(snk_u);
+    list<Int> snk_u_1 = list<Int>{o->left};  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = o->seen == 3;
+    bool snk_u_3 = o->seen == 3 || o->seen == 4;
+    str tmp_1 = py::format_int(o->left, ">20");  SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(32);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, py::format(tmp_1));
+            SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(32);
 }
 
 // L35: def poke(o):
@@ -125,7 +165,7 @@ void main()
     SNK_DEF("main", 40, void);
     SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, (Hits*) h, (Any) copy_1,
             (Hits*) a, (Any) deepcopy_1, (Hits*) b, (Row*) r, (list<Any>) boxes, (Any) aug_item59_4,
-            (Any) item_1);
+            (Any) item_1, (Any) held61);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
@@ -172,15 +212,27 @@ void main()
             ? (py::dyn::as_a<Hits>(item_1)->hit() , Any())
             : py::dyn::callmethod(site_hit_1, item_1, {}));
             SNK_DROP(a, b, copy_1, deepcopy_1, item_1, r, aug_item59_4); SNK_CHECK_GC(60);
-    py::print(py::box(boxes.slice(0, 2)), h->seen);  SNK_DROP(boxes, h); SNK_CHECK_GC(61);
+    // L61: print(boxes[:2], h.seen)
+    Any held61 = py::box(boxes.slice(0, 2));  SNK_KEEP(held61); SNK_DROP(boxes); SNK_GC();
+    std::int64_t held61_2 = h->seen;  SNK_DROP(h);
+    py::print(held61, held61_2);  SNK_DROP(held61); SNK_CHECK_GC(61);
 }
 
 // field_counters_dynamic.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1, (Any) tmp_1);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::copy::snk_h_init();
+    // L4: import copy
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("Hits")), Any(), py::box(str("Hits.__init__")), Any(),
+            py::box(str("Hits.__repr__")), Any(), py::box(str("Hits.hit")), Any(),
+            py::box(str("Row.add")), Any(), py::box(str("main")), Any(), py::box(str("poke")),
+            Any(), py::box(str("read")), Any()});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1, tmp_1); SNK_CHECK(4);
 
     field_counters_dynamic::main();  SNK_CHECK(64);
 }
@@ -220,6 +272,9 @@ void Hits::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Hits, "Hits", "__main__");
+static const bool Hits_repr_registered_ =
+        py::register_object_repr(&Hits::descriptor,
+        [](Object* o) -> str { return static_cast<Hits*>(o)->repr_(); });
 
 void Row::trace_fields(py::Tracer& t) const
 {
@@ -254,9 +309,12 @@ static const py::dyn::Method snk_dyn_Hits_methods_[] = {
     {"hit", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hits*>(o)->hit();
         return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Hits*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Hits_{&Hits::descriptor, snk_dyn_Hits_fields_, 4,
-        snk_dyn_Hits_methods_, 2, nullptr, 0,
+        snk_dyn_Hits_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Hits*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hits>()))); },

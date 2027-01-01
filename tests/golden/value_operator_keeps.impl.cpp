@@ -116,7 +116,7 @@ void main()
     SNK_DEF("main", 61, void);
 
     Int total = 0;
-    list<Node*> nodes;
+    list<Node*> nodes = list<Node*>::to_fill();
             SNK_ROOTS(total, nodes, (Int) add_1, (list<Int>) comp, (py::shadow::ErasedWide) held,
                     (Node*) p, (list<Int>) comp_2, (Node*) p_2);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(64);
@@ -136,14 +136,14 @@ void main()
         }
     }
     // L68: print(total, [p.n for p in KEPT], [p.n for p in nodes])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(value_operator_keeps::KEPT));  SNK_KEEP(comp);
     {
         auto&& held = value_operator_keeps::KEPT;  SNK_KEEP(held);
         for (Node* p : held) {  SNK_KEEP(p); SNK_GC_POLL(68);
             comp.append(p->n);
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(nodes));  SNK_KEEP(comp_2);
     for (Node* p_2 : nodes) {  SNK_KEEP(p_2); SNK_GC_POLL(68);
         comp_2.append(p_2->n);
     }
@@ -156,9 +156,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    value_operator_keeps::KEPT = py::stored_global<list<Node*>>(list<Node*>());  SNK_GC();
+    value_operator_keeps::KEPT = py::stored_global<list<Node*>>(list<Node*>::to_fill());
 
-    value_operator_keeps::main();  SNK_CHECK(71);
+    value_operator_keeps::main();  SNK_CHECK_GC(71);
 }
 
 // The module's initialisation (value_operator_keeps.py's top): it runs once, at the first import of

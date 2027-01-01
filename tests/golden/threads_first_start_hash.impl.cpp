@@ -148,8 +148,8 @@ void snk_h_top()
     py::store_global(threads_first_start_hash::STOP,
             py::stored_global<list<bool>>(list<bool>{false}));
     py::store_global(threads_first_start_hash::STARTED,
-            py::stored_global<list<::snk::threading::Thread*>>(list<::snk::threading::Thread*>()));
-            SNK_GC();
+            py::stored_global<list<::snk::threading::Thread*>>(
+            list<::snk::threading::Thread*>::to_fill()));
 
     threads_first_start_hash::main();  SNK_CHECK(56);
 }
@@ -188,6 +188,6 @@ void W::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(W, "W", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(W, "W", "__main__");
 
 }  // namespace snk::threads_first_start_hash

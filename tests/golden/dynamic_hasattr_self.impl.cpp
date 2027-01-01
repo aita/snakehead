@@ -9,6 +9,7 @@
 //         it.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -26,21 +27,22 @@ constexpr const char* snk_file_ = "dynamic_hasattr_self.py";
 // L7: def __init__(self, go):
 SNK_SMALL void Lazy::init_(bool go)
 {
-    SNK_DEF("__init__", 7, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 7, void);
 
+    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
     if (go) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("value")), py::box(Int(1))});  SNK_CHECK_GC(9);
+        py::dyn::setattr_value(site_value_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(9);
     }
 }
 
 // L11: def has(self):
 SNK_SMALL Any Lazy::has()
 {
-    SNK_DEF("has", 11, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("has", 11, Any);
 
+    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this, (Any) tmp_1);
     // L12: return hasattr(self, "value")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(this), py::box(str("value"))});
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     return tmp_1;
 }
@@ -54,23 +56,24 @@ Any Lazy::fill()
     static constinit const py::dyn::Site site_value_2{"value"};
     static constinit const py::dyn::Site site_value_3{"value"};
     static constinit const py::dyn::Site site_value_4{"value"};
+    static constinit const py::dyn::Site site_value_5{"value"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) aug_item17_8, (Any) tmp_3);
     // L15: if not hasattr(self, "value"):
     //          self.value = 0
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(this), py::box(str("value"))});
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(15);
     if (!tmp_2) {
-        py::dyn::setattr(site_value_1, py::box(this), py::box(Int(0)));  SNK_CHECK_GC(16);
+        py::dyn::setattr(site_value_2, py::box(this), py::box(Int(0)));  SNK_CHECK_GC(16);
     }
-    Any aug_item17_8 = py::dyn::getattr(site_value_2, py::box(this));
+    Any aug_item17_8 = py::dyn::getattr(site_value_3, py::box(this));
             SNK_KEEP(aug_item17_8); SNK_CHECK_GC(17);
     aug_item17_8 = py::dyn::iadd(aug_item17_8, py::box(Int(1)));
             SNK_KEEP(aug_item17_8); SNK_CHECK_GC(17);
-    py::dyn::setattr(site_value_3, py::box(this), aug_item17_8);
+    py::dyn::setattr(site_value_4, py::box(this), aug_item17_8);
             SNK_DROP(aug_item17_8); SNK_CHECK_GC(17);
     // L18: return self.value
-    Any tmp_3 = py::dyn::getattr(site_value_4, py::box(this));  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+    Any tmp_3 = py::dyn::getattr(site_value_5, py::box(this));  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
     return tmp_3;
 }
 
@@ -80,10 +83,11 @@ SNK_SMALL void Late::init_() {}
 // L30: def other(self):
 SNK_SMALL Any Late::other()
 {
-    SNK_DEF("other", 30, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("other", 30, Any);
 
+    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this, (Any) tmp_1);
     // L31: return hasattr(self, "value")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(this), py::box(str("value"))});
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     return tmp_1;
 }
@@ -91,19 +95,32 @@ SNK_SMALL Any Late::other()
 // L35: def __init__(self, go):
 SNK_SMALL void Answers::init_(bool go)
 {
-    SNK_DEF("__init__", 35, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 35, void);
 
+    static constinit const py::dyn::Site site_value_1{"value"};  SNK_ROOTS(this);
     if (go) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("value")), py::box(Int(1))});  SNK_CHECK_GC(37);
+        py::dyn::setattr_value(site_value_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(37);
     }
 }
 
 // L39: def __getattr__(self, name):
 Int Answers::snk_u_ZuZugetattr_Zu(Any name)
 {
-    SNK_DEF("__getattr__", 39, Int);  SNK_ROOTS(name);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("value")), is_1))
+                break;
+            if (is_1) {
+                return Int(7);
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__getattr__", snk_file_, 39};
+    SNK_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(name);
     // L40: if name == "value":
     //          return 7
     bool tmp_1 = py::dyn::eq(name, py::box(str("value")));  SNK_CHECK_GC(40);
@@ -117,12 +134,15 @@ Int Answers::snk_u_ZuZugetattr_Zu(Any name)
 // L44: def has(self):
 SNK_SMALL Any Answers::has()
 {
-    SNK_DEF("has", 44, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("has", 44, Any);
 
+    static constinit const py::dyn::Site site_value_1{"value"};
+    static constinit const py::dyn::Site site_nothing_1{"nothing"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
     // L45: return hasattr(self, "value"), hasattr(self, "nothing")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(this), py::box(str("value"))});
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_value_1, py::box(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(this), py::box(str("nothing"))});
+    Any tmp_2 = py::box(py::dyn::hasattr_of(site_nothing_1, py::box(this)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
@@ -130,11 +150,11 @@ SNK_SMALL Any Answers::has()
 // L51: def __init__(self, go):
 SNK_SMALL void Shared::init_(bool go)
 {
-    SNK_DEF("__init__", 51, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 51, void);
 
+    static constinit const py::dyn::Site site_size_1{"size"};  SNK_ROOTS(this);
     if (go) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("size")), py::box(Int(4))});  SNK_CHECK_GC(53);
+        py::dyn::setattr_value(site_size_1, py::box(this), py::box(Int(4)));  SNK_CHECK_GC(53);
     }
 }
 
@@ -144,11 +164,12 @@ SNK_SMALL Any Shared::has()
     SNK_DEF("has", 55, Any);
 
     static constinit const py::dyn::Site site_size_1{"size"};
+    static constinit const py::dyn::Site site_size_2{"size"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
     // L56: return hasattr(self, "size"), self.size
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(this), py::box(str("size"))});
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_size_1, py::box(this)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Any tmp_2 = py::dyn::getattr(site_size_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+    Any tmp_2 = py::dyn::getattr(site_size_2, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
 

@@ -34,8 +34,19 @@ SNK_SMALL void I::init_(Any v)
 // L12: def __index__(self):
 SNK_SMALL Int I::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 12, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any v_1 = this->v;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(v_1, n_1))
+                break;
+            return Int(n_1);
+        }
+    }
+    static constexpr py::Function fn_{"__index__", snk_file_, 12};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L13: return self.v
     Int tmp_1 = py::dyn::to_int(this->v);  SNK_CHECK(13);
     return tmp_1;
@@ -56,7 +67,7 @@ SNK_SMALL bool B::snk_u_ZuZubool_Zu()
 // L27: def __index__(self):
 Int Raises::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 27, Int);
+    SNK_DEF_LEAF("__index__", 27, Int);
 
     // L28: raise ValueError("no")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no"))), 28);
@@ -96,19 +107,16 @@ SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
 // L31: def t(f, *a, **k):
 void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("t", 31, void);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
+    SNK_DEF("t", 31, void);  SNK_ROOTS(f, _dyn_k, (Any) a, (Any) k, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     SNK_TRY {
         // L33: print(f(*a, **k))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(33);
+        Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(33);
+        Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(33);
+        py::print(tmp_2);  SNK_CHECK_GC(33);
     } SNK_EXCEPT(Exception, e) {
         // L35: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -124,41 +132,34 @@ Any native(Any c, Any v)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(c, v, result, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1,
-                    (Int) tmp_3, (Any) tmp_4, (std::variant<bytes, str>) tmp_5, (str) tmp_6,
-                    (std::tuple<str, str, str>) tmp_7);
+            SNK_ROOTS(c, v, result, (std::variant<bytes, str>) tmp_1, (Int) tmp_2,
+                    (std::variant<bytes, str>) tmp_3, (str) tmp_4,
+                    (std::tuple<str, str, str>) tmp_5);
     SNK_TRY {
         // L41: return len(struct.pack(c, v)) // struct.calcsize(c)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-                {c, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-                py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-        std::variant<bytes, str> tmp_2 =
-                py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
-        bytes pack_1 = ::snk::struct_::pack(tmp_2, tuple_of<Any>{v});
-                SNK_KEEP(pack_1); SNK_CHECK(41);
-        Int tmp_3 = py::len(pack_1);  SNK_KEEP(tmp_3);
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
-                {c, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-                py::box(&py::StrObject::descriptor)});
-                SNK_KEEP(tmp_4); SNK_DROP(pack_1, tmp_1, tmp_2); SNK_CHECK_GC(41);
-        std::variant<bytes, str> tmp_5 =
-                py::dyn::to_union<std::variant<bytes, str>>(tmp_4, "bytes | str");
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(41);
-        Int calcsize_1 = ::snk::struct_::calcsize(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(41);
+        std::variant<bytes, str> tmp_1 =
+                py::dyn::to_union<std::variant<bytes, str>>(c, "bytes | str");
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+        bytes pack_1 = ::snk::struct_::pack(tmp_1, tuple_of<Any>{v});
+                SNK_DROP(tmp_1); SNK_CHECK(41);
+        Int tmp_2 = py::len(pack_1);  SNK_KEEP(tmp_2);
+        std::variant<bytes, str> tmp_3 =
+                py::dyn::to_union<std::variant<bytes, str>>(c, "bytes | str");
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
+        Int calcsize_1 = ::snk::struct_::calcsize(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(41);
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(tmp_3, calcsize_1, floordiv_1), 41);
+        SNK_REQUIRE(py::floordiv(tmp_2, calcsize_1, floordiv_1), 41);
         result = py::box(floordiv_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(::snk::struct_::error, e) {
         returning = false;
         // L43: raise struct.error(str(e).partition(" requires ")[0]) from None
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
-        std::tuple<str, str, str> tmp_7 = tmp_6.partition(" requires ");
-                SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(43);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(43);
+        std::tuple<str, str, str> tmp_5 = tmp_4.partition(" requires ");
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(43);
         SNK_RAISE(
                 py::with_cause(py::exception_with<::snk::struct_::error>(
-                py::box(std::get<0>(tmp_7))), nullptr), 43);
+                py::box(std::get<0>(tmp_5))), nullptr), 43);
     } SNK_END_GUARD  SNK_DROP(c, v); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
@@ -271,7 +272,7 @@ void main()
     str c;  SNK_KEEP(c);
     Any v;  SNK_KEEP(v);
     {
-        auto&& held_2 = str("bBhHiIlLqQnN").chars();  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = str("bBhHiIlLqQnN").each_char();  SNK_KEEP(held_2); SNK_GC();
         for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
             c = c_item_1;  SNK_KEEP(c); SNK_POLL(52);
             {
@@ -350,7 +351,7 @@ void main()
         }
     }
     {
-        auto&& held_4 = str("efd").chars();  SNK_KEEP(held_4); SNK_GC();
+        auto&& held_4 = str("efd").each_char();  SNK_KEEP(held_4); SNK_GC();
         for (str c_item_2 : held_4) {  SNK_KEEP(c_item_2); SNK_GC();
             c = c_item_2;  SNK_KEEP(c); SNK_POLL(60);
             {
@@ -408,7 +409,7 @@ void main()
     Any tmp_10 = py::box(py::init(py::make<I>(), py::box(Int(0))));  SNK_KEEP(tmp_10); SNK_GC();
     Any tmp_11 = py::box(py::make<B>());  SNK_KEEP(tmp_11); SNK_GC();
     Any tmp_12 = py::box(py::make<F>());  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::box(list<Any>());  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_13 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::dyn::box_copy(list<Int>{0});  SNK_KEEP(tmp_14); SNK_CHECK_GC(63);
     {
         auto&& held_6 = list<Any>{tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, py::box(str("")),
@@ -503,8 +504,7 @@ void resized()
     SNK_DEF("resized", 87, void);
 
     Any vals = py::dyn::unbound();
-            SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3);
+            SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1, (Any) tmp_2);
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool grow : held) {  SNK_GC_POLL(88);
@@ -540,10 +540,9 @@ void resized()
                         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*0001",
                                 {py::box(str("<iii")), py::box(b), py::box(Int(0)), vals});
                                 SNK_KEEP(tmp_2); SNK_CHECK(94);
-                        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                SNK_KEEP(tmp_3); SNK_CHECK(94);
-                        py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-                                SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(94);
+                        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(94);
+                        py::dyn::call_spread(tmp_1, tmp_2, tmp_3);
+                                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(94);
                     } SNK_EXCEPT(BufferError, e) {
                         py::print("BufferError", py::text_of_exception(e));  SNK_CHECK(96);
                     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
@@ -578,7 +577,22 @@ void made_again()
                 SNK_KEEP(held); SNK_GC();
         for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(105);
             SNK_TRY {
-                py::dyn::callmethod(site_init_2, s, {py::box(bad)});  SNK_CHECK(107);
+                bool quick_1 = false;
+                while (!quick_1) {
+                    const py::Descriptor* type_1 = s.type();
+                    if (type_1 == &I::descriptor) {
+                        I* const object_2 = py::dyn::as_a<I>(s);
+                        if (!py::dyn::quick_plain(object_2))
+                            break;
+                        py::quick_store<Any>(object_2, object_2->v, py::box(bad));
+                        quick_1 = true;
+                        break;
+                    }
+                    break;
+                }
+                if (!quick_1) {
+                    py::dyn::callmethod(site_init_2, s, {py::box(bad)});  SNK_CHECK(107);
+                }
             } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, UnicodeEncodeError), e) {
                 py::print(py::type_attr_name(py::type_of(e)));  SNK_CHECK(109);
             } SNK_END_TRY

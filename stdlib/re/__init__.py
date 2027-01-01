@@ -370,7 +370,7 @@ class Pattern[AnyStr: (str, bytes)]:
         self._names: dict[str, int] = names
         self._code: list[int] = code
         self._istext: bool = _is_text(pattern)
-        self._program: Program = Program(code, groups, self._istext)
+        self._linked: Program | None = None   # (made for the first match: many patterns are compiled and never used)
         self._templates: dict[AnyStr, _Template[AnyStr]] = {}
         self._nothing: list[i64] = []   # the list of marks of a match that needs none
         self._states: list[State] = []   # what matches run in, kept for the next ones
@@ -380,6 +380,13 @@ class Pattern[AnyStr: (str, bytes)]:
         """A dictionary mapping group names to group numbers."""
         return dict(self._names)
 
+    def _program(self) -> Program:
+        program = self._linked
+        if program is None:   # (two threads may both make one: either will do)
+            program = Program(self._code, self.groups, self._istext)
+            self._linked = program
+        return program
+
     def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
         if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
             raise OverflowError("Python int too large to convert to C ssize_t")
@@ -388,9 +395,9 @@ class Pattern[AnyStr: (str, bytes)]:
             try:
                 st = self._states.pop()
             except IndexError:   # (another thread took it)
-                return _state_of(self._program, None, string, pos, endpos)
-            return _state_of(self._program, st, string, pos, endpos)
-        return _state_of(self._program, None, string, pos, endpos)
+                return _state_of(self._program(), None, string, pos, endpos)
+            return _state_of(self._program(), st, string, pos, endpos)
+        return _state_of(self._program(), None, string, pos, endpos)
 
     def _left(self, st: State) -> None:
         # a call is done with st: the next one takes it (and it holds the text no longer)

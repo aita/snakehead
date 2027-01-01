@@ -67,7 +67,7 @@ struct error : Exception {
 struct Compress_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _stream{};
+    SNK_FIELD(Any) _stream{};
 
     // L168: def __init__(self, stream: Any) -> None:
     SNK_SMALL void init_(Any stream);
@@ -110,7 +110,7 @@ struct Compress_ : Object {
 struct Decompress_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _stream{};
+    SNK_FIELD(Any) _stream{};
     bytes _zdict{};
     bytes unused_data{};
     bytes unconsumed_tail{};

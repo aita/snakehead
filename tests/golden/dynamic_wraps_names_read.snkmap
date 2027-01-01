@@ -6,115 +6,116 @@ file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 25 18 def attributes(f: Any, /) -> Any:
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
-28 18 def doc_of(x):
-37 19 if isinstance(x, type):
-59 20 name = x.__qualname__
-64 21 for module, doc in _noted.get(name, []):
-75 22 if module == x.__module__:
-78 23 return doc
-85 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-86 24 raise TypeError(
-87 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-89 27 own = attributes(x)
-92 28 if own is not None and "__doc__" in own:
-96 29 return own["__doc__"]
-102 30 name = getattr(x, "__qualname__", None)
-104 31 if name is None:
-106 32 return doc_of(type(x))
-113 33 if name.endswith("<lambda>"):
-117 34 return None
-119 35 docs = _noted.get(name)
-121 36 if docs is None:
-123 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+29 18 def doc_of(x):
+38 19 if isinstance(x, type):
+60 20 name = x.__qualname__
+65 21 for module, doc in _noted.get(name, []):
+76 22 if module == x.__module__:
+79 23 return doc
+86 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+87 24 raise TypeError(
+88 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+90 27 own = attributes(x)
+93 28 if own is not None and "__doc__" in own:
+97 29 return own["__doc__"]
+103 30 name = getattr(x, "__qualname__", None)
+105 31 if name is None:
+107 32 return doc_of(type(x))
+114 33 if name.endswith("<lambda>"):
+118 34 return None
+120 35 docs = _noted.get(name)
+122 36 if docs is None:
+124 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
 130 38 doc = docs[0][1]
-140 39 for other in docs:
-148 40 if other[1] != doc:
-155 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-157 41 raise TypeError(
-158 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-164 44 return doc
-168 6 from _dyn_class_parts import attributes
-172 0 
-175 8 _noted = {}
-181 6 from _dyn_class_parts import attributes
+166 39 for other in docs:
+169 40 if other[1] != doc:
+196 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+198 41 raise TypeError(
+199 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+205 44 return doc
+209 6 from _dyn_class_parts import attributes
+213 0 
+216 8 _noted = {}
+222 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-62 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+62 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-39 238 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-46 239 """Update a wrapper function to look like the wrapped function
-69 243 if (
-71 245 and type(wrapper).__name__ == "function"
-76 243 if (
-77 246 and hasattr(wrapped, "__name__")
-83 243 if (
-84 248 _function_wraps(wrapper, wrapped)
-85 249 if updated is None:
-86 250 return wrapper
-98 252 for attr in _ASSIGNED if assigned is None else assigned:
-109 253 if attr == "__doc__":
-111 254 try:
-113 255 setattr(wrapper, attr, _doc_of(wrapped))
+39 244 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 245 """Update a wrapper function to look like the wrapped function
+69 249 if (
+71 251 and type(wrapper).__name__ == "function"
+76 249 if (
+77 252 and hasattr(wrapped, "__name__")
+83 249 if (
+84 254 _function_wraps(wrapper, wrapped)
+85 255 if updated is None:
+86 256 return wrapper
+98 258 for attr in _ASSIGNED if assigned is None else assigned:
+109 259 if attr == "__doc__":
+111 260 try:
+113 261 setattr(wrapper, attr, _doc_of(wrapped))
 l 112 117
 l 118 118
-122 258 elif hasattr(wrapped, attr):
-127 259 setattr(wrapper, attr, getattr(wrapped, attr))
-136 260 wrapper.__wrapped__ = wrapped
-144 261 for attr in ("__dict__",) if updated is None else updated:
-153 262 if attr == "__dict__":
-155 263 _copy_attributes(wrapper, wrapped)
-158 265 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
-170 266 return wrapper
-178 269 def _copy_attributes(wrapper, wrapped):
-182 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-186 271 theirs = _attributes(wrapped)
-187 272 if theirs is not None:
-191 273 for name in theirs:
-195 274 setattr(wrapper, name, theirs[name])
-207 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-219 280 def wraps(wrapped, assigned=None, updated=None):
-224 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-g 228
-229 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-234 15 from _dyn_class_parts import attributes as _attributes
-238 16 from _dyn_docs import doc_of as _doc_of
-239 0 
-245 18 _missing = object()
-248 21 def reduce(function, iterable, initial=_missing, /):
-252 38 _kwd_mark = (object(),)
-257 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-264 15 from _dyn_class_parts import attributes as _attributes
+122 264 elif hasattr(wrapped, attr):
+127 265 setattr(wrapper, attr, getattr(wrapped, attr))
+136 266 wrapper.__wrapped__ = wrapped
+144 267 for attr in ("__dict__",) if updated is None else updated:
+153 268 if attr == "__dict__":
+155 269 _copy_attributes(wrapper, wrapped)
+158 271 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+169 272 return wrapper
+177 275 def _copy_attributes(wrapper, wrapped):
+181 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+185 277 theirs = _attributes(wrapped)
+186 278 if theirs is not None:
+190 279 for name in theirs:
+194 280 setattr(wrapper, name, theirs[name])
+206 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+218 286 def wraps(wrapped, assigned=None, updated=None):
+223 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+g 227
+228 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+233 15 from _dyn_class_parts import attributes as _attributes
+237 16 from _dyn_docs import doc_of as _doc_of
+238 0 
+244 18 _missing = object()
+247 21 def reduce(function, iterable, initial=_missing, /):
+251 38 _kwd_mark = (object(),)
+256 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+263 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_wraps_names_read.cppm dynamic_wraps_names_read.py
 26 11 class C: pass
 37 6 @functools.wraps(f)
 48 13 @functools.wraps(f)
 file dynamic_wraps_names_read.impl.cpp dynamic_wraps_names_read.py
 25 6 @functools.wraps(f)
-30 7 def inner(*a, **k):
-33 9 return f(*a, **k)
-f 26 37 6 inner
-40 5 def log(f):
-44 6 @functools.wraps(f)
-g 55
-56 6 @functools.wraps(f)
-60 10 return inner
-f 41 61 5 log
-63 13 @functools.wraps(f)
-69 14 def w(*a): return f.__name__, f(*a)
-f 64 77 13 w
-80 12 def pr(f):
-84 13 @functools.wraps(f)
-g 94
-95 13 @functools.wraps(f)
-98 15 return w
-f 81 99 12 pr
-106 16 @pr
-108 17 def one(x): return x
-116 4 import functools
-127 16 @pr
-g 133
-134 16 @pr
-139 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-g 151
-152 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-f 117 168 1 <module>
-172 4 import functools
+29 7 def inner(*a, **k):
+32 9 return f(*a, **k)
+f 26 35 6 inner
+38 5 def log(f):
+42 6 @functools.wraps(f)
+g 53
+54 6 @functools.wraps(f)
+58 10 return inner
+f 39 59 5 log
+61 13 @functools.wraps(f)
+67 14 def w(*a): return f.__name__, f(*a)
+f 62 76 13 w
+79 12 def pr(f):
+83 13 @functools.wraps(f)
+g 93
+94 13 @functools.wraps(f)
+97 15 return w
+f 80 98 12 pr
+101 16 @pr
+103 17 def one(x): return x
+107 4 import functools
+117 0 
+119 16 @pr
+g 125
+126 16 @pr
+131 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+g 143
+144 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+f 108 160 1 <module>
+164 4 import functools

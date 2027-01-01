@@ -43,7 +43,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(v, k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(v, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -126,8 +126,7 @@ void written(::snk::mmap::mmap* m, Int n)
             (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
             (list<bool>) comp_2, (::snk::snakehead_memoryview::memoryview*) self_1,
-            (list<Int>) comp_3, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (bytes) tmp_1);
+            (list<Int>) comp_3, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (bytes) tmp_1);
 
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* whole =
@@ -135,7 +134,8 @@ void written(::snk::mmap::mmap* m, Int n)
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(whole); SNK_CHECK_GC(24);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -169,7 +169,7 @@ void written(::snk::mmap::mmap* m, Int n)
     }
     // L30: print([whole[k * n : (k + 1) * n] == bytes((i * (k + 1)) & 255 for i in range(n)) for k
     //         in range(4)])
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(30);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -177,15 +177,14 @@ void written(::snk::mmap::mmap* m, Int n)
                     whole->_part(Optional<Int>{py::some, py::small(k_2) * n},
                     Optional<Int>{py::some, py::small(k_2 + 1) * n});  SNK_CHECK(30);
             ::snk::snakehead_memoryview::memoryview* self_1 = _part_2;  SNK_KEEP(self_1);
-            list<Int> comp_3;  SNK_KEEP(comp_3);
-            const bool comp_own_1 = comp_3.unshared();
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
+            list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
+            py::ListNote comp_own_1 = comp_3.look();
+            Int i_from_1 = Int(0);
+            Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -242,7 +241,8 @@ void main()
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     ::snk::mmap::ACCESS_DEFAULT, 0);  SNK_KEEP(z); SNK_CHECK(39);
             list<str> out_{"", "", ""};  SNK_KEEP(out_);
-            list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+            list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                    SNK_KEEP(comp);
             for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(41);
                 const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();

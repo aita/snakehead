@@ -1,0 +1,178 @@
+[../../stdlib/_dyn_collections.py]
+$init: noraise; may allocate: line 28 allocates a _Nothing object (it escapes: stored in a module variable at line 28)
+[../../stdlib/_dyn_slice.py]
+slice.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 runs a dynamic operation, which may do anything
+slice.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 28 runs a dynamic operation, which may do anything
+slice.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything
+slice.__hash__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 makes an object of what it stores as Any, which allocates
+slice.indices: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
+slice._snk_get: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 runs a dynamic operation, which may do anything
+slice._snk_set: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 runs a dynamic operation, which may do anything
+slice._snk_del: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 58 runs a dynamic operation, which may do anything
+_index: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 runs a dynamic operation, which may do anything
+_bound: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 72 calls _index, which runs a dynamic operation, which may do anything (line 64)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+[../../stdlib/_dyn_bases.py]
+_items: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 79 runs a dynamic operation, which may do anything
+_extend: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 86 runs a dynamic operation, which may do anything
+_given: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 91 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 96 runs a dynamic operation, which may do anything
+ListObject._snk_own: may raise AttributeError; may allocate: line 104 allocates a list
+ListObject._snk_start: may raise AttributeError; may allocate: line 107 calls ListObject._snk_own, which allocates a list (line 104)
+ListObject._snk_held: may raise AttributeError; noalloc
+ListObject.__repr__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 114 runs a dynamic operation, which may do anything
+ListObject.__copy__: may raise TypeError; noalloc
+ListObject.__len__: may raise AttributeError; noalloc
+ListObject.__iter__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 runs a dynamic operation, which may do anything
+ListObject.__reversed__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 126 runs a dynamic operation, which may do anything
+ListObject.__contains__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 129 runs a dynamic operation, which may do anything
+ListObject.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 133 runs a dynamic operation, which may do anything
+ListObject.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 runs a dynamic operation, which may do anything
+ListObject.__delitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 144 runs a dynamic operation, which may do anything
+ListObject.__eq__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 150 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__ne__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 154 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__lt__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__le__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 162 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__gt__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 166 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__ge__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 170 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__add__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 174 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__radd__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 180 calls _items, which runs a dynamic operation, which may do anything (line 79)
+ListObject.__iadd__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 184 calls _extend, which runs a dynamic operation, which may do anything (line 86)
+ListObject.__mul__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 188 runs a dynamic operation, which may do anything
+ListObject.__rmul__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 191 runs a dynamic operation, which may do anything
+ListObject.__imul__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 194 runs a dynamic operation, which may do anything
+ListObject.append: may raise AttributeError, TypeError; may allocate: line 199 appends to a list, which can allocate
+ListObject.extend: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 203 calls _extend, which runs a dynamic operation, which may do anything (line 86)
+ListObject.insert: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 208 runs a dynamic operation, which may do anything
+ListObject.pop: may raise OverflowError, AttributeError, TypeError, IndexError, KeyError, ValueError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 218 runs a dynamic operation, which may do anything
+ListObject.remove: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 225 runs a dynamic operation, which may do anything
+ListObject.clear: may raise AttributeError, TypeError; noalloc
+ListObject.index: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 237 runs a dynamic operation, which may do anything
+ListObject.count: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 241 runs a dynamic operation, which may do anything
+ListObject.sort: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 246 runs a dynamic operation, which may do anything
+ListObject.reverse: may raise AttributeError, TypeError; noalloc
+ListObject.copy: may raise AttributeError; may allocate: line 254 allocates a list
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 28) (line 28)
+[../../stdlib/math.py]
+exp: may raise ValueError, OverflowError; noalloc
+_log: may raise ValueError, OverflowError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+pow: may raise ValueError, OverflowError; noalloc
+sin: may raise ValueError, OverflowError; noalloc
+cos: may raise ValueError, OverflowError; noalloc
+atan2: noraise; noalloc
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+copysign: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+_bit_length: noraise; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/snakehead_complex.py]
+c_hypot: noraise; noalloc
+snk_real_complex: noraise; may allocate: line 30 allocates a complex object (it escapes: returned at line 30)
+_boxed: noraise; noalloc
+_no_nan: noraise; noalloc
+_float: may raise OverflowError; noalloc
+_shown: may raise IndexError; may allocate: line 56 allocates a str
+complex.__repr__: may raise IndexError; may allocate: line 69 calls _shown, which allocates a str (line 56)
+complex.__eq__: noraise; noalloc
+complex.__hash__: noraise; may allocate: line 85 makes an int that has no range (`hash(self.imag)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+complex.__bool__: noraise; noalloc
+complex.__neg__: noraise; may allocate: line 94 allocates a complex object (it escapes: returned at line 94)
+complex.__pos__: noraise; noalloc
+complex.__abs__: may raise OverflowError; noalloc
+complex.__format__: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 108 calls _formatted, which allocates a str (line 356)
+complex.__complex__: noraise; noalloc
+complex.conjugate: noraise; may allocate: line 114 allocates a complex object (it escapes: returned at line 114)
+complex.__add__: may raise OverflowError; may allocate: line 118 allocates a complex object (it escapes: returned at line 118)
+complex.__radd__: may raise OverflowError; may allocate: line 122 allocates a complex object (it escapes: returned at line 122)
+complex.__sub__: may raise OverflowError; may allocate: line 126 allocates a complex object (it escapes: returned at line 126)
+complex.__rsub__: may raise OverflowError; may allocate: line 130 allocates a complex object (it escapes: returned at line 130)
+complex.__mul__: may raise OverflowError; may allocate: line 134 calls _prod, which allocates a complex object (it escapes: returned at line 172) (line 172)
+complex.__rmul__: may raise OverflowError; may allocate: line 138 allocates a complex object (it escapes: returned at line 138)
+complex.__truediv__: may raise ZeroDivisionError, OverflowError; may allocate: line 142 calls quot, which allocates a complex object (it escapes: returned at line 196) (line 196)
+complex.__rtruediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 146 calls _real_quot, which allocates a complex object (it escapes: returned at line 215) (line 215)
+complex.__pow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 149 calls _pow, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+complex.__rpow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 152 allocates a complex object (it escapes: passed to _pow, which keeps it at line 152)
+complex.$eq_object: may raise TypeError, AttributeError; noalloc
+_prod: noraise; may allocate: line 172 allocates a complex object (it escapes: returned at line 172)
+quot: may raise ZeroDivisionError; may allocate: line 196 allocates a complex object (it escapes: returned at line 196)
+_real_quot: may raise ZeroDivisionError; may allocate: line 215 allocates a complex object (it escapes: returned at line 215)
+_raised: may raise ValueError; noalloc
+_pow: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 227 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_whole_pow: noraise; may allocate: line 261 allocates a complex object (it escapes: stored in a literal at line 261)
+_formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 356 allocates a str
+_no_zero: noraise; may allocate: line 416 allocates a str
+$init: may raise ValueError; noalloc
+[../../stdlib/_dyn_snakehead_complex.py]
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 allocates a complex object (it escapes: passed to a built-in at line 11)
+[../../stdlib/functools.py]
+[../../stdlib/_dyn_class_parts.py]
+[../../stdlib/_dyn_docs.py]
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+[../../stdlib/_dyn_functools.py]
+partial.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 runs a dynamic operation, which may do anything
+partial.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 151 runs a dynamic operation, which may do anything
+partial.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 162 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
+[../../stdlib/itertools.py]
+[../../stdlib/_dyn_itertools.py]
+_chain: may raise Exception; may allocate: line 29 allocates
+chain.__init__: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 83 allocates
+chain.from_iterable: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 90 allocates the tuple of *args
+chain.__iter__: noraise; noalloc
+chain.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 101 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
+[../../stdlib/operator.py]
+[../../stdlib/_dyn_builtins.py]
+len_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 runs a dynamic operation, which may do anything
+pow_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 98 runs a dynamic operation, which may do anything
+[../../stdlib/_dyn_operator.py]
+_resolve: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 312 runs a dynamic operation, which may do anything
+attrgetter.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 327 makes an object of what it stores as Any, which allocates
+attrgetter.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 335 runs a dynamic operation, which may do anything
+attrgetter.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 341 allocates a list
+[dynamic_common_paths.py]
+shown: noraise; may allocate: line 13 runs a dynamic operation, which may do anything
+numbers: may raise ValueError; may allocate: line 18 is a generator, whose call allocates its frame
+chains: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 27 allocates a list
+pops.<locals>.Own.pop: noraise; noalloc
+pops: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 48 allocates a list
+bound: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 runs a dynamic operation, which may do anything
+steps: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 68 allocates a list
+Calls.plain: noraise; may allocate: line 86 makes an object of what it stores as Any, which allocates
+Calls.default: noraise; may allocate: line 89 makes an object of what it stores as Any, which allocates
+Calls.rest: noraise; may allocate: line 92 makes an object of what it stores as Any, which allocates
+Calls.named: noraise; may allocate: line 95 makes an object of what it stores as Any, which allocates
+spreads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 99 allocates a Calls object (it escapes: stored in a variable a closure shares at line 99)
+slices: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 116 allocates a list
+Node.__init__: noraise; noalloc
+Node.twice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 128 runs a dynamic operation, which may do anything
+lookups: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 132 allocates a Node object (it escapes: stored in a literal at line 132)
+finds: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 142 makes an object of what it stores as Any, which allocates
+orders: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 148 allocates a list
+growing_gen: may raise TypeError; may allocate: line 40 is a generator, whose call allocates its frame
+ends_gen: noraise; may allocate: line 73 is a generator, whose call allocates its frame
+given_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 107 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 3 calls $init, which calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 28) (line 28)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 3 calls $init, which calls $init, which calls $init, which allocates a _Nothing object (it escapes: stored in a module variable at line 28) (line 28)
+growing (line 40): noraise; may allocate: line 40 creates a generator, which allocates its frame
+ends (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+lambda (line 101): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 101 runs a dynamic operation, which may do anything
+lambda (line 101): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 101 runs a dynamic operation, which may do anything
+lambda (line 101): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 101 runs a dynamic operation, which may do anything
+lambda (line 101): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 101 runs a dynamic operation, which may do anything
+lambda (line 102): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 102 runs a dynamic operation, which may do anything
+lambda (line 103): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 103 runs a dynamic operation, which may do anything
+_snk_lambda_104_13 (line 104): noraise; may allocate: line 104 makes an object of what it stores as Any, which allocates
+given (line 107): noraise; may allocate: line 107 creates a generator, which allocates its frame
+lambda (line 138): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 runs a dynamic operation, which may do anything
+lambda (line 144): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 144 allocates a list
+lambda (line 150): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 150 runs a dynamic operation, which may do anything
+lambda (line 154): noraise; noalloc

@@ -536,7 +536,7 @@ concept IntPipe_protocol = requires(T x) { x->get(); x->more(); };
 struct Queue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Int size{};
 
     // L40: def __init__(self) -> None:
@@ -691,12 +691,12 @@ template <Source_int_None_Zuprotocol Source_s3> SNK_SMALL str maybe(Source_s3 s)
 
     Optional<Int> v = s->get();  SNK_CHECK(131);
     // L132: return "none" if v is None else str(v + 1)
-    str value_1;  SNK_ROOTS(v, value_1, (str) tmp_1);
+    str value_1;  SNK_ROOTS(v, (str) tmp_1);
     if (v == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(*v + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

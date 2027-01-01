@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_generic_class {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_generic_class
 
@@ -61,7 +61,7 @@ template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<
         py::object_offset_of<Box<T>>};
 
 // L15: def second(box: Box[Any], y: Any) -> Any:
-SNK_SMALL Any second(Box<Any>* box, Any y);
+SNK_SMALL Int second(Box<Any>* box, Int y);
 
 // L19: def inside(box: Box[Any]) -> Any:
 SNK_SMALL Any inside(Box<Any>* box);

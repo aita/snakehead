@@ -57,7 +57,7 @@ void snk_h_top()
     ::snk::cachelib::snk_h_clear_square();
     // L11: print(square.cache_info(), [f(4) for f in [through, through]])
     ::snk::functools::CacheInfo* snk_u = ::snk::cachelib::snk_h_info_square();  SNK_KEEP(snk_u);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<fn<Int(Int)>>{::snk::cachelib::through, ::snk::cachelib::through};
                 SNK_KEEP(held);

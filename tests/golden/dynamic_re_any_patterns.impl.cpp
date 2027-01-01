@@ -9,7 +9,9 @@
 //         values.
 module;
 
+#include <cstdint>
 #include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_re_any_patterns;
@@ -30,8 +32,32 @@ constexpr const char* snk_file_ = "dynamic_re_any_patterns.py";
 // L5: def rx(p):
 SNK_SMALL Any rx(Any p)
 {
-    SNK_DEF("rx", 5, Any);  SNK_ROOTS(p);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any cache_1 = dynamic_re_any_patterns::cache;
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(p, cache_1, in_1))
+                break;
+            if (in_1) {
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(p, n_1))
+                    break;
+                std::int64_t size_1 = 0;
+                if (!py::dyn::quick_length(cache_1, size_1))
+                    break;
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(n_1, size_1, at_1))
+                    break;
+                const Any item_1 = py::dyn::quick_part(cache_1, at_1);
+                return item_1;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"rx", snk_file_, 5};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(p);
     // L6: if p not in cache: cache[p] = re.compile(p)
     bool tmp_1 = py::dyn::is_not_in(p, dynamic_re_any_patterns::cache);  SNK_CHECK_GC(6);
     if (tmp_1) {
@@ -144,9 +170,8 @@ void snk_h_top()
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_re_any_patterns::cache = py::stored_global<Any>(py::dyn::unbound());
     dynamic_re_any_patterns::r = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_re_any_patterns::x = py::stored_global<Any>(py::dyn::unbound());
     // L4: cache = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(4);
     dynamic_re_any_patterns::cache = py::stored_global<Any>(tmp_1);  SNK_CHECK(4);
     // L9: r = f("a", "banab")
     Any f_1 = dynamic_re_any_patterns::f("a", "banab");  SNK_KEEP(f_1); SNK_CHECK(9);
@@ -157,14 +182,16 @@ void snk_h_top()
     Any held10_2 = py::dyn::getslice(dynamic_re_any_patterns::r, py::box(Int(1)), Any(), Any());
             SNK_KEEP(held10_2); SNK_CHECK_GC(10);
     py::print_in_turn(held10, held10_2);  SNK_CHECK_GC(10);
-    dynamic_re_any_patterns::x = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    dynamic_re_any_patterns::x = py::stored_global<Any>(py::box(str("a+")));  SNK_GC();
+    dynamic_re_any_patterns::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 1});
+    dynamic_re_any_patterns::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "a+"});
     // L13: print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-    Any search_1 = ::snk::_dyn_re::search(dynamic_re_any_patterns::x, py::box(str("baac")), 0);
-            SNK_KEEP(search_1); SNK_CHECK_GC(13);
+    Any search_1 = ::snk::_dyn_re::search(py::box(*std::get_if<1>(&dynamic_re_any_patterns::x)),
+            py::box(str("baac")), 0);  SNK_KEEP(search_1); SNK_CHECK_GC(13);
     Any held13 = py::dyn::callmethod(site_group_1, search_1, {});  SNK_KEEP(held13); SNK_CHECK(13);
-    Any rx_1 = dynamic_re_any_patterns::rx(dynamic_re_any_patterns::x);
-            SNK_KEEP(rx_1); SNK_CHECK(13);
+    Any rx_1 = dynamic_re_any_patterns::rx(py::box(*std::get_if<1>(&dynamic_re_any_patterns::x)));
+            SNK_KEEP(rx_1); SNK_CHECK_GC(13);
     Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"m", 0, false}};
@@ -180,8 +207,8 @@ void snk_h_top()
     Any tmp_3 = py::dyn::callmethod(site_match_1, rx_2, {py::box(str("b"))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
     Any held14 = py::dyn::callmethod(site_groupdict_1, tmp_3, {});  SNK_KEEP(held14); SNK_CHECK(14);
-    Any rx_3 = dynamic_re_any_patterns::rx(dynamic_re_any_patterns::x);
-            SNK_KEEP(rx_3); SNK_CHECK(14);
+    Any rx_3 = dynamic_re_any_patterns::rx(py::box(*std::get_if<1>(&dynamic_re_any_patterns::x)));
+            SNK_KEEP(rx_3); SNK_CHECK_GC(14);
     Any held14_2 = py::dyn::getattr(site_pattern_1, rx_3);  SNK_KEEP(held14_2); SNK_CHECK(14);
     py::print_in_turn(held14, held14_2);  SNK_CHECK_GC(14);
     ::snk::_dyn_collections::snk_h_init();
@@ -205,7 +232,7 @@ void snk_h_top()
             dynamic_re_any_patterns::q);
     // L21: print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)],
     //         collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any m;  SNK_KEEP(m);
     Any finditer_1 = ::snk::_dyn_re::finditer(py::box(str("a|b")), py::box(str("cab")),
             enum_value_(::snk::re::M));  SNK_KEEP(finditer_1); SNK_CHECK_GC(21);

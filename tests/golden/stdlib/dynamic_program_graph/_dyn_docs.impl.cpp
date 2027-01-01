@@ -31,7 +31,7 @@ void snk_h_top()
     _dyn_docs::_noted = py::stored_global<Any>(py::dyn::unbound());
 
     // L8: _noted = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(8);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(8);
     _dyn_docs::_noted = py::stored_global<Any>(tmp_1);  SNK_CHECK(8);
 }
 

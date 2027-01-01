@@ -290,7 +290,7 @@ void main()
     str result_5 = g(Any());  SNK_KEEP(result_5); SNK_CHECK_GC(105);
     py::print(result_1, result_2, result_3, result_4, result_5);  SNK_CHECK_GC(105);
 
-    list<str> seen;  SNK_KEEP(seen);
+    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
 
     fn<void(Any)> note = note_closure_1{seen};  SNK_KEEP(note);
     Any v;  SNK_KEEP(v);
@@ -374,7 +374,7 @@ void main()
 
     list<Any> mixed{py::box(Int(3)), py::box(str("a")), py::box(4.0), py::box(true),
             py::box(Int(5))};  SNK_KEEP(mixed); SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (Any x_2 : mixed) {  SNK_KEEP(x_2); SNK_GC_POLL(149);
         if (py::any_is_int(x_2) && !py::any_is_bool(x_2)) {
             // L149: [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
@@ -386,7 +386,7 @@ void main()
     // L150: print(small, kind_of())
     str kind_of_8 = any_features::kind_of(Any());  SNK_KEEP(kind_of_8); SNK_CHECK_GC(150);
     py::print(small, kind_of_8);  SNK_DROP(kind_of_8, small); SNK_CHECK_GC(150);
-    list<Any> again;  SNK_KEEP(again);
+    list<Any> again = list<Any>::to_fill();  SNK_KEEP(again);
     for (Any x_item_2 : mixed) {  SNK_KEEP(x_item_2); SNK_GC();
         x = x_item_2;  SNK_KEEP(x); SNK_POLL(152);
         if (py::any_is_int(x)) {
@@ -395,7 +395,7 @@ void main()
     }
             SNK_DROP(mixed, x);
     // L155: print([kind_of(x) for x in again])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(again));  SNK_KEEP(comp_2);
     for (Any x_3 : again) {  SNK_KEEP(x_3); SNK_GC_POLL(155);
         str kind_of_9 = any_features::kind_of(x_3);  SNK_CHECK(155);
         comp_2.append(kind_of_9);

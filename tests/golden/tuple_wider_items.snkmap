@@ -64,12 +64,12 @@ f 232 237 76 made
 312 88 print(total(ii), total((1, "a")), total(run), total(made()), shown(made()))
 345 89 print(sounds(dogs), sounds(many), first((rex, 3)), first(dogs))
 371 90 print(ints(ii), ints(run), ints((1, "a")), some(ii), some(run), some(None))
-408 91 record = Record(ii, (3, "x"))
-413 92 key: tuple[object, ...] = mixed
-418 93 print(len(record.key), record.note, len(key), [len(k) for k in keys(3)], shown(wide(7)))
-432 94 held: list[tuple[object, ...]] = []
-434 95 held.append(ii)
-437 96 held.append(run)
-447 97 print([shown(t) for t in held], ii, mixed)
-f 241 457 1 <module>
-461 81 ii = (1, 2)
+410 91 record = Record(ii, (3, "x"))
+415 92 key: tuple[object, ...] = mixed
+420 93 print(len(record.key), record.note, len(key), [len(k) for k in keys(3)], shown(wide(7)))
+434 94 held: list[tuple[object, ...]] = []
+436 95 held.append(ii)
+439 96 held.append(run)
+449 97 print([shown(t) for t in held], ii, mixed)
+f 241 460 1 <module>
+464 81 ii = (1, 2)

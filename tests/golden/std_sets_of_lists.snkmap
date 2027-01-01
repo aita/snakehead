@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file std_sets_of_lists.cppm std_sets_of_lists.py
+file std_sets_of_lists.impl.cpp std_sets_of_lists.py
+27 5 def seen(xs: list[int]) -> str:
+32 6 s = set(xs)
+33 7 f = frozenset(xs)
+34 8 s2 = set(xs)
+35 9 s2.add(1000)
+36 10 s2.discard(xs[0] if xs else 0)
+38 11 return f"{s} {f} {len(s)} {s2}"
+f 28 41 5 seen
+44 14 for n in range(14):
+63 15 print(seen([i * 8 for i in range(n)]))
+90 16 print(seen([(i * i * 31 - 40) % 23 for i in range(n)]))
+119 17 print(seen([5 - i for i in range(n)] * 2))
+149 18 print(seen([-1, -2, -1, 2**61 - 1, 0, 2**70, 2**70, 32, 64]))
+159 19 words = ["a", "b", "", "a", "ab", "ba", "b", "c", "d", "e"]
+174 20 for n in range(len(words) + 1):
+181 21 s = set(words[:n])
+192 22 print(
+202 27 s == set(sorted(words[:n])),
+205 22 print(
+206 27 s == set(sorted(words[:n])),
+210 29 print(sorted(set([1.5, 2.5, 1.5])), len(set([True, False, True])))
+215 30 big = set([i * 7919 % 100003 for i in range(5000)])
+225 31 print(len(big), sum(sorted(big)), len(str(big)), str(big)[:60])
+f 45 231 1 <module>
+235 14 for n in range(14):

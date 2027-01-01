@@ -1,4 +1,6 @@
 snakehead-interface 1
 module operator_ (../../stdlib/operator.py)
 imports 
-cpp-interface ea9aa0c416c184c031788346cfeced52
+def getitem[T](a: list[T], b: int) -> T: may raise IndexError; noalloc
+def setitem[T](a: list[T], b: int, c: T) -> None: may raise TypeError, IndexError; noalloc; escapes c
+cpp-interface 4f4fd5eea7657c0ce55554738f16dab3

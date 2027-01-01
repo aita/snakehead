@@ -106,6 +106,10 @@ class ListObject:
     def _snk_start(self):
         self._snk_l = self._snk_own()
 
+    def _snk_held(self) -> list:
+        """What a loop walks and len() asks, of a class with no __iter__ or __len__ of its own (Known_classes.held)"""
+        return self._snk_l
+
     def __repr__(self):
         return repr(self._snk_l)
 
@@ -124,18 +128,21 @@ class ListObject:
     def __contains__(self, value):
         return value in self._snk_l
 
+    # (an int first; a slice asks the list for its part: stdlib/_dyn_slice.py)
     def __getitem__(self, i):
-        return self._snk_l[i.start:i.stop:i.step] if isinstance(i, slice) else self._snk_l[i]
+        if not isinstance(i, int) and hasattr(i, "_snk_get"):
+            return i._snk_get(self._snk_l)
+        return self._snk_l[i]
 
     def __setitem__(self, i, value):
-        if isinstance(i, slice):
-            self._snk_l[i.start:i.stop:i.step] = _given(value)
+        if not isinstance(i, int) and hasattr(i, "_snk_set"):
+            i._snk_set(self._snk_l, value)
         else:
             self._snk_l[i] = value
 
     def __delitem__(self, i):
-        if isinstance(i, slice):
-            del self._snk_l[i.start:i.stop:i.step]
+        if not isinstance(i, int) and hasattr(i, "_snk_del"):
+            i._snk_del(self._snk_l)
         else:
             del self._snk_l[i]
 
@@ -205,6 +212,8 @@ class ListObject:
 
         Raises IndexError if list is empty or index is out of range.
         """
+        if isinstance(index, int) and not isinstance(index, bool):
+            return self._snk_l.pop(index)
         items: Any = self._snk_l
         return items.pop(index)
 

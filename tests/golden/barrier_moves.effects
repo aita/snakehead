@@ -1,0 +1,8 @@
+Node.__init__: noraise; may allocate: line 10 allocates a str
+chain: noraise; may allocate: line 17 allocates a list
+move_fields: may raise IndexError, ZeroDivisionError, AttributeError, TypeError; may allocate: line 23 makes an int that has no range (`node.value` is a field of plain int), which may be a big int, which allocates
+move_items: may raise IndexError, KeyError; may allocate: line 62 allocates a list
+move_from_closure: may raise IndexError, AttributeError; may allocate: line 95 allocates a Node object (it escapes: stored in a variable a closure shares at line 95)
+$init: may raise IndexError, ZeroDivisionError, AttributeError, TypeError, KeyError; may allocate: line 110 calls chain, which allocates a list (line 17)
+$start: may raise IndexError, ZeroDivisionError, AttributeError, TypeError, KeyError; may allocate: line 110 calls $init, which calls chain, which allocates a list (line 17)
+swap (line 97): noraise; noalloc

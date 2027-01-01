@@ -6,8 +6,10 @@
 // does not read like the Python.
 module;
 
+#include <cmath>
 #include <cstdint>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -20,162 +22,1313 @@ import snakehead;
 namespace snk::dynamic_int_or_float {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::OverflowError, py::TypeError,
+        py::ZeroDivisionError, py::fn, py::list, py::str;
 
-// (the __init__ @dataclass generates)
-void Box::init_(std::variant<double, Int> v, std::variant<double, Int> w)
-{
-    this->v = py::stored<std::variant<double, Int>>(this, v);
-    this->w = py::stored<std::variant<double, Int>>(this, w);
-}
-
-// (the __repr__ @dataclass generates)
-str Box::repr_() const
-{
-    const auto text_v = dynamic_int_or_float::union_repr_(v);
-    if (py::raised())
-        return str();
-    const auto text_w = dynamic_int_or_float::union_repr_(w);
-    if (py::raised())
-        return str();
-    return py::format("Box(v=", text_v, ", w=", text_w, ")");
-}
+constexpr const char* snk_file_ = "dynamic_int_or_float.py";
 
 // (object.__str__: its __repr__)
-str Box::str_()
+str Vec::str_()
 {
     return repr_();
 }
 
-// L15: def show(x: int | float) -> str:
-SNK_SMALL str show(std::variant<double, Int> x)
+// L8: def __init__(self, x, y=0):
+SNK_SMALL void Vec::init_(std::variant<double, Int> x, std::variant<double, Int> y)
 {
-    SNK_DEF("show", 15, str);  SNK_ROOTS(x, (str) tmp_1);
+    this->x = py::stored<std::variant<double, Int>>(this, x);
+    this->y = py::stored<std::variant<double, Int>>(this, y);
+}
 
-    // L16: return repr(x)
-    str tmp_1 = str(dynamic_int_or_float::union_repr_(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(16);
+// L12: def __add__(self, o):
+Vec* Vec::operator+(Vec* o)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any x_3 = py::dyn::quick_boxed(this->x);
+            const Any x_4 = py::dyn::quick_boxed(o->x);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_7 = left_1 + right_1;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            const Any y_4 = py::dyn::quick_boxed(o->y);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_2, right_2))
+                break;
+            const double real_8 = left_2 + right_2;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_7),
+                    py::dyn::quick_num(real_8));
+        }
+        while (true) {
+            const Any x_5 = py::dyn::quick_boxed(this->x);
+            const Any x_6 = py::dyn::quick_boxed(o->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_5, x_6, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_5 = py::dyn::quick_boxed(this->y);
+            const Any y_6 = py::dyn::quick_boxed(o->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(y_5, y_6, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                    py::dyn::quick_num(sum_2));
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 12};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
+    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (std::variant<double, Int>) tmp_1);
+    // L13: return Vec(self.x + o.x, self.y + o.y)
+    std::variant<double, Int> tmp_1 = py::num::add(this->x, o->x);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    std::variant<double, Int> tmp_2 = py::num::add(this->y, o->y);  SNK_CHECK(13);
+    return py::init(py::make<Vec>(), tmp_1, tmp_2);
+}
+
+// L15: def __sub__(self, o):
+Vec* Vec::operator-(Vec* o)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any x_3 = py::dyn::quick_boxed(this->x);
+            const Any x_4 = py::dyn::quick_boxed(o->x);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_7 = left_1 - right_1;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            const Any y_4 = py::dyn::quick_boxed(o->y);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_2, right_2))
+                break;
+            const double real_8 = left_2 - right_2;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_7),
+                    py::dyn::quick_num(real_8));
+        }
+        while (true) {
+            const Any x_5 = py::dyn::quick_boxed(this->x);
+            const Any x_6 = py::dyn::quick_boxed(o->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(x_5, x_6, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_5 = py::dyn::quick_boxed(this->y);
+            const Any y_6 = py::dyn::quick_boxed(o->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_sub(y_5, y_6, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                    py::dyn::quick_num(sum_2));
+        }
+    }
+    static constexpr py::Function fn_{"__sub__", snk_file_, 15};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
+    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (std::variant<double, Int>) tmp_1);
+    // L16: return Vec(self.x - o.x, self.y - o.y)
+    std::variant<double, Int> tmp_1 = py::num::sub(this->x, o->x);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    std::variant<double, Int> tmp_2 = py::num::sub(this->y, o->y);  SNK_CHECK(16);
+    return py::init(py::make<Vec>(), tmp_1, tmp_2);
+}
+
+// L18: def scale(self, k):
+Any Vec::scale(Any k)
+{
+    SNK_DEF("scale", 18, Any);
+    SNK_ROOTS(this, k, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3,
+            (std::variant<double, Int>) tmp_4);
+
+    // L19: return Vec(self.x * k, k * self.y)
+    Any tmp_1 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, this->x), k);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(19);
+    Any tmp_3 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->y));
+            SNK_KEEP(tmp_3); SNK_DROP(k, tmp_1); SNK_CHECK_GC(19);
+    std::variant<double, Int> tmp_4 = py::num::read(tmp_3);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(19);
+    return py::box(py::init(py::make<Vec>(), tmp_2, tmp_4));
+}
+
+// L18: def scale(self, k):
+Vec* Vec::snk_h_ov200_scale(Int k)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t k_2 = 0;
+            if (!py::quick_int(k, k_2))
+                break;
+            const Any x_2 = py::dyn::quick_boxed(this->x);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_float(x_2, real_7))
+                break;
+            double real_8 = 0.0;
+            if (!py::dyn::quick_exact(k_2, real_8))
+                break;
+            const double real_9 = real_7 * real_8;
+            const Any y_2 = py::dyn::quick_boxed(this->y);
+            double real_10 = 0.0;
+            if (!py::dyn::quick_float(y_2, real_10))
+                break;
+            double real_11 = 0.0;
+            if (!py::dyn::quick_exact(k_2, real_11))
+                break;
+            const double real_12 = real_11 * real_10;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_9),
+                    py::dyn::quick_num(real_12));
+        }
+        while (true) {
+            std::int64_t k_3 = 0;
+            if (!py::quick_int(k, k_3))
+                break;
+            const Any x_3 = py::dyn::quick_boxed(this->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_3, py::box(Int(k_3)), sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(py::box(Int(k_3)), y_3, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                    py::dyn::quick_num(sum_2));
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 18};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, k, (std::variant<double, Int>) tmp_1);
+    // L19: return Vec(self.x * k, k * self.y)
+    std::variant<double, Int> tmp_1 = py::num::mul(this->x, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    std::variant<double, Int> tmp_2 = py::num::mul(k, this->y);  SNK_CHECK(19);
+    return py::init(py::make<Vec>(), tmp_1, tmp_2);
+}
+
+// L18: def scale(self, k):
+SNK_SMALL Vec* Vec::snk_h_ov250_scale(double k)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any x_1 = py::dyn::quick_boxed(this->x);
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(x_1, real_1))
+                break;
+            const double real_2 = real_1 * k;
+            const Any y_1 = py::dyn::quick_boxed(this->y);
+            double real_3 = 0.0;
+            if (!py::dyn::quick_real(y_1, real_3))
+                break;
+            const double real_4 = k * real_3;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_2),
+                    py::dyn::quick_num(real_4));
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 18};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, (std::variant<double, Int>) x_2);
+    // L19: return Vec(self.x * k, k * self.y)
+    double tmp_1 = py::num::to_float(this->x);  SNK_CHECK_GC(19);
+    std::variant<double, Int> x_2 = std::variant<double, Int>{std::in_place_index<0>, tmp_1 * k};
+            SNK_KEEP(x_2);
+    double tmp_2 = py::num::to_float(this->y);  SNK_CHECK(19);
+    return py::init(py::make<Vec>(), x_2,
+            std::variant<double, Int>{std::in_place_index<0>, k * tmp_2});
+}
+
+// L21: def dot(self, o):
+std::variant<double, Int> Vec::dot(Vec* o)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_3 = py::dyn::quick_boxed(this->x);
+            const Any x_4 = py::dyn::quick_boxed(o->x);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_8 = left_1 * right_1;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            const Any y_4 = py::dyn::quick_boxed(o->y);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_2, right_2))
+                break;
+            const double real_9 = left_2 * right_2;
+            const double real_10 = real_8 + real_9;
+            return py::dyn::quick_num(real_10);
+        }
+        while (true) {
+            const Any x_5 = py::dyn::quick_boxed(this->x);
+            const Any x_6 = py::dyn::quick_boxed(o->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_5, x_6, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_5 = py::dyn::quick_boxed(this->y);
+            const Any y_6 = py::dyn::quick_boxed(o->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(y_5, y_6, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            Any sum_3 = {};
+            if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
+                break;
+            if (!py::dyn::quick_number(sum_3))
+                break;
+            return py::dyn::quick_num(sum_3);
+        }
+    }
+    static constexpr py::Function fn_{"dot", snk_file_, 21};
+    SNK_FRAME(std::variant<double, Int>);
+    SNK_ENTER();  SNK_ROOTS(this, o, (std::variant<double, Int>) tmp_1);
+    // L22: return self.x * o.x + self.y * o.y
+    std::variant<double, Int> tmp_1 = py::num::mul(this->x, o->x);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    std::variant<double, Int> tmp_2 = py::num::mul(this->y, o->y);  SNK_DROP(o); SNK_CHECK(22);
+    std::variant<double, Int> tmp_3 = py::num::add(tmp_1, tmp_2);  SNK_CHECK(22);
+    return tmp_3;
+}
+
+// L24: def __repr__(self):
+SNK_SMALL str Vec::repr_()
+{
+    SNK_DEF("__repr__", 24, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
+    // L25: return f"Vec({self.x}, {self.y!r})"
+    str tmp_1 = str(dynamic_int_or_float::union_text_(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    str tmp_2 = str(dynamic_int_or_float::union_repr_(this->y));  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
+    return py::format("Vec(", tmp_1, ", ", tmp_2, ")");
+}
+
+// L28: def tried(f, a, b):
+Any tried(Any f, std::variant<double, Int> a, std::variant<double, Int> b)
+{
+    SNK_DEF("tried", 28, Any);
+
+    static constinit const py::dyn::Site site_args_1{"args"};
+    Any result = {};
+    bool returning = false;
+            SNK_ROOTS(f, a, b, result, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) value_1,
+                    (str) tmp_4, (str) text, (str) tmp_5, (str) tmp_6);
+    SNK_TRY {
+        // L30: return f(a, b)
+        Any tmp_1 =
+                py::dyn::call(f, {std::visit([](const auto& v) { return py::box(v); }, a),
+                std::visit([](const auto& v) { return py::box(v); }, b)});
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        returning = true;
+    } SNK_EXCEPT(OverflowError, e) {
+        returning = false;
+        // L33: text = "" if isinstance(e.args[0], int) else ": " + str(e)
+        Any tmp_2 = py::dyn::getattr(site_args_1, py::box(e));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
+        Any tmp_3 = py::dyn::getitem(tmp_2, py::box(Int(0)));
+                SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(33);
+        str value_1;  SNK_KEEP(value_1);
+        if (py::any_is_int(tmp_3)) {
+            value_1 = "";  SNK_KEEP(value_1);
+        } else {
+            str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
+            value_1 = ": " + tmp_4;  SNK_KEEP(value_1); SNK_DROP(tmp_4); SNK_GC();
+        }
+                SNK_DROP(tmp_3); SNK_GC();
+        str text = value_1;  SNK_KEEP(text); SNK_DROP(value_1);
+        result = py::box(py::type_attr_name(py::type_of(e)) + text);
+                SNK_KEEP(result); SNK_DROP(text); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT_OF(Exception, (ZeroDivisionError, TypeError), e) {
+        returning = false;
+        // L36: return type(e).__name__ + ": " + str(e)
+        str tmp_5 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_5); SNK_GC();
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(36);
+        result = py::box(py::format(tmp_5, ": ", tmp_6));
+                SNK_KEEP(result); SNK_DROP(tmp_5, tmp_6); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(a, b, f); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
+
+// L28: def tried(f, a, b):
+Any snk_h_ov200_tried(
+        fn<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+        std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+        bool>(std::variant<double, Int>, Int)> f, std::variant<double, Int> a, Int b)
+{
+    SNK_DEF("tried", 28, Any);
+
+    static constinit const py::dyn::Site site_args_1{"args"};
+    Any result = {};
+    bool returning = false;
+            SNK_ROOTS(f, a, b, result,
+                    (
+                    std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                    std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+                    bool>) result_1, (Any) tmp_1, (Any) tmp_2, (str) value_1, (str) tmp_3,
+                    (str) text, (str) tmp_4, (str) tmp_5);
+    SNK_TRY {
+        // L30: return f(a, b)
+        std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>,
+                double, double, double, bool, bool, bool, bool, bool> result_1 = f(a, b);
+                SNK_KEEP(result_1); SNK_CHECK_GC(30);
+        result = py::box(result_1);  SNK_KEEP(result); SNK_DROP(result_1); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT(OverflowError, e) {
+        returning = false;
+        // L33: text = "" if isinstance(e.args[0], int) else ": " + str(e)
+        Any tmp_1 = py::dyn::getattr(site_args_1, py::box(e));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+        Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(0)));
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+        str value_1;  SNK_KEEP(value_1);
+        if (py::any_is_int(tmp_2)) {
+            value_1 = "";  SNK_KEEP(value_1);
+        } else {
+            str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
+            value_1 = ": " + tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3); SNK_GC();
+        }
+                SNK_DROP(tmp_2); SNK_GC();
+        str text = value_1;  SNK_KEEP(text); SNK_DROP(value_1);
+        result = py::box(py::type_attr_name(py::type_of(e)) + text);
+                SNK_KEEP(result); SNK_DROP(text); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT_OF(Exception, (ZeroDivisionError, TypeError), e) {
+        returning = false;
+        // L36: return type(e).__name__ + ": " + str(e)
+        str tmp_4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_4); SNK_GC();
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
+        result = py::box(py::format(tmp_4, ": ", tmp_5));
+                SNK_KEEP(result); SNK_DROP(tmp_4, tmp_5); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(a, b, f); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
+
+// L39: def add(a, b):
+SNK_SMALL std::variant<double, Int> add(std::variant<double, Int> a, std::variant<double, Int> b)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_2 = py::dyn::quick_boxed(a);
+            const Any b_2 = py::dyn::quick_boxed(b);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(a_2, b_2, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::dyn::quick_num(real_4);
+        }
+        while (true) {
+            const Any a_3 = py::dyn::quick_boxed(a);
+            const Any b_3 = py::dyn::quick_boxed(b);
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(a_3, b_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            return py::dyn::quick_num(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"add", snk_file_, 39};
+    SNK_FRAME(std::variant<double, Int>);
+    SNK_ENTER();  SNK_ROOTS((std::variant<double, Int>) tmp_1);
+    // L40: return a + b
+    std::variant<double, Int> tmp_1 = py::num::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     return tmp_1;
 }
 
-// L19: def show_none(x: int | float | None) -> str:
-SNK_SMALL str show_none(std::variant<double, Int, std::monostate> x)
+// L43: def sub(a, b):
+SNK_SMALL std::variant<double, Int> sub(std::variant<double, Int> a, std::variant<double, Int> b)
 {
-    SNK_DEF("show_none", 19, str);  SNK_ROOTS(x, (str) tmp_1);
-
-    // L20: return repr(x)
-    str tmp_1 = str(dynamic_int_or_float::union_repr_(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(20);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_2 = py::dyn::quick_boxed(a);
+            const Any b_2 = py::dyn::quick_boxed(b);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(a_2, b_2, left_1, right_1))
+                break;
+            const double real_4 = left_1 - right_1;
+            return py::dyn::quick_num(real_4);
+        }
+        while (true) {
+            const Any a_3 = py::dyn::quick_boxed(a);
+            const Any b_3 = py::dyn::quick_boxed(b);
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(a_3, b_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            return py::dyn::quick_num(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"sub", snk_file_, 43};
+    SNK_FRAME(std::variant<double, Int>);
+    SNK_ENTER();  SNK_ROOTS((std::variant<double, Int>) tmp_1);
+    // L44: return a - b
+    std::variant<double, Int> tmp_1 = py::num::sub(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     return tmp_1;
 }
 
-// L23: def show_str(x: str | float | int) -> str:
-SNK_SMALL str show_str(std::variant<double, Int, str> x)
+// L47: def mul(a, b):
+SNK_SMALL std::variant<double, Int> mul(std::variant<double, Int> a, std::variant<double, Int> b)
 {
-    SNK_DEF("show_str", 23, str);  SNK_ROOTS(x, (str) tmp_1);
-
-    // L24: return repr(x)
-    str tmp_1 = str(dynamic_int_or_float::union_repr_(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(24);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_2 = py::dyn::quick_boxed(a);
+            const Any b_2 = py::dyn::quick_boxed(b);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(a_2, b_2, left_1, right_1))
+                break;
+            const double real_4 = left_1 * right_1;
+            return py::dyn::quick_num(real_4);
+        }
+        while (true) {
+            const Any a_3 = py::dyn::quick_boxed(a);
+            const Any b_3 = py::dyn::quick_boxed(b);
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(a_3, b_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            return py::dyn::quick_num(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"mul", snk_file_, 47};
+    SNK_FRAME(std::variant<double, Int>);
+    SNK_ENTER();  SNK_ROOTS((std::variant<double, Int>) tmp_1);
+    // L48: return a * b
+    std::variant<double, Int> tmp_1 = py::num::mul(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
     return tmp_1;
 }
 
-// L27: def show_default(x: int | float = 9007199254740993, y: float | int = 2) -> str:
-SNK_SMALL str show_default(std::variant<double, Int> x, std::variant<double, Int> y)
+// L51: def div(a, b):
+SNK_SMALL double div(std::variant<double, Int> a, std::variant<double, Int> b)
 {
-    SNK_DEF("show_default", 27, str);  SNK_ROOTS(x, y, (str) tmp_1);
-
-    // L28: return repr((x, y))
-    str tmp_1 =
-            py::dyn::as_str(py::dyn::repr_text(
-            py::box(std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, x),
-            std::visit([](const auto& v) { return py::box(v); }, y)})));
-            SNK_KEEP(tmp_1); SNK_DROP(x, y); SNK_CHECK_GC(28);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = py::dyn::quick_boxed(a);
+            const Any b_1 = py::dyn::quick_boxed(b);
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(a_1, real_1))
+                break;
+            double real_2 = 0.0;
+            if (!py::dyn::quick_real(b_1, real_2))
+                break;
+            if (real_2 == 0.0)
+                break;
+            const double ratio_1 = real_1 / real_2;
+            return ratio_1;
+        }
+    }
+    static constexpr py::Function fn_{"div", snk_file_, 51};
+    SNK_FRAME(double);
+    SNK_ENTER();
+    // L52: return a / b
+    double tmp_1 = py::num::truediv(a, b);  SNK_CHECK_GC(52);
     return tmp_1;
 }
 
-// L31: def back(x: int | float) -> int | float:
-SNK_SMALL std::variant<double, Int> back(std::variant<double, Int> x)
+// L55: def floordiv(a, b):
+SNK_SMALL std::variant<double, Int> floordiv(std::variant<double, Int> a,
+        std::variant<double, Int> b)
 {
-    return x;
-}
-
-// L35: def result(x) -> int | float:
-SNK_SMALL std::variant<double, Int> result(Any x)
-{
-    SNK_DEF("result", 35, std::variant<double, Int>);
-    SNK_ROOTS(x, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
-
-    // L36: return x
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {x, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(36);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = py::dyn::quick_boxed(a);
+            const Any b_1 = py::dyn::quick_boxed(b);
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(a_1, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(b_1, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_floordiv(n_1, n_2, n_3))
+                break;
+            return py::dyn::quick_num(Int(n_3));
+        }
+    }
+    static constexpr py::Function fn_{"floordiv", snk_file_, 55};
+    SNK_FRAME(std::variant<double, Int>);
+    SNK_ENTER();  SNK_ROOTS(a, b, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
+    // L56: return a // b
+    Any tmp_1 = py::dyn::floordiv(std::visit([](const auto& v) { return py::box(v); }, a),
+            std::visit([](const auto& v) { return py::box(v); }, b));
+            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(56);
     std::variant<double, Int> tmp_2 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_1, "float | int");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(56);
     return tmp_2;
 }
 
-// L39: def pair(x: tuple[int | float, str]) -> str:
-SNK_SMALL str pair(std::pair<std::variant<double, Int>, str> x)
+// L59: def mod(a, b):
+SNK_SMALL std::variant<double, Int> mod(std::variant<double, Int> a, std::variant<double, Int> b)
 {
-    SNK_DEF("pair", 39, str);  SNK_ROOTS(x, (str) tmp_1);
-
-    // L40: return repr(x)
-    str tmp_1 = str(py::repr_text(x));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(40);
-    return tmp_1;
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = py::dyn::quick_boxed(a);
+            const Any b_1 = py::dyn::quick_boxed(b);
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(a_1, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(b_1, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_mod(n_1, n_2, n_3))
+                break;
+            return py::dyn::quick_num(Int(n_3));
+        }
+    }
+    static constexpr py::Function fn_{"mod", snk_file_, 59};
+    SNK_FRAME(std::variant<double, Int>);
+    SNK_ENTER();  SNK_ROOTS(a, b, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
+    // L60: return a % b
+    Any tmp_1 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, a),
+            std::visit([](const auto& v) { return py::box(v); }, b));
+            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(60);
+    std::variant<double, Int> tmp_2 =
+            py::dyn::to_union<std::variant<double, Int>>(tmp_1, "float | int");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+    return tmp_2;
 }
 
-// L43: def rest(*xs: int | float) -> str:
-SNK_SMALL str rest(tuple_of<std::variant<double, Int>> xs)
+// L63: def compared(a, b):
+std::tuple<bool, bool, bool, bool, bool, bool> compared(std::variant<double, Int> a,
+        std::variant<double, Int> b)
 {
-    SNK_DEF("rest", 43, str);  SNK_ROOTS(xs, (str) tmp_1);
-
-    // L44: return repr(xs)
-    str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(44);
-    return tmp_1;
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any a_1 = py::dyn::quick_boxed(a);
+            const Any b_1 = py::dyn::quick_boxed(b);
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(a_1, b_1, is_1))
+                break;
+            bool is_2 = false;
+            if (!py::dyn::quick_le(a_1, b_1, is_2))
+                break;
+            bool is_3 = false;
+            if (!py::dyn::quick_eq(a_1, b_1, is_3))
+                break;
+            bool is_4 = false;
+            if (!py::dyn::quick_gt(a_1, b_1, is_4))
+                break;
+            bool is_5 = false;
+            if (!py::dyn::quick_ge(a_1, b_1, is_5))
+                break;
+            return std::tuple<bool, bool, bool, bool, bool, bool>{is_1, is_2, is_3, !is_3, is_4,
+                    is_5};
+        }
+    }
+    static constexpr py::Function fn_{"compared", snk_file_, 63};
+    SNK_FRAME(std::tuple<bool, bool, bool, bool, bool, bool>);
+    SNK_ENTER();  SNK_ROOTS(a, b);
+    // L64: return (a < b, a <= b, a == b, a != b, a > b, a >= b)
+    bool tmp_1 = py::num::lt(a, b);  SNK_CHECK_GC(64);
+    bool tmp_2 = py::num::le(a, b);  SNK_CHECK(64);
+    bool tmp_3 = py::num::gt(a, b);  SNK_CHECK(64);
+    bool tmp_4 = py::num::ge(a, b);  SNK_CHECK(64);
+    return {tmp_1, tmp_2, py::py_eq(a, b), !py::py_eq(a, b), tmp_3, tmp_4};
 }
 
-// L47: def float_or_str(x: float | str) -> str:
-SNK_SMALL str float_or_str(std::variant<double, str> x)
+// L67: def with_constants(a, b):
+std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>, double,
+        double, double, bool, bool, bool, bool,
+        bool> with_constants(std::variant<double, Int> a, Int b)
 {
-    SNK_DEF("float_or_str", 47, str);  SNK_ROOTS(x);
+    SNK_DEF("with_constants", 67,
+            std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+            std::variant<double, Int>, double, double, double, bool, bool, bool, bool, bool>);
+    SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
+            (std::variant<double, Int>) tmp_3, (Any) part_chained_1);
 
-    return str(dynamic_int_or_float::union_repr_(x));
+    // L68: return (1 - a, a - 1, 2 * a, a * 2.0, a + 0.5, 3 / (b * b + 1), a < 1, 1 < a, a == 0,
+    //         0.5 <= a, 1 < a < 3)
+    std::variant<double, Int> tmp_1 = py::num::sub(1, a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
+    std::variant<double, Int> tmp_2 = py::num::sub(a, 1);  SNK_KEEP(tmp_2); SNK_CHECK(68);
+    std::variant<double, Int> tmp_3 = py::num::mul(2, a);  SNK_KEEP(tmp_3); SNK_CHECK(68);
+    double tmp_4 = py::num::to_float(a);  SNK_CHECK(68);
+    double tmp_5 = py::num::to_float(a);  SNK_CHECK(68);
+    bool tmp_6 = py::num::lt(a, 1);  SNK_CHECK(68);
+    bool tmp_7 = py::num::lt(1, a);  SNK_CHECK(68);
+    bool tmp_8 = py::num::le(0.5, a);  SNK_CHECK(68);
+    Any part_chained_1 = std::visit([](const auto& v) { return py::box(v); }, a);
+            SNK_KEEP(part_chained_1); SNK_GC();
+    bool value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_13 = false;
+        if (!py::dyn::quick_lt(py::box(Int(1)), part_chained_1, is_13))
+            break;
+        if (is_13) {
+            bool is_14 = false;
+            if (!py::dyn::quick_lt(part_chained_1, py::box(Int(3)), is_14))
+                break;
+            if (is_14) {
+                value_2 = true;
+                quick_2 = true;
+                break;
+            }
+            value_2 = false;
+            quick_2 = true;
+            break;
+        }
+        value_2 = false;
+        quick_2 = true;
+        break;
+    }
+            SNK_GC();
+    if (!quick_2) {
+        bool tmp_9 = py::dyn::lt(py::box(Int(1)), part_chained_1);  SNK_CHECK_GC(68);
+        bool and_1 = tmp_9;
+        if (and_1) {
+            bool tmp_10 = py::dyn::lt(part_chained_1, py::box(Int(3)));  SNK_CHECK_GC(68);
+            and_1 = tmp_10;
+        }
+        value_2 = and_1;
+    }
+            SNK_DROP(part_chained_1);
+    bool part_chained_1_result = value_2;
+    return {tmp_1, tmp_2, tmp_3, tmp_4 * 2.0, tmp_5 + 0.5,
+            py::truediv(3, py::own::add<1>(b * b, Int(1))), tmp_6, tmp_7,
+            py::py_eq(a, std::variant<double, Int>{std::in_place_index<1>, 0}), tmp_8,
+            part_chained_1_result};
+}
+
+// L71: def alone(a, b):
+std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>, bool,
+        bool, std::variant<double, Int>, std::variant<double, Int>, Optional<Int>, Any, str, str,
+        str, bool> alone(std::variant<double, Int> a, std::variant<double, Int> b)
+{
+    SNK_DEF("alone", 71,
+            std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+            std::variant<double, Int>, bool, bool, std::variant<double, Int>,
+            std::variant<double, Int>, Optional<Int>, Any, str, str, str, bool>);
+    SNK_ROOTS(a, b, (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
+            (std::variant<double, Int>) tmp_5, (std::variant<double, Int>) tmp_6,
+            (Optional<Int>) value_2, (Int) tmp_9, (Any) tmp_10, (str) tmp_11, (str) tmp_12,
+            (str) value_3, (Any) tmp_13, (Any) tmp_14);
+
+    // L72: return (-a, +a, abs(a), bool(a), not a, a ** 2, a ** 0, int(a) if a == a and abs(a) <
+    //         1e300 else None, "%.3g" % b, str(a), repr(b), f"{a}", hash(a) == hash(b))
+    std::variant<double, Int> tmp_1 = py::num::neg(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
+    std::variant<double, Int> tmp_2 = py::num::absolute(a);  SNK_KEEP(tmp_2); SNK_CHECK(72);
+    bool tmp_3 = py::num::truth(a);  SNK_CHECK(72);
+    bool tmp_4 = py::num::truth(a);  SNK_CHECK(72);
+    std::variant<double, Int> tmp_5 = py::num::pow(a, 2);  SNK_KEEP(tmp_5); SNK_CHECK(72);
+    std::variant<double, Int> tmp_6 = py::num::pow(a, 0);  SNK_KEEP(tmp_6); SNK_CHECK(72);
+    bool and_1 = py::py_eq(a, a);  SNK_GC();
+    if (and_1) {
+        std::variant<double, Int> tmp_7 = py::num::absolute(a);  SNK_CHECK(72);
+        bool tmp_8 = py::num::lt(tmp_7, 1e300);  SNK_CHECK(72);
+        and_1 = tmp_8;
+    }
+    Optional<Int> value_2;  SNK_KEEP(value_2);
+    if (and_1) {
+        Int tmp_9 = py::dyn::whole_of(std::visit([](const auto& v) { return py::box(v); }, a));
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(72);
+        value_2 = Optional<Int>{py::some, tmp_9};  SNK_KEEP(value_2);
+    } else {
+        value_2 = Optional<Int>{py::nothing};  SNK_KEEP(value_2);
+    }
+    Any tmp_10 = py::dyn::mod(py::box(str("%.3g")),
+            std::visit([](const auto& v) { return py::box(v); }, b));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(72);
+    str tmp_11 = str(dynamic_int_or_float::union_text_(a));  SNK_KEEP(tmp_11); SNK_CHECK_GC(72);
+    str tmp_12 = str(dynamic_int_or_float::union_repr_(b));  SNK_KEEP(tmp_12); SNK_CHECK_GC(72);
+    str value_3 = py::format(dynamic_int_or_float::union_text_(a));
+            SNK_KEEP(value_3); SNK_CHECK_GC(72);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "hash",
+            {std::visit([](const auto& v) { return py::box(v); }, a)});
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(72);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "hash",
+            {std::visit([](const auto& v) { return py::box(v); }, b)});
+            SNK_KEEP(tmp_14); SNK_DROP(b); SNK_CHECK_GC(72);
+    bool tmp_15 = py::dyn::eq(tmp_13, tmp_14);  SNK_CHECK(72);
+    return {tmp_1, a, tmp_2, tmp_3, !tmp_4, tmp_5, tmp_6, value_2, tmp_10, tmp_11, tmp_12, value_3,
+            tmp_15};
+}
+
+// L78: def total(n, step):
+Int snk_h_ov200_total(Int n, Int step)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(n, n_1))
+                break;
+            std::int64_t step_1 = 0;
+            if (!py::quick_int(step, step_1))
+                break;
+            bool left_1 = false;
+            std::int64_t t_1 = 0;
+            for (std::int64_t i_1 = 0; i_1 < n_1; i_1++) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t t_2 = t_1;
+                const std::int64_t i_2 = i_1;
+                std::int64_t n_2 = 0;
+                if (!py::quick_mul(i_2, step_1, n_2)) {
+                    left_1 = true;
+                    break;
+                }
+                std::int64_t n_3 = 0;
+                if (!py::quick_add(t_2, n_2, n_3)) {
+                    left_1 = true;
+                    break;
+                }
+                t_1 = n_3;
+                continue;
+            }
+            if (left_1)
+                break;
+            const std::int64_t t_3 = t_1;
+            return Int(t_3);
+        }
+    }
+    static constexpr py::Function fn_{"total", snk_file_, 78};
+    SNK_FRAME(Int);
+    SNK_ENTER();
+    Int t = 0;
+    // L80: for i in range(n):
+    //          t += i * step
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(step, t, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(step, t, i_range_1, i_big_1); SNK_POLL(80);
+            t = py::own::add<3>(t, i_big_1 * step);
+        }
+                SNK_GC_WITH(t);
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(step, t); SNK_POLL(80);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(step, t);
+                t = py::own::add<3>(t, Int(i) * step);
+            }
+        }
+    }
+    return t;
+}
+
+// L78: def total(n, step):
+std::variant<double, Int> snk_h_ov250_total(Int n, double step)
+{
+    SNK_DEF("total", 78, std::variant<double, Int>);
+
+    std::variant<double, Int> t = std::variant<double, Int>{std::in_place_index<1>, 0};
+    // L80: for i in range(n):
+    //          t += i * step
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(80);
+            // L81: t += i * step
+            double tmp_1 = py::num::to_float(t);  SNK_CHECK(81);
+            double value_1{};
+            SNK_REQUIRE(py::to_float(i_big_1, value_1), 81);
+            t = std::variant<double, Int>{std::in_place_index<0>, tmp_1 + value_1 * step};
+        }
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(80);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                // L81: t += i * step
+                double tmp_2 = py::num::to_float(t);  SNK_CHECK(81);
+                t = std::variant<double, Int>{std::in_place_index<0>,
+                        tmp_2 + static_cast<double>(i) * step};
+            }
+        }
+    }
+    return t;
+}
+
+// L85: def grows(k):
+list<std::variant<double, Int>> grows(Int k)
+{
+    SNK_DEF("grows", 85, list<std::variant<double, Int>>);
+
+    std::variant<double, Int> a = std::variant<double, Int>{std::in_place_index<1>, 1};
+    list<std::variant<double, Int>> out_ = list<std::variant<double, Int>>::to_fill();
+    // L87: for i in range(k):
+    //          a = a * 1000003 if i % 40 else a * 1.5
+    //          a = 3 if a > 1e30 else a
+    //          out.append(a)
+    Int i_from_1 = Int(0);
+    Int i_to_1 = k;
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_ROOTS(a, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
+            // L88: a = a * 1000003 if i % 40 else a * 1.5
+            std::variant<double, Int> value_1;
+            if (i_big_1 % 40 != 0) {
+                std::variant<double, Int> tmp_1 = py::num::mul(a, 1000003);  SNK_CHECK(88);
+                value_1 = tmp_1;
+            } else {
+                double tmp_2 = py::num::to_float(a);  SNK_CHECK(88);
+                value_1 = std::variant<double, Int>{std::in_place_index<0>, tmp_2 * 1.5};
+            }
+            a = value_1;  SNK_KEEP(a);
+            // L89: a = 3 if a > 1e30 else a
+            bool tmp_3 = py::num::gt(a, 1e30);  SNK_CHECK(89);
+            a = tmp_3 ? std::variant<double, Int>{std::in_place_index<1>, 3} : a;  SNK_KEEP(a);
+            out_.append(a);
+        }
+                SNK_GC();
+    }
+            SNK_DROP(a);
+    return out_.slice(-3, py::int_constant<std::int64_t{9223372036854775807}>());
+}
+
+// L94: def big_kept(n):
+std::pair<std::variant<double, Int>, Int> big_kept(Int n)
+{
+    SNK_DEF("big_kept", 94, std::pair<std::variant<double, Int>, Int>);
+
+    std::variant<double, Int> held = static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0
+            ? std::variant<double, Int>{std::in_place_index<1>,
+            (
+            []() noexcept { static constexpr py::bigint::Constant<7> k{&py::bigint::Big::gc_type, 7,
+            7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())}
+            : std::variant<double, Int>{std::in_place_index<0>, 0.5};
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS(n, held, comp, (list<str>) junk, (Any) tmp_1,
+                    (std::variant<double, Int>) more, (list<str>) comp_2);
+    for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
+        // L97: [str(i) * 3 for i in range(2000)]
+        str value_1 = py::to_str(Int(i)) * 3;  SNK_CHECK(97);
+        comp.append(value_1);
+    }
+    list<str> junk = comp;  SNK_KEEP(junk);
+    // L98: more = held + (2**201 if n % 2 == 0 else 1.5)
+    Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, held),
+            static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0
+            ? py::box(
+            (
+            []() noexcept { static constexpr py::bigint::Constant<7> k{&py::bigint::Big::gc_type, 7,
+            7, {0u, 0u, 0u, 0u, 0u, 0u, 2097152u}}; return py::bigint::constant_int(k); }()))
+            : py::box(1.5));  SNK_KEEP(tmp_1); SNK_DROP(n, comp); SNK_CHECK_GC(98);
+    std::variant<double, Int> more = py::num::read(tmp_1);
+            SNK_KEEP(more); SNK_DROP(tmp_1); SNK_CHECK(98);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
+    for (std::int64_t i_2 = 0; i_2 < 2000; i_2++) {  SNK_GC();
+        comp_2.append(py::format(i_2, "x"));
+    }
+    junk = comp_2;  SNK_KEEP(junk); SNK_DROP(comp_2);
+    // L100: return more - held, len(junk)
+    std::variant<double, Int> tmp_2 = py::num::sub(more, held);  SNK_CHECK(100);
+    return {tmp_2, py::len(junk)};
+}
+
+// L103: def least(xs):
+Any least(Any xs)
+{
+    SNK_DEF("least", 103, Any);
+    SNK_ROOTS(xs, (Any) tmp_1, (std::variant<double, Int>) best, (Any) x, (py::dyn::Loop) loop_1,
+            (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+
+    // L104: best = xs[0]
+    Any tmp_1 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
+    std::variant<double, Int> best = py::num::read(tmp_1);  SNK_KEEP(best); SNK_CHECK(104);
+    Any x;  SNK_KEEP(x);
+    // L105: for x in xs:
+    //           if x < best:
+    //               best = x
+    py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(105);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(105);
+        // L106: if x < best:
+        //           best = x
+        bool tmp_2 = py::dyn::lt(x, std::visit([](const auto& v) { return py::box(v); }, best));
+                SNK_CHECK(106);
+        if (tmp_2) {
+            best = py::num::read(x);  SNK_KEEP(best); SNK_CHECK(107);
+        }
+    }
+            SNK_KEEP(x); SNK_CHECK_GC(105);
+    // L108: return best, min(xs), max(xs), sum(xs), sorted(xs)
+    Any tmp_3 = std::visit([](const auto& v) { return py::box(v); }, best);
+            SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "min", {xs});  SNK_KEEP(tmp_4); SNK_CHECK_GC(108);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "max", {xs});  SNK_KEEP(tmp_5); SNK_CHECK_GC(108);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_KEEP(tmp_6); SNK_CHECK_GC(108);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "sorted", {xs});
+            SNK_KEEP(tmp_7); SNK_DROP(best, loop_1, tmp_1, x, xs); SNK_CHECK_GC(108);
+    return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_3, tmp_4, tmp_5, tmp_6, tmp_7});
+}
+
+// L111: def main():
+void main()
+{
+    SNK_DEF("main", 111, void);
+
+    Any x = py::dyn::unbound();
+    auto held = std::pair<Vec*, Vec*>{
+            py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<1>, 2}),
+            py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<0>, 0.5},
+            std::variant<double, Int>{std::in_place_index<1>, 0})};
+    auto& [a, b] = held;
+            SNK_ROOTS(x, (py::shadow::ErasedWide) held, (Vec*) print_arg0, (Vec*) print_arg1,
+                    (Vec*) print_arg2, (Vec*) print_arg3, (Vec*) print_arg4,
+                    (std::variant<double, Int>) print_arg5, (std::variant<double, Int>) print_arg6,
+                    (std::variant<double, Int>) print_arg7, (str) print_text4,
+                    (std::variant<double, Int>) tmp_1, (std::variant<double, Int>) tmp_2,
+                    (std::variant<double, Int>) tmp_4, (py::shadow::ErasedWide) held_2,
+                    (std::variant<double, Int>) _dyn_x_119_4, (py::shadow::ErasedWide) held_3,
+                    (std::variant<double, Int>) y, (Any) held121, (list<Any>) comp, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (py::shadow::ErasedWide) held_4, (Any) f_2, (Any) held121_2,
+                    (std::tuple<bool, bool, bool, bool, bool, bool>) held121_3,
+                    (
+                    fn<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                    std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+                    bool>(std::variant<double, Int>, Int)>) f, (std::variant<double, Int>) tmp_13,
+                    (Any) held122, (Any) tmp_14, (std::variant<double, Int>) tmp_15,
+                    (Any) held122_2, (Int) ov200_total_1, (std::variant<double, Int>) ov250_total_1,
+                    (std::variant<double, Int>) ov250_total_2, (Int) ov200_total_2,
+                    (list<std::pair<std::variant<double, Int>, Int>>) comp_2, (Any) held126,
+                    (Any) held126_2, (Any) held126_3);
+            SNK_KEEP(held);
+    // L113: print(a + b, a - b, a.scale(2), a.scale(0.5), b.scale(3), a.dot(b), a.dot(a), b.dot(b))
+    Vec* print_arg0 = a->operator+(b);  SNK_KEEP(print_arg0); SNK_CHECK_GC(113);
+    Vec* print_arg1 = a->operator-(b);  SNK_KEEP(print_arg1); SNK_CHECK(113);
+    Vec* print_arg2 = a->snk_h_ov200_scale(2);  SNK_KEEP(print_arg2); SNK_CHECK(113);
+    Vec* print_arg3 = a->snk_h_ov250_scale(0.5);  SNK_KEEP(print_arg3); SNK_CHECK(113);
+    Vec* print_arg4 = b->snk_h_ov200_scale(3);  SNK_KEEP(print_arg4); SNK_CHECK(113);
+    std::variant<double, Int> print_arg5 = a->dot(b);  SNK_KEEP(print_arg5); SNK_CHECK(113);
+    std::variant<double, Int> print_arg6 = a->dot(a);  SNK_KEEP(print_arg6); SNK_CHECK(113);
+    std::variant<double, Int> print_arg7 = b->dot(b);  SNK_KEEP(print_arg7); SNK_CHECK(113);
+    py::print_with(" ", " ", py::text_of(print_arg0), py::text_of(print_arg1),
+            py::text_of(print_arg2), py::text_of(print_arg3));  SNK_CHECK_GC(113);
+    str print_text4 = print_arg4->str_();  SNK_KEEP(print_text4); SNK_CHECK(113);
+    py::print(print_text4, dynamic_int_or_float::union_text_(print_arg5),
+            dynamic_int_or_float::union_text_(print_arg6),
+            dynamic_int_or_float::union_text_(print_arg7));  SNK_CHECK_GC(113);
+    // L114: a.x += 1
+    std::variant<double, Int> tmp_1 = py::num::add(a->x, 1);  SNK_KEEP(tmp_1); SNK_CHECK(114);
+    a->x = py::stored<std::variant<double, Int>>(a, tmp_1);
+    // L115: b.x += 1
+    std::variant<double, Int> tmp_2 = py::num::add(b->x, 1);  SNK_KEEP(tmp_2); SNK_CHECK(115);
+    b->x = py::stored<std::variant<double, Int>>(b, tmp_2);
+    // L116: a.y -= 0.5
+    double tmp_3 = py::num::to_float(a->y);  SNK_CHECK(116);
+    a->y = py::stored<std::variant<double, Int>>(a,
+            std::variant<double, Int>{std::in_place_index<0>, tmp_3 - 0.5});
+    // L117: b.y *= 2
+    std::variant<double, Int> tmp_4 = py::num::mul(b->y, 2);  SNK_KEEP(tmp_4); SNK_CHECK(117);
+    b->y = py::stored<std::variant<double, Int>>(b, tmp_4);
+    py::print(py::text_of(a), py::text_of(b));  SNK_CHECK_GC(118);
+    {
+        auto&& held_2 = dynamic_int_or_float::VALUES;  SNK_KEEP(held_2);
+        for (std::variant<double, Int> _dyn_x_119_4 : held_2) {
+                    SNK_KEEP(_dyn_x_119_4); SNK_GC_POLL(119);
+            x = std::visit([](const auto& v) { return py::box(v); }, _dyn_x_119_4);  SNK_KEEP(x);
+            {
+                auto&& held_3 = dynamic_int_or_float::VALUES;  SNK_KEEP(held_3);
+                for (std::variant<double, Int> y : held_3) {  SNK_KEEP(y); SNK_GC_POLL(120);
+                    // L121: print(x, y, [tried(f, x, y) for f in (add, sub, mul, div, floordiv,
+                    //         mod)], compared(x, y))
+                    Any held121 = x;  SNK_KEEP(held121);
+                    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+                    Any tmp_5 =
+                            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::add>,
+                            fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>>(dynamic_int_or_float::add,
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
+                            {{"a", 0, false}, {"b", 0, false}};
+                            static constexpr py::dyn::FuncInfo info{"add", ps, 2}; return &info;
+                            }(),
+                            [](
+                            const fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0],
+                            "float | int"); const auto a1_ =
+                            py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+                            if (py::raised()) return Any(); return py::dyn::boxed(f(a0_, a1_)); });
+                            SNK_KEEP(tmp_5); SNK_CHECK(121);
+                    Any tmp_6 =
+                            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::sub>,
+                            fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>>(dynamic_int_or_float::sub,
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
+                            {{"a", 0, false}, {"b", 0, false}};
+                            static constexpr py::dyn::FuncInfo info{"sub", ps, 2}; return &info;
+                            }(),
+                            [](
+                            const fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0],
+                            "float | int"); const auto a1_ =
+                            py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+                            if (py::raised()) return Any(); return py::dyn::boxed(f(a0_, a1_)); });
+                            SNK_KEEP(tmp_6); SNK_CHECK(121);
+                    Any tmp_7 =
+                            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::mul>,
+                            fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>>(dynamic_int_or_float::mul,
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
+                            {{"a", 0, false}, {"b", 0, false}};
+                            static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info;
+                            }(),
+                            [](
+                            const fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0],
+                            "float | int"); const auto a1_ =
+                            py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+                            if (py::raised()) return Any(); return py::dyn::boxed(f(a0_, a1_)); });
+                            SNK_KEEP(tmp_7); SNK_CHECK(121);
+                    Any tmp_8 =
+                            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::div>,
+                            fn<double(std::variant<double, Int>, std::variant<double, Int>)>>(
+                            dynamic_int_or_float::div,
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
+                            {{"a", 0, false}, {"b", 0, false}};
+                            static constexpr py::dyn::FuncInfo info{"div", ps, 2}; return &info;
+                            }(),
+                            [](
+                            const fn<double(std::variant<double, Int>,
+                            std::variant<double, Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0],
+                            "float | int"); const auto a1_ =
+                            py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+                            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                            SNK_KEEP(tmp_8); SNK_CHECK(121);
+                    Any tmp_9 =
+                            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::floordiv>,
+                            fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>>(dynamic_int_or_float::floordiv,
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
+                            {{"a", 0, false}, {"b", 0, false}};
+                            static constexpr py::dyn::FuncInfo info{"floordiv", ps, 2};
+                            return &info; }(),
+                            [](
+                            const fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0],
+                            "float | int"); const auto a1_ =
+                            py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+                            if (py::raised()) return Any(); return py::dyn::boxed(f(a0_, a1_)); });
+                            SNK_KEEP(tmp_9); SNK_CHECK(121);
+                    Any tmp_10 =
+                            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::mod>,
+                            fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>>(dynamic_int_or_float::mod,
+                            []() -> const py::dyn::FuncInfo* {
+                             static constexpr py::dyn::Param ps[] =
+                            {{"a", 0, false}, {"b", 0, false}};
+                            static constexpr py::dyn::FuncInfo info{"mod", ps, 2}; return &info;
+                            }(),
+                            [](
+                            const fn<std::variant<double, Int>(std::variant<double, Int>,
+                            std::variant<double, Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0],
+                            "float | int"); const auto a1_ =
+                            py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+                            if (py::raised()) return Any(); return py::dyn::boxed(f(a0_, a1_)); });
+                            SNK_KEEP(tmp_10); SNK_CHECK(121);
+                    {
+                        auto&& held_4 = list<Any>{tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10};
+                                SNK_KEEP(held_4);
+                        for (Any f_2 : held_4) {  SNK_KEEP(f_2); SNK_GC_POLL(121);
+                            std::variant<double, Int> tmp_11 = py::num::read(x);  SNK_CHECK(121);
+                            Any tried_1 = dynamic_int_or_float::tried(f_2, tmp_11, y);
+                                    SNK_CHECK(121);
+                            comp.append(tried_1);  SNK_CHECK(121);
+                        }
+                    }
+                    Any held121_2 = py::box(comp);  SNK_KEEP(held121_2); SNK_DROP(comp);
+                    std::variant<double, Int> tmp_12 = py::num::read(x);  SNK_CHECK(121);
+                    std::tuple<bool, bool, bool, bool, bool, bool> held121_3 =
+                            dynamic_int_or_float::compared(tmp_12, y);
+                            SNK_KEEP(held121_3); SNK_CHECK(121);
+                    py::print_with(" ", " ", held121, dynamic_int_or_float::union_text_(y));
+                            SNK_DROP(held121); SNK_CHECK(121);
+                    py::print(held121_2, held121_3);
+                            SNK_DROP(held121_2, held121_3); SNK_CHECK(121);
+                }
+            }
+            // L122: print(tried(with_constants, x, 3), tried(alone, x, x))
+            fn<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                    std::variant<double, Int>, double, double, double, bool, bool, bool, bool,
+                    bool>(std::variant<double, Int>, Int)> f = dynamic_int_or_float::with_constants;
+                    SNK_KEEP(f);
+            std::variant<double, Int> tmp_13 = py::num::read(x);  SNK_KEEP(tmp_13); SNK_CHECK(122);
+            Any held122 = dynamic_int_or_float::snk_h_ov200_tried(f, tmp_13, 3);
+                    SNK_KEEP(held122); SNK_CHECK(122);
+            Any tmp_14 =
+                    py::dyn::module_function<py::dyn::FunctionTag<&dynamic_int_or_float::alone>,
+                    fn<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                    std::variant<double, Int>, bool, bool, std::variant<double, Int>,
+                    std::variant<double, Int>, Optional<Int>, Any, str, str, str,
+                    bool>(std::variant<double, Int>,
+                    std::variant<double, Int>)>>(dynamic_int_or_float::alone,
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"alone", ps, 2}; return &info; }(),
+                    [](
+                    const fn<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+                    std::variant<double, Int>, bool, bool, std::variant<double, Int>,
+                    std::variant<double, Int>, Optional<Int>, Any, str, str, str,
+                    bool>(std::variant<double, Int>,
+                    std::variant<double, Int>)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0],
+                    "float | int"); const auto a1_ =
+                    py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+                    if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+                    SNK_KEEP(tmp_14); SNK_DROP(f, tmp_13); SNK_CHECK(122);
+            std::variant<double, Int> tmp_15 = py::num::read(x);  SNK_KEEP(tmp_15); SNK_CHECK(122);
+            std::variant<double, Int> tmp_16 = py::num::read(x);  SNK_CHECK(122);
+            Any held122_2 = dynamic_int_or_float::tried(tmp_14, tmp_15, tmp_16);
+                    SNK_KEEP(held122_2); SNK_DROP(tmp_14, tmp_15); SNK_CHECK(122);
+            py::print_in_turn(held122, held122_2);  SNK_DROP(held122, held122_2); SNK_CHECK(122);
+        }
+    }
+            SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
+            SNK_DROP(print_arg6, print_arg7, print_text4, tmp_1, tmp_2, tmp_4, x);
+    // L123: print(total(5, 2), total(5, 0.5), total(0, 1.5), total(3, 2**70))
+    Int ov200_total_1 = dynamic_int_or_float::snk_h_ov200_total(5, 2);
+            SNK_KEEP(ov200_total_1); SNK_CHECK(123);
+    std::variant<double, Int> ov250_total_1 = dynamic_int_or_float::snk_h_ov250_total(5, 0.5);
+            SNK_KEEP(ov250_total_1); SNK_CHECK(123);
+    std::variant<double, Int> ov250_total_2 = dynamic_int_or_float::snk_h_ov250_total(0, 1.5);
+            SNK_KEEP(ov250_total_2); SNK_CHECK(123);
+    Int ov200_total_2 = dynamic_int_or_float::snk_h_ov200_total(3,
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
+            SNK_KEEP(ov200_total_2); SNK_CHECK(123);
+    py::print(ov200_total_1, dynamic_int_or_float::union_text_(ov250_total_1),
+            dynamic_int_or_float::union_text_(ov250_total_2), ov200_total_2);
+            SNK_DROP(ov250_total_1, ov250_total_2); SNK_CHECK_GC(123);
+    // L124: print(grows(100))
+    list<std::variant<double, Int>> grows_1 = dynamic_int_or_float::grows(100);  SNK_CHECK(124);
+    py::print(grows_1);  SNK_CHECK_GC(124);
+    // L125: print([big_kept(n) for n in range(4)])
+    list<std::pair<std::variant<double, Int>, Int>> comp_2 =
+            list<std::pair<std::variant<double, Int>, Int>>::to_fill();  SNK_KEEP(comp_2);
+    for (std::int64_t n = 0; n < 4; ) {  SNK_GC_POLL(125);
+        const std::int64_t n_end_1 = py::range_block_end(n, 4, 1);
+        for (; n < n_end_1; n++) {  SNK_GC();
+            std::pair<std::variant<double, Int>, Int> big_kept_1 =
+                    dynamic_int_or_float::big_kept(py::small(n));  SNK_CHECK(125);
+            comp_2.append(big_kept_1);
+        }
+    }
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(125);
+    // L126: print(least([3, 1.5, 2]), least([1, 2, 3]), least([2.5]))
+    Any held126 = dynamic_int_or_float::least(
+            py::box(list<Any>{py::box(Int(3)), py::box(1.5), py::box(Int(2))}));
+            SNK_KEEP(held126); SNK_CHECK_GC(126);
+    Any held126_2 = dynamic_int_or_float::least(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
+            SNK_KEEP(held126_2); SNK_CHECK_GC(126);
+    Any held126_3 = dynamic_int_or_float::least(py::box(list<Any>{py::box(2.5)}));
+            SNK_KEEP(held126_3); SNK_CHECK_GC(126);
+    py::print_in_turn(held126, held126_2, held126_3);
+            SNK_DROP(held126, held126_2, held126_3); SNK_CHECK_GC(126);
 }
 
 // dynamic_int_or_float.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) show_none_1, (str) show_str_1, (str) show_default_1, (str) float_or_str_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((std::variant<double, Int>) tmp_2);
 
-    dynamic_int_or_float::one<Int>(std::int64_t{9007199254740993});  SNK_CHECK_GC(66);
-    dynamic_int_or_float::one<Int>(std::int64_t{-9007199254740993});  SNK_CHECK(67);
-    dynamic_int_or_float::one<Int>(3);  SNK_CHECK(68);
-    dynamic_int_or_float::one<double>(2.5);  SNK_CHECK(69);
-    dynamic_int_or_float::one<Int>((
-            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(70);
-    // L71: print(show_none(None), show_str("s"), show_default(), float_or_str("s"),
-    //         float_or_str(2.5))
-    str show_none_1 = dynamic_int_or_float::show_none(
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(show_none_1); SNK_CHECK(71);
-    str show_str_1 = dynamic_int_or_float::show_str(
-            std::variant<double, Int, str>{std::in_place_index<2>, "s"});
-            SNK_KEEP(show_str_1); SNK_CHECK(71);
-    str show_default_1 = dynamic_int_or_float::show_default(
+    // L75: VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5,
+    //         -2.5, 7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")]
+
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(75);
+    std::variant<double, Int> tmp_2 = std::variant<double, Int>{std::in_place_index<0>, tmp_1};
+            SNK_KEEP(tmp_2);
+    double tmp_3 = py::parse_float("nan");  SNK_CHECK_GC(75);
+    dynamic_int_or_float::VALUES = py::stored_global<list<std::variant<double, Int>>>(
+            list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 1},
+            std::variant<double, Int>{std::in_place_index<1>, -3},
+            std::variant<double, Int>{std::in_place_index<1>, 7},
+            std::variant<double, Int>{std::in_place_index<1>,
+            py::int_constant<std::int64_t{4611686018427387904}>()},
+            std::variant<double, Int>{std::in_place_index<1>, -std::int64_t{4611686018427387904}},
             std::variant<double, Int>{std::in_place_index<1>, std::int64_t{9007199254740993}},
-            std::variant<double, Int>{std::in_place_index<1>, 2});
-            SNK_KEEP(show_default_1); SNK_CHECK(71);
-    str float_or_str_1 = dynamic_int_or_float::float_or_str(
-            std::variant<double, str>{std::in_place_index<1>, "s"});
-            SNK_KEEP(float_or_str_1); SNK_CHECK(71);
-    str float_or_str_2 = dynamic_int_or_float::float_or_str(
-            std::variant<double, str>{std::in_place_index<0>, 2.5});  SNK_CHECK(71);
-    py::print(show_none_1, show_str_1, show_default_1, float_or_str_1, float_or_str_2);
-            SNK_DROP(float_or_str_1, show_default_1, show_none_1, show_str_1); SNK_CHECK_GC(71);
+            std::variant<double, Int>{std::in_place_index<1>,
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())},
+            std::variant<double, Int>{std::in_place_index<1>,
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            -3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())},
+            std::variant<double, Int>{std::in_place_index<0>, 0.0},
+            std::variant<double, Int>{std::in_place_index<0>, -0.0},
+            std::variant<double, Int>{std::in_place_index<0>, 0.5},
+            std::variant<double, Int>{std::in_place_index<0>, -2.5},
+            std::variant<double, Int>{std::in_place_index<0>, 7.0},
+            std::variant<double, Int>{std::in_place_index<0>, 9007199254740992.0},
+            std::variant<double, Int>{std::in_place_index<0>, 1e300}, tmp_2,
+            std::variant<double, Int>{std::in_place_index<0>, tmp_3}});  SNK_DROP(tmp_2);
+
+    dynamic_int_or_float::main();  SNK_CHECK(129);
 }
 
 // The module's initialisation (dynamic_int_or_float.py's top): it runs once, at the first import of
@@ -187,68 +1340,93 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;
     }
 }
 
-// L66: one(2**53 + 1) one(-(2**53) - 1) one(3) one(2.5) one(2**70) print(show_none(None),
-//         show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
+// L75: VALUES = [0, 1, -3, 7, 2**62, -(2**62), 2**53 + 1, 2**80, -(2**70), 0.0, -0.0, 0.5, -2.5,
+//         7.0, 9007199254740992.0, 1e300, float("inf"), float("nan")] def total(n, step):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_int_or_float::snk_h_init();  SNK_CHECK(66);
+    dynamic_int_or_float::snk_h_init();  SNK_CHECK(75);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Box::trace_fields(py::Tracer& t) const
+void Vec::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->v);
-    py::trace(t, this->w);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
-        &Box::descriptor};
-const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->v); },
+SNK_CLASS_TABLES(Vec, "Vec", "__main__");
+// the names of class Vec for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Vec_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Vec*>(o)->x); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
-        static_cast<Box*>(o)->v = py::stored<std::variant<double, Int>>(o, x); }, true},
-    {"w", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->w); },
+        static_cast<Vec*>(o)->x = py::stored<std::variant<double, Int>>(o, x); }, true},
+    {"y", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Vec*>(o)->y); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
-        static_cast<Box*>(o)->w = py::stored<std::variant<double, Int>>(o, x); }, true},
+        static_cast<Vec*>(o)->y = py::stored<std::variant<double, Int>>(o, x); }, true},
 };
-static const py::dyn::Field snk_dyn_Box_attrs_[] = {
-    {"w",
-        [](Object*) -> Any { return py::dyn::boxed(
-        std::variant<double, Int>(std::variant<double, Int>{std::in_place_index<1>, 7})); },
-        nullptr},
+static const py::dyn::Param snk_dyn_Vec_params0_[] = {{"x", 0, false}, {"y", 0, true}};
+static const py::dyn::Param snk_dyn_Vec_params1_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params2_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params3_[] = {{"k", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params4_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_Vec_methods_[] = {
+    {"__init__", snk_dyn_Vec_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<std::variant<double, Int>>(
+        std::variant<double, Int>{std::in_place_index<1>, 0})
+        : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
+        if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a0_, a1_); return Any(); }},
+    {"__add__", snk_dyn_Vec_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<Vec*>(o)->operator+(a0_)); }},
+    {"__sub__", snk_dyn_Vec_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<Vec*>(o)->operator-(a0_)); }},
+    {"scale", snk_dyn_Vec_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Vec*>(o)->scale(a[0]); }},
+    {"dot", snk_dyn_Vec_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
+        return py::dyn::boxed(static_cast<Vec*>(o)->dot(a0_)); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Vec*>(o)->repr_()); }},
 };
-static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
-static const py::dyn::DataField snk_dyn_Box_data_[] = {
-    {"v", 15},
-    {"w", 15},
-};
-static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
-        snk_dyn_Box_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
-        snk_dyn_Box_init_, 2,
+static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2,
+        snk_dyn_Vec_methods_, 6, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<std::variant<double, Int>>(
-        std::variant<double, Int>{std::in_place_index<1>, 7})
+        std::variant<double, Int>{std::in_place_index<1>, 0})
         : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_, a1_))); },
-        "Box.__init__", 131, snk_dyn_Box_data_, 2, &py::dyn::clone_object<Box>};
-static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },
+        "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
+static const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
 
 }  // namespace snk::dynamic_int_or_float

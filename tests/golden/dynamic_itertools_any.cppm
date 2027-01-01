@@ -93,7 +93,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L3: from itertools import takewhile
+// L0: from itertools import takewhile
 void snk_h_start();
 
 }  // namespace snk::dynamic_itertools_any

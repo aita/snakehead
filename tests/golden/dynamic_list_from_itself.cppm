@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_list_from_itself;
@@ -63,7 +64,7 @@ struct Leaf : Node {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L41: def __init__(self):
@@ -93,19 +94,26 @@ list<Node*> nodes(Int n);
 list<Int> ints(Int n);
 
 // L56: def numbers(n):
-Any numbers(Int n);
+list<std::variant<double, Int>> numbers(Int n);
 
 // L64: def halves(n):
-Any halves(Int n);
+list<std::variant<double, Int>> halves(Int n);
 
 // L73: def later(n):
-Any later(Int n);
+list<std::variant<double, Int, str>> later(Int n);
 
 // L82: def flags(n):
 Any flags(Int n);
 
+// L93: max(seen) + 2 if seen else 1
+struct lambda_closure_0 {
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L90: def reached(n):
-Any reached(Int n);
+list<Int> reached(Int n);
 
 // L97: def texts(n):
 list<str> texts(Int n);

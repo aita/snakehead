@@ -203,7 +203,8 @@ void levels()
     bool snk_u_5 = ::snk::_snakehead_log::_logger("low", py::log::converted(""))->enabled(-5);
             SNK_GC();
     py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_GC();
-    list<::snk::_snakehead_log::Record*> kept;  SNK_KEEP(kept);
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
+            SNK_KEEP(kept);
     // L33: log.configure(levels={}, sink=kept.append)
     Optional<dict<str, Int>> levels_1 = Optional<dict<str, Int>>{py::some, dict<str, Int>()};
             SNK_KEEP(levels_1); SNK_GC();
@@ -278,7 +279,7 @@ list<Any> nested(Int n)
 {
     SNK_DEF("nested", 42, list<Any>);
 
-    list<Any> x;
+    list<Any> x = list<Any>::to_fill();
     // L44: for _ in range(n):
     //          x = [x]
     Int _from_1 = Int(0);
@@ -421,7 +422,8 @@ void deep()
                 SNK_DROP(made_58_40_);
     }
             SNK_DROP(logger_58_40_); SNK_GC();
-    list<::snk::_snakehead_log::Record*> seen;  SNK_KEEP(seen);
+    list<::snk::_snakehead_log::Record*> seen = list<::snk::_snakehead_log::Record*>::to_fill();
+            SNK_KEEP(seen);
     // L60: log.configure(sink=log.pipe(log.tee((0, seen.append), (0, log.Json(Out()))), lambda r:
     //         r.with_values(more=nested(64))))
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_5{}(seen);

@@ -59,6 +59,18 @@ SNK_SMALL std::pair<bool, bool> either(Any x)
     return {x.is_none(), !x.is_none()};
 }
 
+// L27: def either(x):
+std::pair<bool, bool> snk_h_ov200_either(Int x)
+{
+    return {false, true};
+}
+
+// L27: def either(x):
+std::pair<bool, bool> snk_h_ov250_either(str x)
+{
+    return {false, true};
+}
+
 // dynamic_protocol_classes.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -72,8 +84,8 @@ void snk_h_top()
     Int total_1 = dynamic_protocol_classes::total(
             list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
             SNK_KEEP(total_1); SNK_CHECK(31);
-    py::print(total_1, dynamic_protocol_classes::either(py::box(Int(1))),
-            dynamic_protocol_classes::either(py::box(str("a"))),
+    py::print(total_1, dynamic_protocol_classes::snk_h_ov200_either(1),
+            dynamic_protocol_classes::snk_h_ov250_either("a"),
             dynamic_protocol_classes::either(Any()));  SNK_CHECK_GC(31);
     dynamic_protocol_classes::m = py::stored_global<Movie*>(
             py::make<Movie>(py::KeyOrder<2>{0, 1}, "Alien", 1979));

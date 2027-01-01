@@ -39,7 +39,7 @@ void Meter::init_(str name, double value)
 {
     this->name = py::stored<str>(this, name);
     this->value = value;
-    this->history = py::stored<list<double>>(this, list<double>());
+    this->history = py::stored<list<double>>(this, list<double>::to_fill());
     post_init_();
 }
 
@@ -75,7 +75,7 @@ void Gauge::init_(str name, double value, str unit)
 {
     this->name = py::stored<str>(this, name);
     this->value = value;
-    this->history = py::stored<list<double>>(this, list<double>());
+    this->history = py::stored<list<double>>(this, list<double>::to_fill());
     this->unit = py::stored<str>(this, unit);
     post_init_();
 }
@@ -92,7 +92,7 @@ void Dial::init_(str name, double value, Int ticks)
 {
     this->name = py::stored<str>(this, name);
     this->value = value;
-    this->history = py::stored<list<double>>(this, list<double>());
+    this->history = py::stored<list<double>>(this, list<double>::to_fill());
     this->ticks = py::stored<Int>(this, ticks);
     post_init_();
 }

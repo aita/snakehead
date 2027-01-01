@@ -22,14 +22,19 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "std_math_prod.py";
 
 // L6: def total(xs: list[int]) -> int:
-SNK_SMALL Int total(list<Int> xs)
+Int total(list<Int> xs)
 {
-    SNK_DEF("total", 6, Int);  SNK_ROOTS(xs, (Int) prod_1);
+    SNK_DEF("total", 6, Int);
 
     // L7: return prod(xs)
-    Int prod_1 = ::snk::math::prod<Int>(py::iter_list(xs), 1);
-            SNK_KEEP(prod_1); SNK_DROP(xs); SNK_CHECK_GC(7);
-    return prod_1;
+    list<Int> from2_product = xs;
+
+    Int total1_product = 1;
+    for (Int now1_product : from2_product) {  SNK_POLL(7);
+        total1_product = total1_product * now1_product;
+                SNK_GC_BIG_WITH(total1_product, from2_product, total1_product);
+    }
+    return total1_product;
 }
 
 // std_math_prod.py's top, which the initialisation runs.
@@ -38,41 +43,101 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::math::snk_h_init();  SNK_CHECK(2);
-            SNK_ROOTS((Int) prod_1, (list<Int>) comp, (Int) prod_3, (Int) prod_4, (Int) total_1,
-                    (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x, (Int) prod_6,
-                    (Int) prod_8);
+
     // L10: print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4),
     //         prod([2.0], start=3), total([]))
+    list<Int> from2_product{1, 2, 3};
 
-    Int prod_1 = ::snk::math::prod<Int>(py::iter_list(list<Int>{1, 2, 3}), 1);
-            SNK_KEEP(prod_1); SNK_CHECK_GC(10);
-    double prod_2 = ::snk::math::prod<double>(py::iter_list(list<double>{1.5, 2.0}), 1.0);
-            SNK_CHECK_GC(10);
+    Int total1_product = 1;
+            SNK_ROOTS(from2_product, total1_product, (list<Int>) comp, (list<Int>) from6_product,
+                    (Int) total5_product, (list<Int>) from8_product, (Int) total7_product,
+                    (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x,
+                    (list<Int>) from12_product, (Int) total11_product, (list<Int>) from16_product,
+                    (Int) total15_product);
+
+    for (Int now1_product : from2_product) {  SNK_POLL(10);
+
+        total1_product = total1_product * now1_product;
+                SNK_KEEP(total1_product); SNK_GC_BIG(total1_product);
+    }
+            SNK_DROP(from2_product);
+
+    list<double> from4_product{1.5, 2.0};
+
+    double total3_product = 1.0;
+
+    for (double now3_product : from4_product) {  SNK_POLL(10);
+
+        total3_product = total3_product * now3_product;
+    }
 
     list<Int> comp = py::range_list(1, 25, 1);  SNK_KEEP(comp); SNK_GC();
-    Int prod_3 = ::snk::math::prod<Int>(py::iter_list(comp), 1);
-            SNK_KEEP(prod_3); SNK_DROP(comp); SNK_CHECK_GC(10);
-    Int prod_4 = ::snk::math::prod<Int>(py::iter_list(list<Int>{2, 3}), 4);
-            SNK_KEEP(prod_4); SNK_CHECK_GC(10);
-    double prod_5 = ::snk::math::prod<double>(py::iter_list(list<double>{2.0}), 3.0);
-            SNK_CHECK_GC(10);
-    Int total_1 = std_math_prod::total(list<Int>());  SNK_KEEP(total_1); SNK_CHECK_GC(10);
-    py::print(prod_1, prod_2, prod_3, prod_4, prod_5, total_1);  SNK_CHECK_GC(10);
+
+    list<Int> from6_product = comp;  SNK_KEEP(from6_product); SNK_DROP(comp);
+
+    Int total5_product = 1;  SNK_KEEP(total5_product);
+
+    for (Int now5_product : from6_product) {  SNK_POLL(10);
+
+        total5_product = total5_product * now5_product;
+                SNK_KEEP(total5_product); SNK_GC_BIG(total5_product);
+    }
+            SNK_DROP(from6_product);
+
+    list<Int> from8_product{2, 3};  SNK_KEEP(from8_product);
+
+    Int total7_product = 4;  SNK_KEEP(total7_product);
+
+    for (Int now7_product : from8_product) {  SNK_POLL(10);
+
+        total7_product = total7_product * now7_product;
+                SNK_KEEP(total7_product); SNK_GC_BIG(total7_product);
+    }
+            SNK_DROP(from8_product);
+
+    list<double> from10_product{2.0};
+
+    double total9_product = 3.0;
+
+    for (double now9_product : from10_product) {  SNK_POLL(10);
+
+        total9_product = total9_product * now9_product;
+    }
+
+    Int total_1 = std_math_prod::total(list<Int>::to_fill());  SNK_CHECK(10);
+    py::print(total1_product, total3_product, total5_product, total7_product, total9_product,
+            total_1);  SNK_CHECK_GC(10);
     // L11: print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(11);
             comp_2.append(x * x);
         }
     }
-    Int prod_6 = ::snk::math::prod<Int>(py::iter_list(comp_2), 1);
-            SNK_KEEP(prod_6); SNK_DROP(comp_2); SNK_CHECK_GC(11);
-    double prod_7 = ::snk::math::prod<double>(py::iter_list(list<double>{0.5, 4.0}), 1.0);
-            SNK_CHECK_GC(11);
-    Int prod_8 = ::snk::math::prod<Int>(py::iter_list(list<Int>{1, 1, 0}), 1);
-            SNK_KEEP(prod_8); SNK_CHECK_GC(11);
-    py::print(prod_6, prod_7, prod_8);  SNK_CHECK_GC(11);
+    list<Int> from12_product = comp_2;  SNK_KEEP(from12_product); SNK_DROP(comp_2);
+
+    Int total11_product = 1;  SNK_KEEP(total11_product);
+    for (Int now11_product : from12_product) {  SNK_POLL(11);
+        total11_product = total11_product * now11_product;
+                SNK_KEEP(total11_product); SNK_GC_BIG(total11_product);
+    }
+            SNK_DROP(from12_product);
+    list<double> from14_product{0.5, 4.0};
+
+    double total13_product = 1.0;
+    for (double now13_product : from14_product) {  SNK_POLL(11);
+        total13_product = total13_product * now13_product;
+    }
+    list<Int> from16_product{1, 1, 0};  SNK_KEEP(from16_product);
+
+    Int total15_product = 1;  SNK_KEEP(total15_product);
+    for (Int now15_product : from16_product) {  SNK_POLL(11);
+        total15_product = total15_product * now15_product;
+                SNK_KEEP(total15_product); SNK_GC_BIG(total15_product);
+    }
+            SNK_DROP(from16_product);
+    py::print(total11_product, total13_product, total15_product);  SNK_CHECK_GC(11);
 }
 
 // The module's initialisation (std_math_prod.py's top): it runs once, at the first import of the

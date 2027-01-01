@@ -6,9 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
-//         groupby, starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
@@ -33,64 +33,64 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::Object, py::StopIteration;
 
-// L153: def __init__(self, predicate, iterable, /):
+// L189: def __init__(self, predicate, iterable, /):
 SNK_SMALL void takewhile::init_(Any predicate, Any iterable)
 {
     SNK_LIB_FRAME(void);
 
     this->_snk_predicate = py::stored<Any>(this, predicate);
             SNK_ROOTS_IN(py::ctx(), this, predicate, iterable);
-    // L155: self._snk_it = iter(iterable)
-    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(155);
+    // L191: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(191);
     this->_snk_it = py::stored<Any>(this, tmp_1);
     this->_snk_stop = py::stored<Any>(this, py::box(false));
 }
 
-// L158: def __iter__(self):
+// L194: def __iter__(self):
 SNK_SMALL Any takewhile::snk_u_ZuZuiter_Zu()
 {
     return py::box(this);
 }
 
-// L161: def __next__(self):
+// L197: def __next__(self):
 Any takewhile::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);
 
     Any element = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, element, (Any) _dyn_element_163_12,
+            SNK_ROOTS_IN(py::ctx(), this, element, (Any) _dyn_element_199_12,
                     (py::dyn::Loop) loop_1);
-    // L162: if not self._snk_stop:
+    // L198: if not self._snk_stop:
     //           for element in self._snk_it:
     //               if self._snk_predicate(element):
     //                   return element
     //               self._snk_stop = True
     //               break
-    bool tmp_1 = py::dyn::truth(this->_snk_stop);  SNK_CHECK(162);
+    bool tmp_1 = py::dyn::truth(this->_snk_stop);  SNK_CHECK(198);
     if (!tmp_1) {
-        Any _dyn_element_163_12;  SNK_KEEP(_dyn_element_163_12);
-        // L163: for element in self._snk_it:
+        Any _dyn_element_199_12;  SNK_KEEP(_dyn_element_199_12);
+        // L199: for element in self._snk_it:
         //           if self._snk_predicate(element):
         //               return element
         //           self._snk_stop = True
         //           break
-        py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(163);
-        while (loop_1.next(_dyn_element_163_12)) {  SNK_KEEP(_dyn_element_163_12);
-            element = _dyn_element_163_12;  SNK_KEEP(element);
-            // L164: if self._snk_predicate(element):
+        py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(199);
+        while (loop_1.next(_dyn_element_199_12)) {  SNK_KEEP(_dyn_element_199_12);
+            element = _dyn_element_199_12;  SNK_KEEP(element);
+            // L200: if self._snk_predicate(element):
             //           return element
-            Any tmp_2 = py::dyn::call(this->_snk_predicate, {element});  SNK_CHECK(164);
-            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(164);
+            Any tmp_2 = py::dyn::call(this->_snk_predicate, {element});  SNK_CHECK(200);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(200);
             if (tmp_3) {
                 return element;
             }
             this->_snk_stop = py::stored<Any>(this, py::box(true));
             break;
         }
-                SNK_KEEP(_dyn_element_163_12); SNK_DROP(loop_1); SNK_CHECK(163);
+                SNK_KEEP(_dyn_element_199_12); SNK_DROP(loop_1); SNK_CHECK(199);
     }
-    // L168: raise StopIteration
-    SNK_RAISE(py::exception_with<StopIteration>(), 168);
+    // L204: raise StopIteration
+    SNK_RAISE(py::exception_with<StopIteration>(), 204);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.
@@ -101,13 +101,13 @@ void snk_h_top()
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
     _dyn_itertools::_nothing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L15: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(15);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
+    // L20: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(20);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
 
-    // L78: _nothing = iter(())
-    Any tmp_2 = py::dyn::iterator_of(py::box(std::tuple<>{}));  SNK_CHECK(78);
-    _dyn_itertools::_nothing = py::stored_global<Any>(tmp_2);  SNK_CHECK(78);
+    // L114: _nothing = iter(())
+    Any tmp_2 = py::dyn::iterator_of(py::box(std::tuple<>{}));  SNK_CHECK(114);
+    _dyn_itertools::_nothing = py::stored_global<Any>(tmp_2);  SNK_CHECK(114);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first

@@ -350,7 +350,11 @@ let check_hashed (p : program) =
     | TTupleOf t | TOptional t | TMaybe t -> parts t
     | _ -> () in
   List.iter (fun (cls : cls) ->
-      if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)
+      if cls.hashed && cls.dhash then begin
+        enter_mod cls.cmod;
+        (* (asked of every class of the library where it is compiled apart: Library_apart.all_traits) *)
+        try hashed cls with Syntax.Diag.Error _ when !Stdmods.library_alone -> cls.hashed <- false
+      end
       else if cls.hashed && find_method cls "__hash__" <> None && Types.has_gen_eq cls then begin
         enter_mod cls.cmod;
         if not (Builtins.eq_comparable (TClass cls)) then
@@ -522,7 +526,7 @@ let cpython_diffs (p : program) =
   (* a method's warning once, under its own name: a generator method's or an Enum's method's
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in
-  let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
+  let func ~recursive ~loc ~name (fast : H1.Tree.funcdef) ~generator b =
     if recursive && not (Names.is_made name) && not (Hashtbl.mem recursion_warned (!cur_mod, loc)) then begin
       Hashtbl.replace recursion_warned (!cur_mod, loc) ();
       (* 8.1 item 3 *)
@@ -531,7 +535,7 @@ let cpython_diffs (p : program) =
         (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
-    if generator && W.yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
+    if generator && H1.Walk.yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
       (* 8.1 item 1 *)
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
         "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;
@@ -583,7 +587,7 @@ let analyse_once ~trial ~again (p : program) =
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
-  Relations.program p ~text:Ranges.source_text;
+  Relations.program p ~again ~text:Ranges.source_text;
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
@@ -615,6 +619,7 @@ let forget (p : program) =
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
 let analyse ?(trial = false) ?(again = false) (p : program) =
+  if not again then Hashtbl.reset Effects.leaf_as_written;
   let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
   try analyse_once ~trial ~again p with Unproven ->
     Relations.standard := true;

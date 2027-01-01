@@ -124,13 +124,13 @@ f 123 157 36 read
 169 50 b = Box()
 170 51 bad: list[str] = []
 173 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
-200 53 for t in ts:
-202 54 t.start()
-204 55 for t in ts:
-206 56 t.join()
-209 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
-f 161 212 49 main
-215 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
-f 216 220 1 <module>
-235 49 def main() -> None:
-240 61 main()
+202 53 for t in ts:
+204 54 t.start()
+206 55 for t in ts:
+208 56 t.join()
+211 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
+f 161 214 49 main
+217 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
+f 218 222 1 <module>
+237 49 def main() -> None:
+242 61 main()

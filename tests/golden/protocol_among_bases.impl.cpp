@@ -147,7 +147,7 @@ void main()
             py::make<Reader_of<Below*>>(py::init(py::make<Below>(), "y"))};
             SNK_KEEP(rs); SNK_DROP(f);
     // L78: print([r.read() for r in rs], isinstance(f, Base), isinstance(Late().get(), Late))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(rs));  SNK_KEEP(comp);
     for (Reader* r : rs) {  SNK_KEEP(r); SNK_GC_POLL(78);
         str read_1 = r->read();  SNK_CHECK(78);
         comp.append(read_1);

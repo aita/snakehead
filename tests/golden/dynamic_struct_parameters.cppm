@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_struct_parameters {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::bytes, py::str;
 
 }  // namespace snk::dynamic_struct_parameters
 
@@ -65,14 +65,14 @@ Any e(bytes d, str fmt);
 
 // L24: def g():
 struct g_closure_2 {
-    Any operator()();
+    Int operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L27: def w():
 struct w_closure_3 {
-    Any operator()();
+    Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
 };

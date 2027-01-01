@@ -1,0 +1,84 @@
+snakehead-sourcemap 1
+file abc.cppm ../../stdlib/abc.py
+43 22 class ABC:
+68 30 def abstractmethod[F](funcobj: F, /) -> F:
+70 49 return funcobj
+file abc.impl.cpp ../../stdlib/abc.py
+file dynamic_method_family_results.cppm dynamic_method_family_results.py
+57 8 class Shape(ABC):
+72 17 class Square(Shape):
+90 28 class Circle(Shape):
+108 54 class Node:
+123 62 class Text(Node):
+137 70 class Other(Node):
+file dynamic_method_family_results.impl.cpp dynamic_method_family_results.py
+33 10 def area(self): ...
+f 34 39 10 area
+42 13 def scale(self, k):
+46 14 ...
+f 43 47 13 scale
+50 18 def __init__(self, s):
+52 19 self.s = s
+56 21 def area(self):
+58 22 return self.s * self.s
+62 24 def scale(self, k):
+82 25 return Square(self.s * k)
+f 63 83 24 scale
+86 29 def __init__(self, r):
+88 30 self.r = r
+92 32 def area(self):
+97 33 return 3.0 * self.r
+f 93 100 32 area
+103 35 def scale(self, k):
+123 36 return Circle(self.r * k)
+f 104 124 35 scale
+127 55 def value(self):
+129 56 return None
+133 58 def put(self, v):
+135 59 return v
+139 63 def value(self):
+141 64 return "a"
+145 66 def put(self, v):
+147 67 return v + 1
+151 71 def put(self, v):
+153 72 return v + "s"
+157 39 def total(shapes):
+161 40 t = 0
+163 41 for s in shapes:
+164 42 t += s.area()
+233 43 return t
+f 158 234 39 total
+237 8 class Shape(ABC):
+260 46 print(total([Square(2), Circle(1)]))
+266 47 print([s.scale(2).area() for s in [Square(2), Circle(1)]])
+280 48 try:
+283 49 Shape()
+l 281 289
+291 51 print(e)
+l 290 293
+295 75 nodes = [Node(), Text(), Other()]
+299 76 print([n.value() for n in nodes], Text().put(1), Other().put("q"), Node().put(2.5))
+f 238 317 1 <module>
+321 8 class Shape(ABC):
+g 436
+437 8 class Shape(ABC):
+g 440
+441 8 class Shape(ABC):
+g 443
+444 8 class Shape(ABC):
+g 465
+466 8 class Shape(ABC):
+g 469
+470 8 class Shape(ABC):
+g 472
+473 8 class Shape(ABC):
+g 488
+489 8 class Shape(ABC):
+g 491
+492 8 class Shape(ABC):
+g 506
+507 8 class Shape(ABC):
+g 509
+510 8 class Shape(ABC):
+g 523
+524 8 class Shape(ABC):

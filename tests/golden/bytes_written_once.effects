@@ -1,0 +1,26 @@
+[../../stdlib/binascii.py]
+_base64_text: noraise; may allocate: line 52 allocates a bytes
+_base64_data: noraise; may allocate: line 56 allocates a bytes
+_values: noraise; may allocate: line 64 allocates a list
+b2a_base64: noraise; may allocate: line 120 allocates a bytes
+a2b_base64: may raise Error, IndexError, ValueError; may allocate: line 125 allocates a bytes
+_crc_table: noraise; may allocate: line 177 allocates a list
+$init: noraise; may allocate: line 70 calls _values, which allocates a list (line 64)
+[../../stdlib/base64.py]
+_swap: may raise ValueError; may allocate: line 25 allocates a list
+_plain: noraise; may allocate: line 29 allocates a bytes
+_bytes_from_decode_data: may raise ValueError, UnicodeEncodeError; may allocate: line 36 allocates a bytes
+b64encode: may raise AssertionError, ValueError; may allocate: line 42 calls _plain, which allocates a bytes (line 29)
+b64decode: may raise ValueError, UnicodeEncodeError, AssertionError, Error, IndexError; may allocate: line 52 calls _bytes_from_decode_data, which allocates a bytes (line 36)
+$init: may raise ValueError; may allocate: line 14 calls $init, which calls _values, which allocates a list (line 64)
+[bytes_written_once.py]
+shown: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 8 allocates a bytes
+bytes_edges: may raise MemoryError, OverflowError, ValueError; may allocate: line 12 allocates a bytes
+bytearray_edges: may raise ValueError; may allocate: line 28 allocates a bytearray
+codecs: may raise ValueError, AssertionError, UnicodeEncodeError, Error, IndexError, LookupError, UnicodeDecodeError; may allocate: line 39 allocates a list
+reprs: may raise MemoryError, OverflowError, UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate: line 55 allocates a list
+Named.__init__: noraise; noalloc
+Named.__repr__: may raise ValueError; may allocate: line 71 allocates a str
+objects: may raise ValueError; may allocate: line 75 allocates a Named object (it escapes: stored in a literal at line 75)
+$init: may raise ValueError, MemoryError, OverflowError, AssertionError, UnicodeEncodeError, Error, IndexError, LookupError, UnicodeDecodeError; may allocate: line 3 calls $init, which calls $init, which calls _values, which allocates a list (line 64)
+$start: may raise ValueError, MemoryError, OverflowError, AssertionError, UnicodeEncodeError, Error, IndexError, LookupError, UnicodeDecodeError; may allocate: line 3 calls $init, which calls $init, which calls $init, which calls _values, which allocates a list (line 64)

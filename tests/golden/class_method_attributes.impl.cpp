@@ -149,28 +149,31 @@ void main()
     SNK_DEF("main", 55, void);
 
     static constinit const py::dyn::Site site_label_1{"label"};
-            SNK_ROOTS((Int) held56, (Int) held56_2, (Any) held56_3, (Any) held56_4, (Single*) get_1,
-                    (Single*) get_2, (str) tmp_1, (Any) held63, (Any) held63_2, (Any) held63_3,
-                    (str) tmp_2);
+            SNK_ROOTS((Int) held56, (Int) held56_2, (Int) held56_3, (Any) held56_4, (Int) tmp_1,
+                    (Single*) get_1, (Single*) get_2, (str) tmp_2, (Any) held63, (Any) held63_2,
+                    (Any) held63_3, (str) tmp_3);
     // L56: print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
     Int held56 = py::class_object<Counter>()->add(1);  SNK_KEEP(held56); SNK_CHECK_GC(56);
     Int held56_2 = py::class_object<Counter>()->add(4);  SNK_KEEP(held56_2); SNK_CHECK_GC(56);
-    Any held56_3 = class_method_attributes::snk_u_Zudyncls_CounterZd_total;  SNK_KEEP(held56_3);
+    Int held56_3 = py::unbox_int(class_method_attributes::snk_u_Zudyncls_CounterZd_total, nullptr);
+            SNK_KEEP(held56_3); SNK_CHECK_GC(56);
     Any held56_4 = py::dyn::getattr(site_label_1, py::box(py::make<Counter>()));
             SNK_KEEP(held56_4); SNK_CHECK_GC(56);
     py::print_in_turn(held56, held56_2, held56_3, held56_4);  SNK_CHECK_GC(56);
     py::class_object<Counter>()->reset();  SNK_CHECK_GC(57);
-    py::print(class_method_attributes::snk_u_Zudyncls_CounterZd_total,
-            class_method_attributes::snk_u_Zudyncls_CounterZd_label);  SNK_CHECK_GC(58);
+    // L58: print(Counter.total, Counter.label)
+    Int tmp_1 = py::unbox_int(class_method_attributes::snk_u_Zudyncls_CounterZd_total, nullptr);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    py::print(tmp_1, class_method_attributes::snk_u_Zudyncls_CounterZd_label);  SNK_CHECK_GC(58);
     // L59: print(Single.get() is Single.get(), type(Single._one).__name__)
     Single* get_1 = py::class_object<Single>()->get();  SNK_KEEP(get_1); SNK_CHECK_GC(59);
     Single* get_2 = py::class_object<Single>()->get();  SNK_KEEP(get_2); SNK_CHECK_GC(59);
     bool snk_u = py::same_object(get_1, get_2);
-    str tmp_1 =
+    str tmp_2 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename",
             {class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone}));
-            SNK_KEEP(tmp_1); SNK_DROP(get_1, get_2, held56_3, held56_4); SNK_CHECK_GC(59);
-    py::print(snk_u, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(59);
+            SNK_KEEP(tmp_2); SNK_DROP(get_1, get_2, held56_4); SNK_CHECK_GC(59);
+    py::print(snk_u, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(59);
     py::class_object<Registry>()->add(1);  SNK_CHECK_GC(60);
     py::class_object<Shares>()->add(2);  SNK_CHECK_GC(61);
     py::class_object<Own>()->add(3);  SNK_CHECK_GC(62);
@@ -186,8 +189,8 @@ void main()
         py::class_object<Own>()->missing();  SNK_CHECK_GC(65);
     } SNK_EXCEPT(AttributeError, e) {
         // L67: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(67);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(67);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(67);
     } SNK_END_TRY
 }
 
@@ -211,7 +214,6 @@ void snk_h_top()
     class_method_attributes::snk_u_Zudyncls_OwnZd_entries =
             py::stored_global<Any>(py::dyn::unbound());
     class_method_attributes::snk_h_set_Zudyncls_OwnZd_entries = false;
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     class_method_attributes::snk_u_Zudyncls_CounterZd_total =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
     class_method_attributes::snk_u_Zudyncls_CounterZd_label =
@@ -219,7 +221,7 @@ void snk_h_top()
     class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone = py::stored_global<Any>(Any());
             SNK_GC();
     // L31: entries = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(31);
     class_method_attributes::snk_u_Zudyncls_RegistryZd_entries = py::stored_global<Any>(tmp_1);
             SNK_CHECK(31);
     class_method_attributes::snk_u_Zudyncls_RegistryZd_tag =
@@ -227,8 +229,7 @@ void snk_h_top()
     class_method_attributes::snk_u_Zudyncls_SharesZd_tag =
             py::stored_global<Any>(py::box(str("S")));  SNK_GC();
     // L52: entries = {}
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(52);
     class_method_attributes::snk_u_Zudyncls_OwnZd_entries = py::stored_global<Any>(tmp_2);
             SNK_CHECK(52);
     class_method_attributes::snk_h_set_Zudyncls_OwnZd_entries = true;

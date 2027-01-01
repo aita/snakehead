@@ -95,10 +95,10 @@ SNK_SMALL Itself* Itself::snk_u_ZuZudeepcopy_Zu(Any memo)
 // L46: def __getstate__(self):
 SNK_SMALL Any States::snk_u_ZuZugetstate_Zu()
 {
-    SNK_DEF("__getstate__", 46, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__getstate__", 46, Any);
 
     // L47: return {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(47);
     return tmp_1;
 }
 
@@ -115,15 +115,14 @@ SNK_SMALL Any Point::_make(Any iterable)
     SNK_DEF("_make", 50, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L50: Point
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(50);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(50);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(50);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(50);
     return tmp_3;
 }
 
@@ -454,6 +453,7 @@ void objects()
     static constinit const py::dyn::Site site_later_2{"later"};
     static constinit const py::dyn::Site site_later_3{"later"};
     static constinit const py::dyn::Site site_later_4{"later"};
+    static constinit const py::dyn::Site site_none_1{"none"};
     static constinit const py::dyn::Site site_x_5{"x"};
     static constinit const py::dyn::Site site_x_6{"x"};
     Any p = py::dyn::unbound();
@@ -559,7 +559,7 @@ void objects()
     Any tmp_21 = py::dyn::getitem(tmp_20, py::box(str("set")));
             SNK_KEEP(tmp_21); SNK_CHECK_GC(101);
     bool held101_3 = py::dyn::is_same(tmp_19, tmp_21);  SNK_CHECK_GC(101);
-    Any held101_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {q, py::box(str("none"))});
+    Any held101_4 = py::box(py::dyn::hasattr_of(site_none_1, q));
             SNK_KEEP(held101_4); SNK_CHECK_GC(101);
     py::print_in_turn(held101, held101_2, held101_3, held101_4);  SNK_CHECK_GC(101);
     p =
@@ -592,13 +592,13 @@ void own_memo()
     SNK_DEF("own_memo", 107, void);
 
     Any memo = py::dyn::unbound();
+    memo = py::dyn::empty_dict();  SNK_CHECK(108);
             SNK_ROOTS(memo, (list<Any>) x, (Any) y, (Any) tmp_1, (Any) tmp_2, (Any) item_1,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) deepcopy_1, (Int) held111_4,
                     (list<Any>) comp, (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held,
                     (Any) v, (Int) tmp_8, (Any) held111_5, (Any) x_1, (Any) item_2, (Any) tmp_9,
                     (Any) tmp_10, (Any) held112, (Any) x_2, (Any) item_3, (Any) tmp_11,
                     (Any) tmp_12, (Any) held112_2);
-    memo = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(memo); SNK_CHECK_GC(108);
     list<Any> x{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})};  SNK_KEEP(x); SNK_GC();
     Any y = ::snk::copy::deepcopy(py::box(x), memo);  SNK_KEEP(y); SNK_CHECK_GC(110);
     // L111: print(memo[id(x)] is y, memo[id(x[1])] is y[1], copy.deepcopy(x, memo) is y, len(memo),
@@ -616,7 +616,7 @@ void own_memo()
             SNK_KEEP(deepcopy_1); SNK_CHECK_GC(111);
     bool held111_3 = py::dyn::is_same(deepcopy_1, y);  SNK_CHECK_GC(111);
     Int held111_4 = py::dyn::len(memo);  SNK_KEEP(held111_4); SNK_CHECK(111);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_6 = py::dyn::id_of(memo);  SNK_KEEP(tmp_6); SNK_CHECK(111);
     Any tmp_7 = py::dyn::getitem(memo, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(111);
     {
@@ -755,9 +755,8 @@ void others()
     Any held118_2 = py::dyn::is_a<Plain>(copy_1) ? py::dyn::as_a<Plain>(copy_1)->x
             : py::dyn::is_a<Asked>(copy_1) ? py::dyn::as_a<Asked>(copy_1)->x
             : py::dyn::getattr(site_x_1, copy_1);  SNK_KEEP(held118_2); SNK_CHECK(118);
-    Any held118_3 = ::snk::copy::copy(
-            py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})}));
-            SNK_KEEP(held118_3); SNK_CHECK_GC(118);
+    Any held118_3 = py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})}.copy());
+            SNK_KEEP(held118_3); SNK_GC();
     Any held118_4 = ::snk::copy::copy(
             py::box(py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2)))));
             SNK_KEEP(held118_4); SNK_CHECK_GC(118);
@@ -822,11 +821,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_copy_1{"__copy__"};
-    static constinit const py::dyn::Site site_copy_2{"__copy__"};
     static constinit const py::dyn::Site site_deepcopy_1{"__deepcopy__"};
-    static constinit const py::dyn::Site site_deepcopy_2{"__deepcopy__"};
     static constinit const py::dyn::Site site_setstate_1{"__setstate__"};
-    static constinit const py::dyn::Site site_setstate_2{"__setstate__"};
             SNK_ROOTS((Any) held148, (Any) held148_2, (Any) held148_3, (Any) held148_4,
                     (Any) held148_5);
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
@@ -850,16 +846,16 @@ void snk_h_top()
             SNK_KEEP(held148_2); SNK_CHECK_GC(148);
 
     Any held148_3 =
-            py::box(py::dyn::hasattr_of(site_copy_2,
+            py::box(py::dyn::hasattr_of(site_copy_1,
             py::box(py::init(py::make<Asked>(), py::box(Int(1))))));
             SNK_KEEP(held148_3); SNK_CHECK_GC(148);
 
     Any held148_4 =
-            py::box(py::dyn::hasattr_of(site_deepcopy_2,
+            py::box(py::dyn::hasattr_of(site_deepcopy_1,
             py::box(py::init(py::make<Asked>(), py::box(Int(1))))));
             SNK_KEEP(held148_4); SNK_CHECK_GC(148);
 
-    Any held148_5 = py::dyn::getattr_or(site_setstate_2,
+    Any held148_5 = py::dyn::getattr_or(site_setstate_1,
             py::box(py::init(py::make<Asked>(), py::box(Int(2)))), py::box(Int(4)));
             SNK_KEEP(held148_5); SNK_CHECK_GC(148);
 
@@ -1054,8 +1050,8 @@ static const py::dyn::ClassTable snk_dyn_Data_{&Data::descriptor, snk_dyn_Data_f
         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_list(a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); const auto a3_ =
-        (py::dyn::missing(a[3]) ? static_cast<Any>(py::dyn::run(py::dyn::Op(49), "dict_of", {}))
-        : a[3]); if (py::raised()) return Any();
+        (py::dyn::missing(a[3]) ? static_cast<Any>(py::dyn::empty_dict()) : a[3]);
+        if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Data>(), a0_, a1_, a2_, a3_))); }, "Data.__init__", 131,
         snk_dyn_Data_data_, 4, &py::dyn::clone_object<Data>};

@@ -1,22 +1,28 @@
 [../../stdlib/functools.py]
+reduce: may raise TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
+_take: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 63 resumes a generator, which may do anything
 [../../stdlib/itertools.py]
 _fits: noraise; noalloc
-count: noraise; may allocate: line 60 is a generator, whose call allocates its frame
-islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
-_islice: may raise ValueError; may allocate: line 347 is a generator, whose call allocates its frame
-_advance: may raise ValueError; may allocate: line 371 resumes a generator, which may do anything
-_take: may raise ValueError; may allocate: line 377 resumes a generator, which may do anything
+count: noraise; may allocate: line 61 is a generator, whose call allocates its frame
+chain: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 157 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 411 creates a generator, which allocates its frame
+_islice: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 414 is a generator, whose call allocates its frame
+_advance: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 453 resumes a generator, which may do anything
 [../../stdlib/_dyn_itertools.py]
-chain.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 runs a dynamic operation, which may do anything
-chain.from_iterable: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 58 allocates the tuple of *args
+_chain: may raise Exception; may allocate: line 29 allocates
+_size: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 39 runs a dynamic operation, which may do anything
+chain.__init__: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 83 allocates
+chain.from_iterable: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 90 allocates the tuple of *args
 chain.__iter__: noraise; noalloc
-chain.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 runs a dynamic operation, which may do anything
-_number: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 82 runs a dynamic operation, which may do anything
-count.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 89 calls _number, which runs a dynamic operation, which may do anything (line 82)
+chain.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 101 runs a dynamic operation, which may do anything
+_number: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 118 runs a dynamic operation, which may do anything
+count.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 125 calls _number, which runs a dynamic operation, which may do anything (line 118)
 count.__iter__: noraise; noalloc
-count.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 99 runs a dynamic operation, which may do anything
-count.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 104 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+count.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 135 runs a dynamic operation, which may do anything
+count.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 140 runs a dynamic operation, which may do anything
+islice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 294 runs a dynamic operation, which may do anything
+_islice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 312 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
 [../../stdlib/math.py]
 sqrt: may raise ValueError, OverflowError; noalloc
 $init: may raise ValueError; noalloc
@@ -27,8 +33,8 @@ $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
 [dynamic_library_names.py]
-first: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 allocates a count object (it escapes: passed to a built-in at line 15)
+first: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 allocates a count object (it escapes: passed to islice, which keeps it at line 15)
 $called_sqrt_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 15)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 15)
-lambda (line 19): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 20)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 20)
+lambda (line 19): noraise; may allocate: line 19 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

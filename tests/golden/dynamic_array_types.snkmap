@@ -1,70 +1,78 @@
 snakehead-sourcemap 1
 file dynamic_array_types.cppm dynamic_array_types.py
-32 9 class Row(object):
-71 64 array = lambda code, xs: ["not", "one"]
+33 9 class Row(object):
+76 64 array = lambda code, xs: ["not", "one"]
 file dynamic_array_types.impl.cpp dynamic_array_types.py
-30 15 def __init__(self, n):
-36 16 self.items = array("d", [0]) * n
-40 17 self.fill(n)
-f 31 41 15 __init__
-44 19 def fill(self, n):
-53 20 self.marks = array("i", range(n))
-58 21 self.kind = array(self.KIND, [1])
-f 45 63 19 fill
-66 23 def total(self):
-70 24 t = 0.0
-71 25 for x in self.items:
-72 26 t += x
-76 27 for i in range(len(self.marks)):
-88 28 t += self.marks[i] * self.PART + self.HALF
-111 29 return t
-f 67 112 23 total
-115 32 def grow(a, x):
-129 33 a.append(x)
-130 34 a.extend([x, x])
-131 35 a.insert(0, x)
-132 36 last = a.pop()
-133 37 a.reverse()
-135 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
-f 116 146 32 grow
-149 41 def through(xs):
-154 42 out = []
-165 43 for x in xs:
-167 44 out.append(x)
-170 45 first, *rest = xs
-178 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
-f 150 199 41 through
-202 49 def mixed(k):
-208 50 a = array("d", [1, 2])
-210 51 b = array("i", [1, 2])
-211 52 c = a if k else b
-212 53 d = [a, b][k]
-213 54 c[0] = 5
-214 55 c *= 2
-217 56 return c, d, c[0], d[0], c == d
-f 203 221 49 mixed
-224 59 def later(code):
-229 60 return array(code, [1, 2])[0]
-f 225 236 59 later
-238 64 array = lambda code, xs: ["not", "one"]
-f 239 243 64 <lambda>
-246 63 def shadowed():
-250 64 array = lambda code, xs: ["not", "one"]
-253 65 return array("d", [1])[0]
-f 247 259 63 shadowed
-262 0 
-276 10 KIND = "d"
-278 11 WIDE = 4
-281 12 HALF = WIDE // 2
-286 13 PART = 1.0 / float(WIDE)
-294 68 row = Row(3)
-296 69 row.items[1] = 2
-298 70 row.items[0] += 1
-304 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
-319 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
-333 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
-f 263 347 1 <module>
-351 0 
-g 409
-g 413
-g 417
+31 15 def __init__(self, n):
+37 16 self.items = array("d", [0]) * n
+41 17 self.fill(n)
+f 32 42 15 __init__
+45 19 def fill(self, n):
+54 20 self.marks = array("i", range(n))
+59 21 self.kind = array(self.KIND, [1])
+f 46 64 19 fill
+67 23 def total(self):
+71 24 t = 0.0
+72 25 for x in self.items:
+73 26 t += x
+77 27 for i in range(len(self.marks)):
+89 28 t += self.marks[i] * self.PART + self.HALF
+112 29 return t
+f 68 113 23 total
+116 32 def grow(a, x):
+130 33 a.append(x)
+131 34 a.extend([x, x])
+132 35 a.insert(0, x)
+134 36 last = a.pop()
+136 37 a.reverse()
+138 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
+f 117 151 32 grow
+154 32 def grow(a, x):
+163 33 a.append(x)
+164 34 a.extend([x, x])
+165 35 a.insert(0, x)
+166 36 last = a.pop()
+167 37 a.reverse()
+169 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
+f 156 177 32 grow
+180 41 def through(xs):
+184 42 out = []
+193 43 for x in xs:
+196 44 out.append(x)
+200 45 first, *rest = xs
+208 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
+f 181 231 41 through
+234 49 def mixed(k):
+238 50 a = array("d", [1, 2])
+247 51 b = array("i", [1, 2])
+250 52 c = a if k else b
+251 53 d = [a, b][k]
+252 54 c[0] = 5
+253 55 c *= 2
+255 56 return c, d, c[0], d[0], c == d
+f 235 292 49 mixed
+295 59 def later(code):
+300 60 return array(code, [1, 2])[0]
+f 296 306 59 later
+308 64 array = lambda code, xs: ["not", "one"]
+f 309 313 64 <lambda>
+316 63 def shadowed():
+320 64 array = lambda code, xs: ["not", "one"]
+323 65 return array("d", [1])[0]
+f 317 328 63 shadowed
+331 0 
+349 10 KIND = "d"
+351 11 WIDE = 4
+354 12 HALF = WIDE // 2
+359 13 PART = 1.0 / float(WIDE)
+367 68 row = Row(3)
+369 69 row.items[1] = 2
+371 70 row.items[0] += 1
+377 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
+394 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
+408 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
+f 332 423 1 <module>
+427 0 
+g 485
+g 489
+g 493

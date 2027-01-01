@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Host calls from the register VM (docs/design/microcontroller.md, 9.13): `snakehead vm` writes,
+// Host calls from the register VM (docs/design/microcontroller.md, 9.13): `snakehead run` writes,
 // beside a program's image, the C++ glue of the host functions it calls (<image>.host.cpp), and
 // shvm is built with it and the hosts' sources. The glue's natives take the VM's words and give
 // one back, converting them to and from the types generated code passes the host, and call the

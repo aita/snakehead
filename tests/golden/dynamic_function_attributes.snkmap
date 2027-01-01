@@ -1,14 +1,15 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-49 380 def _floor(x: float, /) -> int: ...
-66 399 def floor(x: int | float, /) -> int:
-70 404 if isinstance(x, int):
-71 405 return x
-74 406 return _floor(x)
-79 46 inf: Final = float("inf")
-87 47 nan: Final = float("nan")
-93 46 inf: Final = float("inf")
+50 380 def _floor(x: float, /) -> int: ...
+67 399 def floor(x: int | float, /) -> int:
+71 404 if isinstance(x, int):
+72 405 return x
+75 406 return _floor(x)
+80 46 inf: Final = float("inf")
+88 47 nan: Final = float("nan")
+91 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+96 46 inf: Final = float("inf")
 file dynamic_function_attributes.cppm dynamic_function_attributes.py
 31 61 class Has:
 40 85 class counted:
@@ -43,61 +44,61 @@ f 227 264 5 bench
 271 18 """With its results kept."""
 277 19 if n in fib.cache:
 283 20 return fib.cache[n]
-291 21 fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
-310 22 return r
-f 268 311 17 fib
-314 34 def count():
-318 35 count.n += 1
-329 36 return count.n
-f 315 332 34 count
-334 46 def start(at):
-339 47 count.n, count.of = at, "outer"
-f 335 344 46 start
-347 45 def outer():
-351 46 def start(at):
-353 49 start(4)
-355 50 return count()
-f 348 357 45 outer
-360 57 def shadowed(count):
-366 58 return count.n
-f 361 368 57 shadowed
-371 71 def counted():
-375 72 return 0
-f 372 376 71 counted
-379 78 def by_import():
-383 79 from math import floor as counted
-386 81 return counted(2.5), hasattr(counted, "data")
-g 395
-396 81 return counted(2.5), hasattr(counted, "data")
-f 380 400 78 by_import
-403 84 def by_class():
-405 88 return counted.data
+290 21 fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
+326 22 return r
+f 268 327 17 fib
+330 34 def count():
+334 35 count.n += 1
+345 36 return count.n
+f 331 348 34 count
+350 46 def start(at):
+355 47 count.n, count.of = at, "outer"
+f 351 360 46 start
+363 45 def outer():
+367 46 def start(at):
+369 49 start(4)
+371 50 return count()
+f 364 373 45 outer
+376 57 def shadowed(count):
+382 58 return count.n
+f 377 384 57 shadowed
+387 71 def counted():
+391 72 return 0
+f 388 392 71 counted
+395 78 def by_import():
+400 79 from math import floor as counted
+403 81 return counted(2.5), hasattr(counted, "data")
+g 412
 413 81 return counted(2.5), hasattr(counted, "data")
-428 0 
-462 12 bench.data = None
-464 13 bench.runs = 0
-467 14 print(bench(3), bench(9))
-474 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
-482 26 try:
-483 27 fib(3)
-l 483 484
-486 29 print(e)
-l 485 488
-490 30 fib.cache = {}
-496 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-511 39 try:
-512 40 count()
-l 512 513
-515 42 print(e)
-l 514 517
-519 53 count.of = None
-522 54 print(outer(), count(), count.of, count.n)
-530 62 n = "its own"
-535 65 print(shadowed(Has()), [count() for _ in range(3)])
-553 66 for count.n in (10, 20):
-573 67 print(count())
-578 75 counted.data = 1
-580 86 data = "the class's"
-584 91 print(counted.data, by_import(), by_class(), counted.data)
-f 429 596 1 <module>
-600 0 
+f 396 417 78 by_import
+420 84 def by_class():
+422 88 return counted.data
+430 81 return counted(2.5), hasattr(counted, "data")
+445 0 
+479 12 bench.data = None
+481 13 bench.runs = 0
+484 14 print(bench(3), bench(9))
+491 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
+499 26 try:
+500 27 fib(3)
+l 500 501
+503 29 print(e)
+l 502 505
+507 30 fib.cache = {}
+512 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+527 39 try:
+528 40 count()
+l 528 529
+531 42 print(e)
+l 530 533
+535 53 count.of = None
+538 54 print(outer(), count(), count.of, count.n)
+546 62 n = "its own"
+551 65 print(shadowed(Has()), [count() for _ in range(3)])
+569 66 for count.n in (10, 20):
+589 67 print(count())
+594 75 counted.data = 1
+596 86 data = "the class's"
+600 91 print(counted.data, by_import(), by_class(), counted.data)
+f 446 612 1 <module>
+616 0 

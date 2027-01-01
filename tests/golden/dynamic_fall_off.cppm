@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_fall_off;
@@ -15,7 +18,31 @@ import snakehead;
 namespace snk::dynamic_fall_off {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::Object, py::Optional, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_fall_off
 
@@ -26,36 +53,35 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    Any dyn_attrs_{};
 
     // L26: def __init__(self, v):
     SNK_SMALL void init_(Int v);
 
     // L29: def get(self, want):
-    SNK_SMALL Any get(Int want);
+    SNK_SMALL Optional<Int> get(Int want);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L5: def sign(x):
-SNK_SMALL Any sign(Int x);
+SNK_SMALL Optional<str> sign(Int x);
 
 // L12: def find(xs, y):
-Any find(list<Int> xs, Int y);
+Optional<Int> find(list<Int> xs, Int y);
 
 // L18: def tried(s):
-Any tried(str s);
+Optional<Int> tried(str s);
 
 // L35: def inner(m):
 struct inner_closure_0 {
     Int n;
-    Any operator()(Int m);
+    Optional<Int> operator()(Int m);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L34: def outer(n):
-list<Any> outer(Int n);
+list<Optional<Int>> outer(Int n);
 
 // dynamic_fall_off.py's top, which the initialisation runs.
 void snk_h_top();

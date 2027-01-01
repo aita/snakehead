@@ -35,15 +35,14 @@ SNK_SMALL Any Q::_make(Any iterable)
     SNK_DEF("_make", 8, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L8: NamedTuple
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(8);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(8);
     return tmp_3;
 }
 
@@ -56,19 +55,16 @@ void F::init_(Int x)
 // L18: def t(f, *a, **k):
 void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("t", 18, void);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
+    SNK_DEF("t", 18, void);  SNK_ROOTS(f, _dyn_k, (Any) a, (Any) k, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     SNK_TRY {
         // L20: print(f(*a, **k))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(20);
+        Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(20);
+        Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(20);
+        py::print(tmp_2);  SNK_CHECK_GC(20);
     } SNK_EXCEPT(Exception, e) {
         // L22: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -88,21 +84,23 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 30, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 30, Any);
 
+    static constinit const py::dyn::Site site_nope_1{"nope"};  SNK_ROOTS((Any) tmp_1);
     // L30: setattr(f, "nope", 1)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
-            {f, py::box(str("nope")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    Any tmp_1 = py::dyn::setattr_value(site_nope_1, f, py::box(Int(1)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 31, Any);
 
+    static constinit const py::dyn::Site site_nope_1{"nope"};  SNK_ROOTS((Any) tmp_1);
     // L31: setattr(q, "nope", 1)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
-            {q, py::box(str("nope")), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::setattr_value(site_nope_1, q, py::box(Int(1)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     return tmp_1;
 }
 

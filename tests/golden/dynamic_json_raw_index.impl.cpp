@@ -24,8 +24,8 @@ import json.decoder;
 namespace snk::dynamic_json_raw_index {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::OverflowError, py::RuntimeError, py::StopIteration,
-        py::ValueError, py::dict, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::OverflowError, py::ValueError, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_json_raw_index.py";
 
@@ -34,6 +34,7 @@ Any of(str text, Int idx)
 {
     SNK_DEF("of", 8, Any);
 
+    static constinit const py::dyn::Site site_pos_1{"pos"};
     Any result = {};
     bool returning = false;
             SNK_ROOTS(text, idx, result, (::snk::json::decoder::JSONDecoder*) jsondecoder_1,
@@ -52,10 +53,9 @@ Any of(str text, Int idx)
         // L12: return type(e).__name__, str(e), getattr(e, "pos", None)
         Any tmp_1 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_1); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(e), py::box(str("pos")), Any()});
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_2); SNK_CHECK_GC(12);
+        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        Any tmp_4 = py::dyn::getattr_or(site_pos_1, py::box(e), Any());
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
         result = py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_3, tmp_4});
                 SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_GC();
         returning = true;
@@ -70,10 +70,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (str) text_item_1, (list<Any>) comp,
-            (py::shadow::ErasedWide) held_2, (Int) i, (list<str>) comp_2, (Any) snk_u, (str) tmp_1,
+            (py::shadow::ErasedWide) held_2, (Int) i, (list<str>) comp_2, (str) tmp_1,
             (str) value_1, (Any) loads_1, (Any) comp_3, (Any) half, (py::dyn::Loop) loop_1, (Any) d,
-            (py::dyn::Loop) loop_2, (Any) k_2, (py::dyn::Loop) loop_3, (Int) tmp_6, (Any) tmp_7,
-            (Any) tmp_8);
+            (py::dyn::Loop) loop_2, (Any) k_2, (py::dyn::Loop) loop_3, (Int) tmp_4, (Any) tmp_5,
+            (Any) tmp_6);
 
     ::snk::json::snk_h_init();  SNK_CHECK_GC(5);
 
@@ -87,7 +87,7 @@ void snk_h_top()
             dynamic_json_raw_index::snk_h_set_text = true;
             // L16: print([of(text, i) for i in (0, 1, 2, 3, 4, 5, -1, 2**62, 2**63 - 1, 2**63,
             //         2**64, 2**64 + 1, -(2**63), -(2**63) - 1, -(2**64))])
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             {
                 auto&& held_2 = list<Int>{0, 1, 2, 3, 4, 5, -1,
                         py::int_constant<std::int64_t{4611686018427387904}>(),
@@ -124,28 +124,19 @@ void snk_h_top()
     }
     // L17: few = "[" + ",".join('{"%s":%d}' % (chr(97 + i % 26) + (chr(97 + i // 26) if i >= 26
     //         else ""), i) for i in range(300)) + "]"
-    list<str> comp_2;  SNK_KEEP(comp_2);
-    SNK_TRY {
-        for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC();
-            Any snk_u = py::box(str("{\"%s\":%d}"));  SNK_KEEP(snk_u);
-            str tmp_1 = py::chr(97 + py::mod64(i_2, 26));  SNK_KEEP(tmp_1); SNK_CHECK(17);
-            str value_1;  SNK_KEEP(value_1);
-            if (i_2 >= 26) {
-                str tmp_2 = py::chr(97 + py::floordiv64(i_2, 26));  SNK_CHECK(17);
-                value_1 = tmp_2;  SNK_KEEP(value_1);
-            } else {
-                value_1 = "";  SNK_KEEP(value_1);
-            }
-            Any tmp_3 = py::dyn::mod(snk_u, py::box(std::pair<str, Int>{tmp_1 + value_1, i_2}));
-                    SNK_DROP(snk_u, tmp_1, value_1); SNK_CHECK(17);
-            str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(17);
-            comp_2.append(tmp_4);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
+    for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC();
+        str tmp_1 = py::chr(97 + py::mod64(i_2, 26));  SNK_KEEP(tmp_1); SNK_CHECK(17);
+        str value_1;  SNK_KEEP(value_1);
+        if (i_2 >= 26) {
+            str tmp_2 = py::chr(97 + py::floordiv64(i_2, 26));  SNK_CHECK(17);
+            value_1 = tmp_2;  SNK_KEEP(value_1);
+        } else {
+            value_1 = "";  SNK_KEEP(value_1);
         }
-    } SNK_EXCEPT(StopIteration, part_stop) {
-        SNK_RAISE(
-                py::with_cause(py::exception_with<RuntimeError>(
-                py::box(str("generator raised StopIteration"))), part_stop), 17);
-    } SNK_END_TRY
+        comp_2.append(py::format("{\"", tmp_1, value_1, "\":", py::format_int(i_2, "d"), "}"));
+                SNK_DROP(tmp_1, value_1);
+    }
     dynamic_json_raw_index::few = py::stored_global<str>(
             py::format("[", str(",").join(comp_2), "]"));  SNK_DROP(comp_2); SNK_GC();
     // L18: twice = json.loads("[" + few + "," + few + "]")
@@ -167,21 +158,21 @@ void snk_h_top()
             Any k_2;  SNK_KEEP(k_2);
             py::dyn::Loop loop_3 = py::dyn::loop(d);  SNK_KEEP(loop_3); SNK_CHECK(19);
             while (loop_3.next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(19);
-                Any tmp_5 = py::dyn::id_of(k_2);  SNK_CHECK(19);
-                py::dyn::include(comp_3, tmp_5);  SNK_CHECK(19);
+                Any tmp_3 = py::dyn::id_of(k_2);  SNK_CHECK(19);
+                py::dyn::include(comp_3, tmp_3);  SNK_CHECK(19);
             }
                     SNK_DROP(loop_3, k_2); SNK_CHECK(19);
         }
                 SNK_DROP(loop_2, d); SNK_CHECK(19);
     }
             SNK_DROP(loop_1, half); SNK_CHECK_GC(19);
-    Int tmp_6 = py::dyn::len(comp_3);  SNK_KEEP(tmp_6); SNK_DROP(comp_3); SNK_CHECK(19);
-    Any tmp_7 = py::dyn::getitem(dynamic_json_raw_index::twice, py::box(Int(0)));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
-    Any tmp_8 = py::dyn::getitem(dynamic_json_raw_index::twice, py::box(Int(1)));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(19);
-    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7, tmp_8); SNK_CHECK(19);
-    py::print(tmp_6, tmp_9);  SNK_CHECK_GC(19);
+    Int tmp_4 = py::dyn::len(comp_3);  SNK_KEEP(tmp_4); SNK_DROP(comp_3); SNK_CHECK(19);
+    Any tmp_5 = py::dyn::getitem(dynamic_json_raw_index::twice, py::box(Int(0)));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
+    Any tmp_6 = py::dyn::getitem(dynamic_json_raw_index::twice, py::box(Int(1)));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(19);
+    bool tmp_7 = py::dyn::eq(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK(19);
+    py::print(tmp_4, tmp_7);  SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (dynamic_json_raw_index.py's top): it runs once, at the first import

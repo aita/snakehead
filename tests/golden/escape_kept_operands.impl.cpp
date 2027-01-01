@@ -103,7 +103,7 @@ Int churn(Int n)
 {
     SNK_DEF("churn", 7, Int);
 
-    list<Int> comp;  SNK_ROOTS(n, comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(n, comp);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
         comp.append(n + py::small(i));
     }
@@ -308,14 +308,14 @@ void show(Int i)
 
     escape_kept_operands::churn(i);  SNK_CHECK_GC(134);
     // L135: print(i, [k.n for k in KEPT], [k.name() for k in KEPT[-1:]])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(escape_kept_operands::KEPT));  SNK_KEEP(comp);
     {
         auto&& held = escape_kept_operands::KEPT;  SNK_KEEP(held);
         for (Base* k : held) {  SNK_KEEP(k); SNK_GC_POLL(135);
             comp.append(k->n);
         }
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = escape_kept_operands::KEPT.slice(-1,
                 py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(held_2); SNK_GC();
@@ -381,7 +381,7 @@ void main()
         }
     }
     // L153: print([key_of(i) for i in range(3)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(153);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -397,9 +397,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    escape_kept_operands::KEPT = py::stored_global<list<Base*>>(list<Base*>());  SNK_GC();
+    escape_kept_operands::KEPT = py::stored_global<list<Base*>>(list<Base*>::to_fill());
 
-    escape_kept_operands::main();  SNK_CHECK(156);
+    escape_kept_operands::main();  SNK_CHECK_GC(156);
 }
 
 // The module's initialisation (escape_kept_operands.py's top): it runs once, at the first import of

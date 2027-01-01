@@ -58,8 +58,11 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
    [static_cxx]: the C++ standard library is linked into the program (--static-cxx).
    [small]: a release build is optimised for size before speed (--size=small). [separate_methods]: [methods_apart].
    [cpu]: the processor a release build may take every instruction of (--cpu); None: the toolchain's
-   baseline, which every machine of the target runs. *)
-type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option }
+   baseline, which every machine of the target runs.
+   [pgo]: a release build with a profile (--pgo; Build.with_profile): one that counts what it does as it runs, or the one
+   that is optimised by the counts, whose file it names. *)
+type pgo = No_profile | Counting | Profile of string
+type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option; pgo : pgo }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
    Unless it is asked for ([checks], --debug-checks), a dev build with debug information has them. *)
@@ -82,6 +85,7 @@ let methods_apart t = t.profile = Dev || lto t || t.separate_methods
    its methods apart. *)
 let dir_name t = t.name ^ "-" ^ profile_name t.profile ^ (if t.small && t.profile = Release then "-small" else "") ^ (if t.separate_methods && t.profile = Release && not (lto t) then "-separate" else "")
   ^ (match t.cpu with Some c when t.profile = Release -> "-" ^ c | _ -> "")
+  ^ (match t.pgo with No_profile -> "" | Counting -> "-pgo-train" | Profile _ -> "-pgo")
 
 (* Whether the link asks for lld: clang and GCC do, except clang's dev builds on Windows, which
    link.exe links incrementally (lld-link writing a PDB was slower): there
@@ -108,6 +112,14 @@ let cpu_flags t =
   | Some _, Msvc _, Release -> failwith "--cpu with MSVC takes x86-64-v2, x86-64-v3 or x86-64-v4 (or baseline)"
   | Some _, Emscripten _, Release -> failwith "--cpu is of machine code: WebAssembly has no processors to choose from"
 
+(* --pgo (clang): the counts are of its LLVM IR, before link-time optimisation. A part of the program that the training
+   run did not reach has none, which is no mistake to warn of *)
+let pgo_flags t =
+  match t.pgo with
+  | No_profile -> []
+  | Counting -> "-fprofile-generate" :: (if !Syntax.Threads.on then [ "-fprofile-update=atomic" ] else [])
+  | Profile f -> [ "-fprofile-use=" ^ f; "-Wno-profile-instr-unprofiled"; "-Wno-profile-instr-out-of-date"; "-Wno-backend-plugin" ]
+
 (* ([engine]: a standard module that is one, Semantic.Stdmods.engines) *)
 let opt_flags ?(engine = false) t =
   (* /MT: every object names the C runtime it is linked with, C's too *)
@@ -119,7 +131,9 @@ let opt_flags ?(engine = false) t =
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
   | Msvc _, Release -> [ (if t.small then "/O1" else "/O2"); "/GL" ] @ cpu_flags t
   | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
-  | (Clang _ | Gcc _ | Emscripten _), Release -> (optimise t :: cpu_flags t) @ (if lto t then [ "-flto=thin" ] else [])
+  | (Clang _ | Gcc _ | Emscripten _), Release -> (optimise t :: cpu_flags t)
+    (* (what the linker leaves out, or makes one, it does by the section) *)
+    @ (if lto t then [ "-flto=thin" ] else match t.kind with (Clang _ | Gcc _) when not Sys.win32 -> [ "-ffunction-sections" ] | _ -> []) @ pgo_flags t
 
 let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
@@ -167,7 +181,7 @@ let rec waitpid ?(interrupted = fun () -> ()) pid =
    and end, and snakehead run to report its status. A signal that ends this process ends the
    one it runs (stoppable). [quiet]: its output is printed only when it fails; [silent] too: not then
    either (a test whose failure is an answer). [output]: a quiet one's output goes here. *)
-let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) prog args =
+let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(stdout = Unix.stdout) prog args =
   let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
   Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
   stoppable @@ fun got ->
@@ -178,7 +192,7 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) prog 
       let tmp = Filename.temp_file "snakehead" ".log" in
       let fd = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o644 in
       (fd, Some (fd, tmp))
-    else (Unix.stdout, None)
+    else (stdout, None)
   in
   let pid = Unix.create_process_env prog argv env Unix.stdin out_fd (if quiet then out_fd else Unix.stderr) in
   let interrupted () = if got () <> None then stop_child pid in
@@ -302,7 +316,7 @@ let clang ?(exe = "clang++") ?(profile = Dev) ?(checks = false) ~debug () =
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false; separate_methods = false; cpu = None }
+    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
@@ -318,7 +332,7 @@ let gcc ?(exe = "g++") ?(profile = Dev) ?(checks = false) ~debug () =
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
   { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false; separate_methods = false; cpu = None }
+    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
@@ -331,7 +345,7 @@ let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
       (* Windows: emsdk's launcher, em++.exe *)
       | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None }
+  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -377,7 +391,7 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; pgo = No_profile }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -388,6 +402,18 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
    analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
 (* [vm_flags]: what every unit of a program that holds the register VM is compiled with, its runtime too (Build) *)
 let vm_flags : string list ref = ref []
+
+(* The debug information of a unit. A release build with clang or GCC has -g1: the lines, and which call was
+   expanded where, which is all that a fatal error's report and a profiler read; the types and variables
+   of -g, of which an optimised build shows a debugger few, are a quarter of the time a release build
+   takes. -g as Emscripten's em++ has no such level, and on Windows, whose report DbgHelp makes.
+   Before SNAKEHEAD_CLANG_FLAGS, so that -g there asks for all of it. *)
+let debug_info t =
+  if not t.debug then [] else
+    match t.kind with
+    | Clang _ when Sys.win32 -> [ "-g"; "-gcodeview" ]
+    | Clang _ | Gcc _ when t.profile = Release -> [ "-g1" ]
+    | _ -> [ "-g" ]
 
 let extra_clang_flags () =
   !vm_flags @
@@ -421,7 +447,7 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
 
 (* Compile one translation unit: the steps to run, one after another. [interface]: a module
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
-   --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
+   --cxx-modules=off), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
 (* --hash-seed, build(hash_seed=N): the seed of the hashes of strs and bytes, which a program else draws or reads from the
    environment (docs/design/core-tables.md) *)
@@ -435,6 +461,7 @@ let int_mode_defines d =
   @ (if !Syntax.Threads.on && Syntax.Threads.unlocked () then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.alone then [ d ^ "SNAKEHEAD_THREADS_ALONE" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then [ d ^ "SNAKEHEAD_HOST_KEEPS" ] else [])
+  @ (if !Syntax.Threads.on && !Syntax.Threads.host_enters then [ d ^ "SNAKEHEAD_HOST_ENTERS" ] else [])
   @ (match !hash_seed with Some n -> [ Printf.sprintf "%sSNAKEHEAD_HASH_SEED=%du" d n ] | None -> [])
 
 (* The header a precompiled header is made from: MSVC finds the units' use of it by this name (/Yu) *)
@@ -479,8 +506,8 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Clang exe ->
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the error report would lose its line *)
-    let debug = (if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    let flags = clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () in
+    let debug = (if t.debug then no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let flags = clang_flags @ opt_flags ~engine t @ gen_flags @ debug_info t @ extra_clang_flags () @ debug @ clang_modules () in
     (* [pch]: the runtime's headers, precompiled (the header form's; Build.runtime_pch) *)
     let pch_args = match pch with Some p -> [ "-include-pch"; p ] | None -> [] in
     if two_phase t ~interface ~modules then
@@ -490,14 +517,14 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
         step exe (flags @ [ "-c"; pcm; "-o"; obj ]) ]
     else [ step exe (flags @ pch_args @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
-    if modules then failwith "GCC builds only the header form (--no-modules)";
-    let debug = (if t.debug then "-g" :: gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    if modules then failwith "GCC builds only the header form (--cxx-modules=off)";
+    let debug = (if t.debug then gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ debug_info t @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
-    let debug = (if t.debug then "-g" :: no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let debug = (if t.debug then no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
-    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ debug_info t @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = msvc_debug t ~modules obj @ check_define "/D" t @ int_mode_defines "/D" in
     let modules =
@@ -520,11 +547,12 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   match t.kind with
   | Clang exe ->
-    let debug = (if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let debug = (if t.debug then no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     (* no -flto=thin: a precompiled header is no object to link, and clang 23 refuses it *)
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
-    [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
-                   @ [ "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
+    [ { prog = exe; args = clang_flags @ opt @ debug_info t @ extra_clang_flags () @ debug @ includes
+                   (* what the headers themselves instantiate is made here, once, and not again by each unit *)
+                   @ [ "-fpch-instantiate-templates"; "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Msvc { cl; env } ->
     (* the header alone, by /FI: the source beside it is a comment *)
     let source = Filename.remove_extension src ^ ".cpp" in
@@ -554,7 +582,7 @@ let c_compile_steps ?(library = false) ?(defines = []) t ~includes ~deps src obj
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   match t.kind with
   | Clang exe | Gcc exe | Emscripten exe ->
-    let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
+    let debug = debug_info t in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
     [ step exe ([ "-x"; "c"; "-std=c11" ] @ (if library then [] else threads_define "-D") @ opt_flags t @ quiet_flags [ "-w" ] [] @ List.map (fun d -> "-D" ^ d) defines @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
@@ -626,9 +654,9 @@ let cpu_key t =
    information or not, the debug checks or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
-  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
+  String.concat " " ([ t.name; compiler; "debug=" ^ String.concat "," (debug_info t); "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
                        "hash_seed=" ^ (match !hash_seed with Some n -> string_of_int n | None -> "none");
-                       "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else ""); profile_name t.profile;
+                       "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else "") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_enters then ",host_enters" else ""); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ cpu_key t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
@@ -779,7 +807,9 @@ let static_cxx_flags t =
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
    (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
-let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefined objs exe =
+type output = Program | Exporting | Library of string  (** a program; one whose names a library that it opens finds; a library, and the file of its version script *)
+
+let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -829,14 +859,16 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
        out what nothing refers to, and the symbol table, which only a debugger or a profiler reads (the
        runtime finds its frames without it). A build with debug information keeps both. A section that
        code finds by __start_NAME and __stop_NAME alone, as a host library's registry may, is kept:
-       lld drops it by default. ELF only *)
+       lld drops it by default. Functions of the same code are one where nothing takes their address (safe: all would
+       make `f is g` true of two functions with one body). ELF only *)
     let trim =
       if t.debug || t.profile <> Release || not (Lazy.force elf) then []
-      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc" ] else []) @ [ "-Wl,-s" ] in
+      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc"; "-Wl,--icf=safe" ] else []) @ [ "-Wl,-s" ] in
     (* the fault report's DbgHelp calls and the hashes' random secret on Windows: the runtime's sources carry
        #pragma comment(lib, "dbghelp.lib") and bcrypt's, which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp"; "-lbcrypt" ] | _ -> [] in
-    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ trim @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
+    let kind = match output with Program -> [] | Exporting -> [ "-rdynamic" ] | Library script -> [ "-shared"; "-Wl,--version-script=" ^ script ] in
+    (c, None, true, extra_clang_flags () @ kind @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ (if t.pgo = Counting then [ "-fprofile-generate" ] else []) @ trim @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
        rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback
@@ -854,6 +886,34 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
                     @ [ "/MANIFEST:EMBED"; "/MANIFESTINPUT:" ^ manifest_file exe ] in
     (cl, Some env, false, [ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts @ extra_link_flags ())
 
+(* What --pgo needs of clang beside the compiler: llvm-profdata, of its own version, and the library that writes the
+   counts, which Debian and Ubuntu have in a package of its own. [dir]: where a program may be made to see. *)
+let profdata t ~dir =
+  match t.kind with
+  | Clang exe when t.profile = Release ->
+    let version = match String.split_on_char '-' t.name with _ :: v :: _ -> v | _ -> "" in
+    let suffix = if Sys.win32 then ".exe" else "" in
+    let beside = List.map (fun d -> Filename.concat (Filename.dirname d) ("llvm-profdata" ^ suffix))
+        [ (try Unix.realpath exe with Unix.Unix_error _ -> exe); exe ] in
+    let path = try Sys.getenv "PATH" with Not_found -> "" in
+    let tool = match List.find_opt Sys.file_exists beside with
+      | Some f -> f
+      | None ->
+        match List.find_map (find_on_path path) [ "llvm-profdata-" ^ version ^ suffix; "llvm-profdata" ^ suffix ] with
+        | Some f -> f
+        | None ->
+          let f = String.trim (try capture exe [ "-print-prog-name=llvm-profdata" ] with _ -> "") in
+          if f <> "" && Sys.file_exists f then f
+          else failwith "--pgo needs llvm-profdata, a tool of LLVM's, beside clang++ or on PATH (Debian, Ubuntu: the package llvm)" in
+    mkdir_p dir;
+    let src = Filename.concat dir "counts.c" in
+    write_file src "int main(void) { return 0; }\n";
+    if run ~quiet:true ~silent:true exe ([ "-fprofile-generate"; "-x"; "c"; src; "-o"; Filename.concat dir "counts" ]) <> 0 then
+      failwith (Printf.sprintf "--pgo needs clang's library that counts (Debian, Ubuntu: the package libclang-rt-%s-dev)" version);
+    tool
+  | Clang _ -> failwith "--pgo makes a release build: not with --dev"
+  | Gcc _ | Msvc _ | Emscripten _ -> failwith "--pgo is built with clang only (--cc clang)"
+
 let write_manifest exe =
   let text = {|<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
@@ -866,17 +926,17 @@ let write_manifest exe =
 |} in
   Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
 
-let link ?cache t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
+let link ?cache ?output t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
-  let prog, env, loud, args = link_command ~note:true ?cache ~as_needed t ~libraries ~undefined objs exe in
+  let prog, env, loud, args = link_command ~note:true ?cache ?output ~as_needed t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
    whole command line (every flag, the libraries as named, the symbols pulled) and the identity
    of the linker driver and the toolchain, so that a changed link flag (here, or a new Snakehead's)
    links again. The objects and the executable stand for themselves, not by path. *)
-let link_flags_key ?as_needed t ~libraries ~undefined =
-  let prog, _, _, args = link_command ?as_needed t ~libraries ~undefined [ "<objects>" ] "<exe>" in
+let link_flags_key ?as_needed ?output t ~libraries ~undefined =
+  let prog, _, _, args = link_command ?as_needed ?output t ~libraries ~undefined [ "<objects>" ] "<exe>" in
   String.concat "\n" ([ "link"; t.name; prog; String.concat " " args ] @ cpu_key t)
 
 (* A runtime module whose entities are attached to the global module (snakehead.cppm, with

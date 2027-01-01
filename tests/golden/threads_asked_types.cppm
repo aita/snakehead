@@ -60,7 +60,7 @@ struct Shape : Object {
 struct Bag : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Item*> items{};
+    list<Item*> items = py::unfilled<list<Item*>>();
 
     // L23: def __init__(self, items: list[Item]) -> None:
     SNK_SMALL void init_(list<Item*> items);
@@ -103,8 +103,8 @@ struct World : Object {
     py::member<Shape> shape{};
     py::member<SmallBag> small{};
     py::member<Link> link{};
-    list<std::pair<Int, Link*>> pairs{};
-    Any any{};
+    list<std::pair<Int, Link*>> pairs = py::unfilled<list<std::pair<Int, Link*>>>();
+    SNK_FIELD(Any) any{};
     Int ready{};
 
     // L45: def __init__(self) -> None:

@@ -1,0 +1,4 @@
+@@
+returns = Some (A.mk (A.Name ("bool", A.Made)) loc);
+==
+returns = Some (S.mk (S.Name "bool") loc);

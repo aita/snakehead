@@ -256,7 +256,7 @@ void main()
     py::print(info_1, info_2, info_3, snk_u_7, get0_tags_1);
             SNK_DROP(info_1, info_2, info_3); SNK_CHECK_GC(173);
     // L174: print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(boxes));  SNK_KEEP(comp);
     for (Box<Int>* x_2 : boxes) {  SNK_KEEP(x_2); SNK_GC_POLL(174);
         bool is_int_1 = x_2->is_int();  SNK_CHECK(174);
         comp.append(is_int_1);

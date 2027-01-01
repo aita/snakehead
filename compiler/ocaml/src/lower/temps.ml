@@ -40,6 +40,7 @@ let rec map_stmt f (x : C.stmt) : C.stmt =
     | C.If (c, a, d) -> C.If (e c, b a, b d)
     | C.Check (c, s) -> C.Check (e c, map_stmt f s)
     | C.Test (C.TRequire (ok, l)) -> C.Test (C.TRequire (e ok, l))
+    | C.Test (C.TMissed (ok, f)) -> C.Test (C.TMissed (e ok, f))
     | C.Test (C.TRaise (x, l)) -> C.Test (C.TRaise (e x, l))
     | C.While (c, a) -> C.While (e c, b a)
     | C.For (h, a) -> C.For ({ h with fvar = f h.fvar; fstart = e h.fstart; fcond = e h.fcond; fstep = e h.fstep }, b a)

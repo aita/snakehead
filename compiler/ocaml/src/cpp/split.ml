@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* The header form (snakehead build --no-modules, build(modules=False)): a module's C++ as an
+(* The header form (snakehead build --cxx-modules=off, build(cxx_modules=False)): a module's C++ as an
    ordinary header and source instead of a C++20 module.
 
    The header (`m.hpp`, `#pragma once`) holds what a file including it compiles or names: the
@@ -351,3 +351,68 @@ let entry_point (f : file) ~header_name ~closure : file =
   let first = match f.header with l :: _ -> l | [] -> "" in
   let first = match String.index_opt first ')' with Some k -> String.sub first 0 (k + 1) ^ "." | None -> first in
   { f with header = [ first ]; imports = []; local_includes = closure @ [ header_name ] }
+
+(* -- what a header need not say ---------------------------------------------------------------- *)
+
+(* A closure's struct: <function>_closure_<n> (Lower.Decls) *)
+let is_closure_struct = function
+  | DStruct (_, name, _, _, _) when String.for_all Spelling.is_ident_char name -> (
+    match String.rindex_opt name '_' with
+    | Some k ->
+      let before = String.sub name 0 k in
+      k + 1 < String.length name && String.ends_with ~suffix:"_closure" before
+      && String.for_all Spelling.is_digit (String.sub name (k + 1) (String.length name - k - 1))
+    | None -> false)
+  | _ -> false
+
+(* The structs of the closures that nothing else in the header names go to the sources, each to those of [parts] that name it (or
+   name one that does): only the functions that make a closure know it, and every module that imports this one read them all, half of
+   the text of a large program's headers. *)
+let hide_closures (header : file) (parts : file list) : file * file list =
+  let words d =
+    let found = Hashtbl.create 16 in
+    Spelling.decl_texts ~bodies:true (fun t -> Spelling.words (fun i e _ -> Hashtbl.replace found (String.sub t i (e - i)) ()) t) ignore d;
+    found in
+  let closures = Hashtbl.create 64 and order = ref [] in
+  let rec find ns = function
+    | DNamespace (n, _, ds) -> List.iter (find (ns @ [ n ])) ds
+    | DStruct (_, name, _, _, _) as d when is_closure_struct d && List.length ns = 1 ->
+      Hashtbl.replace closures name (List.hd ns, d, words d); order := name :: !order
+    | _ -> () in
+  List.iter (find []) header.decls;
+  if !order = [] then (header, parts)
+  else begin
+    let order = List.rev !order in
+    (* the closures that these declarations name, and those that these name *)
+    let reached ds =
+      let got = Hashtbl.create 64 in
+      let rec name w = if Hashtbl.mem closures w && not (Hashtbl.mem got w) then begin
+          Hashtbl.replace got w ();
+          let _, _, ws = Hashtbl.find closures w in Hashtbl.iter (fun w () -> name w) ws
+        end in
+      let rec go = function
+        | DNamespace (_, _, ds) -> List.iter go ds
+        | d when is_closure_struct d -> ()
+        | d -> Hashtbl.iter (fun w () -> name w) (words d) in
+      List.iter go ds;
+      got in
+    let public = reached header.decls in
+    let hidden = function
+      | DStruct (_, n, _, _, _) as d -> is_closure_struct d && Hashtbl.mem closures n && not (Hashtbl.mem public n)
+      | _ -> false in
+    let rec without = function
+      | DNamespace (n, e, ds) -> DNamespace (n, e, blanks (List.map without (List.filter (fun d -> not (hidden d)) ds)))
+      | d -> d
+    and blanks = function
+      | DBlank :: (DBlank :: _ as rest) -> blanks rest
+      | d :: rest -> d :: blanks rest
+      | [] -> [] in
+    let give (f : file) =
+      let named = reached f.decls in
+      match List.filter_map (fun n ->
+          let ns, d, _ = Hashtbl.find closures n in
+          if Hashtbl.mem named n && not (Hashtbl.mem public n) then Some (ns, d) else None) order with
+      | [] -> f
+      | (ns, _) :: _ as mine -> { f with decls = DNamespace (ns, false, List.concat_map (fun (_, d) -> [ d; DBlank ]) mine) :: f.decls } in
+    ({ header with decls = List.map without header.decls }, List.map give parts)
+  end

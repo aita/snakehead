@@ -223,7 +223,7 @@ template <class K, class V>
 struct Memo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, V> known{};
+    dict<K, V> known = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // L93: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -270,7 +270,7 @@ template <class T> list<T> unique(list<T> xs)
     SNK_DEF("unique", 58, list<T>);
 
     set<T> seen;
-    list<T> out_;  SNK_ROOTS(xs, seen, out_, (T) x);
+    list<T> out_ = list<T>::to_fill();  SNK_ROOTS(xs, seen, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(61);
         // L62: if x not in seen:
         //          seen.add(x)

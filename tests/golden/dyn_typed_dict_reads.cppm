@@ -46,16 +46,16 @@ struct Item : Object {
 struct Shop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Int> words{};
-    dict<Int, str> names{};
-    dict<str, double> costs{};
-    dict<str, list<Int>> lists{};
-    dict<std::pair<Int, Int>, str> places{};
-    dict<str, dict<str, Int>> nested{};
-    dict<str, Item*> items{};
-    dict<Int, bool> flags{};
-    dict<str, Int> empty{};
-    set<Int> nums{};
+    dict<str, Int> words = py::unfilled<dict<str, Int>>();
+    dict<Int, str> names = py::unfilled<dict<Int, str>>();
+    dict<str, double> costs = py::unfilled<dict<str, double>>();
+    dict<str, list<Int>> lists = py::unfilled<dict<str, list<Int>>>();
+    dict<std::pair<Int, Int>, str> places = py::unfilled<dict<std::pair<Int, Int>, str>>();
+    dict<str, dict<str, Int>> nested = py::unfilled<dict<str, dict<str, Int>>>();
+    dict<str, Item*> items = py::unfilled<dict<str, Item*>>();
+    dict<Int, bool> flags = py::unfilled<dict<Int, bool>>();
+    dict<str, Int> empty = py::unfilled<dict<str, Int>>();
+    set<Int> nums = py::unfilled<set<Int>>();
     Any dyn_attrs_{};
 
     // L18: def __init__(self) -> None:
@@ -107,11 +107,20 @@ struct lambda_closure_91 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L143: lambda:
+// L142: iter(s) print(result(lambda: [shop.nums, next(each)][1] in s)) shop.lists["a"].append(3)
+//         print(shop.lists, shop.nested["a"], shop.nested["a"] is shop.nested["a"], shop.items["i"]
+//         is shop.items["i"], shop.items["i"].n) if __name__ == "__main__":
 struct lambda_closure_92 {
-    py::Cell<Any>* shop;
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L143: lambda:
+struct lambda_closure_93 {
+    Shop* shop;
     Any each;
-    py::Cell<Any>* s;
+    set<Int> s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

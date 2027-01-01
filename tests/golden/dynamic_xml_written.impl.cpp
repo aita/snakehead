@@ -73,21 +73,20 @@ void snk_h_top()
                     (::snk::xml::etree::ElementTree::QName*) qname_3, (Any) tmp_5, (Any) tmp_6,
                     (Any) SubElement_5, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held,
-                    (Any) kw_item_1, (Any) tmp_14, (Any) tmp_15, (Any) kw_1, (Any) tmp_16,
-                    (list<Any>) comp, (Any) e,
+                    (Any) kw_item_1, (Any) tmp_14, (Any) tmp_15, (list<Any>) comp, (Any) e,
                     (::snk::xml::etree::ElementTree::Element_iter*) Element_iter_1, (Any) tmp_18,
                     (Any) value_1, (Any) tmp_20, (Any) held22, (Any) held22_2,
                     (::snk::xml::etree::ElementTree::Element*) element_2, (Any) element,
                     (Any) held22_3, (::snk::xml::etree::ElementTree::Element*) element_3,
-                    (Any) snk_u, (Int) i_1, (Any) tmp_22, (Int) i_2, (Any) parent_1, (Any) tag_2,
-                    (str) tmp_23, (Any) tostring_1, (Int) held29, (Any) tostring_2, (Any) held29_2,
-                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
-                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31),
-                    ((Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-                    (Any) tmp_37, (list<str>) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41,
-                    (Any) tmp_42, (Any) tmp_43, (Any) tmp_44, (py::shadow::ErasedWide) held_2,
-                    (Any) item30_4, (std::tuple<Any, Any, Any>) values_1, (Any) tag_3,
-                    (Any) attrib_1, (::snk::xml::etree::ElementTree::Element*) outer_1,
+                    (Any) snk_u, (Int) i_1, (Any) tmp_22, (Any) parent_1, (Any) tag_2, (str) tmp_23,
+                    (Any) tostring_1, (Int) held29, (Any) tostring_2, (Any) held29_2, (Any) tmp_24,
+                    (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
+                    (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34),
+                    ((Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (list<str>) tmp_38, (Any) tmp_39,
+                    (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43, (Any) tmp_44,
+                    (py::shadow::ErasedWide) held_2, (Any) item30_4,
+                    (std::tuple<Any, Any, Any>) values_1, (Any) tag_3, (Any) attrib_1,
+                    (::snk::xml::etree::ElementTree::Element*) outer_1,
                     (::snk::xml::etree::ElementTree::Element*) e_2,
                     (::snk::xml::etree::ElementTree::Element*) e_3,
                     (::snk::xml::etree::ElementTree::Element*) outer_2,
@@ -97,7 +96,7 @@ void snk_h_top()
                     (Keeping*) keeping_1, (Any) tmp_45, (list<Any>) comp_2, (Any) k,
                     (py::dyn::Loop) loop_1, (Any) snk_u_1, (Any) comp_3, (Any) k_2,
                     (py::dyn::Loop) loop_2));
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::xml::etree::ElementTree::snk_h_init();  SNK_CHECK(5);
     dynamic_xml_written::deep = py::stored_global<Any>(py::dyn::unbound());
     dynamic_xml_written::snk_u_Zudyncls_KeepingZd_kept = py::stored_global<Any>(py::dyn::unbound());
@@ -195,7 +194,7 @@ void snk_h_top()
     //         "xml_declaration": True}, {"short_empty_elements": False}, {"method": "html"},
     //         {"method": "text", "encoding": "unicode"}):
     //          print(ET.tostring(root, **kw))
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
+    Any tmp_7 = py::dyn::empty_dict();  SNK_KEEP(tmp_7); SNK_CHECK(20);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("encoding")), py::box(str("unicode"))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(20);
@@ -240,17 +239,16 @@ void snk_h_top()
                     return f(a[0], a1_, a2_, a3_, a4_, a5_); });  SNK_KEEP(tmp_14); SNK_CHECK(21);
             Any tmp_15 = py::dyn::run(py::dyn::Op(49), "list*0",
                     {py::box(dynamic_xml_written::root)});  SNK_KEEP(tmp_15); SNK_CHECK(21);
-            Any kw_1 = dynamic_xml_written::kw;  SNK_KEEP(kw_1);
-            Any tmp_16 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw_1});
-                    SNK_KEEP(tmp_16); SNK_CHECK(21);
-            Any tmp_17 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_14, tmp_15, tmp_16});
-                    SNK_DROP(kw_1, tmp_14, tmp_15, tmp_16); SNK_CHECK(21);
+            Any kw_1 = dynamic_xml_written::kw;
+            Any tmp_16 = py::dyn::keywords_of(kw_1);  SNK_CHECK(21);
+            Any tmp_17 = py::dyn::call_spread(tmp_14, tmp_15, tmp_16);
+                    SNK_DROP(tmp_14, tmp_15); SNK_CHECK(21);
             py::print(tmp_17);  SNK_CHECK(21);
         }
     }
     // L22: print([e.tag if isinstance(e.tag, str) else type(e.tag).__name__ for e in root.iter()],
     //         ET.tostring(one), ET.tostring(ET.Element("alone")))
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any e;  SNK_KEEP(e);
     ::snk::xml::etree::ElementTree::Element_iter* Element_iter_1 =
             py::make<::snk::xml::etree::ElementTree::Element_iter>(dynamic_xml_written::root,
@@ -296,8 +294,8 @@ void snk_h_top()
             element_3);  SNK_CHECK(23);
     dynamic_xml_written::deep = py::stored_global<Any>(py::box(dynamic_xml_written::top));
             SNK_GC();
-    for (std::int64_t i_i_1 = 1; i_i_1 < 100; ) {  SNK_GC_POLL(25);
-        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 100, 1);
+    for (std::int64_t i_i_1 = 1; i_i_1 < 40; ) {  SNK_GC_POLL(25);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 40, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
             dynamic_xml_written::i = i_i_1;
             dynamic_xml_written::snk_h_set_i = true;
@@ -312,7 +310,7 @@ void snk_h_top()
             dynamic_xml_written::deep = py::stored_global<Any>(SubElement_6);  SNK_CHECK(26);
             // L27: if i % 7 == 0:
             //          ET.SubElement(top, "side", n=str(i))
-            Int i_2 = dynamic_xml_written::i;  SNK_KEEP(i_2);
+            Int i_2 = dynamic_xml_written::i;
             if (i_2 % 7 == 0) {
                 // L28: ET.SubElement(top, "side", n=str(i))
                 Any parent_1 = py::box(dynamic_xml_written::top);  SNK_KEEP(parent_1);
@@ -348,10 +346,10 @@ void snk_h_top()
     //                  print(type(x).__name__, x, end=" ")
     Any tmp_24 = py::box(Int(5));  SNK_KEEP(tmp_24); SNK_GC();
     Any tmp_25 = Any();  SNK_KEEP(tmp_25); SNK_GC();
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_26); SNK_CHECK_GC(30);
+    Any tmp_26 = py::dyn::empty_dict();  SNK_KEEP(tmp_26); SNK_CHECK(30);
     Any tmp_27 = py::box(std::tuple<Any, Any, Any>{tmp_24, tmp_25, tmp_26});
             SNK_KEEP(tmp_27); SNK_GC();
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_28); SNK_CHECK_GC(30);
+    Any tmp_28 = py::dyn::empty_dict();  SNK_KEEP(tmp_28); SNK_CHECK(30);
     Any tmp_29 = py::box(std::tuple<str, Int, Any>{"a", 5, tmp_28});  SNK_KEEP(tmp_29); SNK_GC();
     Any tmp_30 = py::box(str("a"));  SNK_KEEP(tmp_30); SNK_GC();
     Any tmp_31 = Any();  SNK_KEEP(tmp_31); SNK_GC();
@@ -366,12 +364,12 @@ void snk_h_top()
     Any tmp_37 = py::box(std::tuple<Any, Any, Any>{tmp_34, tmp_35, tmp_36});
             SNK_KEEP(tmp_37); SNK_GC();
     list<str> tmp_38 = list<str>{"x"};  SNK_KEEP(tmp_38);
-    Any tmp_39 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_39); SNK_CHECK_GC(30);
+    Any tmp_39 = py::dyn::empty_dict();  SNK_KEEP(tmp_39); SNK_CHECK(30);
     Any tmp_40 = py::dyn::boxed(std::tuple<str, list<str>, Any>{"a", tmp_38, tmp_39});
             SNK_KEEP(tmp_40); SNK_GC();
     Any tmp_41 = py::box(py::bytes_literal<"a">());  SNK_KEEP(tmp_41); SNK_GC();
     Any tmp_42 = Any();  SNK_KEEP(tmp_42); SNK_GC();
-    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_43); SNK_CHECK_GC(30);
+    Any tmp_43 = py::dyn::empty_dict();  SNK_KEEP(tmp_43); SNK_CHECK(30);
     Any tmp_44 = py::box(std::tuple<Any, Any, Any>{tmp_41, tmp_42, tmp_43});
             SNK_KEEP(tmp_44); SNK_GC();
     {
@@ -453,7 +451,7 @@ void snk_h_top()
     }
     py::print();  SNK_GC();
     dynamic_xml_written::snk_u_Zudyncls_KeepingZd_kept =
-            py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     // L51: parent = Keeping("p")
     Keeping* keeping_1 = py::init_rooted(py::make<Keeping>(), py::box(str("p")),
@@ -478,7 +476,7 @@ void snk_h_top()
             py::box(str("z")), py::dyn::omitted_value(), dict<str, Any>());
             SNK_DROP(parent); SNK_CHECK_GC(55);
     // L56: print([k is mine for k in Keeping.kept], len({id(k) for k in Keeping.kept}))
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any k;  SNK_KEEP(k);
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_xml_written::snk_u_Zudyncls_KeepingZd_kept);
             SNK_KEEP(loop_1); SNK_CHECK_GC(56);
@@ -540,17 +538,17 @@ void snk_h_init()
 //         "text", "encoding": "unicode"}): print(ET.tostring(root, **kw)) print([e.tag if
 //         isinstance(e.tag, str) else type(e.tag).__name__ for e in root.iter()], ET.tostring(one),
 //         ET.tostring(ET.Element("alone"))) top = ET.Element("d0") deep = top for i in range(1,
-//         100): deep = ET.SubElement(deep, "d%d" % i) if i % 7 == 0: ET.SubElement(top, "side",
-//         n=str(i)) print(len(ET.tostring(top)), ET.tostring(top)[-200:]) for tag, text, attrib in
-//         ((5, None, {}), ("a", 5, {}), ("a", None, {"k": 5}), ("a", None, {"k": None}), ("a",
-//         ["x"], {}), (b"a", None, {})): e = ET.Element(tag, attrib) e.text = text outer =
-//         ET.Element("outer") outer.append(e) for what in (e, outer): try: print(ET.tostring(what),
-//         end=" ") except Exception as x: print(type(x).__name__, x, end=" ") print() class
-//         Keeping(ET.Element): kept = [] def makeelement(self, tag, attrib):
-//         Keeping.kept.append(attrib) return ET.Element(tag, attrib) parent = Keeping("p") mine =
-//         {"a": "1"} ET.SubElement(parent, "x", mine) ET.SubElement(parent, "y")
-//         ET.SubElement(parent, "z") print([k is mine for k in Keeping.kept], len({id(k) for k in
-//         Keeping.kept}))
+//         40): # (each level is a call: the stack of WebAssembly is small) deep =
+//         ET.SubElement(deep, "d%d" % i) if i % 7 == 0: ET.SubElement(top, "side", n=str(i))
+//         print(len(ET.tostring(top)), ET.tostring(top)[-200:]) for tag, text, attrib in ((5, None,
+//         {}), ("a", 5, {}), ("a", None, {"k": 5}), ("a", None, {"k": None}), ("a", ["x"], {}),
+//         (b"a", None, {})): e = ET.Element(tag, attrib) e.text = text outer = ET.Element("outer")
+//         outer.append(e) for what in (e, outer): try: print(ET.tostring(what), end=" ") except
+//         Exception as x: print(type(x).__name__, x, end=" ") print() class Keeping(ET.Element):
+//         kept = [] def makeelement(self, tag, attrib): Keeping.kept.append(attrib) return
+//         ET.Element(tag, attrib) parent = Keeping("p") mine = {"a": "1"} ET.SubElement(parent,
+//         "x", mine) ET.SubElement(parent, "y") ET.SubElement(parent, "z") print([k is mine for k
+//         in Keeping.kept], len({id(k) for k in Keeping.kept}))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

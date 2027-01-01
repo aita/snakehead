@@ -118,7 +118,7 @@ struct Box : Object {
     Optional<std::pair<Int, Int>> pt{};
     Optional<double> f{};
     py::member<Item> item{};
-    fn<Any(Any)> call{};
+    Any call{};
     py::member<Vec> vec{};
     Optional<bytes> b{};
     Any dyn_attrs_{};
@@ -289,7 +289,7 @@ struct Box : Object {
     SNK_SMALL void e52();
 
     // L228: def e53(self):
-    void e53();
+    SNK_SMALL void e53();
 
     // L231: def e54(self):
     SNK_SMALL void e54();
@@ -402,12 +402,12 @@ SNK_SMALL Int noisy(Int v);
 SNK_SMALL str said(str text);
 
 // L368: def tried(name, f):
-void tried(str name, fn<Any()> f);
+void tried(str name, fn<void()> f);
 
 // L377: lambda:
 struct lambda_closure_0 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -415,7 +415,7 @@ struct lambda_closure_0 {
 // L378: lambda:
 struct lambda_closure_1 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -423,7 +423,7 @@ struct lambda_closure_1 {
 // L379: lambda:
 struct lambda_closure_2 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -431,7 +431,7 @@ struct lambda_closure_2 {
 // L380: lambda:
 struct lambda_closure_3 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -439,7 +439,7 @@ struct lambda_closure_3 {
 // L381: lambda:
 struct lambda_closure_4 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -447,7 +447,7 @@ struct lambda_closure_4 {
 // L382: lambda:
 struct lambda_closure_5 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -455,7 +455,7 @@ struct lambda_closure_5 {
 // L383: lambda:
 struct lambda_closure_6 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -463,7 +463,7 @@ struct lambda_closure_6 {
 // L384: lambda:
 struct lambda_closure_7 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -471,7 +471,7 @@ struct lambda_closure_7 {
 // L385: lambda:
 struct lambda_closure_8 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -479,7 +479,7 @@ struct lambda_closure_8 {
 // L386: lambda:
 struct lambda_closure_9 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -487,7 +487,7 @@ struct lambda_closure_9 {
 // L387: lambda:
 struct lambda_closure_10 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -495,7 +495,7 @@ struct lambda_closure_10 {
 // L388: lambda:
 struct lambda_closure_11 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -503,7 +503,7 @@ struct lambda_closure_11 {
 // L389: lambda:
 struct lambda_closure_12 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -511,7 +511,7 @@ struct lambda_closure_12 {
 // L390: lambda:
 struct lambda_closure_13 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -519,7 +519,7 @@ struct lambda_closure_13 {
 // L391: lambda:
 struct lambda_closure_14 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -527,7 +527,7 @@ struct lambda_closure_14 {
 // L392: lambda:
 struct lambda_closure_15 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -535,7 +535,7 @@ struct lambda_closure_15 {
 // L393: lambda:
 struct lambda_closure_16 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -543,7 +543,7 @@ struct lambda_closure_16 {
 // L394: lambda:
 struct lambda_closure_17 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -551,7 +551,7 @@ struct lambda_closure_17 {
 // L395: lambda:
 struct lambda_closure_18 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -559,7 +559,7 @@ struct lambda_closure_18 {
 // L396: lambda:
 struct lambda_closure_19 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -567,7 +567,7 @@ struct lambda_closure_19 {
 // L397: lambda:
 struct lambda_closure_20 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -575,7 +575,7 @@ struct lambda_closure_20 {
 // L398: lambda:
 struct lambda_closure_21 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -583,7 +583,7 @@ struct lambda_closure_21 {
 // L399: lambda:
 struct lambda_closure_22 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -591,7 +591,7 @@ struct lambda_closure_22 {
 // L400: lambda:
 struct lambda_closure_23 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -599,7 +599,7 @@ struct lambda_closure_23 {
 // L401: lambda:
 struct lambda_closure_24 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -607,7 +607,7 @@ struct lambda_closure_24 {
 // L402: lambda:
 struct lambda_closure_25 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -615,7 +615,7 @@ struct lambda_closure_25 {
 // L403: lambda:
 struct lambda_closure_26 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -623,7 +623,7 @@ struct lambda_closure_26 {
 // L404: lambda:
 struct lambda_closure_27 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -631,7 +631,7 @@ struct lambda_closure_27 {
 // L405: lambda:
 struct lambda_closure_28 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -639,7 +639,7 @@ struct lambda_closure_28 {
 // L406: lambda:
 struct lambda_closure_29 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -647,7 +647,7 @@ struct lambda_closure_29 {
 // L407: lambda:
 struct lambda_closure_30 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -655,7 +655,7 @@ struct lambda_closure_30 {
 // L408: lambda:
 struct lambda_closure_31 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -663,7 +663,7 @@ struct lambda_closure_31 {
 // L409: lambda:
 struct lambda_closure_32 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -671,7 +671,7 @@ struct lambda_closure_32 {
 // L410: lambda:
 struct lambda_closure_33 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -679,7 +679,7 @@ struct lambda_closure_33 {
 // L411: lambda:
 struct lambda_closure_34 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -687,7 +687,7 @@ struct lambda_closure_34 {
 // L412: lambda:
 struct lambda_closure_35 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -695,7 +695,7 @@ struct lambda_closure_35 {
 // L413: lambda:
 struct lambda_closure_36 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -703,7 +703,7 @@ struct lambda_closure_36 {
 // L414: lambda:
 struct lambda_closure_37 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -711,7 +711,7 @@ struct lambda_closure_37 {
 // L415: lambda:
 struct lambda_closure_38 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -719,7 +719,7 @@ struct lambda_closure_38 {
 // L416: lambda:
 struct lambda_closure_39 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -727,7 +727,7 @@ struct lambda_closure_39 {
 // L417: lambda:
 struct lambda_closure_40 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -735,7 +735,7 @@ struct lambda_closure_40 {
 // L418: lambda:
 struct lambda_closure_41 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -743,7 +743,7 @@ struct lambda_closure_41 {
 // L419: lambda:
 struct lambda_closure_42 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -751,7 +751,7 @@ struct lambda_closure_42 {
 // L420: lambda:
 struct lambda_closure_43 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -759,7 +759,7 @@ struct lambda_closure_43 {
 // L421: lambda:
 struct lambda_closure_44 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -767,7 +767,7 @@ struct lambda_closure_44 {
 // L422: lambda:
 struct lambda_closure_45 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -775,7 +775,7 @@ struct lambda_closure_45 {
 // L423: lambda:
 struct lambda_closure_46 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -783,7 +783,7 @@ struct lambda_closure_46 {
 // L424: lambda:
 struct lambda_closure_47 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -791,7 +791,7 @@ struct lambda_closure_47 {
 // L425: lambda:
 struct lambda_closure_48 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -799,7 +799,7 @@ struct lambda_closure_48 {
 // L426: lambda:
 struct lambda_closure_49 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -807,7 +807,7 @@ struct lambda_closure_49 {
 // L427: lambda:
 struct lambda_closure_50 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -815,7 +815,7 @@ struct lambda_closure_50 {
 // L428: lambda:
 struct lambda_closure_51 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -823,7 +823,7 @@ struct lambda_closure_51 {
 // L429: lambda:
 struct lambda_closure_52 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -831,7 +831,7 @@ struct lambda_closure_52 {
 // L430: lambda:
 struct lambda_closure_53 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -839,7 +839,7 @@ struct lambda_closure_53 {
 // L431: lambda:
 struct lambda_closure_54 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -847,7 +847,7 @@ struct lambda_closure_54 {
 // L432: lambda:
 struct lambda_closure_55 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -855,7 +855,7 @@ struct lambda_closure_55 {
 // L433: lambda:
 struct lambda_closure_56 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -863,7 +863,7 @@ struct lambda_closure_56 {
 // L434: lambda:
 struct lambda_closure_57 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -871,7 +871,7 @@ struct lambda_closure_57 {
 // L435: lambda:
 struct lambda_closure_58 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -879,7 +879,7 @@ struct lambda_closure_58 {
 // L436: lambda:
 struct lambda_closure_59 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -887,7 +887,7 @@ struct lambda_closure_59 {
 // L437: lambda:
 struct lambda_closure_60 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -895,7 +895,7 @@ struct lambda_closure_60 {
 // L438: lambda:
 struct lambda_closure_61 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -903,7 +903,7 @@ struct lambda_closure_61 {
 // L439: lambda:
 struct lambda_closure_62 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -911,7 +911,7 @@ struct lambda_closure_62 {
 // L440: lambda:
 struct lambda_closure_63 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -919,7 +919,7 @@ struct lambda_closure_63 {
 // L441: lambda:
 struct lambda_closure_64 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -927,7 +927,7 @@ struct lambda_closure_64 {
 // L442: lambda:
 struct lambda_closure_65 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -935,7 +935,7 @@ struct lambda_closure_65 {
 // L443: lambda:
 struct lambda_closure_66 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -943,7 +943,7 @@ struct lambda_closure_66 {
 // L444: lambda:
 struct lambda_closure_67 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -951,7 +951,7 @@ struct lambda_closure_67 {
 // L445: lambda:
 struct lambda_closure_68 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -959,7 +959,7 @@ struct lambda_closure_68 {
 // L446: lambda:
 struct lambda_closure_69 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -967,7 +967,7 @@ struct lambda_closure_69 {
 // L447: lambda:
 struct lambda_closure_70 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -975,7 +975,7 @@ struct lambda_closure_70 {
 // L448: lambda:
 struct lambda_closure_71 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -983,7 +983,7 @@ struct lambda_closure_71 {
 // L449: lambda:
 struct lambda_closure_72 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -991,7 +991,7 @@ struct lambda_closure_72 {
 // L450: lambda:
 struct lambda_closure_73 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -999,7 +999,7 @@ struct lambda_closure_73 {
 // L451: lambda:
 struct lambda_closure_74 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1007,7 +1007,7 @@ struct lambda_closure_74 {
 // L452: lambda:
 struct lambda_closure_75 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1015,7 +1015,7 @@ struct lambda_closure_75 {
 // L453: lambda:
 struct lambda_closure_76 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1023,7 +1023,7 @@ struct lambda_closure_76 {
 // L454: lambda:
 struct lambda_closure_77 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1031,7 +1031,7 @@ struct lambda_closure_77 {
 // L455: lambda:
 struct lambda_closure_78 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1039,7 +1039,7 @@ struct lambda_closure_78 {
 // L456: lambda:
 struct lambda_closure_79 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1047,7 +1047,7 @@ struct lambda_closure_79 {
 // L457: lambda:
 struct lambda_closure_80 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1055,7 +1055,7 @@ struct lambda_closure_80 {
 // L458: lambda:
 struct lambda_closure_81 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1063,7 +1063,7 @@ struct lambda_closure_81 {
 // L459: lambda:
 struct lambda_closure_82 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1071,7 +1071,7 @@ struct lambda_closure_82 {
 // L460: lambda:
 struct lambda_closure_83 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1079,7 +1079,7 @@ struct lambda_closure_83 {
 // L461: lambda:
 struct lambda_closure_84 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1087,7 +1087,7 @@ struct lambda_closure_84 {
 // L462: lambda:
 struct lambda_closure_85 {
     Box* box;
-    Any operator()();
+    void operator()();
 
     void trace_fields(py::Tracer& t) const;
 };

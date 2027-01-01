@@ -6,19 +6,29 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 Windows' resources (section 7) are not built.
 
 Two choices, one beside the other:
-**what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
+**what is inside** (sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7). The tables below
+call the forms native, bytecode, bundle and wasm, as the option `--kind` did until 0.5 and the build directories still do.
 
 ## 1. The option
 
-`--kind=native|bytecode|bundle|wasm` for `build` and `run`, `build(kind=...)` in `snakehead.build`; `native` is the default.
-A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
+**Decided by the owner, 2026-12-31, built in 0.5**: there is no `--kind`, whose one word chose three things. Each has an option of its own, for `build`; the
+project file's `build(...)` and the source's comment have the same words.
 
-- **The word.** Dart has subcommands (`dart compile exe`), Go `-buildmode`, Rust `--crate-type`. Subcommands make no list,
-  "target" means the system, and "form" is the header and module forms here. `--shipping` makes
-  "a shipping build", no kind.
-- **`--cc`** is `native`'s compiler. `--cc wasm` stays and means `--kind=wasm`; with another kind it is an error, as are the
-  C++ path's options (`--release`, `--gc`, ...) where no kind asked for compiles C++.
-- **Where**: `build/bytecode/app.shbc`; `build/bundle-linux-x86_64/app`, the system read from shvm's header.
+| Form | Option | |
+|---|---|---|
+| native | (none), or `--native` over a project file that says another | compiled from C++ for this machine |
+| bytecode | `--vm` | an image; it needs a shvm, as `ocamlc`'s output needs `ocamlrun` |
+| bundle | `--vm --standalone` | as `ocamlc -output-complete-exe` |
+| wasm | `--target=wasm` | another machine is a target, as Cargo's and Zig's; `--cc` names a C++ compiler for this one |
+| a module that programs load | `--lib`, `--lib --vm` | as `ocamlopt -shared` and Go's `-buildmode=plugin` ([loading.md](loading.md)); compiled to C++ by default, as any build, which is not built yet; with `--vm` an image |
+
+- **`run` and `test` use the VM**, and `--native` compiles to C++: they ask neither `build(...)` nor the comment. `run(native=True)` in the project file is for a program that the VM cannot run; `run --vm` takes it back. What the VM cannot run is an
+  error that names `--native`; nothing is compiled to C++ unasked. A host's program does run on the VM, on a shvm built with the host's glue (`Vm_cmd.run`).
+- **One form at a time**: two are two commands. `--pack` still takes several.
+- The options of compiled C++ (`--release`, `--cc`, ...) are errors where the command line asks for the VM; in the comment and the project file they are passed over there.
+- **`-o PATH`** is where the result goes, with what it needs beside it (`Kinds.deliver`); `--build-dir DIR` is where compiled files are kept.
+- **Where** without `-o`: `build/bytecode/app.shbc`; `build/bundle-linux-x86_64/app`, the system read from shvm's header.
+- `Commands` has the table of what each command takes: another option is an error, where it was passed over before.
 
 ## 2. What each takes
 
@@ -37,7 +47,7 @@ A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
 | A traceback's lines from | `.snkmap`, a symbolizer | the image; no `<module>` above `main()` | the same | `.snkmap`, a symbolizer |
 
 An **error** is the build's, at the import or call, and fails the whole list: `app.py:1:1: error: import of threading: a
-bundle runs on the register VM, which has one thread, build it with --kind=native`.
+bundle runs on the register VM, which has one thread` (today `import of _tiny: the VM has no snakehead.ffi: without --vm it is compiled to C++`).
 
 **Measured** (Linux x86-64, 4 cores of a shared machine, clang 18, Emscripten 7.0.5 with node 22; `native` and `wasm`
 with `--release --no-debug`; the program's file or files; the median of 21 runs of hello and of 5 of the others, the process's start included):
@@ -93,7 +103,7 @@ A C library linked in adds its licence. Whoever ships the "one file" ships the t
 
 ## 7. Packing
 
-`--pack=file|appimage|app`, `build(pack=...)`, `file` the default, lists as with `--kind`. Only `native` and `bundle` are packed, and
+`--pack=file|appimage|app`, `build(pack=...)`, `file` the default, several with commas. Only `native` and `bundle` are packed, and
 only for the system their executable is for (read from its header); anything else is an error. `build/pack/<kind>/` has the results.
 
 **The project file** says once what every packing needs:
@@ -164,5 +174,5 @@ editor of the executable's resource section. Proposed for later, not built.
 
 The kinds, `.AppImage`, which runs here, `.app`, then `__file__` and `data`: all built.
 
-Decided: the words `kind` and `pack`, with lists; the slot, not a trailer; shvm on Windows; an error first for a bundle with a host
+Decided: the word `pack`, with lists (and `kind`, until 0.5); the slot, not a trailer; shvm on Windows; an error first for a bundle with a host
 (D3); data files by `__file__`; `mksquashfs` installed by the user; a terminal program as `.app` is an error.

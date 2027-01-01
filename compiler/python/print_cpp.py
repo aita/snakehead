@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Prints the C++ of programs from their trees (`snakehead cpp --dump-cpp-tree`), as the OCaml
+"""Prints the C++ of programs from their trees (`snakehead emit cpp -X dump-cpp-tree`), as the OCaml
 compiler prints it: docs/design/self-hosting.md.
 
     print_cpp.py [--trees | --no-digests] [--repeat N] LIST

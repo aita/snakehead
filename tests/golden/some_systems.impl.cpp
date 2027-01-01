@@ -65,7 +65,7 @@ str caught()
 // L25: def lazy() -> int:
 Int lazy()
 {
-    SNK_DEF("lazy", 25, Int);  SNK_ROOTS((Int) call_1);
+    SNK_DEF("lazy", 25, Int);
 
     ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(26);
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(26);
@@ -73,7 +73,7 @@ Int lazy()
     // L28: return call([])
     Int call_1 = ::snk::subprocess::call(
             std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{std::in_place_index<1>,
-            list<str>()}, -1,
+            list<str>::to_fill()}, -1,
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>},
             std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
@@ -87,7 +87,7 @@ Int lazy()
             std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             Optional<bool>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
-            -1, Optional<Int>{py::nothing});  SNK_KEEP(call_1); SNK_CHECK_GC(28);
+            -1, Optional<Int>{py::nothing});  SNK_CHECK(28);
     return call_1;
 }
 

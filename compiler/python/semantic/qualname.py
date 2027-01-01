@@ -7,7 +7,7 @@ from hir.hir import Assign, Closure, Expr, Func, Meth, Module, Stmt, children, s
 from syntax.made import CLASS_ATTR, parts_of, written_name
 
 
-METHOD_MAKER = "<method>"  # Hir.method_maker
+OF_CLASS = "<class>"  # what the name of a function that makes a method starts with (Made.of_class)
 LAMBDA_DEFAULT = "_dyn_default_"  # what the parameters of a lambda that holds another's defaults are named by (Hir.lambda_default)
 
 
@@ -88,9 +88,11 @@ def qualnames(m: Module, out: dict[int, str]) -> None:
                 parts[-1] = owns[at]
             else:
                 parts.append(owns[at])
-        if at in outers and outers[at].startswith(METHOD_MAKER):  # (what a method's decorator is given: the method's name)
-            parts[-1] = outers[at][len(METHOD_MAKER) :]
-        elif at in outers and outers[at] != "$init":  # (one made at the module's top, in no function: by its name alone)
+        if at in outers and outers[at].startswith(OF_CLASS):
+            # a decorated method's, which a function of the module makes: by its class
+            out[f.index] = outers[at].removeprefix(OF_CLASS) + "." + ".<locals>.".join(reversed(parts))
+            continue
+        if at in outers and outers[at] != "$init":  # (one made at the module's top, in no function: by its name alone)
             parts.append(outers[at])
         # (or a class attribute's of dynamic code by its class)
         of_class = classes[at] + "." if (at not in outers or outers[at] == "$init") and at in classes else ""

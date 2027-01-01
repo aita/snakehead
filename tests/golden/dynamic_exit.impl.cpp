@@ -21,8 +21,8 @@ namespace snk::dynamic_exit {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::Generator, py::IndexError, py::Int,
-        py::KeyError, py::OSError, py::Object, py::RuntimeError, py::ValueError, py::list, py::none,
-        py::str;
+        py::KeyError, py::OSError, py::Object, py::RuntimeError, py::UnboundLocalError,
+        py::ValueError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_exit.py";
 
@@ -126,9 +126,9 @@ SNK_SMALL void Nones::exit_(Any t, Any v, Any tb)
 // L129: def __init__(self):
 SNK_SMALL void Keep::init_()
 {
-    SNK_DEF("__init__", 129, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 129, void);
 
-    this->seen = py::stored<Any>(this, py::box(list<Any>()));  SNK_GC();
+    this->seen = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
 }
 
 // L132: def __enter__(self):
@@ -296,17 +296,17 @@ Any noexc(W* m)
 {
     SNK_DEF("noexc", 39, Any);
 
-    static constinit const py::dyn::Site site_r_1{"r"};
     Any result = {};
-    bool returning = false;
-    Any x = py::dyn::unbound();
-            SNK_ROOTS(m, result, x, (W*) _dyn_as_41_18, (Any) tmp_1, (Any) tmp_2);
+    bool returning = false;  SNK_ROOTS(m, result, (W*) x, (W*) x_1);
+    W* x;
+    bool is_set_x = false;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         bool breaking = false;
         bool continuing = false;
-        SNK_WITH_ASKED(m, 41, W* _dyn_as_41_18) {
-                    SNK_KEEP(_dyn_as_41_18);
-            x = py::box(_dyn_as_41_18);  SNK_KEEP(x);
+        SNK_WITH_ASKED(m, 41, W* x_1) {
+                    SNK_KEEP(x_1);
+            x = x_1;  SNK_KEEP(x);
+            is_set_x = true;
             if (i == 0) {
                 continuing = true;
                 return;
@@ -327,11 +327,15 @@ Any noexc(W* m)
     }
     SNK_WITH_ASKED(m, 46, W*) {
         // L47: return x.r
-        Any tmp_1 = py::dyn::bound(x, "x");  SNK_KEEP(tmp_1); SNK_CHECK(47);
-        Any tmp_2 = py::dyn::is_a<W>(tmp_1) ? py::dyn::as_a<W>(tmp_1)->r
-                : py::dyn::getattr(site_r_1, tmp_1);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
-        result = tmp_2;  SNK_KEEP(result); SNK_DROP(tmp_2);
+        if (!is_set_x) {
+            SNK_RAISE(py::exception_with<UnboundLocalError>(
+                    py::box(
+                    str(
+                    "cannot access local variable 'x' where it is not associated with a value"))),
+                    47);
+        }
+        W* read47 = x;
+        result = read47->r;  SNK_KEEP(result);
         returning = true;
     } SNK_SUPPRESSED {
         returning = false;
@@ -421,13 +425,10 @@ void snk_h_top()
                     (Any) noexc_1, (Any) noexc_2, (Int) fin_1, (list<Int>) comp, (Int) elt,
                     (dynamic_exit::gen*) gen_1, (list<Int>) comp_2, (Int) elt_2,
                     (dynamic_exit::gen*) gen_2, (str) tmp_9, (str) tmp_10, (Any) tmp_11,
-                    (Any) held85, (Any) held85_2, (py::shadow::ErasedWide) held_2,
-                    (Int) _dyn_as_116_16, (py::shadow::ErasedWide) held_3,
-                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_12,
-                    (Keep*) keep_1);
+                    (Any) held85, (Any) held85_2, (py::shadow::ErasedWide) held_2, (Int) three_1,
+                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_5, (str) tmp_12, (Keep*) keep_1);
     py::stack<Mixed> mixed_obj;  SNK_KEEP(mixed_obj);
-    dynamic_exit::three = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_exit::snk_h_set_three = false;
 
     // L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
     //          go(W(r))
@@ -438,7 +439,7 @@ void snk_h_top()
     Any tmp_4 = Any();  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(str(""));  SNK_KEEP(tmp_5); SNK_GC();
     Any tmp_6 = py::box(str("a"));  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::box(list<Any>());  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_7 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(66);
     {
@@ -471,7 +472,7 @@ void snk_h_top()
             SNK_KEEP(fin_1); SNK_CHECK_GC(71);
     py::print(fin_1);  SNK_CHECK_GC(71);
     // L72: print(list(gen(W("x"))))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     dynamic_exit::gen* gen_1 = py::make<dynamic_exit::gen>(
             py::init(py::make<W>(), py::box(str("x"))));  SNK_KEEP(gen_1); SNK_GC();
@@ -486,7 +487,7 @@ void snk_h_top()
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(72);
     SNK_TRY {
         // L74: print(list(gen(W(T()))))
-        list<Int> comp_2;  SNK_KEEP(comp_2);
+        list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
         Int elt_2;  SNK_KEEP(elt_2);
         dynamic_exit::gen* gen_2 = py::make<dynamic_exit::gen>(
                 py::init(py::make<W>(), py::box(py::make<T>())));  SNK_KEEP(gen_2); SNK_GC();
@@ -524,15 +525,10 @@ void snk_h_top()
     {
         auto&& held_2 = mixed_obj.make();  SNK_KEEP(held_2); SNK_GC();
 
-        SNK_WITH(held_2, 116, Int _dyn_as_116_16) {
-                    SNK_KEEP(_dyn_as_116_16);
-
-            dynamic_exit::three = py::stored_global<Any>(py::box(_dyn_as_116_16));  SNK_GC();
-
-            dynamic_exit::snk_h_set_three = true;
-            // L117: print(three)
-            Any three_1 = dynamic_exit::three;
-            py::print(three_1);  SNK_CHECK_GC(117);
+        SNK_WITH(held_2, 116, Int three_1) {
+                    SNK_KEEP(three_1);
+            dynamic_exit::three = py::stored_global<Int>(three_1);
+            py::print(dynamic_exit::three);  SNK_CHECK_GC(117);
             // L118: raise OSError(2, "no")
             SNK_RAISE(py::exception_with<OSError>(py::box(Int(2)), py::box(str("no"))), 118);
         } SNK_END_WITH
@@ -592,13 +588,12 @@ void snk_h_init()
     }
 }
 
-// L0: """The __exit__ of dynamic code: it takes any object and swallows the exception by the truth
-//         of what it returns, asked while the exception is handled.""" class T:
+// L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_exit::snk_h_init();  SNK_CHECK(0);
+    dynamic_exit::snk_h_init();  SNK_CHECK(66);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

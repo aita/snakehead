@@ -79,13 +79,14 @@ void main()
     }
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start); SNK_GC();
-    list<list<Int>> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    list<list<Int>> comp = list<list<Int>>::to_fill();  SNK_KEEP(comp);
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu39_28 = 0; ZuZu39_28 < 4; ZuZu39_28++) {  SNK_GC();
-        comp.append(list<Int>(), py::Asked{comp_own_1});
+        comp.append(list<Int>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<Int>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_2);
     for (list<Int> out_Zu40_9 : outs) {  SNK_KEEP(out_Zu40_9); SNK_GC_POLL(40);
         // L40: [Thread(target=take, args=(start, out)) for out in outs]
         fn<void()> _call2_1 = ::snk::threading::_call2<::snk::threading::Event*, list<Int>>(
@@ -115,7 +116,7 @@ void main()
     //          len(MORE),
     //      )
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    const bool outs_own_1 = outs.unshared();
+    py::ListNote outs_own_1 = outs.look();
     for (list<Int> out_Zu47_12 : outs.each_asked(outs_own_1)) {
                 SNK_KEEP(out_Zu47_12); SNK_POLL(47);
         Int item_1{};
@@ -123,7 +124,7 @@ void main()
         sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    const bool outs_own_2 = outs.unshared();
+    py::ListNote outs_own_2 = outs.look();
     for (list<Int> out_Zu48_12 : outs.each_asked(outs_own_2)) {
                 SNK_KEEP(out_Zu48_12); SNK_POLL(48);
         Int item_2{};
@@ -184,6 +185,6 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 }  // namespace snk::threads_pop_none

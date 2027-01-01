@@ -38,21 +38,19 @@ SNK_SMALL void N::init_(Int v)
 Int work(Int n)
 {
     SNK_DEF("work", 12, Int);
-    SNK_ROOTS((py::stack<N>) n_obj, (Int) t, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS((py::stack<N>) n_obj, (Int) t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     py::stack<N> n_obj;  SNK_KEEP(n_obj);
     Int t = 0;  SNK_KEEP(t);
     // L14: for i in range(n):
     //          t += len([i, i + 1, i + 2])
     //          t += N(i).v % 2
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -87,11 +85,11 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
-    list<N*> comp;
+    list<N*> comp = list<N*>::to_fill();
             SNK_ROOTS(comp, (list<N*>) keep, (py::Executor*) executor, (list<Int>) rs,
                     (py::Executor*) ex, (list<py::Future<Int>*>) comp_2,
                     (list<py::Future<Int>*>) fs, (list<Int>) comp_3, (py::Future<Int>*) f,
-                    (Int) sum_of_comp, (N*) k, (str) snk_u, (N*) k_2, (str) tmp_3);
+                    (Int) sum_of_comp, (str) snk_u, (N*) k_2, (str) tmp_3);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(21);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -105,7 +103,7 @@ void main()
     list<Int> rs = py::unset<list<Int>>();  SNK_KEEP(rs);
     SNK_TRY {
         py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Int>*> comp_2;  SNK_KEEP(comp_2);
+        list<py::Future<Int>*> comp_2 = list<py::Future<Int>*>::to_fill();  SNK_KEEP(comp_2);
         for (std::int64_t ZuZu23_13 = 0; ZuZu23_13 < 3; ZuZu23_13++) {  SNK_GC();
             // L23: [ex.submit(work, 20000) for _ in range(3)]
             py::Future<Int>* tmp_1 = py::submit_job(ex,
@@ -114,7 +112,7 @@ void main()
         }
                 SNK_DROP(ex);
         list<py::Future<Int>*> fs = comp_2;  SNK_KEEP(fs); SNK_DROP(comp_2);
-        list<Int> comp_3;  SNK_KEEP(comp_3);
+        list<Int> comp_3 = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp_3);
         for (py::Future<Int>* f : fs) {  SNK_KEEP(f); SNK_GC_POLL(24);
             // L24: [f.result() for f in fs]
             Int tmp_2 = f->result();  SNK_CHECK(24);
@@ -127,7 +125,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(comp, executor); SNK_PASS();
     // L25: print(rs, sum(k.v for k in keep), keep[7].name, all(k.name == f"n{k.v}" for k in keep))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (N* k : keep) {  SNK_KEEP(k); SNK_POLL(25);
+    for (N* k : keep) {  SNK_POLL(25);
         sum_of_comp += k->v;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     N* item_1 = nullptr;

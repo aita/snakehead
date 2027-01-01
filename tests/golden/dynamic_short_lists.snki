@@ -1,0 +1,31 @@
+snakehead-interface 1
+module dynamic_short_lists (dynamic_short_lists.py)
+imports _enum
+class P: heap
+  field z: int
+  field x: int
+  def __init__(x: int) -> None: noalloc; escapes x
+  def m() -> int: noalloc
+  def q() -> None: may raise AttributeError; noalloc
+class G(P): heap
+  def __getattr__(n: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes n
+class E(ValueError): heap
+class N: heap dataclass frozen
+  field a: int
+  dataclass eq repr; init(a: int)
+class C(_enum.Enum): heap
+def look(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes o
+class B: heap
+  field v: int
+  field l: list[B | int]
+  def __init__(v: int, l: list[B | int]) -> None: noalloc; escapes v, l
+  def __bool__() -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate
+class R: heap
+  def __bool__() -> bool: may raise KeyError; noalloc
+class H: heap
+  field l: list[H | int]
+  def __init__(l: list[H | int]) -> None: noalloc; escapes l
+  def __hash__() -> int: may raise TypeError, RecursionError, KeyboardInterrupt; noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, BaseException, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, BaseException, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
+cpp-interface 380a7ea3fbfb34c58a24e03d10c3073a

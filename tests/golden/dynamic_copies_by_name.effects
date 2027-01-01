@@ -1,0 +1,11 @@
+[../../stdlib/operator.py]
+[../../stdlib/_dyn_builtins.py]
+[../../stdlib/_dyn_operator.py]
+methodcaller.__init__: may raise TypeError; noalloc
+methodcaller.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 360 runs a dynamic operation, which may do anything
+methodcaller.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 363 runs a dynamic operation, which may do anything
+[dynamic_copies_by_name.py]
+Box.__init__: noraise; noalloc
+Box.scaled: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 allocates a Box object (it escapes: stored in a module variable at line 16)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a Box object (it escapes: stored in a module variable at line 16) (line 16)

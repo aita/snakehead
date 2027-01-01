@@ -30,6 +30,8 @@ type t = {
   install : string;  (** how to install it, for the error *)
 }
 
+let none = { version = ""; archive = ""; urls = []; sha256 = ""; top = ""; files = []; includes = []; defines = [] }
+
 let libraries = [
   { name = "zlib"; modules = [ "zlib" ]; header = "zlib.h";
     test = "#include <zlib.h>\nint main(void) { return zlibVersion()[0] == 0; }\n";
@@ -127,11 +129,25 @@ let libraries = [
                           "Hacl_Hash_SHA3.c"; "Lib_Memzero0.c" ];
                 includes = [ ""; "include" ];
                 defines = [ "_BSD_SOURCE"; "_DEFAULT_SOURCE" ] };
-    install = "" } ]
+    install = "" };
+  (* (the system's own functions: the binding alone, and Windows' libraries for them) *)
+  { name = "socket"; modules = [ "socket" ]; header = ""; test = ""; pkg = ""; link = ""; windows = "ws2_32 iphlpapi"; port = [];
+    sources = none; install = "" };
+  (* (the system's alone: its security updates must be the system's) *)
+  { name = "ssl"; modules = [ "ssl" ]; header = "ssl.h";
+    test = "#include <openssl/ssl.h>\n#if OPENSSL_VERSION_MAJOR < 3\n#error OpenSSL 3 is needed\n#endif\nint main(void) { return TLS_method() == 0 || OpenSSL_version_num() == 0; }\n";
+    pkg = "openssl"; link = "ssl crypto"; windows = "libssl libcrypto crypt32 ws2_32"; port = []; sources = none;
+    install = "Debian, Ubuntu: apt install libssl-dev; Fedora: dnf install openssl-devel" } ]
 
-let in_repository l = l.sources.urls = []
+let in_repository l = l.sources.urls = [] && l.sources.files <> []
 
-(* --libs=MODE, or build(libs=MODE) in snakehead.build *)
+(* No library at all: functions of the system's *)
+let of_the_system l = l.header = "" && l.sources.files = []
+
+(* It is taken from the system alone *)
+let no_sources l = l.sources.urls = [] && l.sources.files = []
+
+(* --c-libs=MODE, or build(c_libs=MODE) in snakehead.build *)
 type mode = Auto | System | Static | Source
 
 let mode_of = function "auto" -> Some Auto | "system" -> Some System | "static" -> Some Static | "source" -> Some Source | _ -> None
@@ -141,7 +157,8 @@ let mode_name = function Auto -> "auto" | System -> "system" | Static -> "static
 let needed () =
   let std = Hashtbl.fold (fun m file acc ->
       if Semantic.Stdmods.in_dir file then Option.value (Hashtbl.find_opt Hir.mod_pynames m) ~default:m :: acc else acc) Hir.mod_files [] in
-  List.filter (fun l -> List.exists (fun m -> List.mem m std) l.modules) libraries
+  (* (a program that loads modules gives them hashlib, whose sources are here: Semantic.Given_std) *)
+  List.filter (fun l -> List.exists (fun m -> List.mem m std) l.modules || !Semantic.Front.loads && !Semantic.Front.loaded = None && l.name = "hashlib") libraries
 
 (* What a build gets of a library. *)
 type found = {
@@ -197,9 +214,9 @@ let system (toolchain : Toolchain.t) l ~static ~dir =
     Toolchain.run ?env:step.Toolchain.env ~quiet:true ~silent:true ~output step.prog step.args = 0 in
   let as_static libs = if static then ("-Wl,-Bstatic" :: libs) @ [ "-Wl,-Bdynamic" ] else libs in
   let plain = match toolchain.kind with
-    | Toolchain.Msvc _ -> [ l.windows ^ ".lib" ]
-    | _ when Sys.win32 -> [ "-l" ^ l.windows ]
-    | _ -> [ "-l" ^ l.link ] in
+    | Toolchain.Msvc _ -> List.map (fun n -> n ^ ".lib") (words l.windows)
+    | _ when Sys.win32 -> List.map (fun n -> "-l" ^ n) (words l.windows)
+    | _ -> List.map (fun n -> "-l" ^ n) (words l.link) in
   let candidates =
     if static && not (Lazy.force Toolchain.elf) then []
     else
@@ -222,9 +239,9 @@ let system (toolchain : Toolchain.t) l ~static ~dir =
       (* whether its code is in the program is what the link took, not what was asked: a libz.pc may name libz.a.
          Where it cannot be told (MSVC: a .lib is an import library or a static one) the notice is added. *)
       let shared, archives = match toolchain.kind with
-        | Toolchain.Msvc { env; _ } -> ([], msvc_library env (l.windows ^ ".lib"))
+        | Toolchain.Msvc { env; _ } -> ([], List.concat_map (fun n -> msvc_library env (n ^ ".lib")) (words l.windows))
         | _ -> traced !output in
-      let named f = String.starts_with ~prefix:("lib" ^ l.link) (Filename.basename f) in
+      let named f = List.exists (fun n -> String.starts_with ~prefix:("lib" ^ n) (Filename.basename f)) (words l.link) in
       let inside = static || not (List.exists named shared) || List.exists named archives in
       { lib = l; cflags; libs; objects = []; archives = List.filter Sys.file_exists archives; jobs = []; inside; identity = String.concat " " ([ "system" ] @ cflags @ libs @ [ header ]) }) result
 
@@ -329,9 +346,12 @@ let from_sources (toolchain : Toolchain.t) l ~runtime ~cache ~dir =
 
 (* The error of a library that is not there, at the import that needs it. *)
 let missing l why =
-  let msg = Printf.sprintf "import of %s: the library %s was not found%s: install it (%s)%s" (List.hd l.modules) l.name why l.install
-      (if why = "" then "" else Printf.sprintf ", or put %s into the directory that SNAKEHEAD_NATIVE_SOURCES names" l.sources.archive) in
-  match Semantic.Stdmods.import_place l.modules with
+  (* (the program may have ssl through another module that it imports: docs/design/socket.md, 3) *)
+  let tls = l.name = "ssl" in
+  let what = if tls then "https and TLS need OpenSSL 3, which" else Printf.sprintf "import of %s: the library %s" (List.hd l.modules) l.name in
+  let msg = Printf.sprintf "%s was not found%s: install it (%s)%s" what why l.install
+      (if why = "" || no_sources l then "" else Printf.sprintf ", or put %s into the directory that SNAKEHEAD_NATIVE_SOURCES names" l.sources.archive) in
+  match Semantic.Stdmods.import_place (if tls then l.modules @ [ "urllib.request"; "http.client"; "http.server" ] else l.modules) with
   | Some (file, loc) -> Syntax.Diag.file := file; Syntax.Diag.error loc "%s" msg
   | None -> failwith msg
 
@@ -342,9 +362,20 @@ let find (toolchain : Toolchain.t) ~runtime ~mode ~cache ~dir l =
     try from_sources toolchain l ~runtime ~cache ~dir
     with Not_fetched why -> missing l (Printf.sprintf ", and its sources could not be fetched (%s)" why) in
   match toolchain.kind, mode with
+  | kind, _ when of_the_system l ->
+    let libs = match kind with
+      | Toolchain.Msvc _ -> List.map (fun n -> n ^ ".lib") (words l.windows)
+      | _ when Sys.win32 -> List.map (fun n -> "-l" ^ n) (words l.windows)
+      | _ -> [] in
+    { lib = l; cflags = []; libs; objects = []; archives = []; jobs = []; inside = false; identity = "" }
+  (* (its static library where --libs=static finds one; a program that carries it is as old as that library) *)
+  | _ when no_sources l ->
+    (match (if mode = Static then system toolchain l ~static:true ~dir else None) with
+     | Some f -> f
+     | None -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l ""))
   | _, Source -> sources ()
   | _ when in_repository l -> sources ()
-  (* (a port is fetched by em++: not for --libs=system, nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
+  (* (a port is fetched by em++: not for --c-libs=system, nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
   | Toolchain.Emscripten _, (Auto | Static) when l.port <> [] && (match Sys.getenv_opt "SNAKEHEAD_NATIVE_SOURCES" with Some d -> d = "" | None -> true) ->
     { lib = l; cflags = l.port; libs = l.port; objects = []; archives = []; jobs = []; inside = true; identity = "port " ^ String.concat " " l.port }
   | _, System -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l "")

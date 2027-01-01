@@ -29,8 +29,8 @@ struct Item;
 struct World : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Item*> xs{};
-    dict<Int, Item*> d{};
+    list<Item*> xs = py::unfilled<list<Item*>>();
+    dict<Int, Item*> d = py::unfilled<dict<Int, Item*>>();
     std::int64_t how{};
     std::int64_t calls{};
 

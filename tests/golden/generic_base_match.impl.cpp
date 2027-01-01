@@ -30,7 +30,7 @@ SNK_SMALL Int IntBox::twice()
 // L19: def f(b: Box[int] | None) -> str:
 SNK_SMALL str f(Box<Int>* b)
 {
-    SNK_DEF("f", 19, str);  SNK_ROOTS(b, (IntBox*) i, (str) value_1, (str) value_2);
+    SNK_DEF("f", 19, str);  SNK_ROOTS((IntBox*) i, (str) value_1, (str) value_2);
 
     if (py::is<Big>(b)) {
         return "big";
@@ -102,7 +102,7 @@ void snk_h_top()
     //         Big(2)]])
     Int snk_u = generic_base_match::b->x;  SNK_KEEP(snk_u);
     Int snk_u_1 = generic_base_match::b->x;  SNK_KEEP(snk_u_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Box<Int>*>{generic_base_match::b,
                 py::init_rooted(py::make<Box<Int>>(), 1), py::init_rooted(py::make<Big>(), 2)};

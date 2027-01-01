@@ -40,8 +40,8 @@ import snakehead;
 namespace snk::threading {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::Object, py::Optional, py::OverflowError,
-        py::RuntimeError, py::ValueError, py::fn, py::list, py::none, py::str;
+using py::BaseException, py::Int, py::Optional, py::OverflowError, py::RuntimeError, py::ValueError,
+        py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L97: def __init__(self) -> None:
@@ -224,8 +224,7 @@ SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock
     } else {
         py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
-            SNK_DROP(lock);
-    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
+    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>::to_fill()));
 }
 
 // L215: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -234,7 +233,7 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
@@ -310,7 +309,7 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L253: if lock.acquire(False):
         //           lock.release()
@@ -475,12 +474,12 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
 
     py::store(this, this->_target, py::stored<fn<void()>>(this, target));
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, name, _target_name, value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), this, name, _target_name);
     if (name == none || *name == "") {
         str _newname_1 = threading::_newname(_target_name);  SNK_CHECK(595);
-        value_1 = _newname_1;  SNK_KEEP(value_1);
+        value_1 = _newname_1;
     } else {
-        value_1 = *name;  SNK_KEEP(value_1);
+        value_1 = *name;
     }
     py::store(this, this->name, py::stored<str>(this, value_1));
     py::store(this, this->_ident, 0);
@@ -738,8 +737,8 @@ void Lock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_state);
 }
 
-const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
-        &Lock::descriptor};
+const py::GcType Lock::gc_type = py::by_words(
+        py::GcType{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0, &Lock::descriptor});
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
         py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lock>};
@@ -751,8 +750,8 @@ void RLock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_count);
 }
 
-const py::GcType RLock::gc_type{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0,
-        &RLock::descriptor};
+const py::GcType RLock::gc_type = py::by_words(
+        py::GcType{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0, &RLock::descriptor});
 const py::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock::gc_type, "threading",
         py::type_id("threading", "RLock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<RLock>};
@@ -764,8 +763,9 @@ void Condition::trace_fields(py::Tracer& t) const
     py::trace(t, this->_waiters);
 }
 
-const py::GcType Condition::gc_type{sizeof(Condition), &py::trace_object<Condition>, nullptr, false,
-        0, &Condition::descriptor};
+const py::GcType Condition::gc_type =
+        py::by_words(py::GcType{sizeof(Condition), &py::trace_object<Condition>, nullptr, false, 0,
+        &Condition::descriptor});
 const py::Descriptor Condition::descriptor{"threading.Condition", nullptr, &Condition::gc_type,
         "threading", py::type_id("threading", "Condition"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Condition>};
@@ -784,212 +784,5 @@ const py::GcType Thread::gc_type{sizeof(Thread), &py::trace_object<Thread>, null
 const py::Descriptor Thread::descriptor{"threading.Thread", nullptr, &Thread::gc_type, "threading",
         py::type_id("threading", "Thread"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Thread>};
-// the names of class Lock for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Lock_params1_[] = {{"blocking", 0, true}, {"timeout", 0, true}};
-static const py::dyn::Param snk_dyn_Lock_params5_[] =
-        {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
-static const py::dyn::Method snk_dyn_Lock_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Lock*>(o)->init_();
-        return Any(); }},
-    {"acquire", snk_dyn_Lock_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : py::dyn::to_bool(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<double>(-1.0) : py::dyn::to_float(a[1]));
-        if (py::raised()) return Any(); return py::box(static_cast<Lock*>(o)->acquire(a0_, a1_));
-        }},
-    {"release", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Lock*>(o)->release();
-        return Any(); }},
-    {"locked", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Lock*>(o)->locked()); }},
-    {"__enter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Lock*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_Lock_params5_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         py::detail::run_exit(static_cast<Lock*>(o), py::dyn::to_object<BaseException>(a[1], true));
-        return Any(); }},
-};
-static const py::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, nullptr, 0, snk_dyn_Lock_methods_,
-        6, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lock>()))); },
-        "Lock.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lock>};
-static const bool snk_dyn_Lock_registered_ = py::dyn::register_class(&snk_dyn_Lock_);
-// the names of class RLock for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_RLock_params1_[] =
-        {{"blocking", 0, true}, {"timeout", 0, true}};
-static const py::dyn::Param snk_dyn_RLock_params5_[] =
-        {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
-static const py::dyn::Method snk_dyn_RLock_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<RLock*>(o)->init_();
-        return Any(); }},
-    {"acquire", snk_dyn_RLock_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : py::dyn::to_bool(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<double>(-1.0) : py::dyn::to_float(a[1]));
-        if (py::raised()) return Any(); return py::box(static_cast<RLock*>(o)->acquire(a0_, a1_));
-        }},
-    {"release", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<RLock*>(o)->release();
-        return Any(); }},
-    {"locked", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<RLock*>(o)->locked()); }},
-    {"__enter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<RLock*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_RLock_params5_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         py::detail::run_exit(static_cast<RLock*>(o),
-        py::dyn::to_object<BaseException>(a[1], true)); return Any(); }},
-};
-static const py::dyn::ClassTable snk_dyn_RLock_{&RLock::descriptor, nullptr, 0,
-        snk_dyn_RLock_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<RLock>()))); },
-        "RLock.__init__", 0, nullptr, 0, &py::dyn::clone_object<RLock>};
-static const bool snk_dyn_RLock_registered_ = py::dyn::register_class(&snk_dyn_RLock_);
-// the names of class Condition for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Condition_fields_[] = {
-    {"_lock",
-        [](Object* o) -> Any { return py::box(
-        static_cast<Lock*>(py::load(static_cast<Condition*>(o)->_lock))); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Lock>(v, true);
-        if (py::raised()) return; py::store(static_cast<Condition*>(o)->_lock, x); }},
-    {"_waiters",
-        [](Object* o) -> Any { return py::dyn::box_list(
-        py::load(static_cast<Condition*>(o)->_waiters), "list[Lock]"); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<Lock*> {
-         return py::dyn::to_list_by<Lock*>(v, "list[Lock]",
-        [](const Any& x) -> Lock* { return py::dyn::to_object<Lock>(x, false); }); });
-        if (py::raised()) return; py::store(static_cast<Condition*>(o)->_waiters,
-        py::stored<list<Lock*>>(o, x)); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<Condition*>(o)->_waiters, set, fill); }},
-};
-static const py::dyn::Param snk_dyn_Condition_params0_[] = {{"lock", 0, true}};
-static const py::dyn::Param snk_dyn_Condition_params1_[] =
-        {{"blocking", 0, true}, {"timeout", 0, true}};
-static const py::dyn::Param snk_dyn_Condition_params5_[] =
-        {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
-static const py::dyn::Param snk_dyn_Condition_params7_[] = {{"timeout", 0, true}};
-static const py::dyn::Param snk_dyn_Condition_params8_[] =
-        {{"predicate", 0, false}, {"timeout", 0, true}};
-static const py::dyn::Param snk_dyn_Condition_params9_[] = {{"n", 0, true}};
-static const py::dyn::Method snk_dyn_Condition_methods_[] = {
-    {"__init__", snk_dyn_Condition_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(
-        std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>})
-        : py::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0],
-        "Lock | RLock | None")); if (py::raised()) return Any();
-        static_cast<Condition*>(o)->init_(a0_); return Any(); }},
-    {"acquire", snk_dyn_Condition_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
-        : py::dyn::to_bool(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<double>(-1.0) : py::dyn::to_float(a[1]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<Condition*>(o)->acquire(a0_, a1_)); }},
-    {"release", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Condition*>(o)->release();
-        return Any(); }},
-    {"locked", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Condition*>(o)->locked()); }},
-    {"__enter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Condition*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_Condition_params5_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         py::detail::run_exit(static_cast<Condition*>(o),
-        py::dyn::to_object<BaseException>(a[1], true)); return Any(); }},
-    {"_is_owned", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Condition*>(o)->_is_owned()); }},
-    {"wait", snk_dyn_Condition_params7_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
-        : py::dyn::to_union<Optional<double>>(a[0], "float | None"));
-        if (py::raised()) return Any(); return py::box(static_cast<Condition*>(o)->wait(a0_)); }},
-    {"wait_for", snk_dyn_Condition_params8_, 2, nullptr},
-    {"notify", snk_dyn_Condition_params9_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any(); static_cast<Condition*>(o)->notify(a0_); return Any(); }},
-    {"notify_all", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Condition*>(o)->notify_all(); return Any(); }},
-};
-static const py::dyn::Param snk_dyn_Condition_init_[] = {{"lock", 0, true}};
-static const py::dyn::ClassTable snk_dyn_Condition_{&Condition::descriptor,
-        snk_dyn_Condition_fields_, 2, snk_dyn_Condition_methods_, 11, nullptr, 0, nullptr,
-        snk_dyn_Condition_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<std::variant<Lock*, RLock*, std::monostate>>(
-        std::variant<Lock*, RLock*, std::monostate>{std::in_place_index<2>})
-        : py::dyn::to_union<std::variant<Lock*, RLock*, std::monostate>>(a[0],
-        "Lock | RLock | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Condition>(), a0_))); },
-        "Condition.__init__", 0, nullptr, 0, &py::dyn::clone_object<Condition>};
-static const bool snk_dyn_Condition_registered_ = py::dyn::register_class(&snk_dyn_Condition_);
-// the names of class Thread for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Thread_fields_[] = {
-    {"_target",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute '_target' of a 'Thread'"), Any(); }, nullptr, true},
-    {"name", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->name)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        py::store(static_cast<Thread*>(o)->name, py::stored<str>(o, x)); }, true},
-    {"_ident", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->_ident)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::store(static_cast<Thread*>(o)->_ident, py::stored<Int>(o, x)); }, true},
-    {"_started", [](Object* o) -> Any { return py::box(py::load(static_cast<Thread*>(o)->_started));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
-        if (py::raised()) return; py::store(static_cast<Thread*>(o)->_started,
-        py::stored<Int>(o, x)); }, true},
-};
-static const py::dyn::Param snk_dyn_Thread_params0_[] =
-        {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
-static const py::dyn::Param snk_dyn_Thread_params3_[] = {{"timeout", 0, true}};
-static const py::dyn::Method snk_dyn_Thread_methods_[] = {
-    {"__init__", snk_dyn_Thread_params0_, 3, nullptr},
-    {"start", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Thread*>(o)->start();
-        return Any(); }},
-    {"run", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Thread*>(o)->run();
-        return Any(); }},
-    {"join", snk_dyn_Thread_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
-        : py::dyn::to_union<Optional<double>>(a[0], "float | None"));
-        if (py::raised()) return Any(); static_cast<Thread*>(o)->join(a0_); return Any(); }},
-    {"is_alive", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Thread*>(o)->is_alive()); }},
-};
-static const py::dyn::Field snk_dyn_Thread_attrs_[] = {
-    {"ident", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Thread*>(o)->ident()); },
-        &py::dyn::property_set},
-};
-static const py::dyn::Param snk_dyn_Thread_init_[] =
-        {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
-static const py::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 4,
-        snk_dyn_Thread_methods_, 5, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3,
-        nullptr, "Thread.__init__", 0, nullptr, 0, &py::dyn::clone_object<Thread>};
-static const bool snk_dyn_Thread_registered_ = py::dyn::register_class(&snk_dyn_Thread_);
 
 }  // namespace snk::threading

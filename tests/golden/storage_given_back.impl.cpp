@@ -139,7 +139,7 @@ list<str> loops(list<str> xs, str z)
 
     std::uint64_t s_room = 0;
     std::uint64_t s2_room = 0;
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     s_room = 0;
     str s = "";
             SNK_ROOTS(xs, z, out_, s, (str) x, (str) t, (py::shadow::ErasedWide) held, (str) ch,
@@ -157,7 +157,7 @@ list<str> loops(list<str> xs, str z)
         }
         s = py::own::append(s, s_room, x, z);  SNK_KEEP(s);
         {
-            auto&& held = py::own::share(s, s_room).chars();  SNK_KEEP(held);
+            auto&& held = py::own::share(s, s_room).each_char();  SNK_KEEP(held);
             for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(91);
                 s = py::own::append(s, s_room, ch);  SNK_KEEP(s);
                 if (py::len(s) > 12) {
@@ -280,14 +280,19 @@ void int_errors(Int a, Int zero)
     } SNK_EXCEPT(ValueError) {
         py::print("shift", x);  SNK_CHECK_GC(160);
     } SNK_END_TRY
+    bool missed = false;
     SNK_TRY {
         // L162: x = x % zero
+        SNK_MISSED(py::divides(zero), missed);  SNK_GC();
         Int mod_1{};
         SNK_REQUIRE(py::mod(x, zero, mod_1), 162);
         x = mod_1;  SNK_KEEP(x);
     } SNK_EXCEPT(ZeroDivisionError) {
-        x = x - 1;  SNK_KEEP(x);
+        missed = true;
     } SNK_END_GUARD  SNK_DROP(zero); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        x = x - 1;  SNK_KEEP(x);
+    }
     py::print(x);  SNK_CHECK_GC(165);
 }
 
@@ -342,7 +347,7 @@ std::pair<Int, Int> fibs(Int n)
             std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a + b};
             a = values_1.first;
             b = values_1.second;
-            if (Int(i) % 50 == 7) {
+            if (py::small(py::mod64(i, 50)) == 7) {
                 p = a;
             }
             if (i == n - 3) {
@@ -369,7 +374,7 @@ Int moves(Int n)
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + n;
     Int b = 0;
     Int t = 0;
-    while (n > 0) {  SNK_GC_WITH(n, a, b, t); SNK_POLL(186);
+    while (n > 0) {  SNK_GC_WITH(n, a, t); SNK_POLL(186);
         b = a;
         a = Int();
         py::replace(a, py::own::add<1>(b * 3, n));

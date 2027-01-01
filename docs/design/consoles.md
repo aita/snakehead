@@ -116,7 +116,7 @@ optimisation leaves no map by file.
   that ends in a fatal error loses no output. A format of a float is written as it stands.
 - **One function makes every exception class without fields,** 2.4 KB.
 - **A firmware for one program's image** has the instructions and natives that image uses
-  (`snakehead vm --uses` lists them) and refuses another's: 226 KB where the whole VM is 716.
+  (`snakehead build --vm -X uses` lists them) and refuses another's: 226 KB where the whole VM is 716.
 - **RAM:** two arenas are described and not sixteen (2 KB), and the first runtime error takes no 16 KB of
   C heap for a walk of the stack that a board cannot do. `-fconserve-stack` keeps a frame from taking in the
   buffers of what is inlined into it: a method's recursion went 28 levels deep without it, 164 with it.
@@ -289,7 +289,7 @@ and no `longjmp`.
 What came out of this in the shared runtime:
 
 - A `list[i32]` had no text of its items where `int32_t` is a `long`, which is every 32-bit newlib
-  target (`str.hpp`), and `--no-bigint` did not compile there (`int.hpp`).
+  target (`str.hpp`), and `--int=native` did not compile there (`int.hpp`).
 - With `SNAKEHEAD_MCU` the mini collector keeps the count that a safe point tests. Before, each
   iteration of a loop called the collector to learn that nothing was due: 21.8 µs an iteration on the
   GBA against 10.1. When it collects is unchanged.

@@ -5,7 +5,7 @@
    (`n: range`, an Iterable as a field) is dropped, the whole hint of that one name, which is as one without; and so is one of a type as which no
    Any can be read, where an Any is given (`words: list[list[bytes]] = found`).
    A hint whose type can be made keeps its meaning, and one that the program contradicts is an error. In a class body the field stays, of any value, and so do ClassVar,
-   InitVar and Final around the type. Each one dropped is told of by `--show-inferred` (Anys_report).
+   InitVar and Final around the type. Each one dropped is told of by `--report=types` (Anys_report).
 
    The program is loaded again without them, as with the names that become Anys (Front.load_program). *)
 open Syntax
@@ -136,7 +136,7 @@ let unreadable (file, (l : A.loc), msg, _) =
      | _ -> false)
   | _ -> false
 
-(* The lines of `--show-inferred` *)
+(* The lines of `--report=types` *)
 let lines ~file path =
   Hashtbl.fold (fun (p, (line, col)) (what, why) acc -> if p = path then ((line, col), what, why) :: acc else acc) dropped []
   |> List.sort compare

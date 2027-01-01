@@ -1,0 +1,10 @@
+acc: may raise TypeError; may allocate: line 9 is a generator, whose call allocates its frame
+inner: noraise; may allocate: line 15 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 20 is a generator, whose call allocates its frame
+captured: may raise TypeError; may allocate: line 25 is a generator, whose call allocates its frame
+result: noraise; may allocate: line 36 is a generator, whose call allocates its frame
+main: may raise StopIteration, ValueError, TypeError; may allocate: line 48 creates a generator, which allocates its frame
+$init: noraise; noalloc
+$start: may raise StopIteration, ValueError, TypeError; may allocate: line 67 calls main, which creates a generator, which allocates its frame (line 48)
+show (line 28): noraise; noalloc
+show (line 40): noraise; noalloc

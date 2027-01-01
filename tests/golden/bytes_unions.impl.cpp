@@ -168,12 +168,12 @@ SNK_SMALL Optional<bytes> optional(Int n)
     SNK_DEF("optional", 55, Optional<bytes>);
 
     // L56: return None if n == 0 else bytes([64 + n])
-    Optional<bytes> value_1;  SNK_ROOTS(n, value_1, (bytes) tmp_1);
+    Optional<bytes> value_1;  SNK_ROOTS(n, (bytes) tmp_1);
     if (n == 0) {
-        value_1 = Optional<bytes>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<bytes>{py::nothing};
     } else {
         bytes tmp_1 = bytes::of_ints(list<Int>{64 + n});  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-        value_1 = Optional<bytes>{py::some, tmp_1};  SNK_KEEP(value_1);
+        value_1 = Optional<bytes>{py::some, tmp_1};
     }
     return value_1;
 }
@@ -255,7 +255,8 @@ void main()
             std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()},
             std::variant<bytes, str>{std::in_place_index<1>, ""}};  SNK_KEEP(xs); SNK_GC();
     // L100: print(xs, [flip(x) for x in xs])
-    list<std::variant<bytes, str>> comp;  SNK_KEEP(comp);
+    list<std::variant<bytes, str>> comp =
+            list<std::variant<bytes, str>>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (std::variant<bytes, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(100);
         std::variant<bytes, str> flip_3 = bytes_unions::flip(x_2);  SNK_CHECK(100);
         comp.append(flip_3);

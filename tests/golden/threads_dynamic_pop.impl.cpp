@@ -17,6 +17,7 @@ module;
 module threads_dynamic_pop;
 
 import snakehead;
+import _dyn_docs;
 import threading;
 
 namespace snk::threads_dynamic_pop {
@@ -49,16 +50,48 @@ SNK_SMALL bool Same::eq_(Any other)
     return and_1;
 }
 
+// L39: class Same:
+str Same::repr_()
+{
+    SNK_DEF("__repr__", 39, str);
+
+    py::Unrooted unrooted_;
+            SNK_ROOTS(this, (Any) snk_u, (Any) module_of_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Int) tmp_5, (Any) tmp_6, (Any) tmp_7);
+    // L39: class Same:
+    //          def __init__(self, n):
+    //              self.n = n
+    //
+    //          def __eq__(self, other):
+    //              return isinstance(other, Same) and self.n == other.n
+
+    Any snk_u = py::box(str("<"));  SNK_KEEP(snk_u); SNK_GC();
+    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
+            SNK_KEEP(module_of_1); SNK_CHECK_GC(39);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);
+            SNK_KEEP(tmp_1); SNK_DROP(module_of_1, snk_u); SNK_CHECK(39);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(39);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(39);
+    Int tmp_5 = py::id_of(this);  SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
+    Any tmp_6 = py::dyn::add(tmp_4, py::box(py::format_int(tmp_5, "#x")));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_4); SNK_CHECK_GC(39);
+    Any tmp_7 = py::dyn::add(tmp_6, py::box(str(">")));
+            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(39);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(39);
+    return tmp_8;
+}
+
 // L12: def taken_at(n):
 void taken_at(Int n)
 {
     SNK_DEF("taken_at", 12, void);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_pop_2{"pop"};
-    static constinit const py::dyn::Site site_insert_1{"insert"};
-    static constinit const py::dyn::Site site_insert_2{"insert"};
-    list<Any> mine;
+    list<std::variant<Int, str>> mine = list<std::variant<Int, str>>::to_fill();
+    py::ListNote mine_own_1 = mine.look();
     // L14: for i in range(n):
     //          mine.append(ITEMS.pop((i * 37) % 100))
     //          while mine:
@@ -69,8 +102,8 @@ void taken_at(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(mine, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(mine, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (list<std::variant<Int, str>>) snk_u, (std::variant<Int, str>) snk_u_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -78,21 +111,22 @@ void taken_at(Int n)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(14);
             // L15: mine.append(ITEMS.pop((i * 37) % 100))
-            Any tmp_1 = py::dyn::method_there(site_pop_1,
-                    py::load_global(threads_dynamic_pop::ITEMS));  SNK_KEEP(tmp_1); SNK_CHECK(15);
-            Any tmp_2 = py::dyn::callmethod(site_pop_2, tmp_1,
-                    {py::box(py::own::mod<1>(i_big_1 * 37, Int(100)))});
-                    SNK_DROP(tmp_1); SNK_CHECK(15);
-            mine.append(tmp_2);  SNK_CHECK(15);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 15);
+            std::variant<Int, str> tmp_1 =
+                    py::load_global(threads_dynamic_pop::ITEMS).pop(
+                    py::own::mod<1>(i_big_1 * 37, Int(100)));  SNK_CHECK(15);
+            mine.append(tmp_1, py::Asked{mine_own_1});
             while (py::len(mine) != 0) {  SNK_GC_POLL(16);
                 // L17: ITEMS.insert((i * 13) % 90, mine.pop())
-                Any tmp_3 = py::dyn::method_there(site_insert_1,
-                        py::load_global(threads_dynamic_pop::ITEMS));
-                        SNK_KEEP(tmp_3); SNK_CHECK(17);
-                Any tmp_4 = mine.pop();  SNK_KEEP(tmp_4); SNK_CHECK(17);
-                py::dyn::callmethod(site_insert_2, tmp_3,
-                        {py::box(py::own::mod<1>(i_big_1 * 13, Int(90))), tmp_4});
-                        SNK_DROP(tmp_3, tmp_4); SNK_CHECK(17);
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 17);
+                list<std::variant<Int, str>> snk_u = py::load_global(threads_dynamic_pop::ITEMS);
+                        SNK_KEEP(snk_u);
+                std::variant<Int, str> snk_u_1 = mine.pop(py::Asked{mine_own_1});
+                        SNK_KEEP(snk_u_1);
+                snk_u.insert(py::own::mod<1>(i_big_1 * 13, Int(90)), snk_u_1);
+                        SNK_DROP(snk_u, snk_u_1);
             }
         }
                 SNK_GC();
@@ -104,12 +138,6 @@ void taken_last(Int n)
 {
     SNK_DEF("taken_last", 20, void);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_insert_1{"insert"};
-    static constinit const py::dyn::Site site_insert_2{"insert"};
-    static constinit const py::dyn::Site site_pop_2{"pop"};
-    static constinit const py::dyn::Site site_insert_3{"insert"};
-    static constinit const py::dyn::Site site_insert_4{"insert"};
     // L21: for i in range(n):
     //          x = ITEMS.pop()
     //          ITEMS.insert((i * 13) % 90, x)
@@ -119,37 +147,39 @@ void taken_last(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) x,
-                    (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1, (std::variant<Int, str>) x);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(21);
-            Any x = py::dyn::callmethod(site_pop_2, py::load_global(threads_dynamic_pop::ITEMS),
-                    {});  SNK_KEEP(x); SNK_CHECK(22);
+            // L22: x = ITEMS.pop()
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 22);
+            std::variant<Int, str> x = py::load_global(threads_dynamic_pop::ITEMS).pop();
+                    SNK_KEEP(x); SNK_CHECK(22);
             // L23: ITEMS.insert((i * 13) % 90, x)
-            Any tmp_1 = py::dyn::method_there(site_insert_3,
-                    py::load_global(threads_dynamic_pop::ITEMS));  SNK_KEEP(tmp_1); SNK_CHECK(23);
-            py::dyn::callmethod(site_insert_4, tmp_1,
-                    {py::box(py::own::mod<1>(i_big_1 * 13, Int(90))), x});
-                    SNK_DROP(tmp_1, x); SNK_CHECK(23);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 23);
+            py::load_global(threads_dynamic_pop::ITEMS).insert(
+                    py::own::mod<1>(i_big_1 * 13, Int(90)), x);  SNK_DROP(x);
         }
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(21);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                Any x = py::dyn::callmethod(site_pop_1, py::load_global(threads_dynamic_pop::ITEMS),
-                        {});  SNK_KEEP(x); SNK_CHECK(22);
+                // L22: x = ITEMS.pop()
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 22);
+                std::variant<Int, str> x = py::load_global(threads_dynamic_pop::ITEMS).pop();
+                        SNK_KEEP(x); SNK_CHECK(22);
                 // L23: ITEMS.insert((i * 13) % 90, x)
-                Any tmp_2 = py::dyn::method_there(site_insert_1,
-                        py::load_global(threads_dynamic_pop::ITEMS));
-                        SNK_KEEP(tmp_2); SNK_CHECK(23);
-                py::dyn::callmethod(site_insert_2, tmp_2,
-                        {py::box(py::own::mod<1>(Int(i) * 13, Int(90))), x});
-                        SNK_DROP(tmp_2, x); SNK_CHECK(23);
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 23);
+                py::load_global(threads_dynamic_pop::ITEMS).insert(
+                        py::own::mod<1>(Int(i) * 13, Int(90)), x);  SNK_DROP(x);
             }
         }
     }
@@ -160,16 +190,6 @@ void turned(Int n)
 {
     SNK_DEF("turned", 26, void);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_pop_2{"pop"};
-    static constinit const py::dyn::Site site_reverse_1{"reverse"};
-    static constinit const py::dyn::Site site_insert_1{"insert"};
-    static constinit const py::dyn::Site site_insert_2{"insert"};
-    static constinit const py::dyn::Site site_pop_3{"pop"};
-    static constinit const py::dyn::Site site_pop_4{"pop"};
-    static constinit const py::dyn::Site site_reverse_2{"reverse"};
-    static constinit const py::dyn::Site site_insert_3{"insert"};
-    static constinit const py::dyn::Site site_insert_4{"insert"};
     // L27: for i in range(n):
     //          x = ITEMS.pop(i % 50)
     //          ITEMS.reverse()
@@ -180,8 +200,7 @@ void turned(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1,
-                    (Any) x, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1, (std::variant<Int, str>) x);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -189,17 +208,18 @@ void turned(Int n)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(27);
             // L28: x = ITEMS.pop(i % 50)
-            Any tmp_1 = py::dyn::method_there(site_pop_3,
-                    py::load_global(threads_dynamic_pop::ITEMS));  SNK_KEEP(tmp_1); SNK_CHECK(28);
-            Any x = py::dyn::callmethod(site_pop_4, tmp_1, {py::box(i_big_1 % 50)});
-                    SNK_KEEP(x); SNK_DROP(tmp_1); SNK_CHECK(28);
-            py::dyn::callmethod(site_reverse_2, py::load_global(threads_dynamic_pop::ITEMS), {});
-                    SNK_CHECK(29);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 28);
+            std::variant<Int, str> x = py::load_global(threads_dynamic_pop::ITEMS).pop(
+                    i_big_1 % 50);  SNK_KEEP(x); SNK_CHECK(28);
+            // L29: ITEMS.reverse()
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 29);
+            py::load_global(threads_dynamic_pop::ITEMS).reverse();
             // L30: ITEMS.insert(i % 40, x)
-            Any tmp_2 = py::dyn::method_there(site_insert_3,
-                    py::load_global(threads_dynamic_pop::ITEMS));  SNK_KEEP(tmp_2); SNK_CHECK(30);
-            py::dyn::callmethod(site_insert_4, tmp_2, {py::box(i_big_1 % 40), x});
-                    SNK_DROP(tmp_2, x); SNK_CHECK(30);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 30);
+            py::load_global(threads_dynamic_pop::ITEMS).insert(i_big_1 % 40, x);  SNK_DROP(x);
         }
                 SNK_GC();
     } else {
@@ -207,19 +227,19 @@ void turned(Int n)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L28: x = ITEMS.pop(i % 50)
-                Any tmp_3 = py::dyn::method_there(site_pop_1,
-                        py::load_global(threads_dynamic_pop::ITEMS));
-                        SNK_KEEP(tmp_3); SNK_CHECK(28);
-                Any x = py::dyn::callmethod(site_pop_2, tmp_3, {py::box(Int(i) % 50)});
-                        SNK_KEEP(x); SNK_DROP(tmp_3); SNK_CHECK(28);
-                py::dyn::callmethod(site_reverse_1, py::load_global(threads_dynamic_pop::ITEMS),
-                        {});  SNK_CHECK(29);
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 28);
+                std::variant<Int, str> x = py::load_global(threads_dynamic_pop::ITEMS).pop(
+                        py::small(py::mod64(i, 50)));  SNK_KEEP(x); SNK_CHECK(28);
+                // L29: ITEMS.reverse()
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 29);
+                py::load_global(threads_dynamic_pop::ITEMS).reverse();
                 // L30: ITEMS.insert(i % 40, x)
-                Any tmp_4 = py::dyn::method_there(site_insert_1,
-                        py::load_global(threads_dynamic_pop::ITEMS));
-                        SNK_KEEP(tmp_4); SNK_CHECK(30);
-                py::dyn::callmethod(site_insert_2, tmp_4, {py::box(Int(i) % 40), x});
-                        SNK_DROP(tmp_4, x); SNK_CHECK(30);
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 30);
+                py::load_global(threads_dynamic_pop::ITEMS).insert(py::small(py::mod64(i, 40)), x);
+                        SNK_DROP(x);
             }
         }
     }
@@ -230,12 +250,6 @@ void held(Int n)
 {
     SNK_DEF("held", 33, void);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_pop_2{"pop"};
-    static constinit const py::dyn::Site site_extend_1{"extend"};
-    static constinit const py::dyn::Site site_pop_3{"pop"};
-    static constinit const py::dyn::Site site_pop_4{"pop"};
-    static constinit const py::dyn::Site site_extend_2{"extend"};
     // L34: for i in range(n):
     //          mine = [ITEMS.pop(5), ITEMS.pop()]
     //          ITEMS.extend(mine)
@@ -245,8 +259,9 @@ void held(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1,
-                    (list<Any>) mine, (Any) tmp_3);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (std::variant<Int, str>) tmp_1, (list<std::variant<Int, str>>) mine,
+                    (std::variant<Int, str>) tmp_3);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -254,13 +269,19 @@ void held(Int n)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(34);
             // L35: mine = [ITEMS.pop(5), ITEMS.pop()]
-            Any tmp_1 = py::dyn::callmethod(site_pop_3, py::load_global(threads_dynamic_pop::ITEMS),
-                    {py::box(Int(5))});  SNK_KEEP(tmp_1); SNK_CHECK(35);
-            Any tmp_2 = py::dyn::callmethod(site_pop_4, py::load_global(threads_dynamic_pop::ITEMS),
-                    {});  SNK_CHECK(35);
-            list<Any> mine{tmp_1, tmp_2};  SNK_KEEP(mine); SNK_DROP(tmp_1);
-            py::dyn::callmethod(site_extend_2, py::load_global(threads_dynamic_pop::ITEMS),
-                    {py::box(mine)});  SNK_DROP(mine); SNK_CHECK(36);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 35);
+            std::variant<Int, str> tmp_1 = py::load_global(threads_dynamic_pop::ITEMS).pop(5);
+                    SNK_KEEP(tmp_1); SNK_CHECK(35);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 35);
+            std::variant<Int, str> tmp_2 = py::load_global(threads_dynamic_pop::ITEMS).pop();
+                    SNK_CHECK(35);
+            list<std::variant<Int, str>> mine{tmp_1, tmp_2};  SNK_KEEP(mine); SNK_DROP(tmp_1);
+            // L36: ITEMS.extend(mine)
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 36);
+            py::load_global(threads_dynamic_pop::ITEMS).extend(mine);  SNK_DROP(mine);
         }
                 SNK_GC();
     } else {
@@ -268,40 +289,38 @@ void held(Int n)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L35: mine = [ITEMS.pop(5), ITEMS.pop()]
-                Any tmp_3 = py::dyn::callmethod(site_pop_1,
-                        py::load_global(threads_dynamic_pop::ITEMS), {py::box(Int(5))});
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 35);
+                std::variant<Int, str> tmp_3 = py::load_global(threads_dynamic_pop::ITEMS).pop(5);
                         SNK_KEEP(tmp_3); SNK_CHECK(35);
-                Any tmp_4 = py::dyn::callmethod(site_pop_2,
-                        py::load_global(threads_dynamic_pop::ITEMS), {});  SNK_CHECK(35);
-                list<Any> mine{tmp_3, tmp_4};  SNK_KEEP(mine); SNK_DROP(tmp_3);
-                py::dyn::callmethod(site_extend_1, py::load_global(threads_dynamic_pop::ITEMS),
-                        {py::box(mine)});  SNK_DROP(mine); SNK_CHECK(36);
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 35);
+                std::variant<Int, str> tmp_4 = py::load_global(threads_dynamic_pop::ITEMS).pop();
+                        SNK_CHECK(35);
+                list<std::variant<Int, str>> mine{tmp_3, tmp_4};  SNK_KEEP(mine); SNK_DROP(tmp_3);
+                // L36: ITEMS.extend(mine)
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                        py::FaultKind::NameError, "name 'ITEMS' is not defined"), 36);
+                py::load_global(threads_dynamic_pop::ITEMS).extend(mine);  SNK_DROP(mine);
             }
         }
     }
 }
 
 // L50: def removed(n):
-void removed(Any n)
+void removed(Int n)
 {
     SNK_DEF("removed", 50, void);
 
-    static constinit const py::dyn::Site site_remove_1{"remove"};
-    static constinit const py::dyn::Site site_remove_2{"remove"};
-    static constinit const py::dyn::Site site_remove_3{"remove"};
-    static constinit const py::dyn::Site site_remove_4{"remove"};
     // L51: for _ in range(n):
     //          EQUAL.remove(Same(1))
     Int _from_1 = Int(0);
-            SNK_ROOTS(n, _from_1, (Any) tmp_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Any) tmp_3, (Any) tmp_4);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(51);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(51);
-    Int _to_1 = tmp_2;  SNK_KEEP(_to_1);
+    Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+            SNK_ROOTS((py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -309,11 +328,11 @@ void removed(Any n)
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(51);
             // L52: EQUAL.remove(Same(1))
-            Any tmp_3 = py::dyn::method_there(site_remove_3,
-                    py::box(py::load_global(threads_dynamic_pop::EQUAL)));
-                    SNK_KEEP(tmp_3); SNK_CHECK(52);
-            py::dyn::callmethod(site_remove_4, tmp_3, {py::box(py::init(py::make<Same>(), 1))});
-                    SNK_DROP(tmp_3); SNK_CHECK(52);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_EQUAL),
+                    py::FaultKind::NameError, "name 'EQUAL' is not defined"), 52);
+            py::py_remove(py::load_global(threads_dynamic_pop::EQUAL),
+                    std::variant<Same*, str>{std::in_place_index<0>,
+                    py::init(py::make<Same>(), 1)});  SNK_CHECK(52);
         }
                 SNK_GC();
     } else {
@@ -321,64 +340,40 @@ void removed(Any n)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L52: EQUAL.remove(Same(1))
-                Any tmp_4 = py::dyn::method_there(site_remove_1,
-                        py::box(py::load_global(threads_dynamic_pop::EQUAL)));
-                        SNK_KEEP(tmp_4); SNK_CHECK(52);
-                py::dyn::callmethod(site_remove_2, tmp_4, {py::box(py::init(py::make<Same>(), 1))});
-                        SNK_DROP(tmp_4); SNK_CHECK(52);
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_EQUAL),
+                        py::FaultKind::NameError, "name 'EQUAL' is not defined"), 52);
+                py::py_remove(py::load_global(threads_dynamic_pop::EQUAL),
+                        std::variant<Same*, str>{std::in_place_index<0>,
+                        py::init(py::make<Same>(), 1)});  SNK_CHECK(52);
             }
         }
     }
 }
 
 // L55: def work(k):
-void work(Any k)
+SNK_SMALL void work(Int k)
 {
-    SNK_DEF("work", 55, void);  SNK_ROOTS(k);
+    SNK_DEF("work", 55, void);
 
-    // L56: if k == 0:
-    //          taken_at(5000)
-    //      elif k == 1:
-    //          taken_last(5000)
-    //      elif k == 2:
-    //          turned(5000)
-    //      else:
-    //          held(5000)
-    bool tmp_1 = py::dyn::eq(k, py::box(Int(0)));  SNK_CHECK_GC(56);
-    if (tmp_1) {
-        threads_dynamic_pop::taken_at(5000);  SNK_CHECK(57);
+    if (k == 0) {
+        threads_dynamic_pop::taken_at(5000);  SNK_CHECK_GC(57);
+    } else if (k == 1) {
+        threads_dynamic_pop::taken_last(5000);  SNK_CHECK_GC(59);
+    } else if (k == 2) {
+        threads_dynamic_pop::turned(5000);  SNK_CHECK_GC(61);
     } else {
-        // L58: elif k == 1:
-        //          taken_last(5000)
-        //      elif k == 2:
-        //          turned(5000)
-        //      else:
-        //          held(5000)
-        bool tmp_2 = py::dyn::eq(k, py::box(Int(1)));  SNK_CHECK_GC(58);
-        if (tmp_2) {
-            threads_dynamic_pop::taken_last(5000);  SNK_CHECK(59);
-        } else {
-            // L60: elif k == 2:
-            //          turned(5000)
-            //      else:
-            //          held(5000)
-            bool tmp_3 = py::dyn::eq(k, py::box(Int(2)));  SNK_CHECK_GC(60);
-            if (tmp_3) {
-                threads_dynamic_pop::turned(5000);  SNK_CHECK(61);
-            } else {
-                threads_dynamic_pop::held(5000);  SNK_CHECK(63);
-            }
-        }
+        threads_dynamic_pop::held(5000);  SNK_CHECK_GC(63);
     }
 }
 
-Any lambda_closure_0::operator()(Any x)
+Int lambda_closure_0::operator()(std::variant<Int, str> x)
 {
-    SNK_DEF("<lambda>", 73, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 73, Int);  SNK_ROOTS(x, (Int) tmp_1);
 
     // L73: int(x)
-    Int tmp_1 = py::dyn::whole_of(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
-    return py::box(tmp_1);
+    Int tmp_1 = py::dyn::whole_of(std::visit([](const auto& v) { return py::box(v); }, x));
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(73);
+    return tmp_1;
 }
 
 // L66: def main():
@@ -386,111 +381,108 @@ void main()
 {
     SNK_DEF("main", 66, void);
 
-    static constinit const py::dyn::Site site_start_1{"start"};
-    static constinit const py::dyn::Site site_join_1{"join"};
-    static constinit const py::dyn::Site site_start_2{"start"};
-    static constinit const py::dyn::Site site_join_2{"join"};
-    Any threads = py::dyn::unbound();
-    Any t;
-            SNK_ROOTS(threads, t, (list<Any>) comp, (fn<void()>) _call1_1,
-                    (::snk::threading::Thread*) thread_1, (py::dyn::Loop) loop_1,
-                    (py::dyn::Loop) loop_2, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (list<Any>) comp_2, (fn<void()>) _call1_2, (::snk::threading::Thread*) thread_2,
-                    (py::dyn::Loop) loop_3, (py::dyn::Loop) loop_4, (list<Any>) comp_3,
-                    (py::shadow::ErasedWide) held, (Any) x, (Any) held79_2);
+    list<::snk::threading::Thread*> threads = py::unset<list<::snk::threading::Thread*>>();
+            SNK_ROOTS(threads, (::snk::threading::Thread*) t,
+                    (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+                    (Int) snk_u_1, (list<std::variant<Int, str>>) tmp_1,
+                    (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call1_2,
+                    (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
+                    (list<std::variant<Same*, str>>) comp_3, (py::shadow::ErasedWide) held,
+                    (std::variant<Same*, str>) x, (std::variant<Same*, str>) part_left,
+                    (str) part_right, (list<std::variant<Same*, str>>) held79_2);
+    ::snk::threading::Thread* t;
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(67);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            list<Any> comp;  SNK_KEEP(comp);
+            list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                    SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(68);
                 const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
                     // L68: [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
-                    fn<void()> _call1_1 = ::snk::threading::_call1<Any>(threads_dynamic_pop::work,
-                            py::box(k < 4 ? py::small(k) : py::small(i)));  SNK_KEEP(_call1_1);
+                    fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_dynamic_pop::work,
+                            k < 4 ? py::small(k) : py::small(i));  SNK_KEEP(_call1_1);
                     ::snk::threading::Thread* thread_1 =
                             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-                            Optional<str>{py::nothing}, "work");
-                            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK(68);
-                    comp.append(py::box(thread_1));  SNK_DROP(thread_1); SNK_CHECK(68);
+                            Optional<str>{py::nothing}, "work");  SNK_DROP(_call1_1); SNK_CHECK(68);
+                    comp.append(thread_1);
                 }
             }
-            threads = py::box(comp);  SNK_KEEP(threads);
-            // L69: for t in threads:
-            //          t.start()
-            py::dyn::Loop loop_1 = py::dyn::loop(threads);  SNK_KEEP(loop_1); SNK_CHECK(69);
-            while (loop_1.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(69);
-                py::dyn::callmethod(site_start_1, t, {});  SNK_CHECK(70);
+            threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
+            for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
+                t = t_item_1;  SNK_KEEP(t); SNK_POLL(69);
+                t->start();  SNK_CHECK(70);
             }
-                    SNK_KEEP(t); SNK_CHECK(69);
-            // L71: for t in threads:
-            //          t.join()
-            py::dyn::Loop loop_2 = py::dyn::loop(threads);  SNK_KEEP(loop_2); SNK_CHECK(71);
-            while (loop_2.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(71);
-                py::dyn::callmethod(site_join_1, t, {});  SNK_CHECK(72);
+            for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
+                t = t_item_2;  SNK_KEEP(t); SNK_POLL(71);
+                t->join(Optional<double>{py::nothing});  SNK_CHECK(72);
             }
-                    SNK_KEEP(t); SNK_CHECK(71);
             // L73: print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-            Int tmp_1 = py::dyn::len(py::load_global(threads_dynamic_pop::ITEMS));
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 73);
+            Int snk_u_1 = py::len(py::load_global(threads_dynamic_pop::ITEMS));  SNK_KEEP(snk_u_1);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ITEMS),
+                    py::FaultKind::NameError, "name 'ITEMS' is not defined"), 73);
+            list<std::variant<Int, str>> snk_u = py::load_global(threads_dynamic_pop::ITEMS);
+            fn<Int(std::variant<Int, str>)> snk_u_2 = lambda_closure_0{};
+            list<std::variant<Int, str>> tmp_1 = py::sorted_by(snk_u, snk_u_2, false);
                     SNK_KEEP(tmp_1); SNK_CHECK(73);
-            Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
-                    []() -> const py::dyn::FuncInfo* {
-                     static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-                    static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1};
-                    return &info; }(),
-                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_2); SNK_CHECK(73);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted/key",
-                    {py::load_global(threads_dynamic_pop::ITEMS), tmp_2});
-                    SNK_KEEP(tmp_3); SNK_DROP(loop_1, loop_2, comp, tmp_2); SNK_CHECK(73);
-            bool tmp_4 = py::dyn::eq(tmp_3, py::box(py::load_global(threads_dynamic_pop::ALL)));
-                    SNK_DROP(tmp_3); SNK_CHECK(73);
-            py::print(k, tmp_1, tmp_4);  SNK_CHECK(73);
+            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_ALL),
+                    py::FaultKind::NameError, "name 'ALL' is not defined"), 73);
+            bool snk_u_3 = py::py_eq(tmp_1, py::load_global(threads_dynamic_pop::ALL));
+                    SNK_DROP(tmp_1);
+            py::print(k, snk_u_1, snk_u_3);
         }
     }
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu74_14 = 0; ZuZu74_14 < 4; ) {  SNK_GC_POLL(74);
         const std::int64_t ZuZu74_14_end_1 = py::range_block_end(ZuZu74_14, 4, 1);
         for (; ZuZu74_14 < ZuZu74_14_end_1; ZuZu74_14++) {  SNK_GC();
             // L74: [Thread(target=removed, args=(245,)) for _ in range(4)]
-            fn<void()> _call1_2 = ::snk::threading::_call1<Any>(threads_dynamic_pop::removed,
-                    py::box(Int(245)));  SNK_KEEP(_call1_2);
+            fn<void()> _call1_2 = ::snk::threading::_call1<Int>(threads_dynamic_pop::removed, 245);
+                    SNK_KEEP(_call1_2);
             ::snk::threading::Thread* thread_2 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
-                    Optional<str>{py::nothing}, "removed");
-                    SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK(74);
-            comp_2.append(py::box(thread_2));  SNK_DROP(thread_2); SNK_CHECK(74);
+                    Optional<str>{py::nothing}, "removed");  SNK_DROP(_call1_2); SNK_CHECK(74);
+            comp_2.append(thread_2);
         }
     }
-    threads = py::box(comp_2);  SNK_KEEP(threads); SNK_DROP(comp_2); SNK_GC();
-    // L75: for t in threads:
-    //          t.start()
-    py::dyn::Loop loop_3 = py::dyn::loop(threads);  SNK_KEEP(loop_3); SNK_CHECK_GC(75);
-    while (loop_3.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(75);
-        py::dyn::callmethod(site_start_2, t, {});  SNK_CHECK(76);
+    threads = comp_2;  SNK_KEEP(threads); SNK_DROP(comp_2);
+    for (::snk::threading::Thread* t_item_3 : threads) {  SNK_KEEP(t_item_3); SNK_GC();
+        t = t_item_3;  SNK_KEEP(t); SNK_POLL(75);
+        t->start();  SNK_CHECK(76);
     }
-            SNK_KEEP(t); SNK_DROP(loop_3); SNK_CHECK_GC(75);
-    // L77: for t in threads:
-    //          t.join()
-    py::dyn::Loop loop_4 = py::dyn::loop(threads);
-            SNK_KEEP(loop_4); SNK_DROP(threads); SNK_CHECK_GC(77);
-    while (loop_4.next(t)) {  SNK_KEEP(t); SNK_GC_POLL(77);
-        py::dyn::callmethod(site_join_2, t, {});  SNK_CHECK(78);
+    for (::snk::threading::Thread* t_item_4 : threads) {  SNK_KEEP(t_item_4); SNK_GC();
+        t = t_item_4;  SNK_KEEP(t); SNK_POLL(77);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(78);
     }
-            SNK_DROP(loop_4, t); SNK_CHECK_GC(77);
+            SNK_DROP(t, threads);
     // L79: print(len(EQUAL), [x for x in EQUAL if x != "other"])
-    std::int64_t held79 = py::len(py::load_global(threads_dynamic_pop::EQUAL)).value();
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_EQUAL),
+            py::FaultKind::NameError, "name 'EQUAL' is not defined"), 79);  SNK_GC();
+    Int tmp_2 = py::len(py::load_global(threads_dynamic_pop::EQUAL));  SNK_CHECK(79);
+    std::int64_t held79 = tmp_2.value();
+    list<std::variant<Same*, str>> comp_3 = list<std::variant<Same*, str>>::to_fill();
+            SNK_KEEP(comp_3);
+    py::ListNote comp_own_1 = comp_3.look();
+    SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_pop::snk_h_set_EQUAL),
+            py::FaultKind::NameError, "name 'EQUAL' is not defined"), 79);  SNK_GC();
     {
         auto held = py::load_global(threads_dynamic_pop::EQUAL);  SNK_KEEP(held);
-        for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(79);
-            bool tmp_5 = py::dyn::ne(x, py::box(str("other")));  SNK_CHECK(79);
-            if (tmp_5) {
-                comp_3.append(x);  SNK_CHECK(79);
+        for (std::variant<Same*, str> x : held) {  SNK_KEEP(x); SNK_GC_POLL(79);
+            std::variant<Same*, str> part_left = x;  SNK_KEEP(part_left);
+            str part_right = "other";  SNK_KEEP(part_right);
+            bool part_right_result = part_left.index() == 0 ? true
+                    : *std::get_if<1>(&part_left) != part_right;  SNK_DROP(part_left, part_right);
+            bool part_left_result = part_right_result;
+            if (part_left_result) {
+                comp_3.append(x, py::Asked{comp_own_1});  SNK_CHECK(79);
             }
         }
     }
-    Any held79_2 = py::box(comp_3);  SNK_KEEP(held79_2); SNK_DROP(comp_3); SNK_GC();
+    list<std::variant<Same*, str>> held79_2 = comp_3;  SNK_KEEP(held79_2); SNK_DROP(comp_3);
     py::print_in_turn(held79, held79_2);  SNK_DROP(held79_2); SNK_CHECK_GC(79);
 }
 
@@ -498,48 +490,64 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Any>) comp, (Any) tmp_1, (list<Any>) comp_2, (Any) value_1);
+    SNK_ROOTS((Any) module_1, (Any) tmp_1, (list<std::variant<Int, str>>) comp,
+            (list<std::variant<Int, str>>) ALL_1, (list<std::variant<Same*, str>>) comp_2);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::threading::snk_h_init();
+    // L3: """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(),
+    //         extend() and remove() each at one moment, so
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("Same")), Any(), py::box(str("Same.__eq__")), Any(),
+            py::box(str("Same.__init__")), Any(), py::box(str("Same.__repr__")), Any(),
+            py::box(str("held")), Any(), py::box(str("main")), Any(), py::box(str("removed")),
+            Any(), py::box(str("taken_at")), Any(), py::box(str("taken_last")), Any(),
+            py::box(str("turned")), Any(), py::box(str("work")), Any()});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1, tmp_1); SNK_CHECK(3);
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<std::variant<Int, str>> comp = list<std::variant<Int, str>>::to_fill();  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 600; i++) {  SNK_GC();
 
-        comp.append(py::mod64(i, 2) != 0 ? py::box(Int(i)) : py::box(py::to_str(Int(i))),
-                py::Asked{comp_own_1});  SNK_CHECK(8);
+        comp.append(py::mod64(i, 2) != 0 ? std::variant<Int, str>{std::in_place_index<0>, i}
+                : std::variant<Int, str>{std::in_place_index<1>, py::to_str(Int(i))},
+                py::Asked{comp_own_1});
     }
 
-    py::store_global(threads_dynamic_pop::ALL, py::stored_global<list<Any>>(comp));
-    // L9: ITEMS = list(ALL)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::box(py::load_global(threads_dynamic_pop::ALL))});
-            SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(9);
-    py::store_global(threads_dynamic_pop::ITEMS, py::stored_global<Any>(tmp_1));
-            SNK_DROP(tmp_1); SNK_CHECK(9);
+    py::store_global(threads_dynamic_pop::ALL,
+            py::stored_global<list<std::variant<Int, str>>>(comp));  SNK_DROP(comp);
 
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    py::store_global(threads_dynamic_pop::snk_h_set_ALL, true);
+    // L9: ITEMS = list(ALL)
+    list<std::variant<Int, str>> ALL_1 = py::load_global(threads_dynamic_pop::ALL);
+            SNK_KEEP(ALL_1);
+    py::store_global(threads_dynamic_pop::ITEMS,
+            py::stored_global<list<std::variant<Int, str>>>(ALL_1.copy()));
+            SNK_DROP(ALL_1); SNK_GC();
+    py::store_global(threads_dynamic_pop::snk_h_set_ITEMS, true);
+
+    list<std::variant<Same*, str>> comp_2 = list<std::variant<Same*, str>>::to_fill();
+            SNK_KEEP(comp_2);
 
     for (std::int64_t i_2 = 0; i_2 < 1000; ) {  SNK_GC_POLL(47);
 
         const std::int64_t i_end_1 = py::range_block_end(i_2, 1000, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
 
-            // L47: [Same(1) if i % 50 else "other" for i in range(1000)]
-            Any value_1;  SNK_KEEP(value_1);
-            if (py::mod64(i_2, 50) != 0) {
-                Any tmp_2 = py::box(py::init(py::make<Same>(), 1));  SNK_CHECK(47);
-                value_1 = tmp_2;  SNK_KEEP(value_1);
-            } else {
-                value_1 = py::box(str("other"));  SNK_KEEP(value_1);
-            }
-            comp_2.append(value_1);  SNK_DROP(value_1); SNK_CHECK(47);
+            comp_2.append(py::mod64(i_2, 50) != 0
+                    ? std::variant<Same*, str>{std::in_place_index<0>,
+                    py::init(py::make<Same>(), 1)}
+                    : std::variant<Same*, str>{std::in_place_index<1>, "other"});  SNK_CHECK(47);
         }
     }
 
-    py::store_global(threads_dynamic_pop::EQUAL, py::stored_global<list<Any>>(comp_2));
-            SNK_DROP(comp_2);
+    py::store_global(threads_dynamic_pop::EQUAL,
+            py::stored_global<list<std::variant<Same*, str>>>(comp_2));  SNK_DROP(comp_2);
+
+    py::store_global(threads_dynamic_pop::snk_h_set_EQUAL, true);
 
     threads_dynamic_pop::main();  SNK_CHECK(82);
 }
@@ -580,8 +588,8 @@ void Same::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
-        &Same::descriptor};
+const py::GcType Same::gc_type = py::by_words(
+        py::GcType{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0, &Same::descriptor});
 const py::Descriptor Same::descriptor{"Same", nullptr, &Same::gc_type, "__main__",
         py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>};
 
@@ -603,10 +611,13 @@ static const py::dyn::Method snk_dyn_Same_methods_[] = {
     {"__eq__", snk_dyn_Same_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Same*>(o)->repr_()); }},
 };
 static const py::dyn::Param snk_dyn_Same_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1,
-        snk_dyn_Same_methods_, 2, nullptr, 0,
+        snk_dyn_Same_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();

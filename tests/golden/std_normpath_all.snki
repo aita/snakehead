@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_normpath_all (std_normpath_all.py)
+imports itertools posixpath zlib datetime
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, ZeroDivisionError, NameError, KeyboardInterrupt, RecursionError, NotImplementedError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, ZeroDivisionError, NameError, KeyboardInterrupt, RecursionError, NotImplementedError; may allocate
+cpp-interface f4efd5d759dd118bd816389c98952b34

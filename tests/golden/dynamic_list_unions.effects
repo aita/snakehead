@@ -1,0 +1,8 @@
+T.__init__: noraise; noalloc
+T.__repr__: noraise; may allocate: line 10 allocates a str
+flat: noraise; may allocate: line 15 makes an int that has no range (`sum(x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+names: may raise TypeError; may allocate: line 21 allocates a list
+pick: noraise; may allocate: line 30 allocates a list
+$init: may raise TypeError, NameError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 36 allocates a list
+$start: may raise TypeError, NameError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 36 calls $init, which allocates a list (line 36)
+lambda (line 45): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything

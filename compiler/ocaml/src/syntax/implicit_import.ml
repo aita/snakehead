@@ -300,7 +300,7 @@ let files ~allowed (m : A.module_) : A.module_ =
 (* The module, the function of its own that raises ImportError on such a system, and those systems. An
    import of it is there for the checker on every system; when it runs, it calls the function, as
    CPython's import of a module its platform is without raises (docs/differences.md). *)
-let some_systems = [ ("subprocess", "_snk_on_this_system", [ "Windows"; "WebAssembly" ]) ]
+let some_systems = [ ("subprocess", "_snk_on_this_system", [ "Windows"; "WebAssembly" ]); ("socket", "_snk_on_this_system", [ "WebAssembly" ]) ]
 
 (* The system the program is built for, where it is one of those *)
 let target : string option ref = ref None

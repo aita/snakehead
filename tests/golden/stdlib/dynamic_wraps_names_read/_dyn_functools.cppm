@@ -44,21 +44,21 @@ inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 inline Any ASSIGNED_{};
 
-// L238: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L244: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned = Any(), Any updated = Any());
 
 }  // namespace snk::_dyn_functools
 
 namespace snk::_dyn_functools {
 
-// L269: def _copy_attributes(wrapper, wrapped):
+// L275: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped);
 
 }  // namespace snk::_dyn_functools
 
 export namespace snk::_dyn_functools {
 
-// L282: lambda wrapper:
+// L288: lambda wrapper:
 struct lambda_closure_0 {
     Any wrapped;
     Any assigned;
@@ -68,7 +68,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L280: def wraps(wrapped, assigned=None, updated=None):
+// L286: def wraps(wrapped, assigned=None, updated=None):
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned = Any(), Any updated = Any());
 

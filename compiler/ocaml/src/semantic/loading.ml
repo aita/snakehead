@@ -22,7 +22,7 @@ let place (m : Hir.module_) =
   !found
 
 (* A program compiled to C++ that loads modules holds the register VM (docs/design/vm-in-programs.md), which has
-   one thread and Python's int. What else it needs is of the toolchain (Driver.Build). *)
+   one thread, and an int of any size or of 64 bits. What else it needs is of the toolchain (Driver.Build). *)
 let check_compiled (p : Hir.program) =
   (* [tested]: what is said where the tests of the program load them, by a runner that is in no file (Driver.Tests) *)
   let refuse ~tested msg =
@@ -33,5 +33,5 @@ let check_compiled (p : Hir.program) =
     raise (Syntax.Diag.Error ((match places with (_, loc) :: _ -> loc | [] -> A.no_loc), msg)) in
   if !Syntax.Threads.on then
     refuse ~tested:"the program imports threading, and the register VM that the tests run on has one thread" "a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread";
-  if not !Syntax.Int_mode.bigint then
-    refuse ~tested:"the register VM that the tests run on has Python's int only: not with --int 64, 32 or native (--no-bigint; build(int=...) in the project file)" "importlib.import_module and sys.path load bytecode, whose int is Python's: not with --int 64, 32 or native (--no-bigint; build(int=...) in the project file)"
+  if not !Syntax.Int_mode.bigint && !Syntax.Int_mode.bits = 32 then   (* (its instructions have ints of 64 bits for the ends of slices and the like) *)
+    refuse ~tested:"the register VM that the tests run on has no ints of 32 bits: not with --int 32 (build(int=...) in the project file)" "importlib.import_module and sys.path load bytecode, whose ints have 64 bits at least: not with --int 32 (build(int=...) in the project file)"

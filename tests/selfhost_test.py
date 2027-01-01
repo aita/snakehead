@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """The port of the C++ printer to Snakehead (compiler/python/, docs/design/self-hosting.md) against the
 OCaml one: for every program of the corpus (tests/corpus_test.py: tests/cases, tests/modules,
-tests/cycles, tests/corpus, the hosts'...), in the header form and with --modules, `snakehead cpp`
-writes the program's files and its C++ trees (--dump-cpp-tree; with --values, so that ordinary classes held by
+tests/cycles, tests/corpus, the hosts'...), in the header form and with --cxx-modules, `snakehead emit cpp`
+writes the program's files and its C++ trees (-X dump-cpp-tree; with -X value-classes, so that ordinary classes held by
 value are in them as `build` compiles them), the port prints the trees, and each
 file, the source map included, must be byte for byte the same; so must the function digests. The
 interface summaries (.snki) are not the printer's.
@@ -13,16 +13,17 @@ does not), and compared with compiler/ocaml/tests/cpp_tree/replay.ml, which does
 printer.
 
 The effects pass (compiler/python/semantic/effects.py: which exceptions each function may raise, and whether a call
-of it may fail) is run on every program's HIR as JSON (`snakehead hir`, docs/design/hir-json.md) and
+of it may fail) is run on every program's HIR as JSON (`snakehead emit hir`, docs/design/hir-json.md) and
 compared with what the OCaml pass found, which the document holds.
-The document is made with --no-relations: the port has no prover, and the compiler's pass drops an exception that
+The document is made with -X no-relations: the port has no prover, and the compiler's pass drops an exception that
 relations between values prove away (docs/design/relations.md).
 
 The VM's generator (compiler/python/vm/vmgen.py, docs/design/self-hosting-vm.md; all but the host glue is ported)
-makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
+makes the images of the same documents: each must be byte for byte the one `snakehead build --vm -X from-hir`
 writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
-whose images are the same: none may be lost), and refuses the programs the compiler refuses.
-The documents are the programs as written: both generate from them without the rewrites of the HIR (--no-opt).
+whose images are the same: none may be lost; tests/selfhost_vm_behind.txt those where the port, which is no longer
+changed with vmgen.ml, gives another image: no other may differ), and refuses the programs the compiler refuses.
+The documents are the programs as written: both generate from them without the rewrites of the HIR (-X no-opt).
 
     python tests/selfhost_test.py                # the port under CPython
     python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -57,9 +58,9 @@ from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 PORT = ROOT / "compiler" / "python"
-FORMS = {"headers": "--no-modules", "modules": "--modules"}
+FORMS = {"headers": "--cxx-modules=off", "modules": "--cxx-modules"}
 
-# what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
+# what `snakehead emit cpp --cxx-modules` rejects, by design: a host header that includes the runtime's
 MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
 
 # the programs with register= in their snakehead.build, which the VM refuses: not of the program, whose HIR
@@ -104,10 +105,10 @@ def deep_tree(out: Path) -> tuple[str, str]:
 
 
 def generate(snakehead: Path, out: Path, name: str, file: str, form: str) -> tuple[str, str]:
-    """`snakehead cpp` of a program: its error, if any."""
+    """`snakehead emit cpp` of a program: its error, if any."""
     want = out / "want" / form / name
     want.mkdir(parents=True)
-    r = run([str(snakehead), "cpp", "--values", FORMS[form], str(ROOT / file), "-o", str(want), "--dump-cpp-tree", str(out / f"{form}.{name}.json")])
+    r = run([str(snakehead), "emit", "cpp", "-X", "value-classes", FORMS[form], str(ROOT / file), "-o", str(want), "-X", f"dump-cpp-tree={out / f'{form}.{name}.json'}"])
     return (f"{form} {name}", "" if r.returncode == 0 else r.stderr.strip())
 
 
@@ -212,10 +213,10 @@ def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
     d.mkdir()
     for name, text in NO_ORDER.items():
         (d / name).write_text(text, encoding="utf-8")
-    r = run([str(snakehead), "cpp", str(d / "top.py"), "-o", str(d / "out"), "--dump-cpp-tree", str(d / "tree.json")])
+    r = run([str(snakehead), "emit", "cpp", str(d / "top.py"), "-o", str(d / "out"), "-X", f"dump-cpp-tree={d / 'tree.json'}"])
     message = r.stderr.partition(": error: ")[2].strip()
     if "in no order C++ accepts" not in message:
-        print(f"FAIL no_order: snakehead cpp gave {r.stdout}{r.stderr}")
+        print(f"FAIL no_order: snakehead emit cpp gave {r.stdout}{r.stderr}")
         return False
     (d / "list").write_text(f"{d / 'tree.json'} {d}\n", encoding="utf-8")
     ok = True
@@ -240,8 +241,8 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
     d.mkdir()
 
     def write(program: tuple[str, str]) -> str:
-        r = run([str(snakehead), "hir", "--no-relations", str(ROOT / program[1]), "-o", str(d / f"{program[0]}.json")])
-        return "" if r.returncode == 0 else f"FAIL snakehead hir {program[0]}: {r.stderr.strip()}"
+        r = run([str(snakehead), "emit", "hir", "-X", "no-relations", str(ROOT / program[1]), "-o", str(d / f"{program[0]}.json")])
+        return "" if r.returncode == 0 else f"FAIL snakehead emit hir {program[0]}: {r.stderr.strip()}"
 
     compared = [p for p in corpus + FFI if p[0] not in BY_RELATIONS]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -307,6 +308,7 @@ def reader_keys(hir: Path) -> bool:
 
 
 SAME = ROOT / "tests" / "selfhost_vm_same.txt"
+BEHIND = ROOT / "tests" / "selfhost_vm_behind.txt"
 # The version of vmgen.ml the port was last brought up to: its git blob
 FOLLOWS = ROOT / "tests" / "selfhost_vmgen_blob.txt"
 VMGEN = "compiler/ocaml/src/vm/vmgen.ml"
@@ -329,9 +331,9 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
-        r = run([str(snakehead), "vm", "--no-opt", "--from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
+        r = run([str(snakehead), "build", "--vm", "-X", "no-opt", "-X", "from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
         if r.returncode != 0 and "not supported by the VM yet" not in r.stderr:
-            print(f"FAIL snakehead vm {doc.stem}: {r.stderr.strip()}")
+            print(f"FAIL snakehead build --vm {doc.stem}: {r.stderr.strip()}")
         return r.returncode == 0
 
     with ThreadPoolExecutor(os.cpu_count()) as pool:
@@ -352,12 +354,14 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
         ok = False
         print("FAIL compiler/python/vm/vm_natives.py: OPS is not the list of compiler/ocaml/src/semantic/dynamic.ml")
     listed = set(SAME.read_text(encoding="utf-8").split())
+    behind = set(BEHIND.read_text(encoding="utf-8").split())
     for what, port in ports.items():
         jobs = hir / f"images.{what}.list"
         jobs.write_text("".join(f"{d} {d.with_suffix('.' + what)}\n" for d in docs), encoding="utf-8")
         ran = in_parts(port, jobs)
         same: set[str] = set()
         differ = refused = 0
+        others: set[str] = set()   # (where the port gives an image, and it is another than the compiler's)
         not_yet: Counter[str] = Counter()
         for line in (line for r in ran for line in r.stdout.splitlines()):
             kind, _, rest = line.partition(" ")
@@ -379,29 +383,35 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
             else:
                 print(f"{what}: {line}")
                 continue
-            if error:
+            if error and kind == "image" and name in made and (update or name in behind):
+                others.add(name)
+            elif error:
                 differ += 1
                 print(f"FAIL {what}, the image of {name}: {error}")
             elif kind == "image":
                 same.add(name)
-        seen = len(same) + differ + refused + not_yet.total()
+        seen = len(same) + len(others) + differ + refused + not_yet.total()
         if update:
             SAME.write_text("".join(f"{name}\n" for name in sorted(same)), encoding="utf-8", newline="\n")
             listed = same
+            BEHIND.write_text("".join(f"{name}\n" for name in sorted(others)), encoding="utf-8", newline="\n")
+            behind = others
         lost = sorted(listed - same)
         if lost:
             print(f"FAIL {what}: no longer the same: {' '.join(lost)}")
         if same - listed:
             print(f"{what}: the same, and not in {SAME.name} (--update-same): {' '.join(sorted(same - listed))}")
+        if behind & same:
+            print(f"FAIL {what}: the same again, and in {BEHIND.name} (--update-same): {' '.join(sorted(behind & same))}")
         good = all(r.returncode == 0 for r in ran)
         if not good or seen != len(docs):
             print(f"FAIL {what}, images: exit status {[r.returncode for r in ran]}, {seen} of {len(docs)} programs\n" + "".join(r.stderr[-3000:] for r in ran))
-        ok &= good and seen == len(docs) and differ == 0 and not lost
-        print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {differ} differ")
-        if differ and vmgen_blob() not in ("", FOLLOWS.read_text(encoding="utf-8").strip()):
+        ok &= good and seen == len(docs) and differ == 0 and not lost and not behind & same
+        print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {len(others)} other than the compiler's, as {BEHIND.name} says, {differ} differ")
+        if (differ or others) and vmgen_blob() not in ("", FOLLOWS.read_text(encoding="utf-8").strip()):
             print(f"  the port follows an earlier {VMGEN}: what changed since is\n"
                   f"    git diff {FOLLOWS.read_text(encoding='utf-8').strip()} {VMGEN}")
-        if update and not differ and vmgen_blob():
+        if update and not differ and not others and vmgen_blob():
             FOLLOWS.write_text(vmgen_blob() + "\n", encoding="utf-8", newline="\n")
         print("  not yet: " + ", ".join(f"{n} {why}" for why, n in not_yet.most_common()))
     return ok
@@ -423,7 +433,7 @@ def main() -> int:
     effects_py = str(PORT / "check_effects.py")
     vmgen_py = str(PORT / "run_vmgen.py")
     for file in (main_py, effects_py, vmgen_py):
-        r = run([str(args.snakehead), "check", "--no-cpython-may-diff-warnings", file])
+        r = run([str(args.snakehead), "check", "--cpython-may-diff-warnings=off", file])
         ok &= r.returncode == 0
         print(f"snakehead check: {r.stdout.strip()}{r.stderr.strip()}")
     r = run([str(args.snakehead), "stubgen", "--check", "--project", str(PORT / "snakehead.build")])
@@ -459,7 +469,7 @@ def main() -> int:
                     rejected += 1
                 else:
                     ok = False
-                    print(f"FAIL snakehead cpp {form} {name}: {e}")
+                    print(f"FAIL snakehead emit cpp {form} {name}: {e}")
         print(f"{len(jobs)} programs' trees ({rejected} rejected by design in one form) in {time.perf_counter() - start:.1f} s")
         ports = {"cpython": [sys.executable, main_py]}
         effects_ports = {"cpython": [sys.executable, effects_py]}
@@ -467,7 +477,7 @@ def main() -> int:
         if args.compiled:
             build = ROOT / "build" / "compiler" / "python"
             for file, built in ((main_py, ports), (effects_py, effects_ports), (vmgen_py, vmgen_ports)):
-                r = run([str(args.snakehead), "build", f"--{args.profile}", "--no-cpython-may-diff-warnings", "-o", str(build), file], cwd=ROOT)
+                r = run([str(args.snakehead), "build", f"--{args.profile}", "--cpython-may-diff-warnings=off", "--build-dir", str(build), file], cwd=ROOT)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
                     return 1

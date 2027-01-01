@@ -6,61 +6,64 @@
    methods to a class's body once its base is known, since an order the base has is not made again. *)
 
 open Hir
-module A = Syntax.Ast
-module W = Syntax.Ast_walk
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 let error = Syntax.Diag.error
 
 (* The classes that have it, by module and name, and the decorator's place *)
 let marked : (string * string, A.loc) Hashtbl.t = Hashtbl.create 8
 
-let take ~md (m : A.module_) : A.module_ =
+let take ~md (m : S.module_) : S.module_ =
   Hashtbl.filter_map_inplace (fun (md', _) loc -> if md' = md then None else Some loc) marked;   (* (a program compiled before) *)
   let names = Hashtbl.create 2 in
-  let import (s : A.stmt) = match s.s with
-    | A.ImportFrom (Some "functools", als, 0) ->
-      List.iter (fun (a : A.alias) -> if a.aname = "total_ordering" then Hashtbl.replace names (Option.value a.asname ~default:a.aname) ()) als
-    | A.Import als ->
-      List.iter (fun (a : A.alias) -> if a.aname = "functools" then Hashtbl.replace names (Option.value a.asname ~default:"functools" ^ ".total_ordering") ()) als
+  let import (s : S.stmt) = match s.s with
+    | S.ImportFrom (Some "functools", als, 0) ->
+      List.iter (fun (a : S.alias) -> if a.aname = "total_ordering" then Hashtbl.replace names (Option.value a.asname ~default:a.aname) ()) als
+    | S.Import als ->
+      List.iter (fun (a : S.alias) -> if a.aname = "functools" then Hashtbl.replace names (Option.value a.asname ~default:"functools" ^ ".total_ordering") ()) als
     | _ -> () in
   List.iter import m.body;
-  Hashtbl.filter_map_inplace (fun n () -> if W.binding_sites m.body n > 0 then None else Some ()) names;
+  Hashtbl.filter_map_inplace (fun n () -> if SW.binding_sites m.body n > 0 then None else Some ()) names;
   if Hashtbl.length names = 0 then m
   else begin
-    let ours (e : A.expr) = match e.desc with
-      | A.Name n -> Hashtbl.mem names n
-      | A.Attribute ({ desc = A.Name m; _ }, n) -> Hashtbl.mem names (m ^ "." ^ n)
+    let ours (e : S.expr) = match e.desc with
+      | S.Name n -> Hashtbl.mem names n
+      | S.Attribute ({ desc = S.Name m; _ }, n) -> Hashtbl.mem names (m ^ "." ^ n)
       | _ -> false in
-    let class_ (s : A.stmt) = match s.s with
-      | A.ClassDef c when List.exists ours c.cdecorators ->
+    let class_ (s : S.stmt) = match s.s with
+      | S.ClassDef c when List.exists ours c.cdecorators ->
         Hashtbl.replace marked (md, c.cname) (List.find ours c.cdecorators).loc;
-        { s with s = A.ClassDef { c with cdecorators = List.filter (fun d -> not (ours d)) c.cdecorators } }
-      | A.ImportFrom (Some "functools", als, 0) ->
-        (match List.filter (fun (a : A.alias) -> a.aname <> "total_ordering" || not (Hashtbl.mem names (Option.value a.asname ~default:a.aname))) als with
-         | [] -> { s with s = A.Pass }
-         | kept -> { s with s = A.ImportFrom (Some "functools", kept, 0) })
+        { s with s = S.ClassDef { c with cdecorators = List.filter (fun d -> not (ours d)) c.cdecorators } }
+      | S.ImportFrom (Some "functools", als, 0) ->
+        (match List.filter (fun (a : S.alias) -> a.aname <> "total_ordering" || not (Hashtbl.mem names (Option.value a.asname ~default:a.aname))) als with
+         | [] -> { s with s = S.Pass }
+         | kept -> { s with s = S.ImportFrom (Some "functools", kept, 0) })
       | _ -> s in
     let body = List.map class_ m.body in
-    let left (e : A.expr) =
+    let left (e : S.expr) =
       if ours e then error e.loc "functools.total_ordering is supported only as a decorator of a class at the module's top";
       e in
-    { A.body = List.map (Syntax.Ctxmgr.map_stmt left) body }
+    { S.body = List.map (Syntax.Ctxmgr.map_stmt left) body }
   end
 
 (* In dynamic code the methods are written out where the decorator is, from the first order that the class's own body has *)
-let written_out (m : A.module_) : A.module_ =
+let written_out (m : S.module_) : S.module_ =
   let names = ref [] in
-  let drop (als : A.alias list) = List.filter (fun (a : A.alias) ->
+  let drop (als : S.alias list) = List.filter (fun (a : S.alias) ->
       if a.aname = "total_ordering" then (names := Option.value a.asname ~default:a.aname :: !names; false) else true) als in
-  let rec import (s : A.stmt) = match s.s with
-    | A.ImportFrom (Some "functools", als, 0) when List.exists (fun (a : A.alias) -> a.aname = "total_ordering") als ->
-      { s with s = (match drop als with [] -> A.Pass | kept -> A.ImportFrom (Some "functools", kept, 0)) }
-    | A.FunctionDef _ | A.ClassDef _ -> s
-    | _ -> W.map_blocks (List.map import) s in
+  let rec import (s : S.stmt) = match s.s with
+    | S.ImportFrom (Some "functools", als, 0) when List.exists (fun (a : S.alias) -> a.aname = "total_ordering") als ->
+      { s with s = (match drop als with [] -> S.Pass | kept -> S.ImportFrom (Some "functools", kept, 0)) }
+    | S.FunctionDef _ | S.ClassDef _ -> s
+    | _ -> SW.map_blocks (List.map import) s in
   let body = List.map import m.body in
-  let ours (e : A.expr) = match e.desc with
-    | A.Name n -> List.mem n !names
-    | A.Attribute ({ desc = A.Name _; _ }, "total_ordering") -> true
+  let ours (e : S.expr) = match e.desc with
+    | S.Name n -> List.mem n !names
+    | S.Attribute ({ desc = S.Name _; _ }, "total_ordering") -> true
     | _ -> false in
   let made = function   (* each: the order, whether it is the root's answer negated, and the ==  beside it *)
     | "__lt__" -> [ ("__gt__", "not r and self != other"); ("__le__", "r or self == other"); ("__ge__", "not r") ]
@@ -68,46 +71,46 @@ let written_out (m : A.module_) : A.module_ =
     | "__gt__" -> [ ("__lt__", "not (r or self == other)"); ("__ge__", "r or self == other"); ("__le__", "not r") ]
     | _ -> [ ("__le__", "not r or self == other"); ("__gt__", "r and self != other"); ("__lt__", "not r") ] in
   let classes = Hashtbl.create 8 in
-  let rec note (s : A.stmt) = match s.s with
-    | A.ClassDef c -> Hashtbl.replace classes c.cname c; List.iter note c.cbody
-    | _ -> List.iter (List.iter note) (W.blocks s) in
+  let rec note (s : S.stmt) = match s.s with
+    | S.ClassDef c -> Hashtbl.replace classes c.cname c; List.iter note c.cbody
+    | _ -> List.iter (List.iter note) (SW.blocks s) in
   List.iter note body;
-  let ordered (d : A.expr) = match d.desc with
-    | A.Call (_, _, kws) -> List.exists (fun (k : A.keyword) -> k.arg = Some "order" && k.value.desc <> A.Constant (A.Bool false)) kws
+  let ordered (d : S.expr) = match d.desc with
+    | S.Call (_, _, kws) -> List.exists (fun (k : S.keyword) -> k.arg = Some "order" && k.value.desc <> S.Constant (S.Bool false)) kws
     | _ -> false in
-  let class_ (c : A.classdef) at =
+  let class_ (c : S.classdef) at =
     (* (those of the classes above it too, as CPython: a class of another module has what this one cannot see) *)
-    let rec has ?(seen = []) (c : A.classdef) n =
-      List.exists (fun (s : A.stmt) -> W.def_name s = Some n) c.cbody
+    let rec has ?(seen = []) (c : S.classdef) n =
+      List.exists (fun (s : S.stmt) -> SW.def_name s = Some n) c.cbody
       || List.exists ordered c.cdecorators
       || (seen <> [] && List.exists ours c.cdecorators)
-      || List.exists (fun (b : A.expr) -> match b.desc with
-          | A.Name ("object" | "ABC" | "Protocol") | A.Attribute (_, ("ABC" | "Protocol")) -> false
-          | A.Subscript ({ desc = A.Name ("Generic" | "Protocol") | A.Attribute (_, ("Generic" | "Protocol")); _ }, _) -> false
-          | A.Name k when Hashtbl.mem classes k && not (List.mem k (c.cname :: seen)) -> has ~seen:(c.cname :: seen) (Hashtbl.find classes k) n
+      || List.exists (fun (b : S.expr) -> match b.desc with
+          | S.Name ("object" | "ABC" | "Protocol") | S.Attribute (_, ("ABC" | "Protocol")) -> false
+          | S.Subscript ({ desc = S.Name ("Generic" | "Protocol") | S.Attribute (_, ("Generic" | "Protocol")); _ }, _) -> false
+          | S.Name k when Hashtbl.mem classes k && not (List.mem k (c.cname :: seen)) -> has ~seen:(c.cname :: seen) (Hashtbl.find classes k) n
           | _ -> error at "functools.total_ordering of a class below one that is not of this module is not supported yet: the orders it has are not known here") c.bases in
     let has n = has c n in
     match List.find_opt has [ "__lt__"; "__le__"; "__gt__"; "__ge__" ] with
     | None -> error at "total_ordering: the class has none of __lt__, __le__, __gt__ and __ge__ (CPython raises ValueError)"
     | Some root ->
-      let expr text = Syntax.Parse.expr_of_string text 0 (String.length text) at.A.line (- at.A.col) in
-      let st s = { A.s; sloc = at } in
-      let arg name = { A.name; annotation = None; aloc = at } in
+      let expr text = Syntax.Parse.expr_of_string text 0 (String.length text) at.S.line (- at.S.col) in
+      let st s = { S.s; sloc = at } in
+      let arg name = { S.name; annotation = None; aloc = at } in
       let methods = List.filter_map (fun (n, text) ->
           if has n then None
           else
-            let e desc = A.mk desc at in
-            let asked = e (A.Call (e (A.Call (e (A.Name (Context.Hidden.builtin "getattr")), [ e (A.Name "self"); e (A.Constant (A.Str root)) ], [])), [ e (A.Name "other") ], [])) in
-            let fargs = { A.posonlyargs = []; args = [ arg "self"; arg "other" ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
-            let body = [ st (A.Assign ([ A.mk (A.Name "r") at ], asked));
-                         st (A.If (expr "r is NotImplemented", [ st (A.Return (Some (A.mk (A.Name "NotImplemented") at))) ], []));
-                         st (A.Return (Some (expr text))) ] in
-            Some (st (A.FunctionDef { A.fname = n; fargs; body; decorators = []; returns = None; type_params = []; is_async = false }))) (made root) in
+            let e desc = S.mk desc at in
+            let asked = e (S.Call (e (S.Call (e (S.Name (Context.Hidden.builtin "getattr")), [ e (S.Name "self"); e (S.Constant (S.Str root)) ], [])), [ e (S.Name "other") ], [])) in
+            let fargs = { S.posonlyargs = []; args = [ arg "self"; arg "other" ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+            let body = [ st (S.Assign ([ S.mk (S.Name "r") at ], asked));
+                         st (S.If (expr "r is NotImplemented", [ st (S.Return (Some (S.mk (S.Name "NotImplemented") at))) ], []));
+                         st (S.Return (Some (expr text))) ] in
+            Some (st (S.FunctionDef { S.fname = n; fargs; body; decorators = []; returns = None; type_params = []; is_async = false }))) (made root) in
       { c with cdecorators = List.filter (fun d -> not (ours d)) c.cdecorators; cbody = c.cbody @ methods } in
-  let rec stmt (s : A.stmt) = match s.s with
-    | A.ClassDef c when List.exists ours c.cdecorators -> { s with s = A.ClassDef (class_ c s.sloc) }
-    | _ -> W.map_blocks (List.map stmt) s in
-  { A.body = List.map stmt body }
+  let rec stmt (s : S.stmt) = match s.s with
+    | S.ClassDef c when List.exists ours c.cdecorators -> { s with s = S.ClassDef (class_ c s.sloc) }
+    | _ -> SW.map_blocks (List.map stmt) s in
+  { S.body = List.map stmt body }
 
 (* -- the methods ---------------------------------------------------------------------- *)
 
@@ -147,7 +150,7 @@ let rec operand (c : cls) name : A.arguments option =
 (* What [name] answers by [root], from their texts in Lib/functools.py *)
 let answer loc root name (me : string) (other : string) : A.expr =
   let mk d = A.mk d loc in
-  let read n = mk (A.Name n) in
+  let read n = mk (A.Name (n, A.Made)) in
   let asked = mk (A.Call (mk (A.Attribute (read me, root)), [ read other ], [])) in
   let not_ x = mk (A.UnaryOp (A.Not, x)) in
   let equal op = mk (A.Compare (read me, [ op ], [ read other ])) in
@@ -196,7 +199,7 @@ let expand ~md (ordered : A.stmt list) classes =
                 if have n then None
                 else
                   let body = [ { A.s = A.Return (Some (answer loc root n (List.nth names 0) (List.nth names 1))); sloc = loc } ] in
-                  Some { A.s = A.FunctionDef { fname = n; fargs; body; decorators = []; returns = Some (A.mk (A.Name "bool") loc); type_params = []; is_async = false };
+                  Some { A.s = A.FunctionDef { fname = n; fargs; body; decorators = []; returns = Some (S.mk (S.Name "bool") loc); type_params = []; is_async = false };
                          sloc = loc }) orders in
             (cls, { c with cbody = c.cbody @ made }, s)
           | _ -> error loc "functools.total_ordering by %s's %s is not supported yet: it needs the parameters (self, other)" cls.cname root) classes

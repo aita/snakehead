@@ -29,9 +29,20 @@ constexpr const char* snk_file_ = "dynoverride.py";
 // L10: def ident(self, x):
 SNK_SMALL ::snk::bases::Item* A::ident(::snk::bases::Item* x)
 {
-    SNK_LIB_DEF(::snk::bases::Item*);
-    SNK_ROOTS(this, x, (Any) own_5_ident_A_1, (::snk::bases::Item*) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(x->n, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_add(n_1, 1, n_2))
+                break;
+            return py::quick_made<::snk::bases::Item, &::snk::bases::Item::n>(Int(n_2));
+        }
+    }
+    SNK_LIB_FRAME(::snk::bases::Item*);
+    SNK_ENTER();  SNK_ROOTS(this, x, (Any) own_5_ident_A_1, (::snk::bases::Item*) tmp_1);
     // L10: def ident(self, x):
     //          return bases.Item(x.n + 1)
     Any own_5_ident_A_1 = snk_h_own_5_ident_A(py::box(x));
@@ -44,8 +55,54 @@ SNK_SMALL ::snk::bases::Item* A::ident(::snk::bases::Item* x)
 // L10: def ident(self, x):
 SNK_SMALL Any A::snk_h_own_5_ident_A(Any x)
 {
-    SNK_DEF("ident", 10, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const py::Descriptor* type_1 = x.type();
+            if (type_1 == &::snk::bases::Item::descriptor) {
+                ::snk::bases::Item* const object_1 = py::dyn::as_a<::snk::bases::Item>(x);
+                std::int64_t n_1 = 0;
+                if (!py::quick_int(object_1->n, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_add(n_1, 1, n_2))
+                    break;
+                return py::box(py::quick_made<::snk::bases::Item, &::snk::bases::Item::n>(
+                        Int(n_2)));
+            }
+            break;
+        }
+        while (true) {
+            const py::Descriptor* type_3 = x.type();
+            if (type_3 == &::snk::bases::Item::descriptor) {
+                ::snk::bases::Item* const object_5 = py::dyn::as_a<::snk::bases::Item>(x);
+                std::int64_t n_7 = 0;
+                if (!py::quick_int(object_5->n, n_7))
+                    break;
+                std::int64_t n_8 = 0;
+                if (!py::quick_add(n_7, 1, n_8))
+                    break;
+                return py::box(py::quick_made<::snk::bases::Item, &::snk::bases::Item::n>(
+                        Int(n_8)));
+            }
+            if (type_3 == &V::descriptor) {
+                V* const object_6 = py::dyn::as_a<V>(x);
+                const Any n_9 = object_6->n;
+                Any sum_1 = {};
+                if (!py::dyn::quick_add(n_9, py::box(Int(1)), sum_1))
+                    break;
+                std::int64_t n_10 = 0;
+                if (!py::dyn::quick_small(sum_1, n_10))
+                    break;
+                return py::box(py::quick_made<::snk::bases::Item, &::snk::bases::Item::n>(
+                        Int(n_10)));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"ident", snk_file_, 10};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_n_1{"n"};
             SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
     // L11: return bases.Item(x.n + 1)
@@ -62,8 +119,42 @@ SNK_SMALL Any A::snk_h_own_5_ident_A(Any x)
 // L13: def count(self, n, step=1, more=0):
 SNK_SMALL Int A::count(Int n, Int step)
 {
-    SNK_LIB_DEF(Int);  SNK_ROOTS(this, n, step, (Any) own_5_count_A_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(3)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(n, n_1))
+                break;
+            std::int64_t step_1 = 0;
+            if (!py::quick_int(step, step_1))
+                break;
+            const py::Descriptor* type_1 = py::type_of(this);
+            if (type_1 == &A::descriptor) {
+                std::int64_t n_2 = 0;
+                if (!py::quick_mul(n_1, step_1, n_2))
+                    break;
+                std::int64_t n_3 = 0;
+                if (!py::quick_add(n_2, 0, n_3))
+                    break;
+                return Int(n_3);
+            }
+            if (type_1 == &B::descriptor) {
+                std::int64_t n_4 = 0;
+                if (!py::quick_mul(n_1, step_1, n_4))
+                    break;
+                std::int64_t n_5 = 0;
+                if (!py::quick_add(n_4, 0, n_5))
+                    break;
+                std::int64_t n_6 = 0;
+                if (!py::quick_add(n_5, 100, n_6))
+                    break;
+                return Int(n_6);
+            }
+            break;
+        }
+    }
+    SNK_LIB_FRAME(Int);
+    SNK_ENTER();  SNK_ROOTS(this, n, step, (Any) own_5_count_A_1);
     // L13: def count(self, n, step=1, more=0):
     //          return n * step + more
 
@@ -76,8 +167,33 @@ SNK_SMALL Int A::count(Int n, Int step)
 // L13: def count(self, n, step=1, more=0):
 Any A::snk_h_own_5_count_A(Any n, Any step, Any more)
 {
-    SNK_DEF("count", 13, Any);  SNK_ROOTS(more, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n, step, left_1, right_1))
+                break;
+            const double real_6 = left_1 * right_1;
+            double real_7 = 0.0;
+            if (!py::dyn::quick_real(more, real_7))
+                break;
+            const double real_8 = real_6 + real_7;
+            return py::box(real_8);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n, step, sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(sum_1, more, sum_2))
+                break;
+            return sum_2;
+        }
+    }
+    static constexpr py::Function fn_{"count", snk_file_, 13};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(more, (Any) tmp_1);
     // L14: return n * step + more
     Any tmp_1 = py::dyn::mul(n, step);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     Any tmp_2 = py::dyn::add(tmp_1, more);  SNK_CHECK(14);
@@ -129,28 +245,35 @@ Any A::snk_h_own_4_note_A(Any text)
 // L23: def maybe(self, x):
 Optional<Int> A::maybe(double x)
 {
-    SNK_LIB_DEF(Optional<Int>);
-    SNK_ROOTS(this, (Any) own_5_maybe_A_1, (Any) tmp_1, (Optional<Int>) tmp_2);
+    SNK_LIB_DEF(Optional<Int>);  SNK_ROOTS(this, (Any) own_5_maybe_A_1, (Optional<Int>) tmp_1);
 
     // L23: def maybe(self, x):
     //          return int(x * 2) if x > 1 else None
 
     Any own_5_maybe_A_1 = snk_h_own_5_maybe_A(py::box(x));
             SNK_KEEP(own_5_maybe_A_1); SNK_CHECK_GC(23);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {own_5_maybe_A_1, py::box(str("int | None")), py::box(&py::int_type),
-            py::box(&py::none_type)});
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(own_5_maybe_A_1, "int | None");
             SNK_KEEP(tmp_1); SNK_DROP(own_5_maybe_A_1); SNK_CHECK_GC(23);
-    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
-    return tmp_2;
+    return tmp_1;
 }
 
 // L23: def maybe(self, x):
 SNK_SMALL Any A::snk_h_own_5_maybe_A(Any x)
 {
-    SNK_DEF("maybe", 23, Any);  SNK_ROOTS(x, (Any) value_1, (Any) tmp_2);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_gt(x, py::box(Int(1)), is_1))
+                break;
+            if (is_1)
+                break;
+            return Any();
+        }
+    }
+    static constexpr py::Function fn_{"maybe", snk_file_, 23};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(x, (Any) value_1, (Any) tmp_2);
     // L24: return int(x * 2) if x > 1 else None
     bool tmp_1 = py::dyn::gt(x, py::box(Int(1)));  SNK_CHECK_GC(24);
     Any value_1;  SNK_KEEP(value_1);
@@ -167,8 +290,14 @@ SNK_SMALL Any A::snk_h_own_5_maybe_A(Any x)
 // L27: def size(self):
 SNK_SMALL Int A::size()
 {
-    SNK_LIB_DEF(Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            return Int(9);
+        }
+    }
+    SNK_LIB_FRAME(Int);
+    SNK_ENTER();
     // L27: def size(self):
     //          return 9
     Any own_4_size_A_1 = snk_h_own_4_size_A();  SNK_CHECK(27);
@@ -187,8 +316,37 @@ SNK_SMALL Any A::snk_h_own_4_size_A()
 // L32: def count(self, n, step=1, more=0):
 SNK_SMALL Any B::snk_h_own_5_count_A(Any n, Any step, Any more)
 {
-    SNK_DEF("count", 32, Any);  SNK_ROOTS(this, (Any) own_5_count_A_1, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n, step, left_1, right_1))
+                break;
+            const double real_7 = left_1 * right_1;
+            double real_8 = 0.0;
+            if (!py::dyn::quick_real(more, real_8))
+                break;
+            const double real_9 = real_7 + real_8;
+            const double real_10 = real_9 + static_cast<double>(100);
+            return py::box(real_10);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n, step, sum_1))
+                break;
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(sum_1, more, sum_2))
+                break;
+            Any sum_3 = {};
+            if (!py::dyn::quick_add(sum_2, py::box(Int(100)), sum_3))
+                break;
+            return sum_3;
+        }
+    }
+    static constexpr py::Function fn_{"count", snk_file_, 32};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) own_5_count_A_1, (Any) tmp_1);
     // L33: return super().count(n, step, more) + 100
     Any own_5_count_A_1 = A::snk_h_own_5_count_A(n, step, more);
             SNK_KEEP(own_5_count_A_1); SNK_CHECK_GC(33);
@@ -200,7 +358,7 @@ SNK_SMALL Any B::snk_h_own_5_count_A(Any n, Any step, Any more)
 // L35: def name(self, x):
 SNK_SMALL Any B::snk_h_own_4_name_A(Any x)
 {
-    SNK_LIB_DEF(Any);
+    SNK_LIB_FRAME(Any);
 
     // L35: def name(self, x):
     //          raise ValueError("no name")
@@ -211,7 +369,7 @@ SNK_SMALL Any B::snk_h_own_4_name_A(Any x)
 // L35: def name(self, x):
 Any B::snk_h_own_4_name_B(Any x)
 {
-    SNK_DEF("name", 35, Any);
+    SNK_DEF_LEAF("name", 35, Any);
 
     // L36: raise ValueError("no name")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no name"))), 36);
@@ -267,8 +425,21 @@ SNK_SMALL void V::init_(Any n)
 // L74: def off(self, k=3, extra=None):
 SNK_SMALL Int V::snk_h_own_3_off_U(Int k)
 {
-    SNK_LIB_DEF(Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            const Any n_1 = this->n;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(n_1, n_2))
+                break;
+            return Int(n_2);
+        }
+    }
+    SNK_LIB_FRAME(Int);
+    SNK_ENTER();
     // L74: def off(self, k=3, extra=None):
     //          return self.n
     Int tmp_1 = py::dyn::to_int(snk_h_own_3_off_V(py::box(k), Any()));  SNK_CHECK(74);
@@ -300,8 +471,50 @@ bool V::eq_(::snk::bases::U* o)
 // L77: def __eq__(self, o):
 bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
 {
-    SNK_DEF("__eq__", 77, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(n_1, py::box(Int(13)), is_1))
+                break;
+            if (is_1) {
+                break;
+            }
+            if (py::dyn::is_a<V>(o)) {
+                const py::Descriptor* type_1 = o.type();
+                if (type_1 == &::snk::bases::Item::descriptor) {
+                    ::snk::bases::Item* const object_1 = py::dyn::as_a<::snk::bases::Item>(o);
+                    std::int64_t n_2 = 0;
+                    if (!py::quick_int(object_1->n, n_2))
+                        break;
+                    bool is_2 = false;
+                    if (!py::dyn::quick_eq(n_1, py::box(Int(n_2)), is_2))
+                        break;
+                    if (is_2) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &V::descriptor) {
+                    V* const object_2 = py::dyn::as_a<V>(o);
+                    const Any n_3 = object_2->n;
+                    bool is_3 = false;
+                    if (!py::dyn::quick_eq(n_1, n_3, is_3))
+                        break;
+                    if (is_3) {
+                        return true;
+                    }
+                    return false;
+                }
+                break;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 77};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_n_1{"n"};
             SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
     // L78: if self.n == 13:
@@ -328,8 +541,19 @@ bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
 // L82: def __hash__(self):
 SNK_SMALL Int V::hash_()
 {
-    SNK_DEF("__hash__", 82, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(n_1, n_2))
+                break;
+            return Int(n_2);
+        }
+    }
+    static constexpr py::Function fn_{"__hash__", snk_file_, 82};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L83: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(83);
     return tmp_1;
@@ -364,8 +588,35 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(::snk::bases::U* o)
 // L88: def __lt__(self, o):
 SNK_SMALL bool V::snk_h_own_6_ZuZult_ZuZuV(Any o)
 {
-    SNK_DEF("__lt__", 88, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            const py::Descriptor* type_1 = o.type();
+            if (type_1 == &::snk::bases::Item::descriptor) {
+                ::snk::bases::Item* const object_1 = py::dyn::as_a<::snk::bases::Item>(o);
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(object_1->n, n_2))
+                    break;
+                bool is_1 = false;
+                if (!py::dyn::quick_gt(n_1, py::box(Int(n_2)), is_1))
+                    break;
+                return is_1;
+            }
+            if (type_1 == &V::descriptor) {
+                V* const object_2 = py::dyn::as_a<V>(o);
+                const Any n_3 = object_2->n;
+                bool is_2 = false;
+                if (!py::dyn::quick_gt(n_1, n_3, is_2))
+                    break;
+                return is_2;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"__lt__", snk_file_, 88};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_n_1{"n"};
     // L89: return self.n > o.n
     Any snk_u = this->n;  SNK_ROOTS(o, snk_u, (Any) tmp_1);
@@ -380,8 +631,24 @@ SNK_SMALL bool V::snk_h_own_6_ZuZult_ZuZuV(Any o)
 // L91: def __add__(self, n):
 SNK_SMALL Int V::operator+(Int n)
 {
-    SNK_LIB_DEF(Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            std::int64_t n_5 = 0;
+            if (!py::quick_int(n, n_5))
+                break;
+            const Any n_6 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n_6, py::box(Int(n_5)), sum_1))
+                break;
+            std::int64_t n_7 = 0;
+            if (!py::dyn::quick_small(sum_1, n_7))
+                break;
+            return Int(n_7);
+        }
+    }
+    SNK_LIB_FRAME(Int);
+    SNK_ENTER();
     py::Unrooted unrooted_;  SNK_ROOTS(this, n, (Any) own_7_ZuZuadd_ZuZuV_1);
     // L91: def __add__(self, n):
     //          return self.n * n
@@ -395,8 +662,28 @@ SNK_SMALL Int V::operator+(Int n)
 // L91: def __add__(self, n):
 SNK_SMALL Any V::snk_h_own_7_ZuZuadd_ZuZuV(Any n)
 {
-    SNK_DEF("__add__", 91, Any);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_2 = this->n;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(n_2, n, left_1, right_1))
+                break;
+            const double real_4 = left_1 * right_1;
+            return py::box(real_4);
+        }
+        while (true) {
+            const Any n_3 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(n_3, n, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 91};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L92: return self.n * n
     Any tmp_1 = py::dyn::mul(this->n, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
     return tmp_1;
@@ -458,14 +745,10 @@ SNK_SMALL Optional<Int> X::off()
 
     // L102: def off(self):
     //           return None
-    Any own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);
-            SNK_ROOTS(this, own_3_off_X_1, (Any) tmp_1, (Optional<Int>) tmp_2);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
-            {own_3_off_X_1, py::box(str("int | None")), py::box(&py::int_type),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_1); SNK_DROP(own_3_off_X_1); SNK_CHECK_GC(102);
-    Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
-    return tmp_2;
+    Any own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);  SNK_ROOTS((Optional<Int>) tmp_1);
+    Optional<Int> tmp_1 = py::dyn::to_union<Optional<Int>>(own_3_off_X_1, "int | None");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
+    return tmp_1;
 }
 
 // L102: def off(self):
@@ -492,6 +775,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_count_3{"count"};
     static constinit const py::dyn::Site site_count_4{"count"};
     static constinit const py::dyn::Site site_count_5{"count"};
+    static constinit const py::dyn::Site site_count_6{"count"};
+    static constinit const py::dyn::Site site_count_7{"count"};
             SNK_ROOTS((py::stack<::snk::bases::Base>) base_obj,
                     (py::stack<::snk::bases::Item>) item_obj, (py::stack<C>) c_obj,
                     (py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
@@ -599,15 +884,14 @@ void snk_h_top()
         }
     }
     // L63: print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr", {dynoverride::a, py::box(str("count"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(63);
+    Any tmp_4 = py::dyn::getattr(site_count_5, dynoverride::a);  SNK_KEEP(tmp_4); SNK_CHECK(63);
     Any held63 = py::dyn::run(py::dyn::Op(37), "/more", {tmp_4, py::box(Int(5)), py::box(Int(2))});
             SNK_KEEP(held63); SNK_CHECK_GC(63);
-    Any held63_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynoverride::a, py::box(str("count"))});  SNK_KEEP(held63_2); SNK_CHECK_GC(63);
+    Any held63_2 = py::box(py::dyn::hasattr_of(site_count_6, dynoverride::a));
+            SNK_KEEP(held63_2); SNK_CHECK_GC(63);
     py::print_in_turn(held63, held63_2);  SNK_CHECK_GC(63);
     // L64: f = b.count
-    Any tmp_5 = py::dyn::getattr(site_count_5, dynoverride::b);  SNK_KEEP(tmp_5); SNK_CHECK(64);
+    Any tmp_5 = py::dyn::getattr(site_count_7, dynoverride::b);  SNK_KEEP(tmp_5); SNK_CHECK(64);
     dynoverride::f = py::stored_global<Any>(tmp_5);  SNK_CHECK(64);
     // L65: print(f(2, more=1))
     Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/more",

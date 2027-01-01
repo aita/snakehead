@@ -10,8 +10,8 @@ shapes of are-we-fast-yet; --awfy: that suite itself, fetched as bench/awfy fetc
 
 1. tests/flow/record.py runs it under CPython and notes the type of each name's values (`type(v).__name__`);
 2. `SNAKEHEAD_FLOW_SHOW=1 snakehead check` prints the solver's sets by the same names;
-3. no recorded type may be outside its set. `*` is a set that holds anything; a library's objects, which the
-   solver does not follow, must be in such a set.
+3. no recorded type may be outside its set. `*` is a set that holds anything; a library's objects must be in
+   such a set, or in one that has their class by name (`~BufferedReader`).
 
 A recorded run sees fewer types than the solver allows, so this finds a flow that is not modelled, and never a set
 that is too wide. A program that the solver does not solve (a name is computed, it has a host) or that CPython
@@ -31,6 +31,7 @@ import builtins
 import itertools
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -46,7 +47,7 @@ PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHS
 NOT_SOLVED = "flow: not solved"
 # what CPython calls the things that give items one after the other, beside the names that end in "iterator"
 ITERATORS = {"dict_keys", "dict_values", "dict_items", "enumerate", "zip", "map", "filter", "reversed", "generator",
-             "~_grouper", *("~" + n for n in dir(itertools) if isinstance(getattr(itertools, n), type)), *(n for n in dir(itertools) if isinstance(getattr(itertools, n), type))}
+             "~_grouper", "odict_keys", "odict_values", "odict_items", *("~" + n for n in dir(itertools) if isinstance(getattr(itertools, n), type)), *(n for n in dir(itertools) if isinstance(getattr(itertools, n), type))}
 
 
 def read(text: str) -> dict[str, set[str]]:
@@ -55,6 +56,30 @@ def read(text: str) -> dict[str, set[str]]:
         key, _, types = line.partition("\t")
         table.setdefault(key, set()).update(t for t in types.split(",") if t)
     return table
+
+
+def as_written(sets: dict[str, set[str]]) -> dict[str, set[str]]:
+    """The sets by the names of the source: the compiler gives a decorated def f a name of its own, _decorated_f (a method m
+    of C: _decorated_module_C_m), and its f is the decorator's wrapper copied for it, at the same line. The record's f is
+    the def; what it has of a wrapper is under the wrapper's own name and line."""
+    names: dict[tuple[str, str], set[str]] = {}   # (of the functions at a line of a file)
+    for key in sets:
+        kind, *rest = key.split(" ")
+        if kind in "vru":
+            names.setdefault((rest[0], rest[1]), set()).add(rest[2])
+    source_name = {(*place, made): name for place, there in names.items() for made in there if made.startswith("_decorated_")
+                   for name in there if name != made and made.endswith("_" + name)}
+    copies = {(file, line, name) for (file, line, _), name in source_name.items()}
+    written = {}
+    for key, types in sets.items():
+        kind, *rest = key.split(" ")
+        function = tuple(rest[:3])
+        if kind in "vru" and function in copies:
+            continue
+        if kind in "vru" and function in source_name:
+            key = " ".join([kind, *rest[:2], source_name[function], *rest[3:]])
+        written[key] = types
+    return written
 
 
 def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[int, list[str]]:
@@ -98,9 +123,26 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             have = have | {"~StackSummary"}   # (traceback's, a list)
         if "set" in have:
             have = have | {"frozenset"}
-        for t in sorted(types - have):
+        # (the objects of collections that the solver follows: a library's classes to the record)
+        have = have | {"~" + h for h in have & {"Counter", "defaultdict", "OrderedDict", "deque"}}
+        # (an object of a standard module's class: one of CPython's has the name of the class there, or as its C code writes it, `lock`)
+        known = {library(h) for h in have if h.startswith("~")}
+        if "textiobase" in known:
+            known.add("textiowrapper")
+        if known & {"bufferedrandom", "namedbinaryfile", "namedtextfile"}:
+            known.add("temporaryfilewrapper")   # (tempfile's)
+        for t in sorted(t for t in types - have if library(t) not in known):
             bad.append(f"{key}: {t.lstrip('~')} is not in {{{', '.join(sorted(have))}}}")
     return compared, bad
+
+
+# (CPython's name of the objects of a class that has another here, or of one below it)
+CPYTHONS = {"sslsocket": "socket", "posixpath": "path", "windowspath": "path", "hashxof": "hash", "blake2b": "hash", "blake2s": "hash"}
+
+
+def library(name: str) -> str:
+    name = name.lstrip("~_").lower()
+    return CPYTHONS.get(name, name)
 
 
 def solved(snakehead: Path, path: Path, tmp: str) -> dict[str, set[str]] | str:
@@ -112,7 +154,8 @@ def solved(snakehead: Path, path: Path, tmp: str) -> dict[str, set[str]] | str:
     if r.returncode != 0 or "flow:" not in r.stderr:
         last = (r.stderr.strip().splitlines() or ["?"])[-1]
         return "does not compile" if "error:" in last else "FAIL the solver ended with: " + last[:300]
-    return read(r.stdout)
+    # (the second class A of a file is the solver's A$1, whose objects CPython calls A too)
+    return {key: {re.sub(r"\$\d+$", "", t) for t in types} for key, types in read(r.stdout).items()}
 
 
 def check(snakehead: Path, path: Path, tmp: str) -> tuple[str, int, list[str]]:
@@ -129,7 +172,7 @@ def check(snakehead: Path, path: Path, tmp: str) -> tuple[str, int, list[str]]:
         return "not recorded", 0, []
     if not out.exists():
         return "not recorded", 0, []
-    compared, bad = outside(read(out.read_text(encoding="utf-8")), sets)
+    compared, bad = outside(read(out.read_text(encoding="utf-8")), as_written(sets))
     return ("FAIL" if bad else "ok"), compared, bad
 
 
@@ -286,7 +329,7 @@ def main() -> int:
                     failed += 1
                     print(f"FAIL are-we-fast-yet, {name}: {sets if isinstance(sets, str) else 'not recorded'}")
                     continue
-                compared, bad = outside(read(out.read_text(encoding="utf-8")), sets)
+                compared, bad = outside(read(out.read_text(encoding="utf-8")), as_written(sets))
                 names += compared
                 counts["ok" if not bad else "FAIL"] = counts.get("ok" if not bad else "FAIL", 0) + 1
                 if bad:

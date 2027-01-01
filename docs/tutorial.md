@@ -68,8 +68,8 @@ food       15.50
 travel     64.80
 ```
 
-`python expenses.py food travel` prints the same. `snakehead vm expenses.py --run -- food travel` runs it
-on the register VM.
+`python expenses.py food travel` prints the same. The program runs on the register VM;
+`snakehead run --native expenses.py -- food travel` compiles it to C++ first.
 
 ## 2. Several files
 

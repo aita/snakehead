@@ -32,8 +32,8 @@ struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Lock> lock{};
-    dict<str, Int> seen{};
-    dict<std::pair<Int, str>, double> weights{};
+    dict<str, Int> seen = py::unfilled<dict<str, Int>>();
+    dict<std::pair<Int, str>, double> weights = py::unfilled<dict<std::pair<Int, str>, double>>();
     std::int64_t step{};
     str name{};
 

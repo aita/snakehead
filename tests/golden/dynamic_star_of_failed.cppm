@@ -8,7 +8,7 @@
 // a, *b = v where v reads a name whose own statement is what stops the module's first check.
 module;
 
-#include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_star_of_failed;
@@ -18,14 +18,14 @@ import snakehead;
 namespace snk::dynamic_star_of_failed {
 
 namespace py = snakehead;
-using py::Any, py::str;
+using py::Any, py::list, py::str;
 
 }  // namespace snk::dynamic_star_of_failed
 
 export namespace snk::dynamic_star_of_failed {
 
 // L6: def parts(s):
-Any parts(str s);
+list<Any> parts(str s);
 
 // dynamic_star_of_failed.py's top, which the initialisation runs.
 void snk_h_top();

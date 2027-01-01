@@ -807,7 +807,8 @@ class Effects:
         return len(xs) == len(ys) and all(self.ty_match(x, y) for x, y in zip(xs, ys))
 
     def value_raises(self, t: Ty) -> list[Cls]:
-        out: list[Cls] = []
+        # (one that dynamic code gave may be any callable, and what it gives back has to be of the type)
+        out: list[Cls] = self.err("BaseException") if self.dynamic else []
         for u, rs in self.fn_raises:
             if self.ty_match(t, u):
                 out = union(out, rs)
@@ -840,9 +841,9 @@ class Effects:
                 return self.err("AttributeError")
             case "snakehead::int_text":  # past 4300 digits it leaves at once
                 return []
-            case "snakehead::len_result":  # a negative __len__
-                return self.err("ValueError")
-            case "snakehead::delitem_u64" | "popitem" | "snakehead::key_check" | "snakehead::del_key":
+            case "snakehead::len_result":  # a negative __len__, one past 64 bits
+                return self.err("ValueError", "OverflowError")
+            case "snakehead::delitem_u64" | "popitem" | "snakehead::key_check" | "snakehead::del_key" | "snakehead::literal_item":
                 return self.err("KeyError")
             case "snakehead::free_var":
                 return self.err("NameError")

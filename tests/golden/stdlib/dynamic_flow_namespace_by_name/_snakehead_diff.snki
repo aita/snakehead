@@ -1,0 +1,24 @@
+snakehead-interface 1
+module _snakehead_diff (../../stdlib/_snakehead_diff.py)
+imports 
+class Places: heap
+  field b: list[int]
+  field sought: list[bool]
+  field names: list[str]
+  field _numbers: dict[str, int]
+  field _junk: list[bool]
+  field _count: list[int]
+  field _a: list[int]
+  field _first: list[int]
+  field _next: list[int]
+  field _was: list[int]
+  field _now: list[int]
+  def __init__(b: list[int], junk: list[bool], sought: list[bool]) -> None: may raise MemoryError, IndexError; may allocate; escapes b, junk, sought
+  def set_a(a: list[int]) -> None: noalloc; escapes a
+  def set_text(a: str) -> None: may allocate
+  def in_both() -> int: may raise MemoryError, IndexError; may allocate
+  def matched() -> int: may raise IndexError; may allocate
+  def blocks() -> list[tuple[int, int, int]]: may raise IndexError; may allocate
+  def longest(alo: int, ahi: int, blo: int, bhi: int) -> tuple[int, int, int]: may raise IndexError; may allocate; escapes alo, blo
+def text_places(b: str, autojunk: bool) -> Places: may raise IndexError, MemoryError; may allocate
+cpp-interface 0e4c6c8f43a91fe4c9a8d1d639b82f8e

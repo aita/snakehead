@@ -39,7 +39,7 @@ void main()
     ::snk::heapq::heappush_max<Int>(h, 6);  SNK_CHECK(12);
     ::snk::heapq::heappush_max<Int>(h, 10);  SNK_CHECK(13);
     py::print(h);  SNK_CHECK_GC(14);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     while (py::len(h) != 0) {  SNK_GC_POLL(16);
         // L17: out.append(heapq.heappop_max(h))
         Int heappop_max_1 = ::snk::heapq::heappop_max<Int>(h);  SNK_CHECK(17);
@@ -57,7 +57,7 @@ void main()
     Int heappushpop_max_2 = ::snk::heapq::heappushpop_max<Int>(h, 2);  SNK_CHECK(21);
     py::print(heapreplace_max_1, h, heappushpop_max_1, h, heappushpop_max_2, h);
             SNK_DROP(h); SNK_CHECK_GC(21);
-    list<Int> empty;  SNK_KEEP(empty);
+    list<Int> empty = list<Int>::to_fill();  SNK_KEEP(empty);
     // L23: print(heapq.heappushpop_max(empty, 4), empty)
     Int heappushpop_max_3 = ::snk::heapq::heappushpop_max<Int>(empty, 4);  SNK_CHECK(23);
     py::print(heappushpop_max_3, empty);  SNK_DROP(empty); SNK_CHECK_GC(23);
@@ -71,7 +71,7 @@ void main()
     // L29: print(fs, heapq.heappop_max(fs), fs)
     double heappop_max_3 = ::snk::heapq::heappop_max<double>(fs);  SNK_CHECK(29);
     py::print(fs, heappop_max_3, fs);  SNK_DROP(fs); SNK_GC();
-    list<std::pair<Int, str>> tasks;  SNK_KEEP(tasks);
+    list<std::pair<Int, str>> tasks = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(tasks);
     {
         auto&& held = list<std::pair<Int, str>>{std::pair<Int, str>{3, "write"},
                 std::pair<Int, str>{1, "plan"}, std::pair<Int, str>{3, "test"},
@@ -81,7 +81,7 @@ void main()
         }
     }
     // L33: print([heapq.heappop_max(tasks) for _ in range(4)])
-    list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, str>> comp = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu33_10 = 0; ZuZu33_10 < 4; ) {  SNK_GC_POLL(33);
         const std::int64_t ZuZu33_10_end_1 = py::range_block_end(ZuZu33_10, 4, 1);
         for (; ZuZu33_10 < ZuZu33_10_end_1; ZuZu33_10++) {  SNK_GC();

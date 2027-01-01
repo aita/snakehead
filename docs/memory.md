@@ -30,14 +30,14 @@ and a job run it in steps at the safe points of their compiled code, whose refer
 0: an idle point, where no compiled frame is live. The C++ stack is never scanned.
 
 A second implementation of the same API, the mini collector, is selected with
-`-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers. At a safe point of compiled
+`-DSNAKEHEAD_GC_MINI` (`snakehead run --native --gc mini`). It is for microcontrollers. At a safe point of compiled
 code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
 an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
 the rest of this section, but for the comparison that follows, describes the default collector, a compiled program's.
 
 ### The two collectors
 
-A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead vm --run`,
+A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead run`,
 `repl`, a bundle) ([usage.md](usage.md), "The register VM and the REPL"). A board's VM has `mini`. The answers of a program are the same with both.
 
 `gc.disable()` holds the automatic collections off with both. The mini collector's memory has an end: an allocation that finds no room takes more where there is some, and where there
@@ -112,7 +112,11 @@ every heap class
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
   steps: a reference stored into the heap is shaded (Dijkstra's insertion barrier: generated
   stores write `snakehead::shaded(x)`, `member<T>` fields and the containers' own stores shade
-  inside), and new objects start grey. At the mark's end the roots and the generators still
+  inside), and new objects start grey. A store asks one word first, how many heaps of the process have a mark under way
+  (`heaps_marking`, which `set_marking()` alone changes): 0 nearly always, and then nothing is left to do. A count for the process, and no flag for each
+  thread, as another thread may begin or end the mark of a heap: a stopped region's, a job's, or that of a host whose threads take turns. A store of a
+  literal `None` asks nothing. (Against a test of the heap's own flag: Richards -14% time without hints and -8% with them, -6% and -5% instructions; Towers
+  -3 to -4% time; without any test it would be -22%, -13% and -7%.) At the mark's end the roots and the generators still
   alive (their fields change without the barrier) are traced again and the finalizers run;
   what was made during the mark waits for the next one.
 - The sweep is lazy: large objects at once, then the pages a few per step (about one per 4 KiB
@@ -158,7 +162,7 @@ every heap class
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
   (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 1024 bytes) come from pages of a
+  the inline allocation takes first. Large objects (over 2048 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the
@@ -192,7 +196,7 @@ every heap class
   in blocks that are heap objects of their own (`detail::HeapVec`; growing allocates the new
   block first, so a failed allocation leaves the container as it was), and a str is one
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
-  spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
+  spare, and in a long str that is not all ASCII the offsets of every 16th character (on a board, every 64th), filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
   character and a program's literals are made once and lie outside the heap (with the mini collector a literal is
   made in the heap each time), as an int constant past the small ints does. The collector counts it
@@ -387,7 +391,7 @@ The five loads of `bench/host_frames`, time of a frame against the same load wit
 | `+held`: a second thread was given all the data, has read it and has ended | 1.42 | 1.20 | 1.58 | 3.12 | 1.70 |
 
 So data that no other thread reaches costs next to nothing. Shared data costs its lookups, and an object made in each frame that goes into
-a shared container costs most (churn). While a second thread is alive each change of a shared container takes its lock as well: some 20 ns. Counted in instructions: docs/design/threads-gc.md, section 9.
+a shared container costs most (churn). While a second thread is alive each change of a shared container takes its lock as well: some 20 ns, or 4 to 7 where one thread keeps changing it (design/threads-gc.md, section 14). Counted in instructions: docs/design/threads-gc.md, section 9.
 
 #### A shadow stack, measured
 
@@ -873,13 +877,15 @@ depth 18 takes about 5% longer (1.90 and 1.94 s, then 1.99 and 2.03 s); aobench,
 host that calls `collect_step()` are the same within the noise.
 
 **When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
-heap grows to three times what lives, and a program that keeps much has fewer marks of it. A small heap waits for 2 MiB; a
-thread's or a job's own for 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
+heap grows to three times what lives, and a program that keeps much has fewer marks of it. While little is live in the program's own
+heap it waits longer, for eight times what is live but no more than 64 MiB (from 32 MiB live on that is the twice above): so the wait
+adds less than 64 MiB, whatever the program. A heap with next to nothing in it waits for 2 MiB; a
+thread's or a job's own for twice what is live and at least 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
 `SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
 much as is live, at least 1 MiB. It takes any number from 0.25 to 16, the times what is live and the MiB of a small heap; less
 is less memory and more marks. The mini collector has another way (a full arena) and does not read it.
 
-| release, clang, x86-64; time and peak memory | `SNAKEHEAD_GC_PACE=1` | 2, the default |
+| release, clang, x86-64; time and peak memory | `SNAKEHEAD_GC_PACE=1` | 2 (without the longer wait of a small heap) |
 |---|---|---|
 | a graph's loops found, much of it kept | 2.91 s, 58 MB | 2.34 s, 90 MB |
 | the same without hints | 137 ms, 34 MB | 128 ms, 48 MB |
@@ -892,7 +898,18 @@ is less memory and more marks. The mini collector has another way (a full arena)
 | the register VM: the graph; `bintrees.py` 14 | 5.65 s, 58 MB; 143 ms | 5.24 s, 87 MB; 117 ms |
 
 The pauses stay what they were: at a safe point of `bench/threads/pauses.py` 0.11 ms in the middle and 0.16 to 0.18 at the 99th
-percentile with both, and 2.07 ms at the longest of `collect_within(2 ms)`. A floor alone was worse: with 16 MiB and once what is live, the small
+percentile with both, and 2.07 ms at the longest of `collect_within(2 ms)`. The longer wait of a small heap, measured beside the twice of before (2026-12-31, x86-64, 4 cores; the graph and the constraints are
+are-we-fast-yet's Havlak and DeltaBlue without hints, the nodes 20 million replaced in a list of so many):
+
+| time and peak memory | twice | up to 32 MiB | up to 64 MiB, the default | eight times, no bound |
+|---|---|---|---|---|
+| the graph | 525 ms, 41 MB | 477 ms, 55 MB | 459 ms, 90 MB | 454 ms, 102 MB |
+| the graph, the register VM | 1357 ms, 49 MB | 1073 ms, 59 MB | 1000 ms, 94 MB | |
+| the constraints | 45 ms, 24 MB | 42 ms, 49 MB | 42 ms, 55 MB | |
+| 100,000 nodes | 0.50 s, 24 MB | 0.37 s, 55 MB | 0.36 s, 60 MB | |
+| 400,000 nodes | 0.67 s, 84 MB | 0.71 s, 85 MB | 0.56 s, 121 MB | |
+
+The longest pause of the nodes was 0.14 to 0.20 ms with twice and 0.16 to 0.21 ms with 64 MiB. A floor alone was worse: with 16 MiB and once what is live, the small
 programs no longer fit the processor's cache and took up to a quarter longer.
 
 A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames: the same
@@ -1026,7 +1043,7 @@ storage first in the body, `snakehead::stack<Hit> hit_obj;`, and builds it in pl
 `Hit* h = hit_obj.make(...)` where it would write `snakehead::make<Hit>(...)`; locals stay pointers.
 A local that escapes takes every value assigned to it along.
 
-- `snakehead check --escapes FILE` prints every site with its placement and the reason; a `@noalloc`
+- `snakehead check --report=escapes FILE` prints every site with its placement and the reason; a `@noalloc`
   rejection names the escaping use ("allocates a Vec object (it escapes: returned at line 14)").
 - `SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"` builds with AddressSanitizer; every case and corpus
   program runs clean with `detect_stack_use_after_return=1` (Linux clang).

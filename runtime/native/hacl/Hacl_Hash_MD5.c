@@ -28,6 +28,9 @@
 #include "Hacl_Streaming_Types.h"
 #include "internal/Hacl_Streaming_Types.h"
 
+#define SNAKEHEAD_MD5
+#include "snakehead_blocks.h"   /* (Snakehead: README.md) */
+
 static uint32_t _h0[4U] = { 0x67452301U, 0xefcdab89U, 0x98badcfeU, 0x10325476U };
 
 static uint32_t
@@ -981,6 +984,8 @@ void Hacl_Hash_MD5_finish(uint32_t *s, uint8_t *dst)
 
 void Hacl_Hash_MD5_update_multi(uint32_t *s, uint8_t *blocks, uint32_t n_blocks)
 {
+  if (snakehead_md5(s, blocks, n_blocks))
+    return;
   for (uint32_t i = 0U; i < n_blocks; i++)
   {
     uint32_t sz = 64U;

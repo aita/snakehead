@@ -49,7 +49,7 @@ inline bool snk_h_set_x{};
 
 // L6: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : Generator<Any, Any, Any> {
+struct gen final : Generator<Any, Any, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;

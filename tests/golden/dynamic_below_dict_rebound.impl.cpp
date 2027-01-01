@@ -47,7 +47,7 @@ void D::init_(tuple_of<Any> _dyn_a)
     Any defaults = py::box(list<Any>{Any(), Any()});  SNK_KEEP(defaults); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     Any _super_args_10_8 = ::snk::_dyn_builtins::bind_(name, names, kinds, given, defaults, tmp_1,
-            py::box(list<Any>()), py::box(str("_dyn_bases.")));
+            py::box(list<Any>::to_fill()), py::box(str("_dyn_bases.")));
             SNK_KEEP(_super_args_10_8); SNK_CHECK_GC(10);
     list<Any> held10 = py::unset<list<Any>>();  SNK_KEEP(held10);
     // L10: dict.__init__(self, *a)
@@ -114,7 +114,7 @@ Any D::l(Any os)
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
     // L18: return [dict.get(self, "a") for self in os], dict.get(self, "n")
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any self;
             SNK_ROOTS(this, comp, self, (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5);
@@ -246,7 +246,7 @@ void X::update(Any other, dict<str, Any> _dyn_kwds)
     Any boolop = other;  SNK_KEEP(boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(38);
     if (!tmp_1) {
-        boolop = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(boolop); SNK_CHECK_GC(38);
+        boolop = py::dyn::empty_dict();  SNK_KEEP(boolop); SNK_CHECK(38);
     }
     Any args = py::box(list<Any>{boolop});  SNK_KEEP(args); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict*1", {kwds});
@@ -355,18 +355,18 @@ Any matched(Any x)
                 or_3 = tmp_8;
             }
             if (or_3) {
-                Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-                        SNK_KEEP(comp); SNK_CHECK_GC(32);
+                Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(32);
                 Any item32_13;  SNK_KEEP(item32_13);
                 // L32: {**r}
                 Any tmp_9 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(x)
                         ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(x)->items()
                         : py::dyn::callmethod(site_items_1, x, {});  SNK_CHECK(32);
-                py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
+                py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);
+                        SNK_KEEP(loop_1); SNK_CHECK_GC(32);
                 while (loop_1.next(item32_13)) {  SNK_KEEP(item32_13); SNK_GC_POLL(32);
                     auto held = py::dyn::as_pair(py::dyn::unpacked(item32_13, 2));  SNK_KEEP(held);
                     auto& [rest_key, rest_value] = held;  SNK_CHECK(32);
-                    py::dyn::setitem(comp, rest_key, rest_value);  SNK_CHECK(32);
+                    py::dyn::include_item(comp, rest_key, rest_value);  SNK_CHECK(32);
                 }
                         SNK_DROP(loop_1, item32_13); SNK_CHECK_GC(32);
                 r = comp;  SNK_KEEP(r); SNK_DROP(comp);
@@ -404,7 +404,7 @@ void snk_h_top()
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_below_dict_rebound::d = py::stored_global<Any>(py::dyn::unbound());
     // L21: d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]);
@@ -430,7 +430,7 @@ void snk_h_top()
             SNK_KEEP(tmp_6); SNK_CHECK(21);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(6))});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(21);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_8); SNK_CHECK_GC(21);
+    Any tmp_8 = py::dyn::empty_dict();  SNK_KEEP(tmp_8); SNK_CHECK(21);
     Any held21_3 = py::dyn::is_exactly_plainly<D>(tmp_6)
             ? py::dyn::as_a<D>(tmp_6)->l(py::box(list<Any>{tmp_7, tmp_8}))
             : py::dyn::callmethod(site_l_2, tmp_6, {py::box(list<Any>{tmp_7, tmp_8})});

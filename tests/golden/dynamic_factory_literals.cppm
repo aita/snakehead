@@ -75,10 +75,6 @@ inline Any t{};
 inline Any u{};
 inline std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> r{};
 
-}  // namespace snk::dynamic_factory_literals
-
-namespace snk::dynamic_factory_literals {
-
 // L5: ass T:
 SNK_SMALL list<Any> _snk_factory_T_z();
 
@@ -102,10 +98,6 @@ SNK_SMALL list<Int> _snk_factory_U_f();
 
 // L21: ass V:
 SNK_SMALL list<Any> snk_u_Zusnk_factory_nested_Zulocals_ZuV_z();
-
-}  // namespace snk::dynamic_factory_literals
-
-export namespace snk::dynamic_factory_literals {
 
 // L19: def nested():
 std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested();

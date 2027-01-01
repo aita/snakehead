@@ -102,9 +102,9 @@ str T::str_()
 str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> xs)
 {
     SNK_DEF("use", 40, str);
-    SNK_ROOTS(how, n, s, d, fs, xs, (str) tmp_1, (str) formatted, (str) tmp_2, (str) tmp_3,
-            (str) tmp_4, (Int) _hash_1, (str) tmp_5, (dict<K*, Int>) snk_u, (Int) tmp_6,
-            (str) tmp_7, (R*) r, (str) print_sep, (str) tmp_8, (str) tmp_9);
+    SNK_ROOTS(n, s, d, fs, xs, (str) tmp_1, (str) formatted, (str) tmp_2, (str) tmp_3, (str) tmp_4,
+            (Int) _hash_1, (str) tmp_5, (dict<K*, Int>) snk_u, (Int) tmp_6, (str) tmp_7, (R*) r,
+            (str) print_sep, (str) tmp_8, (str) tmp_9);
 
     if (how == 0) {
         return py::to_str(s.contains(py::init(py::make<K>(), n)));
@@ -231,17 +231,17 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
 // L71: def burn(n: int) -> int:
 Int burn(Int n)
 {
-    SNK_DEF_RECURSIVE("burn", 71, Int);  SNK_ROOTS(n, (py::stack<R>) r_obj, (R*) k, (Int) value_1);
+    SNK_DEF_RECURSIVE("burn", 71, Int);  SNK_ROOTS(n, (py::stack<R>) r_obj, (R*) k);
 
     py::stack<R> r_obj;  SNK_KEEP(r_obj);
     R* k = py::init(r_obj.make(), n * 1000);  SNK_KEEP(k); SNK_GC();
     // L73: return k.n if n == 0 else burn(n - 1) + k.n
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (n == 0) {
-        value_1 = k->n;  SNK_KEEP(value_1);
+        value_1 = k->n;
     } else {
         Int burn_1 = escape_kept_by_runtime::burn(n - 1);  SNK_CHECK(73);
-        value_1 = burn_1 + k->n;  SNK_KEEP(value_1);
+        value_1 = burn_1 + k->n;
     }
     return value_1;
 }
@@ -275,21 +275,24 @@ void main()
             py::print(how, use_1);  SNK_CHECK(80);
             escape_kept_by_runtime::burn(20);  SNK_CHECK(81);
             // L82: print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::with_room(py::room_of(escape_kept_by_runtime::KEPT));
+                    SNK_KEEP(comp);
             {
                 auto&& held_2 = escape_kept_by_runtime::KEPT;  SNK_KEEP(held_2);
                 for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(82);
                     comp.append(k->n);
                 }
             }
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::REPR));
+                    SNK_KEEP(comp_2);
             {
                 auto&& held_3 = escape_kept_by_runtime::REPR;  SNK_KEEP(held_3);
                 for (R* r : held_3) {  SNK_KEEP(r); SNK_GC_POLL(82);
                     comp_2.append(r->n);
                 }
             }
-            list<Int> comp_3;  SNK_KEEP(comp_3);
+            list<Int> comp_3 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::STR));
+                    SNK_KEEP(comp_3);
             {
                 auto&& held_4 = escape_kept_by_runtime::STR;  SNK_KEEP(held_4);
                 for (T* t : held_4) {  SNK_KEEP(t); SNK_GC_POLL(82);
@@ -308,11 +311,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    escape_kept_by_runtime::KEPT = py::stored_global<list<K*>>(list<K*>());  SNK_GC();
-    escape_kept_by_runtime::REPR = py::stored_global<list<R*>>(list<R*>());  SNK_GC();
-    escape_kept_by_runtime::STR = py::stored_global<list<T*>>(list<T*>());  SNK_GC();
+    escape_kept_by_runtime::KEPT = py::stored_global<list<K*>>(list<K*>::to_fill());
+    escape_kept_by_runtime::REPR = py::stored_global<list<R*>>(list<R*>::to_fill());
+    escape_kept_by_runtime::STR = py::stored_global<list<T*>>(list<T*>::to_fill());
 
-    escape_kept_by_runtime::main();  SNK_CHECK(87);
+    escape_kept_by_runtime::main();  SNK_CHECK_GC(87);
 }
 
 // The module's initialisation (escape_kept_by_runtime.py's top): it runs once, at the first import

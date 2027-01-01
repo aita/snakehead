@@ -75,13 +75,13 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     this->lineno = py::stored<Optional<Int>>(this, lineno);
     this->name = py::stored<str>(this, name);
     Optional<str> text = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (list<str>) tmp_1);
+            SNK_ROOTS_IN(py::ctx(), this, line, (list<str>) tmp_1);
     if (line != none) {
         // L123: text = line.split("\n", 1)[0].strip()
         list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_CHECK(123);
-        text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};  SNK_KEEP(text);
+        text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};
     } else if (lineno != none) {
-        text = Optional<str>{py::some, ""};  SNK_KEEP(text);
+        text = Optional<str>{py::some, ""};
     }
     this->line = py::stored<Optional<str>>(this, text);
 }
@@ -153,7 +153,7 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
 {
     SNK_LIB_FRAME(list<FrameSummary*>);
 
-    list<FrameSummary*> frames;
+    list<FrameSummary*> frames = list<FrameSummary*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tb, limit, frames, (str) filename, (Optional<Int>) lineno,
                     (str) name, (Optional<str>) line);
     while (tb != none) {

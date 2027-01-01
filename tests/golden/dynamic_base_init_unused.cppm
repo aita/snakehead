@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_base_init_unused;
@@ -43,7 +44,7 @@ struct Grid : Object {
     virtual Any snk_u_ZuZugetitem_Zu(Any xy);
 
     // L22: def __setitem__(self, xy, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> xy, Any v);
+    void snk_u_ZuZusetitem_Zu(std::pair<Int, Int> xy, std::variant<double, Int> v);
 
     // L26: def size(self):
     SNK_SMALL Int size();
@@ -55,7 +56,7 @@ struct Grid : Object {
 struct Rows : Grid {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<py::array<double>> snk_h_own0_data{};
+    list<py::array<double>> snk_h_own0_data = py::unfilled<list<py::array<double>>>();
 
     // L31: def __init__(self, w, h):
     void init_(Int w, Int h);

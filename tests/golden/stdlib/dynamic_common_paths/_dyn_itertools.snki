@@ -1,0 +1,14 @@
+snakehead-interface 1
+module _dyn_itertools (../../stdlib/_dyn_itertools.py)
+imports 
+def _chain(iterables: Any) -> Any: may raise Exception; may allocate; escapes iterables
+class chain: heap
+  field _snk_items: Any
+  field _snk_source: Any
+  field _snk_active: Any
+  def __init__(_dyn_iterables: tuple[Any, ...]) -> None: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_iterables
+  def from_iterable(iterable: Any) -> Any: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
+  def __iter__() -> Any: noalloc; escapes self
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 4a996e63452b05f63f71c910461895fb

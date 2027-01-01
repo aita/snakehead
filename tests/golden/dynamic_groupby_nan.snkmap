@@ -2,50 +2,50 @@ snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
 file itertools.impl.cpp ../../stdlib/itertools.py
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-50 212 class groupby:
-77 249 class _grouper:
+50 248 class groupby:
+77 333 class _grouper:
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-38 223 def __init__(self, iterable, key=None):
-43 224 self._snk_it = iter(iterable)
-45 225 self._snk_key = key
-46 226 self._snk_target = _missing
-47 227 self._snk_now = _missing
-48 228 self._snk_value = _missing
-49 229 self._snk_group = None
-53 231 def __iter__(self):
-55 232 return self
-59 234 def _snk_step(self):
-63 235 value = next(self._snk_it)
-66 236 self._snk_now = value if self._snk_key is None else self._snk_key(value)
-74 237 self._snk_value = value
-78 239 def __next__(self):
-82 240 self._snk_group = None
-87 242 while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_now in (self._snk_target,)):
-103 243 self._snk_step()
-105 244 self._snk_target = self._snk_now
-106 245 self._snk_group = group = _grouper(self, self._snk_target)
-110 246 return (self._snk_now, group)
-118 251 def __init__(self, parent, target):
-120 252 self._snk_parent = parent
-121 253 self._snk_target = target
-125 255 def __iter__(self):
-127 256 return self
-131 258 def __next__(self):
-141 259 parent = self._snk_parent
-147 260 if parent._snk_group is not self:
-151 261 raise StopIteration
-155 262 if parent._snk_value is _missing:
-159 263 parent._snk_step()
-166 264 if parent._snk_now not in (self._snk_target,):
-172 265 raise StopIteration
-174 266 value = parent._snk_value
-178 267 if value is _missing:   # (the comparison took it)
-181 268 raise StopIteration
-183 269 parent._snk_value = _missing
-188 270 return value
+38 259 def __init__(self, iterable, key=None):
+43 260 self._snk_it = iter(iterable)
+45 261 self._snk_key = key
+46 262 self._snk_target = _missing
+47 263 self._snk_now = _missing
+48 264 self._snk_value = _missing
+49 265 self._snk_group = None
+53 267 def __iter__(self):
+55 268 return self
+59 270 def _snk_step(self):
+63 271 value = next(self._snk_it)
+66 272 self._snk_now = value if self._snk_key is None else self._snk_key(value)
+74 273 self._snk_value = value
+78 275 def __next__(self):
+82 276 self._snk_group = None
+87 278 while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_now in (self._snk_target,)):
+103 279 self._snk_step()
+105 280 self._snk_target = self._snk_now
+106 281 self._snk_group = group = _grouper(self, self._snk_target)
+110 282 return (self._snk_now, group)
+118 335 def __init__(self, parent, target):
+120 336 self._snk_parent = parent
+121 337 self._snk_target = target
+125 339 def __iter__(self):
+127 340 return self
+131 342 def __next__(self):
+141 343 parent = self._snk_parent
+147 344 if parent._snk_group is not self:
+151 345 raise StopIteration
+155 346 if parent._snk_value is _missing:
+159 347 parent._snk_step()
+166 348 if parent._snk_now not in (self._snk_target,):
+172 349 raise StopIteration
+174 350 value = parent._snk_value
+178 351 if value is _missing:   # (the comparison took it)
+181 352 raise StopIteration
+183 353 parent._snk_value = _missing
+188 354 return value
 196 0 
-204 15 _missing = object()
-208 78 _nothing = iter(())
+204 20 _missing = object()
+208 114 _nothing = iter(())
 214 0 
 g 281
 g 286
@@ -76,18 +76,18 @@ f 79 85 24 <lambda>
 g 129
 130 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 134 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
-148 26 one = Never()
-151 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
-169 28 old = list(itertools.groupby([1, 1, 2]))
-177 29 print([(k, list(g)) for k, g in old])
-190 30 both = itertools.groupby([1, 1, 2, 2])
-197 31 k, g = next(both)
-205 32 print(k, next(g), next(both)[0], list(g))
-f 89 221 1 <module>
-225 4 import itertools
-g 269
-270 4 import itertools
-g 272
-273 4 import itertools
-g 275
-276 4 import itertools
+149 26 one = Never()
+152 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
+170 28 old = list(itertools.groupby([1, 1, 2]))
+178 29 print([(k, list(g)) for k, g in old])
+191 30 both = itertools.groupby([1, 1, 2, 2])
+198 31 k, g = next(both)
+206 32 print(k, next(g), next(both)[0], list(g))
+f 89 222 1 <module>
+226 4 import itertools
+g 270
+271 4 import itertools
+g 273
+274 4 import itertools
+g 276
+277 4 import itertools

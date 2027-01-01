@@ -40,11 +40,11 @@ void main()
 {
     SNK_DEF("main", 12, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (str) form,
-            (list<str>) comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (str) key_2, (str) one, (Any) pairs, (Any) tmp_1,
-            (py::shadow::ErasedWide) held_3, (Any) comp_2, (Any) k, (py::dyn::Loop) loop_1,
-            (Any) comp_3, (Any) k_2, (py::dyn::Loop) loop_2, (Int) shared, (Int) held19,
-            (Int) held19_2, (Any) held19_5, (str) key_3, (Any) held19_6);
+            (list<str>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) key_2,
+            (str) one, (Any) pairs, (Any) tmp_1, (py::shadow::ErasedWide) held_3, (Any) comp_2,
+            (Any) k, (py::dyn::Loop) loop_1, (Any) comp_3, (Any) k_2, (py::dyn::Loop) loop_2,
+            (Int) shared, (Int) held19, (Int) held19_2, (Any) held19_5, (str) key_3,
+            (Any) held19_6);
 
     {
         auto&& held = list<Int>{1, 10, 100, 3000};  SNK_KEEP(held);
@@ -56,14 +56,13 @@ void main()
                 for (str form : held_2) {  SNK_KEEP(form); SNK_GC_POLL(14);
                     // L15: one = "{" + ", ".join('"' + key(form, i) + '": ' + str(i) for i in
                     //         range(n)) + "}"
-                    list<str> comp;  SNK_KEEP(comp);
-                    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+                    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
+                    Int i_from_1 = Int(0);
+                    Int i_to_1 = n;
                     std::int64_t i_a_1 = 0;
                     std::int64_t i_b_1 = 0;
                     bool i_cut_1 = false;
                     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                            SNK_KEEP(i_from_1, i_to_1);
                     if (i_cut_1) {
                         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                                 SNK_KEEP(i_range_1);

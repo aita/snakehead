@@ -1,4 +1,7 @@
 snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
-cpp-interface 1e6d9998e6de5c214b3c848f0312cde3
+def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise ValueError, BaseException, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes iterable, func, initial
+def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, BaseException, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate
+def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterator[tuple[A, B]]) -> Iterator[R]: generator; may raise ValueError, BaseException, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes function, iterable
+cpp-interface 3a3a450a5e2acb284e6a530d6a5962eb

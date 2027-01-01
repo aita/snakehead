@@ -56,7 +56,7 @@ class Reducer:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "p.py").write_text(source)
         # (the compiler first: it is the quickest, and refuses most candidates)
-        c = run([str(SNAKEHEAD), *(["vm", "p.py", "-o", "p.shbc"] if self.target == "vm" else ["cpp", "p.py", "-o", "cpp"]), *FLAGS],
+        c = run([str(SNAKEHEAD), *(["build", "--vm", "p.py", "-o", "p.shbc"] if self.target == "vm" else ["emit", "cpp", "p.py", "-o", "cpp"]), *FLAGS],
                 folder, 20, limited=False)
         if c.code != 0:
             if "internal error" in c.err or "Fatal error" in c.err or c.code == "timeout":

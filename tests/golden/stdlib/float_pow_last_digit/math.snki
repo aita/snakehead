@@ -1,0 +1,6 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 0ef81038f765b8c6ffcb118f11a99462

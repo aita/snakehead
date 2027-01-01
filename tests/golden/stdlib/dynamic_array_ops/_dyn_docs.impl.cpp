@@ -11,6 +11,7 @@
 //         __qualname__.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -45,7 +46,7 @@ void note(Any module_, Any docs)
     while (loop_1.next(_dyn_name_12_4)) {  SNK_KEEP(_dyn_name_12_4);
         name = _dyn_name_12_4;  SNK_KEEP(name);
         held = py::dyn::callmethod(site_setdefault_1, _dyn_docs::_noted,
-                {name, py::box(list<Any>())});  SNK_KEEP(held); SNK_CHECK(13);
+                {name, py::box(list<Any>::to_fill())});  SNK_KEEP(held); SNK_CHECK(13);
         // L14: if (module, docs[name]) not in held:  # (each line of the prompt says it again)
         //          held.append((module, docs[name]))
         Any tmp_1 = py::dyn::getitem(docs, name);  SNK_KEEP(tmp_1); SNK_CHECK(14);
@@ -74,8 +75,7 @@ Any module_of(Any x)
     Any name = py::dyn::unbound();
     Any own = py::dyn::unbound();
     Any found = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, name, own, found, (str) tmp_7, (Int) tmp_8, (str) tmp_9,
-                    (Any) tmp_10);
+            SNK_ROOTS_IN(py::ctx(), x, name, own, found, (str) tmp_7, (str) tmp_9, (Any) tmp_10);
     // L49: if isinstance(x, type):
     //          return x.__module__
     bool tmp_1 =
@@ -120,7 +120,7 @@ Any module_of(Any x)
     //              f"the __module__ of '{name}', which several modules define, is not supported by
     //         Snakehead yet"
     //          )
-    Int tmp_8 = py::dyn::len(found);  SNK_KEEP(tmp_8); SNK_CHECK(60);
+    Int tmp_8 = py::dyn::len(found);  SNK_CHECK(60);
     if (tmp_8 > 1) {
         // L61: raise TypeError(
         //          f"the __module__ of '{name}', which several modules define, is not supported by
@@ -133,11 +133,33 @@ Any module_of(Any x)
                         61);
     }
             SNK_DROP(name);
-    // L64: return found[0][0]
-    Any tmp_10 = py::dyn::getitem(found, py::box(Int(0)));
-            SNK_KEEP(tmp_10); SNK_DROP(found); SNK_CHECK(64);
-    Any tmp_11 = py::dyn::getitem(tmp_10, py::box(Int(0)));  SNK_CHECK(64);
-    return tmp_11;
+    Any value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(found, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(found, at_1);
+        std::int64_t size_2 = 0;
+        if (!py::dyn::quick_length(item_1, size_2))
+            break;
+        std::int64_t at_2 = 0;
+        if (!py::quick_index(0, size_2, at_2))
+            break;
+        const Any item_2 = py::dyn::quick_part(item_1, at_2);
+        value_1 = item_2;
+        quick_1 = true;
+        break;
+    }
+    if (!quick_1) {
+        Any tmp_10 = py::dyn::getitem(found, py::box(Int(0)));  SNK_KEEP(tmp_10); SNK_CHECK(64);
+        Any tmp_11 = py::dyn::getitem(tmp_10, py::box(Int(0)));  SNK_CHECK(64);
+        value_1 = tmp_11;  SNK_CHECK(64);
+    }
+    return value_1;
 }
 
 // ../../stdlib/_dyn_docs.py's top, which the initialisation runs.
@@ -148,7 +170,7 @@ void snk_h_top()
     _dyn_docs::_noted = py::stored_global<Any>(py::dyn::unbound());
 
     // L8: _noted = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(8);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(8);
     _dyn_docs::_noted = py::stored_global<Any>(tmp_1);  SNK_CHECK(8);
 }
 

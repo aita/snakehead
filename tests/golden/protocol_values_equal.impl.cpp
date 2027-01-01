@@ -61,7 +61,7 @@ SNK_SMALL bool Low::eq_(V* other)
 // L31: def __eq__(self, other: object) -> bool:
 Int Low::hash_()
 {
-    SNK_DEF("__hash__", 31, Int);
+    SNK_DEF_LEAF("__hash__", 31, Int);
 
     // L31: def __eq__(self, other: object) -> bool:
     //          if not isinstance(other, V):
@@ -94,7 +94,7 @@ SNK_SMALL Int Raising::get()
 // L50: def __eq__(self, other: object) -> bool:
 bool Raising::eq_(Raising* other)
 {
-    SNK_DEF("__eq__", 50, bool);
+    SNK_DEF_LEAF("__eq__", 50, bool);
 
     // L51: raise ValueError("no comparing")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no comparing"))), 51);
@@ -229,7 +229,7 @@ void main()
     Tag* tag = py::init(py::make<Tag>(), "a");  SNK_KEEP(tag);
     list<Named*> named{py::make<Named_of<Tag*>>(tag),
             py::make<Named_of<Tag*>>(py::init(py::make<Tag>(), "a"))};  SNK_KEEP(named);
-    list<S*> comp;  SNK_KEEP(comp);
+    list<S*> comp = list<S*>::with_room(py::room_of(named));  SNK_KEEP(comp);
     for (Named* n : named) {  SNK_KEEP(n); SNK_GC_POLL(115);
         comp.append(py::make<S_of<Named*>>(n));  SNK_CHECK(115);
     }

@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_self_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::str;
 
 }  // namespace snk::dynamic_self_by_name
 
@@ -35,7 +35,7 @@ struct A : Object {
     SNK_SMALL Any func(dict<str, Any> _dyn_kw);
 
     // L9: def two(self, a, **kw):
-    SNK_SMALL Any two(Any a, dict<str, Any> _dyn_kw);
+    SNK_SMALL Any two(Int a, dict<str, Any> _dyn_kw);
 
     // L13: def made(cls, **kw):
     SNK_SMALL Any made(dict<str, Any> _dyn_kw);
@@ -78,9 +78,9 @@ struct C : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any a{};
 inline Any f{};
 inline bool snk_h_set_f{};
-inline A* a{};
 inline Any g{};
 inline bool snk_h_set_g{};
 inline Any call{};
@@ -137,8 +137,8 @@ struct lambda_closure_5 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, f);
     py::trace(tracer, a);
+    py::trace(tracer, f);
     py::trace(tracer, g);
     py::trace(tracer, call);
 }

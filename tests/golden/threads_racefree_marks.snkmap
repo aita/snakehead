@@ -101,130 +101,130 @@ file threads_racefree_marks.impl.cpp threads_racefree_marks.py
 65 40 def __init__(self, k: int) -> None:
 69 41 self.lock = Lock()
 70 42 self.items: list[Node] = [pair(i) for i in range(120)]
-80 43 self.names: dict[str, Node] = {}
-81 44 self.keys: dict[Key, Node] = {}
-83 45 self.few: set[str] = set()
-84 46 self.wide: set[Key] = set()
-86 47 self.bytes = bytearray(16)
-88 48 self.pairs: list[tuple[int, Node]] = []
-91 49 self.last = pair(k)
-93 50 self.either: Node | str | None = None
-96 51 self.both: tuple[Node, str] = (pair(1), "one")
-99 52 self.count = BIG
-101 53 self.call: Callable[[], int] = lambda: 0
-f 66 102 40 __init__
-111 22 def pair(n: int) -> Node:
-115 23 a = Node(n)
-116 24 a.next = Node(-n)
-117 25 return a
-f 112 118 22 pair
-121 59 def churn(n: int) -> int:
-125 60 total = 0
-128 61 for i in range(n):
-142 62 total += pair(i).whole()
-156 63 return total
-f 122 157 59 churn
-159 70 def step() -> int:
-163 72 big += 1
-164 73 old = node
-166 74 node = pair(old.n + 1)
-169 75 return big - BIG + old.whole()
-f 160 171 70 step
-174 66 def counter(start: int) -> Callable[[], int]:
-180 67 big = BIG + start
-184 68 node = pair(start)
-187 70 def step() -> int:
-189 77 return step
-f 175 190 66 counter
-194 80 def change(s: Store, i: int, k: int) -> int:
-208 82 n = i * 3 + k
-209 83 out: list[Node] = []
-210 84 items = s.items
-212 85 out.append(items[n % len(items)])
-218 86 items[n % len(items)] = pair(n)
-223 87 items.append(pair(n + 1))
-226 88 out.append(items.pop())
-229 89 out.append(items.pop(n % 7))
-232 90 items.insert(n % 11, pair(n + 2))
-234 91 if i % 9 == 0:
-235 92 out += items[5:25]
-236 93 items[5:25] = [pair(j) for j in range(20)]
-246 94 items.reverse()
-248 95 if i % 23 == 0:
-249 96 out.extend(items)
-250 97 kept = items[:]
-252 98 items.clear()
-253 99 items.extend(kept)
-255 100 name = str(n % 40)
-256 101 old = s.names.get(name)
-257 102 if old is not None:
-258 103 out.append(old)
-261 104 s.names[name] = pair(n)
-263 105 if i % 3 == 0:
-264 106 gone = s.names.pop(str((n + 5) % 40), None)
-266 107 if gone is not None:
-267 108 out.append(gone)
-272 109 s.keys[Key(n % 30)] = pair(n)
-274 110 if Key((n + 3) % 30) in s.keys:
-276 111 out.append(s.keys.pop(Key((n + 3) % 30)))
-282 112 s.few.add("x" + name)
-283 113 s.few.discard("x" + str((n + 11) % 40))
-284 114 s.wide.add(Key(n % 50))
-285 115 s.wide.discard(Key((n + 9) % 50))
-286 116 s.bytes[n % 16] = n % 256
-289 117 s.pairs.append((n, pair(n)))
-293 118 if len(s.pairs) > 40:
-295 119 out += [p[1] for p in s.pairs[:30]]
-303 120 del s.pairs[:30]
-305 121 out.append(s.last)
-307 122 s.last = pair(n)
-309 123 was = s.either
-311 124 s.either = pair(n) if i % 2 == 0 else "text" + name
-321 125 if isinstance(was, Node):
-322 126 out.append(was)
-324 127 out.append(s.both[0])
-326 128 s.both = (pair(n), "both" + name)
-329 129 number = s.count
-330 130 s.count = number + (1 << 65)
-335 131 s.count -= 1 << 65
-340 132 if i % 17 == 0:
-342 133 s.call = counter(n)
-349 134 total = s.call()
-351 135 churn(6)
-352 136 for x in out:
-354 137 if x.whole() != 0:
-355 138 return -1
-358 139 return 0 if number == BIG and total >= 0 else -1
-f 195 359 80 change
-362 142 def work(k: int, bad: list[int]) -> None:
-367 143 for i in range(160):
-371 144 s = STORES[(i + k) % len(STORES)]
-378 145 with s.lock:
-382 146 r = change(s, i, k)
-l 380 385
-388 147 if r != 0:
-389 148 bad.append(i)
-391 149 churn(4)
-f 363 394 142 work
-397 152 def main() -> None:
-401 153 bads: list[list[int]] = [[] for _ in range(3)]
-414 154 ts = [Thread(target=work, args=(k, bads[k])) for k in range(3)]
-432 155 for t in ts:
-434 156 t.start()
-436 157 for t in ts:
-438 158 t.join()
-441 159 print(bads)
-442 160 for s in STORES:
-451 161 print(
-452 162 len(s.items),
-453 163 all([x.whole() == 0 for x in s.items]),
-469 164 all([x.whole() == 0 for x in s.names.values()]),
-485 161 print(
-486 165 s.count == BIG,
-f 398 489 152 main
-492 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
-498 9 BIG: int = 1 << 70
-504 56 STORES = [Store(k) for k in range(3)]
-520 169 main()
-f 493 521 1 <module>
-525 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+81 43 self.names: dict[str, Node] = {}
+82 44 self.keys: dict[Key, Node] = {}
+84 45 self.few: set[str] = set()
+85 46 self.wide: set[Key] = set()
+87 47 self.bytes = bytearray(16)
+89 48 self.pairs: list[tuple[int, Node]] = []
+92 49 self.last = pair(k)
+94 50 self.either: Node | str | None = None
+97 51 self.both: tuple[Node, str] = (pair(1), "one")
+100 52 self.count = BIG
+102 53 self.call: Callable[[], int] = lambda: 0
+f 66 103 40 __init__
+112 22 def pair(n: int) -> Node:
+116 23 a = Node(n)
+117 24 a.next = Node(-n)
+118 25 return a
+f 113 119 22 pair
+122 59 def churn(n: int) -> int:
+126 60 total = 0
+129 61 for i in range(n):
+143 62 total += pair(i).whole()
+157 63 return total
+f 123 158 59 churn
+160 70 def step() -> int:
+164 72 big += 1
+165 73 old = node
+167 74 node = pair(old.n + 1)
+170 75 return big - BIG + old.whole()
+f 161 172 70 step
+175 66 def counter(start: int) -> Callable[[], int]:
+181 67 big = BIG + start
+185 68 node = pair(start)
+188 70 def step() -> int:
+190 77 return step
+f 176 191 66 counter
+195 80 def change(s: Store, i: int, k: int) -> int:
+209 82 n = i * 3 + k
+210 83 out: list[Node] = []
+211 84 items = s.items
+213 85 out.append(items[n % len(items)])
+219 86 items[n % len(items)] = pair(n)
+224 87 items.append(pair(n + 1))
+227 88 out.append(items.pop())
+230 89 out.append(items.pop(n % 7))
+233 90 items.insert(n % 11, pair(n + 2))
+235 91 if i % 9 == 0:
+236 92 out += items[5:25]
+237 93 items[5:25] = [pair(j) for j in range(20)]
+247 94 items.reverse()
+249 95 if i % 23 == 0:
+250 96 out.extend(items)
+251 97 kept = items[:]
+253 98 items.clear()
+254 99 items.extend(kept)
+256 100 name = str(n % 40)
+257 101 old = s.names.get(name)
+258 102 if old is not None:
+259 103 out.append(old)
+262 104 s.names[name] = pair(n)
+264 105 if i % 3 == 0:
+265 106 gone = s.names.pop(str((n + 5) % 40), None)
+267 107 if gone is not None:
+268 108 out.append(gone)
+273 109 s.keys[Key(n % 30)] = pair(n)
+275 110 if Key((n + 3) % 30) in s.keys:
+277 111 out.append(s.keys.pop(Key((n + 3) % 30)))
+283 112 s.few.add("x" + name)
+284 113 s.few.discard("x" + str((n + 11) % 40))
+285 114 s.wide.add(Key(n % 50))
+286 115 s.wide.discard(Key((n + 9) % 50))
+287 116 s.bytes[n % 16] = n % 256
+290 117 s.pairs.append((n, pair(n)))
+294 118 if len(s.pairs) > 40:
+296 119 out += [p[1] for p in s.pairs[:30]]
+304 120 del s.pairs[:30]
+306 121 out.append(s.last)
+308 122 s.last = pair(n)
+310 123 was = s.either
+312 124 s.either = pair(n) if i % 2 == 0 else "text" + name
+322 125 if isinstance(was, Node):
+323 126 out.append(was)
+325 127 out.append(s.both[0])
+327 128 s.both = (pair(n), "both" + name)
+330 129 number = s.count
+331 130 s.count = number + (1 << 65)
+336 131 s.count -= 1 << 65
+341 132 if i % 17 == 0:
+343 133 s.call = counter(n)
+350 134 total = s.call()
+352 135 churn(6)
+353 136 for x in out:
+355 137 if x.whole() != 0:
+356 138 return -1
+359 139 return 0 if number == BIG and total >= 0 else -1
+f 196 360 80 change
+363 142 def work(k: int, bad: list[int]) -> None:
+368 143 for i in range(160):
+372 144 s = STORES[(i + k) % len(STORES)]
+379 145 with s.lock:
+383 146 r = change(s, i, k)
+l 381 386
+389 147 if r != 0:
+390 148 bad.append(i)
+392 149 churn(4)
+f 364 395 142 work
+398 152 def main() -> None:
+402 153 bads: list[list[int]] = [[] for _ in range(3)]
+415 154 ts = [Thread(target=work, args=(k, bads[k])) for k in range(3)]
+434 155 for t in ts:
+436 156 t.start()
+438 157 for t in ts:
+440 158 t.join()
+443 159 print(bads)
+444 160 for s in STORES:
+453 161 print(
+454 162 len(s.items),
+455 163 all([x.whole() == 0 for x in s.items]),
+472 164 all([x.whole() == 0 for x in s.names.values()]),
+488 161 print(
+489 165 s.count == BIG,
+f 399 492 152 main
+495 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+501 9 BIG: int = 1 << 70
+507 56 STORES = [Store(k) for k in range(3)]
+523 169 main()
+f 496 524 1 <module>
+528 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,

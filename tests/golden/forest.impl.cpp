@@ -38,7 +38,7 @@ void Payload::init_(Int seed)
 {
     SNK_DEF("__init__", 18, void);
 
-    list<Int> comp;  SNK_ROOTS(this, seed, comp, (str) value_1);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(this, seed, comp, (str) value_1);
     for (std::int64_t k = 0; k < 8; k++) {  SNK_GC();
         comp.append(py::own::mod<1>(seed * py::small(k), Int(97)));
     }
@@ -172,7 +172,7 @@ list<tree::TreeNode*> nodes(tree::TreeNode* root)
 {
     SNK_DEF("nodes", 78, list<tree::TreeNode*>);
 
-    list<tree::TreeNode*> out_;
+    list<tree::TreeNode*> out_ = list<tree::TreeNode*>::to_fill();
     list<tree::TreeNode*> stack{root};  SNK_ROOTS(out_, stack, (list<tree::TreeNode*>) kids);
     while (py::len(stack) > 0) {  SNK_GC_POLL(82);
         tree::TreeNode* n = stack.pop();
@@ -194,8 +194,8 @@ list<tree::TreeNode*> nodes(tree::TreeNode* root)
 tree::TreeNode* build(Int count)
 {
     SNK_DEF("build", 91, tree::TreeNode*);
-    SNK_ROOTS(count, (Item*) root, (list<tree::TreeNode*>) made, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value_1, (Item*) it);
+    SNK_ROOTS(count, (Item*) root, (list<tree::TreeNode*>) made, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (str) value_1, (Item*) it);
 
     Item* root = py::init_rooted(py::make<Item>(), "root", 0);  SNK_KEEP(root); SNK_CHECK_GC(92);
     list<tree::TreeNode*> made{root};  SNK_KEEP(made);
@@ -203,13 +203,12 @@ tree::TreeNode* build(Int count)
     //          it = Item(f"n{i}", i)
     //          link(made[(i * 7) % len(made)], it)
     //          made.append(it)
-    Int i_from_1 = Int(1);  SNK_KEEP(i_from_1);
-    Int i_to_1 = count;  SNK_KEEP(i_to_1); SNK_DROP(count);
+    Int i_from_1 = Int(1);
+    Int i_to_1 = count;  SNK_DROP(count);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -313,7 +312,7 @@ void step(tree::TreeNode* root, Int i)
         }
                 SNK_DROP(victim);
     }
-    list<tree::TreeNode*> fresh;  SNK_KEEP(fresh);
+    list<tree::TreeNode*> fresh = list<tree::TreeNode*>::to_fill();  SNK_KEEP(fresh);
     for (std::int64_t k = 0; k < 2 + (i % 3).value(); ) {  SNK_GC_POLL(127);
         const std::int64_t k_end_2 = py::range_block_end(k, 2 + (i % 3).value(), 1);
         for (; k < k_end_2; k++) {  SNK_GC();
@@ -329,7 +328,7 @@ void step(tree::TreeNode* root, Int i)
             SNK_KEEP(pick_1); SNK_DROP(root); SNK_CHECK_GC(129);
     py::host_call_allocating(tree::adopt_all, pick_1, fresh);
             SNK_DROP(fresh, pick_1); SNK_CHECK_GC(129);
-    list<str> junk;  SNK_KEEP(junk);
+    list<str> junk = list<str>::to_fill();  SNK_KEEP(junk);
     for (std::int64_t k = 0; k < 120; k++) {  SNK_GC();
         // L133: junk.append(f"g{i}-{k}")
         str value_2 = py::format("g", i, "-", k);  SNK_CHECK(133);
@@ -450,7 +449,7 @@ void boundary()
 {
     SNK_DEF("boundary", 178, void);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(comp, (list<Int>) sizes, (py::shadow::ErasedWide) held, (Int) s,
                     (str) kind_name_2, (str) value_1, (list<Int>) xs);
     for (std::int64_t k = -1; k < 4; ) {  SNK_GC_POLL(180);
@@ -516,7 +515,7 @@ Int shrinking()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(xs, total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

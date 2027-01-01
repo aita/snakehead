@@ -9,7 +9,10 @@
 //         Anys.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_when_run_mixed;
@@ -19,20 +22,46 @@ import snakehead;
 namespace snk::dynamic_when_run_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list;
+using py::Any, py::Int, py::fn, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_when_run_mixed
 
 export namespace snk::dynamic_when_run_mixed {
 
-inline list<Any> mix = list<Any>::of_object(nullptr);
 inline Any m{};
+inline list<std::variant<Int, str>> mix = list<std::variant<Int, str>>::of_object(nullptr);
+inline std::variant<Int, str> _dyn_m_41_0{};
+inline bool snk_h_set_Zudyn_m_41_0{};
 
 // L8: def p(a, b):
-SNK_SMALL Any p(Int a, Int b);
+SNK_SMALL std::variant<double, Int> p(Int a, Int b);
 
 // L12: def ip(x, e):
-SNK_SMALL Any ip(Any x, Int e);
+std::variant<double, Int> snk_h_ov200_ip(std::variant<double, Int> x, Int e);
 
 // L17: def code(f):
 Any code(fn<void()> f);
@@ -52,8 +81,9 @@ SNK_SMALL void d();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, mix);
     py::trace(tracer, m);
+    py::trace(tracer, mix);
+    py::trace(tracer, _dyn_m_41_0);
 }
 
 // dynamic_when_run_mixed.py's top, which the initialisation runs.

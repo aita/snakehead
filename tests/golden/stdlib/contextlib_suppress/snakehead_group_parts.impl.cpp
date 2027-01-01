@@ -45,7 +45,7 @@ void snk_h_top()
 {
     snakehead_group_parts::_rest =
             py::stored_global<list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>>(
-            list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>());
+            list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>::to_fill());
 }
 
 // The module's initialisation (../../stdlib/snakehead_group_parts.py's top): it runs once, at the

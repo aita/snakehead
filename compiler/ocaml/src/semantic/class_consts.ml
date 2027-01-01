@@ -208,6 +208,26 @@ let make_instance_attribute ~standard md c x =
       end) (x :: mine);
   raise Load_again
 
+(* What a module's tree goes by here (Front.key_now): its attributes held as variables and as fields, its classes given a text *)
+type held = { as_variables : (string * string) list; as_fields : (string * string) list; texts : string list; every_text : bool }
+let held ~md =
+  let mine t = List.sort compare (Hashtbl.fold (fun (m, c, x) () l -> if m = md then (c, x) :: l else l) t []) in
+  { as_variables = mine assigned; as_fields = mine Hir.instance_attributes;
+    texts = List.sort compare (Hashtbl.fold (fun (m, c) () l -> if m = md then c :: l else l) printed_plain []); every_text = !all_plain }
+
+(* What the rewriting of a module's classes told the others, to be told again in a load that takes the tree of the one before (Front.take_kept) *)
+type told = { t_binders : (string * (string * string * bool) list) list; t_changeable : (string * string * string) list; t_only : (string * string * string) list }
+let told ~md =
+  { t_binders = List.sort compare (Hashtbl.fold (fun n l acc -> match List.filter (fun (m, _, _) -> m = md) l with [] -> acc | mine -> (n, mine) :: acc) binders []);
+    t_changeable = List.filter (fun (m, _, _) -> m = md) !changeable;
+    t_only = List.sort compare (Hashtbl.fold (fun ((m, _, _) as k) () l -> if m = md then k :: l else l) class_only []) }
+let tell t =
+  List.iter (fun (n, mine) ->
+      let l = Option.value (Hashtbl.find_opt binders n) ~default:[] in
+      Hashtbl.replace binders n (List.filter (fun k -> not (List.mem k l)) mine @ l)) t.t_binders;
+  changeable := t.t_changeable @ !changeable;
+  List.iter (fun k -> Hashtbl.replace class_only k ()) t.t_only
+
 (* The class and the constant a hidden name holds. Lifetime: the process. *)
 let constant_of : (string, string * string) Hashtbl.t = Hashtbl.create 16
 
@@ -223,6 +243,12 @@ let getter_of n =
 
 (* Whether two classes of the program bind [n], one of them below some class. *)
 let open_ended = ref false   (* the REPL: a later chunk may add a class *)
+
+(* The modules of the classes below the program's that a module loaded while it runs derives from (Driver.Adapters), and the
+   classes that have one there, by C++ module and name: such a class may be given any constant later. Lifetime: one program *)
+let adapter_prefix = "_snakehead_sub"
+let is_adapter md = String.starts_with ~prefix:adapter_prefix md
+let adapted : (string * string, unit) Hashtbl.t = Hashtbl.create 8
 
 let maybe_overridden n =
   !open_ended
@@ -340,6 +366,8 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
         | Some a -> A.AnnAssign (var, a, Some value, true)
         (* (not a module constant where it reads the class, whose constants are declared after those) *)
         | None when reads_class -> A.Assign ([ var ], value)
+        (* (nothing in it yet, `items = []`: what it holds is inferred, as a module variable's is: Check.partial_value) *)
+        | None when W.empty_holder value || W.displays_lambda value -> A.Assign ([ var ], value)
         (* (nor where it is an expression the constant declarations do not take: a name's or an
            attribute's value, None, bytes, arithmetic) *)
         | None when (match value.desc with A.Attribute ({ desc = A.Name e; _ }, _) when enum e -> false | A.Constant (A.Bytes _ | A.None_) | A.Name _ | A.Attribute _ | A.BinOp _ | A.UnaryOp _ -> true | _ -> false) ->
@@ -351,6 +379,8 @@ let class_ ~const_shape ~md ~taken ~finals ~enum (c : A.classdef) (s : A.stmt) :
         | None, _ when number v -> Some (A.mk (A.Name (match kind v with Some `Int -> "int" | Some `Bool -> "bool" | _ -> "float")) nloc)
         | None, A.Constant (A.Str _) -> Some (A.mk (A.Name "str") nloc)
         | None, A.Constant (A.Bytes _) -> Some (A.mk (A.Name "bytes") nloc)
+        (* (an empty one: its own kind stands for the type that inference finds, Decl.empty_attribute) *)
+        | None, _ when W.empty_or_none value -> Some value
         | _ -> ann in
       let mark = match ann with
         | Some t when is_objects n -> A.mk (A.Subscript (mark, t)) nloc

@@ -83,16 +83,12 @@ Any f(Int o)
     return py::box(std::pair<Any, Any>{tmp_1, result_1});
 }
 
-}  // namespace snk::dynamic_starred_lambda_values
-
-namespace snk::dynamic_starred_lambda_values {
-
 // L7: lambda *a
 SNK_SMALL Any _snk_lambda_7_4(tuple_of<Any> _dyn_a, Any k)
 {
-    SNK_DEF("<lambda>", 7, Any);  SNK_ROOTS(k);
+    SNK_DEF("<lambda>", 7, Any);  SNK_ROOTS(_dyn_a, k, (Any) a);
 
-    Any a = py::box(_dyn_a);  SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L7: [1]
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(7);
     if (tmp_1) {
@@ -102,30 +98,24 @@ SNK_SMALL Any _snk_lambda_7_4(tuple_of<Any> _dyn_a, Any k)
                 dynamic_starred_lambda_values::snk_h_set_Zudyndef_Zusnk_lambda_7_4Zd_k,
                 py::FaultKind::NameError, "name '_dyndef__snk_lambda_7_4$_k' is not defined"), 7);
                 SNK_GC();
-        k = dynamic_starred_lambda_values::snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k;  SNK_KEEP(k);
+        k = py::dyn::box_list(dynamic_starred_lambda_values::snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k,
+                "list[int]");  SNK_KEEP(k); SNK_CHECK_GC(7);
     }
     return k;
 }
-
-}  // namespace snk::dynamic_starred_lambda_values
-
-namespace snk::dynamic_starred_lambda_values {
 
 // dynamic_starred_lambda_values.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_starred_lambda_values::snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k =
-            py::stored_global<Any>(py::dyn::unbound());
-    dynamic_starred_lambda_values::snk_h_set_Zudyndef_Zusnk_lambda_7_4Zd_k = false;
     dynamic_starred_lambda_values::h = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) f_1, (Any) tmp_1);
     // L6: print(f(4))
     Any f_1 = dynamic_starred_lambda_values::f(4);  SNK_KEEP(f_1); SNK_CHECK_GC(6);
     py::print(f_1);  SNK_CHECK_GC(6);
     dynamic_starred_lambda_values::snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k =
-            py::stored_global<Any>(py::box(list<Any>{py::box(Int(1))}));  SNK_GC();
+            py::stored_global<list<Int>>(list<Int>{1});
     dynamic_starred_lambda_values::snk_h_set_Zudyndef_Zusnk_lambda_7_4Zd_k = true;
     // L7: h = lambda *a, k=[1]: k
     Any tmp_1 =

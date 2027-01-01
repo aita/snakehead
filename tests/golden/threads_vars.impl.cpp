@@ -322,8 +322,9 @@ Int counted()
     Int n = 0;
     // L165: for note in [x for x in BY_GENERATOR]:
     //           n += len(note.text)
-    list<Note*> comp;
-    const bool comp_own_1 = comp.unshared();
+    list<Note*> comp = list<Note*>::with_room(
+            py::room_of(py::load_global(threads_vars::BY_GENERATOR)));
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(n, comp, (py::shadow::ErasedWide) held, (Note*) x, (Note*) note);
     {
         auto held = py::load_global(threads_vars::BY_GENERATOR);  SNK_KEEP(held);
@@ -579,8 +580,8 @@ void snk_h_top()
     py::store_global(threads_vars::LOCK,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
-    py::store_global(threads_vars::OUT_, py::stored_global<list<str>>(list<str>()));  SNK_GC();
-    list<Note*> comp;  SNK_KEEP(comp);
+    py::store_global(threads_vars::OUT_, py::stored_global<list<str>>(list<str>::to_fill()));
+    list<Note*> comp = list<Note*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(35);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -631,7 +632,7 @@ void Note::trace_fields(py::Tracer& t) const
     py::trace(t, this->text);
 }
 
-SNK_CLASS_TABLES(Note, "Note", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Note, "Note", "__main__");
 
 void Base::trace_fields(py::Tracer&) const {}
 
@@ -656,8 +657,8 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
-        &Key::descriptor};
+const py::GcType Key::gc_type = py::by_words(
+        py::GcType{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0, &Key::descriptor});
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
@@ -680,7 +681,7 @@ void Worker::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Worker, "Worker", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Worker, "Worker", "__main__");
 
 void Runs::trace_fields(py::Tracer& t) const
 {

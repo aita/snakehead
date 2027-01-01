@@ -242,7 +242,7 @@ E0075 same
 E0086 same
 E0091 rejected
 E0118 rejected
-E0119 rejected
+E0119 same
 E0135 rejected
 L0010 part
 L0011 part
@@ -261,9 +261,6 @@ L0130 differs
 L0131 differs
 L0134 differs
 L0143 part
-L0148 differs
-L0149 part
-L0150 part
 L0158 part
 L0164 part
 L0171 part
@@ -1102,13 +1099,9 @@ L0128 part
 L0129 part
 L0143 part
 [exceptions_context_managers]
-L0048 differs
-L0055 differs
-L0062 differs
+L0042 part
 L0064 differs
-L0069 differs
 L0071 differs
-L0076 differs
 L0078 differs
 L0083 differs
 L0085 differs
@@ -1419,7 +1412,6 @@ L0020 part
 E0020 same
 E0033 same
 E0068 rejected
-L0015 differs
 L0018 differs
 L0031 differs
 [generics_self_protocols]

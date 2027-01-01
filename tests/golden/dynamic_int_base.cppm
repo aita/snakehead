@@ -8,6 +8,7 @@ module;
 
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_int_base;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_int_base {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_int_base
 
@@ -37,17 +38,23 @@ struct Two : Object {
 
 inline Any a{};
 inline bool snk_h_set_a{};
-inline Any _dyn_a_9_0{};
-inline bool snk_h_set_Zudyn_a_9_0{};
 
 // L3: def number(s, b):
-SNK_SMALL Int number(Any s, Any b);
+SNK_SMALL Int number(std::variant<Int, str, std::monostate> s, std::variant<Int, str> b);
+
+// L3: def number(s, b):
+Int snk_h_ov200_number(str s, Int b);
+
+// L3: def number(s, b):
+Any snk_h_ov250_number(Any s, Any b);
+
+// L3: def number(s, b):
+Int snk_h_ov300_number(str s, Any b);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, a);
-    py::trace(tracer, _dyn_a_9_0);
 }
 
 // dynamic_int_base.py's top, which the initialisation runs.
@@ -57,7 +64,9 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L0: def number(s, b):
+// L7: print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5), number("
+//         -1_0 ", 10)) print(number("z" * 30, 36)) for a in ((5, 10), ("z", 10), ("1", 99), ("1",
+//         "a"), ("1", 1), (None, 10), ("", 10)):
 void snk_h_start();
 
 }  // namespace snk::dynamic_int_base

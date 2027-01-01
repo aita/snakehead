@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_zip_strict {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::fn, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::fn, py::tuple_of;
 
 }  // namespace snk::dynamic_zip_strict
 
@@ -43,7 +43,7 @@ inline bool snk_h_set_sizes{};
 inline Any _dyn_sizes_43_0{};
 inline bool snk_h_set_Zudyn_sizes_43_0{};
 inline Any z{};
-inline Any first{};
+inline Iterator<Int>* first{};
 inline Any a{};
 inline Any b{};
 inline bool snk_h_set_a{};

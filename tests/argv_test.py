@@ -66,7 +66,7 @@ def main() -> int:
                 str(src),
                 "--cc",
                 args.cc,
-                "-o",
+                "--build-dir",
                 str(Path(tmp) / "out"),
             ],
             capture_output=True,

@@ -451,11 +451,11 @@ void main()
     str item_1{};
     SNK_REQUIRE(parts.item(0, item_1), 94);  SNK_KEEP(item_1);
     str snk_u_2 = item_1.upper();  SNK_KEEP(snk_u_2); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(parts));  SNK_KEEP(comp);
     for (str p : parts) {  SNK_KEEP(p); SNK_GC_POLL(94);
         comp.append(p.strip());
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(parts));  SNK_KEEP(comp_2);
     for (str p_2 : parts) {  SNK_KEEP(p_2); SNK_GC_POLL(94);
         comp_2.append(p_2);
     }
@@ -497,7 +497,7 @@ void main()
     list<tuple_of<str>> part_settled =
             compile_5->_findall_groups("a-1 b-2", 0, std::int64_t{4611686018427387903});
             SNK_KEEP(part_settled); SNK_CHECK(100);
-    list<std::pair<str, str>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<str, str>> comp_3 = list<std::pair<str, str>>::to_fill();  SNK_KEEP(comp_3);
     for (tuple_of<str> elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(100);
         tuple_of<str> part_settled2 = elt;  SNK_KEEP(part_settled2);
         tuple_of<str> unpacked100_32 = part_settled2;  SNK_KEEP(unpacked100_32);
@@ -573,7 +573,7 @@ void main()
             SNK_KEEP(anys); SNK_CHECK(107);
     // L108: print(len(anys), [a for a in anys if isinstance(a, str)])
     Int snk_u_4 = py::len(anys);  SNK_KEEP(snk_u_4);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     for (Any a : anys) {  SNK_KEEP(a); SNK_GC_POLL(108);
         if (py::any_is_str(a)) {
             str tmp_4 = py::unbox_str(a, nullptr);  SNK_CHECK(108);
@@ -633,11 +633,12 @@ void main()
     }
             SNK_DROP(_findall_texts_2);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(110);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(110);
     }
     py::print(max_of_comp);  SNK_CHECK_GC(110);
     // L111: print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
-    list<::snk::re::Match<str>*> comp_6;  SNK_KEEP(comp_6);
+    list<::snk::re::Match<str>*> comp_6 = list<::snk::re::Match<str>*>::to_fill();
+            SNK_KEEP(comp_6);
     ::snk::re::Match<str>* elt_2 = nullptr;
     Iterator<::snk::re::Match<str>*>* finditer_1 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{

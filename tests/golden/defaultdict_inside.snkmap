@@ -66,7 +66,7 @@ file defaultdict_inside.impl.cpp defaultdict_inside.py
 35 9 return 1
 f 28 36 7 factory
 39 2 from collections import defaultdict
-46 4 seen: list[defaultdict[str, int]] = []
+43 4 seen: list[defaultdict[str, int]] = []
 50 12 d: defaultdict[str, int] = defaultdict(factory)
 56 13 seen.append(d)
 58 14 print(d["k"], d["other"], d["k"], dict(d))

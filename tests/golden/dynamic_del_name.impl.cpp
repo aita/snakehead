@@ -196,8 +196,6 @@ SNK_SMALL Any plain(Any xs)
     total = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_KEEP(total); SNK_CHECK_GC(6);
     // L7: del xs
     xs = py::dyn::unbound();  SNK_DROP(xs);
-    // L8: del total
-    total = py::dyn::unbound();  SNK_KEEP(total);
     total = py::box(str("again"));  SNK_KEEP(total); SNK_GC();
     return total;
 }
@@ -274,12 +272,12 @@ Any in_a_loop()
     static constinit const py::dyn::Site site_append_2{"append"};
     Any out_ = py::dyn::unbound();
     Any last = py::dyn::unbound();  SNK_ROOTS(out_, last);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         SNK_TRY {
             // L40: out.append(last)
-            Any tmp_1 = py::dyn::bound(last, "last");  SNK_CHECK(40);
-            py::dyn::callmethod(site_append_1, out_, {tmp_1});  SNK_CHECK(40);
+            Any tmp_4 = py::dyn::bound(last, "last");  SNK_CHECK(40);
+            py::dyn::callmethod(site_append_1, out_, {tmp_4});  SNK_CHECK(40);
         } SNK_EXCEPT(UnboundLocalError) {
             py::dyn::callmethod(site_append_2, out_, {py::box(str("unbound"))});  SNK_CHECK(42);
         } SNK_END_TRY
@@ -380,8 +378,8 @@ Any items()
     xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(xs); SNK_GC();
     k = py::box(str("a"));  SNK_KEEP(k); SNK_GC();
-    py::dyn::run(py::dyn::Op(46), "", {d, k});  SNK_CHECK_GC(95);
-    py::dyn::run(py::dyn::Op(46), "", {xs, py::box(Int(0))});  SNK_CHECK_GC(95);
+    py::dyn::delitem(d, k);  SNK_CHECK(95);
+    py::dyn::delitem(xs, py::box(Int(0)));  SNK_CHECK_GC(95);
     // L95: del d[k], xs[0], k
     k = py::dyn::unbound();  SNK_KEEP(k);
     SNK_TRY {

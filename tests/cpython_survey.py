@@ -828,10 +828,10 @@ class Engine:
         src.write_text(text, encoding="utf-8")
         if self.name == "vm":
             image = worker / "survey_case.shbc"
-            r = run([str(SNAKEHEAD), "vm", src.name, "-o", str(image)], worker)
+            r = run([str(SNAKEHEAD), "build", "--vm", src.name, "-o", str(image)], worker)
             r = ("compile", "", r[2]) if r[0] != 0 else run([str(SHVM), str(image)], worker)
         elif self.name == "cpp":
-            r = run([str(SNAKEHEAD), "build", src.name, "-o", "cpp", "-j", "1"], worker, 180)
+            r = run([str(SNAKEHEAD), "build", src.name, "--build-dir", "cpp", "-j", "1"], worker, 180)
             if r[0] != 0:
                 r = ("compile", "", r[2])
             else:

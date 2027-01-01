@@ -6,8 +6,11 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_index_apart_names;
@@ -17,7 +20,31 @@ import snakehead;
 namespace snk::dynamic_index_apart_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_index_apart_names
 
@@ -39,7 +66,7 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any text{};
+    std::variant<list<Int>, str> text{};
     Any dyn_attrs_{};
 
     // L20: def __init__(self, k):
@@ -64,7 +91,7 @@ inline bool snk_h_set_tuple{};
 inline Own* own{};
 
 // L35: def which(o):
-SNK_SMALL Any which(A* o);
+Any which(Any o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

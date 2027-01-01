@@ -34,7 +34,7 @@ list<Int> Box::items()
     SNK_DEF("items", 10, list<Int>);
 
     fn<Iterator<Int>*()> g = g_closure_0{};
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int x;  SNK_ROOTS(g, comp, x, (Iterator<Int>*) result_1, (Iterator<Int>*) generator_1);
     // L13: [x for x in g()]
     Iterator<Int>* result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(13);
@@ -58,7 +58,7 @@ list<Int> Box::below()
     Box* _gen_self = this;
     fn<Iterator<Int>*(Int)> g = g_closure_1{_gen_self};
     // L20: return [x for x in g(0)] + [x for x in g(1)]
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int x;
             SNK_ROOTS(g, comp, x, (Iterator<Int>*) result_1, (Iterator<Int>*) generator_1,
                     (list<Int>) comp_2, (Int) x_2, (Iterator<Int>*) result_2,
@@ -73,7 +73,7 @@ list<Int> Box::below()
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(20);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int x_2;  SNK_KEEP(x_2);
     Iterator<Int>* result_2 = g(Int(1));  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(20);
     Iterator<Int>* generator_2 = result_2;  SNK_KEEP(generator_2); SNK_DROP(result_2);

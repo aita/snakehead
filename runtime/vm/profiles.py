@@ -19,13 +19,15 @@ An option given overrides its profile's value.
 from __future__ import annotations
 
 import argparse
+import sys
 
 # the standard modules over C libraries (docs/design/native-libs.md), and what links the system's
-NATIVE = {"zlib": ["-lz"], "sqlite3": ["-lsqlite3"], "hashlib": [], "bz2": ["-lbz2"], "lzma": ["-llzma"], "zstd": ["-lzstd"]}
+NATIVE = {"zlib": ["-lz"], "sqlite3": ["-lsqlite3"], "hashlib": [], "bz2": ["-lbz2"], "lzma": ["-llzma"], "zstd": ["-lzstd"],
+          "socket": ["-lws2_32", "-liphlpapi"] if sys.platform == "win32" else [], "ssl": ["-lssl", "-lcrypto"]}
 # ... and those whose library's sources are in runtime/native/DIRECTORY
 KEPT = {"hashlib": "hacl"}
 
-# shvm's collector where nobody names one (build.py --gc, `snakehead vm --gc`, which reads this line): mini or incremental. (A board's
+# shvm's collector where nobody names one (build.py --gc, `snakehead run --gc`, which reads this line): mini or incremental. (A board's
 # profile has mini always)
 DEFAULT_GC = "incremental"
 

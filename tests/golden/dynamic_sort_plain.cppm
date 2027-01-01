@@ -53,17 +53,45 @@ inline Any bad{};
 inline bool snk_h_set_bad{};
 
 // L17: lambda p:
-struct lambda_closure_0 {
+struct lambda_closure_4 {
     Any operator()(Any p);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L15: def pairs(keys, reverse=False):
-Any pairs(Any keys, bool reverse = false);
+Any pairs(Any keys, Any reverse = py::box(false));
 
 // L21: def summed(given):
-Int summed(Any given);
+Any summed(Any given);
+
+// L41: orted([Key(3), Key(1), Key(2)])
+struct lambda_closure_0 {
+    bool operator()(Key* snk_h_left, Key* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L41: orted([Key(3), Key(1), Key(2)])
+struct lambda_closure_1 {
+    bool operator()(Key* snk_h_left, Key* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L41: orted([Key(3), Key(1), Key(2)])
+struct lambda_closure_2 {
+    bool operator()(Key* snk_h_left, Key* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L41: orted([Key(3), Key(1), Key(2)])
+struct lambda_closure_3 {
+    bool operator()(Key* snk_h_left, Key* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

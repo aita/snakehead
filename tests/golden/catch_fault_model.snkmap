@@ -17,122 +17,130 @@ file catch_fault_model.impl.cpp catch_fault_model.py
 f 45 53 22 val
 56 28 def first(xs: list[int]) -> int:
 61 29 try:
-63 30 return xs[0]
-l 62 66
-67 32 return 0
-l 67 68
-69 29 try:
-f 57 70 28 first
-73 35 def double(d: dict[int, int]) -> None:
-77 37 try:
-78 38 for k in d:
-79 39 if k < 10:
-80 40 d[k * 10] = 0
+64 30 return xs[0]
+l 63 68
+l 69 70
+71 29 try:
+72 32 return 0
+74 29 try:
+f 57 75 28 first
+78 35 def double(d: dict[int, int]) -> None:
+82 37 try:
 83 38 for k in d:
-l 78 84
-85 42 print("caught")
-l 85 86
-f 74 87 35 double
-90 45 def third(xs: list[int]) -> int:
-95 46 try:
-97 47 return xs[3]
-l 96 100
-101 49 return 0
-l 101 102
-103 46 try:
-f 91 104 45 third
-107 52 def ratio(a: float, b: float) -> float:
-112 53 try:
-114 54 return a / b
-l 113 117
-118 56 return 0.0
-l 118 119
-120 53 try:
-f 108 121 52 ratio
-124 59 def check(n: int) -> int:
-128 60 if n < 0:
-130 61 raise ValueError("negative")
-132 62 return n
-f 125 133 59 check
-136 65 def guarded(n: int) -> int:
-141 66 try:
-143 67 return check(n)
-l 142 145
-146 69 return 0
-l 146 147
-148 66 try:
-f 137 149 65 guarded
-152 72 def sign(n: int) -> int:
-158 73 try:
-159 74 if n < 0:
-161 75 raise ValueError("negative")
-l 159 163
-164 77 return 0
-l 164 166
-167 73 try:
-169 78 return n
-f 153 170 72 sign
-173 81 def typed() -> int:
-178 82 try:
-180 83 raise TypeError("no")
-l 179 181
-182 85 return 0
-l 182 183
-184 82 try:
-f 174 185 81 typed
-188 88 def lookup_error() -> str:
-193 89 try:
-195 90 raise LookupError("bad")
-l 194 196
-197 92 return "lookup"
-l 197 198
-199 89 try:
-f 189 200 88 lookup_error
-203 95 def not_str(n: int) -> str:
-208 96 try:
-210 97 raise ValueError(n)
-l 209 211
-212 99 return "int argument"
-l 212 213
-214 96 try:
-f 204 215 95 not_str
-218 102 def two_args(n: int) -> str:
-223 103 try:
-225 104 raise ValueError("bad", n)
-l 224 226
-227 106 return "two arguments"
-l 227 228
-229 103 try:
-f 219 230 102 two_args
-233 109 def call_val(a: A) -> int:
-238 110 try:
-240 111 return a.val()
-l 239 242
-243 113 return -1
-l 243 244
-245 110 try:
-f 234 246 109 call_val
-249 116 def attribute(a: A, name: str) -> None:
-254 117 try:
-256 118 v: Any = getattr(a, name)
-l 255 258
-259 120 v = None
+84 39 if k < 10:
+85 40 d[k * 10] = 0
+88 38 for k in d:
+l 83 89
+90 42 print("caught")
+l 90 91
+f 79 92 35 double
+95 45 def third(xs: list[int]) -> int:
+100 46 try:
+103 47 return xs[3]
+l 102 107
+l 108 109
+110 46 try:
+111 49 return 0
+113 46 try:
+f 96 114 45 third
+117 52 def ratio(a: float, b: float) -> float:
+122 53 try:
+125 54 return a / b
+l 124 129
+l 130 131
+132 53 try:
+133 56 return 0.0
+135 53 try:
+f 118 136 52 ratio
+139 59 def check(n: int) -> int:
+143 60 if n < 0:
+145 61 raise ValueError("negative")
+147 62 return n
+f 140 148 59 check
+151 65 def guarded(n: int) -> int:
+156 66 try:
+158 67 return check(n)
+l 157 160
+161 69 return 0
+l 161 162
+163 66 try:
+f 152 164 65 guarded
+167 72 def sign(n: int) -> int:
+173 73 try:
+175 74 if n < 0:
+177 75 raise ValueError("negative")
+l 175 180
+l 181 182
+183 73 try:
+184 77 return 0
+186 73 try:
+188 78 return n
+f 168 189 72 sign
+192 81 def typed() -> int:
+197 82 try:
+200 83 raise TypeError("no")
+l 199 201
+l 202 203
+204 82 try:
+205 85 return 0
+207 82 try:
+f 193 208 81 typed
+211 88 def lookup_error() -> str:
+216 89 try:
+219 90 raise LookupError("bad")
+l 218 220
+l 221 222
+223 89 try:
+224 92 return "lookup"
+226 89 try:
+f 212 227 88 lookup_error
+230 95 def not_str(n: int) -> str:
+235 96 try:
+238 97 raise ValueError(n)
+l 237 239
+l 240 241
+242 96 try:
+243 99 return "int argument"
+245 96 try:
+f 231 246 95 not_str
+249 102 def two_args(n: int) -> str:
+254 103 try:
+257 104 raise ValueError("bad", n)
+l 256 258
 l 259 260
-261 121 print(v is None)
-f 250 262 116 attribute
-265 124 def main() -> None:
-274 125 empty = [4]
-275 126 empty.clear()
-277 127 print(first(empty), first([4]))
-281 128 double({1: 1})
-283 129 print(third([1, 2]), third([1, 2, 3, 4]))
-287 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
-291 131 print(guarded(-1), guarded(5))
-295 132 print(sign(-3), sign(3))
-299 133 print(typed())
-302 134 print(lookup_error())
-305 135 print(not_str(3), two_args(4))
-309 136 print(call_val(A()), call_val(B()))
-314 137 attribute(A(), "n")
-315 138 attribute(A(), "m")
-f 266 316 124 main
+261 103 try:
+262 106 return "two arguments"
+264 103 try:
+f 250 265 102 two_args
+268 109 def call_val(a: A) -> int:
+273 110 try:
+275 111 return a.val()
+l 274 277
+278 113 return -1
+l 278 279
+280 110 try:
+f 269 281 109 call_val
+284 116 def attribute(a: A, name: str) -> None:
+289 117 try:
+291 118 v: Any = getattr(a, name)
+l 290 293
+294 120 v = None
+l 294 295
+296 121 print(v is None)
+f 285 297 116 attribute
+300 124 def main() -> None:
+309 125 empty = [4]
+310 126 empty.clear()
+312 127 print(first(empty), first([4]))
+316 128 double({1: 1})
+318 129 print(third([1, 2]), third([1, 2, 3, 4]))
+322 130 print(ratio(1.0, 0.0), ratio(1.0, 4.0))
+326 131 print(guarded(-1), guarded(5))
+330 132 print(sign(-3), sign(3))
+334 133 print(typed())
+337 134 print(lookup_error())
+340 135 print(not_str(3), two_args(4))
+344 136 print(call_val(A()), call_val(B()))
+349 137 attribute(A(), "n")
+350 138 attribute(A(), "m")
+f 301 351 124 main

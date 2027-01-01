@@ -16,6 +16,7 @@
 // repository). Changes: the formatting parameters are written out.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -97,7 +98,7 @@ void DictReader::init_(Any f, Any fieldnames, Any restkey, Any restval,
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, f, fieldnames, restkey, restval, dialect, delimiter, quotechar,
-            escapechar, lineterminator, quoting, (list<str>) tmp_3, (::snk::csv::Reader*) reader_1);
+            escapechar, lineterminator, quoting, (list<str>) tmp_2, (::snk::csv::Reader*) reader_1);
 
     // L42: if fieldnames is not None and not isinstance(fieldnames, (list, tuple)):
     //          fieldnames = list(fieldnames)
@@ -119,12 +120,11 @@ void DictReader::init_(Any f, Any fieldnames, Any restkey, Any restval,
     //         escapechar=escapechar, doublequote=doublequote,
     //                               skipinitialspace=skipinitialspace,
     //         lineterminator=lineterminator, quoting=quoting, strict=strict)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {f});  SNK_CHECK(47);
-    list<str> tmp_3 = py::dyn::to_list_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(47);
-    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(tmp_3), dialect, delimiter,
+    list<str> tmp_2 = py::dyn::given_strs(f);  SNK_KEEP(tmp_2); SNK_CHECK(47);
+    ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(tmp_2), dialect, delimiter,
             quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict);
             SNK_KEEP(reader_1);
-            SNK_DROP(delimiter, dialect, escapechar, lineterminator, quotechar, quoting, tmp_3);
+            SNK_DROP(delimiter, dialect, escapechar, lineterminator, quotechar, quoting, tmp_2);
             SNK_CHECK(47);
     this->reader = py::stored<Any>(this, py::box(reader_1));  SNK_DROP(reader_1);
     this->line_num = py::stored<Any>(this, py::box(Int(0)));
@@ -139,8 +139,30 @@ SNK_SMALL Any DictReader::snk_u_ZuZuiter_Zu()
 // L55: def fieldnames(self):
 Any DictReader::fieldnames()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _fieldnames_1 = this->_fieldnames;
+        if (_fieldnames_1.is_none())
+            break;
+        const Any reader_1 = this->reader;
+        const py::Descriptor* type_1 = reader_1.type();
+        if (type_1 == &::snk::csv::Reader::descriptor) {
+            ::snk::csv::Reader* const object_1 = py::dyn::as_a<::snk::csv::Reader>(reader_1);
+            std::int64_t line_num_1 = 0;
+            if (!py::quick_int(object_1->line_num, line_num_1))
+                break;
+            py::quick_store<Any>(this, this->line_num, py::box(Int(line_num_1)));
+            return _fieldnames_1;
+        }
+        if (type_1 == &DictReader::descriptor) {
+            DictReader* const object_2 = py::dyn::as_a<DictReader>(reader_1);
+            const Any line_num_2 = object_2->line_num;
+            py::quick_store<Any>(this, this->line_num, line_num_2);
+            return _fieldnames_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     static constinit const py::dyn::Site site_line_num_1{"line_num"};
             SNK_ROOTS_IN(py::ctx(), this);
     if (this->_fieldnames.is_none()) {
@@ -280,18 +302,43 @@ void DictWriter::init_(Any f, Any fieldnames, Any restval, Any extrasaction,
     this->restval = py::stored<Any>(this, restval);
     extrasaction = py::dyn::callmethod(site_lower_1, extrasaction, {});
             SNK_KEEP(extrasaction); SNK_CHECK(101);
-    // L102: if extrasaction not in ("raise", "ignore"):
-    //           raise ValueError("extrasaction (%s) must be 'raise' or 'ignore'" % extrasaction)
-    bool tmp_2 = py::dyn::ne(extrasaction, py::box(str("raise")));  SNK_CHECK(102);
-    if (tmp_2) {
-        bool tmp_3 = py::dyn::ne(extrasaction, py::box(str("ignore")));  SNK_CHECK(102);
-        if (tmp_3) {
-            // L103: raise ValueError("extrasaction (%s) must be 'raise' or 'ignore'" %
-            //         extrasaction)
-            Any tmp_4 = py::dyn::mod(py::box(str("extrasaction (%s) must be 'raise' or 'ignore'")),
-                    extrasaction);  SNK_CHECK(103);
-            SNK_RAISE(py::exception_with<ValueError>(tmp_4), 103);
+    bool value_1;
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(extrasaction, py::box(str("raise")), is_1))
+            break;
+        if (is_1) {
+            value_1 = false;
+            quick_1 = true;
+            break;
         }
+        bool is_2 = false;
+        if (!py::dyn::quick_eq(extrasaction, py::box(str("ignore")), is_2))
+            break;
+        if (is_2) {
+            value_1 = false;
+            quick_1 = true;
+            break;
+        }
+        value_1 = true;
+        quick_1 = true;
+        break;
+    }
+    if (!quick_1) {
+        bool tmp_2 = py::dyn::ne(extrasaction, py::box(str("raise")));  SNK_CHECK(102);
+        bool and_1 = tmp_2;
+        if (and_1) {
+            bool tmp_3 = py::dyn::ne(extrasaction, py::box(str("ignore")));  SNK_CHECK(102);
+            and_1 = tmp_3;
+        }
+        value_1 = and_1;
+    }
+    if (value_1) {
+        // L103: raise ValueError("extrasaction (%s) must be 'raise' or 'ignore'" % extrasaction)
+        Any tmp_4 = py::dyn::mod(py::box(str("extrasaction (%s) must be 'raise' or 'ignore'")),
+                extrasaction);  SNK_CHECK(103);
+        SNK_RAISE(py::exception_with<ValueError>(tmp_4), 103);
     }
     this->extrasaction = py::stored<Any>(this, extrasaction);
     // L105: self.writer = writer(f, dialect, delimiter=delimiter, quotechar=quotechar,
@@ -306,20 +353,15 @@ void DictWriter::init_(Any f, Any fieldnames, Any restval, Any extrasaction,
 // L108: def writeheader(self):
 SNK_SMALL Any DictWriter::writeheader()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
 
-    static constinit const py::dyn::Site site_writerow_1{"writerow"};
-    static constinit const py::dyn::Site site_writerow_2{"writerow"};
-            SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_1);
-    // L109: return self.writer.writerow(self.fieldnames)
-    Any tmp_1 = py::dyn::method_there(site_writerow_1, this->writer);
+    // L109: return self.writerow(dict(zip(self.fieldnames, self.fieldnames)))   # (a class below
+    //         may have its own)
+    Any tmp_1 = py::dyn::zip_of(this->fieldnames, this->fieldnames);
             SNK_KEEP(tmp_1); SNK_CHECK(109);
-    Any tmp_2 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
-            ? py::dyn::as_a<_writer>(tmp_1)->writerow(this->fieldnames)
-            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
-            ? py::dyn::as_a<DictWriter>(tmp_1)->writerow(this->fieldnames)
-            : py::dyn::callmethod(site_writerow_2, tmp_1, {this->fieldnames});  SNK_CHECK(109);
-    return tmp_2;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_1});  SNK_DROP(tmp_1); SNK_CHECK(109);
+    Any writerow_1 = writerow(tmp_2);  SNK_CHECK(109);
+    return writerow_1;
 }
 
 // L111: def _dict_to_list(self, rowdict):
@@ -341,7 +383,7 @@ Any DictWriter::_dict_to_list(Any rowdict)
     //         ".join(wrong_fields))
     bool tmp_1 = py::dyn::eq(this->extrasaction, py::box(str("raise")));  SNK_CHECK(112);
     if (tmp_1) {
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Any x;  SNK_KEEP(x);
         py::dyn::Loop loop_1 = py::dyn::loop(rowdict);  SNK_KEEP(loop_1); SNK_CHECK(113);
         while (loop_1.next(x)) {  SNK_KEEP(x);
@@ -368,7 +410,7 @@ Any DictWriter::_dict_to_list(Any rowdict)
                     py::box("dict contains fields not in fieldnames: " + tmp_5)), 115);
         }
     }
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any key;  SNK_KEEP(key);
     // L116: [rowdict.get(key, self.restval) for key in self.fieldnames]
     py::dyn::Loop loop_2 = py::dyn::loop(this->fieldnames);  SNK_KEEP(loop_2); SNK_CHECK(116);
@@ -404,22 +446,29 @@ SNK_SMALL Any DictWriter::writerow(Any rowdict)
 }
 
 // L121: def writerows(self, rowdicts):
-void DictWriter::writerows(Any rowdicts)
+SNK_SMALL Any DictWriter::writerows(Any rowdicts)
 {
-    SNK_LIB_FRAME(void);
+    SNK_LIB_FRAME(Any);
 
-    Any rowdict = py::dyn::unbound();
-    Any _dyn_rowdict_122_8;
-            SNK_ROOTS_IN(py::ctx(), this, rowdicts, rowdict, _dyn_rowdict_122_8,
-                    (py::dyn::Loop) loop_1);
-    // L122: for rowdict in rowdicts:
-    //           self.writerow(rowdict)
-    py::dyn::Loop loop_1 = py::dyn::loop(rowdicts);  SNK_KEEP(loop_1); SNK_CHECK(122);
-    while (loop_1.next(_dyn_rowdict_122_8)) {  SNK_KEEP(_dyn_rowdict_122_8);
-        rowdict = _dyn_rowdict_122_8;  SNK_KEEP(rowdict);
-        writerow(rowdict);  SNK_CHECK(123);
-    }
-            SNK_KEEP(_dyn_rowdict_122_8); SNK_CHECK(122);
+    static constinit const py::dyn::Site site_writerows_1{"writerows"};
+    static constinit const py::dyn::Site site_dict_to_list_1{"_dict_to_list"};
+    static constinit const py::dyn::Site site_writerows_2{"writerows"};
+            SNK_ROOTS_IN(py::ctx(), this, rowdicts, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    // L122: return self.writer.writerows(map(self._dict_to_list, rowdicts))   # (past a writerow()
+    //         of a class below, as CPython's)
+    Any tmp_1 = py::dyn::method_there(site_writerows_1, this->writer);
+            SNK_KEEP(tmp_1); SNK_CHECK(122);
+    Any tmp_2 = py::dyn::getattr(site_dict_to_list_1, py::box(this));
+            SNK_KEEP(tmp_2); SNK_CHECK(122);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "map", {tmp_2, rowdicts});
+            SNK_KEEP(tmp_3); SNK_CHECK(122);
+    Any tmp_4 = py::dyn::is_exactly_plainly<_writer>(tmp_1)
+            ? (py::dyn::as_a<_writer>(tmp_1)->writerows(tmp_3) , Any())
+            : py::dyn::is_exactly_plainly<DictWriter>(tmp_1)
+            ? py::dyn::as_a<DictWriter>(tmp_1)->writerows(tmp_3)
+            : py::dyn::callmethod(site_writerows_2, tmp_1, {tmp_3});
+            SNK_KEEP(tmp_3); SNK_CHECK(122);
+    return tmp_4;
 }
 
 // L29: def writer(f, /, dialect: "str | csv.Dialect" = "excel", *, delimiter: str | None = None,
@@ -715,7 +764,7 @@ static const py::dyn::Method snk_dyn_DictWriter_methods_[] = {
          return static_cast<DictWriter*>(o)->writerow(a[0]); }},
     {"writerows", snk_dyn_DictWriter_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<DictWriter*>(o)->writerows(a[0]); return Any(); }},
+         return static_cast<DictWriter*>(o)->writerows(a[0]); }},
 };
 static const py::dyn::Param snk_dyn_DictWriter_init_[] =
         {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true},

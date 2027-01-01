@@ -59,6 +59,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -281,6 +282,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -1705,7 +1716,7 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, fileno, length, flags, prot, access, offset, (Int) how,
-            (Int) protection, (Int) failed);
+            (Int) protection);
 
     if (length < 0) {
         // L88: raise OverflowError("memory mapped length must be positive")
@@ -1755,8 +1766,7 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
     this->_offset = py::stored<Int>(this, offset);
     this->_pos = 0;
     Int failed = py::ffi::int_result(
-            py::host_call(ffi_fn_snakehead_system_map_failed_, this->_map));
-            SNK_KEEP(failed); SNK_CHECK(114);
+            py::host_call(ffi_fn_snakehead_system_map_failed_, this->_map));  SNK_CHECK(114);
     if (failed == 1) {
         // L116: raise ValueError("mmap length is greater than file size")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -2208,9 +2218,9 @@ Int mmap::size()
 {
     SNK_LIB_FRAME(Int);
 
-    _open();  SNK_CHECK(312);  SNK_ROOTS_IN(py::ctx(), this, (Int) n);
+    _open();  SNK_CHECK(312);  SNK_ROOTS_IN(py::ctx(), this);
     Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_size_, this->_map));
-            SNK_KEEP(n); SNK_CHECK(313);
+            SNK_CHECK(313);
     if (n < 0) {
         // L315: raise os_error(n)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(315);
@@ -2294,22 +2304,21 @@ bool mmap::closed()
 // L353: def close(self) -> None:
 void mmap::close()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Int) map_exports_1, (Int) r);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L354: if lib.map_exports(self._map) > 0:
     //           collect()   # (the views that the program let go of are gone then)
     Int map_exports_1 = py::ffi::int_result(
-            py::host_call(ffi_fn_snakehead_system_map_exports_, this->_map));
-            SNK_KEEP(map_exports_1); SNK_CHECK(354);
+            py::host_call(ffi_fn_snakehead_system_map_exports_, this->_map));  SNK_CHECK(354);
     if (map_exports_1 > 0) {
         ::snk::gc::collect(2);  SNK_CHECK(355);
     }
     Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_close_, this->_map));
-            SNK_KEEP(r); SNK_CHECK(356);
+            SNK_CHECK(356);
     while (r < 0) {
         py::check_signals();  SNK_CHECK(358);
         r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_close_, this->_map));
-                SNK_KEEP(r); SNK_CHECK(359);
+                SNK_CHECK(359);
     }
     if (r == 0) {
         // L361: raise BufferError("cannot close exported pointers exist")

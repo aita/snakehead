@@ -151,51 +151,51 @@ f 3028 3032 14 <genexpr>
 f 3035 3039 14 <lambda>
 3042 11 def after():
 3047 12 n = 1
-3051 13 xs = [1, 2]
-3053 14 g = (x + n for x in xs)
-3060 15 n = 100
-3061 16 xs = [5, 6, 7]
-3064 17 print(list(g))
-f 3043 3068 11 after
-3070 22 g = (x * n for x in range(5))
-f 3071 3075 22 <genexpr>
-f 3078 3082 22 <lambda>
-3085 20 def step():
-3090 21 n = 1
-3092 22 g = (x * n for x in range(5))
-3103 23 out = []
-3108 24 for v in g:
-3111 25 out.append(v)
-3113 26 n += 1
-3116 27 print(out, n)
-f 3086 3117 20 step
-3119 31 g = (x + a + b for x in [1, 2])
-f 3120 3124 31 <genexpr>
-f 3127 3131 31 <lambda>
-3134 30 def parameter(a, b):
-3141 31 g = (x + a + b for x in [1, 2])
-3151 32 a = 10
-3153 33 print(list(g))
-f 3135 3157 30 parameter
-3159 39 def bump():
-3161 41 n += 1
-3162 42 return n
-3165 44 g = (x + n for x in [10, 20, 30])
-f 3166 3170 44 <genexpr>
-f 3173 3177 44 <lambda>
-3179 46 h = (n * 100 + bump() + n for _ in range(3))
-f 3180 3184 46 <genexpr>
-f 3187 3191 46 <lambda>
-3194 36 def by_nonlocal():
-3199 37 n = 1
-3201 39 def bump():
-3204 44 g = (x + n for x in [10, 20, 30])
-3221 45 print(next(g), bump(), next(g), bump(), next(g))
-3228 46 h = (n * 100 + bump() + n for _ in range(3))
-g 3237
-3238 46 h = (n * 100 + bump() + n for _ in range(3))
+3048 13 xs = [1, 2]
+3050 14 g = (x + n for x in xs)
+3059 15 n = 100
+3060 16 xs = [5, 6, 7]
+3062 17 print(list(g))
+f 3043 3067 11 after
+3069 22 g = (x * n for x in range(5))
+f 3070 3074 22 <genexpr>
+f 3077 3081 22 <lambda>
+3084 20 def step():
+3089 21 n = 1
+3091 22 g = (x * n for x in range(5))
+3102 23 out = []
+3107 24 for v in g:
+3110 25 out.append(v)
+3112 26 n += 1
+3115 27 print(out, n)
+f 3085 3116 20 step
+3118 31 g = (x + a + b for x in [1, 2])
+f 3119 3123 31 <genexpr>
+f 3126 3130 31 <lambda>
+3133 30 def parameter(a, b):
+3140 31 g = (x + a + b for x in [1, 2])
+3150 32 a = 10
+3152 33 print(list(g))
+f 3134 3156 30 parameter
+3158 39 def bump():
+3160 41 n += 1
+3161 42 return n
+3164 44 g = (x + n for x in [10, 20, 30])
+f 3165 3169 44 <genexpr>
+f 3172 3176 44 <lambda>
+3178 46 h = (n * 100 + bump() + n for _ in range(3))
+f 3179 3183 46 <genexpr>
+f 3186 3190 46 <lambda>
+3193 36 def by_nonlocal():
+3198 37 n = 1
+3200 39 def bump():
+3203 44 g = (x + n for x in [10, 20, 30])
+3220 45 print(next(g), bump(), next(g), bump(), next(g))
+3229 46 h = (n * 100 + bump() + n for _ in range(3))
+g 3238
+3239 46 h = (n * 100 + bump() + n for _ in range(3))
 3245 47 print(list(h), n)
-f 3195 3252 36 by_nonlocal
+f 3194 3252 36 by_nonlocal
 3254 54 gs.append((x + i + k for x in [1, 2]))
 f 3256 3260 54 <genexpr>
 f 3263 3267 54 <lambda>
@@ -269,67 +269,67 @@ f 3587 3622 92 unpacked
 f 3625 3629 104 <genexpr>
 3632 99 def used_at_once():
 3640 101 [tuple(x + i for x in [1, 2]) for i in range(3)],
-3662 102 {i: sum(x * i for x in [1, 2]) for i in range(3)},
-3679 100 print(
-3681 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
-f 3633 3701 99 used_at_once
-3703 120 g = (x + n for x in [1])
-f 3704 3708 120 <genexpr>
-f 3711 3715 120 <lambda>
-3718 118 def exhausted():
-3723 119 n = 1
-3725 120 g = (x + n for x in [1])
-3735 121 print(next(g), next(g, "end"))
-3739 122 n = 2
-3741 123 print(next(g, "end"))
-f 3719 3746 118 exhausted
-3748 127 return (x + n for x in [1, 2])
-f 3749 3753 127 <genexpr>
-3756 126 def made(n):
-3761 127 return (x + n for x in [1, 2])
-f 3757 3771 126 made
-3773 160 g = (str(e) + x for x in "bc")
-f 3774 3778 160 <genexpr>
-3780 163 for q in (n + x for x in [1, 2]):
-f 3781 3785 163 <genexpr>
-f 3788 3792 163 <lambda>
-3795 156 def handler():
-3804 157 try:
-3806 158 raise ValueError("a")
-l 3805 3807
-3809 160 g = (str(e) + x for x in "bc")
-3817 161 print(list(g))
-l 3808 3821
-3822 162 n = 3
-3827 163 for q in (n + x for x in [1, 2]):
-3838 164 n = 9
-3839 165 print(q)
-f 3796 3842 156 handler
-3844 6 top = (x + n for x in [1, 2])
-f 3845 3849 6 <genexpr>
-3852 5 n = 1
-3858 6 top = (x + n for x in [1, 2])
-3867 7 n = 100
-3869 8 print(list(top))
-3873 130 after()
-3874 131 step()
-3875 132 parameter(1, 2)
-3876 133 by_nonlocal()
-3877 134 loop()
-3878 135 clauses()
-3879 136 inside()
-3880 137 nested()
-3881 138 later()
-3882 139 unpacked()
-3883 140 used_at_once()
-3885 141 print(C(1).go(2))
-3887 142 exhausted()
-3889 143 print(list(made(1)), list(made(2)))
-3898 168 print(list(generator(1)))
-3904 169 handler()
-f 3853 3905 1 <module>
-3909 5 n = 1
-g 4642
-4643 5 n = 1
-g 4646
-4647 5 n = 1
+3659 102 {i: sum(x * i for x in [1, 2]) for i in range(3)},
+3673 100 print(
+3675 104 print([y for i in range(2) for y in (x + i for x in [1, 2])])
+f 3633 3695 99 used_at_once
+3697 120 g = (x + n for x in [1])
+f 3698 3702 120 <genexpr>
+f 3705 3709 120 <lambda>
+3712 118 def exhausted():
+3717 119 n = 1
+3719 120 g = (x + n for x in [1])
+3729 121 print(next(g), next(g, "end"))
+3733 122 n = 2
+3735 123 print(next(g, "end"))
+f 3713 3740 118 exhausted
+3742 127 return (x + n for x in [1, 2])
+f 3743 3747 127 <genexpr>
+3750 126 def made(n):
+3755 127 return (x + n for x in [1, 2])
+f 3751 3765 126 made
+3767 160 g = (str(e) + x for x in "bc")
+f 3768 3772 160 <genexpr>
+3774 163 for q in (n + x for x in [1, 2]):
+f 3775 3779 163 <genexpr>
+f 3782 3786 163 <lambda>
+3789 156 def handler():
+3798 157 try:
+3800 158 raise ValueError("a")
+l 3799 3801
+3803 160 g = (str(e) + x for x in "bc")
+3811 161 print(list(g))
+l 3802 3815
+3816 162 n = 3
+3821 163 for q in (n + x for x in [1, 2]):
+3832 164 n = 9
+3833 165 print(q)
+f 3790 3836 156 handler
+3838 6 top = (x + n for x in [1, 2])
+f 3839 3843 6 <genexpr>
+3846 5 n = 1
+3852 6 top = (x + n for x in [1, 2])
+3861 7 n = 100
+3863 8 print(list(top))
+3867 130 after()
+3868 131 step()
+3869 132 parameter(1, 2)
+3870 133 by_nonlocal()
+3871 134 loop()
+3872 135 clauses()
+3873 136 inside()
+3874 137 nested()
+3875 138 later()
+3876 139 unpacked()
+3877 140 used_at_once()
+3879 141 print(C(1).go(2))
+3881 142 exhausted()
+3883 143 print(list(made(1)), list(made(2)))
+3892 168 print(list(generator(1)))
+3898 169 handler()
+f 3847 3899 1 <module>
+3903 5 n = 1
+g 4636
+4637 5 n = 1
+g 4640
+4641 5 n = 1

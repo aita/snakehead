@@ -125,7 +125,7 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<str> tags{};
+    list<str> tags = py::unfilled<list<str>>();
     py::member<Node> next{};
     Color color{};
     std::pair<Int, double> at{};

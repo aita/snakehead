@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_cpp_classes;
@@ -38,7 +39,7 @@ struct Money : Object {
     SNK_SMALL void init_(Any cents, str cur = "EUR");
 
     // L15: def __add__(self, other):
-    SNK_SMALL Money* operator+(Any other);
+    Any operator+(Any other);
 
     // L20: def __radd__(self, other):
     SNK_SMALL Money* snk_u_ZuZuradd_Zu(Any other);
@@ -65,7 +66,7 @@ struct Money : Object {
     SNK_SMALL str str_();
 
     // L44: def scaled(self, k, *, rounding="down"):
-    Money* scaled(Any k, str rounding = "down");
+    Money* scaled(std::variant<double, Int> k, str rounding = "down");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -157,15 +158,22 @@ inline Any snk_u_Zudyncls_ShapeZd_name{};
 inline Any snk_u_Zudyncls_SquareZd_sides{};
 inline Any snk_u_Zudyncls_SquareZd_name{};
 
-// L114: ax(a, b)
+// L114: orted([b, a, Money(1)])
 struct lambda_closure_0 {
     bool operator()(Money* snk_h_left, Money* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L114: in([b, a])
+// L114: ax(a, b)
 struct lambda_closure_1 {
+    bool operator()(Money* snk_h_left, Money* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L114: in([b, a])
+struct lambda_closure_2 {
     bool operator()(Money* snk_h_left, Money* snk_h_right);
 
     void trace_fields(py::Tracer&) const;

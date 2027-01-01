@@ -88,12 +88,12 @@ list<Int> shared(list<Node*> xs)
     item_1->n += 10;
     ys.set_parts(0, 1, xs, 3, nullptr, xs, 0, 0);  SNK_CHECK_GC(37);
     // L38: return [x.n for x in xs] + [y.n for y in ys]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(38);
         comp.append(x->n);
     }
             SNK_DROP(xs);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(ys));  SNK_KEEP(comp_2);
     for (Node* y : ys) {  SNK_KEEP(y); SNK_GC_POLL(38);
         comp_2.append(y->n);
     }
@@ -108,9 +108,8 @@ void main()
     SNK_ROOTS((list<Int>) comp, (list<Int>) xs, (py::shadow::ErasedWide) held, (Int) c,
             (list<Int>) big, (py::shadow::ErasedWide) held_2, (Int) n, (list<Int>) long_,
             (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (list<str>) grouped_1,
-            (list<str>) grouped_2, (list<double>) part_1, (list<double>) part_2,
-            (list<Node*>) comp_3, (list<Node*>) comp_4, (list<Node*>) nodes, (list<Int>) comp_5,
-            (Node*) x, (list<Int>) snk_u, (Int) sum_of_comp, (Node*) x_2);
+            (list<double>) part_1, (list<Node*>) comp_3, (list<Node*>) comp_4, (list<Node*>) nodes,
+            (list<Int>) comp_5, (Node*) x, (list<Int>) snk_u, (Int) sum_of_comp);
 
     // L42: xs = list(range(8))
     list<Int> comp = py::range_list(0, 8, 1);  SNK_KEEP(comp); SNK_GC();
@@ -169,17 +168,16 @@ void main()
     // L55: print(grouped(["a", "b", "c"], 1), grouped([], 2))
     list<str> grouped_1 = list_joined_parts::grouped(list<str>{"a", "b", "c"}, 1);
             SNK_KEEP(grouped_1); SNK_CHECK(55);
-    list<str> grouped_2 = list_joined_parts::grouped(list<str>(), 2);
-            SNK_KEEP(grouped_2); SNK_CHECK_GC(55);
-    py::print(grouped_1, grouped_2);  SNK_DROP(grouped_1, grouped_2); SNK_CHECK_GC(55);
+    list<str> grouped_2 = list_joined_parts::grouped(list<str>::to_fill(), 2);  SNK_CHECK(55);
+    py::print(grouped_1, grouped_2);  SNK_DROP(grouped_1); SNK_CHECK_GC(55);
     // L56: print(part([1.5, 2.5, 3.5], [0.5, -0.0], 0, 1), part([], [1.0], 0, 0))
     list<double> part_1 = list_joined_parts::part(list<double>{1.5, 2.5, 3.5},
             list<double>{0.5, -0.0}, 0, 1);  SNK_KEEP(part_1); SNK_CHECK(56);
-    list<double> part_2 = list_joined_parts::part(list<double>(), list<double>{1.0}, 0, 0);
-            SNK_KEEP(part_2); SNK_CHECK_GC(56);
-    py::print(part_1, part_2);  SNK_DROP(part_1, part_2); SNK_GC();
+    list<double> part_2 = list_joined_parts::part(list<double>::to_fill(), list<double>{1.0}, 0, 0);
+            SNK_CHECK(56);
+    py::print(part_1, part_2);  SNK_DROP(part_1); SNK_GC();
     // L57: print(shared([Node(i) for i in range(4)]))
-    list<Node*> comp_3;  SNK_KEEP(comp_3);
+    list<Node*> comp_3 = list<Node*>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 0; i_2 < 4; ) {  SNK_GC_POLL(57);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 4, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -188,7 +186,7 @@ void main()
     }
     list<Int> shared_1 = list_joined_parts::shared(comp_3);  SNK_DROP(comp_3); SNK_CHECK(57);
     py::print(shared_1);  SNK_CHECK_GC(57);
-    list<Node*> comp_4;  SNK_KEEP(comp_4);
+    list<Node*> comp_4 = list<Node*>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_POLL(58);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
@@ -207,13 +205,13 @@ void main()
         }
     }
     // L62: print([x.n for x in nodes][:10], sum(x.n for x in nodes))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::with_room(py::room_of(nodes));  SNK_KEEP(comp_5);
     for (Node* x : nodes) {  SNK_KEEP(x); SNK_GC_POLL(62);
         comp_5.append(x->n);
     }
     list<Int> snk_u = comp_5.slice(0, 10);  SNK_KEEP(snk_u); SNK_DROP(comp_5); SNK_GC();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Node* x_2 : nodes) {  SNK_KEEP(x_2); SNK_POLL(62);
+    for (Node* x_2 : nodes) {  SNK_POLL(62);
         sum_of_comp += x_2->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(nodes);

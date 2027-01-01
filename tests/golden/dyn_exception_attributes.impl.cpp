@@ -108,6 +108,7 @@ void main()
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_note_2{"note"};
     static constinit const py::dyn::Site site_check_1{"_check"};
+    static constinit const py::dyn::Site site_zz_1{"zz"};
     static constinit const py::dyn::Site site_where_1{"where"};
     static constinit const py::dyn::Site site_where_2{"where"};
     static constinit const py::dyn::Site site_where_3{"where"};
@@ -147,7 +148,7 @@ void main()
             Any held29_5 = py::dyn::getattr(site_check_1, e);  SNK_KEEP(held29_5); SNK_CHECK(29);
             Any held29_6 = py::dyn::run(py::dyn::Op(49), "getattr",
                     {e, py::box(str("_ch") + str("eck"))});  SNK_KEEP(held29_6); SNK_CHECK(29);
-            Any held29_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {e, py::box(str("zz"))});
+            Any held29_7 = py::box(py::dyn::hasattr_of(site_zz_1, e));
                     SNK_KEEP(held29_7); SNK_CHECK(29);
             Any held29_8 = ::snk::_dyn_vars::object_dict(e);  SNK_KEEP(held29_8); SNK_CHECK(29);
             py::print_in_turn(held29, held29_2, held29_3, held29_4, held29_5, held29_6, held29_7,
@@ -598,7 +599,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code =
             py::stored_global<Any>(py::dyn::unbound());
     dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code = py::stored_global<Any>(py::box(Int(5)));

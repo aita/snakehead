@@ -26,6 +26,11 @@
 // (element, order) entries kept as indices on merge()'s sifts, sorted at the end through float
 //         ranks
 // (an element not equal to itself, a nan, keyed by a nan); no key=.
+module;
+
+#include <cstdint>
+#include "snakehead/check.hpp"
+
 export module heapq;
 
 import snakehead;
@@ -33,5 +38,321 @@ import snakehead;
 namespace snk::heapq {
 
 namespace py = snakehead;
+using py::IndexError, py::Int, py::list, py::str;
+
+template <class T> void _siftdown(list<T> heap, Int startpos, Int pos);
+template <class T> void _siftup(list<T> heap, Int pos);
+template <class T> void _siftdown_max(list<T> heap, Int startpos, Int pos);
+template <class T> void _siftup_max(list<T> heap, Int pos);
+
+}  // namespace snk::heapq
+
+export namespace snk::heapq {
+
+// L32: def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
+// Push item onto heap, maintaining the heap invariant.
+template <class T> SNK_SMALL void heappush(list<T> heap, T item)
+{
+    SNK_LIB_FRAME(void);
+
+    heap.append(item);  SNK_CHECK(34);
+    heapq::_siftdown<T>(heap, 0, py::small(py::len(heap).value() - 1));  SNK_CHECK(35);
+}
+
+// L38: def heappop[T: Ordered](heap: list[T], /) -> T:
+// Pop the smallest item off the heap, maintaining the heap invariant.
+template <class T> T heappop(list<T> heap)
+{
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
+
+    if (py::len(heap) == 0) {
+        // L41: raise IndexError("index out of range")  # CPython's _heapq message
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 41);
+    }
+    T lastelt = heap.pop();  SNK_CHECK(42);
+    if (py::len(heap) != 0) {
+        T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
+        heap.set_unchecked(0, lastelt);  SNK_CHECK(43);
+        heapq::_siftup<T>(heap, 0);  SNK_CHECK(46);
+        return returnitem;
+    }
+    return lastelt;
+}
+
+// L51: def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
+// Pop and return the current smallest value, and add the new item.
+//
+// This is more efficient than heappop() followed by heappush(), and can be
+// more appropriate when using a fixed-size heap.  Note that the value
+// returned may be larger than item!  That constrains reasonable uses of
+// this routine unless written as part of a conditional replacement:
+//
+// if item > heap[0]:
+// item = heapreplace(heap, item)
+template <class T> T heapreplace(list<T> heap, T item)
+{
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+
+    if (py::len(heap) == 0) {
+        // L63: raise IndexError("index out of range")  # CPython's _heapq message
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 63);
+    }
+    T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
+    heap.set_unchecked(0, item);  SNK_CHECK(0);
+    heapq::_siftup<T>(heap, 0);  SNK_CHECK(66);
+    return returnitem;
+}
+
+// L70: def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
+// Push item on the heap, then pop and return the smallest item from the heap.
+//
+// The combined action runs more efficiently than heappush() followed by
+// a separate call to heappop().
+template <class T> SNK_SMALL T heappushpop(list<T> heap, T item)
+{
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+
+    if (py::len(heap) != 0 && py::py_lt<T>(heap.unchecked(0), item)) {
+        // L77: returnitem = heap[0]
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(heap.item(0, item_1), 77);
+        T returnitem = item_1;  SNK_KEEP(returnitem);
+        heap.set_unchecked(0, item);  SNK_CHECK(76);
+        heapq::_siftup<T>(heap, 0);  SNK_CHECK(79);
+        return returnitem;
+    }
+    return item;
+}
+
+// L84: def heapify[T: Ordered](heap: list[T], /) -> None:
+// Transform list into a heap, in-place, in O(len(heap)) time.
+template <class T> void heapify(list<T> heap)
+{
+    SNK_LIB_FRAME(void);
+
+    std::int64_t n = py::len(heap).value();
+    // L87: for i in reversed(range(n // 2)):
+    //          _siftup(heap, i)
+    Int i_from_1 = Int(0);
+    Int i_to_1 = Int(py::floordiv64(n, 2));
+    Int i_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), heap, i_from_1, i_to_1, i_by_1);
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
+    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
+            i = py::range_next(i, -1)) {
+        heapq::_siftup<T>(heap, i);  SNK_CHECK(88);
+    }
+}
+
+// L236: def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
+// Push item onto max heap, maintaining the heap invariant.
+template <class T> SNK_SMALL void heappush_max(list<T> heap, T item)
+{
+    SNK_LIB_FRAME(void);
+
+    heap.append(item);  SNK_CHECK(238);
+    heapq::_siftdown_max<T>(heap, 0, py::small(py::len(heap).value() - 1));  SNK_CHECK(239);
+}
+
+// L242: def heappop_max[T: Ordered](heap: list[T], /) -> T:
+// Maxheap variant of heappop.
+template <class T> T heappop_max(list<T> heap)
+{
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
+
+    if (py::len(heap) == 0) {
+        // L245: raise IndexError("index out of range")  # CPython's _heapq message
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 245);
+    }
+    T lastelt = heap.pop();  SNK_CHECK(246);
+    if (py::len(heap) != 0) {
+        T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
+        heap.set_unchecked(0, lastelt);  SNK_CHECK(247);
+        heapq::_siftup_max<T>(heap, 0);  SNK_CHECK(250);
+        return returnitem;
+    }
+    return lastelt;
+}
+
+// L255: def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
+// Maxheap variant of heapreplace.
+template <class T> T heapreplace_max(list<T> heap, T item)
+{
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+
+    if (py::len(heap) == 0) {
+        // L258: raise IndexError("index out of range")  # CPython's _heapq message
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 258);
+    }
+    T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
+    heap.set_unchecked(0, item);  SNK_CHECK(0);
+    heapq::_siftup_max<T>(heap, 0);  SNK_CHECK(261);
+    return returnitem;
+}
+
+// L265: def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
+// Maxheap variant of heappushpop.
+//
+// The combined action runs more efficiently than heappush_max() followed by
+// a separate call to heappop_max().
+template <class T> SNK_SMALL T heappushpop_max(list<T> heap, T item)
+{
+    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+
+    if (py::len(heap) != 0 && py::py_lt<T>(item, heap.unchecked(0))) {
+        // L272: returnitem = heap[0]
+        T item_1 = py::unfilled<T>();
+        SNK_REQUIRE(heap.item(0, item_1), 272);
+        T returnitem = item_1;  SNK_KEEP(returnitem);
+        heap.set_unchecked(0, item);  SNK_CHECK(271);
+        heapq::_siftup_max<T>(heap, 0);  SNK_CHECK(274);
+        return returnitem;
+    }
+    return item;
+}
+
+// L279: def heapify_max[T: Ordered](heap: list[T], /) -> None:
+// Maxheap variant of heapify.
+template <class T> void heapify_max(list<T> heap)
+{
+    SNK_LIB_FRAME(void);
+
+    std::int64_t n = py::len(heap).value();
+    // L282: for i in reversed(range(n // 2)):
+    //           _siftup_max(heap, i)
+    Int i_from_1 = Int(0);
+    Int i_to_1 = Int(py::floordiv64(n, 2));
+    Int i_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), heap, i_from_1, i_to_1, i_by_1);
+    std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
+    for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
+            i = py::range_next(i, -1)) {
+        heapq::_siftup_max<T>(heap, i);  SNK_CHECK(283);
+    }
+}
+
+}  // namespace snk::heapq
+
+namespace snk::heapq {
+
+// L289: def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+template <class T> void _siftdown(list<T> heap, Int startpos, Int pos)
+{
+    SNK_LIB_FRAME(void);
+
+    // L290: newitem = heap[pos]
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(heap.item(pos, item_1), 290);
+    T newitem = item_1;
+    while (pos > startpos) {
+        std::int64_t parentpos = py::rshift64(pos.value() - 1, 1);
+        // L293: parent = heap[parentpos]
+        T item_2 = py::unfilled<T>();
+        SNK_REQUIRE(heap.item(parentpos, item_2), 293);
+        T parent = item_2;
+        if (py::py_lt<T>(newitem, parent)) {
+            SNK_REQUIRE(heap.put(pos, parent), 295);  SNK_CHECK(294);
+            pos = py::small(parentpos);
+            continue;
+        }
+        break;
+    }
+    SNK_REQUIRE(heap.put(pos, newitem), 299);  SNK_CHECK(0);
+}
+
+// L302: def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+template <class T> void _siftup(list<T> heap, Int pos)
+{
+    SNK_LIB_FRAME(void);
+
+    std::int64_t endpos = py::len(heap).value();
+    Int startpos = pos;
+    // L305: newitem = heap[pos]
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(heap.item(pos, item_1), 305);
+    T newitem = item_1;
+    Int childpos = py::small(2 * pos.value() + 1);
+    while (childpos < py::small(endpos)) {
+        Int rightpos = childpos + 1;
+        // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+        //           childpos = rightpos
+        if (rightpos < py::small(endpos)) {
+            T item_2 = py::unfilled<T>();
+            SNK_REQUIRE(heap.item(childpos, item_2), 309);
+            T item_3 = py::unfilled<T>();
+            SNK_REQUIRE(heap.item(rightpos, item_3), 309);
+            if (!py::py_lt<T>(item_2, item_3)) {
+                childpos = rightpos;
+            }
+        }
+        // L311: heap[pos] = heap[childpos]
+        T item_4 = py::unfilled<T>();
+        SNK_REQUIRE(heap.item(childpos, item_4), 311);
+        SNK_REQUIRE(heap.put(pos, item_4), 311);  SNK_CHECK(307);
+        pos = childpos;
+        childpos = py::small(2 * pos.value() + 1);
+    }
+    SNK_REQUIRE(heap.put(pos, newitem), 314);  SNK_CHECK(0);
+    heapq::_siftdown<T>(heap, startpos, pos);  SNK_CHECK(315);
+}
+
+// L318: def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+template <class T> void _siftdown_max(list<T> heap, Int startpos, Int pos)
+{
+    SNK_LIB_FRAME(void);
+
+    // L319: newitem = heap[pos]
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(heap.item(pos, item_1), 319);
+    T newitem = item_1;
+    while (pos > startpos) {
+        std::int64_t parentpos = py::rshift64(pos.value() - 1, 1);
+        // L322: parent = heap[parentpos]
+        T item_2 = py::unfilled<T>();
+        SNK_REQUIRE(heap.item(parentpos, item_2), 322);
+        T parent = item_2;
+        if (py::py_lt<T>(parent, newitem)) {
+            SNK_REQUIRE(heap.put(pos, parent), 324);  SNK_CHECK(323);
+            pos = py::small(parentpos);
+            continue;
+        }
+        break;
+    }
+    SNK_REQUIRE(heap.put(pos, newitem), 328);  SNK_CHECK(0);
+}
+
+// L331: def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+template <class T> void _siftup_max(list<T> heap, Int pos)
+{
+    SNK_LIB_FRAME(void);
+
+    std::int64_t endpos = py::len(heap).value();
+    Int startpos = pos;
+    // L334: newitem = heap[pos]
+    T item_1 = py::unfilled<T>();
+    SNK_REQUIRE(heap.item(pos, item_1), 334);
+    T newitem = item_1;
+    Int childpos = py::small(2 * pos.value() + 1);
+    while (childpos < py::small(endpos)) {
+        Int rightpos = childpos + 1;
+        // L338: if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+        //           childpos = rightpos
+        if (rightpos < py::small(endpos)) {
+            T item_2 = py::unfilled<T>();
+            SNK_REQUIRE(heap.item(rightpos, item_2), 338);
+            T item_3 = py::unfilled<T>();
+            SNK_REQUIRE(heap.item(childpos, item_3), 338);
+            if (!py::py_lt<T>(item_2, item_3)) {
+                childpos = rightpos;
+            }
+        }
+        // L340: heap[pos] = heap[childpos]
+        T item_4 = py::unfilled<T>();
+        SNK_REQUIRE(heap.item(childpos, item_4), 340);
+        SNK_REQUIRE(heap.put(pos, item_4), 340);  SNK_CHECK(336);
+        pos = childpos;
+        childpos = py::small(2 * pos.value() + 1);
+    }
+    SNK_REQUIRE(heap.put(pos, newitem), 343);  SNK_CHECK(0);
+    heapq::_siftdown_max<T>(heap, startpos, pos);  SNK_CHECK(344);
+}
 
 }  // namespace snk::heapq

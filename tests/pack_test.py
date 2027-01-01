@@ -112,13 +112,14 @@ class Test:
         there = self.project("chart", {"app.py": APP, "snakehead.build": PROJECT})
         (there / "icon.png").write_bytes(png(512))
         name = f"Star_Chart-1.2.0-{cpu}.AppImage"
-        b = self.build(there / "app.py", "--kind=native,bundle", "--pack=appimage")
         made = [f"build/pack/{kind}/{name}" for kind in ("native", "bundle")]
-        self.check("the build of two .AppImages", (b.returncode, b.stdout.splitlines()), (0, made))
-        if b.returncode != 0:
-            print(b.stderr[-2000:])
-            return
-        self.check("the note of the glibc needed", b.stderr.count("needs glibc 2."), 2)
+        for options, path in zip((["--native"], ["--vm", "--standalone"]), made):
+            b = self.build(there / "app.py", *options, "--pack=appimage")
+            self.check(f"the build of an .AppImage, {options[0]}", (b.returncode, b.stdout.splitlines()), (0, [path]))
+            if b.returncode != 0:
+                print(b.stderr[-2000:])
+                return
+            self.check("the note of the glibc needed", b.stderr.count("needs glibc 2."), 1)
         args = ["a", "\xe9 b", ""]
         py = self.run([sys.executable, "app.py", *args], there)
         self.check("CPython's exit status", py.returncode, 1)   # (ZeroDivisionError: three arguments)
@@ -143,24 +144,29 @@ class Test:
             want = "\n".join((ROOT / "runtime" / f).read_text(encoding="utf-8") for f in ("THIRD-PARTY-NOTICES.txt", "pack/APPIMAGE-NOTICES.txt"))
             self.check(f"{kind}: the notices", (notices == want, (there / path).with_name("THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8") == want), (True, True))
         shutil.rmtree(there / "build" / "pack")
-        b = self.build(there / "app.py", "--kind=bundle", "--pack=appimage", SOURCE_DATE_EPOCH="1000000000")
+        b = self.build(there / "app.py", "--vm", "--standalone", "--pack=appimage", SOURCE_DATE_EPOCH="1000000000")
         self.check("SOURCE_DATE_EPOCH", (b.returncode, sorted(p.name for p in (there / made[1]).parent.iterdir())), (0, [name, "THIRD-PARTY-NOTICES.txt"]))
         first = hashlib.sha256((there / made[1]).read_bytes()).hexdigest()
-        self.build(there / "app.py", "--kind=bundle", "--pack=appimage")
+        self.build(there / "app.py", "--vm", "--standalone", "--pack=appimage")
         self.check("the same program, the same file", hashlib.sha256((there / made[1]).read_bytes()).hexdigest(), first)
-        b = self.build(there / "app.py", "--kind=bundle", "--pack=file,appimage")
+        b = self.build(there / "app.py", "--vm", "--standalone", "--pack=file,appimage")
         self.check("two packings", b.stdout.splitlines(), [f"build/bundle-linux-{cpu}/app", made[1]])
 
+        b = self.build(there / "app.py", "--vm", "--standalone", "--pack=appimage", "-o", "Chart.AppImage")
+        self.check("-o", (b.stdout.splitlines(), (there / "Chart.AppImage").read_bytes() == (there / made[1]).read_bytes(), os.access(there / "Chart.AppImage", os.X_OK)),
+                   (["Chart.AppImage"], True, True))
+        b = self.build(there / "app.py", "--vm", "--standalone", "--pack=file,appimage", "-o", "one")
+        self.check("two packings to one file", (b.returncode, b.stderr.strip().endswith("-o one: several files are built, so it takes a directory: -o one/")), (1, True))
         # its data, found by __file__ inside the .AppImage
         data = self.project("data", {"app.py": READS, "snakehead.build": 'application(name="Reads", data=["texts"])\n'})
         (data / "texts").mkdir()
         (data / "texts" / "one.txt").write_text("one\n", encoding="utf-8")
-        b = self.build(data / "app.py", "--kind=native,bundle", "--pack=appimage")
+        status = [self.build(data / "app.py", *options, "--pack=appimage").returncode for options in (["--native"], ["--vm", "--standalone"])]
         shutil.move(data / "build" / "pack", self.tmp / "data packed")
         shutil.rmtree(data)
         for kind in ("native", "bundle"):
             r = self.run([str(self.tmp / "data packed" / kind / f"Reads-{cpu}.AppImage"), "--appimage-extract-and-run"], self.tmp)
-            self.check(f"{kind}: its data", (b.returncode, r.returncode, r.stdout), (0, 0, "one\nTrue\n"))
+            self.check(f"{kind}: its data", (status, r.returncode, r.stdout), ([0, 0], 0, "one\nTrue\n"))
 
         ffi = self.project("ffi", FFI)
         subprocess.run(["clang", "-shared", "-fPIC", "twice.c", "-o", "libtwice.so"], cwd=ffi, check=True)
@@ -200,7 +206,7 @@ class Test:
         subprocess.run(["clang", "--target=arm64-apple-macos11", "-c", "vm.c", "-o", "vm.o"], cwd=there, check=True)
         subprocess.run([linker, "-arch", "arm64", "-platform_version", "macos", "11.0", "11.0", "-adhoc_codesign", "vm.o", "libSystem.tbd", "-o", "vm"],
                        cwd=there, check=True)
-        b = self.build(there / "app.py", "--kind=bundle", "--pack=app", "--shvm", str(there / "vm"))
+        b = self.build(there / "app.py", "--vm", "--standalone", "--pack=app", "--shvm", str(there / "vm"))
         made = "build/pack/bundle/Star & Chart.app"
         self.check(".app: the build", (b.returncode, b.stdout.splitlines()), (0, [made]))
         if b.returncode != 0:
@@ -232,25 +238,25 @@ class Test:
 
         def project(what: str, text: str, error: str) -> None:
             (there / "snakehead.build").write_text(text + "\n", encoding="utf-8")
-            b = self.build(app, "--kind=bundle", "--pack=appimage")
+            b = self.build(app, "--vm", "--standalone", "--pack=appimage")
             self.check(what, (b.returncode, b.stderr.strip().endswith(error)), (1, True))
             (there / "snakehead.build").unlink()
 
         refused("an unknown packing", 'snakehead: error: --pack takes file, appimage, app, or several with commas, not "zip"', "--pack=zip")
-        refused("bytecode packed", "snakehead: error: --pack=appimage packs an executable: --kind=bytecode makes none", "--kind=bytecode", "--pack=appimage")
+        refused("bytecode packed", "snakehead: error: --pack=appimage packs an executable: --vm makes none", "--vm", "--pack=appimage")
         project("an identifier", 'application(identifier="star chart")', "identifier must be names with dots between, of letters, digits and -, as org.example.app")
         project("an unknown argument", 'application(title="x")', "unknown application argument title")
         project("an unknown pack=", 'build(pack="zip")', 'pack= takes "file" or "appimage" or "app", or a list of them, not "zip"')
         def app_needs(what: str, text: str, error: str) -> None:
             (there / "snakehead.build").write_text(text + "\n", encoding="utf-8")
-            refused(what, f"snakehead: error: {error}", "--kind=bundle", "--pack=app")
+            refused(what, f"snakehead: error: {error}", "--vm", "--standalone", "--pack=app")
             (there / "snakehead.build").unlink()
 
         linked = 'build(libraries=["lib/libone.so.2", "m", "two.a"])'
         why = ("--pack={}: build(libraries=...) links libone.so.2, and a shared library linked so is not packed: link the static one "
                "(libone.a), or call it through snakehead.ffi, whose libraries are packed")
         (there / "snakehead.build").write_text(linked + "\n", encoding="utf-8")
-        refused("a shared library of build(libraries=...)", "snakehead: error: " + why.format("app"), "--kind=native", "--pack=app")
+        refused("a shared library of build(libraries=...)", "snakehead: error: " + why.format("app"), "--native", "--pack=app")
         (there / "snakehead.build").unlink()
         app_needs(".app without a name", "application()", "--pack=app needs application(name=...) in snakehead.build")
         app_needs(".app without an identifier", 'application(name="A")', "--pack=app needs application(identifier=...) in snakehead.build")
@@ -265,12 +271,12 @@ class Test:
             (there / "small.png").write_bytes(png(64))
             project("a small icon", 'application(icon="small.png")', "small.png is 64 x 64 pixels: 512 x 512 or 1024 x 1024 are taken")
             project("an icon that is no PNG", 'application(icon="app.py")', "app.py is not a PNG file")
-            r = self.build(app, "--kind=bundle", "--pack=appimage", SNAKEHEAD_APPIMAGE_RUNTIME=str(app))
+            r = self.build(app, "--vm", "--standalone", "--pack=appimage", SNAKEHEAD_APPIMAGE_RUNTIME=str(app))
             self.check("another file as the runtime", (r.returncode, "is not AppImage's runtime-" in r.stderr), (1, True))
             empty = self.tmp / "empty"
             empty.mkdir()
             refused("no mksquashfs", "snakehead: error: --pack=appimage needs mksquashfs, which was not found: install the package "
-                    "squashfs-tools (Debian, Ubuntu: apt install squashfs-tools)", "--kind=bundle", "--pack=appimage", PATH=str(empty))
+                    "squashfs-tools (Debian, Ubuntu: apt install squashfs-tools)", "--vm", "--standalone", "--pack=appimage", PATH=str(empty))
 
 
 def main() -> int:

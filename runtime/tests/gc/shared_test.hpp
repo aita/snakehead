@@ -36,6 +36,7 @@ struct Thing : Object {
     static const Type node;       /* region-bound */
     static const Type finalized;  /* data, counted when finalized */
     static const Type plain;      /* data that refers to nothing: its fields stay null */
+    static const Type words;      /* data that the concurrent mark traces with no lock (Type::by_words) */
     Slot<Object> f[FIELDS];
     std::uint64_t magic = MAGIC;
     std::uint64_t serial = 0;
@@ -60,6 +61,11 @@ inline const Type Thing::data{sizeof(Thing), &trace_thing};
 inline const Type Thing::node{sizeof(Thing), &trace_thing, nullptr, false, 0, nullptr, nullptr, true};
 inline const Type Thing::finalized{sizeof(Thing), &trace_thing, &finalize_thing};
 inline const Type Thing::plain{sizeof(Thing), nullptr};
+inline const Type Thing::words = [] {
+    Type t{sizeof(Thing), &trace_thing};
+    t.by_words = true;
+    return t;
+}();
 
 inline Thing *construct(void *p, const Type *type) noexcept
 {

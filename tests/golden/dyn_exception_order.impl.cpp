@@ -33,13 +33,14 @@ void Below::init_(Int n)
     SNK_DEF("__init__", 11, void);
 
     static constinit const py::dyn::Site site_errno_1{"errno"};
+    static constinit const py::dyn::Site site_filename_1{"filename"};
     static constinit const py::dyn::Site site_errno_2{"errno"};  SNK_ROOTS(this, n);
     this->k = py::stored<Any>(this, py::box(n));  SNK_GC();
     if (n > 1) {
         py::dyn::setattr(site_errno_1, py::box(this), py::box(n));  SNK_CHECK_GC(14);
     } else {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("filename")), py::box(str("f"))});  SNK_CHECK_GC(16);
+        py::dyn::setattr_value(site_filename_1, py::box(this), py::box(str("f")));
+                SNK_CHECK_GC(16);
         py::dyn::setattr(site_errno_2, py::box(this), py::box(Int(4)));  SNK_CHECK_GC(17);
     }
 }
@@ -47,12 +48,11 @@ void Below::init_(Int n)
 // L21: def __init__(self, n):
 SNK_SMALL void End::init_(Int n)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this);
 
     if (n != 0) {
         py::exception_set_value(this, 0, py::box(Int(1)));  SNK_GC();
     }
-            SNK_DROP(n);
     this->t = py::stored<Any>(this, py::box(Int(2)));  SNK_GC();
 }
 
@@ -94,7 +94,7 @@ void snk_h_top()
     SNK_ROOTS((Below*) below_1, (Any) tmp_1, (Below*) below_2, (Any) tmp_2, (End*) end_1,
             (Any) tmp_3, (End*) end_2, (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) e_item_1);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
 
     // L27: for e in [Below(1), Below(3), End(0), End(5)]:
     //          print(vars(e))

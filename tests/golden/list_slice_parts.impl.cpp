@@ -76,7 +76,7 @@ list<Int> nodes(list<Node*> xs, Int k)
     }
             SNK_DROP(k);
     // L33: return [x.n for x in xs] + [kept.n]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
         comp.append(x->n);
     }
@@ -88,12 +88,11 @@ list<Int> nodes(list<Node*> xs, Int k)
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((list<Int>) turned_1, (list<Int>) turned_2, (list<Int>) turned_3,
-            (list<Int>) turned_4, (list<Int>) comp, (list<Int>) turned_5, (list<Int>) snk_u,
-            (list<Int>) comp_2, (list<Int>) turned_6, (list<Int>) snk_u_1, (list<Int>) comp_3,
-            (list<Int>) turned_7, (list<Int>) snk_u_2, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (list<Node*>) comp_4, (list<str>) comp_5,
-            (list<str>) words, (str) tmp_1);
+    SNK_ROOTS((list<Int>) turned_1, (list<Int>) turned_2, (list<Int>) turned_3, (list<Int>) comp,
+            (list<Int>) turned_5, (list<Int>) snk_u, (list<Int>) comp_2, (list<Int>) turned_6,
+            (list<Int>) snk_u_1, (list<Int>) comp_3, (list<Int>) turned_7, (list<Int>) snk_u_2,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (list<Node*>) comp_4,
+            (list<str>) comp_5, (list<str>) words, (str) tmp_1);
 
     // L37: print(turned([1, 2, 3, 4, 5], 2), turned([1, 2, 3], 9), turned([1, 2, 3], -1),
     //         turned([], 0))
@@ -103,10 +102,9 @@ void main()
             SNK_KEEP(turned_2); SNK_CHECK(37);
     list<Int> turned_3 = list_slice_parts::turned(list<Int>{1, 2, 3}, -1);
             SNK_KEEP(turned_3); SNK_CHECK(37);
-    list<Int> turned_4 = list_slice_parts::turned(list<Int>(), 0);
-            SNK_KEEP(turned_4); SNK_CHECK_GC(37);
+    list<Int> turned_4 = list_slice_parts::turned(list<Int>::to_fill(), 0);  SNK_CHECK(37);
     py::print(turned_1, turned_2, turned_3, turned_4);
-            SNK_DROP(turned_1, turned_2, turned_3, turned_4); SNK_CHECK_GC(37);
+            SNK_DROP(turned_1, turned_2, turned_3); SNK_CHECK_GC(37);
     // L38: print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5],
     //         turned(list(range(40)), 39)[-3:])
     list<Int> comp = py::range_list(0, 40, 1);  SNK_KEEP(comp); SNK_GC();
@@ -152,7 +150,7 @@ void main()
         }
     }
     // L42: print(nodes([Node(i) for i in range(8)], 4))
-    list<Node*> comp_4;  SNK_KEEP(comp_4);
+    list<Node*> comp_4 = list<Node*>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(42);
         const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -161,7 +159,7 @@ void main()
     }
     list<Int> nodes_1 = list_slice_parts::nodes(comp_4, 4);  SNK_DROP(comp_4); SNK_CHECK(42);
     py::print(nodes_1);  SNK_CHECK_GC(42);
-    list<str> comp_5;  SNK_KEEP(comp_5);
+    list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
     for (std::int64_t i_2 = 0; i_2 < 6; i_2++) {  SNK_GC();
         comp_5.append(py::format("a", i_2));
     }

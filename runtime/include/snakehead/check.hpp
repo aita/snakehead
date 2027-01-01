@@ -44,6 +44,8 @@
 #else
 #define SNK_SMALL
 #endif
+// A field of several words in a class whose objects threads may share (snakehead::field_align): its type
+#define SNK_FIELD(...) alignas(snakehead::field_align<__VA_ARGS__>) __VA_ARGS__
 
 // The traceback entry of this frame, at a Python line: none in a library frame (snk_fn_ null),
 // decided per function at compile time (snk_named_, and not snk_fn_ != nullptr: GCC finds that no
@@ -53,6 +55,14 @@
         if constexpr (snk_named_)                                                                  \
             snakehead::tb_here(snk_fn_, (line));                                                   \
     } while (0)
+
+// In the place of a line, in code that the compiler put in the place of its call: the call's line, then the functions the
+// code is of, the innermost first, each with the line in it.
+#define SNK_IN(line, ...)                                                                          \
+    ([]() -> const snakehead::TakenIn* {                                                           \
+        static constexpr snakehead::TakenIn at_[] = {__VA_ARGS__, {{}, (line)}};                   \
+        return at_;                                                                                \
+    }())
 
 // Once at the top of a user function's body (or of a guard's lambda in one) that has a test,
 // after its fn_; the argument is what a failed test returns (void for a lambda): a type, whose
@@ -140,6 +150,16 @@
         if (!(ok)) [[unlikely]] {                                                                  \
             SNK_HERE_(line);                                                                       \
             return snk_ret_();                                                                     \
+        }                                                                                          \
+    } while (0)
+
+// The same in the body of a try whose clause cannot tell an exception from a jump (branch: docs/design/exceptions.md):
+// none is made, and the clause's code runs after the guard where its flag is set.
+#define SNK_MISSED(ok, flag)                                                                       \
+    do {                                                                                           \
+        if (!(ok)) {                                                                               \
+            flag = true;                                                                           \
+            return;                                                                                \
         }                                                                                          \
     } while (0)
 
@@ -240,6 +260,13 @@
 #define SNK_CLASS_TABLES(C, name, module)                                                          \
     const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false,     \
                                        0, &C::descriptor};                                         \
+    SNK_CLASS_DESCRIPTOR_(C, name, module)
+// (one whose references are a word each: snakehead::by_words)
+#define SNK_CLASS_TABLES_BY_WORDS(C, name, module)                                                 \
+    const snakehead::GcType C::gc_type = snakehead::by_words(snakehead::GcType{                    \
+        sizeof(C), &snakehead::trace_object<C>, nullptr, false, 0, &C::descriptor});               \
+    SNK_CLASS_DESCRIPTOR_(C, name, module)
+#define SNK_CLASS_DESCRIPTOR_(C, name, module)                                                     \
     const snakehead::Descriptor C::descriptor{name, nullptr, &C::gc_type, module,                  \
                                               snakehead::type_id(module, name),                    \
                                               snakehead::Kind::Class,                              \

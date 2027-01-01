@@ -48,13 +48,13 @@ struct Node : Object {
 struct Lists : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> small{};
-    list<Int> big{};
-    list<double> floats{};
-    list<str> texts{};
-    list<Node*> nodes{};
-    list<std::pair<Int, Int>> pairs{};
-    list<list<Int>> inner{};
+    list<Int> small = py::unfilled<list<Int>>();
+    list<Int> big = py::unfilled<list<Int>>();
+    list<double> floats = py::unfilled<list<double>>();
+    list<str> texts = py::unfilled<list<str>>();
+    list<Node*> nodes = py::unfilled<list<Node*>>();
+    list<std::pair<Int, Int>> pairs = py::unfilled<list<std::pair<Int, Int>>>();
+    list<list<Int>> inner = py::unfilled<list<list<Int>>>();
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -93,7 +93,7 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(make.item(below_1, item_1), 41);
     T x = item_1;
-    std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make, r, k, x);
+    std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make);
     if (n < 40) {
         xs.extend(make);  SNK_GC();
     } else if (n > 400) {

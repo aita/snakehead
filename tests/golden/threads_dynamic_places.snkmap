@@ -91,14 +91,16 @@ g 411
 412 30 TIMEOUT_MAX: float = 9223372036.0
 g 414
 415 30 TIMEOUT_MAX: float = 9223372036.0
-g 446
-447 30 TIMEOUT_MAX: float = 9223372036.0
-g 449
-450 30 TIMEOUT_MAX: float = 9223372036.0
-g 452
-453 30 TIMEOUT_MAX: float = 9223372036.0
-g 458
-459 30 TIMEOUT_MAX: float = 9223372036.0
+g 445
+446 30 TIMEOUT_MAX: float = 9223372036.0
+g 457
+458 30 TIMEOUT_MAX: float = 9223372036.0
+g 460
+461 30 TIMEOUT_MAX: float = 9223372036.0
+g 463
+464 30 TIMEOUT_MAX: float = 9223372036.0
+g 469
+470 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_places.cppm threads_dynamic_places.py
 28 8 class A:
 52 24 class B:
@@ -148,47 +150,47 @@ f 130 138 51 __add__
 f 148 171 58 visit
 174 63 def work(make, out, at):
 178 64 total = 0
-180 65 for i in range(4000):
-184 66 total += visit(make(5))
-190 67 out[at] = total
-f 175 191 63 work
-194 70 def main():
+181 65 for i in range(4000):
+186 66 total += visit(make(5))
+192 67 out[at] = total
+f 175 193 63 work
+196 70 def main():
 200 71 makers = [A, B, C, A, B, C]
-214 72 out = [0] * len(makers)
-217 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-241 74 for t in threads:
-243 75 t.start()
-248 76 for t in threads:
-251 77 t.join()
-254 78 print(out)
-f 195 255 70 main
-258 5 import threading
-263 0 
-265 40 k = 7
-268 81 main()
-f 259 269 1 <module>
-273 5 import threading
-g 339
-340 5 import threading
-g 342
-343 5 import threading
-g 345
-346 5 import threading
-g 348
-349 5 import threading
-g 371
-372 5 import threading
-g 374
-375 5 import threading
-g 377
-378 5 import threading
-g 380
-381 5 import threading
-g 411
-412 5 import threading
-g 414
-415 5 import threading
-g 417
-418 5 import threading
-g 420
-421 5 import threading
+211 72 out = [0] * len(makers)
+213 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+231 74 for t in threads:
+233 75 t.start()
+235 76 for t in threads:
+237 77 t.join()
+240 78 print(out)
+f 197 241 70 main
+244 5 import threading
+249 0 
+251 40 k = 7
+254 81 main()
+f 245 255 1 <module>
+259 5 import threading
+g 325
+326 5 import threading
+g 328
+329 5 import threading
+g 331
+332 5 import threading
+g 334
+335 5 import threading
+g 357
+358 5 import threading
+g 360
+361 5 import threading
+g 363
+364 5 import threading
+g 366
+367 5 import threading
+g 397
+398 5 import threading
+g 400
+401 5 import threading
+g 403
+404 5 import threading
+g 406
+407 5 import threading

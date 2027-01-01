@@ -71,7 +71,7 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
 
     // L7: print(o, len(o), list(o), list(reversed(o)))
     Int print_arg1 = o->snk_u_ZuZulen_Zu();
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
             SNK_ROOTS(o, print_arg1, comp, elt, (Iterator<str>*) _iter_1,
                     (Iterator<str>*) generator_1, (list<str>) print_arg2, (list<str>) comp_2,
@@ -90,7 +90,7 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(7);
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     Iterator<str>* _reversed_1 = o->snk_u_ZuZureversed_Zu();
     Iterator<str>* generator_2 = _reversed_1;  SNK_KEEP(generator_2);
@@ -288,7 +288,7 @@ void main()
     bool snk_u_6 = o->snk_u_ZuZucontains_Zu("a");
     bool snk_u_7 = o->keys()->snk_u_ZuZucontains_Zu("a");
     bool _contains_1 = o->values()->snk_u_ZuZucontains_Zu(5);  SNK_CHECK(77);
-    list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<str, Int>> comp = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp);
     std::pair<str, Int> elt;  SNK_KEEP(elt);
     Iterator<std::pair<str, Int>>* _iter_3 = o->items()->snk_u_ZuZuiter_Zu();
     Iterator<std::pair<str, Int>>* generator_3 = _iter_3;  SNK_KEEP(generator_3);

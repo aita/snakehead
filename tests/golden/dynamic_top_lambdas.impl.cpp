@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -21,16 +22,24 @@ using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_top_lambdas.py";
 
 // L8: def go(self, n: Any) -> Any:
-SNK_SMALL Any C::go(Any n)
+SNK_SMALL std::pair<str, Int> C::go(Int n)
 {
-    SNK_DEF("go", 8, Any);
-
-    return py::box(std::pair<Any, Any>{py::box(str("C")), n});
+    return {"C", n};
 }
 
 // L13: def ho(self, n):
 SNK_SMALL std::pair<str, Int> D::ho(Int n)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::quick_int(n, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_add(n_1, 1, n_2))
+            break;
+        return std::pair<str, Int>{str("D"), Int(n_2)};
+    }
     return dynamic_top_lambdas::call(this, n);
 }
 
@@ -43,18 +52,26 @@ SNK_SMALL std::pair<str, Int> D::last(Int n)
 // L20: def call(o, n):
 SNK_SMALL std::pair<str, Int> call(D* o, Int n)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::quick_int(n, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_add(n_1, 1, n_2))
+            break;
+        return std::pair<str, Int>{str("D"), Int(n_2)};
+    }
     return o->last(n + 1);
 }
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Any) go_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
 
-    // L24: C().go(0)
-    Any go_1 = c_obj.make()->go(py::box(Int(0)));  SNK_KEEP(go_1); SNK_CHECK_GC(24);
-    return go_1;
+    return py::box(c_obj.make()->go(0));
 }
 
 Any lambda_closure_1::operator()()
@@ -68,13 +85,11 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Any) go_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
 
-    // L24: C().go(0)
-    Any go_1 = c_obj.make()->go(py::box(Int(0)));  SNK_KEEP(go_1); SNK_CHECK_GC(24);
-    return go_1;
+    return py::box(c_obj.make()->go(0));
 }
 
 Any lambda_closure_3::operator()()
@@ -177,8 +192,9 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 static const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_C_methods_[] = {
     {"go", snk_dyn_C_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<C*>(o)->go(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<C*>(o)->go(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,

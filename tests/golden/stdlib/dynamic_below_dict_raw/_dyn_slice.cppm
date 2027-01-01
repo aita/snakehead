@@ -29,11 +29,17 @@ using py::Any;
 
 export namespace snk::_dyn_slice {
 
+inline Any _none_given{};
+inline Any snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_first{};
+inline Any snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_second{};
 inline Any snk_u_Zudyncls_sliceZd_ZuZuslots_Zu{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _none_given);
+    py::trace(tracer, snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_first);
+    py::trace(tracer, snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_second);
     py::trace(tracer, snk_u_Zudyncls_sliceZd_ZuZuslots_Zu);
 }
 

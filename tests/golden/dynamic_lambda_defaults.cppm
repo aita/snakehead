@@ -16,36 +16,27 @@ import snakehead;
 namespace snk::dynamic_lambda_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_lambda_defaults
 
 export namespace snk::dynamic_lambda_defaults {
 
-inline Any log{};
-inline Any snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k{};
-inline bool snk_h_set_Zudyndef_Zusnk_lambda_6_11Zd_k{};
-inline Any snk_u_Zudyndef_Zusnk_lambda_8_14Zd_n{};
-inline bool snk_h_set_Zudyndef_Zusnk_lambda_8_14Zd_n{};
-inline Any v{};
-inline bool snk_h_set_v{};
-inline Any snk_u_Zudyndef_Zusnk_lambda_9_19Zd_z{};
-inline bool snk_h_set_Zudyndef_Zusnk_lambda_9_19Zd_z{};
 inline Any x{};
 inline bool snk_h_set_x{};
-inline Any i{};
-inline Any _dyn_v_8_0{};
-inline bool snk_h_set_Zudyn_v_8_0{};
+inline list<Int> log = list<Int>::of_object(nullptr);
+inline Int snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k{};
+inline Int snk_u_Zudyndef_Zusnk_lambda_8_14Zd_n{};
+inline Any v{};
+inline bool snk_h_set_v{};
+inline Int snk_u_Zudyndef_Zusnk_lambda_9_19Zd_z{};
+inline Int i{};
 
 // L4: def t(x):
-SNK_SMALL Any t(Any x);
+SNK_SMALL Int t(Int x);
 
 // L5: def call(f, *a, **k):
 SNK_SMALL Any call(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
-
-}  // namespace snk::dynamic_lambda_defaults
-
-namespace snk::dynamic_lambda_defaults {
 
 // L6: nt(call(lambda *a, k=t(1): (a, k), 5), t(2), log) if call(lambda **k: k, a=1):
 SNK_SMALL Any _snk_lambda_6_11(tuple_of<Any> _dyn_a, Any k = Any::of_type(&py::dyn::omitted));
@@ -67,21 +58,16 @@ SNK_SMALL Any _snk_lambda_9_19(tuple_of<Any> _dyn_a, Any z = Any::of_type(&py::d
 // L12: le (lambda *a, top=3: i < top)():
 SNK_SMALL Any _snk_lambda_12_7(tuple_of<Any> _dyn_a, Any top = py::box(Int(3)));
 
-}  // namespace snk::dynamic_lambda_defaults
-
-export namespace snk::dynamic_lambda_defaults {
-
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, x);
     py::trace(tracer, log);
     py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k);
     py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_8_14Zd_n);
     py::trace(tracer, v);
     py::trace(tracer, snk_u_Zudyndef_Zusnk_lambda_9_19Zd_z);
-    py::trace(tracer, x);
     py::trace(tracer, i);
-    py::trace(tracer, _dyn_v_8_0);
 }
 
 // dynamic_lambda_defaults.py's top, which the initialisation runs.

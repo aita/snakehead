@@ -65,7 +65,7 @@ template <class T> SNK_SMALL void Pair<T>::init_(T a, Int n)
 // L20: def first(self, limit: int) -> T:
 template <class T> T Pair<T>::first(Int limit)
 {
-    SNK_DEF("first", 20, T);
+    SNK_DEF_LEAF("first", 20, T);
 
     if (this->n > limit) {
         // L22: raise IndexError("too far")

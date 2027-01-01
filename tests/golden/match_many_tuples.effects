@@ -1,0 +1,3 @@
+which: noraise; may allocate: line 22 allocates a str
+$init: may raise NameError; may allocate: line 86 makes an int that has no range (`k` is a module variable), which may be a big int, which allocates
+$start: may raise NameError; may allocate: line 85 calls $init, which makes an int that has no range (`k` is a module variable), which may be a big int, which allocates (line 86)

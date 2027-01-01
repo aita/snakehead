@@ -7,7 +7,20 @@ exception Error of Ast.loc * string
    in a module variable: `C.NAMES`), by that name. Lifetime: the process. *)
 let shown_names : (string, string) Hashtbl.t = Hashtbl.create 8
 
+(* (a class of a module that is loaded while the program runs, and its functions: Loaded.derived) *)
+let own_class = "_snk_own_"
+let is_own_class cname = String.starts_with ~prefix:own_class (List.hd (List.rev (String.split_on_char '.' cname)))   (* (f.<locals>._snk_own_C) *)
+let without_own_class msg =
+  let k = String.length own_class and n = String.length msg in
+  let b = Buffer.create n in
+  let rec go i =
+    if i < n then
+      if msg.[i] = '_' && i + k <= n && String.sub msg i k = own_class then go (i + k) else (Buffer.add_char b msg.[i]; go (i + 1)) in
+  go 0;
+  Buffer.contents b
+
 let show_names msg =
+  let msg = if String.contains msg '_' then without_own_class msg else msg in
   if Hashtbl.length shown_names = 0 || not (String.contains msg '$') then msg
   else begin
     let b = Buffer.create (String.length msg) and n = String.length msg in
@@ -137,7 +150,7 @@ let reset_warnings () = warnings := []
 (* [what] differs from CPython at [loc], of the file being checked; [hint] says what to write. *)
 let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
-      if mode_in !file tag <> Off && not (Ast.in_loop_copy loc) then begin
+      if mode_in !file tag <> Off && not (Ast.in_second_form loc) then begin
         let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
         (* (each once: given) *)
         warnings := w :: !warnings
@@ -230,8 +243,16 @@ let print_warning w =
   | Some seen when Hashtbl.mem seen text -> ()
   | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
 
+(* Whether the program is one that was loaded before (Front.load_program): what is to be said of it has been *)
+let said = ref false
+let already_said f =
+  let warnings_before = !warnings in
+  said := true;
+  Fun.protect ~finally:(fun () -> said := false; warnings := warnings_before) f
+
 (* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
 let flush_warnings ?(judged = []) ~default () =
+  if !said then warnings := [] else
   let ws = take_warnings ~judged ~default in
   warned := ws <> [];
   let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
@@ -251,6 +272,7 @@ let warn_before_error ~default f =
   let saved = !file in
   warnings := [];
   f ();
+  if not !said then
   List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
     (take_warnings ~judged:[] ~default);
   file := saved

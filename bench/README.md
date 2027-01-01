@@ -48,6 +48,11 @@ counts the instructions a frame under valgrind, against `figures.json`, which al
 before. The CI's job `speed` fails when one is over by more than 3%; `--update` stores the new figures, for a change
 whose commit says why.
 
+`bench/instructions.py` counts the instructions and simulated cache misses of are-we-fast-yet and the small programs here
+under callgrind, to compare commits (`--json`, `--against`) and to see what one mechanism of the runtime costs at most
+(`--switch`: the shadow stack, the depth count, the exception tests, the bounds tests, big ints). Its first results are in
+[docs/design/perf-experiments.md](../docs/design/perf-experiments.md).
+
 `bench/dynamic/` measures code without type hints (`# snakehead: dynamic`): five small programs on the C++
 path and the VM against CPython and Cython, with the instructions of a step under valgrind, and with
 `--ops` those of each operation on values of no known type (`measure.py`; docs/design/dynamic-speed.md
@@ -62,6 +67,7 @@ PyPy" below.
 
 The other directories: `bench/collections/` and `bench/files/` time `deque` and files, to compare with CPython;
 `bench/log/` counts the instructions of a log call against stored figures (the CI's job `speed` too);
+`bench/threads/operations.py` times single operations on shared containers;
 `bench/threads/measure.py` measures a machine's threads in one command: how they scale and how long the collector stops them.
 `bench/relations/` measures what proofs about indexes save (docs/design/relations.md); `bench/threads/` how long the
 collector stops threads (docs/memory.md, "The pauses of threads"); `bench/vm_jit/` the VM's JIT
@@ -102,7 +108,7 @@ Figures of 2026-12-26: 0.4 at ad910818d. A virtual machine with Linux and 4 CPUs
 moves by up to a third between runs; clang 18, PyPy 3.11.15, CPython 3.14.6, node 22.24, ruby 3.3.6.
 
 The ways of running Snakehead: as built from the code without hints; `typed`, the same program with type hints
-(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--no-bigint`, so ints are 64 bits and wrap; the register
+(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--int=native`, so ints are 64 bits and wrap; the register
 VM with and without its JIT. What `typed` gains over the code without hints is what inference can still find; what it
 lacks to C++ is the runtime's own cost.
 
@@ -177,6 +183,20 @@ The most memory a process of five iterations holds, MB:
 | Towers | 5.3 | 4.5 | 5.1 | 7.0 | 314.6 | 44.3 | 47.3 | 3.7 |
 | Mandelbrot | 4.8 | 4.1 | 4.7 | 6.4 | 192.5 | 44.1 | 45.0 | 4.0 |
 | NBody | 7.1 | 4.1 | 6.9 | 8.6 | 315.0 | 44.8 | 45.7 | 3.9 |
+
+## The standard library, against CPython 3.14 and PyPy
+
+```
+python bench/stdlib/measure.py                    # every file; or some: measure.py csv datetime
+```
+
+`bench/stdlib/b_*.py` time one operation of a module at a time (`datetime`, `csv`, `collections`, `itertools`, `functools`,
+`heapq`, `bisect`, `math`, `random`, `statistics`, str and bytes, files, `os.path`, `struct`, `hashlib`, `copy`); `d_only.py` has what
+only dynamic code takes. The table gives nanoseconds under CPython, PyPy and Snakehead, typed and as dynamic code,
+and Snakehead's ratios to the faster of the two others. Each case also prints what a run of three steps answers, and the script says
+where that is not CPython's. The results of CPython and PyPy are kept (`BENCH_OUT`, default `bench/stdlib/build`) until the
+benchmark's text changes. PyPy's few nanoseconds for a case whose arguments never change (`os.path.join` of
+constants) are a call it takes out of the loop.
 
 ## Results (one run of the script)
 

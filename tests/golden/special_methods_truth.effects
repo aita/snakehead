@@ -96,7 +96,7 @@ lambda (line 823): noraise; noalloc
 A.__init__: noraise; noalloc
 A.__len__: noraise; noalloc
 B.__len__: noraise; may allocate: line 16 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
-pick: may raise ValueError; may allocate: line 20 calls B.__len__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 16)
+pick: may raise ValueError, OverflowError; may allocate: line 20 calls B.__len__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 16)
 loud: noraise; noalloc
 opt: noraise; noalloc
 main: may raise ValueError, OverflowError, IndexError, KeyError, AssertionError, RuntimeError; may allocate: line 35 allocates a A object (it escapes: stored in a literal at line 35)

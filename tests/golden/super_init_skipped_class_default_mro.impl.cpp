@@ -343,7 +343,7 @@ list<str> names_b(B* o)
 {
     SNK_DEF("names_b", 168, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
             SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L170: for k, v in vars(o).items():
@@ -389,8 +389,8 @@ void show(str name, B* o)
         value_1 = "-";
     }
     str y = value_1;
-            SNK_ROOTS(name, o, value_1, y, (Any) by_name, (str) value_2, (str) shape_1,
-                    (str) value_3, (str) tmp_2, (str) value_4);
+            SNK_ROOTS(name, o, y, (Any) by_name, (str) value_2, (str) shape_1, (str) value_3,
+                    (str) tmp_2);
     Any by_name = py::reflect::getattr_or(o, list<str>{"y"}.unchecked(0), py::box(str("?")));
             SNK_KEEP(by_name); SNK_CHECK_GC(189);
     // L190: print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o),
@@ -419,16 +419,16 @@ void show(str name, B* o)
         value_3 = "";  SNK_KEEP(value_3);
     }
             SNK_DROP(by_name); SNK_GC();
-    str value_4;  SNK_KEEP(value_4);
+    str value_4;
     if (py::field_is_readable(o, &B::fields_set_, 1, 1)) {
         str y_of_1 = super_init_skipped_class_default_mro::y_of<B*>(o);  SNK_CHECK(191);
-        value_4 = y_of_1;  SNK_KEEP(value_4);
+        value_4 = y_of_1;
     } else {
-        value_4 = "-";  SNK_KEEP(value_4);
+        value_4 = "-";
     }
             SNK_DROP(o);
     py::print("  by name", value_3, "protocol", value_4);
-            SNK_DROP(name, value_3, value_4); SNK_CHECK_GC(191);
+            SNK_DROP(name, value_3); SNK_CHECK_GC(191);
 }
 
 // L194: def main() -> None:
@@ -438,8 +438,8 @@ void main()
     SNK_ROOTS((py::stack<SkipOverride>) skipoverride_obj, (py::stack<SkipAdd>) skipadd_obj,
             (py::stack<SkipOverSlots>) skipoverslots_obj,
             (py::stack<SkipOverSlotsAgain>) skipoverslotsagain_obj, (OverrideT*) t, (NoDefault*) a,
-            (Int) value_1, (B*) sb, (str) value_2, (Slots*) s, (Slots*) o, (Int) value_3,
-            (Slots*) g, (str) value_5, (SkipOverride*) r, (str) tmp_3, (str) tmp_4);
+            (B*) sb, (str) value_2, (Slots*) s, (Slots*) o, (Slots*) g, (SkipOverride*) r,
+            (str) tmp_3, (str) tmp_4);
 
     py::stack<SkipOverride> skipoverride_obj;  SNK_KEEP(skipoverride_obj);
     py::stack<SkipAdd> skipadd_obj;  SNK_KEEP(skipadd_obj);
@@ -455,13 +455,12 @@ void main()
     NoDefault* a = py::init(skipadd_obj.make());  SNK_KEEP(a); SNK_GC();
     // L199: print("add", hasattr(a, "x"), a.x if hasattr(a, "x") else -1)
     bool snk_u = py::field_is_readable(a, &NoDefault::fields_set_, 0, 1);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (py::field_is_readable(a, &NoDefault::fields_set_, 0, 1)) {
         SNK_REQUIRE(py::field_readable_ok(a, &NoDefault::fields_set_, 0, 1, "x"), 199);
         value_1 = py::get_field_d(a, &NoDefault::x, &NoDefault::fields_set_, 0, 1, "x");
-                SNK_KEEP(value_1);
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
             SNK_DROP(a);
     py::print("add", snk_u, value_1);  SNK_CHECK_GC(199);
@@ -515,29 +514,28 @@ void main()
         and_2 = py::field_is_readable(py::narrowed_cast<OverSlots, Slots>(o),
                 &OverSlots::fields_set_, 0, 1);
     }
-    Int value_3;  SNK_KEEP(value_3);
+    Int value_3;
     if (and_2) {
         OverSlots* value_4 = static_cast<OverSlots*>(o);
         SNK_REQUIRE(py::field_readable_ok(value_4, &OverSlots::fields_set_, 0, 1, "z"), 212);
         value_3 = py::get_field_d(value_4, &OverSlots::z, &OverSlots::fields_set_, 0, 1, "z");
-                SNK_KEEP(value_3);
     } else {
-        value_3 = Int(-1);  SNK_KEEP(value_3);
+        value_3 = Int(-1);
     }
             SNK_DROP(o);
     py::print("over slots", snk_u_3, and_1, value_3);  SNK_CHECK_GC(212);
     Slots* g = py::init(skipoverslotsagain_obj.make());  SNK_KEEP(g); SNK_GC();
     // L214: print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
     bool snk_u_4 = py::field_is_readable(g, &Slots::fields_set_, 1, 1);
-    str value_5;  SNK_KEEP(value_5);
+    str value_5;
     if (py::field_is_readable(g, &Slots::fields_set_, 1, 1)) {
         SNK_REQUIRE(py::field_readable_ok(g, &Slots::fields_set_, 1, 1, "y"), 214);
-        value_5 = py::get_field_d(g, &Slots::y, &Slots::fields_set_, 1, 1, "y");  SNK_KEEP(value_5);
+        value_5 = py::get_field_d(g, &Slots::y, &Slots::fields_set_, 1, 1, "y");
     } else {
-        value_5 = "-";  SNK_KEEP(value_5);
+        value_5 = "-";
     }
             SNK_DROP(g);
-    py::print("over slots again", snk_u_4, value_5);  SNK_DROP(value_5); SNK_CHECK_GC(214);
+    py::print("over slots again", snk_u_4, value_5);  SNK_CHECK_GC(214);
     SkipOverride* r = py::init(py::make<SkipOverride>());  SNK_KEEP(r);
     py::set_field(r, &B::x, &B::fields_set_, 0, &B::fields_order_, 0) = 1;
     // L217: print(repr(r), names_b(r))

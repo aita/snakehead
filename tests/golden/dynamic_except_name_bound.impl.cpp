@@ -331,7 +331,7 @@ void snk_h_top()
     Any f_1 = dynamic_except_name_bound::f(
             py::box(list<Any>{py::box(str("1")), py::box(str("2")), Any()}));
             SNK_KEEP(f_1); SNK_CHECK_GC(16);
-    py::print(f_1);  SNK_CHECK_GC(16);
+    py::print(f_1);  SNK_DROP(f_1); SNK_CHECK_GC(16);
     SNK_TRY {
         // L18: print(f(["1", "x"]))
         Any f_2 = dynamic_except_name_bound::f(
@@ -359,8 +359,7 @@ void snk_h_top()
     }
     SNK_TRY {
         // L24: {}["k"]
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
+        Any tmp_2 = py::dyn::empty_dict();  SNK_KEEP(tmp_2); SNK_CHECK(24);
         py::dyn::getitem(tmp_2, py::box(str("k")));  SNK_DROP(tmp_2); SNK_CHECK_GC(24);
     } SNK_EXCEPT(KeyError, _snk_except_25_0) {
         dynamic_except_name_bound::e = py::stored_global<Any>(py::box(_snk_except_25_0));  SNK_GC();
@@ -377,7 +376,7 @@ void snk_h_top()
             dynamic_except_name_bound::e = py::stored_global<Any>(py::dyn::unbound());
             dynamic_except_name_bound::snk_h_set_e = false;
         } SNK_END_TRY
-    } SNK_END_GUARD  SNK_DROP(f_1); SNK_PASS();
+    } SNK_END_TRY
     dynamic_except_name_bound::e = py::stored_global<Any>(py::box(list<Any>{py::box(Int(3))}));
             SNK_GC();
     dynamic_except_name_bound::snk_h_set_e = true;

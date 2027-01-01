@@ -276,17 +276,17 @@ complex* complex::snk_u_ZuZurtruediv_Zu(std::variant<double, Int> other)
 complex* complex::snk_u_ZuZupow_Zu(std::variant<complex*, double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
-    SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<complex>) complex_obj, (complex*) value_1);
+    SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<complex>) complex_obj);
 
     py::stack<complex> complex_obj;  SNK_KEEP(complex_obj);
     // L149: return _pow(self, other if isinstance(other, complex) else complex(_float(other), 0.0))
     complex* value_1;
     if (other.index() == 0) {
-        value_1 = *std::get_if<0>(&other);  SNK_KEEP(value_1);
+        value_1 = *std::get_if<0>(&other);
     } else {
         double _float_1 = snakehead_complex::_float(
                 py::union_cast<std::variant<double, Int>>(other));  SNK_CHECK(149);
-        value_1 = py::init_rooted(complex_obj.make(), _float_1, 0.0);  SNK_KEEP(value_1);
+        value_1 = py::init_rooted(complex_obj.make(), _float_1, 0.0);
     }
             SNK_DROP(other);
     complex* _pow_1 = snakehead_complex::_pow(this, value_1);  SNK_CHECK(149);
@@ -907,7 +907,7 @@ str _formatted(complex* z, str spec)
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(386);
         py::format(tmp_4);  SNK_DROP(tmp_4); SNK_GC();
         {
-            auto&& held_2 = str(",_").chars();  SNK_KEEP(held_2); SNK_GC();
+            auto&& held_2 = str(",_").each_char();  SNK_KEEP(held_2); SNK_GC();
             for (str sep : held_2) {  SNK_KEEP(sep); SNK_GC_POLL(387);
                 if (plain.slice(0, 1) == sep && !py::text_has("d%", kind) &&
                         !(sep == "_" && py::text_has("boxX", kind))) {

@@ -125,21 +125,51 @@ void ZstdFile::init_(
                     93);
         }
     } else {
-        // L94: elif kind in ("w", "a", "x"):
-        //          compressor = ZstdCompressor(level, options, zstd_dict)
-        //      else:
-        //          raise ValueError(f"Invalid mode: {kind!r}")
-        bool tmp_2 = py::dyn::eq(kind, py::box(str("w")));  SNK_CHECK(94);
-        bool or_1 = tmp_2;
-        if (!or_1) {
-            bool tmp_3 = py::dyn::eq(kind, py::box(str("a")));  SNK_CHECK(94);
-            or_1 = tmp_3;
+        bool value_1;
+        bool quick_1 = false;
+        while (!quick_1) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(kind, py::box(str("w")), is_1))
+                break;
+            if (is_1) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_2 = false;
+            if (!py::dyn::quick_eq(kind, py::box(str("a")), is_2))
+                break;
+            if (is_2) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            bool is_3 = false;
+            if (!py::dyn::quick_eq(kind, py::box(str("x")), is_3))
+                break;
+            if (is_3) {
+                value_1 = true;
+                quick_1 = true;
+                break;
+            }
+            value_1 = false;
+            quick_1 = true;
+            break;
         }
-        if (!or_1) {
-            bool tmp_4 = py::dyn::eq(kind, py::box(str("x")));  SNK_CHECK(94);
-            or_1 = tmp_4;
+        if (!quick_1) {
+            bool tmp_2 = py::dyn::eq(kind, py::box(str("w")));  SNK_CHECK(94);
+            bool or_1 = tmp_2;
+            if (!or_1) {
+                bool tmp_3 = py::dyn::eq(kind, py::box(str("a")));  SNK_CHECK(94);
+                or_1 = tmp_3;
+            }
+            if (!or_1) {
+                bool tmp_4 = py::dyn::eq(kind, py::box(str("x")));  SNK_CHECK(94);
+                or_1 = tmp_4;
+            }
+            value_1 = or_1;
         }
-        if (or_1) {
+        if (value_1) {
             compressor = py::init_rooted(py::make<::snk::_zstd::ZstdCompressor>(), level, options,
                     zstd_dict);  SNK_KEEP(compressor); SNK_CHECK(95);
         } else {
@@ -183,8 +213,15 @@ void ZstdFile::init_(
 // L109: def __enter__(self) -> "ZstdFile":
 ZstdFile* ZstdFile::enter_()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const bool _closed_1 = this->_closed;
+        if (_closed_1) {
+            break;
+        }
+        return this;
+    }
     SNK_LIB_FRAME(ZstdFile*);
-
     // L110: if self.closed:
     //           raise ValueError("I/O operation on closed file.")
     bool closed_1 = closed();  SNK_CHECK(110);
@@ -202,13 +239,13 @@ SNK_SMALL bytes ZstdFile::_snk_packed(bytes data)
     SNK_LIB_FRAME(bytes);
 
     // L115: return b"" if self._compressor is None else self._compressor.compress(data)
-    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data, value_1);
+    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data);
     if (this->_compressor == none) {
-        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+        value_1 = py::bytes_literal<"">();
     } else {
         SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 115);
         bytes compress_1 = py::not_none(this->_compressor)->compress(data, 0);  SNK_CHECK(115);
-        value_1 = compress_1;  SNK_KEEP(value_1);
+        value_1 = compress_1;
     }
     return value_1;
 }
@@ -220,7 +257,7 @@ bytes ZstdFile::_snk_rest()
 
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1, (Any) value_1);
+    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1);
     c = py::box(this->_compressor);  SNK_KEEP(c);
     // L119: return b"" if c is None or c.last_mode == 2 else c.flush(2)
     bool or_1 = c.is_none();
@@ -231,24 +268,35 @@ bytes ZstdFile::_snk_rest()
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(2)));  SNK_DROP(tmp_1); SNK_CHECK(119);
         or_1 = tmp_2;
     }
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_2;
     if (or_1) {
-        value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
+        value_2 = py::box(py::bytes_literal<"">());
     } else {
         Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
                 ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(Int(2)))
                 : py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(119);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+        value_2 = tmp_3;
     }
-    bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_CHECK(119);
+    bytes tmp_4 = py::dyn::to_bytes(value_2);  SNK_CHECK(119);
     return tmp_4;
 }
 
 // L122: def mode(self) -> str:
 SNK_SMALL str ZstdFile::mode()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        ::snk::compression::_streams::DecompressReader* const _snk_reader_1 = this->_snk_reader;
+        if (_snk_reader_1 == nullptr) {
+            const bool _closed_1 = this->_closed;
+            if (_closed_1) {
+                return str("rb");
+            }
+            return str("wb");
+        }
+        return str("rb");
+    }
     SNK_LIB_FRAME(str);
-
     // L123: return "wb" if self._snk_reader is None and not self.closed else "rb"
     bool and_1 = this->_snk_reader == none;
     if (and_1) {
@@ -353,12 +401,12 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
             "\"");  SNK_CHECK(194);
             SNK_ROOTS_IN(py::ctx(), file, mode, level, options, zstd_dict, encoding, errors,
-                    newline, text, binary, (ZstdFile*) zstdfile_1);
+                    newline, text, binary);
     text = py::box(check_text_1);  SNK_KEEP(text);
     // L195: binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options,
     //         zstd_dict=zstd_dict)
     ZstdFile* zstdfile_1 = py::init_rooted(py::make<ZstdFile>(), file, mode.replace("t", ""), level,
-            options, zstd_dict);  SNK_KEEP(zstdfile_1); SNK_CHECK(195);
+            options, zstd_dict);  SNK_DROP(level, mode, options); SNK_CHECK(195);
     binary = py::box(zstdfile_1);  SNK_KEEP(binary);
     // L196: if text:
     //           return as_text(binary, encoding, errors, newline)
@@ -374,15 +422,12 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
         return std::variant<::snk::io::TextIOWrapper*, ZstdFile*>{std::in_place_index<0>,
                 as_text_1};
     }
+            SNK_DROP(encoding, errors, newline);
     // L198: return binary
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
-            {binary, py::box(str("TextIOWrapper | ZstdFile")),
-            py::box(&::snk::io::TextIOWrapper::descriptor), py::box(&ZstdFile::descriptor)});
-            SNK_DROP(encoding, errors, level, mode, newline, options, zstdfile_1); SNK_CHECK(198);
-    std::variant<::snk::io::TextIOWrapper*, ZstdFile*> tmp_4 =
-            py::dyn::to_union<std::variant<::snk::io::TextIOWrapper*, ZstdFile*>>(tmp_3,
+    std::variant<::snk::io::TextIOWrapper*, ZstdFile*> tmp_3 =
+            py::dyn::to_union<std::variant<::snk::io::TextIOWrapper*, ZstdFile*>>(binary,
             "TextIOWrapper | ZstdFile");  SNK_CHECK(198);
-    return tmp_4;
+    return tmp_3;
 }
 
 // ../../stdlib/compression/zstd.py's top, which the initialisation runs.

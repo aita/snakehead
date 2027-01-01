@@ -86,18 +86,17 @@ void g(std::variant<Int, str> x, A* y, std::variant<dict<str, Int>, std::pair<In
     } else {
         part_type_name = "str";
     }
-            SNK_ROOTS(x, y, z, part_type_name, (str) snk_u, (str) part_type_name_2,
-                    (str) part_type_name_3);
+            SNK_ROOTS(x, y, z, part_type_name, (str) snk_u, (str) part_type_name_3);
     str snk_u = py::type_attr_name(py::type_of(y));  SNK_KEEP(snk_u); SNK_DROP(y); SNK_GC();
     std::variant<dict<str, Int>, std::pair<Int, Int>> part_typed_2 = z;  SNK_DROP(z);
-    str part_type_name_2;  SNK_KEEP(part_type_name_2);
+    str part_type_name_2;
     if (part_typed_2.index() == 0) {
-        part_type_name_2 = "dict";  SNK_KEEP(part_type_name_2);
+        part_type_name_2 = "dict";
     } else {
-        part_type_name_2 = "tuple";  SNK_KEEP(part_type_name_2);
+        part_type_name_2 = "tuple";
     }
     py::print(part_type_name, snk_u, part_type_name_2);
-            SNK_DROP(part_type_name, part_type_name_2, snk_u); SNK_CHECK_GC(25);
+            SNK_DROP(part_type_name, snk_u); SNK_CHECK_GC(25);
     if (x.index() == 0) {
         py::print(py::type_attr_name(&py::int_type));  SNK_CHECK_GC(27);
     }
@@ -132,9 +131,7 @@ void h(Optional<Int> a, Optional<str> b)
     } else {
         part_type_name_2 = "NoneType";
     }
-            SNK_ROOTS(part_type_name, part_type_name_2);
-    py::print(part_type_name, part_type_name_2);
-            SNK_DROP(part_type_name, part_type_name_2); SNK_CHECK_GC(42);
+    py::print(part_type_name, part_type_name_2);  SNK_CHECK_GC(42);
 }
 
 // L60: def names(xs: list[int | str]) -> list[str]:
@@ -142,8 +139,8 @@ list<str> names(list<std::variant<Int, str>> xs)
 {
     SNK_DEF("names", 60, list<str>);
 
-    list<str> comp;
-    for (std::variant<Int, str> x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(61);
+    list<str> comp = list<str>::to_fill();
+    for (std::variant<Int, str> x : xs) {  SNK_POLL(61);
         // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
         std::variant<Int, str> part_typed = x;
         str part_type_name;
@@ -152,7 +149,7 @@ list<str> names(list<std::variant<Int, str>> xs)
         } else {
             part_type_name = "str";
         }
-        if (part_type_name != "str" || x == std::variant<Int, str>{std::in_place_index<1>, "b"}) {
+        if (part_type_name != "str" || x == "b") {  SNK_GC_WITH(xs, comp, x);
             // L61: [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
             std::variant<Int, str> part_typed_2 = x;
             str part_type_name_2;
@@ -206,8 +203,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (str) f_1, (str) f_2, (str) f_3,
             (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) v_item_1,
-            (str) tmp_1, (str) tmp_2, (str) kind_1, (str) part_type_name, (list<str>) names_1,
-            (str) first_1, (list<str>) comp, (py::shadow::ErasedWide) held_2, (Holder*) x);
+            (str) tmp_1, (str) tmp_2, (str) kind_1, (list<str>) names_1, (str) first_1,
+            (list<str>) comp, (py::shadow::ErasedWide) held_2, (Holder*) x);
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
@@ -280,14 +277,14 @@ void snk_h_top()
             SNK_CHECK(71);
 
     std::variant<Int, str> part_typed = type_name_union::shared;
-    str part_type_name;  SNK_KEEP(part_type_name);
+    str part_type_name;
 
     if (part_typed.index() == 0) {
-        part_type_name = "int";  SNK_KEEP(part_type_name);
+        part_type_name = "int";
     } else {
-        part_type_name = "str";  SNK_KEEP(part_type_name);
+        part_type_name = "str";
     }
-    py::print(kind_1, kind_2, part_type_name);  SNK_DROP(kind_1, part_type_name); SNK_CHECK_GC(71);
+    py::print(kind_1, kind_2, part_type_name);  SNK_DROP(kind_1); SNK_CHECK_GC(71);
     // L72: print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
     list<str> names_1 = type_name_union::names(
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
@@ -304,7 +301,7 @@ void snk_h_top()
             SNK_CHECK(72);
     py::print(names_1, first_1, first_2);  SNK_DROP(first_1, names_1); SNK_CHECK_GC(72);
     // L73: print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 =
                 list<Holder*>{py::init(py::make<Holder>(),

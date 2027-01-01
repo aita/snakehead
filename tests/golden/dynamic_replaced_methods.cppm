@@ -114,7 +114,7 @@ struct Sized : Object {
 struct Lengthy;
 
 // L83: lambda:
-struct lambda_closure_8 {
+struct lambda_closure_15 {
     Any operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -235,7 +235,7 @@ struct Base : Object {
 struct K2;
 
 // L143: lambda:
-struct lambda_closure_7 {
+struct lambda_closure_14 {
     Any operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -284,7 +284,7 @@ inline Kinds* k{};
 inline Kept* p{};
 
 // L16: lambda:
-struct lambda_closure_6 {
+struct lambda_closure_13 {
     Int v;
     Any operator()();
 
@@ -317,29 +317,78 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L107: lambda:
+// L67: lambda:
 struct lambda_closure_2 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L108: lambda:
+// L107: lambda:
 struct lambda_closure_3 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L145: lambda:
+// L108: lambda:
 struct lambda_closure_4 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L155: lambda:
+// L145: lambda:
 struct lambda_closure_5 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L145: lambda:
+struct lambda_closure_6 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L145: lambda:
+struct lambda_closure_7 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L155: lambda:
+struct lambda_closure_8 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L155: lambda:
+struct lambda_closure_9 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L155: lambda:
+struct lambda_closure_10 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L155: lambda:
+struct lambda_closure_11 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L155: lambda:
+struct lambda_closure_12 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

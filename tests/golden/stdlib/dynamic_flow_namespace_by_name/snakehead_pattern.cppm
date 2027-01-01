@@ -17,6 +17,10 @@
 // Changes: a pattern is a list of pieces, not a regular expression.
 module;
 
+#include <cstddef>
+#include <cstdint>
+#include <tuple>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module snakehead_pattern;
@@ -26,11 +30,90 @@ import snakehead;
 namespace snk::snakehead_pattern {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::Int, py::Object, py::list, py::str;
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "kind\000chars\000ranges\000takes\000matches\000";
+struct Piece;
+Piece* _set(str stuff);
+
+// L22: class Piece:
+// One part of a pattern: kind, and the characters or the ranges (pairs of them) it matches.
+struct Piece : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int kind{};
+    str chars{};
+    list<std::pair<str, str>> ranges = py::unfilled<list<std::pair<str, str>>>();
+
+    SNK_SMALL void init_(Int kind, str chars, list<std::pair<str, str>> ranges);
+
+    bool takes(str c);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Piece's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Piece_types_[] =
+        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Str, 0, false, 0, nullptr, nullptr},
+        {py::Kind::List, 0, false, 4,
+        py::reflect::container_descriptor<list<std::pair<str, str>>>(), nullptr}};
+inline constexpr py::Member Piece_members_[] =
+        {{0, py::MemberKind::Field, 1038, &Piece_types_[0],
+        static_cast<std::uint32_t>(offsetof(Piece, kind) - py::object_offset_of<Piece>), 0, 0, 0, 0,
+        nullptr}, {5, py::MemberKind::Field, 1038, &Piece_types_[1],
+        static_cast<std::uint32_t>(offsetof(Piece, chars) - py::object_offset_of<Piece>), 0, 0, 0,
+        0, nullptr}, {11, py::MemberKind::Field, 1038, &Piece_types_[2],
+        static_cast<std::uint32_t>(offsetof(Piece, ranges) - py::object_offset_of<Piece>), 0, 0, 0,
+        0, nullptr}, {18, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Piece_by_name_[] = {1, 0, 2, 3};
+inline constexpr py::MemberRef Piece_vars_[] = {{0, 0}, {0, 1}, {0, 2}};
+inline constexpr py::TypeTable Piece_table_{reflect_pool_, Piece_members_, Piece_by_name_, 4,
+        nullptr, nullptr, nullptr, 0, Piece_vars_, 3, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 }  // namespace snk::snakehead_pattern
 
 export namespace snk::snakehead_pattern {
+
+// L88: class Pattern:
+// A shell pattern, to match whole names with.
+struct Pattern : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str _sep{};
+    bool _fold{};
+    list<Piece*> _pieces = py::unfilled<list<Piece*>>();
+    bool _ends{};
+    str _before{};
+    str _after{};
+    Int _star{};
+
+    void init_(str pattern, bool fold, str sep = "");
+
+    bool matches(str name);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Pattern's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::Member Pattern_members_[] =
+        {{24, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Pattern_by_name_[] = {0};
+inline constexpr py::TypeTable Pattern_table_{reflect_pool_, Pattern_members_, Pattern_by_name_, 1,
+        nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline Int ANY{};
 inline Int STAR{};
@@ -39,6 +122,18 @@ inline Int SET{};
 inline Int NOT{};
 inline Int NEVER{};
 inline str SPECIAL{};
+
+}  // namespace snk::snakehead_pattern
+
+namespace snk::snakehead_pattern {
+
+// L47: def _set(stuff: str) -> Piece:
+// The piece of [stuff].
+Piece* _set(str stuff);
+
+}  // namespace snk::snakehead_pattern
+
+export namespace snk::snakehead_pattern {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

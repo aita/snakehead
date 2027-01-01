@@ -58,7 +58,7 @@ void main()
 {
     SNK_DEF("main", 20, void);
     SNK_ROOTS((py::stack<P>) p_obj, (P*) who_22_38_, (::snk::_snakehead_log::Logger*) part_log_made,
-            (::snk::_snakehead_log::Logger*) x, (Any) more_23_42_,
+            (::snk::_snakehead_log::Logger*) x, (dict<str, list<P*>>) more_23_42_,
             (Optional<dict<str, Any>>) made_23_42_);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
@@ -71,19 +71,19 @@ void main()
     P* who_22_38_ = py::init(p_obj.make(), 1);  SNK_KEEP(who_22_38_); SNK_GC();
     ::snk::_snakehead_log::Logger* part_log_made =
             ::snk::_snakehead_log::_logger("log_dynamic_stored",
-            py::log::converted("who", who_22_38_));  SNK_KEEP(part_log_made); SNK_GC();
-    ::snk::_snakehead_log::Logger* x = part_log_made;  SNK_KEEP(x);
-    Any more_23_42_ = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("a")), py::box(list<Any>{py::box(py::init(py::make<P>(), 2))})});
-            SNK_KEEP(more_23_42_); SNK_DROP(part_log_made, who_22_38_); SNK_CHECK_GC(23);
+            py::log::converted("who", who_22_38_));
+            SNK_KEEP(part_log_made); SNK_DROP(who_22_38_); SNK_GC();
+    ::snk::_snakehead_log::Logger* x = part_log_made;  SNK_KEEP(x); SNK_DROP(part_log_made);
+    dict<str, list<P*>> more_23_42_ =
+            dict<str, list<P*>>{{"a", list<P*>{py::init(py::make<P>(), 2)}}};
+            SNK_KEEP(more_23_42_);
     if (py::log::on<"", 30>() && py::log::wanted(x->_name, 30)) {
         Optional<dict<str, Any>> made_23_42_ =
                 py::log::emit_bound(x->_values, x->_name, 30, "bound", "more",
-                "log_dynamic_stored.py", 23, "main", more_23_42_);
-                SNK_KEEP(made_23_42_); SNK_CHECK_GC(23);
+                "log_dynamic_stored.py", 23, "main", more_23_42_);  SNK_KEEP(made_23_42_); SNK_GC();
         if (made_23_42_ != none) {
             ::snk::_snakehead_log::_deliver(*made_23_42_, x->_name, 30, "bound",
-                    "log_dynamic_stored.py", 23, "main");  SNK_GC();
+                    "log_dynamic_stored.py", 23, "main");  SNK_CHECK_GC(23);
         }
                 SNK_DROP(made_23_42_);
     }

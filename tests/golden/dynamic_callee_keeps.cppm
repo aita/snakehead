@@ -37,7 +37,7 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<Any> items{};
+    list<Any> items = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(str name);
@@ -132,21 +132,14 @@ Any raises(str name);
 
 // L159: lambda n:
 struct lambda_closure_4 {
-    Any operator()(Any n);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L159: lambda n:
-struct lambda_closure_5 {
-    Any operator()(Any n);
+    str operator()(Node* n);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L160: lambda n:
-struct lambda_closure_6 {
-    Any operator()(Any n);
+struct lambda_closure_5 {
+    Node* operator()(Node* n);
 
     void trace_fields(py::Tracer&) const;
 };

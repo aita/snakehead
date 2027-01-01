@@ -34,7 +34,7 @@ using py::Any, py::Object, py::dict, py::str;
 
 export namespace snk::_dyn_dataclasses {
 
-// L15: class Field:
+// L23: class Field:
 struct Field : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -45,10 +45,10 @@ struct Field : Object {
     Any kw_only{};
     Any dyn_attrs_{};
 
-    // L16: def __init__(self, name, options):
+    // L24: def __init__(self, name, options):
     void init_(Any name, Any options);
 
-    // L23: def __repr__(self):
+    // L31: def __repr__(self):
     str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -61,33 +61,36 @@ inline Any snk_u_Zudyndef_astupleZd_tuple_factory{};
 
 namespace snk::_dyn_dataclasses {
 
-// L27: def _names(obj):
+// L15: def _found(x):
+Any _found(Any x);
+
+// L35: def _names(obj):
 Any _names(Any obj);
 
 }  // namespace snk::_dyn_dataclasses
 
 export namespace snk::_dyn_dataclasses {
 
-// L35: def is_dataclass(obj):
+// L43: def is_dataclass(obj):
 // Returns True if obj is a dataclass or an instance of a
 // dataclass.
 SNK_SMALL Any is_dataclass(Any obj);
 
-// L41: def fields(class_or_instance):
+// L49: def fields(class_or_instance):
 Any fields(Any class_or_instance);
 
 }  // namespace snk::_dyn_dataclasses
 
 namespace snk::_dyn_dataclasses {
 
-// L53: def _asdict_inner(obj, dict_factory):
+// L61: def _asdict_inner(obj, dict_factory):
 Any _asdict_inner(Any obj, Any dict_factory);
 
 }  // namespace snk::_dyn_dataclasses
 
 export namespace snk::_dyn_dataclasses {
 
-// L80: def asdict(obj, *, dict_factory=dict):
+// L88: def asdict(obj, *, dict_factory=dict):
 // Return the fields of a dataclass instance as a new dictionary mapping
 // field names to field values.
 //
@@ -101,14 +104,14 @@ Any asdict(Any obj, Any dict_factory = Any::of_type(&py::dyn::omitted));
 
 namespace snk::_dyn_dataclasses {
 
-// L94: def _astuple_inner(obj, tuple_factory):
+// L102: def _astuple_inner(obj, tuple_factory):
 Any _astuple_inner(Any obj, Any tuple_factory);
 
 }  // namespace snk::_dyn_dataclasses
 
 export namespace snk::_dyn_dataclasses {
 
-// L119: def astuple(obj, *, tuple_factory=tuple):
+// L127: def astuple(obj, *, tuple_factory=tuple):
 // Return the fields of a dataclass instance as a new tuple of field values.
 //
 // If given, 'tuple_factory' will be used instead of built-in tuple.
@@ -117,7 +120,7 @@ export namespace snk::_dyn_dataclasses {
 // tuples, lists, and dicts. Other objects are copied with 'copy.deepcopy()'.
 Any astuple(Any obj, Any tuple_factory = Any::of_type(&py::dyn::omitted));
 
-// L132: def replace(obj, /, **changes):
+// L140: def replace(obj, /, **changes):
 Any replace(Any obj, dict<str, Any> _dyn_changes);
 
 // The module variables that hold references: roots of the collector.

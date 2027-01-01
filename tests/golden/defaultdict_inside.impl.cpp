@@ -39,14 +39,14 @@ SNK_SMALL Int factory()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::collections::defaultdict<str, Int>*) defaultdict_1, (Int) _getitem_1,
-            (Int) _getitem_2, (Int) _getitem_3,
-            (::snk::collections::defaultdict<str, Int>*) object15_0);
 
     defaultdict_inside::seen = py::stored_global<list<::snk::collections::defaultdict<str, Int>*>>(
-            list<::snk::collections::defaultdict<str, Int>*>());  SNK_GC();
-
+            list<::snk::collections::defaultdict<str, Int>*>::to_fill());
+            SNK_ROOTS((::snk::collections::defaultdict<str, Int>*) defaultdict_1, (Int) _getitem_1,
+                    (Int) _getitem_2, (Int) _getitem_3,
+                    (::snk::collections::defaultdict<str, Int>*) object15_0);
     // L12: d: defaultdict[str, int] = defaultdict(factory)
+
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(),
             defaultdict_inside::factory, nullptr, Optional<dict<str, Int>>{py::nothing},

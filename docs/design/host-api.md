@@ -214,7 +214,7 @@ A host call is a counter up and down, a compare of the allocation count, and a t
   methods: `__getitem__` over a list, and `NotImplemented` for an operand it does not take. It needs no `__iter__`.
 - **The VM** calls hosts through glue made by the same lowering as the C++ (docs/design/microcontroller.md, 9.13), so
   indexing, loops and operators come with it. A span parameter gets a list there, made for the call. `eq` and
-  `hash` inside the VM's own lists, dicts and sets are refused by `snakehead vm` with a message, not run by identity.
+  `hash` inside the VM's own lists, dicts and sets are refused by the VM with a message, not run by identity.
 - **The HIR** gets no new node: operators, indexing, loops and unpacking become calls, tests and loops it has. A
   host method's record gains one key (the `at` a loop calls without testing the index), and parameters of a host
   function gain kinds they could not have before, so the JSON's version is raised once.

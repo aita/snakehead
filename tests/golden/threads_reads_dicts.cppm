@@ -47,13 +47,13 @@ struct Node : Object {
 struct Dicts : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Int, Int> numbers{};
-    dict<Int, Int> big{};
-    dict<str, str> texts{};
-    dict<str, Node*> nodes{};
-    dict<Int, std::pair<Int, Int>> pairs{};
-    dict<str, double> floats{};
-    dict<std::pair<Int, Int>, Int> by_pair{};
+    dict<Int, Int> numbers = py::unfilled<dict<Int, Int>>();
+    dict<Int, Int> big = py::unfilled<dict<Int, Int>>();
+    dict<str, str> texts = py::unfilled<dict<str, str>>();
+    dict<str, Node*> nodes = py::unfilled<dict<str, Node*>>();
+    dict<Int, std::pair<Int, Int>> pairs = py::unfilled<dict<Int, std::pair<Int, Int>>>();
+    dict<str, double> floats = py::unfilled<dict<str, double>>();
+    dict<std::pair<Int, Int>, Int> by_pair = py::unfilled<dict<std::pair<Int, Int>, Int>>();
 
     // L14: def __init__(self) -> None:
     void init_();
@@ -92,7 +92,7 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
     K item_1 = py::unfilled<K>();
     SNK_REQUIRE(keys.item(below_1, item_1), 41);
     K key = item_1;
-            SNK_ROOTS(d, more, keys, r, k, key, (V) item_2, (V) item_3, (V) item_4,
+            SNK_ROOTS(d, more, keys, key, (V) item_2, (V) item_3, (V) item_4,
                     (py::shadow::ErasedWide) held, (K) other);
     if (k < 4) {
         // L43: d[key] = more[key]

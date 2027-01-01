@@ -45,11 +45,12 @@ file math.impl.cpp ../../stdlib/math.py
 393 483 def ldexp(x: float, i: int, /) -> float:
 409 558 def isinf(x: float, /) -> bool:
 416 564 def isfinite(x: float, /) -> bool:
-427 726 def _bit_length(n: int) -> int:
-429 728 return n.bit_length()
+427 727 def _bit_length(n: int) -> int:
+429 729 return n.bit_length()
 437 46 inf: Final = float("inf")
 445 47 nan: Final = float("nan")
-451 46 inf: Final = float("inf")
+448 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+453 46 inf: Final = float("inf")
 file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
 70 63 class complex:
 file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
@@ -361,20 +362,20 @@ l 705 706
 1201 415 def _no_zero(s: str, point: bool) -> str:
 1205 416 return s[:-1 if point else -2] if s.endswith(".0") else s
 1215 419 def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None = None) -> complex:
-1221 421 if isinstance(real, str):
-1222 422 if imag is None:
-1224 423 return _of_text(real)
-1229 424 raise TypeError("complex() argument 'real' must be a real number, not str")
-1233 425 x = real if isinstance(real, complex) else complex(_float(real), 0.0)
-1242 426 if imag is None:
-1243 427 return x
-1245 428 if isinstance(imag, complex):
-1246 429 return complex(x.real - imag.imag, imag.real + x.imag)
-1251 430 return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else complex(x.real, _float(imag))
-1268 12 import math
-1275 18 _INF: Final = float("inf")
-1278 19 _NAN: Final = float("nan")
-1284 12 import math
+1220 421 if isinstance(real, str):
+1221 422 if imag is None:
+1223 423 return _of_text(real)
+1228 424 raise TypeError("complex() argument 'real' must be a real number, not str")
+1232 425 x = real if isinstance(real, complex) else complex(_float(real), 0.0)
+1241 426 if imag is None:
+1242 427 return x
+1244 428 if isinstance(imag, complex):
+1245 429 return complex(x.real - imag.imag, imag.real + x.imag)
+1250 430 return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else complex(x.real, _float(imag))
+1266 12 import math
+1273 18 _INF: Final = float("inf")
+1276 19 _NAN: Final = float("nan")
+1282 12 import math
 file cmath.cppm ../../stdlib/cmath.py
 file cmath.impl.cpp ../../stdlib/cmath.py
 33 144 def _kind(x: float) -> int:
@@ -443,161 +444,161 @@ file cmath.impl.cpp ../../stdlib/cmath.py
 287 237 return complex(-math.log(math.sqrt(ay) / math.sqrt(c_hypot(ay, 2.0))), math.copysign(math.atan2(2.0, -ay) / 2, z.imag))
 299 238 return complex(math.log1p(4.0 * z.real / ((1 - z.real) * (1 - z.real) + ay * ay)) / 4.0,
 304 239 -math.atan2(-2.0 * z.imag, (1 - z.real) * (1 + z.real) - ay * ay) / 2.0)
-309 242 def cos(z: complex, /) -> complex:
-316 244 return cosh(complex(-z.imag, z.real))
-323 247 def cosh(z: complex, /) -> complex:
-328 249 if not _finite(z):
-329 250 if math.isinf(z.imag) and z.real == z.real:
-331 251 raise _domain()
-334 252 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
-337 253 real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF, math.sin(z.imag))
-343 254 return complex(real, imag if z.real > 0 else -imag)
-347 255 return _special(z, _COSH)
-351 256 if abs(z.real) > _LOG_LARGE:
-352 259 x = z.real - math.copysign(1.0, z.real)
-355 260 return _in_range(complex(math.cos(z.imag) * math.cosh(x) * e, math.sin(z.imag) * math.sinh(x) * e))
-367 261 return _in_range(complex(math.cos(z.imag) * math.cosh(z.real), math.sin(z.imag) * math.sinh(z.real)))
-379 264 def exp(z: complex, /) -> complex:
-384 266 if not _finite(z):
-385 267 if math.isinf(z.imag) and (math.isfinite(z.real) or z.real > 0):
-387 268 raise _domain()
-390 269 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
-391 270 size = _INF if z.real > 0 else 0.0
-394 271 return complex(math.copysign(size, math.cos(z.imag)), math.copysign(size, math.sin(z.imag)))
-401 272 return _special(z, _EXP)
-405 273 if z.real > _LOG_LARGE:
-406 274 size = math.exp(z.real - 1.0)
-408 275 return _in_range(complex(size * math.cos(z.imag) * e, size * math.sin(z.imag) * e))
-416 276 size = math.exp(z.real)
-418 277 return _in_range(complex(size * math.cos(z.imag), size * math.sin(z.imag)))
-432 280 def _log(z: complex) -> complex:
-437 281 if not _finite(z):
-439 282 return _special(z, _LOG)
-443 283 ax, ay = abs(z.real), abs(z.imag)
-446 284 if ax > _LARGE or ay > _LARGE:
-448 285 real = math.log(c_hypot(ax / 2.0, ay / 2.0)) + _LN2
-453 286 elif ax < _DBL_MIN and ay < _DBL_MIN:
-454 287 if ax == 0.0 and ay == 0.0:
-455 288 return complex(-_INF, math.atan2(z.imag, z.real))
-459 290 real = math.log(c_hypot(math.ldexp(ax, 53), math.ldexp(ay, 53))) - 53 * _LN2
-466 292 h = c_hypot(ax, ay)
-467 293 if 0.71 <= h <= 1.73:
-468 294 am, an = (ax, ay) if ax > ay else (ay, ax)
-472 295 real = math.log1p((am - 1) * (am + 1) + an * an) / 2.0
-475 297 real = math.log(h)
-480 298 return complex(real, math.atan2(z.imag, z.real))
-485 301 def _of_nonzero(z: complex) -> complex:
-489 302 if z.real == 0.0 and z.imag == 0.0:
-491 303 raise _domain()
-495 304 return _log(z)
-507 307 def log(z: complex, base: complex | None = None, /) -> complex:
-514 312 if base is None:
-516 313 return _of_nonzero(z)
-520 314 x, y = _log(z), _of_nonzero(base)   # (log(0, base) is no error, as in CPython)
-527 315 if y.real == 0.0 and y.imag == 0.0:
-529 316 raise _domain()
-533 317 return quot(x, y)
-540 320 def log10(z: complex, /) -> complex:
-545 322 r = _of_nonzero(z)
-546 323 return complex(r.real / _LN10, r.imag / _LN10)
-552 326 def sin(z: complex, /) -> complex:
-559 328 s = sinh(complex(-z.imag, z.real))
-562 329 return complex(s.imag, -s.real)
-567 332 def sinh(z: complex, /) -> complex:
-572 334 if not _finite(z):
-573 335 if math.isinf(z.imag) and z.real == z.real:
-575 336 raise _domain()
-578 337 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
-581 338 real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF, math.sin(z.imag))
-587 339 return complex(real if z.real > 0 else -real, imag)
-591 340 return _special(z, _SINH)
-595 341 if abs(z.real) > _LOG_LARGE:
-596 342 x = z.real - math.copysign(1.0, z.real)
-599 343 return _in_range(complex(math.cos(z.imag) * math.sinh(x) * e, math.sin(z.imag) * math.cosh(x) * e))
-611 344 return _in_range(complex(math.cos(z.imag) * math.sinh(z.real), math.sin(z.imag) * math.cosh(z.real)))
-623 347 def sqrt(z: complex, /) -> complex:
-628 349 if not _finite(z):
-630 350 return _special(z, _SQRT)
-634 351 if z.real == 0.0 and z.imag == 0.0:
-635 352 return complex(0.0, z.imag)
-637 353 ax, ay = abs(z.real), abs(z.imag)
-640 354 if ax < _DBL_MIN and ay < _DBL_MIN:
-641 356 ax = math.ldexp(ax, 53)
-643 357 s = math.ldexp(math.sqrt(ax + c_hypot(ax, math.ldexp(ay, 53))), -27)
-647 359 ax /= 8.0
-649 360 s = 2.0 * math.sqrt(ax + c_hypot(ax, ay / 8.0))
-653 361 d = ay / (2.0 * s)
-656 362 if z.real >= 0.0:
-657 363 return complex(s, math.copysign(d, z.imag))
-660 364 return complex(d, math.copysign(s, z.imag))
-666 367 def tan(z: complex, /) -> complex:
-673 369 s = tanh(complex(-z.imag, z.real))
-676 370 return complex(s.imag, -s.real)
-681 373 def tanh(z: complex, /) -> complex:
-685 375 if not _finite(z):
-686 376 if math.isinf(z.imag) and math.isfinite(z.real):
-688 377 raise _domain()
-691 378 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
-694 379 return complex(1.0 if z.real > 0 else -1.0, math.copysign(0.0, 2.0 * math.sin(z.imag) * math.cos(z.imag)))
-701 380 return _special(z, _TANH)
-705 381 if abs(z.real) > _LOG_LARGE:
-708 382 return complex(math.copysign(1.0, z.real), 4.0 * math.sin(z.imag) * math.cos(z.imag) * math.exp(-2.0 * abs(z.real)))
-715 383 tx = math.tanh(z.real)
-716 384 ty = math.tan(z.imag)
-718 385 cx = 1.0 / math.cosh(z.real)
-722 386 txty = tx * ty
-723 387 denom = 1.0 + txty * txty
-725 388 return complex(tx * (1.0 + ty * ty) / denom, ((ty / denom) * cx) * cx)
-734 391 def phase(z: complex, /) -> float:
-736 393 return math.atan2(z.imag, z.real)
-743 396 def polar(z: complex, /) -> tuple[float, float]:
-747 401 if math.isfinite(z.real) and math.isfinite(z.imag) and math.isinf(c_hypot(z.real, z.imag)):
-750 402 raise OverflowError("math range error")
-753 403 return abs(z), math.atan2(z.imag, z.real)
-759 406 def rect(r: float, phi: float, /) -> complex:
-766 408 if not math.isfinite(r) or not math.isfinite(phi):
-767 409 if r != 0.0 and r == r and math.isinf(phi):
-769 410 raise _domain()
-772 411 if math.isinf(r) and math.isfinite(phi) and phi != 0.0:
-775 412 real, imag = math.copysign(_INF, math.cos(phi)), math.copysign(_INF, math.sin(phi))
-781 413 return complex(real, imag) if r > 0 else complex(-real, -imag)
-786 414 return _special(complex(r, phi), _RECT)
-791 415 if phi == 0.0:
-792 416 return complex(r, r * phi)
-795 417 return complex(r * math.cos(phi), r * math.sin(phi))
-803 425 def isnan(z: complex, /) -> bool:
-805 427 return z.real != z.real or z.imag != z.imag
-810 430 def isinf(z: complex, /) -> bool:
-812 432 return math.isinf(z.real) or math.isinf(z.imag)
-833 435 def isclose(a: complex, b: complex, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
-838 453 if rel_tol < 0.0 or abs_tol < 0.0:
-840 454 raise ValueError("tolerances must be non-negative")
-843 455 if a.real == b.real and a.imag == b.imag:
-844 456 return True
-846 457 if isinf(a) or isinf(b):
-847 458 return False
-849 459 diff = c_hypot(a.real - b.real, a.imag - b.imag)
-850 460 return diff <= rel_tol * c_hypot(b.real, b.imag) or diff <= rel_tol * c_hypot(a.real, a.imag) or diff <= abs_tol
-855 9 import math
-861 12 from snakehead_complex import c_hypot, complex, quot
-863 22 inf: Final = float("inf")
-866 23 nan: Final = float("nan")
-868 24 infj: Final = complex(0.0, inf)
-870 25 nanj: Final = complex(0.0, nan)
-873 31 _INF: Final = float("inf")
-876 32 _NAN: Final = float("nan")
-879 43 _ACOS: Final = [
-927 52 _ACOSH: Final = [
-975 61 _ASINH: Final = [
-1023 70 _ATANH: Final = [
-1066 79 _COSH: Final = [
-1115 88 _EXP: Final = [
-1161 97 _LOG: Final = [
-1211 106 _SINH: Final = [
-1260 115 _SQRT: Final = [
-1308 124 _TANH: Final = [
-1352 133 _RECT: Final = [
-1403 9 import math
+311 242 def cos(z: complex, /) -> complex:
+318 244 return cosh(complex(-z.imag, z.real))
+325 247 def cosh(z: complex, /) -> complex:
+330 249 if not _finite(z):
+331 250 if math.isinf(z.imag) and z.real == z.real:
+333 251 raise _domain()
+336 252 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
+339 253 real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF, math.sin(z.imag))
+345 254 return complex(real, imag if z.real > 0 else -imag)
+349 255 return _special(z, _COSH)
+353 256 if abs(z.real) > _LOG_LARGE:
+354 259 x = z.real - math.copysign(1.0, z.real)
+357 260 return _in_range(complex(math.cos(z.imag) * math.cosh(x) * e, math.sin(z.imag) * math.sinh(x) * e))
+369 261 return _in_range(complex(math.cos(z.imag) * math.cosh(z.real), math.sin(z.imag) * math.sinh(z.real)))
+381 264 def exp(z: complex, /) -> complex:
+386 266 if not _finite(z):
+387 267 if math.isinf(z.imag) and (math.isfinite(z.real) or z.real > 0):
+389 268 raise _domain()
+392 269 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
+393 270 size = _INF if z.real > 0 else 0.0
+396 271 return complex(math.copysign(size, math.cos(z.imag)), math.copysign(size, math.sin(z.imag)))
+403 272 return _special(z, _EXP)
+407 273 if z.real > _LOG_LARGE:
+408 274 size = math.exp(z.real - 1.0)
+410 275 return _in_range(complex(size * math.cos(z.imag) * e, size * math.sin(z.imag) * e))
+418 276 size = math.exp(z.real)
+420 277 return _in_range(complex(size * math.cos(z.imag), size * math.sin(z.imag)))
+434 280 def _log(z: complex) -> complex:
+439 281 if not _finite(z):
+441 282 return _special(z, _LOG)
+445 283 ax, ay = abs(z.real), abs(z.imag)
+448 284 if ax > _LARGE or ay > _LARGE:
+450 285 real = math.log(c_hypot(ax / 2.0, ay / 2.0)) + _LN2
+455 286 elif ax < _DBL_MIN and ay < _DBL_MIN:
+456 287 if ax == 0.0 and ay == 0.0:
+457 288 return complex(-_INF, math.atan2(z.imag, z.real))
+461 290 real = math.log(c_hypot(math.ldexp(ax, 53), math.ldexp(ay, 53))) - 53 * _LN2
+468 292 h = c_hypot(ax, ay)
+469 293 if 0.71 <= h <= 1.73:
+470 294 am, an = (ax, ay) if ax > ay else (ay, ax)
+474 295 real = math.log1p((am - 1) * (am + 1) + an * an) / 2.0
+477 297 real = math.log(h)
+482 298 return complex(real, math.atan2(z.imag, z.real))
+487 301 def _of_nonzero(z: complex) -> complex:
+491 302 if z.real == 0.0 and z.imag == 0.0:
+493 303 raise _domain()
+497 304 return _log(z)
+509 307 def log(z: complex, base: complex | None = None, /) -> complex:
+516 312 if base is None:
+518 313 return _of_nonzero(z)
+522 314 x, y = _log(z), _of_nonzero(base)   # (log(0, base) is no error, as in CPython)
+528 315 if y.real == 0.0 and y.imag == 0.0:
+530 316 raise _domain()
+534 317 return quot(x, y)
+541 320 def log10(z: complex, /) -> complex:
+546 322 r = _of_nonzero(z)
+547 323 return complex(r.real / _LN10, r.imag / _LN10)
+553 326 def sin(z: complex, /) -> complex:
+560 328 s = sinh(complex(-z.imag, z.real))
+563 329 return complex(s.imag, -s.real)
+568 332 def sinh(z: complex, /) -> complex:
+573 334 if not _finite(z):
+574 335 if math.isinf(z.imag) and z.real == z.real:
+576 336 raise _domain()
+579 337 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
+582 338 real, imag = math.copysign(_INF, math.cos(z.imag)), math.copysign(_INF, math.sin(z.imag))
+588 339 return complex(real if z.real > 0 else -real, imag)
+592 340 return _special(z, _SINH)
+596 341 if abs(z.real) > _LOG_LARGE:
+597 342 x = z.real - math.copysign(1.0, z.real)
+600 343 return _in_range(complex(math.cos(z.imag) * math.sinh(x) * e, math.sin(z.imag) * math.cosh(x) * e))
+612 344 return _in_range(complex(math.cos(z.imag) * math.sinh(z.real), math.sin(z.imag) * math.cosh(z.real)))
+624 347 def sqrt(z: complex, /) -> complex:
+629 349 if not _finite(z):
+631 350 return _special(z, _SQRT)
+635 351 if z.real == 0.0 and z.imag == 0.0:
+636 352 return complex(0.0, z.imag)
+638 353 ax, ay = abs(z.real), abs(z.imag)
+641 354 if ax < _DBL_MIN and ay < _DBL_MIN:
+642 356 ax = math.ldexp(ax, 53)
+644 357 s = math.ldexp(math.sqrt(ax + c_hypot(ax, math.ldexp(ay, 53))), -27)
+648 359 ax /= 8.0
+650 360 s = 2.0 * math.sqrt(ax + c_hypot(ax, ay / 8.0))
+654 361 d = ay / (2.0 * s)
+657 362 if z.real >= 0.0:
+658 363 return complex(s, math.copysign(d, z.imag))
+661 364 return complex(d, math.copysign(s, z.imag))
+667 367 def tan(z: complex, /) -> complex:
+674 369 s = tanh(complex(-z.imag, z.real))
+677 370 return complex(s.imag, -s.real)
+682 373 def tanh(z: complex, /) -> complex:
+686 375 if not _finite(z):
+687 376 if math.isinf(z.imag) and math.isfinite(z.real):
+689 377 raise _domain()
+692 378 if math.isinf(z.real) and math.isfinite(z.imag) and z.imag != 0.0:
+695 379 return complex(1.0 if z.real > 0 else -1.0, math.copysign(0.0, 2.0 * math.sin(z.imag) * math.cos(z.imag)))
+702 380 return _special(z, _TANH)
+706 381 if abs(z.real) > _LOG_LARGE:
+709 382 return complex(math.copysign(1.0, z.real), 4.0 * math.sin(z.imag) * math.cos(z.imag) * math.exp(-2.0 * abs(z.real)))
+716 383 tx = math.tanh(z.real)
+717 384 ty = math.tan(z.imag)
+719 385 cx = 1.0 / math.cosh(z.real)
+723 386 txty = tx * ty
+724 387 denom = 1.0 + txty * txty
+726 388 return complex(tx * (1.0 + ty * ty) / denom, ((ty / denom) * cx) * cx)
+735 391 def phase(z: complex, /) -> float:
+737 393 return math.atan2(z.imag, z.real)
+744 396 def polar(z: complex, /) -> tuple[float, float]:
+748 401 if math.isfinite(z.real) and math.isfinite(z.imag) and math.isinf(c_hypot(z.real, z.imag)):
+751 402 raise OverflowError("math range error")
+754 403 return abs(z), math.atan2(z.imag, z.real)
+760 406 def rect(r: float, phi: float, /) -> complex:
+767 408 if not math.isfinite(r) or not math.isfinite(phi):
+768 409 if r != 0.0 and r == r and math.isinf(phi):
+770 410 raise _domain()
+773 411 if math.isinf(r) and math.isfinite(phi) and phi != 0.0:
+776 412 real, imag = math.copysign(_INF, math.cos(phi)), math.copysign(_INF, math.sin(phi))
+782 413 return complex(real, imag) if r > 0 else complex(-real, -imag)
+787 414 return _special(complex(r, phi), _RECT)
+792 415 if phi == 0.0:
+793 416 return complex(r, r * phi)
+796 417 return complex(r * math.cos(phi), r * math.sin(phi))
+804 425 def isnan(z: complex, /) -> bool:
+806 427 return z.real != z.real or z.imag != z.imag
+811 430 def isinf(z: complex, /) -> bool:
+813 432 return math.isinf(z.real) or math.isinf(z.imag)
+834 435 def isclose(a: complex, b: complex, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
+839 453 if rel_tol < 0.0 or abs_tol < 0.0:
+841 454 raise ValueError("tolerances must be non-negative")
+844 455 if a.real == b.real and a.imag == b.imag:
+845 456 return True
+847 457 if isinf(a) or isinf(b):
+848 458 return False
+850 459 diff = c_hypot(a.real - b.real, a.imag - b.imag)
+851 460 return diff <= rel_tol * c_hypot(b.real, b.imag) or diff <= rel_tol * c_hypot(a.real, a.imag) or diff <= abs_tol
+856 9 import math
+862 12 from snakehead_complex import c_hypot, complex, quot
+864 22 inf: Final = float("inf")
+867 23 nan: Final = float("nan")
+869 24 infj: Final = complex(0.0, inf)
+871 25 nanj: Final = complex(0.0, nan)
+874 31 _INF: Final = float("inf")
+877 32 _NAN: Final = float("nan")
+880 43 _ACOS: Final = [
+928 52 _ACOSH: Final = [
+976 61 _ASINH: Final = [
+1024 70 _ATANH: Final = [
+1067 79 _COSH: Final = [
+1116 88 _EXP: Final = [
+1162 97 _LOG: Final = [
+1212 106 _SINH: Final = [
+1261 115 _SQRT: Final = [
+1309 124 _TANH: Final = [
+1353 133 _RECT: Final = [
+1404 9 import math
 file std_cmath.cppm std_cmath.py
 36 20 show("acos", lambda z: cmath.acos(z))
 43 21 show("acosh", lambda z: cmath.acosh(z))
@@ -665,32 +666,32 @@ f 249 257 35 <lambda>
 259 36 show("square", lambda z: z * z)
 f 261 270 36 <lambda>
 272 37 show("inverse", lambda z: 1 / z if z else z)
-f 274 290 37 <lambda>
-292 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
-f 294 314 38 <lambda>
-317 2 """cmath in typed code, against CPython at the special values of each function."""
-333 3 import cmath
-335 6 VALUES = [0.0, -0.0, 1.0, -1.0, 0.5, -3.5, 100.0, 1e308, -1e308, 5e-324, 1e-310, 710.0, -710.5, float("inf"), float("-inf"), float("nan")]
-357 20 show("acos", lambda z: cmath.acos(z))
-358 21 show("acosh", lambda z: cmath.acosh(z))
-359 22 show("asin", lambda z: cmath.asin(z))
-360 23 show("asinh", lambda z: cmath.asinh(z))
-361 24 show("atan", lambda z: cmath.atan(z))
-362 25 show("atanh", lambda z: cmath.atanh(z))
-363 26 show("cos", lambda z: cmath.cos(z))
-364 27 show("cosh", lambda z: cmath.cosh(z))
-365 28 show("exp", lambda z: cmath.exp(z))
-366 29 show("log", lambda z: cmath.log(z))
-367 30 show("log10", lambda z: cmath.log10(z))
-368 31 show("sin", lambda z: cmath.sin(z))
-369 32 show("sinh", lambda z: cmath.sinh(z))
-370 33 show("sqrt", lambda z: cmath.sqrt(z))
-371 34 show("tan", lambda z: cmath.tan(z))
-372 35 show("tanh", lambda z: cmath.tanh(z))
-373 36 show("square", lambda z: z * z)
-374 37 show("inverse", lambda z: 1 / z if z else z)
-375 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
-377 40 z = 1 + 1j
-384 41 print(cmath.sqrt(-1 + 0j), cmath.exp(1j * cmath.pi), phase(z), polar(z), rect(1.0, 2.0), cmath.log(z), cmath.log(z, 2 + 0j), cmath.sin(z), cmath.isclose(z, z), cmath.isnan(z), cmath.sqrt(4), cmath.exp(0.5), cmath.inf, cmath.infj, cmath.nanj)
-f 318 424 1 <module>
-428 2 """cmath in typed code, against CPython at the special values of each function."""
+f 274 289 37 <lambda>
+291 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
+f 293 312 38 <lambda>
+315 2 """cmath in typed code, against CPython at the special values of each function."""
+331 3 import cmath
+333 6 VALUES = [0.0, -0.0, 1.0, -1.0, 0.5, -3.5, 100.0, 1e308, -1e308, 5e-324, 1e-310, 710.0, -710.5, float("inf"), float("-inf"), float("nan")]
+355 20 show("acos", lambda z: cmath.acos(z))
+356 21 show("acosh", lambda z: cmath.acosh(z))
+357 22 show("asin", lambda z: cmath.asin(z))
+358 23 show("asinh", lambda z: cmath.asinh(z))
+359 24 show("atan", lambda z: cmath.atan(z))
+360 25 show("atanh", lambda z: cmath.atanh(z))
+361 26 show("cos", lambda z: cmath.cos(z))
+362 27 show("cosh", lambda z: cmath.cosh(z))
+363 28 show("exp", lambda z: cmath.exp(z))
+364 29 show("log", lambda z: cmath.log(z))
+365 30 show("log10", lambda z: cmath.log10(z))
+366 31 show("sin", lambda z: cmath.sin(z))
+367 32 show("sinh", lambda z: cmath.sinh(z))
+368 33 show("sqrt", lambda z: cmath.sqrt(z))
+369 34 show("tan", lambda z: cmath.tan(z))
+370 35 show("tanh", lambda z: cmath.tanh(z))
+371 36 show("square", lambda z: z * z)
+372 37 show("inverse", lambda z: 1 / z if z else z)
+373 38 show("power", lambda z: z ** (0.5 + 1j) if z else z)
+375 40 z = 1 + 1j
+382 41 print(cmath.sqrt(-1 + 0j), cmath.exp(1j * cmath.pi), phase(z), polar(z), rect(1.0, 2.0), cmath.log(z), cmath.log(z, 2 + 0j), cmath.sin(z), cmath.isclose(z, z), cmath.isnan(z), cmath.sqrt(4), cmath.exp(0.5), cmath.inf, cmath.infj, cmath.nanj)
+f 316 422 1 <module>
+426 2 """cmath in typed code, against CPython at the special values of each function."""

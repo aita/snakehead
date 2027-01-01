@@ -6,9 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
-//         groupby, starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
@@ -37,7 +37,7 @@ using py::Any, py::Object;
 
 export namespace snk::_dyn_itertools {
 
-// L150: class takewhile:
+// L186: class takewhile:
 // Return successive entries from an iterable as long as the predicate evaluates to true for each
 //         entry.
 struct takewhile : Object {
@@ -48,13 +48,13 @@ struct takewhile : Object {
     Any _snk_stop{};
     Any dyn_attrs_{};
 
-    // L153: def __init__(self, predicate, iterable, /):
+    // L189: def __init__(self, predicate, iterable, /):
     SNK_SMALL void init_(Any predicate, Any iterable);
 
-    // L158: def __iter__(self):
+    // L194: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L161: def __next__(self):
+    // L197: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;

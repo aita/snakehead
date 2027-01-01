@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_special_results;
@@ -22,8 +23,17 @@ constexpr const char* snk_file_ = "dynamic_special_results.py";
 // L13: def __init__(self, n):
 SNK_SMALL void A::init_(Any n)
 {
-    SNK_DEF("__init__", 13, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            py::quick_store<Any>(this, this->n, n);
+            py::quick_store<Any>(this, this->i, py::box(Int(1)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 13};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = py::stored<Any>(this, n);
     this->i = py::stored<Any>(this, py::box(dynamic_special_results::pick(1)));
 }
@@ -31,8 +41,19 @@ SNK_SMALL void A::init_(Any n)
 // L17: def __len__(self):
 SNK_SMALL Int A::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 17, Int);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any n_1 = this->n;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(n_1, n_2))
+                break;
+            return Int(n_2);
+        }
+    }
+    static constexpr py::Function fn_{"__len__", snk_file_, 17};
+    SNK_FRAME(Int);
+    SNK_ENTER();
     // L18: return self.n
     Int tmp_1 = py::dyn::to_int(this->n);  SNK_CHECK(18);
     return tmp_1;
@@ -86,14 +107,58 @@ void attempt(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: len(a)
-    Int tmp_1 = py::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    Int _len_1 = a->snk_u_ZuZulen_Zu();  SNK_CHECK(41);  SNK_ROOTS((Int) tmp_1);
+    Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_1::operator()()
+{
+    SNK_DEF("<lambda>", 41, Any);
+
+    // L41: len(a)
+    Int _len_1 = a->snk_u_ZuZulen_Zu();  SNK_CHECK(41);  SNK_ROOTS((Int) tmp_1);
+    Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_2::operator()()
+{
+    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Int) tmp_1);
+
+    // L41: len(a)
+    Int tmp_1 = py::dyn::len(py::box(a));  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_3::operator()()
+{
+    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((py::stack<A>) a_obj, (A*) a_1, (Int) tmp_1);
+
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    // L42: len(A(True))
+    A* a_1 = py::init(a_obj.make(), py::box(true));  SNK_KEEP(a_1); SNK_CHECK_GC(42);
+    Int _len_1 = a_1->snk_u_ZuZulen_Zu();  SNK_DROP(a_1); SNK_CHECK(42);
+    Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_4::operator()()
+{
+    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((py::stack<A>) a_obj, (A*) a_1, (Int) tmp_1);
+
+    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    // L42: len(A(True))
+    A* a_1 = py::init(a_obj.make(), py::box(true));  SNK_KEEP(a_1); SNK_CHECK_GC(42);
+    Int _len_1 = a_1->snk_u_ZuZulen_Zu();  SNK_DROP(a_1); SNK_CHECK(42);
+    Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((A*) a_1, (Int) tmp_1);
 
@@ -103,16 +168,38 @@ Any lambda_closure_1::operator()()
     return py::box(tmp_1);
 }
 
-Any lambda_closure_2::operator()()
+Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 43, Any);
 
     // L43: float(a)
-    double tmp_1 = py::dyn::number_of(a);  SNK_CHECK_GC(43);
+    double tmp_1 = py::dyn::number_of(py::box(a));  SNK_CHECK_GC(43);
     return py::box(tmp_1);
 }
 
-Any lambda_closure_3::operator()()
+Any lambda_closure_7::operator()()
+{
+    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Int) tmp_1);
+
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    // L44: bool(C(-1))
+    Int tmp_1 = py::len_result(py::init(c_obj.make(), -1)->snk_u_ZuZulen_Zu());
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    return py::box(tmp_1 != 0);
+}
+
+Any lambda_closure_8::operator()()
+{
+    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Int) tmp_1);
+
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    // L44: bool(C(-1))
+    Int tmp_1 = py::len_result(py::init(c_obj.make(), -1)->snk_u_ZuZulen_Zu());
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    return py::box(tmp_1 != 0);
+}
+
+Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);
 
@@ -121,7 +208,29 @@ Any lambda_closure_3::operator()()
     return py::box(tmp_1);
 }
 
-Any lambda_closure_4::operator()()
+Any lambda_closure_10::operator()()
+{
+    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Int) tmp_1);
+
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    // L45: bool(C(0))
+    Int tmp_1 = py::len_result(py::init(c_obj.make(), 0)->snk_u_ZuZulen_Zu());
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    return py::box(tmp_1 != 0);
+}
+
+Any lambda_closure_11::operator()()
+{
+    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((py::stack<C>) c_obj, (Int) tmp_1);
+
+    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    // L45: bool(C(0))
+    Int tmp_1 = py::len_result(py::init(c_obj.make(), 0)->snk_u_ZuZulen_Zu());
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    return py::box(tmp_1 != 0);
+}
+
+Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 45, Any);
 
@@ -130,7 +239,27 @@ Any lambda_closure_4::operator()()
     return py::box(tmp_1);
 }
 
-Any lambda_closure_5::operator()()
+Any lambda_closure_13::operator()()
+{
+    SNK_DEF("<lambda>", 46, Any);
+
+    py::stack<C> c_obj;
+    // L46: "yes" if C(-2) else "no"
+    Int tmp_1 = py::len_result(py::init(c_obj.make(), -2)->snk_u_ZuZulen_Zu());  SNK_CHECK(46);
+    return py::box(tmp_1 != 0 ? str("yes") : str("no"));
+}
+
+Any lambda_closure_14::operator()()
+{
+    SNK_DEF("<lambda>", 46, Any);
+
+    py::stack<C> c_obj;
+    // L46: "yes" if C(-2) else "no"
+    Int tmp_1 = py::len_result(py::init(c_obj.make(), -2)->snk_u_ZuZulen_Zu());  SNK_CHECK(46);
+    return py::box(tmp_1 != 0 ? str("yes") : str("no"));
+}
+
+Any lambda_closure_15::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);
 
@@ -143,17 +272,15 @@ Any lambda_closure_5::operator()()
 // L39: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 39, void);  SNK_ROOTS((A*) a_1, (Any) a);
+    SNK_DEF("main", 39, void);  SNK_ROOTS((A*) a);
 
-    // L40: a: Any = A(-1)
-    A* a_1 = py::init(py::make<A>(), py::box(Int(-1)));  SNK_KEEP(a_1); SNK_CHECK_GC(40);
-    Any a = py::box(a_1);  SNK_KEEP(a); SNK_DROP(a_1); SNK_GC();
-    dynamic_special_results::attempt(lambda_closure_0{a});  SNK_CHECK(41);
-    dynamic_special_results::attempt(lambda_closure_1{});  SNK_CHECK(42);
-    dynamic_special_results::attempt(lambda_closure_2{a});  SNK_DROP(a); SNK_CHECK(43);
-    dynamic_special_results::attempt(lambda_closure_3{});  SNK_CHECK(44);
-    dynamic_special_results::attempt(lambda_closure_4{});  SNK_CHECK(45);
-    dynamic_special_results::attempt(lambda_closure_5{});  SNK_CHECK(46);
+    A* a = py::init(py::make<A>(), py::box(Int(-1)));  SNK_KEEP(a); SNK_CHECK_GC(40);
+    dynamic_special_results::attempt(lambda_closure_2{a});  SNK_CHECK(41);
+    dynamic_special_results::attempt(lambda_closure_5{});  SNK_CHECK(42);
+    dynamic_special_results::attempt(lambda_closure_6{a});  SNK_DROP(a); SNK_CHECK(43);
+    dynamic_special_results::attempt(lambda_closure_9{});  SNK_CHECK(44);
+    dynamic_special_results::attempt(lambda_closure_12{});  SNK_CHECK(45);
+    dynamic_special_results::attempt(lambda_closure_15{});  SNK_CHECK(46);
 }
 
 // dynamic_special_results.py's top, which the initialisation runs.
@@ -211,7 +338,10 @@ void lambda_closure_0::trace_fields(py::Tracer& t) const
     py::trace(t, this->a);
 }
 
-void lambda_closure_1::trace_fields(py::Tracer&) const {}
+void lambda_closure_1::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->a);
+}
 
 void lambda_closure_2::trace_fields(py::Tracer& t) const
 {
@@ -223,6 +353,29 @@ void lambda_closure_3::trace_fields(py::Tracer&) const {}
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_6::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->a);
+}
+
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_8::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_9::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_10::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_11::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_12::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_13::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_14::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_15::trace_fields(py::Tracer&) const {}
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_A_fields_[] = {

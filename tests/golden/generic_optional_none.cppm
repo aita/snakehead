@@ -464,7 +464,7 @@ template <class T> str handed_on(T y)
     SNK_DEF("handed_on", 78, str);
 
     // L79: return str([a is None for a in outer(y)])
-    list<bool> comp;
+    list<bool> comp = list<bool>::to_fill();
     Optional<T> a = py::unset<Optional<T>>();
     generic_optional_none::outer<T>* outer_1 = py::make<generic_optional_none::outer<T>>(y);
             SNK_ROOTS(comp, a, outer_1);

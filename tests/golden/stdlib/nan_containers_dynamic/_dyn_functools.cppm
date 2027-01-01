@@ -121,7 +121,7 @@ SNK_SMALL Any cache(Any user_function);
 
 namespace snk::_dyn_functools {
 
-// L269: def _copy_attributes(wrapper, wrapped):
+// L275: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped);
 
 }  // namespace snk::_dyn_functools

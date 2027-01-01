@@ -23,7 +23,6 @@
 module;
 
 #include <cstdint>
-#include <string_view>
 #include "snakehead/check.hpp"
 
 export module json._scan;
@@ -33,15 +32,16 @@ import snakehead;
 namespace snk::json::_scan {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::bytes, py::dict, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::dict, py::list, py::str;
 
+bool _says(str text, std::int64_t pos, str word);
 Int _hex_digit(Int c);
 
 }  // namespace snk::json::_scan
 
 export namespace snk::json::_scan {
 
-// L52: class ScanError(Exception):
+// L89: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
 struct ScanError : Exception {
@@ -50,25 +50,25 @@ struct ScanError : Exception {
     str msg{};
     Int pos{};
 
-    // L56: def __init__(self, msg: str, pos: i64) -> None:
+    // L93: def __init__(self, msg: str, pos: i64) -> None:
     SNK_SMALL void init_(str msg, std::int64_t pos);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L72: class Scanner:
+// L109: class Scanner:
 struct Scanner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str text{};
-    bytes data{};
     bool strict{};
-    bool ascii{};
     std::int64_t size{};
-    list<str> names{};
+    bool ascii{};
+    list<str> names = py::unfilled<list<str>>();
+    std::int64_t found{};
     std::int64_t end{};
 
-    void init_(str text, bool strict);
+    SNK_SMALL void init_(str text, bool strict);
 
     Any document();
 
@@ -112,6 +112,9 @@ struct Scanner : Object {
 };
 
 inline Int DIGITS_{};
+inline list<str> _shared = list<str>::of_object(nullptr);
+inline list<std::int64_t> _after = list<std::int64_t>::of_object(nullptr);
+inline list<Int> _counts = list<Int>::of_object(nullptr);
 
 }  // namespace snk::json::_scan
 
@@ -129,7 +132,23 @@ SNK_SMALL std::int64_t _at(str s, std::int64_t at);
 // L49: def _name(s: str, a: i64, b: i64, names: list[str], /) -> str:
 SNK_SMALL str _name(str s, std::int64_t a, std::int64_t b, list<str> names);
 
-// L62: def _hex_digit(c: int) -> int:
+// L54: def _place(s: str, a: i64, b: i64, shared: list[str], /) -> i64:
+SNK_SMALL std::int64_t _place(str s, std::int64_t a, std::int64_t b, list<str> shared);
+
+// L59: def _is_name(s: str, at: i64, name: str, /) -> bool:
+SNK_SMALL bool _is_name(str s, std::int64_t at, str name);
+
+// L63: def _size(s: str, /) -> i64:
+SNK_SMALL std::int64_t _size(str s);
+
+// L74: def _room(d: dict[str, Any], n: i64, /) -> None:
+SNK_SMALL void _room(dict<str, Any> d, std::int64_t n);
+
+// L81: def _says(text: str, pos: i64, word: str) -> bool:
+// Whether the word, of ASCII, is at byte pos.
+bool _says(str text, std::int64_t pos, str word);
+
+// L99: def _hex_digit(c: int) -> int:
 SNK_SMALL Int _hex_digit(Int c);
 
 }  // namespace snk::json::_scan
@@ -140,6 +159,9 @@ export namespace snk::json::_scan {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, DIGITS_);
+    py::trace(tracer, _shared);
+    py::trace(tracer, _after);
+    py::trace(tracer, _counts);
 }
 
 // ../../../stdlib/json/_scan.py's top, which the initialisation runs.

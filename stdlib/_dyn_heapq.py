@@ -5,8 +5,21 @@
 Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters
 and Raymond Hettinger). Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
-Changes: merge() keeps its iterators' values in the heap's entries and takes the next with a default.
+Changes: merge() keeps its iterators' values in the heap's entries and takes the next with a default; the
+sifts are the runtime's where the heap is a list of dynamic code.
 """
+
+from typing import Any
+
+from snakehead.pragma import cpp
+
+
+@cpp("snakehead::dyn::heap_down", allocates="allocates")
+def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool: ...
+
+
+@cpp("snakehead::dyn::heap_up", allocates="allocates")
+def _heap_up(heap: Any, pos: int, most: bool, /) -> bool: ...
 
 
 def _no_list(what, x):
@@ -88,6 +101,8 @@ def heapify(x, /):
 
 
 def _siftdown(heap, startpos, pos):
+    if _heap_down(heap, startpos, pos, False):
+        return
     size = len(heap)
     if pos >= size:
         raise IndexError("index out of range")
@@ -103,6 +118,8 @@ def _siftdown(heap, startpos, pos):
 
 
 def _siftup(heap, pos):
+    if _heap_up(heap, pos, False):
+        return
     endpos = len(heap)
     startpos = pos
     if pos >= endpos:
@@ -296,6 +313,8 @@ def heapify_max(x, /):
 
 
 def _siftdown_max(heap, startpos, pos):
+    if _heap_down(heap, startpos, pos, True):
+        return
     size = len(heap)
     if pos >= size:
         raise IndexError("index out of range")
@@ -311,6 +330,8 @@ def _siftdown_max(heap, startpos, pos):
 
 
 def _siftup_max(heap, pos):
+    if _heap_up(heap, pos, True):
+        return
     endpos = len(heap)
     startpos = pos
     if pos >= endpos:

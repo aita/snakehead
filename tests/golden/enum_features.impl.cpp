@@ -78,7 +78,7 @@ void main()
         py::print("empty");  SNK_GC();
     }
             SNK_DROP(none); SNK_GC();
-    list<Perm> comp;  SNK_KEEP(comp);
+    list<Perm> comp = list<Perm>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = enum_members_(Perm{});  SNK_KEEP(held); SNK_GC();
         for (Perm p : held) {  SNK_KEEP(p); SNK_GC_POLL(79);
@@ -96,7 +96,7 @@ void main()
     }
     py::print(snk_u, snk_u_1, snk_u_2, static_cast<Perm>(member_1), Perm::RW, perms, 3);
             SNK_DROP(perms, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(80);
-    list<Optional<str>> comp_2;  SNK_KEEP(comp_2);
+    list<Optional<str>> comp_2 = list<Optional<str>>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = enum_members_(Perm{});  SNK_KEEP(held_2); SNK_GC();
         for (Perm m_2 : held_2) {  SNK_KEEP(m_2); SNK_GC_POLL(81);
@@ -145,7 +145,7 @@ void main()
             SNK_DROP(snk_u_3, snk_u_4, snk_u_6, snk_u_7, snk_u_8, snk_u_9); SNK_CHECK_GC(86);
     py::print(py::format(m), py::format(rw), m & Mode::B, enum_value_(Mode::B).value() * 2,
             enum_value_(Mode::B).value() * 2);  SNK_DROP(m, rw); SNK_CHECK_GC(87);
-    list<Color> comp_3;  SNK_KEEP(comp_3);
+    list<Color> comp_3 = list<Color>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_3 = enum_members_(Color{});  SNK_KEEP(held_3); SNK_GC();
         for (Color c : held_3) {  SNK_KEEP(c); SNK_GC_POLL(88);

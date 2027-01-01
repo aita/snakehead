@@ -132,13 +132,13 @@ f 153 210 22 work
 224 60 r = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
 227 61 out: list[int] = []
 228 62 ts = [Thread(target=work, args=(q, r, k, out)) for k in range(4)]
-243 63 for t in ts:
-245 64 t.start()
-247 65 for t in ts:
-249 66 t.join()
-252 67 print(len(out), len(q.a), len(r.a), len(r.p.tags))
-f 214 254 58 main
-257 1 """The methods a dataclass gets (==, order, repr) and nested lists compared, while other threads change
-f 258 262 1 <module>
-277 58 def main() -> None:
-282 71 main()
+244 63 for t in ts:
+246 64 t.start()
+248 65 for t in ts:
+250 66 t.join()
+253 67 print(len(out), len(q.a), len(r.a), len(r.p.tags))
+f 214 255 58 main
+258 1 """The methods a dataclass gets (==, order, repr) and nested lists compared, while other threads change
+f 259 263 1 <module>
+278 58 def main() -> None:
+283 71 main()

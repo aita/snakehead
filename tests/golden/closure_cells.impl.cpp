@@ -255,7 +255,7 @@ list<str> greet_all(list<str> names)
     SNK_DEF("greet_all", 66, list<str>);
 
     fn<str(str, str, Int)> greet = greet_closure_6{};
-    list<str> out_;
+    list<str> out_ = list<str>::with_room(py::room_of(names));
             SNK_ROOTS(names, greet, out_, (str) n, (str) result_2, (str) result_3, (str) result_4);
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(70);
         // L71: out.append(greet(n))
@@ -367,7 +367,7 @@ void main()
     py::print(apply_twice_2);  SNK_CHECK_GC(143);
     fn<double(Vec)> dot_v = py::bind_method(v, &Vec::dot);  SNK_KEEP(dot_v); SNK_DROP(v); SNK_GC();
     py::print(dot_v(Vec{3.0, 4.0}));  SNK_DROP(dot_v); SNK_GC();
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
 
     fn<void(Int)> remember = remember_closure_7{seen};  SNK_KEEP(remember);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(150);

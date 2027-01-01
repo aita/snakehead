@@ -13,6 +13,7 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_index_methods;
@@ -22,13 +23,11 @@ import snakehead;
 namespace snk::dynamic_index_methods {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::dict, py::list, py::str;
 
 }  // namespace snk::dynamic_index_methods
 
 export namespace snk::dynamic_index_methods {
-
-inline constexpr const char* snk_file_ = "dynamic_index_methods.py";
 
 // L8: class Seen:
 struct Seen : Object {
@@ -41,7 +40,7 @@ struct Seen : Object {
     SNK_SMALL void init_();
 
     // L12: def __getitem__(self, at):
-    Any snk_u_ZuZugetitem_Zu(Int at);
+    Int snk_u_ZuZugetitem_Zu(Int at);
 
     // L18: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(str at, Int v);
@@ -56,7 +55,7 @@ struct ByInt : Object {
     Any dyn_attrs_{};
 
     // L23: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,7 +67,7 @@ struct ByStr : Object {
     Any dyn_attrs_{};
 
     // L28: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(str at);
+    SNK_SMALL double snk_u_ZuZugetitem_Zu(str at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -80,13 +79,13 @@ struct ByBoth : Object {
     Any dyn_attrs_{};
 
     // L33: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at);
 
     // L33: def __getitem__(self, at):
-    SNK_SMALL Any snk_h_ov240_ZuZugetitem_Zu(Int at);
+    SNK_SMALL str snk_h_ov240_ZuZugetitem_Zu(Int at);
 
     // L38: def __setitem__(self, at, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, std::variant<bytes, double, str> v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -106,7 +105,7 @@ struct Asked : Object {
     Any dyn_attrs_{};
 
     // L48: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -130,7 +129,7 @@ struct Unpacked : Object {
     Any dyn_attrs_{};
 
     // L58: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Int at);
+    SNK_SMALL Int snk_u_ZuZugetitem_Zu(Int at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -144,7 +143,7 @@ struct Hidden : Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L63: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    SNK_SMALL str snk_u_ZuZugetitem_Zu(std::pair<Int, str> at);
 
     // L66: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(str at, double v);
@@ -201,17 +200,18 @@ struct Library : Object {
 struct Added : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any held{};
+    dict<std::variant<Int, str>, std::variant<double, Int>> held =
+            py::unfilled<dict<std::variant<Int, str>, std::variant<double, Int>>>();
     Any dyn_attrs_{};
 
     // L96: def __init__(self):
     SNK_SMALL void init_();
 
     // L99: def __getitem__(self, at):
-    SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any at);
+    SNK_SMALL std::variant<double, Int> snk_u_ZuZugetitem_Zu(std::variant<Int, str> at);
 
     // L102: def __setitem__(self, at, v):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(std::variant<Int, str> at, std::variant<double, Int> v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -227,24 +227,14 @@ inline Added* added{};
 inline Any first{};
 inline Any second{};
 
-template <class T> SNK_SMALL Any anything(T x);
+// L106: def anything(x):
+Int snk_h_ov200_anything(Int x);
 
-template <> inline Any anything<Int>(Int x)
-{
-    SNK_DEF("anything", 106, Any);  SNK_ROOTS(x);
-
-    return list<Any>{py::box(x), py::box(str("s")), py::box(2.5), Any()}.unchecked(0);
-}
-
-template <> inline Any anything<str>(str x)
-{
-    SNK_DEF("anything", 106, Any);  SNK_ROOTS(x);
-
-    return list<Any>{py::box(x), py::box(str("s")), py::box(2.5), Any()}.unchecked(0);
-}
+// L106: def anything(x):
+str snk_h_ov250_anything(str x);
 
 // L110: def index_any(box, k):
-Any index_any(Hidden* box, std::pair<Int, str> k);
+str index_any(Hidden* box, std::pair<Int, str> k);
 
 // L116: def store_any(box, k, v):
 SNK_SMALL void store_any(Hidden* box, str k, double v);
@@ -274,7 +264,9 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L5: import operator class Seen:
+// L0: """__getitem__ and __setitem__ of a class: called where an index is, with ints by what goes
+//         through an object that has no __iter__, and with anything where the object has gone into
+//         what is not followed.""" import operator class Seen:
 void snk_h_start();
 
 }  // namespace snk::dynamic_index_methods

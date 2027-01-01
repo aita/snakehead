@@ -77,7 +77,55 @@ SNK_SMALL Any Money::snk_u_ZuZutruediv_Zu(Any o, tuple_of<Any> _dyn_rest, dict<s
 // L11: def __add__(self, o, more=7):
 Any Money::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 {
-    SNK_LIB_DEF(Any);  SNK_ROOTS(this, mask, o, more, (Any) _add_1);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t mask_1 = 0;
+            if (!py::quick_int(mask, mask_1))
+                break;
+            const std::int64_t n_1 = mask_1 & 1;
+            if (n_1 == 1) {
+                break;
+            }
+            const std::int64_t n_2 = mask_1 & 2;
+            if (n_2 != 0) {
+                const py::Descriptor* type_1 = py::type_of(this);
+                if (type_1 == &Money::descriptor) {
+                    std::int64_t n_3 = 0;
+                    if (!py::quick_int(this->n, n_3))
+                        break;
+                    return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("add")),
+                            py::box(Int(n_3)), o, py::box(Int(7))});
+                }
+                if (type_1 == &Coin::descriptor) {
+                    std::int64_t n_4 = 0;
+                    if (!py::quick_int(static_cast<Coin*>(this)->n, n_4))
+                        break;
+                    return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("coin")),
+                            py::box(Int(n_4)), o, py::box(Int(7))});
+                }
+                break;
+            }
+            const py::Descriptor* type_2 = py::type_of(this);
+            if (type_2 == &Money::descriptor) {
+                std::int64_t n_5 = 0;
+                if (!py::quick_int(this->n, n_5))
+                    break;
+                return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("add")),
+                        py::box(Int(n_5)), o, more});
+            }
+            if (type_2 == &Coin::descriptor) {
+                std::int64_t n_6 = 0;
+                if (!py::quick_int(static_cast<Coin*>(this)->n, n_6))
+                    break;
+                return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("coin")),
+                        py::box(Int(n_6)), o, more});
+            }
+            break;
+        }
+    }
+    SNK_LIB_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, mask, o, more, (Any) _add_1);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
         // L11: def __add__(self, o, more=7):
@@ -100,12 +148,55 @@ Any Money::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 // L14: def __sub__(self, o=1):
 Any Money::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
 {
-    SNK_LIB_DEF(Any);  SNK_ROOTS(this, mask, o, (Any) _sub_1);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t mask_1 = 0;
+            if (!py::quick_int(mask, mask_1))
+                break;
+            const std::int64_t n_1 = mask_1 & 1;
+            if (n_1 != 0) {
+                const py::Descriptor* type_1 = py::type_of(this);
+                if (type_1 == &Money::descriptor) {
+                    std::int64_t n_2 = 0;
+                    if (!py::quick_int(this->n, n_2))
+                        break;
+                    return py::box(std::tuple<Any, Any, Any>{py::box(str("sub")), py::box(Int(n_2)),
+                            py::box(Int(1))});
+                }
+                if (type_1 == &Coin::descriptor) {
+                    std::int64_t n_3 = 0;
+                    if (!py::quick_int(static_cast<Coin*>(this)->n, n_3))
+                        break;
+                    return py::box(std::tuple<Any, Any, Any>{py::box(str("coin sub")),
+                            py::box(Int(n_3)), py::box(Int(1))});
+                }
+                break;
+            }
+            const py::Descriptor* type_2 = py::type_of(this);
+            if (type_2 == &Money::descriptor) {
+                std::int64_t n_4 = 0;
+                if (!py::quick_int(this->n, n_4))
+                    break;
+                return py::box(std::tuple<Any, Any, Any>{py::box(str("sub")), py::box(Int(n_4)),
+                        o});
+            }
+            if (type_2 == &Coin::descriptor) {
+                std::int64_t n_5 = 0;
+                if (!py::quick_int(static_cast<Coin*>(this)->n, n_5))
+                    break;
+                return py::box(std::tuple<Any, Any, Any>{py::box(str("coin sub")),
+                        py::box(Int(n_5)), o});
+            }
+            break;
+        }
+    }
+    SNK_LIB_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, o, (Any) _sub_1);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         o = py::box(Int(1));  SNK_KEEP(o); SNK_GC();
     }
-            SNK_DROP(mask);
 
     // L14: def __sub__(self, o=1):
     //          return ("sub", self.n, o)
@@ -134,8 +225,33 @@ SNK_SMALL Any Coin::snk_u_ZuZusub_Zu(Any o)
 // L25: def __add__(self, o, more=8):
 Any Coin::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 {
-    SNK_LIB_DEF(Any);  SNK_ROOTS(this, mask, o, more, (Any) _add_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t mask_1 = 0;
+            if (!py::quick_int(mask, mask_1))
+                break;
+            const std::int64_t n_1 = mask_1 & 1;
+            if (n_1 == 1) {
+                break;
+            }
+            const std::int64_t n_2 = mask_1 & 2;
+            if (n_2 != 0) {
+                std::int64_t n_3 = 0;
+                if (!py::quick_int(this->n, n_3))
+                    break;
+                return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("coin")),
+                        py::box(Int(n_3)), o, py::box(Int(8))});
+            }
+            std::int64_t n_4 = 0;
+            if (!py::quick_int(this->n, n_4))
+                break;
+            return py::box(std::tuple<Any, Any, Any, Any>{py::box(str("coin")), py::box(Int(n_4)),
+                    o, more});
+        }
+    }
+    SNK_LIB_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, mask, o, more, (Any) _add_1);
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
         // L25: def __add__(self, o, more=8):
         //          return ("coin", self.n, o, more)
@@ -155,12 +271,33 @@ Any Coin::snk_h_dflt_ZuZuadd_Zu(Int mask, Any o, Any more)
 // L28: def __sub__(self, o=2):
 SNK_SMALL Any Coin::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
 {
-    SNK_LIB_DEF(Any);  SNK_ROOTS(this, mask, o, (Any) _sub_1);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t mask_1 = 0;
+            if (!py::quick_int(mask, mask_1))
+                break;
+            const std::int64_t n_1 = mask_1 & 1;
+            if (n_1 != 0) {
+                std::int64_t n_2 = 0;
+                if (!py::quick_int(this->n, n_2))
+                    break;
+                return py::box(std::tuple<Any, Any, Any>{py::box(str("coin sub")),
+                        py::box(Int(n_2)), py::box(Int(2))});
+            }
+            std::int64_t n_3 = 0;
+            if (!py::quick_int(this->n, n_3))
+                break;
+            return py::box(std::tuple<Any, Any, Any>{py::box(str("coin sub")), py::box(Int(n_3)),
+                    o});
+        }
+    }
+    SNK_LIB_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(this, o, (Any) _sub_1);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         o = py::box(Int(2));  SNK_KEEP(o); SNK_GC();
     }
-            SNK_DROP(mask);
 
     // L28: def __sub__(self, o=2):
     //          return ("coin sub", self.n, o)

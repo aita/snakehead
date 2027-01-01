@@ -34,7 +34,7 @@ print(f"{len(primes)} primes, the last is {primes[-1]}")
 ```
 $ python primes.py
 78498 primes, the last is 999983
-$ snakehead run primes.py --release
+$ snakehead run primes.py
 78498 primes, the last is 999983
 ```
 
@@ -49,12 +49,14 @@ $ snakehead run primes.py --release
   compiled. Where results differ from CPython's, [the differences](docs/differences.md) say how.
 - **C and C++.** Call C libraries from Python, or embed compiled Python in a C++ program
   ([hosts](docs/hosts.md)).
-- **Readable output.** `snakehead cpp` writes the C++, made to be read and debugged.
+- **Readable output.** `snakehead emit cpp` writes the C++, made to be read and debugged.
 
 ## Getting started
 
-Snakehead is built from source. It needs OCaml 5.1 or later with [opam](https://opam.ocaml.org/), and a C++20
-compiler: clang, MSVC, GCC 13 or later (Linux), or Emscripten for WebAssembly.
+From 0.5, each [release](docs/getting-started.md#a-release) has files for Linux, macOS and Windows. Programs run on its own virtual machine as they are; to
+compile them it needs a C++20 compiler: clang, MSVC, GCC 13 or later (Linux), or Emscripten for WebAssembly.
+
+To build Snakehead from source, install OCaml 5.1 or later with [opam](https://opam.ocaml.org/) too:
 
 ```
 git clone https://github.com/aita/snakehead
@@ -65,7 +67,7 @@ dune exec snakehead -- run path/to/program.py
 ```
 
 To build everything in one command, including the register VM that `snakehead repl` and
-`snakehead vm FILE --run` use (otherwise built the first time one of them needs it):
+`snakehead run FILE` use (otherwise built the first time one of them needs it):
 
 ```
 python tools/build.py

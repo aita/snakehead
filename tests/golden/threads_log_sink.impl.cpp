@@ -87,9 +87,9 @@ void snk_h_top()
 
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(5);
 
-    py::store_global(threads_log_sink::seen, py::stored_global<list<str>>(list<str>()));  SNK_GC();
-    py::store_global(threads_log_sink::main_only, py::stored_own_global<list<Int>>(list<Int>()));
-            SNK_GC();
+    py::store_global(threads_log_sink::seen, py::stored_global<list<str>>(list<str>::to_fill()));
+    py::store_global(threads_log_sink::main_only,
+            py::stored_own_global<list<Int>>(list<Int>::to_fill()));
 
     threads_log_sink::main();  SNK_CHECK(29);
 }

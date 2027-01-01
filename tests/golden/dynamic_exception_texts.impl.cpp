@@ -78,10 +78,10 @@ void t(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 36, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 36, Any);
 
     // L36: {}["z"]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(36);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("z")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     return tmp_2;
@@ -98,15 +98,53 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 38, Any);
+    SNK_DEF("<lambda>", 37, Any);
 
-    // L38: [][1]
-    Any item_1{};  SNK_ROOTS(item_1);
-    SNK_REQUIRE(list<Any>().item(1, item_1), 38);  SNK_KEEP(item_1); SNK_GC();
-    return item_1;
+    // L37: int("x")
+    Int tmp_1 = py::parse_int("x");  SNK_CHECK(37);
+    return py::box(tmp_1);
 }
 
 Any lambda_closure_3::operator()()
+{
+    SNK_DEF("<lambda>", 37, Any);
+
+    // L37: int("x")
+    Int tmp_1 = py::parse_int("x");  SNK_CHECK(37);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_4::operator()()
+{
+    SNK_DEF("<lambda>", 38, Any);
+
+    // L38: [][1]
+    Any item_1{};
+    SNK_REQUIRE(list<Any>::to_fill().item(1, item_1), 38);
+    return item_1;
+}
+
+Any lambda_closure_5::operator()()
+{
+    SNK_DEF("<lambda>", 39, Any);
+
+    // L39: 1 / 0
+    double truediv_1{};
+    SNK_REQUIRE(py::truediv(1, 0, truediv_1), 39);
+    return py::box(truediv_1);
+}
+
+Any lambda_closure_6::operator()()
+{
+    SNK_DEF("<lambda>", 39, Any);
+
+    // L39: 1 / 0
+    double truediv_1{};
+    SNK_REQUIRE(py::truediv(1, 0, truediv_1), 39);
+    return py::box(truediv_1);
+}
+
+Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 39, Any);
 
@@ -152,9 +190,9 @@ void snk_h_top()
     dynamic_exception_texts::show<SystemExit*>(py::exception_with<SystemExit>(py::box(Int(4))));
             SNK_CHECK_GC(32);
     dynamic_exception_texts::t(lambda_closure_0{});  SNK_CHECK(36);
-    dynamic_exception_texts::t(lambda_closure_1{});  SNK_CHECK(37);
-    dynamic_exception_texts::t(lambda_closure_2{});  SNK_CHECK(38);
-    dynamic_exception_texts::t(lambda_closure_3{});  SNK_CHECK(39);
+    dynamic_exception_texts::t(lambda_closure_3{});  SNK_CHECK(37);
+    dynamic_exception_texts::t(lambda_closure_4{});  SNK_CHECK(38);
+    dynamic_exception_texts::t(lambda_closure_7{});  SNK_CHECK(39);
     dynamic_exception_texts::show<py::SyntaxError*>(
             py::exception_with<py::SyntaxError>(py::box(str("bad"))));  SNK_CHECK_GC(40);
     dynamic_exception_texts::show<AttributeError*>(
@@ -334,6 +372,14 @@ void lambda_closure_1::trace_fields(py::Tracer&) const {}
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_4::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_6::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
 // the names of class Mine for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Mine_methods_[] = {

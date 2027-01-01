@@ -395,8 +395,9 @@ let module_ ~dynamic ~md ~absolute (m : A.module_) : A.module_ =
     let m = { A.body = imports ~absolute ~md f of_modules m.body } in
     let find n = Hashtbl.find_opt f.classes n in
     (* the bases that count: no object, nor a Protocol, whose methods have no bodies *)
-    let counted (c : A.classdef) = List.filter (fun b -> match base_name b with
-        | Some "object" -> false
+    let counted (c : A.classdef) = List.filter (fun b -> match (match b.A.desc with A.Subscript (g, _) when base_name g <> None && (match base_name g with
+          Some ("Protocol" | "Generic") -> true | Some n -> (match find n with Some k -> is_protocol k.c | None -> false) | None -> false) -> base_name g | _ -> base_name b) with
+        | Some ("object" | "Protocol" | "Generic") -> false
         | Some n -> (match find n with Some k -> not (is_protocol k.c) | None -> true)
         | None -> true) c.bases in
     let rec order n = match find n with
@@ -474,8 +475,11 @@ let module_ ~dynamic ~md ~absolute (m : A.module_) : A.module_ =
             let sure (t : A.stmt) x =
               if run <> [] && not (always x was.c.cbody) then
                 error t.sloc "%s, which a statement of the body of %s may leave without a value or takes away, is not supported yet in one of several bases" x (Made.written_name n) in
+            (* (object's text, which Semantic.Class_consts.plain_texts wrote into a class without a base: the last class's alone) *)
+            let plain_text (t : A.stmt) = W.def_name t = Some "__repr__" && t.sloc = was.at in
             let cbody = List.concat_map (fun (t : A.stmt) ->
-                if runs t then
+                if plain_text t then []
+                else if runs t then
                   List.filter_map (fun x ->
                       if Hashtbl.mem given x then None
                       else begin

@@ -99,29 +99,29 @@ c 64 102 18 tx
 141 5 def f(x: int | str) -> str:
 145 6 if isinstance(x, int):
 146 7 with suppress(ValueError):
-150 8 x = x + 1
-l 149 152
-154 7 with suppress(ValueError):
-156 9 return str(x + 1)
-159 10 return x
-f 142 160 5 f
-163 19 def tx(db: DB) -> Iterator[DB]:
-f 164 169 19 tx
-172 30 def use(db: DB, n: int | None) -> int:
-181 31 with tx(db) as d:
-185 32 if n is None:
-187 33 raise ValueError("none")
-189 34 r = n + 1
-l 183 190
-191 35 return r + n
-f 173 192 30 use
-195 1 from collections.abc import Iterator
-203 38 db = DB()
-206 39 print(f(1), f("a"), use(db, 3), db.log)
-213 40 try:
-214 41 use(db, None)
-l 214 216
-218 43 print(e, db.log)
-l 217 220
-f 196 221 1 <module>
-225 1 from collections.abc import Iterator
+147 8 x = x + 1
+l 147 149
+l 150 150
+152 9 return str(x + 1)
+155 10 return x
+f 142 156 5 f
+159 19 def tx(db: DB) -> Iterator[DB]:
+f 160 165 19 tx
+168 30 def use(db: DB, n: int | None) -> int:
+177 31 with tx(db) as d:
+181 32 if n is None:
+183 33 raise ValueError("none")
+185 34 r = n + 1
+l 179 186
+187 35 return r + n
+f 169 188 30 use
+191 1 from collections.abc import Iterator
+199 38 db = DB()
+202 39 print(f(1), f("a"), use(db, 3), db.log)
+209 40 try:
+210 41 use(db, None)
+l 210 212
+214 43 print(e, db.log)
+l 213 216
+f 192 217 1 <module>
+221 1 from collections.abc import Iterator

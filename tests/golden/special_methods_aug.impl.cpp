@@ -342,7 +342,7 @@ void plain()
             SNK_KEEP(aug_item135_4); SNK_CHECK_GC(135);
     ds.set("a", aug_item135_4);  SNK_DROP(aug_item135_4);
     // L136: print([v.n for v in vs], ds["a"].n)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(vs));  SNK_KEEP(comp);
     for (V* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(136);
         comp.append(v->n);
     }
@@ -415,7 +415,7 @@ void main()
     if (test_answer152_7) {
         py::print("some");  SNK_GC();
     }
-    h->maybe = py::init(py::make<Bag>(), list<Int>());  SNK_GC();
+    h->maybe = py::init(py::make<Bag>(), list<Int>::to_fill());
     // L155: print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
     Bag* tested155_20 = h->opt();  SNK_KEEP(tested155_20); SNK_CHECK(155);
     bool and_2 = tested155_20 != none;

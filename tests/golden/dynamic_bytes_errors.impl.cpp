@@ -1527,6 +1527,24 @@ Any lambda_closure_114::operator()()
 
 Any lambda_closure_115::operator()()
 {
+    SNK_DEF("<lambda>", 134, Any);  SNK_ROOTS((Int) tmp_1);
+
+    // L134: bytearray().pop()
+    Int tmp_1 = bytearray().pop();  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_116::operator()()
+{
+    SNK_DEF("<lambda>", 134, Any);  SNK_ROOTS((Int) tmp_1);
+
+    // L134: bytearray().pop()
+    Int tmp_1 = bytearray().pop();  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_117::operator()()
+{
     SNK_DEF("<lambda>", 135, Any);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
@@ -1543,7 +1561,7 @@ Any lambda_closure_115::operator()()
     return tmp_3;
 }
 
-Any lambda_closure_116::operator()()
+Any lambda_closure_118::operator()()
 {
     SNK_DEF("<lambda>", 136, Any);
 
@@ -1557,7 +1575,7 @@ Any lambda_closure_116::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_117::operator()()
+Any lambda_closure_119::operator()()
 {
     SNK_DEF("<lambda>", 137, Any);
 
@@ -1575,7 +1593,7 @@ Any lambda_closure_117::operator()()
     return tmp_3;
 }
 
-Any lambda_closure_118::operator()()
+Any lambda_closure_120::operator()()
 {
     SNK_DEF("<lambda>", 138, Any);
 
@@ -1587,7 +1605,7 @@ Any lambda_closure_118::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_119::operator()()
+Any lambda_closure_121::operator()()
 {
     SNK_DEF("<lambda>", 139, Any);
 
@@ -1599,7 +1617,7 @@ Any lambda_closure_119::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_120::operator()()
+Any lambda_closure_122::operator()()
 {
     SNK_DEF("<lambda>", 140, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
@@ -1612,7 +1630,7 @@ Any lambda_closure_120::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_121::operator()()
+Any lambda_closure_123::operator()()
 {
     SNK_DEF("<lambda>", 141, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
@@ -1625,7 +1643,7 @@ Any lambda_closure_121::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_122::operator()()
+Any lambda_closure_124::operator()()
 {
     SNK_DEF("<lambda>", 142, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
@@ -1638,7 +1656,7 @@ Any lambda_closure_122::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_123::operator()()
+Any lambda_closure_125::operator()()
 {
     SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1650,7 +1668,7 @@ Any lambda_closure_123::operator()()
     return py::box(tmp_2);
 }
 
-Any lambda_closure_124::operator()()
+Any lambda_closure_126::operator()()
 {
     SNK_DEF("<lambda>", 144, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1662,7 +1680,7 @@ Any lambda_closure_124::operator()()
     return py::box(tmp_2);
 }
 
-Any lambda_closure_125::operator()()
+Any lambda_closure_127::operator()()
 {
     SNK_DEF("<lambda>", 145, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1674,7 +1692,7 @@ Any lambda_closure_125::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_126::operator()()
+Any lambda_closure_128::operator()()
 {
     SNK_DEF("<lambda>", 146, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1685,7 +1703,7 @@ Any lambda_closure_126::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_127::operator()()
+Any lambda_closure_129::operator()()
 {
     SNK_DEF("<lambda>", 147, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1695,7 +1713,7 @@ Any lambda_closure_127::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_128::operator()()
+Any lambda_closure_130::operator()()
 {
     SNK_DEF("<lambda>", 148, Any);
 
@@ -1706,7 +1724,7 @@ Any lambda_closure_128::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_129::operator()()
+Any lambda_closure_131::operator()()
 {
     SNK_DEF("<lambda>", 149, Any);
 
@@ -1718,7 +1736,7 @@ Any lambda_closure_129::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_130::operator()()
+Any lambda_closure_132::operator()()
 {
     SNK_DEF("<lambda>", 150, Any);
 
@@ -1730,7 +1748,7 @@ Any lambda_closure_130::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_131::operator()()
+Any lambda_closure_133::operator()()
 {
     SNK_DEF("<lambda>", 151, Any);
 
@@ -1742,7 +1760,7 @@ Any lambda_closure_131::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_132::operator()()
+Any lambda_closure_134::operator()()
 {
     SNK_DEF("<lambda>", 152, Any);
 
@@ -1754,7 +1772,7 @@ Any lambda_closure_132::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_133::operator()()
+Any lambda_closure_135::operator()()
 {
     SNK_DEF("<lambda>", 153, Any);
 
@@ -1766,7 +1784,7 @@ Any lambda_closure_133::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_134::operator()()
+Any lambda_closure_136::operator()()
 {
     SNK_DEF("<lambda>", 154, Any);
 
@@ -1778,7 +1796,7 @@ Any lambda_closure_134::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_135::operator()()
+Any lambda_closure_137::operator()()
 {
     SNK_DEF("<lambda>", 155, Any);
 
@@ -1794,7 +1812,7 @@ Any lambda_closure_135::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_136::operator()()
+Any lambda_closure_138::operator()()
 {
     SNK_DEF("<lambda>", 156, Any);
 
@@ -1805,7 +1823,7 @@ Any lambda_closure_136::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_137::operator()()
+Any lambda_closure_139::operator()()
 {
     SNK_DEF("<lambda>", 157, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1816,7 +1834,7 @@ Any lambda_closure_137::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_138::operator()()
+Any lambda_closure_140::operator()()
 {
     SNK_DEF("<lambda>", 158, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1827,7 +1845,7 @@ Any lambda_closure_138::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_139::operator()()
+Any lambda_closure_141::operator()()
 {
     SNK_DEF("<lambda>", 159, Any);
 
@@ -1838,7 +1856,7 @@ Any lambda_closure_139::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_140::operator()()
+Any lambda_closure_142::operator()()
 {
     SNK_DEF("<lambda>", 160, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1848,7 +1866,7 @@ Any lambda_closure_140::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_141::operator()()
+Any lambda_closure_143::operator()()
 {
     SNK_DEF("<lambda>", 161, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1859,7 +1877,7 @@ Any lambda_closure_141::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_142::operator()()
+Any lambda_closure_144::operator()()
 {
     SNK_DEF("<lambda>", 162, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
@@ -1871,7 +1889,7 @@ Any lambda_closure_142::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_143::operator()()
+Any lambda_closure_145::operator()()
 {
     SNK_DEF("<lambda>", 163, Any);
 
@@ -1886,7 +1904,7 @@ Any lambda_closure_143::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_144::operator()()
+Any lambda_closure_146::operator()()
 {
     SNK_DEF("<lambda>", 164, Any);
 
@@ -1898,7 +1916,7 @@ Any lambda_closure_144::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_145::operator()()
+Any lambda_closure_147::operator()()
 {
     SNK_DEF("<lambda>", 165, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1909,7 +1927,7 @@ Any lambda_closure_145::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_146::operator()()
+Any lambda_closure_148::operator()()
 {
     SNK_DEF("<lambda>", 166, Any);  SNK_ROOTS((str) tmp_1);
 
@@ -1919,7 +1937,7 @@ Any lambda_closure_146::operator()()
     return py::box(tmp_1);
 }
 
-Any lambda_closure_147::operator()()
+Any lambda_closure_149::operator()()
 {
     SNK_DEF("<lambda>", 167, Any);
 
@@ -1930,7 +1948,7 @@ Any lambda_closure_147::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_148::operator()()
+Any lambda_closure_150::operator()()
 {
     SNK_DEF("<lambda>", 168, Any);
 
@@ -1947,7 +1965,7 @@ Any lambda_closure_148::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_149::operator()()
+Any lambda_closure_151::operator()()
 {
     SNK_DEF("<lambda>", 169, Any);
 
@@ -1963,7 +1981,7 @@ Any lambda_closure_149::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_150::operator()()
+Any lambda_closure_152::operator()()
 {
     SNK_DEF("<lambda>", 170, Any);
 
@@ -1974,7 +1992,7 @@ Any lambda_closure_150::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_151::operator()()
+Any lambda_closure_153::operator()()
 {
     SNK_DEF("<lambda>", 171, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1985,7 +2003,7 @@ Any lambda_closure_151::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_152::operator()()
+Any lambda_closure_154::operator()()
 {
     SNK_DEF("<lambda>", 172, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -1996,7 +2014,7 @@ Any lambda_closure_152::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_153::operator()()
+Any lambda_closure_155::operator()()
 {
     SNK_DEF("<lambda>", 176, Any);
 
@@ -2007,7 +2025,7 @@ Any lambda_closure_153::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_154::operator()()
+Any lambda_closure_156::operator()()
 {
     SNK_DEF("<lambda>", 177, Any);
 
@@ -2018,7 +2036,7 @@ Any lambda_closure_154::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_155::operator()()
+Any lambda_closure_157::operator()()
 {
     SNK_DEF("<lambda>", 178, Any);
 
@@ -2029,7 +2047,7 @@ Any lambda_closure_155::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_156::operator()()
+Any lambda_closure_158::operator()()
 {
     SNK_DEF("<lambda>", 179, Any);
 
@@ -2040,7 +2058,7 @@ Any lambda_closure_156::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_157::operator()()
+Any lambda_closure_159::operator()()
 {
     SNK_DEF("<lambda>", 180, Any);
 
@@ -2051,7 +2069,7 @@ Any lambda_closure_157::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_158::operator()()
+Any lambda_closure_160::operator()()
 {
     SNK_DEF("<lambda>", 181, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -2062,7 +2080,7 @@ Any lambda_closure_158::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_159::operator()()
+Any lambda_closure_161::operator()()
 {
     SNK_DEF("<lambda>", 182, Any);
 
@@ -2078,7 +2096,7 @@ Any lambda_closure_159::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_160::operator()()
+Any lambda_closure_162::operator()()
 {
     SNK_DEF("<lambda>", 183, Any);
 
@@ -2094,7 +2112,7 @@ Any lambda_closure_160::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_161::operator()()
+Any lambda_closure_163::operator()()
 {
     SNK_DEF("<lambda>", 184, Any);
 
@@ -2105,7 +2123,7 @@ Any lambda_closure_161::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_162::operator()()
+Any lambda_closure_164::operator()()
 {
     SNK_DEF("<lambda>", 185, Any);
 
@@ -2117,7 +2135,7 @@ Any lambda_closure_162::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_163::operator()()
+Any lambda_closure_165::operator()()
 {
     SNK_DEF("<lambda>", 186, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -2127,7 +2145,7 @@ Any lambda_closure_163::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_164::operator()()
+Any lambda_closure_166::operator()()
 {
     SNK_DEF("<lambda>", 187, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -2138,7 +2156,7 @@ Any lambda_closure_164::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_165::operator()()
+Any lambda_closure_167::operator()()
 {
     SNK_DEF("<lambda>", 188, Any);
 
@@ -2149,7 +2167,7 @@ Any lambda_closure_165::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_166::operator()()
+Any lambda_closure_168::operator()()
 {
     SNK_DEF("<lambda>", 189, Any);
 
@@ -2160,7 +2178,7 @@ Any lambda_closure_166::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_167::operator()()
+Any lambda_closure_169::operator()()
 {
     SNK_DEF("<lambda>", 190, Any);
 
@@ -2177,7 +2195,27 @@ Any lambda_closure_167::operator()()
     return tmp_3;
 }
 
-Any lambda_closure_168::operator()()
+Any lambda_closure_170::operator()()
+{
+    SNK_DEF("<lambda>", 191, Any);  SNK_ROOTS((Int) tmp_1);
+
+    // L191: int.from_bytes(b"\xff\x00", signed=True)
+    Int tmp_1 = py::int_from_bytes(py::bytes_literal<"\377\000">(), "big", true);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(191);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_171::operator()()
+{
+    SNK_DEF("<lambda>", 191, Any);  SNK_ROOTS((Int) tmp_1);
+
+    // L191: int.from_bytes(b"\xff\x00", signed=True)
+    Int tmp_1 = py::int_from_bytes(py::bytes_literal<"\377\000">(), "big", true);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(191);
+    return py::box(tmp_1);
+}
+
+Any lambda_closure_172::operator()()
 {
     SNK_DEF("<lambda>", 191, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
@@ -2190,7 +2228,7 @@ Any lambda_closure_168::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_169::operator()()
+Any lambda_closure_173::operator()()
 {
     SNK_DEF("<lambda>", 192, Any);
 
@@ -2206,7 +2244,7 @@ Any lambda_closure_169::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_170::operator()()
+Any lambda_closure_174::operator()()
 {
     SNK_DEF("<lambda>", 193, Any);
 
@@ -2222,7 +2260,7 @@ Any lambda_closure_170::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_171::operator()()
+Any lambda_closure_175::operator()()
 {
     SNK_DEF("<lambda>", 194, Any);
 
@@ -2238,7 +2276,7 @@ Any lambda_closure_171::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_172::operator()()
+Any lambda_closure_176::operator()()
 {
     SNK_DEF("<lambda>", 195, Any);
 
@@ -2254,7 +2292,7 @@ Any lambda_closure_172::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_173::operator()()
+Any lambda_closure_177::operator()()
 {
     SNK_DEF("<lambda>", 196, Any);
 
@@ -2265,7 +2303,7 @@ Any lambda_closure_173::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_174::operator()()
+Any lambda_closure_178::operator()()
 {
     SNK_DEF("<lambda>", 197, Any);
 
@@ -2276,7 +2314,7 @@ Any lambda_closure_174::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_175::operator()()
+Any lambda_closure_179::operator()()
 {
     SNK_DEF("<lambda>", 198, Any);
 
@@ -2287,7 +2325,7 @@ Any lambda_closure_175::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_176::operator()()
+Any lambda_closure_180::operator()()
 {
     SNK_DEF("<lambda>", 199, Any);
 
@@ -2299,7 +2337,7 @@ Any lambda_closure_176::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_177::operator()()
+Any lambda_closure_181::operator()()
 {
     SNK_DEF("<lambda>", 200, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -2310,7 +2348,7 @@ Any lambda_closure_177::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_178::operator()()
+Any lambda_closure_182::operator()()
 {
     SNK_DEF("<lambda>", 201, Any);  SNK_ROOTS((Any) tmp_1);
 
@@ -2321,7 +2359,7 @@ Any lambda_closure_178::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_179::operator()()
+Any lambda_closure_183::operator()()
 {
     SNK_DEF("<lambda>", 202, Any);
 
@@ -2332,7 +2370,7 @@ Any lambda_closure_179::operator()()
     return tmp_1;
 }
 
-Any lambda_closure_180::operator()()
+Any lambda_closure_184::operator()()
 {
     SNK_DEF("<lambda>", 203, Any);
 
@@ -2349,7 +2387,7 @@ Any lambda_closure_180::operator()()
     return tmp_3;
 }
 
-Any lambda_closure_181::operator()()
+Any lambda_closure_185::operator()()
 {
     SNK_DEF("<lambda>", 204, Any);
 
@@ -2366,24 +2404,24 @@ Any lambda_closure_181::operator()()
     return tmp_3;
 }
 
-Any lambda_closure_182::operator()()
+Any lambda_closure_186::operator()()
 {
     SNK_DEF("<lambda>", 205, Any);
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS((Any) tmp_1, (bytes) tmp_2, (Any) tmp_3);
     // L205: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7
     Any tmp_1 = py::dyn::method_there(site_from_bytes_1, dynamic_bytes_errors::I);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(205);
-    Any tmp_2 = py::dyn::callmethod(site_to_bytes_1,
-            py::box(
+    bytes tmp_2 =
+            py::int_to_bytes(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {7u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())),
-            {py::box(Int(12)), py::box(str("little"))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(205);
-    Any tmp_3 = py::dyn::callmethod(site_from_bytes_2, tmp_1, {tmp_2, py::box(str("little"))});
+            3, {7u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()), 12, "little", false);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(205);
+    Any tmp_3 = py::dyn::callmethod(site_from_bytes_2, tmp_1,
+            {py::box(tmp_2), py::box(str("little"))});
             SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(205);
     bool tmp_4 =
             py::dyn::eq(tmp_3,
@@ -2395,7 +2433,7 @@ Any lambda_closure_182::operator()()
     return py::box(tmp_4);
 }
 
-Any lambda_closure_183::operator()()
+Any lambda_closure_187::operator()()
 {
     SNK_DEF("<lambda>", 206, Any);
 
@@ -2409,7 +2447,7 @@ Any lambda_closure_183::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_184::operator()()
+Any lambda_closure_188::operator()()
 {
     SNK_DEF("<lambda>", 207, Any);
 
@@ -2423,7 +2461,7 @@ Any lambda_closure_184::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_185::operator()()
+Any lambda_closure_189::operator()()
 {
     SNK_DEF("<lambda>", 208, Any);
 
@@ -2437,7 +2475,7 @@ Any lambda_closure_185::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_186::operator()()
+Any lambda_closure_190::operator()()
 {
     SNK_DEF("<lambda>", 209, Any);
 
@@ -2451,7 +2489,7 @@ Any lambda_closure_186::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_187::operator()()
+Any lambda_closure_191::operator()()
 {
     SNK_DEF("<lambda>", 210, Any);
 
@@ -2464,14 +2502,14 @@ Any lambda_closure_187::operator()()
     return tmp_2;
 }
 
-Any lambda_closure_188::operator()()
+Any lambda_closure_192::operator()()
 {
     SNK_DEF("<lambda>", 211, Any);
 
     static constinit const py::dyn::Site site_title_1{"title"};
     static constinit const py::dyn::Site site_hex_1{"hex"};
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (py::shadow::ErasedWide) held, (Any) f);
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
@@ -2622,45 +2660,45 @@ void snk_h_top()
     dynamic_bytes_errors::show(113, lambda_closure_111{});  SNK_CHECK(131);
     dynamic_bytes_errors::show(114, lambda_closure_112{});  SNK_CHECK(132);
     dynamic_bytes_errors::show(115, lambda_closure_113{});  SNK_CHECK(133);
-    dynamic_bytes_errors::show(116, lambda_closure_114{});  SNK_CHECK(134);
-    dynamic_bytes_errors::show(117, lambda_closure_115{});  SNK_CHECK(135);
-    dynamic_bytes_errors::show(118, lambda_closure_116{});  SNK_CHECK(136);
-    dynamic_bytes_errors::show(119, lambda_closure_117{});  SNK_CHECK(137);
-    dynamic_bytes_errors::show(120, lambda_closure_118{});  SNK_CHECK(138);
-    dynamic_bytes_errors::show(121, lambda_closure_119{});  SNK_CHECK(139);
-    dynamic_bytes_errors::show(122, lambda_closure_120{});  SNK_CHECK(140);
-    dynamic_bytes_errors::show(123, lambda_closure_121{});  SNK_CHECK(141);
-    dynamic_bytes_errors::show(124, lambda_closure_122{});  SNK_CHECK(142);
-    dynamic_bytes_errors::show(125, lambda_closure_123{});  SNK_CHECK(143);
-    dynamic_bytes_errors::show(126, lambda_closure_124{});  SNK_CHECK(144);
-    dynamic_bytes_errors::show(127, lambda_closure_125{});  SNK_CHECK(145);
-    dynamic_bytes_errors::show(128, lambda_closure_126{});  SNK_CHECK(146);
-    dynamic_bytes_errors::show(129, lambda_closure_127{});  SNK_CHECK(147);
-    dynamic_bytes_errors::show(130, lambda_closure_128{});  SNK_CHECK(148);
-    dynamic_bytes_errors::show(131, lambda_closure_129{});  SNK_CHECK(149);
-    dynamic_bytes_errors::show(132, lambda_closure_130{});  SNK_CHECK(150);
-    dynamic_bytes_errors::show(133, lambda_closure_131{});  SNK_CHECK(151);
-    dynamic_bytes_errors::show(134, lambda_closure_132{});  SNK_CHECK(152);
-    dynamic_bytes_errors::show(135, lambda_closure_133{});  SNK_CHECK(153);
-    dynamic_bytes_errors::show(136, lambda_closure_134{});  SNK_CHECK(154);
-    dynamic_bytes_errors::show(137, lambda_closure_135{});  SNK_CHECK(155);
-    dynamic_bytes_errors::show(138, lambda_closure_136{});  SNK_CHECK(156);
-    dynamic_bytes_errors::show(139, lambda_closure_137{});  SNK_CHECK(157);
-    dynamic_bytes_errors::show(140, lambda_closure_138{});  SNK_CHECK(158);
-    dynamic_bytes_errors::show(141, lambda_closure_139{});  SNK_CHECK(159);
-    dynamic_bytes_errors::show(142, lambda_closure_140{});  SNK_CHECK(160);
-    dynamic_bytes_errors::show(143, lambda_closure_141{});  SNK_CHECK(161);
-    dynamic_bytes_errors::show(144, lambda_closure_142{});  SNK_CHECK(162);
-    dynamic_bytes_errors::show(145, lambda_closure_143{});  SNK_CHECK(163);
-    dynamic_bytes_errors::show(146, lambda_closure_144{});  SNK_CHECK(164);
-    dynamic_bytes_errors::show(147, lambda_closure_145{});  SNK_CHECK(165);
-    dynamic_bytes_errors::show(148, lambda_closure_146{});  SNK_CHECK(166);
-    dynamic_bytes_errors::show(149, lambda_closure_147{});  SNK_CHECK(167);
-    dynamic_bytes_errors::show(150, lambda_closure_148{});  SNK_CHECK(168);
-    dynamic_bytes_errors::show(151, lambda_closure_149{});  SNK_CHECK(169);
-    dynamic_bytes_errors::show(152, lambda_closure_150{});  SNK_CHECK(170);
-    dynamic_bytes_errors::show(153, lambda_closure_151{});  SNK_CHECK(171);
-    dynamic_bytes_errors::show(154, lambda_closure_152{});  SNK_CHECK(172);
+    dynamic_bytes_errors::show(116, lambda_closure_116{});  SNK_CHECK(134);
+    dynamic_bytes_errors::show(117, lambda_closure_117{});  SNK_CHECK(135);
+    dynamic_bytes_errors::show(118, lambda_closure_118{});  SNK_CHECK(136);
+    dynamic_bytes_errors::show(119, lambda_closure_119{});  SNK_CHECK(137);
+    dynamic_bytes_errors::show(120, lambda_closure_120{});  SNK_CHECK(138);
+    dynamic_bytes_errors::show(121, lambda_closure_121{});  SNK_CHECK(139);
+    dynamic_bytes_errors::show(122, lambda_closure_122{});  SNK_CHECK(140);
+    dynamic_bytes_errors::show(123, lambda_closure_123{});  SNK_CHECK(141);
+    dynamic_bytes_errors::show(124, lambda_closure_124{});  SNK_CHECK(142);
+    dynamic_bytes_errors::show(125, lambda_closure_125{});  SNK_CHECK(143);
+    dynamic_bytes_errors::show(126, lambda_closure_126{});  SNK_CHECK(144);
+    dynamic_bytes_errors::show(127, lambda_closure_127{});  SNK_CHECK(145);
+    dynamic_bytes_errors::show(128, lambda_closure_128{});  SNK_CHECK(146);
+    dynamic_bytes_errors::show(129, lambda_closure_129{});  SNK_CHECK(147);
+    dynamic_bytes_errors::show(130, lambda_closure_130{});  SNK_CHECK(148);
+    dynamic_bytes_errors::show(131, lambda_closure_131{});  SNK_CHECK(149);
+    dynamic_bytes_errors::show(132, lambda_closure_132{});  SNK_CHECK(150);
+    dynamic_bytes_errors::show(133, lambda_closure_133{});  SNK_CHECK(151);
+    dynamic_bytes_errors::show(134, lambda_closure_134{});  SNK_CHECK(152);
+    dynamic_bytes_errors::show(135, lambda_closure_135{});  SNK_CHECK(153);
+    dynamic_bytes_errors::show(136, lambda_closure_136{});  SNK_CHECK(154);
+    dynamic_bytes_errors::show(137, lambda_closure_137{});  SNK_CHECK(155);
+    dynamic_bytes_errors::show(138, lambda_closure_138{});  SNK_CHECK(156);
+    dynamic_bytes_errors::show(139, lambda_closure_139{});  SNK_CHECK(157);
+    dynamic_bytes_errors::show(140, lambda_closure_140{});  SNK_CHECK(158);
+    dynamic_bytes_errors::show(141, lambda_closure_141{});  SNK_CHECK(159);
+    dynamic_bytes_errors::show(142, lambda_closure_142{});  SNK_CHECK(160);
+    dynamic_bytes_errors::show(143, lambda_closure_143{});  SNK_CHECK(161);
+    dynamic_bytes_errors::show(144, lambda_closure_144{});  SNK_CHECK(162);
+    dynamic_bytes_errors::show(145, lambda_closure_145{});  SNK_CHECK(163);
+    dynamic_bytes_errors::show(146, lambda_closure_146{});  SNK_CHECK(164);
+    dynamic_bytes_errors::show(147, lambda_closure_147{});  SNK_CHECK(165);
+    dynamic_bytes_errors::show(148, lambda_closure_148{});  SNK_CHECK(166);
+    dynamic_bytes_errors::show(149, lambda_closure_149{});  SNK_CHECK(167);
+    dynamic_bytes_errors::show(150, lambda_closure_150{});  SNK_CHECK(168);
+    dynamic_bytes_errors::show(151, lambda_closure_151{});  SNK_CHECK(169);
+    dynamic_bytes_errors::show(152, lambda_closure_152{});  SNK_CHECK(170);
+    dynamic_bytes_errors::show(153, lambda_closure_153{});  SNK_CHECK(171);
+    dynamic_bytes_errors::show(154, lambda_closure_154{});  SNK_CHECK(172);
     dynamic_bytes_errors::AA = py::stored_global<Any>(
             dynamic_bytes_errors::v(py::box(py::bytes_literal<"a">())));  SNK_GC();
     dynamic_bytes_errors::N = py::stored_global<Any>(dynamic_bytes_errors::v(py::box(Int(5))));
@@ -2670,42 +2708,42 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
     dynamic_bytes_errors::I = py::stored_global<Any>(dynamic_bytes_errors::v(tmp_1));
             SNK_DROP(tmp_1);
-    dynamic_bytes_errors::show(201, lambda_closure_153{});  SNK_CHECK(176);
-    dynamic_bytes_errors::show(202, lambda_closure_154{});  SNK_CHECK(177);
-    dynamic_bytes_errors::show(203, lambda_closure_155{});  SNK_CHECK(178);
-    dynamic_bytes_errors::show(204, lambda_closure_156{});  SNK_CHECK(179);
-    dynamic_bytes_errors::show(205, lambda_closure_157{});  SNK_CHECK(180);
-    dynamic_bytes_errors::show(206, lambda_closure_158{});  SNK_CHECK(181);
-    dynamic_bytes_errors::show(207, lambda_closure_159{});  SNK_CHECK(182);
-    dynamic_bytes_errors::show(208, lambda_closure_160{});  SNK_CHECK(183);
-    dynamic_bytes_errors::show(209, lambda_closure_161{});  SNK_CHECK(184);
-    dynamic_bytes_errors::show(210, lambda_closure_162{});  SNK_CHECK(185);
-    dynamic_bytes_errors::show(211, lambda_closure_163{});  SNK_CHECK(186);
-    dynamic_bytes_errors::show(212, lambda_closure_164{});  SNK_CHECK(187);
-    dynamic_bytes_errors::show(213, lambda_closure_165{});  SNK_CHECK(188);
-    dynamic_bytes_errors::show(214, lambda_closure_166{});  SNK_CHECK(189);
-    dynamic_bytes_errors::show(215, lambda_closure_167{});  SNK_CHECK(190);
-    dynamic_bytes_errors::show(216, lambda_closure_168{});  SNK_CHECK(191);
-    dynamic_bytes_errors::show(217, lambda_closure_169{});  SNK_CHECK(192);
-    dynamic_bytes_errors::show(218, lambda_closure_170{});  SNK_CHECK(193);
-    dynamic_bytes_errors::show(219, lambda_closure_171{});  SNK_CHECK(194);
-    dynamic_bytes_errors::show(220, lambda_closure_172{});  SNK_CHECK(195);
-    dynamic_bytes_errors::show(221, lambda_closure_173{});  SNK_CHECK(196);
-    dynamic_bytes_errors::show(222, lambda_closure_174{});  SNK_CHECK(197);
-    dynamic_bytes_errors::show(223, lambda_closure_175{});  SNK_CHECK(198);
-    dynamic_bytes_errors::show(224, lambda_closure_176{});  SNK_CHECK(199);
-    dynamic_bytes_errors::show(225, lambda_closure_177{});  SNK_CHECK(200);
-    dynamic_bytes_errors::show(226, lambda_closure_178{});  SNK_CHECK(201);
-    dynamic_bytes_errors::show(227, lambda_closure_179{});  SNK_CHECK(202);
-    dynamic_bytes_errors::show(228, lambda_closure_180{});  SNK_CHECK(203);
-    dynamic_bytes_errors::show(229, lambda_closure_181{});  SNK_CHECK(204);
-    dynamic_bytes_errors::show(230, lambda_closure_182{});  SNK_CHECK(205);
-    dynamic_bytes_errors::show(231, lambda_closure_183{});  SNK_CHECK(206);
-    dynamic_bytes_errors::show(232, lambda_closure_184{});  SNK_CHECK(207);
-    dynamic_bytes_errors::show(233, lambda_closure_185{});  SNK_CHECK(208);
-    dynamic_bytes_errors::show(234, lambda_closure_186{});  SNK_CHECK(209);
-    dynamic_bytes_errors::show(235, lambda_closure_187{});  SNK_CHECK(210);
-    dynamic_bytes_errors::show(236, lambda_closure_188{});  SNK_CHECK(211);
+    dynamic_bytes_errors::show(201, lambda_closure_155{});  SNK_CHECK(176);
+    dynamic_bytes_errors::show(202, lambda_closure_156{});  SNK_CHECK(177);
+    dynamic_bytes_errors::show(203, lambda_closure_157{});  SNK_CHECK(178);
+    dynamic_bytes_errors::show(204, lambda_closure_158{});  SNK_CHECK(179);
+    dynamic_bytes_errors::show(205, lambda_closure_159{});  SNK_CHECK(180);
+    dynamic_bytes_errors::show(206, lambda_closure_160{});  SNK_CHECK(181);
+    dynamic_bytes_errors::show(207, lambda_closure_161{});  SNK_CHECK(182);
+    dynamic_bytes_errors::show(208, lambda_closure_162{});  SNK_CHECK(183);
+    dynamic_bytes_errors::show(209, lambda_closure_163{});  SNK_CHECK(184);
+    dynamic_bytes_errors::show(210, lambda_closure_164{});  SNK_CHECK(185);
+    dynamic_bytes_errors::show(211, lambda_closure_165{});  SNK_CHECK(186);
+    dynamic_bytes_errors::show(212, lambda_closure_166{});  SNK_CHECK(187);
+    dynamic_bytes_errors::show(213, lambda_closure_167{});  SNK_CHECK(188);
+    dynamic_bytes_errors::show(214, lambda_closure_168{});  SNK_CHECK(189);
+    dynamic_bytes_errors::show(215, lambda_closure_169{});  SNK_CHECK(190);
+    dynamic_bytes_errors::show(216, lambda_closure_172{});  SNK_CHECK(191);
+    dynamic_bytes_errors::show(217, lambda_closure_173{});  SNK_CHECK(192);
+    dynamic_bytes_errors::show(218, lambda_closure_174{});  SNK_CHECK(193);
+    dynamic_bytes_errors::show(219, lambda_closure_175{});  SNK_CHECK(194);
+    dynamic_bytes_errors::show(220, lambda_closure_176{});  SNK_CHECK(195);
+    dynamic_bytes_errors::show(221, lambda_closure_177{});  SNK_CHECK(196);
+    dynamic_bytes_errors::show(222, lambda_closure_178{});  SNK_CHECK(197);
+    dynamic_bytes_errors::show(223, lambda_closure_179{});  SNK_CHECK(198);
+    dynamic_bytes_errors::show(224, lambda_closure_180{});  SNK_CHECK(199);
+    dynamic_bytes_errors::show(225, lambda_closure_181{});  SNK_CHECK(200);
+    dynamic_bytes_errors::show(226, lambda_closure_182{});  SNK_CHECK(201);
+    dynamic_bytes_errors::show(227, lambda_closure_183{});  SNK_CHECK(202);
+    dynamic_bytes_errors::show(228, lambda_closure_184{});  SNK_CHECK(203);
+    dynamic_bytes_errors::show(229, lambda_closure_185{});  SNK_CHECK(204);
+    dynamic_bytes_errors::show(230, lambda_closure_186{});  SNK_CHECK(205);
+    dynamic_bytes_errors::show(231, lambda_closure_187{});  SNK_CHECK(206);
+    dynamic_bytes_errors::show(232, lambda_closure_188{});  SNK_CHECK(207);
+    dynamic_bytes_errors::show(233, lambda_closure_189{});  SNK_CHECK(208);
+    dynamic_bytes_errors::show(234, lambda_closure_190{});  SNK_CHECK(209);
+    dynamic_bytes_errors::show(235, lambda_closure_191{});  SNK_CHECK(210);
+    dynamic_bytes_errors::show(236, lambda_closure_192{});  SNK_CHECK(211);
 }
 
 // The module's initialisation (dynamic_bytes_errors.py's top): it runs once, at the first import of
@@ -3115,5 +3153,13 @@ void lambda_closure_186::trace_fields(py::Tracer&) const {}
 void lambda_closure_187::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_188::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_189::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_190::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_191::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_192::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_bytes_errors

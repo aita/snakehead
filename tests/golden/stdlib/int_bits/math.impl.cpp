@@ -45,7 +45,7 @@ namespace snk::math {
 namespace py = snakehead;
 using py::Int, py::ValueError, py::str;
 
-// L726: def _bit_length(n: int) -> int:
+// L727: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n)
 {
@@ -56,7 +56,7 @@ SNK_SMALL Int _bit_length(Int n)
 
 namespace snk::math {
 
-// L731: def isqrt(n: int, /) -> int:
+// L732: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 Int isqrt(Int n)
 {
@@ -65,9 +65,9 @@ Int isqrt(Int n)
             (Int) s_by_1, (py::RangeLoop<false>) s_range_1, (Int) s_big_1);
 
     if (n < 0) {
-        // L734: raise ValueError("isqrt() argument must be nonnegative")
+        // L735: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("isqrt() argument must be nonnegative"))), 734);
+                py::box(str("isqrt() argument must be nonnegative"))), 735);
     }
     if (n == 0) {
         return 0;
@@ -76,7 +76,7 @@ Int isqrt(Int n)
     Int a = 1;  SNK_KEEP(a);
     Int d = 0;  SNK_KEEP(d);
     Int prev;  SNK_KEEP(prev);
-    // L740: for s in reversed(range(_bit_length(c))):
+    // L741: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
@@ -93,15 +93,15 @@ Int isqrt(Int n)
             py::replace(prev, d);  SNK_KEEP(d, prev);
             d = Int();  SNK_KEEP(d);
             py::replace(d, py::rshift(c, s_big_1));  SNK_KEEP(d, s_big_1);
-            // L743: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+            // L744: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_1{};
-            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_1), 743);
+            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_1), 744);
             Int rshift_1{};
             SNK_REQUIRE(
                     py::rshift(n, py::own::add<1>(py::own::sub<1>(py::own::sub<1>(2 * c, prev), d),
-                    Int(1)), rshift_1), 743);
+                    Int(1)), rshift_1), 744);
             Int floordiv_1{};
-            SNK_REQUIRE(py::own::floordiv<1>(rshift_1, a, floordiv_1), 743);
+            SNK_REQUIRE(py::own::floordiv<1>(rshift_1, a, floordiv_1), 744);
             a = py::own::add<3>(lshift_1, floordiv_1);  SNK_KEEP(a);
         }
     } else {
@@ -111,21 +111,21 @@ Int isqrt(Int n)
             py::replace(prev, d);  SNK_KEEP(d, prev);
             d = Int();  SNK_KEEP(d);
             py::replace(d, py::rshift(c, Int(s)));  SNK_KEEP(d);
-            // L743: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+            // L744: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_2{};
-            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_2), 743);
+            SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_2), 744);
             Int rshift_2{};
             SNK_REQUIRE(
                     py::rshift(n, py::own::add<1>(py::own::sub<1>(py::own::sub<1>(2 * c, prev), d),
-                    Int(1)), rshift_2), 743);
+                    Int(1)), rshift_2), 744);
             Int floordiv_2{};
-            SNK_REQUIRE(py::own::floordiv<1>(rshift_2, a, floordiv_2), 743);
+            SNK_REQUIRE(py::own::floordiv<1>(rshift_2, a, floordiv_2), 744);
             a = py::own::add<3>(lshift_2, floordiv_2);  SNK_KEEP(a);
         }
     }
-    // L745: return a - 1 if a > n // a else a
+    // L746: return a - 1 if a > n // a else a
     Int floordiv_3{};
-    SNK_REQUIRE(py::floordiv(n, a, floordiv_3), 745);
+    SNK_REQUIRE(py::floordiv(n, a, floordiv_3), 746);
     return a > floordiv_3 ? a - 1 : a;
 }
 
@@ -140,6 +140,8 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     math::nan = tmp_2;  SNK_CHECK(47);
+
+    math::COMB_SMALL_ = py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28));
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of
@@ -151,6 +153,11 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;

@@ -93,7 +93,7 @@ def check_program(shown: list[str], no_hash: list[str], source: Path) -> list[st
             fails.append(f"{seed!r}: {got.stdout}{got.stderr}\nCPython: {want.stdout}{want.stderr}")
     for seed in BAD:
         want, got = run([sys.executable, str(source)], seed, "PYTHONHASHSEED"), run(shown, seed)
-        # (CPython reads it as it starts, a program at its first hash; `vm --run` writes the compiler's warnings before)
+        # (CPython reads it as it starts, a program at its first hash; `run` writes the compiler's warnings before)
         words = 'must be "random" or an integer in range [0; 4294967295]'
         # (its unsigned long has 32 bits on Windows, where it takes -1 for 4294967295)
         if (sys.platform != "win32" or seed != "-1") and (want.returncode != 1 or "PYTHONHASHSEED " + words not in want.stderr):
@@ -123,7 +123,7 @@ def main() -> int:
 
         def built(name: str, *options: str) -> list[str]:
             out = tmp / name / ("out" + "".join(options))
-            r = subprocess.run([snakehead, "build", str(tmp / name / f"{name}.py"), "--cc", args.cc, "-o", str(out), *options], capture_output=True, text=True, encoding="utf-8")
+            r = subprocess.run([snakehead, "build", str(tmp / name / f"{name}.py"), "--cc", args.cc, "--build-dir", str(out), *options], capture_output=True, text=True, encoding="utf-8")
             if r.returncode != 0:
                 raise SystemExit(f"{name} {options}: does not build\n{r.stderr}")
             return [r.stdout.strip().splitlines()[-1]]
@@ -136,7 +136,7 @@ def main() -> int:
         source = tmp / "shown" / "shown.py"
         fails += [f"compiled, {f}" for f in check_program(shown, no_hash, source)]
         if not args.no_vm:
-            vm = [[snakehead, "vm", str(tmp / name / f"{name}.py"), "--run"] for name in ("shown", "no_hash")]
+            vm = [[snakehead, "run", str(tmp / name / f"{name}.py"), "--build-dir", str(tmp / name / "vm")] for name in ("shown", "no_hash")]
             fails += [f"VM, {f}" for f in check_program(*vm, source)]
         # the seed as a constant: the variable, a bad one too, says nothing
         for exe, seed in ((one, "1"), (project, "42"), (zero, "0")):

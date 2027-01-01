@@ -1,0 +1,27 @@
+snakehead-interface 1
+module dynamic_int_or_float_more (dynamic_int_or_float_more.py)
+imports threading
+class Node: heap
+  field value: Any
+  field next: Node | None
+  def __init__(value: Any, next: Node | None) -> None: noalloc; escapes value, next
+  def total() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
+def half(x: float | int | None) -> float | int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_first_over(xs: list[float | int], least: int) -> float | int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes least
+def $ov250_first_over(xs: list[int], least: float) -> int | None: may raise KeyboardInterrupt, RecursionError; noalloc
+def with_none(x: Any) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_with_none(x: int) -> int | str: may raise ValueError, RecursionError; may allocate
+def $ov250_with_none(x: float) -> float | str: may raise ValueError, RecursionError; may allocate
+def spread(x: Any) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov200_spread(x: int) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $ov250_spread(x: float) -> Any: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def kind(x: Any) -> Any: may raise TypeError, AttributeError, RecursionError; may allocate; escapes x
+def $ov200_kind(x: int) -> tuple[str, int]: may allocate
+def $ov250_kind(x: float) -> tuple[str, float]: may raise RecursionError; noalloc
+def counter(step: float | int) -> Callable[[], float | int]: may raise RecursionError; may allocate; escapes step
+def steps(start: float | int, k: int) -> Iterator[float | int]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes start, k
+def work(out: list[Any], i: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
+def main() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
+def $init() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
+cpp-interface 139981e90fc10fed41f093fa6b1cdc6e

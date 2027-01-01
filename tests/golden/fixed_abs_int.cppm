@@ -6,7 +6,7 @@
 //
 // int() and abs() of fixed-width integers at the extremes, as compiled code has them:
 // a u64 above 2**63 - 1 is the int, and a signed minimum's abs is its magnitude (with big
-// integers off, --no-bigint, the first is an OverflowError and the second wraps).
+// integers off, --int=native, the first is an OverflowError and the second wraps).
 module;
 
 #include <cstdint>

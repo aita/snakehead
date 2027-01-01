@@ -31,15 +31,15 @@ _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
 configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
-_deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_deliver: may raise BaseException; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
 Logger.name: noraise; noalloc
-Logger.debug: may raise TypeError; may allocate: line 482 allocates a dict
-Logger.info: may raise TypeError; may allocate: line 486 allocates a dict
-Logger.warning: may raise TypeError; may allocate: line 490 allocates a dict
-Logger.error: may raise TypeError; may allocate: line 494 allocates a dict
-Logger.log: may raise TypeError; may allocate: line 498 allocates a dict
+Logger.debug: may raise TypeError, BaseException; may allocate: line 482 allocates a dict
+Logger.info: may raise TypeError, BaseException; may allocate: line 486 allocates a dict
+Logger.warning: may raise TypeError, BaseException; may allocate: line 490 allocates a dict
+Logger.error: may raise TypeError, BaseException; may allocate: line 494 allocates a dict
+Logger.log: may raise TypeError, BaseException; may allocate: line 498 allocates a dict
 Logger.enabled: noraise; noalloc
 Logger.bind: may raise RuntimeError; may allocate: line 505 allocates a dict
 Logger._bind: may raise RuntimeError; may allocate: line 511 stores into a dict, which can allocate
@@ -51,6 +51,6 @@ $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
 P.__init__: noraise; noalloc
 P.__repr__: noraise; may allocate: line 13 allocates a str
 keep: noraise; may allocate: line 17 allocates a list
-main: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 21 makes a function value, which allocates
-$init: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a list (line 185)
-$start: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 185)
+main: may raise RuntimeError, ValueError, BaseException; may allocate: line 21 makes a function value, which allocates
+$init: may raise IndexError, KeyError, RuntimeError, ValueError, BaseException; may allocate: line 4 calls $init, which allocates a list (line 185)
+$start: may raise IndexError, KeyError, RuntimeError, ValueError, BaseException; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 185)

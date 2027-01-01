@@ -73,7 +73,7 @@ import math;
 namespace snk::random {
 
 namespace py = snakehead;
-using py::Any, py::IndexError, py::Int, py::Iterator, py::Object, py::Optional, py::OverflowError,
+using py::Any, py::IndexError, py::Int, py::Iterator, py::Optional, py::OverflowError,
         py::TypeError, py::ValueError, py::bytearray, py::bytes, py::list, py::none, py::set,
         py::str;
 using py::operator*;
@@ -109,10 +109,11 @@ namespace snk::random {
 // L106: def __init__(self, x: int | None = None) -> None:
 void Random::init_(Optional<Int> x)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x);
+    SNK_LIB_FRAME(void);
 
-    py::store(this, this->_state, py::stored<list<std::uint32_t>>(this, list<std::uint32_t>()));
-    py::store(this, this->_index, 625);
+    py::store(this, this->_state, py::stored<list<std::uint32_t>>(this,
+            list<std::uint32_t>::to_fill()));
+    py::store(this, this->_index, 625);  SNK_ROOTS_IN(py::ctx(), this, x);
     py::store(this, this->gauss_next, py::stored<Any>(this, Any()));
     _start(x);  SNK_CHECK(110);
 }
@@ -129,15 +130,15 @@ void Random::_start(Optional<Int> x)
 // Initialize internal state from a seed.
 void Random::seed(Optional<Int> a)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a, (Int) n);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a);
 
-    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_KEEP(n); SNK_DROP(a);
-    list<std::uint32_t> key;
-    const bool key_own_1 = key.unshared();
+    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_DROP(a);
+    list<std::uint32_t> key = list<std::uint32_t>::to_fill();
+    py::ListNote key_own_1 = key.look();
     while (true) {
         key.append(static_cast<std::uint32_t>(static_cast<std::int64_t>(n.low_bits())),
                 py::Asked{key_own_1});
-        n = py::rshift(n, Int(32));  SNK_KEEP(n);
+        n = py::rshift(n, Int(32));
         if (n == 0 || n == -1) {
             break;
         }
@@ -154,7 +155,7 @@ void Random::_init_by_array(list<std::uint32_t> key)
     list<std::uint32_t> mt{static_cast<std::uint32_t>(19650218)};
     Int i;
     std::uint32_t prev;
-    const bool mt_own_1 = mt.unshared();
+    py::ListNote mt_own_1 = mt.look();
     for (std::int64_t i_i_1 = 1; i_i_1 < 624; i_i_1++) {
         i = i_i_1;
         // L130: prev = mt[i - 1]
@@ -171,8 +172,8 @@ void Random::_init_by_array(list<std::uint32_t> key)
     i = 1;
     std::int64_t j = 0;
     std::int64_t k;
-    const bool key_own_1 = key.unshared();
-    const bool mt_own_2 = mt.unshared();
+    py::ListNote key_own_1 = key.look();
+    py::ListNote mt_own_2 = mt.look();
     // L134: for k in range(max(624, len(key))):
     //           prev = mt[i - 1]
     //           mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
@@ -189,8 +190,8 @@ void Random::_init_by_array(list<std::uint32_t> key)
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, key, mt, i, k_from_1, k_to_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, key, mt, i, (py::RangeLoop<true>) k_range_1,
+                    (Int) k_big_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1);
@@ -259,7 +260,7 @@ void Random::_init_by_array(list<std::uint32_t> key)
             }
         }
     }
-    const bool mt_own_3 = mt.unshared();
+    py::ListNote mt_own_3 = mt.look();
     for (std::int64_t k = 0; k < 623; k++) {
         // L145: prev = mt[i - 1]
         std::uint32_t item_10{};
@@ -300,7 +301,7 @@ std::uint32_t Random::_next()
     Int i = py::load(this->_index);
     std::uint32_t y;
     if (i >= 624) {
-        const bool mt_own_1 = mt.unshared();
+        py::ListNote mt_own_1 = mt.look();
         for (std::int64_t k = 0; k < 624; k++) {
             // L160: y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
             std::uint32_t item_1{};
@@ -475,8 +476,7 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
 
     Int k = 0;
     std::uint64_t n = py::fixed_add<std::uint64_t>(last, static_cast<std::uint64_t>(1));
-            SNK_ROOTS_IN(py::ctx(), this, start, k, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, start, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (py::cmp_eq(n, 0)) {
         k = 65;  SNK_KEEP(k);
     }
@@ -495,13 +495,12 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
         //               r |= w << i
         //           elif w != 0:
         //               fits = False
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = k;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = k;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 32, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 32);
                     SNK_KEEP(i_range_1);
@@ -553,10 +552,10 @@ Int Random::_randbelow(Int n)
 {
     SNK_LIB_FRAME(Int);
 
-    Int k = py::int_bit_length(n);  SNK_ROOTS_IN(py::ctx(), this, n, k, (Int) r);
-    Int r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(251);
+    Int k = py::int_bit_length(n);  SNK_ROOTS_IN(py::ctx(), this, n, k);
+    Int r = getrandbits(k);  SNK_CHECK(251);
     while (r >= n) {
-        r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(253);
+        r = getrandbits(k);  SNK_CHECK(253);
     }
     return r;
 }
@@ -661,7 +660,7 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
 // Return random integer in range [a, b], including both end points.
 Int Random::randint(Int a, Int b)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, a, b, (str) value_1, (Int) n);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, a, b, (str) value_1);
 
     if (b < a) {
         // L290: raise ValueError(f"empty range in randint({a}, {b})")
@@ -669,7 +668,7 @@ Int Random::randint(Int a, Int b)
                 SNK_KEEP(value_1); SNK_CHECK(290);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 290);
     }
-    Int n = py::own::add<1>(b - a, Int(1));  SNK_KEEP(n);
+    Int n = py::own::add<1>(b - a, Int(1));
     if (n <= 0) {
         // L293: return self._step_below(a, u64(b) - u64(a), u64(1))
         Int _step_below_1 = _step_below(a,
@@ -688,7 +687,7 @@ Int Random::randint(Int a, Int b)
 // L298: def _index_below(self, n: int) -> int:
 Int Random::_index_below(Int n)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, n);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (!(n != 0)) {
         // L300: raise IndexError("Cannot choose from an empty sequence")
@@ -705,16 +704,15 @@ list<Int> Random::_sample_indices(Int n, Int k)
 {
     SNK_LIB_FRAME(list<Int>);
     SNK_ROOTS_IN(py::ctx(), this, n, k, (list<Int>) result, (Int) setsize, (Int) ceil_1,
-            (Int) ipow_1, (Int) j, (list<Int>) pool, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (set<Int>) selected, (Int) i_from_2,
-            (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
+            (Int) ipow_1, (Int) j, (list<Int>) pool, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (set<Int>) selected, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
 
     if (!(0 <= k && k <= n)) {
         // L305: raise ValueError("Sample larger than population or is negative")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Sample larger than population or is negative"))), 305);
     }
-    list<Int> result;  SNK_KEEP(result);
+    list<Int> result = list<Int>::to_fill();  SNK_KEEP(result);
     Int setsize = 21;  SNK_KEEP(setsize);
     if (k > 5) {
         // L309: setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
@@ -737,13 +735,12 @@ list<Int> Random::_sample_indices(Int n, Int k)
         //           j = self._randbelow(n - i)
         //           result.append(pool[j])
         //           pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = k;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = k;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1);
@@ -780,13 +777,12 @@ list<Int> Random::_sample_indices(Int n, Int k)
         //               j = self._randbelow(n)
         //           selected.add(j)
         //           result.append(j)
-        Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-        Int i_to_2 = k;  SNK_KEEP(i_to_2);
+        Int i_from_2 = Int(0);
+        Int i_to_2 = k;
         std::int64_t i_a_2 = 0;
         std::int64_t i_b_2 = 0;
         bool i_cut_2 = false;
         py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-                SNK_KEEP(i_from_2, i_to_2);
         if (i_cut_2) {
             py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                     SNK_KEEP(i_range_2);
@@ -823,25 +819,24 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     list<double> cum = py::unset<list<double>>();
     double total;
             SNK_ROOTS_IN(py::ctx(), this, n, weights, cum_weights, k, cum, (list<Int>) comp,
-                    (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2,
-                    (Int) i_big_1_2, (py::shadow::ErasedWide) held, (list<Int>) out_,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
+                    (py::shadow::ErasedWide) held, (list<Int>) out_,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (cum_weights == none) {
         if (weights == none) {
             // L330: fn = float(n)
             double value_1{};
             SNK_REQUIRE(py::to_float(n, value_1), 330);
             double fn = value_1;
-            list<Int> comp;  SNK_KEEP(comp);
-            const bool comp_own_1 = comp.unshared();
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+            py::ListNote comp_own_1 = comp.look();
             // L331: [_math.floor(self.random() * fn) for i in range(k)]
-            Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-            Int i_to_1_2 = k;  SNK_KEEP(i_to_1_2);
+            Int i_from_1_2 = Int(0);
+            Int i_to_1_2 = k;
             std::int64_t i_a_1_2 = 0;
             std::int64_t i_b_1_2 = 0;
             bool i_cut_1_2 = false;
             py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-                    SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                         SNK_KEEP(i_range_1_2);
@@ -867,9 +862,9 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             }
             return comp;
         }
-        cum = list<double>();  SNK_KEEP(cum);
+        cum = list<double>::to_fill();  SNK_KEEP(cum);
         total = 0.0;
-        const bool cum_own_1 = cum.unshared();
+        py::ListNote cum_own_1 = cum.look();
         {
             auto held = *weights;  SNK_KEEP(held);
             for (double w : held) {
@@ -906,9 +901,9 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     }
             SNK_DROP(weights);
     std::int64_t hi = n.value() - 1;  SNK_DROP(n);
-    list<Int> out_;  SNK_KEEP(out_);
-    const bool cum_own_2 = cum.unshared();
-    const bool out_own_1 = out_.unshared();
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
+    py::ListNote cum_own_2 = cum.look();
+    py::ListNote out_own_1 = out_.look();
     // L350: for i in range(k):
     //           x = self.random() * total
     //           lo = 0
@@ -920,13 +915,12 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     //               else:
     //                   lo = mid + 1
     //           out.append(lo)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = k;  SNK_KEEP(i_to_1); SNK_DROP(k);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = k;  SNK_DROP(k);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -980,111 +974,6 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     return out_;
 }
 
-// L363: def choice[T](self, seq: list[T]) -> T:
-Any Random::snk_h_own_6_choice_Random(Any seq)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, seq, (Int) _index_below_1);
-
-    // L363: def choice[T](self, seq: list[T]) -> T:
-    //           """Choose a random element from a non-empty sequence."""
-    //           return seq[self._index_below(len(seq))]
-
-    Int tmp_1 = py::dyn::len(seq);  SNK_CHECK(363);
-    Int _index_below_1 = _index_below(tmp_1);  SNK_KEEP(_index_below_1); SNK_CHECK(363);
-    Any tmp_2 = py::dyn::getitem(seq, py::box(_index_below_1));  SNK_CHECK(363);
-    return tmp_2;
-}
-
-// L367: def shuffle[T](self, x: list[T]) -> None:
-void Random::snk_h_own_7_shuffle_Random(list<Any> x)
-{
-    SNK_LIB_FRAME(void);
-
-    shuffle<Any>(x);  SNK_CHECK(367);
-}
-
-// L374: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-list<Any> Random::snk_h_own_6_sample_Random(Any population, Int k)
-{
-    SNK_LIB_FRAME(list<Any>);
-
-    list<Any> comp;
-            SNK_ROOTS_IN(py::ctx(), this, population, k, comp, (list<Int>) _sample_indices_1,
-                    (Int) at);
-    // L374: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-    //           """Chooses k unique random elements from a population sequence."""
-    //           pool = list(population)
-    //           return [pool[j] for j in self._sample_indices(len(pool), k)]
-
-    Int tmp_1 = py::dyn::len(population);  SNK_CHECK(374);
-    list<Int> _sample_indices_1 = _sample_indices(tmp_1, k);
-            SNK_KEEP(_sample_indices_1); SNK_DROP(k); SNK_CHECK(374);
-    for (Int at : _sample_indices_1) {  SNK_KEEP(at);
-
-        // L374: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-        //           """Chooses k unique random elements from a population sequence."""
-        //           pool = list(population)
-        //           return [pool[j] for j in self._sample_indices(len(pool), k)]
-        Any tmp_2 = py::dyn::getitem(population, py::box(at));  SNK_CHECK(374);
-        comp.append(tmp_2);  SNK_CHECK(374);
-    }
-
-    return comp;
-}
-
-// L379: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-//         cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
-list<Any> Random::snk_h_own_7_choices_Random(Any population, Any weights, Any cum_weights, Int k)
-{
-    SNK_LIB_FRAME(list<Any>);
-
-    list<Any> comp;
-            SNK_ROOTS_IN(py::ctx(), this, population, weights, cum_weights, k, comp, (Int) tmp_1,
-                    (Optional<list<double>>) value_1, (Optional<list<double>>) value_2,
-                    (list<Int>) _weighted_1, (Int) at);
-    // L379: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-    //                      cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
-    //           """Return a k sized list of population elements chosen with replacement."""
-    //           w = None if weights is None else list(weights)
-    //           c = None if cum_weights is None else list(cum_weights)
-    //           return [population[j] for j in self._weighted(len(population), w, c, k)]
-
-    Int tmp_1 = py::dyn::len(population);  SNK_KEEP(tmp_1); SNK_CHECK(379);
-    Optional<list<double>> value_1 = py::unset<Optional<list<double>>>();  SNK_KEEP(value_1);
-    if (weights.is_none()) {
-        value_1 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_1);
-    } else {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {weights});  SNK_CHECK(379);
-        list<double> tmp_3 = py::dyn::to_list_float(tmp_2);  SNK_CHECK(379);
-        value_1 = Optional<list<double>>{py::some, tmp_3};  SNK_KEEP(value_1);
-    }
-    Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();  SNK_KEEP(value_2);
-    if (cum_weights.is_none()) {
-        value_2 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_2);
-    } else {
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {cum_weights});  SNK_CHECK(379);
-        list<double> tmp_5 = py::dyn::to_list_float(tmp_4);  SNK_CHECK(379);
-        value_2 = Optional<list<double>>{py::some, tmp_5};  SNK_KEEP(value_2);
-    }
-            SNK_DROP(cum_weights, weights);
-    list<Int> _weighted_1 = _weighted(tmp_1, value_1, value_2, k);
-            SNK_KEEP(_weighted_1); SNK_DROP(k, value_1, value_2); SNK_CHECK(379);
-    for (Int at : _weighted_1) {  SNK_KEEP(at);
-
-        // L379: def choices[T](self, population: list[T], weights: Iterable[float] | None = None,
-        //         *,
-        //                      cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
-        //           """Return a k sized list of population elements chosen with replacement."""
-        //           w = None if weights is None else list(weights)
-        //           c = None if cum_weights is None else list(cum_weights)
-        //           return [population[j] for j in self._weighted(len(population), w, c, k)]
-        Any tmp_6 = py::dyn::getitem(population, py::box(at));  SNK_CHECK(379);
-        comp.append(tmp_6);  SNK_CHECK(379);
-    }
-
-    return comp;
-}
-
 // L387: def _choice_of_range(self, start: int, stop: int, step: int) -> int:
 Int Random::_choice_of_range(Int start, Int stop, Int step)
 {
@@ -1106,41 +995,39 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
 
     // L392: w = None if weights is None else list(weights)
     Optional<list<double>> value_1 = py::unset<Optional<list<double>>>();
-            SNK_ROOTS_IN(py::ctx(), this, start, stop, step, weights, cum_weights, k, value_1,
-                    (list<double>) comp, (Iterator<double>*) generator_1,
-                    (Optional<list<double>>) w, (Optional<list<double>>) value_2,
+            SNK_ROOTS_IN(py::ctx(), this, start, stop, step, cum_weights, k, (list<double>) comp,
+                    (Iterator<double>*) generator_1, (Optional<list<double>>) w,
                     (list<double>) comp_2, (Iterator<double>*) generator_2, (list<Int>) comp_3);
     if (weights == none) {
-        value_1 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp;  SNK_KEEP(comp);
+        list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
         double elt;
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
             comp.append(elt);
         }
                 SNK_DROP(generator_1); SNK_CHECK(392);
-        value_1 = Optional<list<double>>{py::some, comp};  SNK_KEEP(value_1); SNK_DROP(comp);
+        value_1 = Optional<list<double>>{py::some, comp};  SNK_DROP(comp);
     }
-            SNK_DROP(weights);
-    Optional<list<double>> w = value_1;  SNK_KEEP(w); SNK_DROP(value_1);
+    Optional<list<double>> w = value_1;  SNK_KEEP(w);
     // L393: c = None if cum_weights is None else list(cum_weights)
-    Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();  SNK_KEEP(value_2);
+    Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();
     if (cum_weights == none) {
-        value_2 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_2);
+        value_2 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp_2;  SNK_KEEP(comp_2);
+        list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
         double elt_2;
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
             comp_2.append(elt_2);
         }
                 SNK_DROP(generator_2); SNK_CHECK(393);
-        value_2 = Optional<list<double>>{py::some, comp_2};  SNK_KEEP(value_2); SNK_DROP(comp_2);
+        value_2 = Optional<list<double>>{py::some, comp_2};  SNK_DROP(comp_2);
     }
             SNK_DROP(cum_weights);
-    Optional<list<double>> c = value_2;  SNK_DROP(value_2);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    Optional<list<double>> c = value_2;
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     // L394: [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
     Int _range_length_1 = random::_range_length(start, stop, step);  SNK_DROP(stop); SNK_CHECK(394);
     list<Int> _weighted_1 = _weighted(_range_length_1, w, c, k);  SNK_CHECK(394);
@@ -1827,201 +1714,5 @@ const py::GcType Shared_::gc_type{sizeof(Shared_), &py::trace_object<Shared_>,
 const py::Descriptor Shared_::descriptor{"random._Shared", &Random::descriptor, &Shared_::gc_type,
         "random", py::type_id("random", "_Shared"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shared_>, 1, py::ancestors<Random>};
-// the names of class Random for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Random_fields_[] = {
-    py::dyn::any_field("gauss_next",
-        [](Object* o) -> Any* { return &static_cast<Random*>(o)->gauss_next; }),
-};
-static const py::dyn::Param snk_dyn_Random_params0_[] = {{"x", 0, true}};
-static const py::dyn::Param snk_dyn_Random_params1_[] = {{"a", 0, true}};
-static const py::dyn::Param snk_dyn_Random_params3_[] = {{"k", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params4_[] = {{"n", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params5_[] = {{"n", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params6_[] =
-        {{"start", 0, false}, {"stop", 0, true}, {"step", 0, true}};
-static const py::dyn::Param snk_dyn_Random_params7_[] = {{"a", 0, false}, {"b", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params8_[] = {{"seq", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params9_[] = {{"x", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params10_[] =
-        {{"population", 0, false}, {"k", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params11_[] =
-        {{"population", 0, false}, {"weights", 0, true}, {"cum_weights", 2, true}, {"k", 2, true}};
-static const py::dyn::Param snk_dyn_Random_params12_[] = {{"a", 0, false}, {"b", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params13_[] =
-        {{"low", 0, true}, {"high", 0, true}, {"mode", 0, true}};
-static const py::dyn::Param snk_dyn_Random_params14_[] = {{"mu", 0, true}, {"sigma", 0, true}};
-static const py::dyn::Param snk_dyn_Random_params15_[] = {{"mu", 0, true}, {"sigma", 0, true}};
-static const py::dyn::Param snk_dyn_Random_params16_[] = {{"mu", 0, false}, {"sigma", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params17_[] = {{"lambd", 0, true}};
-static const py::dyn::Param snk_dyn_Random_params18_[] = {{"mu", 0, false}, {"kappa", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params19_[] = {{"alpha", 0, false}, {"beta", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params20_[] = {{"alpha", 0, false}, {"beta", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params21_[] = {{"alpha", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params22_[] = {{"alpha", 0, false}, {"beta", 0, false}};
-static const py::dyn::Param snk_dyn_Random_params23_[] = {{"n", 0, true}, {"p", 0, true}};
-static const py::dyn::Method snk_dyn_Random_methods_[] = {
-    {"__init__", snk_dyn_Random_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        static_cast<Random*>(o)->init_(a0_); return Any(); }},
-    {"seed", snk_dyn_Random_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        static_cast<Random*>(o)->Random::seed(a0_); return Any(); }},
-    {"random", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Random*>(o)->Random::random()); }},
-    {"getrandbits", snk_dyn_Random_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->getrandbits(a0_)); }},
-    {"randbytes", snk_dyn_Random_params4_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->randbytes(a0_)); }},
-    {"_randbelow", snk_dyn_Random_params5_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->_randbelow(a0_)); }},
-    {"randrange", snk_dyn_Random_params6_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(1) : py::dyn::to_int(a[2]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->randrange(a0_, a1_, a2_)); }},
-    {"randint", snk_dyn_Random_params7_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        if (py::raised()) return Any(); return py::box(static_cast<Random*>(o)->randint(a0_, a1_));
-        }},
-    {"choice", snk_dyn_Random_params8_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Random*>(o)->snk_h_own_6_choice_Random(a[0]); }},
-    {"shuffle", snk_dyn_Random_params9_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_list(a[0]); if (py::raised()) return Any();
-        static_cast<Random*>(o)->snk_h_own_7_shuffle_Random(a0_); return Any(); }},
-    {"sample", snk_dyn_Random_params10_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->snk_h_own_6_sample_Random(a[0], a1_)); }},
-    {"choices", snk_dyn_Random_params11_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
-        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(1) : py::dyn::to_int(a[3]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->snk_h_own_7_choices_Random(a[0], a1_, a2_, a3_));
-        }},
-    {"uniform", snk_dyn_Random_params12_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        if (py::raised()) return Any(); return py::box(static_cast<Random*>(o)->uniform(a0_, a1_));
-        }},
-    {"triangular", snk_dyn_Random_params13_, 3,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<double>(0.0)
-        : py::dyn::to_float(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<double>(1.0) : py::dyn::to_float(a[1]));
-        const auto a2_ = (py::dyn::missing(a[2])
-        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
-        : py::dyn::to_union<Optional<double>>(a[2], "float | None"));
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->triangular(a0_, a1_, a2_)); }},
-    {"normalvariate", snk_dyn_Random_params14_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<double>(0.0)
-        : py::dyn::to_float(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<double>(1.0) : py::dyn::to_float(a[1]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->normalvariate(a0_, a1_)); }},
-    {"gauss", snk_dyn_Random_params15_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<double>(0.0)
-        : py::dyn::to_float(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1]) ? static_cast<double>(1.0) : py::dyn::to_float(a[1]));
-        if (py::raised()) return Any(); return py::box(static_cast<Random*>(o)->gauss(a0_, a1_));
-        }},
-    {"lognormvariate", snk_dyn_Random_params16_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->lognormvariate(a0_, a1_)); }},
-    {"expovariate", snk_dyn_Random_params17_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<double>(1.0)
-        : py::dyn::to_float(a[0])); if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->expovariate(a0_)); }},
-    {"vonmisesvariate", snk_dyn_Random_params18_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->vonmisesvariate(a0_, a1_)); }},
-    {"gammavariate", snk_dyn_Random_params19_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->gammavariate(a0_, a1_)); }},
-    {"betavariate", snk_dyn_Random_params20_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->betavariate(a0_, a1_)); }},
-    {"paretovariate", snk_dyn_Random_params21_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->paretovariate(a0_)); }},
-    {"weibullvariate", snk_dyn_Random_params22_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->weibullvariate(a0_, a1_)); }},
-    {"binomialvariate", snk_dyn_Random_params23_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<double>(0.5)
-        : py::dyn::to_float(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<Random*>(o)->binomialvariate(a0_, a1_)); }},
-};
-static const py::dyn::Param snk_dyn_Random_init_[] = {{"x", 0, true}};
-static const py::dyn::ClassTable snk_dyn_Random_{&Random::descriptor, snk_dyn_Random_fields_, 1,
-        snk_dyn_Random_methods_, 24, nullptr, 0, nullptr, snk_dyn_Random_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Random>(), a0_))); },
-        "Random.__init__", 0, nullptr, 0, &py::dyn::clone_object<Random>};
-static const bool snk_dyn_Random_registered_ = py::dyn::register_class(&snk_dyn_Random_);
-// the names of class _Shared for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Shared_p_params0_[] = {{"a", 0, true}};
-static const py::dyn::Method snk_dyn_Shared_p_methods_[] = {
-    {"seed", snk_dyn_Shared_p_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        static_cast<Shared_*>(o)->seed(a0_); return Any(); }},
-    {"random", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Shared_*>(o)->random()); }},
-};
-static const py::dyn::Param snk_dyn_Shared_p_init_[] = {{"x", 0, true}};
-static const py::dyn::ClassTable snk_dyn_Shared_p_{&Shared_::descriptor, nullptr, 0,
-        snk_dyn_Shared_p_methods_, 2, nullptr, 0, nullptr, snk_dyn_Shared_p_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shared_>(), a0_))); },
-        "Random.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shared_>};
-static const bool snk_dyn_Shared_p_registered_ = py::dyn::register_class(&snk_dyn_Shared_p_);
 
 }  // namespace snk::random

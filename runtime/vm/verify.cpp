@@ -51,13 +51,14 @@ constexpr NativeRule native_rules[] = {
     {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"}, {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
     {"encode_utf8", "s>M"}, {"exc.cause", "e>E"}, {"exc.context", "e>E"}, {"exc.enter", "E>E"}, {"exc.handling", ">E"}, {"exc.group_begin", "es>n"}, {"exc.group_add", "ee>n"}, {"exc.group_size", "e>i"}, {"exc.group_item", "ei>e"},
     {"exc.copy_metadata", "ee>n"}, {"exc.same_metadata", "ee>b"}, {"exc.handle_now", "e>n"},
+    {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"}, {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"}, {"dyn.bump", "aaa>n"}, {"dyn.chain", "a>a"}, {"dyn.heap_down", "aiib>b"}, {"dyn.heap_up", "aib>b"}, {"dyn.starmap", "aa>a"}, {"dyn.zip_longest", "aa>a"},
     {"exc.leave", "E>n"}, {"exc.own_repr", "E>s"}, {"exc.own_str", "E>s"}, {"exc.repr", "e>s"}, {"exc.repr_or_none", "E>s"},
     {"exc.reraise", ">e"}, {"exc.set_cause", "eE>n"}, {"exc.set_context", "eE>n"}, {"exc.set_suppress", "eb>n"}, {"exc.set_value", "eia>n"},
     {"exc.str_or_none", "E>s"}, {"exc.suppress_context", "e>b"}, {"exc.system_exit", "a>e"},
     {"exc.traceback", "e>a"}, {"exc.value", "e>a"}, {"fixed.op", "iii>i"}, {"flush", "b>n"}, {"format_bool", "bs>s"},
     {"format_float", "fs>s"}, {"format_int", "is>s"}, {"format_str", "ss>s"}, {"free_var", "bsb>n"}, {"hash_result", "i>i"},
     {"heap.collections", ">i"}, {"heap.last_pause", ">f"}, {"heap.live_bytes", ">i"}, {"heap.longest_pause", ">f"},
-    {"heap.shared_bytes", ">i"}, {"heap.shared_collections", ">i"}, {"heap.used_bytes", ">i"}, {"import.first", "s>a"},
+    {"heap.shared_bytes", ">i"}, {"heap.shared_collections", ">i"}, {"heap.used_bytes", ">i"}, {"import.above", "aas>a"}, {"import.above_call", "aasaa>a"}, {"import.derive", "aass>a"}, {"import.same", "a>a"}, {"import.star", "ss>n"}, {"import.star_has", "ss>b"}, {"import.first", "s>a"},
     {"import.from", "ss>a"}, {"import.module", "s>a"}, {"import.path", ">S"}, {"import.refused", ">s"}, {"int.bit_count", "i>i"}, {"int.bit_length", "i>i"}, {"int.from_bytes", "Bsb>i"},
     {"int.to_bytes", "iisb>M"}, {"int_base", "si>i"}, {"len_result", "i>i"}, {"list.as_floats", "J>F"}, {"list.sort_f", "F?b>n"},
     {"list.sort_i", "J?b>n"}, {"list.sort_s", "S?b>n"}, {"math.acos", "f>f"}, {"math.acosh", "f>f"}, {"math.asin", "f>f"},
@@ -75,12 +76,12 @@ constexpr NativeRule native_rules[] = {
     {"percent_chr", "i>s"}, {"pow_mod", "iii>i"}, {"put_aside", ">b"}, {"put_back", "b>b"}, {"range_count", "iii>i"},
     {"range_last", "iii>i"}, {"round", "f>i"}, {"round_f_digits", "fi>f"}, {"round_i_digits", "ii>i"}, {"sorted_f", "F?b>F"},
     {"sorted_i", "J?b>J"}, {"sorted_s", "S?b>S"}, {"str.capitalize", "s>s"}, {"str.casefold", "s>s"}, {"str.center", "si?s>s"},
-    {"str.chars", "s>S"}, {"str.count", "ss>i"}, {"str.count_at", "ssiii>i"}, {"str.endswith", "ss>b"}, {"str.endswith_at", "ssiii>b"},
+    {"str.chars", "s>S"}, {"str.count", "ss>i"}, {"str.count_at", "ssiii>i"}, {"str.digits_at", "sii>i"}, {"str.endswith", "ss>b"}, {"str.endswith_at", "ssiii>b"},
     {"str.expandtabs", "s?i>s"}, {"str.find", "ss>i"}, {"str.find_at", "ssiii>i"}, {"str.index", "ss>i"}, {"str.index_at", "ssiii>i"},
     {"str.isalnum", "s>b"}, {"str.isalpha", "s>b"}, {"str.isascii", "s>b"}, {"str.isdecimal", "s>b"}, {"str.isdigit", "s>b"},
     {"str.isidentifier", "s>b"}, {"str.islower", "s>b"}, {"str.isnumeric", "s>b"}, {"str.isprintable", "s>b"}, {"str.isspace", "s>b"},
     {"str.istitle", "s>b"}, {"str.isupper", "s>b"}, {"str.join", "sS>s"}, {"str.ljust", "si?s>s"}, {"str.lower", "s>s"},
-    {"str.lstrip", "s?s>s"}, {"str.removeprefix", "ss>s"}, {"str.removesuffix", "ss>s"}, {"str.replace", "sss?i>s"},
+    {"str.lstrip", "s?s>s"}, {"str.posix_normpath", "s>s"}, {"str.removeprefix", "ss>s"}, {"str.removesuffix", "ss>s"}, {"str.replace", "sss?i>s"},
     {"str.rfind", "ss>i"}, {"str.rfind_at", "ssiii>i"}, {"str.rindex", "ss>i"}, {"str.rindex_at", "ssiii>i"}, {"str.rjust", "si?s>s"},
     {"str.rsplit", "s?si>S"}, {"str.rstrip", "s?s>s"}, {"str.split", "s?si>S"}, {"str.split_whitespace", "si?b>S"},
     {"str.splitlines", "s?b>S"}, {"str.startswith", "ss>b"}, {"str.startswith_at", "ssiii>b"}, {"str.strip", "s?s>s"},
@@ -405,6 +406,7 @@ struct Verifier {
                     refuse("a list's storage out of range");
                 break;
             case T_TUPOF: case T_OPT: d.a = inner(); break;
+            case 23: (void)r.u32(); d.tag = T_GEN; break;   // (what it yields, which the generator says itself)
             case T_CLASS: d.a = r.u32(); break;
             case T_DICT: d.a = inner(); d.b = inner(); break;
             case T_TUPLE: case 18: case T_UNION: inners(); break;
@@ -420,6 +422,10 @@ struct Verifier {
         }
     }
     // (once the classes are known)
+    // Whether the class is one of which the VM makes another as the program runs, below one of the program's (Syntax.Loaded.derived,
+    // derived.inc): its methods are given that one's objects, so a value of the type may be any
+    static bool made_below(std::string_view link) { return link.substr(link.rfind('.') + 1).starts_with("_snk_own_"); }
+
     void settle_types()
     {
         const auto plain = [&](std::uint8_t tag, std::uint32_t a = 0) { return shape(Shape{tag, a, 0, {}, 0}); };
@@ -444,6 +450,10 @@ struct Verifier {
                 if (d.a >= classrefs.size())
                     refuse("a class out of range");
                 s.a = classrefs[d.a];
+                if (made_below(classes[s.a].link)) {
+                    types.push_back(s_any);
+                    continue;
+                }
                 break;
             case T_LIST: case T_TUPOF: case T_OPT: case T_DICT:
                 s.a = types[d.a];
@@ -779,7 +789,12 @@ struct Verifier {
             f.code = r.p;
             r.p += std::size_t{f.ncode} * 4;
             const std::uint32_t lines = count(8);
-            r.p += std::size_t{lines} * 8;
+            for (std::uint32_t j = 0; j < lines; j++) {
+                (void)r.u32();
+                // (vm.cpp, Func::taken_in: the compiler takes no function into another in what is loaded)
+                if ((r.u32() >> 31) != 0)
+                    refuse(std::string(f.name) + ": a line out of range");
+            }
             const std::uint32_t nh = count(20);
             for (std::uint32_t j = 0; j < nh; j++) {
                 Fn::Catch h;
@@ -789,7 +804,7 @@ struct Verifier {
                 h.cls = static_cast<std::int32_t>(r.u32());
                 h.reg = r.u16();
                 (void)r.u16();
-                if (h.start > h.end || h.end > f.ncode || h.target >= f.ncode || h.reg >= f.nregs || h.cls < -2)
+                if (h.start > h.end || h.end > f.ncode || h.target >= f.ncode || (h.reg >= f.nregs && h.reg != 0xffff) || h.cls < -2)
                     refuse(std::string(f.name) + ": a handler out of range");
                 f.handlers.push_back(h);
             }
@@ -861,8 +876,6 @@ struct Verifier {
                 refuse("a class's record of set fields is malformed");
             c.recorded = set != nothing;
             raw.flags = r.u8();
-            if ((raw.flags & 128) != 0)
-                refuse("a class with reflection's facts, which a loaded module may not have");
             const auto listed = [&](std::uint32_t k) {
                 for (std::uint32_t j = 0; j < k; j++)
                     if (r.u32() >= nf)
@@ -878,6 +891,28 @@ struct Verifier {
                 }
             if ((raw.flags & 16) != 0)
                 listed(count(4));
+            if ((raw.flags & 128) != 0) {   // (a dataclass's fields; no other of reflection's facts)
+                if (r.u32() != nf)
+                    refuse("reflection's field facts of another length");
+                for (std::uint32_t j = 0; j < nf; j++) {
+                    const std::uint8_t width = r.u8(), annotated = r.u8();
+                    (void)r.u8();
+                    if (width != 255 || annotated > 1 || r.u8() != 0 || r.u32() != nothing)
+                        refuse("a class with reflection's facts, which a loaded module may not have");
+                    ok();
+                }
+                if (r.u8() != 1)
+                    refuse("reflection's facts of a class that is no dataclass");
+                const std::uint32_t k = count(13);
+                for (std::uint32_t j = 0; j < k; j++) {
+                    if (r.u32() >= nf)
+                        refuse("a dataclass's field out of range");
+                    (void)r.u8();
+                    if (r.u32() != 0 || r.u32() != 0)
+                        refuse("a dataclass's field with extras or metadata, which a loaded module may not have");
+                }
+                ok();
+            }
             const std::uint32_t nm = count(5);
             for (std::uint32_t j = 0; j < nm; j++) {
                 const std::string_view name = text();
@@ -944,6 +979,13 @@ struct Verifier {
         ok();
     }
 
+    // Whether the function is a method of such a class (made_below)
+    bool takes_any(std::string_view name) const
+    {
+        const std::size_t dot = name.rfind('.');
+        return dot != std::string_view::npos && class_named.find(name.substr(0, dot)) != class_named.end() && made_below(name.substr(0, dot));
+    }
+
     void settle_functions()
     {
         for (std::size_t i = 0; i < fns.size(); i++) {
@@ -954,6 +996,10 @@ struct Verifier {
                 f.regtypes[reg] = type1(t);
             for (std::uint32_t j = 0; j < f.nparams; j++) {
                 f.ptypes.push_back(type1(raw.ptypes[j]));
+                if (j == 0 && takes_any(f.name)) {
+                    f.ptypes.back() = f.regtypes[0] = s_any;
+                    continue;
+                }
                 if (f.ptypes.back() == nothing)   // (dynamic code cannot pass it: only what the registers say)
                     f.ptypes.back() = f.regtypes[j];
                 if (f.ptypes.back() == nothing && j == 0)   // (a method's object, as its name says: settle_classes looks at the others)
@@ -1214,6 +1260,13 @@ struct Verifier {
             bad("a list of another kind");
         return e;
     }
+    // ... of one of a fixed width, whose kind the instruction names (a tuple's type says none)
+    std::uint32_t narrow_elements(std::uint32_t reg, std::uint32_t kind) const
+    {
+        const std::uint32_t e = elements(reg, nothing);
+        need(kind >= K_I8 && kind <= K_F32 && (of(at(reg).t).tag == T_TUPOF || list_kind(at(reg).t) == kind), "a list of another kind than its type's");
+        return e;
+    }
     const Cls& class_at(std::uint32_t reg) const
     {
         const Val& v = at(reg);
@@ -1371,6 +1424,7 @@ struct Verifier {
         const Val zero{V_ZERO, 0, 0};
         if (name == "list.copy") { takes(1, 1); (void)same_list(); return at(a); }
         if (name == "list.repeat") { takes(2, 2); (void)same_list(); letter(a + 1, 'i'); return at(a); }
+        if (name == "list.fill") { takes(3, 3); want_type(a + 1, same_list()); letter(a + 2, 'i'); return zero; }
         if (name == "list.extend") { takes(2, 2); want_type(a + 1, shape(Shape{T_LIST, same_list(), 0, {}, 0})); return zero; }
         if (name == "list.irepeat" || name == "list.erase") { takes(2, 2); (void)same_list(); letter(a + 1, 'i'); return zero; }
         if (name == "list.own") { takes(1, 1); (void)same_list(); return zero; }
@@ -1441,6 +1495,15 @@ struct Verifier {
             for (std::uint32_t i = 1; i < n; i++)
                 letter(a + i, args ? 'a' : 'E');
             return ref(at(a).t);
+        }
+        if (name == "narrowed") {   // (an exception; one of another class raises)
+            takes(5, 5);
+            letter(a, 'E');
+            const std::uint32_t k = class_ref(static_cast<std::uint32_t>(known(at(a + 1))));
+            letter(a + 2, 'i');
+            letter(a + 3, 's');
+            letter(a + 4, 's');
+            return ref(class_type(k));
         }
         if (name == "type.ref") {
             takes(1, 1);
@@ -1769,9 +1832,10 @@ struct Verifier {
                     const Val e = ref(h.cls < 0 ? s_exc : class_type(classrefs[static_cast<std::size_t>(h.cls)]));
                     if (h.cls >= 0 && !is_exception(e.t))
                         refuse(std::string(f.name) + ": a handler of a class that is no exception");
-                    if (const std::uint32_t t = f.regtypes[h.reg]; t != nothing && !fits(e, t))
+                    if (const std::uint32_t t = h.reg == 0xffff ? nothing : f.regtypes[h.reg]; t != nothing && !fits(e, t))
                         refuse(std::string(f.name) + ": a handler's register of another type");
-                    caught[h.reg] = e;
+                    if (h.reg != 0xffff)
+                        caught[h.reg] = e;
                     for (Val& v : caught)
                         if (v.k == V_BOOL)
                             v.x = 0;
@@ -1831,7 +1895,7 @@ struct Verifier {
         if (const std::uint32_t version = r.u16(); version != image_version)
             refuse("it is an image of version " + std::to_string(version) + ", where this program runs version " + std::to_string(image_version));
         if (r.u16() != 1)
-            refuse("it is a program, not a module (snakehead vm --module makes one)");
+            refuse("it is a program, not a module (snakehead build --lib --vm makes one)");
         read_consts();
         read_types();
         read_functions();
@@ -1840,7 +1904,10 @@ struct Verifier {
         settle_types();
         for (Global& g : globals) {
             g.type = type_at(g.type);
-            if (g.name.find("._dyncls_") != std::string_view::npos && g.type != s_any)   // (not mod.$set__dyncls_C$_x, whether it is set)
+            // (not mod.$set__dyncls_C$_x, whether it is set. What reads one by its name takes it as an Any, which an object of a
+            // class of the image's own is as it stands: an Enum's member. Nothing is stored over one so, linker.members)
+            if (g.name.find("._dyncls_") != std::string_view::npos && g.type != s_any
+                && !(of(g.type).tag == T_CLASS && classes[of(g.type).a].desc == nullptr && !classes[of(g.type).a].tuple))
                 refuse("the class attribute " + std::string(g.name) + " is no Any");
         }
         settle_functions();
@@ -1864,6 +1931,7 @@ struct Verifier {
         const std::string name = own.substr(0, own.size() - 1);
         if (const std::string_view n = text(); n != name)
             refuse("it is the image of the module '" + std::string(n) + "'");
+        (void)text();   // (its sources' digest: loading.inc)
         std::vector<std::string_view> seen;
         const std::uint32_t modules = count(13);
         for (std::uint32_t i = 0; i < modules; i++) {
@@ -2126,15 +2194,21 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         write(a, value_of(e));
         return true;
     }
+    case FIX:
+        want(b, T_INT);
+        want(c, T_INT);
+        need((w & 15) < 7 && (w >> 4 <= 2 || (w >> 4 >= 5 && w >> 4 <= 7) || w >> 4 == 11), "an operation of an unknown width");
+        write(a, integer_);
+        return true;
     case LGETV:
         want(c, T_INT);
-        write(a, value_of(elements(b, nothing)));
+        write(a, value_of(narrow_elements(b, w)));
         return true;
     case LSETV:
         want(b, T_INT);
-        want_type(c, elements(a, nothing));
+        want_type(c, narrow_elements(a, w));
         return true;
-    case LAPPENDV: want_type(b, elements(a, nothing)); return true;
+    case LAPPENDV: want_type(b, narrow_elements(a, w)); return true;
     case LSET: case LSETI: case LSETF: case LSETB: case LSETR: {
         const std::uint32_t e = elements(a, op == LSET ? K_W : op == LSETI ? K_I : op == LSETF ? K_F : op == LSETB ? K_B : K_R);
         want(b, T_INT);

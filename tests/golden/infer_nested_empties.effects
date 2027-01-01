@@ -1,0 +1,17 @@
+f: noraise; may allocate: line 8 allocates a list
+group: may raise KeyError; may allocate: line 16 allocates a dict
+group_c: noraise; may allocate: line 29 allocates a dict
+buckets: may raise IndexError, ZeroDivisionError; may allocate: line 40 allocates a list
+graph: may raise KeyError; may allocate: line 50 allocates a dict
+rows: noraise; may allocate: line 58 allocates a list
+countdown: noraise; may allocate: line 71 allocates a list
+pair: noraise; may allocate: line 77 allocates a list
+table: noraise; may allocate: line 83 allocates a dict
+h: noraise; may allocate: line 94 allocates a list
+adj: may raise KeyError, RuntimeError; may allocate: line 100 allocates a dict
+G.__init__: noraise; may allocate: line 113 allocates a dict
+G.add: may raise KeyError, IndexError; may allocate: line 119 allocates a list
+comp: may raise KeyError; may allocate: line 131 allocates a dict
+deep: noraise; may allocate: line 140 allocates a dict
+$init: may raise KeyError, IndexError, ZeroDivisionError, RuntimeError; may allocate: line 12 calls f, which allocates a list (line 8)
+$start: may raise KeyError, IndexError, ZeroDivisionError, RuntimeError; may allocate: line 12 calls $init, which calls f, which allocates a list (line 8)

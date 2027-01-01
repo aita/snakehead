@@ -89,7 +89,7 @@ void main()
 
     list<A*> xs{py::init(py::make<A>(), 3), py::init(py::make<A>(), 1), py::init(py::make<A>(), 2)};
     // L23: print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(xs, comp, (list<A*>) tmp_1, (A*) x, (A*) tmp_2, (Int) snk_u_1, (A*) tmp_3,
                     (list<Int>) comp_2, (A*) x_2, (list<str>) comp_3, (list<B*>) tmp_4, (B*) x_3,
                     (list<Int>) comp_4, (list<Base*>) tmp_5, (Base*) x_4);
@@ -108,14 +108,14 @@ void main()
     py::print(comp, snk_u_1, snk_u_3);  SNK_DROP(comp); SNK_CHECK_GC(23);
     xs.sort_less(lambda_closure_3{}, true);  SNK_CHECK_GC(24);
     // L25: print([x.n for x in xs])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (A* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(25);
         comp_2.append(x_2->n);
     }
             SNK_DROP(xs);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(25);
     // L26: print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     B* b_1 = py::init(py::make<B>(), 2, "two");  SNK_CHECK(26);
     B* b_2 = py::init(py::make<B>(), 1, "one");  SNK_CHECK(26);
     B* b_3 = py::init(py::make<B>(), 2, "again");  SNK_CHECK(26);
@@ -131,7 +131,7 @@ void main()
     B* b_4 = py::init(py::make<B>(), 4, "four");  SNK_CHECK(27);
     list<Base*> mixed{b_4, py::init(py::make<A>(), 2), py::init(py::make<Base>(), 3)};
     // L28: print([x.n for x in sorted(mixed)])
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     list<Base*> tmp_5 = py::sorted_less(mixed, lambda_closure_5{}, false);
             SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
     for (Base* x_4 : tmp_5) {  SNK_KEEP(x_4); SNK_GC_POLL(28);

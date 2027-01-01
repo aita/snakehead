@@ -31,8 +31,7 @@ void snk_h_top()
             (py::shadow::ErasedWide) held, (Any) week_item_1, (Any) week_1, (list<Any>) tmp_1,
             (Any) one_item_1, (Any) one_1, (::snk::datetime::snk_h_type_date*) tmp_2,
             (py::shadow::ErasedWide) held_2, (std::pair<Int, Int>) item19_4,
-            (::snk::calendar::Calendar_itermonthdates*) Calendar_itermonthdates_2, (str) value_1,
-            (str) value_2);
+            (::snk::calendar::Calendar_itermonthdates*) Calendar_itermonthdates_2);
 
     ::snk::calendar::snk_h_init();  SNK_CHECK_GC(2);
     ::snk::datetime::snk_h_init();  SNK_CHECK(3);
@@ -139,16 +138,16 @@ void snk_h_top()
                 py::print(n_1);  SNK_CHECK(24);
             } SNK_EXCEPT(ValueError, e) {
                 // L26: print(e)
-                str value_1;  SNK_KEEP(value_1);
+                str value_1;
                 if (py::is<::snk::calendar::IllegalMonthError>(e)) {
                     SNK_REQUIRE(
                             (py::narrowed_ok<::snk::calendar::IllegalMonthError, ValueError>(e,
                             nullptr)), 26);
                     str _str_1 = py::narrowed_cast<::snk::calendar::IllegalMonthError, ValueError>(
                             e)->str_();  SNK_CHECK(26);
-                    value_1 = _str_1;  SNK_KEEP(value_1);
+                    value_1 = _str_1;
                 } else {
-                    str value_2;  SNK_KEEP(value_2);
+                    str value_2;
                     if (py::is<::snk::calendar::IllegalWeekdayError>(e)) {
                         SNK_REQUIRE(
                                 (py::narrowed_ok<::snk::calendar::IllegalWeekdayError, ValueError>(
@@ -156,14 +155,14 @@ void snk_h_top()
                         str _str_2 =
                                 py::narrowed_cast<::snk::calendar::IllegalWeekdayError, ValueError>(
                                 e)->str_();  SNK_CHECK(26);
-                        value_2 = _str_2;  SNK_KEEP(value_2);
+                        value_2 = _str_2;
                     } else {
                         str tmp_3 = py::exception_own_str(e);  SNK_CHECK(26);
-                        value_2 = tmp_3;  SNK_KEEP(value_2);
+                        value_2 = tmp_3;
                     }
-                    value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                    value_1 = value_2;
                 }
-                py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(26);
+                py::print(value_1);  SNK_CHECK(26);
             } SNK_END_TRY
         }
     }

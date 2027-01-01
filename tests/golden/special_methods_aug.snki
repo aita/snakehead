@@ -30,11 +30,11 @@ def bump() -> int: may allocate
 def swap(h: Holder) -> int: may raise RuntimeError, IndexError, ValueError, RecursionError; may allocate
 def replace(h: Holder) -> list[int]: may raise RecursionError; may allocate
 def drop() -> None: noalloc
-def truth() -> str: may raise ValueError, RecursionError; may allocate
+def truth() -> str: may raise ValueError, OverflowError, RecursionError; may allocate
 def get(b: Bag | None) -> Bag | None: may raise RecursionError; noalloc; escapes b
 def once() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError; may allocate
 def plain() -> None: may raise RecursionError, ValueError, RuntimeError, KeyError, KeyboardInterrupt, OverflowError, IndexError, UnicodeEncodeError; may allocate
 def main() -> None: may raise ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, OverflowError, TypeError; may allocate
 def $init() -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
 def $start() -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, UnicodeEncodeError, IndexError, KeyError, KeyboardInterrupt, TypeError; may allocate
-cpp-interface 114aef997bf1a64bdcccbef722d29f09
+cpp-interface 4ffea6fb52b7b18333fcf48cc51b6044

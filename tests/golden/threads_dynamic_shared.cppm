@@ -22,7 +22,7 @@ import threading;
 namespace snk::threads_dynamic_shared {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Iterator, py::Object, py::list, py::str;
 
 }  // namespace snk::threads_dynamic_shared
 
@@ -40,19 +40,15 @@ struct Thing : Object {
 inline Any SEEN{};
 inline Any TABLE{};
 inline Any KEYED{};
-inline Any t{};
-inline bool snk_h_set_t{};
 inline Thing* OBJ{};
-inline Any NUMBERS{};
-inline Any COUNTED{};
-inline list<Any> bad = list<Any>::of_object(nullptr);
+inline Iterator<str>* NUMBERS{};
+inline Iterator<std::pair<Int, str>>* COUNTED{};
+inline list<str> bad = list<str>::of_object(nullptr);
 inline bool snk_h_set_bad{};
-inline list<Any> out_ = list<Any>::of_object(nullptr);
+inline list<bool> out_ = list<bool>::of_object(nullptr);
 inline list<::snk::threading::Thread*> ts = list<::snk::threading::Thread*>::of_object(nullptr);
-inline ::snk::threading::Thread* _dyn_t_87_0{};
-inline bool snk_h_set_Zudyn_t_87_0{};
-inline ::snk::threading::Thread* _dyn_t_89_0{};
-inline bool snk_h_set_Zudyn_t_89_0{};
+inline ::snk::threading::Thread* t{};
+inline bool snk_h_set_t{};
 
 // L17: def churn(n):
 Int churn(Int n);
@@ -61,13 +57,13 @@ Int churn(Int n);
 void one_thread();
 
 // L37: def change(who):
-void change(Any who);
+void change(Int who);
 
 // L50: def look(bad):
-void look(Any bad);
+void look(list<str> bad);
 
 // L72: def step(out):
-void step(Any out_);
+void step(list<bool> out_);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -75,15 +71,13 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, SEEN);
     py::trace(tracer, TABLE);
     py::trace(tracer, KEYED);
-    py::trace(tracer, t);
     py::trace(tracer, OBJ);
     py::trace(tracer, NUMBERS);
     py::trace(tracer, COUNTED);
     py::trace(tracer, bad);
     py::trace(tracer, out_);
     py::trace(tracer, ts);
-    py::trace(tracer, _dyn_t_87_0);
-    py::trace(tracer, _dyn_t_89_0);
+    py::trace(tracer, t);
 }
 
 // threads_dynamic_shared.py's top, which the initialisation runs.

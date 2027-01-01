@@ -35,24 +35,17 @@ BOTH = {
     "test_bad": "it does not compile as a module that is loaded",
     "test_probed": "module 'inv' has no attribute '_unnamed' that a loaded module can use",
     "test_instance": "setting the attribute 'other' of a 'Box', which keeps its attributes in fixed places",
-    "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
+    "test_fixture": "the fixture 'monkeypatch' is not supported",
     "test_made": "it is not a function or a class that the file defines",
     "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
-    "test_generic": "module 'shop' has no attribute 'first' that a loaded module can use",
     "test_caught_in_typed_code": "expected Item, got NoneType: a hint says the type, which CPython does not look at",
     "test_setfunc": "'only_tests' of the module 'shop' cannot be replaced",
 }
 REFUSED = {
     "vm": {**BOTH,
-           "test_counts": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_setmethod": "setting the attribute 'total' of a 'type'",
-           "test_field": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_method": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
+           "test_setmethod": "setting the attribute 'total' of a 'type'"},
     "native": {**BOTH,
-               "test_setmethod": "setting the attribute 'total' of the class",
-               "test_setvar": "'RATE' of the module 'shop' cannot be set by a loaded module in a program compiled to C++",
-               "test_swallowed": "'LIMIT' of the module 'inv' cannot be set by a loaded module in a program compiled to C++"},
+               "test_setmethod": "setting the attribute 'total' of the class"},
 }
 
 # (its verdicts, one a line: the name, then a failure's report, its frames without the harness's and the carets)
@@ -93,6 +86,11 @@ def plain(report: str) -> str:
     """A traceback without what differs between the two: a path's directories, and CPython's carets"""
     lines = [re.sub(r'File ".*[/\\]', 'File "', line) for line in report.splitlines()]
     return "\n".join(line for line in lines if not re.fullmatch(r"\s*[~^]+\s*", line))
+
+
+def unexplained(report: str) -> str:
+    """Without the values that a failed assert's message says here, which CPython's traceback does not have"""
+    return re.sub(r"AssertionError: assert .*", "AssertionError", re.sub(r"(AssertionError: .*)\nassert .*", r"\1", report, flags=re.DOTALL), flags=re.DOTALL)
 
 
 def oracle(name: str) -> dict[str, str]:
@@ -263,7 +261,8 @@ def compare(output: str, refused: dict[str, str]) -> None:
             elif verdict == "refused":
                 check(False, f"{name} is refused: {said}")
             else:
-                check(plain(said) == want.get(name), f"{name}: {verdict}\n--- here\n{plain(said)}\n--- CPython\n{want.get(name)}")
+                here = unexplained(plain(said))
+                check(here == want.get(name), f"{name}: {verdict}\n--- here\n{here}\n--- CPython\n{want.get(name)}")
     check(set(refused) <= seen, f"not seen: {sorted(set(refused) - seen)}")
 
 
@@ -366,10 +365,14 @@ def main() -> int:
         error(", Idle.wait (./inv.py:", "app.py", "--native")
         (here / "inv.py").write_text((HERE / "inv.py").read_text())
         if not args.native:
-            (here / "tests" / "conftest.py").write_text("")
+            (here / "tests" / "conftest.py").write_text("def pytest_configure(config):\n    pass\n")
             code, output = run(snakehead, here, "app.py", "tests/test_good.py")
-            check(code == 0 and "note: not read: tests/conftest.py" in output, f"a conftest.py: {code}\n{output}")
+            check(code == 1 and "conftest.py has pytest_configure" in output, f"a conftest.py with a hook: {code}\n{output}")
             (here / "tests" / "conftest.py").unlink()
+            (here / "pytest.ini").write_text("[pytest]\n")
+            code, output = run(snakehead, here, "app.py", "tests/test_good.py")
+            check(code == 0 and "note: not read: pytest.ini" in output, f"pytest.ini: {code}\n{output}")
+            (here / "pytest.ini").unlink()
         (here / "empty" / "app.py").write_text("X = 1\n")
         (here / "empty" / "test_one.py").write_text("def test_x():\n    pass\n")
         (here / "tests" / "inv.py").write_text("X = 1\n")
@@ -379,7 +382,7 @@ def main() -> int:
         error("never is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints", "app.py", "--native")
         (here / "empty" / "threads.py").write_text("import threading\n\nlock = threading.Lock()\n")
         error("--native: the program imports threading, and the register VM that the tests run on has one thread", "empty/threads.py", "empty/test_one.py", "--native")
-        error("--native: the register VM that the tests run on has Python's int only", "empty/app.py", "empty/test_one.py", "--native", "--int", "64")
+        error("--native: the register VM that the tests run on has no ints of 32 bits", "empty/app.py", "empty/test_one.py", "--native", "--int", "32")
         (here / "engine.cpp").write_text("")
         (here / "snakehead.build").write_text('build(main="engine.cpp")\n')
         error("a program with a host is not tested this way yet", "app.py")

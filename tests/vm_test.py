@@ -3,7 +3,7 @@
 
     python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address] [--programs FILE]
 
-Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
+Each program in tests/vm/cases is compiled to bytecode (`snakehead run FILE`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
 escapes) must be CPython's. Then the tethered REPL (`snakehead repl`) is fed tests/vm/repl.txt and
 its output compared with tests/vm/repl.expected, and the sessions of tests/vm/repl_sessions.txt,
@@ -24,11 +24,13 @@ import argparse
 import ast
 import os
 import re
+import signal
 import statistics
 import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shard
@@ -65,8 +67,29 @@ def last_line(text: str) -> str:
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
-    "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
-    "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
+    "dyn_typed_dict_changes",   # a dict[str, int] that typed code takes from dynamic code: a TypeError (docs/design/typed-tables.md)
+    "dyn_typed_none",   # what VM_LINES has
+}
+
+# The lines that the VM prints otherwise than the C++ path does (corpus_test.KNOWN_STDOUT), by the VM's: a value of another type in a
+# dict[str, int | None] or a dict[str, str | None] is an error when typed code reads it, and a dict with tuples or typed dicts in it is no
+# dynamic code's yet
+VM_LINES: dict[str, dict[str, str]] = {
+    "dyn_typed_none": {
+        "many refused": "many ((1, 2), {'k': (1, 2)})",
+        "key (1, 2)": "key refused",
+        "t refused": "t ((None, 2), 'none', (None, 2))",
+        "t animal refused": "t animal (2, 't')",
+        "i wrong x": "i wrong refused",
+        "i wrong update None": "i wrong update refused",
+        "i wrong update kw None": "i wrong update kw refused",
+        "i wrong ior None": "i wrong ior refused",
+        "i wrong setdefault x": "i wrong setdefault refused",
+        "i float 1.5": "i float refused",
+        "s wrong 1": "s wrong refused",
+        "di refused": "di ({'k': 6}, 7)",
+        "text refused": "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)",
+    },
 }
 
 
@@ -98,7 +121,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
                 ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
-                ("tests/ffi/tiny.py", "not supported by the VM yet: the C function tiny_add_i8 of snakehead.ffi in the VM")]
+                ("tests/ffi/tiny.py", "the VM has no snakehead.ffi")]
 
 
 # Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and
@@ -111,6 +134,119 @@ def frames(err: str) -> list[tuple[str, str, str]]:
     return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
 
 
+# Threads that take turns (runtime/vm/threads.inc). One that only computes lets the others go on; more of them than there are
+# cores, each deep in calls when it gives up its turn, find their registers again; what they drop is collected meanwhile.
+TURNS = """import threading
+import time
+
+stop = [False]
+ends: list[int] = []
+lock = threading.Lock()
+
+
+def spin() -> None:
+    n = 0
+    while not stop[0]:
+        n += 1
+
+
+def deep(n: int, k: int) -> int:
+    kept = [n, k]
+    if n == 0:
+        for _ in range(3000):
+            kept.append(len(str(kept[0])))
+        return k
+    r = deep(n - 1, k)
+    return r + kept[0] - n + kept[1] - k
+
+
+def many(k: int) -> None:
+    for _ in range(3):
+        if deep(200 + k, k) != k:
+            raise RuntimeError("another thread's registers")
+    with lock:
+        ends.append(k)
+
+
+one = threading.Thread(target=spin)
+one.start()
+time.sleep(0.01)
+stop[0] = True
+one.join()
+threads = [threading.Thread(target=many, args=(k,)) for k in range(40)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(sorted(ends) == list(range(40)))
+"""
+# (the main thread waits where the Ctrl+C finds it: in a join, a lock, a sleep, or at the program's end)
+INTERRUPTED = """import sys
+import threading
+import time
+
+gate = threading.Lock()
+gate.acquire()
+t = threading.Thread(target=lambda: time.sleep(5))
+t.start()
+print("ready", flush=True)
+try:
+    if WAIT == "join":
+        t.join()
+    elif WAIT == "lock":
+        gate.acquire()
+    elif WAIT == "sleep":
+        time.sleep(5)
+except KeyboardInterrupt:
+    print("interrupted")
+    sys.stdout.flush()
+"""
+
+
+def have_threads(shvm: Path) -> bool:
+    return b"threading.lock_acquire" in shvm.read_bytes()
+
+
+def threads_check(snakehead: Path, shvm: Path, env: dict[str, str], out: Path) -> int:
+    """The threads of the VM: their turns, and Ctrl+C in each wait of the main one."""
+    if not have_threads(shvm):
+        return 0
+    failures = 0
+
+    def image(name: str, text: str) -> Path:
+        (out / f"{name}.py").write_text(text, encoding="utf-8")
+        subprocess.run([str(snakehead), "build", "--vm", f"{name}.py", "-o", f"{name}.shbc"], cwd=out, env=env, check=True, capture_output=True, timeout=120)
+        return out / f"{name}.shbc"
+    r = subprocess.run([str(shvm), str(image("turns", TURNS))], capture_output=True, text=True, env=env, timeout=120)
+    if (r.returncode, r.stdout, r.stderr) != (0, "True\n", ""):
+        failures += 1
+        print(f"FAIL threads' turns: exit status {r.returncode}, {r.stdout!r} {r.stderr[-500:]!r}")
+    else:
+        print("ok   threads' turns")
+    for wait in () if os.name == "nt" else ("join", "lock", "sleep", "end"):
+        p = subprocess.Popen([str(shvm), str(image(f"interrupted_{wait}", INTERRUPTED.replace("WAIT", repr(wait))))], stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True, env=env)
+        assert p.stdout is not None
+        p.stdout.readline()
+        time.sleep(0.2)
+        began = time.monotonic()
+        p.send_signal(signal.SIGINT)
+        if wait != "end":   # (then the program's end waits for the other thread: a second Ctrl+C ends that)
+            said = p.stdout.readline()
+            time.sleep(0.2)
+            p.send_signal(signal.SIGINT)
+        else:
+            said = "interrupted\n"
+        stdout, stderr = p.communicate(timeout=60)
+        took = time.monotonic() - began
+        if said != "interrupted\n" or "Exception ignored while joining a thread" not in stderr or p.returncode != 0 or took > 3:
+            failures += 1
+            print(f"FAIL Ctrl+C in a thread's {wait}: exit status {p.returncode} after {took:.1f} s, {said!r} {stdout!r} {stderr[-500:]!r}")
+        else:
+            print(f"ok   Ctrl+C in a thread's {wait}")
+    return failures
+
+
 def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None) -> int:
     """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
     import cycles, the reports, the inferred and the VM's own cases; not the host programs,
@@ -121,20 +257,27 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
     env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"), PYTHONHASHSEED="0", SNAKEHEAD_HASH_SEED="0")
     compiled = same = total = 0
     failures = 0
-    for name, py_file, build, args in PROGRAMS:
+
+    def one(program: tuple[str, str, str, list[str]]) -> tuple[int, int, int, list[str]]:
+        """A program's counts (of the run, compiled, the same) and what is to be said of it."""
+        name, py_file, build, args = program
+        said: list[str] = []
         src = ROOT / build
         wanted = needs_python(py_file)
         if names is not None and name not in names:
-            continue
+            return 0, 0, 0, said
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
-            continue
-        total += 1
+            return 0, 0, 0, said
         image = out / ("corpus_" + name + ".shbc")
-        c = subprocess.run([str(snakehead), "vm", src.name, "-o", str(image)], capture_output=True, text=True,
+        if "__file__" in src.read_text(encoding="utf-8"):   # (a file beside the image, to a program that was built to be moved)
+            shutil.copyfile(src, out / src.name)
+        c = subprocess.run([str(snakehead), "build", "--vm", src.name, "-o", str(image)], capture_output=True, text=True,
                            timeout=300, cwd=src.parent)
         if c.returncode != 0:
-            continue
-        compiled += 1
+            return 1, 0, 0, said
+        # (the mini collector's VM has no threads)
+        if not have_threads(shvm) and b"threading.lock_acquire" in image.read_bytes():
+            return 0, 0, 0, said
         # (a program's `# env:` line: CPython runs with those variables, as corpus_test's; the VM
         # runs every job at its submit, which SNAKEHEAD_MAX_WORKERS=0 asks CPython's to)
         run_env = {**env, **program_env(build)}
@@ -156,16 +299,30 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         cmd, cwd, _ = python_command(py_file)
         py = subprocess.run([*cmd, *args], capture_output=True, text=True, cwd=cwd, env=py_env, timeout=300)
         pinned = KNOWN_STDOUT.get(name)
+        same = 0
         if (vm_out == py.stdout or (pinned is not None and (vm_out, py.stdout) == pinned)) and vm_rc == py.returncode:
-            same += 1
+            same = 1
             if name in CORPUS_KNOWN:
-                print(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
+                said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
         elif name not in CORPUS_KNOWN:
-            failures += 1
-            print(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+            said.append(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+        elif vm_rc == "timeout" or int(vm_rc) < 0:   # (a known difference is an error that says what it is, never a crash)
+            said.append(f"FAIL corpus {name}: exit status {vm_rc} of a program known to differ")
+        elif name in VM_LINES and pinned is not None and "".join(VM_LINES[name].get(l, l) + "\n" for l in vm_out.splitlines()) != pinned[0]:
+            said.append(f"FAIL corpus {name}: other lines than VM_LINES has")
         if name in FRAMES and vm_rc != "timeout" and frames(vm.stderr) != frames(py.stderr):
-            failures += 1
-            print(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
+            said.append(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
+        return 1, 1, same, said
+
+    # (each in processes of its own, and files of its name: as many at once as there are processors)
+    with ThreadPoolExecutor(os.cpu_count() or 1) as pool:
+        for of_run, of_compiled, of_same, said in pool.map(one, PROGRAMS):
+            total += of_run
+            compiled += of_compiled
+            same += of_same
+            failures += sum(line.startswith("FAIL ") for line in said)
+            for line in said:
+                print(line)
     print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures
@@ -194,6 +351,35 @@ main(COUNT)
 """
 
 
+SLEEPER = """import time
+
+print("ready", flush=True)
+try:
+    time.sleep(20)
+except KeyboardInterrupt:
+    print("woken")
+"""
+
+
+def interrupted_check(snakehead: Path, shvm: Path, out: Path) -> int:
+    """Ctrl+C is a KeyboardInterrupt where the program is."""
+    if os.name == "nt":
+        return 0
+    (out / "sleeper.py").write_text(SLEEPER, encoding="utf-8")
+    subprocess.run([str(snakehead), "build", "--vm", "sleeper.py", "-o", "sleeper.shbc"], cwd=out, check=True, capture_output=True, timeout=120)
+    p = subprocess.Popen([str(shvm), str(out / "sleeper.shbc")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    assert p.stdout is not None
+    p.stdout.readline()
+    time.sleep(0.2)
+    p.send_signal(signal.SIGINT)
+    said, err = p.communicate(timeout=60)
+    if (p.returncode, said, err) != (0, "woken\n", ""):
+        print(f"FAIL Ctrl+C during time.sleep(): exit status {p.returncode}, {said!r} {err!r}")
+        return 1
+    print("ok   Ctrl+C during time.sleep()")
+    return 0
+
+
 def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
     """The memory of a program that catches many errors of calls does not grow with their number."""
     if not hasattr(os, "wait4"):
@@ -203,7 +389,7 @@ def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
         src = out / f"raising_{count}.py"
         src.write_text(RAISING_PROGRAM.replace("COUNT", str(count)), encoding="utf-8")
         image = src.with_suffix(".shbc")
-        subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], check=True, capture_output=True)
+        subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], check=True, capture_output=True)
         with subprocess.Popen([str(shvm), str(image)], stdout=subprocess.DEVNULL) as run:
             _, status, usage = os.wait4(run.pid, 0)
             run.returncode = os.waitstatus_to_exitcode(status)
@@ -236,8 +422,8 @@ def one_program_check(snakehead: Path, out: Path) -> int:
     uses = out / "one_uses.hpp"
     for name, text in programs.items():
         (out / f"one_{name}.py").write_text(text)
-        cmd = [str(snakehead), "vm", str(out / f"one_{name}.py"), "-o", str(out / f"one_{name}.shbc")]
-        r = subprocess.run(cmd + (["--uses", str(uses)] if name == "one" else []), capture_output=True, text=True)
+        cmd = [str(snakehead), "build", "--vm", str(out / f"one_{name}.py"), "-o", str(out / f"one_{name}.shbc")]
+        r = subprocess.run(cmd + (["-X", f"uses={uses}"] if name == "one" else []), capture_output=True, text=True)
         if r.returncode != 0:
             print(f"FAIL one program: {name} does not compile\n{r.stderr}")
             return 1
@@ -264,7 +450,7 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     src = out / "verify_mix.py"
     src.write_text(VERIFY_PROGRAM)
     image = out / "verify_mix.shbc"
-    r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+    r = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
     if r.returncode != 0:
         print(f"FAIL verify: does not compile\n{r.stderr}")
         return 1
@@ -280,10 +466,11 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     # (after the header: its magic and version, a byte that may equal ADDF's)
     at = [i for i in range(6, code_end - 3) if data[i] == addf and all(x < 16 for x in data[i + 1:i + 4])]
     vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=60)
-    if len(at) != 1 or vm.returncode != 0 or vm.stdout != "0.75\n":
+    if not at or vm.returncode != 0 or vm.stdout != "0.75\n":
         print(f"FAIL verify: the image as compiled ({len(at)} ADDF found, exit {vm.returncode}): {vm.stderr[-500:]}")
         return 1
-    data[at[0]] = addi
+    for i in at:   # (one more where mix() is taken into its caller too: docs/design/bytecode-opt.md, 7)
+        data[i] = addi
     bad = out / "verify_mix_bad.shbc"
     bad.write_bytes(bytes(data))
     vm = subprocess.run([str(shvm), str(bad)], capture_output=True, text=True, timeout=60)
@@ -297,7 +484,10 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
 TYPED_DICT_PROGRAM = """# snakehead: dynamic
 class A:
     def __init__(self) -> None:
-        self.d: dict[KEY, VALUE] = {}
+        self.d: dict[KEY, VALUE] = {FIRST: ONE}
+
+    def last(self) -> VALUE:
+        return list(self.d.values())[-1]
 
     def m(self) -> dict[KEY, VALUE]:
         return self.d
@@ -315,23 +505,38 @@ def f(a):
             print(e)
 
 
+def change(a):
+    a.d[SECOND] = TWO
+    print(a.d, a.last())
+    try:
+        a.d[SECOND] = None
+        a.last()
+    except TypeError:
+        print("refused")
+
+
 f(A())
+change(A())
 """
 
 
 def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
-    """A typed dict of plain words read by dynamic code (a field, a result, a property): a
-    TypeError, where the values were shown wrongly before."""
+    """A typed dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
+    a value of another type is a TypeError, at the latest where typed code reads it."""
     src = out / "typed_dict.py"
-    for key, value in (("int", "int"), ("str", "int"), ("str", "float"), ("str", "bool"), ("bool", "str")):
-        src.write_text(TYPED_DICT_PROGRAM.replace("KEY", key).replace("VALUE", value))
-        r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
+    for key, value, first, second, one, two in (("int", "int", "1", "2", "3", "4"), ("str", "int", "'a'", "'b'", "3", "-4"), ("str", "float", "'a'", "'b'", "1.5", "2.0"),
+                                                ("str", "bool", "'a'", "'b'", "True", "False"), ("bool", "str", "True", "False", "'x'", "'y'")):
+        text = TYPED_DICT_PROGRAM
+        for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
+            text = text.replace(name, given)
+        src.write_text(text)
+        r = subprocess.run([str(snakehead), "run", str(src), "--build-dir", str(out / "run")],
                            capture_output=True, text=True, env=env, timeout=300)
-        want = f"a dict[{key}, {value}] read by dynamic code is not supported yet: make it a dict[str, Any]\n" * 3
+        want = f"{{{first}: {one}}}\n" * 2 + f"[{{{first}: {one}}}]\n{{{first}: {one}, {second}: {two}}} {two.strip(chr(39))}\nrefused\n"
         if r.stdout != want:
-            print(f"FAIL typed dict: a dict[{key}, {value}] read by dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
+            print(f"FAIL typed dict: a dict[{key}, {value}] in dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
             return 1
-    print("ok   typed dict (one of plain words read by dynamic code is an error)")
+    print("ok   typed dict (one of plain words, read and changed by dynamic code)")
     return 0
 
 
@@ -383,7 +588,7 @@ def repl_files(cmd: list[str], env: dict[str, str]) -> int:
     failures = 0
     where = ROOT / "tests" / "vm" / "repl_files"
     for name, text in AFTER_FILES.items():
-        vm = subprocess.run([*cmd, name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, env=env, timeout=600)
+        vm = subprocess.run([*cmd, name, "--", "a", "b"], input=text, capture_output=True, text=True, cwd=where, env=env, timeout=600)
         py = subprocess.run([sys.executable, "-q", "-i", name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, timeout=60)
         got, want = prompt_output(vm), prompt_output(py)
         # (CPython reports the SystemExit it goes on after)
@@ -420,6 +625,11 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
         ("%reload json\n", ["%reload: json is a standard module"]),
         {"m3.py": "from enum import Enum\nclass E(Enum):\n    A = 1\ndef same(e: E) -> bool: return e == E.A\n"},
         ("import m3\ne = m3.E.A\nm3.same(e), m3.E.A is e\n%reload m3\nm3.same(m3.E.A), m3.E.A is e, m3.E(1) is m3.E.A\n", ["(True, True)", "(True, False, True)"]),
+        # (modules as values: one that another module of the session read, asked for names it does not write)
+        {"m4.py": "# snakehead: dynamic\nimport math\nx = math\ndef get(): return math\n", "m5.py": "k = 1\ndef f(): return k\n"},
+        ("import m4, m5\ny = m4.x\ny.floor(2.5)\nm4.get().ceil(2.5), y is m4.get()\ny.gcd(4, 6)\nz = m5\nz.f(), z.k\n", ["2", "(3, True)", "2", "(1, 1)"]),
+        {"m5.py": "k = 2\ndef f(): return k * 10\n"},
+        ("%reload m5\nz.f(), z.k, y.floor(3.5)\n", ["(20, 2, 3)"]),
     ]
     with tempfile.TemporaryDirectory() as d:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)
@@ -571,8 +781,8 @@ def main() -> int:
     for case in [] if args.repl else sorted(CASES.glob("*.py")):
         if names is not None and f"tests/vm/cases/{case.name}" not in names:
             continue
-        image = out / (case.stem + ".shbc")
-        vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
+        image = out / "run" / "bytecode" / (case.stem + ".shbc")
+        vm = subprocess.run([str(args.snakehead), "run", str(case), "--build-dir", str(out / "run")],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
         py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
                             env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
@@ -597,19 +807,18 @@ def main() -> int:
     # a host program the VM refuses, with why
     for prog, why in HOST_REFUSED if names is None else []:
         src = ROOT / prog
-        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
+        vm = subprocess.run([str(args.snakehead), "build", "--vm", "-X", "host-glue", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
         ok = vm.returncode != 0 and why in vm.stderr
         failures += not ok
         print(f"ok   refused {prog}" if ok else f"FAIL refused {prog}: exit status {vm.returncode}, {vm.stderr!r}")
 
-    # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
+    # host programs: the VM calls their C++ through the glue `snakehead run` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
     for twin, prog in [] if args.repl else HOST_PROGRAMS:
         if names is not None and prog not in names:
             continue
         src = ROOT / prog
-        image = out / ("host_" + src.stem + ".shbc")
-        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
+        vm = subprocess.run([str(args.snakehead), "run", src.name, "--build-dir", str(out / "hosts")],
                             capture_output=True, text=True, cwd=src.parent, timeout=600)
         py = subprocess.run([sys.executable, Path(twin).name], capture_output=True, text=True, cwd=src.parent, timeout=300,
                             env=dict(os.environ, PYTHONPATH=f"{ROOT / 'cpython-compat'}{os.pathsep}{src.parent}"))
@@ -635,6 +844,9 @@ def main() -> int:
         if not args.device:
             failures += one_program_check(args.snakehead.resolve(), out)
         failures += raising_check(args.snakehead.resolve(), shvm, out)
+        failures += threads_check(args.snakehead.resolve(), shvm, env, out)
+        if not args.device:
+            failures += interrupted_check(args.snakehead.resolve(), shvm, out)
         failures += twins()
         failures += typed_dict_check(args.snakehead.resolve(), env, out)
 

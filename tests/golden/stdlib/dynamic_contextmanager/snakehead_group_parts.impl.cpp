@@ -37,7 +37,8 @@ SNK_SMALL BaseException* rest_of(BaseException* group, fn<bool(BaseException*)> 
     // L50: return _rest[0](group, taken)
     fn<BaseException*(BaseException*, fn<bool(BaseException*)>)> item_1{};
     SNK_REQUIRE(snakehead_group_parts::_rest.item(0, item_1), 50);  SNK_ROOTS_IN(py::ctx(), item_1);
-    return item_1(group, taken);
+    BaseException* result_1 = item_1(group, taken);  SNK_CHECK(50);
+    return result_1;
 }
 
 // ../../stdlib/snakehead_group_parts.py's top, which the initialisation runs.
@@ -45,7 +46,7 @@ void snk_h_top()
 {
     snakehead_group_parts::_rest =
             py::stored_global<list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>>(
-            list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>());
+            list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>::to_fill());
 }
 
 // The module's initialisation (../../stdlib/snakehead_group_parts.py's top): it runs once, at the

@@ -28,7 +28,24 @@ using py::Any, py::str;
 // ../../stdlib/_dyn_slice.py's top, which the initialisation runs.
 void snk_h_top()
 {
+    SNK_LIB_FRAME(void);
+
+    _dyn_slice::_none_given = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_slice::snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_first =
+            py::stored_global<Any>(py::dyn::unbound());
+    _dyn_slice::snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_second =
+            py::stored_global<Any>(py::dyn::unbound());
     _dyn_slice::snk_u_Zudyncls_sliceZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
+
+    // L8: _none_given = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(8);
+    _dyn_slice::_none_given = py::stored_global<Any>(tmp_1);  SNK_CHECK(8);
+
+    _dyn_slice::snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_first =
+            py::stored_global<Any>(_dyn_slice::_none_given);
+
+    _dyn_slice::snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_second =
+            py::stored_global<Any>(_dyn_slice::_none_given);
     _dyn_slice::snk_u_Zudyncls_sliceZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(
             std::tuple<Any, Any, Any>{py::box(str("start")), py::box(str("stop")),

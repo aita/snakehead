@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_snakehead_complex (../../stdlib/_dyn_snakehead_complex.py)
+imports snakehead_complex
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface 47f06f99ca4f009f8440058e9163e843

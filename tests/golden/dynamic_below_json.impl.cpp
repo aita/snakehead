@@ -124,7 +124,7 @@ Any go(Any o, dict<str, Any> _dyn_k)
 {
     SNK_DEF("go", 19, Any);
     SNK_ROOTS(o, _dyn_k, (Any) k, (::snk::io::StringIO*) f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) getvalue_1);
+            (Any) tmp_4, (Any) tmp_5, (Any) tmp_7, (str) getvalue_1);
 
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     ::snk::io::StringIO* f = py::init_rooted(py::make<::snk::io::StringIO>(),
@@ -162,8 +162,8 @@ Any go(Any o, dict<str, Any> _dyn_k)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*00", {o, py::box(f)});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK_GC(21);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_KEEP(tmp_3); SNK_CHECK(21);
+    py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(21);
     // L22: return json.dumps(o, **k), f.getvalue()
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::json::dumps>,
@@ -194,10 +194,11 @@ Any go(Any o, dict<str, Any> _dyn_k)
             if (py::raised()) return Any();
             return py::box(f(a[0], a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_)); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*0", {o});  SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(22);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*0", {o});
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(22);
+    Any tmp_6 = py::dyn::keywords_of(k);  SNK_CHECK(22);
+    Any tmp_7 = py::dyn::call_spread(tmp_4, tmp_5, tmp_6);
+            SNK_KEEP(tmp_7); SNK_DROP(tmp_4, tmp_5); SNK_CHECK(22);
     str getvalue_1 = f->getvalue();  SNK_KEEP(getvalue_1); SNK_DROP(f); SNK_CHECK(22);
     return py::box(std::pair<Any, Any>{tmp_7, py::box(getvalue_1)});
 }
@@ -222,16 +223,16 @@ void snk_h_top()
                     (Any) tmp_11, (D*) d_3, (Any) tmp_12, (Any) tmp_13, (G*) g_1, (Any) tmp_14,
                     (Any) tmp_15, (tuple_of<Any>) _dyn_args, (G*) g_2, (Any) tmp_16,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_o_24_4_item_1, (Any) _dyn_o_24_4_1,
-                    (Any) tmp_17, (Any) o_1, (Any) tmp_18, (Any) k_1, (Any) tmp_19, (A*) a_1,
-                    (Any) object_dict_1, (str) held29, (Any) object_dict_2, (str) held29_2,
-                    (Any) tmp_21, (Any) tmp_22, (Any) object_dict_3, (Any) held29_3, (Any) tmp_23,
-                    (Any) tmp_24, (Any) object_dict_4, (Any) held29_4, (Any) tmp_25, (Any) tmp_26,
+                    (Any) tmp_17, (Any) o_1, (Any) tmp_18, (A*) a_1, (Any) object_dict_1,
+                    (str) held29, (Any) object_dict_2, (str) held29_2, (Any) tmp_21, (Any) tmp_22,
+                    (Any) object_dict_3, (Any) held29_3, (Any) tmp_23, (Any) tmp_24,
+                    (Any) object_dict_4, (Any) held29_4, (Any) tmp_25, (Any) tmp_26,
                     (Any) object_dict_5, (Any) held29_5, (Any) object_dict_6, (Any) tmp_27,
                     (Any) tmp_28, (Any) held30, (Any) held30_2, (Any) object_dict_7, (str) tmp_29);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::io::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(5);
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_below_json::k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_json::snk_h_set_k = false;
     dynamic_below_json::o = py::stored_global<Any>(py::dyn::unbound());
@@ -240,7 +241,7 @@ void snk_h_top()
     //          for o in (D(a=1), D(), L([1, 2]), L(), M([1]), E(a=2), {"x": L([3])}, [D(q=1)],
     //         G(b=1), G({1: 2})):
     //              print(go(o, **k))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(23);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("indent")), py::box(Int(1))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -319,13 +320,11 @@ void snk_h_top()
                             SNK_KEEP(tmp_17); SNK_CHECK(25);
                     Any o_1 = dynamic_below_json::o;  SNK_KEEP(o_1);
                     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "list*0", {o_1});
-                            SNK_KEEP(tmp_18); SNK_CHECK(25);
-                    Any k_1 = dynamic_below_json::k;  SNK_KEEP(k_1);
-                    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k_1});
-                            SNK_KEEP(tmp_19); SNK_CHECK(25);
-                    Any tmp_20 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_17, tmp_18, tmp_19});
-                            SNK_DROP(_dyn_o_24_4_1, k_1, o_1, tmp_17, tmp_18, tmp_19);
-                            SNK_CHECK(25);
+                            SNK_KEEP(tmp_18); SNK_DROP(_dyn_o_24_4_1, o_1); SNK_CHECK(25);
+                    Any k_1 = dynamic_below_json::k;
+                    Any tmp_19 = py::dyn::keywords_of(k_1);  SNK_CHECK(25);
+                    Any tmp_20 = py::dyn::call_spread(tmp_17, tmp_18, tmp_19);
+                            SNK_DROP(tmp_17, tmp_18); SNK_CHECK(25);
                     py::print(tmp_20);  SNK_CHECK(25);
                 }
             }

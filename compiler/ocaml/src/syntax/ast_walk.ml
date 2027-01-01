@@ -184,6 +184,13 @@ let own_exprs (s : A.stmt) : A.expr list =
     x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
   | _ -> []
 
+(* Whether a body speaks, at any depth, of an attribute [n] *)
+let rec exists_attribute n (body : A.stmt list) =
+  let named (e : A.expr) = match e.desc with A.Attribute (_, x) -> x = n | _ -> false in
+  List.exists (fun (s : A.stmt) ->
+      List.exists (exists_expr named) (own_exprs s) || List.exists (exists_attribute n) (blocks s)
+      || (match s.s with A.FunctionDef f -> exists_attribute n f.body | A.ClassDef c -> exists_attribute n c.cbody | _ -> false)) body
+
 (* The same, with those of the statements in its blocks. *)
 let rec stmt_exprs (s : A.stmt) : A.expr list =
   own_exprs s @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
@@ -199,6 +206,27 @@ let rec dotted_parts (e : A.expr) =
 
 (* a.b.c as "a.b.c" *)
 let dotted_name (e : A.expr) = Option.map (String.concat ".") (dotted_parts e)
+
+(* Whether what a name is given holds nothing yet, and does not say what it is to hold: `[]`, `{}`, `set()`, `deque()`,
+   `defaultdict(int)` *)
+let empty_holder (v : A.expr) =
+  match v.desc with
+  | A.List [] | A.Dict ([], []) | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
+  | A.Call (f, _, _) -> (
+    match dotted_name f with
+    | Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) [ "defaultdict"; "deque"; "Counter"; "OrderedDict"; "Queue"; "LifoQueue"; "PriorityQueue"; "SimpleQueue" ]
+    | None -> false)
+  | _ -> false
+
+(* ... or None, for a while *)
+let empty_or_none (v : A.expr) = v.desc = A.Constant A.None_ || empty_holder v
+
+(* Whether a display has a lambda in it, `{"add": lambda a, b: a + b}`: the type of what holds it says the lambda's *)
+let rec displays_lambda (e : A.expr) =
+  let holds (x : A.expr) = (match x.desc with A.Lambda _ -> true | _ -> false) || displays_lambda x in
+  match e.desc with
+  | A.List xs | A.Tuple xs | A.Dict (_, xs) -> List.exists holds xs
+  | _ -> false
 
 (* Whether [text] has the name [n] as a word *)
 let mentions_word n text =

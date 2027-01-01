@@ -31,7 +31,7 @@ list<Color> reds(list<Color> cs)
 {
     SNK_DEF("reds", 14, list<Color>);
 
-    list<Color> comp;
+    list<Color> comp = list<Color>::to_fill();
     for (Color c : cs) {  SNK_POLL(15);
         if (c == Color::RED) {  SNK_GC_WITH(cs, comp, c);
             comp.append(c);
@@ -44,24 +44,23 @@ list<Color> reds(list<Color> cs)
 str repeated(str c, Int n)
 {
     SNK_DEF("repeated", 18, str);
-    SNK_ROOTS(c, n, (list<str>) comp, (Int) ZuZu20_23_from_1, (Int) ZuZu20_23_to_1,
-            (py::RangeLoop<true>) ZuZu20_23_range_1, (Int) ZuZu20_23_big_1, (list<str>) comp_2,
-            (Int) ZuZu22_40_from_1, (Int) ZuZu22_40_to_1, (py::RangeLoop<true>) ZuZu22_40_range_1,
-            (Int) ZuZu22_40_big_1, (list<str>) both, (set<str>) comp_3, (Int) ZuZu24_39_from_1,
-            (Int) ZuZu24_39_to_1, (py::RangeLoop<true>) ZuZu24_39_range_1, (Int) ZuZu24_39_big_1,
-            (set<str>) some, (dict<str, str>) comp_4, (Int) ZuZu26_57_from_1, (Int) ZuZu26_57_to_1,
-            (py::RangeLoop<true>) ZuZu26_57_range_1, (Int) ZuZu26_57_big_1);
+    SNK_ROOTS(c, n, (list<str>) comp, (py::RangeLoop<true>) ZuZu20_23_range_1,
+            (Int) ZuZu20_23_big_1, (list<str>) comp_2, (py::RangeLoop<true>) ZuZu22_40_range_1,
+            (Int) ZuZu22_40_big_1, (list<str>) both, (set<str>) comp_3,
+            (py::RangeLoop<true>) ZuZu24_39_range_1, (Int) ZuZu24_39_big_1, (set<str>) some,
+            (dict<str, str>) comp_4, (py::RangeLoop<true>) ZuZu26_57_range_1,
+            (Int) ZuZu26_57_big_1);
 
     if (c == "a") {
         // L20: return "".join([c for _ in range(n)])
-        list<str> comp;  SNK_KEEP(comp);
-        Int ZuZu20_23_from_1 = Int(0);  SNK_KEEP(ZuZu20_23_from_1);
-        Int ZuZu20_23_to_1 = n;  SNK_KEEP(ZuZu20_23_to_1);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
+        Int ZuZu20_23_from_1 = Int(0);
+        Int ZuZu20_23_to_1 = n;
         std::int64_t ZuZu20_23_a_1 = 0;
         std::int64_t ZuZu20_23_b_1 = 0;
         bool ZuZu20_23_cut_1 = false;
         py::range_bounds(ZuZu20_23_from_1, ZuZu20_23_to_1, 1, ZuZu20_23_a_1, ZuZu20_23_b_1, nullptr,
-                &ZuZu20_23_cut_1);  SNK_KEEP(ZuZu20_23_from_1, ZuZu20_23_to_1);
+                &ZuZu20_23_cut_1);
         if (ZuZu20_23_cut_1) {
             py::RangeLoop<true> ZuZu20_23_range_1 =
                     py::RangeLoop<true>(ZuZu20_23_from_1, ZuZu20_23_to_1, 1);
@@ -86,15 +85,15 @@ str repeated(str c, Int n)
         return str("").join(comp);
     }
     if (c == "b") {
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
         // L22: [c for _ in range(n)]
-        Int ZuZu22_40_from_1 = Int(0);  SNK_KEEP(ZuZu22_40_from_1);
-        Int ZuZu22_40_to_1 = n;  SNK_KEEP(ZuZu22_40_to_1);
+        Int ZuZu22_40_from_1 = Int(0);
+        Int ZuZu22_40_to_1 = n;
         std::int64_t ZuZu22_40_a_1 = 0;
         std::int64_t ZuZu22_40_b_1 = 0;
         bool ZuZu22_40_cut_1 = false;
         py::range_bounds(ZuZu22_40_from_1, ZuZu22_40_to_1, 1, ZuZu22_40_a_1, ZuZu22_40_b_1, nullptr,
-                &ZuZu22_40_cut_1);  SNK_KEEP(ZuZu22_40_from_1, ZuZu22_40_to_1);
+                &ZuZu22_40_cut_1);
         if (ZuZu22_40_cut_1) {
             py::RangeLoop<true> ZuZu22_40_range_1 =
                     py::RangeLoop<true>(ZuZu22_40_from_1, ZuZu22_40_to_1, 1);
@@ -120,13 +119,13 @@ str repeated(str c, Int n)
         both.append("c");
         set<str> comp_3;  SNK_KEEP(comp_3);
         // L24: {c for _ in range(n)}
-        Int ZuZu24_39_from_1 = Int(0);  SNK_KEEP(ZuZu24_39_from_1);
-        Int ZuZu24_39_to_1 = n;  SNK_KEEP(ZuZu24_39_to_1);
+        Int ZuZu24_39_from_1 = Int(0);
+        Int ZuZu24_39_to_1 = n;
         std::int64_t ZuZu24_39_a_1 = 0;
         std::int64_t ZuZu24_39_b_1 = 0;
         bool ZuZu24_39_cut_1 = false;
         py::range_bounds(ZuZu24_39_from_1, ZuZu24_39_to_1, 1, ZuZu24_39_a_1, ZuZu24_39_b_1, nullptr,
-                &ZuZu24_39_cut_1);  SNK_KEEP(ZuZu24_39_from_1, ZuZu24_39_to_1);
+                &ZuZu24_39_cut_1);
         if (ZuZu24_39_cut_1) {
             py::RangeLoop<true> ZuZu24_39_range_1 =
                     py::RangeLoop<true>(ZuZu24_39_from_1, ZuZu24_39_to_1, 1);
@@ -152,13 +151,13 @@ str repeated(str c, Int n)
         some.add("c");  SNK_GC();
         dict<str, str> comp_4;  SNK_KEEP(comp_4);
         // L26: {c: c for _ in range(n)}
-        Int ZuZu26_57_from_1 = Int(0);  SNK_KEEP(ZuZu26_57_from_1);
-        Int ZuZu26_57_to_1 = n;  SNK_KEEP(ZuZu26_57_to_1);
+        Int ZuZu26_57_from_1 = Int(0);
+        Int ZuZu26_57_to_1 = n;
         std::int64_t ZuZu26_57_a_1 = 0;
         std::int64_t ZuZu26_57_b_1 = 0;
         bool ZuZu26_57_cut_1 = false;
         py::range_bounds(ZuZu26_57_from_1, ZuZu26_57_to_1, 1, ZuZu26_57_a_1, ZuZu26_57_b_1, nullptr,
-                &ZuZu26_57_cut_1);  SNK_KEEP(ZuZu26_57_from_1, ZuZu26_57_to_1);
+                &ZuZu26_57_cut_1);
         if (ZuZu26_57_cut_1) {
             py::RangeLoop<true> ZuZu26_57_range_1 =
                     py::RangeLoop<true>(ZuZu26_57_from_1, ZuZu26_57_to_1, 1);
@@ -210,13 +209,13 @@ void main()
     list<Color> reds_1 = literal_in_comprehension::reds(cs);  SNK_KEEP(reds_1); SNK_CHECK_GC(34);
     py::print(reds_1);  SNK_DROP(reds_1); SNK_CHECK_GC(34);
     // L35: print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-    list<Color> comp;  SNK_KEEP(comp);
+    list<Color> comp = list<Color>::to_fill();  SNK_KEEP(comp);
     for (Color c : cs) {  SNK_KEEP(c); SNK_POLL(35);
         if (c == Color::RED) {  SNK_GC();
             comp.append(c);
         }
     }
-    list<Color> comp_2;  SNK_KEEP(comp_2);
+    list<Color> comp_2 = list<Color>::to_fill();  SNK_KEEP(comp_2);
     for (Color c_2 : cs) {  SNK_KEEP(c_2); SNK_POLL(35);
         if (c_2 != Color::RED) {  SNK_GC();
             comp_2.append(c_2);
@@ -224,7 +223,7 @@ void main()
     }
     py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(35);
     // L36: print([c for c in cs if c == Color.BLUE])
-    list<Color> comp_3;  SNK_KEEP(comp_3);
+    list<Color> comp_3 = list<Color>::to_fill();  SNK_KEEP(comp_3);
     for (Color c_3 : cs) {  SNK_KEEP(c_3); SNK_POLL(36);
         if (c_3 == Color::BLUE) {  SNK_GC();
             comp_3.append(c_3);
@@ -248,13 +247,13 @@ void main()
     }
     py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(39);
     // L40: print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-    list<std::pair<Color, Int>> comp_6;  SNK_KEEP(comp_6);
+    list<std::pair<Color, Int>> comp_6 = list<std::pair<Color, Int>>::to_fill();  SNK_KEEP(comp_6);
     for (Color c_6 : cs) {  SNK_KEEP(c_6); SNK_POLL(40);
         if (c_6 == Color::RED) {  SNK_GC();
             comp_6.append(std::pair<Color, Int>{c_6, 1});
         }
     }
-    list<list<Color>> comp_7;  SNK_KEEP(comp_7);
+    list<list<Color>> comp_7 = list<list<Color>>::to_fill();  SNK_KEEP(comp_7);
     for (Color c_7 : cs) {  SNK_KEEP(c_7); SNK_POLL(40);
         if (c_7 == Color::BLUE) {  SNK_GC();
             comp_7.append(list<Color>{c_7});

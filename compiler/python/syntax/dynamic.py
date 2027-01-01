@@ -34,7 +34,13 @@ from syntax.dynamic_classes import (
     special_attr,
     special_def,
 )
-from syntax.dynamic_clauses import ComputedHandlers, ExceptNames, OwnMatchArgs, StarredLambdas
+from syntax.dynamic_clauses import (
+    ComputedHandlers,
+    ExceptNames,
+    OwnMatchArgs,
+    SpecialGetattrs,
+    StarredLambdas,
+)
 from syntax.dynamic_forms import CachedProperties, UnionAliases
 from syntax.dynamic_methods import DecoratedMethods, SubclassHooks, named_factories
 from syntax.early_names import built_ins_first, clause_names
@@ -573,6 +579,14 @@ def packed_name(name: str) -> str:
     return "_dyn_" + name
 
 
+def is_overload(d: Expr) -> bool:
+    match d.e:
+        case Name("overload") | Attribute(_, "overload"):
+            return True
+        case _:
+            return False
+
+
 class Function:
     """A function's annotations and declarations."""
 
@@ -611,7 +625,8 @@ class Function:
             t = "None"
             if returns_value(True, f.body):
                 t = "Generator"  # (any may be sent to, and delegated to)
-            elif returns_value(False, f.body):
+            # (a generic function's hints are gone, those of its overloads too, whose bodies say nothing of the result)
+            elif returns_value(False, f.body) or any(is_overload(d) for d in f.decorators):
                 t = "Any"
         if t == "Any" and len(f.body) > 0:
             # a path past the end of a function that returns values elsewhere returns None
@@ -879,6 +894,8 @@ def slots_of(c: ClassDef) -> list[Stmt]:
         match s.s:
             case FunctionDef() as f:
                 add_all(stored, assigned_fields(False, f.body))
+            case AnnAssign(Expr(e=Name(n))):   # a field that the body declares
+                stored[n] = True
             case _:
                 pass
     out: list[Stmt] = []
@@ -941,7 +958,7 @@ def class_attrs(ss: list[Stmt], given: Given) -> list[Stmt]:
                             attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
-                doc = 1 if len(rest) > 0 and is_doc(rest[0]) else 0
+                doc = 1 if len(rest) > 0 and is_doc(rest[0]) else 0   # (a docstring stays the first statement)
                 rest = rest[:doc] + slots_of(c) + rest[doc:]
                 end = Loc(s.loc.end_line, s.loc.end_col, s.loc.end_line, s.loc.end_col)
                 attrs.extend([(n, name_expr(UNBOUND, s.loc), end) for n in given.names(c.name)])
@@ -1045,7 +1062,8 @@ def imports(module_name: str, name: str, ss: list[Stmt]) -> bool:
 
 def written(stem: str, ss: list[Stmt], first: list[Stmt]) -> list[Stmt]:
     """The module's forms that the checker knows by others, before its classes are read."""
-    body = ComputedHandlers(first).scope({}, OwnMatchArgs().module(first))
+    plain = SpecialGetattrs().module(first)
+    body = ComputedHandlers(plain).scope({}, OwnMatchArgs().module(plain))
     body = ExceptNames(True, [], body).block(body)
     body = StarredLambdas().block(False, named_factories(body))
     return SubclassHooks(stem).module(BuiltinBases(ss, body).module(body))

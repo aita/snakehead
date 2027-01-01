@@ -35,7 +35,7 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     str label{};
 
     // L11: def __init__(self) -> None:

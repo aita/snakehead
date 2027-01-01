@@ -96,7 +96,7 @@ list<Int> apply(fn<Int(Int)> f, list<Int> xs)
 {
     SNK_DEF("apply", 53, list<Int>);
 
-    list<Int> comp;  SNK_ROOTS(f, xs, comp, (Int) t);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp, (Int) t);
     for (Int t : xs) {  SNK_KEEP(t); SNK_GC_POLL(54);
         comp.append(f(t));
     }
@@ -108,7 +108,7 @@ list<Int> snk_h_ov1_apply(fn<Int(Int)> f, tuple_of<Int> xs)
 {
     SNK_DEF("apply", 53, list<Int>);
 
-    list<Int> comp;  SNK_ROOTS(f, xs, comp, (Int) t);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(f, xs, comp, (Int) t);
     for (Int t : xs) {  SNK_KEEP(t); SNK_GC_POLL(54);
         comp.append(f(t));
     }
@@ -120,7 +120,7 @@ list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs)
 {
     SNK_DEF("apply", 53, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int t;
     // L54: [f(t) for t in xs]
     Iterator<Int>* generator_1 = xs;  SNK_ROOTS(f, comp, t, generator_1);

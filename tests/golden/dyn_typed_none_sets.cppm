@@ -47,7 +47,7 @@ inline void hashes_by_identity(Animal*) {}
 struct Zoo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Animal*> some{};
+    set<Animal*> some = py::unfilled<set<Animal*>>();
     Any dyn_attrs_{};
 
     // L13: def __init__(self) -> None:

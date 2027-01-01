@@ -22,7 +22,7 @@ import snakehead_files;
 namespace snk::io_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::list, py::str;
+using py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "io_dynamic.py";
 
@@ -116,9 +116,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-            SNK_ROOTS((Int) write_1, (str) read_1, (Int) getsize_1, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (str) m, (str) attempt_1, (str) attempt_2,
-                    (str) attempt_3, (str) attempt_4, (str) attempt_5);
+            SNK_ROOTS((Int) write_1, (str) read_1, (Int) getsize_1, (list<str>) comp,
+                    (py::shadow::ErasedWide) held, (str) m, (str) attempt_2, (str) attempt_3,
+                    (str) attempt_4, (str) attempt_5);
 
     ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
 
@@ -137,16 +137,15 @@ void snk_h_top()
             ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, io_dynamic::place}));  SNK_DROP(read_1); SNK_CHECK_GC(25);
     // L26: print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"", "rw", "rr", "tb", "rbt", "b", "+"};  SNK_KEEP(held);
         for (str m : held) {  SNK_KEEP(m); SNK_GC_POLL(26);
-            str attempt_1 = io_dynamic::attempt(io_dynamic::place, m);
-                    SNK_KEEP(attempt_1); SNK_CHECK(26);
-            comp.append(py::box(attempt_1));  SNK_DROP(attempt_1); SNK_CHECK(26);
+            str attempt_1 = io_dynamic::attempt(io_dynamic::place, m);  SNK_CHECK(26);
+            comp.append(attempt_1);
         }
     }
-    py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(26);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(26);
     // L27: print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"),
     //         attempt(place + ".none", "r"))
     str attempt_2 = io_dynamic::attempt(::snk::os::path::devnull, str("r") + str("b"));

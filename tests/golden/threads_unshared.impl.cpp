@@ -193,8 +193,8 @@ Int own_work(Int n)
 {
     SNK_DEF("own_work", 134, Int);
     SNK_ROOTS(n, (py::stack<OwnBelow>) ownbelow_obj, (py::stack<OwnData>) owndata_obj,
-            (py::stack<OwnData>) owndata_obj_1, (OwnBelow*) first, (Own*) last, (Own*) new_,
-            (Int) total, (Own*) at, (OwnData*) data);
+            (py::stack<OwnData>) owndata_obj_1, (OwnBelow*) first, (Own*) last, (Int) total,
+            (Own*) at, (OwnData*) data);
 
     py::stack<OwnBelow> ownbelow_obj;  SNK_KEEP(ownbelow_obj);
     py::stack<OwnData> owndata_obj;  SNK_KEEP(owndata_obj);
@@ -207,13 +207,12 @@ Int own_work(Int n)
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             Own* new_ = py::init(py::make<Own>(), static_cast<double>(i) * 0.5, py::small(i));
-                    SNK_KEEP(new_);
             if (py::mod64(i, 2) == 1) {
                 new_ = py::init(py::make<OwnBelow>(), static_cast<double>(i) * 0.5, py::small(i),
-                        list<Int>{i});  SNK_KEEP(new_); SNK_CHECK(140);
+                        list<Int>{i});  SNK_CHECK(140);
             }
             py::store(last, last->next, new_);
-            last = new_;  SNK_KEEP(last); SNK_DROP(new_);
+            last = new_;  SNK_KEEP(last);
             py::store(last->y, py::load(last->y) + py::load(last->x));
             py::store(last, last->name, py::stored<str>(last, py::format("own", i)));
             py::kept_t<decltype(last->n)> snk_kept_1 = py::load(last->n) +
@@ -327,11 +326,12 @@ void main()
     Captured* c = py::init(py::make<Captured>(), 0);  SNK_KEEP(c);
     Bound* bound = py::init(py::make<Bound>(), 0);  SNK_KEEP(bound);
     RunsArgument* arg = py::init(py::make<RunsArgument>(), 0);  SNK_KEEP(arg);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
 
     fn<void()> with_captured = with_captured_closure_1{c};  SNK_KEEP(with_captured);
 
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
 
     for (std::int64_t ZuZu194_28 = 0; ZuZu194_28 < 2; ) {  SNK_GC_POLL(194);
 
@@ -352,7 +352,8 @@ void main()
 
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     // L195: threads += [Thread(target=bound.go) for _ in range(2)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu195_15 = 0; ZuZu195_15 < 2; ) {  SNK_GC_POLL(195);
         const std::int64_t ZuZu195_15_end_1 = py::range_block_end(ZuZu195_15, 2, 1);
         for (; ZuZu195_15 < ZuZu195_15_end_1; ZuZu195_15++) {  SNK_GC();
@@ -374,7 +375,8 @@ void main()
         }
     }
     // L198: threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t ZuZu198_15 = 0; ZuZu198_15 < 3; ) {  SNK_GC_POLL(198);
         const std::int64_t ZuZu198_15_end_1 = py::range_block_end(ZuZu198_15, 3, 1);
         for (; ZuZu198_15 < ZuZu198_15_end_1; ZuZu198_15++) {  SNK_GC();
@@ -406,17 +408,24 @@ void main()
     //       )
     Int snk_u =
             py::load(g->n);  SNK_DROP(g);
-    Int snk_u_1 = py::load(py::load(h->field)->n);  SNK_DROP(h);
+    Int snk_u_1 =
+            py::load(py::load(h->field)->n);  SNK_DROP(h);
     list<InGlobal*> item_1 = py::unfilled<list<InGlobal*>>();
     SNK_REQUIRE(py::load_global(threads_unshared::table).item("a", item_1), 205);
     InGlobal* item_2 = nullptr;
     SNK_REQUIRE(item_1.item(0, item_2), 205);  SNK_KEEP(item_2);
-    py::print(snk_u, snk_u_1, py::load(item_2->n), py::load(py::load(b_made->inner)->n),
-            py::load(py::load(box->item)->n), py::load(c->n), py::load(bound->n), py::load(arg->n));
-            SNK_DROP(arg, b_made, bound, box, c, item_2); SNK_CHECK_GC(205);
+    py::print(snk_u, snk_u_1,
+            py::line_arg(py::load(item_2->n)),
+            py::line_arg(py::load(py::load(b_made->inner)->n)),
+            py::line_arg(py::load(py::load(box->item)->n)),
+            py::line_arg(py::load(c->n)),
+            py::line_arg(py::load(bound->n)),
+            py::line_arg(py::load(arg->n)));
+            SNK_DROP(arg, b_made, bound, box, c, item_2); SNK_CHECK_GC(204);
     // L207: print(sorted(m.n for m in made), out == [mine + 5] * 3)
-    list<Int> comp_4;  SNK_KEEP(comp_4);
-    const bool comp_own_1 = comp_4.unshared();
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(py::load_global(threads_unshared::made)));
+            SNK_KEEP(comp_4);
+    py::ListNote comp_own_1 = comp_4.look();
     {
         auto held_2 = py::load_global(threads_unshared::made);  SNK_KEEP(held_2);
         for (MadeThere* m : held_2) {  SNK_KEEP(m); SNK_GC_POLL(207);
@@ -441,7 +450,7 @@ void snk_h_top()
     py::store_global(threads_unshared::table,
             py::stored_global<dict<str, list<InGlobal*>>>(dict<str, list<InGlobal*>>()));  SNK_GC();
     py::store_global(threads_unshared::made,
-            py::stored_global<list<MadeThere*>>(list<MadeThere*>()));  SNK_GC();
+            py::stored_global<list<MadeThere*>>(list<MadeThere*>::to_fill()));
 
     threads_unshared::main();  SNK_CHECK(210);
 }
@@ -485,7 +494,7 @@ void Own::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(Own, "Own", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Own, "Own", "__main__");
 
 void OwnBelow::trace_fields(py::Tracer& t) const
 {
@@ -493,8 +502,9 @@ void OwnBelow::trace_fields(py::Tracer& t) const
     py::trace(t, this->more);
 }
 
-const py::GcType OwnBelow::gc_type{sizeof(OwnBelow), &py::trace_object<OwnBelow>,
-        Own::gc_type.finalize, false, 0, &OwnBelow::descriptor};
+const py::GcType OwnBelow::gc_type =
+        py::by_words(py::GcType{sizeof(OwnBelow), &py::trace_object<OwnBelow>,
+        Own::gc_type.finalize, false, 0, &OwnBelow::descriptor});
 const py::Descriptor OwnBelow::descriptor{"OwnBelow", &Own::descriptor, &OwnBelow::gc_type,
         "__main__", py::type_id("__main__", "OwnBelow"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<OwnBelow>, 1, py::ancestors<Own>};
@@ -505,8 +515,9 @@ void OwnData::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-const py::GcType OwnData::gc_type{sizeof(OwnData), &py::trace_object<OwnData>, nullptr, false, 0,
-        &OwnData::descriptor};
+const py::GcType OwnData::gc_type =
+        py::by_words(py::GcType{sizeof(OwnData), &py::trace_object<OwnData>, nullptr, false, 0,
+        &OwnData::descriptor});
 const py::Descriptor OwnData::descriptor{"OwnData", nullptr, &OwnData::gc_type, "__main__",
         py::type_id("__main__", "OwnData"), py::Kind::Class, 0, py::object_offset_of<OwnData>};
 
@@ -515,35 +526,35 @@ void Given::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Given, "Given", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Given, "Given", "__main__");
 
 void InField::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InField, "InField", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InField, "InField", "__main__");
 
 void Holds::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->field);
 }
 
-SNK_CLASS_TABLES(Holds, "Holds", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Holds, "Holds", "__main__");
 
 void InGlobal::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InGlobal, "InGlobal", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InGlobal, "InGlobal", "__main__");
 
 void Base::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Base, "Base", "__main__");
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -551,8 +562,9 @@ void Below::trace_fields(py::Tracer& t) const
     py::trace(t, this->inner);
 }
 
-const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize,
-        false, 0, &Below::descriptor};
+const py::GcType Below::gc_type = py::by_words(
+        py::GcType{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize, false, 0,
+        &Below::descriptor});
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Base>};
@@ -562,35 +574,35 @@ void InBelow::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InBelow, "InBelow", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InBelow, "InBelow", "__main__");
 
 void Captured::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Captured, "Captured", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Captured, "Captured", "__main__");
 
 void Bound::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Bound, "Bound", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Bound, "Bound", "__main__");
 
 void InBox::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(InBox, "InBox", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(InBox, "InBox", "__main__");
 
 void CapturedLater::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(CapturedLater, "CapturedLater", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(CapturedLater, "CapturedLater", "__main__");
 
 void Later::trace_fields(py::Tracer& t) const
 {
@@ -604,14 +616,14 @@ void MadeThere::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(MadeThere, "MadeThere", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(MadeThere, "MadeThere", "__main__");
 
 void RunsArgument::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(RunsArgument, "RunsArgument", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(RunsArgument, "RunsArgument", "__main__");
 
 void Runs::trace_fields(py::Tracer& t) const
 {

@@ -64,7 +64,7 @@ struct loop final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L16: def cleanup(name):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct cleanup final : Generator<Any, Any, Any> {
+struct cleanup final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -79,17 +79,17 @@ struct cleanup final : Generator<Any, Any, Any> {
     explicit cleanup(str name);
 
     // L17: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
@@ -99,7 +99,7 @@ struct cleanup final : Generator<Any, Any, Any> {
 
 // L23: def outer():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct outer final : Generator<Any, Any, Any> {
+struct outer final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -114,17 +114,17 @@ struct outer final : Generator<Any, Any, Any> {
     outer();
 
     // L24: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
@@ -173,8 +173,8 @@ struct catches final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     Any x;
-    ValueError* e = nullptr;
     Any got;
+    ValueError* e = nullptr;
     str tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

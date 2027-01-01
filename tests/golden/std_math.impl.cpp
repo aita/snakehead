@@ -23,7 +23,7 @@ import math;
 namespace snk::std_math {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str, py::tuple_of;
+using py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_math.py";
 
@@ -32,7 +32,7 @@ SNK_SMALL str show(double x)
 {
     SNK_DEF("show", 9, str);
 
-    return py::format(py::format_float(x, ".12g"));
+    return py::format_float(x, ".12g");
 }
 
 // L13: def powers() -> None:
@@ -339,7 +339,8 @@ void sums()
 {
     SNK_DEF("sums", 61, void);
 
-    list<double> empty;  SNK_ROOTS(empty, (list<double>) comp, (py::shadow::ErasedWide) held);
+    list<double> empty = list<double>::to_fill();
+            SNK_ROOTS(empty, (list<double>) comp, (py::shadow::ErasedWide) held);
     // L63: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50,
     //         -1.0, -1e50]))
     double fsum_1 = ::snk::math::fsum(py::iter_list(list<double>::filled(10, 0.1)));
@@ -352,7 +353,7 @@ void sums()
     // L64: print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan,
     //         1.0])), fsum([0.5, 0.25]))
     double fsum_3 = ::snk::math::fsum(py::iter_list(empty));  SNK_DROP(empty); SNK_CHECK_GC(64);
-    double fsum_4 = ::snk::math::fsum(py::iter_list(list<double>()));  SNK_CHECK_GC(64);
+    double fsum_4 = ::snk::math::fsum(py::iter_list(list<double>::to_fill()));  SNK_CHECK_GC(64);
     double fsum_5 = ::snk::math::fsum(py::iter_list(list<double>{::snk::math::inf, 1.0}));
             SNK_CHECK_GC(64);
     double fsum_6 = ::snk::math::fsum(
@@ -372,7 +373,7 @@ void sums()
     SNK_REQUIRE(py::fpow(2.0, static_cast<double>(-100), fpow_2), 65);  SNK_GC();
     double fsum_10 = ::snk::math::fsum(py::iter_list(list<double>{fpow_1, 1.0, fpow_2}));
             SNK_CHECK_GC(65);
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<double>{1.0, 2.0, 3.0};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(65);
@@ -417,7 +418,7 @@ void integers()
     py::print(lcm_1, lcm_2, lcm_3, lcm_4, lcm_5);  SNK_CHECK_GC(72);
     // L73: print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]],
     //         isqrt(2**62), isqrt(9223372036854775807))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = [] {
             static constexpr std::int64_t snk_rows_[] = {
@@ -492,7 +493,7 @@ void arguments()
             SNK_DROP(ints); SNK_CHECK_GC(85);
     double fsum_7 = ::snk::math::fsum(py::iter_list(py::list_as_floats(flags)));
             SNK_DROP(flags); SNK_CHECK_GC(85);
-    double fsum_8 = ::snk::math::fsum(py::iter_list(list<double>()));  SNK_CHECK_GC(85);
+    double fsum_8 = ::snk::math::fsum(py::iter_list(list<double>::to_fill()));  SNK_CHECK_GC(85);
     double nextafter_1 = ::snk::math::nextafter(1.0, 2.0, Optional<Int>{py::some, 1});
             SNK_CHECK(85);
     py::print(fsum_6, fsum_7, fsum_8, nextafter_1);  SNK_GC();
@@ -537,26 +538,24 @@ void arguments()
 void values()
 {
     SNK_DEF("values", 95, void);
-    SNK_ROOTS((fn<double(double)>) f, (list<double>) comp, (Iterator<double>*) tmp_1,
-            (Iterator<double>*) generator_1, (list<double>) tmp_2);
+    SNK_ROOTS((fn<double(double)>) f, (list<double>) comp, (list<double>) from2_elt,
+            (list<double>) tmp_1);
 
     py::print(::snk::math::pi, ::snk::math::e, ::snk::math::tau, ::snk::math::inf,
             -::snk::math::inf, ::snk::math::nan, ::snk::math::inf > 1e308);  SNK_GC();
     fn<double(double)> f = ::snk::math::sqrt;  SNK_KEEP(f);
     // L98: print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
     double result_1 = f(25.0);  SNK_DROP(f); SNK_CHECK_GC(98);
-    list<double> comp;  SNK_KEEP(comp);
-    double elt;
-    Iterator<double>* tmp_1 = py::map_iter(::snk::math::fabs,
-            py::iter_list(list<double>{1.5, -2.5}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-    Iterator<double>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(elt)) {  SNK_GC_POLL(98);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
+    list<double> from2_elt{1.5, -2.5};  SNK_KEEP(from2_elt);
+    for (double now1_elt : from2_elt) {  SNK_GC_POLL(98);
+        double elt = ::snk::math::fabs(now1_elt);
         comp.append(elt);
     }
-            SNK_DROP(generator_1); SNK_CHECK(98);
-    list<double> tmp_2 = py::sorted_by(list<double>{3.7, -1.2}, ::snk::math::fabs, false);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(98);
-    py::print(result_1, comp, tmp_2);  SNK_DROP(comp, tmp_2); SNK_GC();
+            SNK_DROP(from2_elt);
+    list<double> tmp_1 = py::sorted_by(list<double>{3.7, -1.2}, ::snk::math::fabs, false);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+    py::print(result_1, comp, tmp_1);  SNK_DROP(comp, tmp_1); SNK_GC();
 }
 
 // L101: def main() -> None:

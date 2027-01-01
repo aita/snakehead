@@ -13,7 +13,6 @@
 //         _snk_del).
 module;
 
-#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -24,73 +23,23 @@ import snakehead;
 namespace snk::_dyn_slice {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str, py::tuple_of;
-
-Any _index(Any x);
-Any _bound(Any x, Any length, Any lower, Any upper, Any default_);
+using py::Any;
 
 }  // namespace snk::_dyn_slice
 
 export namespace snk::_dyn_slice {
 
-// L9: class slice:
-struct snk_h_type_slice : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any start{};
-    Any stop{};
-    Any step{};
-    static constexpr bool snk_eq_declines_ = true;  
-            // (snakehead::py_eq: a __eq__ may return NotImplemented)
-
-    // L12: def __init__(self, *args):
-    void init_(tuple_of<Any> _dyn_args);
-
-    // L21: def __repr__(self):
-    SNK_SMALL str repr_();
-
-    // L24: def __eq__(self, other):
-    bool eq_(Any other);
-
-    // L29: def __hash__(self):
-    SNK_SMALL Int hash_();
-
-    // L32: def indices(self, length, /):
-    Any indices(Any length);
-
-    // L45: def _snk_get(self, of, /):
-    SNK_SMALL Any _snk_get(Any of);
-
-    // L48: def _snk_set(self, of, values, /):
-    SNK_SMALL void _snk_set(Any of, Any values);
-
-    // L51: def _snk_del(self, of, /):
-    SNK_SMALL void _snk_del(Any of);
-
-    void trace_fields(py::Tracer& t) const;
-};
-inline std::uint64_t hash_key(snk_h_type_slice* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(snk_h_type_slice* a, snk_h_type_slice* b) { return py::py_eq(a, b); }
-
+inline Any _none_given{};
+inline Any snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_first{};
+inline Any snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_second{};
 inline Any snk_u_Zudyncls_sliceZd_ZuZuslots_Zu{};
-
-}  // namespace snk::_dyn_slice
-
-namespace snk::_dyn_slice {
-
-// L55: def _index(x):
-Any _index(Any x);
-
-// L63: def _bound(x, length, lower, upper, default):
-Any _bound(Any x, Any length, Any lower, Any upper, Any default_);
-
-}  // namespace snk::_dyn_slice
-
-export namespace snk::_dyn_slice {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _none_given);
+    py::trace(tracer, snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_first);
+    py::trace(tracer, snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_second);
     py::trace(tracer, snk_u_Zudyncls_sliceZd_ZuZuslots_Zu);
 }
 

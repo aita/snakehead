@@ -72,9 +72,8 @@ void PlainEncoder::value(Any o, Int level)
     SNK_LIB_DEF_RECURSIVE(void);
 
     bytearray out_ = this->out_;
-            SNK_ROOTS(this, o, level, out_, (str) tmp_4, (str) value_1, (str) value_2,
-                    (str) value_3, (list<Any>) tmp_18, (dict<str, Any>) items,
-                    (dict<str, Any>) tmp_19);
+            SNK_ROOTS(this, o, level, out_, (str) tmp_4, (str) value_3, (list<Any>) tmp_18,
+                    (dict<str, Any>) items, (dict<str, Any>) tmp_19);
     if (py::dyn::is_str(o)) {
         // L134: _quote(out, o, self.ensure_ascii)
         str tmp_1 = py::dyn::to_str(o);  SNK_CHECK(134);
@@ -121,15 +120,15 @@ void PlainEncoder::value(Any o, Int level)
                         //         "-Infinity" if o == float("-inf") else repr(o))
                         double tmp_11 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
                         double tmp_12 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
-                        str value_1;  SNK_KEEP(value_1);
+                        str value_1;
                         if (tmp_11 != tmp_12) {
-                            value_1 = "NaN";  SNK_KEEP(value_1);
+                            value_1 = "NaN";
                         } else {
                             double tmp_13 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
                             double tmp_14 = py::parse_float("inf");  SNK_CHECK_GC(145);
-                            str value_2;  SNK_KEEP(value_2);
+                            str value_2;
                             if (tmp_13 == tmp_14) {
-                                value_2 = "Infinity";  SNK_KEEP(value_2);
+                                value_2 = "Infinity";
                             } else {
                                 double tmp_15 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
                                 double tmp_16 = py::parse_float("-inf");  SNK_CHECK_GC(145);
@@ -140,11 +139,11 @@ void PlainEncoder::value(Any o, Int level)
                                     double tmp_17 = py::unbox_float(o, nullptr);  SNK_CHECK_GC(145);
                                     value_3 = py::to_str(tmp_17);  SNK_KEEP(value_3); SNK_GC();
                                 }
-                                value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+                                value_2 = value_3;  SNK_DROP(value_3);
                             }
-                            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                            value_1 = value_2;
                         }
-                        py::re::json_put(out_, value_1);  SNK_DROP(value_1); SNK_GC();
+                        py::re::json_put(out_, value_1);  SNK_GC();
                     } else {
                         if (py::any_is_list(o)) {
                             // L147: self.array(o, level)
@@ -391,27 +390,26 @@ namespace snk::json::_encode {
 str encode_basestring(str s)
 {
     SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), s, (list<str>) comp, (py::shadow::ErasedWide) held, (str) ch,
-            (str) value_1);
+    SNK_ROOTS_IN(py::ctx(), s, (list<str>) comp, (py::shadow::ErasedWide) held);
 
     if (_encode::_plain(s)) {
         return py::format("\"", s, "\"");
     }
     // L77: return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch
     //         for ch in s]) + '"'
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = s.chars();  SNK_KEEP(held);
-        for (str ch : held) {  SNK_KEEP(ch);
-            str value_1;  SNK_KEEP(value_1);
+        auto&& held = s.each_char();  SNK_KEEP(held);
+        for (str ch : held) {
+            str value_1;
             if (ch < " " || ch == "\"" || ch == "\\") {
                 Int tmp_1 = py::ord(ch);  SNK_CHECK(77);
                 str _escape_1 = _encode::_escape(tmp_1);  SNK_CHECK(77);
-                value_1 = _escape_1;  SNK_KEEP(value_1);
+                value_1 = _escape_1;
             } else {
-                value_1 = ch;  SNK_KEEP(value_1);
+                value_1 = ch;
             }
-            comp.append(value_1);  SNK_DROP(value_1);
+            comp.append(value_1);
         }
     }
     return py::format("\"", str("").join(comp), "\"");
@@ -422,15 +420,15 @@ str encode_basestring(str s)
 str encode_basestring_ascii(str s)
 {
     SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), s, (list<str>) out_, (py::shadow::ErasedWide) held, (str) ch);
+    SNK_ROOTS_IN(py::ctx(), s, (list<str>) out_, (py::shadow::ErasedWide) held);
 
     if (_encode::_plain_ascii(s)) {
         return py::format("\"", s, "\"");
     }
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     {
-        auto&& held = s.chars();  SNK_KEEP(held);
-        for (str ch : held) {  SNK_KEEP(ch);
+        auto&& held = s.each_char();  SNK_KEEP(held);
+        for (str ch : held) {
             // L86: n = ord(ch)
             Int tmp_1 = py::ord(ch);  SNK_CHECK(86);
             std::int64_t n = tmp_1.value();
@@ -460,9 +458,9 @@ str float_text(double o, bool allow_nan)
 {
     SNK_LIB_FRAME(str);
 
-    str text;  SNK_ROOTS_IN(py::ctx(), text);
+    str text;
     if (o != o) {
-        text = "NaN";  SNK_KEEP(text);
+        text = "NaN";
     } else {
         // L101: elif o == float("inf"):
         //           text = "Infinity"
@@ -472,7 +470,7 @@ str float_text(double o, bool allow_nan)
         //           return repr(o)
         double tmp_1 = py::parse_float("inf");  SNK_CHECK(101);
         if (o == tmp_1) {
-            text = "Infinity";  SNK_KEEP(text);
+            text = "Infinity";
         } else {
             // L103: elif o == float("-inf"):
             //           text = "-Infinity"
@@ -480,7 +478,7 @@ str float_text(double o, bool allow_nan)
             //           return repr(o)
             double tmp_2 = py::parse_float("-inf");  SNK_CHECK(103);
             if (o == tmp_2) {
-                text = "-Infinity";  SNK_KEEP(text);
+                text = "-Infinity";
             } else {
                 return py::to_str(o);
             }

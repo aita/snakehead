@@ -53,7 +53,7 @@ Int fill(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            SNK_ROOTS(kept, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) total,
                     (Optional<list<Int>>) value_1);
     if (i_cut_1) {
@@ -66,7 +66,7 @@ Int fill(Int n)
                 auto held = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held);
                 SNK_WITH(held, 23, bool) {
                     list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                            i_big_1 % 10, list<Int>());
+                            i_big_1 % 10, list<Int>::to_fill());
                     row.append(i_big_1);
                     py::store_global(threads_alone::LAST,
                             py::stored_own_global<Optional<list<Int>>>(
@@ -87,7 +87,7 @@ Int fill(Int n)
                     auto held_2 = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held_2);
                     SNK_WITH(held_2, 23, bool) {
                         list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                                Int(i) % 10, list<Int>());
+                                py::small(py::mod64(i, 10)), list<Int>::to_fill());
                         row.append(i);
                         py::store_global(threads_alone::LAST,
                                 py::stored_own_global<Optional<list<Int>>>(
@@ -96,7 +96,7 @@ Int fill(Int n)
                 }
                         SNK_PASS();
                 Item* item = py::init(py::make<Item>(), i);
-                py::store(item, item->next, Int(i) % 50 != 0 ? kept : nullptr);
+                py::store(item, item->next, py::small(py::mod64(i, 50)) != 0 ? kept : nullptr);
                 kept = item;  SNK_KEEP(kept);
             }
         }
@@ -276,6 +276,6 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Item, "Item", "__main__");
 
 }  // namespace snk::threads_alone

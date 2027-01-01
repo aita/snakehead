@@ -113,7 +113,7 @@ struct Waiter_ : Object {
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Event> event{};
     py::member<::snk::threading::Lock> lock{};
-    list<Future<T>*> finished{};
+    list<Future<T>*> finished = snakehead::unfilled<snakehead::list<Future<T>*>>();
     Int awaited{};
     bool first{};
     bool stop_on_exception{};
@@ -137,8 +137,9 @@ template <class T> void Waiter_<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->stop_on_exception);
 }
 
-template <class T> const py::GcType Waiter_<T>::gc_type{sizeof(Waiter_<T>),
-        &py::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor};
+template <class T> const py::GcType Waiter_<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(Waiter_<T>),
+        &snakehead::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor});
 template <class T> const py::Descriptor Waiter_<T>::descriptor{"concurrent.futures._base._Waiter",
         nullptr, &Waiter_<T>::gc_type, "concurrent.futures._base",
         py::type_id("concurrent.futures._base", "_Waiter"), py::Kind::Class,
@@ -156,10 +157,11 @@ struct Future : Object {
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Condition> _condition{};
     Int _state{};
-    list<T> _result{};
+    list<T> _result = snakehead::unfilled<snakehead::list<T>>();
     BaseException* _exception{};
-    list<Waiter_<T>*> _waiters{};
-    list<py::fn<Any(Future<T>*)>> _done_callbacks{};
+    list<Waiter_<T>*> _waiters = snakehead::unfilled<snakehead::list<Waiter_<T>*>>();
+    list<py::fn<Any(Future<T>*)>> _done_callbacks =
+            snakehead::unfilled<snakehead::list<snakehead::fn<snakehead::Any(Future<T>*)>>>();
 
     SNK_SMALL void init_();
 
@@ -226,8 +228,8 @@ template <class T>
 struct DoneAndNotDoneFutures : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Future<T>*> done{};
-    set<Future<T>*> not_done{};
+    set<Future<T>*> done = snakehead::unfilled<snakehead::set<Future<T>*>>();
+    set<Future<T>*> not_done = snakehead::unfilled<snakehead::set<Future<T>*>>();
 
     SNK_SMALL void init_(set<Future<T>*> done, set<Future<T>*> not_done);
 
@@ -392,7 +394,7 @@ template <class T> bool as_completed<T>::body_1(Future<T>*& out)
             py::with_(py::load(waiter->lock), [&](bool) {
                 finished = py::load(waiter->finished);
                 py::store(waiter, waiter->finished,
-                        py::stored<list<Future<T>*>>(waiter, list<Future<T>*>()));
+                        py::stored<list<Future<T>*>>(waiter, list<Future<T>*>::to_fill()));
                 py::load(waiter->event)->clear();
                 if (py::raised())
                     return;
@@ -626,7 +628,8 @@ template <class T> void Waiter_<T>::init_(Int awaited, bool first, bool stop_on_
 
     py::store(this, this->event, py::init_rooted(py::make<::snk::threading::Event>()));
     py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
-    py::store(this, this->finished, py::stored<list<Future<T>*>>(this, list<Future<T>*>()));
+    py::store(this, this->finished, py::stored<list<Future<T>*>>(this,
+            list<Future<T>*>::to_fill()));
     py::store(this, this->awaited, py::stored<Int>(this, awaited));
     py::store(this->first, first);
     py::store(this->stop_on_exception, stop_on_exception);
@@ -675,11 +678,13 @@ template <class T> void Future<T>::init_()
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
             std::in_place_index<2>}));
     py::store(this, this->_state, py::stored<Int>(this, PENDING_));
-    py::store(this, this->_result, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->_result, py::stored<list<T>>(this, list<T>::to_fill()));
     py::store(this, this->_exception, py::stored<BaseException*>(this, nullptr));
-    py::store(this, this->_waiters, py::stored<list<Waiter_<T>*>>(this, list<Waiter_<T>*>()));
+    py::store(this, this->_waiters, py::stored<list<Waiter_<T>*>>(this,
+            list<Waiter_<T>*>::to_fill()));
     py::store(this, this->_done_callbacks,
-            py::stored<list<py::fn<Any(Future<T>*)>>>(this, list<py::fn<Any(Future<T>*)>>()));
+            py::stored<list<py::fn<Any(Future<T>*)>>>(this,
+            list<py::fn<Any(Future<T>*)>>::to_fill()));
 }
 
 // L85: def _call_back(self, fn: "Callable[[Future[T]], object]") -> None:
@@ -1155,7 +1160,7 @@ template <class T> list<Future<T>*> _install(list<Future<T>*> fs, Waiter_<T>* wa
 {
     SNK_LIB_FRAME(list<Future<T>*>);
 
-    list<Future<T>*> ended;
+    list<Future<T>*> ended = list<Future<T>*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), fs, waiter, ended, (Future<T>*) f,
                     (py::shadow::ErasedWide) held);
     for (Future<T>* f : fs) {  SNK_KEEP(f);
@@ -1199,7 +1204,7 @@ template <class T> list<Future<T>*> _distinct(Iterator<Future<T>*>* fs)
     SNK_LIB_FRAME(list<Future<T>*>);
 
     set<Future<T>*> seen;
-    list<Future<T>*> out_;
+    list<Future<T>*> out_ = list<Future<T>*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), fs, seen, out_, (Future<T>*) f,
                     (Iterator<Future<T>*>*) generator_1);
     Future<T>* f = nullptr;

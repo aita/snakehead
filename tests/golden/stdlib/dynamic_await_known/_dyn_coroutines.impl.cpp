@@ -11,6 +11,7 @@
 //         call of it gives is one of these around the generator.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -216,6 +217,13 @@ str coroutine::repr_()
 // L21: def __await__(self):
 Any coroutine::snk_u_ZuZuawait_Zu()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::shadow::step_due()) {
+        while (true) {
+            return py::box(py::quick_made<coroutine_wrapper, &coroutine_wrapper::_snk_of>(
+                    py::box(this)));
+        }
+    }
     return py::box(py::init(py::make<coroutine_wrapper>(), py::box(this)));
 }
 
@@ -232,8 +240,18 @@ void coroutine::snk_u_ZuZuiter_Zu()
 // L27: def _snk_go(self):
 void coroutine::_snk_go()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _snk_state_1 = this->_snk_state;
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(_snk_state_1, py::box(Int(2)), is_1))
+            break;
+        if (is_1) {
+            break;
+        }
+        return;
+    }
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
-
     // L28: if self._snk_state == 2:
     //          raise RuntimeError("cannot reuse already awaited coroutine")
     bool tmp_1 = py::dyn::eq(this->_snk_state, py::box(Int(2)));  SNK_CHECK(28);

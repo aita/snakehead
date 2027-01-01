@@ -32,13 +32,15 @@ using py::Any, py::Int, py::Object, py::TypeError, py::str;
 // L208: def __init__(self, new_target):
 void RedirectStream::init_(Any new_target)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, new_target, (Any) tmp_1, (str) tmp_3);
+    SNK_LIB_FRAME(void);
 
+    static constinit const py::dyn::Site site_snk_redirect_1{"_snk_redirect"};
+            SNK_ROOTS_IN(py::ctx(), this, new_target, (Any) tmp_1, (str) tmp_3);
     // L209: if not hasattr(new_target, "_snk_redirect"):
     //           raise TypeError(f"the output goes to an io.StringIO or an open file here, not to
     //         {type(new_target).__name__!r}")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {new_target, py::box(str("_snk_redirect"))});  SNK_KEEP(tmp_1); SNK_CHECK(209);
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_redirect_1, new_target));
+            SNK_KEEP(tmp_1); SNK_CHECK(209);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(209);
     if (!tmp_2) {
         // L210: raise TypeError(f"the output goes to an io.StringIO or an open file here, not to

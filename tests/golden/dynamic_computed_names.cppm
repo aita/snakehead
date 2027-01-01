@@ -65,7 +65,7 @@ SNK_SMALL Any call(Any o, Any n, tuple_of<Any> _dyn_a);
 Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a);
 
 // L19: def call(o, n, *a):
-Any snk_h_ov250_call(P* o, str n, tuple_of<Any> _dyn_a);
+Any snk_h_ov250_call(P* o, str n, tuple_of<Int> a);
 
 // L21: def fib(n):
 Int fib(Int n);

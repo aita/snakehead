@@ -1,0 +1,24 @@
+snakehead-interface 1
+module threads_open (threads_open.py)
+imports threading
+const SIZE: int = 48
+const ROUNDS: int = 24
+class Data: heap
+  field rising: list[int]
+  field own: list[int]
+  field reals: list[float]
+  field rows: list[list[int]]
+  field names: list[str]
+  field left: list[int]
+  field right: list[int]
+  field done: int
+  def __init__() -> None: may raise RecursionError; may allocate
+def wrong(what: str) -> None: may allocate; escapes what
+def raise_all(d: Data) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError; may allocate
+def whole(d: Data) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError; may allocate
+def own_places(d: Data, me: int) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError; may allocate
+def lengths(d: Data) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, RecursionError, IndexError; may allocate
+def alone(d: Data) -> int: may raise IndexError, KeyboardInterrupt, KeyError, RecursionError; may allocate
+def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, NameError, IndexError, KeyError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, RuntimeError, NameError, IndexError, KeyError, OverflowError, AssertionError, TypeError, threading.BrokenBarrierError, BaseException, UnicodeEncodeError; may allocate
+cpp-interface 1c448fe197b8b35e39967e8f3aeb75b0

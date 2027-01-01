@@ -16,6 +16,7 @@
 // without a name of its own, made when it is first asked for and kept by its value.
 module;
 
+#include <cmath>
 #include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"

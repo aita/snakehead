@@ -328,7 +328,7 @@ void snk_h_top()
     py::print(star_targets_module::xs, star_targets_module::i);  SNK_CHECK_GC(14);
 
     // L43: print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
 
     Int elt;  SNK_KEEP(elt);
 

@@ -489,7 +489,7 @@ void changed()
             a->act = act;  SNK_DROP(a);
             d.set(py::init(py::make<M>(), 1), 5);  SNK_CHECK(201);
             // L202: print(sorted([k.x for k in d]), list(d.values())[-1])
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             for (M* k : d) {  SNK_KEEP(k); SNK_GC_POLL(202);
                 comp.append(k->x);
             }
@@ -521,10 +521,9 @@ void snk_h_top()
 
     dict_dunder_calls::LOG = py::stored_global<list<Int>>(list<Int>{0, 0});
 
-    dict_dunder_calls::NOW = py::stored_global<list<dict<M*, Int>>>(list<dict<M*, Int>>());
-            SNK_GC();
+    dict_dunder_calls::NOW = py::stored_global<list<dict<M*, Int>>>(list<dict<M*, Int>>::to_fill());
 
-    dict_dunder_calls::main();  SNK_CHECK(213);
+    dict_dunder_calls::main();  SNK_CHECK_GC(213);
 }
 
 // The module's initialisation (dict_dunder_calls.py's top): it runs once, at the first import of

@@ -160,8 +160,10 @@ and argument j : A.arg =
 let type_param j : A.type_param =
   obj j (fun o -> { A.tname = get o "name" str; tbound = get o "bound" (opt syntax); tloc = get o "loc" loc })
 
+let h1 j = H1.Lower.of_syntax (syntax j)
+
 (* A definition's syntax, without what the format leaves out (Write.definition). *)
-let definition o fname : A.funcdef =
+let definition o fname : H1.Tree.funcdef = H1.Lower.of_def @@
   { fname; body = []; returns = None; is_async = get o "async" bool; type_params = get o "type_params" (list type_param);
     decorators = get o "decorators" (list syntax);
     fargs = { posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } }
@@ -301,9 +303,9 @@ and field r j = entry r.fields (fun j ->
     { fname = get o "name" str; fty = get o "type" (ty r); floc = get o "loc" loc; fdefault = None;
       fopts =
         { finit = get o "init" bool; frepr = get o "repr" bool; fcompare = get o "compare" bool; fhash = get o "hash" (opt bool);
-          fkw_only = get o "keyword_only" bool; ffactory = get o "factory_syntax" (opt syntax); ffactory_x = None;
-          finitvar = get o "init_var" bool; ftags_src = get o "tags_syntax" (list syntax); ftags = [];
-          fmeta_src = get o "metadata_syntax" (list (pair syntax)); fmeta = [] } }) (int j)
+          fkw_only = get o "keyword_only" bool; ffactory = get o "factory_syntax" (opt h1); ffactory_x = None;
+          finitvar = get o "init_var" bool; ftags_src = get o "tags_syntax" (list h1); ftags = [];
+          fmeta_src = get o "metadata_syntax" (list (pair h1)); fmeta = [] } }) (int j)
 
 and pair : 'a. (json -> 'a) -> json -> string * 'a = fun f j -> obj j (fun o -> (get o "name" str, get o "value" f))
 
@@ -696,7 +698,7 @@ let fill_method r (m : meth) o =
       Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r))))) j));
   m.mvirtual <- get o "virtual" bool;
   (* (a host's record of the program tells an abstract class: Dyn_tables; the check of calls was before the JSON) *)
-  if m.mhost = None && List.exists (fun (d : A.expr) -> d.desc = A.Name "abstractmethod") m.mast.decorators then
+  if m.mhost = None && List.exists (H1.Tree.is_name "abstractmethod") m.mast.decorators then
     Hashtbl.replace Semantic.Stdmods.abstract (Semantic.Stdmods.abstract_key m.mcls m.mname) ();
   m.moverrides <- get o "overridden_by" (list (meth r));
   m.mmono <- get o "instances" (list (fun j -> obj j (fun o -> (get o "type_args" (list (ty r)), get o "method" (meth r)))));
@@ -793,7 +795,7 @@ let of_string s : string * program =
       let cls = cls r in
       Syntax.Int_mode.set (get o "int" (fun j -> match text j with
           | "big" -> Syntax.Int_mode.Big | "wrap64" -> Bits 64 | "wrap32" -> Bits 32 | k -> unknown "meaning of int" k));
-      (* (the option --host-threads adds to what the file says, never takes away) *)
+      (* (the option -X host-threads adds to what the file says, never takes away) *)
       if get o "host_threads" bool then Semantic.Relations.host_threads := true;
       program_reflects := get o "reflects" bool;
       all_classes := List.rev (get o "declared_classes" (list cls));

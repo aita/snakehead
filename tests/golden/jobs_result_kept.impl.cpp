@@ -36,7 +36,7 @@ Tally* tally(str name, Int n)
     SNK_DEF("tally", 13, Tally*);
 
     // L14: return Tally(name + " done", [i * i for i in range(n)])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -76,7 +76,7 @@ SNK_SMALL str label(str name, Int n)
 // L21: def broken(name: str) -> int:
 Int broken(str name)
 {
-    SNK_DEF("broken", 21, Int);
+    SNK_DEF_LEAF("broken", 21, Int);
 
     // L22: raise ValueError("no " + name)
     SNK_RAISE(py::exception_with<ValueError>(py::box("no " + name)), 22);
@@ -88,21 +88,19 @@ Int churn(Int n)
     SNK_DEF("churn", 25, Int);
 
     std::int64_t total = 0;
-            SNK_ROOTS(n, (list<list<str>>) comp, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
-                    (list<list<str>>) rows);
+            SNK_ROOTS(n, (list<list<str>>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) tmp_1, (list<list<str>>) rows);
     for (std::int64_t turn = 0; turn < 3; ) {  SNK_GC_POLL(27);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
-            list<list<str>> comp;  SNK_KEEP(comp);
+            list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
             // L28: [[str(i), str(i * turn)] for i in range(n)]
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -143,7 +141,7 @@ void main()
     py::Executor* executor = py::make_executor(1);  SNK_KEEP(executor); SNK_CHECK_GC(35);
     SNK_TRY {
         py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Tally*>*> comp;  SNK_KEEP(comp);
+        list<py::Future<Tally*>*> comp = list<py::Future<Tally*>*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
             // L36: [ex.submit(tally, f"job {i}", 5 + i) for i in range(20)]
             py::Future<Tally*>* tmp_1 = py::submit_job(ex,
@@ -152,7 +150,7 @@ void main()
             comp.append(tmp_1);
         }
         list<py::Future<Tally*>*> tallies = comp;  SNK_KEEP(tallies);
-        list<py::Future<str>*> comp_2;  SNK_KEEP(comp_2);
+        list<py::Future<str>*> comp_2 = list<py::Future<str>*>::to_fill();  SNK_KEEP(comp_2);
         for (std::int64_t i_2 = 0; i_2 < 20; i_2++) {  SNK_GC();
             // L37: [ex.submit(label, f"text {i}", i) for i in range(20)]
             py::Future<str>* tmp_2 = py::submit_job(ex,
@@ -175,7 +173,7 @@ void main()
                 SNK_DROP(tallies);
         py::print();  SNK_GC();
         // L44: print([x.result() for x in labels])
-        list<str> comp_3;  SNK_KEEP(comp_3);
+        list<str> comp_3 = list<str>::with_room(py::room_of(labels));  SNK_KEEP(comp_3);
         for (py::Future<str>* x : labels) {  SNK_KEEP(x); SNK_GC_POLL(44);
             str tmp_3 = x->result();  SNK_CHECK(44);
             comp_3.append(tmp_3);

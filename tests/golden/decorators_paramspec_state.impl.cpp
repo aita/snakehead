@@ -419,7 +419,7 @@ void main()
     Int compute_2 = decorators_paramspec_state::compute(4);  SNK_CHECK(150);
     py::print(compute_1, compute_2);  SNK_CHECK_GC(150);
     // L151: print([half(x) for x in (1.0, 2.0, 3.0)])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<double>{1.0, 2.0, 3.0};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(151);
@@ -460,14 +460,14 @@ Int lambda_closure_0::operator()(Shape* a0, Int a1)
 // decorators_paramspec_state.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) value_1, (str) value_2);
+    SNK_DEF("<module>", 1, void);
 
-    decorators_paramspec_state::order = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    decorators_paramspec_state::order = py::stored_global<list<str>>(list<str>::to_fill());
 
     decorators_paramspec_state::snk_u_Zudecorated_addZd_n = 0;
     decorators_paramspec_state::snk_u_Zudecorated_shoutZd_n = 0;
 
-    decorators_paramspec_state::order.append("shout");
+    decorators_paramspec_state::order.append("shout");  SNK_ROOTS((str) value_1, (str) value_2);
 
     py::print("registering", "shout");  SNK_GC();
 
@@ -479,7 +479,7 @@ void snk_h_top()
     decorators_paramspec_state::snk_u_Zudecorated_halfZd_label = py::stored_global<str>("h");
 
     decorators_paramspec_state::snk_u_Zudecorated_halfZd_results =
-            py::stored_global<list<double>>(list<double>());  SNK_GC();
+            py::stored_global<list<double>>(list<double>::to_fill());
 
     // L91:
     str value_1 = py::format(decorators_paramspec_state::snk_u_Zudecorated_halfZd_label, ":",
@@ -497,7 +497,7 @@ void snk_h_top()
     decorators_paramspec_state::snk_u_Zudecorated_nameZd_label = py::stored_global<str>("names");
 
     decorators_paramspec_state::snk_u_Zudecorated_nameZd_results =
-            py::stored_global<list<str>>(list<str>());  SNK_GC();
+            py::stored_global<list<str>>(list<str>::to_fill());
 
     // L96:
     str value_2 = py::format(decorators_paramspec_state::snk_u_Zudecorated_nameZd_label, ":",

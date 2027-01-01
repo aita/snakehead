@@ -43,7 +43,7 @@ struct Grid : Object {
     static const py::Descriptor descriptor;
     Int w{};
     Int h{};
-    list<Int> cells{};
+    list<Int> cells = py::unfilled<list<Int>>();
 
     // L15: def __init__(self, w: int, h: int) -> None:
     void init_(Int w, Int h);

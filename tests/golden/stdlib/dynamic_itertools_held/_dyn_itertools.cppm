@@ -6,9 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
-//         groupby, starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
@@ -32,13 +32,16 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::str,
+        py::tuple_of;
+
+Any _number(Any x);
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-// L18: class accumulate:
+// L49: class accumulate:
 // Return series of accumulated sums (or other binary function results).
 struct accumulate : Object {
     static const py::GcType gc_type;
@@ -58,20 +61,21 @@ struct accumulate : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L45: class chain:
+// L76: class chain:
 // Return a chain object whose .__next__() method returns elements from the
 // first iterable until it is exhausted, then elements from the next
 // iterable, until all of the iterables are exhausted.
 struct chain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any _snk_items{};
     Any _snk_source{};
     Any _snk_active{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(tuple_of<Any> _dyn_iterables);
 
-    SNK_SMALL static Any from_iterable(Any iterable);
+    static Any from_iterable(Any iterable);
 
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
@@ -80,7 +84,31 @@ struct chain : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L108: class cycle:
+// L121: class count:
+// Return a count object whose .__next__() method returns consecutive values.
+struct snk_h_type_count : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_now{};
+    Any _snk_step{};
+    Any dyn_attrs_{};
+
+    // L124: def __init__(self, start=0, step=1):
+    void init_(Any start = py::box(Int(0)), Any step = py::box(Int(1)));
+
+    // L130: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L133: def __next__(self):
+    SNK_SMALL Any snk_u_ZuZunext_Zu();
+
+    // L138: def __repr__(self):
+    SNK_SMALL str repr_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L144: class cycle:
 // Return elements from the iterable until it is exhausted. Then repeat the sequence indefinitely.
 struct cycle : Object {
     static const py::GcType gc_type;
@@ -90,19 +118,19 @@ struct cycle : Object {
     Any _snk_index{};
     Any dyn_attrs_{};
 
-    // L111: def __init__(self, iterable, /):
+    // L147: def __init__(self, iterable, /):
     SNK_SMALL void init_(Any iterable);
 
-    // L116: def __iter__(self):
+    // L152: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L119: def __next__(self):
+    // L155: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L150: class takewhile:
+// L186: class takewhile:
 // Return successive entries from an iterable as long as the predicate evaluates to true for each
 //         entry.
 struct takewhile : Object {
@@ -113,19 +141,19 @@ struct takewhile : Object {
     Any _snk_stop{};
     Any dyn_attrs_{};
 
-    // L153: def __init__(self, predicate, iterable, /):
+    // L189: def __init__(self, predicate, iterable, /):
     SNK_SMALL void init_(Any predicate, Any iterable);
 
-    // L158: def __iter__(self):
+    // L194: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L161: def __next__(self):
+    // L197: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L171: class dropwhile:
+// L207: class dropwhile:
 // Drop items from the iterable while predicate(item) is true, afterwards return every element until
 //         the iterable
 // is exhausted.
@@ -137,19 +165,19 @@ struct dropwhile : Object {
     Any _snk_start{};
     Any dyn_attrs_{};
 
-    // L175: def __init__(self, predicate, iterable, /):
+    // L211: def __init__(self, predicate, iterable, /):
     SNK_SMALL void init_(Any predicate, Any iterable);
 
-    // L180: def __iter__(self):
+    // L216: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L183: def __next__(self):
+    // L219: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L193: class filterfalse:
+// L229: class filterfalse:
 // Return those items of iterable for which function(item) is false. If function is None, return the
 //         items that
 // are false.
@@ -160,19 +188,19 @@ struct filterfalse : Object {
     Any _snk_it{};
     Any dyn_attrs_{};
 
-    // L197: def __init__(self, function, iterable, /):
+    // L233: def __init__(self, function, iterable, /):
     SNK_SMALL void init_(Any function, Any iterable);
 
-    // L201: def __iter__(self):
+    // L237: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L204: def __next__(self):
+    // L240: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L212: class groupby:
+// L248: class groupby:
 // make an iterator that returns consecutive keys and groups from the iterable
 //
 // iterable
@@ -207,7 +235,7 @@ struct groupby : Object {
 
 namespace snk::_dyn_itertools {
 
-// L249: class _grouper:
+// L333: class _grouper:
 struct _grouper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -228,34 +256,87 @@ struct _grouper : Object {
 
 export namespace snk::_dyn_itertools {
 
-// L273: class starmap:
+// L357: class starmap:
 // Return an iterator whose values are returned from the function evaluated with an argument tuple
 //         taken from the given sequence.
 struct starmap : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any _snk_items{};
     Any _snk_function{};
     Any _snk_it{};
     Any dyn_attrs_{};
 
-    // L276: def __init__(self, function, iterable, /):
+    // L360: def __init__(self, function, iterable, /):
     SNK_SMALL void init_(Any function, Any iterable);
 
-    // L280: def __iter__(self):
+    // L365: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L283: def __next__(self):
-    SNK_SMALL Any snk_u_ZuZunext_Zu();
+    // L368: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L288: class zip_longest:
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L375: class _Read:
+// The elements that tee()'s iterators have read (kept; CPython frees them in links of 57).
+struct Read_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any it{};
+    Any values{};
+    Any done{};
+    Any running{};
+    Any dyn_attrs_{};
+
+    SNK_SMALL void init_(Any it);
+
+    bool fill(Int i);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L403: class _tee:
+// Iterator wrapped to make it copyable.
+struct _tee : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_read{};
+    Any _snk_at{};
+    Any dyn_attrs_{};
+
+    // L406: def __init__(self, iterable):
+    void init_(Any iterable);
+
+    // L415: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L418: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
+
+    // L426: def __copy__(self):
+    // Returns an independent iterator.
+    SNK_SMALL Any snk_u_ZuZucopy_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::_dyn_itertools
+
+export namespace snk::_dyn_itertools {
+
+// L445: class zip_longest:
 // Return a zip_longest object whose .__next__() method returns a tuple where
 // the i-th element comes from the i-th iterable argument, until all the iterables are exhausted.
 struct zip_longest : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any _snk_items{};
     Any _snk_its{};
     Any _snk_live{};
     Any _snk_fill{};
@@ -272,6 +353,124 @@ struct zip_longest : Object {
 
 inline Any _missing{};
 inline Any _nothing{};
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L312: def _islice(it, start: int, stop: int, step: int):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _islice final : Generator<Any, Any, Any> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Any it;
+    Int start;
+    Int stop;
+    Int step;
+    Any taken;
+    Any at;
+    Any found;
+    bool tmp_1;
+    Any tmp_2;
+    bool tmp_3;
+    Any tmp_4;
+    bool and_1;
+    bool tmp_5;
+    Any tmp_6;
+    bool tmp_7;
+    Any tmp_8;
+    Any tmp_9;
+    bool and_2;
+    bool tmp_10;
+
+    _islice(Any it, Int start, Int stop, Int step);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L497: def _pairs(iterator):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _pairs final : Generator<Any, Any, Any> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any iterator;
+    Any a;
+    Any b;
+    Any _dyn_b_501_4;
+    Any tmp_1;
+    Any tmp_2;
+    Any tmp_3;
+    bool tmp_4;
+    Iterator<Any>* tmp_5 = nullptr;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    explicit _pairs(Any iterator);
+
+    // L501: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L25: def _starmap(function: Any, iterable: Any, /) -> Any:
+SNK_SMALL Any _starmap(Any function, Any iterable);
+
+// L29: def _chain(iterables: Any, /) -> Any:
+SNK_SMALL Any _chain(Any iterables);
+
+// L33: def _zip_longest(iterables: Any, fillvalue: Any, /) -> Any:
+SNK_SMALL Any _zip_longest(Any iterables, Any fillvalue);
+
+// L36: def _size(x) -> int:
+// x as a position from 0 to sys.maxsize; -1 for what is none
+Int _size(Any x);
+
+// L117: def _number(x):
+Any _number(Any x);
+
+}  // namespace snk::_dyn_itertools
+
+export namespace snk::_dyn_itertools {
+
+// L283: def islice(iterable, /, *args):
+Any islice(Any iterable, tuple_of<Any> _dyn_args);
+
+// L431: def tee(iterable, n=2, /):
+Any tee(Any iterable, Any n = py::box(Int(2)));
+
+// L506: def pairwise(iterable, /):
+// Return an iterator of overlapping pairs taken from the input iterator.
+SNK_SMALL Any pairwise(Any iterable);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

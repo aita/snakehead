@@ -147,14 +147,15 @@ SNK_SMALL void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<fn<Int(Int)>(fn<Int(Int)>)>) note_1, (fn<fn<Int(Int)>(fn<Int(Int)>)>) note_2,
-            (fn<Int(Int)>) result_1, (fn<Int(Int)>) result_2);
 
-    decorators_state::seen = py::stored_global<list<str>>(list<str>());  SNK_GC();
-
+    decorators_state::seen = py::stored_global<list<str>>(list<str>::to_fill());
+            SNK_ROOTS((fn<fn<Int(Int)>(fn<Int(Int)>)>) note_1,
+                    (fn<fn<Int(Int)>(fn<Int(Int)>)>) note_2, (fn<Int(Int)>) result_1,
+                    (fn<Int(Int)>) result_2);
     // L30: note("a")
+
     fn<fn<Int(Int)>(fn<Int(Int)>)> note_1 = decorators_state::note("a");
-            SNK_KEEP(note_1); SNK_CHECK(30);
+            SNK_KEEP(note_1); SNK_CHECK_GC(30);
     decorators_state::snk_u_Zudecorated_oneZd_2 =
             py::stored_global<fn<fn<Int(Int)>(fn<Int(Int)>)>>(note_1);  SNK_CHECK(30);
     // L31: note("b")

@@ -154,7 +154,7 @@ struct Shown_ : Object {
     BaseException* exc{};
     py::member<Shown_> cause{};
     py::member<Shown_> context{};
-    list<Shown_*> below{};
+    list<Shown_*> below = py::unfilled<list<Shown_*>>();
 
     // L271: def __init__(self, exc: BaseException) -> None:
     SNK_SMALL void init_(BaseException* exc);
@@ -169,7 +169,7 @@ struct Text_ : Object {
     static const py::Descriptor descriptor;
     Optional<Int> limit{};
     bool chain{};
-    list<str> out_{};
+    list<str> out_ = py::unfilled<list<str>>();
     Int depth{};
     bool need_close{};
 

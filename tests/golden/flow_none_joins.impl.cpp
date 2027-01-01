@@ -64,7 +64,7 @@ SNK_SMALL Node* Owner::add(Int value)
     SNK_DEF("add", 25, Node*);
 
     Node* node = py::init(py::make<Node>(), value);
-    node->owner = this;  SNK_ROOTS(this, node, (Node*) last_1);
+    node->owner = this;  SNK_ROOTS(node, (Node*) last_1);
     if (this->first == none) {
         this->first = node;
     } else {

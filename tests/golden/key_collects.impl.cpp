@@ -34,7 +34,7 @@ Int junk(Int n)
 {
     SNK_DEF("junk", 15, Int);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L16: [str(i) + "-junk" for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -42,7 +42,7 @@ Int junk(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -83,7 +83,7 @@ list<Item*> fresh(Int n)
 {
     SNK_DEF("fresh", 25, list<Item*>);
 
-    list<Item*> comp;
+    list<Item*> comp = list<Item*>::to_fill();
     // L26: [Item("n" + str((i * 7) % n), i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -91,7 +91,7 @@ list<Item*> fresh(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(n, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -124,7 +124,7 @@ str names(list<Item*> xs)
     SNK_DEF("names", 29, str);
 
     // L30: return " ".join([x.name + str(x.rank) for x in xs])
-    list<str> comp;  SNK_ROOTS(xs, comp, (Item*) x);
+    list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Item*) x);
     for (Item* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(30);
         str value_1 = py::format(x->name, x->rank);  SNK_CHECK(30);
         comp.append(value_1);
@@ -153,7 +153,7 @@ fn<str(Item*)> with_capture(str prefix, Int n)
 {
     SNK_DEF("with_capture", 33, fn<str(Item*)>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L34: [prefix + str(i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -161,8 +161,7 @@ fn<str(Item*)> with_capture(str prefix, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(prefix, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(prefix, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -262,8 +261,8 @@ Int rounds(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Item*>) xs, (Int) tmp_2, (Int) tmp_5, (Int) tmp_9, (Int) tmp_12);
+            SNK_ROOTS(total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Item*>) xs,
+                    (Int) tmp_2, (Int) tmp_5, (Int) tmp_9, (Int) tmp_12);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -377,7 +376,7 @@ str lambda_closure_8::operator()(list<Int> v)
     SNK_DEF("<lambda>", 98, str);
 
     // L98: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))])
-    list<str> comp;  SNK_ROOTS(comp, (list<Int>) tmp_1, (Int) i);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (list<Int>) tmp_1, (Int) i);
     list<Int> tmp_1 = py::sorted_by(v, lambda_closure_7{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
     for (Int i : tmp_1) {  SNK_KEEP(i); SNK_GC_POLL(98);

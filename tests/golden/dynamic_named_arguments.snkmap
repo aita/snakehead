@@ -37,11 +37,12 @@ file math.impl.cpp ../../stdlib/math.py
 288 444 def copysign(x: float, y: float, /) -> float:
 295 558 def isinf(x: float, /) -> bool:
 302 564 def isfinite(x: float, /) -> bool:
-313 726 def _bit_length(n: int) -> int:
-315 728 return n.bit_length()
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
 323 46 inf: Final = float("inf")
 331 47 nan: Final = float("nan")
-337 46 inf: Final = float("inf")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
 file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
 70 63 class complex:
 file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py

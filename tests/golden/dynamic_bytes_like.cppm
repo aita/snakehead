@@ -30,7 +30,7 @@ export namespace snk::dynamic_bytes_like {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> got{};
+    list<Any> got = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L10: def __init__(self):

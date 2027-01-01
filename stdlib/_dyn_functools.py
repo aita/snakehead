@@ -148,6 +148,12 @@ class partial:
         self.keywords = keywords
 
     def __call__(self, /, *args, **keywords):
+        if not self.keywords:
+            func = self.func
+            given = self.args + args if args else self.args
+            if not keywords:
+                return func(*given)
+            return func(*given, **keywords)
         given = dict(self.keywords)
         given.update(keywords)
         return self.func(*self.args, *args, **given)

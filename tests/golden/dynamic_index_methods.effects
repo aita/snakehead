@@ -1,4 +1,6 @@
 [../../stdlib/operator.py]
+getitem: may raise IndexError; noalloc
+setitem: may raise TypeError, IndexError; noalloc
 [../../stdlib/_dyn_builtins.py]
 [../../stdlib/_dyn_operator.py]
 getitem: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 199 runs a dynamic operation, which may do anything
@@ -15,7 +17,7 @@ ByBoth.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError,
 Asked.__getitem__: may raise IndexError; may allocate: line 49 allocates a list
 Spread.__getitem__: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 54 allocates a list
 Unpacked.__getitem__: may raise IndexError; may allocate: line 59 allocates a list
-Hidden.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 runs a dynamic operation, which may do anything
+Hidden.__getitem__: noraise; may allocate: line 64 allocates a str
 Hidden.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 runs a dynamic operation, which may do anything
 Keyed.keys: noraise; may allocate: line 73 allocates a list
 Keyed.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 76 runs a dynamic operation, which may do anything
@@ -23,12 +25,13 @@ Dropped.__getitem__: noraise; noalloc
 Dropped.__delitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 84 runs a dynamic operation, which may do anything
 Library.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 89 runs a dynamic operation, which may do anything
 Library.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 92 runs a dynamic operation, which may do anything
-Added.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 97 runs a dynamic operation, which may do anything
-Added.__getitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 runs a dynamic operation, which may do anything
-Added.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 103 runs a dynamic operation, which may do anything
-anything: noraise; may allocate: line 107 allocates a list
-index_any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 111 runs a dynamic operation, which may do anything
-store_any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 117 calls anything, which allocates a list (line 107)
+Added.__init__: noraise; may allocate: line 97 allocates a dict
+Added.__getitem__: noraise; noalloc
+Added.__setitem__: noraise; may allocate: line 103 stores into a dict, which can allocate
+$ov200_anything: may raise TypeError, AttributeError; may allocate: line 107 allocates a list
+$ov250_anything: may raise TypeError, AttributeError; may allocate: line 107 allocates a list
+index_any: may raise TypeError, AttributeError, KeyError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 111 allocates a dict
+store_any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 117 calls $ov250_anything, which allocates a list (line 107)
 takes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 122 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 125 allocates a ByBoth object (it escapes: stored in a module variable at line 125)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 calls $init, which allocates a ByBoth object (it escapes: stored in a module variable at line 125) (line 125)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 125 allocates a ByBoth object (it escapes: stored in a module variable at line 125)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which allocates a ByBoth object (it escapes: stored in a module variable at line 125) (line 125)

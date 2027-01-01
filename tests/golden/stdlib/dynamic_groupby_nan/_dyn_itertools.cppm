@@ -6,9 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
-//         groupby, starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
@@ -38,7 +38,7 @@ using py::Any, py::Object;
 
 export namespace snk::_dyn_itertools {
 
-// L212: class groupby:
+// L248: class groupby:
 // make an iterator that returns consecutive keys and groups from the iterable
 //
 // iterable
@@ -73,7 +73,7 @@ struct groupby : Object {
 
 namespace snk::_dyn_itertools {
 
-// L249: class _grouper:
+// L333: class _grouper:
 struct _grouper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;

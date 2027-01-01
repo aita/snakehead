@@ -33,6 +33,7 @@
 // 64-bit ints (factorial, comb and perm by plain products).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module math;
@@ -42,6 +43,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
+using py::Int;
 
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.
@@ -67,6 +69,8 @@ void snk_h_top()
     // L47: nan: Final = float("nan")
     double tmp_2 = py::parse_float("nan");  SNK_CHECK(47);
     math::nan = tmp_2;  SNK_CHECK(47);
+
+    math::COMB_SMALL_ = py::stored_global<Int>(std::int64_t{1099511627776} > 1 ? Int(60) : Int(28));
 }
 
 // The module's initialisation (../../../stdlib/math.py's top): it runs once, at the first import of
@@ -78,6 +82,11 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;

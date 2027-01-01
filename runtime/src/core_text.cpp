@@ -629,6 +629,15 @@ snk_line snk_text_line(const char* t, size_t n, size_t at)
 {
     snk_line r;
     for (size_t i = at; i < n; ++i) {
+        // eight bytes of ASCII with no control character among them
+        while (n - i >= 8) {
+            const uint64_t w = low::load_little(t, i);
+            if (((w | (w - 0x2020202020202020u)) & 0x8080808080808080u) != 0)
+                break;
+            i += 8;
+        }
+        if (i == n)
+            break;
         const uint8_t b = low::load<uint8_t>(t, i);
         // of the breaks past ASCII, U+0085 starts with C2, U+2028 and U+2029 with E2
         if (b >= 0x20 && b != 0xC2 && b != 0xE2)

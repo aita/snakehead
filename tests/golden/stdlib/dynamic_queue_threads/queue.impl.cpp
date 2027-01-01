@@ -31,7 +31,7 @@ import time;
 namespace snk::queue {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Object;
+using py::BaseException, py::Exception;
 
 // ../../stdlib/queue.py's top, which the initialisation runs.
 void snk_h_top()
@@ -77,26 +77,5 @@ const py::Descriptor ShutDown::descriptor{"queue.ShutDown", &Exception::descript
         &ShutDown::gc_type, "queue", py::type_id("queue", "ShutDown"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<ShutDown>, 2,
         py::ancestors<BaseException, Exception>};
-// the names of class Empty for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::ClassTable snk_dyn_Empty_{&Empty::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Empty>())); }, "Empty", 0, nullptr, 0,
-        &py::dyn::clone_object<Empty>};
-static const bool snk_dyn_Empty_registered_ = py::dyn::register_class(&snk_dyn_Empty_);
-// the names of class Full for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::ClassTable snk_dyn_Full_{&Full::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Full>())); }, "Full", 0, nullptr, 0,
-        &py::dyn::clone_object<Full>};
-static const bool snk_dyn_Full_registered_ = py::dyn::register_class(&snk_dyn_Full_);
-// the names of class ShutDown for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::ClassTable snk_dyn_ShutDown_{&ShutDown::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<ShutDown>())); }, "ShutDown", 0,
-        nullptr, 0, &py::dyn::clone_object<ShutDown>};
-static const bool snk_dyn_ShutDown_registered_ = py::dyn::register_class(&snk_dyn_ShutDown_);
 
 }  // namespace snk::queue

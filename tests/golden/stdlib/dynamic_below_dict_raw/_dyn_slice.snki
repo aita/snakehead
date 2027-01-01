@@ -1,5 +1,5 @@
 snakehead-interface 1
 module _dyn_slice (../../stdlib/_dyn_slice.py)
 imports 
-def $init() -> None: may allocate
-cpp-interface ebf79bfe9feffc1eddf7556c71dfb523
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+cpp-interface be3b85f7df59d80765dfcec4cb57092b

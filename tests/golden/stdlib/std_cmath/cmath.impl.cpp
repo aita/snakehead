@@ -301,7 +301,9 @@ SNK_SMALL ::snk::snakehead_complex::complex* atan(::snk::snakehead_complex::comp
     double tmp_3 = py::math::log1p(div_4);  SNK_CHECK_GC(238);
     return py::init_rooted(py::make<::snk::snakehead_complex::complex>(), tmp_3 / 4.0,
             -py::math::atan2(-2.0 *
-            z->imag, (1.0 - z->real) * (1.0 + z->real) - ay * ay) / 2.0);
+            z->imag, (1.0 -
+            z->real) * (1.0 +
+            z->real) - ay * ay) / 2.0);
 }
 
 // L242: def cos(z: complex, /) -> complex:
@@ -484,7 +486,7 @@ namespace snk::cmath {
 // L301: def _of_nonzero(z: complex) -> complex:
 ::snk::snakehead_complex::complex* _of_nonzero(::snk::snakehead_complex::complex* z)
 {
-    SNK_LIB_FRAME(::snk::snakehead_complex::complex*);  SNK_ROOTS_IN(py::ctx(), z);
+    SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
 
     if (z->real == 0.0 && z->imag == 0.0) {
         // L303: raise _domain()
@@ -508,7 +510,7 @@ namespace snk::cmath {
         ::snk::snakehead_complex::complex* base)
 {
     SNK_LIB_FRAME(::snk::snakehead_complex::complex*);
-    SNK_ROOTS_IN(py::ctx(), z, base, (::snk::snakehead_complex::complex*) _log_1,
+    SNK_ROOTS_IN(py::ctx(), base, (::snk::snakehead_complex::complex*) _log_1,
             (py::shadow::ErasedWide) held);
 
     if (base == none) {
@@ -517,8 +519,7 @@ namespace snk::cmath {
         return _of_nonzero_1;
     }
     // L314: x, y = _log(z), _of_nonzero(base)   # (log(0, base) is no error, as in CPython)
-    ::snk::snakehead_complex::complex* _log_1 = cmath::_log(z);
-            SNK_KEEP(_log_1); SNK_DROP(z); SNK_CHECK(314);
+    ::snk::snakehead_complex::complex* _log_1 = cmath::_log(z);  SNK_KEEP(_log_1); SNK_CHECK(314);
     ::snk::snakehead_complex::complex* _of_nonzero_2 = cmath::_of_nonzero(base);
             SNK_DROP(base); SNK_CHECK(314);
     auto held = std::pair<::snk::snakehead_complex::complex*, ::snk::snakehead_complex::complex*>{

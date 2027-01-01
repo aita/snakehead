@@ -22,35 +22,11 @@ import _dyn_builtins;
 namespace snk::dynamic_yield_from {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::KeyError, py::Object,
-        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator,
+        py::KeyError, py::Object, py::StopIteration, py::ValueError, py::dict, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_yield_from.py";
-
-// L43: def __init__(self):
-SNK_SMALL void It::init_()
-{
-    this->n = 0;
-}
-
-// L46: def __iter__(self):
-SNK_SMALL It* It::snk_u_ZuZuiter_Zu()
-{
-    return this;
-}
-
-// L49: def __next__(self):
-Int It::snk_u_ZuZunext_Zu()
-{
-    SNK_DEF("__next__", 49, Int);
-
-    this->n = py::counted(this->n, 1, "It.n");
-    if (this->n > 3) {
-        // L52: raise StopIteration("res", 1)
-        SNK_RAISE(py::exception_with<StopIteration>(py::box(str("res")), py::box(Int(1))), 52);
-    }
-    return py::small(this->n);
-}
 
 // L57: def send(self, v):
 SNK_SMALL Any It2::send(Any v)
@@ -195,7 +171,7 @@ bool gen::snk_h_step(Any& out)
     case 0:
         got = py::dyn::unbound();
         sent_1 = py::dyn::unbound();
-        got = py::box(list<Any>());  SNK_GC();
+        got = py::box(list<Any>::to_fill());  SNK_GC();
         // L8: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -442,12 +418,11 @@ bool flat::body_1(Any& out)
 
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_y_89_8)) {
+        while (generator_1->next(y)) {
             if (!SNK_POLLED()) {
                 tstate_1 = 0;
                 return false;
             }
-            y = _dyn_y_89_8;
             // L90: yield from flat(y)
             inner_1 = py::make<dynamic_yield_from::flat>(y);
         case 1:;
@@ -484,7 +459,6 @@ bool flat::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        y = py::dyn::unbound();
         // L88: if isinstance(x, (list, tuple)):
         //          for y in x:
         //              yield from flat(y)
@@ -582,7 +556,6 @@ bool two::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        b = py::dyn::unbound();
         // L96: a = yield from flat(x)
         inner_1 = py::make<dynamic_yield_from::flat>(x);
     case 1:;
@@ -680,7 +653,6 @@ bool three::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        returned_1 = py::dyn::unbound();
         // L102: yield from two(x)
         inner_1 = py::make<dynamic_yield_from::two>(x);
     case 1:;
@@ -930,6 +902,113 @@ bool bad::next(Int& out)
     return yielded_;
 }
 
+It_Zusnk_iterate::It_Zusnk_iterate(It* self) : self(self) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool It_Zusnk_iterate::snk_h_step(Int& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
+
+
+            SNK_TRY {
+                {
+                    // L49: def __next__(self):
+                    //          self.n += 1
+                    //          if self.n > 3:
+                    //              raise StopIteration("res", 1)
+                    //          return self.n
+                    Int _next_1 = self->snk_u_ZuZunext_Zu();
+                    if (py::raised())
+                        return;
+                    _snk_value = _next_1;
+                }
+            } SNK_EXCEPT(StopIteration) {
+                returning = true;
+            } SNK_END_GUARD  py::expect_only_exit_left();
+            if (returning) {
+                state = -1;
+                return false;
+            }
+
+            // L49: def __next__(self):
+            //          self.n += 1
+            //          if self.n > 3:
+            //              raise StopIteration("res", 1)
+            //          return self.n
+            out = _snk_value;  SNK_KEEP(out);
+            state = 1;
+            return true;
+        case 1:;  SNK_LEAVE_PASS();
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool It_Zusnk_iterate::snk_h_next(Int& out)
+{
+    if (!py::resume()) {
+        if (state != py::running_state)
+            state = -1;
+        return false;
+    }
+    py::activation depth_;
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool It_Zusnk_iterate::next(Int& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+// L43: def __init__(self):
+void It::init_()
+{
+    this->n = 0;
+}
+
+// L46: def __iter__(self):
+It* It::snk_u_ZuZuiter_Zu()
+{
+    return this;
+}
+
+// L49: def __next__(self):
+Int It::snk_u_ZuZunext_Zu()
+{
+    SNK_DEF_LEAF("__next__", 49, Int);
+
+    this->n = py::counted(this->n, 1, "It.n");
+    if (this->n > 3) {
+        // L52: raise StopIteration("res", 1)
+        SNK_RAISE(py::exception_with<StopIteration>(py::box(str("res")), py::box(Int(1))), 52);
+    }
+    return py::small(this->n);
+}
+
+// L49: ef __next__(self):
+Iterator<Int>* It::_snk_iterate()
+{
+    SNK_DEF("_snk_iterate", 49, Iterator<Int>*);
+
+    return py::make<dynamic_yield_from::It_Zusnk_iterate>(this);
+}
+
 // L29: def use(g, *vs):
 Any use(Any g, tuple_of<Any> _dyn_vs)
 {
@@ -947,12 +1026,11 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
     static constinit const py::dyn::Site site_append_8{"append"};
     static constinit const py::dyn::Site site_close_1{"close"};
             SNK_ROOTS(g, _dyn_vs, (Any) vs, (Any) out_, (Any) tmp_1, (Any) tmp_2, (Any) v,
-                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) value_1, (Any) tmp_6, (Any) tmp_7,
-                    (str) tmp_8);
+                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_6, (Any) tmp_7, (str) tmp_8);
 
     Any vs = py::box(_dyn_vs);  SNK_KEEP(vs); SNK_GC();
     Any out_ = py::dyn::unbound();  SNK_KEEP(out_);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         // L32: out.append(next(g))
         Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(32);
@@ -965,18 +1043,17 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
         while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(33);
             // L34: out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
             Any tmp_3 = py::dyn::method_there(site_append_3, out_);  SNK_KEEP(tmp_3); SNK_CHECK(34);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (py::any_is_object<BaseException>(v)) {
                 Any tmp_4 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->throw_(v)
                         : py::dyn::callmethod(site_throw_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_4;  SNK_KEEP(value_1);
+                value_1 = tmp_4;
             } else {
                 Any tmp_5 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->send(v)
                         : py::dyn::callmethod(site_send_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_5;  SNK_KEEP(value_1);
+                value_1 = tmp_5;
             }
-            py::dyn::callmethod(site_append_4, tmp_3, {value_1});
-                    SNK_DROP(tmp_3, value_1); SNK_CHECK(34);
+            py::dyn::callmethod(site_append_4, tmp_3, {value_1});  SNK_DROP(tmp_3); SNK_CHECK(34);
         }
                 SNK_DROP(loop_1, v); SNK_CHECK_GC(33);
     } SNK_EXCEPT(BaseException, e) {
@@ -1008,7 +1085,9 @@ void snk_h_top()
     dynamic_yield_from::snk_h_set_f = false;
     dynamic_yield_from::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_yield_from::snk_h_set_g = false;
-            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
+    dynamic_yield_from::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_yield_from::snk_h_set_c = false;
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
                     (Any) _dyn_f_67_0_item_1, (Any) _dyn_f_67_0_1, (Any) f_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) use_1, (Any) f_2, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9, (Any) use_2, (Any) f_3, (Any) tmp_10, (Any) tmp_11,
@@ -1016,14 +1095,11 @@ void snk_h_top()
                     (Any) use_4, (Any) f_5, (Any) tmp_16, (Any) tmp_17, (Any) use_5, (Any) f_6,
                     (Any) tmp_18, (Any) tmp_19, (Any) use_6, (Any) f_7, (Any) tmp_20, (Any) use_7,
                     (Any) f_8, (Any) tmp_21, (Any) g_1, (Any) g_2, (Any) tmp_22, (Any) g_3,
-                    (py::shadow::ErasedWide) held_2, (const py::Descriptor*) c_item_1,
-                    (It*) tcall_value, (const py::Descriptor*) c_1,
-                    (const py::Descriptor*) tcall_type, (Any) g, (Any) use_8, (It*) tcall_value_2,
-                    (const py::Descriptor*) c_2, (const py::Descriptor*) tcall_type_2, (Any) g_4,
-                    (Any) tmp_24, (Any) tmp_25, (tuple_of<Any>) _dyn_vs, (Any) use_9,
-                    (It*) tcall_value_3, (const py::Descriptor*) c_3,
-                    (const py::Descriptor*) tcall_type_3, (Any) g_5, (Any) g_6, (Any) tmp_26),
-                    ((Any) tmp_27, (Any) tmp_28));
+                    (py::shadow::ErasedWide) held_2, (const py::Descriptor*) _dyn_c_79_0_item_1,
+                    (const py::Descriptor*) _dyn_c_79_0_1, (Any) c_1, (Any) tmp_24, (Any) g,
+                    (Any) use_8, (Any) c_2, (Any) tmp_25, (Any) g_4, (Any) tmp_26, (Any) tmp_27,
+                    (tuple_of<Any>) _dyn_vs, (Any) use_9, (Any) c_3, (Any) tmp_28, (Any) g_5,
+                    (Any) g_6, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31);
     // L67: for f in (outer, drop):
     //          print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
     //          print(use(f(gen()), "a", ValueError("k"), 3))
@@ -1117,8 +1193,7 @@ void snk_h_top()
             py::print(use_5);  SNK_CHECK(72);
             // L73: print(use(f({"a": 1}), None))
             Any f_6 = dynamic_yield_from::f;  SNK_KEEP(f_6);
-            Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                    {py::box(str("a")), py::box(Int(1))});  SNK_KEEP(tmp_18); SNK_CHECK(73);
+            Any tmp_18 = py::dyn::boxed(dict<str, Int>{{"a", 1}});  SNK_KEEP(tmp_18); SNK_CHECK(73);
             Any tmp_19 = py::dyn::call(f_6, {tmp_18});  SNK_KEEP(tmp_19); SNK_CHECK(73);
             Any use_6 = dynamic_yield_from::use(tmp_19, tuple_of<Any>{Any()});
                     SNK_KEEP(use_6); SNK_CHECK(73);
@@ -1159,69 +1234,38 @@ void snk_h_top()
     {
         auto&& held_2 = list<const py::Descriptor*>{&It::descriptor, &It2::descriptor};
                 SNK_KEEP(held_2);
-        for (const py::Descriptor* c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
-            dynamic_yield_from::c = c_item_1;  SNK_POLL(79);
+        for (const py::Descriptor* _dyn_c_79_0_item_1 : held_2) {
+                    SNK_KEEP(_dyn_c_79_0_item_1); SNK_GC();
+            dynamic_yield_from::_dyn_c_79_0 = _dyn_c_79_0_item_1;  SNK_POLL(79);
+            dynamic_yield_from::snk_h_set_Zudyn_c_79_0 = true;
+            // L79: c
+            const py::Descriptor* _dyn_c_79_0_1 = dynamic_yield_from::_dyn_c_79_0;
+                    SNK_KEEP(_dyn_c_79_0_1);
+            dynamic_yield_from::c = py::stored_global<Any>(py::box(_dyn_c_79_0_1));
             dynamic_yield_from::snk_h_set_c = true;
-            It* tcall_value;
             // L80: print(use(outer(c()), None, None, None))
-            const py::Descriptor* c_1 = dynamic_yield_from::c;  SNK_KEEP(c_1);
-            const py::Descriptor* tcall_type = c_1;  SNK_KEEP(tcall_type);
-            if (tcall_type == &It2::descriptor) {
-                tcall_value = py::init(py::make<It2>());  SNK_KEEP(tcall_value);
-            } else if (tcall_type == &It::descriptor) {
-                tcall_value = py::init(py::make<It>());  SNK_KEEP(tcall_value);
-            } else {
-                SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(
-                        str(
-                        "a class derived from It that this call does not know (calling a type[It] makes the program's classes known where it is checked)"))),
-                        80);
-            }
-            Any g = py::dyn::from_generator(
-                    py::make<dynamic_yield_from::outer>(py::box(tcall_value)));  SNK_KEEP(g);
+            Any c_1 = dynamic_yield_from::c;  SNK_KEEP(c_1);
+            Any tmp_24 = py::dyn::call(c_1, {});  SNK_KEEP(tmp_24); SNK_CHECK(80);
+            Any g = py::dyn::from_generator(py::make<dynamic_yield_from::outer>(tmp_24));
+                    SNK_KEEP(g);
             Any use_8 = dynamic_yield_from::use(g, tuple_of<Any>{Any(), Any(), Any()});
                     SNK_KEEP(use_8); SNK_CHECK(80);
             py::print(use_8);  SNK_CHECK(80);
-            It* tcall_value_2;
             // L81: print(use(outer(c()), 1, KeyError(2)))
-            const py::Descriptor* c_2 = dynamic_yield_from::c;  SNK_KEEP(c_2);
-            const py::Descriptor* tcall_type_2 = c_2;  SNK_KEEP(tcall_type_2);
-            if (tcall_type_2 == &It2::descriptor) {
-                tcall_value_2 = py::init(py::make<It2>());  SNK_KEEP(tcall_value_2);
-            } else if (tcall_type_2 == &It::descriptor) {
-                tcall_value_2 = py::init(py::make<It>());  SNK_KEEP(tcall_value_2);
-            } else {
-                SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(
-                        str(
-                        "a class derived from It that this call does not know (calling a type[It] makes the program's classes known where it is checked)"))),
-                        81);
-            }
-            Any g_4 = py::dyn::from_generator(
-                    py::make<dynamic_yield_from::outer>(py::box(tcall_value_2)));  SNK_KEEP(g_4);
-            Any tmp_24 = py::box(Int(1));  SNK_KEEP(tmp_24);
-            Any tmp_25 = py::box(py::exception_with<KeyError>(py::box(Int(2))));  SNK_KEEP(tmp_25);
-            tuple_of<Any> _dyn_vs = tuple_of<Any>{tmp_24, tmp_25};  SNK_KEEP(_dyn_vs);
+            Any c_2 = dynamic_yield_from::c;  SNK_KEEP(c_2);
+            Any tmp_25 = py::dyn::call(c_2, {});  SNK_KEEP(tmp_25); SNK_CHECK(81);
+            Any g_4 = py::dyn::from_generator(py::make<dynamic_yield_from::outer>(tmp_25));
+                    SNK_KEEP(g_4);
+            Any tmp_26 = py::box(Int(1));  SNK_KEEP(tmp_26);
+            Any tmp_27 = py::box(py::exception_with<KeyError>(py::box(Int(2))));  SNK_KEEP(tmp_27);
+            tuple_of<Any> _dyn_vs = tuple_of<Any>{tmp_26, tmp_27};  SNK_KEEP(_dyn_vs);
             Any use_9 = dynamic_yield_from::use(g_4, _dyn_vs);  SNK_KEEP(use_9); SNK_CHECK(81);
             py::print(use_9);  SNK_CHECK(81);
-            It* tcall_value_3;
             // L82: g = drop(c())
-            const py::Descriptor* c_3 = dynamic_yield_from::c;  SNK_KEEP(c_3);
-            const py::Descriptor* tcall_type_3 = c_3;  SNK_KEEP(tcall_type_3);
-            if (tcall_type_3 == &It2::descriptor) {
-                tcall_value_3 = py::init(py::make<It2>());  SNK_KEEP(tcall_value_3);
-            } else if (tcall_type_3 == &It::descriptor) {
-                tcall_value_3 = py::init(py::make<It>());  SNK_KEEP(tcall_value_3);
-            } else {
-                SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(
-                        str(
-                        "a class derived from It that this call does not know (calling a type[It] makes the program's classes known where it is checked)"))),
-                        82);
-            }
+            Any c_3 = dynamic_yield_from::c;  SNK_KEEP(c_3);
+            Any tmp_28 = py::dyn::call(c_3, {});  SNK_KEEP(tmp_28); SNK_CHECK(82);
             dynamic_yield_from::g = py::stored_global<Any>(
-                    py::dyn::from_generator(py::make<dynamic_yield_from::drop>(
-                    py::box(tcall_value_3))));
+                    py::dyn::from_generator(py::make<dynamic_yield_from::drop>(tmp_28)));
             dynamic_yield_from::snk_h_set_g = true;
             // L83: next(g)
             Any g_5 = dynamic_yield_from::g;  SNK_KEEP(g_5);
@@ -1231,37 +1275,37 @@ void snk_h_top()
             static_cast<void>(py::dyn::is_exactly_plainly<It2>(g_6)
                     ? (py::dyn::as_a<It2>(g_6)->close() , Any())
                     : py::dyn::callmethod(site_close_2, g_6, {}));
-                    SNK_DROP(_dyn_vs, c_1, c_2, c_3, g, g_4, g_5, g_6);
-                    SNK_DROP(tcall_type, tcall_type_2, tcall_type_3, tcall_value, tcall_value_2);
-                    SNK_DROP(tcall_value_3, tmp_24, tmp_25, use_8, use_9); SNK_CHECK(84);
+                    SNK_DROP(_dyn_c_79_0_1, _dyn_vs, c_1, c_2, c_3, g, g_4, g_5);
+                    SNK_DROP(g_6, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, use_8, use_9);
+                    SNK_CHECK(84);
         }
     }
 
     // L105: print(list(flat([1, [2, (3, "a"), []], [[None]]])))
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "list",
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "list",
             {
             py::dyn::from_generator(py::make<dynamic_yield_from::flat>(
             py::box(list<Any>{py::box(Int(1)),
             py::box(list<Any>{py::box(Int(2)),
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(str("a"))}),
-            py::box(list<Any>())}), py::box(list<Any>{py::box(list<Any>{Any()})})})))});
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(105);
-    py::print(tmp_26);  SNK_CHECK_GC(105);
+            py::box(list<Any>::to_fill())}), py::box(list<Any>{py::box(list<Any>{Any()})})})))});
+            SNK_KEEP(tmp_29); SNK_CHECK_GC(105);
+    py::print(tmp_29);  SNK_CHECK_GC(105);
     // L106: print(list(three([1, [2]])))
-    Any tmp_27 = py::dyn::run(py::dyn::Op(49), "list",
+    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "list",
             {
             py::dyn::from_generator(py::make<dynamic_yield_from::three>(
             py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})})))});
-            SNK_KEEP(tmp_27); SNK_CHECK_GC(106);
-    py::print(tmp_27);  SNK_CHECK_GC(106);
+            SNK_KEEP(tmp_30); SNK_CHECK_GC(106);
+    py::print(tmp_30);  SNK_CHECK_GC(106);
 
     // L124: print(list(catches(bad())))
-    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "list",
+    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "list",
             {
             py::dyn::from_generator(py::make<dynamic_yield_from::catches>(
             py::dyn::from_iterator(py::make<dynamic_yield_from::bad>())))});
-            SNK_KEEP(tmp_28); SNK_DROP(tmp_26, tmp_27); SNK_CHECK_GC(124);
-    py::print(tmp_28);  SNK_DROP(tmp_28); SNK_CHECK_GC(124);
+            SNK_KEEP(tmp_31); SNK_DROP(tmp_29, tmp_30); SNK_CHECK_GC(124);
+    py::print(tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(124);
 }
 
 // The module's initialisation (dynamic_yield_from.py's top): it runs once, at the first import of
@@ -1374,7 +1418,6 @@ void flat::trace_fields(py::Tracer& t) const
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->_dyn_y_89_8);
     py::trace(t, this->or_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
@@ -1393,9 +1436,9 @@ void two::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->x);
-    py::trace(t, this->b);
     py::trace(t, this->a);
     py::trace(t, this->snk_h_from_it);
+    py::trace(t, this->b);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->inner_1);
@@ -1449,6 +1492,16 @@ void bad::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(bad, "bad");
+
+void It_Zusnk_iterate::trace_fields(py::Tracer& t) const
+{
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->self);
+    py::trace(t, this->_snk_value);
+    py::trace(t, this->returning);
+}
+
+SNK_GENERATOR_TABLES(It_Zusnk_iterate, "It__snk_iterate");
 // the names of class It for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_It_fields_[] = {
     {"n", [](Object* o) -> Any { return py::box(Int(static_cast<It*>(o)->n)); }, nullptr, true},
@@ -1463,9 +1516,12 @@ static const py::dyn::Method snk_dyn_It_methods_[] = {
     {"__next__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<It*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<It*>(o)->_snk_iterate()); }},
 };
 static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, snk_dyn_It_fields_, 1,
-        snk_dyn_It_methods_, 3, nullptr, 0,
+        snk_dyn_It_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<It>()))); },

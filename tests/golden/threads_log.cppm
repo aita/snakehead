@@ -31,7 +31,7 @@ export namespace snk::threads_log {
 struct Lines : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> lines{};
+    list<str> lines = py::unfilled<list<str>>();
 
     // L9: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -67,7 +67,7 @@ What else holds back tests of CPython's in the modules here: objects of generic 
 2. Name the file and its changes in `runtime/THIRD-PARTY-NOTICES.txt`, and run
    `python tools/notices.py`, which writes its two copies
    (`cpython-compat/snakehead/THIRD-PARTY-NOTICES.txt` and `runtime/src/notices.cpp`).
-3. Compile it (`snakehead vm FILE --run`) and change the forms below. Prefer a fix in the compiler
+3. Compile it (`snakehead run FILE`) and change the forms below. Prefer a fix in the compiler
    or the runtime where other library code would need it too, and then in both engines.
 4. Add a `Suite` to `tests/cpython_lib_test.py`. It makes one program of each test method. A test
    that does not pass is named there with its reason, and a named one that passes is an error.
@@ -234,7 +234,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   below zero is an error (`-errno`). The functions of `stdlib/` have no safe point of their own, so one
   that calls the system again after a signal interrupted it takes one first
   (`snakehead::check_signals`). On the register VM the same C is built into a desktop's `shvm`
-  (`runtime/vm/system.py`), a native per function.
+  (`runtime/vm/system.py`; `compiler/ocaml/src/driver/vm_system.ml` in a program compiled to C++), a native per function.
 - **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own
   pays many times over: those listed in `Stdmods.engines` (today `re._engine`) are built with `-O1`
   there (in the header form), without the precompiled header, which clang takes

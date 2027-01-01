@@ -1,0 +1,164 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+62 104 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
+120 117 total = total + element if func is None else func(total, element)
+122 118 yield total
+149 107 it = iter(iterable)
+150 108 if initial is not None:
+151 109 total = initial
+154 111 first = _take(it)
+160 112 if len(first) == 0:
+161 113 return
+164 114 total = first[0]
+167 115 yield total
+176 116 for element in it:
+243 505 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+298 508 if predicate(x):
+305 509 yield x
+314 511 break
+336 507 for x in iterable:
+399 458 def _take[T](it: Iterator[T]) -> list[T]:
+406 459 for x in it:
+408 460 return [x]
+411 461 return []
+file itertools.impl.cpp ../../stdlib/itertools.py
+file functools.cppm ../../stdlib/functools.py
+53 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+59 47 if len(args) > 1:
+61 48 raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+65 49 it = iter(iterable)
+67 50 if len(args) == 1:
+68 51 value = args[0]
+70 53 first = _take(it)
+71 54 if len(first) == 0:
+73 55 raise TypeError("reduce() of empty iterable with no initial value")
+76 56 value = first[0]
+82 57 for element in it:
+84 58 value = function(value, element)
+87 59 return value
+95 62 def _take[T](it: Iterable[T]) -> list[T]:
+102 63 for x in it:
+104 64 return [x]
+107 65 return []
+file functools.impl.cpp ../../stdlib/functools.py
+file infer_method_values.cppm infer_method_values.py
+28 7 class Scale:
+49 21 class Plain:
+60 26 class Double(Plain):
+75 59 class Bus:
+93 71 class Log:
+109 95 class Button:
+125 122 class Emitter:
+173 135 e.on("a", lambda v: print("lambda", v))
+file infer_method_values.impl.cpp infer_method_values.py
+28 8 def __init__(self, n):
+30 9 self.n = n
+34 11 def by(self, x):
+36 12 return x * self.n
+40 14 def even(self, x):
+45 15 return x % self.n == 0
+f 41 48 14 even
+51 17 def both(self, a, b):
+53 18 return a * b + self.n
+57 22 def go(self, n):
+59 23 return n
+63 27 def __init__(self, k):
+65 28 self.k = k
+69 30 def go(self, n):
+71 31 return n * self.k
+75 60 def __init__(self):
+79 61 self.listeners = []
+f 76 80 60 __init__
+83 63 def on(self, listener):
+87 64 self.listeners.append(listener)
+f 84 88 63 on
+91 66 def emit(self, text):
+95 67 for listener in self.listeners:
+96 68 listener(text)
+f 92 98 66 emit
+101 72 def __init__(self, tag):
+105 73 self.tag = tag
+106 74 self.lines = []
+f 102 107 72 __init__
+110 76 def write(self, line):
+112 77 self.lines.append(self.tag + line)
+116 96 def __init__(self, clicked=None):
+118 97 self.clicked = clicked
+119 98 self.hook = None
+123 100 def click(self, v):
+127 101 if self.clicked is not None:
+129 102 self.clicked(v)
+133 103 if self.hook is not None:
+135 104 self.hook(v)
+f 124 139 100 click
+142 125 def on(self, name, f):
+146 126 self.handlers.setdefault(name, []).append(f)
+f 143 148 125 on
+151 128 def emit(self, name, x):
+156 129 for f in self.handlers.get(name, []):
+160 130 f(x)
+f 152 163 128 emit
+166 34 def apply(g, v):
+170 35 return g(v)
+f 167 171 34 apply
+174 38 def use(p):
+178 39 h = p.go
+179 40 return h(3)
+f 175 180 38 use
+183 43 def add(a, b):
+185 44 return a + b
+189 47 def square(x):
+191 48 return x * x
+195 80 def show(line):
+199 81 print("shown", line)
+f 196 200 80 show
+203 107 def one(n):
+207 108 print("one", n)
+f 204 208 107 one
+211 111 def two(n):
+215 112 print("two", n)
+f 212 216 111 two
+219 140 def once(f=None):
+223 141 if f is None:
+224 142 return 0
+227 143 return f(1)
+f 220 228 140 once
+231 146 def inc(x):
+233 147 return x + 1
+236 135 e.on("a", lambda v: print("lambda", v))
+f 237 241 135 <lambda>
+244 3 import itertools
+260 51 f = Scale(2).by
+263 52 print(f(1), apply(Scale(3).by, 5), list(map(Scale(4).by, [1, 2])))
+l 275 276
+l 277 278
+286 53 print(use(Plain()), use(Double(2)))
+292 54 print(sorted([3, 1, 2], key=Double(-1).go), max([1, -5], key=square), sorted([3, -4, 1], key=square))
+302 55 print(reduce(add, [1, 2, 3]), reduce(Scale(1).both, [1, 2, 3], 2), list(filter(Scale(2).even, [1, 2, 3, 4])))
+l 337 339
+l 340 341
+352 56 print(list(itertools.takewhile(Scale(1).even, [1, 2])), list(itertools.accumulate([1, 2, 3], add)))
+l 360 362
+l 363 364
+390 84 bus = Bus()
+393 85 log = Log("> ")
+395 86 bus.on(log.write)
+397 87 bus.on(show)
+398 88 bus.emit("hi")
+399 89 print(log.lines)
+401 91 table = {"x": Double(2).go, "y": Double(3).go}
+406 92 print(table["x"](4), table["y"](4))
+414 115 b = Button(one)
+416 116 b.click(1)
+417 117 Button().click(2)
+418 118 b.hook = two
+420 119 b.click(3)
+421 123 handlers = {}
+427 133 e = Emitter()
+428 134 e.on("a", one)
+429 135 e.on("a", lambda v: print("lambda", v))
+430 136 e.emit("a", 1)
+431 137 e.emit("b", 2)
+434 150 print(once(), once(inc))
+f 245 437 1 <module>
+441 3 import itertools

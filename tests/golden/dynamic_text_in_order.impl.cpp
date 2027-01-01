@@ -19,15 +19,127 @@ import snakehead;
 namespace snk::dynamic_text_in_order {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::TypeError, py::str;
+using py::Any, py::Exception, py::Int, py::KeyError, py::TypeError, py::ValueError, py::list,
+        py::str;
+
+constexpr const char* snk_file_ = "dynamic_text_in_order.py";
 
 // L6: def boom():
 void boom()
 {
-    SNK_DEF("boom", 6, void);
+    SNK_DEF_LEAF("boom", 6, void);
 
     // L6: raise KeyError('boom')
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("boom"))), 6);
+}
+
+// L7: def g(m):
+void snk_h_ov200_g(Int m)
+{
+    SNK_DEF("g", 7, void);
+    SNK_ROOTS(m, (Int) tmp_1, (Any) shorter_value, (Int) tmp_3, (Int) tmp_4, (Any) shorter_value_2,
+            (str) tmp_6, (Any) shorter_value_3, (str) tmp_7, (Int) tmp_8, (Any) shorter_value_4);
+
+    for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(8);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            SNK_TRY {
+                if (k == 0) {
+                    // L10: print(f'{m} {boom()}')
+                    Int tmp_1 = py::int_text(m);  SNK_KEEP(tmp_1); SNK_CHECK(10);
+                    dynamic_text_in_order::boom();  SNK_CHECK(10);
+                    Any shorter_value = Any();  SNK_KEEP(shorter_value);
+                    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(shorter_value));
+                            SNK_DROP(shorter_value); SNK_CHECK(10);
+                    str value_1 = py::format(tmp_1, " ", tmp_2);  SNK_CHECK(10);
+                    py::print(value_1);  SNK_CHECK(10);
+                } else if (k == 1) {
+                    // L11: print(f'{m!r}{m!s}{boom()}')
+                    Int tmp_3 = py::int_text(m);  SNK_KEEP(tmp_3); SNK_CHECK(11);
+                    Int tmp_4 = py::int_text(m);  SNK_KEEP(tmp_4); SNK_CHECK(11);
+                    dynamic_text_in_order::boom();  SNK_CHECK(11);
+                    Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2);
+                    str tmp_5 = py::dyn::as_str(py::dyn::plain_text(shorter_value_2));
+                            SNK_DROP(shorter_value_2); SNK_CHECK(11);
+                    str value_2 = py::format(tmp_3, tmp_4, tmp_5);  SNK_CHECK(11);
+                    py::print(value_2);  SNK_CHECK(11);
+                } else if (k == 2) {
+                    // L12: print(f'{[m]} {boom()}')
+                    str tmp_6 = py::dyn::as_str(
+                            py::dyn::plain_text(py::box(list<Any>{py::box(m)})));
+                            SNK_KEEP(tmp_6); SNK_CHECK(12);
+                    dynamic_text_in_order::boom();  SNK_CHECK(12);
+                    Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3);
+                    str tmp_7 = py::dyn::as_str(py::dyn::plain_text(shorter_value_3));
+                            SNK_KEEP(tmp_7); SNK_DROP(shorter_value_3); SNK_CHECK(12);
+                    py::print(py::format(tmp_6, " ", tmp_7));
+                            SNK_DROP(tmp_6, tmp_7); SNK_CHECK(12);
+                } else {
+                    // L13: print(str(m) + str(boom()))
+                    Int tmp_8 = py::int_text(m);  SNK_KEEP(tmp_8); SNK_CHECK(13);
+                    dynamic_text_in_order::boom();  SNK_CHECK(13);
+                    Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4);
+                    str tmp_9 = py::dyn::as_str(py::dyn::str_text(shorter_value_4));
+                            SNK_DROP(shorter_value_4); SNK_CHECK(13);
+                    str value_3 = py::format(tmp_8, tmp_9);  SNK_CHECK(13);
+                    py::print(value_3);  SNK_CHECK(13);
+                }
+            } SNK_EXCEPT_OF(Exception, (KeyError, ValueError), e) {
+                py::print(k, py::type_attr_name(py::type_of(e)));  SNK_CHECK(15);
+            } SNK_END_TRY
+        }
+    }
+}
+
+// L7: def g(m):
+void snk_h_ov250_g(double m)
+{
+    SNK_DEF("g", 7, void);
+    SNK_ROOTS((Any) shorter_value, (str) tmp_1, (Any) shorter_value_2, (str) tmp_2, (str) tmp_3,
+            (Any) shorter_value_3, (str) tmp_4, (Any) shorter_value_4, (str) tmp_5);
+
+    for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(8);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            SNK_TRY {
+                if (k == 0) {
+                    // L10: print(f'{m} {boom()}')
+                    dynamic_text_in_order::boom();  SNK_CHECK(10);
+                    Any shorter_value = Any();  SNK_KEEP(shorter_value);
+                    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(shorter_value));
+                            SNK_KEEP(tmp_1); SNK_DROP(shorter_value); SNK_CHECK(10);
+                    py::print(py::format(m, " ", tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(10);
+                } else if (k == 1) {
+                    // L11: print(f'{m!r}{m!s}{boom()}')
+                    dynamic_text_in_order::boom();  SNK_CHECK(11);
+                    Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2);
+                    str tmp_2 = py::dyn::as_str(py::dyn::plain_text(shorter_value_2));
+                            SNK_KEEP(tmp_2); SNK_DROP(shorter_value_2); SNK_CHECK(11);
+                    py::print(py::format(m, m, tmp_2));  SNK_DROP(tmp_2); SNK_CHECK(11);
+                } else if (k == 2) {
+                    // L12: print(f'{[m]} {boom()}')
+                    str tmp_3 = py::dyn::as_str(
+                            py::dyn::plain_text(py::box(list<Any>{py::box(m)})));
+                            SNK_KEEP(tmp_3); SNK_CHECK(12);
+                    dynamic_text_in_order::boom();  SNK_CHECK(12);
+                    Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3);
+                    str tmp_4 = py::dyn::as_str(py::dyn::plain_text(shorter_value_3));
+                            SNK_KEEP(tmp_4); SNK_DROP(shorter_value_3); SNK_CHECK(12);
+                    py::print(py::format(tmp_3, " ", tmp_4));
+                            SNK_DROP(tmp_3, tmp_4); SNK_CHECK(12);
+                } else {
+                    // L13: print(str(m) + str(boom()))
+                    dynamic_text_in_order::boom();  SNK_CHECK(13);
+                    Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4);
+                    str tmp_5 = py::dyn::as_str(py::dyn::str_text(shorter_value_4));
+                            SNK_KEEP(tmp_5); SNK_DROP(shorter_value_4); SNK_CHECK(13);
+                    py::print(py::format(m, tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(13);
+                }
+            } SNK_EXCEPT_OF(Exception, (KeyError, ValueError), e) {
+                py::print(k, py::type_attr_name(py::type_of(e)));  SNK_CHECK(15);
+            } SNK_END_TRY
+        }
+    }
 }
 
 // L19: def f(x, s="a red ball"):
@@ -117,8 +229,8 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()));  SNK_ROOTS((str) tmp_1);
-    dynamic_text_in_order::g<Int>(dynamic_text_in_order::n);  SNK_CHECK_GC(16);
-    dynamic_text_in_order::g<double>(1.5);  SNK_CHECK(16);
+    dynamic_text_in_order::snk_h_ov200_g(dynamic_text_in_order::n);  SNK_CHECK_GC(16);
+    dynamic_text_in_order::snk_h_ov250_g(1.5);  SNK_CHECK(16);
     dynamic_text_in_order::f(py::box(str("red")), "a red ball");  SNK_CHECK_GC(21);
     dynamic_text_in_order::f(py::box(str("")), "a red ball");  SNK_CHECK_GC(22);
     SNK_TRY {

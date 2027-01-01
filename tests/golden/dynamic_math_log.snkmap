@@ -32,11 +32,12 @@ file math.impl.cpp ../../stdlib/math.py
 206 166 if isinstance(x, int):
 208 167 return _log_int(x, 2)
 212 168 return _log10(x)
-222 726 def _bit_length(n: int) -> int:
-224 728 return n.bit_length()
+222 727 def _bit_length(n: int) -> int:
+224 729 return n.bit_length()
 232 46 inf: Final = float("inf")
 240 47 nan: Final = float("nan")
-246 46 inf: Final = float("inf")
+243 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+248 46 inf: Final = float("inf")
 file dynamic_math_log.cppm dynamic_math_log.py
 file dynamic_math_log.impl.cpp dynamic_math_log.py
 29 7 def show(f, *a):
@@ -48,28 +49,28 @@ l 44 45
 f 30 46 7 show
 49 14 def main():
 54 15 h, two, ten = [math.log, math.log2, math.log10]
-g 75
-76 15 h, two, ten = [math.log, math.log2, math.log10]
-g 86
-87 15 h, two, ten = [math.log, math.log2, math.log10]
-g 94
-95 15 h, two, ten = [math.log, math.log2, math.log10]
-104 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
-128 18 show(h, *args)
-g 135
-136 18 show(h, *args)
-146 19 show(two, 8)
-147 20 show(two, 8.0)
-148 21 show(ten, 10**30)
-155 22 show(ten, "1")
-157 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-g 170
-171 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
-179 24 a, b = [9, 3.0]
-184 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
-f 50 391 14 main
-398 15 h, two, ten = [math.log, math.log2, math.log10]
-560 4 import math
-566 28 main()
-f 561 567 1 <module>
-571 4 import math
+g 76
+77 15 h, two, ten = [math.log, math.log2, math.log10]
+g 87
+88 15 h, two, ten = [math.log, math.log2, math.log10]
+g 95
+96 15 h, two, ten = [math.log, math.log2, math.log10]
+105 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
+129 18 show(h, *args)
+g 136
+137 18 show(h, *args)
+145 19 show(two, 8)
+146 20 show(two, 8.0)
+147 21 show(ten, 10**30)
+154 22 show(ten, "1")
+156 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+g 169
+170 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+178 24 a, b = [9, 3.0]
+183 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
+f 50 392 14 main
+399 15 h, two, ten = [math.log, math.log2, math.log10]
+561 4 import math
+567 28 main()
+f 562 568 1 <module>
+572 4 import math

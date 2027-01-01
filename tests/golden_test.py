@@ -2,9 +2,9 @@
 """Golden C++ (specification 8): the generated files for small programs that
 each exercise one part of the lowering (tests/cases: integers, evaluation order,
 errors, generators, classes, locals, visibility), the host API tests and the programs
-of several modules (tests/modules: a .cppm for each module, with --modules), with
-their effects reports (snakehead check --effects), checked in so that a change to
-the compiler shows as a diff in review, with the C++20 module form (--modules). A few programs
+of several modules (tests/modules: a .cppm for each module, with --cxx-modules), with
+their effects reports (snakehead check --report=effects), checked in so that a change to
+the compiler shows as a diff in review, with the C++20 module form (--cxx-modules). A few programs
 are also kept in the header form (the default: a header and a source per module), in
 tests/golden/headers/.
 
@@ -89,8 +89,8 @@ def one(snakehead: Path, run: tuple[str, list[str], Path, bool], update: bool) -
     with tempfile.TemporaryDirectory() as tmp:
         program = Path(source).stem
         # (the ordinary classes held by value: as `build` compiles them)
-        values = ["--values"] if program.startswith("value_classes") else []
-        cmd = [str(snakehead), "cpp", str(ROOT / source), "-o", tmp, *form, *values]
+        values = ["-X", "value-classes"] if program.startswith("value_classes") else []
+        cmd = [str(snakehead), "emit", "cpp", str(ROOT / source), "-o", tmp, *form, *values]
         # the files it wrote: a .cppm for each module, the entry point, the source map
         made = subprocess.run(cmd, check=True, capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_CHECK_STATS": "1"})
         written = [Path(ln).name for ln in made.stdout.splitlines()]
@@ -100,7 +100,7 @@ def one(snakehead: Path, run: tuple[str, list[str], Path, bool], update: bool) -
             said.append(f"{source}: inference came to the bound of its runs (Infer.run)")
         if effects:
             # the effects report, without check's closing "FILE: ok"
-            r = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],
+            r = subprocess.run([str(snakehead), "check", "-X", "no-ast-compare", "--report=effects", str(ROOT / source)],
                                check=True, capture_output=True, text=True)
             report = [ln for ln in r.stdout.splitlines() if not ln.endswith(": ok")]
             Path(tmp, program + ".effects").write_bytes("".join(ln + "\n" for ln in report).encode("utf-8"))
@@ -138,7 +138,7 @@ def main() -> int:
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1, metavar="J", help="programs at once (default: the processors)")
     args = ap.parse_args()
     failed = 0
-    runs = [(source, ["--modules"], GOLDEN, True) for source in PROGRAMS]
+    runs = [(source, ["--cxx-modules"], GOLDEN, True) for source in PROGRAMS]
     runs += [(source, [], GOLDEN / "headers", False) for source in HEADER_PROGRAMS]
     if args.programs:
         names = set(shard.named(args.programs))

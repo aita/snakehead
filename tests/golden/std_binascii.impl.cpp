@@ -47,12 +47,12 @@ void snk_h_top()
             (bytes) tmp_6, (list<Int>) comp, (bytes) tmp_7, (py::shadow::ErasedWide) held,
             (bytes) data_item_1, (bytes) data_1, (bytes) coded_1, (bytes) snk_u,
             (bytes) a2b_base64_1, (bytes) data_3, (bytes) hexlify_1, (bytes) b2a_hex_1,
-            (bytes) hexlify_2, (bytes) hexlify_3, (bytes) a2b_hex_1, (bytes) data_10,
-            (bytes) hexlify_6, (bytes) unhexlify_1, (bytes) data_12, (Int) crc32_1, (Int) crc32_2,
-            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (py::shadow::ErasedWide) held_3,
-            (bytes) bad_item_1, (py::shadow::ErasedWide) held_4, (bytes) text_item_2,
-            (bytes) a2b_hex_2, (bytes) hexlify_7, (py::shadow::ErasedWide) held_5,
-            (bytes) bad_item_2, (Int) crc32_4, (Int) crc32_5);
+            (bytes) hexlify_2, (bytes) hexlify_3, (bytes) hexlify_4, (bytes) a2b_hex_1,
+            (bytes) data_10, (bytes) hexlify_6, (bytes) unhexlify_1, (bytes) data_12, (Int) crc32_1,
+            (Int) crc32_2, (py::shadow::ErasedWide) held_2, (bytes) text_item_1,
+            (py::shadow::ErasedWide) held_3, (bytes) bad_item_1, (py::shadow::ErasedWide) held_4,
+            (bytes) text_item_2, (bytes) a2b_hex_2, (bytes) hexlify_7,
+            (py::shadow::ErasedWide) held_5, (bytes) bad_item_2, (Int) crc32_4, (Int) crc32_5);
 
     ::snk::binascii::snk_h_init();  SNK_GC();
 
@@ -104,9 +104,11 @@ void snk_h_top()
             bytes hexlify_3 = ::snk::binascii::hexlify(data_7, "_", -3);
                     SNK_KEEP(hexlify_3); SNK_CHECK(18);
             bytes data_8 = std_binascii::data;
-            bytes hexlify_4 = ::snk::binascii::hexlify(data_8, ".", 0);  SNK_CHECK(18);
+            bytes hexlify_4 = ::snk::binascii::hexlify(data_8, ".", 0);
+                    SNK_KEEP(hexlify_4); SNK_CHECK(18);
             py::print(hexlify_1, b2a_hex_1, hexlify_2,
-                    py::line_arg(hexlify_3), hexlify_4);
+                    py::line_arg(hexlify_3),
+                    py::line_arg(hexlify_4));
             // L19: print(binascii.a2b_hex(binascii.hexlify(data)) == data,
             //         binascii.unhexlify(binascii.hexlify(data).upper()) == data)
             bytes data_9 = std_binascii::data;

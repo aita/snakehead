@@ -37,11 +37,12 @@ file math.impl.cpp ../../stdlib/math.py
 288 444 def copysign(x: float, y: float, /) -> float:
 295 558 def isinf(x: float, /) -> bool:
 302 564 def isfinite(x: float, /) -> bool:
-313 726 def _bit_length(n: int) -> int:
-315 728 return n.bit_length()
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
 323 46 inf: Final = float("inf")
 331 47 nan: Final = float("nan")
-337 46 inf: Final = float("inf")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
 file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
 70 63 class complex:
 file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
@@ -343,40 +344,41 @@ file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
 38 8 import snakehead_complex
 file dynamic_when_run_mixed.cppm dynamic_when_run_mixed.py
 file dynamic_when_run_mixed.impl.cpp dynamic_when_run_mixed.py
-28 8 def p(a, b):
-33 9 return a**b
-f 29 36 8 p
-39 12 def ip(x, e):
-43 13 x **= e
-44 14 return x
-f 40 45 12 ip
-48 17 def code(f):
-55 18 try:
-56 19 f()
-l 56 57
-59 21 return e.code
-l 58 62
-63 18 try:
-f 49 66 17 code
-69 24 def a():
-74 25 raise SystemExit((1, 2))
-f 70 76 24 a
-79 28 def b():
-84 29 raise SystemExit([3])
-f 80 85 28 b
-88 32 def c():
-93 33 sys.exit(4)
-f 89 94 32 c
-97 36 def d():
-102 37 raise SystemExit
-f 98 103 36 d
-106 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""
-116 40 mix = [1, "a"]
-118 41 for m in mix:
-123 42 m = m * 2
-125 43 print(m)
-128 44 m = None
-130 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-147 46 print(code(a), code(b), code(c), code(d))
-f 107 157 1 <module>
-161 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""
+31 8 def p(a, b):
+36 9 return a**b
+f 32 40 8 p
+43 12 def ip(x, e):
+48 13 x **= e
+51 14 return x
+f 44 52 12 ip
+55 17 def code(f):
+62 18 try:
+63 19 f()
+l 63 64
+66 21 return e.code
+l 65 69
+70 18 try:
+f 56 73 17 code
+76 24 def a():
+81 25 raise SystemExit((1, 2))
+f 77 83 24 a
+86 28 def b():
+91 29 raise SystemExit([3])
+f 87 92 28 b
+95 32 def c():
+100 33 sys.exit(4)
+f 96 101 32 c
+104 36 def d():
+109 37 raise SystemExit
+f 105 110 36 d
+113 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""
+124 0 
+126 40 mix = [1, "a"]
+129 41 for m in mix:
+142 42 m = m * 2
+144 43 print(m)
+147 44 m = None
+149 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+176 46 print(code(a), code(b), code(c), code(d))
+f 114 186 1 <module>
+190 3 """** of ints with a negative exponent and a SystemExit's code, in a module of which other names are Anys."""

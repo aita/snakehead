@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::decorators_methods_classes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::StopIteration, py::ValueError, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void P2::init_(Int x)
@@ -184,7 +184,7 @@ SNK_SMALL Int Grand::fail()
 
 Int inner_closure_1::operator()(P2* a, P2* b)
 {
-    SNK_DEF_RECURSIVE("inner", 36, Int);  SNK_ROOTS(a, b, (Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("inner", 36, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
 
     if (a->x > b->x) {
         // L38: return f(b, a)
@@ -192,7 +192,7 @@ Int inner_closure_1::operator()(P2* a, P2* b)
         return result_1;
     }
     // L39: return f(a, b)
-    Int result_2 = f(a, b);  SNK_KEEP(result_2); SNK_DROP(a, b); SNK_CHECK_GC(39);
+    Int result_2 = f(a, b);  SNK_KEEP(result_2); SNK_CHECK_GC(39);
     return result_2;
 }
 
@@ -215,7 +215,8 @@ void main()
             (Box<Int>*) b, (Int) get_1, (Int) val_1, (str) get_2, (py::shadow::ErasedWide) held,
             (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (HasDist*) h,
             (py::shadow::ErasedWide) held_2, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
-            (list<Int>) comp, (Int) elt, (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
+            (list<Int>) comp, (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt,
+            (Int) asked1_elt);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -258,15 +259,25 @@ void main()
     fn<Int(Int)> g = py::bind_method(py::make<Grand>(), &Grand::go);  SNK_KEEP(g); SNK_GC();
     // L114: print(g(7), list(map(Base().go, [1, 2])))
     Int result_1 = g(Int(7));  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(114);
-    list<Int> comp;  SNK_KEEP(comp);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_1 = py::map_iter(py::bind_method(py::make<Base>(), &Base::go),
-            py::iter_list(list<Int>{1, 2}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(114);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    fn<Int(Int)> made1_elt = py::bind_method(py::make<Base>(), &Base::go);
+            SNK_KEEP(made1_elt); SNK_GC();
+    list<Int> from2_elt{1, 2};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+        bool breaking = false;  SNK_POLL(114);
+        Int asked1_elt;  SNK_KEEP(asked1_elt);
+        SNK_TRY {
+            Int result_2 = made1_elt(now1_elt);  SNK_CHECK(114);
+            asked1_elt = result_2;  SNK_KEEP(asked1_elt);
+        } SNK_EXCEPT(StopIteration) {
+            breaking = true;
+        } SNK_END_TRY
+        if (breaking)
+            break;
+        Int elt = asked1_elt;
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(114);
+            SNK_DROP(from2_elt, made1_elt);
     py::print(result_1, comp);  SNK_DROP(comp); SNK_CHECK_GC(114);
     grand_obj.make()->fail();  SNK_CHECK_GC(115);
 }

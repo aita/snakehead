@@ -45,7 +45,7 @@ void Box::snk_h_set_level(Optional<str> value)
 {
     SNK_DEF("level", 18, void);
 
-    if (value == Optional<str>{py::some, "bad"}) {
+    if (value == "bad") {
         // L20: raise ValueError("no such level")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no such level"))), 20);
     }
@@ -98,7 +98,7 @@ Any row(Int n)
     SNK_DEF("row", 48, Any);
 
     // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -106,21 +106,21 @@ Any row(Int n)
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
             SNK_ROOTS(n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) value_1, (Any) tmp_2);
+                    (Any) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(49);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
-                value_1 = py::box(i_big_1 * i_big_1);  SNK_KEEP(value_1);
+                value_1 = py::box(i_big_1 * i_big_1);
             } else {
                 str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(49);
-                value_1 = py::box(tmp_1);  SNK_KEEP(value_1);
+                value_1 = py::box(tmp_1);
             }
-            comp.append(value_1);  SNK_DROP(value_1); SNK_CHECK(49);
+            comp.append(value_1);  SNK_CHECK(49);
         }
                 SNK_GC();
     } else {

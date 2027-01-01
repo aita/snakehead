@@ -6,9 +6,9 @@
 // does not read like the Python.
 //
 // itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
-//         groupby, starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
@@ -34,13 +34,13 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::Object, py::StopIteration;
 
-// L223: def __init__(self, iterable, key=None):
+// L259: def __init__(self, iterable, key=None):
 void groupby::init_(Any iterable, Any key)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key);
 
-    // L224: self._snk_it = iter(iterable)
-    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(224);
+    // L260: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(260);
     this->_snk_it = py::stored<Any>(this, tmp_1);
     this->_snk_key = py::stored<Any>(this, key);  SNK_DROP(key);
     this->_snk_target = py::stored<Any>(this, _dyn_itertools::_missing);
@@ -49,64 +49,64 @@ void groupby::init_(Any iterable, Any key)
     this->_snk_group = py::stored<Any>(this, Any());
 }
 
-// L231: def __iter__(self):
+// L267: def __iter__(self):
 Any groupby::snk_u_ZuZuiter_Zu()
 {
     return py::box(this);
 }
 
-// L234: def _snk_step(self):
+// L270: def _snk_step(self):
 void groupby::_snk_step()
 {
     SNK_LIB_FRAME(void);
 
-    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value, (Any) value_1);
-    value = py::dyn::run(py::dyn::Op(42), "", {this->_snk_it});  SNK_KEEP(value); SNK_CHECK(235);
-    // L236: self._snk_now = value if self._snk_key is None else self._snk_key(value)
-    Any value_1;  SNK_KEEP(value_1);
+    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value);
+    value = py::dyn::run(py::dyn::Op(42), "", {this->_snk_it});  SNK_KEEP(value); SNK_CHECK(271);
+    // L272: self._snk_now = value if self._snk_key is None else self._snk_key(value)
+    Any value_1;
     if (this->_snk_key.is_none()) {
-        value_1 = value;  SNK_KEEP(value_1);
+        value_1 = value;
     } else {
-        Any tmp_1 = py::dyn::call(this->_snk_key, {value});  SNK_CHECK(236);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        Any tmp_1 = py::dyn::call(this->_snk_key, {value});  SNK_CHECK(272);
+        value_1 = tmp_1;
     }
     this->_snk_now = py::stored<Any>(this, value_1);
     this->_snk_value = py::stored<Any>(this, value);
 }
 
-// L239: def __next__(self):
+// L275: def __next__(self):
 Any groupby::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);
 
-    Any group = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, group, (_grouper*) chained245_8);
+    Any group = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, group, (_grouper*) chained281_8);
     this->_snk_group = py::stored<Any>(this, Any());
-    // L242: while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_now
+    // L278: while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_now
     //         in (self._snk_target,)):
     //           self._snk_step()
     while (true) {
-        bool tmp_1 = py::dyn::is_same(this->_snk_now, _dyn_itertools::_missing);  SNK_CHECK(242);
+        bool tmp_1 = py::dyn::is_same(this->_snk_now, _dyn_itertools::_missing);  SNK_CHECK(278);
         bool or_1 = tmp_1;
         if (!or_1) {
             bool tmp_2 = py::dyn::is_not_same(this->_snk_target, _dyn_itertools::_missing);
-                    SNK_CHECK(242);
+                    SNK_CHECK(278);
             bool and_1 = tmp_2;
             if (and_1) {
                 bool tmp_3 = py::dyn::is_in(this->_snk_now,
-                        py::box(std::tuple<Any>{this->_snk_target}));  SNK_CHECK(242);
+                        py::box(std::tuple<Any>{this->_snk_target}));  SNK_CHECK(278);
                 and_1 = tmp_3;
             }
             or_1 = and_1;
         }
         if (!or_1)
             break;
-        _snk_step();  SNK_CHECK(243);
+        _snk_step();  SNK_CHECK(279);
     }
     this->_snk_target = py::stored<Any>(this, this->_snk_now);
-    _grouper* chained245_8 = py::init(py::make<_grouper>(), py::box(this), this->_snk_target);
-            SNK_KEEP(chained245_8);
-    this->_snk_group = py::stored<Any>(this, py::box(chained245_8));
-    group = py::box(chained245_8);  SNK_KEEP(group); SNK_DROP(chained245_8);
+    _grouper* chained281_8 = py::init(py::make<_grouper>(), py::box(this), this->_snk_target);
+            SNK_KEEP(chained281_8);
+    this->_snk_group = py::stored<Any>(this, py::box(chained281_8));
+    group = py::box(chained281_8);  SNK_KEEP(group); SNK_DROP(chained281_8);
     return py::box(std::pair<Any, Any>{this->_snk_now, group});
 }
 
@@ -114,20 +114,20 @@ Any groupby::snk_u_ZuZunext_Zu()
 
 namespace snk::_dyn_itertools {
 
-// L251: def __init__(self, parent, target):
+// L335: def __init__(self, parent, target):
 void _grouper::init_(Any parent, Any target)
 {
     this->_snk_parent = py::stored<Any>(this, parent);
     this->_snk_target = py::stored<Any>(this, target);
 }
 
-// L255: def __iter__(self):
+// L339: def __iter__(self):
 Any _grouper::snk_u_ZuZuiter_Zu()
 {
     return py::box(this);
 }
 
-// L258: def __next__(self):
+// L342: def __next__(self):
 Any _grouper::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);
@@ -142,49 +142,49 @@ Any _grouper::snk_u_ZuZunext_Zu()
     Any value = py::dyn::unbound();
     parent = this->_snk_parent;
             SNK_ROOTS_IN(py::ctx(), this, parent, value, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4);
-    // L260: if parent._snk_group is not self:
+    // L344: if parent._snk_group is not self:
     //           raise StopIteration
     Any tmp_1 = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_group
-            : py::dyn::getattr(site_snk_group_1, parent);  SNK_KEEP(tmp_1); SNK_CHECK(260);
+            : py::dyn::getattr(site_snk_group_1, parent);  SNK_KEEP(tmp_1); SNK_CHECK(344);
     if (!py::any_is(tmp_1, py::box(this))) {
-        // L261: raise StopIteration
-        SNK_RAISE(py::exception_with<StopIteration>(), 261);
+        // L345: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 345);
     }
-    // L262: if parent._snk_value is _missing:
+    // L346: if parent._snk_value is _missing:
     //           parent._snk_step()
     Any tmp_2 = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_value
-            : py::dyn::getattr(site_snk_value_1, parent);  SNK_KEEP(tmp_2); SNK_CHECK(262);
-    bool tmp_3 = py::dyn::is_same(tmp_2, _dyn_itertools::_missing);  SNK_CHECK(262);
+            : py::dyn::getattr(site_snk_value_1, parent);  SNK_KEEP(tmp_2); SNK_CHECK(346);
+    bool tmp_3 = py::dyn::is_same(tmp_2, _dyn_itertools::_missing);  SNK_CHECK(346);
     if (tmp_3) {
         static_cast<void>(py::dyn::is_exactly_plainly<groupby>(parent)
                 ? (py::dyn::as_a<groupby>(parent)->_snk_step() , Any())
-                : py::dyn::callmethod(site_snk_step_1, parent, {}));  SNK_CHECK(263);
+                : py::dyn::callmethod(site_snk_step_1, parent, {}));  SNK_CHECK(347);
     }
             SNK_DROP(tmp_1, tmp_2);
-    // L264: if parent._snk_now not in (self._snk_target,):
+    // L348: if parent._snk_now not in (self._snk_target,):
     //           raise StopIteration
     Any tmp_4 = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_now
-            : py::dyn::getattr(site_snk_now_1, parent);  SNK_KEEP(tmp_4); SNK_CHECK(264);
+            : py::dyn::getattr(site_snk_now_1, parent);  SNK_KEEP(tmp_4); SNK_CHECK(348);
     bool tmp_5 = py::dyn::is_not_in(tmp_4, py::box(std::tuple<Any>{this->_snk_target}));
-            SNK_DROP(tmp_4); SNK_CHECK(264);
+            SNK_DROP(tmp_4); SNK_CHECK(348);
     if (tmp_5) {
-        // L265: raise StopIteration
-        SNK_RAISE(py::exception_with<StopIteration>(), 265);
+        // L349: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 349);
     }
     value = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_value
-            : py::dyn::getattr(site_snk_value_2, parent);  SNK_KEEP(value); SNK_CHECK(266);
-    // L267: if value is _missing:   # (the comparison took it)
+            : py::dyn::getattr(site_snk_value_2, parent);  SNK_KEEP(value); SNK_CHECK(350);
+    // L351: if value is _missing:   # (the comparison took it)
     //           raise StopIteration
-    bool tmp_6 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(267);
+    bool tmp_6 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(351);
     if (tmp_6) {
-        // L268: raise StopIteration
-        SNK_RAISE(py::exception_with<StopIteration>(), 268);
+        // L352: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 352);
     }
     static_cast<void>(py::dyn::is_exactly<groupby>(parent)
             ? static_cast<void>(py::dyn::as_a<groupby>(parent)->_snk_value =
             py::stored<Any>(py::dyn::as_a<groupby>(parent), _dyn_itertools::_missing))
             : py::dyn::setattr(site_snk_value_3, parent, _dyn_itertools::_missing));
-            SNK_CHECK(269);
+            SNK_CHECK(353);
     return value;
 }
 
@@ -200,13 +200,13 @@ void snk_h_top()
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
     _dyn_itertools::_nothing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L15: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(15);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
+    // L20: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(20);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
 
-    // L78: _nothing = iter(())
-    Any tmp_2 = py::dyn::iterator_of(py::box(std::tuple<>{}));  SNK_CHECK(78);
-    _dyn_itertools::_nothing = py::stored_global<Any>(tmp_2);  SNK_CHECK(78);
+    // L114: _nothing = iter(())
+    Any tmp_2 = py::dyn::iterator_of(py::box(std::tuple<>{}));  SNK_CHECK(114);
+    _dyn_itertools::_nothing = py::stored_global<Any>(tmp_2);  SNK_CHECK(114);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first

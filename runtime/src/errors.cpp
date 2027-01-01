@@ -3,7 +3,9 @@
 // the collector reports as a status. (The report of an exception is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/os.hpp"
+#include "snakehead/core/bytes.hpp"
 #include "snakehead/core/message.hpp"
+#include "snakehead/core/text.hpp"
 #include "snakehead/bytes.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/bigint.hpp"
@@ -501,7 +503,7 @@ void trace_exceptions(Tracer& t, void*) noexcept
 
 }  // namespace
 
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
 void detail::register_kept_states()
 {
     ctx().outer_kept = &outer_states;
@@ -543,7 +545,7 @@ const Descriptor* fault_class(FaultKind kind)
 }
 
 const Descriptor* exception_type(const BaseException* e) { return e != nullptr ? descriptor_of(e) : nullptr; }
-Traceback* exception_traceback(const BaseException* e) { return e != nullptr ? e->traceback : nullptr; }
+Traceback* exception_traceback(const BaseException* e) { return e != nullptr ? e->trace() : nullptr; }
 BaseException* fault_exception() { return ctx().fault_object; }
 
 // -- str(e), repr(e) and the other attributes scripts read (C2) -----------------------
@@ -637,7 +639,7 @@ bool any_repr_into(std::string& out, const Any& a)
     } else if (any_is_float(a)) {
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
-        out += repr(unbox_str(a)).view();
+        detail::put_repr(out, unbox_str(a));
     } else if (a.type() == &BytesObject::descriptor) {
         out += to_text(bytes::of_object(static_cast<BytesObject*>(a.object())));
     } else if (a.type() == &ArrayObject::descriptor) {
@@ -726,12 +728,12 @@ bool any_repr_into(std::string& out, const Any& a)
 
 const ListObject<Any>* args_of(const BaseException* e)
 {
-    return static_cast<const ListObject<Any>*>(e->args_);
+    return static_cast<const ListObject<Any>*>(e->args());
 }
 
 std::size_t args_size(const BaseException* e)
 {
-    return e->args_ == nullptr ? 0 : args_of(e)->items.size();
+    return e->args() == nullptr ? 0 : args_of(e)->items.size();
 }
 
 const Any& arg_at(const BaseException* e, std::size_t i)
@@ -743,7 +745,7 @@ const Any& arg_at(const BaseException* e, std::size_t i)
 bool args_repr_into(std::string& out, const BaseException* e)
 {
     const std::size_t n = args_size(e);
-    repr_guard guard(n > 0 ? static_cast<const void*>(e->args_) : &n);
+    repr_guard guard(n > 0 ? static_cast<const void*>(e->args()) : &n);
     if (guard.running()) {
         out += "(...)";
         return !raised();
@@ -901,7 +903,7 @@ void os_error_of_args(BaseException* e, const tuple_of<Any>& args)
     kept.append(args.unchecked(1));
     for (std::size_t i = 2; !named && i < n; i++)
         kept.append(args.unchecked(static_cast<std::int64_t>(i)));
-    e->args_ = stored(e, static_cast<Object*>(kept.object()));
+    e->set_args(kept.object());
     tuple_of<Any> own;
     own.append(code);
     own.append(args.unchecked(1));
@@ -973,10 +975,10 @@ void exception_set_value(BaseException* e, const Int& which, const Any& v)
         if (is_instance(e, &StopIteration::descriptor) || (n < 2 && is_instance(e, &SystemExit::descriptor)))
             set_own_value(e, 0, exception_value(e));
         else if (is_instance(e, &SystemExit::descriptor))
-            set_own_value(e, 0, Any::of_object(&tuple_type, e->args_));
+            set_own_value(e, 0, Any::of_object(&tuple_type, e->args()));
     }
     e->key_text_ = nullptr;
-    store(e->args_, stored(e, static_cast<Object*>(v.object())));
+    e->set_args(v.object());
 }
 
 void exception_set_cause(BaseException* e, BaseException* c)
@@ -1015,7 +1017,7 @@ BaseException* group_item(const BaseException* e, const Int& i)
 
 void copy_metadata(const BaseException* from, BaseException* to)
 {
-    store(to->traceback, stored(to, load(from->traceback)));
+    to->set_trace(from->trace());
     store(to->context, stored(to, load(from->context)));
     exception_set_cause(to, load(from->cause));
     if (from->notes_ != nullptr)
@@ -1025,7 +1027,7 @@ void copy_metadata(const BaseException* from, BaseException* to)
 
 bool same_metadata(const BaseException* a, const BaseException* b)
 {
-    return a->notes_ == b->notes_ && a->traceback == b->traceback && a->cause == b->cause && a->context == b->context;
+    return a->notes_ == b->notes_ && a->trace() == b->trace() && a->cause == b->cause && a->context == b->context;
 }
 
 void handle_now(BaseException* e) { ctx().handling = e; }
@@ -1082,6 +1084,49 @@ Int os_error_winerror(const BaseException* e)
 }
 
 namespace {
+
+// The text of a UnicodeError that the program made of a codec, an object, where in it and a reason (no codec, for one of
+// translate()): false for one made of anything else, as those that a codec raised here are
+bool unicode_str_into(std::string& out, const BaseException* e)
+{
+    const bool decode = is_instance(e, &UnicodeDecodeError::descriptor);
+    const std::size_t skip = is_instance(e, &UnicodeTranslateError::descriptor) ? 0 : 1;
+    if ((!decode && skip == 1 && !is_instance(e, &UnicodeEncodeError::descriptor)) || args_size(e) != 4 + skip)
+        return false;
+    const Any &object = arg_at(e, skip), &from = arg_at(e, skip + 1), &to = arg_at(e, skip + 2), &why = arg_at(e, skip + 3);
+    const auto whole = [](const Any& a) { return a.kind() == Kind::Int || a.kind() == Kind::Bool; };
+    if ((skip == 1 && !any_is_str(arg_at(e, 0))) || !(decode ? any_is_bytes(object) : any_is_str(object)) || !whole(from) || !whole(to) || !any_is_str(why))
+        return false;
+    const auto number = [](const Any& a) { return a.kind() == Kind::Bool ? std::int64_t{unbox_bool(a)} : unbox_int(a).clamped(); };
+    const std::int64_t start = number(from), end = number(to);
+    if (skip == 1)
+        ((out += "'") += unbox_str(arg_at(e, 0)).view()) += "' codec ";
+    out += decode ? "can't decode " : skip == 1 ? "can't encode " : "can't translate ";
+    char one[snk_escape_max];
+    std::string_view shown;   // the byte or the character, where it is one that the object has
+    if (start >= 0 && end - 1 == start) {
+        if (decode) {
+            const bytes b = unbox_bytes(object);
+            if (const std::string_view v = b.view(); static_cast<std::uint64_t>(start) < v.size())
+                shown = std::string_view(one, snk_escape_hex(one, static_cast<unsigned char>(v[static_cast<std::size_t>(start)])));
+        } else {
+            const std::string_view t = unbox_str(object).view();
+            std::size_t at = 0;
+            for (std::int64_t k = 0; k < start && at < t.size(); k++)
+                at = snk_utf8_decode(t.data(), t.size(), at).next;
+            if (at < t.size())
+                shown = std::string_view(one, snk_escape_hex(one, snk_utf8_decode(t.data(), t.size(), at).code));
+        }
+    }
+    if (shown.empty())
+        (((out += decode ? "bytes" : "characters") += " in position ") += std::to_string(start) += "-") += std::to_string(end - 1);
+    else if (decode)
+        ((out += "byte 0x") += shown.substr(2)) += " in position " + std::to_string(start);
+    else
+        ((out += "character '") += shown) += "' in position " + std::to_string(start);
+    (out += ": ") += unbox_str(why).view();
+    return true;
+}
 
 // BaseException.__str__: "" for (), str(arg) for one (KeyError: repr(arg)), else str(args)
 #if defined(SNAKEHEAD_MCU)
@@ -1157,6 +1202,8 @@ bool exception_str_into(std::string& out, const BaseException* e)
         }
         return true;
     }
+    if (unicode_str_into(out, e))
+        return true;
     const std::size_t n = args_size(e);
     if (n == 1) {
         const Any& a = arg_at(e, 0);
@@ -1250,7 +1297,7 @@ int system_exit_status(const BaseException* e)
         tuple_of<Any> args;
         args.append(exception_value(e));
         BaseException* const made = exception_with<SystemExit>();
-        made->args_ = stored(made, static_cast<Object*>(args.object()));
+        made->set_args(args.object());
         return system_exit_status(made);
     }
     if (args_size(e) == 0)
@@ -1305,10 +1352,69 @@ BaseException* no_active_exception()
     return exception_of<RuntimeError>(text, sizeof text - 1);
 }
 
+Object* detail::make_lone_args(const BaseException* e)
+{
+    Any a;
+    switch (e->lone_) {
+    case BaseException::Lone::none: return nullptr;
+    case BaseException::Lone::text: a = box(str(std::string_view(reinterpret_cast<const char*>(static_cast<std::uintptr_t>(e->lone_number_))))); break;
+    case BaseException::Lone::string: a = box(str::of_object(static_cast<StrObject*>(e->lone_string_))); break;
+    case BaseException::Lone::number: a = box(Int(e->lone_number_)); break;
+    }
+    tuple_of<Any> args;
+    args.append(a);
+    auto* const own = const_cast<BaseException*>(e);
+    store(own->made_args_, stored(own, static_cast<Object*>(args.object())));
+    return args.object();
+}
+
+void detail::add_trace(BaseException* e, const Function* f, std::int32_t line)
+{
+    Traceback* const tb = make<Traceback>();
+    tb->next = stored(tb, load(e->made_traceback_));
+    tb->function = f;
+    tb->line = line;
+    store(e->made_traceback_, stored(e, tb));
+}
+
+#if !defined(SNAKEHEAD_THREADS)
+static detail::LateEntries late_entries = nullptr;   // (one: the VM's)
+#endif
+
+void detail::make_traceback([[maybe_unused]] BaseException* e)
+{
+#if !defined(SNAKEHEAD_THREADS)
+    const int n = e->near_;
+    e->near_ = 0;
+    for (int i = 0; i < n; i++) {
+        if (e->near_line_[i] < 0)
+            late_entries(e, e->near_function_[i], ~e->near_line_[i]);
+        else
+            add_trace(e, e->near_function_[i], e->near_line_[i]);
+    }
+#endif
+}
+
+void detail::tb_later(const Function* f, std::int32_t place, LateEntries entries)
+{
+    BaseException* const e = ctx().raised;
+    if (e == nullptr)
+        return;
+#if defined(SNAKEHEAD_THREADS)
+    entries(e, f, place);
+#else
+    late_entries = entries;
+    if (e->near_ == BaseException::near_frames)
+        make_traceback(e);
+    e->near_function_[e->near_] = f;
+    e->near_line_[e->near_++] = ~place;
+#endif
+}
+
 void set_text_args(BaseException* e, const char* text, std::size_t size)
 {
     if (size == 0) {
-        e->args_ = nullptr;
+        e->set_args(nullptr);
         return;
     }
     set_str_args(e, str(std::string_view(text, size)));
@@ -1316,9 +1422,7 @@ void set_text_args(BaseException* e, const char* text, std::size_t size)
 
 void set_str_args(BaseException* e, const str& text)
 {
-    tuple_of<Any> args;
-    args.append(box(text));
-    e->args_ = stored(e, static_cast<Object*>(args.object()));
+    e->set_lone(static_cast<Object*>(text.object()));
 }
 
 void add_note(BaseException* e, const char* text, std::size_t size)
@@ -1335,11 +1439,21 @@ void tb_here(const Function* f, std::int32_t line)
     BaseException* e = ctx().raised;
     if (f == nullptr || e == nullptr)
         return;
-    Traceback* tb = make<Traceback>();
-    tb->next = stored(tb, load(e->traceback));
-    tb->function = f;
-    tb->line = line;
-    store(e->traceback, stored(e, tb));
+#if defined(SNAKEHEAD_THREADS)
+    detail::add_trace(e, f, line);
+#else
+    if (e->near_ == BaseException::near_frames)
+        detail::make_traceback(e);
+    e->near_function_[e->near_] = f;
+    e->near_line_[e->near_++] = line;
+#endif
+}
+
+void tb_here(const Function* f, const TakenIn* at)
+{
+    for (; at->function.name != nullptr; at++)
+        tb_here(&at->function, at->line);
+    tb_here(f, at->line);
 }
 
 void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
@@ -1351,9 +1465,14 @@ void raise_kind(FaultKind kind, const char* text, std::size_t size)
         detail::fill_unicode_error(static_cast<UnicodeError*>(e));   // a codec's attributes, staged before
     raise(e);
 }
-void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of range"); }
-void raise_store_index() { raise_kind(FaultKind::IndexError, "list assignment index out of range"); }
-void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division by zero"); }
+static void raise_constant(BaseException* e, const char* text)
+{
+    e->set_lone_constant(text);
+    raise(e);
+}
+void raise_index_error() { raise_constant(make<IndexError>(), "list index out of range"); }
+void raise_store_index() { raise_constant(make<IndexError>(), "list assignment index out of range"); }
+void raise_zero_division() { raise_constant(make<ZeroDivisionError>(), "division by zero"); }
 void raise_assertion(const str& message)
 {
     AssertionError* const e = make<AssertionError>();
@@ -1397,12 +1516,18 @@ void detail::stop_iteration_left(bool coroutine)
     c.handling = outer;
 }
 
+void detail::stop_iteration_ends()
+{
+    if (is_instance(ctx().raised, &StopIteration::descriptor))
+        static_cast<void>(take_raised());
+}
+
 static void raise_key(const Any& key)
 {
     KeyError* e = make<KeyError>();
     tuple_of<Any> args;
     args.append(key);
-    e->args_ = stored(e, static_cast<Object*>(args.object()));
+    e->set_args(args.object());
     raise(e);
 }
 
@@ -1520,8 +1645,21 @@ void report_text(void (*make)(const void* from, std::string& out), const void* f
 void raise_key_with_text(const char* text, std::size_t size, Object* args)
 {
     BaseException* e = make<KeyError>();
-    e->args_ = stored(e, args);
+    e->set_args(args);
     e->key_text_ = stored(e, static_cast<Object*>(str(std::string_view(text, size)).object()));
+    raise(e);
+}
+
+void detail::raise_lone_key(const str& key)
+{
+    BaseException* const e = make<KeyError>();
+    e->set_lone(static_cast<Object*>(key.object()));
+    raise(e);
+}
+void detail::raise_lone_key(std::int64_t key)
+{
+    BaseException* const e = make<KeyError>();
+    e->set_lone(key);
     raise(e);
 }
 
@@ -1733,7 +1871,7 @@ void raise_float_range()
     tuple_of<Any> args;
     args.append(box(Int(number)));
     args.append(box(str(std::string_view(why))));
-    e->args_ = stored(e, static_cast<Object*>(args.object()));
+    e->set_args(args.object());
     raise(e);
 }
 

@@ -130,7 +130,7 @@ void drop_first()
     //          del D[0][k]
     //          break
     dict<K*, Int> item_1 = py::unfilled<dict<K*, Int>>();
-    SNK_REQUIRE(dict_changed_in_eq::D.item(0, item_1), 50);  SNK_ROOTS(item_1, (K*) k);
+    SNK_REQUIRE(dict_changed_in_eq::D.item(0, item_1), 50);  SNK_ROOTS((K*) k);
     for (K* k : item_1) {  SNK_KEEP(k); SNK_GC_POLL(50);
         dict_changed_in_eq::D.unchecked(0).erase(k);  SNK_CHECK(51);
         break;
@@ -143,7 +143,7 @@ void garbage()
 {
     SNK_DEF("garbage", 55, void);
 
-    list<list<str>> comp;  SNK_ROOTS(comp, (list<list<str>>) xs);
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_ROOTS(comp, (list<list<str>>) xs);
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(56);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -197,11 +197,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_changed_in_eq::D = py::stored_global<list<dict<K*, Int>>>(list<dict<K*, Int>>());
-            SNK_GC();
-    dict_changed_in_eq::DO = py::stored_global<list<fn<void()>>>(list<fn<void()>>());  SNK_GC();
+    dict_changed_in_eq::D = py::stored_global<list<dict<K*, Int>>>(list<dict<K*, Int>>::to_fill());
+    dict_changed_in_eq::DO = py::stored_global<list<fn<void()>>>(list<fn<void()>>::to_fill());
 
-    dict_changed_in_eq::main();  SNK_CHECK(73);
+    dict_changed_in_eq::main();  SNK_CHECK_GC(73);
 }
 
 // The module's initialisation (dict_changed_in_eq.py's top): it runs once, at the first import of

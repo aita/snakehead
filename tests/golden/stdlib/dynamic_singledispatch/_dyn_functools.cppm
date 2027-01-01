@@ -39,7 +39,7 @@ export namespace snk::_dyn_functools {
 
 struct singledispatch;
 
-// L193: lambda f:
+// L199: lambda f:
 struct lambda_closure_0 {
     singledispatch* self_;
     Any cls;
@@ -47,7 +47,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L162: class singledispatch:
+// L168: class singledispatch:
 // Transforms a function into a generic function, which can have different behaviours depending upon
 //         the
 // type of its first argument.
@@ -60,21 +60,21 @@ struct singledispatch : Object {
     Any _snk_found{};
     Any dyn_attrs_{};
 
-    // L166: def __init__(self, func):
+    // L172: def __init__(self, func):
     SNK_SMALL void init_(Any func);
 
-    // L172: def dispatch(self, cls):
+    // L178: def dispatch(self, cls):
     Any dispatch(Any cls);
 
-    // L186: def register(self, cls, func=None):
+    // L192: def register(self, cls, func=None):
     // Registers an implementation for the class: register(cls, func), or the decorator
     //         @register(cls).
     Any register_(Any cls, Any func = Any());
 
-    // L198: def __call__(self, *args, **kw):
+    // L204: def __call__(self, *args, **kw):
     Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw);
 
-    // L203: def __repr__(self):
+    // L209: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;

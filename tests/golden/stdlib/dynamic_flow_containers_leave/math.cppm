@@ -42,6 +42,7 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
+using py::Int, py::Iterator;
 
 }  // namespace snk::math
 
@@ -49,6 +50,36 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
+
+// L598: def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
+// Calculate the product of all the elements in the input iterable.
+//
+// The default start value for the product is 1.
+//
+// When the iterable is empty, return the start value.  This function is
+// intended specifically for use with numeric values and may reject
+// non-numeric types.
+template <class T> T prod(Iterator<T>* iterable, T start = 1)
+{
+    SNK_LIB_FRAME(T);
+
+    T x = py::unset<T>();
+    // L607: for x in iterable:
+    //           start = start * x
+    Iterator<T>* generator_1 = iterable;  SNK_ROOTS_IN(py::ctx(), start, x, generator_1);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        start = start * x;  SNK_KEEP(start);
+    }
+            SNK_KEEP(x); SNK_CHECK(607);
+    return start;
+}
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

@@ -128,8 +128,8 @@ void main()
     Int speed_1 = literals::speed(m);  SNK_CHECK(75);
     Int speed_2 = literals::speed("slow");  SNK_CHECK(75);
             SNK_ROOTS((str) x, (py::shadow::ErasedWide) held, (Color) c,
-                    (py::shadow::ErasedWide) held_2, (Int) d, (str) value_1, (Job*) j,
-                    (list<str>) modes, (list<Int>) comp, (str) k, (Int) level, (str) choice);
+                    (py::shadow::ErasedWide) held_2, (Int) d, (Job*) j, (list<str>) modes,
+                    (list<Int>) comp, (str) k, (Int) level, (str) choice);
     py::print(m, speed_1, speed_2);  SNK_CHECK_GC(75);
     str x = literals::pick(5);  SNK_KEEP(x);
     // L77: print(x, speed(x))
@@ -149,15 +149,15 @@ void main()
         auto&& held_2 = list<Int>{1, 4};  SNK_KEEP(held_2);
         for (Int d : held_2) {  SNK_KEEP(d); SNK_GC_POLL(82);
             // L83: print(dice(1) if d == 1 else dice(6))
-            str value_1;  SNK_KEEP(value_1);
+            str value_1;
             if (d == 1) {
                 str dice_1 = literals::dice(1);  SNK_CHECK(83);
-                value_1 = dice_1;  SNK_KEEP(value_1);
+                value_1 = dice_1;
             } else {
                 str dice_2 = literals::dice(6);  SNK_CHECK(83);
-                value_1 = dice_2;  SNK_KEEP(value_1);
+                value_1 = dice_2;
             }
-            py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(83);
+            py::print(value_1);  SNK_CHECK(83);
         }
     }
     py::print(literals::warm(Color::RED), literals::warm(Color::GREEN), literals::flag(true));
@@ -173,7 +173,7 @@ void main()
     list<str> modes{"fast", "slow"};  SNK_KEEP(modes);
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(modes));  SNK_KEEP(comp);
     for (str k : modes) {  SNK_KEEP(k); SNK_GC_POLL(92);
         Int speed_5 = literals::speed(k);  SNK_CHECK(92);
         comp.append(speed_5);

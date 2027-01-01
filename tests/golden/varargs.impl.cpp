@@ -169,7 +169,8 @@ void Logger::log(tuple_of<Part*> parts, Int level)
     // L74: print(self.prefix, self.tags, level, [p.text for p in parts])
     str snk_u = this->prefix;
     tuple_of<str> snk_u_1 = this->tags;
-    list<str> comp;  SNK_ROOTS(parts, level, snk_u, snk_u_1, comp, (Part*) p);
+    list<str> comp = list<str>::with_room(py::room_of(parts));
+            SNK_ROOTS(parts, level, snk_u, snk_u_1, comp, (Part*) p);
     for (Part* p : parts) {  SNK_KEEP(p); SNK_GC_POLL(74);
         comp.append(p->text);
     }
@@ -204,7 +205,8 @@ str describe(str label, tuple_of<double> values, str sep, double scale)
     SNK_DEF("describe", 18, str);
 
     // L19: return label + ": " + sep.join([f"{v * scale:.1f}" for v in values])
-    list<str> comp;  SNK_ROOTS(label, values, sep, comp);
+    list<str> comp = list<str>::with_room(py::room_of(values));
+            SNK_ROOTS(label, values, sep, comp);
     for (double v : values) {  SNK_GC_POLL(19);
         comp.append(py::format(py::fixed(v * scale, 1)));
     }
@@ -289,7 +291,8 @@ list<str> counts(tuple_of<str> words)
 {
     SNK_DEF("counts", 55, list<str>);
 
-    list<str> comp;  SNK_ROOTS(words, comp, (py::shadow::ErasedWide) held, (str) w, (Int) tmp_1);
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS(words, comp, (py::shadow::ErasedWide) held, (str) w, (Int) tmp_1);
     {
         auto&& held = py::sorted(words, false);  SNK_KEEP(held); SNK_GC();
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(56);
@@ -461,7 +464,7 @@ void main()
     list<Int> snk_u_1 = t.copy();  SNK_KEEP(snk_u_1); SNK_GC();
     list<Int> snk_u_2 = py::sorted(t, true);  SNK_KEEP(snk_u_2); SNK_GC();
     bool snk_u_3 = t.contains(20);  SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(t));  SNK_KEEP(comp);
     for (Int x : t) {  SNK_KEEP(x); SNK_GC_POLL(147);
         comp.append(x * 2);
     }
@@ -475,7 +478,7 @@ void main()
     //         [q for q in squares()])
     tuple_of<str> snk_u_4 = py::init(logger_obj.make(), "[y]", tuple_of<str>())->tags;
             SNK_KEEP(snk_u_4); SNK_GC();
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str s;  SNK_KEEP(s);
     varargs::Logger_numbers* Logger_numbers_1 =
             py::make<varargs::Logger_numbers>(lg, tuple_of<Int>{1, 2});
@@ -484,7 +487,7 @@ void main()
         comp_2.append(s);
     }
             SNK_DROP(Logger_numbers_1, s); SNK_CHECK(151);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int q;  SNK_KEEP(q);
     varargs::squares* squares_1 = py::make<varargs::squares>(tuple_of<Int>::of(py::spread(nums)));
             SNK_KEEP(squares_1); SNK_GC();
@@ -492,7 +495,7 @@ void main()
         comp_3.append(q);
     }
             SNK_KEEP(q); SNK_DROP(squares_1); SNK_CHECK(151);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int q_2;  SNK_KEEP(q_2);
     varargs::squares* squares_2 = py::make<varargs::squares>(tuple_of<Int>());
             SNK_KEEP(squares_2); SNK_GC();
@@ -543,12 +546,12 @@ void main()
             SNK_CHECK_GC(158);
     list<Base*> shapes{py::make<Base>(), py::make<Child>()};  SNK_KEEP(shapes);
     // L160: print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::with_room(py::room_of(shapes));  SNK_KEEP(comp_5);
     for (Base* b : shapes) {  SNK_KEEP(b); SNK_GC_POLL(160);
         Int area_1 = b->area(1);
         comp_5.append(area_1);
     }
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::with_room(py::room_of(shapes));  SNK_KEEP(comp_6);
     for (Base* b_2 : shapes) {  SNK_KEEP(b_2); SNK_GC_POLL(160);
         Int area_2 = b_2->area(3);
         comp_6.append(area_2);

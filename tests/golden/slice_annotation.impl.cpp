@@ -59,9 +59,8 @@ void main()
             (list<Int>) _getitem_3, (std::pair<Int, Int>) pair, (std::pair<Int, Int>) part_range,
             (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i,
             (list<Int>) comp, (std::tuple<Int, Int, Int>) part_range_2, (Int) part_range_start,
-            (Int) part_range_stop, (Int) part_range_step, (Int) part_range_at_18_22_from_1,
-            (Int) part_range_at_18_22_to_1, (py::RangeLoop<true>) part_range_at_18_22_range_1,
-            (Int) part_range_at_18_22_big_1);
+            (Int) part_range_stop, (Int) part_range_step,
+            (py::RangeLoop<true>) part_range_at_18_22_range_1, (Int) part_range_at_18_22_big_1);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     Row* r = py::init(row_obj.make(), list<Int>{1, 2, 3});  SNK_KEEP(r); SNK_GC();
@@ -96,7 +95,7 @@ void main()
                 SNK_GC();
     }
     // L18: print([j for j in range(*(6, 0, -2))])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     std::tuple<Int, Int, Int> part_range_2 = std::tuple<Int, Int, Int>{6, 0, -2};
             SNK_KEEP(part_range_2);
     Int part_range_start = std::get<0>(part_range_2);  SNK_KEEP(part_range_start); SNK_GC();
@@ -113,14 +112,13 @@ void main()
             py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start, part_range_step),
             part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step, floordiv_1), 18);
     Int part_range_count = floordiv_1;
-    Int part_range_at_18_22_from_1 = Int(0);  SNK_KEEP(part_range_at_18_22_from_1);
-    Int part_range_at_18_22_to_1 = part_range_count;  SNK_KEEP(part_range_at_18_22_to_1);
+    Int part_range_at_18_22_from_1 = Int(0);
+    Int part_range_at_18_22_to_1 = part_range_count;
     std::int64_t part_range_at_18_22_a_1 = 0;
     std::int64_t part_range_at_18_22_b_1 = 0;
     bool part_range_at_18_22_cut_1 = false;
     py::range_bounds(part_range_at_18_22_from_1, part_range_at_18_22_to_1, 1,
             part_range_at_18_22_a_1, part_range_at_18_22_b_1, nullptr, &part_range_at_18_22_cut_1);
-            SNK_KEEP(part_range_at_18_22_from_1, part_range_at_18_22_to_1);
     if (part_range_at_18_22_cut_1) {
         py::RangeLoop<true> part_range_at_18_22_range_1 =
                 py::RangeLoop<true>(part_range_at_18_22_from_1, part_range_at_18_22_to_1, 1);

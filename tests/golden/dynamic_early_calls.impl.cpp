@@ -232,14 +232,14 @@ Int Prop::p()
 }
 
 // L52: def zz(self):
-Any Prop::zz()
+Int Prop::zz()
 {
-    SNK_DEF("zz", 52, Any);
+    SNK_DEF_LEAF("zz", 52, Int);
 
     // L53: return V4
     SNK_REQUIRE(py::var_is_set(dynamic_early_calls::snk_h_set_V4, py::FaultKind::NameError,
             "name 'V4' is not defined"), 53);
-    return py::box(dynamic_early_calls::V4);
+    return dynamic_early_calls::V4;
 }
 
 // L55: def __eq__(self, o):
@@ -275,17 +275,15 @@ Int Prop::snk_u_ZuZucall_Zu(Any x)
 // L4: def tried(f, *a):
 void tried(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tried", 4, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("tried", 4, void);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
         // L6: print(f(*a))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(6);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(6);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(6);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(6);
+        py::print(tmp_3);  SNK_CHECK_GC(6);
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError", py::text_of_exception(e));  SNK_CHECK_GC(8);
     } SNK_END_TRY
@@ -325,24 +323,16 @@ SNK_SMALL Any register_(Any f)
     return f;
 }
 
-}  // namespace snk::dynamic_early_calls
-
-namespace snk::dynamic_early_calls {
-
 // L37: @register def reg():
-SNK_SMALL Any _decorated_reg()
+SNK_SMALL Int _decorated_reg()
 {
-    SNK_DEF("reg", 37, Any);
+    SNK_DEF_LEAF("reg", 37, Int);
 
     // L39: return V2
     SNK_REQUIRE(py::var_is_set(dynamic_early_calls::snk_h_set_V2, py::FaultKind::NameError,
             "name 'V2' is not defined"), 39);
-    return py::box(dynamic_early_calls::V2);
+    return dynamic_early_calls::V2;
 }
-
-}  // namespace snk::dynamic_early_calls
-
-namespace snk::dynamic_early_calls {
 
 // L42: def runs():
 void runs()
@@ -363,10 +353,11 @@ Any lambda_closure_0::operator()(Any o)
 
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
     // L69: o.zz()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::dyn::as_a<Prop>(o)->zz()
+    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
             : py::dyn::callmethod(site_zz_1, o, {});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(69);
-    return tmp_1;
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(69);
+    return py::box(tmp_2);
 }
 
 Any lambda_closure_1::operator()(Any o)
@@ -411,10 +402,11 @@ Any lambda_closure_5::operator()(Any o)
 
     static constinit const py::dyn::Site site_zz_1{"zz"};  SNK_ROOTS(o, (Any) tmp_1);
     // L89: o.zz()
-    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::dyn::as_a<Prop>(o)->zz()
+    Any tmp_1 = py::dyn::is_exactly_plainly<Prop>(o) ? py::box(py::dyn::as_a<Prop>(o)->zz())
             : py::dyn::callmethod(site_zz_1, o, {});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(89);
-    return tmp_1;
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(89);
+    return py::box(tmp_2);
 }
 
 Any lambda_closure_6::operator()(Any o)
@@ -431,10 +423,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    dynamic_early_calls::reg = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::V8 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::snk_h_set_V8 = false;
     dynamic_early_calls::V9 = py::stored_global<Any>(py::dyn::unbound());
     dynamic_early_calls::snk_h_set_V9 = false;
+
+    dynamic_early_calls::registry = py::stored_global<list<Any>>(list<Any>::to_fill());
             SNK_ROOTS((Any) tmp_1, (Any) register_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (fn<Iterator<Any>*(Any)>) _genexpr_73_6, (Any) tmp_12,
@@ -442,16 +437,14 @@ void snk_h_top()
                     (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
                     (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
                     (Any) item_1);
-
-    dynamic_early_calls::registry = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
-
     // L37: register
+
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_early_calls::_decorated_reg>,
-            fn<Any()>>(dynamic_early_calls::_decorated_reg,
+            fn<Int()>>(dynamic_early_calls::_decorated_reg,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"reg", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
     Any register_1 = dynamic_early_calls::register_(tmp_1);  SNK_KEEP(register_1); SNK_CHECK(37);
     dynamic_early_calls::reg = py::stored_global<Any>(register_1);  SNK_CHECK(37);
@@ -740,8 +733,8 @@ static const py::dyn::Param snk_dyn_Prop_params1_[] = {{"o", 0, false}};
 static const py::dyn::Param snk_dyn_Prop_params3_[] = {{"x", 0, true}};
 static const py::dyn::Method snk_dyn_Prop_methods_[] = {
     {"zz", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Prop*>(o)->zz();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Prop*>(o)->zz()); }},
     {"__eq__", snk_dyn_Prop_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Prop*>(o)->eq_(a[0])); }},

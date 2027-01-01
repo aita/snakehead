@@ -67,10 +67,10 @@ SNK_SMALL void set_rest(fn<BaseException*(BaseException*, fn<bool(BaseException*
 //         tuple[BaseException, ...]:
 tuple_of<BaseException*> as_tuple(BaseException* group, str message, list<BaseException*> items)
 {
-    SNK_ROOTS_IN(py::ctx(), group, items, (BaseException*) item);
+    SNK_ROOTS_IN(py::ctx(), group, items);
 
     py::group_begin(group, message);
-    for (BaseException* item : items) {  SNK_KEEP(item);
+    for (BaseException* item : items) {
         py::group_add(group, item);
     }
             SNK_DROP(group);
@@ -98,7 +98,7 @@ void snk_h_top()
 {
     snakehead_group_parts::_rest =
             py::stored_global<list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>>(
-            list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>());
+            list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>>::to_fill());
 }
 
 // The module's initialisation (../../stdlib/snakehead_group_parts.py's top): it runs once, at the

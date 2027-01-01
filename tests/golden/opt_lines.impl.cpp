@@ -29,7 +29,7 @@ constexpr const char* snk_file_ = "opt_lines.py";
 // L7: def bad(x: int) -> int:
 Int bad(Int x)
 {
-    SNK_DEF("bad", 7, Int);
+    SNK_DEF_LEAF("bad", 7, Int);
 
     if (x > 1) {
         // L9: raise ValueError("bad")
@@ -42,7 +42,7 @@ Int bad(Int x)
 void one(Int k, list<Int> xs)
 {
     SNK_DEF("one", 13, void);
-    SNK_ROOTS(k, xs, (Int) sum_of_comp, (Int) x, (Int) min_of_comp, (Int) sum_of_comp_2, (Int) x_4,
+    SNK_ROOTS(xs, (Int) sum_of_comp, (Int) min_of_comp, (Int) sum_of_comp_2, (Int) x_4,
             (list<Int>) comp, (Int) x_5);
 
     if (k == 0) {
@@ -51,7 +51,7 @@ void one(Int k, list<Int> xs)
         //          for x in xs
         //      ]))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(15);
+        for (Int x : xs) {  SNK_POLL(15);
             // L16: bad(x)
             Int bad_1 = opt_lines::bad(x);  SNK_CHECK(16);
             sum_of_comp += bad_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -74,7 +74,8 @@ void one(Int k, list<Int> xs)
             }
         }
         if (!seen_of_comp) {
-            min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
+            min_of_comp = py::list_min(list<Int>::to_fill());
+                    SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
         }
         py::print(min_of_comp);  SNK_CHECK_GC(20);
     } else if (k == 2) {
@@ -108,7 +109,7 @@ void one(Int k, list<Int> xs)
         //          bad(x)
         //          for x in xs
         //      ]))
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
         for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(36);
             // L37: bad(x)
             Int bad_3 = opt_lines::bad(x_5);  SNK_CHECK(37);

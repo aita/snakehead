@@ -44,7 +44,7 @@ double Rect::area()
 // L21: def broken(self) -> int:
 Int Rect::broken()
 {
-    SNK_DEF("broken", 21, Int);
+    SNK_DEF_LEAF("broken", 21, Int);
 
     // L22: raise AttributeError("no broken")
     SNK_RAISE(py::exception_with<AttributeError>(py::box(str("no broken"))), 22);
@@ -53,7 +53,7 @@ Int Rect::broken()
 // L25: def bad(self) -> int:
 Int Rect::bad()
 {
-    SNK_DEF("bad", 25, Int);
+    SNK_DEF_LEAF("bad", 25, Int);
 
     // L26: raise ValueError("bad getter")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad getter"))), 26);
@@ -189,7 +189,7 @@ void snk_h_top()
                 SNK_DROP(print_arg0_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
     // L87: print([f.name for f in reflect.fields(r)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<py::reflect::FieldInfo*> tmp_1 = py::reflect::fields(reflect_properties::r);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     for (py::reflect::FieldInfo* f : tmp_1) {  SNK_KEEP(f); SNK_GC_POLL(87);

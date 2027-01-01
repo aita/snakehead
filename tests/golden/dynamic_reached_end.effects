@@ -1,0 +1,19 @@
+[../../stdlib/_dyn_class_parts.py]
+attributes: noraise; may allocate: line 18 a dict
+[../../stdlib/_dyn_docs.py]
+note: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+module_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 49 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+[dynamic_reached_end.py]
+name: may raise MemoryError, OverflowError; may allocate: line 8 allocates a str
+first: noraise; noalloc
+early: noraise; noalloc
+Node.__init__: noraise; noalloc
+Node.find: noraise; noalloc
+Node.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 calls module_of, which runs a dynamic operation, which may do anything (line 49)
+Reader.__init__: noraise; noalloc
+Reader.number: noraise; may allocate: line 44 makes an int that has no range (`int(self.text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Reader.__bool__: noraise; noalloc
+always: noraise; may allocate: line 54 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 3 calls $init, which runs a dynamic operation, which may do anything (line 8)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 3 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 8)

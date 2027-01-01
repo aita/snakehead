@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (checked 2026-12-28): innermost `range()` loops whose body is one store of a float into an array. For 0.4.
+**Status: built** (checked 2026-12-30): innermost `range()` loops whose body stores floats into arrays. For 0.4. Small functions and
+methods of dynamic code have the same in another form: [quick-functions.md](quick-functions.md).
 
 A loop over a grid pays for what nearly never happens. In
 
@@ -37,10 +38,11 @@ if (py::quick_int(x_from_1, x_quick_1) && py::quick_int(x_to_1, x_stop_1) && py:
 
 ## Why it is right
 
-**Lemma (a round is done whole or not at all).** All that a round of the copy does before its last step is to compute ints and floats in
-locals of the copy; the last step is the store, into an array or into a float local of the function (`total += ...`). So where it stops, nothing of that round has happened, and the
-loop does the round from its start: the value, the exception, its text and its traceback are the ordinary code's. The compiler refuses a body
-in which anything follows a store.
+**Lemma (a round is done whole or not at all).** All that a round of the copy does before its last test is to compute ints and floats in
+locals of the copy; what it stores, into arrays and into float locals of the function (`total += ...`), it stores after that. So where it stops, nothing of
+that round has happened, and the loop does the round from its start: the value, the exception, its text and its traceback are the ordinary
+code's. Of several statements, all tests come first, then the loads and stores in the program's order; a value read from where an
+earlier statement of the round may have stored is read after that store.
 
 **What is read once for a block** (the fields, the array's address and length, an object's class, the outer locals) cannot change within it:
 the copy's one effect is a float stored in an array's items or in a local, which are none of these (nor the arrays that a list holds), and no code of the program's, no collection and no other
@@ -63,15 +65,15 @@ cycles in a chain of twenty-one.
 ## Which loops
 
 - `range()` with a step of 1 and a bound that is an int of any size, in a function (no generator's), whose variable is the loop's own.
-- The body is one statement: `a[i] = v` or `a[i] += v` (`-=`, `*=`) of an `array` of floats, a call of a method that ends in one (`__setitem__`), or
-  `total += v` of a float local.
+- The body is up to a few statements, each of these: `a[i] = v` or `a[i] += v` (`-=`, `*=`) of an `array` of floats, a call of a method that ends in one (`__setitem__`), or
+  `total += v` of a float local; and assignments of numbers to locals that the round itself reads.
 - What it reads: ints and floats, `+ - *`, items of arrays of floats and of ints (`x[col[i]]`), an array in a list at an index that the loop does not
   change (`m[i][k]` where `k` is the loop's), fields of ordinary classes, and calls of methods whose bodies are such code:
   assignments, `if`s of which one way raises, a `return`. The method of a class that a class below overrides is taken for objects of exactly the class the
   type says.
 - An array of C floats (`'f'`), one of unsigned longs, a negative index, an int past 62 bits, a field not set: the loop itself does those rounds.
 
-`--no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`) is without the copies, as a build for size is.
+`-X no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`) is without the copies, as a build for size is.
 
 ## Measured
 
@@ -84,12 +86,14 @@ pyperformance's scimark, sor (`SOR(100)`, 10 cycles), a Xeon at 2.8 GHz, clang 1
 The others, a Xeon at 2.3 GHz: lu (`LU(100)`) 2.12 before, 0.23 with the copy, PyPy 0.59; sparse_mat_mult (1000 rows of 50,000, 10 cycles) 0.21,
 0.044 and 0.065.
 
+In dynamic code whose lists and arrays the solver types (2026-12-30, scimark as pyperformance has it, each benchmark called by its name, the fastest
+call beside PyPy 7.3.23's): sor 0.28 ms and 0.47, lu 0.24 and 0.70. Called out of a table (`*TABLE[name]`, `f, *args = TABLE[name]`) they have the same types and the same copies ([flow-types.md](flow-types.md), 12).
+
 A round of sor was about 440 instructions and is about 50. The time is the chain of four float operations from one item to the next.
 
 **Tests**: `tests/cases/quick_loops.py`, `tests/cases/dynamic_quick_loops.py`; `tests/quick_loops_random_test.py`, random loops and classes against CPython.
 
 ## Not built
 
-Several statements in a body, other lists, a list of arrays by the loop's own index, a store of an int, a step other than 1, a loop whose bounds are proven to fit 64 bits,
-and functions beside methods. Each needs only its rules in `quick.ml`; with more than one effect in a round, the lemma needs
-that all tests come before the first of them.
+Other lists, a list of arrays by the loop's own index, a store of an int, a step other than 1, a loop whose bounds are proven to fit 64 bits,
+and functions beside methods. Each needs only its rules in `quick.ml`.

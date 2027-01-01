@@ -53,8 +53,8 @@ import snakehead;
 namespace snk::traceback {
 
 namespace py = snakehead;
-using py::AttributeError, py::BaseException, py::Int, py::Iterator, py::Optional, py::list,
-        py::none, py::set, py::str;
+using py::AttributeError, py::BaseException, py::Int, py::Optional, py::list, py::none, py::set,
+        py::str;
 using py::operator*;
 
 // L104: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
@@ -77,15 +77,15 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     py::store(this, this->lineno, py::stored<Optional<Int>>(this, lineno));
     py::store(this, this->name, py::stored<str>(this, name));
     Optional<str> text = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), this, line, (str) item_1);
     if (line != none) {
         // L123: text = line.split("\n", 1)[0].strip()
         list<str> tmp_1 = (*line).split("\n", 1);  SNK_CHECK(123);
         str item_1{};
         SNK_REQUIRE(tmp_1.item(0, item_1), 123);  SNK_KEEP(item_1);
-        text = Optional<str>{py::some, item_1.strip()};  SNK_KEEP(text);
+        text = Optional<str>{py::some, item_1.strip()};
     } else if (lineno != none) {
-        text = Optional<str>{py::some, ""};  SNK_KEEP(text);
+        text = Optional<str>{py::some, ""};
     }
     py::store(this, this->line, py::stored<Optional<str>>(this, text));
 }
@@ -122,8 +122,8 @@ SNK_SMALL void Shown_::init_(BaseException* exc)
 {
     py::store(this, this->exc, py::stored<BaseException*>(this, exc));
     py::store(this, this->cause, nullptr);
-    py::store(this, this->context, nullptr);  SNK_ROOTS_IN(py::ctx(), this);
-    py::store(this, this->below, py::stored<list<Shown_*>>(this, list<Shown_*>()));
+    py::store(this, this->context, nullptr);
+    py::store(this, this->below, py::stored<list<Shown_*>>(this, list<Shown_*>::to_fill()));
 }
 
 }  // namespace snk::traceback
@@ -134,8 +134,8 @@ namespace snk::traceback {
 void Text_::init_(Optional<Int> limit, bool chain)
 {
     py::store(this, this->limit, py::stored<Optional<Int>>(this, limit));
-    py::store(this->chain, chain);  SNK_ROOTS_IN(py::ctx(), this);
-    py::store(this, this->out_, py::stored<list<str>>(this, list<str>()));
+    py::store(this->chain, chain);
+    py::store(this, this->out_, py::stored<list<str>>(this, list<str>::to_fill()));
     py::store(this, this->depth, 0);
     py::store(this->need_close, false);
 }
@@ -154,12 +154,12 @@ void Text_::emit(list<str> texts, str margin)
     // L320: before = " " * (2 * self.depth) + margin + " "
     str value_1 = str(" ") * (2 * py::load(this->depth));  SNK_CHECK(320);
     str before = py::format(value_1, margin, " ");  SNK_KEEP(before); SNK_DROP(margin);
-    const bool texts_own_1 = texts.unshared();
+    py::ListNote texts_own_1 = texts.look();
     for (str text : texts.each_asked(texts_own_1)) {  SNK_KEEP(text);
         // L322: self.out.append("".join([before + line for line in text.splitlines(True)]))
         list<str> snk_u = py::load(this->out_);  SNK_KEEP(snk_u);
-        list<str> comp;  SNK_KEEP(comp);
-        const bool comp_own_1 = comp.unshared();
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
+        py::ListNote comp_own_1 = comp.look();
         {
             auto held = text.splitlines(true);  SNK_KEEP(held);
             for (str line : held) {  SNK_KEEP(line);
@@ -180,9 +180,9 @@ void Text_::group(Shown_* s, list<str> frames)
     if (top) {
         py::store(this, this->depth, 1);
     }
-            SNK_ROOTS(this, s, frames, (list<str>) _exception_only_1, (Int) n, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value_1,
-                    (str) title, (list<str>) snk_u_1, (str) value_2, (Int) remaining, (str) value_3,
+            SNK_ROOTS(this, s, frames, (list<str>) _exception_only_1, (Int) n,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) title,
+                    (list<str>) snk_u_1, (str) value_2, (Int) remaining, (str) value_3,
                     (list<str>) snk_u_2, (str) value_4, (list<str>) snk_u, (str) value_5,
                     (str) value_6, (list<str>) snk_u_3, (str) value_7);
     if (py::len(frames) != 0) {
@@ -216,13 +216,12 @@ void Text_::group(Shown_* s, list<str> frames)
     //         "+------------------------------------\n")
     //               self.need_close = False
     //           self.depth -= 1
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -233,14 +232,14 @@ void Text_::group(Shown_* s, list<str> frames)
                 py::store(this->need_close, true);
             }
             // L338: title = str(i + 1) if i < _GROUP_WIDTH else "..."
-            str value_1;  SNK_KEEP(value_1);
+            str value_1;
             if (i_big_1 < py::load_global(traceback::GROUP_WIDTH_)) {
                 str tmp_1 = py::to_str(Int(i_big_1.value() + 1));  SNK_CHECK(338);
-                value_1 = tmp_1;  SNK_KEEP(value_1);
+                value_1 = tmp_1;
             } else {
-                value_1 = "...";  SNK_KEEP(value_1);
+                value_1 = "...";
             }
-            str title = value_1;  SNK_KEEP(title); SNK_DROP(value_1);
+            str title = value_1;  SNK_KEEP(title);
             // L339: self.out.append(" " * (2 * self.depth) + ("+-" if i == 0 else "  ") +
             //         f"+---------------- {title} ----------------\n")
             list<str> snk_u_1 = py::load(this->out_);  SNK_KEEP(snk_u_1);
@@ -333,12 +332,13 @@ void Text_::exception(Shown_* top)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    list<std::pair<str, Shown_*>> links;
+    list<std::pair<str, Shown_*>> links = list<std::pair<str, Shown_*>>::to_fill();
     Shown_* s = top;
             SNK_ROOTS(this, top, links, s, (Shown_*) value_1, (Shown_*) value_2,
-                    (std::pair<str, Shown_*>) item366_12,
-                    (Iterator<std::pair<str, Shown_*>>*) generator_1, (py::shadow::ErasedWide) held,
-                    (list<FrameSummary*>) extract_tb_1, (list<str>) frames, (str) value_3);
+                    (list<std::pair<str, Shown_*>>) from1_item366_12,
+                    (std::pair<str, Shown_*>) item_1, (std::pair<str, Shown_*>) item366_12,
+                    (py::shadow::ErasedWide) held, (list<FrameSummary*>) extract_tb_1,
+                    (list<str>) frames, (str) value_3);
     while (s != none) {  SNK_POLL(356);
         if (py::load(this->chain) && py::load(s->cause) != none) {  SNK_GC();
             links.append(std::pair<str, Shown_*>{py::load_global(traceback::CAUSE_), s});
@@ -357,23 +357,18 @@ void Text_::exception(Shown_* top)
             s = nullptr;  SNK_KEEP(s);
         }
     }
-    std::pair<str, Shown_*> item366_12;  SNK_KEEP(item366_12);
-    // L366: for sentence, link in reversed(links):
-    //           if sentence != "":
-    //               self.emit([sentence])
-    //           frames = _format_frames(extract_tb(link.exc.__traceback__, self.limit))
-    //           if _group_size(link.exc) < 0:
-    //               if frames:
-    //                   self.emit(["Traceback (most recent call last):\n"])
-    //                   self.emit(frames)
-    //               self.emit(_exception_only(link.exc))
-    //           elif self.depth > _GROUP_DEPTH:
-    //               self.emit([f"... (max_group_depth is {_GROUP_DEPTH})\n"])
-    //           else:
-    //               self.group(link, frames)
-    Iterator<std::pair<str, Shown_*>>* generator_1 = py::reversed_list(links);
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(item366_12)) {  SNK_KEEP(item366_12); SNK_GC_POLL(366);
+    list<std::pair<str, Shown_*>> from1_item366_12 = links;  SNK_KEEP(from1_item366_12);
+    std::int64_t n1_item366_12 = py::len(from1_item366_12).value();
+    for (std::int64_t k1_item366_12 = 0; k1_item366_12 < n1_item366_12; k1_item366_12++) {
+                SNK_GC_POLL(366);
+        std::int64_t i1_item366_12 = n1_item366_12 - 1 - k1_item366_12;
+        if (py::small(i1_item366_12) >= py::len(from1_item366_12)) {
+            break;
+        }
+        // L366: reversed(links)
+        std::pair<str, Shown_*> item_1{};
+        SNK_REQUIRE(from1_item366_12.item(i1_item366_12, item_1), 366);  SNK_KEEP(item_1);
+        std::pair<str, Shown_*> item366_12 = item_1;  SNK_KEEP(item366_12);
         auto held = item366_12;  SNK_KEEP(held);
         auto& [sentence, link] = held;
         if (sentence != "") {
@@ -403,9 +398,8 @@ void Text_::exception(Shown_* top)
         } else {
             group(link, frames);  SNK_CHECK(378);
         }
-                SNK_DROP(extract_tb_1, frames);
+                SNK_DROP(extract_tb_1, frames, item_1, item366_12);
     }
-            SNK_KEEP(item366_12); SNK_CHECK(366);
 }
 
 // L49: def _tb_name(tb: TracebackType, /) -> str:
@@ -478,7 +472,7 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
 {
     SNK_LIB_FRAME(list<FrameSummary*>);
 
-    list<FrameSummary*> frames;
+    list<FrameSummary*> frames = list<FrameSummary*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tb, limit, frames, (str) filename, (Optional<Int>) lineno,
                     (str) name, (Optional<str>) line);
     while (tb != none) {
@@ -547,11 +541,11 @@ list<str> _format_frames(list<FrameSummary*> frames)
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> result;
+    list<str> result = list<str>::to_fill();
     FrameSummary* last = nullptr;
     std::int64_t count = 0;
-    const bool frames_own_1 = frames.unshared();
-    const bool result_own_1 = result.unshared();
+    py::ListNote frames_own_1 = frames.look();
+    py::ListNote result_own_1 = result.look();
             SNK_ROOTS_IN(py::ctx(), frames, result, last, (FrameSummary*) frame);
     for (FrameSummary* frame : frames.each_asked(frames_own_1)) {  SNK_KEEP(frame);
         if (last == none || py::load(last->filename) != py::load(frame->filename) ||
@@ -602,10 +596,10 @@ list<str> _exception_only(BaseException* exc)
         list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(250);
         notes = tmp_1;  SNK_KEEP(notes);
     } SNK_EXCEPT(AttributeError) {
-        notes = list<str>();  SNK_KEEP(notes);
+        notes = list<str>::to_fill();  SNK_KEEP(notes);
     } SNK_END_GUARD  SNK_DROP(exc); py::expect_none_left();
-    const bool notes_own_1 = notes.unshared();
-    const bool lines_own_1 = lines.unshared();
+    py::ListNote notes_own_1 = notes.look();
+    py::ListNote lines_own_1 = lines.look();
     for (str note : notes.each_asked(notes_own_1)) {  SNK_KEEP(note);
         // L254: for part in note.split("\n"):
         //           lines.append(part + "\n")
@@ -627,7 +621,7 @@ Shown_* _shown(BaseException* exc)
     SNK_ROOTS_IN(py::ctx(), exc, (set<Int>) seen, (Shown_*) top, (list<Shown_*>) queue, (Shown_*) s,
             (BaseException*) e, (BaseException*) cause, (BaseException*) context,
             (list<Shown_*>) more, (Shown_*) value_1, (Shown_*) value_2, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (BaseException*) item);
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (BaseException*) item);
 
     set<Int> seen = set<Int>{py::id_of(exc)};  SNK_KEEP(seen);
     Shown_* top = py::init_rooted(py::make<Shown_>(), exc);  SNK_KEEP(top); SNK_DROP(exc);
@@ -637,7 +631,7 @@ Shown_* _shown(BaseException* exc)
         BaseException* e = py::load(s->exc);  SNK_KEEP(e);
         BaseException* cause = py::exception_cause(e);  SNK_KEEP(cause);
         BaseException* context = py::exception_context(e);  SNK_KEEP(context);
-        list<Shown_*> more;  SNK_KEEP(more);
+        list<Shown_*> more = list<Shown_*>::to_fill();  SNK_KEEP(more);
         if (cause != none && !seen.contains(py::id_of(cause))) {
             seen.add(py::id_of(cause));
             py::store(s, s->cause, py::init_rooted(py::make<Shown_>(), cause));
@@ -660,12 +654,11 @@ Shown_* _shown(BaseException* exc)
         //           seen.add(id(item))
         //           s.below.append(_Shown(item))
         Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = py::group_size(e);  SNK_KEEP(i_to_1);
+        Int i_to_1 = py::group_size(e);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1);

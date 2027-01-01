@@ -44,6 +44,7 @@ SNK_SMALL Optional<str> matched(Pair* m, Int x)
     } else {
         return Optional<str>{py::some, m->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 1})};
     }
+    return Optional<str>{py::nothing};
 }
 
 Any lambda_closure_0::operator()(Any q)
@@ -97,8 +98,8 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_index_apart_places::p = py::stored_global<Pair*>(py::make<Pair>());
-            SNK_ROOTS((fn<Any(Any)>) tmp_1, (Any) result_1, (Any) held30, (list<Any>) comp,
-                    (Any) held30_2, (str) value_1, (str) held30_3);
+            SNK_ROOTS((Int) tmp_1, (fn<Any(Any)>) tmp_2, (Any) result_1, (Any) held30,
+                    (list<Any>) comp, (Any) held30_2, (str) value_1, (str) held30_3);
     dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x =
             py::stored_global<Any>(py::box(
             dynamic_index_apart_places::p->snk_h_ov240_ZuZugetitem_Zu(2) + 1));  SNK_GC();
@@ -107,8 +108,10 @@ void snk_h_top()
             dynamic_index_apart_places::p->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 1})));
             SNK_GC();
 
-    py::print(dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x,
-            dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_y,
+    // L27: print(Body.x, Body.y, matched(p, 1), matched(p, 2))
+    Int tmp_1 = py::unbox_int(dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_x, nullptr);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    py::print(tmp_1, dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_y,
             dynamic_index_apart_places::union_text_(
             dynamic_index_apart_places::matched(dynamic_index_apart_places::p, 1)),
             dynamic_index_apart_places::union_text_(
@@ -116,12 +119,12 @@ void snk_h_top()
             SNK_CHECK_GC(27);
 
     // L30: print((lambda q=p[7]: q + 1)(), [p[i] + 1 for i in range(2)], f"{p[4] + 1}")
-    fn<Any(Any)> tmp_1 = lambda_closure_2{};  SNK_KEEP(tmp_1);
-    Any result_1 = tmp_1(py::box(dynamic_index_apart_places::p->snk_h_ov240_ZuZugetitem_Zu(7)));
-            SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
+    fn<Any(Any)> tmp_2 = lambda_closure_2{};  SNK_KEEP(tmp_2);
+    Any result_1 = tmp_2(py::box(dynamic_index_apart_places::p->snk_h_ov240_ZuZugetitem_Zu(7)));
+            SNK_KEEP(result_1); SNK_DROP(tmp_2); SNK_CHECK_GC(30);
     Any held30 = py::dyn::call(result_1, {});  SNK_KEEP(held30); SNK_DROP(result_1); SNK_CHECK(30);
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(30);
 

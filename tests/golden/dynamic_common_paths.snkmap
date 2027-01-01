@@ -1,0 +1,980 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+34 24 class _Nothing:
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+34 0 
+40 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+42 826 def update(self, other=(), /, **kwds):
+48 0 
+file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
+37 11 class slice:
+file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
+g 30
+36 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+56 15 if more:
+59 16 raise TypeError(f"slice expected at most 3 arguments, got {3 + len(more)}")
+67 17 if first is _none_given:
+70 18 raise TypeError("slice expected at least 1 argument, got 0")
+73 19 if second is _none_given:
+83 20 self.start = None
+84 21 self.stop = first
+86 23 self.start = first
+87 24 self.stop = second
+89 25 self.step = step
+93 27 def __repr__(self):
+99 28 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
+106 30 def __eq__(self, other):
+113 31 if not isinstance(other, slice):
+115 32 return NotImplemented
+120 33 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+135 35 def __hash__(self):
+141 36 return hash((self.start, self.stop, self.step))
+149 38 def indices(self, length, /):
+153 40 if length < 0:
+165 41 raise ValueError("length should not be negative")
+169 42 step = 1 if self.step is None else _index(self.step)
+179 43 if step == 0:
+182 44 raise ValueError("slice step cannot be zero")
+185 45 lower = -1 if step < 0 else 0
+187 46 upper = length - 1 if step < 0 else length
+228 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+234 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+239 49 return start, stop, step
+243 51 def _snk_get(self, of, /):
+248 52 return of[self.start:self.stop:self.step]
+253 54 def _snk_set(self, of, values, /):
+257 55 of[self.start:self.stop:self.step] = values
+261 57 def _snk_del(self, of, /):
+265 58 del of[self.start:self.stop:self.step]
+273 61 def _index(x):
+278 62 if isinstance(x, int):
+279 63 return x
+283 64 if hasattr(x, "__index__"):
+288 65 return x.__index__()
+293 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+299 69 def _bound(x, length, lower, upper, default):
+303 70 if x is None:
+305 71 return default
+308 72 at = _index(x)
+311 73 if at < 0:
+314 74 return max(at + length, lower)
+320 75 return min(at, upper)
+329 0 
+341 8 _none_given = object()
+344 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+349 12 __slots__ = ("start", "stop", "step")
+357 0 
+g 403
+g 411
+g 414
+g 417
+g 420
+g 423
+g 426
+g 429
+file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
+39 95 class ListObject:
+file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
+33 96 def __init__(self, iterable=_EMPTY, /):
+44 97 self._snk_l: list = self._snk_own()   # (as DictObject's)
+49 98 if self._snk_l:
+53 99 self._snk_l.clear()
+59 100 if iterable is not _EMPTY:
+62 101 _extend(self._snk_l, iterable)
+70 103 def _snk_own(self) -> list:
+75 104 return self._snk_l if hasattr(self, "_snk_l") else []
+86 106 def _snk_start(self):
+91 107 self._snk_l = self._snk_own()
+99 109 def _snk_held(self) -> list:
+104 111 return self._snk_l
+109 113 def __repr__(self):
+115 114 return repr(self._snk_l)
+125 116 def __copy__(self):
+131 117 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
+137 119 def __len__(self):
+142 120 return len(self._snk_l)
+147 122 def __iter__(self):
+152 123 return iter(self._snk_l)
+161 125 def __reversed__(self):
+166 126 return reversed(self._snk_l)
+176 128 def __contains__(self, value):
+181 129 return value in self._snk_l
+190 132 def __getitem__(self, i):
+200 133 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+205 134 return i._snk_get(self._snk_l)
+218 135 return self._snk_l[i]
+237 137 def __setitem__(self, i, value):
+249 138 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+257 139 i._snk_set(self._snk_l, value)
+268 141 self._snk_l[i] = value
+286 143 def __delitem__(self, i):
+298 144 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+306 145 i._snk_del(self._snk_l)
+317 147 del self._snk_l[i]
+335 149 def __eq__(self, other):
+340 150 items = _items(other)
+343 151 return NotImplemented if items is None else self._snk_l == items
+360 153 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+364 154 items = _items(other)
+367 155 return NotImplemented if items is None else self._snk_l != items
+384 157 def __lt__(self, other):
+389 158 items = _items(other)
+392 159 return NotImplemented if items is None else self._snk_l < items
+409 161 def __le__(self, other):
+413 162 items = _items(other)
+416 163 return NotImplemented if items is None else self._snk_l <= items
+433 165 def __gt__(self, other):
+437 166 items = _items(other)
+440 167 return NotImplemented if items is None else self._snk_l > items
+457 169 def __ge__(self, other):
+461 170 items = _items(other)
+464 171 return NotImplemented if items is None else self._snk_l >= items
+481 173 def __add__(self, other):
+486 174 items = _items(other)
+488 175 if items is None:
+491 176 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+499 177 return self._snk_l + items
+508 179 def __radd__(self, other):
+512 180 items = _items(other)
+515 181 return NotImplemented if items is None else items + self._snk_l
+530 183 def __iadd__(self, other):
+535 184 _extend(self._snk_l, other)
+541 185 return self
+546 187 def __mul__(self, n):
+552 188 return self._snk_l * n
+562 190 def __rmul__(self, n):
+567 191 return self._snk_l * n
+577 193 def __imul__(self, n):
+582 194 self._snk_l[:] = self._snk_l * n
+593 195 return self
+599 197 def append(self, value, /):
+604 199 self._snk_l.append(value)
+611 201 def extend(self, iterable, /):
+616 203 _extend(self._snk_l, iterable)
+625 205 def insert(self, index, value, /):
+631 207 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+636 208 items.insert(index, value)
+646 210 def pop(self, index=-1, /):
+652 215 if isinstance(index, int) and not isinstance(index, bool):
+654 216 return self._snk_l.pop(index)
+662 217 items: Any = self._snk_l
+667 218 return items.pop(index)
+677 220 def remove(self, value, /):
+683 225 self._snk_l.remove(value)
+692 227 def clear(self):
+697 229 self._snk_l.clear()
+703 231 def index(self, value, /, *where):
+713 236 items: Any = self._snk_l
+718 237 return items.index(value, *where)
+725 239 def count(self, value, /):
+731 241 return self._snk_l.count(value)
+741 243 def sort(self, *, key=None, reverse=False):
+746 245 items: Any = self._snk_l
+751 246 items.sort(key=key, reverse=reverse)
+756 248 def reverse(self):
+761 250 self._snk_l.reverse()
+768 252 def copy(self):
+773 254 return self._snk_l[:]
+785 75 def _items(x):
+801 77 if isinstance(x, ListObject):
+803 78 return x._snk_l
+810 79 return x if type(x) is list else None
+817 85 def _extend(items: Any, iterable):
+825 86 items.extend(_given(iterable))
+834 89 def _given(x):
+838 90 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+839 91 items = _items(x)
+840 92 return x if items is None else items
+848 10 from _dyn_collections import DictBase
+853 11 from _dyn_slice import slice
+854 0 
+864 82 _EMPTY = ()   # (what list() is given where nothing is)
+865 96 def __init__(self, iterable=_EMPTY, /):
+868 269 _shown: Any = []   # (the sets whose repr() is being made)
+869 394 def __init__(self, iterable=_EMPTY, /):
+871 486 def __init__(self, iterable=_EMPTY, /):
+874 489 def _snk_start(self, iterable=_EMPTY, /):
+880 10 from _dyn_collections import DictBase
+g 950
+951 10 from _dyn_collections import DictBase
+g 955
+956 10 from _dyn_collections import DictBase
+g 958
+959 10 from _dyn_collections import DictBase
+g 961
+962 10 from _dyn_collections import DictBase
+g 964
+965 10 from _dyn_collections import DictBase
+g 967
+968 10 from _dyn_collections import DictBase
+g 970
+971 10 from _dyn_collections import DictBase
+g 973
+974 10 from _dyn_collections import DictBase
+g 976
+977 10 from _dyn_collections import DictBase
+g 979
+980 10 from _dyn_collections import DictBase
+g 982
+983 10 from _dyn_collections import DictBase
+g 985
+986 10 from _dyn_collections import DictBase
+g 988
+989 10 from _dyn_collections import DictBase
+g 991
+992 10 from _dyn_collections import DictBase
+g 994
+995 10 from _dyn_collections import DictBase
+g 997
+998 10 from _dyn_collections import DictBase
+g 1000
+1001 10 from _dyn_collections import DictBase
+g 1003
+1004 10 from _dyn_collections import DictBase
+g 1006
+1007 10 from _dyn_collections import DictBase
+g 1009
+1010 10 from _dyn_collections import DictBase
+g 1012
+1013 10 from _dyn_collections import DictBase
+g 1015
+1016 10 from _dyn_collections import DictBase
+g 1018
+1019 10 from _dyn_collections import DictBase
+g 1021
+1022 10 from _dyn_collections import DictBase
+g 1024
+1025 10 from _dyn_collections import DictBase
+g 1027
+1028 10 from _dyn_collections import DictBase
+g 1030
+1031 10 from _dyn_collections import DictBase
+g 1033
+1034 10 from _dyn_collections import DictBase
+g 1036
+1037 10 from _dyn_collections import DictBase
+g 1041
+1042 10 from _dyn_collections import DictBase
+g 1044
+1045 10 from _dyn_collections import DictBase
+g 1047
+1048 10 from _dyn_collections import DictBase
+g 1051
+1052 10 from _dyn_collections import DictBase
+g 1054
+1055 10 from _dyn_collections import DictBase
+g 1060
+1061 10 from _dyn_collections import DictBase
+g 1063
+1064 10 from _dyn_collections import DictBase
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+51 66 def exp(x: float, /) -> float:
+67 87 def _log(x: float, /) -> float: ...
+79 90 def _ln(x: int | float) -> float:
+83 93 if isinstance(x, int):
+85 94 return _log_int(x, 0)
+89 95 return _log(x)
+94 99 def _log2(x: float, /) -> float: ...
+104 103 def _log10(x: float, /) -> float: ...
+115 106 def _log_by(x: float, which: int) -> float:
+120 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+141 111 def _log_int(x: int, which: int) -> float:
+145 114 if x <= 0:
+147 115 raise ValueError("expected a positive input")
+149 116 e = _bit_length(x)
+150 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+152 118 return _log_by(float(x), which)
+157 119 m = x >> (e - 64)
+158 120 if m << (e - 64) != x:
+159 121 m |= 1   # (what is cut off, for the rounding of float(m))
+162 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+184 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+188 144 if base is None:
+190 145 return _ln(x)
+194 146 return _ln(x) / _ln(base)
+203 181 def pow(x: float, y: float, /) -> float:
+216 190 def sin(x: float, /) -> float:
+229 196 def cos(x: float, /) -> float:
+244 235 def atan2(y: float, x: float, /) -> float:
+254 380 def _floor(x: float, /) -> int: ...
+271 399 def floor(x: int | float, /) -> int:
+275 404 if isinstance(x, int):
+276 405 return x
+279 406 return _floor(x)
+288 444 def copysign(x: float, y: float, /) -> float:
+295 558 def isinf(x: float, /) -> bool:
+302 564 def isfinite(x: float, /) -> bool:
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
+323 46 inf: Final = float("inf")
+331 47 nan: Final = float("nan")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
+file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
+70 63 class complex:
+file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
+44 67 def __repr__(self) -> str:
+50 68 if self.real == 0.0 and math.copysign(1.0, self.real) == 1.0:
+52 69 return _shown(self.imag, False) + "j"
+57 70 return "(" + _shown(self.real, False) + _shown(self.imag, True) + "j)"
+63 72 def __eq__(self, other: object) -> bool:
+65 74 return self.real == other.real and self.imag == other.imag
+69 81 def __hash__(self) -> int:
+71 82 real, imag = hash(self.real), hash(self.imag)
+72 83 if imag == 0:
+73 84 return real
+75 85 h = (real + 1000003 * imag) & 0xFFFFFFFFFFFFFFFF
+76 86 if h >= 1 << 63:
+80 87 h -= 1 << 64
+85 88 return -2 if h == -1 else h
+89 90 def __bool__(self) -> bool:
+91 91 return self.real != 0.0 or self.imag != 0.0
+95 93 def __neg__(self) -> complex:
+99 94 return complex(-self.real, -self.imag)
+103 96 def __pos__(self) -> complex:
+105 97 return self
+109 99 def __abs__(self) -> float:
+113 100 if math.isinf(self.real) or math.isinf(self.imag):
+114 101 return _INF
+116 102 r = c_hypot(self.real, self.imag)
+117 103 if math.isinf(r):
+119 104 raise OverflowError("absolute value too large")
+121 105 return r
+125 107 def __format__(self, spec: str) -> str:
+131 108 return _formatted(self, spec)
+137 110 def __complex__(self) -> complex:
+139 111 return self
+143 113 def conjugate(self) -> complex:
+147 114 return complex(self.real, -self.imag)
+151 116 def __add__(self, other: complex | float | int) -> complex:
+156 117 if isinstance(other, complex):
+157 118 return complex(self.real + other.real, self.imag + other.imag)
+161 119 return complex(self.real + _float(other), self.imag)
+168 121 def __radd__(self, other: float | int) -> complex:
+173 122 return complex(self.real + _float(other), self.imag)
+180 124 def __sub__(self, other: complex | float | int) -> complex:
+185 125 if isinstance(other, complex):
+186 126 return complex(self.real - other.real, self.imag - other.imag)
+190 127 return complex(self.real - _float(other), self.imag)
+197 129 def __rsub__(self, other: float | int) -> complex:
+202 130 return complex(_float(other) - self.real, -self.imag)
+208 132 def __mul__(self, other: complex | float | int) -> complex:
+213 133 if isinstance(other, complex):
+214 134 return _prod(self, other)
+217 135 return complex(self.real * _float(other), self.imag * _float(other))
+227 137 def __rmul__(self, other: float | int) -> complex:
+232 138 return complex(self.real * _float(other), self.imag * _float(other))
+240 140 def __truediv__(self, other: complex | float | int) -> complex:
+245 141 if isinstance(other, complex):
+247 142 return quot(self, other)
+251 143 return complex(self.real / _float(other), self.imag / _float(other))
+265 145 def __rtruediv__(self, other: float | int) -> complex:
+270 146 return _real_quot(_float(other), self)
+276 148 def __pow__(self, other: complex | float | int) -> complex:
+283 149 return _pow(self, other if isinstance(other, complex) else complex(_float(other), 0.0))
+297 151 def __rpow__(self, other: float | int) -> complex:
+302 152 return _pow(complex(_float(other), 0.0), self)
+310 72 def __eq__(self, other: object) -> bool:
+314 73 if isinstance(other, complex):
+316 74 return self.real == other.real and self.imag == other.imag
+326 75 if isinstance(other, float):
+328 76 return self.real == other and self.imag == 0.0
+332 77 if isinstance(other, int):
+334 78 return self.imag == 0.0 and self.real == other
+341 77 if isinstance(other, int):
+343 78 return self.imag == 0.0 and self.real == other
+351 79 return NotImplemented
+356 23 def c_hypot(x: float, y: float, /) -> float:
+363 28 def snk_real_complex(x: float) -> complex:
+365 30 return complex(x, 0.0)
+373 43 def _boxed(x: float) -> float:
+375 44 return math.copysign(1.0 if math.isinf(x) else 0.0, x)
+379 47 def _no_nan(x: float) -> float:
+381 48 return math.copysign(0.0, x) if x != x else x
+385 51 def _float(x: float | int) -> float:
+390 52 return x if isinstance(x, float) else float(x)
+402 55 def _shown(x: float, sign: bool) -> str:
+406 56 s = repr(x)
+407 57 if s.endswith(".0"):
+408 58 s = s[:-2]
+411 59 return "+" + s if sign and s[0] != "-" else s
+421 155 def _prod(z: complex, w: complex) -> complex:
+423 156 a, b, c, d = z.real, z.imag, w.real, w.imag
+425 157 ac, bd, ad, bc = a * c, b * d, a * d, b * c
+427 158 real, imag = ac - bd, ad + bc
+435 159 if real != real and imag != imag:
+436 160 again = False
+437 161 if math.isinf(a) or math.isinf(b):
+439 162 a, b, c, d = _boxed(a), _boxed(b), _no_nan(c), _no_nan(d)
+447 163 again = True
+449 164 if math.isinf(c) or math.isinf(d):
+451 165 c, d, a, b = _boxed(c), _boxed(d), _no_nan(a), _no_nan(b)
+459 166 again = True
+461 167 if not again and (math.isinf(ac) or math.isinf(bd) or math.isinf(ad) or math.isinf(bc)):
+464 168 a, b, c, d = _no_nan(a), _no_nan(b), _no_nan(c), _no_nan(d)
+472 169 again = True
+474 170 if again:
+476 171 real, imag = _INF * (a * c - b * d), _INF * (a * d + b * c)
+483 172 return complex(real, imag)
+491 175 def quot(a: complex, b: complex) -> complex:
+495 176 abs_real, abs_imag = abs(b.real), abs(b.imag)
+501 177 if abs_real >= abs_imag:
+502 178 if abs_real == 0.0:
+504 179 raise ZeroDivisionError("division by zero")
+507 180 ratio = b.imag / b.real
+510 181 denom = b.real + b.imag * ratio
+512 182 real, imag = (a.real + a.imag * ratio) / denom, (a.imag - a.real * ratio) / denom
+519 183 elif abs_imag >= abs_real:
+521 184 ratio = b.real / b.imag
+524 185 denom = b.real * ratio + b.imag
+526 186 real, imag = (a.real * ratio + a.imag) / denom, (a.imag * ratio - a.real) / denom
+534 188 real = imag = _NAN
+538 189 if real != real and imag != imag:
+541 190 if (math.isinf(a.real) or math.isinf(a.imag)) and math.isfinite(b.real) and math.isfinite(b.imag):
+544 191 x, y = _boxed(a.real), _boxed(a.imag)
+550 192 real, imag = _INF * (x * b.real + y * b.imag), _INF * (y * b.real - x * b.imag)
+555 193 elif (math.isinf(abs_real) or math.isinf(abs_imag)) and math.isfinite(a.real) and math.isfinite(a.imag):
+558 194 x, y = _boxed(b.real), _boxed(b.imag)
+564 195 real, imag = 0.0 * (a.real * x + a.imag * y), 0.0 * (a.imag * x - a.real * y)
+572 196 return complex(real, imag)
+580 199 def _real_quot(a: float, b: complex) -> complex:
+584 200 abs_real, abs_imag = abs(b.real), abs(b.imag)
+590 201 if abs_real >= abs_imag:
+591 202 if abs_real == 0.0:
+593 203 raise ZeroDivisionError("division by zero")
+596 204 ratio = b.imag / b.real
+599 205 denom = b.real + b.imag * ratio
+601 206 real, imag = a / denom, (-a * ratio) / denom
+608 207 elif abs_imag >= abs_real:
+610 208 ratio = b.real / b.imag
+613 209 denom = b.real * ratio + b.imag
+615 210 real, imag = (a * ratio) / denom, -a / denom
+623 212 real = imag = _NAN
+627 213 if real != real and imag != imag and math.isfinite(a) and (math.isinf(abs_real) or math.isinf(abs_imag)):
+630 214 real, imag = 0.0 * (a * _boxed(b.real)), 0.0 * (-a * _boxed(b.imag))
+637 215 return complex(real, imag)
+642 218 def _raised(x: float, y: float) -> float:
+647 220 try:
+649 221 return math.pow(x, y)
+l 648 651
+652 223 return _INF
+l 652 653
+654 220 try:
+658 226 def _pow(a: complex, b: complex) -> complex:
+695 227 if b.imag == 0.0 and b.real == math.floor(b.real) and abs(b.real) <= 100.0 if math.isfinite(b.real) else False:
+712 228 n = int(b.real)
+713 229 r = _whole_pow(a, abs(n))
+714 230 if n <= 0:
+715 231 if r.real == 0.0 and r.imag == 0.0:
+717 232 raise ZeroDivisionError("zero to a negative or complex power")
+720 233 r = quot(complex(1.0, 0.0), r)
+723 234 elif b.real == 0.0 and b.imag == 0.0:
+724 235 return complex(1.0, 0.0)
+725 236 elif a.real == 0.0 and a.imag == 0.0:
+726 237 if b.imag != 0.0 or b.real < 0.0:
+728 238 raise ZeroDivisionError("zero to a negative or complex power")
+731 239 return complex(0.0, 0.0)
+733 241 size = c_hypot(a.real, a.imag)
+734 242 length = _raised(size, b.real)
+735 243 at = math.atan2(a.imag, a.real)
+736 244 phase = at * b.real
+737 245 if b.imag != 0.0:
+738 246 try:
+740 247 length *= math.exp(-at * b.imag)
+l 739 742
+743 249 length *= _INF
+l 743 744
+746 250 phase += b.imag * math.log(size)
+752 251 if math.isinf(phase):
+755 252 raise ZeroDivisionError("zero to a negative or complex power")   # (what C's cos() says of it, as CPython reads it)
+759 254 r = complex(length * math.cos(phase), length * math.sin(phase))
+766 255 if math.isinf(r.real) or math.isinf(r.imag):
+768 256 raise OverflowError("complex exponentiation")
+770 257 return r
+774 260 def _whole_pow(x: complex, n: int) -> complex:
+778 261 r, p, mask = complex(1.0, 0.0), x, 1
+781 262 while n >= mask:
+782 263 if n & mask:
+783 264 r = _prod(r, p)
+785 265 mask <<= 1
+786 266 p = _prod(p, p)
+788 267 return r
+793 353 def _formatted(z: complex, spec: str) -> str:
+805 355 if spec == "":
+807 356 return repr(z)
+810 357 i, fill, align = 0, " ", ">"
+812 358 filled = len(spec) > 1 and spec[1] in "<>=^"
+813 359 if filled:
+815 360 fill, align, i = spec[0], spec[1], 2
+827 361 elif spec[0] in "<>=^":
+831 362 align, i = spec[0], 1
+836 363 n = len(spec)
+837 364 sign = ""
+838 365 if i < n and spec[i] in "+- ":
+839 366 sign = spec[i]
+840 367 i += 1
+842 368 flags = ""
+844 369 if i < n and spec[i] == "z":
+845 370 flags = "z"
+847 371 i += 1
+849 372 if i < n and spec[i] == "#":
+850 373 flags += "#"
+851 374 i += 1
+853 375 if i < n and spec[i] == "0" and not filled:
+854 376 fill = "0"
+855 377 i += 1
+857 378 j = i
+860 379 while j < n and "0" <= spec[j] <= "9":
+868 380 j += 1
+871 381 width = int(spec[i:j]) if j > i else 0
+879 382 rest = spec[j:]
+880 383 kind = rest[-1] if rest and (rest[-1].isalpha() or rest[-1] == "%") else ""
+882 384 plain = rest[:-1] if kind else rest
+891 385 if kind and kind not in "eEfFgGn" or kind == "n" and plain[:1] != "" and plain[0] in ",_":
+906 386 format(1.0, plain + "f")   # (what is wrong before the type)
+909 387 for sep in ",_":
+912 388 if plain[:1] == sep and kind not in "d%" and not (sep == "_" and kind in "boxX"):
+915 389 raise ValueError(f"Cannot specify '{sep}' with '{kind}'.")
+922 390 raise ValueError(f"Unknown format code '{kind}' for object of type 'complex'")
+927 391 format(1.0, plain + "f")
+929 392 if fill == "0":
+931 393 raise ValueError("Zero padding is not allowed in complex format specifier")
+934 394 if align == "=":
+936 395 raise ValueError("'=' alignment flag is not allowed in complex format specifier")
+940 396 skip = kind == "" and z.real == 0.0 and math.copysign(1.0, z.real) == 1.0
+941 397 parens = kind == "" and not skip
+942 398 body = rest
+943 399 if kind == "" and "." in rest:
+944 400 body = rest + "g"
+948 401 imag = format(z.imag, (sign if skip else "+") + flags + body)
+952 402 real = "" if skip else format(z.real, sign + flags + body)
+961 403 if kind == "" and "." not in rest:
+963 404 real, imag = _no_zero(real, "#" in flags), _no_zero(imag, "#" in flags)
+971 405 text = real + imag + "j"
+972 406 if parens:
+973 407 text = "(" + text + ")"
+977 408 space = width - len(text)
+978 409 if space <= 0:
+979 410 return text
+981 411 left = 0 if align == "<" else space if align == ">" else space // 2
+984 412 return fill * left + text + fill * (space - left)
+990 415 def _no_zero(s: str, point: bool) -> str:
+994 416 return s[:-1 if point else -2] if s.endswith(".0") else s
+1002 12 import math
+1009 18 _INF: Final = float("inf")
+1012 19 _NAN: Final = float("nan")
+1018 12 import math
+g 1066
+1067 12 import math
+g 1069
+1070 12 import math
+g 1076
+1077 12 import math
+g 1079
+1080 12 import math
+g 1082
+1083 12 import math
+g 1085
+1086 12 import math
+g 1088
+1089 12 import math
+g 1091
+1092 12 import math
+g 1095
+1096 12 import math
+g 1098
+1099 12 import math
+g 1101
+1102 12 import math
+g 1106
+1107 12 import math
+g 1111
+1112 12 import math
+g 1116
+1117 12 import math
+g 1121
+1122 12 import math
+g 1126
+1127 12 import math
+g 1131
+1132 12 import math
+g 1136
+1137 12 import math
+g 1141
+1142 12 import math
+g 1146
+1147 12 import math
+file _dyn_snakehead_complex.cppm ../../stdlib/_dyn_snakehead_complex.py
+file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
+25 8 import snakehead_complex
+31 11 _complex_zero(complex(0.0, 0.0))
+38 8 import snakehead_complex
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+44 132 class partial:
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+40 137 def __init__(self, func, /, *args, **keywords):
+54 138 if not callable(func):
+61 139 raise TypeError("the first argument must be callable")
+64 140 if isinstance(func, partial):
+66 141 args = func.args + args
+70 142 merged = dict(func.keywords)
+74 143 merged.update(keywords)
+75 144 keywords = merged
+76 145 func = func.func
+79 146 self.func = func
+80 147 self.args = args
+81 148 self.keywords = keywords
+85 150 def __call__(self, /, *args, **keywords):
+98 151 if not self.keywords:
+108 152 func = self.func
+110 153 given = self.args + args if args else self.args
+121 154 if not keywords:
+124 155 return func(*given)
+131 156 return func(*given, **keywords)
+135 157 given = dict(self.keywords)
+137 158 given.update(keywords)
+139 159 return self.func(*self.args, *args, **given)
+149 161 def __repr__(self):
+160 162 args = [repr(self.func)]
+169 163 args.extend([repr(x) for x in self.args])
+180 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+197 165 return f"functools.partial({', '.join(args)})"
+203 15 from _dyn_class_parts import attributes as _attributes
+207 16 from _dyn_docs import doc_of as _doc_of
+208 0 
+214 18 _missing = object()
+217 21 def reduce(function, iterable, initial=_missing, /):
+221 38 _kwd_mark = (object(),)
+226 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+233 15 from _dyn_class_parts import attributes as _attributes
+g 279
+280 15 from _dyn_class_parts import attributes as _attributes
+g 284
+285 15 from _dyn_class_parts import attributes as _attributes
+g 289
+290 15 from _dyn_class_parts import attributes as _attributes
+file itertools.cppm ../../stdlib/itertools.py
+file itertools.impl.cpp ../../stdlib/itertools.py
+file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
+44 76 class chain:
+file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
+37 82 def __init__(self, *iterables):
+43 83 self._snk_items = _chain(iterables)
+46 84 self._snk_source = iter(iterables) if self._snk_items is None else None
+55 85 self._snk_active = None
+59 88 def from_iterable(iterable, /):
+66 89 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+69 90 c = chain()
+73 91 c._snk_items = _chain(iterable)
+80 92 if c._snk_items is None:
+85 93 c._snk_source = iter(iterable)
+91 94 return c
+95 96 def __iter__(self):
+97 97 return self if self._snk_items is None else self._snk_items   # (the runtime's own, which goes on where this does)
+101 99 def __next__(self):
+105 100 if self._snk_items is not None:
+112 101 return next(self._snk_items)
+115 102 while True:
+116 103 active = self._snk_active
+117 104 if active is None:
+118 105 source = self._snk_source
+119 106 self._snk_source = _nothing   # (an error of the iterables' own ends it)
+121 107 self._snk_active = active = iter(next(source))
+125 108 self._snk_source = source
+130 109 for element in active:
+133 110 return element
+136 111 self._snk_active = None
+139 102 while True:
+147 29 def _chain(iterables: Any, /) -> Any: ...
+161 0 
+169 20 _missing = object()
+173 114 _nothing = iter(())
+179 0 
+g 225
+g 229
+g 232
+g 235
+file operator_.cppm ../../stdlib/operator.py
+file operator_.impl.cpp ../../stdlib/operator.py
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 69 def len_(obj, /):
+39 70 return len(obj)
+44 97 def pow_(base, exp, mod=None):
+49 98 return pow(base, exp) if mod is None else pow(base, exp, mod)
+file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+40 317 class attrgetter:
+file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
+30 326 def __init__(self, attr, /, *attrs):
+37 327 self._snk_attrs = (attr,) + attrs
+45 328 for name in self._snk_attrs:
+48 329 if not isinstance(name, str):
+50 330 raise TypeError("attribute name must be a string")
+57 331 self._snk_name = attr if not attrs and "." not in attr else None   # (the one plain name)
+67 333 def __call__(self, obj, /):
+73 334 if self._snk_name is not None:
+75 335 return getattr(obj, self._snk_name)
+81 336 if len(self._snk_attrs) == 1:
+84 337 return _resolve(obj, self._snk_attrs[0])
+89 338 return tuple([_resolve(obj, a) for a in self._snk_attrs])
+102 340 def __repr__(self):
+108 341 return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
+124 311 def _resolve(obj, attr):
+129 312 for name in attr.split("."):
+140 313 obj = getattr(obj, name)
+143 314 return obj
+g 176
+177 314 return obj
+g 180
+181 314 return obj
+g 183
+184 314 return obj
+file dynamic_common_paths.cppm dynamic_common_paths.py
+34 57 class Own(list):
+45 84 class Calls:
+66 121 class Node:
+89 18 def numbers(n):
+121 40 def growing(one):
+145 73 def ends():
+168 107 def given(o):
+214 40 def growing(one):
+230 73 def ends():
+240 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+276 102 print(shown(lambda: o.named(*xs)))
+285 103 print(shown(lambda: o.rest(1, *5)))
+293 104 o.rest = lambda *a: ("own", a)
+300 107 def given(o):
+313 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
+323 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
+334 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
+341 154 pairs.sort(key=lambda p: p[0])
+file dynamic_common_paths.impl.cpp dynamic_common_paths.py
+42 58 def pop(self, i=-1):
+46 59 return "own"
+f 43 47 58 pop
+50 85 def plain(self, a, b):
+54 86 return a, b
+f 51 55 85 plain
+58 88 def default(self, a, b=7):
+62 89 return a, b
+f 59 63 88 default
+66 91 def rest(self, a, *more):
+71 92 return a, more
+f 67 72 91 rest
+75 94 def named(self, a, *, k=1, **others):
+80 95 return a, k, others
+f 76 81 94 named
+84 122 def __init__(self, name, n):
+86 123 self.name = name
+87 124 self.n = n
+91 127 def twice(self):
+115 128 return self.n * 2
+f 92 117 127 twice
+132 19 for i in range(n):
+136 20 if i == 3:
+138 21 raise ValueError("three")
+144 22 yield i
+c 123 153 18 numbers
+197 41 yield one
+206 42 one.append(9)
+213 43 yield one
+c 187 225 40 growing
+265 74 yield 1
+276 75 return 8
+c 255 282 73 ends
+322 108 yield o.default(*[4])
+338 109 yield o.default(*(4, 5), **{})
+379 110 yield o.named(*(4,), **{"k": 5, "j": 6})
+421 111 yield o.rest(*[1])
+c 312 439 107 given
+470 11 def shown(f, *args):
+480 12 try:
+482 13 return f(*args)
+l 481 488
+491 15 return f"{type(e).__name__}: {e}"
+l 489 496
+497 12 try:
+f 471 500 11 shown
+502 40 def growing(one):
+f 503 507 40 growing
+510 25 def chains():
+518 26 chain = itertools.chain
+534 27 print(list(chain([1, 2], (3,), "ab", {4: 5}, range(2), [], numbers(2))))
+549 28 print(list(chain.from_iterable([[1, 2], (), (3, 4)])))
+558 29 print(shown(list, chain([1], 5, [2])))
+567 30 c = chain([1, 2], numbers(9), [7])
+573 31 print(next(c), shown(list, c))
+579 32 c = chain([1, 2, 3], [4])
+583 33 print(next(c), next(c), list(c), list(c))
+590 34 one = [1]
+591 35 c = chain(one, one)
+592 36 next(c)
+593 37 one.append(2)
+598 38 print(list(c), sum(chain(one, one)), sorted(chain([3, 1], (2,))), tuple(chain([1], [2])))
+614 40 def growing(one):
+616 44 print(list(chain.from_iterable(growing([1, 2]))))
+f 511 630 25 chains
+633 47 def pops():
+649 48 xs = [1, 2, 3]
+654 49 print(xs.pop(), xs.pop(), xs, xs.pop(), xs, shown(xs.pop))
+663 50 try:
+664 51 xs.pop()
+l 664 665
+667 53 print(e)
+l 666 669
+670 54 s = {5}
+675 55 print(s.pop(), s, shown(s.pop))
+683 60 print(Own([1]).pop())
+f 634 688 47 pops
+691 63 def bound(it):
+697 64 return it.__next__
+f 692 699 63 bound
+701 73 def ends():
+f 702 706 73 ends
+709 67 def steps():
+713 68 n = bound(iter([1, 2]))
+725 69 print(n(), n(), shown(n), shown(n))
+733 70 g = bound(numbers(9))
+737 71 print(g(), g(), g(), shown(g), shown(g))
+747 73 def ends():
+749 76 e = bound(ends())
+753 77 e()
+754 78 try:
+755 79 e()
+l 755 756
+758 81 print("ended with", stop.value)
+l 757 760
+f 710 761 67 steps
+763 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+f 764 776 101 <lambda>
+f 779 792 101 <lambda>
+f 795 807 101 <lambda>
+f 810 820 101 <lambda>
+822 102 print(shown(lambda: o.named(*xs)))
+f 823 835 102 <lambda>
+837 103 print(shown(lambda: o.rest(1, *5)))
+f 838 848 103 <lambda>
+850 104 o.rest = lambda *a: ("own", a)
+f 851 856 104 <lambda>
+858 107 def given(o):
+f 859 863 107 given
+866 98 def spreads():
+874 99 o = Calls()
+888 100 for xs in ([], [1], (1, 2), [1, 2, 3], "xy", {3: 4}, range(2), list(range(20))):
+908 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 912
+913 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 920
+921 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 928
+929 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 936
+937 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+942 102 print(shown(lambda: o.named(*xs)))
+g 946
+947 102 print(shown(lambda: o.named(*xs)))
+956 103 print(shown(lambda: o.rest(1, *5)))
+g 960
+961 103 print(shown(lambda: o.rest(1, *5)))
+965 104 o.rest = lambda *a: ("own", a)
+g 973
+974 104 o.rest = lambda *a: ("own", a)
+978 105 print(o.rest(*[1, 2]))
+982 107 def given(o):
+984 112 print(list(given(o)))
+f 867 990 98 spreads
+993 115 def slices():
+1016 116 xs = list(range(10))
+1022 117 print(xs[slice(3)], xs[slice(2, 5)], xs[slice(None, None, 3)], slice(1, None), slice(None), slice(1, 2, 3))
+1051 118 print(shown(slice), shown(slice, 1, 2, 3, 4), slice(1, 2) == slice(1, 2, None), slice(5).indices(3))
+f 994 1075 115 slices
+1077 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
+f 1078 1086 138 <lambda>
+1089 131 def lookups():
+1098 132 nodes = [Node("b", 2), Node("a", 3), Node("ab", 1)]
+1122 133 print([o.name for o in sorted(nodes, key=operator.attrgetter("name"))], [o.n for o in sorted(nodes, key=operator.attrgetter("twice"))])
+1154 134 nodes[0].later = 5
+1158 135 print(operator.attrgetter("later")(nodes[0]), shown(operator.attrgetter("later"), nodes[1]), shown(operator.attrgetter("name", "n"), nodes[2]))
+1182 136 f = functools.partial(pow, 2)
+g 1189
+1190 136 f = functools.partial(pow, 2)
+1198 137 print(f(5), f(5, 7), f(exp=3), functools.partial(Calls().default, 1)(), functools.partial(Calls().rest, 1, 2)(3, 4, 5))
+1223 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
+g 1238
+1239 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
+f 1090 1250 131 lookups
+1252 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
+f 1253 1259 144 <lambda>
+1262 141 def finds():
+1267 142 s = {1, "a", 2.0, (3,), True, 10**30}
+1283 143 print([x in s for x in (1, 2, 3, "a", "b", 1.0, True, False, (3,), 10**30, None, -1)])
+1302 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
+g 1316
+1317 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
+f 1263 1329 141 finds
+1331 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
+f 1332 1340 150 <lambda>
+1342 154 pairs.sort(key=lambda p: p[0])
+f 1343 1347 154 <lambda>
+1350 147 def orders():
+1354 148 texts = ["b", "", "a\0", "a", "a\0\0", "abcdefgh", "abcdefg", "abcdefghi", "abcdefgh\0", "é", "日本", "z", "\U0001f600", "\uffff", "abcdefgha", "abcdefghb"]
+1369 149 print(sorted(texts), sorted(texts, reverse=True) == sorted(texts)[::-1])
+1381 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
+g 1386
+1387 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
+1396 151 texts.sort(key=len, reverse=True)
+g 1402
+1403 151 texts.sort(key=len, reverse=True)
+1407 152 print(texts)
+1410 153 pairs = [("same", i) for i in range(20)] + [("same text of some length", i) for i in range(20)]
+1420 154 pairs.sort(key=lambda p: p[0])
+1422 155 print([i for _, i in pairs] == list(range(20)) * 2)
+f 1351 1431 147 orders
+1434 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+1446 6 import functools
+1447 7 import itertools
+1448 0 
+1454 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1459
+1460 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1466
+1467 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1473
+1474 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1480
+1481 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1487
+1488 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1494
+1495 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1501
+1502 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1508
+1509 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+1525 159 print(part.__name__)
+1529 160 part()
+f 1435 1537 1 <module>
+1541 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1708
+1709 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1734
+1735 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1737
+1738 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1741
+1742 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1745
+1746 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1765
+1766 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,

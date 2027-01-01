@@ -52,7 +52,7 @@ void f(Any p, Any q)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {p, q});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK_GC(12);
+    py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(12);
 
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -75,9 +75,8 @@ void f(Any p, Any q)
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*11", {p, q});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("sep")), py::box(str("|"))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(12);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(12);
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(12);
+    py::dyn::call_spread(tmp_4, tmp_5, tmp_6);  SNK_CHECK(12);
 }
 
 // dynamic_print_starred.py's top, which the initialisation runs.
@@ -112,10 +111,9 @@ void snk_h_top()
             const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
             if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
             SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {dynamic_print_starred::xs});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
+    Any tmp_2 = py::dyn::positional_of(dynamic_print_starred::xs);  SNK_KEEP(tmp_2); SNK_CHECK(4);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(4);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});  SNK_CHECK_GC(4);
+    py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(4);
     // L5: print("a", *xs)
     Any tmp_4 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -138,7 +136,7 @@ void snk_h_top()
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*01",
             {py::box(str("a")), dynamic_print_starred::xs});  SNK_KEEP(tmp_5); SNK_CHECK_GC(5);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(5);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});  SNK_CHECK_GC(5);
+    py::dyn::call_spread(tmp_4, tmp_5, tmp_6);  SNK_CHECK(5);
     // L6: print(*xs, "b", sep=",")
     Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -162,7 +160,7 @@ void snk_h_top()
             {dynamic_print_starred::xs, py::box(str("b"))});  SNK_KEEP(tmp_8); SNK_CHECK_GC(6);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("sep")), py::box(str(","))});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(6);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_7, tmp_8, tmp_9});  SNK_CHECK_GC(6);
+    py::dyn::call_spread(tmp_7, tmp_8, tmp_9);  SNK_CHECK(6);
     // L7: print("a", *xs, *(4, 5), 6, sep="-", end="!\n")
     Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -188,7 +186,7 @@ void snk_h_top()
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
             {py::box(str("sep")), py::box(str("-")), py::box(str("end")), py::box(str("!\n"))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(7);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_10, tmp_11, tmp_12});  SNK_CHECK_GC(7);
+    py::dyn::call_spread(tmp_10, tmp_11, tmp_12);  SNK_CHECK(7);
     // L8: print(*map(str, xs), *"xy")
     Any tmp_13 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -215,7 +213,7 @@ void snk_h_top()
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*11", {tmp_15, py::box(str("xy"))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(8);
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_17); SNK_CHECK_GC(8);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_13, tmp_16, tmp_17});  SNK_CHECK_GC(8);
+    py::dyn::call_spread(tmp_13, tmp_16, tmp_17);  SNK_CHECK(8);
     ::snk::_dyn_builtins::print_(tuple_of<Any>{py::box(str("z"))}, py::box(str(" ")),
             py::box(str("\n")), Any(), py::box(false));  SNK_CHECK_GC(9);
     dynamic_print_starred::f(py::box(list<Any>{py::box(Int(1))}),
@@ -258,7 +256,7 @@ void snk_h_top()
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "kwargs*0",
             {py::box(str("file")), py::box(dynamic_print_starred::b)});
             SNK_KEEP(tmp_20); SNK_CHECK_GC(20);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_18, tmp_19, tmp_20});  SNK_CHECK_GC(20);
+    py::dyn::call_spread(tmp_18, tmp_19, tmp_20);  SNK_CHECK(20);
     Any tmp_21 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
             fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
@@ -279,11 +277,13 @@ void snk_h_top()
             SNK_KEEP(tmp_21); SNK_CHECK_GC(20);
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "kwargs*00",
             {py::box(str("sep")), py::box(str(":")), py::box(str("file")),
-            py::box(dynamic_print_starred::b)});  SNK_KEEP(tmp_22); SNK_CHECK_GC(20);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_21, dynamic_print_starred::xs, tmp_22});
+            py::box(dynamic_print_starred::b)});
+            SNK_KEEP(tmp_22);
             SNK_DROP(stringio_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
-            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(20);
+            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(20);
+    py::dyn::call_spread(tmp_21, dynamic_print_starred::xs, tmp_22);
+            SNK_DROP(tmp_21, tmp_22); SNK_CHECK(20);
     str getvalue_1 = dynamic_print_starred::b->getvalue();  SNK_KEEP(getvalue_1); SNK_CHECK(20);
     py::print(py::repr(getvalue_1));  SNK_DROP(getvalue_1); SNK_CHECK_GC(20);
 }

@@ -108,7 +108,7 @@ void snk_h_top()
     py::print(class_constants_unpacked::snk_h_class_CZd_X, C::Y,
             class_constants_unpacked::snk_h_class_CZd_X);  SNK_CHECK_GC(41);
     // L42: print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
-    list<Dir> comp;  SNK_KEEP(comp);
+    list<Dir> comp = list<Dir>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = enum_members_(Dir{});  SNK_KEEP(held); SNK_GC();
         for (Dir d : held) {  SNK_KEEP(d); SNK_GC_POLL(42);

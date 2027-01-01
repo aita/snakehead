@@ -89,7 +89,7 @@ str first(str path)
 // L22: def fails(n: int) -> str:
 str fails(Int n)
 {
-    SNK_DEF("fails", 22, str);
+    SNK_DEF_LEAF("fails", 22, str);
 
     if (n > 0) {
         // L24: raise ValueError(n)
@@ -240,7 +240,7 @@ void loops(str path)
         py::print("raised", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: print([line.strip() for line in open(path)], free() - before)
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str line_2;  SNK_KEEP(line_2);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_4 =
@@ -266,7 +266,7 @@ void loops(str path)
     Int free_6 = io_unnamed::free();  SNK_KEEP(free_6); SNK_CHECK(44);
     py::print(comp, free_6 - before);  SNK_DROP(comp); SNK_CHECK_GC(44);
     // L45: print(list(open(path)), sorted(open(path)), free() - before)
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt;  SNK_KEEP(elt);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_5 =
@@ -289,7 +289,7 @@ void loops(str path)
     } SNK_FINALLY {
         py::close_generator(TextIOBase_snk_then_close_iterate_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_5, elt); SNK_PASS();
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_2;  SNK_KEEP(elt_2);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_6 =

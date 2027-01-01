@@ -37,8 +37,25 @@ SNK_SMALL Int Tens::snk_u_ZuZulen_Zu()
 // L30: def __getitem__(self, i):
 SNK_SMALL Any Tens::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 30, Any);  SNK_ROOTS(i, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_3 = 0.0;
+            if (!py::dyn::quick_float(i, real_3))
+                break;
+            const double real_4 = real_3 * static_cast<double>(10);
+            return py::box(real_4);
+        }
+        while (true) {
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(i, py::box(Int(10)), sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 30};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(i, (Any) tmp_1);
     // L31: return i * 10
     Any tmp_1 = py::dyn::mul(i, py::box(Int(10)));  SNK_KEEP(tmp_1); SNK_DROP(i); SNK_CHECK_GC(31);
     return tmp_1;
@@ -77,8 +94,8 @@ void go(Any xs)
 void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k)
 {
     SNK_DEF("show", 34, void);
-    SNK_ROOTS(f, _dyn_a, k, (Any) a, (Any) value_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (str) print_arg0);
+    SNK_ROOTS(f, _dyn_a, k, (Any) a, (Any) value_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4,
+            (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     ::snk::random::seed(Optional<Int>{py::some, 1});
@@ -86,19 +103,17 @@ void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k)
         // L37: print(f(*a) if k is None else f(*a, k=k))
         Any value_1;  SNK_KEEP(value_1);
         if (k == none) {
-            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+            Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(37);
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                    SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(37);
-            value_1 = tmp_3;  SNK_KEEP(value_1); SNK_DROP(tmp_3);
+            Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);
+                    SNK_DROP(tmp_1, tmp_2); SNK_CHECK(37);
+            value_1 = tmp_3;  SNK_KEEP(value_1);
         } else {
             Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*0", {py::box(str("k")), py::box(*k)});
                     SNK_KEEP(tmp_4); SNK_CHECK_GC(37);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_4});
-                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(37);
-            value_1 = tmp_5;  SNK_KEEP(value_1); SNK_DROP(tmp_5);
+            Any tmp_5 = py::dyn::call_spread(f, a, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(37);
+            value_1 = tmp_5;  SNK_KEEP(value_1);
         }
         py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(37);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError, KeyError, ValueError), e) {
@@ -130,21 +145,21 @@ void snk_h_top()
     SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
             (py::stack<::snk::random::Random>) random_obj_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
             (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held, (Any) xs_item_1,
-            (Any) choice_2, (Any) tmp_8, (Any) held23_2, (Any) held23_3, (Any) tmp_9, (Any) tmp_10,
-            (py::shadow::ErasedWide) held_2, (Any) f_item_1, (Any) tmp_11, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-            (py::shadow::ErasedWide) held_3, (Any) xs_item_2, (Any) xs_4, (Any) tmp_19,
-            (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-            (::snk::random::Random*) random_1, (list<str>) choices_1, (Any) tmp_26, (Any) tmp_27,
-            (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (py::shadow::ErasedWide) held_4,
-            (Any) xs_item_3, (Any) tmp_31, (Any) xs_5, (::snk::random::Random*) random_2,
-            (::snk::random::Random*) self_1, (Any) tmp_32, (list<Any>) own_6_sample_Random_1);
+            (str) choice_2, (Any) snk_u, (str) item_1, (Any) snk_u_1, (Any) held23_2,
+            (Any) held23_3, (Any) tmp_8, (Any) tmp_9, (py::shadow::ErasedWide) held_2,
+            (Any) f_item_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
+            (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (py::shadow::ErasedWide) held_3,
+            (Any) xs_item_2, (Any) xs_4, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+            (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (::snk::random::Random*) random_1,
+            (list<str>) choices_1, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+            (Any) tmp_29, (py::shadow::ErasedWide) held_4, (Any) xs_item_3, (Any) tmp_30,
+            (Any) xs_5, (::snk::random::Random*) random_2, (::snk::random::Random*) self_1,
+            (Any) tmp_31, (list<Any>) own_6_sample_Random_1);
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::random::Random> random_obj_1;  SNK_KEEP(random_obj_1);
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::random::snk_h_init();  SNK_CHECK_GC(0);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
-    dynamic_random_choice::one = py::stored_global<Any>(py::dyn::unbound());
 
     // L14: for xs in ("abc", (1, 2), [1, "b", None], range(9), {1, 2}, "", b"ab"):
     //          go(xs)
@@ -197,14 +212,15 @@ void snk_h_top()
             }
         }
     }
-    dynamic_random_choice::one = py::stored_global<Any>(py::box(list<Any>{py::box(str("x"))}));
-            SNK_GC();
+    dynamic_random_choice::one = py::stored_global<list<str>>(list<str>{"x"});
     // L23: print(random.choice(one) is one[0], random.choice((4,)), random.choice("z"))
-    Any choice_2 = ::snk::_dyn_random::choice(dynamic_random_choice::one);
+    str choice_2 = ::snk::random::choice<str>(dynamic_random_choice::one);
             SNK_KEEP(choice_2); SNK_CHECK(23);
-    Any tmp_8 = py::dyn::getitem(dynamic_random_choice::one, py::box(Int(0)));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(23);
-    bool held23 = py::dyn::is_same(choice_2, tmp_8);  SNK_CHECK_GC(23);
+    Any snk_u = py::box(choice_2);  SNK_KEEP(snk_u); SNK_GC();
+    str item_1{};
+    SNK_REQUIRE(dynamic_random_choice::one.item(0, item_1), 23);  SNK_KEEP(item_1);
+    Any snk_u_1 = py::box(item_1);  SNK_KEEP(snk_u_1); SNK_GC();
+    bool held23 = py::dyn::is_same(snk_u, snk_u_1);  SNK_CHECK_GC(23);
     Any held23_2 = ::snk::_dyn_random::choice(py::box(std::tuple<Any>{py::box(Int(4))}));
             SNK_KEEP(held23_2); SNK_CHECK_GC(23);
     Any held23_3 = ::snk::_dyn_random::choice(py::box(str("z")));
@@ -214,22 +230,22 @@ void snk_h_top()
     // L42: for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
     //          for xs in (Tens(), {0: "a", 1: "b"}, {"a": 1}, 5, None, "", [], range(10**10)):
     //              show(f, xs)
-    Any tmp_9 =
+    Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choice>,
             fn<Any(Any)>>(::snk::_dyn_random::choice,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"seq", 0, false}};
             static constexpr py::dyn::FuncInfo info{"choice", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
-    Any tmp_10 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
+    Any tmp_9 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"xs", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(42);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
     {
-        auto&& held_2 = list<Any>{tmp_9, tmp_10};  SNK_KEEP(held_2);
+        auto&& held_2 = list<Any>{tmp_8, tmp_9};  SNK_KEEP(held_2);
 
         for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
             dynamic_random_choice::f = f_item_1;  SNK_POLL(42);
@@ -238,21 +254,21 @@ void snk_h_top()
             dynamic_random_choice::snk_h_set_f = true;
             // L43: for xs in (Tens(), {0: "a", 1: "b"}, {"a": 1}, 5, None, "", [], range(10**10)):
             //          show(f, xs)
-            Any tmp_11 = py::box(py::make<Tens>());  SNK_KEEP(tmp_11);
-            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            Any tmp_10 = py::box(py::make<Tens>());  SNK_KEEP(tmp_10);
+            Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {py::box(Int(0)), py::box(str("a")), py::box(Int(1)), py::box(str("b"))});
-                    SNK_KEEP(tmp_12); SNK_CHECK(43);
-            Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                    {py::box(str("a")), py::box(Int(1))});  SNK_KEEP(tmp_13); SNK_CHECK(43);
-            Any tmp_14 = py::box(Int(5));  SNK_KEEP(tmp_14);
-            Any tmp_15 = Any();  SNK_KEEP(tmp_15);
-            Any tmp_16 = py::box(str(""));  SNK_KEEP(tmp_16);
-            Any tmp_17 = py::box(list<Any>());  SNK_KEEP(tmp_17);
-            Any tmp_18 = py::dyn::run(py::dyn::Op(49), "range",
-                    {py::box(Int(std::int64_t{10000000000}))});  SNK_KEEP(tmp_18); SNK_CHECK(43);
+                    SNK_KEEP(tmp_11); SNK_CHECK(43);
+            Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
+                    {py::box(str("a")), py::box(Int(1))});  SNK_KEEP(tmp_12); SNK_CHECK(43);
+            Any tmp_13 = py::box(Int(5));  SNK_KEEP(tmp_13);
+            Any tmp_14 = Any();  SNK_KEEP(tmp_14);
+            Any tmp_15 = py::box(str(""));  SNK_KEEP(tmp_15);
+            Any tmp_16 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_16);
+            Any tmp_17 = py::dyn::run(py::dyn::Op(49), "range",
+                    {py::box(Int(std::int64_t{10000000000}))});  SNK_KEEP(tmp_17); SNK_CHECK(43);
             {
-                auto&& held_3 = list<Any>{tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17,
-                        tmp_18};  SNK_KEEP(held_3);
+                auto&& held_3 = list<Any>{tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16,
+                        tmp_17};  SNK_KEEP(held_3);
                 for (Any xs_item_2 : held_3) {  SNK_KEEP(xs_item_2); SNK_GC();
                     dynamic_random_choice::xs = xs_item_2;  SNK_POLL(43);
                     dynamic_random_choice::snk_h_set_xs = true;
@@ -266,6 +282,23 @@ void snk_h_top()
         }
     }
     // L45: show(random.choices, "", k=2)
+    Any tmp_18 =
+            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choices>,
+            fn<Any(Any, Any, Any, Any)>>(::snk::_dyn_random::choices,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] =
+            {{"population", 0, false}, {"weights", 0, true}, {"cum_weights", 2, true},
+            {"k", 2, true}}; static constexpr py::dyn::FuncInfo info{"choices", ps, 4};
+            return &info; }(),
+            [](const fn<Any(Any, Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
+            if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(45);
+    dynamic_random_choice::show(tmp_18, tuple_of<Any>{py::box(str(""))},
+            Optional<Int>{py::some, 2});  SNK_CHECK_GC(45);
+    // L46: show(random.choices, Tens(), k=2)
     Any tmp_19 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choices>,
             fn<Any(Any, Any, Any, Any)>>(::snk::_dyn_random::choices,
@@ -279,10 +312,10 @@ void snk_h_top()
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(45);
-    dynamic_random_choice::show(tmp_19, tuple_of<Any>{py::box(str(""))},
-            Optional<Int>{py::some, 2});  SNK_CHECK_GC(45);
-    // L46: show(random.choices, Tens(), k=2)
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(46);
+    dynamic_random_choice::show(tmp_19, tuple_of<Any>{py::box(py::make<Tens>())},
+            Optional<Int>{py::some, 2});  SNK_CHECK_GC(46);
+    // L47: show(random.choices, range(10**12), k=2)
     Any tmp_20 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choices>,
             fn<Any(Any, Any, Any, Any)>>(::snk::_dyn_random::choices,
@@ -296,11 +329,13 @@ void snk_h_top()
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(46);
-    dynamic_random_choice::show(tmp_20, tuple_of<Any>{py::box(py::make<Tens>())},
-            Optional<Int>{py::some, 2});  SNK_CHECK_GC(46);
-    // L47: show(random.choices, range(10**12), k=2)
-    Any tmp_21 =
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(47);
+    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "range",
+            {py::box(Int(std::int64_t{1000000000000}))});  SNK_KEEP(tmp_21); SNK_CHECK_GC(47);
+    dynamic_random_choice::show(tmp_20, tuple_of<Any>{tmp_21}, Optional<Int>{py::some, 2});
+            SNK_CHECK(47);
+    // L48: show(random.choices, [1, 2], 3)
+    Any tmp_22 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choices>,
             fn<Any(Any, Any, Any, Any)>>(::snk::_dyn_random::choices,
             []() -> const py::dyn::FuncInfo* {
@@ -313,12 +348,11 @@ void snk_h_top()
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(47);
-    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "range",
-            {py::box(Int(std::int64_t{1000000000000}))});  SNK_KEEP(tmp_22); SNK_CHECK_GC(47);
-    dynamic_random_choice::show(tmp_21, tuple_of<Any>{tmp_22}, Optional<Int>{py::some, 2});
-            SNK_CHECK(47);
-    // L48: show(random.choices, [1, 2], 3)
+            SNK_KEEP(tmp_22); SNK_CHECK_GC(48);
+    dynamic_random_choice::show(tmp_22,
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(Int(3))},
+            Optional<Int>{py::nothing});  SNK_CHECK_GC(48);
+    // L49: show(random.choices, [1, 2], [1], k=1)
     Any tmp_23 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choices>,
             fn<Any(Any, Any, Any, Any)>>(::snk::_dyn_random::choices,
@@ -332,11 +366,11 @@ void snk_h_top()
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(48);
+            SNK_KEEP(tmp_23); SNK_CHECK_GC(49);
     dynamic_random_choice::show(tmp_23,
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(Int(3))},
-            Optional<Int>{py::nothing});  SNK_CHECK_GC(48);
-    // L49: show(random.choices, [1, 2], [1], k=1)
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
+            py::box(list<Any>{py::box(Int(1))})}, Optional<Int>{py::some, 1});  SNK_CHECK_GC(49);
+    // L50: show(random.choices, "ab", [1, 9], k=5)
     Any tmp_24 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choices>,
             fn<Any(Any, Any, Any, Any)>>(::snk::_dyn_random::choices,
@@ -350,26 +384,8 @@ void snk_h_top()
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
             if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(49);
+            SNK_KEEP(tmp_24); SNK_CHECK_GC(50);
     dynamic_random_choice::show(tmp_24,
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(list<Any>{py::box(Int(1))})}, Optional<Int>{py::some, 1});  SNK_CHECK_GC(49);
-    // L50: show(random.choices, "ab", [1, 9], k=5)
-    Any tmp_25 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::choices>,
-            fn<Any(Any, Any, Any, Any)>>(::snk::_dyn_random::choices,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] =
-            {{"population", 0, false}, {"weights", 0, true}, {"cum_weights", 2, true},
-            {"k", 2, true}}; static constexpr py::dyn::FuncInfo info{"choices", ps, 4};
-            return &info; }(),
-            [](const fn<Any(Any, Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-            const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
-            const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
-            if (py::raised()) return Any(); return f(a[0], a1_, a2_, a3_); });
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(50);
-    dynamic_random_choice::show(tmp_25,
             tuple_of<Any>{py::box(str("ab")), py::box(list<Any>{py::box(Int(1)), py::box(Int(9))})},
             Optional<Int>{py::some, 5});  SNK_CHECK_GC(50);
     // L51: print(random.Random(2).choices("ab", [1, 9], k=5))
@@ -382,24 +398,24 @@ void snk_h_top()
     py::print(choices_1);  SNK_CHECK_GC(51);
     // L52: for xs in (range(10**9), "abcdef", (1, 2, 3), {1, 2}, {1: 2}, 3):
     //          show(random.sample, xs, 3)
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1000000000))});
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(52);
-    Any tmp_27 = py::box(str("abcdef"));  SNK_KEEP(tmp_27); SNK_GC();
-    Any tmp_28 =
+    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1000000000))});
+            SNK_KEEP(tmp_25); SNK_CHECK_GC(52);
+    Any tmp_26 = py::box(str("abcdef"));  SNK_KEEP(tmp_26); SNK_GC();
+    Any tmp_27 =
             py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_28); SNK_GC();
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(tmp_27); SNK_GC();
+    Any tmp_28 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
+            SNK_KEEP(tmp_28); SNK_CHECK_GC(52);
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(52);
-    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_30); SNK_CHECK_GC(52);
     {
-        auto&& held_4 = list<Any>{tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, py::box(Int(3))};
+        auto&& held_4 = list<Any>{tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, py::box(Int(3))};
                 SNK_KEEP(held_4); SNK_GC();
         for (Any xs_item_3 : held_4) {  SNK_KEEP(xs_item_3); SNK_GC();
             dynamic_random_choice::xs = xs_item_3;  SNK_POLL(52);
             dynamic_random_choice::snk_h_set_xs = true;
             // L53: show(random.sample, xs, 3)
-            Any tmp_31 =
+            Any tmp_30 =
                     py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_random::sample>,
                     fn<Any(Any, Any)>>(::snk::_dyn_random::sample,
                     []() -> const py::dyn::FuncInfo* {
@@ -407,10 +423,10 @@ void snk_h_top()
                     {{"population", 0, false}, {"k", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"sample", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_31); SNK_CHECK(53);
+                     return f(a[0], a[1]); });  SNK_KEEP(tmp_30); SNK_CHECK(53);
             Any xs_5 = dynamic_random_choice::xs;  SNK_KEEP(xs_5);
-            dynamic_random_choice::show(tmp_31, tuple_of<Any>{xs_5, py::box(Int(3))},
-                    Optional<Int>{py::nothing});  SNK_DROP(tmp_31, xs_5); SNK_CHECK(53);
+            dynamic_random_choice::show(tmp_30, tuple_of<Any>{xs_5, py::box(Int(3))},
+                    Optional<Int>{py::nothing});  SNK_DROP(tmp_30, xs_5); SNK_CHECK(53);
         }
     }
     // L54: print(random.Random(2).sample(range(10**9), 3))
@@ -418,12 +434,13 @@ void snk_h_top()
             py::init_rooted(random_obj_1.make(), Optional<Int>{py::some, 2});
             SNK_KEEP(random_2); SNK_CHECK_GC(54);
     ::snk::random::Random* self_1 = random_2;  SNK_KEEP(self_1);
-    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1000000000))});
-            SNK_KEEP(tmp_32);
-            SNK_DROP(choice_2, choices_1, random_1, random_2, held23_2, held23_3, tmp_19, tmp_20);
-            SNK_DROP(tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_8); SNK_CHECK_GC(54);
-    list<Any> own_6_sample_Random_1 = self_1->snk_h_own_6_sample_Random(tmp_32, 3);
-            SNK_KEEP(own_6_sample_Random_1); SNK_DROP(self_1, tmp_32); SNK_CHECK(54);
+    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1000000000))});
+            SNK_KEEP(tmp_31);
+            SNK_DROP(choice_2, choices_1, item_1, random_1, random_2, held23_2, held23_3, snk_u);
+            SNK_DROP(snk_u_1, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24);
+            SNK_CHECK_GC(54);
+    list<Any> own_6_sample_Random_1 = self_1->snk_h_own_6_sample_Random(tmp_31, 3);
+            SNK_KEEP(own_6_sample_Random_1); SNK_DROP(self_1, tmp_31); SNK_CHECK(54);
     py::print(py::box(own_6_sample_Random_1));  SNK_DROP(own_6_sample_Random_1); SNK_CHECK_GC(54);
 }
 
@@ -447,12 +464,12 @@ void snk_h_init()
     }
 }
 
-// L3: import random def go(xs):
+// L0: import random def go(xs):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_random_choice::snk_h_init();  SNK_CHECK(3);
+    dynamic_random_choice::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

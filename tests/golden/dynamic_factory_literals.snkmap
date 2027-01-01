@@ -4,35 +4,35 @@ file dynamic_factory_literals.cppm dynamic_factory_literals.py
 41 7 class U:
 61 21 class V: z: list = field(default_factory=lambda: ["in"])
 file dynamic_factory_literals.impl.cpp dynamic_factory_literals.py
-52 5 class T: z: list = field(default_factory=lambda: ["top"])
-f 53 57 5 <lambda>
-60 7 class U:
-64 8 a: list = field(default_factory=lambda: [1, 2])
-f 61 65 7 <lambda>
-68 7 class U:
-73 9 b: dict = field(default_factory=lambda: {"k": 1})
-f 69 76 7 <lambda>
-79 7 class U:
-84 10 c: set = field(default_factory=lambda: {1})
-f 80 87 7 <lambda>
-90 7 class U:
-92 11 d: object = field(default_factory=lambda: (1, "x"))
-96 7 class U:
-100 12 e: list = field(default_factory=lambda: [])
-f 97 101 7 <lambda>
-104 7 class U:
-108 13 f: list[int] = field(default_factory=lambda: [3])
-f 105 109 7 <lambda>
-112 21 class V: z: list = field(default_factory=lambda: ["in"])
-f 113 117 21 <lambda>
-124 19 def nested():
-128 22 m = V; return m(), V(**{})
-f 125 158 19 nested
-161 0 
-184 15 k = T; t = k(); t.z.append(5)
-196 16 print(T(**{}), k(), t, T())
-212 17 u = U(**{}); u.b[2] = None; u.a.append("s")
-232 18 print(u, U())
-257 23 r = nested(); print(r[0].z, r[1].z)
-f 162 265 1 <module>
-269 0 
+48 5 class T: z: list = field(default_factory=lambda: ["top"])
+f 49 53 5 <lambda>
+56 7 class U:
+60 8 a: list = field(default_factory=lambda: [1, 2])
+f 57 61 7 <lambda>
+64 7 class U:
+69 9 b: dict = field(default_factory=lambda: {"k": 1})
+f 65 72 7 <lambda>
+75 7 class U:
+80 10 c: set = field(default_factory=lambda: {1})
+f 76 83 7 <lambda>
+86 7 class U:
+88 11 d: object = field(default_factory=lambda: (1, "x"))
+92 7 class U:
+96 12 e: list = field(default_factory=lambda: [])
+f 93 97 7 <lambda>
+100 7 class U:
+104 13 f: list[int] = field(default_factory=lambda: [3])
+f 101 105 7 <lambda>
+108 21 class V: z: list = field(default_factory=lambda: ["in"])
+f 109 113 21 <lambda>
+116 19 def nested():
+120 22 m = V; return m(), V(**{})
+f 117 148 19 nested
+151 0 
+173 15 k = T; t = k(); t.z.append(5)
+186 16 print(T(**{}), k(), t, T())
+202 17 u = U(**{}); u.b[2] = None; u.a.append("s")
+223 18 print(u, U())
+244 23 r = nested(); print(r[0].z, r[1].z)
+f 152 252 1 <module>
+256 0 

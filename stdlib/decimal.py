@@ -14,7 +14,7 @@ DivisionByZero is a ZeroDivisionError and no DecimalException, Overflow is an In
 Rounded, Underflow an Inexact and neither Rounded nor Subnormal, FloatOperation no TypeError, so an
 `except` of the base left out lets them through. ctx.flags and ctx.traps take a signal class as a
 key and are no dicts (no items(), no update()). The hash of a NaN is 0. It needs ints of any size
-(not the build with --no-bigint). sqrt, exp, ln and log10 are _pydecimal's; a power that is not
+(not the build with --int=native). sqrt, exp, ln and log10 are _pydecimal's; a power that is not
 exact is computed as libmpdec does (to the same digits, then the context's rounding).
 
 Lib/_pydecimal.py is Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used
@@ -54,7 +54,7 @@ MAX_EMAX: int = 999999999999999999
 MIN_EMIN: int = -999999999999999999
 MIN_ETINY: int = -1999999999999999997
 
-# an int past 64 bits: the module needs ints of any size, and says so under --no-bigint
+# an int past 64 bits: the module needs ints of any size, and says so under --int=native
 _NEEDS_ANY_SIZE = 100000000000000000000
 
 _PyHASH_MODULUS = 2305843009213693951
@@ -367,12 +367,28 @@ def _parse(value: str) -> "Decimal | None":
     return _make(sign, (head + tail).lstrip("0") or "0", exp - len(tail), "")
 
 
+# A coefficient of up to 18 digits is kept as an int as well, whose sums and products are ints of the machine mostly
+_SMALL: Final = 1000000000000000000
+_TENS = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000,
+         10000000000000, 100000000000000, 1000000000000000, 10000000000000000, 100000000000000000, 1000000000000000000]
+
+
 def _make(sign: int, digits: str, exp: int, special: str) -> "Decimal":
     d = Decimal(0)
     d._sign = sign
-    d._int = digits
+    d._digits = digits
+    d._n = -1
     d._exp = exp
     d._special = special
+    return d
+
+
+def _made(sign: int, n: int, exp: int) -> "Decimal":
+    """The number of the coefficient n, less than _SMALL"""
+    d = Decimal(0)
+    d._sign = sign
+    d._n = n
+    d._exp = exp
     return d
 
 
@@ -387,7 +403,8 @@ def _take(d: "Decimal", value: "str | float | Decimal | DecimalTuple | tuple[int
             context._check()
             made = _nan()
         d._sign = made._sign
-        d._int = made._int
+        d._digits = made._digits
+        d._n = made._n
         d._exp = made._exp
         d._special = made._special
     elif isinstance(value, float):
@@ -397,12 +414,14 @@ def _take(d: "Decimal", value: "str | float | Decimal | DecimalTuple | tuple[int
         context._check()
         exact = _exact_float(value)
         d._sign = exact._sign
-        d._int = exact._int
+        d._digits = exact._digits
+        d._n = exact._n
         d._exp = exact._exp
         d._special = exact._special
     elif isinstance(value, Decimal):
         d._sign = value._sign
-        d._int = value._int
+        d._digits = value._digits
+        d._n = value._n
         d._exp = value._exp
         d._special = value._special
     else:
@@ -411,7 +430,8 @@ def _take(d: "Decimal", value: "str | float | Decimal | DecimalTuple | tuple[int
         else:
             parts = _from_parts(value[0], value[1], value[2])
         d._sign = parts._sign
-        d._int = parts._int
+        d._digits = parts._digits
+        d._n = parts._n
         d._exp = parts._exp
         d._special = parts._special
 
@@ -425,6 +445,8 @@ def _infinity(sign: int) -> "Decimal":
 
 
 def _from_int(n: int) -> "Decimal":
+    if -_SMALL < n < _SMALL:
+        return _made(1, -n, 0) if n < 0 else _made(0, n, 0)
     return _make(1 if n < 0 else 0, _to_str(-n if n < 0 else n), 0, "")
 
 
@@ -753,15 +775,40 @@ class Decimal:
         Decimal('3.14')
         """
         self._sign = 0
-        self._int = "0"   # the coefficient's digits; a NaN's payload
+        self._n = 0        # the coefficient where it is less than _SMALL and that is known, else -1
+        self._digits = ""  # its digits, "" where they are _n's (_int); a NaN's payload
         self._exp = 0
         self._special = ""  # "" finite, "F" infinity, "n" NaN, "N" signaling NaN
         if isinstance(value, int):
             if value:
                 self._sign = 1 if value < 0 else 0
-                self._int = _to_str(-value if value < 0 else value)
+                n = -value if value < 0 else value
+                if n < _SMALL:
+                    self._n = n
+                else:
+                    self._n = -1
+                    self._digits = _to_str(n)
         else:
             _take(self, value, context)
+
+    @property
+    def _int(self) -> str:
+        """The coefficient's digits; a NaN's payload"""
+        if self._n >= 0 and not self._digits:
+            self._digits = str(self._n)
+        return self._digits
+
+    def _small(self) -> int:
+        """The coefficient of a number where it is less than _SMALL, else -1"""
+        if self._n < 0 and not self._special and len(self._digits) <= 18:
+            self._n = int(self._digits)
+        return self._n
+
+    def _fit(self, context: "Context") -> "Decimal":
+        """self._fix(context), of a number just made, which is the number itself mostly"""
+        if self._n >= 0 and -1000 <= self._exp <= 1000 and context._takes_small():
+            return self
+        return self._fix(context)
 
     @classmethod
     def from_float(cls, f: "int | float") -> "Decimal":
@@ -785,7 +832,12 @@ class Decimal:
     # -- what a value is -----------------------------------------------------------------------
 
     def _copy(self) -> "Decimal":
-        return _make(self._sign, self._int, self._exp, self._special)
+        return self._signed(self._sign)
+
+    def _signed(self, sign: int) -> "Decimal":
+        d = _make(sign, self._digits, self._exp, self._special)
+        d._n = self._n
+        return d
 
     def _isnan(self) -> int:
         """0 if a number, 1 if NaN, 2 if sNaN"""
@@ -820,14 +872,14 @@ class Decimal:
         return self._sign == 1
 
     def is_zero(self) -> bool:
-        return not self._special and self._int == "0"
+        return self._n == 0 or (not self._special and self._digits == "0")
 
     def is_canonical(self) -> bool:
         return True
 
     def __bool__(self) -> bool:
         """Return True if self is nonzero; NaNs and infinities are considered nonzero."""
-        return self._special != "" or self._int != "0"
+        return not self.is_zero()
 
     def adjusted(self) -> int:
         """Return the adjusted exponent of self"""
@@ -988,6 +1040,19 @@ class Decimal:
 
     def _cmp(self, other: "Decimal") -> int:
         """-1, 0 or 1 of two that are not NaNs"""
+        a = self._small()
+        b = other._small()
+        apart = self._exp - other._exp
+        if a >= 0 and b >= 0 and -18 <= apart <= 18:
+            if apart > 0:
+                a *= _TENS[apart]
+            elif apart < 0:
+                b *= _TENS[-apart]
+            if self._sign:
+                a = -a
+            if other._sign:
+                b = -b
+            return 0 if a == b else -1 if a < b else 1
         if self._special or other._special:
             mine = self._isinfinity()
             theirs = other._isinfinity()
@@ -1625,6 +1690,21 @@ class Decimal:
         return self._pos(context)
 
     def _add(self, other: "Decimal", context: "Context") -> "Decimal":
+        a = self._small()
+        b = other._small()
+        apart = self._exp - other._exp
+        if a >= 0 and b >= 0 and -18 <= apart <= 18 and context._prec >= 18:
+            exp = self._exp
+            if apart > 0:
+                a *= _TENS[apart]
+                exp = other._exp
+            elif apart < 0:
+                b *= _TENS[-apart]
+            total = (-a if self._sign else a) + (-b if other._sign else b)
+            if 0 < total < _SMALL:
+                return _made(0, total, exp)._fit(context)
+            if -_SMALL < total < 0:
+                return _made(1, -total, exp)._fit(context)
         if self._special or other._special:
             nan = self._nans(other, context)
             if nan is not None:
@@ -1706,6 +1786,12 @@ class Decimal:
                 return _nan()
             return _infinity(sign)
         exp = self._exp + other._exp
+        a = self._small()
+        b = other._small()
+        if a >= 0 and b >= 0:
+            product = a * b
+            if product < _SMALL:
+                return _made(sign, product, exp)._fit(context)
         if self._int == "0" or other._int == "0":
             return _make(sign, "0", exp, "")._fix(context)
         if self._int == "1":
@@ -2469,13 +2555,13 @@ class Decimal:
         return int(self._rescale(0, ROUND_HALF_EVEN))
 
     def copy_abs(self) -> "Decimal":
-        return _make(0, self._int, self._exp, self._special)
+        return self._signed(0)
 
     def copy_negate(self) -> "Decimal":
-        return _make(0 if self._sign else 1, self._int, self._exp, self._special)
+        return self._signed(0 if self._sign else 1)
 
     def copy_sign(self, other: "Decimal | int") -> "Decimal":
-        return _make(_operand(other)._sign, self._int, self._exp, self._special)
+        return self._signed(_operand(other)._sign)
 
     def canonical(self) -> "Decimal":
         return self
@@ -2519,7 +2605,33 @@ class Decimal:
         context._check()
         return ans
 
+    def _quantize_small(self, to: int, rounding: str, context: "Context") -> "Decimal | None":
+        """... to the exponent to, where the coefficients are small ints and the context as large as most are; None: not here"""
+        n = self._small()
+        lost = to - self._exp
+        if n < 0 or not -18 <= lost <= 18 or not -1000 <= to <= 1000 or not context._takes_small():
+            return None
+        if lost <= 0:
+            n *= _TENS[-lost]
+            return _made(self._sign, n, to) if n < _SMALL else None
+        if rounding != ROUND_DOWN and rounding != ROUND_HALF_EVEN and rounding != ROUND_HALF_UP:
+            return None
+        ten = _TENS[lost]
+        kept = n // ten
+        rest = n - kept * ten
+        if n:
+            if rest:
+                if rounding != ROUND_DOWN and (rest * 2 > ten or (rest * 2 == ten and (rounding == ROUND_HALF_UP or kept & 1))):
+                    kept += 1
+                context._signal(_INEXACT, "Inexact")
+            context._signal(_ROUNDED, "Rounded")
+        return _made(self._sign, kept, to)
+
     def _quantize(self, exp: "Decimal", rounding: str, context: "Context") -> "Decimal":
+        if not exp._special:
+            ans = self._quantize_small(exp._exp, rounding, context)
+            if ans is not None:
+                return ans
         if self._special or exp._special:
             nan = self._nans(exp, context)
             if nan is not None:
@@ -2747,6 +2859,10 @@ class Context:
         self._trapped = []
         self._first = 9
         _raise_signal(first, text)
+
+    def _takes_small(self) -> bool:
+        """Whether a number of up to 18 digits with an exponent of -1000 to 1000 is one of the context's as it is"""
+        return self._prec >= 18 and not self._clamp and self._Emax >= 3000 and self._Emin <= -3000
 
     def Etiny(self) -> int:
         return self._Emin - self._prec + 1

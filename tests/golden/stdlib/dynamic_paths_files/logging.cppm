@@ -162,20 +162,29 @@ struct Logger : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any name{};
-    Any level{};
+    Any _snk_level{};
+    Int _snk_least{};
     Any parent{};
     Any propagate{};
-    list<Any> handlers{};
+    list<Any> handlers = py::unfilled<list<Any>>();
     Any disabled{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(str name, Any level);
+    void init_(str name, Any level);
+
+    SNK_SMALL Any level();
+
+    SNK_SMALL void snk_h_set_level(Any level);
 
     SNK_SMALL void setLevel(Any level);
 
     Int getEffectiveLevel();
 
     SNK_SMALL bool isEnabledFor(Int level);
+
+    SNK_SMALL bool _snk_debug_on();
+
+    SNK_SMALL bool _snk_info_on();
 
     SNK_SMALL void addHandler(Any hdlr);
 
@@ -193,15 +202,15 @@ struct Logger : Object {
 
     void info(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-    void warning(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
+    SNK_SMALL void warning(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
     SNK_SMALL void warn(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-    void error(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
+    SNK_SMALL void error(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
     void exception(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-    void critical(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
+    SNK_SMALL void critical(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
     SNK_SMALL void fatal(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
@@ -217,7 +226,6 @@ inline Any _names{};
 inline Any _levels{};
 inline Any _fields{};
 inline Any _defaultFormatter{};
-inline Any _disable{};
 inline Any root{};
 inline bool snk_h_set_root{};
 inline Int CRITICAL{};
@@ -229,6 +237,7 @@ inline Int INFO{};
 inline Int DEBUG{};
 inline Int NOTSET{};
 inline Any snk_h_default_HandlerZd_ZuZuinit_ZuZd_level{};
+inline Int _disable{};
 inline Any snk_h_default_LoggerZd_ZuZuinit_ZuZd_level{};
 inline dict<str, Any> _loggers = dict<str, Any>::of_object(nullptr);
 inline bool snk_h_set_Zuloggers{};
@@ -253,49 +262,49 @@ Int _checkLevel(Any level);
 
 export namespace snk::logging {
 
-// L331: def getLogger(name: str | None = None) -> Logger:
+// L352: def getLogger(name: str | None = None) -> Logger:
 Logger* getLogger(Optional<str> name = Optional<str>{py::nothing});
 
-// L356: def disable(level: int = CRITICAL) -> None:
+// L377: def disable(level: int = CRITICAL) -> None:
 // Disable all logging calls of severity 'level' and below.
 SNK_SMALL void disable(Int level);
 
-// L361: def basicConfig(**kwargs: Any) -> None:
+// L383: def basicConfig(**kwargs: Any) -> None:
 void basicConfig(dict<str, Any> kwargs);
 
 }  // namespace snk::logging
 
 namespace snk::logging {
 
-// L385: def _ready() -> Any:
+// L407: def _ready() -> Any:
 SNK_SMALL Any _ready();
 
 }  // namespace snk::logging
 
 export namespace snk::logging {
 
-// L392: def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+// L414: def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
 void debug(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-// L396: def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+// L418: def info(msg: Any, *args: Any, **kwargs: Any) -> None:
 void info(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-// L400: def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+// L422: def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
 void warning(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-// L404: def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+// L426: def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
 void warn(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-// L408: def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+// L430: def error(msg: Any, *args: Any, **kwargs: Any) -> None:
 void error(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-// L412: def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+// L434: def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
 void exception(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-// L416: def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+// L438: def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
 void critical(Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
-// L420: def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+// L442: def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
 void log(Int level, Any msg, tuple_of<Any> args, dict<str, Any> kwargs);
 
 // The module variables that hold references: roots of the collector.
@@ -307,7 +316,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, _levels);
     py::trace(tracer, _fields);
     py::trace(tracer, _defaultFormatter);
-    py::trace(tracer, _disable);
     py::trace(tracer, root);
     py::trace(tracer, CRITICAL);
     py::trace(tracer, FATAL);
@@ -318,6 +326,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, DEBUG);
     py::trace(tracer, NOTSET);
     py::trace(tracer, snk_h_default_HandlerZd_ZuZuinit_ZuZd_level);
+    py::trace(tracer, _disable);
     py::trace(tracer, snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
     py::trace(tracer, _loggers);
     py::trace(tracer, snk_h_default_disableZd_level);

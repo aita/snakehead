@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file dynamic_unbound_globals.cppm dynamic_unbound_globals.py
+63 59 f = lambda: total
+file dynamic_unbound_globals.impl.cpp dynamic_unbound_globals.py
+26 7 def show(f):
+30 8 try:
+32 9 print(f())
+l 31 34
+36 11 print(type(z).__name__, z)
+l 35 38
+f 27 39 7 show
+42 14 def early():
+47 15 return config["a"]
+f 43 52 14 early
+55 18 def bump():
+60 20 count += 1
+68 21 return count
+f 56 71 18 bump
+74 24 def setit(v):
+76 26 made = v
+81 29 def get():
+86 30 return made
+f 82 89 29 get
+91 59 f = lambda: total
+f 92 99 59 <lambda>
+102 0 
+124 33 show(early)
+125 34 show(bump)
+126 35 show(get)
+128 36 config = {"a": 1, "b": [1, "x"]}
+134 37 count = 0
+138 38 count = 0.5
+142 39 show(early)
+143 40 show(bump)
+144 41 setit("m")
+145 42 show(get)
+146 43 setit(3)
+147 44 show(get)
+148 45 if len(sys.argv) > 9:
+149 46 made = None
+153 47 print(made)
+158 50 try:
+160 51 total += 1
+l 159 168
+170 53 print(e)
+l 169 172
+173 54 try:
+175 55 print([total for i in range(3)])
+l 174 183
+185 57 print(e)
+l 184 187
+188 58 try:
+190 59 f = lambda: total
+g 193
+194 59 f = lambda: total
+198 60 f()
+l 189 200
+202 62 print(e)
+l 201 204
+205 63 for k, total in [(1, 2), ("a", "b")]:
+224 64 print(k, total)
+228 65 total = total * 2
+235 66 print(k, total, f())
+244 67 while True:
+247 68 try:
+249 69 n = next(it)
+l 248 256
+258 71 it = iter([1, "a"])
+262 72 continue
+l 257 263
+264 74 break
+l 264 265
+266 68 try:
+271 75 print(n)
+277 76 print(n)
+f 103 281 1 <module>
+285 0 

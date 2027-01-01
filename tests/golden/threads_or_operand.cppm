@@ -52,7 +52,7 @@ export namespace snk::threads_or_operand {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<str> s{};
+    SNK_FIELD(Optional<str>) s{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

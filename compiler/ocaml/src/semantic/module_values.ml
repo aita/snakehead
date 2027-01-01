@@ -39,14 +39,26 @@ let first_line = 10_000_000
 let found = ref false
 exception Load_again
 
+(* The REPL's programs are parts of one, what each chunk needs: an object made in one is asked in a later one, by code that
+   need not read the module again, that an earlier one compiled, or that is another module's. So the session's own file (its
+   path; "": no session) has the functions of all modules met so far, whose names only get more, and the objects ask those.
+   Lifetime of the four: the process *)
+let session = ref ""
+let kept : (string, string list) Hashtbl.t = Hashtbl.create 4   (* the names given, by the module *)
+let all_met : string list ref = ref []
+(* The text of each function in the session's file, by its name: the device has it already, or an earlier one (Repl_chunk) *)
+let texts : (string, string) Hashtbl.t = Hashtbl.create 4
+
 let reset () =
-  List.iter Hashtbl.reset [ given; public; hidden ];
-  Hashtbl.reset reads; Hashtbl.reset written; Hashtbl.reset refused; Hashtbl.reset lines; found := false
+  if !session = "" then (List.iter Hashtbl.reset [ public; hidden ]; Hashtbl.reset refused);
+  Hashtbl.reset given; Hashtbl.reset texts;
+  Hashtbl.reset reads; Hashtbl.reset written; Hashtbl.reset lines; found := false
 
 let start_load () = Hashtbl.reset given; Hashtbl.reset lines; found := false
 
 let wanted m =
-  List.filter (Hashtbl.mem written) (Option.value (Hashtbl.find_opt public m) ~default:[])
+  let before = Option.value (Hashtbl.find_opt kept m) ~default:[] in
+  List.filter (fun n -> Hashtbl.mem written n || List.mem n before) (Option.value (Hashtbl.find_opt public m) ~default:[])
 
 let key path (l : A.loc) = (path, Anys.at (A.written l))
 
@@ -55,6 +67,7 @@ let meet ~path (e : A.expr) m ~names ~others =
   Hashtbl.replace reads (key path e.loc) (Option.value (W.dotted_name e) ~default:"", m);
   Hashtbl.replace public m (List.sort_uniq compare names);
   Hashtbl.replace hidden m (List.sort_uniq compare others);
+  if !session <> "" && not (List.mem m !all_met) then all_met := !all_met @ [ m ];
   found := true
 
 (* Whether the program is to be loaded again: a read was met, or it writes names that an object does not give yet *)
@@ -77,9 +90,10 @@ let getter m = "_snk_module_" ^ String.concat "_" (String.split_on_char '.' m)
 let maker = "_snk_module_of"
 
 (* The function that gives the names of [m] *)
-let function_of m =
+let function_of ~own m =
   let names = wanted m in
   Hashtbl.replace given m names;
+  if !session <> "" then Hashtbl.replace kept m names;
   let raises n why = Printf.sprintf "        raise TypeError(%s)" (Printf.sprintf "%S" (Printf.sprintf "%s.%s of a module that is a value is not supported: %s" m n why)) in
   let one n = Printf.sprintf "    if n == \"%s\":" n
     :: [ (match Hashtbl.find_opt refused (m, n) with Some why -> raises n why | None -> Printf.sprintf "        return _snk_m.%s" n) ] in
@@ -92,14 +106,16 @@ let function_of m =
             [ Printf.sprintf "    if n in (%s,):" (String.concat ", " (List.map (Printf.sprintf "\"%s\"") others));
               "        raise TypeError(\"a module that is a value does not give the name \" + n + \": it is private, a module, or nowhere written in the program\")" ])
        @ [ Printf.sprintf "    raise AttributeError(\"module '%s' has no attribute '\" + n + \"'\")" m; "" ]) in
+  if own then Hashtbl.replace texts (getter m) text;
   (Parse.module_ text).body
 
 (* [m] with an object where it reads a module as a value *)
 let module_ ~path (m : A.module_) : A.module_ =
   note_written m.body;
-  if not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) reads false) then m
+  let earlier = if path = !session then !all_met else [] in
+  if earlier = [] && not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) reads false) then m
   else begin
-    let used = ref [] in
+    let used = ref earlier in
     let expr (e : A.expr) = match e.desc with
       | A.Name _ | A.Attribute _ -> (
         match Hashtbl.find_opt reads (key path e.loc) with
@@ -133,8 +149,14 @@ let module_ ~path (m : A.module_) : A.module_ =
                 | _ -> s in
               let s = match s.s with A.FunctionDef _ | A.If _ -> s | _ -> Ctxmgr.map_stmt (expr l) s in
               { s with sloc = l } in
-            moved at s) (function_of md) in
+            moved at s) (function_of ~own:(path = !session) md) in
       let functions = List.concat_map made !used in
+      (* (at a line that no chunk has: run by the chunk that brings the function, or one with more names) *)
+      let ours md =
+        let loc = { A.no_loc with line = first_line; end_line = first_line } in
+        let e desc = { A.desc; loc } in
+        { A.s = A.Expr (e (A.Call (e (A.Name maker), [ e (A.Constant (A.Str md)); e (A.Name (getter md)); e (A.Constant (A.Bool true)) ], []))); sloc = loc } in
+      let functions = if path = !session then functions @ List.map ours !used else functions in
       let rec after = function
         | ({ A.s = A.ImportFrom (Some "__future__", _, _); _ } as f) :: rest -> f :: after rest
         | rest -> functions @ rest in

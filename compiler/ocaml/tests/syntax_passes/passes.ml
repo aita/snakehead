@@ -15,13 +15,21 @@ open Tree_text
 
 let dynamic = ref false
 
+(* The pass as the compiler runs it once the inference found no types for a cached function without hints (Memo.refuse_asked): the
+   load before that, which leaves the decorator out to look for them, is not ported *)
+let rec decorated m =
+  match Decorate.module_ ~dynamic:!dynamic m with
+  | _ when Memo.refuse_asked () -> decorated m
+  | made -> made
+  | exception Diag.Error _ when Memo.refuse_asked () -> decorated m
+
 let passes = [
   ("cpython_warnings", (fun m -> Cpython_warnings.check m; m), false);
   ("walrus", (fun m -> Walrus.check m; m), false);
   ("suspend", Suspend.module_, true);
   ("ctxmgr", Ctxmgr.module_, true);
   ("threads", Threads.module_, true);
-  ("decorate", (fun m -> Decorate.module_ ~dynamic:!dynamic m), true);
+  ("decorate", (fun m -> Memo.reset (); decorated m), true);
   ("mangle", Mangle.module_, true);
   (* (of names that many programs have, as if our standard library had them too: the port's are the same) *)
   ("own_member", (fun m ->

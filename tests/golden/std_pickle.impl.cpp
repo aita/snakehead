@@ -137,7 +137,7 @@ list<Any> names_of(Int n)
 {
     SNK_DEF("names_of", 39, list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
     // L41: for i in range(n):
     //          out.append(f"name{i}")
     Int i_from_1 = Int(0);
@@ -146,8 +146,7 @@ list<Any> names_of(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) value_1);
+            SNK_ROOTS(out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

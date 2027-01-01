@@ -35,7 +35,7 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
     {
         auto&& held = std_cmath::VALUES;  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(10);
-            list<str> row;  SNK_KEEP(row);
+            list<str> row = list<str>::to_fill();  SNK_KEEP(row);
             {
                 auto&& held_2 = std_cmath::VALUES;  SNK_KEEP(held_2);
                 for (double y : held_2) {  SNK_GC_POLL(12);
@@ -273,18 +273,17 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 37, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS(z, (::snk::snakehead_complex::complex*) value_1,
-            (::snk::snakehead_complex::complex*) _rtruediv_1);
 
     // L37: 1 / z if z else z
     ::snk::snakehead_complex::complex* value_1;
+            SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _rtruediv_1);
     if (z->snk_u_ZuZubool_Zu()) {
         ::snk::snakehead_complex::complex* _rtruediv_1 =
                 z->snk_u_ZuZurtruediv_Zu(std::variant<double, Int>{std::in_place_index<1>, 1});
                 SNK_KEEP(_rtruediv_1); SNK_CHECK_GC(37);
-        value_1 = _rtruediv_1;  SNK_KEEP(value_1);
+        value_1 = _rtruediv_1;
     } else {
-        value_1 = z;  SNK_KEEP(value_1);
+        value_1 = z;
     }
     return value_1;
 }
@@ -293,11 +292,10 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* z)
 {
     SNK_DEF("<lambda>", 38, ::snk::snakehead_complex::complex*);
-    SNK_ROOTS(z, (::snk::snakehead_complex::complex*) value_1,
-            (::snk::snakehead_complex::complex*) _radd_1);
 
     // L38: z ** (0.5 + 1j) if z else z
     ::snk::snakehead_complex::complex* value_1;
+            SNK_ROOTS(z, (::snk::snakehead_complex::complex*) _radd_1);
     if (z->snk_u_ZuZubool_Zu()) {
         ::snk::snakehead_complex::complex* _radd_1 =
                 ::snk::snakehead_complex::imaginary(1.0)->snk_u_ZuZuradd_Zu(
@@ -306,9 +304,9 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
         ::snk::snakehead_complex::complex* _pow_1 =
                 z->snk_u_ZuZupow_Zu(std::variant<::snk::snakehead_complex::complex*, double, Int>{
                 std::in_place_index<0>, _radd_1});  SNK_CHECK(38);
-        value_1 = _pow_1;  SNK_KEEP(value_1);
+        value_1 = _pow_1;
     } else {
-        value_1 = z;  SNK_KEEP(value_1);
+        value_1 = z;
     }
     return value_1;
 }

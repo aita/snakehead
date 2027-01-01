@@ -16,7 +16,7 @@ test_unevaluated_name same
 [interpreter/test/apptest_annotations_string.py]
 test_future_bug rejected
 [interpreter/test/apptest_buffer.py]
-test_original_release_then_slice_gc rejected
+test_original_release_then_slice_gc differs
 test_re_finditer_keeps_buffer differs
 test_slice_does_not_double_release differs
 test_slice_gc_cycle rejected
@@ -153,7 +153,7 @@ test_function_name_no_prefix_when_module_is_none differs
 test_list_takes_no_keyword_arguments same
 test_non_function_callable_uses_repr differs
 [interpreter/test/apptest_function.py]
-test_annotations rejected
+test_annotations part
 test_annotations_mangle rejected
 test_argument_parse_errors_use_qualname rejected
 test_attributes part
@@ -180,7 +180,7 @@ test_get rejected
 test_get_get rejected
 test_get_none_none_invalid rejected
 test_invalid_creation same
-test_issue1293 rejected
+test_issue1293 part
 test_kw_nonascii rejected
 test_kwargs_bound_blind same
 test_kwargs_confusing_name rejected
@@ -228,9 +228,9 @@ test_subclassing rejected
 test_text_signature_set_and_clear rejected
 test_text_signature_unset_raises same
 test_underunder_attributes part
-test_unicode_docstring rejected
+test_unicode_docstring same
 test_unpack_dict_without_length same
-test_write___doc__ rejected
+test_write___doc__ part
 test_write_attributes_builtin_forbidden_py3 rejected
 test_write_code part
 test_write_code_builtin_forbidden part
@@ -245,7 +245,7 @@ test_close_fail same
 test_close_on_collect rejected
 test_delegating_close rejected
 test_delegating_throw rejected
-test_delegating_throw_to_non_generator rejected
+test_delegating_throw_to_non_generator same
 test_exc_info_in_generator rejected
 test_exc_info_in_generator_2 rejected
 test_exc_info_in_generator_3 rejected
@@ -297,7 +297,7 @@ test_throw_finishes_generator part
 test_throw_invalid_args_do_not_kill_generator part
 test_throw_non_exception_error_message differs
 test_throw_on_finished_generator same
-test_throw_tb rejected
+test_throw_tb differs
 test_unpackiterable_gen same
 test_yield_from_basic rejected
 test_yield_from_return rejected
@@ -390,7 +390,7 @@ test_context_once_removed rejected
 test_context_preexisting_cycle same
 test_context_reraise_cycle_broken rejected
 test_context_setter_ignored part
-test_context_with_suppressed part
+test_context_with_suppressed same
 test_control_flow same
 test_instance_context rejected
 test_internal_exception rejected
@@ -404,7 +404,7 @@ test_normalize_exception_subclasscheck rejected
 test_obscure_bases part
 test_pop_exception_value same
 test_raise_cls same
-test_raise_cls_catch part
+test_raise_cls_catch same
 test_raise_with___traceback__ rejected
 test_raise_wrong same
 test_reraise_1 rejected
@@ -657,10 +657,10 @@ test_count_complex rejected
 test_pairwise same
 test_pairwise_reenter rejected
 test_posonly rejected
-test_tee part
-test_tee_instantiate part
+test_tee same
+test_tee_instantiate same
 test_tee_same same
-test_tee_wrongargs part
+test_tee_wrongargs same
 [module/struct/test/apptest_struct.py]
 test_1530559 same
 test___float__ same
@@ -787,7 +787,7 @@ test_err_format differs
 test_getBound rejected
 test_getUnbound rejected
 [objspace/std/test/apptest_iterobject.py]
-test_callable_iter_reentrant_exhaustion rejected
+test_callable_iter_reentrant_exhaustion same
 test_contains rejected
 test_forward_iter_reduce part
 test_iter_fail_noseq same
@@ -822,22 +822,22 @@ test_ne same
 test_reversed_subclass_overriding_len same
 test_setitem same
 [objspace/std/test/apptest_memoryobject.py]
-test_cast_bytearray_exports_balanced rejected
+test_cast_bytearray_exports_balanced same
 test_cast_released_during_shape_conversion rejected
 test_compare_with_released_view same
 test_derived_view_outlives_the_owners_release rejected
 test_derived_views_keep_the_export rejected
 test_derived_views_of_released_bytes_view rejected
 test_derived_views_of_released_view rejected
-test_dropped_derived_view_of_live_view rejected
-test_dropped_derived_view_releases_the_export rejected
+test_dropped_derived_view_of_live_view differs
+test_dropped_derived_view_releases_the_export differs
 test_last_derived_release_releases_the_export differs
 test_setitem_released_during_bool_conversion rejected
 test_setitem_released_during_float_conversion rejected
 test_setitem_released_during_value_conversion rejected
 test_setitem_released_during_value_conversion_formats rejected
 test_struct_unpack_from_cast_memoryview_slice same
-test_toreadonly_does_not_release_underlying_export rejected
+test_toreadonly_does_not_release_underlying_export differs
 test_tuple_setitem_released_during_value_conversion rejected
 [objspace/std/test/apptest_operation.py]
 test_int_vs_float part
@@ -976,9 +976,9 @@ test_format_unicode_subclass rejected
 test_formatting_not_tuple part
 test_formatting_uchr same
 test_formatting_unicode__repr__ same
-test_formatting_unicode__str__0 rejected
+test_formatting_unicode__str__0 same
 test_formatting_unicode__str__2 same
-test_formatting_unicode__str__3 part
+test_formatting_unicode__str__3 same
 test_formatting_unicode__str__4 same
 test_getitem part
 test_getitem_slice part

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_flow_containers_leave (dynamic_flow_containers_leave.py)
-imports functools _dyn_functools itertools _dyn_itertools math _dyn_math operator_ _dyn_operator
+imports functools itertools math operator_ _dyn_functools _dyn_itertools _dyn_math _dyn_operator
 class V: heap
   field x: Any
   def __init__(x: Any) -> None: noalloc; escapes x
@@ -47,6 +47,6 @@ class Dropper: heap
 class Own(Exception): heap
   field n: int
   def __init__(v: Kept) -> None: noalloc
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface e594329a6fc1ddbd999fe14f2a243887
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, BaseException, Exception, KeyboardInterrupt; may allocate
+cpp-interface 022ec6b5710e4de22958ebce09a497dd

@@ -9,6 +9,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_not_iterable;
@@ -52,7 +53,9 @@ Any lambda_closure_0::operator()()
     SNK_DEF("<lambda>", 8, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L8: [*x]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1",
+            {std::visit([](const auto& v) { return py::box(v); }, x)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     return tmp_1;
 }
 
@@ -61,7 +64,9 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 9, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L9: (*x,)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple*1", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple*1",
+            {std::visit([](const auto& v) { return py::box(v); }, x)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     return tmp_1;
 }
 
@@ -70,13 +75,15 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 10, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L10: {*x}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set*1", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set*1",
+            {std::visit([](const auto& v) { return py::box(v); }, x)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L11: f(1, *x)
     Any tmp_1 =
@@ -88,11 +95,11 @@ Any lambda_closure_3::operator()()
             [](const fn<Any(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
             return f(a0_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(1)), x});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01",
+            {py::box(Int(1)), std::visit([](const auto& v) { return py::box(v); }, x)});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(11);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(11);
     return tmp_4;
 }
 
@@ -100,31 +107,35 @@ void s_closure_4::operator()()
 {
     SNK_DEF("s", 12, void);
 
-    py::dyn::setslice(xs->value, py::box(Int(1)), Any(), Any(), x);  SNK_CHECK_GC(12);
+    py::dyn::setslice(xs->value, py::box(Int(1)), Any(), Any(),
+            std::visit([](const auto& v) { return py::box(v); }, x));  SNK_CHECK_GC(12);
 }
 
 void s2_closure_5::operator()()
 {
     SNK_DEF("s2", 14, void);
 
-    py::dyn::setslice(xs->value, Any(), Any(), py::box(Int(2)), x);  SNK_CHECK_GC(14);
+    py::dyn::setslice(xs->value, Any(), Any(), py::box(Int(2)),
+            std::visit([](const auto& v) { return py::box(v); }, x));  SNK_CHECK_GC(14);
 }
 
 void u_closure_6::operator()()
 {
-    SNK_DEF("u", 16, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("u", 16, void);
 
-    auto held = py::dyn::as_pair(py::dyn::unpacked(x, 2));  SNK_KEEP(held); SNK_GC();
-    auto& [a, b] = held;  SNK_CHECK(17);
+    py::dyn::unpacked(std::visit([](const auto& v) { return py::box(v); }, x), 2);
+            SNK_CHECK_GC(17);
 }
 
 void u2_closure_7::operator()()
 {
     SNK_DEF("u2", 19, void);
 
-    Any unpacked20_8 = x;  SNK_ROOTS(unpacked20_8, (std::pair<Any, Any>) items20_8);
+    std::variant<double, Int, std::monostate> unpacked20_8 = x;
+            SNK_ROOTS(unpacked20_8, (std::pair<Any, Any>) items20_8);
     std::pair<Any, Any> items20_8 = py::dyn::as_pair(
-            py::dyn::run(py::dyn::Op(48), "1*0", {unpacked20_8}));
+            py::dyn::run(py::dyn::Op(48), "1*0",
+            {std::visit([](const auto& v) { return py::box(v); }, unpacked20_8)}));
             SNK_KEEP(items20_8); SNK_DROP(unpacked20_8); SNK_CHECK_GC(20);
     Any a = std::get<0>(items20_8);  SNK_GC();
     Any b = std::get<1>(items20_8);  SNK_DROP(items20_8); SNK_GC();
@@ -135,7 +146,9 @@ Any lambda_closure_8::operator()()
     SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L22: list(x)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list",
+            {std::visit([](const auto& v) { return py::box(v); }, x)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     return tmp_1;
 }
 
@@ -144,7 +157,8 @@ Any lambda_closure_9::operator()()
     SNK_DEF("<lambda>", 23, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L23: xs + x
-    Any tmp_1 = py::dyn::add(xs->value, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::add(xs->value, std::visit([](const auto& v) { return py::box(v); }, x));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     return tmp_1;
 }
 
@@ -153,7 +167,8 @@ void e_closure_10::operator()()
     SNK_DEF("e", 24, void);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
-    py::dyn::callmethod(site_extend_1, xs->value, {x});  SNK_CHECK_GC(24);
+    py::dyn::callmethod(site_extend_1, xs->value,
+            {std::visit([](const auto& v) { return py::box(v); }, x)});  SNK_CHECK_GC(24);
 }
 
 void e2_closure_11::operator()()
@@ -161,12 +176,13 @@ void e2_closure_11::operator()()
     SNK_DEF("e2", 26, void);  SNK_ROOTS((Any) tmp_1);
 
     // L28: xs += x
-    Any tmp_1 = py::dyn::iadd(xs->value, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Any tmp_1 = py::dyn::iadd(xs->value, std::visit([](const auto& v) { return py::box(v); }, x));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     xs->value = py::stored<Any>(xs, tmp_1);  SNK_CHECK(28);
 }
 
 // L7: def h(x, xs):
-void h(Any x, Any xs_arg)
+void h(std::variant<double, Int, std::monostate> x, Any xs_arg)
 {
     SNK_DEF("h", 7, void);
 
@@ -282,13 +298,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_not_iterable::h(py::box(Int(1)),
+    dynamic_not_iterable::h(std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_CHECK_GC(30);
-    dynamic_not_iterable::h(Any(),
+    dynamic_not_iterable::h(std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_CHECK_GC(31);
-    dynamic_not_iterable::h(py::box(1.5),
+    dynamic_not_iterable::h(std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.5},
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_CHECK_GC(32);
 }

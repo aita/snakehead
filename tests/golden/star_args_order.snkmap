@@ -74,6 +74,6 @@ f 157 191 65 keywords
 302 89 for i in range(3):
 307 90 if len(join(*names, grow(names, str(i)))) > 40:
 313 91 print(i, join(*names, grow(names, "m")).count("m"))
-f 195 322 73 main
-325 94 main()
-f 326 330 1 <module>
+f 195 321 73 main
+324 94 main()
+f 325 329 1 <module>

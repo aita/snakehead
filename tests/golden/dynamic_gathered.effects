@@ -1,0 +1,5 @@
+f: noraise; may allocate: line 7 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+g: noraise; may allocate: line 14 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+h: noraise; may allocate: line 20 makes the text it prints, which allocates
+$init: noraise; may allocate: line 23 allocates the tuple of *args
+$start: noraise; may allocate: line 23 calls $init, which allocates the tuple of *args (line 23)

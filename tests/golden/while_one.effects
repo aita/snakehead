@@ -1,0 +1,6 @@
+past: noraise; may allocate: line 7 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+halved: noraise; may allocate: line 16 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+bound: noraise; noalloc
+never: noraise; noalloc
+$init: noraise; may allocate: line 36 calls past, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
+$start: noraise; may allocate: line 36 calls $init, which calls past, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)

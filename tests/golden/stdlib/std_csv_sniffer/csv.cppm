@@ -161,8 +161,8 @@ struct Parser_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<csv::_core::Dialect> dialect{};
-    list<str> fields{};
-    list<str> _chars{};
+    list<str> fields = py::unfilled<list<str>>();
+    list<str> _chars = py::unfilled<list<str>>();
     Int size{};
     Int state_{};
 
@@ -244,7 +244,7 @@ struct DictReader : Object {
 struct DictWriter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> fieldnames{};
+    list<str> fieldnames = py::unfilled<list<str>>();
     str restval{};
     str extrasaction{};
     py::member<SupportsWrite> _file{};
@@ -275,9 +275,9 @@ struct DictWriter : Object {
     // L370: def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
     template <class V> void writerows(list<dict<str, V>> rowdicts)
     {
-        SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), rowdicts, (dict<str, V>) d);
+        SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), rowdicts);
 
-        for (dict<str, V> d : rowdicts) {  SNK_KEEP(d);
+        for (dict<str, V> d : rowdicts) {
             writerow<V>(d);  SNK_CHECK(372);
         }
     }
@@ -291,7 +291,7 @@ struct DictWriter : Object {
 struct Sniffer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> preferred{};
+    list<str> preferred = py::unfilled<list<str>>();
 
     SNK_SMALL void init_();
 
@@ -376,12 +376,12 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict);
 template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
-            (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (str) value, (SupportsWrite*) self_1);
+    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong, (Int) how,
+            (list<str>) fields, (list<bool>) quoted, (list<bool>) nulls, (str) name, (str) text,
+            (str) value, (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
             if (!this->fieldnames.contains(k)) {
                 comp.append(py::repr(k));
@@ -398,19 +398,19 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
     }
     // L348: how = self._dialect.quoting
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
-    Int attribute_value_3;  SNK_KEEP(attribute_value_3);
+    Int attribute_value_3;
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,
-                &csv::_core::Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_3);
+                &csv::_core::Dialect::fields_set_, 6, "quoting");
     } else {
-        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();  SNK_KEEP(attribute_value_3);
+        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();
     }
     Int how = attribute_value_3;  SNK_KEEP(how);
-    list<str> fields;  SNK_KEEP(fields);
-    list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
+    list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
@@ -445,12 +445,12 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
 template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
-            (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (Int) value, (SupportsWrite*) self_1);
+    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong, (Int) how,
+            (list<str>) fields, (list<bool>) quoted, (list<bool>) nulls, (str) name, (str) text,
+            (Int) value, (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
             if (!this->fieldnames.contains(k)) {
                 comp.append(py::repr(k));
@@ -467,19 +467,19 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
     }
     // L348: how = self._dialect.quoting
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
-    Int attribute_value_3;  SNK_KEEP(attribute_value_3);
+    Int attribute_value_3;
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,
-                &csv::_core::Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_3);
+                &csv::_core::Dialect::fields_set_, 6, "quoting");
     } else {
-        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();  SNK_KEEP(attribute_value_3);
+        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();
     }
     Int how = attribute_value_3;  SNK_KEEP(how);
-    list<str> fields;  SNK_KEEP(fields);
-    list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
+    list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
@@ -514,12 +514,12 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
 template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
-            (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (SupportsWrite*) self_1);
+    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong, (Int) how,
+            (list<str>) fields, (list<bool>) quoted, (list<bool>) nulls, (str) name, (str) text,
+            (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
             if (!this->fieldnames.contains(k)) {
                 comp.append(py::repr(k));
@@ -536,19 +536,19 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
     }
     // L348: how = self._dialect.quoting
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
-    Int attribute_value_3;  SNK_KEEP(attribute_value_3);
+    Int attribute_value_3;
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,
-                &csv::_core::Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_3);
+                &csv::_core::Dialect::fields_set_, 6, "quoting");
     } else {
-        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();  SNK_KEEP(attribute_value_3);
+        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();
     }
     Int how = attribute_value_3;  SNK_KEEP(how);
-    list<str> fields;  SNK_KEEP(fields);
-    list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
+    list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
@@ -583,12 +583,12 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
 template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong,
-            (Int) attribute_value_3, (Int) how, (list<str>) fields, (list<bool>) quoted,
-            (list<bool>) nulls, (str) name, (str) text, (SupportsWrite*) self_1);
+    SNK_ROOTS_IN(py::ctx(), this, rowdict, (list<str>) comp, (str) k, (list<str>) wrong, (Int) how,
+            (list<str>) fields, (list<bool>) quoted, (list<bool>) nulls, (str) name, (str) text,
+            (SupportsWrite*) self_1);
 
     if (this->extrasaction == "raise") {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         for (str k : rowdict) {  SNK_KEEP(k);
             if (!this->fieldnames.contains(k)) {
                 comp.append(py::repr(k));
@@ -605,19 +605,19 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
     }
     // L348: how = self._dialect.quoting
     csv::_core::Dialect* attribute_of_3 = this->_dialect;
-    Int attribute_value_3;  SNK_KEEP(attribute_value_3);
+    Int attribute_value_3;
     if (py::field_is_set(attribute_of_3, &csv::_core::Dialect::fields_set_, 6)) {
         SNK_REQUIRE(py::field_set_ok(attribute_of_3, &csv::_core::Dialect::fields_set_, 6,
                 "quoting"), 348);
         attribute_value_3 = py::get_field(attribute_of_3, &csv::_core::Dialect::quoting,
-                &csv::_core::Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_3);
+                &csv::_core::Dialect::fields_set_, 6, "quoting");
     } else {
-        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();  SNK_KEEP(attribute_value_3);
+        attribute_value_3 = attribute_of_3->snk_h_get0_quoting();
     }
     Int how = attribute_value_3;  SNK_KEEP(how);
-    list<str> fields;  SNK_KEEP(fields);
-    list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<str> fields = list<str>::to_fill();  SNK_KEEP(fields);
+    list<bool> quoted = list<bool>::to_fill();  SNK_KEEP(quoted);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);

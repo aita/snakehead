@@ -324,7 +324,7 @@ void snk_h_top()
     }
             SNK_CHECK(13);
     // L15: print(list(cached(1)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* cached_cached_2 = generator_kept_by::snk_h_cached_cached(2, 1);
             SNK_KEEP(cached_cached_2); SNK_CHECK(15);
@@ -347,7 +347,7 @@ void snk_h_top()
     }
             SNK_CHECK(53);
     // L55: print(list(p.g))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_4 = generator_kept_by::p->g;  SNK_KEEP(generator_4);
     while (generator_4->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(55);
@@ -367,7 +367,7 @@ void snk_h_top()
     }
             SNK_CHECK(57);
     // L59: print(list(p.g))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* generator_6 = generator_kept_by::p->g;  SNK_KEEP(generator_6);
     while (generator_6->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(59);
@@ -380,7 +380,7 @@ void snk_h_top()
     generator_kept_by::q = py::stored_global<Q*>(q_1);  SNK_CHECK(60);
     generator_kept_by::use<Q*>(generator_kept_by::q);  SNK_CHECK(61);
     // L62: print(list(q.g))
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
     Iterator<Int>* generator_7 = generator_kept_by::q->g;  SNK_KEEP(generator_7);
     while (generator_7->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(62);
@@ -401,7 +401,7 @@ void snk_h_top()
     }
             SNK_CHECK(70);
     // L72: print(list(g))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
     Iterator<Int>* generator_9 = generator_kept_by::g;  SNK_KEEP(generator_9);
     while (generator_9->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(72);
@@ -425,7 +425,7 @@ void snk_h_top()
         py::close_generator(chain_1);  SNK_GC();
     } SNK_END_TRY
     // L76: print(list(g))
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int elt_6;  SNK_KEEP(elt_6);
     Iterator<Int>* generator_10 = generator_kept_by::g;  SNK_KEEP(generator_10);
     while (generator_10->next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(76);
@@ -451,7 +451,7 @@ void snk_h_top()
         py::close_generator(generator_11);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(78);
     // L80: print(list(g))
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     Int elt_7;  SNK_KEEP(elt_7);
     Iterator<Int>* generator_12 = generator_kept_by::g;  SNK_KEEP(generator_12);
     while (generator_12->next(elt_7)) {  SNK_KEEP(elt_7); SNK_GC_POLL(80);
@@ -472,7 +472,7 @@ void snk_h_top()
     }
             SNK_CHECK(83);
     // L85: print(list(last))
-    list<Int> comp_8;  SNK_KEEP(comp_8);
+    list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
     Int elt_8;  SNK_KEEP(elt_8);
     Iterator<Int>* generator_14 = generator_kept_by::last;  SNK_KEEP(generator_14);
     while (generator_14->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(85);
@@ -481,12 +481,12 @@ void snk_h_top()
             SNK_KEEP(elt_8); SNK_CHECK(85);
     py::print(comp_8);  SNK_CHECK_GC(85);
 
-    generator_kept_by::steps = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>());
+    generator_kept_by::steps = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>::to_fill());
             SNK_DROP(chain_1, generator_1, generator_10, generator_11, generator_12, generator_13);
             SNK_DROP(generator_14, generator_2, generator_3, generator_4, generator_5, generator_6);
             SNK_DROP(generator_7, generator_8, generator_9, islice_1, p_1, p_2, q_1);
             SNK_DROP(cached_cached_1, cached_cached_2, comp, comp_2, comp_3, comp_4, comp_5);
-            SNK_DROP(comp_6, comp_7, comp_8); SNK_GC();
+            SNK_DROP(comp_6, comp_7, comp_8);
     // L108: for x in both():
     //           break
     Iterator<Int>* both_1 = generator_kept_by::both();  SNK_CHECK(108);
@@ -516,7 +516,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_16); SNK_CHECK(132);
     // L134: print(list(h.g))
-    list<Int> comp_9;  SNK_KEEP(comp_9);
+    list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
     Int elt_9;  SNK_KEEP(elt_9);
     Iterator<Int>* generator_17 = generator_kept_by::h->g;  SNK_KEEP(generator_17);
     while (generator_17->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(134);

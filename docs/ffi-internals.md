@@ -105,7 +105,7 @@ For Snakehead's developers. What a program sees of `snakehead.ffi` is in [Callin
     of its other generated modules too (they may be given the pointer), may re-enter (`Effects`). A fatal error there goes on outward after the C function returned
     (`called_back`).
 - **Tests**: `tests/ffi_test.py` builds `tests/ffi/tiny.c` as a shared library (and, for
-  `--cc wasm`, a static one), builds CPython's modules with the real cffi when it is installed
+  `--target=wasm`, a static one), builds CPython's modules with the real cffi when it is installed
   (otherwise it compares with `tests/ffi/expected.json`, which `--update-expected` writes from
   CPython's cffi), and checks with each toolchain, in both forms: `crt.py` (the C runtime's
   `abs`, `labs`, `llabs`, `sqrt`, `pow`, `floor`, `sqrtf`, linked) and `tiny.py` (every type

@@ -57,7 +57,7 @@ list<Int> fail_list(Int n);
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     SNK_SMALL void init_();
 

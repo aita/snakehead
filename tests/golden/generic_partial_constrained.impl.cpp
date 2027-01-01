@@ -62,10 +62,10 @@ void main()
     double withargs_2 = generic_partial_constrained::withargs<double>(1.5, tuple_of<Int>{2});
             SNK_CHECK(58);
     py::print(withargs_1, withargs_2);  SNK_CHECK_GC(58);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     generic_partial_constrained::append_twice<Int, str>(4, "w", out_);
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(61);
-    list<double> out2;  SNK_KEEP(out2);
+    list<double> out2 = list<double>::to_fill();  SNK_KEEP(out2);
     generic_partial_constrained::append_twice<double, Int>(0.5, 9, out2);
     py::print(out2);  SNK_DROP(out2); SNK_GC();
     // L65: print(closed([1, 2], "q"), closed([0.5, 1.0], 9))

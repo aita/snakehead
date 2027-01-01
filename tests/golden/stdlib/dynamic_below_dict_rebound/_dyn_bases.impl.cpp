@@ -14,6 +14,7 @@
 // dict.__new__ makes an empty one.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include "snakehead/check.hpp"
 
@@ -60,15 +61,15 @@ SNK_SMALL Any DictObject::_snk_own()
     SNK_LIB_FRAME(Any);
 
     // L22: return self._snk_d if hasattr(self, "_snk_d") else {}
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    Any value_1;
     if (py::field_is_set(this, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
                 "_snk_d"), 22);
         value_1 = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
-                &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");  SNK_KEEP(value_1);
+                &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
     } else {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(22);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(22);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -241,11 +242,11 @@ SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
             "_snk_d"), 64);
     Any d = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
             &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
-            SNK_ROOTS_IN(py::ctx(), this, other, d, (Any) what, (Any) args);
+            SNK_ROOTS_IN(py::ctx(), this, other, d, (Any) what);
     Any what = py::box(str("update"));  SNK_KEEP(what);
-    Any args = py::box(std::tuple<Any>{other});  SNK_KEEP(args);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_DROP(other); SNK_CHECK(64);
-    _snk_merge(d, what, args, tmp_1);  SNK_DROP(args, d, what); SNK_CHECK(64);
+    Any args = py::box(std::tuple<Any>{other});  SNK_DROP(other);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(64);
+    _snk_merge(d, what, args, tmp_1);  SNK_DROP(d, what); SNK_CHECK(64);
     // L65: return self
     Any tmp_2 = py::box(this);  SNK_CHECK(65);
     return tmp_2;
@@ -254,8 +255,27 @@ SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
 // L67: def __ne__(self, other):
 bool DictObject::ne_(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<::snk::_dyn_collections::DictBase>(other)) {
+            if (!py::field_is_set(this, &::snk::_dyn_collections::DictBase::fields_set_, 0))
+                break;
+            const Any _snk_d_1 = this->_snk_d;
+            if (!py::dyn::is_a<::snk::_dyn_collections::DictBase>(other))
+                break;
+            ::snk::_dyn_collections::DictBase* const object_1 =
+                    py::dyn::as_a<::snk::_dyn_collections::DictBase>(other);
+            if (!py::field_is_set(object_1, &::snk::_dyn_collections::DictBase::fields_set_, 0))
+                break;
+            const Any _snk_d_2 = object_1->_snk_d;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(_snk_d_1, _snk_d_2, is_1))
+                break;
+            return !is_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u);
-
     if (py::any_is_object<::snk::_dyn_collections::DictBase>(other)) {
         // L69: return self._snk_d != other._snk_held()
         SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
@@ -311,8 +331,10 @@ DictObject* DictObject::snk_h_new_1_DictObject_0()
 // ../../stdlib/_dyn_bases.py's top, which the initialisation runs.
 void snk_h_top()
 {
+    SNK_LIB_FRAME(void);
+
     ::snk::_dyn_collections::snk_h_init();
-    ::snk::_dyn_slice::snk_h_init();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(11);
     _dyn_bases::EMPTY_ = py::stored_global<Any>(py::dyn::unbound());
     _dyn_bases::snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable =
             py::stored_global<Any>(py::dyn::unbound());
@@ -327,7 +349,7 @@ void snk_h_top()
     _dyn_bases::snk_u_Zudyndef_ListObjectZd_ZuZuinit_ZuZd_iterable =
             py::stored_global<Any>(_dyn_bases::EMPTY_);
 
-    _dyn_bases::_shown = py::stored_global<Any>(py::box(list<Any>()));
+    _dyn_bases::_shown = py::stored_global<Any>(py::box(list<Any>::to_fill()));
     _dyn_bases::snk_u_Zudyndef_SetObjectZd_ZuZuinit_ZuZd_iterable =
             py::stored_global<Any>(_dyn_bases::EMPTY_);
     _dyn_bases::snk_u_Zudyndef_FrozenSetObjectZd_ZuZuinit_ZuZd_iterable =

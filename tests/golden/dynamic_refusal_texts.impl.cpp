@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -27,18 +28,16 @@ constexpr const char* snk_file_ = "dynamic_refusal_texts.py";
 void tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 8, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
         // L10: print(f(*a))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(10);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(10);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(10);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(10);
+        py::print(tmp_3);  SNK_CHECK_GC(10);
     } SNK_EXCEPT(Exception, e) {
         // L12: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -50,8 +49,18 @@ void tried(Any f, tuple_of<Any> _dyn_a)
 // L15: def isin(x, s):
 SNK_SMALL Any isin(Any x, Any s)
 {
-    SNK_DEF("isin", 15, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool in_1 = false;
+            if (!py::dyn::quick_contains(x, s, in_1))
+                break;
+            return py::box(in_1);
+        }
+    }
+    static constexpr py::Function fn_{"isin", snk_file_, 15};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L16: return x in s
     bool tmp_1 = py::dyn::is_in(x, s);  SNK_CHECK_GC(16);
     return py::box(tmp_1);
@@ -60,9 +69,9 @@ SNK_SMALL Any isin(Any x, Any s)
 // L19: def dele(o, k):
 SNK_SMALL void dele(Any o, Any k)
 {
-    SNK_DEF("dele", 19, void);  SNK_ROOTS(o, k);
+    SNK_DEF("dele", 19, void);
 
-    py::dyn::run(py::dyn::Op(46), "", {o, k});  SNK_DROP(k, o); SNK_CHECK_GC(20);
+    py::dyn::delitem(o, k);  SNK_CHECK_GC(20);
 }
 
 // dynamic_refusal_texts.py's top, which the initialisation runs.
@@ -176,7 +185,7 @@ void snk_h_top()
     dynamic_refusal_texts::tried(tmp_9, tuple_of<Any>{py::box(str("ab")), py::box(str("x"))});
             SNK_CHECK_GC(29);
     // L30: c = ChainMap({}, {"a": 1})
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_10); SNK_CHECK_GC(30);
+    Any tmp_10 = py::dyn::empty_dict();  SNK_KEEP(tmp_10); SNK_CHECK(30);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
     ::snk::_dyn_collections::ChainMap* chainmap_1 =

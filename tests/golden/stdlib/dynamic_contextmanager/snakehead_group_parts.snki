@@ -2,6 +2,6 @@ snakehead-interface 1
 module snakehead_group_parts (../../stdlib/snakehead_group_parts.py)
 imports 
 def group_size(exc: BaseException) -> int: may allocate
-def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None: may raise IndexError; may allocate; escapes group, taken
+def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None: may raise IndexError, BaseException; may allocate; escapes group, taken
 def $init() -> None: may allocate
 cpp-interface cbb9bd61b2fdae407e110451d42cbacb

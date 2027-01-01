@@ -37,11 +37,12 @@ file math.impl.cpp ../../stdlib/math.py
 288 444 def copysign(x: float, y: float, /) -> float:
 295 558 def isinf(x: float, /) -> bool:
 302 564 def isfinite(x: float, /) -> bool:
-313 726 def _bit_length(n: int) -> int:
-315 728 return n.bit_length()
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
 323 46 inf: Final = float("inf")
 331 47 nan: Final = float("nan")
-337 46 inf: Final = float("inf")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
 file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
 70 63 class complex:
 file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
@@ -343,35 +344,35 @@ file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
 38 8 import snakehead_complex
 file dynamic_when_run.cppm dynamic_when_run.py
 file dynamic_when_run.impl.cpp dynamic_when_run.py
-29 9 def p(a, b):
-34 10 return a**b
-f 30 37 9 p
-40 13 def ip(x, e):
-44 14 x **= e
-45 15 return x
-f 41 46 13 ip
-49 18 def code(f):
-56 19 try:
-57 20 f()
-l 57 58
-60 22 return e.code
-l 59 63
-64 19 try:
-f 50 67 18 code
-70 25 def a():
-75 26 raise SystemExit((1, 2))
-f 71 77 25 a
-80 29 def b():
-85 30 raise SystemExit([3])
-f 81 86 29 b
-89 33 def c():
-94 34 sys.exit(4)
-f 90 95 33 c
-98 37 def d():
-103 38 raise SystemExit
-f 99 104 37 d
-107 3 """** of ints with a negative exponent and a SystemExit's code, whose types are known only when they run, in a module
-117 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-138 42 print(code(a), code(b), code(c), code(d))
-f 108 144 1 <module>
-148 3 """** of ints with a negative exponent and a SystemExit's code, whose types are known only when they run, in a module
+32 9 def p(a, b):
+37 10 return a**b
+f 33 41 9 p
+44 13 def ip(x, e):
+49 14 x **= e
+52 15 return x
+f 45 53 13 ip
+56 18 def code(f):
+63 19 try:
+64 20 f()
+l 64 65
+67 22 return e.code
+l 66 70
+71 19 try:
+f 57 74 18 code
+77 25 def a():
+82 26 raise SystemExit((1, 2))
+f 78 84 25 a
+87 29 def b():
+92 30 raise SystemExit([3])
+f 88 93 29 b
+96 33 def c():
+101 34 sys.exit(4)
+f 97 102 33 c
+105 37 def d():
+110 38 raise SystemExit
+f 106 111 37 d
+114 3 """** of ints with a negative exponent and a SystemExit's code, whose types are known only when they run, in a module
+125 41 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+155 42 print(code(a), code(b), code(c), code(d))
+f 115 161 1 <module>
+165 3 """** of ints with a negative exponent and a SystemExit's code, whose types are known only when they run, in a module

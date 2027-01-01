@@ -1,0 +1,3 @@
+tests/infer/empty_defaults.py:6: def gather(x: int, seen: set[int] | None = ...) -> set[int]
+tests/infer/empty_defaults.py:16: def alone(x: str, acc: list[str] | None = ...) -> list[str]
+tests/infer/empty_defaults.py:26: def walk(n: int, path: list[int] | None = ..., out: list[list[int]] | None = ...) -> list[list[int]]

@@ -37,11 +37,12 @@ file math.impl.cpp ../../stdlib/math.py
 288 444 def copysign(x: float, y: float, /) -> float:
 295 558 def isinf(x: float, /) -> bool:
 302 564 def isfinite(x: float, /) -> bool:
-313 726 def _bit_length(n: int) -> int:
-315 728 return n.bit_length()
+313 727 def _bit_length(n: int) -> int:
+315 729 return n.bit_length()
 323 46 inf: Final = float("inf")
 331 47 nan: Final = float("nan")
-337 46 inf: Final = float("inf")
+334 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+339 46 inf: Final = float("inf")
 file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
 70 63 class complex:
 file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
@@ -353,20 +354,20 @@ l 705 706
 1201 415 def _no_zero(s: str, point: bool) -> str:
 1205 416 return s[:-1 if point else -2] if s.endswith(".0") else s
 1215 419 def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None = None) -> complex:
-1221 421 if isinstance(real, str):
-1222 422 if imag is None:
-1224 423 return _of_text(real)
-1229 424 raise TypeError("complex() argument 'real' must be a real number, not str")
-1233 425 x = real if isinstance(real, complex) else complex(_float(real), 0.0)
-1242 426 if imag is None:
-1243 427 return x
-1245 428 if isinstance(imag, complex):
-1246 429 return complex(x.real - imag.imag, imag.real + x.imag)
-1251 430 return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else complex(x.real, _float(imag))
-1268 12 import math
-1275 18 _INF: Final = float("inf")
-1278 19 _NAN: Final = float("nan")
-1284 12 import math
+1220 421 if isinstance(real, str):
+1221 422 if imag is None:
+1223 423 return _of_text(real)
+1228 424 raise TypeError("complex() argument 'real' must be a real number, not str")
+1232 425 x = real if isinstance(real, complex) else complex(_float(real), 0.0)
+1241 426 if imag is None:
+1242 427 return x
+1244 428 if isinstance(imag, complex):
+1245 429 return complex(x.real - imag.imag, imag.real + x.imag)
+1250 430 return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else complex(x.real, _float(imag))
+1266 12 import math
+1273 18 _INF: Final = float("inf")
+1276 19 _NAN: Final = float("nan")
+1282 12 import math
 file complex_values.cppm complex_values.py
 file complex_values.impl.cpp complex_values.py
 27 10 def mandel(c: complex) -> int:

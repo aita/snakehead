@@ -112,9 +112,9 @@ struct FrameSummary : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str filename{};
-    Optional<Int> lineno{};
+    SNK_FIELD(Optional<Int>) lineno{};
     str name{};
-    Optional<str> line{};
+    SNK_FIELD(Optional<str>) line{};
 
     // L104: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
     //         None) -> None:
@@ -154,7 +154,7 @@ struct Shown_ : Object {
     BaseException* exc{};
     py::member<Shown_> cause{};
     py::member<Shown_> context{};
-    list<Shown_*> below{};
+    list<Shown_*> below = py::unfilled<list<Shown_*>>();
 
     // L271: def __init__(self, exc: BaseException) -> None:
     SNK_SMALL void init_(BaseException* exc);
@@ -167,9 +167,9 @@ struct Shown_ : Object {
 struct Text_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> limit{};
+    SNK_FIELD(Optional<Int>) limit{};
     bool chain{};
-    list<str> out_{};
+    list<str> out_ = py::unfilled<list<str>>();
     Int depth{};
     bool need_close{};
 

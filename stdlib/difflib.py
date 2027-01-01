@@ -43,6 +43,8 @@ a class; no regular expressions; _mdiff's inner functions at the module's top; s
 from collections.abc import Iterator
 from typing import Any
 
+from _snakehead_diff import Places, text_places
+
 __all__ = ['get_close_matches', 'ndiff', 'restore', 'SequenceMatcher',
            'Differ','IS_CHARACTER_JUNK', 'IS_LINE_JUNK', 'context_diff',
            'unified_diff', 'diff_bytes', 'HtmlDiff', 'Match']
@@ -217,6 +219,7 @@ class SequenceMatcher:
 
         self.isjunk = isjunk
         self.a = self.b = None
+        self._snk_places = None
         self.autojunk = autojunk
         self.set_seqs(a, b)
 
@@ -256,6 +259,7 @@ class SequenceMatcher:
         if a is self.a:
             return
         self.a = a
+        self._snk_a = None
         self.matching_blocks = self.opcodes = None
 
     def set_seq2(self, b: Any) -> None:
@@ -313,33 +317,83 @@ class SequenceMatcher:
         # of junk.  I.e., we don't call isjunk at all yet.  Throwing
         # out the junk later is much cheaper than building b2j "right"
         # from the start.
-        b = self.b
-        self.b2j = b2j = {}
-
-        for i, elt in enumerate(b):
-            indices = b2j.setdefault(elt, [])
-            indices.append(i)
+        #
+        # Snakehead: the elements get numbers, by which _snakehead_diff searches; b2j is made
+        # of them when it is asked for.
+        self._snk_a = None
+        self.bjunk = bjunk = set()
+        self.bpopular = popular = set()
+        isjunk = self.isjunk
+        if not isjunk and type(self.b) is str:
+            self._snk_numbers = None
+            self._snk_places = places = text_places(self.b, bool(self.autojunk))
+            names = places.names
+            for x, wanted in enumerate(places.sought):
+                if not wanted:
+                    popular.add(names[x])
+            return
+        numbers = {}
+        b = []
+        for elt in self.b:
+            b.append(numbers.setdefault(elt, len(numbers)))
+        self._snk_numbers = numbers
+        self._snk_b = b
+        count = [0] * len(numbers)
+        for x in b:
+            count[x] += 1
+        junk = [False] * len(numbers)
+        sought = [True] * len(numbers)
 
         # Purge junk elements
-        self.bjunk = junk = set()
-        isjunk = self.isjunk
         if isjunk:
-            for elt in b2j.keys():
+            for elt, x in numbers.items():
                 if isjunk(elt):
-                    junk.add(elt)
-            for elt in junk: # separate loop avoids separate list of keys
-                del b2j[elt]
+                    bjunk.add(elt)
+                    junk[x] = True
+                    sought[x] = False
 
         # Purge popular elements that are not junk
-        self.bpopular = popular = set()
         n = len(b)
         if self.autojunk and n >= 200:
             ntest = n // 100 + 1
-            for elt, idxs in b2j.items():
-                if len(idxs) > ntest:
+            for elt, x in numbers.items():
+                if count[x] > ntest and sought[x]:
                     popular.add(elt)
-            for elt in popular: # ditto; as fast for 1% deletion
-                del b2j[elt]
+                    sought[x] = False
+        # (an element that is not equal to itself has no number that says so: a nan)
+        self._snk_places = Places(b, junk, sought)
+        self._snk_sought = sought
+        for elt in numbers:
+            if elt != elt:
+                self._snk_places = None
+
+    @property
+    def b2j(self):
+        found = {}
+        if self._snk_numbers is None:
+            names, b, sought = self._snk_places.names, self._snk_places.b, self._snk_places.sought
+        else:
+            names, b, sought = list(self._snk_numbers), self._snk_b, self._snk_sought
+        for i, x in enumerate(b):
+            if sought[x]:
+                found.setdefault(names[x], []).append(i)
+        return found
+
+    def _snk_numbered(self):
+        "_snakehead_diff's view of the two sequences, or None"
+        places = self._snk_places
+        if self._snk_a is None and places is not None:
+            self._snk_a = True
+            if self._snk_numbers is None and type(self.a) is str:
+                places.set_text(self.a)
+            else:
+                if self._snk_numbers is None:   # (a str against another sequence)
+                    self._snk_numbers = {c: x for x, c in enumerate(places.names)}
+                    self._snk_b = list(places.b)
+                    self._snk_sought = list(places.sought)
+                get = self._snk_numbers.get
+                places.set_a([get(elt, -1) for elt in self.a])
+        return places
 
     def find_longest_match(self, alo: int = 0, ahi: int | None = None, blo: int = 0, bhi: int | None = None) -> Match:
         """Find longest matching block in a[alo:ahi] and b[blo:bhi].
@@ -404,6 +458,9 @@ class SequenceMatcher:
 
     def _snk_longest(self, alo, ahi, blo, bhi):
         "find_longest_match() as a tuple"
+        places = self._snk_numbered()
+        if places is not None:
+            return places.longest(alo, ahi, blo, bhi)
         a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
         besti, bestj, bestsize = alo, blo, 0
         # find longest junk-free match
@@ -480,6 +537,11 @@ class SequenceMatcher:
         if self.matching_blocks is not None:
             return self.matching_blocks
         la, lb = len(self.a), len(self.b)
+        places = self._snk_numbered()
+        if places is not None:
+            self.matching_blocks = [Match(i, j, k) for i, j, k in places.blocks()]
+            self.matching_blocks.append(Match(la, lb, 0))
+            return self.matching_blocks
 
         # This is most naturally expressed as a recursive algorithm, but
         # at least one user bumped into extreme use cases that exceeded
@@ -659,6 +721,9 @@ class SequenceMatcher:
         1.0
         """
 
+        places = self._snk_numbered() if self.matching_blocks is None else None
+        if places is not None:
+            return _calculate_ratio(places.matched(), len(self.a) + len(self.b))
         matches = sum(triple[-1] for triple in self.get_matching_blocks())
         return _calculate_ratio(matches, len(self.a) + len(self.b))
 
@@ -672,6 +737,9 @@ class SequenceMatcher:
         # viewing a and b as multisets, set matches to the cardinality
         # of their intersection; this counts the number of matches
         # without regard to order, so is clearly an upper bound
+        places = self._snk_numbered()
+        if places is not None:
+            return _calculate_ratio(places.in_both(), len(self.a) + len(self.b))
         if self.fullbcount is None:
             self.fullbcount = fullbcount = {}
             for elt in self.b:

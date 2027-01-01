@@ -65,7 +65,7 @@ struct Color : ::snk::_enum::Enum {
     static const py::Descriptor descriptor;
 
     // L18: def hex(self):
-    str hex();
+    SNK_SMALL str hex();
 
     // L20: def parse(cls, s):
     SNK_SMALL Color* parse(str s);

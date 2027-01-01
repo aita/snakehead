@@ -23,7 +23,7 @@ Changes: type annotations; the buffers, and the calls of the system through snak
 
 from collections.abc import Iterator
 from types import TracebackType
-from typing import Final, Literal, TypeAlias, overload
+from typing import Annotated, Final, Literal, TypeAlias, overload
 
 from snakehead_system import ffi, lib
 from snakehead.pragma import cpp
@@ -57,6 +57,30 @@ class UnsupportedOperation(OSError):
 
 
 # -- the system ----------------------------------------------------------------------------
+
+
+@cpp("snakehead::unset_bytes", raises=False, allocates="allocates a bytes")
+def _room(n: int, /) -> bytes:
+    """A bytes of n bytes, for what is read from a file: what is in it before is nothing's, so the rest is cut off."""
+    ...
+
+
+@cpp("snakehead::give_back", raises=False, allocates=None)
+def _give_back(data: bytes, /) -> None:
+    """The memory of a bytes that nothing refers to any more, for the next one of its size."""
+    ...
+
+
+@cpp("snakehead::put_bytes", raises=False, allocates=None)
+def _put(to: bytearray, data: bytes, start: int, n: int, /) -> None:
+    """n bytes of data, from start on, at the start of a bytearray that has room for them (as many as fit)."""
+    ...
+
+
+@cpp("snakehead::ffi::of_ascii", raises=False, allocates="allocates a cdata")
+def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
+    """The characters of an ASCII str, for a C function that reads them; None for any other (and on the register VM)."""
+    ...
 
 
 @cpp("snakehead::request_collection", raises=False, allocates=None)
@@ -397,7 +421,8 @@ class BufferedIOBase(_BinaryBase):
 # -- the raw file --------------------------------------------------------------------------
 
 
-def _open_path(path: str, flags: int, closefd: bool) -> int:
+def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
+    """The descriptor, and what sys_look says of it"""
     if not closefd:
         raise ValueError("Cannot use closefd=False with file name")
     name = encode_path(path)
@@ -407,20 +432,27 @@ def _open_path(path: str, flags: int, closefd: bool) -> int:
         fd = lib.sys_open(name, flags)
     if fd < 0:
         raise path_error(fd, path)
-    r = lib.sys_check(fd)
+    r = lib.sys_look(fd)
     if r < 0:
         lib.sys_close(fd)
         raise path_error(r, path)
-    return fd
+    return fd, r
 
 
-def _checked_descriptor(fd: int) -> int:
+# What a class below FileIO gives as its file where it reads and writes by calls of its own (_socket_io's SocketIO):
+# there is no descriptor.
+_NO_DESCRIPTOR: Final = -0x534E4B
+
+
+def _checked_descriptor(fd: int) -> tuple[int, int]:
+    if fd == _NO_DESCRIPTOR:
+        return -1, 1
     if fd < 0:
         raise ValueError("negative file descriptor")
-    r = lib.sys_check(fd)
+    r = lib.sys_look(fd)
     if r < 0:
         raise os_error(r)
-    return fd
+    return fd, r
 
 
 def _name_of(file: str | PathLike | int) -> str | int:
@@ -472,9 +504,12 @@ class FileIO(RawIOBase):
             raise ValueError("Must have exactly one of create/read/write/append mode and at most one plus")
         self._flags = flags
         self._seekable = -1
-        fd = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
+        fd, looked = _open_path(name, flags, closefd) if isinstance(name, str) else _checked_descriptor(name)
         # a pipe or a terminal: a read of it waits, and a Ctrl+C ends the wait
-        self._waits = lib.sys_check(fd)
+        self._waits = 1 if looked == 0 else 0
+        # how much is left to read of a file on a disk, as far as it is known here (-1: it is asked for). A guess:
+        # another may write to the file or move its position, and then a read gives less, or the next one the rest
+        self._left = looked - 1 if isinstance(name, str) and flags == _READ else -1
         self._file = ffi.gc(lib.file_new(fd, 1 if closefd else 0, self._waits), lib.file_free)
         if lib.file_crowded():
             # many are open: those the program let go of are closed by a collection, before the
@@ -571,6 +606,8 @@ class FileIO(RawIOBase):
         Note that not all file objects are seekable.
         """
         self._check_closed()
+        if offset != 0 or whence != 1:
+            self._left = -1
         r = lib.sys_seek(self._fd, offset, whence)
         if r < 0:
             raise os_error(r)
@@ -604,7 +641,10 @@ class FileIO(RawIOBase):
     def _take(self, n: int) -> bytes:
         """One read of the system's, of up to n bytes."""
         if n >= 16384 and self._waits == 0:
-            return self._once(n)
+            left = self._size_left()
+            if left >= 16384:
+                return self._once(min(n, left))   # (all there is, so that nothing is copied)
+            n = min(n, 262144)
         r = lib.sys_read(self._fd, n, self._waits)
         while r == EINTR:
             check_signals()
@@ -613,19 +653,29 @@ class FileIO(RawIOBase):
             raise os_error(r)
         if self._waits != 0:
             check_signals()   # (one that came with the last bytes)
+        self._gave(r)
         return ffi.buffer(lib.sys_data(), r)[:]
+
+    def _size_left(self) -> int:
+        if self._left < 0:
+            self._left = lib.sys_size_left(self._fd)
+        return self._left
+
+    def _gave(self, n: int) -> None:
+        """A read gave n bytes."""
+        if self._left >= 0:
+            self._left = max(self._left - n, 0)
 
     def _once(self, n: int) -> bytes:
         """The same of a file on a disk, read where the bytes stay."""
-        if n > 262144:
-            n = min(n, max(lib.sys_size_left(self._fd) + 1, 65536))   # (no room for more than there is)
-        data = bytes(n)
+        data = _room(n)
         r = lib.sys_read_to(self._fd, data, 0, n)
         while r == EINTR:
             check_signals()
             r = lib.sys_read_to(self._fd, data, 0, n)
         if r < 0:
             raise os_error(r)
+        self._gave(r)
         return data if r == n else data[:r]
 
     def _take_into(self, buffer: bytearray) -> int:
@@ -639,12 +689,13 @@ class FileIO(RawIOBase):
             raise os_error(r)
         if self._waits != 0:
             check_signals()
+        self._gave(r)
         ffi.memmove(buffer, lib.sys_data(), r)
         return r
 
     def _whole(self, n: int) -> bytes:
         """The next n bytes of a file on a disk, or what there is, read where they stay."""
-        data = bytes(n)
+        data = _room(n)
         at = 0
         while at < n:
             r = lib.sys_read_to(self._fd, data, at, n - at)
@@ -656,6 +707,7 @@ class FileIO(RawIOBase):
             if r == 0:
                 return data[:at]
             at += r
+            self._gave(r)
         return data
 
     def read(self, size: int | None = -1, /) -> bytes:
@@ -673,6 +725,8 @@ class FileIO(RawIOBase):
             raise UnsupportedOperation("File not open for reading")
         if size is None or size < 0:
             return self.readall()
+        if size > self._left >= 16384:   # (the file may have grown since, or its place been moved by another holder of the descriptor)
+            self._left = -1
         return self._take(size)
 
     def readall(self) -> bytes:
@@ -687,7 +741,7 @@ class FileIO(RawIOBase):
             raise UnsupportedOperation("File not open for reading")
         if self._waits != 0:
             return self._all_that_comes()
-        left = lib.sys_size_left(self._fd)
+        left = self._size_left()
         first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left + 1)
         if not first:
             return first
@@ -874,8 +928,14 @@ class BufferedFile(BufferedIOBase):
         try:
             self.raw._end(flushed)
         finally:
-            self._drop()
+            self._end_buffer()
             _leave(self)
+
+    def _end_buffer(self) -> None:
+        """_drop() of a file closed. _data was read for this file alone, and a slice of it is a copy, so nothing else has it."""
+        data = self._data
+        self._drop()
+        _give_back(data)
 
     def _drop(self) -> None:
         self._data = b""
@@ -1030,6 +1090,10 @@ class BufferedReader(BufferedFile):
                 self._took(got)
                 if got == n or got == 0:
                     return got
+            if got == 0 and n <= len(self._data) - self._pos:   # (from what was read ahead, with no bytes between)
+                _put(buffer, self._data, self._pos, n)
+                self._pos += n
+                return n
             data = self._some(n - got)
             buffer[got : got + len(data)] = data
             return got + len(data)
@@ -1923,6 +1987,10 @@ class TextIOWrapper(TextIOBase):
         self._telling = True
         self._starting = self._kind == 1
         self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and buffer.tell() != 0)
+        # where write() may put ASCII text into the file's own buffer: utf-8 as it is, by no method of a class of the program's
+        self._direct: BufferedWriter | None = None
+        if self._plain and self._written_end == "\n" and type(buffer) is BufferedWriter:
+            self._direct = buffer
 
     def __enter__(self) -> "TextIOWrapper":
         self._check_closed()
@@ -2255,6 +2323,11 @@ class TextIOWrapper(TextIOBase):
     # writing
 
     def write(self, s: str, /) -> int:
+        direct = self._direct
+        if direct is not None and direct is self.buffer and self._kept == 0 and not self.line_buffering and not self.write_through:
+            chars = _ascii_of(s)
+            if chars is not None and lib.file_put_now(direct.raw._file, chars, len(s)):   # (a closed file takes nothing)
+                return len(s)
         self._check_closed()
         if not self.buffer.writable():
             raise UnsupportedOperation("not writable")
@@ -2823,7 +2896,7 @@ def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str
     if buffering == 0:
         return raw
     if not binary:
-        line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+        line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
         try:
             f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
         except (LookupError, ValueError):

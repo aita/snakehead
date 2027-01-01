@@ -29,12 +29,12 @@ Int down(Int n)
     SNK_DEF_RECURSIVE("down", 7, Int);
 
     // L8: return 0 if n == 0 else 1 + down(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    Int value_1;  SNK_ROOTS(n, (Int) down_1);
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         Int down_1 = recursion_limit::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(8);
-        value_1 = 1 + down_1;  SNK_KEEP(value_1);
+        value_1 = 1 + down_1;
     }
     return value_1;
 }

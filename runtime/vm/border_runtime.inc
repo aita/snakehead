@@ -1,11 +1,46 @@
 // SPDX-License-Identifier: MIT
 // Part of runtime/src/dynamic.cpp in a program that holds the VM (border_objects.hpp)
-namespace snakehead::dyn {
-bool is_callable(const Any& a) { return callable(a); }
-}  // namespace snakehead::dyn
-
 namespace snakehead::dyn::border {
 Hooks hooks;
+
+bool has_extra(const Any& v, std::string_view name)
+{
+    const Any* const slot = extras_of(v);
+    const Any x = slot == nullptr ? Any() : load(*slot);
+    return !x.is_none() && dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(x.object())).found(str(name)).has_value();
+}
+Any* (*extras_from(const Descriptor* d))(Object* self)
+{
+    for (; d != nullptr; d = d->base)
+        if (const ClassTable* const t = table_of(d); t != nullptr && t->extras != nullptr)
+            return t->extras;
+    return nullptr;
+}
+Any clone_of(const Descriptor* d, const Object* o)
+{
+    const ClassTable* const t = table_of(d);
+    return t == nullptr || t->clone == nullptr ? Any() : t->clone(o);
+}
+Any blank_of(const Descriptor* d) { return blank_registered(d); }
+bool member_from(const Descriptor* d, const Any& v, std::string_view name, Any& out)
+{
+    const ClassMember c = find_member(d, name);
+    if (c.method != nullptr) {
+        BoundObj* const b = make<BoundObj>();
+        b->self = stored_new(b, v);
+        b->method = c.method;
+        out = Any::of_object(&BoundObj::descriptor, b);
+    } else if (c.attr != nullptr)
+        out = c.attr->get(v.object());
+    return c.table != nullptr;
+}
+bool call_from(const Descriptor* d, std::string_view name, const Any* x, std::size_t n, const std::string_view* kw, std::size_t nkw, Any& out)
+{
+    const Method* const m = find_member(d, name).method;
+    if (m != nullptr)
+        out = call_with(x[0], m, x + 1, n - 1 - nkw, kw, nkw, true);
+    return m != nullptr;
+}
 namespace {
 using Dict = DictObject<AnyKey, Any>;
 // o's cell with what an object just made holds; that one is dropped. (What o held is taken out before.)

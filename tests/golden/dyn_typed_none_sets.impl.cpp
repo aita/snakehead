@@ -41,8 +41,22 @@ SNK_SMALL void Zoo::init_()
 // L17: def ior(s, x):
 SNK_SMALL void ior(Any s, Any x)
 {
-    SNK_DEF("ior", 17, void);  SNK_ROOTS(s, x);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(s, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(x, n_2))
+                break;
+            const std::int64_t n_3 = n_1 | n_2;
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"ior", snk_file_, 17};
+    SNK_FRAME(void);
+    SNK_ENTER();  SNK_ROOTS(s, x);
     s = py::dyn::arith(py::dyn::Op(61), s, x);  SNK_DROP(s, x); SNK_CHECK_GC(18);
 }
 
@@ -64,7 +78,7 @@ void main()
     //              print(name, "refused")
     Any tmp_1 = py::dyn::callmethod(site_items_1, dyn_typed_none_sets::CASES, {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);
             SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(30);
     while (loop_1.next(item30_8)) {  SNK_KEEP(item30_8); SNK_GC_POLL(30);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item30_8, 2));  SNK_KEEP(held);

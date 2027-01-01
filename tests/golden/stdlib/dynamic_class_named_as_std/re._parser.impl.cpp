@@ -106,9 +106,9 @@ void Tokenizer::_advance()
 // L388: def match(self, char: str) -> bool:
 SNK_SMALL bool Tokenizer::match(str char_)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, char_);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    if (this->next == Optional<str>{py::some, char_}) {
+    if (this->next == char_) {
         _advance();  SNK_CHECK(390);
         return true;
     }
@@ -165,8 +165,8 @@ str Tokenizer::getwhile(Int n, str charset)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, charset, result, _from_1, _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS_IN(py::ctx(), this, charset, result, (py::RangeLoop<true>) _range_1,
+                    (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);
@@ -396,13 +396,13 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
     SNK_ROOTS_IN(py::ctx(), source, groups, groupindex, (Tokenizer*) s, (list<str>) literals,
             (list<Int>) indices, (list<str>) literal, (Optional<str>) this_, (char32_t) code_1,
             (str) item_1, (str) c, (Int) index, (str) name, (str) take_1, (str) take_2, (Int) tmp_1,
-            (str) take_3, (char32_t) code_2, (str) take_4, (Int) value, (Int) char_, (str) value_1);
+            (str) take_3, (char32_t) code_2, (str) take_4, (str) value_1);
 
     Tokenizer* s = py::init_rooted(py::make<Tokenizer>(), source, istext);
             SNK_KEEP(s); SNK_DROP(source); SNK_CHECK(1066);
-    list<str> literals;  SNK_KEEP(literals);
-    list<Int> indices;  SNK_KEEP(indices);
-    list<str> literal;  SNK_KEEP(literal);
+    list<str> literals = list<str>::to_fill();  SNK_KEEP(literals);
+    list<Int> indices = list<Int>::to_fill();  SNK_KEEP(indices);
+    list<str> literal = list<str>::to_fill();  SNK_KEEP(literal);
     while (true) {
         Optional<str> this_ = s->get();  SNK_KEEP(this_); SNK_CHECK(1071);
         if (this_ == none) {
@@ -494,7 +494,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                         Int value = py::parse_int_base(
                                 (*this_).slice(1,
                                 py::int_constant<std::int64_t{9223372036854775807}>()), 8);
-                                SNK_KEEP(value); SNK_CHECK(1105);
+                                SNK_CHECK(1105);
                         if (value > 255) {
                             // L1107: raise _octal_error(s, this)
                             ::snk::re::_constants::PatternError* _octal_error_1 =
@@ -516,7 +516,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 pos = py::len(*this_).value() - 1;
             }
         } else {
-            Int char_ = _parser::_escape_char(c);  SNK_KEEP(char_);
+            Int char_ = _parser::_escape_char(c);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
                 str tmp_4 = py::chr(char_);  SNK_CHECK(1115);

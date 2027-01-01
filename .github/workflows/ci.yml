@@ -48,6 +48,8 @@ jobs:
       systems: ${{ steps.matrix.outputs.systems }}
       test: ${{ steps.matrix.outputs.test }}
       windows: ${{ steps.matrix.outputs.windows }}
+      arm: ${{ steps.matrix.outputs.arm }}
+      mac: ${{ steps.matrix.outputs.mac }}
       later: ${{ steps.matrix.outputs.later }}
       whole: ${{ steps.matrix.outputs.whole }}
       carry: ${{ steps.matrix.outputs.carry }}
@@ -83,13 +85,15 @@ jobs:
   compiler:
     name: Compiler (Linux)
     needs: plan
-    if: contains(needs.plan.outputs.systems, 'ubuntu-24.04')
+    if: contains(fromJSON(needs.plan.outputs.systems), 'ubuntu-24.04')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:   # (its last step: the plan without what has passed already)
       carried: ${{ steps.carry.outcome }}
       test: ${{ steps.carry.outputs.test }}
       windows: ${{ steps.carry.outputs.windows }}
+      arm: ${{ steps.carry.outputs.arm }}
+      mac: ${{ steps.carry.outputs.mac }}
       later: ${{ steps.carry.outputs.later }}
     env:
       SYSTEM: ubuntu-24.04
@@ -123,7 +127,28 @@ jobs:
         with:
           path: _opam
           key: ${{ env.OWN_SWITCH }}
+      # (it has hung for many minutes where it takes one or two: stopped then, and tried once more from nothing)
       - if: steps.linux.outputs.cache-hit != 'true'
+        id: ocaml
+        continue-on-error: true
+        timeout-minutes: ${{ env.SYSTEM == 'windows-2022' && 12 || env.SYSTEM == 'ubuntu-24.04' && 5 || 15 }}
+        uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
+        with:
+          ocaml-compiler: "5.3"
+      - name: Clear what setup-ocaml left
+        if: steps.ocaml.outcome == 'failure'
+        shell: bash
+        run: &clear-ocaml |
+          rm -rf _opam ~/.opam
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo pkill -KILL -x 'apt-get|apt|dpkg' || true
+            # (what hung was a download from the runner's mirror, a package in many minutes: another one now)
+            sudo sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/g' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null || true
+            sudo dpkg --configure -a
+          fi
+      - name: setup-ocaml, once more
+        if: steps.ocaml.outcome == 'failure'
+        timeout-minutes: ${{ env.SYSTEM == 'windows-2022' && 20 || env.SYSTEM == 'ubuntu-24.04' && 10 || 20 }}
         uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
         with:
           ocaml-compiler: "5.3"
@@ -199,12 +224,14 @@ jobs:
       # over"). Not a job of its own, which would wait for a machine; where the results cannot be looked up, all run
       - name: Carried results
         id: carry
-        if: runner.os == 'Linux' && needs.plan.outputs.carry == 'true'
+        if: env.SYSTEM == 'ubuntu-24.04' && needs.plan.outputs.carry == 'true'
         continue-on-error: true
         run: python3 .github/ci/ci.py carry build/image
         env:
           CI_TEST: ${{ needs.plan.outputs.test }}
           CI_WINDOWS: ${{ needs.plan.outputs.windows }}
+          CI_ARM: ${{ needs.plan.outputs.arm }}
+          CI_MAC: ${{ needs.plan.outputs.mac }}
           CI_LATER: ${{ needs.plan.outputs.later }}
           GH_TOKEN: ${{ github.token }}
 
@@ -212,11 +239,33 @@ jobs:
   compiler-windows:
     name: Compiler (Windows)
     needs: plan
-    if: contains(needs.plan.outputs.systems, 'windows-2022')
+    if: contains(fromJSON(needs.plan.outputs.systems), 'windows-2022')
     runs-on: windows-2022
     timeout-minutes: 45
     env:
       SYSTEM: windows-2022
+      DUNE: opam exec -- dune
+    steps: *build
+
+  compiler-arm:
+    name: Compiler (Linux, arm64)
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.systems), 'ubuntu-24.04-arm')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      SYSTEM: ubuntu-24.04-arm
+      DUNE: opam exec -- dune
+    steps: *build
+
+  compiler-mac:
+    name: Compiler (macOS)
+    needs: plan
+    if: contains(fromJSON(needs.plan.outputs.systems), 'macos-15')
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      SYSTEM: macos-15
       DUNE: opam exec -- dune
     steps: *build
 
@@ -253,7 +302,7 @@ jobs:
         with:
           name: formal-${{ matrix.os }}
           path: _build/default/compiler/ocaml
-      - if: runner.os == 'Linux'
+      - if: runner.os != 'Windows'
         run: find _build/default/compiler/ocaml -name '*.exe' -exec chmod +x {} +
 
       # the tests' oracle (tests/oracle.py). tests/modules/shadow_math needs a CPython with math built
@@ -266,8 +315,8 @@ jobs:
           ~/python/bin/python -c 'import sys; assert "math" in sys.builtin_module_names'
           echo "VIRTUAL_ENV=$HOME/python" >> "$GITHUB_ENV"
           echo "$HOME/python/bin" >> "$GITHUB_PATH"
-      - name: CPython 3.14 (Windows)
-        if: runner.os == 'Windows'
+      - name: CPython 3.14 (Windows, macOS)
+        if: runner.os != 'Linux'
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.CPYTHON_VERSION }}
@@ -289,6 +338,11 @@ jobs:
               break
             fi
           done
+          # (what the sanitizers and `snakehead build --pgo` link, a package of its own)
+          if ! ls "$("$bin/clang++" -print-resource-dir)"/lib/linux/libclang_rt.profile-*.a > /dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libclang-rt-18-dev
+          fi
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/clang++" --version
           g++ --version
@@ -344,6 +398,18 @@ jobs:
 
       - name: OCaml for Rocq
         if: contains(matrix.tools, 'rocq')
+        id: ocaml-rocq
+        continue-on-error: true
+        timeout-minutes: 10
+        uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
+        with:
+          ocaml-compiler: ${{ env.ROCQ_OCAML_VERSION }}
+      - name: Clear what setup-ocaml left
+        if: steps.ocaml-rocq.outcome == 'failure'
+        run: *clear-ocaml
+      - name: OCaml for Rocq, once more
+        if: steps.ocaml-rocq.outcome == 'failure'
+        timeout-minutes: 15
         uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
         with:
           ocaml-compiler: ${{ env.ROCQ_OCAML_VERSION }}
@@ -439,6 +505,17 @@ jobs:
           name: ${{ steps.run.outputs.programs }}
           path: build/ci-records/result.json
           retention-days: 14
+      # what .github/ci/release.sh puts on GitHub, found by the commit: kept until the tag is there
+      - name: The release's files
+        if: ${{ success() && contains(matrix.tools, 'dist') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.job }}
+          path: build/dist/snakehead*
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 30
       - name: What failed, for the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -466,14 +543,46 @@ jobs:
         shell: bash
     steps: *tests
 
+  arm:
+    name: ${{ matrix.title }}
+    needs: [plan, compiler, compiler-arm]
+    if: >-
+      ${{ !cancelled() && needs.compiler-arm.result == 'success' && needs.plan.outputs.arm != ''
+          && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.arm != '') }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.arm || needs.plan.outputs.arm) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
+    defaults:
+      run:
+        shell: bash
+    steps: *tests
+
+  mac:
+    name: ${{ matrix.title }}
+    needs: [plan, compiler, compiler-mac]
+    if: >-
+      ${{ !cancelled() && needs.compiler-mac.result == 'success' && needs.plan.outputs.mac != ''
+          && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.mac != '') }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.mac || needs.plan.outputs.mac) }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
+    defaults:
+      run:
+        shell: bash
+    steps: *tests
+
   # A release's other jobs, once the push set is green (ci.py, matrix)
   later:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, compiler-windows, test, windows]
+    needs: [plan, compiler, compiler-windows, compiler-arm, test, windows]
     # (the push set green, or all of it carried)
     if: >-
       ${{ !cancelled() && needs.plan.outputs.later != '' && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.later != '')
-          && needs.compiler.result == 'success' && needs.compiler-windows.result == 'success'
+          && needs.compiler.result == 'success' && needs.compiler-windows.result == 'success' && needs.compiler-arm.result == 'success'
           && (needs.test.result == 'success' || (needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.test == '')) }}
     strategy:
       fail-fast: false
@@ -488,7 +597,7 @@ jobs:
   # One status for the whole run, and one list of what failed
   result:
     name: CI result
-    needs: [plan, compiler, compiler-windows, test, windows, later]
+    needs: [plan, compiler, compiler-windows, compiler-arm, compiler-mac, test, windows, arm, mac, later]
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

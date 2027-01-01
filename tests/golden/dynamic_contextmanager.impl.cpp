@@ -364,8 +364,8 @@ void snk_h_top()
                     (Any) _dyn_with_got_11_5, (Any) tmp_5, (Any) tmp_6, (Any) _dyn_with_mgr_13_9,
                     (Any) tmp_8, (Any) tmp_9, (R*) r_1, (Any) _dyn_with_mgr_21_5,
                     (Any) _dyn_with_got_21_5, (Any) q_1, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_16, (Any) tmp_17, (Any) contextmanager_2, (Any) _dyn_with_mgr_27_5,
-                    (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held, (Any) tmp_21);
+                    (Any) tmp_16, (Any) tmp_17, (Any) _dyn_with_mgr_27_5, (Any) tmp_18,
+                    (Any) tmp_19, (Any) tmp_21);
     ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK_GC(2);
     ::snk::contextlib::snk_h_init();
     dynamic_contextmanager::l = py::stored_global<Any>(py::dyn::unbound());
@@ -390,7 +390,7 @@ void snk_h_top()
     Any contextmanager_1 = ::snk::_dyn_contextlib::contextmanager(tmp_1);
             SNK_KEEP(contextmanager_1); SNK_CHECK(4);
     dynamic_contextmanager::cd = py::stored_global<Any>(contextmanager_1);  SNK_CHECK(4);
-    dynamic_contextmanager::l = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_contextmanager::l = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
     Any _dyn_with_mgr_10_5 = py::dyn::call(dynamic_contextmanager::cd,
             {py::box(Int(3)), dynamic_contextmanager::l});
             SNK_KEEP(_dyn_with_mgr_10_5); SNK_CHECK_GC(10);
@@ -546,9 +546,12 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"sup", nullptr, 0}; return &info; }(),
             [](const fn<Generator<Any, Any, Any>*()>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::dyn::from_generator(f()); });  SNK_KEEP(tmp_17); SNK_CHECK_GC(23);
+             return py::dyn::from_generator(f()); });
+            SNK_KEEP(tmp_17); SNK_DROP(_dyn_with_got_10_5, _dyn_with_got_11_5, _dyn_with_got_21_5);
+            SNK_DROP(_dyn_with_mgr_10_5, _dyn_with_mgr_11_5, _dyn_with_mgr_21_5, contextmanager_1);
+            SNK_DROP(r_1, tmp_1, tmp_16); SNK_CHECK_GC(23);
     Any contextmanager_2 = ::snk::_dyn_contextlib::contextmanager(tmp_17);
-            SNK_KEEP(contextmanager_2); SNK_CHECK(23);
+            SNK_DROP(tmp_17); SNK_CHECK(23);
     dynamic_contextmanager::sup = py::stored_global<Any>(contextmanager_2);  SNK_CHECK(23);
     Any _dyn_with_mgr_27_5 = py::dyn::call(dynamic_contextmanager::sup, {});
             SNK_KEEP(_dyn_with_mgr_27_5); SNK_CHECK(27);
@@ -577,18 +580,13 @@ void snk_h_top()
             py::dyn::callmethod(site_exit_15, _dyn_with_mgr_27_5, {Any(), Any(), Any()});
                     SNK_CHECK_GC(27);
         }
+    } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_27_5); SNK_PASS();
+    SNK_TRY {
+        // L28: {}["a"]
+        Any tmp_21 = py::dyn::empty_dict();  SNK_KEEP(tmp_21); SNK_CHECK(28);
+        py::dyn::getitem(tmp_21, py::box(str("a")));  SNK_DROP(tmp_21); SNK_CHECK_GC(28);
+    } SNK_EXCEPT(KeyError) {
     } SNK_END_TRY
-    {
-        auto&& held = py::init(py::make<::snk::contextlib::suppress>(),
-                tuple_of<const py::Descriptor*>{&KeyError::descriptor});  SNK_KEEP(held);
-        SNK_WITH(held, 28, void) {
-            // L28: {}["a"]
-            Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                    SNK_KEEP(tmp_21); SNK_CHECK_GC(28);
-            py::dyn::getitem(tmp_21, py::box(str("a")));  SNK_DROP(tmp_21); SNK_CHECK_GC(28);
-        } SNK_END_WITH
-    }
-            SNK_PASS();
 }
 
 // The module's initialisation (dynamic_contextmanager.py's top): it runs once, at the first import

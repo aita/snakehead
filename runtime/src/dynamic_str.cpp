@@ -74,14 +74,13 @@ list<Any> maketrans(const Any* args, std::size_t n)
     return pairs;
 }
 
-std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup)
+std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup, bool once)
 {
-    std::string out;
-    for (const char32_t c : detail::code_points_of(s)) {
+    const auto append = [&](std::string& out, char32_t c) {
         Any to;
         const bool there = lookup(Any::of_int(static_cast<std::int64_t>(c)), to);
         if (raised())
-            return std::string();
+            return false;
         if (!there)
             detail::append_code_point(out, c);
         else if (to.kind() == Kind::Str)
@@ -89,12 +88,14 @@ std::string translate(const str& s, const std::function<bool(const Any& code, An
         else if (to.kind() == Kind::Int) {
             const Int code = to.int_value();
             if (code < Int(0) || code > Int(0x10FFFF))
-                return raise_text<ValueError>("character mapping must be in range(0x110000)", 44), std::string();
+                return raise_text<ValueError>("character mapping must be in range(0x110000)", 44), false;
             detail::append_code_point(out, static_cast<char32_t>(code.value()));
         } else if (!to.is_none())
-            return bad_type("character mapping must return integer, None or str"), std::string();
-    }
-    return out;
+            return bad_type("character mapping must return integer, None or str"), false;
+        return true;
+    };
+    std::string out;
+    return detail::translate_text(out, s, append, once) ? out : std::string();
 }
 
 }  // namespace snakehead::dyn

@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::threads_dynamic_list_store {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list;
+using py::Int, py::Object, py::list;
 
 }  // namespace snk::threads_dynamic_list_store
 
@@ -30,18 +30,17 @@ export namespace snk::threads_dynamic_list_store {
 struct Cell : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
-    list<Any> pad{};
-    Any dyn_attrs_{};
+    Int n{};
+    list<Int> pad = py::unfilled<list<Int>>();
 
     // L9: def __init__(self, n):
-    SNK_SMALL void init_(Any n);
+    SNK_SMALL void init_(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L14: def work(xs, k, rounds):
-void work(Any xs, Any k, Any rounds);
+void work(list<Cell*> xs, Int k, Int rounds);
 
 // L21: def main():
 void main();

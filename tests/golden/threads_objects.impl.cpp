@@ -60,9 +60,9 @@ SNK_SMALL void Account::init_(str owner)
     py::store(this, this->balance, 0);
     py::store(this, this->note, py::stored<Optional<str>>(this, Optional<str>{py::nothing}));
     py::store(this, this->last, nullptr);
-    py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));  SNK_ROOTS(this);
+    py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
     py::store(this, this->history, py::stored<list<std::pair<Int, str>>>(this,
-            list<std::pair<Int, str>>()));  SNK_GC();
+            list<std::pair<Int, str>>::to_fill()));
 }
 
 // L23: def pay(self, n: int, who: str) -> None:
@@ -126,10 +126,10 @@ void Worker::run()
 // L48: def __init__(self, size: int) -> None:
 SNK_SMALL void Queue::init_(Int size)
 {
-    SNK_DEF("__init__", 48, void);  SNK_ROOTS(this, size);
+    SNK_DEF("__init__", 48, void);
 
-    py::store(this, this->items, py::stored<list<str>>(this, list<str>()));  SNK_GC();
-    py::store(this, this->size, py::stored<Int>(this, size));  SNK_DROP(size);
+    py::store(this, this->items, py::stored<list<str>>(this, list<str>::to_fill()));
+    py::store(this, this->size, py::stored<Int>(this, size));  SNK_ROOTS(this);
     py::store(this, this->cond, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
             std::in_place_index<2>}));  SNK_GC();
@@ -293,7 +293,7 @@ void main()
     py::stack<::snk::threading::Event> event_obj;  SNK_KEEP(event_obj);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     Account* a = py::init_rooted(py::make<Account>(), "ada");  SNK_KEEP(a); SNK_CHECK_GC(114);
-    list<Worker*> comp;  SNK_KEEP(comp);
+    list<Worker*> comp = list<Worker*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 1; i < 5; ) {  SNK_GC_POLL(115);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -326,9 +326,9 @@ void main()
             sum_of_comp += n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool ws_own_1 = ws.unshared();
-    const bool comp_own_1 = comp_2.unshared();
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(ws));  SNK_KEEP(comp_2);
+    py::ListNote ws_own_1 = ws.look();
+    py::ListNote comp_own_1 = comp_2.look();
     for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(120);
         comp_2.append(py::len(py::load(w_2->seen)), py::Asked{comp_own_1});
     }
@@ -342,7 +342,8 @@ void main()
             SNK_KEEP(spinner); SNK_DROP(_call0_1); SNK_CHECK_GC(121);
     spinner->start();  SNK_CHECK(122);
     Queue* q = py::init_rooted(py::make<Queue>(), 5);  SNK_KEEP(q); SNK_CHECK_GC(123);
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(124);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -356,7 +357,8 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ps = comp_3;  SNK_KEEP(ps); SNK_DROP(comp_3);
-    list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
+    list<::snk::threading::Thread*> comp_4 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_4);
     for (std::int64_t k_2 = 0; k_2 < 2; ) {  SNK_GC_POLL(125);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 2, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -508,8 +510,8 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
-        &Point::descriptor};
+const py::GcType Point::gc_type = py::by_words(
+        py::GcType{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0, &Point::descriptor});
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
         py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
@@ -548,6 +550,6 @@ void Queue::trace_fields(py::Tracer& t) const
     py::trace(t, this->closed);
 }
 
-SNK_CLASS_TABLES(Queue, "Queue", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Queue, "Queue", "__main__");
 
 }  // namespace snk::threads_objects

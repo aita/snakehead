@@ -6,7 +6,7 @@ against CPython's cffi.
                              [--snakehead PATH] [--update-expected]
 
 Builds tests/ffi/tiny.c as a shared library (build/ffi/, where tests/ffi/snakehead.build's
-ffi_library("tiny", ...) finds it) with clang, or cc on Linux, and, for --cc wasm, as a static
+ffi_library("tiny", ...) finds it) with clang, or cc on Linux, and, for --target=wasm, as a static
 library with emcc. When cffi is installed, CPython builds the modules of the build files both
 sides run (CPYTHON_BUILD_FILES) with it (build/ffi-cpython/; on Windows with MSVC's environment). Then, for each
 toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of tests/ffi with
@@ -71,7 +71,7 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   build fails, naming each line of the build file.
 
 Without cffi, the CPython side is tests/ffi/expected.json, which --update-expected writes from a
-CPython that has it (and which a run with cffi checks is current). With --no-modules every
+CPython that has it (and which a run with cffi checks is current). With --cxx-modules=off every
 program is built in the header form.
 """
 from __future__ import annotations
@@ -85,7 +85,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from oracle import require_oracle
+from oracle import compiled_by, require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 FFI = ROOT / "tests" / "ffi"
@@ -325,14 +325,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
-    ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --cxx-modules; the header form is the default)")
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--update-expected", action="store_true", help="write tests/ffi/expected.json from CPython's cffi")
     args = ap.parse_args()
     toolchains = args.cc or default_toolchains()
     # where dlopen.py finds the library, which it says to neither side by itself
     os.environ["TINY_LIBRARY"] = str(BUILD / {"win32": "tiny.dll", "darwin": "libtiny.dylib"}.get(sys.platform, "libtiny.so"))
-    form = ["--modules"] if args.modules else []
+    form = ["--cxx-modules"] if args.modules else []
     why = build_tiny()
     if why is None and "wasm" in toolchains:
         why = build_tiny_wasm()
@@ -373,7 +373,7 @@ def main() -> int:
         return 1
     rows.insert(0, f"The CPython side: {source}.\n")
 
-    r = run([str(args.snakehead), "check", "--emit-annotated", str(source_of("untyped"))])
+    r = run([str(args.snakehead), "check", "-X", "emit-annotated", str(source_of("untyped"))])
     good = r.returncode == 0 and r.stdout == (FFI / "untyped" / "annotated.py").read_text(encoding="utf-8")
     row("untyped (inference)", "-", good, "the hints of annotated.py" if good else "OTHER HINTS", f"--- inferred\n{r.stdout}{r.stderr}\n")
 
@@ -388,7 +388,7 @@ def main() -> int:
             # `snakehead run` (as tests/corpus_test.py does)
             r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs])
             if "wasm offset" in r.stderr:
-                r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
+                r = run([str(args.snakehead), "run", str(src), *compiled_by(cc), "--build-dir", str(out), *form, "--", *pargs])
             return r
 
         def without_libraries(exe: str, src: Path, cc: str, out: Path, wasm: bool) -> None:
@@ -398,7 +398,7 @@ def main() -> int:
                 if not sys.platform.startswith("linux"):
                     return
                 env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": "-DSNAKEHEAD_FFI_NO_LIBRARIES=1"}
-                b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-none", *form], env=env)
+                b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-none", *form], env=env)
                 if b.returncode != 0:
                     row("dlopen_optional (no libraries)", cc, False, "BUILD FAILED", b.stdout + b.stderr)
                     return
@@ -415,7 +415,7 @@ def main() -> int:
             if program == "archive" and wasm:
                 continue
             src = source_of(program)
-            b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out), *form])
+            b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out), *form])
             if program == "missing" and wasm:
                 # linked statically: a function the library does not have does not link (as cffi's)
                 good = b.returncode != 0 and "tiny_absent" in b.stdout + b.stderr
@@ -465,13 +465,13 @@ def main() -> int:
                     row("tiny (moved)", cc, good, "same, from another directory" if good else "DIFFERENT", f"--- moved: {m}\n")
                 if program in STRESSED and same and cc == "clang":
                     env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
-                    b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress", *form], env=env)
+                    b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-stress", *form], env=env)
                     s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                     want = with_enums(program, want, signed=True)
                     row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
                         f"--- stress: {s}\n{b.stderr}")
                     if program in ("handles", "slices", "destructors", "destructor_calls", "dlopen"):
-                        b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress-mini", "--gc", "mini", *form], env=env)
+                        b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-stress-mini", "--gc", "mini", *form], env=env)
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                         row(f"{program} (stress, mini)", cc, s == want, "same, with the mini collector" if s == want else "DIFFERENT",
                             f"--- stress, mini: {s}\n{b.stderr}")
@@ -509,7 +509,7 @@ def main() -> int:
                     # a handle that nothing keeps is collected, by either collector
                     for name, gc in (("stress", []), ("stress, mini", ["--gc", "mini"])):
                         env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
-                        b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress" + ("-mini" if gc else ""), *gc, *form], env=env)
+                        b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-stress" + ("-mini" if gc else ""), *gc, *form], env=env)
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                         good = str(s.get("stdout")).splitlines() == ["alive", none, none, "collected alive"]
                         row(f"stale ({name})", cc, good, "the dead handles collected" if good else "DIFFERENT", f"--- {s}\n{b.stderr}")
@@ -528,7 +528,7 @@ def main() -> int:
                 good = got["status"] == 0 and got["stdout"] == "9223372032559808512\n18446744073709551615\n"
                 row(program, cc, good, "the int, as CPython's" if good else "DIFFERENT", f"--- compiled\n{got}\n")
     if args.no_modules:
-        rows.insert(0, "Built without C++ modules (--no-modules).\n")
+        rows.insert(0, "Built without C++ modules (--cxx-modules=off).\n")
     print("\n".join(rows))
     print("\nAll as expected." if ok else "\n**Differences found.**")
     return 0 if ok else 1

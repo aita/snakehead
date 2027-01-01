@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_field_of_base_joined;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_field_of_base_joined {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_field_of_base_joined
 
@@ -32,7 +33,7 @@ struct State : Object {
     SNK_SMALL void init_();
 
     // L9: def is_pending(self):
-    SNK_SMALL bool is_pending();
+    SNK_SMALL Any is_pending();
 
     // L12: def with_pending(self):
     SNK_SMALL State* with_pending();
@@ -52,7 +53,8 @@ struct Block : State {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline list<Any> x = list<Any>::of_object(nullptr);
+inline list<std::variant<Int, str, std::monostate>> x =
+        list<std::variant<Int, str, std::monostate>>::of_object(nullptr);
 inline Block* b{};
 inline Block* c{};
 

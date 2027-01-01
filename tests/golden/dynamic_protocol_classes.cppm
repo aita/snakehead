@@ -75,6 +75,12 @@ Int total(list<Square*> shapes);
 // L27: def either(x):
 SNK_SMALL std::pair<bool, bool> either(Any x);
 
+// L27: def either(x):
+std::pair<bool, bool> snk_h_ov200_either(Int x);
+
+// L27: def either(x):
+std::pair<bool, bool> snk_h_ov250_either(str x);
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {

@@ -100,7 +100,8 @@ OP(YIELD)    /* yield R[A] to the resumer; if C, R[B] takes the value sent when 
 OP(RESUME)   /* W mode: resume the generator R[B], sending R[C]; the value it yields into R[A].
                 Mode 0 next (its end: StopIteration), 1 a for loop (R[A+1] = 1 at its end,
                 R[A] its return value), 2 send, 3 throw (R[C] raised at its yield), 4 close,
-                5 a for loop letting go of it (close; what it raises is reported as ignored) */
+                5 a for loop letting go of it (close; what it raises is reported as ignored).
+                0x200 more: what it gives is taken apart at once and used for nothing else */
 /* Function values (docs/design/microcontroller.md, 9.5) */
 OP(FUNC)     /* W func: R[A] = the function as a value, capturing R[B], ..., R[B+C-1] (each copied
                 after its parameters when it is called); B = 1, C = 0: a module's function, whose
@@ -140,7 +141,13 @@ OP(CALLM)    /* W name: R[A] = R[A].<K[name]>(R[A], ..., R[A+B-1]), the method i
 OP(DYN2)     /* W: R[A] = op(R[B], R[C]), as DYN with its two operands where they are (no window) */
 OP(QDYN)     /* W slot: a DYN the VM quickened in place (SNAKEHEAD_VM_QUICKEN): its operation and
                 cache in the image's slot W (never in an image: the loader refuses it) */
-OP(LGETV)    /* R[A] = R[B][R[C]], the list's kind found from its object (a fixed-width type's list) */
-OP(LSETV)    /* R[A][R[B]] = R[C], the same */
-OP(LAPPENDV) /* R[A].append(R[B]), the same */
+OP(LGETV)    /* W kind: R[A] = R[B][R[C]], a fixed-width type's list; its kind (K_I8 to K_F32) is a hint for the JIT, which
+                asks the object as well: the VM finds it from there (image version 34) */
+OP(LSETV)    /* W kind: R[A][R[B]] = R[C], the same */
+OP(LAPPENDV) /* W kind: R[A].append(R[B]), the same */
+OP(FIX)      /* W op * 16 + width: R[A] = R[B] op R[C] cut to a width, as the native fixed.op does it (an experiment:
+                docs/design/typed-ops.md; only with SNAKEHEAD_VM_TYPED set when the image is made) */
+OP(APPEND)   /* R[A] = R[A] + R[B] (strs), into R[A]'s own object where its room, R[C], has place: the bytes the object may
+                hold, 0 where another may hold it too (snakehead::own::append; image version 35) */
+OP(SHARE)    /* R[A] (a str that APPEND makes longer) is about to be held elsewhere too: its room, R[B] = 0 */
 OP(HALT)

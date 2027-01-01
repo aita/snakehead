@@ -35,24 +35,26 @@ f 63 121 26 values
 124 49 def tuples() -> None:
 128 50 d: dict[E, tuple[dict[str, int], list[E], int]] = {E.A: ({"k": 1}, [E.B], 2)}
 133 51 x = d[E.A]
-155 52 x[0]["j"] = 3
-156 53 x[1].append(E.A)
-157 54 print(d, x)
-159 55 for k, v in d.items():
-163 56 v[1].append(E.B)
-164 57 print(k, v)
-168 58 print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
-175 59 ys = [E.A]
-176 60 m = {1: E.B}
-177 61 r = f(2, ys, m)
-179 62 if isinstance(r, tuple):
-180 63 r[0].append(E.B)
-181 64 r[1][2] = E.A
-186 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
-188 65 print(
+158 52 x[0]["j"] = 3
+159 53 x[1].append(E.A)
+160 54 print(d, x)
+162 55 for k, v in d.items():
+166 56 v[1].append(E.B)
+167 57 print(k, v)
+171 58 print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
+178 59 ys = [E.A]
+179 60 m = {1: E.B}
+180 61 r = f(2, ys, m)
+182 62 if isinstance(r, tuple):
+183 63 r[0].append(E.B)
+184 64 r[1][2] = E.A
+189 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+197 65 print(
 198 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
-f 125 200 49 tuples
-203 70 values()
-208 71 tuples()
-f 204 209 1 <module>
-213 70 values()
+202 65 print(
+203 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+f 125 206 49 tuples
+209 70 values()
+214 71 tuples()
+f 210 215 1 <module>
+219 70 values()

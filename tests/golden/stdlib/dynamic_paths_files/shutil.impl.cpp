@@ -57,6 +57,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_as)(cons
         std::int64_t, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_open_flag)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_check)(std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_look)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_close)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_size_left)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_isatty)(std::int64_t);
@@ -279,6 +280,16 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexc
         return {};
     }
     return py::ffi::result(snakehead_ffi_snakehead_system_sys_check(
+            static_cast<std::int64_t>(a0.low_bits())));
+}
+
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept
+{
+    if (!py::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    return py::ffi::result(snakehead_ffi_snakehead_system_sys_look(
             static_cast<std::int64_t>(a0.low_bits())));
 }
 
@@ -1842,13 +1853,13 @@ namespace snk::shutil {
 // L141: def _inside(src: str, dst: str) -> str:
 SNK_SMALL str _inside(str src, str dst)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), src, dst, (str) value_1, (str) basename_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), src, dst, (str) basename_1);
 
     // L142: return os.path.join(dst, os.path.basename(src)) if os.path.isdir(dst) else dst
     bool isdir_1 = ::snk::posixpath::isdir(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, dst});
             SNK_CHECK(142);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (isdir_1) {
         str basename_1 = ::snk::os::path::basename(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src});
@@ -1858,9 +1869,9 @@ SNK_SMALL str _inside(str src, str dst)
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 basename_1}});
-        value_1 = join_1;  SNK_KEEP(value_1);
+        value_1 = join_1;
     } else {
-        value_1 = dst;  SNK_KEEP(value_1);
+        value_1 = dst;
     }
     return value_1;
 }
@@ -2061,7 +2072,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
         }
         onexc(what == "u" ? py::fn<void(str)>(shutil::_unlink) : what == "r"
                 ? py::fn<void(str)>(shutil::_rmdir) : py::fn<void(str)>(shutil::_list), failed, e);
-                SNK_DROP(e, failed, tmp_2, what);
+                SNK_DROP(e, failed, tmp_2, what); SNK_CHECK(345);
     }
 }
 

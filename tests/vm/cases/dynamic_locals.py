@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
+import os
 # locals(), globals()[...] = v, and a variable that only functions bind
 def f(a, b=2):
     c = 3
@@ -18,7 +19,7 @@ def h(a, *args, k=1, **kw):
     b = a + 1
     if a > 1:
         return sorted(locals())
-    with open(__file__) as fh:
+    with open(os.devnull) as fh:
         print(sorted(locals()))
     for i in range(1): print(sorted(locals()), "%(a)s-%(b)s" % locals())
     return "{a} {b} {k}".format(**locals())

@@ -71,7 +71,7 @@ Int big(list<snk_h_type_Size*> xs)
     }
             SNK_ROOTS(max_of_comp);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(36);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(36);
     }
     return max_of_comp;
 }

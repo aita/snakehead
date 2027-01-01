@@ -2,8 +2,8 @@
 [../../stdlib/_dyn_builtins.py]
 [../../stdlib/_dyn_operator.py]
 methodcaller.__init__: may raise TypeError; noalloc
-methodcaller.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 357 runs a dynamic operation, which may do anything
-methodcaller.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 360 runs a dynamic operation, which may do anything
+methodcaller.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 360 runs a dynamic operation, which may do anything
+methodcaller.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 363 runs a dynamic operation, which may do anything
 [dynamic_named_only.py]
 Tool.__init__: noraise; may allocate: line 10 allocates a list
 Tool.by_str: noraise; noalloc
@@ -20,7 +20,8 @@ Tool.nor_this: may raise TypeError, AttributeError, ValueError, IndexError, KeyE
 Tool.nor_that: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 runs a dynamic operation, which may do anything
 Sub.hook: noraise; noalloc
 unused: noraise; may allocate: line 66 allocates a list
-handler: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 runs a dynamic operation, which may do anything
+handler: noraise; may allocate: line 71 allocates a str
 last: noraise; noalloc
-$init: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 80 allocates a list
-$start: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a list (line 80)
+$init: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 80 allocates a list
+$start: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 4 calls $init, which allocates a list (line 80)
+lambda (line 88): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 88 calls Tool.key, which runs a dynamic operation, which may do anything (line 29)

@@ -1,126 +1,126 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 11 def abs_(x, /):
-32 12 return abs(x)
+29 11 def abs_(x, /):
+41 12 return abs(x)
 file dynamic_index_fast_paths.cppm dynamic_index_fast_paths.py
-29 10 class Rows:
-48 26 class Below(Rows):
-56 30 class Two:
-68 35 class Raises:
-80 40 class Bare:
-89 44 class Pair(NamedTuple):
-110 52 class Sized:
-122 57 Point = namedtuple("Point", "x y")
+30 10 class Rows:
+49 26 class Below(Rows):
+57 30 class Two:
+69 35 class Raises:
+81 40 class Bare:
+90 44 class Pair(NamedTuple):
+111 52 class Sized:
+123 57 Point = namedtuple("Point", "x y")
 file dynamic_index_fast_paths.impl.cpp dynamic_index_fast_paths.py
-29 11 def __init__(self, w, h):
-33 12 self.data = [array("d", [0]) * w for y in range(h)]
-f 30 73 11 __init__
-76 14 def __getitem__(self, at):
-82 15 if isinstance(at, tuple):
-86 16 return self.data[at[1]][at[0]]
-95 17 return self.data[at]
-f 77 97 14 __getitem__
-100 19 def __setitem__(self, at, v):
-108 20 if isinstance(at, tuple):
-112 21 self.data[at[1]][at[0]] = v
-119 23 self.data[at] = v
-f 101 121 19 __setitem__
-124 31 def __getitem__(self, at, more=5):
-126 32 return (at, more)
-130 36 def __getitem__(self, at):
-135 37 raise KeyError(at)
-f 131 136 36 __getitem__
-146 48 def total(self):
-148 49 return self.a + self[1]
-152 53 def __abs__(self):
-154 54 return "abs"
-165 57 Point = namedtuple("Point", "x y")
-f 166 176 57 __repr__
-179 60 def attempt(f, *args):
-186 61 try:
-189 62 r = f(*args)
-197 63 print(type(r).__name__, r)
-l 188 200
-202 65 print(type(e).__name__, e)
-l 201 205
-f 180 206 60 attempt
-209 68 def item(a, k):
-214 69 return a[k]
-f 210 216 68 item
-219 72 def put(a, k, v):
-223 73 a[k] = v
-225 74 return a[k]
-f 220 227 72 put
-230 77 def is_tuple(x):
-235 78 return isinstance(x, tuple)
-f 231 237 77 is_tuple
-240 113 def absolute(x):
-245 114 return abs(x)
-f 241 247 113 absolute
-250 0 
-281 44 class Pair(NamedTuple):
-285 57 Point = namedtuple("Point", "x y")
-296 81 for rows in (Rows(3, 2), Below(3, 2)):
-307 82 rows[1, 0] = 2.5
-312 83 rows[1][2] = 7
-318 84 rows[0][-1] = -1.5
-324 85 rows[0], rows[1] = rows[1], rows[0]
-338 86 for k in (0, 1, -1, (1, 1), (2, 0), 2, (3, 0), "a", None, 1.0, True, (1,)):
-348 87 attempt(item, rows, k)
-g 356
-357 87 attempt(item, rows, k)
-370 89 for box in (Two(), Raises(), Bare(), Pair(3, 4), Point(1, 2)):
-381 90 for k in (0, 1, -1, 7, (0, 1)):
-388 91 attempt(item, box, k)
-g 396
-397 91 attempt(item, box, k)
-406 92 print(Pair(3, 4).total())
-408 94 for code in "dfbBhHiIqQ":
-417 95 a = array(code, [1, 2, 3])
-424 96 for k in (0, 2, -1, -3, 3, -4, True, 2**70, 1.5, "x"):
-437 97 attempt(item, a, k)
-g 445
-446 97 attempt(item, a, k)
-452 98 attempt(put, a, k, 1.5)
-g 461
-462 98 attempt(put, a, k, 1.5)
-468 99 attempt(put, a, k, 5)
-g 477
-478 99 attempt(put, a, k, 5)
-489 100 attempt(put, a, 1, "s")
-g 496
-497 100 attempt(put, a, 1, "s")
-502 101 attempt(put, a, 0, 300)
-g 509
-510 101 attempt(put, a, 0, 300)
-515 102 attempt(put, a, 0, True)
-g 522
-523 102 attempt(put, a, 0, True)
-528 103 attempt(put, a, 0, float("nan"))
-g 535
-536 103 attempt(put, a, 0, float("nan"))
-546 104 print(a)
-554 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
+30 11 def __init__(self, w, h):
+34 12 self.data = [array("d", [0]) * w for y in range(h)]
+f 31 74 11 __init__
+77 14 def __getitem__(self, at):
+83 15 if isinstance(at, tuple):
+87 16 return self.data[at[1]][at[0]]
+142 17 return self.data[at]
+f 78 144 14 __getitem__
+147 19 def __setitem__(self, at, v):
+155 20 if isinstance(at, tuple):
+159 21 self.data[at[1]][at[0]] = v
+166 23 self.data[at] = v
+f 148 168 19 __setitem__
+171 31 def __getitem__(self, at, more=5):
+173 32 return (at, more)
+177 36 def __getitem__(self, at):
+182 37 raise KeyError(at)
+f 178 183 36 __getitem__
+193 48 def total(self):
+195 49 return self.a + self[1]
+199 53 def __abs__(self):
+201 54 return "abs"
+212 57 Point = namedtuple("Point", "x y")
+f 213 223 57 __repr__
+226 60 def attempt(f, *args):
+233 61 try:
+236 62 r = f(*args)
+242 63 print(type(r).__name__, r)
+l 235 245
+247 65 print(type(e).__name__, e)
+l 246 250
+f 227 251 60 attempt
+254 68 def item(a, k):
+276 69 return a[k]
+f 255 278 68 item
+281 72 def put(a, k, v):
+285 73 a[k] = v
+287 74 return a[k]
+f 282 289 72 put
+292 77 def is_tuple(x):
+297 78 return isinstance(x, tuple)
+f 293 299 77 is_tuple
+302 113 def absolute(x):
+318 114 return abs(x)
+f 303 320 113 absolute
+323 0 
+354 44 class Pair(NamedTuple):
+358 57 Point = namedtuple("Point", "x y")
+369 81 for rows in (Rows(3, 2), Below(3, 2)):
+380 82 rows[1, 0] = 2.5
+385 83 rows[1][2] = 7
+391 84 rows[0][-1] = -1.5
+397 85 rows[0], rows[1] = rows[1], rows[0]
+411 86 for k in (0, 1, -1, (1, 1), (2, 0), 2, (3, 0), "a", None, 1.0, True, (1,)):
+421 87 attempt(item, rows, k)
+g 429
+430 87 attempt(item, rows, k)
+443 89 for box in (Two(), Raises(), Bare(), Pair(3, 4), Point(1, 2)):
+454 90 for k in (0, 1, -1, 7, (0, 1)):
+461 91 attempt(item, box, k)
+g 469
+470 91 attempt(item, box, k)
+479 92 print(Pair(3, 4).total())
+481 94 for code in "dfbBhHiIqQ":
+490 95 a = array(code, [1, 2, 3])
+497 96 for k in (0, 2, -1, -3, 3, -4, True, 2**70, 1.5, "x"):
+510 97 attempt(item, a, k)
+g 518
+519 97 attempt(item, a, k)
+525 98 attempt(put, a, k, 1.5)
+g 534
+535 98 attempt(put, a, k, 1.5)
+541 99 attempt(put, a, k, 5)
+g 550
+551 99 attempt(put, a, k, 5)
+562 100 attempt(put, a, 1, "s")
+g 569
+570 100 attempt(put, a, 1, "s")
+575 101 attempt(put, a, 0, 300)
 g 582
-583 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
-600 107 print(is_tuple(x), end=" ")
-605 108 print()
-609 109 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
-633 110 attempt(abs, x)
-g 640
-641 110 attempt(abs, x)
-651 117 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
-678 118 attempt(absolute, x)
-g 684
-685 118 attempt(absolute, x)
-f 251 691 1 <module>
-695 0 
-g 806
-g 810
-g 813
-g 838
-g 853
-g 881
-g 907
-g 924
+583 101 attempt(put, a, 0, 300)
+588 102 attempt(put, a, 0, True)
+g 595
+596 102 attempt(put, a, 0, True)
+601 103 attempt(put, a, 0, float("nan"))
+g 608
+609 103 attempt(put, a, 0, float("nan"))
+619 104 print(a)
+627 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
+g 655
+656 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
+673 107 print(is_tuple(x), end=" ")
+678 108 print()
+682 109 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
+706 110 attempt(abs, x)
+g 713
+714 110 attempt(abs, x)
+724 117 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
+751 118 attempt(absolute, x)
+g 757
+758 118 attempt(absolute, x)
+f 324 764 1 <module>
+768 0 
+g 879
+g 883
+g 886
+g 911
+g 926
+g 954
+g 980
+g 997

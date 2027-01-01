@@ -257,10 +257,10 @@ void main()
                     (list<str>) item_8, (list<str>) item_9, (Int) tmp_1);
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start); SNK_GC();
-    list<list<str>> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu94_28 = 0; ZuZu94_28 < 4; ZuZu94_28++) {  SNK_GC();
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
     // L95: ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start,
@@ -318,7 +318,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(101);
     }
             SNK_DROP(t, ts);
-    const bool outs_own_1 = outs.unshared();
+    py::ListNote outs_own_1 = outs.look();
     // L102: for line in outs[0]:
     //           print(line)
     list<str> item_5 = py::unfilled<list<str>>();
@@ -393,8 +393,8 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->bad);
 }
 
-const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
-        &Key::descriptor};
+const py::GcType Key::gc_type = py::by_words(
+        py::GcType{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0, &Key::descriptor});
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 

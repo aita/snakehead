@@ -117,7 +117,7 @@ list<str> _exception_only(BaseException* exc)
         list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(250);
         notes = tmp_1;  SNK_KEEP(notes);
     } SNK_EXCEPT(AttributeError) {
-        notes = list<str>();  SNK_KEEP(notes);
+        notes = list<str>::to_fill();  SNK_KEEP(notes);
     } SNK_END_GUARD  SNK_DROP(exc); py::expect_none_left();
     for (str note : notes) {  SNK_KEEP(note);
         // L254: for part in note.split("\n"):

@@ -126,144 +126,144 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 71 183 return _data(reply)
 83 185 def flush(self, mode: int = 4, /) -> bytes:
 89 196 if _c_int(mode) == Z_NO_FLUSH:
-92 197 return b""
-94 198 reply = _deflate(self._stream, b"", mode)
-96 199 _check(reply)
-98 200 return _data(reply)
-104 202 def copy(self) -> _Compress:
-108 204 reply = _copy(self._stream)
-109 205 _check(reply)
-111 206 return _Compress(_made(reply))
-116 208 def __copy__(self) -> _Compress:
-121 209 return self.copy()
-126 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
-131 212 return self.copy()
-136 216 def __init__(self, stream: Any, zdict: bytes) -> None:
-138 217 self._stream: Any = stream
-139 218 self._zdict: bytes = zdict
-140 219 self.unused_data: bytes = b""
-141 220 self.unconsumed_tail: bytes = b""
-142 221 self.eof: bool = False
-147 223 def _save(self, data: bytes, reply: Any) -> None:
-151 225 left = _left(reply)
-152 226 if left < 0:
-153 227 return
-155 228 rest = data[len(data) - left:]
-163 229 if _ended(reply):
-165 232 if left:
-166 233 self.unused_data += rest
-168 234 left = 0
-170 235 if left or self.unconsumed_tail:
-171 239 self.unconsumed_tail = rest
-188 241 def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
-194 255 if _c_ssize_t(max_length) < 0:
-198 256 raise ValueError("max_length must be non-negative")
-201 257 reply = _inflate(self._stream, data, self._zdict, max_length, False)
-203 258 self._save(data, reply)
-206 259 if _ended(reply):
-208 260 self.eof = True
-210 261 _check(reply)
-212 262 return _data(reply)
-221 264 def flush(self, length: int = 16384, /) -> bytes:
-227 270 if _c_ssize_t(length) <= 0:
-231 271 raise ValueError("length must be greater than zero")
-235 272 data = self.unconsumed_tail
-236 273 reply = _inflate(self._stream, data, b"", 0, True)
-238 274 self._save(data, reply)
-241 275 if _ended(reply):
-243 276 self.eof = True
-245 277 _check(reply)
-247 278 return _data(reply)
-253 280 def copy(self) -> _Decompress:
-257 282 reply = _copy(self._stream)
-258 283 _check(reply)
-260 284 other = _Decompress(_made(reply), self._zdict)
-262 285 other.unused_data = self.unused_data
-263 286 other.unconsumed_tail = self.unconsumed_tail
-264 287 other.eof = self.eof
-265 288 return other
-269 290 def __copy__(self) -> _Decompress:
-274 291 return self.copy()
-279 293 def __deepcopy__(self, memo: Any, /) -> _Decompress:
-284 294 return self.copy()
-293 44 def _failure(reply: Any) -> int: ...
-303 48 def _message(reply: Any) -> str: ...
-313 52 def _data(reply: Any) -> bytes: ...
-323 56 def _ended(reply: Any) -> bool: ...
-333 60 def _left(reply: Any) -> int: ...
-343 64 def _made(reply: Any) -> Any: ...
-354 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
-361 80 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
-367 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
-377 88 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
-388 92 def _copy(stream: Any) -> Any: ...
-398 96 def _crc32(data: bytes, value: int) -> int: ...
-404 100 def _adler32(data: bytes, value: int) -> int: ...
-410 104 def _version(runtime: bool) -> str: ...
-417 139 def _check(reply: Any) -> None:
-421 141 failure = _failure(reply)
-422 142 if failure == 1:
-424 143 raise error(_message(reply))
-427 144 if failure == 2:
-429 145 raise ValueError(_message(reply))
-432 146 if failure == 3:
-434 147 raise MemoryError(_message(reply))
-440 150 def _c_int(value: int) -> int:
-444 151 if value > 2147483647 or value < -2147483648:
-446 152 raise OverflowError("Python int too large to convert to C int")
-449 153 return value
-453 156 def _c_ssize_t(value: int) -> int:
-457 157 if value > 9223372036854775807 or value < -9223372036854775808:
-460 158 raise OverflowError("Python int too large to convert to C ssize_t")
-463 159 return value
-467 162 def _check_zdict(zdict: bytes) -> None:
-471 163 if len(zdict) > 4294967295:
-473 164 raise OverflowError("zdict length does not fit in an unsigned int")
-507 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
-511 411 _check_zdict(zdict)
-514 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
-520 413 _check(reply)
-522 414 return _Compress(_made(reply))
-534 417 def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
-538 426 _check_zdict(zdict)
-540 427 reply = _open_inflate(_c_int(wbits), zdict)
-542 428 _check(reply)
-544 429 return _Decompress(_made(reply), zdict)
-555 432 def crc32(data: bytes, value: int = 0, /) -> int:
-557 440 return _crc32(data, value & 0xFFFFFFFF)
-567 443 def adler32(data: bytes, value: int = 1, /) -> int:
-569 451 return _adler32(data, value & 0xFFFFFFFF)
-573 127 ZLIB_VERSION: str = _version(False)
-576 128 ZLIB_RUNTIME_VERSION: str = _version(True)
-581 127 ZLIB_VERSION: str = _version(False)
-g 648
-649 127 ZLIB_VERSION: str = _version(False)
-g 651
-652 127 ZLIB_VERSION: str = _version(False)
-g 655
-656 127 ZLIB_VERSION: str = _version(False)
-g 659
-660 127 ZLIB_VERSION: str = _version(False)
-g 662
-663 127 ZLIB_VERSION: str = _version(False)
-g 665
-666 127 ZLIB_VERSION: str = _version(False)
-g 697
-698 127 ZLIB_VERSION: str = _version(False)
-g 701
-702 127 ZLIB_VERSION: str = _version(False)
-g 707
-708 127 ZLIB_VERSION: str = _version(False)
-g 712
-713 127 ZLIB_VERSION: str = _version(False)
-g 715
-716 127 ZLIB_VERSION: str = _version(False)
-g 718
-719 127 ZLIB_VERSION: str = _version(False)
+91 197 return b""
+93 198 reply = _deflate(self._stream, b"", mode)
+95 199 _check(reply)
+97 200 return _data(reply)
+103 202 def copy(self) -> _Compress:
+107 204 reply = _copy(self._stream)
+108 205 _check(reply)
+110 206 return _Compress(_made(reply))
+115 208 def __copy__(self) -> _Compress:
+120 209 return self.copy()
+125 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
+130 212 return self.copy()
+135 216 def __init__(self, stream: Any, zdict: bytes) -> None:
+137 217 self._stream: Any = stream
+138 218 self._zdict: bytes = zdict
+139 219 self.unused_data: bytes = b""
+140 220 self.unconsumed_tail: bytes = b""
+141 221 self.eof: bool = False
+146 223 def _save(self, data: bytes, reply: Any) -> None:
+150 225 left = _left(reply)
+151 226 if left < 0:
+152 227 return
+154 228 rest = data[len(data) - left:]
+162 229 if _ended(reply):
+164 232 if left:
+165 233 self.unused_data += rest
+167 234 left = 0
+169 235 if left or self.unconsumed_tail:
+170 239 self.unconsumed_tail = rest
+187 241 def decompress(self, data: bytes, /, max_length: int = 0) -> bytes:
+193 255 if _c_ssize_t(max_length) < 0:
+197 256 raise ValueError("max_length must be non-negative")
+200 257 reply = _inflate(self._stream, data, self._zdict, max_length, False)
+202 258 self._save(data, reply)
+205 259 if _ended(reply):
+207 260 self.eof = True
+209 261 _check(reply)
+211 262 return _data(reply)
+220 264 def flush(self, length: int = 16384, /) -> bytes:
+226 270 if _c_ssize_t(length) <= 0:
+230 271 raise ValueError("length must be greater than zero")
+234 272 data = self.unconsumed_tail
+235 273 reply = _inflate(self._stream, data, b"", 0, True)
+237 274 self._save(data, reply)
+240 275 if _ended(reply):
+242 276 self.eof = True
+244 277 _check(reply)
+246 278 return _data(reply)
+252 280 def copy(self) -> _Decompress:
+256 282 reply = _copy(self._stream)
+257 283 _check(reply)
+259 284 other = _Decompress(_made(reply), self._zdict)
+261 285 other.unused_data = self.unused_data
+262 286 other.unconsumed_tail = self.unconsumed_tail
+263 287 other.eof = self.eof
+264 288 return other
+268 290 def __copy__(self) -> _Decompress:
+273 291 return self.copy()
+278 293 def __deepcopy__(self, memo: Any, /) -> _Decompress:
+283 294 return self.copy()
+292 44 def _failure(reply: Any) -> int: ...
+302 48 def _message(reply: Any) -> str: ...
+312 52 def _data(reply: Any) -> bytes: ...
+322 56 def _ended(reply: Any) -> bool: ...
+332 60 def _left(reply: Any) -> int: ...
+342 64 def _made(reply: Any) -> Any: ...
+353 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
+360 80 def _open_inflate(wbits: int, zdict: bytes) -> Any: ...
+366 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
+376 88 def _inflate(stream: Any, data: bytes, zdict: bytes, max_length: int, finish: bool) -> Any: ...
+387 92 def _copy(stream: Any) -> Any: ...
+397 96 def _crc32(data: bytes, value: int) -> int: ...
+403 100 def _adler32(data: bytes, value: int) -> int: ...
+409 104 def _version(runtime: bool) -> str: ...
+416 139 def _check(reply: Any) -> None:
+420 141 failure = _failure(reply)
+421 142 if failure == 1:
+423 143 raise error(_message(reply))
+426 144 if failure == 2:
+428 145 raise ValueError(_message(reply))
+431 146 if failure == 3:
+433 147 raise MemoryError(_message(reply))
+439 150 def _c_int(value: int) -> int:
+443 151 if value > 2147483647 or value < -2147483648:
+445 152 raise OverflowError("Python int too large to convert to C int")
+448 153 return value
+452 156 def _c_ssize_t(value: int) -> int:
+456 157 if value > 9223372036854775807 or value < -9223372036854775808:
+459 158 raise OverflowError("Python int too large to convert to C ssize_t")
+462 159 return value
+466 162 def _check_zdict(zdict: bytes) -> None:
+470 163 if len(zdict) > 4294967295:
+472 164 raise OverflowError("zdict length does not fit in an unsigned int")
+506 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
+510 411 _check_zdict(zdict)
+513 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
+519 413 _check(reply)
+521 414 return _Compress(_made(reply))
+533 417 def decompressobj(wbits: int = 15, zdict: bytes = b"") -> _Decompress:
+537 426 _check_zdict(zdict)
+539 427 reply = _open_inflate(_c_int(wbits), zdict)
+541 428 _check(reply)
+543 429 return _Decompress(_made(reply), zdict)
+554 432 def crc32(data: bytes, value: int = 0, /) -> int:
+556 440 return _crc32(data, value & 0xFFFFFFFF)
+566 443 def adler32(data: bytes, value: int = 1, /) -> int:
+568 451 return _adler32(data, value & 0xFFFFFFFF)
+572 127 ZLIB_VERSION: str = _version(False)
+575 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+580 127 ZLIB_VERSION: str = _version(False)
+g 647
+648 127 ZLIB_VERSION: str = _version(False)
+g 650
+651 127 ZLIB_VERSION: str = _version(False)
+g 654
+655 127 ZLIB_VERSION: str = _version(False)
+g 658
+659 127 ZLIB_VERSION: str = _version(False)
+g 661
+662 127 ZLIB_VERSION: str = _version(False)
+g 664
+665 127 ZLIB_VERSION: str = _version(False)
+g 696
+697 127 ZLIB_VERSION: str = _version(False)
+g 700
+701 127 ZLIB_VERSION: str = _version(False)
+g 706
+707 127 ZLIB_VERSION: str = _version(False)
+g 711
+712 127 ZLIB_VERSION: str = _version(False)
+g 714
+715 127 ZLIB_VERSION: str = _version(False)
+g 717
+718 127 ZLIB_VERSION: str = _version(False)
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 69 def len_(obj, /):
-32 70 return len(obj)
+28 69 def len_(obj, /):
+39 70 return len(obj)
 file dynamic_bytes_like.cppm dynamic_bytes_like.py
 30 9 class Other:
 file dynamic_bytes_like.impl.cpp dynamic_bytes_like.py
@@ -284,40 +284,40 @@ f 49 53 17 update
 f 63 74 25 fed
 81 41 for f in (zlib.crc32, zlib.adler32, len):
 111 4 import hashlib
-144 5 import zlib
-157 29 for d in (b"abc" * 40, bytearray(b"abc" * 40), array("B", [1, 2, 3, 4] * 9)):
-173 30 for o in (zlib.compressobj(), Other()):
-185 31 n = fed(o, d)
-191 32 print(type(o).__name__ == "Other", n > 0)
-201 33 for h in (hashlib.sha256(), hashlib.md5(), Other()):
-215 34 h.update(d)
-223 35 print(h.hexdigest() if hasattr(h, "hexdigest") else type(h.got[0]).__name__)
-250 36 c = zlib.compressobj()
-257 37 whole = c.compress(d) + c.flush()
-269 38 for x in (zlib.decompressobj(), zlib.decompressobj()):
-282 39 print(x.decompress(bytearray(whole)) == bytes(d), x.eof)
-300 40 held = bytearray(b"first")
-304 41 for f in (zlib.crc32, zlib.adler32, len):
-g 310
-311 41 for f in (zlib.crc32, zlib.adler32, len):
-g 320
-321 41 for f in (zlib.crc32, zlib.adler32, len):
-g 330
-331 41 for f in (zlib.crc32, zlib.adler32, len):
-338 42 print(f(held))
-350 43 for o in (zlib.compressobj(), hashlib.sha256()):
-367 44 for bad in ("text", 5, None, [1]):
-376 45 try:
-378 46 o.compress(bad) if hasattr(o, "compress") else o.update(bad)
-l 377 401
-402 48 print(type(e).__name__)
-l 402 403
-409 49 print(strict(b"ab"))
-f 112 410 1 <module>
-414 4 import hashlib
-g 459
-460 4 import hashlib
-g 462
-463 4 import hashlib
-g 465
-466 4 import hashlib
+146 5 import zlib
+159 29 for d in (b"abc" * 40, bytearray(b"abc" * 40), array("B", [1, 2, 3, 4] * 9)):
+175 30 for o in (zlib.compressobj(), Other()):
+187 31 n = fed(o, d)
+193 32 print(type(o).__name__ == "Other", n > 0)
+203 33 for h in (hashlib.sha256(), hashlib.md5(), Other()):
+217 34 h.update(d)
+225 35 print(h.hexdigest() if hasattr(h, "hexdigest") else type(h.got[0]).__name__)
+252 36 c = zlib.compressobj()
+259 37 whole = c.compress(d) + c.flush()
+271 38 for x in (zlib.decompressobj(), zlib.decompressobj()):
+284 39 print(x.decompress(bytearray(whole)) == bytes(d), x.eof)
+302 40 held = bytearray(b"first")
+306 41 for f in (zlib.crc32, zlib.adler32, len):
+g 312
+313 41 for f in (zlib.crc32, zlib.adler32, len):
+g 322
+323 41 for f in (zlib.crc32, zlib.adler32, len):
+g 332
+333 41 for f in (zlib.crc32, zlib.adler32, len):
+340 42 print(f(held))
+352 43 for o in (zlib.compressobj(), hashlib.sha256()):
+369 44 for bad in ("text", 5, None, [1]):
+378 45 try:
+380 46 o.compress(bad) if hasattr(o, "compress") else o.update(bad)
+l 379 403
+404 48 print(type(e).__name__)
+l 404 405
+411 49 print(strict(b"ab"))
+f 112 412 1 <module>
+416 4 import hashlib
+g 461
+462 4 import hashlib
+g 464
+465 4 import hashlib
+g 467
+468 4 import hashlib

@@ -57,7 +57,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-RELEASE_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+RELEASE_BRANCHES = ("0.2", "0.3", "0.4", "0.5")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 PUSH = "push"                    # at once, on every push to a release branch: under about 12 minutes of waiting
 SAMPLE = "sample"                # with it: of the other toolchains and variants the programs that changed, and a part in turn
 NIGHT = "night"                  # every night on which the branch moved: what often fails, or takes little
@@ -67,7 +67,9 @@ BY_HAND = "by hand"              # in no set: runs only where its name is asked 
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
 AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
 
-LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
+LINUX, WINDOWS, ARM, MAC = "ubuntu-24.04", "windows-2022", "ubuntu-24.04-arm", "macos-15"
+# (ci.yml's job that builds the compiler on each system, and the one that runs the tests there at once)
+SYSTEMS = {LINUX: ("compiler", "test"), WINDOWS: ("compiler-windows", "windows"), ARM: ("compiler-arm", "arm"), MAC: ("compiler-mac", "mac")}
 
 
 @dataclass(frozen=True)
@@ -90,6 +92,9 @@ GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld 
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
+ARM64 = Tools(ARM, ("llvm", "pip"))
+APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
+DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
@@ -121,7 +126,7 @@ class Job:
     set: str
     tools: Tools
     commands: list[Command]    # run at once: no two may share a build directory (two ffi_tests do)
-    machines: int = 1          # the sharded commands are divided among this many
+    machines: int = 1          # the sharded commands are divided among this many, the others dealt to them in turn
 
 
 def corpus(name: str, set: str, tools: Tools, *options: str, machines: int = 2) -> Job:
@@ -142,6 +147,14 @@ JOBS = [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
             "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+        # (a part of them: the rest every night)
+        py("tests/check_again_test.py", "--shard", "1/20"),
+        py("tests/check_cache_test.py", "--shard", "1/20"),
+        py("tests/shared_library_test.py", "--fraction", "10"),
+        py("tests/given_out_test.py"),
+        py("tests/library_store_test.py", "--parts", "files"),
+        py("tests/library_store_test.py", "--parts", "programs", "--shard", "1/40"),
+        py("tests/relations_again_test.py", "--shard", "1/40"),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -149,31 +162,41 @@ JOBS = [
         py("tools/number_tables.py", "--check"),
         py("tools/private_names.py", "--check"),
         py("compiler/polypact/generate.py", "--check"),
-    ]),
+    ], 2),
     Job("front-end-slow", NIGHT, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
+        py("tests/check_again_test.py", sharded=True),
+        py("tests/check_cache_test.py", sharded=True),
+        py("tests/shared_library_test.py", sharded=True),
+        py("tests/library_store_test.py", "--parts", "state,programs", sharded=True),
+        py("tests/relations_again_test.py", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
         py("tests/flow_random_test.py", "--count", "60"),
+        py("tests/flow_tables_random_test.py", "--count", "200"),
         py("tests/index_apart_random_test.py"),
+        py("tests/table_calls_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
+        py("tests/held_lists_random_test.py", "--seeds", "0:200"),
+        py("tests/held_tables_random_test.py", "--seeds", "0:200"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/whose_random_test.py", "--seeds", "0:100"),
         py("tests/class_proof_random_test.py", "--seeds", "0:200"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs", "--jobs", "1", sharded=True),
-        py("tests/cpython_lib_test.py", "--listed"),
     ], 2),
+    # (a machine of its own: it takes every processor)
+    Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed")]),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
                                    # (with analyses_test's program: what CPython stores in fields is in the ranges found)
-                                   py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")]),
+                                   py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")], 2),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
-    Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus", "--jobs", "1", sharded=True)], 2),
+    Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus", "--jobs", "1", sharded=True)], 3),
     Job("formal-hint-free", PUSH, FORMAL, [py("tests/formal_test.py", "--hint-free")]),
     Job("proofs", NIGHT, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
@@ -196,7 +219,7 @@ JOBS = [
         py("tests/output_test.py"),
         py("tests/hash_seed_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
-    ]),
+    ], 2),
     Job("programs-clang", PUSH, DEBUG, [
         py("tests/native_test.py", "--fetch"),
         py("tests/stubgen_test.py"),
@@ -230,6 +253,9 @@ JOBS = [
         py("tests/loading_test.py", "--sanitize", "address", "--fuzz", "6000", "--seed", "2", "--corpus", "12"),
         py("tests/loading_test.py", "--gc", "checked", "--fuzz", "300", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
+        py("tests/loading_test.py", "--native", "--corpus", "12"),   # (modules compiled to C++ too)
+        py("tests/loading_test.py", "--native", "--release", "--corpus", "40"),
+        py("tests/loading_test.py", "--native", "--vm", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
         # the program's tests on the VM, and against its compiled C++
         py("tests/test_command_test.py"),
@@ -256,7 +282,7 @@ JOBS = [
     ]),
     expect("clang", PUSH, LLVM),
     expect("clang-stress", NIGHT, LLVM, "--stress"),
-    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=4),
+    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=6),
     corpus("clang-modules", TURN[0], LLVM, "--cc", "clang", "--modules", machines=3),
     # two checks in one build: every proven range checked where it runs, and every store through the store entry, a shared
     # cycle at the end (tests/planted_test.py: each still finds its fault beside the other). The programs with threads,
@@ -271,11 +297,15 @@ JOBS = [
     # and the VM's below run it rewritten
     corpus("clang-no-opt", WEEK, LLVM, "--cc", "clang", "--no-opt", machines=3),
     # (the VM's JIT: every function compiled at its first call, and in the other job none)
-    Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"),
-                                  py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1")]),
-    # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
+    # (the two of the corpus on a machine each: at once on one they took twice as long)
+    Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
+                                  py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"), py("tests/vm_fixed_test.py"),
+                                  py("tests/vm_inline_test.py", "--seeds", "60"),
+                                  py("tests/str_grow_random_test.py"), py("tests/vm_record_test.py"), py("tests/branch_random_test.py"),
+                                  py("tests/inline_test.py", "--seeds", "12")], 2),
+    # (the boards' collector, whole: the VM here has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
-    Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
+    Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_INLINE="0", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
     # the tests' programs without their hints: every one on the VM, and some compiled, others in each run
     Job("hints-out", TURN[1], LLVM, [py("tests/hints_out_test.py", "--native", "60")]),
     Job("vm-asan", NIGHT, LLVM, [py("tests/vm_test.py", "--sanitize", "address", "--gc", "mini")]),
@@ -287,25 +317,28 @@ JOBS = [
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
     Job("threads-clang", TURN[1], FFI, [
         py("tests/stop_model_test.py"),
+        py("tests/lend_model_test.py"),
+        py("tests/open_model_test.py"),
         py("tests/threads_alone_test.py"),
         py("tests/host_shares_test.py"),
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
-    ]),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress", sharded=True),
+    ], 2),
     Job("threads-clang-builds", TURN[1], FFI, [
+        # (few programs are for --racy: not sharded)
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", sharded=True),
         # the optimiser with the runtime's debug checks, which a release build leaves out
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
-    ]),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True, SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
+    ], 3),
     Job("threads-gcc", TURN[0], GCC, [
         py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
         py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),
@@ -318,6 +351,7 @@ JOBS = [
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/quick_loops_random_test.py", "--seeds", "0:20"),
+        py("tests/quick_random_test.py", "--seeds", "0:2"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:20", "--vm"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:6", "--stress"),
         py("tests/escape_forms_test.py", "--build"),
@@ -362,6 +396,25 @@ JOBS = [
     # (the release profile alone: corpus-msvc runs these programs in the dev profile, as all others. Link-time code
     # generation of the runtime in each: an hour on one machine)
     Job("threads-msvc", TURN[0], MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
+    # arm64 Linux: the VM's JIT, whose code is another there, and what depends on the processor's order of memory (threads)
+    Job("arm64", NIGHT, ARM64, [
+        py("tests/runtime_test.py"),
+        py("runtime/tests/gc/build.py"),
+        py("tests/vm_jit_test.py"),
+        py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
+        py("tests/loading_test.py", "--compiled", "--fuzz", "300", "--corpus", "12", SNAKEHEAD_VM_JIT="1"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", sharded=True),
+    ], 2),
+    corpus("arm64", TURN[0], ARM64, "--cc", "clang", machines=4),
+    # macOS: in no set, as GitHub does not always give a Mac, for which a release would wait. night.sh starts it on Sundays, a run of its own
+    Job("macos", BY_HAND, APPLE, [
+        py("runtime/tests/gc/build.py"),
+        py("tests/vm_jit_test.py"),
+        py("tests/vm_test.py"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
+    ], 2),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", NIGHT, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
@@ -375,14 +428,18 @@ JOBS = [
     Job("sample-msvc", SAMPLE, MSVC, [
         some("--cc", "msvc", turn=(2, 0)),
         some("--cc", "msvc", "--modules", turn=(2, 1)),
-    ], 2),   # (they start last, after Windows' compiler)
-    Job("sample-wasm", SAMPLE, WASM, [some("--cc", "wasm", turn=(1, 0))]),
+    ], 4),   # (they start last, after Windows' compiler)
+    Job("sample-wasm", SAMPLE, WASM, [some("--cc", "wasm", turn=(1, 0))], 2),
     Job("sample-linux", SAMPLE, LLVM, [
         some("--cc", "clang", "--all-threads", "--stress", turn=(4, 0, 1, 2)),
         some("--cc", "gcc", turn=(4, 3)),
         some("--cc", "clang", "--modules", turn=(1,)),
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
-    ]),
+    ], 3),
+    # the files of a release (docs/releases.md): each made on its system, and tried by itself. What a release's run leaves is what
+    # release.sh puts on GitHub, so these are never carried. macOS's is in no set, as `macos`: by hand, for the commit of the release
+    *(Job(f"dist-{name}", BY_HAND if system == MAC else WEEK, DIST[system], [py("tests/dist_test.py")])
+      for name, system in (("linux", LINUX), ("arm64", ARM), ("windows", WINDOWS), ("macos", MAC))),
     # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
     Job("boards", WEEK, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
@@ -421,7 +478,10 @@ def requested() -> str:
     return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
 
 
-STAGES = ("test", "windows", "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
+# a push has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last
+LONG = ("corpus-clang", "vm-corpus", "build-clang", "formal-corpus", "programs-clang", "front-end")
+SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free")
+STAGES = (*(stage for _, stage in SYSTEMS.values()), "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
 
 
 def matrix_text(entries: list[dict[str, Any]]) -> str:
@@ -440,12 +500,12 @@ def matrix() -> int:
 
     # a release: what is after the push set waits for it, and does not run if it fails
     staged = RELEASE in words.split() and any(j.set == PUSH for j in jobs)
-    first = [j for j in jobs if not staged or j.set == PUSH]
+    first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: (j.name not in LONG, j.name in SHORT))
     later = entries([j for j in jobs if staged and j.set != PUSH])
     # whether a commit that passes this run may be tagged: every job of every set is in it
     whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
-               **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for stage, system in (("test", LINUX), ("windows", WINDOWS))},
+               **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for system, (_, stage) in SYSTEMS.items()},
                "later": matrix_text(later),
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
@@ -479,9 +539,10 @@ UNSEEN = (
 # and what a program's result does not see, whose own key has the C++ generated for it: the compiler up to that C++, the
 # programs, the tests that are not corpus_test's
 UNSEEN_BY_PROGRAMS = re.compile(
-    r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
+    r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|h1|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
-FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp")   # (from the network: never carried)
+FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp",   # (from the network: never carried)
+           "dist-linux", "dist-arm64", "dist-windows", "dist-macos")   # (and what leaves a file that is asked for by its commit)
 
 
 @cache
@@ -579,10 +640,11 @@ def verdict(name: str) -> tuple[str, str]:
 def carry(images: Path) -> int:
     """The matrices of the plan without the parts that have passed already, and a line for each of those."""
     known = {f.stem: f.read_text(encoding="utf-8").strip() for f in images.rglob("*.txt")}
-    # (Windows' compiler takes minutes, for which the Linux jobs do not wait: its image is the last one that a run saw)
-    if WINDOWS not in known and (seen := artifacts(f"image-{WINDOWS}")):
-        with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{seen[0]['id']}/zip"))) as z:
-            known[WINDOWS] = z.read(z.namelist()[0]).decode().strip()
+    # (the other systems' compilers take minutes, for which the Linux jobs do not wait: their images are the last ones that a run saw)
+    for system in {e["os"] for stage in STAGES if (text := os.environ.get(f"CI_{stage.upper()}", "")) for e in json.loads(text)["include"]} - known.keys():
+        if seen := artifacts(f"image-{system}"):
+            with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{seen[0]['id']}/zip"))) as z:
+                known[system] = z.read(z.namelist()[0]).decode().strip()
     jobs = {j.name: j for j in JOBS}
     outputs, rows = {}, []
 
@@ -592,7 +654,7 @@ def carry(images: Path) -> int:
             return entry, "", ""
         return (entry, *verdict(part_name(job.name, entry["shard"]) + "-" + key(job, entry["shard"], known[entry["os"]])))
 
-    for which, text in ((stage, os.environ[f"CI_{stage.upper()}"]) for stage in STAGES):
+    for which, text in ((stage, os.environ.get(f"CI_{stage.upper()}", "")) for stage in STAGES):
         with ThreadPoolExecutor(8) as pool:
             looked = list(pool.map(look, json.loads(text)["include"] if text else []))
         rows += [f"| {e['title']} | {'carried from ' + why if how == 'passed' else 'runs here' + (f': flaky, {why}' if how else '')} |" for e, how, why in looked]
@@ -613,7 +675,7 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
     plan, looked = needs["plan"], needs["compiler"].get("outputs", {})
     if plan["result"] != "success":
         return False
-    for compiler, system in (("compiler", LINUX), ("compiler-windows", WINDOWS)):
+    for system, (compiler, _) in SYSTEMS.items():
         if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
             print(f"{compiler}: {needs[compiler]['result']}")
             return False
@@ -720,6 +782,13 @@ def lanes_of(programs: int, part: shard.Shard, parallel: int) -> list[str]:
 
 # -- running a job -----------------------------------------------------------------------------
 
+def of_machine(commands: list[Command], part: shard.Shard) -> list[Command]:
+    """The commands machine [part] has a hand in: every sharded one and every SAMPLE one, of the others each N-th."""
+    others = [c for c in commands if not (c.sharded or c.turn)]
+    mine = others[part.k - 1::part.n]
+    return [c for c in commands if c.sharded or c.turn or c in mine]
+
+
 def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool) -> int:
     """The commands of [job], [parallel] at once: a sharded one as that many smaller parts of
     [part]. Each one's output is printed whole when it ends."""
@@ -730,7 +799,7 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool)
     by_program = "GH_TOKEN" in os.environ and image() != "" and any("tests/corpus_test.py" in c.argv for c in job.commands) and job.set != SAMPLE
     before, flaky = known_programs(job) if by_program else ({}, set())
     (RECORDS / "passed.json").write_text(json.dumps({k: where for k, where in before.items() if k not in flaky} if carrying else {}), encoding="utf-8")
-    for c in job.commands:
+    for c in of_machine(job.commands, part):
         argv = [sys.executable, *c.argv[1:]]
         # (PYTHONUTF8: what the tests' CPython prints is compared as UTF-8, on Windows too)
         env = {**os.environ, "PYTHONUTF8": "1", **dict(c.env)}
@@ -746,7 +815,7 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool)
             # part K/N as the parts K/NJ, (K+N)/NJ, (K+2N)/NJ ...
             for s in (shard.Shard(part.k + part.n * i, part.n * parallel) for i in range(parallel)):
                 work.append((f"{c} --shard {s.k}/{s.n}", [*argv, "--shard", f"{s.k}/{s.n}"], env))
-        elif part.k == 1:
+        else:
             work.append((str(c), argv, env))
     in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
     out_lock = threading.Lock()

@@ -33,11 +33,11 @@ using py::Any, py::BaseException, py::Int, py::Object, py::RuntimeError, py::Sto
 // L17: def __init__(self, func, args, kwds):
 SNK_SMALL void GeneratorContextManager::init_(Any func, Any args, Any kwds)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, func, args, kwds, (Any) tmp_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, func, args, kwds);
 
     // L18: self.gen = func(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(18);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {func, args, tmp_1});  SNK_CHECK(18);
+    Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_CHECK(18);
+    Any tmp_2 = py::dyn::call_spread(func, args, tmp_1);  SNK_CHECK(18);
     this->gen = py::stored<Any>(this, tmp_2);
     this->func = py::stored<Any>(this, func);
     this->args = py::stored<Any>(this, args);
@@ -165,17 +165,16 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
 Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds,
+    SNK_ROOTS_IN(py::ctx(), _dyn_kwds,
             (py::stack<GeneratorContextManager>) generatorcontextmanager_obj, (Any) result,
-            (Any) args, (Any) kwds, (GeneratorContextManager*) generatorcontextmanager_1,
-            (Any) tmp_1);
+            (Any) args, (Any) kwds, (GeneratorContextManager*) generatorcontextmanager_1);
 
     py::stack<GeneratorContextManager> generatorcontextmanager_obj;
             SNK_KEEP(generatorcontextmanager_obj);
     Any result = {};  SNK_KEEP(result);
     bool returning = false;
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
     // L25: with GeneratorContextManager(self.func, self.args, self.kwds):
     //          return func(*args, **kwds)
     GeneratorContextManager* generatorcontextmanager_1 =
@@ -183,16 +182,14 @@ Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
             self_->kwds);  SNK_KEEP(generatorcontextmanager_1); SNK_CHECK(25);
     SNK_WITH_ASKED(generatorcontextmanager_1, 25, Any) {
         // L26: return func(*args, **kwds)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-                SNK_KEEP(tmp_1); SNK_CHECK(26);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {func, args, tmp_1});
-                SNK_DROP(tmp_1); SNK_CHECK(26);
+        Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_CHECK(26);
+        Any tmp_2 = py::dyn::call_spread(func, args, tmp_1);  SNK_CHECK(26);
         result = tmp_2;  SNK_KEEP(result);
         returning = true;
     } SNK_SUPPRESSED {
         returning = false;
     }
-            SNK_DROP(_dyn_args, _dyn_kwds, args, kwds); SNK_PASS();
+            SNK_DROP(args, kwds); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
     return Any();

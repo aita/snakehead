@@ -42,9 +42,8 @@ void work(Int n)
 {
     SNK_DEF("work", 22, void);
 
-    list<Node*> comp;
-            SNK_ROOTS(n, comp, (list<Node*>) mine, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+    list<Node*> comp = list<Node*>::to_fill();
+            SNK_ROOTS(n, comp, (list<Node*>) mine, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (::snk::_snakehead_heap::HeapInfo) h, (Node*) m);
     for (std::int64_t i_2 = 0; i_2 < 100; ) {  SNK_GC_POLL(23);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 100, 1);
@@ -60,13 +59,12 @@ void work(Int n)
         for (; f < f_end_1; f++) {  SNK_GC();
             // L25: for i in range(n):
             //          SHARED.append(Node(i))
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -98,7 +96,7 @@ void work(Int n)
     // L32: OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <=
     //         h.longest_pause_us)
     bool comp_2 = true;
-    const bool mine_own_1 = mine.unshared();
+    py::ListNote mine_own_1 = mine.look();
     for (Node* m : mine.each_asked(mine_own_1)) {  SNK_KEEP(m); SNK_GC_POLL(32);
         Int item_1{};
         SNK_REQUIRE(py::load(m->xs).item(1, item_1), 32);
@@ -153,10 +151,11 @@ void main()
     // L43: LONG.extend([i for i in range(20000)])
     list<Int> comp = py::range_list(0, 20000, 1);  SNK_KEEP(comp); SNK_GC();
     py::load_global(heap_figures_threads::LONG).extend(comp);  SNK_DROP(comp); SNK_GC();
-    list<str> texts;  SNK_KEEP(texts);
+    list<str> texts = list<str>::to_fill();  SNK_KEEP(texts);
     // L45: ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda:
     //         texts.append(late(4))) for _ in range(3)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu45_9 = 0; ZuZu45_9 < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_9_end_1 = py::range_block_end(ZuZu45_9, 3, 1);
         for (; ZuZu45_9 < ZuZu45_9_end_1; ZuZu45_9++) {  SNK_GC();
@@ -168,7 +167,8 @@ void main()
             comp_2.append(thread_1);
         }
     }
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t ZuZu45_63 = 0; ZuZu45_63 < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_63_end_1 = py::range_block_end(ZuZu45_63, 3, 1);
         for (; ZuZu45_63 < ZuZu45_63_end_1; ZuZu45_63++) {  SNK_GC();
@@ -226,12 +226,12 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    py::store_global(heap_figures_threads::LONG, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(heap_figures_threads::SHARED, py::stored_global<list<Node*>>(list<Node*>()));
-            SNK_GC();
-    py::store_global(heap_figures_threads::OK, py::stored_global<list<bool>>(list<bool>()));
-            SNK_GC();
+    py::store_global(heap_figures_threads::LONG,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(heap_figures_threads::SHARED,
+            py::stored_global<list<Node*>>(list<Node*>::to_fill()));
+    py::store_global(heap_figures_threads::OK,
+            py::stored_global<list<bool>>(list<bool>::to_fill()));
 }
 
 // The module's initialisation (heap_figures_threads.py's top): it runs once, at the first import of
@@ -267,7 +267,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {

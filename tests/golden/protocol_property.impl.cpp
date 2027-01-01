@@ -76,7 +76,7 @@ SNK_SMALL Animal* Property::pet()
 // L59: def size(self) -> int:
 Int Property::size()
 {
-    SNK_DEF("size", 59, Int);
+    SNK_DEF_LEAF("size", 59, Int);
 
     if (this->reads > 6) {
         // L61: raise ValueError("too many reads")
@@ -184,12 +184,12 @@ SNK_SMALL str stored(Named* x)
     SNK_DEF("stored", 136, str);
 
     // L137: return "nothing" if x is None else x.name
-    str value_1;  SNK_ROOTS(x, value_1, (str) name_1);
+    str value_1;  SNK_ROOTS((str) name_1);
     if (x == none) {
-        value_1 = "nothing";  SNK_KEEP(value_1);
+        value_1 = "nothing";
     } else {
         str name_1 = Named_name_(x);  SNK_KEEP(name_1); SNK_CHECK_GC(137);
-        value_1 = name_1;  SNK_KEEP(value_1);
+        value_1 = name_1;
     }
     return value_1;
 }
@@ -246,7 +246,7 @@ void main()
             SNK_KEEP(both); SNK_GC();
     // L147: print(total(both), [b.name for b in both], stored(both[2]), stored())
     Int total_1 = protocol_property::total(both);  SNK_KEEP(total_1); SNK_CHECK(147);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(both));  SNK_KEEP(comp);
     for (NamedSized* b : both) {  SNK_KEEP(b); SNK_GC_POLL(147);
         str name_1 = NamedSized_name_(b);  SNK_CHECK(147);
         comp.append(name_1);

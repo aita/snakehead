@@ -1,0 +1,6 @@
+snakehead-interface 1
+module _dyn_builtins (../../stdlib/_dyn_builtins.py)
+imports 
+def kept_(f: Any) -> Any: noalloc; escapes f
+def documented_(doc: Any) -> Any: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError, KeyboardInterrupt; may allocate; escapes doc
+cpp-interface c49a4f6d6b32480c467b848bf88466ef

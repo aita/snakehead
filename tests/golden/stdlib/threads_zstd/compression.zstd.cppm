@@ -40,8 +40,8 @@ using py::Any, py::Int, py::Optional, py::bytes, py::dict, py::str;
 struct ZstdDecoder_ : ::snk::compression::_streams::Decoder {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _snk_zstd_dict{};
-    Optional<dict<Int, Int>> _snk_options{};
+    SNK_FIELD(Any) _snk_zstd_dict{};
+    SNK_FIELD(Optional<dict<Int, Int>>) _snk_options{};
     py::member<::snk::_zstd::ZstdDecompressor> _snk_stream{};
     Any dyn_attrs_{};
 

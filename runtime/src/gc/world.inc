@@ -28,7 +28,7 @@ void abandon_mark(Heap &h, Records &r) noexcept
             PageHeader *pg = detail::page_of(reinterpret_cast<void *>(a));
             std::memset(pg->mark, 0, sizeof pg->mark);
         }
-    h.state.marking = false;
+    detail::set_marking(h, false);
     h.state.partial = nullptr;
 }
 
@@ -87,7 +87,10 @@ Status each_region(Region *regions, RegionFn fn, std::uint32_t *count) noexcept
         Heap *const outer = enter_heap(*r->heap);
         /* (a frame that holds references in no root is the caller's to refuse) */
         const std::uint32_t frames = r->heap->state.unrooted_frames;
-        r->heap->state.unrooted_frames = 0;
+        /* (of a host's thread that is outside it is 0, and is not written: the thread asks for it as it enters, before it waits
+         * for the stop's end) */
+        if (frames != 0)
+            r->heap->state.unrooted_frames = 0;
         if (r->enter != nullptr)
             r->enter(r->data);
         const Status one = fn(*r->heap, count);
@@ -95,7 +98,8 @@ Status each_region(Region *regions, RegionFn fn, std::uint32_t *count) noexcept
             st = one;
         if (r->leave != nullptr)
             r->leave(r->data);
-        r->heap->state.unrooted_frames = frames;
+        if (frames != 0)
+            r->heap->state.unrooted_frames = frames;
         leave_heap(outer);
     }
     return st;
@@ -124,6 +128,18 @@ std::atomic<LockWakeFn> g_lock_wake{nullptr};
 bool take_lock(std::atomic<LockWord> &b) noexcept
 {
     LockWord was = b.load(std::memory_order_relaxed);
+    if (was == lock_open)
+        return false;   /* (opened just now: the next look at it needs no lock) */
+    if ((was & lock_state) == lock_lent) {
+        /* (a tracer's, while a cycle marks: whom it is lent to has not used it so since the stop that began the cycle) */
+        if (!b.compare_exchange_strong(was, lock_held, std::memory_order_acquire, std::memory_order_relaxed))
+            return false;
+        std::atomic<LockWord> &note = lock_note(b);
+        const LockWord kept = note.load(std::memory_order_relaxed);
+        note.store(kept & note_returns, std::memory_order_relaxed);
+        b.fetch_or(count_after(kept), std::memory_order_relaxed);
+        return true;
+    }
     return (was & lock_state) == lock_free && b.compare_exchange_strong(was, was | lock_held, std::memory_order_acquire, std::memory_order_relaxed);
 }
 
@@ -442,10 +458,23 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
             continue;
         const Cell c = cell_of(o);
         Bits *b = bits_of(c.page);
+        if (type->by_words && type->trace_range == nullptr && !type->own_lock) {
+            /* (who shades it puts it on a stack once, so nobody asks whether it was traced) */
+            ctx.parent_unscanned = is_unscanned(o);
+            type->trace(o, t);
+            if (grey.chunks > own_most) {
+                lock_pool(s);
+                while (grey.chunks > 1)
+                    s.grey.take_chunk(grey);
+                unlock_pool(s);
+            }
+            continue;
+        }
         if (test_bit(b->traced, c))
             continue;
         std::atomic<LockWord> &lock = type->own_lock ? *detail::own_lock(o) : b->locks[c.index];
-        if (!take_lock(lock)) {
+        const bool open = lock.load(std::memory_order_acquire) == lock_open;
+        if (!open && !take_lock(lock)) {
             if (at != nullptr)
                 push_partway(&stalled, at);
             else
@@ -470,7 +499,8 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
                 push_partway(&partway, at);
             }
         }
-        drop_lock(lock);
+        if (!open)
+            drop_lock(lock);
         if (grey.chunks > own_most) {
             lock_pool(s);
             while (grey.chunks > 1)
@@ -643,6 +673,7 @@ void hand_over(Heap &heap) noexcept
     Records &r = *heap.records;
     detail::State &state = heap.state;
     if (state.id == 0) {
+        detail::set_marking(heap, false);
         delete heap.records;
         heap.records = nullptr;
         return;
@@ -813,6 +844,7 @@ void hand_over(Heap &heap) noexcept
         s.released_regions += 1;
         unlock_space(s);
     }
+    detail::set_marking(heap, false);
     state = detail::State{};
     delete heap.records;
     heap.records = nullptr;

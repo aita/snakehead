@@ -35,7 +35,7 @@ SNK_SMALL void Parser::init_(str text)
 // L21: def fail(self, why: str) -> NoReturn:
 void Parser::fail(str why)
 {
-    SNK_DEF("fail", 21, void);
+    SNK_DEF_LEAF("fail", 21, void);
 
     // L22: raise SyntaxError(why)
     SNK_RAISE(py::exception_with<py::SyntaxError>(py::box(why)), 22);
@@ -125,7 +125,7 @@ bool numbers::next(Int& out)
 // L8: def stop(why: str) -> Never:
 void stop(str why)
 {
-    SNK_DEF("stop", 8, void);
+    SNK_DEF_LEAF("stop", 8, void);
 
     // L9: raise ValueError(why)
     SNK_RAISE(py::exception_with<ValueError>(py::box(why)), 9);
@@ -272,7 +272,7 @@ void main()
             SNK_CHECK_GC(81);
     std::int64_t n = py::len("abc").value();
     // L83: print(n, list(numbers()))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     typing_names::numbers* numbers_1 = py::make<typing_names::numbers>();  SNK_KEEP(numbers_1);
     while (numbers_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(83);

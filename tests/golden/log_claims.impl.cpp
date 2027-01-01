@@ -310,7 +310,7 @@ void main()
     list<py::Future<Int>*> futures = py::unset<list<py::Future<Int>*>>();  SNK_KEEP(futures);
     SNK_TRY {
         py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Int>*> comp;  SNK_KEEP(comp);
+        list<py::Future<Int>*> comp = list<py::Future<Int>*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i_2 = 0; i_2 < 2; i_2++) {  SNK_GC();
             // L51: [ex.submit(job, i) for i in range(2)]
             py::Future<Int>* tmp_1 = py::submit_job(ex,
@@ -323,7 +323,7 @@ void main()
         executor->shutdown(true);
     } SNK_END_GUARD  SNK_DROP(Text_1, n, executor); SNK_PASS();
     // L52: print([f.result() for f in futures])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(futures));  SNK_KEEP(comp_2);
     for (py::Future<Int>* f : futures) {  SNK_KEEP(f); SNK_GC_POLL(52);
         Int tmp_2 = f->result();  SNK_CHECK(52);
         comp_2.append(tmp_2);

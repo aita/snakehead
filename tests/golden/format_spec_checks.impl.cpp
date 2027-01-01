@@ -74,7 +74,7 @@ Int mix(Int h, str r)
             SNK_ROOTS(h, r, sum_of_comp, (py::shadow::ErasedWide) held, (str) counted20_55,
                     (py::shadow::ErasedWide) held_2);
     {
-        auto&& held = r.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = r.each_char();  SNK_KEEP(held); SNK_GC();
         for (str counted20_55 : held) {  SNK_KEEP(counted20_55); SNK_GC_POLL(20);
             auto held_2 = std::pair<Int, str>{count20_55, counted20_55};  SNK_KEEP(held_2);
             auto& [j, c] = held_2;
@@ -120,7 +120,7 @@ void main()
         }();  SNK_KEEP(held);
         for (str spec : held) {  SNK_KEEP(spec); SNK_GC_POLL(24);
             // L25: print(spec, [one(k, spec) for k in range(4)])
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(25);
                 const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
                 for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();

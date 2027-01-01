@@ -26,5 +26,5 @@ TypeError: area() missing 1 required positional argument: 'unit'
 4
 (False, False, True)
 True
-error: import of threading: the register VM runs one thread
+error: import of threading: the prompt has no threads yet (snakehead run has)
 2

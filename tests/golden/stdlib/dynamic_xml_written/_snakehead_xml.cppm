@@ -191,8 +191,8 @@ struct Element_ : Object {
     static const py::Descriptor descriptor;
     bytes raw{};
     str name{};
-    list<str> prefixes{};
-    list<Optional<str>> before{};
+    list<str> prefixes = py::unfilled<list<str>>();
+    list<Optional<str>> before = py::unfilled<list<Optional<str>>>();
 
     // L160: def __init__(self, raw: bytes, name: str, prefixes: list[str], before: list[str |
     //         None]) -> None:
@@ -221,7 +221,7 @@ struct Source_ : Object {
 
 export namespace snk::_snakehead_xml {
 
-// L177: class XMLScanner:
+// L183: class XMLScanner:
 struct XMLScanner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -230,7 +230,8 @@ struct XMLScanner : Object {
     str name{};
     str text{};
     Optional<str> public_{};
-    dict<str, Any> attrs{};
+    dict<str, Any> attrs = py::unfilled<dict<str, Any>>();
+    bool lends{};
     Optional<str> _encoding{};
     str _codec{};
     Int _codec_error{};
@@ -249,17 +250,17 @@ struct XMLScanner : Object {
     bool _doctype{};
     bool _subset{};
     bool _external{};
-    list<Element_*> _open{};
-    list<Source_*> _sources{};
+    list<Element_*> _open = py::unfilled<list<Element_*>>();
+    list<Source_*> _sources = py::unfilled<list<Source_*>>();
     Int _outer{};
     bool _cdata{};
-    list<std::tuple<Int, str, str>> _queue{};
+    list<std::tuple<Int, str, str>> _queue = py::unfilled<list<std::tuple<Int, str, str>>>();
     Int _queued{};
-    dict<str, Any> _start_attrs{};
-    dict<str, str> _bound{};
-    dict<bytes, str> _names{};
-    dict<str, Entity_*> _entities{};
-    dict<str, list<Attribute_*>> _attributes{};
+    dict<str, Any> _start_attrs = py::unfilled<dict<str, Any>>();
+    dict<str, str> _bound = py::unfilled<dict<str, str>>();
+    dict<bytes, str> _names = py::unfilled<dict<bytes, str>>();
+    dict<str, Entity_*> _entities = py::unfilled<dict<str, Entity_*>>();
+    dict<str, list<Attribute_*>> _attributes = py::unfilled<dict<str, list<Attribute_*>>>();
     bool _declaring{};
     Int _literal_at{};
     py::member<XMLError> _failed{};
@@ -312,6 +313,8 @@ struct XMLScanner : Object {
     Int _char_of(Int pos, Int end);
 
     void _start();
+
+    bool _start_plain(bytes data, bytes raw, Int end);
 
     void _bind(str prefix, str uri, bool named);
 
@@ -378,6 +381,9 @@ struct XMLScanner : Object {
 
 inline dict<Int, str> MESSAGES_ = dict<Int, str>::of_object(nullptr);
 inline list<Int> CLASS_ = list<Int>::of_object(nullptr);
+inline list<str> NO_NAMES_ = list<str>::of_object(nullptr);
+inline list<Optional<str>> NO_OLD_ = list<Optional<str>>::of_object(nullptr);
+inline dict<str, Any> NO_ATTRS_ = dict<str, Any>::of_object(nullptr);
 
 }  // namespace snk::_snakehead_xml
 
@@ -392,14 +398,14 @@ SNK_SMALL bool _starts_name(Int c);
 // L137: def _continues_name(c: int) -> bool:
 bool _continues_name(Int c);
 
-// L1511: def _predefined(name: str) -> str:
+// L1555: def _predefined(name: str) -> str:
 SNK_SMALL str _predefined(str name);
 
 }  // namespace snk::_snakehead_xml
 
 export namespace snk::_snakehead_xml {
 
-// L1525: def encoded(text: str, encoding: str) -> bytes:
+// L1569: def encoded(text: str, encoding: str) -> bytes:
 // What a text is in an encoding, with &#...; for a character that it lacks (CPython's
 //         xmlcharrefreplace).
 bytes encoded(str text, str encoding);
@@ -408,17 +414,17 @@ bytes encoded(str text, str encoding);
 
 namespace snk::_snakehead_xml {
 
-// L1544: def _from_utf16(raw: bytes, little: bool) -> bytes:
+// L1588: def _from_utf16(raw: bytes, little: bool) -> bytes:
 // The UTF-8 of UTF-16; a surrogate alone is an invalid token.
 bytes _from_utf16(bytes raw, bool little);
 
-// L1563: def _line_start(data: bytes, at: int) -> int:
+// L1607: def _line_start(data: bytes, at: int) -> int:
 Int _line_start(bytes data, Int at);
 
-// L1569: def _characters(data: bytes) -> int:
+// L1613: def _characters(data: bytes) -> int:
 Int _characters(bytes data);
 
-// L1577: def _codec_of(name: str) -> str:
+// L1621: def _codec_of(name: str) -> str:
 // The codec of an encoding's name, "" for one that is not known.
 str _codec_of(str name);
 
@@ -431,6 +437,9 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, MESSAGES_);
     py::trace(tracer, CLASS_);
+    py::trace(tracer, NO_NAMES_);
+    py::trace(tracer, NO_OLD_);
+    py::trace(tracer, NO_ATTRS_);
 }
 
 // ../../stdlib/_snakehead_xml.py's top, which the initialisation runs.

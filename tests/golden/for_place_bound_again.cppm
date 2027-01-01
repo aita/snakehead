@@ -42,7 +42,7 @@ struct Node : Object {
 struct World : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Node*> events{};
+    list<Node*> events = py::unfilled<list<Node*>>();
 
     // L11: def __init__(self, n: int) -> None:
     void init_(Int n);
@@ -61,7 +61,7 @@ template <class T>
 struct Pile : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> xs{};
+    list<T> xs = snakehead::unfilled<snakehead::list<T>>();
 
     // L31: def __init__(self, xs: list[T]) -> None:
     SNK_SMALL void init_(list<T> xs);
@@ -83,7 +83,7 @@ template <class T> list<T> Pile<T>::walk()
 {
     SNK_DEF("walk", 34, list<T>);
 
-    list<T> out_;
+    list<T> out_ = list<T>::with_room(py::room_of(this->xs));
     {
         auto held = this->xs;
         for (T x : held) {  SNK_GC_WITH(this, out_, held, x); SNK_POLL(36);

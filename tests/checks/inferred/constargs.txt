@@ -4,9 +4,9 @@
 ./recs.py:9: def rows(data: bytes, fmt: str, size: int) -> list[tuple[bytes]]
 ./recs.py:9: def rows(data: bytes, fmt: str, size: int) -> list[tuple[int]]
 ./recs.py:10: out: list[Any]
-./recs.py:10: out: list[tuple[int, int]]
-./recs.py:10: out: list[tuple[bytes]]
 ./recs.py:10: out: list[tuple[int]]
+./recs.py:10: out: list[tuple[bytes]]
+./recs.py:10: out: list[tuple[int, int]]
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> Any
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> bytes
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> float
@@ -32,8 +32,9 @@
 ./recs.py:50: def Other.peek(self: Other, fmt: str) -> tuple[int, int]
 ./recs.py:50: def Other.peek(self: Other, fmt: str) -> tuple[bytes]
 constargs.py:11: DATA: bytes
+constargs.py:13: total: int
 constargs.py:30: r: Reader
 constargs.py:34: o: Other
-constargs.py:85: def local(first: Callable[[Any, Any], Any]) -> Any
-recs.py: 26 names without hints: 4 are Any (parameters 0 of 8, results 3 of 4, locals 1 of 9, fields 0 of 4, module variables 0 of 1), 2 hold Any items
-constargs.py: 12 names without hints: 5 are Any (parameters 2 of 3, results 2 of 2, module variables 1 of 7), 1 hold Any items
+constargs.py:85: def local(first: Callable[[bytes, str], tuple[int, str]]) -> tuple[int, str]
+recs.py: 28 names without hints: 6 are Any (parameters 1 of 9, results 4 of 5, locals 1 of 9, fields 0 of 4, module variables 0 of 1), 2 hold Any items
+constargs.py: 11 names without hints: 1 are Any (parameters 0 of 3, results 0 of 1, module variables 1 of 7), 0 hold Any items

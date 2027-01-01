@@ -205,7 +205,7 @@ from vm.vm_types import (
     Gen,
     base_ty,
     classref,
-    dict_key_ok,
+    dict_typed,
     elt_of,
     enum_of,
     fixed_width,
@@ -242,16 +242,24 @@ LSETS = [LSET, LSETI, LSETF, LSETB, LSETR]
 LAPPENDS = [LAPPEND, LAPPENDI, LAPPENDF, LAPPENDB, LAPPENDR]
 
 
-def lget(t: Ty) -> int:
-    return LGETV if narrow_kind(t) != 0 else LGETS[list_kind(t)]
+def list_abc(code: Code, op: int, t: Ty, a: int, b: int, c: int) -> None:
+    """A list's instruction, for one of fixed-width items with the word that says their kind."""
+    code.abc(op, a, b, c)
+    kind = narrow_kind(t)
+    if kind != 0:
+        code.word(kind)
 
 
-def lset(t: Ty) -> int:
-    return LSETV if narrow_kind(t) != 0 else LSETS[list_kind(t)]
+def lget(code: Code, t: Ty, a: int, b: int, c: int) -> None:
+    list_abc(code, LGETV if narrow_kind(t) != 0 else LGETS[list_kind(t)], t, a, b, c)
 
 
-def lappend(t: Ty) -> int:
-    return LAPPENDV if narrow_kind(t) != 0 else LAPPENDS[list_kind(t)]
+def lset(code: Code, t: Ty, a: int, b: int, c: int) -> None:
+    list_abc(code, LSETV if narrow_kind(t) != 0 else LSETS[list_kind(t)], t, a, b, c)
+
+
+def lappend(code: Code, t: Ty, a: int, b: int) -> None:
+    list_abc(code, LAPPENDV if narrow_kind(t) != 0 else LAPPENDS[list_kind(t)], t, a, b, 0)
 
 
 # What the C++ names of the wrappers of stdlib/'s own C functions start with (Ffi.wrapper_cpp)
@@ -878,6 +886,15 @@ def bool_op(g: Gen, code: Code, line: int, xs: list[Expr], is_and: bool, d: int)
     code.move(d, at)
 
 
+def one_item(x: Expr) -> Expr | None:
+    """The y of a display [y]."""
+    match x.e:
+        case ListLit([y]):
+            return y
+        case _:
+            return None
+
+
 def list_display(g: Gen, code: Code, line: int, ty: Ty, xs: list[Expr], d: int) -> None:
     if len(xs) <= MAX_DISPLAY:
         base = code.temps(len(xs), line)
@@ -894,7 +911,7 @@ def list_display(g: Gen, code: Code, line: int, ty: Ty, xs: list[Expr], d: int) 
     for x in xs:
         saved = code.top
         r = expr(g, code, x)
-        code.abc(lappend(elt), at, r, 0)
+        lappend(code, elt, at, r)
         code.top = saved
     code.abc(MOV, d, at, 0)
 
@@ -908,7 +925,7 @@ def pack(g: Gen, code: Code, line: int, elt: Ty, xs: list[Expr], spread: list[bo
         saved = code.top
         if not whole:
             r = expr(g, code, x)
-            code.abc(lappend(elt), at, r, 0)
+            lappend(code, elt, at, r)
         else:
             match base_ty(x.ty):
                 case TTuple(ts):
@@ -916,7 +933,7 @@ def pack(g: Gen, code: Code, line: int, elt: Ty, xs: list[Expr], spread: list[bo
                     for i in range(len(ts)):
                         t = code.temp(line)
                         code.abc(TGET, t, r, i)
-                        code.abc(lappend(elt), at, t, 0)
+                        lappend(code, elt, at, t)
                 case _:
                     base = code.temps(2, line)
                     code.abc(MOV, base, at, 0)
@@ -1233,7 +1250,7 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
                 vm_dyn.bytes_native(g, code, line, "b.mul", [b, a], [1, 0], d)
             else:
                 vm_dyn.bytes_native(g, code, line, "b.mul", [a, b], [0, 1], d)
-        case TDict(k_ty, _) if op == "bitor" and dict_key_ok(k_ty):
+        case TDict(k_ty, v_ty) if op == "bitor" and dict_typed(k_ty, v_ty):
             # d | e: a copy of d, e merged into it
             ra = expr(g, code, a)
             base = code.temps(2, line)
@@ -1265,6 +1282,24 @@ def arith(g: Gen, code: Code, fresh: bool, line: int, ty: Ty, op: str, a: Expr, 
             made = code.temp(line)
             code.abc(MOV, made, base, 0)
             native(g, code, base, 2, "list.extend")
+            code.abc(MOV, d, made, 0)
+        case TList() if op == "mult" and (one_item(a) is not None or one_item(b) is not None):
+            # [x] * n: one list, x n times in it
+            base = code.temps(3, line)
+            x = one_item(a)
+            if x is not None:
+                into(g, code, x, base + 1)
+                into(g, code, b, base + 2)
+            else:
+                into(g, code, a, base + 2)
+                x = one_item(b)
+                if x is not None:
+                    into(g, code, x, base + 1)
+            code.abc(NEWLIST, base, base, 0)
+            code.word(storage_kind(elt_of(line, b.ty if one_item(a) is None else a.ty)))
+            made = code.temp(line)
+            code.abc(MOV, made, base, 0)
+            native(g, code, base, 3, "list.fill")
             code.abc(MOV, d, made, 0)
         case TList() | TTupleOf() if op == "mult":
             base = code.temps(2, line)
@@ -1499,7 +1534,7 @@ def index(g: Gen, code: Code, line: int, a: Expr, i: Expr, d: int) -> None:
         case TList(e):
             ra = expr(g, code, a)
             ri = expr(g, code, i)
-            code.abc(lget(e), d, ra, ri)
+            lget(code, e, d, ra, ri)
         case TTupleOf():
             base = code.temps(2, line)
             into(g, code, a, base)
@@ -1770,11 +1805,12 @@ def unbox(x: Expr) -> Expr:
 
 
 def any_box(x: Expr) -> Expr:
+    """x as an Any. (A list of typed tuples stays as it is, "held": the set's or the dict's type says what it holds.)"""
     match base_ty(x.ty):
         case TAny():
             return x
         case _:
-            return Expr(Call(CBuiltin(Builtin("any_box", "", None, "form", "", False, False)), [x], [0]), ANY, x.line)
+            return Expr(Call(CBuiltin(Builtin("any_box", "held", None, "form", "", False, False)), [x], [0]), ANY, x.line)
 
 
 def new_exception(g: Gen, code: Code, line: int, c: Cls, args: list[Expr], order: list[int], d: int) -> None:

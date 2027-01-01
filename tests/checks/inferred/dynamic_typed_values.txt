@@ -9,4 +9,4 @@ dynamic_typed_values.py:27: g: Grid
 dynamic_typed_values.py:28: h: Grid
 dynamic_typed_values.py:35: def pairs(xs: list[int], ys: list[str]) -> int
 dynamic_typed_values.py:36: n: int
-dynamic_typed_values.py: 22 names without hints: 0 are Any (parameters 0 of 10, results 0 of 4, locals 0 of 5, fields 0 of 2, module variables 0 of 1), 1 hold Any items
+dynamic_typed_values.py: 22 names without hints: 1 are Any (parameters 0 of 10, results 0 of 4, locals 0 of 5, fields 0 of 2, module variables 1 of 1), 0 hold Any items

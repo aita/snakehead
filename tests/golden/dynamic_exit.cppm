@@ -131,11 +131,10 @@ struct Keep : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any three{};
-inline bool snk_h_set_three{};
 inline Any r{};
 inline bool snk_h_set_r{};
 inline W* w{};
+inline Int three{};
 
 // L59: def gen(m: W):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -189,9 +188,9 @@ void keep(Keep* k);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, three);
     py::trace(tracer, r);
     py::trace(tracer, w);
+    py::trace(tracer, three);
 }
 
 // dynamic_exit.py's top, which the initialisation runs.
@@ -201,8 +200,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L0: """The __exit__ of dynamic code: it takes any object and swallows the exception by the truth
-//         of what it returns, asked while the exception is handled.""" class T:
+// L66: for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
 void snk_h_start();
 
 }  // namespace snk::dynamic_exit

@@ -19,12 +19,34 @@ let copied k l = if l = no_loc then l else { l with col = l.col + (k * copy_colu
 (* (the copies of a loop that is written twice, Typed_loops: above any other's number. What is told of the program,
    a warning, is told of the loop itself) *)
 let loop_copies = 9000
+(* (the second form of a class of a loaded module, Loaded.moved: no warning either) *)
+let second_forms = 7000
+let in_second_form l = l.col >= second_forms * copy_columns
 let in_loop_copy l = l.col >= loop_copies * copy_columns
 (* The numbers of a function's copies for the constants its calls pass (Semantic.Const_params): apart, for copies inside
    one add theirs. Which of them [l] is in, 0 for none; a loop's copy in one is in it too *)
 let first_constant_copy = 200 and constant_copies_apart = 50
 let constant_copy l = let k = (l.col / copy_columns) mod loop_copies in if k < first_constant_copy then 0 else 1 + ((k - first_constant_copy) / constant_copies_apart)
-let written l = { l with col = l.col mod copy_columns; end_col = l.end_col mod copy_columns }
+
+(* The line of code that the compiler put in the place of a call (Opt.Inline) stands for the whole place: the function
+   it is of, the line in it, and the line of the call, which may be such a line itself. It is a number that no file has
+   as many lines as; [lines_apart] of them to a call. Lifetime: the process. *)
+type taken_in = { callee : string  (** its name in a traceback *); def_line : int; library : bool  (** in no traceback *); from : int  (** the call's line *) }
+let first_taken_in = 1_000_000_000 and lines_apart = 4096
+let taken_in : (int, taken_in) Hashtbl.t = Hashtbl.create 16
+let take_in t =
+  let k = Hashtbl.length taken_in in
+  Hashtbl.replace taken_in k t;
+  fun line -> first_taken_in + (k * lines_apart) + (line - t.def_line)
+let taken_from line =
+  if line < first_taken_in then None
+  else
+    let t = Hashtbl.find taken_in ((line - first_taken_in) / lines_apart) in
+    Some (t, t.def_line + ((line - first_taken_in) mod lines_apart))
+let line_written line = match taken_from line with Some (_, l) -> l | None -> line
+
+let written l =
+  { line = line_written l.line; end_line = line_written l.end_line; col = l.col mod copy_columns; end_col = l.end_col mod copy_columns }
 (* ... in the copy for a constant that it is in *)
 let written_there l =
   let own = match constant_copy l with 0 -> 0 | i -> (first_constant_copy + ((i - 1) * constant_copies_apart)) * copy_columns in

@@ -1,0 +1,21 @@
+snakehead-interface 1
+module init_containers_unmade (init_containers_unmade.py)
+imports gc
+class A: heap
+  field xs: list[int]
+  field d: dict[int, str]
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
+def f(n: int) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes n
+class B: heap
+  field xs: list[int]
+  field s: set[int]
+  def __init__(n: int) -> None: may raise KeyError, RecursionError; may allocate; escapes n
+class C(B): heap
+  field ys: list[int]
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+  def show() -> None: may raise ValueError, UnicodeEncodeError, RecursionError; may allocate
+def make(n: int) -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate; escapes n
+def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt; may allocate
+cpp-interface 68eed1a364899755d521a23469291711

@@ -86,7 +86,7 @@ void Checked::init_(Int k)
 {
     SNK_DEF("__init__", 69, void);
 
-    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, k, (str) text_1);
+    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, (str) text_1);
     if (k < 0) {
         // L72: raise ValueError(text(k))
         str text_1 = shadow_super_init::text(k);  SNK_KEEP(text_1); SNK_CHECK_GC(72);
@@ -139,9 +139,9 @@ void main()
 {
     SNK_DEF("main", 81, void);
 
-    list<Derived*> made;
-    list<Below*> below;
-    list<Point*> points;
+    list<Derived*> made = list<Derived*>::to_fill();
+    list<Below*> below = list<Below*>::to_fill();
+    list<Point*> points = list<Point*>::to_fill();
     std::int64_t i;
             SNK_ROOTS(made, below, points, (list<Int>) comp, (Derived*) d,
                     (list<std::pair<Int, Int>>) comp_2, (Below*) b,
@@ -168,27 +168,29 @@ void main()
         }
     }
     // L90: print([d.k for d in made])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(made));  SNK_KEEP(comp);
     for (Derived* d : made) {  SNK_KEEP(d); SNK_GC_POLL(90);
         comp.append(d->k);
     }
             SNK_DROP(made);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(90);
     // L91: print([(b.k, b.twice) for b in below])
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::with_room(py::room_of(below));
+            SNK_KEEP(comp_2);
     for (Below* b : below) {  SNK_KEEP(b); SNK_GC_POLL(91);
         comp_2.append(std::pair<Int, Int>{b->k, b->twice});
     }
             SNK_DROP(below);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(91);
     // L92: print([(p.x, p.y) for p in points])
-    list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::with_room(py::room_of(points));
+            SNK_KEEP(comp_3);
     for (Point* p : points) {  SNK_KEEP(p); SNK_GC_POLL(92);
         comp_3.append(std::pair<Int, Int>{p->x, p->y});
     }
             SNK_DROP(points);
     py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(92);
-    list<Strict*> kept;  SNK_KEEP(kept);
+    list<Strict*> kept = list<Strict*>::to_fill();  SNK_KEEP(kept);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(94);
         const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
         for (; i < i_end_2; i++) {  SNK_GC();
@@ -205,7 +207,8 @@ void main()
         }
     }
     // L99: print([(s.k, s.tag) for s in kept])
-    list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<Int, Int>> comp_4 = list<std::pair<Int, Int>>::with_room(py::room_of(kept));
+            SNK_KEEP(comp_4);
     for (Strict* s : kept) {  SNK_KEEP(s); SNK_GC_POLL(99);
         comp_4.append(std::pair<Int, Int>{s->k, s->tag});
     }

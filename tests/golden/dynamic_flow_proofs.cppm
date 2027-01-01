@@ -23,7 +23,7 @@ import _enum;
 namespace snk::dynamic_flow_proofs {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_flow_proofs
 
@@ -62,11 +62,11 @@ struct Box : Object {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    std::variant<Int, str, std::monostate> v{};
     Any dyn_attrs_{};
 
     // L23: def __init__(self, v):
-    SNK_SMALL void init_(Any v);
+    SNK_SMALL void init_(std::variant<Int, str, std::monostate> v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,6 +82,9 @@ struct N : Object {
     // L28: def __init__(self, v, nx):
     SNK_SMALL void init_(Int v, N* nx);
 
+    // L27: class N:
+    str repr_();
+
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -90,7 +93,7 @@ struct Sink : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any text{};
-    bool flushed{};
+    Any flushed{};
     Any dyn_attrs_{};
 
     // L34: def __init__(self):
@@ -109,7 +112,7 @@ struct Sink : Object {
 struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> times{};
+    Any times{};
     Any dyn_attrs_{};
 
     // L46: def __init__(self):
@@ -193,7 +196,11 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L6: from enum import IntEnum
+// L3: """What built-ins and operators give is of the type of what they are given: a start, a
+//         default, a sentinel's callable, the digits of round(), an Enum's member. A value that
+//         goes through a field of several types to a name of one type is read as that type where
+//         that is proved (docs/design/flow-types.md, 10), and keeps its own type and value.""" from
+//         enum import IntEnum
 void snk_h_start();
 
 }  // namespace snk::dynamic_flow_proofs

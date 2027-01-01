@@ -32,22 +32,14 @@ using py::bytes;
 // Encode the bytes s in quoted-printable.
 SNK_SMALL bytes encodestring(bytes s, bool quotetabs, bool header)
 {
-    SNK_LIB_FRAME(bytes);
-
-    // L20: return binascii.b2a_qp(s, quotetabs, True, header)
-    bytes b2a_qp_1 = ::snk::binascii::b2a_qp(s, quotetabs, true, header);  SNK_CHECK(20);
-    return b2a_qp_1;
+    return ::snk::binascii::b2a_qp(s, quotetabs, true, header);
 }
 
 // L23: def decodestring(s: bytes, header: bool = False) -> bytes:
 // Decode quoted-printable bytes.
 SNK_SMALL bytes decodestring(bytes s, bool header)
 {
-    SNK_LIB_FRAME(bytes);
-
-    // L25: return binascii.a2b_qp(s, header)
-    bytes a2b_qp_1 = ::snk::binascii::a2b_qp(s, header);  SNK_CHECK(25);
-    return a2b_qp_1;
+    return ::snk::binascii::a2b_qp(s, header);
 }
 
 // ../../stdlib/quopri.py's top, which the initialisation runs.

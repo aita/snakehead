@@ -10,7 +10,10 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_canvas;
@@ -196,14 +199,15 @@ void main()
 {
     SNK_DEF("main", 79, void);
     SNK_ROOTS((py::stack<Canvas>) canvas_obj, (Canvas*) c, (list<Int>) comp, (bytes) tex,
-            (Int) x_from_1, (Int) x_to_1, (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
+            (py::RangeLoop<true>) x_range_1, (Int) x_big_1, (Int) total_1, (Int) snk_u,
+            (Int) snk_u_1, (Int) snk_u_2, (Int) item_1);
 
     py::stack<Canvas> canvas_obj;  SNK_KEEP(canvas_obj);
     Canvas* c = py::init_rooted(canvas_obj.make(),
             dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w,
             dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h);  SNK_KEEP(c); SNK_CHECK_GC(80);
     // L81: tex = bytes((i * 7) & 255 for i in range(256))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 256; i++) {  SNK_GC();
         comp.append(py::small(i * 7 & 255));
     }
@@ -214,13 +218,12 @@ void main()
     //          half = 20.0 / dist
     //          c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
     //          c.depth[x] = dist
-    Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
-    Int x_to_1 = c->w;  SNK_KEEP(x_to_1);
+    Int x_from_1 = Int(0);
+    Int x_to_1 = c->w;
     std::int64_t x_a_1 = 0;
     std::int64_t x_b_1 = 0;
     bool x_cut_1 = false;
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-            SNK_KEEP(x_from_1, x_to_1);
     {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
                 SNK_KEEP(x_range_1); SNK_GC();
@@ -249,16 +252,16 @@ void main()
     c->rect(-2, 30, 10, 60, std::tuple<Int, Int, Int>{9, 8, 7});  SNK_CHECK(88);
     c->blend(3, 3, std::tuple<Int, Int, Int>{200, 100, 50}, 0.5);  SNK_CHECK(89);
     // L90: print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
-    Int total_1 = c->total();  SNK_CHECK(90);
-    Int snk_u = c->w;
-    Int snk_u_1 = c->h;
-    Int snk_u_2 = py::len(c->buf);
+    Int total_1 = c->total();  SNK_KEEP(total_1); SNK_CHECK(90);
+    Int snk_u = c->w;  SNK_KEEP(snk_u);
+    Int snk_u_1 = c->h;  SNK_KEEP(snk_u_1);
+    Int snk_u_2 = py::len(c->buf);  SNK_KEEP(snk_u_2);
     Int item_1{};
-    SNK_REQUIRE(c->buf.item(300, item_1), 90);
+    SNK_REQUIRE(c->buf.item(300, item_1), 90);  SNK_KEEP(item_1);
     double item_2{};
     SNK_REQUIRE(c->depth.item(5, item_2), 90);  SNK_DROP(c);
-    py::print(dynamic_canvas::label, total_1, snk_u, snk_u_1, snk_u_2, item_1, item_2);
-            SNK_CHECK_GC(90);
+    py::print(dynamic_canvas::union_text_(dynamic_canvas::label), total_1, snk_u, snk_u_1, snk_u_2,
+            item_1, item_2);  SNK_CHECK_GC(90);
 }
 
 // dynamic_canvas.py's top, which the initialisation runs.
@@ -266,18 +269,18 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_canvas::label = py::stored_global<Any>(py::dyn::unbound());
-
     dynamic_canvas::W = 64;
     dynamic_canvas::H = 40;
-    dynamic_canvas::label = py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
-    dynamic_canvas::label = py::stored_global<Any>(py::box(str("canvas")));  SNK_GC();
+    dynamic_canvas::label = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 0});
+    dynamic_canvas::label = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "canvas"});
     dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w =
             py::stored_global<Int>(dynamic_canvas::W);
     dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h =
             py::stored_global<Int>(dynamic_canvas::H);
 
-    dynamic_canvas::main();  SNK_CHECK(93);
+    dynamic_canvas::main();  SNK_CHECK_GC(93);
 }
 
 // The module's initialisation (dynamic_canvas.py's top): it runs once, at the first import of the
@@ -300,14 +303,12 @@ void snk_h_init()
     }
 }
 
-// L0: """A canvas without hints: numbers and bytes go in, and every name has a type but the one
-//         that holds two (tests/checks/inferred). The methods that nothing calls say nothing of the
-//         fields'.""" W = 64 H = 40 label = 0 label = "canvas" class Canvas:
+// L5: W = 64 H = 40 label = 0 label = "canvas" class Canvas:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_canvas::snk_h_init();  SNK_CHECK(0);
+    dynamic_canvas::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

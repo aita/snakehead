@@ -55,7 +55,25 @@ let defined (m : A.module_) =
   List.filter (fun (n, d) -> List.for_all (fun (n', d') -> n' <> n || d' = d) !found) !found
   |> List.sort_uniq compare
 
+(* `__doc__ = "text"` in a class's body as its docstring *)
+let rec given_as_name (s : A.stmt) : A.stmt =
+  let s = W.map_blocks (List.map given_as_name) s in
+  match s.s with
+  | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map given_as_name f.body } }
+  | A.ClassDef c ->
+    let is (t : A.stmt) = match t.s with A.Assign ([ { desc = A.Name "__doc__"; _ } ], _) -> true | _ -> false in
+    let given, rest = List.partition is (List.map given_as_name c.cbody) in
+    let cbody = match List.rev given with
+      | [] -> rest
+      | { A.s = A.Assign (_, ({ desc = A.Constant (A.Str _ | A.None_); _ } as v)); sloc } :: _ ->
+        let rest = match rest with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } :: rest -> rest | _ -> rest in
+        (match v.desc with A.Constant A.None_ when rest <> [] -> rest | A.Constant A.None_ -> [ { A.s = A.Pass; sloc } ] | _ -> { A.s = A.Expr v; sloc } :: rest)
+      | t :: _ -> Diag.error t.sloc "a __doc__ that a class's body computes is not supported yet: write it as a text" in
+    { s with s = A.ClassDef { c with cbody } }
+  | _ -> s
+
 let module_ ~name ~dynamic (m : A.module_) : A.module_ =
+  let m = if dynamic then { A.body = List.map given_as_name m.body } else m in
   let doc = of_body m.body in
   let bound = W.assigned_names m.body in
   let once n = W.binding_sites m.body n = 1 && not (List.mem n (W.rebound_globals m.body)) in

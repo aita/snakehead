@@ -5,8 +5,10 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -64,15 +66,17 @@ void raise_lent() { raise_kind(FaultKind::BufferError, "Existing exports of data
 namespace {
 
 // A new bytes object of n zeros: one allocation, the bytes and a NUL after the header.
-BytesObject* new_zero_bytes(std::size_t n)
+BytesObject* bytes_in(void* p, std::size_t n)
 {
-    void* p = allocate(sizeof(BytesObject) + n + 1);
     Object* typed = detail::typed_cell<BytesObject>(p);   // the cell is zeroed: the NUL is there
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<BytesObject>(p);
     o->size = n;
     return o;
 }
+BytesObject* new_zero_bytes(std::size_t n) { return bytes_in(allocate(sizeof(BytesObject) + n + 1), n); }
+// ... whose bytes the caller writes at once, all of them
+BytesObject* new_unset_bytes(std::size_t n) { return bytes_in(allocate_text(sizeof(BytesObject) + n + 1, sizeof(BytesObject), n), n); }
 
 // The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has (and
 // not const, as there: C code may be given one's bytes and write to them).
@@ -88,7 +92,7 @@ BytesObject* new_bytes_object(std::string_view raw)
 {
     if (raw.size() == 1)
         return &one_bytes[static_cast<unsigned char>(raw[0])].o;
-    BytesObject* o = new_zero_bytes(raw.size());
+    BytesObject* o = new_unset_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
     return o;
@@ -289,6 +293,102 @@ bytes bytes::make_count(Int n)
     return count == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(count)));
 }
 
+bytes bytes::mapped(std::string_view raw, const char* table)
+{
+    if (raw.size() <= 1) {
+        const char one = raw.empty() ? '\0' : table[static_cast<unsigned char>(raw[0])];
+        return bytes(std::string_view(&one, raw.size()));
+    }
+    BytesObject* const o = new_zero_bytes(raw.size());
+    unsigned char* const to = o->data();
+    for (std::size_t i = 0; i < raw.size(); i++)
+        to[i] = static_cast<unsigned char>(table[static_cast<unsigned char>(raw[i])]);
+    return bytes::of_object(o);
+}
+
+bytes bytes::cased(std::string_view raw, bool upper)
+{
+    const auto write = upper ? snk_bytes_upper : snk_bytes_lower;
+    if (raw.size() <= 1) {   // (an object of static storage)
+        char one[1];
+        write(one, raw.data(), raw.size());
+        return bytes(std::string_view(one, raw.size()));
+    }
+    BytesObject* const o = new_unset_bytes(raw.size());
+    write(reinterpret_cast<char*>(o->data()), raw.data(), raw.size());
+    return bytes::of_object(o);
+}
+
+bytes bytes::replaced(std::string_view raw, std::string_view old, std::string_view replacement, std::int64_t count)
+{
+    if (count < 0)
+        count = INT64_MAX;
+    if (old.empty())   // (the replacement before each byte)
+        return bytes(detail::bytes_replace(raw, old, replacement, count));
+    // the places first, then the result, as a str's (str.cpp, replaced)
+    std::size_t first[32];
+    std::vector<std::size_t> more;   // the places after the first 32
+    std::size_t n = 0;
+    for (std::size_t from = 0; static_cast<std::int64_t>(n) < count; n++) {
+        const std::size_t at = byte_find_in(raw, old, from);
+        if (at == std::string_view::npos)
+            break;
+        if (n < 32)
+            first[n] = at;
+        else
+            more.push_back(at);
+        from = at + old.size();
+    }
+    const std::size_t rest = raw.size() - n * old.size();
+    // (nothing replaced; an object of static storage; more than a size holds, which ends the program there)
+    if (n == 0)
+        return bytes(raw);
+    if (replacement.size() > (static_cast<std::size_t>(PTRDIFF_MAX) - rest) / n || rest + n * replacement.size() <= 1)
+        return bytes(detail::bytes_replace(raw, old, replacement, count));
+    BytesObject* const o = new_unset_bytes(rest + n * replacement.size());
+    char* to = reinterpret_cast<char*>(o->data());
+    std::size_t from = 0;
+    for (std::size_t k = 0; k < n; k++) {
+        const std::size_t place = k < 32 ? first[k] : more[k - 32];
+        snk_bytes_copy(to, raw.data() + from, place - from);
+        to += place - from;
+        snk_bytes_copy(to, replacement.data(), replacement.size());
+        to += replacement.size();
+        from = place + old.size();
+    }
+    snk_bytes_copy(to, raw.data() + from, raw.size() - from);
+    return bytes::of_object(o);
+}
+
+bytes bytes::joined(std::string_view separator, const list<bytes>& items)
+{
+    std::size_t size = 0, n = 0;
+    for (const bytes& x : items) {
+        size += x.view().size();
+        n++;
+    }
+    if (n > 1)
+        size += separator.size() * (n - 1);
+    if (size <= 1) {   // (an object of static storage)
+        for (const bytes& x : items)
+            if (!x.view().empty())
+                return bytes(x.view());
+        return bytes(n > 1 ? separator : std::string_view());
+    }
+    BytesObject* const o = new_unset_bytes(size);
+    char* to = reinterpret_cast<char*>(o->data());
+    for (const bytes& x : items) {
+        const std::string_view s = x.view();
+        snk_bytes_copy(to, s.data(), s.size());
+        to += s.size();
+        if (--n > 0) {
+            snk_bytes_copy(to, separator.data(), separator.size());
+            to += separator.size();
+        }
+    }
+    return bytes::of_object(o);
+}
+
 bytes bytes::make_ints(const list<Int>& given)
 {
     const list<Int> xs = given.stable();   // (at one moment, T7)
@@ -338,26 +438,34 @@ std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t p
     return "attempt to assign bytes of size " + std::to_string(given) + " to extended slice of size " + std::to_string(positions);
 }
 
-bool bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
+// Written where it stays: only what follows a slice whose length changes is moved.
+bool bytearray::replace_slice(Bound start, Bound stop, Int step, ByteView values) const
 {
     const LockedWrite hold(o_);
-    const auto n = static_cast<std::int64_t>(o_->items.size());
-    const SliceRange r = slice_range(start, stop, step, n);
-    const auto* v = reinterpret_cast<const std::uint8_t*>(values.data());
-    if (r.step != 1 && r.count != static_cast<std::int64_t>(values.size())) [[unlikely]]
+    auto& items = o_->items;
+    const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(items.size()));
+    const std::size_t n = values.size;
+    if (r.step != 1 && r.count != static_cast<std::int64_t>(n)) [[unlikely]]
         return true;   // (another thread resized it since the count was checked)
+    const std::uint8_t* v = values.data;
+    std::vector<std::uint8_t> own;
+    if (n != 0 && !std::less<>()(v, items.begin()) && std::less<>()(v, items.end())) [[unlikely]] {   // a view of this one: copied out first
+        own.assign(v, v + n);
+        v = own.data();
+    }
     if (r.step == 1) {
-        if (static_cast<std::int64_t>(values.size()) != r.count && detail::held_fast(o_)) [[unlikely]]
+        const auto at = static_cast<std::size_t>(r.start), count = static_cast<std::size_t>(r.count);
+        if (n != count && detail::held_fast(o_)) [[unlikely]]
             return false;
-        const std::int64_t lo = r.start, hi = r.start + r.count;
-        std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
-        next.insert(next.end(), v, v + values.size());
-        next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
-        o_->items.assign(next.begin(), next.end());
+        items.overwrite(at, v, std::min(n, count));
+        if (n < count)
+            items.erase(at + n, count - n);
+        else if (n > count)
+            items.insert(items.begin() + at + count, v + count, v + n);
         return true;
     }
     for (std::int64_t k = 0; k < r.count; ++k)
-        o_->items[static_cast<std::size_t>(r.start + k * r.step)] = v[k];
+        items[static_cast<std::size_t>(r.start + k * r.step)] = v[k];
     return true;
 }
 
@@ -491,11 +599,12 @@ std::string bytes_replace(std::string_view s, std::string_view old, std::string_
     }
     std::size_t from = 0;
     std::int64_t done = 0;
+    out.reserve(s.size() + s.size() / 8);
     while (done < count) {
         const std::size_t at = byte_find_in(s, old, from);
         if (at == std::string_view::npos)
             break;
-        out += s.substr(from, at - from);
+        out.append(s, from, at - from);
         out += replacement;
         from = at + old.size();
         ++done;
@@ -527,13 +636,6 @@ std::string bytes_lower(std::string_view s)
 {
     std::string out(s);
     snk_bytes_lower(out.data(), out.data(), out.size());
-    return out;
-}
-
-std::string bytes_hex(std::string_view s)
-{
-    std::string out(s.size() * 2, '\0');
-    snk_bytes_hex(out.data(), s.data(), s.size());
     return out;
 }
 
@@ -572,46 +674,32 @@ std::string bytes_fromhex(std::string_view text)
     return std::string();
 }
 
-std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::int64_t maxsplit)
+bool ByteSplit::next(std::string_view& piece)
 {
-    std::vector<std::string_view> out;
-    std::size_t i = 0;
-    const std::size_t n = s.size();
-    if (maxsplit < 0)
-        maxsplit = INT64_MAX;
-    while (true) {
-        while (i < n && snk_ascii_is_space(s[i]))
-            ++i;
-        if (i >= n)
-            break;
-        if (static_cast<std::int64_t>(out.size()) >= maxsplit) {
-            out.push_back(s.substr(i));   // the rest: CPython keeps its trailing whitespace
-            break;
-        }
-        std::size_t j = i;
-        while (j < n && !snk_ascii_is_space(s[j]))
-            ++j;
-        out.push_back(s.substr(i, j - i));
-        i = j;
+    const std::size_t n = s_.size();
+    if (blanks_) {
+        while (from_ < n && snk_ascii_is_space(s_[from_]))
+            ++from_;
+        if (from_ >= n)
+            return false;
+        std::size_t end = from_;
+        if (left_ == 0)   // the rest: CPython keeps its trailing whitespace
+            end = n;
+        while (end < n && !snk_ascii_is_space(s_[end]))
+            ++end;
+        piece = s_.substr(from_, end - from_);
+        from_ = end;
+        left_ -= left_ > 0;
+        return true;
     }
-    return out;
-}
-
-std::vector<std::string_view> bytes_split(std::string_view s, std::string_view separator, std::int64_t maxsplit)
-{
-    std::vector<std::string_view> out;
-    if (maxsplit < 0)
-        maxsplit = INT64_MAX;
-    std::size_t from = 0;
-    while (static_cast<std::int64_t>(out.size()) < maxsplit) {
-        const std::size_t at = byte_find_in(s, separator, from);
-        if (at == std::string_view::npos)
-            break;
-        out.push_back(s.substr(from, at - from));
-        from = at + separator.size();
-    }
-    out.push_back(s.substr(from));
-    return out;
+    if (done_)
+        return false;
+    const std::size_t at = left_ == 0 ? std::string_view::npos : byte_find_in(s_, by_, from_);
+    done_ = at == std::string_view::npos;
+    piece = s_.substr(from_, done_ ? at : at - from_);
+    from_ = at + by_.size();
+    left_ -= left_ > 0;
+    return true;
 }
 
 std::string bytes_repr(std::string_view s, bool array)
@@ -636,6 +724,8 @@ std::string bytes_repr(std::string_view s, bool array)
 // writes U+FFFD once for the error range, "backslashreplace" each of its bytes.
 str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname)
 {
+    if (snk_bytes_is_ascii(s.data(), s.size()))
+        return str::of_counted(s, static_cast<std::int64_t>(s.size()));
     std::string out;
     std::size_t from = 0;   // what is decoded already
     for (;;) {
@@ -712,15 +802,6 @@ str decode_utf8(std::string_view s) { return decode_utf8_with(s, Handler::Strict
 
 str decode_ascii(std::string_view s) { return decode_ascii_with(s, Handler::Strict, "strict"); }
 
-str decode_latin1(std::string_view s)
-{
-    if (snk_bytes_is_ascii(s.data(), s.size()))
-        return str(s);
-    std::string out(s.size() * 2, '\0');
-    out.resize(snk_utf8_from_latin1(out.data(), s.data(), s.size()));
-    return str(out);
-}
-
 std::int64_t compare_bytes(std::string_view a, std::string_view b)
 {
     const int c = a.compare(b);   // std::char_traits<char>::compare is memcmp: unsigned bytes
@@ -734,7 +815,7 @@ bytes concat_bytes(std::string_view a, std::string_view b)
 {
     if (a.empty() && b.empty())
         return bytes();
-    BytesObject* o = new_zero_bytes(a.size() + b.size());   // (zeroed: the NUL after them is there too)
+    BytesObject* o = new_unset_bytes(a.size() + b.size());
     if (!a.empty())
         std::memcpy(o->data(), a.data(), a.size());
     if (!b.empty())
@@ -761,7 +842,7 @@ std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
 {
     const std::string_view t = s.view();
-    if (handler == Handler::SurrogatePass || !snk_utf8_has_surrogate(t.data(), t.size()))
+    if (s.size() == Int(static_cast<std::int64_t>(t.size())) || handler == Handler::SurrogatePass || !snk_utf8_has_surrogate(t.data(), t.size()))
         return bytes(t);
     const std::vector<char32_t> points = points_of(t);
     std::string out;
@@ -947,20 +1028,27 @@ std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_re
 
 std::int64_t detail::hash_binary(const bytes& b)
 {
+    BytesObject* const o = b.object();
+    if (o != nullptr)
+        if (const std::int64_t h = o->kept_hash(); h != 0) [[likely]]
+            return h;
     const std::string_view v = b.view();
+    std::int64_t h;
 #if ATOMIC_LLONG_LOCK_FREE == 2   // (a small board has no such atomic, nor the room for them)
-    if (v.size() == 1) {   // (each byte's kept, once asked for: 0 is no hash of one)
-        static constinit std::atomic<std::int64_t> kept[256] = {};
-        std::atomic<std::int64_t>& h = kept[static_cast<unsigned char>(v[0])];
-        std::int64_t known = h.load(std::memory_order_relaxed);
-        if (known == 0) [[unlikely]] {
-            known = snk_hash_bytes(v.data(), 1);
-            h.store(known, std::memory_order_relaxed);
+    static constinit std::atomic<std::int64_t> kept[256] = {};   // (each byte's, once asked for: 0 is no hash of one)
+    if (v.size() == 1) {
+        std::atomic<std::int64_t>& known = kept[static_cast<unsigned char>(v[0])];
+        h = known.load(std::memory_order_relaxed);
+        if (h == 0) [[unlikely]] {
+            h = snk_hash_bytes(v.data(), 1);
+            known.store(h, std::memory_order_relaxed);
         }
-        return known;
-    }
+    } else
 #endif
-    return snk_hash_bytes(v.data(), v.size());
+        h = snk_hash_bytes(v.data(), v.size());
+    if (o != nullptr)
+        o->keep_hash(h);
+    return h;
 }
 
 Int hash_bytes(const bytes& b) { return detail::hash_seen(detail::hash_binary(b)); }
@@ -1081,6 +1169,22 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 #endif
 }
 
+void put_bytes(const bytearray& to, const bytes& from, const Int& start, const Int& n)
+{
+    const LockedWrite hold(to.object());
+    auto& items = to.object()->items;
+    const std::size_t have = from.view().size(), at = std::min(static_cast<std::size_t>(start.value()), have);
+    const std::size_t count = std::min({static_cast<std::size_t>(n.value()), have - at, items.size()});
+    if (count != 0)
+        items.overwrite(0, from.object()->data() + at, count);
+}
+void give_back(const bytes& b)
+{
+    if (b.view().size() >= 2048)
+        snakehead::gc::release(b.object());
+}
+bytes unset_bytes(const Int& n) { return n <= 0 ? bytes() : bytes::of_object(new_unset_bytes(static_cast<std::size_t>(n.value()))); }
+
 namespace binascii {
 
 namespace {
@@ -1096,49 +1200,50 @@ constexpr ValueTable base64_values = [] {
         t.of[static_cast<std::uint8_t>(base64_alphabet[i])] = i;
     return t;
 }();
-constexpr ValueTable hex_values = [] {
-    ValueTable t{};
-    for (std::uint8_t& v : t.of)
-        v = 255;
-    for (std::uint8_t i = 0; i < 16; ++i)
-        t.of[static_cast<std::uint8_t>("0123456789abcdef"[i])] = t.of[static_cast<std::uint8_t>("0123456789ABCDEF"[i])] = i;
-    return t;
-}();
 }  // namespace
+
+// (what the core writes: into a new object's own bytes)
+char* text_of(BytesObject* o) { return reinterpret_cast<char*>(o->data()); }
 
 bytes hex_text(const bytes& data)
 {
     const std::string_view s = data.view();
-    std::string out(2 * s.size(), '\0');
-    char* o = out.data();
-    for (const char c : s) {
-        const auto b = static_cast<std::uint8_t>(c);
-        *o++ = "0123456789abcdef"[b >> 4];
-        *o++ = "0123456789abcdef"[b & 15];
-    }
-    return bytes(out);
+    BytesObject* const made = new_unset_bytes(2 * s.size());
+    snk_bytes_hex(text_of(made), s.data(), s.size());
+    return bytes::of_object(made);
 }
 
 bytes hex_data(const bytes& text)
 {
     const std::string_view s = text.view();
-    std::string out(s.size() / 2, '\0');
-    std::size_t n = 0;
-    for (; n < out.size(); ++n) {
-        const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(s[2 * n])], low = hex_values.of[static_cast<std::uint8_t>(s[2 * n + 1])];
-        if ((high | low) > 15)
-            break;
-        out[n] = static_cast<char>(high << 4 | low);
-    }
-    return bytes(std::string_view(out).substr(0, n));
+    BytesObject* const made = new_unset_bytes(s.size() / 2);
+    const std::size_t n = snk_bytes_from_pairs(text_of(made), s.data(), s.size());
+    return n == s.size() / 2 ? bytes::of_object(made) : bytes(std::string_view(text_of(made), n));
+}
+
+bytes qp_data(const bytes& data, bool header)
+{
+    const std::string_view s = data.view();
+    std::string out(s.size(), '\0');
+    return bytes(std::string_view(out.data(), snk_qp_decode(out.data(), s.data(), s.size(), header)));
+}
+
+bytes qp_text(const bytes& data, bool quotetabs, bool istext, bool header)
+{
+    const std::string_view s = data.view();
+    std::string out(snk_qp_room(s.size()), '\0');
+    return bytes(std::string_view(out.data(), snk_qp_encode(out.data(), s.data(), s.size(), quotetabs, istext, header)));
 }
 
 bytes base64_text(const bytes& data, bool newline)
 {
     const std::string_view s = data.view();
     const std::size_t n = s.size();
-    std::string out((n + 2) / 3 * 4 + (newline ? 1 : 0), '=');
-    char* o = out.data();
+    const std::size_t size = (n + 2) / 3 * 4 + (newline ? 1 : 0);
+    if (size <= 1)   // (an object of static storage)
+        return bytes(newline ? std::string_view("\n") : std::string_view());
+    BytesObject* const made = new_unset_bytes(size);
+    char* o = text_of(made);
     const auto at = [&](std::size_t i) { return static_cast<std::uint32_t>(static_cast<std::uint8_t>(s[i])); };
     std::size_t i = 0;
     for (; n - i >= 3; i += 3) {
@@ -1152,21 +1257,26 @@ bytes base64_text(const bytes& data, bool newline)
         const std::uint32_t v = at(i) << 16 | (n - i == 2 ? at(i + 1) << 8 : 0);
         o[0] = base64_alphabet[v >> 18];
         o[1] = base64_alphabet[v >> 12 & 63];
-        if (n - i == 2)
-            o[2] = base64_alphabet[v >> 6 & 63];
+        o[2] = n - i == 2 ? base64_alphabet[v >> 6 & 63] : '=';
+        o[3] = '=';
     }
     if (newline)
-        out.back() = '\n';
-    return bytes(out);
+        text_of(made)[size - 1] = '\n';
+    return bytes::of_object(made);
 }
 
 bytes base64_data(const bytes& text)
 {
     const std::string_view s = text.view();
-    std::string out(s.size() / 4 * 3, '\0');
-    char* o = out.data();
     const auto of = [&](std::size_t i) { return static_cast<std::uint32_t>(base64_values.of[static_cast<std::uint8_t>(s[i])]); };
-    for (std::size_t i = 0; s.size() - i >= 4; i += 4) {
+    std::size_t groups = s.size() / 4;
+    if (groups != 0 && of(4 * groups - 1) > 63)   // (a last group with "=" is not read here)
+        groups--;
+    if (groups == 0)
+        return bytes();
+    BytesObject* const made = new_unset_bytes(groups * 3);
+    char* o = text_of(made);
+    for (std::size_t i = 0; i < 4 * groups; i += 4) {
         const std::uint32_t a = of(i), b = of(i + 1), c = of(i + 2), d = of(i + 3);
         if ((a | b | c | d) > 63)
             break;
@@ -1175,7 +1285,8 @@ bytes base64_data(const bytes& text)
         *o++ = static_cast<char>(v >> 8);
         *o++ = static_cast<char>(v);
     }
-    return bytes(std::string_view(out).substr(0, static_cast<std::size_t>(o - out.data())));
+    const auto n = static_cast<std::size_t>(o - text_of(made));
+    return n == groups * 3 ? bytes::of_object(made) : bytes(std::string_view(text_of(made), n));
 }
 
 }  // namespace binascii

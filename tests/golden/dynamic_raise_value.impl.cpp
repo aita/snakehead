@@ -182,7 +182,7 @@ void snk_h_top()
 
     SNK_TRY {
         SNK_TRY {
-            list<Any>().pop();  SNK_CHECK_GC(38);
+            list<Any>::to_fill().pop();  SNK_CHECK_GC(38);
         } SNK_EXCEPT(IndexError, z) {
             dynamic_raise_value::again(z);  SNK_CHECK(40);
         } SNK_END_TRY

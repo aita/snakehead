@@ -144,7 +144,7 @@ struct ThreadPoolExecutor : Object {
     py::member<::snk::collections::deque<Work_*>> _work{};
     py::member<::snk::threading::Condition> _changed{};
     Int _idle{};
-    list<::snk::threading::Thread*> _threads{};
+    list<::snk::threading::Thread*> _threads = py::unfilled<list<::snk::threading::Thread*>>();
     bool _shutdown{};
     str _thread_name_prefix{};
 
@@ -178,7 +178,7 @@ struct Pools_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Lock> lock{};
-    list<ThreadPoolExecutor*> open{};
+    list<ThreadPoolExecutor*> open = py::unfilled<list<ThreadPoolExecutor*>>();
     Int made{};
     bool told{};
     bool ended{};
@@ -755,7 +755,8 @@ template <class A, class T> Iterator<T>* _map1(ThreadPoolExecutor* executor, py:
 
     double end_time = thread::_end_time(timeout);
     // L337: return _results([_submit1(executor, fn, x) for x in xs], timeout, end_time)
-    list<::snk::concurrent::futures::_base::Future<T>*> comp;
+    list<::snk::concurrent::futures::_base::Future<T>*> comp =
+            list<::snk::concurrent::futures::_base::Future<T>*>::to_fill();
     A x = py::unset<A>();
     Iterator<A>* generator_1 = xs;  SNK_ROOTS_IN(py::ctx(), executor, fn, xs, comp, x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
@@ -778,7 +779,8 @@ template <class A, class B, class T> Iterator<T>* _map2(ThreadPoolExecutor* exec
     double end_time = thread::_end_time(timeout);
     // L343: return _results([_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout,
     //         end_time)
-    list<::snk::concurrent::futures::_base::Future<T>*> comp;
+    list<::snk::concurrent::futures::_base::Future<T>*> comp =
+            list<::snk::concurrent::futures::_base::Future<T>*>::to_fill();
     std::pair<A, B> item343_54 = py::unset<std::pair<A, B>>();
             SNK_ROOTS_IN(py::ctx(), executor, fn, xs, ys, comp, item343_54,
                     (Iterator<std::pair<A, B>>*) generator_1, (py::shadow::ErasedWide) held);

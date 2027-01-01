@@ -86,12 +86,12 @@ Int Chain::length()
 
     Chain* nxt = this->next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
-    Int value_1;  SNK_ROOTS(nxt, value_1, (Int) length_1);
+    Int value_1;  SNK_ROOTS(nxt, (Int) length_1);
     if (nxt == none) {
-        value_1 = Int(1);  SNK_KEEP(value_1);
+        value_1 = Int(1);
     } else {
         Int length_1 = nxt->length();  SNK_KEEP(length_1); SNK_CHECK_GC(62);
-        value_1 = 1 + length_1;  SNK_KEEP(value_1);
+        value_1 = 1 + length_1;
     }
     return value_1;
 }

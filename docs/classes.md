@@ -161,7 +161,7 @@ What follows is the full rules.
     (docs/design/value-classes.md): its `__init__` only copies its parameters into fields of their names, all of them
     values; it has no base, subclass or decorator; no field is assigned later; nothing compares its objects by identity or
     looks for one in a container, shows their default text or takes one as an `Any`, an `object` or a dict's key. It may have
-    32 bytes, or 64 where only locals and parameters hold its objects. `snakehead check --values` lists each class with what became
+    32 bytes, or 64 where only locals and parameters hold its objects. `snakehead check --report=values` lists each class with what became
     of it and why, and so does `snakehead build --explain`. Only the speed differs: a store added anywhere makes such a class an
     object again. One that must stay a value is written `@dataclass(frozen=True)`, for which the store is an error. Not in a program with a
     host, dynamic code or threads, nor in `stdlib/`, nor on the VM.

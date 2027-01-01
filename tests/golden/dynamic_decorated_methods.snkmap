@@ -6,83 +6,83 @@ file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 25 18 def attributes(f: Any, /) -> Any:
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
 file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
-28 18 def doc_of(x):
-37 19 if isinstance(x, type):
-59 20 name = x.__qualname__
-64 21 for module, doc in _noted.get(name, []):
-75 22 if module == x.__module__:
-78 23 return doc
-85 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-86 24 raise TypeError(
-87 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
-89 27 own = attributes(x)
-92 28 if own is not None and "__doc__" in own:
-96 29 return own["__doc__"]
-102 30 name = getattr(x, "__qualname__", None)
-104 31 if name is None:
-106 32 return doc_of(type(x))
-113 33 if name.endswith("<lambda>"):
-117 34 return None
-119 35 docs = _noted.get(name)
-121 36 if docs is None:
-123 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+29 18 def doc_of(x):
+38 19 if isinstance(x, type):
+60 20 name = x.__qualname__
+65 21 for module, doc in _noted.get(name, []):
+76 22 if module == x.__module__:
+79 23 return doc
+86 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+87 24 raise TypeError(
+88 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+90 27 own = attributes(x)
+93 28 if own is not None and "__doc__" in own:
+97 29 return own["__doc__"]
+103 30 name = getattr(x, "__qualname__", None)
+105 31 if name is None:
+107 32 return doc_of(type(x))
+114 33 if name.endswith("<lambda>"):
+118 34 return None
+120 35 docs = _noted.get(name)
+122 36 if docs is None:
+124 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
 130 38 doc = docs[0][1]
-140 39 for other in docs:
-148 40 if other[1] != doc:
-155 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-157 41 raise TypeError(
-158 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
-164 44 return doc
-168 6 from _dyn_class_parts import attributes
-172 0 
-175 8 _noted = {}
-181 6 from _dyn_class_parts import attributes
+166 39 for other in docs:
+169 40 if other[1] != doc:
+196 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+198 41 raise TypeError(
+199 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+205 44 return doc
+209 6 from _dyn_class_parts import attributes
+213 0 
+216 8 _noted = {}
+222 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-62 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+62 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-39 238 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-46 239 """Update a wrapper function to look like the wrapped function
-69 243 if (
-71 245 and type(wrapper).__name__ == "function"
-76 243 if (
-77 246 and hasattr(wrapped, "__name__")
-83 243 if (
-84 248 _function_wraps(wrapper, wrapped)
-85 249 if updated is None:
-86 250 return wrapper
-98 252 for attr in _ASSIGNED if assigned is None else assigned:
-109 253 if attr == "__doc__":
-111 254 try:
-113 255 setattr(wrapper, attr, _doc_of(wrapped))
+39 244 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 245 """Update a wrapper function to look like the wrapped function
+69 249 if (
+71 251 and type(wrapper).__name__ == "function"
+76 249 if (
+77 252 and hasattr(wrapped, "__name__")
+83 249 if (
+84 254 _function_wraps(wrapper, wrapped)
+85 255 if updated is None:
+86 256 return wrapper
+98 258 for attr in _ASSIGNED if assigned is None else assigned:
+109 259 if attr == "__doc__":
+111 260 try:
+113 261 setattr(wrapper, attr, _doc_of(wrapped))
 l 112 117
 l 118 118
-122 258 elif hasattr(wrapped, attr):
-127 259 setattr(wrapper, attr, getattr(wrapped, attr))
-136 260 wrapper.__wrapped__ = wrapped
-144 261 for attr in ("__dict__",) if updated is None else updated:
-153 262 if attr == "__dict__":
-155 263 _copy_attributes(wrapper, wrapped)
-158 265 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
-170 266 return wrapper
-178 269 def _copy_attributes(wrapper, wrapped):
-182 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-186 271 theirs = _attributes(wrapped)
-187 272 if theirs is not None:
-191 273 for name in theirs:
-195 274 setattr(wrapper, name, theirs[name])
-207 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-219 280 def wraps(wrapped, assigned=None, updated=None):
-224 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-g 228
-229 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
-234 15 from _dyn_class_parts import attributes as _attributes
-238 16 from _dyn_docs import doc_of as _doc_of
-239 0 
-245 18 _missing = object()
-248 21 def reduce(function, iterable, initial=_missing, /):
-252 38 _kwd_mark = (object(),)
-257 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-264 15 from _dyn_class_parts import attributes as _attributes
+122 264 elif hasattr(wrapped, attr):
+127 265 setattr(wrapper, attr, getattr(wrapped, attr))
+136 266 wrapper.__wrapped__ = wrapped
+144 267 for attr in ("__dict__",) if updated is None else updated:
+153 268 if attr == "__dict__":
+155 269 _copy_attributes(wrapper, wrapped)
+158 271 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+169 272 return wrapper
+177 275 def _copy_attributes(wrapper, wrapped):
+181 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+185 277 theirs = _attributes(wrapped)
+186 278 if theirs is not None:
+190 279 for name in theirs:
+194 280 setattr(wrapper, name, theirs[name])
+206 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+218 286 def wraps(wrapped, assigned=None, updated=None):
+223 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+g 227
+228 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+233 15 from _dyn_class_parts import attributes as _attributes
+237 16 from _dyn_docs import doc_of as _doc_of
+238 0 
+244 18 _missing = object()
+247 21 def reduce(function, iterable, initial=_missing, /):
+251 38 _kwd_mark = (object(),)
+256 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+263 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
 29 25 class M:
 56 58 class N(M):
@@ -90,11 +90,11 @@ file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
 123 7 @functools.wraps(f)
 134 17 def w(*a, **k):
 143 16 def deco(f):
-158 30 @log
-168 35 @times(2)
-178 40 @log
-188 45 @log
-198 59 @log
+154 30 @log
+164 35 @times(2)
+174 40 @log
+184 45 @log
+194 59 @log
 file dynamic_decorated_methods.impl.cpp dynamic_decorated_methods.py
 46 42 for i in range(n):
 66 43 yield i + self.x
@@ -104,130 +104,130 @@ c 37 77 41 M__snk_plain_dynamic_decorated_methods_M_snk_as_gen
 110 28 self.kw = kw
 f 105 111 26 __init__
 115 31 def go(self, x, y=2):
-120 33 return x + y + self.x
-f 116 123 31 go
-126 37 def twice(self, x):
-131 38 return x * 2
-f 127 133 37 twice
-136 41 def gen(self, n):
-f 137 142 41 gen
-145 46 def __add__(self, o):
-150 47 return self.x + o
-f 146 152 46 __add__
-155 50 def make(cls, d):
-161 51 return cls(**d)
-f 156 167 50 make
-170 54 def made(cls, *a):
-177 55 return cls(*a, z=1)
-f 171 184 54 made
-187 45 @log
-f 188 199 45 __add__
-202 60 def go(self, x, y=3):
-207 61 return ("N", super().go(x, y))
-f 203 214 60 go
-217 63 def twice(self, x):
-221 64 return "plain"
-f 218 222 63 twice
-224 7 @functools.wraps(f)
-231 8 def w(self, *a, **k):
-234 9 print("call", f.__name__, a, k)
-237 10 return f(self, *a, **k)
-f 225 244 7 w
-247 6 def log(f):
-251 7 @functools.wraps(f)
-g 264
-265 7 @functools.wraps(f)
-270 12 return w
-f 248 271 6 log
-273 17 def w(*a, **k):
-282 18 return [f(*a, **k) for i in range(n)]
-f 274 322 17 w
-324 16 def deco(f):
-328 17 def w(*a, **k):
-331 20 return w
-g 337
-338 20 return w
-f 325 342 16 deco
-345 15 def times(n):
-349 16 def deco(f):
-352 22 return deco
-g 356
-357 22 return deco
-f 346 359 15 times
-365 30 @log
-f 366 388 30 go
-g 405
-406 30 @log
-f 392 410 30 <method>M.go
-412 35 @times(2)
-f 413 435 35 twice
-g 453
-454 35 @times(2)
-f 439 458 35 <method>M.twice
-460 40 @log
-f 461 483 40 gen
-g 500
-501 40 @log
-f 487 505 40 <method>M.gen
-507 45 @log
-f 508 530 45 __add__
-g 548
-549 45 @log
-f 534 553 45 <method>M.__add__
-555 59 @log
-f 556 575 59 go
-g 591
-592 59 @log
-f 579 596 59 <method>N.go
-603 67 def f(o):
-613 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
-f 604 625 67 f
-628 83 def swap(s):
-632 84 x, y = s
-634 85 return y, x
-f 629 635 83 swap
-638 3 import functools
-665 0 
-683 30 @log
-694 35 @times(2)
-709 40 @log
-721 45 @log
-740 59 @log
-750 71 m = M(10)
-754 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
-769 73 print(f(m))
-773 74 print(f(N(1)))
-778 75 g = m.go
-783 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
-809 77 a, *b = "abc"
-827 78 print(a, b)
-829 79 for i, j in ["ab", "cd"]:
-840 80 print(j, i)
-847 88 print(swap("pq"), swap([1, 2]))
-855 89 try:
-857 90 a, b = "abc"
-l 856 862
-864 92 print(e)
-l 863 866
-f 639 867 1 <module>
-871 3 import functools
-g 978
-979 3 import functools
-g 983
-984 3 import functools
-g 988
-989 3 import functools
-g 991
-992 3 import functools
-g 995
-996 3 import functools
-g 999
-1000 3 import functools
-g 1002
-1003 3 import functools
-g 1006
-1007 3 import functools
-g 1050
-1051 3 import functools
-g 1055
-1056 3 import functools
+147 33 return x + y + self.x
+f 116 150 31 go
+153 37 def twice(self, x):
+175 38 return x * 2
+f 154 177 37 twice
+180 41 def gen(self, n):
+f 181 186 41 gen
+189 46 def __add__(self, o):
+214 47 return self.x + o
+f 190 216 46 __add__
+219 50 def make(cls, d):
+224 51 return cls(**d)
+f 220 229 50 make
+232 54 def made(cls, *a):
+239 55 return cls(*a, z=1)
+f 233 245 54 made
+248 45 @log
+f 249 260 45 __add__
+263 60 def go(self, x, y=3):
+268 61 return ("N", super().go(x, y))
+f 264 275 60 go
+278 63 def twice(self, x):
+282 64 return "plain"
+f 279 283 63 twice
+285 7 @functools.wraps(f)
+291 8 def w(self, *a, **k):
+294 9 print("call", f.__name__, a, k)
+297 10 return f(self, *a, **k)
+f 286 302 7 w
+305 6 def log(f):
+309 7 @functools.wraps(f)
+g 322
+323 7 @functools.wraps(f)
+328 12 return w
+f 306 329 6 log
+331 17 def w(*a, **k):
+339 18 return [f(*a, **k) for i in range(n)]
+f 332 374 17 w
+376 16 def deco(f):
+380 17 def w(*a, **k):
+383 20 return w
+g 389
+390 20 return w
+f 377 394 16 deco
+397 15 def times(n):
+401 16 def deco(f):
+404 22 return deco
+g 408
+409 22 return deco
+f 398 411 15 times
+413 30 @log
+f 414 433 30 go
+g 450
+451 30 @log
+f 437 455 30 <class>M
+457 35 @times(2)
+f 458 477 35 twice
+g 495
+496 35 @times(2)
+f 481 500 35 <class>M
+502 40 @log
+f 503 522 40 gen
+g 539
+540 40 @log
+f 526 544 40 <class>M
+546 45 @log
+f 547 566 45 __add__
+g 584
+585 45 @log
+f 570 589 45 <class>M
+591 59 @log
+f 592 608 59 go
+g 624
+625 59 @log
+f 612 629 59 <class>N
+632 67 def f(o):
+642 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
+f 633 654 67 f
+657 83 def swap(s):
+675 84 x, y = s
+677 85 return y, x
+f 658 678 83 swap
+681 3 import functools
+708 0 
+726 30 @log
+737 35 @times(2)
+752 40 @log
+764 45 @log
+783 59 @log
+793 71 m = M(10)
+797 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
+812 73 print(f(m))
+816 74 print(f(N(1)))
+821 75 g = m.go
+826 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
+852 77 a, *b = "abc"
+870 78 print(a, b)
+872 79 for i, j in ["ab", "cd"]:
+883 80 print(j, i)
+890 88 print(swap("pq"), swap([1, 2]))
+898 89 try:
+900 90 a, b = "abc"
+l 899 905
+907 92 print(e)
+l 906 909
+f 682 910 1 <module>
+914 3 import functools
+g 1021
+1022 3 import functools
+g 1026
+1027 3 import functools
+g 1031
+1032 3 import functools
+g 1034
+1035 3 import functools
+g 1038
+1039 3 import functools
+g 1042
+1043 3 import functools
+g 1045
+1046 3 import functools
+g 1049
+1050 3 import functools
+g 1093
+1094 3 import functools
+g 1098
+1099 3 import functools

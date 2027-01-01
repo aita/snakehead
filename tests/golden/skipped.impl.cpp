@@ -30,7 +30,7 @@ SNK_SMALL void Maybe::init_(Int n, bool ready)
 {
     SNK_DEF("__init__", 10, void);
 
-    this->ready = ready;  SNK_ROOTS(this, n);
+    this->ready = ready;
     if (ready) {
         ::snk::parts::Part::init_(n);  SNK_CHECK_GC(13);
     }

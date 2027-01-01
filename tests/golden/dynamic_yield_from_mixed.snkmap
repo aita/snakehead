@@ -9,30 +9,30 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 68 188 given = yield value
 91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
 101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-113 167 for value in it:
-122 171 return None
-126 172 given = None
-127 173 thrown = None
-128 174 while True:
-129 175 try:
-130 176 if thrown is not None:
-131 177 if not hasattr(it, "throw"):
-143 178 raise thrown
-153 179 value = it.throw(thrown)
-160 180 elif given is None:
-161 181 value = next(it)
-169 183 value = it.send(given)
-l 130 177
-179 185 return stop.value
-l 178 181
-182 175 try:
-186 186 thrown = None
-189 187 try:
-198 190 if hasattr(it, "close"):
-202 191 it.close()
-205 192 raise
-209 187 try:
-213 194 thrown = e
+112 167 for value in it:
+121 171 return None
+125 172 given = None
+126 173 thrown = None
+127 174 while True:
+128 175 try:
+129 176 if thrown is not None:
+130 177 if not hasattr(it, "throw"):
+142 178 raise thrown
+152 179 value = it.throw(thrown)
+159 180 elif given is None:
+160 181 value = next(it)
+168 183 value = it.send(given)
+l 129 176
+178 185 return stop.value
+l 177 180
+181 175 try:
+185 186 thrown = None
+188 187 try:
+197 190 if hasattr(it, "close"):
+200 191 it.close()
+203 192 raise
+207 187 try:
+211 194 thrown = e
 file dynamic_yield_from_mixed.cppm dynamic_yield_from_mixed.py
 29 14 class W:
 52 6 def gen():
@@ -42,37 +42,37 @@ file dynamic_yield_from_mixed.impl.cpp dynamic_yield_from_mixed.py
 35 8 x = yield 1
 46 9 x = yield x + 1
 c 29 65 6 gen
-78 7 try:
-89 11 print("fin")
-90 7 try:
-c 69 99 6 gen
-148 21 yield from self.g
-c 138 184 20 W___iter__
-224 24 yield from self.g
-258 25 yield self.mix
-c 214 271 23 W_run
-298 15 def __init__(self, g):
-302 16 self.g = g
-303 17 self.mix = 1
-304 18 self.mix = "s"
-f 299 305 15 __init__
-308 20 def __iter__(self):
-f 309 313 20 __iter__
-316 23 def run(self):
-f 317 321 23 run
-324 0 
-337 28 g = W(gen()).run()
-345 29 print(next(g), g.send(5))
-353 30 g.close()
-355 31 print("after")
-358 32 for x in W([1, 2]):
-365 33 print(x)
-371 34 for x in W("ab").run():
-378 35 print(x)
-l 375 382
-l 383 384
-f 325 385 1 <module>
-389 0 
-g 481
-g 484
-g 487
+80 7 try:
+88 11 print("fin")
+89 7 try:
+c 69 98 6 gen
+147 21 yield from self.g
+c 137 183 20 W___iter__
+223 24 yield from self.g
+257 25 yield self.mix
+c 213 270 23 W_run
+297 15 def __init__(self, g):
+301 16 self.g = g
+302 17 self.mix = 1
+303 18 self.mix = "s"
+f 298 304 15 __init__
+307 20 def __iter__(self):
+f 308 312 20 __iter__
+315 23 def run(self):
+f 316 320 23 run
+323 0 
+336 28 g = W(gen()).run()
+344 29 print(next(g), g.send(5))
+352 30 g.close()
+354 31 print("after")
+357 32 for x in W([1, 2]):
+364 33 print(x)
+370 34 for x in W("ab").run():
+377 35 print(x)
+l 374 381
+l 382 383
+f 324 384 1 <module>
+388 0 
+g 480
+g 483
+g 486

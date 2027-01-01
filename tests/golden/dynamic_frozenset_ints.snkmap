@@ -5,66 +5,73 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 32 145 return repr(obj)
 file dynamic_frozenset_ints.cppm dynamic_frozenset_ints.py
 28 6 class Dice(object):
+77 55 print(f <= s, f & s, f - s, s - f, f <= frozenset(s), min(f), min(s))
+91 59 print(min(f - f))
 file dynamic_frozenset_ints.impl.cpp dynamic_frozenset_ints.py
-28 7 def __init__(self, seed):
-30 8 self.seed = seed
-34 10 def roll(self, n):
-38 11 self.seed = (self.seed * 1103515245 + 12345) % 2147483648
-42 12 return self.seed // 65536 % n
-f 35 45 10 roll
-48 15 def some(d, n, top):
-52 16 return [d.roll(top) for _ in range(n)]
-f 49 85 15 some
-88 19 def told(a, b):
-95 20 out = [list(a & b), list(a - b), list(b - a), list(b & a), a <= b, a < b, a >= b, a > b, a == b, a.issubset(b), a.issuperset(b), a.isdisjoint(b)]
-131 21 c = a - b
+29 7 def __init__(self, seed):
+31 8 self.seed = seed
+35 10 def roll(self, n):
+39 11 self.seed = (self.seed * 1103515245 + 12345) % 2147483648
+43 12 return self.seed // 65536 % n
+f 36 46 10 roll
+49 15 def some(d, n, top):
+53 16 return [d.roll(top) for _ in range(n)]
+f 50 86 15 some
+89 19 def told(a, b):
+96 20 out = [list(a & b), list(a - b), list(b - a), list(b & a), a <= b, a < b, a >= b, a > b, a == b, a.issubset(b), a.issuperset(b), a.isdisjoint(b)]
+132 21 c = a - b
 133 22 e = c - (a & b)
-137 23 out += [list(c & e), list(c | b), list(frozenset(c)), list(set(c) | {70, 3}), len(c), len(e), e == c, hash(c) == hash(frozenset(list(c)))]
-172 24 out += [min(c), max(c), sorted(c)[:3]] if c else ["empty"]
-193 25 return out
-f 89 194 19 told
-197 0 
-240 28 d = Dice(7)
-242 29 total = 0
-243 30 for top in (8, 20, 40, 50, 64, 70, 200):
-252 31 for n in (0, 1, 3, 4, 5, 6, 12, 18, 19, 25, 37, 38, 50, 64):
-281 32 a = frozenset(some(d, n, top))
-294 33 b = frozenset(some(d, d.roll(12), top))
-311 34 first = told(a, b)
-317 35 again = told(a, b)
-323 36 text = repr(first)
-330 37 if first != again:
-335 38 print("not the same twice", a, b)
-341 39 for ch in text:
-348 40 total = (total * 31 + ord(ch)) % 1000000007
-358 41 if n in (5, 19) and top in (8, 50, 70):
-386 42 print(first)
-394 43 print(total)
-396 44 whole = frozenset(range(50))
-401 45 left = whole
-402 46 for k in range(0, 50, 7):
-408 47 left = left - frozenset(range(k, k + 5))
-419 48 print(list(left), min(left), max(left), len(left))
-435 49 for odd in (frozenset([True, 2]), frozenset([1.0, 2]), frozenset(["a", 1]), frozenset([-1, 5]), frozenset([64]), frozenset([1 << 70, 3]), frozenset([None, 0])):
-468 50 print([sorted(map(repr, odd & whole)), sorted(map(repr, odd - whole)), len(whole - odd), odd <= whole, whole >= odd, odd < whole])
-g 475
-476 50 print([sorted(map(repr, odd & whole)), sorted(map(repr, odd - whole)), len(whole - odd), odd <= whole, whole >= odd, odd < whole])
-g 491
-492 50 print([sorted(map(repr, odd & whole)), sorted(map(repr, odd - whole)), len(whole - odd), odd <= whole, whole >= odd, odd < whole])
-520 51 s = {1, 2, 3}
-525 52 f = frozenset(s)
-528 53 s.add(60)
-530 54 s.discard(1)
-533 55 print(f <= s, f & s, f - s, s - f, f <= frozenset(s), min(f), min(s))
-550 56 f &= frozenset([2, 9])
-557 57 print(f, f - frozenset([2]), f & f, f - f)
-567 58 try:
-569 59 print(min(f - f))
-l 568 574
-575 61 print("ValueError", e)
-l 575 576
-579 62 print(frozenset([1, 2]) <= frozenset([1, 2, 3]) <= frozenset(range(9)), {frozenset([1, 2]): 5}[frozenset([1, 2, 3]) - frozenset([3])])
-f 198 615 1 <module>
-619 0 
-g 665
-g 669
+178 23 out += [list(c & e), list(c | b), list(frozenset(c)), list(set(c) | {70, 3}), len(c), len(e), e == c, hash(c) == hash(frozenset(list(c)))]
+213 24 out += [min(c), max(c), sorted(c)[:3]] if c else ["empty"]
+234 25 return out
+f 90 235 19 told
+237 55 print(f <= s, f & s, f - s, s - f, f <= frozenset(s), min(f), min(s))
+f 238 245 55 <lambda>
+f 248 255 55 <lambda>
+257 59 print(min(f - f))
+f 258 265 59 <lambda>
+268 0 
+281 28 d = Dice(7)
+282 29 total = 0
+300 30 for top in (8, 20, 40, 50, 64, 70, 200):
+305 31 for n in (0, 1, 3, 4, 5, 6, 12, 18, 19, 25, 37, 38, 50, 64):
+329 32 a = frozenset(some(d, n, top))
+340 33 b = frozenset(some(d, d.roll(12), top))
+352 34 first = told(a, b)
+358 35 again = told(a, b)
+364 36 text = repr(first)
+371 37 if first != again:
+376 38 print("not the same twice", a, b)
+382 39 for ch in text:
+389 40 total = (total * 31 + ord(ch)) % 1000000007
+399 41 if n in (5, 19) and top in (8, 50, 70):
+418 42 print(first)
+426 43 print(total)
+428 44 whole = frozenset(range(50))
+433 45 left = whole
+434 46 for k in range(0, 50, 7):
+440 47 left = left - frozenset(range(k, k + 5))
+448 48 print(list(left), min(left), max(left), len(left))
+464 49 for odd in (frozenset([True, 2]), frozenset([1.0, 2]), frozenset(["a", 1]), frozenset([-1, 5]), frozenset([64]), frozenset([1 << 70, 3]), frozenset([None, 0])):
+497 50 print([sorted(map(repr, odd & whole)), sorted(map(repr, odd - whole)), len(whole - odd), odd <= whole, whole >= odd, odd < whole])
+g 504
+505 50 print([sorted(map(repr, odd & whole)), sorted(map(repr, odd - whole)), len(whole - odd), odd <= whole, whole >= odd, odd < whole])
+g 520
+521 50 print([sorted(map(repr, odd & whole)), sorted(map(repr, odd - whole)), len(whole - odd), odd <= whole, whole >= odd, odd < whole])
+548 51 s = {1, 2, 3}
+550 52 f = frozenset(s)
+552 53 s.add(60)
+553 54 s.discard(1)
+555 55 print(f <= s, f & s, f - s, s - f, f <= frozenset(s), min(f), min(s))
+577 56 f &= frozenset([2, 9])
+580 57 print(f, f - frozenset([2]), f & f, f - f)
+583 58 try:
+585 59 print(min(f - f))
+l 584 590
+591 61 print("ValueError", e)
+l 591 592
+598 62 print(frozenset([1, 2]) <= frozenset([1, 2, 3]) <= frozenset(range(9)), {frozenset([1, 2]): 5}[frozenset([1, 2, 3]) - frozenset([3])])
+f 269 613 1 <module>
+617 0 
+g 670
+g 674

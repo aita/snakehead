@@ -129,8 +129,7 @@ SNK_SMALL str describe(std::variant<Int, str, std::monostate> k)
     if (k == std::variant<Int, str, std::monostate>{std::in_place_index<2>}) {
         return "none";
     }
-    if (k == std::variant<Int, str, std::monostate>{std::in_place_index<0>, 0} ||
-            k == std::variant<Int, str, std::monostate>{std::in_place_index<1>, "zero"}) {
+    if (k == std::variant<Int, str, std::monostate>{std::in_place_index<0>, 0} || k == "zero") {
         return "zero";
     }
     if (k != std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1}) {
@@ -167,7 +166,7 @@ void main()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "1"},
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5}};  SNK_KEEP(keys);
     // L68: print([describe(k) for k in keys])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(keys));  SNK_KEEP(comp);
     for (std::variant<Int, str, std::monostate> k : keys) {  SNK_KEEP(k); SNK_GC_POLL(68);
         str describe_1 = union_operations::describe(k);  SNK_CHECK(68);
         comp.append(describe_1);
@@ -182,10 +181,8 @@ void main()
             SNK_DROP(shade); SNK_GC();
     std::variant<bool, str> flag = std::variant<bool, str>{std::in_place_index<0>, true};
             SNK_KEEP(flag);
-    py::print(flag == std::variant<bool, str>{std::in_place_index<0>, true},
-            flag == std::variant<bool, str>{std::in_place_index<1>, "True"},
-            flag != std::variant<bool, str>{std::in_place_index<1>, "x"});
-            SNK_DROP(flag); SNK_GC();
+    py::print(flag == std::variant<bool, str>{std::in_place_index<0>, true}, flag == "True",
+            flag != "x");  SNK_DROP(flag); SNK_GC();
     Counter* c = py::init(py::make<Counter>());  SNK_KEEP(c);
     c->bump();  SNK_CHECK(74);
     c->bump();  SNK_CHECK(75);
@@ -224,7 +221,7 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
             !a->eq_(py::init_rooted(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<2>},
-            list<std::variant<Int, str>>())));  SNK_DROP(a); SNK_GC();
+            list<std::variant<Int, str>>::to_fill())));  SNK_DROP(a); SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -85,12 +85,12 @@ list<double> make(str kind, Int n, Int seed)
 {
     SNK_DEF("make", 40, list<double>);
     SNK_ROOTS(kind, n, seed, (py::stack<Lcg>) lcg_obj, (Lcg*) rng, (list<double>) out_,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
     Lcg* rng = py::init(lcg_obj.make(), seed);  SNK_KEEP(rng); SNK_DROP(seed); SNK_GC();
     double nan = py::parse_float("nan");  SNK_CHECK_GC(42);
-    list<double> out_;  SNK_KEEP(out_);
+    list<double> out_ = list<double>::to_fill();  SNK_KEEP(out_);
     // L44: for i in range(n):
     //          r = rng.next()
     //          if kind == "random":
@@ -107,13 +107,12 @@ list<double> make(str kind, Int n, Int seed)
     //              out.append(nan if r % 9 == 0 else float(r % 1000))
     //          else:  # nan_dups
     //              out.append(nan if r % 3 == 0 else float(r % 4))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -163,7 +162,7 @@ list<double> make(str kind, Int n, Int seed)
                     SNK_REQUIRE(py::to_float(n - i, value_3), 53);
                     out_.append(value_3);
                 } else if (kind == "sawtooth") {
-                    out_.append(py::to_float(Int(i) % 23));
+                    out_.append(py::to_float(py::small(py::mod64(i, 23))));
                 } else if (kind == "nan") {
                     out_.append(r % 9 == 0 ? nan : py::to_float(r % 1000));
                 } else {
@@ -279,10 +278,7 @@ void small_cases()
     list<str> tmp_2 = py::sorted_by(names, lambda_closure_1{keys, names}, true);
             SNK_KEEP(tmp_2); SNK_DROP(names); SNK_CHECK_GC(86);
     py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(86);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 6; i++) {  SNK_GC();
-        comp.append(py::small(i));
-    }
+    list<Int> comp = py::range_list(0, 6, 1);  SNK_KEEP(comp); SNK_GC();
     list<Int> idx = comp;  SNK_KEEP(idx); SNK_DROP(comp);
     idx.sort_by(lambda_closure_2{keys}, false);  SNK_DROP(keys); SNK_CHECK_GC(88);
     py::print(idx);  SNK_DROP(idx); SNK_CHECK_GC(89);
@@ -388,15 +384,12 @@ void big_cases()
         return py::of_rows<list<Int>>(snk_rows_);
     }();
             SNK_ROOTS(xs, sizes, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
-                    (Int) n, (list<Int>) comp, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) idx,
-                    (list<Int>) comp_2, (Int) i_from_1_2, (Int) i_to_1_2,
-                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<double>) ys);
+                    (Int) n, (list<Int>) idx, (list<double>) ys);
     {
         auto&& held = list<str>{"random", "dups", "sorted", "reversed", "sawtooth", "nan",
                 "nan_dups"};  SNK_KEEP(held);
         for (str kind : held) {  SNK_KEEP(kind); SNK_GC_POLL(106);
-            list<Int> row;  SNK_KEEP(row);
+            list<Int> row = list<Int>::with_room(py::room_of(sizes));  SNK_KEEP(row);
             for (Int n : sizes) {  SNK_KEEP(n); SNK_GC_POLL(108);
                 // L109: xs = make(kind, n, 7 * n + len(kind))
                 list<double> make_1 = sort_listsort::make(kind, n,
@@ -410,62 +403,14 @@ void big_cases()
                 Int signature_2 = sort_listsort::signature(py::sorted(xs->value, true));
                         SNK_CHECK(111);
                 row.append(signature_2);
-                list<Int> comp;  SNK_KEEP(comp);
-                // L112: [i for i in range(n)]
-                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                Int i_to_1 = n;  SNK_KEEP(i_to_1);
-                std::int64_t i_a_1 = 0;
-                std::int64_t i_b_1 = 0;
-                bool i_cut_1 = false;
-                py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                        SNK_KEEP(i_from_1, i_to_1);
-                if (i_cut_1) {
-                    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                            SNK_KEEP(i_range_1);
-                    Int i_big_1;  SNK_KEEP(i_big_1);
-                    for (; i_range_1.next(i_big_1); ) {
-                                SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(112);
-                        comp.append(i_big_1);
-                    }
-                } else {
-                    for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(112);
-                        const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                        for (; i < i_end_1; i++) {  SNK_GC();
-                            comp.append(i);
-                        }
-                    }
-                }
-                list<Int> idx = comp;  SNK_KEEP(idx); SNK_DROP(comp);
+                list<Int> comp = py::range_list(0, n, 1);
+                list<Int> idx = comp;  SNK_KEEP(idx);
                 idx.sort_by(lambda_closure_8{xs}, false);  SNK_CHECK(113);
                 // L114: row.append(index_signature(idx))
                 Int index_signature_1 = sort_listsort::index_signature(idx);  SNK_CHECK(114);
                 row.append(index_signature_1);
-                list<Int> comp_2;  SNK_KEEP(comp_2);
-                // L115: [i for i in range(n)]
-                Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-                Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
-                std::int64_t i_a_1_2 = 0;
-                std::int64_t i_b_1_2 = 0;
-                bool i_cut_1_2 = false;
-                py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-                        SNK_KEEP(i_from_1_2, i_to_1_2);
-                if (i_cut_1_2) {
-                    py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                            SNK_KEEP(i_range_1_2);
-                    Int i_big_1_2;  SNK_KEEP(i_big_1_2);
-                    for (; i_range_1_2.next(i_big_1_2); ) {
-                                SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(115);
-                        comp_2.append(i_big_1_2);
-                    }
-                } else {
-                    for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; ) {  SNK_GC_POLL(115);
-                        const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1_2, 1);
-                        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                            comp_2.append(i_2);
-                        }
-                    }
-                }
-                idx = comp_2;  SNK_KEEP(idx); SNK_DROP(comp_2);
+                list<Int> comp_2 = py::range_list(0, n, 1);
+                idx = comp_2;  SNK_KEEP(idx);
                 idx.sort_by(lambda_closure_9{xs}, true);  SNK_CHECK(116);
                 // L117: row.append(index_signature(idx))
                 Int index_signature_2 = sort_listsort::index_signature(idx);
@@ -490,8 +435,7 @@ void heapq_cases()
             (list<double>) nlargest_1, (list<double>) nsmallest_2, (list<double>) nlargest_2,
             (list<double>) nsmallest_3, (list<double>) nlargest_3, (list<double>) nsmallest_4,
             (list<double>) ys, (list<double>) nsmallest_5, (list<double>) nlargest_4,
-            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs, (Int) next_2,
-            (Int) small);
+            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs, (Int) small);
 
     py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(125);
@@ -539,13 +483,13 @@ void heapq_cases()
             // L136: size = 2 + g.next() % 90
             Int next_1 = g->next();
             std::int64_t size = 2 + (next_1 % 90).value();
-            list<double> zs;  SNK_KEEP(zs);
+            list<double> zs = list<double>::to_fill();  SNK_KEEP(zs);
             for (std::int64_t _i_1 = 0; _i_1 < size; ) {  SNK_GC_POLL(138);
                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, size, 1);
                 for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
                     _ = _i_1;  SNK_KEEP(_);
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-                    Int next_2 = g->next();  SNK_KEEP(next_2);
+                    Int next_2 = g->next();
                     double value_1;
                     if (next_2 % 10 == 0) {
                         double tmp_2 = py::parse_float("nan");  SNK_CHECK(139);

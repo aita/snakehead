@@ -24,14 +24,25 @@ module;
 export module fnmatch;
 
 import snakehead;
+import snakehead_pattern;
 
 namespace snk::fnmatch {
 
 namespace py = snakehead;
+using py::dict, py::str;
 
 }  // namespace snk::fnmatch
 
 export namespace snk::fnmatch {
+
+inline dict<str, ::snk::snakehead_pattern::Pattern*> _kept =
+        dict<str, ::snk::snakehead_pattern::Pattern*>::of_object(nullptr);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, _kept);
+}
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top();

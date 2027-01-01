@@ -181,8 +181,8 @@ class B:
 b = B()
 getattr(b, "do_" + "x")(1)  #! unchecked-any
 === decorator
-def deco(f):  #! untyped && untyped
-    def inner(*a):  #! untyped does not see what calls
+def deco(f):  #! untyped the result of deco is an Any
+    def inner(*a):  #! untyped the result of inner is an Any
         return f(*a)
     return inner
 @deco
@@ -224,7 +224,7 @@ def f(q):  #! untyped nothing
     return r
 print("a")
 === identity
-def deco(f):  #! untyped
+def deco(f):
     return f
 @deco
 def g(n: int) -> int:
@@ -232,7 +232,7 @@ def g(n: int) -> int:
 g(1)
 === zip
 def f() -> None:
-    d = {k: v for k, v in zip("abc", [1, "b", None])}  #! untyped
+    d = {k: v for k, v in zip("abc", [1, "b", [2]])}  #! untyped
     print(d["a"] + 1)
 f()
 === match
@@ -246,8 +246,8 @@ f((1, 2))
 from collections import defaultdict
 def f() -> None:
     d = defaultdict(list)
-    d["a"].append(1)  #! unchecked-any append
-    print(d["a"][0] + 1)  #! unchecked-any
+    d["a"].append(1)
+    print(d["a"][0] + 1)
     narrow(list, d["a"]).append(2)
 f()
 === spoils
@@ -407,7 +407,7 @@ def f(ws):  #! untyped
 print(f(["b"]), f([(1, 2)]), f({"k": 1}))
 === a_dict_of_anys
 def f() -> None:
-    d = {k: v for k, v in zip("abc", [1, "b", None])}  #! untyped what the dict is given as its keys has no one type
+    d = {k: v for k, v in zip("abc", [1, "b", [2]])}  #! untyped what the dict is given as its keys has no one type
     print(d["a"] + 1)
 f()
 === known_results

@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_packed_arguments;
@@ -47,46 +50,41 @@ SNK_SMALL Int Log::add(tuple_of<Any> _dyn_parts)
 // L6: def tries(f, *a):
 SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tries", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("tries", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L7: return f(*a)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, f, tmp_1, tmp_2); SNK_CHECK_GC(7);
+    Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(7);
+    Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_CHECK(7);
     return tmp_3;
 }
 
 // L10: def named(first, *rest, sep=", ", **more):
-str named(Any first, tuple_of<Any> _dyn_rest, str sep, dict<str, Any> _dyn_more)
+str named(std::variant<Int, str> first, tuple_of<Any> rest, str sep, dict<str, Any> _dyn_more)
 {
     SNK_DEF("named", 10, str);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(first, _dyn_rest, sep, _dyn_more, (Any) rest, (Any) more, (str) tmp_1,
-                    (list<str>) tmp_2, (list<str>) comp, (Any) r, (py::dyn::Loop) loop_1,
-                    (str) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) tmp_7);
-
-    Any rest = py::box(_dyn_rest);  SNK_KEEP(rest); SNK_GC();
+            SNK_ROOTS(first, rest, sep, _dyn_more, (Any) more, (str) tmp_1, (list<str>) tmp_2,
+                    (list<str>) comp, (Any) r, (str) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) tmp_7);
 
     Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
     // L11: return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
-    str tmp_1 = py::dyn::as_str(py::dyn::str_text(first));  SNK_KEEP(tmp_1); SNK_CHECK(11);
+    str tmp_1 = str(dynamic_packed_arguments::union_text_(first));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     list<str> tmp_2 = list<str>{tmp_1};  SNK_KEEP(tmp_2);
-    list<str> comp;  SNK_KEEP(comp);
-    Any r;  SNK_KEEP(r);
-    py::dyn::Loop loop_1 = py::dyn::loop(rest);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
-    while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(11);
+    list<str> comp = list<str>::with_room(py::room_of(rest));  SNK_KEEP(comp);
+    for (Any r : rest) {  SNK_KEEP(r); SNK_GC_POLL(11);
         str tmp_3 = py::dyn::as_str(py::dyn::str_text(r));  SNK_CHECK(11);
         comp.append(tmp_3);
     }
-            SNK_KEEP(r); SNK_CHECK_GC(11);
     str tmp_4 = sep.join(tmp_2 + comp);  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::dyn::callmethod(site_items_1, more, {});  SNK_KEEP(tmp_5); SNK_CHECK(11);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_5});
-            SNK_KEEP(tmp_6); SNK_DROP(_dyn_more, _dyn_rest, first, loop_1, more, rest, sep, comp);
-            SNK_DROP(r, tmp_1, tmp_2, tmp_5); SNK_CHECK_GC(11);
+            SNK_KEEP(tmp_6); SNK_DROP(_dyn_more, first, more, rest, sep, comp, tmp_1, tmp_2);
+            SNK_DROP(tmp_5); SNK_CHECK_GC(11);
     str tmp_7 = py::dyn::as_str(py::dyn::str_text(tmp_6));
             SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(11);
     return tmp_4 + tmp_7;
@@ -151,12 +149,13 @@ void snk_h_top()
     py::print_in_turn(held34, held34_2, held34_3, held34_4);
             SNK_DROP(held34_2, held34_3, held34_4, held34); SNK_CHECK_GC(34);
     // L35: print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
-    str named_1 = dynamic_packed_arguments::named(py::box(Int(1)), tuple_of<Any>(), ", ",
-            dict<str, Any>());  SNK_KEEP(named_1); SNK_CHECK_GC(35);
-    str named_2 = dynamic_packed_arguments::named(py::box(Int(1)),
+    str named_1 = dynamic_packed_arguments::named(std::variant<Int, str>{std::in_place_index<0>, 1},
+            tuple_of<Any>(), ", ", dict<str, Any>());  SNK_KEEP(named_1); SNK_CHECK_GC(35);
+    str named_2 = dynamic_packed_arguments::named(std::variant<Int, str>{std::in_place_index<0>, 1},
             tuple_of<Any>{py::box(str("b")), py::box(2.5)}, ", ", dict<str, Any>());
             SNK_KEEP(named_2); SNK_CHECK_GC(35);
-    str named_3 = dynamic_packed_arguments::named(py::box(str("x")), tuple_of<Any>{py::box(Int(3))},
+    str named_3 = dynamic_packed_arguments::named(
+            std::variant<Int, str>{std::in_place_index<1>, "x"}, tuple_of<Any>{py::box(Int(3))},
             "-", dict<str, Any>{{"k", py::box(Int(1))}, {"j", Any()}});
             SNK_KEEP(named_3); SNK_CHECK_GC(35);
     py::print(named_1, named_2, named_3);  SNK_DROP(named_1, named_2, named_3); SNK_CHECK_GC(35);

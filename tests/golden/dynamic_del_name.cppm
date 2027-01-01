@@ -107,7 +107,7 @@ template <> inline Any targets<std::pair<Int, Int>>(list<std::pair<Int, Int>> pa
     Any b = py::dyn::unbound();
             SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_4,
                     (str) tmp_5);
-    seen = py::box(list<Any>());  SNK_KEEP(seen); SNK_GC();
+    seen = py::box(list<Any>::to_fill());  SNK_KEEP(seen); SNK_GC();
     // L51: for a, b in pairs:
     for (auto held : pairs) {  SNK_KEEP(held); SNK_GC();
         auto& [_dyn_a_51_4, _dyn_b_51_4] = held;  SNK_POLL(51);
@@ -149,7 +149,7 @@ template <> inline Any targets<std::pair<str, str>>(list<std::pair<str, str>> pa
     Any b = py::dyn::unbound();
             SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_4,
                     (str) tmp_5);
-    seen = py::box(list<Any>());  SNK_KEEP(seen); SNK_GC();
+    seen = py::box(list<Any>::to_fill());  SNK_KEEP(seen); SNK_GC();
     // L51: for a, b in pairs:
     for (auto held : pairs) {  SNK_KEEP(held); SNK_GC();
         auto& [_dyn_a_51_4, _dyn_b_51_4] = held;  SNK_POLL(51);

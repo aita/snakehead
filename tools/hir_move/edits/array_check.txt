@@ -1,0 +1,8 @@
+@@ 2
+to_c_double a (fun
+==
+to_c_double (A.to_syntax a) (fun
+@@
+to_c_double (A.mk (A.Name ("", A.Made)) x.loc)
+==
+to_c_double (S.mk (S.Name "") x.loc)

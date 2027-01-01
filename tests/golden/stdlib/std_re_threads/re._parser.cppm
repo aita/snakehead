@@ -102,11 +102,11 @@ struct Item : Object {
     Int arg{};
     Int lo{};
     Int hi{};
-    Optional<list<Item*>> items{};
+    SNK_FIELD(Optional<list<Item*>>) items{};
     py::member<SubPattern> sub{};
     py::member<SubPattern> other{};
-    Optional<list<SubPattern*>> branches{};
-    Optional<list<Int>> data{};
+    SNK_FIELD(Optional<list<SubPattern*>>) branches{};
+    SNK_FIELD(Optional<list<Int>>) data{};
 
     SNK_SMALL void init_(Int op, Int arg = 0, Int lo = 0, Int hi = 0,
             Optional<list<Item*>> items = Optional<list<Item*>>{py::nothing},
@@ -133,11 +133,11 @@ struct State : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int flags{};
-    dict<str, Int> groupdict{};
-    list<Int> groupwidths_lo{};
-    list<Int> groupwidths_hi{};
+    dict<str, Int> groupdict = py::unfilled<dict<str, Int>>();
+    list<Int> groupwidths_lo = py::unfilled<list<Int>>();
+    list<Int> groupwidths_hi = py::unfilled<list<Int>>();
     Int lookbehindgroups{};
-    dict<Int, Int> grouprefpos{};
+    dict<Int, Int> grouprefpos = py::unfilled<dict<Int, Int>>();
 
     SNK_SMALL void init_();
 
@@ -160,7 +160,7 @@ struct SubPattern : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<State> state_{};
-    list<Item*> data{};
+    list<Item*> data = py::unfilled<list<Item*>>();
     Int lo{};
     Int hi{};
 
@@ -185,7 +185,7 @@ struct Tokenizer : Object {
     bool istext{};
     str string{};
     Int index{};
-    Optional<str> next{};
+    SNK_FIELD(Optional<str>) next{};
 
     // L366: def __init__(self, string: str, istext: bool) -> None:
     SNK_SMALL void init_(str string, bool istext);

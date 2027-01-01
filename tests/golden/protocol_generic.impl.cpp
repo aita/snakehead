@@ -136,12 +136,12 @@ void main()
             py::make<Source_of_int_<Box<Int>*>>(py::init(py::make<Box<Int>>(), 3))};
             SNK_KEEP(xs); SNK_DROP(ints_2);
     // L86: print([s.get() for s in xs], [s.put(4) for s in xs], total(xs[1], 9), total(Box(1), 2))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Source_int_* s_2 : xs) {  SNK_KEEP(s_2); SNK_GC_POLL(86);
         Int get_1 = s_2->get();  SNK_CHECK(86);
         comp.append(get_1);
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (Source_int_* s_3 : xs) {  SNK_KEEP(s_3); SNK_GC_POLL(86);
         Int put_1 = s_3->put(4, 1);  SNK_CHECK(86);
         comp_2.append(put_1);

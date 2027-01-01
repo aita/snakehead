@@ -40,11 +40,11 @@ struct A : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any t{};
 inline Int g{};
 inline Int shown{};
 inline A* a{};
 inline A* b{};
+inline std::tuple<A*, Int, A*> t{};
 inline str fmt{};
 
 // L47: def f(x, y):
@@ -53,11 +53,11 @@ void f(Any x, Any y);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, t);
     py::trace(tracer, g);
     py::trace(tracer, shown);
     py::trace(tracer, a);
     py::trace(tracer, b);
+    py::trace(tracer, t);
     py::trace(tracer, fmt);
 }
 
@@ -68,7 +68,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: g = 65 shown = 0 class A:
+// L4: g = 65 shown = 0 class A:
 void snk_h_start();
 
 }  // namespace snk::dyn_percent_order

@@ -142,15 +142,15 @@ SNK_SMALL Money* Money::snk_u_ZuZuneg_Zu()
 // L57: def __abs__(self) -> "Money":
 Money* Money::snk_u_ZuZuabs_Zu()
 {
-    SNK_DEF("__abs__", 57, Money*);  SNK_ROOTS(this, (Money*) value_1, (Money*) _neg_1);
+    SNK_DEF("__abs__", 57, Money*);
 
     // L58: return self if self.cents >= 0 else -self
-    Money* value_1;
+    Money* value_1;  SNK_ROOTS(this, (Money*) _neg_1);
     if (this->cents >= 0) {
-        value_1 = this;  SNK_KEEP(value_1);
+        value_1 = this;
     } else {
         Money* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_KEEP(_neg_1); SNK_CHECK_GC(58);
-        value_1 = _neg_1;  SNK_KEEP(value_1);
+        value_1 = _neg_1;
     }
     return value_1;
 }

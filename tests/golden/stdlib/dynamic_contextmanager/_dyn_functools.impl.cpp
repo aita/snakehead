@@ -35,7 +35,7 @@ namespace snk::_dyn_functools {
 namespace py = snakehead;
 using py::Any, py::TypeError, py::str;
 
-// L238: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L244: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
 {
     SNK_LIB_FRAME(Any);
@@ -45,10 +45,10 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
     static constinit const py::dyn::Site site_update_2{"update"};
     Any attr = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, assigned, updated, attr,
-                    (Any) _dyn_attr_252_8, (py::dyn::Loop) loop_1, (Any) doc_of_1, (Any) tmp_5,
-                    (Any) tmp_7, (Any) _dyn_attr_261_4, (py::dyn::Loop) loop_2, (Any) tmp_9,
+                    (Any) _dyn_attr_258_8, (py::dyn::Loop) loop_1, (Any) doc_of_1, (Any) tmp_5,
+                    (Any) tmp_7, (Any) _dyn_attr_267_4, (py::dyn::Loop) loop_2, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11);
-    // L243: if (
+    // L249: if (
     //           assigned is None
     //           and type(wrapper).__name__ == "function"
     //           and hasattr(wrapped, "__name__")
@@ -69,25 +69,25 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
     bool and_1 = assigned.is_none();
     if (and_1) {
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {wrapper}));
-                SNK_CHECK(245);
+                SNK_CHECK(251);
         and_1 =
                 tmp_1 == "function";
     }
     if (and_1) {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {wrapped, py::box(str("__name__"))});
-                SNK_CHECK(246);
-        bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(246);
+                SNK_CHECK(252);
+        bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(252);
         and_1 =
                 tmp_3;
     }
     if (and_1) {
-        py::dyn::run(py::dyn::Op(49), "wraps", {wrapper, wrapped});  SNK_CHECK(248);
+        py::dyn::run(py::dyn::Op(49), "wraps", {wrapper, wrapped});  SNK_CHECK(254);
         if (updated.is_none()) {
             return wrapper;
         }
     } else {
-        Any _dyn_attr_252_8;  SNK_KEEP(_dyn_attr_252_8);
-        // L252: for attr in _ASSIGNED if assigned is None else assigned:
+        Any _dyn_attr_258_8;  SNK_KEEP(_dyn_attr_258_8);
+        // L258: for attr in _ASSIGNED if assigned is None else assigned:
         //           if attr == "__doc__":
         //               try:
         //                   setattr(wrapper, attr, _doc_of(wrapped))
@@ -96,77 +96,76 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
         //           elif hasattr(wrapped, attr):
         //               setattr(wrapper, attr, getattr(wrapped, attr))
         py::dyn::Loop loop_1 = py::dyn::loop(assigned.is_none() ? _dyn_functools::ASSIGNED_
-                : assigned);  SNK_KEEP(loop_1); SNK_CHECK(252);
-        while (loop_1.next(_dyn_attr_252_8)) {  SNK_KEEP(_dyn_attr_252_8);
-            attr = _dyn_attr_252_8;  SNK_KEEP(attr);
-            // L253: if attr == "__doc__":
+                : assigned);  SNK_KEEP(loop_1); SNK_CHECK(258);
+        while (loop_1.next(_dyn_attr_258_8)) {  SNK_KEEP(_dyn_attr_258_8);
+            attr = _dyn_attr_258_8;  SNK_KEEP(attr);
+            // L259: if attr == "__doc__":
             //           try:
             //               setattr(wrapper, attr, _doc_of(wrapped))
             //           except TypeError:
             //               pass  # (nothing of the program reads a __doc__)
             //       elif hasattr(wrapped, attr):
             //           setattr(wrapper, attr, getattr(wrapped, attr))
-            bool tmp_4 = py::dyn::eq(attr, py::box(str("__doc__")));  SNK_CHECK(253);
+            bool tmp_4 = py::dyn::eq(attr, py::box(str("__doc__")));  SNK_CHECK(259);
             if (tmp_4) {
                 SNK_TRY {
-                    // L255: setattr(wrapper, attr, _doc_of(wrapped))
+                    // L261: setattr(wrapper, attr, _doc_of(wrapped))
                     Any doc_of_1 = ::snk::_dyn_docs::doc_of(wrapped);
-                            SNK_KEEP(doc_of_1); SNK_CHECK(255);
+                            SNK_KEEP(doc_of_1); SNK_CHECK(261);
                     py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, attr, doc_of_1});
-                            SNK_DROP(doc_of_1); SNK_CHECK(255);
+                            SNK_DROP(doc_of_1); SNK_CHECK(261);
                 } SNK_EXCEPT(TypeError) {
                 } SNK_END_TRY
             } else {
-                // L258: elif hasattr(wrapped, attr):
+                // L264: elif hasattr(wrapped, attr):
                 //           setattr(wrapper, attr, getattr(wrapped, attr))
                 Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr", {wrapped, attr});
-                        SNK_KEEP(tmp_5); SNK_CHECK(258);
-                bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(258);
+                        SNK_KEEP(tmp_5); SNK_CHECK(264);
+                bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(264);
                 if (tmp_6) {
-                    // L259: setattr(wrapper, attr, getattr(wrapped, attr))
+                    // L265: setattr(wrapper, attr, getattr(wrapped, attr))
                     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapped, attr});
-                            SNK_KEEP(tmp_7); SNK_CHECK(259);
+                            SNK_KEEP(tmp_7); SNK_CHECK(265);
                     py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, attr, tmp_7});
-                            SNK_DROP(tmp_7); SNK_CHECK(259);
+                            SNK_DROP(tmp_7); SNK_CHECK(265);
                 }
                         SNK_DROP(tmp_5);
             }
         }
-                SNK_DROP(_dyn_attr_252_8, loop_1); SNK_CHECK(252);
-        py::dyn::setattr(site_wrapped_1, wrapper, wrapped);  SNK_CHECK(260);
+                SNK_DROP(_dyn_attr_258_8, loop_1); SNK_CHECK(258);
+        py::dyn::setattr(site_wrapped_1, wrapper, wrapped);  SNK_CHECK(266);
     }
-    Any _dyn_attr_261_4;  SNK_KEEP(_dyn_attr_261_4);
-    // L261: for attr in ("__dict__",) if updated is None else updated:
+    Any _dyn_attr_267_4;  SNK_KEEP(_dyn_attr_267_4);
+    // L267: for attr in ("__dict__",) if updated is None else updated:
     //           if attr == "__dict__":
     //               _copy_attributes(wrapper, wrapped)
     //           else:
     //               getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
     py::dyn::Loop loop_2 = py::dyn::loop(updated.is_none()
             ? py::box(std::tuple<Any>{py::box(str("__dict__"))}) : updated);
-            SNK_KEEP(loop_2); SNK_CHECK(261);
-    while (loop_2.next(_dyn_attr_261_4)) {  SNK_KEEP(_dyn_attr_261_4);
-        attr = _dyn_attr_261_4;  SNK_KEEP(attr);
-        // L262: if attr == "__dict__":
+            SNK_KEEP(loop_2); SNK_CHECK(267);
+    while (loop_2.next(_dyn_attr_267_4)) {  SNK_KEEP(_dyn_attr_267_4);
+        attr = _dyn_attr_267_4;  SNK_KEEP(attr);
+        // L268: if attr == "__dict__":
         //           _copy_attributes(wrapper, wrapped)
         //       else:
         //           getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
-        bool tmp_8 = py::dyn::eq(attr, py::box(str("__dict__")));  SNK_CHECK(262);
+        bool tmp_8 = py::dyn::eq(attr, py::box(str("__dict__")));  SNK_CHECK(268);
         if (tmp_8) {
-            _dyn_functools::_copy_attributes(wrapper, wrapped);  SNK_CHECK(263);
+            _dyn_functools::_copy_attributes(wrapper, wrapped);  SNK_CHECK(269);
         } else {
-            // L265: getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+            // L271: getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
             Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapper, attr});
-                    SNK_KEEP(tmp_9); SNK_CHECK(265);
+                    SNK_KEEP(tmp_9); SNK_CHECK(271);
             Any tmp_10 = py::dyn::method_there(site_update_1, tmp_9);
-                    SNK_KEEP(tmp_10); SNK_CHECK(265);
-            Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                    SNK_KEEP(tmp_11); SNK_CHECK(265);
+                    SNK_KEEP(tmp_10); SNK_CHECK(271);
+            Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(271);
             Any tmp_12 = py::dyn::run(py::dyn::Op(49), "getattr", {wrapped, attr, tmp_11});
-                    SNK_DROP(tmp_11, tmp_9); SNK_CHECK(265);
-            py::dyn::callmethod(site_update_2, tmp_10, {tmp_12});  SNK_DROP(tmp_10); SNK_CHECK(265);
+                    SNK_DROP(tmp_11, tmp_9); SNK_CHECK(271);
+            py::dyn::callmethod(site_update_2, tmp_10, {tmp_12});  SNK_DROP(tmp_10); SNK_CHECK(271);
         }
     }
-            SNK_KEEP(_dyn_attr_261_4); SNK_CHECK(261);
+            SNK_KEEP(_dyn_attr_267_4); SNK_CHECK(267);
     return wrapper;
 }
 
@@ -174,29 +173,29 @@ Any update_wrapper(Any wrapper, Any wrapped, Any assigned, Any updated)
 
 namespace snk::_dyn_functools {
 
-// L269: def _copy_attributes(wrapper, wrapped):
+// L275: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped)
 {
     SNK_LIB_FRAME(void);
 
     Any theirs = py::dyn::unbound();
     Any name = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_273_8,
+            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_279_8,
                     (py::dyn::Loop) loop_1, (Any) tmp_1);
     theirs = py::dyn::function_attributes(wrapped);  SNK_KEEP(theirs);
     if (!theirs.is_none()) {
-        Any _dyn_name_273_8;  SNK_KEEP(_dyn_name_273_8);
-        // L273: for name in theirs:
+        Any _dyn_name_279_8;  SNK_KEEP(_dyn_name_279_8);
+        // L279: for name in theirs:
         //           setattr(wrapper, name, theirs[name])
-        py::dyn::Loop loop_1 = py::dyn::loop(theirs);  SNK_KEEP(loop_1); SNK_CHECK(273);
-        while (loop_1.next(_dyn_name_273_8)) {  SNK_KEEP(_dyn_name_273_8);
-            name = _dyn_name_273_8;  SNK_KEEP(name);
-            // L274: setattr(wrapper, name, theirs[name])
-            Any tmp_1 = py::dyn::getitem(theirs, name);  SNK_KEEP(tmp_1); SNK_CHECK(274);
+        py::dyn::Loop loop_1 = py::dyn::loop(theirs);  SNK_KEEP(loop_1); SNK_CHECK(279);
+        while (loop_1.next(_dyn_name_279_8)) {  SNK_KEEP(_dyn_name_279_8);
+            name = _dyn_name_279_8;  SNK_KEEP(name);
+            // L280: setattr(wrapper, name, theirs[name])
+            Any tmp_1 = py::dyn::getitem(theirs, name);  SNK_KEEP(tmp_1); SNK_CHECK(280);
             py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, name, tmp_1});
-                    SNK_DROP(tmp_1); SNK_CHECK(274);
+                    SNK_DROP(tmp_1); SNK_CHECK(280);
         }
-                SNK_KEEP(_dyn_name_273_8); SNK_CHECK(273);
+                SNK_KEEP(_dyn_name_279_8); SNK_CHECK(279);
     }
 }
 

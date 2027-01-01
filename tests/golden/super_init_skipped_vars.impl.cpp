@@ -72,7 +72,7 @@ void show(Base* o)
 {
     SNK_DEF("show", 34, void);
 
-    list<str> names;
+    list<str> names = list<str>::to_fill();
             SNK_ROOTS(o, names, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L36: for k, v in vars(o).items():

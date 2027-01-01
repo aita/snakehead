@@ -32,8 +32,8 @@ SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 11, void);
 
-    this->n = 0;  SNK_ROOTS(this);
-    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->n = 0;
+    this->items = py::stored<list<Int>>(this, list<Int>::to_fill());
     this->label = py::stored<str>(this, "box");
 }
 

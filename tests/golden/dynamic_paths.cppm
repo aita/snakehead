@@ -21,13 +21,11 @@ import pathlib;
 namespace snk::dynamic_paths {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dynamic_paths
 
 export namespace snk::dynamic_paths {
-
-inline constexpr const char* snk_file_ = "dynamic_paths.py";
 
 // L10: class P:
 struct P : Object {
@@ -45,98 +43,8 @@ inline Any x{};
 inline Any _dyn_x_8_0{};
 inline bool snk_h_set_Zudyn_x_8_0{};
 
-template <class T, class U> SNK_SMALL Any f(T a, U b);
-
-template <> inline Any f<Int, Int>(Int a, Int b)
-{
-    SNK_DEF("f", 4, Any);
-
-    // L4: return a / b
-    double truediv_1{};
-    SNK_REQUIRE(py::truediv(a, b, truediv_1), 4);
-    return py::box(truediv_1);
-}
-
-template <> inline Any f<Int, str>(Int a, str b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
-
-template <> inline Any f<Int, ::snk::pathlib::Path*>(Int a, ::snk::pathlib::Path* b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
-
-template <> inline Any f<::snk::pathlib::Path*, Int>(::snk::pathlib::Path* a, Int b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
-
-template <> inline Any f<::snk::pathlib::Path*, str>(::snk::pathlib::Path* a, str b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
-
-template <> inline Any f<::snk::pathlib::Path*, ::snk::pathlib::Path*>(::snk::pathlib::Path* a,
-        ::snk::pathlib::Path* b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
-
-template <> inline Any f<str, Int>(str a, Int b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
-
-template <> inline Any f<str, str>(str a, str b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
-
-template <> inline Any f<str, ::snk::pathlib::Path*>(str a, ::snk::pathlib::Path* b)
-{
-    SNK_DEF("f", 4, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
-    // L4: return a / b
-    Any tmp_1 = py::dyn::truediv(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(4);
-    return tmp_1;
-}
+// L4: def f(a, b):
+SNK_SMALL Any f(Any a, Any b);
 
 // L7: def f1(a, b):
 std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1(Any a, str b);

@@ -37,6 +37,15 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    static constinit const py::dyn::Site site_go_1{"go"};
+    static constinit const py::dyn::Site site_go_2{"go"};
+    static constinit const py::dyn::Site site_go_3{"go"};
+    static constinit const py::dyn::Site site_go_4{"go"};
+    static constinit const py::dyn::Site site_size_1{"size"};
+    static constinit const py::dyn::Site site_go_5{"go"};
+    static constinit const py::dyn::Site site_size_2{"size"};
+    static constinit const py::dyn::Site site_go_6{"go"};
+    static constinit const py::dyn::Site site_size_3{"size"};
     dynamic_protocol_none_member::snk_u_Zudyncls_NoZd_go =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_protocol_none_member::snk_h_set_Zudyncls_NoZd_go = false;
@@ -80,8 +89,7 @@ void snk_h_top()
             SNK_CHECK_GC(33);
     bool or_1 = tmp_1;
     if (!or_1) {
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(dynamic_protocol_none_member::n), py::box(str("go")), Any()});
+        Any tmp_2 = py::dyn::getattr_or(site_go_1, py::box(dynamic_protocol_none_member::n), Any());
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
         or_1 = !tmp_2.is_none();  SNK_DROP(tmp_2); SNK_GC();
     }
@@ -91,8 +99,7 @@ void snk_h_top()
             SNK_CHECK_GC(33);
     bool or_2 = tmp_3;
     if (!or_2) {
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(dynamic_protocol_none_member::y), py::box(str("go")), Any()});
+        Any tmp_4 = py::dyn::getattr_or(site_go_2, py::box(dynamic_protocol_none_member::y), Any());
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
         or_2 = !tmp_4.is_none();  SNK_DROP(tmp_4); SNK_GC();
     }
@@ -102,8 +109,7 @@ void snk_h_top()
             SNK_CHECK_GC(33);
     bool or_3 = tmp_5;
     if (!or_3) {
-        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(dynamic_protocol_none_member::b), py::box(str("go")), Any()});
+        Any tmp_6 = py::dyn::getattr_or(site_go_3, py::box(dynamic_protocol_none_member::b), Any());
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
         or_3 = !tmp_6.is_none();  SNK_DROP(tmp_6); SNK_GC();
     }
@@ -116,17 +122,16 @@ void snk_h_top()
     Any boolop = py::box(tmp_7);  SNK_KEEP(boolop); SNK_GC();
     bool tmp_8 = py::dyn::truth(boolop);  SNK_CHECK(34);
     if (!tmp_8) {
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(dynamic_protocol_none_member::n), py::box(str("go")), Any()});
+        Any tmp_9 = py::dyn::getattr_or(site_go_4, py::box(dynamic_protocol_none_member::n), Any());
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(34);
-        Any boolop_2 = py::box(!tmp_9.is_none());  SNK_KEEP(boolop_2); SNK_GC();
+        Any boolop_2 = py::box(!tmp_9.is_none());  SNK_KEEP(boolop_2); SNK_DROP(tmp_9); SNK_GC();
         bool tmp_10 = py::dyn::truth(boolop_2);  SNK_CHECK(34);
         if (tmp_10) {
-            boolop_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                    {py::box(dynamic_protocol_none_member::n), py::box(str("size"))});
+            boolop_2 =
+                    py::box(py::dyn::hasattr_of(site_size_1,
+                    py::box(dynamic_protocol_none_member::n)));
                     SNK_KEEP(boolop_2); SNK_CHECK_GC(34);
         }
-                SNK_DROP(tmp_9);
         boolop = boolop_2;  SNK_KEEP(boolop); SNK_DROP(boolop_2);
     }
     Any held34 = boolop;  SNK_KEEP(held34);
@@ -137,17 +142,16 @@ void snk_h_top()
     Any boolop_3 = py::box(tmp_11);  SNK_KEEP(boolop_3); SNK_GC();
     bool tmp_12 = py::dyn::truth(boolop_3);  SNK_CHECK(34);
     if (!tmp_12) {
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(dynamic_protocol_none_member::y), py::box(str("go")), Any()});
-                SNK_KEEP(tmp_13); SNK_CHECK_GC(34);
-        Any boolop_4 = py::box(!tmp_13.is_none());  SNK_KEEP(boolop_4); SNK_GC();
+        Any tmp_13 = py::dyn::getattr_or(site_go_5, py::box(dynamic_protocol_none_member::y),
+                Any());  SNK_KEEP(tmp_13); SNK_CHECK_GC(34);
+        Any boolop_4 = py::box(!tmp_13.is_none());  SNK_KEEP(boolop_4); SNK_DROP(tmp_13); SNK_GC();
         bool tmp_14 = py::dyn::truth(boolop_4);  SNK_CHECK(34);
         if (tmp_14) {
-            boolop_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                    {py::box(dynamic_protocol_none_member::y), py::box(str("size"))});
+            boolop_4 =
+                    py::box(py::dyn::hasattr_of(site_size_2,
+                    py::box(dynamic_protocol_none_member::y)));
                     SNK_KEEP(boolop_4); SNK_CHECK_GC(34);
         }
-                SNK_DROP(tmp_13);
         boolop_3 = boolop_4;  SNK_KEEP(boolop_3); SNK_DROP(boolop_4);
     }
     Any held34_2 = boolop_3;  SNK_KEEP(held34_2);
@@ -158,22 +162,21 @@ void snk_h_top()
     Any boolop_5 = py::box(tmp_15);  SNK_KEEP(boolop_5); SNK_GC();
     bool tmp_16 = py::dyn::truth(boolop_5);  SNK_CHECK(34);
     if (!tmp_16) {
-        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(dynamic_protocol_none_member::b), py::box(str("go")), Any()});
-                SNK_KEEP(tmp_17); SNK_CHECK_GC(34);
-        Any boolop_6 = py::box(!tmp_17.is_none());  SNK_KEEP(boolop_6); SNK_GC();
+        Any tmp_17 = py::dyn::getattr_or(site_go_6, py::box(dynamic_protocol_none_member::b),
+                Any());  SNK_KEEP(tmp_17); SNK_CHECK_GC(34);
+        Any boolop_6 = py::box(!tmp_17.is_none());  SNK_KEEP(boolop_6); SNK_DROP(tmp_17); SNK_GC();
         bool tmp_18 = py::dyn::truth(boolop_6);  SNK_CHECK(34);
         if (tmp_18) {
-            boolop_6 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                    {py::box(dynamic_protocol_none_member::b), py::box(str("size"))});
+            boolop_6 =
+                    py::box(py::dyn::hasattr_of(site_size_3,
+                    py::box(dynamic_protocol_none_member::b)));
                     SNK_KEEP(boolop_6); SNK_CHECK_GC(34);
         }
-                SNK_DROP(tmp_17);
         boolop_5 = boolop_6;  SNK_KEEP(boolop_5); SNK_DROP(boolop_6);
     }
     py::print_in_turn(held34, held34_2, boolop_5);  SNK_CHECK_GC(34);
     // L35: print([isinstance(x, p) for x in (n, y, b) for p in (Goes, Sized)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Any>{py::box(dynamic_protocol_none_member::n),
                 py::box(dynamic_protocol_none_member::y), py::box(dynamic_protocol_none_member::b)};

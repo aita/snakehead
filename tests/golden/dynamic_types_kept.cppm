@@ -13,9 +13,12 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_types_kept;
@@ -33,45 +36,79 @@ export namespace snk::dynamic_types_kept {
 
 inline constexpr const char* snk_file_ = "dynamic_types_kept.py";
 
+}  // namespace snk::dynamic_types_kept
+
+namespace snk::dynamic_types_kept {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::dynamic_types_kept
+
+export namespace snk::dynamic_types_kept {
+
 // L40: class Box:
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any w{};
-    Any h{};
-    Any cells{};
+    std::variant<double, Int> h{};
+    list<std::variant<double, Int>> cells = py::unfilled<list<std::variant<double, Int>>>();
     Any dyn_attrs_{};
 
     // L41: def __init__(self, w=COUNT, h=RATE):
-    void init_(Any w, Any h);
+    void init_(Any w, std::variant<double, Int> h);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any PAIR{};
 inline Any snk_h_default_sameZd_t{};
-inline Any mixed{};
 inline Any squares{};
-inline Any halves{};
-inline Any names{};
-inline Any also{};
 inline Any v{};
 inline bool snk_h_set_v{};
-inline Any one{};
-inline bool snk_h_set_one{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
-inline Any snk_h_default_scaledZd_by{};
+inline double snk_h_default_scaledZd_by{};
 inline Int snk_h_default_scaledZd_times{};
+inline double snk_h_default_Zdov200_scaledZd_by{};
+inline Int snk_h_default_Zdov200_scaledZd_times{};
+inline Int snk_h_default_Zdov250_scaledZd_times{};
+inline Int snk_h_default_Zdov300_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
 inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
-inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
+inline std::variant<double, Int> snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
+inline std::variant<Int, str> mixed{};
+inline list<std::variant<double, Int>> halves = list<std::variant<double, Int>>::of_object(nullptr);
 inline list<list<Int>> grid = list<list<Int>>::of_object(nullptr);
 inline list<Int> row = list<Int>::of_object(nullptr);
 inline bool snk_h_set_row{};
 inline Int i{};
 inline bool snk_h_set_i{};
+inline list<str> names = list<str>::of_object(nullptr);
+inline list<str> also = list<str>::of_object(nullptr);
 inline list<Any> held = list<Any>::of_object(nullptr);
 inline Any _dyn_v_84_0{};
 inline bool snk_h_set_Zudyn_v_84_0{};
@@ -82,8 +119,8 @@ inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
 inline bool snk_h_set_b{};
-inline Any _dyn_one_114_0{};
-inline bool snk_h_set_Zudyn_one_114_0{};
+inline Any one{};
+inline bool snk_h_set_one{};
 
 // L105: def in_turn(items):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -137,21 +174,11 @@ struct in_turn final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> SNK_SMALL T clamp(T low, T x, T high);
+// L12: def clamp(low, x, high):
+Int snk_h_ov200_clamp(Int low, Int x, Int high);
 
-template <> inline Int clamp<Int>(Int low, Int x, Int high)
-{
-    SNK_DEF("clamp", 12, Int);
-
-    return py::max_of<Int>(low, py::min_of<Int>(x, high));
-}
-
-template <> inline double clamp<double>(double low, double x, double high)
-{
-    SNK_DEF("clamp", 12, double);
-
-    return py::max_of<double>(low, py::min_of<double>(x, high));
-}
+// L12: def clamp(low, x, high):
+double snk_h_ov250_clamp(double low, double x, double high);
 
 template <class T, class U> SNK_SMALL Any smaller(T a, U b);
 
@@ -174,8 +201,22 @@ template <> inline Any smaller<Int, Int>(Int a, Int b)
 
 template <> inline Any smaller<Int, bool>(Int a, bool b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t a_1 = 0;
+            if (!py::quick_int(a, a_1))
+                break;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(b), py::box(Int(a_1)), is_1))
+                break;
+            const Any one_1 = is_1 ? py::box(b) : py::box(Int(a_1));
+            return one_1;
+        }
+    }
+    static constexpr py::Function fn_{"smaller", snk_file_, 16};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(a, (Any) tmp_1);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(17);
@@ -184,8 +225,22 @@ template <> inline Any smaller<Int, bool>(Int a, bool b)
 
 template <> inline Any smaller<Int, str>(Int a, str b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t a_1 = 0;
+            if (!py::quick_int(a, a_1))
+                break;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(b), py::box(Int(a_1)), is_1))
+                break;
+            const Any one_1 = is_1 ? py::box(b) : py::box(Int(a_1));
+            return one_1;
+        }
+    }
+    static constexpr py::Function fn_{"smaller", snk_file_, 16};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(a, b, (Any) tmp_1);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(17);
@@ -203,8 +258,22 @@ template <> inline Any smaller<bool, double>(bool a, double b)
 
 template <> inline Any smaller<bool, Int>(bool a, Int b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(b, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t b_1 = 0;
+            if (!py::quick_int(b, b_1))
+                break;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(Int(b_1)), py::box(a), is_1))
+                break;
+            const Any one_1 = is_1 ? py::box(Int(b_1)) : py::box(a);
+            return one_1;
+        }
+    }
+    static constexpr py::Function fn_{"smaller", snk_file_, 16};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(b, (Any) tmp_1);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(17);
@@ -213,8 +282,19 @@ template <> inline Any smaller<bool, Int>(bool a, Int b)
 
 template <> inline Any smaller<bool, bool>(bool a, bool b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS((Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(b), py::box(a), is_1))
+                break;
+            const Any one_1 = is_1 ? py::box(b) : py::box(a);
+            return one_1;
+        }
+    }
+    static constexpr py::Function fn_{"smaller", snk_file_, 16};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     return tmp_1;
@@ -222,8 +302,19 @@ template <> inline Any smaller<bool, bool>(bool a, bool b)
 
 template <> inline Any smaller<bool, str>(bool a, str b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(b, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(b), py::box(a), is_1))
+                break;
+            const Any one_1 = is_1 ? py::box(b) : py::box(a);
+            return one_1;
+        }
+    }
+    static constexpr py::Function fn_{"smaller", snk_file_, 16};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(b, (Any) tmp_1);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(17);
@@ -242,8 +333,22 @@ template <> inline Any smaller<str, double>(str a, double b)
 
 template <> inline Any smaller<str, Int>(str a, Int b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t b_1 = 0;
+            if (!py::quick_int(b, b_1))
+                break;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(Int(b_1)), py::box(a), is_1))
+                break;
+            const Any one_1 = is_1 ? py::box(Int(b_1)) : py::box(a);
+            return one_1;
+        }
+    }
+    static constexpr py::Function fn_{"smaller", snk_file_, 16};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(a, b, (Any) tmp_1);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(17);
@@ -252,8 +357,19 @@ template <> inline Any smaller<str, Int>(str a, Int b)
 
 template <> inline Any smaller<str, bool>(str a, bool b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(py::box(b), py::box(a), is_1))
+                break;
+            const Any one_1 = is_1 ? py::box(b) : py::box(a);
+            return one_1;
+        }
+    }
+    static constexpr py::Function fn_{"smaller", snk_file_, 16};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(a, (Any) tmp_1);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(17);
@@ -304,10 +420,16 @@ template <> inline Any smaller<double, str>(double a, str b)
 }
 
 // L20: def total(row):
-Any total(Any row);
+std::variant<double, Int> total(Any row);
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL Any scaled(Any x, Any by, Int times);
+double snk_h_ov200_scaled(Int x, double by, Int times);
+
+// L27: def scaled(x, by=RATE, times=COUNT):
+Int snk_h_ov250_scaled(Int x, Int by, Int times);
+
+// L27: def scaled(x, by=RATE, times=COUNT):
+double snk_h_ov300_scaled(double x, Int by, Int times);
 
 // L31: def same(t=PAIR):
 SNK_SMALL Any same(Any t);
@@ -320,30 +442,31 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, PAIR);
     py::trace(tracer, snk_h_default_sameZd_t);
-    py::trace(tracer, mixed);
     py::trace(tracer, squares);
-    py::trace(tracer, halves);
-    py::trace(tracer, names);
-    py::trace(tracer, also);
     py::trace(tracer, v);
-    py::trace(tracer, one);
     py::trace(tracer, COUNT);
     py::trace(tracer, SHARED);
-    py::trace(tracer, snk_h_default_scaledZd_by);
     py::trace(tracer, snk_h_default_scaledZd_times);
+    py::trace(tracer, snk_h_default_Zdov200_scaledZd_times);
+    py::trace(tracer, snk_h_default_Zdov250_scaledZd_times);
+    py::trace(tracer, snk_h_default_Zdov300_scaledZd_times);
     py::trace(tracer, snk_h_default_grownZd_xs);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_w);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
+    py::trace(tracer, mixed);
+    py::trace(tracer, halves);
     py::trace(tracer, grid);
     py::trace(tracer, row);
     py::trace(tracer, i);
+    py::trace(tracer, names);
+    py::trace(tracer, also);
     py::trace(tracer, held);
     py::trace(tracer, _dyn_v_84_0);
     py::trace(tracer, _dyn_v_86_0);
     py::trace(tracer, odd);
     py::trace(tracer, _dyn_v_89_0);
     py::trace(tracer, b);
-    py::trace(tracer, _dyn_one_114_0);
+    py::trace(tracer, one);
 }
 
 // dynamic_types_kept.py's top, which the initialisation runs.

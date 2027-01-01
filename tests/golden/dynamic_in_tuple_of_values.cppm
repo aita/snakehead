@@ -9,6 +9,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_in_tuple_of_values;
@@ -23,8 +24,6 @@ using py::Any, py::Int, py::Object, py::str;
 }  // namespace snk::dynamic_in_tuple_of_values
 
 export namespace snk::dynamic_in_tuple_of_values {
-
-inline constexpr const char* snk_file_ = "dynamic_in_tuple_of_values.py";
 
 // L6: class Never:
 struct Never : Object {
@@ -47,12 +46,13 @@ inline bool key_equal(Never* a, Never* b) { return py::py_eq(a, b); }
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any a{};
-    Any b{};
+    std::variant<Never*, double, Int, str> a{};
+    std::variant<Never*, double, str> b{};
     Any dyn_attrs_{};
 
     // L15: def __init__(self, a, b):
-    SNK_SMALL void init_(Any a, Any b);
+    SNK_SMALL void init_(std::variant<Never*, double, Int, str> a,
+            std::variant<Never*, double, str> b);
 
     // L19: def one(self):
     SNK_SMALL std::pair<bool, bool> one();
@@ -67,97 +67,14 @@ inline Any b{};
 inline bool snk_h_set_a{};
 inline bool snk_h_set_b{};
 
-template <class T, class U> SNK_SMALL bool g(T x, U y);
+// L23: def g(x, y):
+SNK_SMALL bool g(Never* x, Never* y);
 
-template <> inline bool g<double, double>(double x, double y)
-{
-    SNK_DEF("g", 23, bool);
+// L23: def g(x, y):
+bool snk_h_ov200_g(double x, double y);
 
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<double, Never*>(double x, Never* y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(y);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(y); SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<double, Int>(double x, Int y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(y);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(y); SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<Never*, double>(Never* x, double y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(x); SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<Never*, Never*>(Never* x, Never* y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(x, y); SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<Never*, Int>(Never* x, Int y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(x, y); SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<str, double>(str x, double y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(x); SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<str, Never*>(str x, Never* y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(x, y); SNK_CHECK_GC(24);
-    return tmp_1;
-}
-
-template <> inline bool g<str, Int>(str x, Int y)
-{
-    SNK_DEF("g", 23, bool);  SNK_ROOTS(x, y);
-
-    // L24: return x in (y, None)
-    bool tmp_1 = py::dyn::is_in(py::box(x), py::box(std::pair<Any, Any>{py::box(y), Any()}));
-            SNK_DROP(x, y); SNK_CHECK_GC(24);
-    return tmp_1;
-}
+// L23: def g(x, y):
+bool snk_h_ov250_g(str x, Int y);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -49,6 +49,7 @@ Int _bit_length(Int n);
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 inline constexpr double pi = 3.141592653589793;
 inline constexpr double e = 2.718281828459045;
@@ -141,9 +142,15 @@ SNK_SMALL double fabs(double x);
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x);
 
-// L726: def _bit_length(n: int) -> int:
+// L727: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

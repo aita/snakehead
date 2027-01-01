@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_methods_give_family;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_methods_give_family {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::dict, py::str;
 
 }  // namespace snk::dynamic_methods_give_family
 
@@ -72,12 +73,13 @@ struct Record : Value {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any found{};
+inline dict<str, std::variant<Value*, Int>> found =
+        dict<str, std::variant<Value*, Int>>::of_object(nullptr);
 inline str k{};
 inline bool snk_h_set_k{};
 
 // L35: def show(kept, k):
-void show(Any kept, str k);
+void show(dict<str, std::variant<Value*, Int>> kept, str k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -25,46 +25,52 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 80 147 self.args = args
 81 148 self.keywords = keywords
 85 150 def __call__(self, /, *args, **keywords):
-97 151 given = dict(self.keywords)
-100 152 given.update(keywords)
-102 153 return self.func(*self.args, *args, **given)
-112 155 def __repr__(self):
-123 156 args = [repr(self.func)]
-132 157 args.extend([repr(x) for x in self.args])
-143 158 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-160 159 return f"functools.partial({', '.join(args)})"
-166 15 from _dyn_class_parts import attributes as _attributes
-170 16 from _dyn_docs import doc_of as _doc_of
-171 0 
-177 18 _missing = object()
-180 21 def reduce(function, iterable, initial=_missing, /):
-184 38 _kwd_mark = (object(),)
-189 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-196 15 from _dyn_class_parts import attributes as _attributes
-g 242
-243 15 from _dyn_class_parts import attributes as _attributes
-g 247
-248 15 from _dyn_class_parts import attributes as _attributes
-g 252
-253 15 from _dyn_class_parts import attributes as _attributes
+98 151 if not self.keywords:
+108 152 func = self.func
+110 153 given = self.args + args if args else self.args
+121 154 if not keywords:
+124 155 return func(*given)
+131 156 return func(*given, **keywords)
+135 157 given = dict(self.keywords)
+137 158 given.update(keywords)
+139 159 return self.func(*self.args, *args, **given)
+149 161 def __repr__(self):
+160 162 args = [repr(self.func)]
+169 163 args.extend([repr(x) for x in self.args])
+180 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+197 165 return f"functools.partial({', '.join(args)})"
+203 15 from _dyn_class_parts import attributes as _attributes
+207 16 from _dyn_docs import doc_of as _doc_of
+208 0 
+214 18 _missing = object()
+217 21 def reduce(function, iterable, initial=_missing, /):
+221 38 _kwd_mark = (object(),)
+226 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+233 15 from _dyn_class_parts import attributes as _attributes
+g 279
+280 15 from _dyn_class_parts import attributes as _attributes
+g 284
+285 15 from _dyn_class_parts import attributes as _attributes
+g 289
+290 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py
 30 4 def f(t, *a, **k): return t(*a, **k)
-f 31 41 4 f
-44 5 def e(g):
-49 6 try: return g()
-l 50 53
-55 7 except (TypeError, ValueError) as x: return type(x).__name__, str(x)
-l 54 59
-60 6 try: return g()
-f 45 61 5 e
-63 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 64 73 9 <lambda>
-f 76 85 9 <lambda>
-f 88 97 9 <lambda>
-100 3 import functools
-109 8 b = functools.partial(int, base=2)
-119 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 101 151 1 <module>
-155 3 import functools
+f 31 40 4 f
+43 5 def e(g):
+48 6 try: return g()
+l 49 52
+54 7 except (TypeError, ValueError) as x: return type(x).__name__, str(x)
+l 53 58
+59 6 try: return g()
+f 44 60 5 e
+62 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 63 72 9 <lambda>
+f 75 84 9 <lambda>
+f 87 96 9 <lambda>
+99 3 import functools
+108 8 b = functools.partial(int, base=2)
+118 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 100 150 1 <module>
+154 3 import functools

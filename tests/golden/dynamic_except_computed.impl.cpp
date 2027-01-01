@@ -37,8 +37,7 @@ void R::go()
     Any e = py::dyn::unbound();  SNK_ROOTS(this, e, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
     SNK_TRY {
         // L49: {}["a"]
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+        Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(49);
         py::dyn::getitem(tmp_1, py::box(str("a")));  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
     } SNK_EXCEPT(BaseException, _snk_caught_50_8) {
         // L50: except self.errors as e: print(repr(e))
@@ -261,8 +260,7 @@ void default_(Any errs)
     }
     SNK_TRY {
         // L63: {}["a"]
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
+        Any tmp_2 = py::dyn::empty_dict();  SNK_KEEP(tmp_2); SNK_CHECK(63);
         py::dyn::getitem(tmp_2, py::box(str("a")));  SNK_DROP(tmp_2); SNK_CHECK_GC(63);
     } SNK_EXCEPT(BaseException, _snk_caught_64_4) {
         // L64: except errs:
@@ -289,7 +287,7 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
             SNK_ROOTS(_dyn_a, result, (Any) a, (Any) i, (Any) e, (Any) last,
                     (Int) _dyn_i_74_12_from_1, (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_74_12_to_1,
                     (py::RangeLoop<true>) _dyn_i_74_12_range_1, (Int) _dyn_i_74_12_big_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_7, (Any) tmp_8, (BaseException*) tmp_9);
+                    (Any) tmp_3, (Any) tmp_7, (Any) tmp_8, (BaseException*) tmp_9);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any i = py::dyn::unbound();  SNK_KEEP(i);
     Any e = py::dyn::unbound();  SNK_KEEP(e);
@@ -320,12 +318,9 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
             i = py::box(_dyn_i_74_12_big_1);  SNK_KEEP(i);
             SNK_TRY {
                 // L76: return f(*a)
-                Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                        SNK_KEEP(tmp_3); SNK_CHECK(76);
-                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                        SNK_KEEP(tmp_4); SNK_CHECK(76);
-                Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_3, tmp_4});
-                        SNK_DROP(tmp_3, tmp_4); SNK_CHECK(76);
+                Any tmp_3 = py::dyn::positional_of(a);  SNK_KEEP(tmp_3); SNK_CHECK(76);
+                Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_CHECK(76);
+                Any tmp_5 = py::dyn::call_spread(f, tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(76);
                 result = tmp_5;  SNK_KEEP(result);
                 returning = true;
             } SNK_EXCEPT(BaseException, _snk_caught_77_16) {
@@ -442,10 +437,10 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: {}["k"]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
     return tmp_2;
@@ -453,10 +448,10 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: {}["k"]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
     return tmp_2;
@@ -631,8 +626,7 @@ void snk_h_top()
             py::box(&ValueError::descriptor)}));  SNK_GC();
     SNK_TRY {
         // L56: {}["a"]
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(56);
+        Any tmp_9 = py::dyn::empty_dict();  SNK_KEEP(tmp_9); SNK_CHECK(56);
         py::dyn::getitem(tmp_9, py::box(str("a")));  SNK_DROP(tmp_9); SNK_CHECK_GC(56);
     } SNK_EXCEPT(BaseException, _snk_caught_57_0) {
         // L57: except ERRS as e:

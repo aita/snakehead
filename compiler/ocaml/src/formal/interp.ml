@@ -4046,6 +4046,20 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
                             [ raise_ (new_exc "OverflowError" [ str "a u64 value above 2**63 - 1 does not fit in an int" ]) ], []));
           wrap_fixed I64 (xp F.PAbs [ v ])
         | _ -> xp F.PAbs [ a ])
+      (* a container of constants looked into where it is written, and not made (Opt.Literals): each key in turn *)
+      | "snakehead::in_literals", v :: ks -> xp F.PContains [ v; xp F.PTuple ks ]
+      | ("snakehead::literal_item" | "snakehead::literal_get" | "snakehead::literal_get_or_none"), v :: rest ->
+        let v = spill ctx pre v in
+        let rec among otherwise = function
+          | k :: value :: more -> F.IfExp (xp (F.PCmp F.Eq0) [ v; k ], value, among otherwise more)
+          | _ -> otherwise in
+        let rec keys = function k :: _ :: more -> k :: keys more | _ -> [] in
+        (match fn, rest with
+         | "snakehead::literal_item", _ ->
+           push pre (F.If (xp F.PContains [ v; xp F.PTuple (keys rest) ], [], [ raise_ (new_exc "KeyError" [ v ]) ]));
+           among F.None_ rest
+         | "snakehead::literal_get", otherwise :: entries -> among (spill ctx pre otherwise) entries
+         | _ -> among F.None_ rest)
       | "snakehead::py_index", [ c; v ] -> xp F.PIndexOf [ c; v ]
       | "snakehead::py_count", [ c; v ] -> xp F.PCount [ c; v ]
       | "snakehead::py_remove", [ c; v ] -> xp F.PRemove [ c; v ]

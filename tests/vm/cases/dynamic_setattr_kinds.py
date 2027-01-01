@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
+import os
 # A __setattr__ with observers, of an exception, with __slots__ and by __dict__
 class Meta: pass
 class Obs:
@@ -12,7 +13,7 @@ class Obs:
         super().__setattr__(n, v)
         for f in getattr(self, "_watch", {}).get(n, []): f(n, old, v)
 o = Obs(); o.on("value", lambda n, a, b: print(n, a, "->", b)); o.value = 2; o.value += 1
-with open(__file__) as o.f: pass
+with open(os.devnull) as o.f: pass
 print(o.f.closed)
 class E(Exception):
     def __setattr__(self, n, v):

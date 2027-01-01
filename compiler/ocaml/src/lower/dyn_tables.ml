@@ -43,8 +43,9 @@ let not_yet what =
 let immutable = Semantic.Types.immutable
 
 (* [marked]: what records the write in the object's order (vars()), of a field that every __init__ sets;
-   [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges) *)
-let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) (name : string) (t : ty) (read : string) =
+   [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges);
+   [member]: an Enum's member, of its class's type, which nothing is stored over *)
+let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) ?(member = false) (name : string) (t : ty) (read : string) =
   if t = TAny && self_of <> "" && has = None && written = None && marked = "" && not boxed then
     Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
   else
@@ -57,7 +58,8 @@ let field_entry ?has ?written ?(marked = "") ~cn ~(self_of : string) ?(boxed = f
   let get = match box_text ~field:true t loaded with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
-  let set = match (if machine then None else lent_text LKeep t "v") with
+  let set = if member then Printf.sprintf "[](snakehead::Object*, const snakehead::Any&) { snakehead::dyn::over_member(%s); }" (c_string name) else
+    match (if machine then None else lent_text LKeep t "v") with
     | Some given ->
       (* (converted, and tested, before the store: a conversion leaves its TypeError pending) *)
       let x = if t = TAny then given else "x" in
@@ -98,14 +100,17 @@ type purpose = Dynamic_code | Registered
    property; and of its making *)
 type refusals = { methods : string option list; fields : string option list; properties : string option list; making : string option }
 
-let max_params = 16   (* snakehead::dyn::max_params *)
+let max_params = 16   (* snakehead::dyn::max_params: what a host calls by name *)
 
 (* Why an Any does not carry the arguments of [ps] or the result [ret] yet *)
 let why_not (ps : param list) (ret : ty) =
-  if List.length ps > max_params then Some (Printf.sprintf "it has more than %d parameters" max_params)
-  else match List.find_opt (fun (p : param) -> Dyn_conv.to_text p.pty "a" = None) ps with
+  match List.find_opt (fun (p : param) -> Dyn_conv.to_text p.pty "a" = None) ps with
   | Some p -> Some (Printf.sprintf "its parameter %s is of type %s" p.pname (ty_name p.pty))
   | None -> if ret <> TNone && box_text ret "x" = None then Some (Printf.sprintf "its result is of type %s" (ty_name ret)) else None
+
+(* ... or a host cannot give, which calls by name *)
+let why_not_by_name ps ret =
+  if List.length ps > max_params then Some (Printf.sprintf "it has more than %d parameters" max_params) else why_not ps ret
 
 (* Whether pickle finds the class by its name: the program's own, and the one of the library whose pickle it knows *)
 let pickled (c : cls) =
@@ -180,7 +185,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
           (* the object is not read: the lambdas name no parameter *)
-          let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" name v.vty (Lexpr.var_id v) in
+          let member = match v.vty with TClass k -> k.cname = c.cname && k.cmod = c.cmod && Semantic.Dynamic.is_enum_class c | _ -> false in
+          let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" ~member name v.vty (Lexpr.var_id v) in
           (* (an Any: its place too, so that a read needs no call) *)
           let entry = "}," in
           if v.vty = TAny && String.ends_with ~suffix:("; }" ^ entry) e then
@@ -191,7 +197,8 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let props = List.filter_map (fun (me : meth) ->
         if not (Hir.is_user_property me) || me.mmono <> [] || not (shown me.mname) then None
         else
-          let call = Printf.sprintf "%s->%s()" cast (cpp_name me) in
+          (* (the class's own, as a method's below: super().name of a class of a loaded module) *)
+          let call = Printf.sprintf "%s->%s%s()" cast (if !Dyn_conv.callables && me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "") (cpp_name me) in
           let get = match (if me.msig.ret = TNone then Some (call ^ ", snakehead::Any()") else box_text me.msig.ret call) with
             | Some b -> Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any { return %s; }" b
             | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }"
@@ -226,7 +233,13 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             match getter with
             | Some { mbody = [ { s = Return (Some { e = Local v; _ }); _ } ]; _ } when Hashtbl.mem Hir.rebound_vars (c.cmod, v.vname) ->   (* (one that the program sets too) *)
               field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" n v.vty (Lexpr.var_id v)
-            | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
+            | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } ->
+              (* (an object, made where the class statement ran: a variable of the module holds it) *)
+              let rec held (e : expr) = match e.e with
+                | Local v when v.vglobal <> None -> Some (Lexpr.var_id v)
+                | NotNone (e, _) | Widen e -> held e
+                | _ -> None in
+              entry n msig.ret (match default_of (Some v) with Some x -> Some x | None -> held v)
             | _ -> entry n TNone None) c.moved
         (* (a class with __slots__ has that name, and a descriptor for each: refused) *)
         @ List.map (fun n -> entry n TNone None) (Semantic.Decl.slot_names c) in
@@ -238,7 +251,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             | _ -> None) c.dfields in
     let attrs = props @ constants @ loaded @ defaults @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
-                                               && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
+                                               && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && (Semantic.Class_consts.is_adapter c.cmod || not (Hir.subclass c Semantic.Exceptions.base_exc))))   (* (o.__init__(...) again) *)
                                                && not (Hir.is_user_property me)
                                                 && (Hir.shown_own me.mname <> me.mname || not (Semantic.Names.is_hidden me.mname)) && not (Semantic.Decl.is_bridge me)
                                                 && not (me.mast.type_params <> [] && List.exists (fun (o : meth) -> o != me && Hir.shown_own o.mname = me.mname) c.methods)) c.methods in
@@ -259,7 +272,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       let lents = Semantic.Given.meth_lents me in
       let args = List.mapi (fun i (p : param) ->
           let a = Printf.sprintf "a[%d]" i in
-          match lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a with
+          match (if purpose = Dynamic_code then Dyn_conv.argument_text (List.nth lents i) else lent_text LRead) p.pty a with
             | None -> None
             | Some x ->
               match default_of_param p with
@@ -267,7 +280,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
               | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (default_of_param p))) ps in
       let held, given = Dyn_conv.held_args (List.filter_map Fun.id args) in
       (* (the class's own, whose subclass may have another: C.m(o), and an object's is found in its class first) *)
-      let own = if me.mvirtual && not c.value && not (Hir.is_class_level me) then cn ^ "::" else "" in
+      let own = if me.mvirtual && not c.value && (!Semantic.Front.loads || not (Hir.is_class_level me)) then cn ^ "::" else "" in
       let call = Printf.sprintf "%s->%s%s(%s)" cast own (cpp_name me) given in
       let body =
         if pointers then
@@ -279,6 +292,12 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         else if me.msig.ret = TNone then Some (held ^ call ^ "; return snakehead::Any();")
         else Option.map (fun b -> held ^ "return " ^ b ^ ";") (box_text me.msig.ret call) in
       (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
+      let body = match body, Lexpr.meth_variants me with
+        | Some b, (_ :: _ as vs) when purpose = Dynamic_code ->
+          Some (Dyn_conv.variants_text ~default_of:(fun p -> default_of (default_of_param p)) ~kinds:(Lexpr.read_kinds me.mcls.cmod me.mloc) ps
+                  (List.map (fun (v : meth) -> { Dyn_conv.vparams = v.msig.params; vlents = Semantic.Given.meth_lents v; vret = v.msig.ret;
+                                                 vcall = Printf.sprintf "%s->%s%s" cast own (cpp_name v) }) vs) ^ b)
+        | _ -> body in
       let body = match (me.mname, ps) with
         (* (or the one it has for any value: Semantic.Eq_object) *)
         | "__eq__", [ { pty = TClass k; _ } ] when find_method c Semantic.Eq_object.name <> None ->
@@ -318,7 +337,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let lents = Semantic.Given.ctor_lents c cparams in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
-        let whole = lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a in
+        let whole = (if purpose = Dynamic_code then Dyn_conv.argument_text (List.nth lents i) else lent_text LRead) p.pty a in
         match if whole = None && Semantic.Stdmods.is_std_module c.cmod then Dyn_conv.to_some_text p.pty a else whole with
           | None -> None
           | Some x ->
@@ -355,7 +374,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
     let generated = bits [ (64, not (Semantic.Decl.has_dict c)) ] lor if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen); (128, not (is_namedtuple c)) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
-        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f); (8, f.fopts.finit); (16, f.fopts.fkw_only) ])) data) in
+        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f); (8, f.fopts.finit); (16, f.fopts.fkw_only); (32, !Semantic.Front.loads && (f.fdefault <> None || f.fopts.ffactory <> None)) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     (* (its static and class methods called on the class, by the modules that the program loads) *)
     let rec class_level (k : cls) = List.exists Hir.is_class_level k.methods || (match k.base with Some b when not b.cbuiltin -> class_level (generic_of b) | _ -> false) in
@@ -372,7 +391,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let refusals =
       { methods = List.map (fun (me : meth) ->
             if me.mmono <> [] || me.mast.type_params <> [] then Some "it is generic"
-            else match why_not me.msig.params me.msig.ret with
+            else match (if purpose = Registered then why_not_by_name else why_not) me.msig.params me.msig.ret with
               | Some w -> Some w
               | None ->
                 if List.exists (fun (p : param) -> default_of_param p <> None && default_of (default_of_param p) = None) me.msig.params then Some "a default of its parameters is not a value that can be written there"
@@ -384,7 +403,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         making =
           if make <> "nullptr" then None
           else if Semantic.Stdmods.missing_abstract c <> None then Semantic.Stdmods.missing_abstract c
-          else match why_not cparams TNone with
+          else match (if purpose = Registered then why_not_by_name else why_not) cparams TNone with
             | Some w -> Some w
             | None -> Some "a default of its parameters is not a value that can be written there" } in
     let text = String.concat "\n" lines in
@@ -399,6 +418,8 @@ let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
   if c.tparams <> [] || not (dynamic c || reached c) then []   (* (a generic class is a template: no table of T) *)
   else
     let text, table, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in
+    let text = if not (Semantic.Class_consts.is_adapter c.cmod) then text else
+        text ^ Printf.sprintf "\ninline const bool %sblank_ = snakehead::dyn::register_blank(&%s::descriptor, &snakehead::dyn::blank_object<%s>);" table (cls_cpp c) (cls_cpp c) in
     (* (pickle finds the program's own classes and makes objects of them: stdlib/_snakehead_pickle.py) *)
     if not (pickled c) then [ text ]
     else [ text ^ Printf.sprintf "\ninline snakehead::dyn::PickledClass %spickled_{&%s, &snakehead::dyn::blank_object<%s>, %s};\ninline const bool %sfiled_ = snakehead::dyn::register_pickled(&%spickled_);"

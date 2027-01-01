@@ -1,54 +1,47 @@
 snakehead-sourcemap 1
 file dynamic_fall_off.cppm dynamic_fall_off.py
-25 25 class Box:
-50 35 def inner(m):
+52 25 class Box:
+76 35 def inner(m):
 file dynamic_fall_off.impl.cpp dynamic_fall_off.py
-24 26 def __init__(self, v):
-26 27 self.v = v
-30 29 def get(self, want):
-34 30 if want:
-35 31 return self.v
-37 30 if want:
-f 31 38 29 get
-41 5 def sign(x):
-45 6 if x > 0:
-46 7 return "plus"
-47 8 elif x < 0:
-48 9 return "minus"
-50 6 if x > 0:
-f 42 51 5 sign
-54 12 def find(xs, y):
-61 13 for i in range(len(xs)):
-71 14 if xs[i] == y:
-72 15 return i
-79 14 if xs[i] == y:
-80 15 return i
-85 13 for i in range(len(xs)):
-f 55 86 12 find
-89 18 def tried(s):
-95 19 try:
-97 20 return int(s)
-l 96 100
-102 22 print("not a number:", s)
-l 101 103
-104 19 try:
-f 90 107 18 tried
-109 35 def inner(m):
+27 26 def __init__(self, v):
+29 27 self.v = v
+33 29 def get(self, want):
+35 30 if want:
+36 31 return self.v
+38 30 if want:
+42 5 def sign(x):
+44 6 if x > 0:
+45 7 return "plus"
+46 8 elif x < 0:
+47 9 return "minus"
+49 6 if x > 0:
+53 12 def find(xs, y):
+60 13 for i in range(len(xs)):
+70 14 if xs[i] == y:
+71 15 return i
+78 14 if xs[i] == y:
+79 15 return i
+84 13 for i in range(len(xs)):
+f 54 85 12 find
+88 18 def tried(s):
+94 19 try:
+96 20 return int(s)
+l 95 99
+101 22 print("not a number:", s)
+l 100 102
+103 19 try:
+f 89 106 18 tried
+108 35 def inner(m):
+110 36 if m:
+111 37 return n
 113 36 if m:
-114 37 return n
-116 36 if m:
-f 110 117 35 inner
-120 34 def outer(n):
-124 35 def inner(m):
-127 39 return [inner(0), inner(1)]
-f 121 130 34 outer
-133 42 print(sign(2), sign(-1), sign(0))
-148 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+117 34 def outer(n):
+121 35 def inner(m):
+125 39 return [inner(0), inner(1)]
+f 118 128 34 outer
+131 42 print(sign(2), sign(-1), sign(0))
+145 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
 152 44 print(tried("12"), tried("x"))
-156 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 134 162 1 <module>
+157 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 132 162 1 <module>
 166 42 print(sign(2), sign(-1), sign(0))
-g 213
-214 42 print(sign(2), sign(-1), sign(0))
-g 217
-218 42 print(sign(2), sign(-1), sign(0))

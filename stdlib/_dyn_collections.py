@@ -11,6 +11,21 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 """
 
 import sys
+from typing import Any
+
+from snakehead.pragma import cpp
+
+
+# d[key] += n, 0 where d has no key
+@cpp("snakehead::dyn::bump", allocates="allocates")
+def _bump(d: Any, key: Any, n: Any, /) -> None: ...
+
+
+class _Nothing:
+    pass
+
+
+_nothing = _Nothing()   # (what no dict of the program's holds)
 
 
 class DictBase:
@@ -35,7 +50,8 @@ class DictBase:
         return key in self._snk_d
 
     def __getitem__(self, key):
-        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+        value = self._snk_d.get(key, _nothing)
+        return value if value is not _nothing else getattr(self, "__missing__")(key)
 
     def __missing__(self, key) -> object:   # (a subclass may give any value)
         raise KeyError(key)
@@ -127,7 +143,8 @@ class defaultdict(DictBase):
             self._snk_d[key] = kwds[key]
 
     def __getitem__(self, key):
-        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+        value = self._snk_d.get(key, _nothing)
+        return value if value is not _nothing else getattr(self, "__missing__")(key)
 
     def __missing__(self, key):
         if self.default_factory is None:
@@ -408,7 +425,12 @@ class Counter(DictBase):
         self.update(iterable, **kwds)
 
     def __getitem__(self, key):
-        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+        value = self._snk_d.get(key, _nothing)
+        return value if value is not _nothing else getattr(self, "__missing__")(key)
+
+    # self[key] += n, which the compiler calls for it (lower/known_classes.ml, bump)
+    def _snk_bump(self, key, n) -> None:
+        _bump(self._snk_d, key, n)
 
     def __missing__(self, key) -> object:
         "The count of elements not in the Counter is zero."
@@ -446,8 +468,12 @@ class Counter(DictBase):
                 for elem, count in iterable.items():
                     counts[elem] = count + counts.get(elem, 0)
             else:
-                for elem in iterable:
-                    counts[elem] = counts.get(elem, 0) + 1
+                if type(self) is Counter:
+                    for elem in iterable:
+                        _bump(counts, elem, 1)
+                else:
+                    for elem in iterable:
+                        counts[elem] = counts.get(elem, 0) + 1
         if kwds:
             self.update(kwds)
 
@@ -861,10 +887,10 @@ def _deque_items(d, state):
 def _deque_items_reversed(d, state):
     i = len(d)
     while True:
+        if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+            return
         if d._snk_state != state:
             raise RuntimeError("deque mutated during iteration")
-        if i == 0:
-            return
         i -= 1
         yield d[i]
 

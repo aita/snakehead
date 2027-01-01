@@ -28,13 +28,13 @@ export namespace snk::threads_dynamic_fields {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
-    Any name{};
-    Any next{};
+    SNK_FIELD(Any) v{};
+    SNK_FIELD(Any) name{};
+    SNK_FIELD(Any) next{};
     Int n{};
     double f{};
     str s{};
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L11: def __init__(self, v):

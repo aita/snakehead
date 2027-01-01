@@ -22,33 +22,33 @@ file module_var_declared.impl.cpp module_var_declared.py
 40 41 return current.name
 44 44 def add(key: str, n: int) -> None:
 48 45 cache.setdefault(key, []).append(n)
-f 45 49 44 add
-52 48 def grow() -> None:
-54 50 size += 1
-59 3 from contextlib import nullcontext
-69 20 if len("abc") > 5:
-70 21 size = 1
-72 23 size = 2
-74 24 current = None
-75 25 ratio = 2.0
-76 26 try:
-78 27 cache = {"a": [int("7")]}
-l 77 81
-82 29 cache = {}
-l 82 84
-85 30 for i in range(2):
-89 31 mode = f"mode {i}"
-93 32 mode = "last"
-95 33 left, right = 1, "s"
-98 34 with nullcontext(3) as opened:
-103 35 print(opened)
-l 100 104
-106 34 with nullcontext(3) as opened:
-108 53 print(size, label(), ratio / 4, cache, mode, left, right, opened)
-112 54 current = Node("kim")
-113 55 add("a", 2)
-114 56 add("b", 3)
-115 57 grow()
-116 58 print(size, label(), cache)
-f 60 118 1 <module>
-122 3 from contextlib import nullcontext
+f 45 50 44 add
+53 48 def grow() -> None:
+55 50 size += 1
+60 3 from contextlib import nullcontext
+70 20 if len("abc") > 5:
+71 21 size = 1
+73 23 size = 2
+75 24 current = None
+76 25 ratio = 2.0
+77 26 try:
+79 27 cache = {"a": [int("7")]}
+l 78 82
+83 29 cache = {}
+l 83 85
+86 30 for i in range(2):
+90 31 mode = f"mode {i}"
+94 32 mode = "last"
+96 33 left, right = 1, "s"
+99 34 with nullcontext(3) as opened:
+104 35 print(opened)
+l 101 105
+107 34 with nullcontext(3) as opened:
+109 53 print(size, label(), ratio / 4, cache, mode, left, right, opened)
+113 54 current = Node("kim")
+114 55 add("a", 2)
+115 56 add("b", 3)
+116 57 grow()
+117 58 print(size, label(), cache)
+f 61 119 1 <module>
+123 3 from contextlib import nullcontext

@@ -12,6 +12,7 @@
 // the compiler's.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module _dyn_builtins;
@@ -26,8 +27,14 @@ using py::Any, py::Int;
 // L69: def len_(obj, /):
 SNK_SMALL Any len_(Any obj)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(obj, size_1))
+            break;
+        return py::box(Int(size_1));
+    }
     SNK_LIB_FRAME(Any);
-
     // L70: return len(obj)
     Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
     return py::box(tmp_1);

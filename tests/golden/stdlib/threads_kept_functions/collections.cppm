@@ -74,8 +74,8 @@ template <class T>
 struct deque : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> _left{};
-    list<T> _right{};
+    list<T> _left = snakehead::unfilled<snakehead::list<T>>();
+    list<T> _right = snakehead::unfilled<snakehead::list<T>>();
     Int _limit{};
     Int _state{};
     bool _in_repr{};
@@ -162,8 +162,9 @@ template <class T> void deque<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->_in_repr);
 }
 
-template <class T> const py::GcType deque<T>::gc_type{sizeof(deque<T>), &py::trace_object<deque<T>>,
-        nullptr, false, 0, &deque<T>::descriptor};
+template <class T> const py::GcType deque<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(deque<T>), &snakehead::trace_object<deque<T>>,
+        nullptr, false, 0, &deque<T>::descriptor});
 template <class T> const py::Descriptor deque<T>::descriptor{"collections.deque", nullptr,
         &deque<T>::gc_type, "collections", py::type_id("collections", "deque"), py::Kind::Class, 0,
         py::object_offset_of<deque<T>>};
@@ -324,16 +325,16 @@ template <class T> bool _deque_items_reversed<T>::snk_h_step(T& out)
     case 0:
         i = d->snk_u_ZuZulen_Zu();
         while (true) {
+            if (i == 0) {
+                state = -1;
+                return false;
+            }
             if (py::load(d->_state) != state_) {
-                // L64: raise RuntimeError("deque mutated during iteration")
+                // L66: raise RuntimeError("deque mutated during iteration")
                 py::raise(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))));
                 state = -1;
                 return py::raised_out(this);
-            }
-            if (i == 0) {
-                state = -1;
-                return false;
             }
             i -= 1;
             // L68: yield d[i]
@@ -392,20 +393,20 @@ export namespace snk::collections {
 // L86: def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
 template <class T> void deque<T>::init_(Iterator<T>* iterable, Optional<Int> maxlen)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, iterable, maxlen, (Int) _size_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, iterable, maxlen);
 
     // L87: if maxlen is not None and _size(maxlen) < 0:
     //          raise ValueError("maxlen must be non-negative")
     if (maxlen != none) {
-        Int _size_1 = collections::_size(*maxlen);  SNK_KEEP(_size_1); SNK_CHECK(87);
+        Int _size_1 = collections::_size(*maxlen);  SNK_CHECK(87);
         if (_size_1 < 0) {
             // L88: raise ValueError("maxlen must be non-negative")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("maxlen must be non-negative"))),
                     88);
         }
     }
-    py::store(this, this->_left, py::stored<list<T>>(this, list<T>()));
-    py::store(this, this->_right, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->_left, py::stored<list<T>>(this, list<T>::to_fill()));
+    py::store(this, this->_right, py::stored<list<T>>(this, list<T>::to_fill()));
     py::store(this, this->_limit, py::stored<Int>(this, maxlen == none ? Int(-1) : *maxlen));
             SNK_DROP(maxlen);
     py::store(this, this->_state, 0);
@@ -588,14 +589,13 @@ template <class T> Iterator<T>* deque<T>::_iter_of(deque<T>* other)
 
     // L172: return iter(self._items()) if other is self else iter(other)
     bool tmp_1 = py::same_object(other, this);  SNK_CHECK(172);
-            SNK_ROOTS_IN(py::ctx(), this, other, (Iterator<T>*) value_1);
-    Iterator<T>* value_1;
+    Iterator<T>* value_1;  SNK_ROOTS_IN(py::ctx(), this, other);
     if (tmp_1) {
         list<T> _items_1 = _items();  SNK_CHECK(172);
-        value_1 = py::iter_list(_items_1);  SNK_KEEP(value_1);
+        value_1 = py::iter_list(_items_1);
     } else {
         Iterator<T>* _iter_1 = other->snk_u_ZuZuiter_Zu();
-        value_1 = _iter_1;  SNK_KEEP(value_1);
+        value_1 = _iter_1;
     }
     return value_1;
 }
@@ -616,7 +616,6 @@ template <class T> T deque<T>::snk_u_ZuZugetitem_Zu(Int i)
     if (i < 0) {
         i += n + py::len(py::load(this->_right)).value();
     }
-            SNK_ROOTS_IN(py::ctx(), this, i);
     if (i < 0 || i >= py::small(n + py::len(py::load(this->_right)).value())) {
         // L183: raise _bad_index(i)
         IndexError* _bad_index_1 = collections::_bad_index(i);
@@ -643,7 +642,6 @@ template <class T> void deque<T>::snk_u_ZuZusetitem_Zu(Int i, T x)
     if (i < 0) {
         i += n + py::len(py::load(this->_right)).value();
     }
-            SNK_ROOTS_IN(py::ctx(), this, i, x);
     if (i < 0 || i >= py::small(n + py::len(py::load(this->_right)).value())) {
         // L193: raise _bad_index(i)
         IndexError* _bad_index_1 = collections::_bad_index(i);
@@ -698,8 +696,8 @@ template <class T> bool deque<T>::snk_u_ZuZucontains_Zu(T x)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, x, state_, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, x, state_, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -903,8 +901,8 @@ template <class T> Int deque<T>::count(T x)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, x, state_, n, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (std::tuple<T>) item);
+            SNK_ROOTS_IN(py::ctx(), this, x, state_, n, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (std::tuple<T>) item);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1063,12 +1061,12 @@ template <class T> deque<T>* deque<T>::operator+(deque<T>* value)
     SNK_LIB_FRAME(deque<T>*);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS_IN(py::ctx(), this, value, (deque<T>*) d, (list<T>) _items_1, (T) x);
+            SNK_ROOTS_IN(py::ctx(), this, value, (deque<T>*) d, (list<T>) _items_1);
     deque<T>* d = copy();  SNK_KEEP(d); SNK_CHECK(345);
     // L346: for x in value._items():
     //           d.append(x)
     list<T> _items_1 = value->_items();  SNK_KEEP(_items_1); SNK_DROP(value); SNK_CHECK(346);
-    for (T x : _items_1) {  SNK_KEEP(x);
+    for (T x : _items_1) {
         d->append(x);  SNK_CHECK(347);
     }
     return d;
@@ -1094,29 +1092,29 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(Int value)
         clear();
         return this;
     }
-            SNK_ROOTS_IN(py::ctx(), this, value, (list<T>) items, (Int) _from_1, (Int) _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1, (T) x);
+            SNK_ROOTS_IN(py::ctx(), this, value, (list<T>) items, (py::RangeLoop<true>) _range_1,
+                    (Int) _big_1);
     list<T> items = _items();  SNK_KEEP(items); SNK_CHECK(359);
     // L360: for _ in range(value - 1):
     //           for x in items:
     //               self.append(x)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = value - 1;  SNK_KEEP(_to_1); SNK_DROP(value);
+    Int _from_1 = Int(0);
+    Int _to_1 = value - 1;  SNK_DROP(value);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
-            for (T x : items) {  SNK_KEEP(x);
+            for (T x : items) {
                 append(x);  SNK_CHECK(362);
             }
         }
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
-            for (T x : items) {  SNK_KEEP(x);
+            for (T x : items) {
                 append(x);  SNK_CHECK(362);
             }
         }
@@ -1161,8 +1159,7 @@ template <class T> void _move(list<T> a, list<T> b, Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS_IN(py::ctx(), a, b, _from_1, _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1);
+            SNK_ROOTS_IN(py::ctx(), a, b, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);

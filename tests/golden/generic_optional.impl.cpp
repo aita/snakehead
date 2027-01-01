@@ -106,7 +106,7 @@ void garbage()
 
     py::stack<Vector<Obj*>> vector_obj;  SNK_KEEP(vector_obj);
     Vector<Obj*>* v = py::init_rooted(vector_obj.make(), 2);  SNK_KEEP(v); SNK_CHECK_GC(240);
-    list<Held<Eq*>*> held;  SNK_KEEP(held);
+    list<Held<Eq*>*> held = list<Held<Eq*>*>::to_fill();  SNK_KEEP(held);
     Obj* o;
     for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(242);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
@@ -276,12 +276,12 @@ str lambda_closure_16::operator()(Eq* x)
     SNK_DEF("<lambda>", 282, str);
 
     // L282: "none" if x is None else str(x.v)
-    str value_1;  SNK_ROOTS(x, value_1, (str) tmp_1);
+    str value_1;  SNK_ROOTS(x, (str) tmp_1);
     if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(x->v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(282);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -291,12 +291,12 @@ str lambda_closure_17::operator()(Optional<Int> x)
     SNK_DEF("<lambda>", 282, str);
 
     // L282: "none" if x is None else str(x)
-    str value_1;  SNK_ROOTS(x, value_1, (str) tmp_1);
+    str value_1;  SNK_ROOTS(x, (str) tmp_1);
     if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(*x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(282);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -480,8 +480,8 @@ void main()
     py::print(py::text_of(floats), py::text_of(colors));
             SNK_DROP(colors, floats); SNK_CHECK_GC(298);
     Held<str>* strs = py::init_rooted(py::make<Held<str>>(), Optional<str>{py::some, "a"},
-            std::pair<Optional<str>, Int>{Optional<str>{py::nothing}, 1}, list<Optional<str>>());
-            SNK_KEEP(strs); SNK_GC();
+            std::pair<Optional<str>, Int>{Optional<str>{py::nothing}, 1},
+            list<Optional<str>>::to_fill());  SNK_KEEP(strs); SNK_GC();
     // L300: print(ints, strs, Node(Eq(1), None, None), [Node("a", "b", None)], Node(1.5, 2.5,
     //         None), Node(Color.RED, None, None), Node([1], [2], None))
     Node<Eq*>* print_arg2 = py::init(node_obj.make(), py::init(py::make<Eq>(), 1), nullptr,

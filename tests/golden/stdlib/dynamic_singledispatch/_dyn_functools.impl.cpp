@@ -36,110 +36,109 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::RuntimeError, py::TypeError, py::dict, py::fn, py::str,
         py::tuple_of;
 
-// L166: def __init__(self, func):
+// L172: def __init__(self, func):
 SNK_SMALL void singledispatch::init_(Any func)
 {
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     this->snk_u_ZuZuwrapped_Zu = py::stored<Any>(this, func);
-            SNK_ROOTS_IN(py::ctx(), this, func, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L168: self.__name__ = func.__name__
+            SNK_ROOTS_IN(py::ctx(), this, func, (Any) tmp_1, (Any) tmp_2);
+    // L174: self.__name__ = func.__name__
     Any tmp_1 = py::dyn::is_exactly<singledispatch>(func)
             ? py::dyn::as_a<singledispatch>(func)->snk_u_ZuZuname_Zu
-            : py::dyn::getattr(site_name_1, func);  SNK_KEEP(tmp_1); SNK_CHECK(168);
+            : py::dyn::getattr(site_name_1, func);  SNK_KEEP(tmp_1); SNK_CHECK(174);
     this->snk_u_ZuZuname_Zu = py::stored<Any>(this, tmp_1);
-    // L169: self.registry = {object: func}
+    // L175: self.registry = {object: func}
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});
-            SNK_KEEP(tmp_2); SNK_CHECK(169);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_2, func});
-            SNK_KEEP(tmp_3); SNK_CHECK(169);
+            SNK_KEEP(tmp_2); SNK_CHECK(175);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {tmp_2, func});  SNK_CHECK(175);
     this->registry = py::stored<Any>(this, tmp_3);
-    // L170: self._snk_found = {}
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(170);
+    // L176: self._snk_found = {}
+    Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(176);
     this->_snk_found = py::stored<Any>(this, tmp_4);
 }
 
-// L172: def dispatch(self, cls):
+// L178: def dispatch(self, cls):
 Any singledispatch::dispatch(Any cls)
 {
     SNK_LIB_FRAME(Any);
 
     Any best = py::dyn::unbound();
     Any t = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, cls, best, t, (Any) _dyn_t_177_8, (py::dyn::Loop) loop_1,
+            SNK_ROOTS_IN(py::ctx(), this, cls, best, t, (Any) _dyn_t_183_8, (py::dyn::Loop) loop_1,
                     (Any) tmp_3, (str) tmp_8, (str) tmp_9);
-    // L174: if cls in self._snk_found:
+    // L180: if cls in self._snk_found:
     //           return self._snk_found[cls]
-    bool tmp_1 = py::dyn::is_in(cls, this->_snk_found);  SNK_CHECK(174);
+    bool tmp_1 = py::dyn::is_in(cls, this->_snk_found);  SNK_CHECK(180);
     if (tmp_1) {
-        // L175: return self._snk_found[cls]
-        Any tmp_2 = py::dyn::getitem(this->_snk_found, cls);  SNK_CHECK(175);
+        // L181: return self._snk_found[cls]
+        Any tmp_2 = py::dyn::getitem(this->_snk_found, cls);  SNK_CHECK(181);
         return tmp_2;
     }
     best = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});
-            SNK_KEEP(best); SNK_CHECK(176);
-    Any _dyn_t_177_8;  SNK_KEEP(_dyn_t_177_8);
-    // L177: for t in self.registry:
+            SNK_KEEP(best); SNK_CHECK(182);
+    Any _dyn_t_183_8;  SNK_KEEP(_dyn_t_183_8);
+    // L183: for t in self.registry:
     //           if t is not object and issubclass(cls, t):
     //               if issubclass(t, best):
     //                   best = t
     //               elif not issubclass(best, t):
     //                   raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
-    py::dyn::Loop loop_1 = py::dyn::loop(this->registry);  SNK_KEEP(loop_1); SNK_CHECK(177);
-    while (loop_1.next(_dyn_t_177_8)) {  SNK_KEEP(_dyn_t_177_8);
-        t = _dyn_t_177_8;  SNK_KEEP(t);
-        // L178: if t is not object and issubclass(cls, t):
+    py::dyn::Loop loop_1 = py::dyn::loop(this->registry);  SNK_KEEP(loop_1); SNK_CHECK(183);
+    while (loop_1.next(_dyn_t_183_8)) {  SNK_KEEP(_dyn_t_183_8);
+        t = _dyn_t_183_8;  SNK_KEEP(t);
+        // L184: if t is not object and issubclass(cls, t):
         //           if issubclass(t, best):
         //               best = t
         //           elif not issubclass(best, t):
         //               raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(178);
-        bool tmp_4 = py::dyn::is_not_same(t, tmp_3);  SNK_CHECK(178);
+                SNK_KEEP(tmp_3); SNK_CHECK(184);
+        bool tmp_4 = py::dyn::is_not_same(t, tmp_3);  SNK_CHECK(184);
         if (tmp_4) {
             bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "issubclass", {cls, t}));
-                    SNK_CHECK(178);
+                    SNK_CHECK(184);
             if (tmp_5) {
-                // L179: if issubclass(t, best):
+                // L185: if issubclass(t, best):
                 //           best = t
                 //       elif not issubclass(best, t):
                 //           raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
                 bool tmp_6 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(49), "issubclass", {t, best}));  SNK_CHECK(179);
+                        py::dyn::run(py::dyn::Op(49), "issubclass", {t, best}));  SNK_CHECK(185);
                 if (tmp_6) {
                     best = t;  SNK_KEEP(best);
                 } else {
-                    // L181: elif not issubclass(best, t):
+                    // L187: elif not issubclass(best, t):
                     //           raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
                     bool tmp_7 = py::dyn::as_bool(
                             py::dyn::run(py::dyn::Op(49), "issubclass", {best, t}));
-                            SNK_CHECK(181);
+                            SNK_CHECK(187);
                     if (!tmp_7) {
-                        // L182: raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
+                        // L188: raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
                         str tmp_8 = py::dyn::as_str(py::dyn::plain_text(best));
-                                SNK_KEEP(tmp_8); SNK_CHECK(182);
+                                SNK_KEEP(tmp_8); SNK_CHECK(188);
                         str tmp_9 = py::dyn::as_str(py::dyn::plain_text(t));
-                                SNK_KEEP(tmp_9); SNK_CHECK(182);
+                                SNK_KEEP(tmp_9); SNK_CHECK(188);
                         SNK_RAISE(py::exception_with<RuntimeError>(
                                 py::box(py::format("Ambiguous dispatch: ", tmp_8, " or ", tmp_9))),
-                                182);
+                                188);
                     }
                 }
             }
         }
                 SNK_DROP(tmp_3);
     }
-            SNK_DROP(_dyn_t_177_8, loop_1, t); SNK_CHECK(177);
-    // L183: self._snk_found[cls] = self.registry[best]
-    Any tmp_10 = py::dyn::getitem(this->registry, best);  SNK_CHECK(183);
-    py::dyn::setitem(this->_snk_found, cls, tmp_10);  SNK_DROP(cls); SNK_CHECK(183);
-    // L184: return self.registry[best]
-    Any tmp_11 = py::dyn::getitem(this->registry, best);  SNK_CHECK(184);
+            SNK_DROP(_dyn_t_183_8, loop_1, t); SNK_CHECK(183);
+    // L189: self._snk_found[cls] = self.registry[best]
+    Any tmp_10 = py::dyn::getitem(this->registry, best);  SNK_CHECK(189);
+    py::dyn::setitem(this->_snk_found, cls, tmp_10);  SNK_DROP(cls); SNK_CHECK(189);
+    // L190: return self.registry[best]
+    Any tmp_11 = py::dyn::getitem(this->registry, best);  SNK_CHECK(190);
     return tmp_11;
 }
 
-// L186: def register(self, cls, func=None):
+// L192: def register(self, cls, func=None):
 // Registers an implementation for the class: register(cls, func), or the decorator @register(cls).
 Any singledispatch::register_(Any cls, Any func)
 {
@@ -147,7 +146,7 @@ Any singledispatch::register_(Any cls, Any func)
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
             SNK_ROOTS(this, cls, func, (str) tmp_2, (str) tmp_3, (Any) tmp_4);
-    // L188: if not isinstance(cls, type):
+    // L194: if not isinstance(cls, type):
     //           if func is None:
     //               raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either
     //         `@register(some_class)` or plain `@register` on an annotated function.")
@@ -155,89 +154,88 @@ Any singledispatch::register_(Any cls, Any func)
     //         union type.")
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {cls, py::box(str("type"))}));  SNK_CHECK_GC(188);
+            {cls, py::box(str("type"))}));  SNK_CHECK_GC(194);
     if (!tmp_1) {
         if (func.is_none()) {
-            // L190: raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either
+            // L196: raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either
             //         `@register(some_class)` or plain `@register` on an annotated function.")
-            str tmp_2 = py::dyn::as_str(py::dyn::repr_text(cls));  SNK_KEEP(tmp_2); SNK_CHECK(190);
+            str tmp_2 = py::dyn::as_str(py::dyn::repr_text(cls));  SNK_KEEP(tmp_2); SNK_CHECK(196);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("Invalid first argument to `register()`: ", tmp_2,
                     ". Use either `@register(some_class)` or plain `@register` on an annotated function."))),
-                    190);
+                    196);
         }
                 SNK_GC();
-        // L191: raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or
+        // L197: raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or
         //         union type.")
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(cls));  SNK_KEEP(tmp_3); SNK_CHECK(191);
+        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(cls));  SNK_KEEP(tmp_3); SNK_CHECK(197);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("Invalid first argument to `register()`. ", tmp_3,
-                " is not a class or union type."))), 191);
+                " is not a class or union type."))), 197);
     }
     if (func.is_none()) {
-        // L193: return lambda f: self.register(cls, f)
+        // L199: return lambda f: self.register(cls, f)
         Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{this, cls}),
                 []() -> const py::dyn::FuncInfo* {
                  static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"singledispatch.register.<locals>.<lambda>",
                 ps, 1}; return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_4); SNK_CHECK_GC(193);
+                });  SNK_KEEP(tmp_4); SNK_CHECK_GC(199);
         return tmp_4;
     }
             SNK_GC();
-    py::dyn::setitem(this->registry, cls, func);  SNK_DROP(cls); SNK_CHECK(194);
-    py::dyn::callmethod(site_clear_1, this->_snk_found, {});  SNK_CHECK(195);
+    py::dyn::setitem(this->registry, cls, func);  SNK_DROP(cls); SNK_CHECK(200);
+    py::dyn::callmethod(site_clear_1, this->_snk_found, {});  SNK_CHECK(201);
     return func;
 }
 
-// L198: def __call__(self, *args, **kw):
+// L204: def __call__(self, *args, **kw):
 Any singledispatch::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kw, (Any) args, (Any) kw, (str) tmp_2,
-            (Any) tmp_3, (Any) tmp_4, (Any) dispatch_1, (Any) tmp_5);
+    SNK_ROOTS_IN(py::ctx(), this, _dyn_kw, (Any) args, (Any) kw, (str) tmp_2, (Any) dispatch_1);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw);
-    // L199: if not args:
+    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_DROP(_dyn_kw);
+    // L205: if not args:
     //           raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-    bool tmp_1 = py::dyn::truth(args);  SNK_CHECK(199);
+    bool tmp_1 = py::dyn::truth(args);  SNK_CHECK(205);
     if (!tmp_1) {
-        // L200: raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+        // L206: raise TypeError(f"{self.__name__} requires at least 1 positional argument")
         str tmp_2 = py::dyn::as_str(py::dyn::plain_text(this->snk_u_ZuZuname_Zu));
-                SNK_KEEP(tmp_2); SNK_CHECK(200);
+                SNK_KEEP(tmp_2); SNK_CHECK(206);
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format(tmp_2, " requires at least 1 positional argument"))), 200);
+                py::box(py::format(tmp_2, " requires at least 1 positional argument"))), 206);
     }
-    // L201: return self.dispatch(type(args[0]))(*args, **kw)
-    Any tmp_3 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK(201);
-    Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(201);
-    Any dispatch_1 = dispatch(tmp_4);  SNK_KEEP(dispatch_1); SNK_CHECK(201);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});  SNK_KEEP(tmp_5); SNK_CHECK(201);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(37), "/*", {dispatch_1, args, tmp_5});  SNK_CHECK(201);
+    // L207: return self.dispatch(type(args[0]))(*args, **kw)
+    Any tmp_3 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(207);
+    Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_CHECK(207);
+    Any dispatch_1 = dispatch(tmp_4);  SNK_KEEP(dispatch_1); SNK_CHECK(207);
+    Any tmp_5 = py::dyn::keywords_of(kw);  SNK_DROP(kw); SNK_CHECK(207);
+    Any tmp_6 = py::dyn::call_spread(dispatch_1, args, tmp_5);  SNK_CHECK(207);
     return tmp_6;
 }
 
-// L203: def __repr__(self):
+// L209: def __repr__(self):
 SNK_SMALL str singledispatch::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L204: return repr(self.__wrapped__)
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->snk_u_ZuZuwrapped_Zu));  SNK_CHECK(204);
+    // L210: return repr(self.__wrapped__)
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(this->snk_u_ZuZuwrapped_Zu));  SNK_CHECK(210);
     return tmp_1;
 }
 
-// L193: lambda f:
+// L199: lambda f:
 Any lambda_closure_0::operator()(Any f)
 {
     SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS((Any) register_1);
 
-    // L193: self.register(cls, f)
-    Any register_1 = self_->register_(cls, f);  SNK_KEEP(register_1); SNK_CHECK_GC(193);
+    // L199: self.register(cls, f)
+    Any register_1 = self_->register_(cls, f);  SNK_KEEP(register_1); SNK_CHECK_GC(199);
     return register_1;
 }
 

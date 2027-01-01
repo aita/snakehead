@@ -41,8 +41,62 @@ SNK_SMALL void WithEq::init_(Int v)
 // L21: def __eq__(self, other):
 SNK_SMALL bool WithEq::eq_(Any other)
 {
-    SNK_DEF("__eq__", 21, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<WithEq>(other)) {
+                std::int64_t v_1 = 0;
+                if (!py::quick_int(this->v, v_1))
+                    break;
+                const py::Descriptor* type_1 = other.type();
+                if (type_1 == &Plain::descriptor) {
+                    Plain* const object_1 = py::dyn::as_a<Plain>(other);
+                    std::int64_t v_2 = 0;
+                    if (!py::quick_int(object_1->v, v_2))
+                        break;
+                    if (v_1 == v_2) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &Below::descriptor) {
+                    Below* const object_2 = py::dyn::as_a<Below>(other);
+                    std::int64_t v_3 = 0;
+                    if (!py::quick_int(object_2->v, v_3))
+                        break;
+                    if (v_1 == v_3) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &WithEq::descriptor) {
+                    WithEq* const object_3 = py::dyn::as_a<WithEq>(other);
+                    std::int64_t v_4 = 0;
+                    if (!py::quick_int(object_3->v, v_4))
+                        break;
+                    if (v_1 == v_4) {
+                        return true;
+                    }
+                    return false;
+                }
+                if (type_1 == &BelowEq::descriptor) {
+                    BelowEq* const object_4 = py::dyn::as_a<BelowEq>(other);
+                    std::int64_t v_5 = 0;
+                    if (!py::quick_int(object_4->v, v_5))
+                        break;
+                    if (v_1 == v_5) {
+                        return true;
+                    }
+                    return false;
+                }
+                break;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 21};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(this, other, (Int) tmp_1);
     // L22: return isinstance(other, WithEq) and self.v == other.v
@@ -82,8 +136,18 @@ void Point::init_(Int x, Int y)
 // L50: def eq(a, b):
 SNK_SMALL bool eq(Any a, Any b)
 {
-    SNK_DEF("eq", 50, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(a, b, is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"eq", snk_file_, 50};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L51: return a == b
     bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(51);
     return tmp_1;
@@ -92,8 +156,18 @@ SNK_SMALL bool eq(Any a, Any b)
 // L54: def ne(a, b):
 SNK_SMALL bool ne(Any a, Any b)
 {
-    SNK_DEF("ne", 54, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(a, b, is_1))
+                break;
+            return !is_1;
+        }
+    }
+    static constexpr py::Function fn_{"ne", snk_file_, 54};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L55: return a != b
     bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK_GC(55);
     return tmp_1;
@@ -115,8 +189,8 @@ void main()
             SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Loud*) loud,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (list<Any>) things, (Any) a, (str) row, (Any) b, (str) tmp_8,
-                    (Any) a_1, (Any) tmp_10, (Any) tmp_11, (Int) tmp_12, (Int) snk_u_1,
-                    (Plain*) item_1, (Any) tmp_16, (Any) snk_u, (Any) tmp_17, (Any) snk_u_2);
+                    (Any) a_1, (Any) tmp_10, (Any) tmp_11, (Int) tmp_12, (Int) snk_u,
+                    (Plain*) item_1);
             SNK_KEEP(held, held_2, loud);
     // L62: things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"),
     //         Failed("a"), None, 1, "a"]
@@ -165,22 +239,17 @@ void main()
             list<Plain*>{q, p}.contains(p));  SNK_CHECK_GC(68);
     // L69: print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] ==
     //         [x], [p] == [q])
-    Int snk_u_1 = list<Plain*>{p, q, r}.count(q);  SNK_KEEP(snk_u_1); SNK_GC();
+    Int snk_u = list<Plain*>{p, q, r}.count(q);  SNK_KEEP(snk_u); SNK_GC();
     Plain* item_1 = nullptr;
     SNK_REQUIRE((dict<Int, Plain*>{{1, p}}.item(1, item_1)), 69);  SNK_KEEP(item_1);
     bool tmp_13 = py::dyn::eq(py::box(item_1), py::box(p));  SNK_DROP(item_1); SNK_CHECK_GC(69);
-    bool tmp_14 = py::dyn::eq_pair(py::box(p), py::box(q),
-            py::box(std::pair<Any, Any>{py::box(p), py::box(q)}));  SNK_CHECK_GC(69);
-    bool tmp_15 = py::dyn::eq_pair(py::box(p), py::box(q),
-            py::box(std::pair<Any, Any>{py::box(q), py::box(p)}));  SNK_CHECK_GC(69);
-    Any tmp_16 = py::box(w);  SNK_KEEP(tmp_16); SNK_CHECK_GC(69);
-    Any snk_u = py::box(list<Any>{tmp_16});  SNK_KEEP(snk_u); SNK_DROP(tmp_16); SNK_GC();
-    Any tmp_17 = py::box(x);  SNK_KEEP(tmp_17); SNK_CHECK_GC(69);
-    Any snk_u_2 = py::box(list<Any>{tmp_17});  SNK_KEEP(snk_u_2); SNK_DROP(tmp_17); SNK_GC();
-    bool tmp_18 = py::dyn::eq(snk_u, snk_u_2);  SNK_DROP(snk_u, snk_u_2); SNK_CHECK(69);
-    bool tmp_19 = py::dyn::eq(py::box(list<Any>{py::box(p)}), py::box(list<Any>{py::box(q)}));
-            SNK_CHECK_GC(69);
-    py::print(snk_u_1, tmp_13, tmp_14, tmp_15, tmp_18, tmp_19);  SNK_CHECK_GC(69);
+    bool snk_u_1 = py::py_eq(std::pair<Plain*, Plain*>{p, q}, std::pair<Plain*, Plain*>{p, q});
+            SNK_GC();
+    bool snk_u_2 = py::py_eq(std::pair<Plain*, Plain*>{p, q}, std::pair<Plain*, Plain*>{q, p});
+            SNK_GC();
+    bool value_3 = py::py_eq(list<WithEq*>{w}, list<WithEq*>{x});  SNK_CHECK_GC(69);
+    py::print(snk_u, tmp_13, snk_u_1, snk_u_2, value_3,
+            py::py_eq(list<Plain*>{p}, list<Plain*>{q}));  SNK_CHECK_GC(69);
 }
 
 // dynamic_eq_no_method.py's top, which the initialisation runs.

@@ -45,7 +45,7 @@ void snk_h_top()
 
     dict<Int, Int> comp;
             SNK_ROOTS(comp, (Int) k_8, (Int) v_8, (Int) k_9, (Int) v_9,
-                    (dict<Int, list<Int>>) comp_2, (Int) v_13, (dict<str, Int>) comp_3);
+                    (dict<Int, list<Int>>) comp_2, (dict<str, Int>) comp_3);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(9);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -107,7 +107,7 @@ void snk_h_top()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 2, 1);
         for (; i_2 < i_end_1_2; i_2++) {
             // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
-            Int v_13 = dict_eval_order::v(py::small(i_2));  SNK_KEEP(v_13); SNK_CHECK(18);
+            Int v_13 = dict_eval_order::v(py::small(i_2));  SNK_CHECK(18);
             if (v_13 >= 0) {  SNK_GC();
                 // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
                 Int k_13 = dict_eval_order::k(py::small(i_2));  SNK_CHECK(18);

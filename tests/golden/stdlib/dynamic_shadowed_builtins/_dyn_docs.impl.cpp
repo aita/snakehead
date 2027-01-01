@@ -11,6 +11,7 @@
 //         __qualname__.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -42,8 +43,8 @@ Any doc_of(Any x)
     Any other = py::dyn::unbound();
             SNK_ROOTS(x, name, module_, doc, own, docs, other, (Any) item21_12, (Any) tmp_2,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (str) tmp_5, (Any) tmp_7,
-                    (Any) tmp_9, (str) tmp_11, (Any) tmp_12, (Any) _dyn_other_39_4,
-                    (py::dyn::Loop) loop_2, (str) tmp_15);
+                    (Any) tmp_9, (str) tmp_11, (Any) value_1, (Any) tmp_12, (Any) tmp_13,
+                    (Any) _dyn_other_39_4, (py::dyn::Loop) loop_2, (str) tmp_16);
     // L19: if isinstance(x, type):
     //          name = x.__qualname__
     //          for module, doc in _noted.get(name, []):
@@ -62,8 +63,8 @@ Any doc_of(Any x)
         //          if module == x.__module__:
         //              return doc
         Any tmp_2 = py::dyn::callmethod(site_get_1, _dyn_docs::_noted,
-                {name, py::box(list<Any>())});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);
+                {name, py::box(list<Any>::to_fill())});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);
                 SNK_KEEP(loop_1); SNK_DROP(tmp_2); SNK_CHECK_GC(21);
         while (loop_1.next(item21_12)) {  SNK_KEEP(item21_12); SNK_GC_POLL(21);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item21_12, 2));  SNK_KEEP(held);
@@ -126,10 +127,35 @@ Any doc_of(Any x)
                 "' is not supported by Snakehead yet"))), 37);
     }
             SNK_GC();
-    // L38: doc = docs[0][1]
-    Any tmp_12 = py::dyn::getitem(docs, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
-    doc = py::dyn::getitem(tmp_12, py::box(Int(1)));
-            SNK_KEEP(doc); SNK_DROP(tmp_12); SNK_CHECK_GC(38);
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(docs, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(docs, at_1);
+        std::int64_t size_2 = 0;
+        if (!py::dyn::quick_length(item_1, size_2))
+            break;
+        std::int64_t at_2 = 0;
+        if (!py::quick_index(1, size_2, at_2))
+            break;
+        const Any item_2 = py::dyn::quick_part(item_1, at_2);
+        value_1 = item_2;
+        quick_1 = true;
+        break;
+    }
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        Any tmp_12 = py::dyn::getitem(docs, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(38);
+        Any tmp_13 = py::dyn::getitem(tmp_12, py::box(Int(1)));
+                SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK_GC(38);
+        value_1 = tmp_13;  SNK_KEEP(value_1); SNK_DROP(tmp_13); SNK_CHECK(38);
+    }
+    doc = value_1;  SNK_KEEP(doc); SNK_DROP(value_1);
     Any _dyn_other_39_4;  SNK_KEEP(_dyn_other_39_4);
     // L39: for other in docs:
     //          if other[1] != doc:
@@ -140,22 +166,37 @@ Any doc_of(Any x)
     py::dyn::Loop loop_2 = py::dyn::loop(docs);  SNK_KEEP(loop_2); SNK_CHECK_GC(39);
     while (loop_2.next(_dyn_other_39_4)) {  SNK_KEEP(_dyn_other_39_4); SNK_GC_POLL(39);
         other = _dyn_other_39_4;  SNK_KEEP(other);
-        // L40: if other[1] != doc:
-        //          raise TypeError(
-        //              f"the __doc__ of '{name}', which several modules define, is not supported by
-        //         Snakehead yet"
-        //          )
-        Any tmp_13 = py::dyn::getitem(other, py::box(Int(1)));  SNK_CHECK(40);
-        bool tmp_14 = py::dyn::ne(tmp_13, doc);  SNK_CHECK(40);
-        if (tmp_14) {
+        bool value_2;
+        bool quick_2 = false;
+        while (!quick_2) {
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(other, size_3))
+                break;
+            std::int64_t at_3 = 0;
+            if (!py::quick_index(1, size_3, at_3))
+                break;
+            const Any item_3 = py::dyn::quick_part(other, at_3);
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(item_3, doc, is_1))
+                break;
+            value_2 = !is_1;
+            quick_2 = true;
+            break;
+        }
+        if (!quick_2) {
+            Any tmp_14 = py::dyn::getitem(other, py::box(Int(1)));  SNK_CHECK(40);
+            bool tmp_15 = py::dyn::ne(tmp_14, doc);  SNK_CHECK(40);
+            value_2 = tmp_15;  SNK_CHECK(40);
+        }
+        if (value_2) {
             // L41: raise TypeError(
             //          f"the __doc__ of '{name}', which several modules define, is not supported by
             //         Snakehead yet"
             //      )
-            str tmp_15 = py::dyn::as_str(py::dyn::plain_text(name));
-                    SNK_KEEP(tmp_15); SNK_CHECK(42);
+            str tmp_16 = py::dyn::as_str(py::dyn::plain_text(name));
+                    SNK_KEEP(tmp_16); SNK_CHECK(42);
             SNK_RAISE(py::exception_with<TypeError>(py::box(py::format("the __doc__ of '",
-                    py::line_arg(tmp_15),
+                    py::line_arg(tmp_16),
                             "', which several modules define, is not supported by Snakehead yet"))),
                             41);
         }
@@ -172,7 +213,7 @@ void snk_h_top()
     _dyn_docs::_noted = py::stored_global<Any>(py::dyn::unbound());
 
     // L8: _noted = {}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(8);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(8);
     _dyn_docs::_noted = py::stored_global<Any>(tmp_1);  SNK_CHECK(8);
 }
 

@@ -90,6 +90,9 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_flag_(Int a0) n
 // snakehead_system.lib.sys_check (linked): sys_check(int64_t) -> int64_t
 py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_check_(Int a0) noexcept;
 
+// snakehead_system.lib.sys_look (linked): sys_look(int64_t) -> int64_t
+py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_look_(Int a0) noexcept;
+
 // snakehead_system.lib.sys_close (linked): sys_close(int64_t) -> int64_t
 py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_close_(Int a0) noexcept;
 
@@ -477,7 +480,7 @@ inline constexpr py::TypeTable AllowMissing_table_{reflect_pool_, nullptr, nullp
 struct Environ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, str> _data{};
+    dict<str, str> _data = py::unfilled<dict<str, str>>();
 
     void init_();
 

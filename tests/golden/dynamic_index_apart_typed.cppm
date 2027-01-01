@@ -9,6 +9,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_index_apart_typed;
@@ -53,7 +54,7 @@ struct Flat : Object {
 struct Rows : Flat {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<py::array<double>> snk_h_own0_data{};
+    list<py::array<double>> snk_h_own0_data = py::unfilled<list<py::array<double>>>();
 
     // L27: def __init__(self, w, h):
     void init_(Int w, Int h);

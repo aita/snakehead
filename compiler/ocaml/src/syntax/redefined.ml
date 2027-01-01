@@ -32,7 +32,17 @@ let twice (body : A.stmt list) =
   let seen = Hashtbl.create 16 and found = Hashtbl.create 4 in
   let rec stmt (s : A.stmt) =
     Option.iter (fun n -> if Hashtbl.mem seen n then Hashtbl.replace found n () else Hashtbl.replace seen n ()) (defines s);
-    match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter stmt) (W.blocks s) in
+    match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> ()
+    (* (hasattr() of a module says when compiling which of the two is there: Front.module_test) *)
+    | A.If (t, x, y) when W.exists_expr (fun (e : A.expr) -> match e.desc with A.Call ({ desc = A.Name "hasattr"; _ }, _, _) -> true | _ -> false) t ->
+      let before = Hashtbl.copy seen in
+      List.iter stmt x;
+      let one = Hashtbl.copy seen in
+      Hashtbl.reset seen; Hashtbl.iter (Hashtbl.replace seen) before;
+      List.iter stmt y;
+      Hashtbl.iter (Hashtbl.replace seen) one
+    | _ -> List.iter (List.iter stmt) (W.blocks s) in
   List.iter stmt body;
   (* (a definition that a `del` takes away is a variable too) *)
   let rec gone (s : A.stmt) = match s.s with

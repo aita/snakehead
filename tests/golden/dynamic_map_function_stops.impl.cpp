@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_map_function_stops {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::StopIteration, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::StopIteration, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_map_function_stops.py";
 
@@ -115,7 +115,7 @@ void gen::snk_h_release()
 // L3: def f(x):
 Int f(Int x)
 {
-    SNK_DEF("f", 3, Int);
+    SNK_DEF_LEAF("f", 3, Int);
 
     if (x % 3 == 0) {
         // L5: raise StopIteration(x, "why")
@@ -131,27 +131,49 @@ Int f(Int x)
 // L11: def keep(x):
 SNK_SMALL bool keep(Int x)
 {
-    SNK_DEF("keep", 11, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(x, x_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_mod(x_1, 3, n_1))
+                break;
+            if (n_1 == 0) {
+                break;
+            }
+            if (x_1 == 8) {
+                break;
+            }
+            std::int64_t n_2 = 0;
+            if (!py::quick_mul(x_1, 10, n_2))
+                break;
+            return n_2 != 10;
+        }
+    }
+    static constexpr py::Function fn_{"keep", snk_file_, 11};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L12: return f(x) != 10
     Int f_1 = dynamic_map_function_stops::f(x);  SNK_CHECK(12);
     return f_1 != 10;
 }
 
 // L23: def drain(it):
-void drain(Any it)
+void drain(Iterator<Int>* it)
 {
     SNK_DEF("drain", 23, void);  SNK_ROOTS(it);
 
     for (std::int64_t _ = 0; _ < 16; _++) {  SNK_GC();
         SNK_TRY {
             // L26: print(next(it), end=" ")
-            Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(26);
-            py::print_with(" ", " ", tmp_1);  SNK_CHECK(26);
+            Int tmp_7 = py::next_or_stop(it);  SNK_CHECK(26);
+            py::print_with(" ", " ", tmp_7);  SNK_CHECK(26);
         } SNK_EXCEPT(StopIteration, e) {
             // L28: print(repr(e), end=" ")
-            str tmp_2 = py::exception_repr(e);  SNK_CHECK(28);
-            py::print_with(" ", " ", tmp_2);  SNK_CHECK(28);
+            str tmp_8 = py::exception_repr(e);  SNK_CHECK(28);
+            py::print_with(" ", " ", tmp_8);  SNK_CHECK(28);
         } SNK_END_TRY
     }
             SNK_DROP(it);
@@ -162,79 +184,91 @@ void drain(Any it)
 void main()
 {
     SNK_DEF("main", 32, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) m, (Any) held37, (Any) held37_2, (Any) held37_3, (Any) held37_4,
-            (Any) tmp_8, (Any) v, (py::dyn::Loop) loop_1, (Any) held41, (Any) held41_2,
-            (Any) held41_3, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) snk_u, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_15, (Any) k, (Any) held44, (Any) held44_2, (Any) held44_3);
 
     // L33: drain(map(f, gen()))
-    Any tmp_1 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Int(Int)>>(dynamic_map_function_stops::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_1, py::dyn::from_iterator(py::make<dynamic_map_function_stops::gen>())});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-    dynamic_map_function_stops::drain(tmp_2);  SNK_CHECK(33);
+    fn<Int(Int)> snk_u = dynamic_map_function_stops::f;
+    Iterator<Int>* snk_u_1 = py::make<dynamic_map_function_stops::gen>();
+            SNK_ROOTS(snk_u, snk_u_1, (Iterator<Int>*) tmp_1, (fn<bool(Int)>) snk_u_2,
+                    (Iterator<Int>*) snk_u_3, (Iterator<Int>*) tmp_2, (Iterator<Int>*) tmp_3,
+                    (Iterator<Int>*) m, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
+                    (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_2,
+                    (list<Int>) comp_3, (Int) elt_3, (Iterator<Int>*) generator_3, (Int) tmp_4,
+                    (Int) v, (Iterator<Int>*) generator_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
+                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt,
+                    (Any) snk_u_4, (Any) tmp_8, (Any) tmp_9, (Iterator<Int>*) k, (list<Int>) comp_4,
+                    (Int) elt_5, (Iterator<Int>*) generator_5, (list<Int>) comp_5, (Int) elt_6,
+                    (Iterator<Int>*) generator_6, (list<Int>) comp_6, (Int) elt_7,
+                    (Iterator<Int>*) generator_7);
+    Iterator<Int>* tmp_1 = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+    dynamic_map_function_stops::drain(tmp_1);  SNK_CHECK(33);
     // L34: drain(filter(keep, gen()))
-    Any tmp_3 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::keep>,
-            fn<bool(Int)>>(dynamic_map_function_stops::keep,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"keep", ps, 1}; return &info; }(),
-            [](const fn<bool(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "filter",
-            {tmp_3, py::dyn::from_iterator(py::make<dynamic_map_function_stops::gen>())});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
-    dynamic_map_function_stops::drain(tmp_4);  SNK_CHECK(34);
+    fn<bool(Int)> snk_u_2 = dynamic_map_function_stops::keep;  SNK_KEEP(snk_u_2);
+    Iterator<Int>* snk_u_3 = py::make<dynamic_map_function_stops::gen>();  SNK_KEEP(snk_u_3);
+    Iterator<Int>* tmp_2 = py::filter_iter(snk_u_2, snk_u_3);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+    dynamic_map_function_stops::drain(tmp_2);  SNK_CHECK(34);
     // L35: drain(map(f, [1, 2, 3, 4, 5]))
-    Any tmp_5 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Int(Int)>>(dynamic_map_function_stops::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_5,
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
-            py::box(Int(5))})});  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
-    dynamic_map_function_stops::drain(tmp_6);  SNK_CHECK(35);
-    // L36: m = map(f, [1, 2, 3, 4, 5, 6, 7])
-    Any tmp_7 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Int(Int)>>(dynamic_map_function_stops::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
-    Any m = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_7,
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
-            py::box(Int(5)), py::box(Int(6)), py::box(Int(7))})});  SNK_KEEP(m); SNK_CHECK_GC(36);
+    Iterator<Int>* tmp_3 = py::map_iter(dynamic_map_function_stops::f,
+            py::iter_list(list<Int>{1, 2, 3, 4, 5}));  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
+    dynamic_map_function_stops::drain(tmp_3);  SNK_CHECK(35);
+    Iterator<Int>* m = py::map_iter(dynamic_map_function_stops::f,
+            py::iter_list(list<Int>{1, 2, 3, 4, 5, 6, 7}));  SNK_KEEP(m); SNK_CHECK_GC(36);
     // L37: print(list(m), list(m), list(m), next(m, -1))
-    Any held37 = py::dyn::run(py::dyn::Op(49), "list", {m});  SNK_KEEP(held37); SNK_CHECK_GC(37);
-    Any held37_2 = py::dyn::run(py::dyn::Op(49), "list", {m});
-            SNK_KEEP(held37_2); SNK_CHECK_GC(37);
-    Any held37_3 = py::dyn::run(py::dyn::Op(49), "list", {m});
-            SNK_KEEP(held37_3); SNK_CHECK_GC(37);
-    Any held37_4 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
-            SNK_KEEP(held37_4); SNK_CHECK_GC(37);
-    py::print_in_turn(held37, held37_2, held37_3, held37_4);  SNK_CHECK_GC(37);
-    // L38: m = map(f, [1, 2, 3, 4, 5, 6, 7])
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
+    Iterator<Int>* generator_1 = m;  SNK_KEEP(generator_1);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(37);
+        comp.append(elt);
+    }
+            SNK_KEEP(elt); SNK_CHECK(37);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
+    Int elt_2;  SNK_KEEP(elt_2);
+    Iterator<Int>* generator_2 = m;  SNK_KEEP(generator_2);
+    while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(37);
+        comp_2.append(elt_2);
+    }
+            SNK_KEEP(elt_2); SNK_CHECK(37);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
+    Int elt_3;  SNK_KEEP(elt_3);
+    Iterator<Int>* generator_3 = m;  SNK_KEEP(generator_3);
+    while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(37);
+        comp_3.append(elt_3);
+    }
+            SNK_KEEP(elt_3); SNK_CHECK(37);
+    Int tmp_4 = py::next_or(m, -1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(37);
+    py::print(comp, comp_2, comp_3, tmp_4);  SNK_CHECK_GC(37);
+    m = py::map_iter(dynamic_map_function_stops::f, py::iter_list(list<Int>{1, 2, 3, 4, 5, 6, 7}));
+            SNK_KEEP(m); SNK_CHECK_GC(38);
+    Int v;  SNK_KEEP(v);
+    // L39: for v in m:
+    //          print(v)
+    Iterator<Int>* generator_4 = m;  SNK_KEEP(generator_4);
+    while (generator_4->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(39);
+        py::print(v);  SNK_CHECK(40);
+    }
+            SNK_KEEP(v); SNK_CHECK(39);
+    // L41: print(next(m, -1), next(m, -1), next(m, -1))
+    Int tmp_5 = py::next_or(m, -1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(41);
+    Int tmp_6 = py::next_or(m, -1);  SNK_KEEP(tmp_6); SNK_CHECK_GC(41);
+    Int tmp_7 = py::next_or(m, -1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(41);
+    py::print(tmp_5, tmp_6, tmp_7);  SNK_CHECK_GC(41);
+    // L42: print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    list<Int> from2_elt{1, 2, 3, 4};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+        bool breaking = false;  SNK_POLL(42);
+        Int asked1_elt;  SNK_KEEP(asked1_elt);
+        SNK_TRY {
+            Int f_1 = dynamic_map_function_stops::f(now1_elt);  SNK_CHECK(42);
+            asked1_elt = f_1;  SNK_KEEP(asked1_elt);
+        } SNK_EXCEPT(StopIteration) {
+            breaking = true;
+        } SNK_END_GUARD  py::expect_none_left();
+        if (breaking)
+            break;
+        Int elt_4 = asked1_elt;
+        sum_of_comp += elt_4;  SNK_KEEP(sum_of_comp);
+    }
+    Any snk_u_4 = py::box(Int(20));  SNK_KEEP(snk_u_4); SNK_GC();
     Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
             fn<Int(Int)>>(dynamic_map_function_stops::f,
@@ -243,84 +277,40 @@ void main()
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
             [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
-    m = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_8,
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
-            py::box(Int(5)), py::box(Int(6)), py::box(Int(7))})});  SNK_KEEP(m); SNK_CHECK_GC(38);
-    Any v;  SNK_KEEP(v);
-    // L39: for v in m:
-    //          print(v)
-    py::dyn::Loop loop_1 = py::dyn::loop(m);  SNK_KEEP(loop_1); SNK_CHECK_GC(39);
-    while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(39);
-        py::print(v);  SNK_CHECK(40);
-    }
-            SNK_KEEP(v); SNK_CHECK_GC(39);
-    // L41: print(next(m, -1), next(m, -1), next(m, -1))
-    Any held41 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
-            SNK_KEEP(held41); SNK_CHECK_GC(41);
-    Any held41_2 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
-            SNK_KEEP(held41_2); SNK_CHECK_GC(41);
-    Any held41_3 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
-            SNK_KEEP(held41_3); SNK_CHECK_GC(41);
-    py::print_in_turn(held41, held41_2, held41_3);  SNK_CHECK_GC(41);
-    // L42: print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-    Any tmp_9 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Int(Int)>>(dynamic_map_function_stops::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_9,
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
-            py::box(Int(4))})});  SNK_KEEP(tmp_10); SNK_CHECK_GC(42);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_10});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(42);
-    Any snk_u = py::box(Int(20));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_12 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Int(Int)>>(dynamic_map_function_stops::f,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(42);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "map",
-            {tmp_12, py::box(list<Any>{py::box(Int(3)), py::box(Int(2))})});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(42);
-    bool tmp_14 = py::dyn::is_in(snk_u, tmp_13);  SNK_CHECK(42);
-    py::print(tmp_11, tmp_14);  SNK_CHECK_GC(42);
-    // L43: k = filter(keep, [1, 2, 3, 4, 6, 7])
-    Any tmp_15 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::keep>,
-            fn<bool(Int)>>(dynamic_map_function_stops::keep,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"keep", ps, 1}; return &info; }(),
-            [](const fn<bool(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
-    Any k = py::dyn::run(py::dyn::Op(49), "filter",
-            {tmp_15,
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
-            py::box(Int(6)), py::box(Int(7))})});  SNK_KEEP(k); SNK_CHECK_GC(43);
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "map",
+            {tmp_8, py::box(list<Any>{py::box(Int(3)), py::box(Int(2))})});
+            SNK_KEEP(tmp_9);
+            SNK_DROP(generator_1, generator_2, generator_3, generator_4, m, comp, comp_2, comp_3);
+            SNK_DROP(from2_elt, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3);
+            SNK_DROP(tmp_8); SNK_CHECK_GC(42);
+    bool tmp_10 = py::dyn::is_in(snk_u_4, tmp_9);  SNK_DROP(snk_u_4, tmp_9); SNK_CHECK(42);
+    py::print(sum_of_comp, tmp_10);  SNK_CHECK_GC(42);
+    Iterator<Int>* k = py::filter_iter(dynamic_map_function_stops::keep,
+            py::iter_list(list<Int>{1, 2, 3, 4, 6, 7}));  SNK_KEEP(k); SNK_CHECK_GC(43);
     // L44: print(list(k), list(k), list(k))
-    Any held44 = py::dyn::run(py::dyn::Op(49), "list", {k});  SNK_KEEP(held44); SNK_CHECK_GC(44);
-    Any held44_2 = py::dyn::run(py::dyn::Op(49), "list", {k});
-            SNK_KEEP(held44_2); SNK_CHECK_GC(44);
-    Any held44_3 = py::dyn::run(py::dyn::Op(49), "list", {k});
-            SNK_KEEP(held44_3);
-            SNK_DROP(k, loop_1, m, held37, held37_2, held37_3, held37_4, held41);
-            SNK_DROP(held41_2, held41_3, snk_u, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_DROP(tmp_15, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9, v);
-            SNK_CHECK_GC(44);
-    py::print_in_turn(held44, held44_2, held44_3);
-            SNK_DROP(held44, held44_2, held44_3); SNK_CHECK_GC(44);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
+    Int elt_5;  SNK_KEEP(elt_5);
+    Iterator<Int>* generator_5 = k;  SNK_KEEP(generator_5);
+    while (generator_5->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(44);
+        comp_4.append(elt_5);
+    }
+            SNK_KEEP(elt_5); SNK_DROP(generator_5); SNK_CHECK(44);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
+    Int elt_6;  SNK_KEEP(elt_6);
+    Iterator<Int>* generator_6 = k;  SNK_KEEP(generator_6);
+    while (generator_6->next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(44);
+        comp_5.append(elt_6);
+    }
+            SNK_KEEP(elt_6); SNK_DROP(generator_6); SNK_CHECK(44);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
+    Int elt_7;  SNK_KEEP(elt_7);
+    Iterator<Int>* generator_7 = k;  SNK_KEEP(generator_7); SNK_DROP(k);
+    while (generator_7->next(elt_7)) {  SNK_KEEP(elt_7); SNK_GC_POLL(44);
+        comp_6.append(elt_7);
+    }
+            SNK_KEEP(elt_7); SNK_DROP(generator_7); SNK_CHECK(44);
+    py::print(comp_4, comp_5, comp_6);  SNK_DROP(comp_4, comp_5, comp_6); SNK_CHECK_GC(44);
 }
 
 // dynamic_map_function_stops.py's top, which the initialisation runs.

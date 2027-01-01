@@ -11,6 +11,7 @@
 //         call them.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module flow_function_fields;
@@ -79,44 +80,46 @@ struct double_closure_1 {
 // L25: def chain():
 Any chain();
 
-template <class T> SNK_SMALL list<Any> each(list<T> xs, py::fn<Any(Any)> f);
+template <class T> SNK_SMALL list<std::variant<Int, str>> each(list<T> xs, py::fn<T(T)> f);
 
-template <> inline list<Any> each<Int>(list<Int> xs, py::fn<Any(Any)> f)
+template <> inline list<std::variant<Int, str>> each<Int>(list<Int> xs, py::fn<Int(Int)> f)
 {
-    SNK_DEF("each", 39, list<Any>);
+    SNK_DEF("each", 39, list<std::variant<Int, str>>);
 
-    list<Any> out_;  SNK_ROOTS(xs, f, out_, (Int) x);
+    list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::with_room(py::room_of(xs));
+            SNK_ROOTS(xs, f, out_, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
         // L42: out.append(f(x))
-        Any result_1 = f(py::box(x));  SNK_CHECK(42);
-        out_.append(result_1);  SNK_CHECK(42);
+        Int result_1 = f(x);  SNK_CHECK(42);
+        out_.append(std::variant<Int, str>{std::in_place_index<0>, result_1});
     }
     return out_;
 }
 
-template <> inline list<Any> each<str>(list<str> xs, py::fn<Any(Any)> f)
+template <> inline list<std::variant<Int, str>> each<str>(list<str> xs, py::fn<str(str)> f)
 {
-    SNK_DEF("each", 39, list<Any>);
+    SNK_DEF("each", 39, list<std::variant<Int, str>>);
 
-    list<Any> out_;  SNK_ROOTS(xs, f, out_, (str) x);
+    list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::with_room(py::room_of(xs));
+            SNK_ROOTS(xs, f, out_, (str) x);
     for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
         // L42: out.append(f(x))
-        Any result_1 = f(py::box(x));  SNK_CHECK(42);
-        out_.append(result_1);  SNK_CHECK(42);
+        str result_1 = f(x);  SNK_CHECK(42);
+        out_.append(std::variant<Int, str>{std::in_place_index<1>, result_1});
     }
     return out_;
 }
 
 // L55: lambda x:
 struct lambda_closure_2 {
-    Any operator()(Any x);
+    Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L55: lambda s:
 struct lambda_closure_3 {
-    Any operator()(Any s);
+    str operator()(str s);
 
     void trace_fields(py::Tracer&) const;
 };
