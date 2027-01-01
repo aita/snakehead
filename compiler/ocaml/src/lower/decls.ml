@@ -1484,6 +1484,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
      field is written and tested where it is read (Lexpr.field_cpp) *)
   (* (a text and no field: it holds nothing to trace) *)
   let kept_hash = if Dyn_tables.keeps_hash c then [ C.MText (Printf.sprintf "snakehead::dyn::KeptHash %s{};   // its hash, once it is asked for" Dyn_tables.hash_member) ] else [] in
+  (* (a field of two words makes the class 16-aligned, and a class below that has the first virtual function would put the class, and the
+     header at its start, 16 bytes after its vtable pointer, where the collector knows a header at 0 or 8: so the class has a virtual
+     function itself. snakehead::detail::object_offset) *)
+  let vtable =
+    if (generic_of c).subclasses <> [] && List.exists (function C.MField (ty, _, _) -> String.starts_with ~prefix:"SNK_FIELD(" ty | _ -> false) fields
+    then [ C.MText "virtual void snk_h_vtable_() const {}   // (the header after the vtable pointer, in the classes below as here)" ] else [] in
   let set_bits =
     if c.maybe_unset = [] then []
     else begin
@@ -1558,7 +1564,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
        @ (if Semantic.Thread_types.is_unshared c then [ C.MText "using never_shared_ = void;   // (no other thread reaches an object of it: snakehead::never_shared)" ] else []))
     @ classvars
     @ fields
-    @ kept_hash @ set_bits
+    @ vtable @ kept_hash @ set_bits
     @ order
     @ Structural.extra_fields c
     @ defaults_ctor

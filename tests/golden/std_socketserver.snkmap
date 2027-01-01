@@ -374,24 +374,24 @@ file io.cppm ../../stdlib/io.py
 671 382 class RawIOBase(_BinaryBase):
 688 390 class BufferedIOBase(_BinaryBase):
 722 464 class FileIO(RawIOBase):
-898 863 class BufferedFile(BufferedIOBase):
-972 957 class BufferedReader(BufferedFile):
-1025 1221 class BufferedWriter(BufferedFile):
-1065 1547 class BytesIO(BufferedIOBase):
-1162 1738 class TextIOBase(IOBase):
-1238 1924 class TextIOWrapper(TextIOBase):
-1357 2687 class _Standard(BufferedIOBase):
-1398 305 def __iter__(self) -> Iterator[bytes]:
-1424 321 def _snk_then_close_first(self) -> Iterator[bytes]:
-1449 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
-1487 313 def __next__(self) -> bytes:
-1513 978 def __iter__(self) -> Iterator[bytes]:
-1540 1813 def __iter__(self) -> Iterator[str]:
-1566 1829 def _snk_then_close_first(self) -> Iterator[str]:
-1591 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
-1629 1821 def __next__(self) -> str:
-1655 2288 def __iter__(self) -> Iterator[str]:
-1683 2308 def __next__(self) -> str:
+900 863 class BufferedFile(BufferedIOBase):
+974 957 class BufferedReader(BufferedFile):
+1027 1221 class BufferedWriter(BufferedFile):
+1067 1547 class BytesIO(BufferedIOBase):
+1164 1738 class TextIOBase(IOBase):
+1240 1924 class TextIOWrapper(TextIOBase):
+1359 2687 class _Standard(BufferedIOBase):
+1400 305 def __iter__(self) -> Iterator[bytes]:
+1426 321 def _snk_then_close_first(self) -> Iterator[bytes]:
+1451 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
+1489 313 def __next__(self) -> bytes:
+1515 978 def __iter__(self) -> Iterator[bytes]:
+1542 1813 def __iter__(self) -> Iterator[str]:
+1568 1829 def _snk_then_close_first(self) -> Iterator[str]:
+1593 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
+1631 1821 def __next__(self) -> str:
+1657 2288 def __iter__(self) -> Iterator[str]:
+1685 2308 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1665 126 def __init__(self) -> None:
 1667 127 self._closed = False
@@ -2384,12 +2384,12 @@ file _snakehead_pickle.cppm ../../stdlib/_snakehead_pickle.py
 file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 file _enum.cppm ../../stdlib/_enum.py
 40 14 class Enum:
-106 198 class IntEnum(Enum):
-302 398 class StrEnum(Enum):
-527 189 def plain(v):
-533 191 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-544 194 def number(v) -> bool:
-546 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+108 198 class IntEnum(Enum):
+304 398 class StrEnum(Enum):
+529 189 def plain(v):
+535 191 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+546 194 def number(v) -> bool:
+548 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 34
 40 203 def _as_(value):
@@ -4535,20 +4535,20 @@ g 974
 975 45 _RECURSIVE_CUTOFF = 3
 file socketserver.cppm ../../stdlib/socketserver.py
 205 150 class BaseServer:
-349 378 class TCPServer(BaseServer):
-401 514 class UDPServer(TCPServer):
-422 568 class ThreadingMixIn:
-444 592 class ThreadingUDPServer(UDPServer):
-465 615 class ThreadingTCPServer(TCPServer):
-486 638 class UnixStreamServer(TCPServer):
-494 642 class UnixDatagramServer(UDPServer):
-502 646 class ThreadingUnixStreamServer(UnixStreamServer):
-523 669 class ThreadingUnixDatagramServer(UnixDatagramServer):
-557 692 class BaseRequestHandler:
-588 738 class _SocketWriter(BufferedIOBase):
-615 760 class StreamRequestHandler(BaseRequestHandler):
-633 811 class DatagramRequestHandler(BaseRequestHandler):
-693 552 def run() -> None:
+351 378 class TCPServer(BaseServer):
+403 514 class UDPServer(TCPServer):
+424 568 class ThreadingMixIn:
+446 592 class ThreadingUDPServer(UDPServer):
+467 615 class ThreadingTCPServer(TCPServer):
+488 638 class UnixStreamServer(TCPServer):
+496 642 class UnixDatagramServer(UDPServer):
+504 646 class ThreadingUnixStreamServer(UnixStreamServer):
+525 669 class ThreadingUnixDatagramServer(UnixDatagramServer):
+559 692 class BaseRequestHandler:
+592 738 class _SocketWriter(BufferedIOBase):
+619 760 class StreamRequestHandler(BaseRequestHandler):
+637 811 class DatagramRequestHandler(BaseRequestHandler):
+697 552 def run() -> None:
 file socketserver.impl.cpp ../../stdlib/socketserver.py
 161 198 def __init__(self, server_address: Any, RequestHandlerClass: Any) -> None:
 163 200 self.server_address: Any = server_address

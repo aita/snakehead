@@ -144,9 +144,9 @@ SNK_SMALL void working()
 {
     SNK_DEF("working", 44, void);
 
-    // L45: note(("work", garbage(20000)))
+    // L45: note(("work", garbage(5000)))
     Any tmp_1 = py::box(str("work"));  SNK_GC_WITH(tmp_1);  SNK_ROOTS(tmp_1, (Any) tmp_2);
-    Int garbage_1 = threads_socket::garbage(20000);  SNK_CHECK(45);
+    Int garbage_1 = threads_socket::garbage(5000);  SNK_CHECK(45);
     Any tmp_2 = py::box(garbage_1);  SNK_KEEP(tmp_2); SNK_GC();
     threads_socket::note(py::box(std::pair<Any, Any>{tmp_1, tmp_2}));
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(45);

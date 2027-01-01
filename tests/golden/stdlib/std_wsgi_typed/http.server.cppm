@@ -226,6 +226,8 @@ struct BaseHTTPRequestHandler : ::snk::socketserver::StreamRequestHandler {
     py::member<::snk::http::client::HTTPMessage> headers{};
     bool close_connection{};
     SNK_FIELD(Any) _headers_buffer{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L283: def __init__(self, request: Any, client_address: Any, server: Any) -> None:
     SNK_SMALL void init_(Any request, Any client_address, Any server);

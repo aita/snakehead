@@ -5,17 +5,17 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-330 34 def get_ident() -> int:
-380 658 def run() -> None:
-393 659 function(a)
-403 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-405 658 def run() -> None:
-406 660 return run
-410 664 def run() -> None:
-424 665 function(a, b)
-435 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-437 664 def run() -> None:
-438 666 return run
+332 34 def get_ident() -> int:
+382 658 def run() -> None:
+395 659 function(a)
+405 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+407 658 def run() -> None:
+408 660 return run
+412 664 def run() -> None:
+426 665 function(a, b)
+437 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+439 664 def run() -> None:
+440 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0

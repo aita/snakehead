@@ -89,7 +89,7 @@ REFUSED: dict[str, str] = {
         "cases/generic_constrained_shapes", "cases/generic_optional_param",
         "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
         "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
-        "cases/isinstance_generic_below", "cases/nested_class_namedtuple",
+        "cases/isinstance_generic_below", "cases/nested_class_namedtuple", "cases/quick_stores_of_a_field",
         "cases/special_methods_generic",
         "cases/std_collections_more",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",

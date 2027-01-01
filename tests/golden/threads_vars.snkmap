@@ -2,22 +2,22 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-156 34 def get_ident() -> int:
-200 652 def run() -> None:
-212 653 function()
-221 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-223 652 def run() -> None:
-224 654 return run
-228 658 def run() -> None:
-241 659 function(a)
-251 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-253 658 def run() -> None:
-254 660 return run
-258 670 def run() -> None:
-273 671 function(a, b, c)
-286 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-288 670 def run() -> None:
-289 672 return run
+158 34 def get_ident() -> int:
+202 652 def run() -> None:
+214 653 function()
+223 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+225 652 def run() -> None:
+226 654 return run
+230 658 def run() -> None:
+243 659 function(a)
+253 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+255 658 def run() -> None:
+256 660 return run
+260 670 def run() -> None:
+275 671 function(a, b, c)
+288 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+290 670 def run() -> None:
+291 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0

@@ -103,7 +103,7 @@ g 462
 463 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_untyped.cppm threads_untyped.py
 29 7 class Box:
-45 20 class Named(Box):
+47 20 class Named(Box):
 file threads_untyped.impl.cpp threads_untyped.py
 28 10 def __init__(self, v):
 32 11 self.v = v

@@ -275,6 +275,8 @@ struct Thread : Object {
     Int _ident{};
     Int _started{};
     Int _done{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L585: def __init__(self, *, target: Callable[[], None] | None = None, name: str | None =
     //         None, _target_name: str = "") -> None:

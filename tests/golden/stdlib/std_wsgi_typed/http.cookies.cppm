@@ -152,6 +152,8 @@ struct Mapping_ : Object {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) _snk_items{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     SNK_SMALL void init_();
 

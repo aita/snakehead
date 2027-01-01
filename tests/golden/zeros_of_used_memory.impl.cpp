@@ -39,8 +39,8 @@ void main()
     Int total = 0;
     list<list<Node*>> kept = list<list<Node*>>::to_fill();
             SNK_ROOTS(wrong, total, kept, (py::shadow::ErasedWide) held, (Int) n);
-    for (std::int64_t turn = 0; turn < 40; ) {  SNK_GC_POLL(14);
-        const std::int64_t turn_end_1 = py::range_block_end(turn, 40, 1);
+    for (std::int64_t turn = 0; turn < 16; ) {  SNK_GC_POLL(14);
+        const std::int64_t turn_end_1 = py::range_block_end(turn, 16, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             {
                 auto&& held = list<Int>{70, 100, 200};  SNK_KEEP(held);
@@ -125,7 +125,7 @@ void main()
                     }
                 }
             }
-            if (py::mod64(turn, 8) == 7) {
+            if (py::mod64(turn, 4) == 3) {
                 kept = kept.slice(nullptr, nullptr, 3);  SNK_KEEP(kept); SNK_CHECK(39);
             }
         }

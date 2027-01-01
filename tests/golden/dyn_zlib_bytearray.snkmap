@@ -163,69 +163,69 @@ l 416 417
 517 405 if len(out) != length:
 519 406 raise BufferError("Existing exports of data: object cannot be re-sized")
 525 409 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
-534 410 little = not format.startswith((">", "!"))
-535 411 length = len(out)
-536 412 i = 0
-563 413 for code, count, offset, size in _groups(format)[0]:
-569 414 at = start + offset
-570 415 if code == "s":
-572 416 _write_bytes(out, at, count, _as_bytes(values[i], code))
-576 417 i += 1
-577 418 elif code == "p":
-579 419 _write_pascal(out, at, count, _as_bytes(values[i], code))
-583 420 i += 1
-584 421 elif code != "x":
-602 422 for k in range(count):
-615 423 value = values[i]
-618 424 i += 1
-619 425 if code == "c":
-621 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-624 427 elif code == "?":
-626 428 bit = 1 if _truth(value) else 0
-628 429 _unchanged(out, length)
-629 430 _write_int(out, at + k, 1, little, bit)
-630 431 elif code in "efd":
-631 432 real = _as_float(value)
-632 433 _unchanged(out, length)
-633 434 _write_float(out, at + k * size, size, little, real)
-637 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
-641 437 _unchanged(out, length)
-642 438 _write_int(out, at + k * size, size, little, whole)
-649 423 value = values[i]
-652 424 i += 1
-653 425 if code == "c":
-655 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-660 427 elif code == "?":
-662 428 bit = 1 if _truth(value) else 0
-664 429 _unchanged(out, length)
-665 430 _write_int(out, at + k, 1, little, bit)
-666 431 elif code in "efd":
-667 432 real = _as_float(value)
-668 433 _unchanged(out, length)
-669 434 _write_float(out, at + k * size, size, little, real)
-673 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
-677 437 _unchanged(out, length)
-678 438 _write_int(out, at + k * size, size, little, whole)
-690 441 def _expected(format: str) -> int:
-694 443 n = 0
-700 444 for code, count, _offset, _size in _groups(format)[0]:
-706 445 if code in "sp":
-707 446 n += 1
-708 447 elif code != "x":
-709 448 n += count
-713 449 return n
-722 488 def pack(format: str | bytes, /, *values: Any) -> bytes:
-728 490 text = _text(format)
-730 491 out = bytearray(_groups(text)[1])
-735 492 _count("pack", _expected(text), len(values))
-737 493 _fill(text, out, 0, values)
-738 494 return bytes(out)
-742 115 _AS_INT = 0  # its __index__()
-745 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-746 117 _AS_BOOL = 2  # bool() of it, and of any value
-747 118 _TYPE_NAME = 3  # the name of any value's type
-749 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-756 115 _AS_INT = 0  # its __index__()
+532 410 little = not format.startswith((">", "!"))
+533 411 length = len(out)
+534 412 i = 0
+561 413 for code, count, offset, size in _groups(format)[0]:
+567 414 at = start + offset
+568 415 if code == "s":
+570 416 _write_bytes(out, at, count, _as_bytes(values[i], code))
+574 417 i += 1
+575 418 elif code == "p":
+577 419 _write_pascal(out, at, count, _as_bytes(values[i], code))
+581 420 i += 1
+582 421 elif code != "x":
+600 422 for k in range(count):
+613 423 value = values[i]
+616 424 i += 1
+617 425 if code == "c":
+619 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+622 427 elif code == "?":
+624 428 bit = 1 if _truth(value) else 0
+626 429 _unchanged(out, length)
+627 430 _write_int(out, at + k, 1, little, bit)
+628 431 elif code in "efd":
+629 432 real = _as_float(value)
+630 433 _unchanged(out, length)
+631 434 _write_float(out, at + k * size, size, little, real)
+635 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
+639 437 _unchanged(out, length)
+640 438 _write_int(out, at + k * size, size, little, whole)
+647 423 value = values[i]
+650 424 i += 1
+651 425 if code == "c":
+653 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+658 427 elif code == "?":
+660 428 bit = 1 if _truth(value) else 0
+662 429 _unchanged(out, length)
+663 430 _write_int(out, at + k, 1, little, bit)
+664 431 elif code in "efd":
+665 432 real = _as_float(value)
+666 433 _unchanged(out, length)
+667 434 _write_float(out, at + k * size, size, little, real)
+671 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
+675 437 _unchanged(out, length)
+676 438 _write_int(out, at + k * size, size, little, whole)
+688 441 def _expected(format: str) -> int:
+692 443 n = 0
+698 444 for code, count, _offset, _size in _groups(format)[0]:
+704 445 if code in "sp":
+705 446 n += 1
+706 447 elif code != "x":
+707 448 n += count
+711 449 return n
+720 488 def pack(format: str | bytes, /, *values: Any) -> bytes:
+726 490 text = _text(format)
+728 491 out = bytearray(_groups(text)[1])
+733 492 _count("pack", _expected(text), len(values))
+735 493 _fill(text, out, 0, values)
+736 494 return bytes(out)
+740 115 _AS_INT = 0  # its __index__()
+743 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+744 117 _AS_BOOL = 2  # bool() of it, and of any value
+745 118 _TYPE_NAME = 3  # the name of any value's type
+747 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+754 115 _AS_INT = 0  # its __index__()
 file zlib.cppm ../../stdlib/zlib.py
 58 131 class error(Exception):
 66 167 class _Compress:
