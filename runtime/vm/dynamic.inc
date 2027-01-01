@@ -9577,7 +9577,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                     d.set(AnyKey{any_of_element(keys.p, i)}, n == 3 ? x[2] : wp(nullptr));
                 return wp(d.object());
             }
-            if (name == "maketrans") {   // a static method
+            if (name == "maketrans" && std::string_view(t->name) == "str") {   // a static method
                 shade_word(x[0] = of_str(str("")));
                 return dyn_callmethod_kw(x, n, name, kws);
             }
