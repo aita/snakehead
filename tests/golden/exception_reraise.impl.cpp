@@ -36,16 +36,16 @@ void again()
 // L11: def handled() -> str:
 SNK_SMALL str handled()
 {
-    SNK_DEF("handled", 11, str);  SNK_ROOTS((BaseException*) e, (str) value_1);
+    SNK_DEF("handled", 11, str);
 
-    BaseException* e = py::handling();  SNK_KEEP(e); SNK_GC();
+    BaseException* e = py::handling();  SNK_GC_WITH(e);
     // L13: return "nothing" if e is None else "handling " + repr(e)
     str value_1;
     if (e == none) {
         value_1 = "nothing";
     } else {
-        str tmp_1 = py::exception_repr(e);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
-        value_1 = "handling " + tmp_1;  SNK_KEEP(value_1); SNK_GC();
+        str tmp_1 = py::exception_repr(e);  SNK_CHECK(13); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = "handling " + tmp_1;  SNK_GC_WITH(value_1);
     }
     return value_1;
 }

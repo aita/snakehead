@@ -147,14 +147,12 @@ void feed(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<::snk::threading::Thread*>) comp, (py::shadow::ErasedWide) held, (Int) s,
+    SNK_ROOTS((list<::snk::threading::Thread*>) comp, (py::shadow::ErasedWide) held,
             (fn<void()>) _call1_1, (fn<void()>) _call1_2, (list<::snk::threading::Thread*>) old_1,
             (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call1_3,
-            (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held_2,
-            (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-            (py::shadow::ErasedWide) held_3, (::snk::threading::Thread*) t_value_item_2,
-            (::snk::threading::Thread*) t_2, (Int) snk_u, (py::shadow::ErasedWide) held_4,
-            (bytes) r, (Int) snk_u_1);
+            (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_1,
+            (py::shadow::ErasedWide) held_3, (::snk::threading::Thread*) t_2, (Int) snk_u,
+            (py::shadow::ErasedWide) held_4, (Int) snk_u_1);
 
     ::snk::threading::snk_h_init();
     ::snk::zlib::snk_h_init();
@@ -181,8 +179,9 @@ void snk_h_top()
     {
         auto held = list<Int>{3, 5, 7};  SNK_KEEP(held);
 
-        for (Int s : held) {  SNK_KEEP(s); SNK_GC_POLL(44);
+        for (Int s : held) {  SNK_GC_WITH(s);
 
+            SNK_REQUIRE(SNK_POLLED_WITH(s), 44);
 
             fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_zlib::pack, s);
                     SNK_KEEP(_call1_1);
@@ -220,12 +219,13 @@ void snk_h_top()
     old_1 += comp_2;  SNK_KEEP(old_1); SNK_DROP(comp_2); SNK_GC();
     py::store_global(threads_zlib::threads,
             py::stored_own_global<list<::snk::threading::Thread*>>(old_1));  SNK_DROP(old_1);
-    ::snk::threading::Thread* t_value;
+    ::snk::threading::Thread* t_value = nullptr;
     {
         auto held_2 = py::load_own_global(threads_zlib::threads);  SNK_KEEP(held_2);
         for (::snk::threading::Thread* t_value_item_1 : held_2) {
-                    SNK_KEEP(t_value_item_1); SNK_GC();
-            t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(46);
+                    SNK_GC_WITH(t_value, t_value_item_1);
+            t_value = t_value_item_1;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 46);
             py::store_global(threads_zlib::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_zlib::snk_h_set_t, true);
@@ -237,8 +237,9 @@ void snk_h_top()
     {
         auto held_3 = py::load_own_global(threads_zlib::threads);  SNK_KEEP(held_3);
         for (::snk::threading::Thread* t_value_item_2 : held_3) {
-                    SNK_KEEP(t_value_item_2); SNK_GC();
-            t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(48);
+                    SNK_GC_WITH(t_value, t_value_item_2);
+            t_value = t_value_item_2;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 48);
             py::store_global(threads_zlib::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_zlib::snk_h_set_t, true);
@@ -247,14 +248,14 @@ void snk_h_top()
             t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(49);
         }
     }
-            SNK_DROP(t_value);
     // L50: print(len(results), all(len(zlib.decompress(r)) == 120000 for r in results))
     Int snk_u = py::len(py::load_global(threads_zlib::results));  SNK_KEEP(snk_u);
     bool comp_3 = true;
     SNK_TRY {
         {
             auto held_4 = py::load_global(threads_zlib::results);  SNK_KEEP(held_4);
-            for (bytes r : held_4) {  SNK_KEEP(r); SNK_GC_POLL(50);
+            for (bytes r : held_4) {  SNK_GC_WITH(r);
+                SNK_REQUIRE(SNK_POLLED_WITH(r), 50);
                 bytes decompress_1 = ::snk::zlib::decompress(r, 15, 16384);  SNK_CHECK(50);
                 if (!(py::len(decompress_1) == 120000)) {
                     comp_3 = false;

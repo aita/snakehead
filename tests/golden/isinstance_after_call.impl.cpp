@@ -132,10 +132,7 @@ list<str> in_loop(list<Node*> nodes)
     SNK_DEF("in_loop", 65, list<str>);
 
     list<str> out_ = list<str>::to_fill();
-    // L67: first = nodes[0]
-    Node* item_1 = nullptr;
-    SNK_REQUIRE(nodes.item(0, item_1), 67);
-    Node* first = item_1;
+    Node* first = nodes.unchecked(0);
     if (first->v.index() == 0) {
         return out_;
     }

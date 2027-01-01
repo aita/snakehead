@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file dynamic_protocols.cppm dynamic_protocols.py
 27 8 class HasArea(Protocol):
-40 15 class Named(HasArea, Protocol):
-51 21 class Sized(typing.Protocol):
-63 28 class Sq:
-79 38 class Ex(Named):
-97 49 class Lazy(HasArea):
-105 53 class Bag(Sized):
+39 15 class Named(HasArea, Protocol):
+50 21 class Sized(typing.Protocol):
+61 28 class Sq:
+76 38 class Ex(Named):
+94 49 class Lazy(HasArea):
+102 53 class Bag(Sized):
 file dynamic_protocols.impl.cpp dynamic_protocols.py
 25 11 def area(self): ...
 f 26 30 11 area
@@ -46,10 +46,10 @@ f 108 120 64 g
 f 124 244 1 <module>
 248 0 
 g 345
-g 359
-g 390
-g 394
+g 358
+g 388
+g 392
+g 416
 g 419
 g 422
-g 425
-g 444
+g 441

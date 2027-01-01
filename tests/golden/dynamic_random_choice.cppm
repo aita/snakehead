@@ -29,7 +29,6 @@ export namespace snk::dynamic_random_choice {
 struct Tens : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L27: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -37,7 +36,7 @@ struct Tens : Object {
     // L30: def __getitem__(self, i):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any xs{};

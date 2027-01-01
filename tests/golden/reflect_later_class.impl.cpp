@@ -45,27 +45,27 @@ void main()
     A* a = py::init(py::make<A>());
     a->b = py::init(py::make<B>(), a);
     str k;
-            SNK_ROOTS(a, k, (dict<str, Any>) tmp_1, (str) k_item_1, (dict<str, Any>) tmp_2,
-                    (py::shadow::ErasedWide) held, (std::pair<str, Any>) item21_8);
+            SNK_ROOTS(a, (dict<str, Any>) tmp_1, (dict<str, Any>) tmp_2,
+                    (py::shadow::ErasedWide) held);
     // L19: for k in vars(a):
     //          print(k)
-    dict<str, Any> tmp_1 = py::reflect::vars(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    for (str k_item_1 : tmp_1) {  SNK_KEEP(k_item_1); SNK_GC();
-        k = k_item_1;  SNK_KEEP(k); SNK_POLL(19);
+    dict<str, Any> tmp_1 = py::reflect::vars(a);  SNK_KEEP(tmp_1); SNK_CHECK(19); SNK_GC_WITH(k);
+    for (str k_item_1 : tmp_1) {  SNK_GC_WITH(k, k_item_1);
+        k = k_item_1;  SNK_POLL(19);
         py::print(k);  SNK_CHECK(20);
     }
             SNK_DROP(tmp_1);
     // L21: for k, v in vars(a.b).items():
     //          print(k)
-    SNK_REQUIRE(py::not_none_ok(a->b, "field 'b' of 'A'", "B"), 21);  SNK_GC();
+    SNK_REQUIRE(py::not_none_ok(a->b, "field 'b' of 'A'", "B"), 21);  SNK_GC_WITH(k);
     dict<str, Any> tmp_2 = py::reflect::vars(py::not_none(a->b));
-            SNK_KEEP(tmp_2); SNK_DROP(a); SNK_CHECK_GC(21);
+            SNK_KEEP(tmp_2); SNK_DROP(a); SNK_CHECK(21); SNK_GC_WITH(k);
     {
-        auto&& held = tmp_2.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, Any> item21_8 : held) {  SNK_KEEP(item21_8); SNK_GC_POLL(21);
+        auto&& held = tmp_2.items();  SNK_KEEP(held); SNK_GC_WITH(k);
+        for (std::pair<str, Any> item21_8 : held) {  SNK_GC_WITH(k, item21_8); SNK_POLL(21);
             // L21: for k, v in vars(a.b).items():
             std::pair<str, Any> values_1 = item21_8;
-            k = values_1.first;  SNK_KEEP(k);
+            k = values_1.first;
             Any v = values_1.second;
             py::print(k);  SNK_CHECK(22);
         }

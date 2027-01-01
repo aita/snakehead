@@ -25,13 +25,13 @@ using py::AttributeError, py::Int, py::Optional, py::fn, py::list, py::none, py:
 constexpr const char* snk_file_ = "threads_none.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L10: def twice(self) -> int:
-SNK_SMALL Int Node::twice()
+SNK_SMALL std::int64_t Node::twice()
 {
     return py::load(this->n) * 2;
 }
@@ -126,9 +126,7 @@ void main()
     list<Int> wrong = list<Int>::to_fill();
             SNK_ROOTS(kinds, wrong, (set<str>) known, (list<::snk::threading::Thread*>) comp,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) readers,
-                    (fn<void()>) _call1_1, (::snk::threading::Thread*) writer,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2);
+                    (fn<void()>) _call1_1, (::snk::threading::Thread*) writer);
     set<str> known = py::set_constant<str>(
             {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
             "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"});
@@ -155,19 +153,21 @@ void main()
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "flips");
             SNK_KEEP(writer); SNK_DROP(_call1_1); SNK_CHECK(50);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : readers) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(51);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : readers) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 51);
         t->start();  SNK_CHECK(52);
     }
     writer->start();  SNK_CHECK(53);
     writer->join(Optional<double>{py::nothing});  SNK_DROP(writer); SNK_CHECK(54);
     py::store_global(threads_none::stop, true);
-    for (::snk::threading::Thread* t_item_2 : readers) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(56);
+    for (::snk::threading::Thread* t_item_2 : readers) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 56);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(57);
     }
-            SNK_DROP(readers, t);
+            SNK_DROP(readers);
     py::print(py::len(wrong), py::len(kinds - known));  SNK_DROP(kinds, known, wrong); SNK_GC();
 }
 

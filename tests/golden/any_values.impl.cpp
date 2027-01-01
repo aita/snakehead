@@ -60,8 +60,7 @@ str describe(Any v)
 {
     SNK_DEF_RECURSIVE("describe", 28, str);
     SNK_ROOTS(v, (Int) tmp_2, (str) tmp_4, (Int) tmp_6, (list<str>) comp, (list<Any>) tmp_7,
-            (Any) x, (list<str>) comp_2, (dict<str, Any>) tmp_9, (str) k, (str) describe_2,
-            (str) tmp_12);
+            (list<str>) comp_2, (dict<str, Any>) tmp_9, (str) k, (str) describe_2, (str) tmp_12);
 
     if (v.is_none()) {
         return "none";
@@ -96,7 +95,7 @@ str describe(Any v)
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6);
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<Any> tmp_7 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
-        for (Any x : tmp_7) {  SNK_KEEP(x); SNK_GC_POLL(40);
+        for (Any x : tmp_7) {  SNK_GC_WITH(x); SNK_POLL(40);
             str describe_1 = any_values::describe(x);  SNK_CHECK(40);
             comp.append(describe_1);
         }
@@ -148,9 +147,9 @@ Int total(list<Any> xs)
 {
     SNK_DEF("total", 52, Int);
 
-    Int n = 0;  SNK_ROOTS(xs, n, (Any) x);
-    for (Any x : xs) {  SNK_KEEP(x); SNK_POLL(54);
-        if (py::any_is_int(x) && !py::any_is_bool(x)) {  SNK_GC();
+    Int n = 0;  SNK_ROOTS(xs, n);
+    for (Any x : xs) {  SNK_POLL(54);
+        if (py::any_is_int(x) && !py::any_is_bool(x)) {  SNK_GC_WITH(x);
             // L56: n += x
             Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(56);
             n = py::own::add<1>(n, tmp_1);  SNK_KEEP(n);
@@ -179,14 +178,14 @@ void main()
 
     py::stack<Slot> slot_obj;
     Square* sq = py::init(py::make<Square>(), 3.0);  SNK_CHECK(67);
-            SNK_ROOTS((py::stack<Slot>) slot_obj, sq, (list<Any>) xs, (Any) x, (Int) snk_u,
+            SNK_ROOTS((py::stack<Slot>) slot_obj, sq, (list<Any>) xs, (Int) snk_u,
                     (dict<str, Any>) config, (Int) tmp_1, (Any) title, (Any) missing,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) tmp_3,
                     (Square*) tmp_5, (str) describe_4, (Int) depth, (Any) cur);
     list<Any> xs{py::box(Int(1)), py::box(2.5), py::box(str("two")), py::box(true), Any(),
             py::box(sq), py::box(list<Any>{py::box(Int(3)), py::box(str("four"))})};
             SNK_KEEP(xs); SNK_GC();
-    for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(69);
+    for (Any x : xs) {  SNK_GC_WITH(x); SNK_POLL(69);
         // L70: print(describe(x))
         str describe_1 = any_values::describe(x);  SNK_CHECK(70);
         py::print(describe_1);  SNK_CHECK(70);

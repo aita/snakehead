@@ -65,9 +65,8 @@ void go(Any p)
                     (Any) _dyn_with_mgr_10_9, (Any) _dyn_with_got_10_9, (list<Any>) comp,
                     (Any) line_2, (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) line,
                     (py::dyn::Loop) loop_2, (Any) _dyn_with_mgr_16_9, (Any) _dyn_with_got_16_9,
-                    (Any) tmp_8, (py::shadow::ErasedWide) held, (str) _dyn_mode_18_4,
-                    (Any) _dyn_with_mgr_19_13, (Any) _dyn_with_got_19_13, (Any) tmp_12,
-                    (Any) held25, (Any) held25_2);
+                    (Any) tmp_8, (py::shadow::ErasedWide) held, (Any) _dyn_with_mgr_19_13,
+                    (Any) _dyn_with_got_19_13, (Any) tmp_12, (Any) held25, (Any) held25_2);
     Any _dyn_with_mgr_8_9 = py::dyn::callmethod(site_open_1, p, {py::box(str("w"))});
             SNK_KEEP(_dyn_with_mgr_8_9); SNK_CHECK_GC(8);
     Any _dyn_with_got_8_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_8_9, {});
@@ -185,7 +184,7 @@ void go(Any p)
     } SNK_END_TRY
     {
         auto&& held = list<str>{"r", "rb"};  SNK_KEEP(held);
-        for (str _dyn_mode_18_4 : held) {  SNK_KEEP(_dyn_mode_18_4); SNK_GC_POLL(18);
+        for (str _dyn_mode_18_4 : held) {  SNK_GC_WITH(_dyn_mode_18_4); SNK_POLL(18);
             mode = py::box(_dyn_mode_18_4);  SNK_KEEP(mode);
             Any _dyn_with_mgr_19_13 = py::dyn::callmethod(site_open_4, p, {mode});
                     SNK_KEEP(_dyn_with_mgr_19_13); SNK_CHECK(19);

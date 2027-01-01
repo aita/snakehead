@@ -3,118 +3,131 @@ file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
 file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
+file _dyn_ascii.cppm ../../stdlib/_dyn_ascii.py
+file _dyn_ascii.impl.cpp ../../stdlib/_dyn_ascii.py
 file _dyn_string.cppm ../../stdlib/_dyn_string.py
-53 23 class Template:
-87 40 def _snk_pieces(self):
+54 26 class Template:
+88 45 def _snk_pieces(self):
 file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
-46 41 """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
-55 42 t = self.template
-61 43 n = len(t)
-63 44 i = 0
-92 45 while i < n:
-97 46 j = t.find("$", i)
-102 47 if j < 0:
-105 48 yield t[i:], None, True
-113 49 return
-119 50 if j > i:
-122 51 yield t[i:j], None, True
-131 52 k = j + 1
-137 53 if t[k:k + 1] == "$":
-142 54 yield "$", None, True
-149 55 i = k + 1
-151 56 continue
-154 57 braced = t[k:k + 1] == "{"
-160 58 if braced:
-163 59 k += 1
-166 60 first = k
-170 61 if k < n and _is_start(t[k]):
-181 62 while k < n and _is_id(t[k]):
-193 63 k += 1
-201 64 if k == first or braced and t[k:k + 1] != "}":
-216 65 yield j + 1, None, False
-224 66 i = j + 1
-226 67 continue
-229 68 name = t[first:k]
-233 69 if braced:
-236 70 k += 1
-240 71 yield t[j:k], name, True
-246 72 i = k
-272 26 def __init__(self, template):
-276 27 if type(self) is not Template:
-279 28 raise TypeError("a class derived from string.Template is not supported by Snakehead yet")
-284 29 self.template = template
-286 30 self._snk_read = None    # the text that _snk_parts are the parts of
-288 31 self._snk_parts = []
-294 33 def _snk_known(self):
-301 35 if self._snk_read is not self.template:
-310 36 self._snk_parts = list(self._snk_pieces())
-316 37 self._snk_read = self.template
-322 38 return self._snk_parts
-327 40 def _snk_pieces(self):
-333 74 def _invalid(self, i):
-338 75 lines = self.template[:i].splitlines(keepends=True)
-356 76 if not lines:
-358 77 colno = 1
-359 78 lineno = 1
-362 80 colno = i - len("".join(lines[:-1]))
-370 81 lineno = len(lines)
-375 82 raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
-381 84 def substitute(self, mapping=_nothing, /, **kws):
-410 85 out = []
-421 86 for text, name, valid in self._snk_known():
-433 87 if not valid:
-435 88 self._invalid(text)
-437 89 if name is None:
-438 90 out.append(text)
-444 91 elif name in kws:
-447 92 out.append(str(kws[name]))
-456 94 out.append(str(mapping[name]))
-469 95 return "".join(out)
-475 97 def safe_substitute(self, mapping=_nothing, /, **kws):
-507 98 out = []
-521 99 for text, name, valid in self._snk_known():
-542 100 if not valid:
-544 101 out.append("$")
-545 102 elif name is None:
-546 103 out.append(text)
-555 104 elif name in kws:
-558 105 out.append(str(kws[name]))
-566 107 try:
-568 108 out.append(str(mapping[name]))
-l 567 575
-576 110 out.append(text)
-l 576 577
-584 111 return "".join(out)
-590 113 def is_valid(self):
-594 114 for _, _, valid in self._snk_known():
-615 115 if not valid:
-617 116 return False
-620 114 for _, _, valid in self._snk_known():
-621 117 return True
-625 119 def get_identifiers(self):
-630 120 ids = []
-641 121 for _, name, _ in self._snk_known():
-653 122 if name is not None and name not in ids:
-656 123 ids.append(name)
-660 121 for _, name, _ in self._snk_known():
-661 124 return ids
-669 12 def _is_start(c):
-677 13 return c == "_" or c.isascii() and c.isalpha()
-693 16 def _is_id(c):
-701 17 return c == "_" or c.isascii() and c.isalnum()
-721 0 
-732 20 _nothing = {}
-735 84 def substitute(self, mapping=_nothing, /, **kws):
-738 97 def safe_substitute(self, mapping=_nothing, /, **kws):
-744 0 
-g 861
-g 864
-g 867
-g 870
-g 873
-g 879
+48 46 """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
+57 47 t = self.template
+63 48 n = len(t)
+65 49 i = 0
+94 50 while i < n:
+99 51 j = t.find("$", i)
+104 52 if j < 0:
+107 53 yield t[i:], None, True
+115 54 return
+121 55 if j > i:
+124 56 yield t[i:j], None, True
+133 57 k = j + 1
+139 58 if t[k : k + 1] == "$":
+144 59 yield "$", None, True
+151 60 i = k + 1
+153 61 continue
+156 62 braced = t[k : k + 1] == "{"
+162 63 if braced:
+165 64 k += 1
+168 65 first = k
+172 66 if k < n and _is_start(t[k]):
+183 67 while k < n and _is_id(t[k]):
+195 68 k += 1
+203 69 if k == first or braced and t[k : k + 1] != "}":
+218 70 yield j + 1, None, False
+226 71 i = j + 1
+228 72 continue
+231 73 name = t[first:k]
+235 74 if braced:
+238 75 k += 1
+242 76 yield t[j:k], name, True
+248 77 i = k
+274 29 def __init__(self, template):
+278 30 if type(self) is not Template:
+282 31 raise TypeError(
+287 34 self.template = template
+289 35 self._snk_read = None    # the text that _snk_parts are the parts of
+291 36 self._snk_parts = []
+297 38 def _snk_known(self):
+304 40 if self._snk_read is not self.template:
+313 41 self._snk_parts = list(self._snk_pieces())
+319 42 self._snk_read = self.template
+325 43 return self._snk_parts
+330 45 def _snk_pieces(self):
+336 79 def _invalid(self, i):
+341 80 lines = self.template[:i].splitlines(keepends=True)
+359 81 if not lines:
+361 82 colno = 1
+362 83 lineno = 1
+365 85 colno = i - len("".join(lines[:-1]))
+373 86 lineno = len(lines)
+380 88 "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
+382 87 raise ValueError(
+383 88 "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
+387 91 def substitute(self, mapping=_nothing, /, **kws):
+416 92 out = []
+427 93 for text, name, valid in self._snk_known():
+439 94 if not valid:
+441 95 self._invalid(text)
+443 96 if name is None:
+444 97 out.append(text)
+450 98 elif name in kws:
+453 99 out.append(str(kws[name]))
+462 101 out.append(str(mapping[name]))
+475 102 return "".join(out)
+481 104 def safe_substitute(self, mapping=_nothing, /, **kws):
+513 105 out = []
+527 106 for text, name, valid in self._snk_known():
+548 107 if not valid:
+550 108 out.append("$")
+551 109 elif name is None:
+552 110 out.append(text)
+561 111 elif name in kws:
+564 112 out.append(str(kws[name]))
+572 114 try:
+574 115 out.append(str(mapping[name]))
+l 573 581
+582 117 out.append(text)
+l 582 583
+590 118 return "".join(out)
+596 120 def is_valid(self):
+600 121 for _, _, valid in self._snk_known():
+621 122 if not valid:
+623 123 return False
+626 121 for _, _, valid in self._snk_known():
+627 124 return True
+631 126 def get_identifiers(self):
+636 127 ids = []
+647 128 for _, name, _ in self._snk_known():
+659 129 if name is not None and name not in ids:
+662 130 ids.append(name)
+666 128 for _, name, _ in self._snk_known():
+667 131 return ids
+675 15 def _is_start(c):
+692 16 return c == "_" or c.isascii() and c.isalpha()
+708 19 def _is_id(c):
+725 20 return c == "_" or c.isascii() and c.isalnum()
+745 12 from _dyn_ascii import ascii
+749 0 
+756 23 _nothing = {}
+759 91 def substitute(self, mapping=_nothing, /, **kws):
+762 104 def safe_substitute(self, mapping=_nothing, /, **kws):
+768 12 from _dyn_ascii import ascii
 g 885
+886 12 from _dyn_ascii import ascii
 g 888
+889 12 from _dyn_ascii import ascii
+g 891
+892 12 from _dyn_ascii import ascii
+g 894
+895 12 from _dyn_ascii import ascii
+g 897
+898 12 from _dyn_ascii import ascii
+g 903
+904 12 from _dyn_ascii import ascii
+g 909
+910 12 from _dyn_ascii import ascii
+g 912
+913 12 from _dyn_ascii import ascii
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 38 24 class _Nothing:
 52 31 class DictBase:
@@ -169,103 +182,103 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 392 99 self._snk_merge(self._snk_d, "update", args, kwds)
 399 101 def _snk_merge(self, d, what, args, kwds):
 403 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-410 103 if len(args) > 1:
-413 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-423 105 for other in args:
-426 106 _fill(d, other)
-432 107 for key in kwds:
-436 108 d[key] = kwds[key]
-439 107 for key in kwds:
-443 134 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-448 135 if default_factory is not None and not callable(default_factory):
-458 136 raise TypeError("first argument must be callable or None")
-464 137 self._snk_d = {}
-467 138 self.default_factory = default_factory
-468 139 self._snk_in_repr = False
-469 140 if iterable is not None:
-471 141 _fill(self._snk_d, iterable)
-479 142 for key in kwds:
-483 143 self._snk_d[key] = kwds[key]
-488 142 for key in kwds:
-492 145 def __getitem__(self, key):
-497 146 value = self._snk_d.get(key, _nothing)
-505 147 return value if value is not _nothing else getattr(self, "__missing__")(key)
-520 149 def __missing__(self, key):
-527 150 if self.default_factory is None:
-529 151 raise KeyError(key)
-532 153 return self._snk_d.setdefault(key, self.default_factory())
-544 155 def update(self, other=None, /, **kwds):
-550 156 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
-558 158 def __repr__(self):
-568 159 if self._snk_in_repr:   # it holds itself
-571 160 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-576 161 self._snk_in_repr = True
-577 162 try:
-579 163 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
-l 578 588
-589 165 self._snk_in_repr = False
-l 589 590
-591 162 try:
-596 167 def copy(self):
-601 169 return _new(type(self), self.default_factory, self)
-610 171 def __copy__(self):
-615 172 return self.copy()
-620 174 def __or__(self, other):
-625 175 if not isinstance(other, dict):
-637 176 return NotImplemented
-640 177 new = self.copy()
-642 178 _fill(new._snk_d, other)
-644 179 return new
-648 181 def __ror__(self, other):
-655 182 if not isinstance(other, dict):
-667 183 return NotImplemented
-670 184 new = _new(type(self), self.default_factory, other)
-674 185 new._snk_d.update(self._snk_d)
-680 186 return new
-684 188 def __ior__(self, other):
-689 189 _fill(self._snk_d, other)
-694 190 return self
-704 111 def _fill(d, other):
-712 113 if isinstance(other, DictBase):
-714 114 d.update(other._snk_held())
-719 116 d.update(other)
-724 119 def _new(cls, *args):
-730 121 return cls(*args)
-742 0 
-748 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-750 826 def update(self, other=(), /, **kwds):
-756 0 
-g 848
-g 851
-g 854
-g 857
-g 860
-g 863
-g 866
-g 869
-g 872
-g 875
-g 878
-g 881
-g 884
-g 887
-g 890
-g 894
-g 898
-g 902
-g 905
-g 908
-g 913
-g 941
-g 947
-g 950
-g 953
-g 958
-g 961
-g 964
-g 967
-g 970
-g 973
+409 103 if len(args) > 1:
+412 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+422 105 for other in args:
+425 106 _fill(d, other)
+431 107 for key in kwds:
+435 108 d[key] = kwds[key]
+438 107 for key in kwds:
+442 134 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+447 135 if default_factory is not None and not callable(default_factory):
+457 136 raise TypeError("first argument must be callable or None")
+463 137 self._snk_d = {}
+466 138 self.default_factory = default_factory
+467 139 self._snk_in_repr = False
+468 140 if iterable is not None:
+470 141 _fill(self._snk_d, iterable)
+478 142 for key in kwds:
+482 143 self._snk_d[key] = kwds[key]
+487 142 for key in kwds:
+491 145 def __getitem__(self, key):
+496 146 value = self._snk_d.get(key, _nothing)
+504 147 return value if value is not _nothing else getattr(self, "__missing__")(key)
+519 149 def __missing__(self, key):
+526 150 if self.default_factory is None:
+528 151 raise KeyError(key)
+531 153 return self._snk_d.setdefault(key, self.default_factory())
+543 155 def update(self, other=None, /, **kwds):
+549 156 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+557 158 def __repr__(self):
+567 159 if self._snk_in_repr:   # it holds itself
+570 160 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+575 161 self._snk_in_repr = True
+576 162 try:
+578 163 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 577 587
+588 165 self._snk_in_repr = False
+l 588 589
+590 162 try:
+595 167 def copy(self):
+600 169 return _new(type(self), self.default_factory, self)
+609 171 def __copy__(self):
+614 172 return self.copy()
+619 174 def __or__(self, other):
+624 175 if not isinstance(other, dict):
+636 176 return NotImplemented
+639 177 new = self.copy()
+641 178 _fill(new._snk_d, other)
+643 179 return new
+647 181 def __ror__(self, other):
+654 182 if not isinstance(other, dict):
+666 183 return NotImplemented
+669 184 new = _new(type(self), self.default_factory, other)
+673 185 new._snk_d.update(self._snk_d)
+679 186 return new
+683 188 def __ior__(self, other):
+688 189 _fill(self._snk_d, other)
+693 190 return self
+703 111 def _fill(d, other):
+711 113 if isinstance(other, DictBase):
+713 114 d.update(other._snk_held())
+718 116 d.update(other)
+723 119 def _new(cls, *args):
+729 121 return cls(*args)
+741 0 
+747 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+749 826 def update(self, other=(), /, **kwds):
+755 0 
+g 847
+g 850
+g 853
+g 856
+g 859
+g 862
+g 865
+g 868
+g 871
+g 874
+g 877
+g 880
+g 883
+g 886
+g 889
+g 893
+g 897
+g 901
+g 904
+g 907
+g 912
+g 940
+g 946
+g 949
+g 952
+g 957
+g 960
+g 963
+g 966
+g 969
+g 972
 file dynamic_string_template.cppm dynamic_string_template.py
 35 8 def s(t, m, **k): return e(lambda: Template(t).substitute(m, **k)), e(lambda: Template(t).safe_substitute(m, **k)), Template(t).is_valid(), Template(t).get_identifiers()
 file dynamic_string_template.impl.cpp dynamic_string_template.py

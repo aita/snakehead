@@ -452,38 +452,19 @@ bool plain::next(Int& out)
 }
 
 // L50: def use(k: int) -> None:
-void use(Int k)
+void use(std::int64_t k)
 {
     SNK_DEF("use", 50, void);
 
     list<Iterator<Int>*> comp = list<Iterator<Int>*>::to_fill();
-    // L51: [g(i) for i in range(k)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = k;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(k, comp, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(k, comp, i_from_1, i_to_1, i_range_1, i_big_1); SNK_POLL(51);
-            comp.append(py::make<generator_closed_at_collect::g>(i_big_1));
-        }
-                SNK_GC_WITH(k, comp, i_from_1, i_to_1);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                    SNK_GC_WITH(k, comp, i_from_1, i_to_1); SNK_POLL(51);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(k, comp, i_from_1, i_to_1);
-                comp.append(py::make<generator_closed_at_collect::g>(i));
-            }
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_WITH(comp); SNK_POLL(51);
+        const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+            comp.append(py::make<generator_closed_at_collect::g>(py::small(i)));
         }
     }
-    list<Iterator<Int>*> its = comp;  SNK_ROOTS(its, (Iterator<Int>*) it);
-    for (Iterator<Int>* it : its) {  SNK_KEEP(it); SNK_GC_POLL(52);
+    list<Iterator<Int>*> its = comp;  SNK_ROOTS(its);
+    for (Iterator<Int>* it : its) {  SNK_GC_WITH(it); SNK_POLL(52);
         py::next_or_stop(it);  SNK_CHECK(53);
     }
             SNK_DROP(its);
@@ -494,7 +475,7 @@ void use(Int k)
 }
 
 // L60: def deep(n: int) -> int:
-Int deep(Int n)
+Int deep(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("deep", 60, Int);
 
@@ -505,8 +486,8 @@ Int deep(Int n)
         return py::small(x);
     }
     // L66: s = "s" * n
-    str value_1 = str("s") * n;  SNK_CHECK(66); SNK_GC_WITH(n, value_1);
-    str s = value_1;  SNK_ROOTS(n, s);
+    str value_1 = str("s") * n;  SNK_CHECK(66); SNK_GC_WITH(value_1);
+    str s = value_1;  SNK_ROOTS(s);
     Int r = generator_closed_at_collect::deep(n - 1);  SNK_CHECK(67);
     return r + py::len(s);
 }

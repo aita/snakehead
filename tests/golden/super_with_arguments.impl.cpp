@@ -8,6 +8,7 @@
 // super(C, self) in a method of C: super().
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module super_with_arguments;
@@ -17,14 +18,14 @@ import snakehead;
 namespace snk::super_with_arguments {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "super_with_arguments.py";
 
 // L4: def __init__(self, a: int) -> None:
-SNK_SMALL void S::init_(Int a)
+SNK_SMALL void S::init_(std::int64_t a)
 {
-    this->a = py::stored<Int>(this, a);
+    this->a = a;
 }
 
 // L7: def name(self) -> str:
@@ -34,12 +35,12 @@ str S::name()
 }
 
 // L12: def __init__(self, a: int, b: int) -> None:
-SNK_SMALL void T::init_(Int a, Int b)
+SNK_SMALL void T::init_(std::int64_t a, std::int64_t b)
 {
     SNK_DEF("__init__", 12, void);
 
     S::init_(a);
-    this->b = py::stored<Int>(this, b);
+    this->b = b;
 }
 
 // L16: def name(self) -> str:

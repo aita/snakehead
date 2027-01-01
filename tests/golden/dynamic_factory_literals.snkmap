@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_factory_literals.cppm dynamic_factory_literals.py
 27 5 class T: z: list = field(default_factory=lambda: ["top"])
-41 7 class U:
-61 21 class V: z: list = field(default_factory=lambda: ["in"])
+40 7 class U:
+59 21 class V: z: list = field(default_factory=lambda: ["in"])
 file dynamic_factory_literals.impl.cpp dynamic_factory_literals.py
 48 5 class T: z: list = field(default_factory=lambda: ["top"])
 f 49 53 5 <lambda>

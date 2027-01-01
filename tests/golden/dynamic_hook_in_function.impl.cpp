@@ -81,7 +81,7 @@ SNK_SMALL str f(Int i)
     SNK_DEF("f", 8, str);
 
     py::stack<snk_u_fZpZflocalsZgZpA> a_obj;
-            SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj, (str) value_1);
+            SNK_ROOTS(i, (py::stack<snk_u_fZpZflocalsZgZpA>) a_obj);
     // L9: print("before", len(P.seen))
     Int tmp_1 = py::dyn::len(dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen);  SNK_CHECK(9);
     py::print("before", tmp_1);  SNK_CHECK_GC(9);
@@ -94,9 +94,9 @@ SNK_SMALL str f(Int i)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {  SNK_KEEP(a_obj);
-        value_1 = a_obj.make()->hi();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = a_obj.make()->hi();  SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -233,21 +233,20 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void P::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>};
 
 void snk_u_fZpZflocalsZgZpA::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
 }
 
-const py::GcType snk_u_fZpZflocalsZgZpA::gc_type{sizeof(snk_u_fZpZflocalsZgZpA),
-        &py::trace_object<snk_u_fZpZflocalsZgZpA>, P::gc_type.finalize, false, 0,
-        &snk_u_fZpZflocalsZgZpA::descriptor};
+const py::GcType snk_u_fZpZflocalsZgZpA::gc_type{sizeof(snk_u_fZpZflocalsZgZpA), nullptr,
+        P::gc_type.finalize, false, 0, &snk_u_fZpZflocalsZgZpA::descriptor};
 const py::Descriptor snk_u_fZpZflocalsZgZpA::descriptor{"f.<locals>.A", &P::descriptor,
         &snk_u_fZpZflocalsZgZpA::gc_type, "__main__", py::type_id("__main__", "f.<locals>.A"),
         py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_fZpZflocalsZgZpA>,
@@ -258,9 +257,8 @@ void snk_u_gZpZflocalsZgZpB::trace_fields(py::Tracer& t) const
     P::trace_fields(t);
 }
 
-const py::GcType snk_u_gZpZflocalsZgZpB::gc_type{sizeof(snk_u_gZpZflocalsZgZpB),
-        &py::trace_object<snk_u_gZpZflocalsZgZpB>, P::gc_type.finalize, false, 0,
-        &snk_u_gZpZflocalsZgZpB::descriptor};
+const py::GcType snk_u_gZpZflocalsZgZpB::gc_type{sizeof(snk_u_gZpZflocalsZgZpB), nullptr,
+        P::gc_type.finalize, false, 0, &snk_u_gZpZflocalsZgZpB::descriptor};
 const py::Descriptor snk_u_gZpZflocalsZgZpB::descriptor{"g.<locals>.B", &P::descriptor,
         &snk_u_gZpZflocalsZgZpB::gc_type, "__main__", py::type_id("__main__", "g.<locals>.B"),
         py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_gZpZflocalsZgZpB>,
@@ -271,9 +269,8 @@ void snk_u_gZpZflocalsZgZpC::trace_fields(py::Tracer& t) const
     snk_u_gZpZflocalsZgZpB::trace_fields(t);
 }
 
-const py::GcType snk_u_gZpZflocalsZgZpC::gc_type{sizeof(snk_u_gZpZflocalsZgZpC),
-        &py::trace_object<snk_u_gZpZflocalsZgZpC>, snk_u_gZpZflocalsZgZpB::gc_type.finalize, false,
-        0, &snk_u_gZpZflocalsZgZpC::descriptor};
+const py::GcType snk_u_gZpZflocalsZgZpC::gc_type{sizeof(snk_u_gZpZflocalsZgZpC), nullptr,
+        snk_u_gZpZflocalsZgZpB::gc_type.finalize, false, 0, &snk_u_gZpZflocalsZgZpC::descriptor};
 const py::Descriptor snk_u_gZpZflocalsZgZpC::descriptor{"g.<locals>.C",
         &snk_u_gZpZflocalsZgZpB::descriptor, &snk_u_gZpZflocalsZgZpC::gc_type, "__main__",
         py::type_id("__main__", "g.<locals>.C"), py::Kind::Class, py::DescFlags::identity_eq,
@@ -285,8 +282,7 @@ void snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD::trace_fields(py::Tracer& t) c
 }
 
 const py::GcType snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD::gc_type{
-        sizeof(snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD),
-        &py::trace_object<snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD>, P::gc_type.finalize, false,
+        sizeof(snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD), nullptr, P::gc_type.finalize, false,
         0, &snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD::descriptor};
 const py::Descriptor snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD::descriptor{
         "deco.<locals>.inner.<locals>.D", &P::descriptor,
@@ -295,21 +291,23 @@ const py::Descriptor snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD::descriptor{
         py::DescFlags::identity_eq,
         py::object_offset_of<snk_u_decoZpZflocalsZgZpinnerZpZflocalsZgZpD>, 1, py::ancestors<P>};
 
-void snk_u_ownZpZflocalsZgZpQ::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void snk_u_ownZpZflocalsZgZpQ::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(snk_u_ownZpZflocalsZgZpQ, "own.<locals>.Q", "__main__");
+const py::GcType snk_u_ownZpZflocalsZgZpQ::gc_type{sizeof(snk_u_ownZpZflocalsZgZpQ), nullptr,
+        nullptr, false, 0, &snk_u_ownZpZflocalsZgZpQ::descriptor};
+const py::Descriptor snk_u_ownZpZflocalsZgZpQ::descriptor{"own.<locals>.Q", nullptr,
+        &snk_u_ownZpZflocalsZgZpQ::gc_type, "__main__", py::type_id("__main__", "own.<locals>.Q"),
+        py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<snk_u_ownZpZflocalsZgZpQ>};
 
 void snk_u_ownZpZflocalsZgZpR::trace_fields(py::Tracer& t) const
 {
     snk_u_ownZpZflocalsZgZpQ::trace_fields(t);
 }
 
-const py::GcType snk_u_ownZpZflocalsZgZpR::gc_type{sizeof(snk_u_ownZpZflocalsZgZpR),
-        &py::trace_object<snk_u_ownZpZflocalsZgZpR>, snk_u_ownZpZflocalsZgZpQ::gc_type.finalize,
-        false, 0, &snk_u_ownZpZflocalsZgZpR::descriptor};
+const py::GcType snk_u_ownZpZflocalsZgZpR::gc_type{sizeof(snk_u_ownZpZflocalsZgZpR), nullptr,
+        snk_u_ownZpZflocalsZgZpQ::gc_type.finalize, false, 0,
+        &snk_u_ownZpZflocalsZgZpR::descriptor};
 const py::Descriptor snk_u_ownZpZflocalsZgZpR::descriptor{"own.<locals>.R",
         &snk_u_ownZpZflocalsZgZpQ::descriptor, &snk_u_ownZpZflocalsZgZpR::gc_type, "__main__",
         py::type_id("__main__", "own.<locals>.R"), py::Kind::Class, py::DescFlags::identity_eq,
@@ -320,20 +318,19 @@ void snk_u_HZpmZpZflocalsZgZpE::trace_fields(py::Tracer& t) const
     P::trace_fields(t);
 }
 
-const py::GcType snk_u_HZpmZpZflocalsZgZpE::gc_type{sizeof(snk_u_HZpmZpZflocalsZgZpE),
-        &py::trace_object<snk_u_HZpmZpZflocalsZgZpE>, P::gc_type.finalize, false, 0,
-        &snk_u_HZpmZpZflocalsZgZpE::descriptor};
+const py::GcType snk_u_HZpmZpZflocalsZgZpE::gc_type{sizeof(snk_u_HZpmZpZflocalsZgZpE), nullptr,
+        P::gc_type.finalize, false, 0, &snk_u_HZpmZpZflocalsZgZpE::descriptor};
 const py::Descriptor snk_u_HZpmZpZflocalsZgZpE::descriptor{"H.m.<locals>.E", &P::descriptor,
         &snk_u_HZpmZpZflocalsZgZpE::gc_type, "__main__", py::type_id("__main__", "H.m.<locals>.E"),
         py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<snk_u_HZpmZpZflocalsZgZpE>, 1, py::ancestors<P>};
 
-void H::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void H::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(H, "H", "__main__");
+const py::GcType H::gc_type{sizeof(H), nullptr, nullptr, false, 0, &H::descriptor};
+const py::Descriptor H::descriptor{"H", nullptr, &H::gc_type, "__main__",
+        py::type_id("__main__", "H"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<H>};
 
 void inner_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -354,8 +351,7 @@ static const py::dyn::Field snk_dyn_P_attrs_[] = {
         &dynamic_hook_in_function::snk_u_Zudyncls_PZd_seen},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 1,
-        snk_dyn_P_attrs_, 1, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_P_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
         &py::dyn::clone_object<P>, false, &py::dyn::class_itself<P>};
@@ -417,9 +413,7 @@ static const py::dyn::Method snk_dyn_snk_u_ownZpZflocalsZgZpQ_methods_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_ownZpZflocalsZgZpQ_{
         &snk_u_ownZpZflocalsZgZpQ::descriptor, nullptr, 0,
-        snk_dyn_snk_u_ownZpZflocalsZgZpQ_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_u_ownZpZflocalsZgZpQ*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_snk_u_ownZpZflocalsZgZpQ_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<snk_u_ownZpZflocalsZgZpQ>())); },
         "own.<locals>.Q", 0, nullptr, 0, &py::dyn::clone_object<snk_u_ownZpZflocalsZgZpQ>, false,
@@ -455,7 +449,7 @@ static const py::dyn::Method snk_dyn_H_methods_[] = {
         return Any::of_type(static_cast<H*>(o)->m(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, nullptr, 0, snk_dyn_H_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<H>())); }, "H", 0, nullptr, 0,
         &py::dyn::clone_object<H>};

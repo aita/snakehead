@@ -193,7 +193,7 @@ SNK_SMALL bytes BZ2File::_snk_packed(bytes data)
         value_1 = py::bytes_literal<"">();
     } else {
         SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 100);
-                SNK_ROOTS_IN(py::ctx(), this, data);
+                SNK_ROOTS_IN(py::ctx(), this);
         bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(100);
         value_1 = compress_1;
     }

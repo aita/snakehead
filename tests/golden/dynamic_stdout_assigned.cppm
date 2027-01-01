@@ -31,7 +31,6 @@ struct Tee : Object {
     py::member<::snk::io::StringIO> buf{};
     py::member<::snk::io::TextIOBase> old{};
     std::int64_t n{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L34: def __init__(self):

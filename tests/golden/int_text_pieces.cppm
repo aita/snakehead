@@ -8,6 +8,7 @@
 // the ValueError of one comes before what a later piece raises.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -81,7 +82,7 @@ struct D : Object {
 inline Int n{};
 
 // L9: def boom() -> int:
-Int boom();
+std::int64_t boom();
 
 // L13: def g(o: int | None, u: int | str, m: int | float) -> None:
 void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m);

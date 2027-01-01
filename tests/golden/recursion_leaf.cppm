@@ -8,6 +8,7 @@
 // limit and to the end of the native stack, they work, and the recursion ends in RecursionError.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module recursion_leaf;
@@ -24,7 +25,7 @@ using py::Int, py::Object, py::list, py::str;
 export namespace snk::recursion_leaf {
 
 struct Point;
-Int inner(Int n);
+std::int64_t inner(std::int64_t n);
 Point* pair(Int n);
 
 // L21: @dataclass
@@ -47,7 +48,7 @@ struct Point : Object {
     SNK_SMALL Int total();
 
     // L29: def put(self, xs: list[int], i: int) -> None:
-    SNK_SMALL void put(list<Int> xs, Int i);
+    SNK_SMALL void put(list<Int> xs, std::int64_t i);
 
     // L33: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Point* other);
@@ -144,10 +145,10 @@ struct Shown : Text {
 SNK_SMALL Int leaf(Int n);
 
 // L13: def inner(n: int) -> int:
-SNK_SMALL Int inner(Int n);
+SNK_SMALL std::int64_t inner(std::int64_t n);
 
 // L17: def caller(n: int) -> int:
-SNK_SMALL Int caller(Int n);
+SNK_SMALL std::int64_t caller(std::int64_t n);
 
 // L74: def turned(x: Large) -> Large:
 // It calls nothing, but a frame that holds this many copies tests the stack itself.
@@ -162,10 +163,10 @@ double fall(Int n, Point* p, const Large& x);
 //         most of what
 // is free where a RecursionError is caught at the end of the native stack: it tests the stack
 //         itself too.
-Int wide(Int k);
+Int wide(std::int64_t k);
 
 // L152: def ended(n: int) -> int:
-Int ended(Int n);
+Int ended(std::int64_t n);
 
 // L159: def bottom() -> str:
 str bottom();
@@ -177,7 +178,7 @@ SNK_SMALL list<Int> fresh();
 SNK_SMALL Point* pair(Int n);
 
 // L182: def made(n: int) -> Made:
-SNK_SMALL Made* made(Int n);
+SNK_SMALL Made* made(std::int64_t n);
 
 // L212: lambda v:
 struct lambda_closure_0 {
@@ -188,14 +189,14 @@ struct lambda_closure_0 {
 
 // L196: def deepest(kind: int, p: Point, depth: int) -> int:
 // The depth the recursion reaches with a call of this kind at each.
-Int deepest(Int kind, Point* p, Int depth);
+std::int64_t deepest(std::int64_t kind, Point* p, std::int64_t depth);
 
 // L222: def many_leaves(n: int) -> int:
-Int many_leaves(Int n);
+Int many_leaves(std::int64_t n);
 
 // L229: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.
-str at_the_limit(Int depth, Point* p);
+str at_the_limit(std::int64_t depth, Point* p);
 
 // L237: def main() -> None:
 void main();

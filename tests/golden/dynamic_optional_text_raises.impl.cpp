@@ -105,7 +105,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Optional<str>) f_1, (Optional<str>) f_2, (py::shadow::ErasedWide) held,
-            (fn<Optional<str>(Int)>) h_item_1, (fn<Optional<str>(Int)>) h_1);
+            (fn<Optional<str>(Int)>) h_1);
 
     // L26: print(f(1), f(0))
 
@@ -119,7 +119,7 @@ void snk_h_top()
     {
         auto&& held = list<fn<Optional<str>(Int)>>{dynamic_optional_text_raises::f,
                 dynamic_optional_text_raises::g};  SNK_KEEP(held);
-        for (fn<Optional<str>(Int)> h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
+        for (fn<Optional<str>(Int)> h_item_1 : held) {  SNK_GC_WITH(h_item_1);
             dynamic_optional_text_raises::h = h_item_1;  SNK_POLL(39);
             dynamic_optional_text_raises::snk_h_set_h = true;
             SNK_TRY {
@@ -177,7 +177,6 @@ const py::Descriptor Bad::descriptor{"Bad", &Exception::descriptor, &Bad::gc_typ
 void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
@@ -206,8 +205,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 2, nullptr, 0, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },

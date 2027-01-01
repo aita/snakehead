@@ -20,14 +20,14 @@ import snakehead;
 namespace snk::reflect_find_type {
 
 namespace py = snakehead;
-using py::Int, py::TypeError, py::list, py::none, py::str;
+using py::TypeError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "reflect_find_type.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Plugin::init_(Int n)
+SNK_SMALL void Plugin::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def run(self) -> str:
@@ -51,7 +51,7 @@ SNK_SMALL str Echo::run()
 }
 
 // L27: def helper() -> int:
-SNK_SMALL Int helper()
+SNK_SMALL std::int64_t helper()
 {
     return 1;
 }
@@ -66,21 +66,20 @@ void load(str name)
     bool returning = false;
     const py::Descriptor* t = nullptr;
             SNK_ROOTS(name, (py::stack<Echo>) echo_obj, (py::stack<Plugin>) plugin_obj, t,
-                    (const py::Descriptor*) ftype_value, (str) ftype_name, (str) ftype_attr,
-                    (Plugin*) tcall_value, (const py::Descriptor*) tcall_type, (Plugin*) p,
-                    (str) snk_u);
+                    (const py::Descriptor*) ftype_value, (str) ftype_name, (Plugin*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (Plugin*) p, (str) snk_u);
     SNK_TRY {
         const py::Descriptor* ftype_value;
         // L33: t = reflect.find_type(name, Plugin)
         str ftype_name = name;  SNK_KEEP(ftype_name);
         str ftype_attr = ftype_name.slice(ftype_name.rfind(".") + 1, py::len(ftype_name));
-                SNK_KEEP(ftype_attr); SNK_GC();
+                SNK_GC_WITH(ftype_attr);
         if (py::len(ftype_attr) > 4 && ftype_attr.startswith("__") && ftype_attr.endswith("__")) {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         }
-                SNK_DROP(ftype_attr); SNK_GC();
+                SNK_GC();
         if (ftype_name == "Echo") {
             ftype_value = &Echo::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "LIMIT") {
@@ -156,11 +155,9 @@ void load(str name)
         const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
         std::int64_t tcall_arg0 = 7;
         if (tcall_type == &Echo::descriptor) {  SNK_KEEP(echo_obj);
-            tcall_value = py::init(echo_obj.make(), py::small(tcall_arg0));
-                    SNK_KEEP(tcall_value); SNK_GC();
+            tcall_value = py::init(echo_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
         } else if (tcall_type == &Plugin::descriptor) {  SNK_KEEP(plugin_obj);
-            tcall_value = py::init(plugin_obj.make(), py::small(tcall_arg0));
-                    SNK_KEEP(tcall_value); SNK_GC();
+            tcall_value = py::init(plugin_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
         } else {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(
@@ -197,8 +194,8 @@ void main()
                 "Plugin",
             };
             return py::of_rows<list<str>>(snk_rows_);
-        }();  SNK_ROOTS((py::shadow::ErasedWide) held, (str) name); SNK_KEEP(held);
-        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(45);
+        }();  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (str name : held) {  SNK_GC_WITH(name); SNK_POLL(45);
             reflect_find_type::load(name);  SNK_CHECK(46);
         }
     }

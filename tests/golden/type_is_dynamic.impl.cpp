@@ -140,18 +140,17 @@ SNK_SMALL str union_(std::variant<Int, str, std::monostate> x)
 // L74: def object_(x: object) -> str:
 str object_(Any x)
 {
-    SNK_DEF("object_", 74, str);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (list<Any>) tmp_3);
+    SNK_DEF("object_", 74, str);  SNK_ROOTS(x, (str) tmp_2, (list<Any>) tmp_3);
 
     // L75: if is_str(x) and len(x) > 1:
     //          return x.lower()
     if (py::any_is_str(x)) {
-        str tmp_1 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
+        str tmp_1 = py::unbox_str(x, nullptr);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
         if (py::len(tmp_1) > 1) {
             // L76: return x.lower()
             str tmp_2 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
             return tmp_2.lower();
         }
-                SNK_DROP(tmp_1);
     }
             SNK_GC();
     if (py::any_is_list(x)) {

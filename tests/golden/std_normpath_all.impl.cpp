@@ -34,10 +34,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Iterator<tuple_of<Int>>*) generator_1, (list<str>) comp,
-            (py::shadow::ErasedWide) held, (str) path_item_1, (str) path_1,
-            (py::shadow::ErasedWide) held_2, (str) c_item_1, (::snk::datetime::datetime*) self_1,
-            (str) tmp_2, (str) c_1, (Int) i_2, (py::shadow::ErasedWide) held_3, (str) text_item_1,
-            (::snk::datetime::datetime*) self_2, (::snk::datetime::datetime*) fromisoformat_1);
+            (py::shadow::ErasedWide) held, (str) path_1, (py::shadow::ErasedWide) held_2,
+            (::snk::datetime::datetime*) self_1, (str) tmp_2, (str) c_1, (Int) i_2,
+            (py::shadow::ErasedWide) held_3, (::snk::datetime::datetime*) self_2,
+            (::snk::datetime::datetime*) fromisoformat_1);
 
     ::snk::posixpath::snk_h_init();  SNK_CHECK(5);
     ::snk::zlib::snk_h_init();
@@ -109,7 +109,7 @@ void snk_h_top()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str path_item_1 : held) {  SNK_KEEP(path_item_1); SNK_GC();
+        for (str path_item_1 : held) {  SNK_GC_WITH(path_item_1);
             std_normpath_all::path = path_item_1;  SNK_POLL(17);
             std_normpath_all::snk_h_set_path = true;
             // L32: print(repr(posixpath.normpath(path)))
@@ -130,7 +130,7 @@ void snk_h_top()
             std_normpath_all::snk_h_set_i = true;
             {
                 auto&& held_2 = str("x/:é٣").each_char();  SNK_KEEP(held_2);
-                for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
+                for (str c_item_1 : held_2) {  SNK_GC_WITH(c_item_1);
                     std_normpath_all::c = c_item_1;  SNK_POLL(36);
                     std_normpath_all::snk_h_set_c = true;
                     SNK_TRY {
@@ -158,7 +158,7 @@ void snk_h_top()
         auto&& held_3 = list<str>{"2024-05-17", "20240517T123005", "2024-W20-5T12",
                 "2024-05-17T12:30:05.1", "2024-05-17T12:30:05,123456789", "2024-05-17é12:30"};
                 SNK_KEEP(held_3);
-        for (str text_item_1 : held_3) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (str text_item_1 : held_3) {  SNK_GC_WITH(text_item_1);
             std_normpath_all::text = text_item_1;  SNK_POLL(42);
             std_normpath_all::snk_h_set_text = true;
             // L50: print(datetime.fromisoformat(text))

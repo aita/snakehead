@@ -63,18 +63,18 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dynamic_type_copies {
 
+Any snk_h_ov200_deep(Int x);
+Any snk_h_ov250_deep(Any x);
+
 // L25: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<Int, str> v{};
+    Any v{};
     Any dyn_attrs_{};
 
     // L26: def __init__(self, v):
     SNK_SMALL void init_(std::variant<Int, str> v);
-
-    // L25: class Node:
-    SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -83,7 +83,7 @@ struct Node : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    Any n{};
     Any dyn_attrs_{};
 
     // L149: def __init__(self):
@@ -151,6 +151,9 @@ Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other = Any(), Any has_other = py::b
         Any there = py::box(false));
 
 // L7: def size(x, k):
+Any size(Any x, Any k);
+
+// L7: def size(x, k):
 Int snk_h_ov200_size(Int x, Int k);
 
 // L7: def size(x, k):
@@ -174,9 +177,9 @@ template <> inline std::variant<double, Int> poly<Int>(Int x, Int n)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_GC_WITH(x, n, t, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(x, t, i_range_1, i_big_1);
+        Int i_big_1;  SNK_ROOTS(x, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_WITH(t); SNK_POLL(19);
             // L20: t = t * 0.5 + x * x - i
             double tmp_1 = py::num::to_float(t);  SNK_CHECK(20);
             double value_1{};
@@ -184,19 +187,18 @@ template <> inline std::variant<double, Int> poly<Int>(Int x, Int n)
             double value_2{};
             SNK_REQUIRE(py::to_float(i_big_1, value_2), 20);
             t = std::variant<double, Int>{std::in_place_index<0>, tmp_1 * 0.5 + value_1 - value_2};
-                    SNK_KEEP(t);
         }
-                SNK_DROP(x); SNK_GC();
-    } else {  SNK_ROOTS(x, t);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
+                SNK_DROP(x); SNK_GC_WITH(t);
+    } else {  SNK_ROOTS(x);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(t); SNK_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 // L20: t = t * 0.5 + x * x - i
                 double tmp_2 = py::num::to_float(t);  SNK_CHECK(20);
                 double value_3{};
                 SNK_REQUIRE(py::to_float(x * x, value_3), 20);
                 t = std::variant<double, Int>{std::in_place_index<0>,
-                        tmp_2 * 0.5 + value_3 - static_cast<double>(i)};  SNK_KEEP(t);
+                        tmp_2 * 0.5 + value_3 - static_cast<double>(i)};
             }
         }
     }
@@ -219,25 +221,25 @@ template <> inline std::variant<double, Int> poly<double>(double x, Int n)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(t, i_range_1, i_big_1);
+        Int i_big_1;  SNK_ROOTS(i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_WITH(t); SNK_POLL(19);
             // L20: t = t * 0.5 + x * x - i
             double tmp_1 = py::num::to_float(t);  SNK_CHECK(20);
             double tmp_2 = tmp_1 * 0.5 + x * x;
             double value_1{};
             SNK_REQUIRE(py::to_float(i_big_1, value_1), 20);
-            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};  SNK_KEEP(t);
+            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};
         }
-                SNK_GC();
-    } else {  SNK_ROOTS(t);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
+                SNK_GC_WITH(t);
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(t); SNK_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 // L20: t = t * 0.5 + x * x - i
                 double tmp_3 = py::num::to_float(t);  SNK_CHECK(20);
                 t = std::variant<double, Int>{std::in_place_index<0>,
-                        tmp_3 * 0.5 + x * x - static_cast<double>(i)};  SNK_KEEP(t);
+                        tmp_3 * 0.5 + x * x - static_cast<double>(i)};
             }
         }
     }
@@ -260,26 +262,26 @@ template <> inline std::variant<double, Int> poly<bool>(bool x, Int n)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(t, i_range_1, i_big_1);
+        Int i_big_1;  SNK_ROOTS(i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_WITH(t); SNK_POLL(19);
             // L20: t = t * 0.5 + x * x - i
             double tmp_1 = py::num::to_float(t);  SNK_CHECK(20);
             double tmp_2 = tmp_1 * 0.5 + static_cast<double>(Int(x).value() * Int(x).value());
             double value_1{};
             SNK_REQUIRE(py::to_float(i_big_1, value_1), 20);
-            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};  SNK_KEEP(t);
+            t = std::variant<double, Int>{std::in_place_index<0>, tmp_2 - value_1};
         }
-                SNK_GC();
-    } else {  SNK_ROOTS(t);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
+                SNK_GC_WITH(t);
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(t); SNK_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 // L20: t = t * 0.5 + x * x - i
                 double tmp_3 = py::num::to_float(t);  SNK_CHECK(20);
                 t = std::variant<double, Int>{std::in_place_index<0>,
                         tmp_3 * 0.5 + static_cast<double>(Int(x).value() * Int(x).value()) -
-                        static_cast<double>(i)};  SNK_KEEP(t);
+                        static_cast<double>(i)};
             }
         }
     }
@@ -308,7 +310,7 @@ str outer(Any x, Int n);
 Int flat(Any x);
 
 // L50: def flat(x):
-Int snk_h_ov200_flat(Any x);
+Int snk_h_ov200_flat(list<Any> x);
 
 // L50: def flat(x):
 Int snk_h_ov250_flat(Int x);
@@ -320,10 +322,16 @@ Any binds(Int x);
 str snk_h_ov200_binds(str x);
 
 // L73: def assigns(x):
+SNK_SMALL Any assigns(Any x);
+
+// L73: def assigns(x):
 str snk_h_ov200_assigns(std::variant<Int, str> x);
 
 // L73: def assigns(x):
 str snk_h_ov250_assigns(str x);
+
+// L80: def named(x="none", sep="-"):
+SNK_SMALL Any named(Any x = py::box(str("none")), Any sep = py::box(str("-")));
 
 // L80: def named(x="none", sep="-"):
 str snk_h_ov200_named(Int x = 0, str sep = "-");
@@ -364,6 +372,9 @@ fn<std::variant<Int, str>(Int)> closes(std::variant<Int, str> x);
 SNK_SMALL Int adds(std::variant<Int, str> x);
 
 // L162: def pair(a, b, *, last=0):
+Any pair(Any a, Any b, Any last = py::box(Int(0)));
+
+// L162: def pair(a, b, *, last=0):
 Int snk_h_ov200_pair(Int a, Int b, Int last = 0);
 
 // L162: def pair(a, b, *, last=0):
@@ -373,16 +384,22 @@ str snk_h_ov250_pair(str a, Int b, Int last = 0);
 Any snk_h_ov300_pair(Int a, str b, Int last = 0);
 
 // L169: def fails(x):
+SNK_SMALL Any fails(Any x);
+
+// L169: def fails(x):
 Int snk_h_ov200_fails(Int x);
 
 // L169: def fails(x):
 Int snk_h_ov250_fails(str x);
 
 // L175: def deep(x):
+SNK_SMALL Any deep(Any x);
+
+// L175: def deep(x):
 Any snk_h_ov200_deep(Int x);
 
 // L175: def deep(x):
-Any snk_h_ov250_deep(str x);
+Any snk_h_ov250_deep(Any x);
 
 // L181: def main():
 void main();

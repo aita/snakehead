@@ -37,7 +37,7 @@ SNK_SMALL Int Task::run()
 }
 
 // L8: def index(xs: list[int], n: int) -> int:
-SNK_SMALL Int index(list<Int> xs, Int n)
+SNK_SMALL Int index(list<Int> xs, std::int64_t n)
 {
     SNK_DEF_LEAF("index", 8, Int);
 
@@ -62,7 +62,7 @@ str result(Task* task)
 {
     SNK_DEF("result", 24, str);
 
-    str result_1 = {};  SNK_ROOTS(task, result_1);
+    str result_1 = {};  SNK_ROOTS(result_1);
     SNK_TRY {
         // L26: return str(task.run())
         Int run_1 = task->run();  SNK_CHECK(26);
@@ -132,9 +132,8 @@ void main()
     Task* task_2 = py::init(py::make<Task>(), lambda_closure_3{});
     tasks += comp + list<Task*>{task_1, task_2};  SNK_GC_WITH(xs, tasks, comp, task_1, task_2);
     // L37: print([result(t) for t in tasks])
-    list<str> comp_2 = list<str>::with_room(py::room_of(tasks));
-            SNK_ROOTS(tasks, comp_2, (Task*) t);
-    for (Task* t : tasks) {  SNK_KEEP(t); SNK_GC_POLL(37);
+    list<str> comp_2 = list<str>::with_room(py::room_of(tasks));  SNK_ROOTS(tasks, comp_2);
+    for (Task* t : tasks) {  SNK_GC_WITH(t); SNK_POLL(37);
         str result_2 = function_values_in_comprehension::result(t);  SNK_CHECK(37);
         comp_2.append(result_2);
     }

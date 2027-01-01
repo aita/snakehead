@@ -18,6 +18,8 @@ namespace snk::dynamic_generic_base {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object;
 
+constexpr const char* snk_file_ = "dynamic_generic_base.py";
+
 // L18: def v(self) -> int:
 SNK_SMALL Int C::v()
 {
@@ -33,7 +35,7 @@ std::tuple<Int, Int, bool, Int> f(B* o)
     static constinit const py::dyn::Site site_zz_1{"zz"};
     // L23: return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
     Int v_1 = o->v();
-    Int w_1 = o->w();  SNK_CHECK(23);  SNK_ROOTS(o, v_1, w_1);
+    Int w_1 = o->w();  SNK_ROOTS(o, v_1, w_1);
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_v_1, py::box(o)));
             SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::unbox_bool(tmp_1, nullptr);  SNK_CHECK_GC(23);
@@ -55,7 +57,7 @@ void snk_h_top()
             SNK_KEEP(f_1); SNK_CHECK(26);
     std::tuple<Int, Int, bool, Int> f_2 = dynamic_generic_base::f(py::make<C>());
             SNK_CHECK(26); SNK_KEEP(b_obj);
-    Int w_1 = b_obj.make()->w();  SNK_CHECK(26); SNK_GC_WITH(f_2, w_1);
+    Int w_1 = b_obj.make()->w();  SNK_GC_WITH(f_2, w_1);
     py::print(f_1, f_2, w_1);  SNK_DROP(f_1); SNK_CHECK_GC(26);
 }
 

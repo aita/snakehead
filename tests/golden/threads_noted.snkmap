@@ -257,8 +257,8 @@ l 762 766
 791 401 _counter: int = 0
 796 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_noted.cppm threads_noted.py
-32 7 class Cell:
-44 12 class Data:
+33 7 class Cell:
+45 12 class Data:
 file threads_noted.impl.cpp threads_noted.py
 31 8 def __init__(self, n: int) -> None:
 33 9 self.n = n
@@ -271,125 +271,123 @@ file threads_noted.impl.cpp threads_noted.py
 f 38 68 13 __init__
 71 25 def grow(xs: list[int], by: int) -> None:
 75 26 for i in range(by):
-90 27 xs.append(1000 + i)
-95 26 for i in range(by):
-98 27 xs.append(1000 + i)
-f 72 102 25 grow
-105 30 def shrink(xs: list[int], to: int) -> None:
-109 31 while len(xs) > to:
-111 32 xs.pop()
-f 106 113 30 shrink
-117 35 def walk_and_change(d: Data) -> list[int]:
-121 37 xs = d.xs
-122 38 seen: list[int] = []
-123 39 for r in range(300):
-128 40 if r % 50 == 10:
-129 41 grow(xs, 100)         # another block
-131 42 if r % 50 == 30:
-132 43 shrink(xs, 20)
-134 44 if r % 50 == 40:
-135 45 xs[3] = r             # an element alone
-137 46 if r % 50 == 45:
-139 47 xs.insert(0, xs.pop())
-142 48 n = len(xs)
-144 49 seen.append(xs[n - 1] + xs[3] + n)
-151 50 if xs[-1] != xs[n - 1]:
-156 51 WRONG.append("the last element")
-160 52 return seen
-f 118 161 35 walk_and_change
-165 55 def end_of_list(d: Data) -> str:
-170 57 xs = d.xs
-171 58 met = ""
-173 59 for r in range(3):
-176 60 try:
-177 61 for i in range(30):
-181 62 if i == 15:
-182 63 shrink(xs, 10)
-184 64 met = str(i)
-187 65 xs[i] += 0
-l 177 192
-194 67 met += str(e)
-l 193 196
-197 68 grow(xs, 10)
-200 69 return met
-f 166 201 55 end_of_list
-205 72 def steps(d: Data) -> int:
-209 74 total = 0
-210 75 for x in d.xs:
-214 76 total += x
-215 77 if len(d.xs) < 200:
-216 78 d.xs.append(x + 1)
-220 79 for i, name in enumerate(d.names):
-233 80 total += len(name)
-234 81 if len(d.names) < 400:
-236 82 d.names.append(name + str(i))
-239 83 elif i % 3 == 0:
-240 84 d.names.pop()
-244 85 flags = d.flags
-245 86 for i in range(40):
-250 87 if flags[i]:
-253 88 total += 1
-256 89 flags.append(flags[len(flags) - 1] != flags[i])
-263 90 for f in flags:
-266 91 total += 2 if f else 0
-268 92 for c in d.cells:
-272 93 total += c.n
-273 94 if len(d.cells) < 3000:
-274 95 d.cells.append(Cell(c.n + 1))
-275 96 d.cells[len(d.cells) // 2] = Cell(c.n)
-281 97 return total
-f 206 282 72 steps
-287 100 def other(d: Data, stop: threading.Event) -> None:
-291 102 k = 0
-292 103 while not stop.is_set():
-293 104 k += 1
-294 105 if k % 3 == 0:
-295 106 d.turn.append(-1)
-296 107 for _ in range(200):
-297 108 d.turn.append(-1)
-299 109 del d.turn[64:]
-300 110 elif k % 3 == 1:
-301 111 d.turn.reverse()
-303 113 d.turn[:] = [(x + 1) % 64 for x in range(64)]
-f 288 311 100 other
-314 116 def beside(d: Data) -> None:
-318 117 turn = d.turn
-319 118 for _ in range(4000):
-322 119 for i in range(64):
-324 120 x = turn[i]
-327 121 if x < 0 or x > 63:
-328 122 WRONG.append("an element that was never there")
-331 123 for x in turn:
-333 124 if x < -1 or x > 63:
-334 125 WRONG.append("a step on what was never there")
-337 126 text = str(len(turn)) + "x"   # (something to collect)
-338 127 if text == "0x" and WRONG:
-339 128 break
-f 315 342 116 beside
-345 131 def nothing() -> None:
-348 135 def all_of_it(d: Data) -> None:
-355 136 print(sum(walk_and_change(d)), len(d.xs), end_of_list(d), steps(d), len(d.names), len(d.cells))
-f 349 363 135 all_of_it
-366 2 """What a loop notes of a shared list (docs/design/threads-gc.md section 15) holds no more once the list changes: by a call in the loop,
-374 21 DATA = Data()
-376 22 WRONG: list[str] = []
-379 140 t = threading.Thread(target=all_of_it, args=(DATA,))
-386 141 t.start()
-387 142 t.join()
-389 143 DATA = Data()
-392 144 t = threading.Thread(target=nothing)
-399 145 t.start()
-400 146 t.join()
-401 147 all_of_it(DATA)
-402 149 STOP = threading.Event()
-406 150 t = threading.Thread(target=other, args=(DATA, STOP))
-414 151 t.start()
-415 152 all_of_it(DATA)
-416 153 all_of_it(DATA)
-417 154 beside(DATA)
-418 155 STOP.set()
-419 156 t.join()
-420 157 all_of_it(DATA)
-421 158 print(sorted(DATA.turn)[:3], WRONG)
-f 367 423 1 <module>
-427 2 """What a loop notes of a shared list (docs/design/threads-gc.md section 15) holds no more once the list changes: by a call in the loop,
+80 27 xs.append(1000 + i)
+f 72 83 25 grow
+86 30 def shrink(xs: list[int], to: int) -> None:
+90 31 while len(xs) > to:
+92 32 xs.pop()
+f 87 94 30 shrink
+98 35 def walk_and_change(d: Data) -> list[int]:
+102 37 xs = d.xs
+103 38 seen: list[int] = []
+104 39 for r in range(300):
+109 40 if r % 50 == 10:
+110 41 grow(xs, 100)         # another block
+112 42 if r % 50 == 30:
+113 43 shrink(xs, 20)
+115 44 if r % 50 == 40:
+116 45 xs[3] = r             # an element alone
+118 46 if r % 50 == 45:
+120 47 xs.insert(0, xs.pop())
+123 48 n = len(xs)
+125 49 seen.append(xs[n - 1] + xs[3] + n)
+132 50 if xs[-1] != xs[n - 1]:
+137 51 WRONG.append("the last element")
+141 52 return seen
+f 99 142 35 walk_and_change
+146 55 def end_of_list(d: Data) -> str:
+151 57 xs = d.xs
+152 58 met = ""
+154 59 for r in range(3):
+157 60 try:
+158 61 for i in range(30):
+162 62 if i == 15:
+163 63 shrink(xs, 10)
+165 64 met = str(i)
+168 65 xs[i] += 0
+l 158 173
+175 67 met += str(e)
+l 174 177
+178 68 grow(xs, 10)
+181 69 return met
+f 147 182 55 end_of_list
+186 72 def steps(d: Data) -> int:
+190 74 total = 0
+191 75 for x in d.xs:
+195 76 total += x
+196 77 if len(d.xs) < 200:
+197 78 d.xs.append(x + 1)
+201 79 for i, name in enumerate(d.names):
+214 80 total += len(name)
+215 81 if len(d.names) < 400:
+217 82 d.names.append(name + str(i))
+220 83 elif i % 3 == 0:
+221 84 d.names.pop()
+225 85 flags = d.flags
+226 86 for i in range(40):
+231 87 if flags[i]:
+234 88 total += 1
+237 89 flags.append(flags[len(flags) - 1] != flags[i])
+244 90 for f in flags:
+246 91 total += 2 if f else 0
+248 92 for c in d.cells:
+251 93 total += c.n
+252 94 if len(d.cells) < 3000:
+253 95 d.cells.append(Cell(c.n + 1))
+255 96 d.cells[len(d.cells) // 2] = Cell(c.n)
+261 97 return total
+f 187 262 72 steps
+267 100 def other(d: Data, stop: threading.Event) -> None:
+271 102 k = 0
+272 103 while not stop.is_set():
+273 104 k += 1
+274 105 if k % 3 == 0:
+275 106 d.turn.append(-1)
+276 107 for _ in range(200):
+277 108 d.turn.append(-1)
+279 109 del d.turn[64:]
+280 110 elif k % 3 == 1:
+281 111 d.turn.reverse()
+283 113 d.turn[:] = [(x + 1) % 64 for x in range(64)]
+f 268 291 100 other
+294 116 def beside(d: Data) -> None:
+298 117 turn = d.turn
+299 118 for _ in range(4000):
+302 119 for i in range(64):
+304 120 x = turn[i]
+307 121 if x < 0 or x > 63:
+308 122 WRONG.append("an element that was never there")
+311 123 for x in turn:
+313 124 if x < -1 or x > 63:
+314 125 WRONG.append("a step on what was never there")
+317 126 text = str(len(turn)) + "x"   # (something to collect)
+318 127 if text == "0x" and WRONG:
+319 128 break
+f 295 322 116 beside
+325 131 def nothing() -> None:
+328 135 def all_of_it(d: Data) -> None:
+335 136 print(sum(walk_and_change(d)), len(d.xs), end_of_list(d), steps(d), len(d.names), len(d.cells))
+f 329 343 135 all_of_it
+346 2 """What a loop notes of a shared list (docs/design/threads-gc.md section 15) holds no more once the list changes: by a call in the loop,
+354 21 DATA = Data()
+356 22 WRONG: list[str] = []
+359 140 t = threading.Thread(target=all_of_it, args=(DATA,))
+366 141 t.start()
+367 142 t.join()
+369 143 DATA = Data()
+372 144 t = threading.Thread(target=nothing)
+379 145 t.start()
+380 146 t.join()
+381 147 all_of_it(DATA)
+382 149 STOP = threading.Event()
+386 150 t = threading.Thread(target=other, args=(DATA, STOP))
+394 151 t.start()
+395 152 all_of_it(DATA)
+396 153 all_of_it(DATA)
+397 154 beside(DATA)
+398 155 STOP.set()
+399 156 t.join()
+400 157 all_of_it(DATA)
+401 158 print(sorted(DATA.turn)[:3], WRONG)
+f 347 403 1 <module>
+407 2 """What a loop notes of a shared list (docs/design/threads-gc.md section 15) holds no more once the list changes: by a call in the loop,

@@ -161,7 +161,7 @@ void local()
             SNK_ROOTS(x, held_read16_10, (Int) held_read21_11, (Int) tmp_1, (list<Int>) xs,
                     (Int) held_read35_10, (Int) held_read35_23, (dict<Int, Int>) d,
                     (Int) held_read40_11, (list<Int>) xs2, (Int) tmp_8, (str) s,
-                    (str) held_object46_4, (str) held_read47_10);
+                    (str) held_read47_10);
     py::print(py::own::add<1>(held_read16_10 + x, x));  SNK_CHECK_GC(16);
     x = 1;
     // L18: x += (x := 5)
@@ -275,8 +275,8 @@ void local()
     // L46: s += (s := "b")
     s = "b";  SNK_KEEP(s);
     held_object46_4 = py::own::append(held_object46_4, held_object46_4_room, s);
-            SNK_KEEP(held_object46_4); SNK_GC();
-    s = py::own::share(held_object46_4, held_object46_4_room);  SNK_DROP(held_object46_4);
+            SNK_GC_WITH(held_object46_4);
+    s = py::own::share(held_object46_4, held_object46_4_room);
     // L47: print(s + (s := s + "c") + s)
     str held_read47_10 = s;  SNK_KEEP(held_read47_10);
     s = s + "c";  SNK_KEEP(s); SNK_GC();

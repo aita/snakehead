@@ -148,9 +148,9 @@ Int total(tuple_of<Any> t)
 {
     SNK_DEF("total", 42, Int);
 
-    Int n = 0;  SNK_ROOTS(t, n, (Any) x);
-    for (Any x : t) {  SNK_KEEP(x); SNK_POLL(44);
-        if (py::any_is_int(x)) {  SNK_GC();
+    Int n = 0;  SNK_ROOTS(t, n);
+    for (Any x : t) {  SNK_POLL(44);
+        if (py::any_is_int(x)) {  SNK_GC_WITH(x);
             // L46: n += x
             Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(46);
             n = py::own::add<1>(n, tmp_1);  SNK_KEEP(n);
@@ -182,9 +182,9 @@ SNK_SMALL str first(std::pair<Animal*, Any> pair)
 }
 
 // L58: def ints(t: tuple[int | str, ...]) -> int:
-Int ints(tuple_of<std::variant<Int, str>> t)
+std::int64_t ints(tuple_of<std::variant<Int, str>> t)
 {
-    SNK_DEF("ints", 58, Int);
+    SNK_DEF("ints", 58, std::int64_t);
 
     // L59: return sum(1 for x in t if isinstance(x, int))
     std::int64_t sum_of_comp = 0;
@@ -193,13 +193,13 @@ Int ints(tuple_of<std::variant<Int, str>> t)
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L62: def some(t: tuple[int | None, ...] | None) -> int:
-Int some(Optional<tuple_of<Optional<Int>>> t)
+std::int64_t some(Optional<tuple_of<Optional<Int>>> t)
 {
-    SNK_DEF("some", 62, Int);
+    SNK_DEF("some", 62, std::int64_t);
 
     // L63: return -1 if t is None else sum(1 for x in t if x is not None)
     Int value_1;
@@ -217,11 +217,11 @@ Int some(Optional<tuple_of<Optional<Int>>> t)
         }
         value_1 = py::small(sum_of_comp);
     }
-    return value_1;
+    return value_1.value();
 }
 
 // L71: def wide(n: int) -> tuple[object, ...]:
-SNK_SMALL tuple_of<Any> wide(Int n)
+SNK_SMALL tuple_of<Any> wide(std::int64_t n)
 {
     SNK_DEF("wide", 71, tuple_of<Any>);
 
@@ -254,11 +254,10 @@ void snk_h_top()
     tuple_wider_items::run = py::stored_global<tuple_of<Int>>(tuple_of<Int>{4, 5, 6});
             SNK_ROOTS((str) shown_1, (str) shown_2, (str) shown_3, (str) shown_4, (str) shown_5,
                     (Int) total_1, (Int) total_2, (Int) total_3, (Int) total_4,
-                    (list<str>) sounds_1, (Int) ints_1, (Int) ints_2, (Int) ints_3, (Int) some_1,
-                    (tuple_of<Optional<Int>>) part_settled_result_9, (Int) some_2, (Int) snk_u,
-                    (std::pair<Optional<Int>, str>) snk_u_1, (Int) snk_u_2, (list<Int>) comp_7,
-                    (tuple_of<Any>) k, (tuple_wider_items::keys*) keys_1, (list<str>) comp_9,
-                    (py::shadow::ErasedWide) held, (tuple_of<Any>) t);
+                    (list<str>) sounds_1, (tuple_of<Optional<Int>>) part_settled_result_9,
+                    (Int) snk_u, (std::pair<Optional<Int>, str>) snk_u_1, (Int) snk_u_2,
+                    (list<Int>) comp_7, (tuple_of<Any>) k, (tuple_wider_items::keys*) keys_1,
+                    (list<str>) comp_9, (py::shadow::ErasedWide) held);
     // L87: print(shown(ii), "|", shown(mixed), "|", shown(dogs), "|", shown(run), "|", shown(many),
     //         "|", shown(()))
     str shown_1 = tuple_wider_items::shown(
@@ -338,11 +337,11 @@ void snk_h_top()
     str first_2 = tuple_wider_items::first(part_settled_result_7);  SNK_CHECK(89);
     py::print(sounds_1, sounds_2, first_1, first_2);  SNK_DROP(sounds_1); SNK_CHECK_GC(89);
     // L90: print(ints(ii), ints(run), ints((1, "a")), some(ii), some(run), some(None))
-    Int ints_1 = tuple_wider_items::ints(
+    std::int64_t ints_1 = tuple_wider_items::ints(
             tuple_of<std::variant<Int, str>>{
             std::variant<Int, str>{std::in_place_index<0>, std::get<0>(tuple_wider_items::ii)},
             std::variant<Int, str>{std::in_place_index<0>, std::get<1>(tuple_wider_items::ii)}});
-            SNK_KEEP(ints_1); SNK_CHECK(90);
+            SNK_CHECK(90);
     tuple_of<Int> part_settled_8 = tuple_wider_items::run;
     list<std::variant<Int, str>> comp_5 =
             list<std::variant<Int, str>>::with_room(py::room_of(part_settled_8));
@@ -351,15 +350,14 @@ void snk_h_top()
     }
     tuple_of<std::variant<Int, str>> part_settled_result_8 = py::to_tuple(comp_5);
             SNK_GC_WITH(part_settled_result_8);
-    Int ints_2 = tuple_wider_items::ints(part_settled_result_8);  SNK_KEEP(ints_2); SNK_CHECK(90);
-    Int ints_3 = tuple_wider_items::ints(
+    std::int64_t ints_2 = tuple_wider_items::ints(part_settled_result_8);  SNK_CHECK(90);
+    std::int64_t ints_3 = tuple_wider_items::ints(
             tuple_of<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
-            std::variant<Int, str>{std::in_place_index<1>, "a"}});  SNK_KEEP(ints_3); SNK_CHECK(90);
-    Int some_1 = tuple_wider_items::some(
+            std::variant<Int, str>{std::in_place_index<1>, "a"}});  SNK_CHECK(90);
+    std::int64_t some_1 = tuple_wider_items::some(
             Optional<tuple_of<Optional<Int>>>{py::some,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, std::get<0>(tuple_wider_items::ii)},
-            Optional<Int>{py::some, std::get<1>(tuple_wider_items::ii)}}});
-            SNK_KEEP(some_1); SNK_CHECK(90);
+            Optional<Int>{py::some, std::get<1>(tuple_wider_items::ii)}}});  SNK_CHECK(90);
     tuple_of<Int> part_settled_9 = tuple_wider_items::run;
     list<Optional<Int>> comp_6 = list<Optional<Int>>::with_room(py::room_of(part_settled_9));
     for (Int elt_6 : part_settled_9) {  SNK_GC_WITH(part_settled_9, comp_6, elt_6); SNK_POLL(90);
@@ -367,10 +365,10 @@ void snk_h_top()
     }
     tuple_of<Optional<Int>> part_settled_result_9 = py::to_tuple(comp_6);
             SNK_KEEP(part_settled_result_9); SNK_GC();
-    Int some_2 = tuple_wider_items::some(
+    std::int64_t some_2 = tuple_wider_items::some(
             Optional<tuple_of<Optional<Int>>>{py::some, part_settled_result_9});
-            SNK_KEEP(some_2); SNK_DROP(part_settled_result_9); SNK_CHECK(90);
-    Int some_3 = tuple_wider_items::some(Optional<tuple_of<Optional<Int>>>{py::nothing});
+            SNK_DROP(part_settled_result_9); SNK_CHECK(90);
+    std::int64_t some_3 = tuple_wider_items::some(Optional<tuple_of<Optional<Int>>>{py::nothing});
             SNK_CHECK(90);
     py::print(ints_1, ints_2, ints_3, some_1, some_2, some_3);  SNK_CHECK_GC(90);
     tuple_wider_items::record = py::stored_global<Record*>(
@@ -415,7 +413,7 @@ void snk_h_top()
             SNK_KEEP(comp_9);
     {
         auto&& held = tuple_wider_items::held;  SNK_KEEP(held);
-        for (tuple_of<Any> t : held) {  SNK_KEEP(t); SNK_GC_POLL(97);
+        for (tuple_of<Any> t : held) {  SNK_GC_WITH(t); SNK_POLL(97);
             str shown_9 = tuple_wider_items::shown(t);  SNK_CHECK(97);
             comp_9.append(shown_9);
         }

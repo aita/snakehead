@@ -1742,7 +1742,7 @@ namespace snk::ntpath {
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), path, (str) name, (list<str>) parts, (str) variable, (Int) close);
+    SNK_ROOTS_IN(py::ctx(), path, (str) name, (list<str>) parts, (str) variable);
 
     str name = ::snk::snakehead_files::fspath(path);  SNK_KEEP(name); SNK_CHECK(243);
     if (!name.contains("$") && !name.contains("%")) {
@@ -1755,9 +1755,9 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
         str c = name.unchecked(i);
         std::int64_t end = i + 1;
         str variable = "";  SNK_KEEP(variable);
-        Int close;  SNK_KEEP(close);
+        Int close;
         if (c == "'") {
-            close = name.find("'", i + 1);  SNK_KEEP(close);
+            close = name.find("'", i + 1);
             end = close < 0 ? n : close.value() + 1;
         } else if (c == "%") {
             if (name.slice(i + 1, i + 2) == "%") {
@@ -1765,7 +1765,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 i += 2;
                 continue;
             }
-            close = name.find("%", i + 1);  SNK_KEEP(close);
+            close = name.find("%", i + 1);
             if (close < 0) {
                 parts.append(name.slice(i, py::len(name)));
                 break;
@@ -1779,7 +1779,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 continue;
             }
             if (name.slice(i + 1, i + 2) == "{") {
-                close = name.find("}", i + 2);  SNK_KEEP(close);
+                close = name.find("}", i + 2);
                 if (close < 0) {
                     parts.append(name.slice(i, py::len(name)));
                     break;

@@ -37,7 +37,7 @@ SNK_SMALL Int A::named(Int a, Int b, Int c)
 // L12: def go(self, x: int, y: int = 5) -> int:
 Int A::snk_h_dflt_go(Int mask, Int x, Int y)
 {
-    SNK_LIB_DEF(Int);
+    SNK_LIB_FRAME(Int);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
         // L12: def go(self, x: int, y: int = 5) -> int:

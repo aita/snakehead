@@ -8,6 +8,7 @@
 //         a close().
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -49,9 +50,9 @@ void error(str what, fn<Any()> f)
 }
 
 // L16: def put(m: mmap.mmap, i: int, x: int) -> int:
-SNK_SMALL Int put(::snk::mmap::mmap* m, Int i, Int x)
+SNK_SMALL std::int64_t put(::snk::mmap::mmap* m, std::int64_t i, std::int64_t x)
 {
-    SNK_DEF("put", 16, Int);  SNK_ROOTS(m, i, x);
+    SNK_DEF("put", 16, std::int64_t);  SNK_ROOTS(m);
 
     m->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, i}, std::variant<bytes, Int>{std::in_place_index<1>, x});
@@ -203,8 +204,8 @@ Any lambda_closure_6::operator()()
     SNK_DEF("<lambda>", 48, Any);
 
     // L48: put(p, 0, 1)
-    Int put_1 = mmap_unix::put(p, 0, 1);  SNK_CHECK(48); SNK_GC_WITH(put_1);
-    return py::box(put_1);
+    std::int64_t put_1 = mmap_unix::put(p, 0, 1);  SNK_CHECK_GC(48);
+    return py::box(Int(put_1));
 }
 
 // L37: def main() -> None:

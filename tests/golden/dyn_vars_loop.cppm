@@ -157,11 +157,11 @@ inline constexpr py::TypeTable P_table_{reflect_pool_, P_members_, P_by_name_, 2
 #endif
 
 inline Any snk_u_Zudyncls_MZd_z{};
-inline Any n{};
+inline N* n{};
 inline bool snk_h_set_n{};
-inline Any m{};
+inline M* m{};
 inline bool snk_h_set_m{};
-inline Any k{};
+inline K* k{};
 inline bool snk_h_set_k{};
 inline Any name{};
 inline bool snk_h_set_name{};

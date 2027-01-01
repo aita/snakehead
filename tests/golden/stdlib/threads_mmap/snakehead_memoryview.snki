@@ -71,7 +71,7 @@ class memoryview: heap
   def index(value: int, start: int, stop: int | None) -> int: may raise ValueError, ZeroDivisionError, Exception, IndexError, TypeError; may allocate; escapes value, start, stop
   def count(value: int) -> int: may raise ValueError, ZeroDivisionError, Exception, TypeError; may allocate; escapes value
   def toreadonly() -> memoryview: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate
-  def __eq__(other: memoryview) -> bool: may raise IndexError, ValueError, ZeroDivisionError, RecursionError, KeyboardInterrupt, TypeError, Exception; may allocate
+  def __eq__(other: memoryview) -> bool: may raise IndexError, ValueError, ZeroDivisionError, Exception, RecursionError, KeyboardInterrupt; may allocate
   def _same_bytes(other: bytearray | bytes) -> bool: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate; escapes other
   def _same_as_left(other: bytearray | bytes) -> bool: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate; escapes other
   def __hash__() -> int: may raise ValueError, TypeError, ZeroDivisionError, Exception; may allocate

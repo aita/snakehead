@@ -81,9 +81,9 @@ l 295 299
 300 106 for n in range(1, 3):
 303 107 for how in range(5):
 307 108 print(n, how, bad(n, how))
-315 109 print([b.n for b in KEPT])
-f 202 323 93 main
-326 58 KEPT: list[Bad] = []
-332 112 main()
-f 327 333 1 <module>
-337 58 KEPT: list[Bad] = []
+314 109 print([b.n for b in KEPT])
+f 202 322 93 main
+325 58 KEPT: list[Bad] = []
+331 112 main()
+f 326 332 1 <module>
+336 58 KEPT: list[Bad] = []

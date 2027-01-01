@@ -8,6 +8,7 @@
 //         their number.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -19,14 +20,14 @@ import snakehead;
 namespace snk::int_bytes_large {
 
 namespace py = snakehead;
-using py::Int, py::bytes;
+using py::bytes;
 
 }  // namespace snk::int_bytes_large
 
 export namespace snk::int_bytes_large {
 
 // L6: def pattern(n: int, seed: int) -> bytes:
-bytes pattern(Int n, Int seed);
+bytes pattern(std::int64_t n, std::int64_t seed);
 
 // L15: def there_and_back(data: bytes) -> bool:
 bool there_and_back(bytes data);

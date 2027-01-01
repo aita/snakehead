@@ -10,6 +10,7 @@
 // an object of the iterator's.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -20,14 +21,13 @@ import snakehead;
 namespace snk::enumerate_big_start {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::enumerate_big_start
 
 export namespace snk::enumerate_big_start {
 
 // L5: def churn(n: int) -> int:
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L13: def main() -> None:
 void main();

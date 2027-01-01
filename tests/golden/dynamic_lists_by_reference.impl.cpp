@@ -85,9 +85,9 @@ SNK_SMALL void Q::add(Int x)
 // L24: def grow(l, v):
 SNK_SMALL list<C*> grow(list<C*> l, C* v)
 {
-    SNK_DEF("grow", 24, list<C*>);  SNK_ROOTS(l, v);
+    SNK_DEF_LEAF("grow", 24, list<C*>);  SNK_ROOTS_IN(py::ctx(), l, v);
 
-    py::dyn::own_list(l);  SNK_CHECK_GC(25);
+    py::dyn::own_list(l);  SNK_CHECK(25);
     l.append(v);
     return l;
 }
@@ -95,9 +95,9 @@ SNK_SMALL list<C*> grow(list<C*> l, C* v)
 // L24: def grow(l, v):
 list<Int> snk_h_ov200_grow(list<Int> l, Int v)
 {
-    SNK_DEF("grow", 24, list<Int>);  SNK_ROOTS(l, v);
+    SNK_DEF_LEAF("grow", 24, list<Int>);  SNK_ROOTS_IN(py::ctx(), l, v);
 
-    py::dyn::own_list(l);  SNK_CHECK_GC(25);
+    py::dyn::own_list(l);  SNK_CHECK(25);
     l.append(v);
     return l;
 }
@@ -236,8 +236,8 @@ Int walk_closure_2::operator()(list<Int> l)
 
     Int n = 0;
     {
-        auto&& held = l;  SNK_ROOTS(l, n, (py::shadow::ErasedWide) held, (Int) v); SNK_KEEP(held);
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(79);
+        auto&& held = l;  SNK_ROOTS(l, n, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(79);
             n = py::own::add<1>(n, v);  SNK_KEEP(n);
             if (py::len(l) < 9) {
                 py::dyn::own_list(l);  SNK_CHECK(82);
@@ -508,7 +508,6 @@ void snk_h_start()
 void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
@@ -520,7 +519,6 @@ void T::trace_fields(py::Tracer& t) const
     py::trace(t, this->ss);
     py::trace(t, this->cs);
     py::trace(t, this->os);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");
@@ -528,7 +526,6 @@ SNK_CLASS_TABLES(T, "T", "__main__");
 void Q::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Q, "Q", "__main__");
@@ -561,8 +558,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 2, nullptr, 0, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },
@@ -616,8 +612,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 5,
-        snk_dyn_T_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_T_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>()))); },
         "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
@@ -640,8 +635,7 @@ static const py::dyn::Method snk_dyn_Q_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
-        snk_dyn_Q_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
+        snk_dyn_Q_methods_, 2, nullptr, 0, nullptr, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_))); },

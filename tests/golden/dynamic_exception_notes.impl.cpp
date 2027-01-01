@@ -57,12 +57,12 @@ void main()
     Any tmp_2 = py::box(py::exception_with<Own>(py::box(str("b"))));  SNK_GC_WITH(e, tmp_1, tmp_2);
     Any tmp_3 = py::box(py::exception_with<OSError>(py::box(Int(2)), py::box(str("c"))));
             SNK_GC_WITH(e, tmp_1, tmp_2, tmp_3);
-            SNK_ROOTS(e, tmp_1, tmp_2, tmp_3, (py::shadow::ErasedWide) held, (Any) _dyn_e_20_4,
-                    (Any) held25, (Int) held25_2, (Any) snk_u, (list<Any>) comp, (Any) n,
-                    (py::dyn::Loop) loop_1, (Any) held25_4, (Any) notes_3);
+            SNK_ROOTS(e, tmp_1, tmp_2, tmp_3, (py::shadow::ErasedWide) held, (Any) held25,
+                    (Int) held25_2, (Any) snk_u, (list<Any>) comp, (Any) n, (py::dyn::Loop) loop_1,
+                    (Any) held25_4, (Any) notes_3);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3};  SNK_KEEP(held);
-        for (Any _dyn_e_20_4 : held) {  SNK_KEEP(_dyn_e_20_4); SNK_GC_POLL(20);
+        for (Any _dyn_e_20_4 : held) {  SNK_GC_WITH(_dyn_e_20_4); SNK_POLL(20);
             e = _dyn_e_20_4;  SNK_KEEP(e);
             // L21: print(notes(e))
             Any notes_1 = dynamic_exception_notes::notes(e);  SNK_CHECK(21);

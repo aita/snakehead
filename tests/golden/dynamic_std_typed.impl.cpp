@@ -97,8 +97,7 @@ list<Int> shortest(list<list<std::pair<Int, Int>>> edges, Int start, Int n)
     SNK_REQUIRE(dist.put(start, 0), 25);
     list<std::pair<Int, Int>> heap{std::pair<Int, Int>{0, start}};
             SNK_ROOTS(edges, dist, heap, (py::shadow::ErasedWide) held,
-                    (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2,
-                    (Int) item_3);
+                    (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2);
     while (py::len(heap) != 0) {  SNK_GC_POLL(27);
         auto held = ::snk::heapq::heappop<std::pair<Int, Int>>(heap);  SNK_KEEP(held);
         auto& [d, u] = held;  SNK_CHECK(28);
@@ -121,7 +120,7 @@ list<Int> shortest(list<list<std::pair<Int, Int>>> edges, Int start, Int n)
             //          dist[v] = d + w
             //          heapq.heappush(heap, (d + w, v))
             Int item_3{};
-            SNK_REQUIRE(dist.item(v, item_3), 32);  SNK_KEEP(item_3);
+            SNK_REQUIRE(dist.item(v, item_3), 32);
             if (d + w < item_3) {
                 dist.set(v, d + w);
                 ::snk::heapq::heappush<std::pair<Int, Int>>(heap, std::pair<Int, Int>{d + w, v});
@@ -211,11 +210,11 @@ list<Any> tasks()
     static constinit const py::dyn::Site site_name_1{"name"};
     list<Any> h = list<Any>::to_fill();
     std::int64_t count67_16 = 0;
-            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (str) counted67_16, (Int) i, (str) n,
-                    (list<Any>) comp, (Any) heappop_1);
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) i, (str) n, (list<Any>) comp,
+                    (Any) heappop_1);
     {
         auto&& held = list<str>{"c", "a", "b"};  SNK_KEEP(held);
-        for (str counted67_16 : held) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
+        for (str counted67_16 : held) {  SNK_GC_WITH(counted67_16); SNK_POLL(67);
             Int i = py::small(count67_16);  SNK_KEEP(i);
             str n = counted67_16;  SNK_KEEP(n);
             count67_16 += 1;
@@ -250,7 +249,7 @@ Any words(str text)
                     (::snk::_dyn_collections::defaultdict*) by_size, (Any) w, (Any) tmp_2,
                     (Any) tmp_3, (py::dyn::Loop) loop_1, (Int) tmp_4, (Any) _getitem_1,
                     (::snk::_dyn_collections::deque*) last, (py::shadow::ErasedWide) held,
-                    (str) item78_8, (Any) most_common_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+                    (Any) most_common_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
     // L73: seen = Counter(re.findall(r"\w+", text))
     Any findall_1 = ::snk::_dyn_re::findall(py::box(str("\\w+")), py::box(text), 0);
             SNK_KEEP(findall_1); SNK_CHECK_GC(73);
@@ -285,7 +284,7 @@ Any words(str text)
             SNK_KEEP(last); SNK_CHECK_GC(77);
     {
         auto&& held = text.split();  SNK_KEEP(held); SNK_GC();
-        for (str item78_8 : held) {  SNK_KEEP(item78_8); SNK_GC_POLL(78);
+        for (str item78_8 : held) {  SNK_GC_WITH(item78_8); SNK_POLL(78);
             w = py::box(item78_8);  SNK_KEEP(w);
             last->append(w);  SNK_CHECK(79);
         }
@@ -383,7 +382,7 @@ void places()
     list<Int> ints{1, 3, 5};
             SNK_ROOTS(names, ints, (list<Any>) some, (Any) held99, (Int) held99_2, (Any) held99_3,
                     (list<Int>) from2_product, (Int) total1_product, (Int) held100, (Any) held100_2,
-                    (Int) total3_product, (Int) held100_3, (Any) choice_2);
+                    (Int) held100_3, (Any) choice_2);
     ::snk::bisect::insort<Int>(ints, 4, 0, Optional<Int>{py::nothing});  SNK_CHECK(95);
     list<Any> some{py::box(Int(1)), py::box(2.5), py::box(Int(7))};  SNK_KEEP(some); SNK_GC();
     ::snk::_dyn_bisect::insort(py::box(some),
@@ -413,10 +412,10 @@ void places()
             py::box(1.5)}), py::box(Int(1)));
             SNK_KEEP(held100_2); SNK_DROP(from2_product, held99, held99_3, some); SNK_CHECK_GC(100);
     list<Int> from4_product = ints;
-    Int total3_product = 2;  SNK_KEEP(total3_product);
+    Int total3_product = 2;
     for (Int now3_product : from4_product) {  SNK_POLL(100);
         total3_product = total3_product * now3_product;
-                SNK_KEEP(total3_product); SNK_GC_BIG_WITH(total3_product, from4_product);
+                SNK_GC_BIG_WITH(total3_product, from4_product, total3_product);
     }
     Int held100_3 = total3_product;  SNK_KEEP(held100_3);
     py::print_in_turn(held100, held100_2, held100_3);  SNK_DROP(held100_2); SNK_CHECK_GC(100);
@@ -439,9 +438,9 @@ void places()
 
 void lambda_closure_0::operator()(list<Int> h, Int x)
 {
-    SNK_DEF("<lambda>", 106, void);  SNK_ROOTS(h, x);
+    SNK_DEF_LEAF("<lambda>", 106, void);  SNK_ROOTS_IN(py::ctx(), h, x);
 
-    py::dyn::own_list(h);  SNK_CHECK_GC(106);
+    py::dyn::own_list(h);  SNK_CHECK(106);
     h.append(x * 2);
 }
 
@@ -538,7 +537,6 @@ void Task::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->rank);
     py::trace(t, this->name);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Task, "Task", "__main__");
@@ -567,8 +565,7 @@ static const py::dyn::Method snk_dyn_Task_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Task_init_[] = {{"rank", 0, false}, {"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Task_{&Task::descriptor, snk_dyn_Task_fields_, 2,
-        snk_dyn_Task_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Task*>(o)->dyn_attrs_; }, snk_dyn_Task_init_, 2,
+        snk_dyn_Task_methods_, 2, nullptr, 0, nullptr, snk_dyn_Task_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Task>(), a0_, a1_))); },

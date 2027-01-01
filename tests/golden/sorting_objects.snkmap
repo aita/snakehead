@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file sorting_objects.cppm sorting_objects.py
-28 10 class V:
-47 24 class Loud:
-68 36 class Picky:
-84 47 class Card:
-124 53 class Point:
-164 63 print(sorted(xs), sorted(xs, reverse=True), xs)
-179 64 xs.sort()
-186 65 print(xs, min(xs), max(xs))
-201 66 xs.sort(reverse=True)
-208 68 print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
-225 71 ys = sorted(fresh(n))
-232 74 print(sorted(loud), min(loud), max(loud))
-253 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
-274 79 print(len(sorted(ps + [Picky(13)])))
-281 83 print(max([Picky(13), Picky(1)]).n)
-288 87 print(min(fresh(0)))
-295 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
-309 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-330 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-337 95 max(Point(1, 2.0), Point(3, 0.0)),
+29 10 class V:
+48 24 class Loud:
+69 36 class Picky:
+85 47 class Card:
+125 53 class Point:
+165 63 print(sorted(xs), sorted(xs, reverse=True), xs)
+180 64 xs.sort()
+187 65 print(xs, min(xs), max(xs))
+202 66 xs.sort(reverse=True)
+209 68 print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
+226 71 ys = sorted(fresh(n))
+233 74 print(sorted(loud), min(loud), max(loud))
+254 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
+275 79 print(len(sorted(ps + [Picky(13)])))
+282 83 print(max([Picky(13), Picky(1)]).n)
+289 87 print(min(fresh(0)))
+296 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
+310 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
+331 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+338 95 max(Point(1, 2.0), Point(3, 0.0)),
 file sorting_objects.impl.cpp sorting_objects.py
 g 27
 g 33
@@ -63,84 +63,84 @@ f 240 247 15 __repr__
 254 21 return self.n < other.n
 258 58 def fresh(n: int) -> list[V]:
 262 59 return [V((i * 7919) % 101) for i in range(n)]
-f 259 287 58 fresh
-289 63 print(sorted(xs), sorted(xs, reverse=True), xs)
-f 290 294 63 <lambda>
-f 297 301 63 <lambda>
-303 64 xs.sort()
-f 304 308 64 <lambda>
-310 65 print(xs, min(xs), max(xs))
-f 311 315 65 <lambda>
-f 318 322 65 <lambda>
-324 66 xs.sort(reverse=True)
-f 325 329 66 <lambda>
-331 68 print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
-f 332 336 68 <lambda>
-f 339 343 68 <lambda>
-345 71 ys = sorted(fresh(n))
-f 346 350 71 <lambda>
-352 74 print(sorted(loud), min(loud), max(loud))
-f 353 359 74 <lambda>
-f 362 368 74 <lambda>
-f 371 377 74 <lambda>
-379 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
-f 380 386 77 <lambda>
-f 389 395 77 <lambda>
-f 398 404 77 <lambda>
-406 79 print(len(sorted(ps + [Picky(13)])))
-f 407 413 79 <lambda>
-415 83 print(max([Picky(13), Picky(1)]).n)
-f 416 422 83 <lambda>
-424 87 print(min(fresh(0)))
-f 425 429 87 <lambda>
-431 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
-f 432 436 90 <lambda>
-f 439 443 90 <lambda>
-445 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-f 446 450 92 <lambda>
-f 453 457 92 <lambda>
-f 460 464 92 <lambda>
-466 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-f 467 471 94 <lambda>
-473 95 max(Point(1, 2.0), Point(3, 0.0)),
-f 474 478 95 <lambda>
-481 7 calls = 0
-492 62 xs = [V(3, "a"), V(1, "a"), V(3, "b"), V(2), V(1, "b")]
-510 63 print(sorted(xs), sorted(xs, reverse=True), xs)
-517 64 xs.sort()
-519 65 print(xs, min(xs), max(xs))
-530 66 xs.sort(reverse=True)
-531 67 print(xs)
-533 68 print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
-543 69 for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
-561 70 calls = 0
-563 71 ys = sorted(fresh(n))
-569 72 print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)]))
-587 73 loud = [Loud(2), Loud(1), Loud(3)]
-591 74 print(sorted(loud), min(loud), max(loud))
-605 75 print(V(1) > V(0), V(1) < V(0))
-610 76 ps = [Picky(3), Picky(1), Picky(2)]
-614 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
-627 78 try:
-629 79 print(len(sorted(ps + [Picky(13)])))
-l 628 635
-636 81 print("ValueError", e)
-l 636 637
-638 82 try:
-640 83 print(max([Picky(13), Picky(1)]).n)
-l 639 645
-646 85 print("ValueError", e)
-l 646 647
-648 86 try:
-650 87 print(min(fresh(0)))
-l 649 655
-657 89 print(e)
-l 656 659
-661 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
-671 91 cards = [Card(2, "b"), Card(2, "a"), Card(1, "z")]
-675 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-693 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-697 95 max(Point(1, 2.0), Point(3, 0.0)),
-700 93 print(
-f 482 701 1 <module>
-705 7 calls = 0
+f 259 289 58 fresh
+291 63 print(sorted(xs), sorted(xs, reverse=True), xs)
+f 292 296 63 <lambda>
+f 299 303 63 <lambda>
+305 64 xs.sort()
+f 306 310 64 <lambda>
+312 65 print(xs, min(xs), max(xs))
+f 313 317 65 <lambda>
+f 320 324 65 <lambda>
+326 66 xs.sort(reverse=True)
+f 327 331 66 <lambda>
+333 68 print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
+f 334 338 68 <lambda>
+f 341 345 68 <lambda>
+347 71 ys = sorted(fresh(n))
+f 348 352 71 <lambda>
+354 74 print(sorted(loud), min(loud), max(loud))
+f 355 361 74 <lambda>
+f 364 370 74 <lambda>
+f 373 379 74 <lambda>
+381 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
+f 382 388 77 <lambda>
+f 391 397 77 <lambda>
+f 400 406 77 <lambda>
+408 79 print(len(sorted(ps + [Picky(13)])))
+f 409 415 79 <lambda>
+417 83 print(max([Picky(13), Picky(1)]).n)
+f 418 424 83 <lambda>
+426 87 print(min(fresh(0)))
+f 427 431 87 <lambda>
+433 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
+f 434 438 90 <lambda>
+f 441 445 90 <lambda>
+447 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
+f 448 452 92 <lambda>
+f 455 459 92 <lambda>
+f 462 466 92 <lambda>
+468 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+f 469 473 94 <lambda>
+475 95 max(Point(1, 2.0), Point(3, 0.0)),
+f 476 480 95 <lambda>
+483 7 calls = 0
+494 62 xs = [V(3, "a"), V(1, "a"), V(3, "b"), V(2), V(1, "b")]
+511 63 print(sorted(xs), sorted(xs, reverse=True), xs)
+518 64 xs.sort()
+520 65 print(xs, min(xs), max(xs))
+531 66 xs.sort(reverse=True)
+532 67 print(xs)
+534 68 print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y")))
+544 69 for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
+562 70 calls = 0
+564 71 ys = sorted(fresh(n))
+570 72 print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)]))
+588 73 loud = [Loud(2), Loud(1), Loud(3)]
+592 74 print(sorted(loud), min(loud), max(loud))
+606 75 print(V(1) > V(0), V(1) < V(0))
+611 76 ps = [Picky(3), Picky(1), Picky(2)]
+615 77 print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
+628 78 try:
+630 79 print(len(sorted(ps + [Picky(13)])))
+l 629 636
+637 81 print("ValueError", e)
+l 637 638
+639 82 try:
+641 83 print(max([Picky(13), Picky(1)]).n)
+l 640 646
+647 85 print("ValueError", e)
+l 647 648
+649 86 try:
+651 87 print(min(fresh(0)))
+l 650 656
+658 89 print(e)
+l 657 660
+662 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
+672 91 cards = [Card(2, "b"), Card(2, "a"), Card(1, "z")]
+676 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
+694 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+698 95 max(Point(1, 2.0), Point(3, 0.0)),
+701 93 print(
+f 484 702 1 <module>
+706 7 calls = 0

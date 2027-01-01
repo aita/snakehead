@@ -76,7 +76,6 @@ void snk_h_top()
             comp.append(bound_value14);
         }
     }
-            SNK_ROOTS((Int) bound_value19);
 
     py::print(comp);  SNK_CHECK_GC(14);
     // L15: print(get())
@@ -104,7 +103,7 @@ void snk_h_top()
         walrus_global_read::late = 4;
         walrus_global_read::snk_h_set_late = true;
         Int late_1 = walrus_global_read::late;
-        Int bound_value19 = late_1;  SNK_KEEP(bound_value19);
+        Int bound_value19 = late_1;
         if (bound_value19 > 3) {
             py::print(1);  SNK_GC();
         }

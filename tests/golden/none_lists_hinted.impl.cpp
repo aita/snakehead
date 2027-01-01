@@ -24,57 +24,32 @@ using py::Int, py::Optional, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "none_lists_hinted.py";
 
 // L3: def __init__(self, n: int) -> None:
-SNK_SMALL void D::init_(Int n)
+SNK_SMALL void D::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L4: def f(k: int) -> int:
-Int f(Int k)
+Int f(std::int64_t k)
 {
     SNK_DEF("f", 4, Int);
 
     // L5: xs: list[D | None] = [None] * k
-    list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_CHECK(5); SNK_GC_WITH(k, value_1);
-    list<D*> xs = value_1;
-    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();
-    // L6: [None for _ in range(k)]
-    Int ZuZu6_27_from_1 = Int(0);
-    Int ZuZu6_27_to_1 = k;
-    std::int64_t ZuZu6_27_a_1 = 0;
-    std::int64_t ZuZu6_27_b_1 = 0;
-    bool ZuZu6_27_cut_1 = false;
-    py::range_bounds(ZuZu6_27_from_1, ZuZu6_27_to_1, 1, ZuZu6_27_a_1, ZuZu6_27_b_1, nullptr,
-            &ZuZu6_27_cut_1);
-    if (ZuZu6_27_cut_1) {
-        py::RangeLoop<true> ZuZu6_27_range_1 =
-                py::RangeLoop<true>(ZuZu6_27_from_1, ZuZu6_27_to_1, 1);
-                SNK_GC_WITH(xs, comp, ZuZu6_27_range_1);
-        Int ZuZu6_27_big_1;
-        for (; ZuZu6_27_range_1.next(ZuZu6_27_big_1); ) {
-                    SNK_GC_WITH(xs, comp, ZuZu6_27_range_1, ZuZu6_27_big_1); SNK_POLL(6);
-            comp.append(Optional<Int>{py::nothing});
-        }
-                SNK_GC_WITH(xs, comp);
-    } else {
-        for (std::int64_t ZuZu6_27 = ZuZu6_27_a_1; ZuZu6_27 < ZuZu6_27_b_1; ) {
-                    SNK_GC_WITH(xs, comp); SNK_POLL(6);
-            const std::int64_t ZuZu6_27_end_1 = py::range_block_end(ZuZu6_27, ZuZu6_27_b_1, 1);
-            for (; ZuZu6_27 < ZuZu6_27_end_1; ZuZu6_27++) {  SNK_GC_WITH(xs, comp);
-                comp.append(Optional<Int>{py::nothing});
-            }
-        }
-    }
+    list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_CHECK(5); SNK_GC_WITH(value_1);
+    list<D*> xs = value_1;  SNK_ROOTS(xs);
+    list<Optional<Int>> comp = list<Optional<Int>>::same(k, Optional<Int>{py::nothing});
+            SNK_GC_WITH(comp);
     list<Optional<Int>> ys = comp;
     list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};
-    list<Optional<Int>> ws = list<Optional<Int>>{Optional<Int>{py::nothing}} * 3;
-    SNK_REQUIRE(xs.put(0, py::init(py::make<D>(), 3)), 9);
-    SNK_REQUIRE(ys.put(1, Optional<Int>{py::some, 5}), 9);  SNK_GC_WITH(xs, ys, zs, ws);
+    list<Optional<Int>> ws = list<Optional<Int>>::filled(3, Optional<Int>{py::nothing});
+            SNK_GC_WITH(ys, zs, ws);
+    xs.set_unchecked(0, py::init(py::make<D>(), 3));
+    ys.set_unchecked(1, Optional<Int>{py::some, 5});
     zs.set_unchecked(0, Optional<str>{py::some, "a"});
     ws.set_unchecked(2, Optional<Int>{py::some, 1});
     D* x = xs.unchecked(0);
-    return py::own::add<1>(py::own::add<1>((x != none ? x->n : Int(0)) + py::len(ys), py::len(zs)),
-            py::len(ws));
+    return py::small((x != none ? x->n : Int(0).value()) + py::len(ys).value() +
+            py::len(zs).value() + py::len(ws).value());
 }
 
 // none_lists_hinted.py's top, which the initialisation runs.

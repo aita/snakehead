@@ -7,10 +7,10 @@ g 61
 file cachelib.cppm cachelib.py
 37 24 class Shape:
 91 7 @cache
-f 92 98 7 square
-141 19 def through(x: int) -> int:
-146 20 return _private(x) + square(x)
-f 142 150 19 through
+f 92 99 7 square
+142 19 def through(x: int) -> int:
+147 20 return _private(x) + square(x)
+f 143 151 19 through
 file cachelib.impl.cpp cachelib.py
 g 27
 g 33
@@ -25,19 +25,19 @@ f 49 58 27 area
 70 10 return x * x
 f 66 71 7 square
 78 7 @cache
-137 13 @lru_cache(maxsize=1)
-141 15 print("private", x)
-142 16 return x
-f 138 143 13 _private
-150 13 @lru_cache(maxsize=1)
-f 202 208 13 _private
-233 27 @cache
-291 1 """Cached functions another module calls."""
-295 7 @cache
-302 13 @lru_cache(maxsize=1)
-310 27 @cache
-f 292 317 1 <module>
-321 1 """Cached functions another module calls."""
+138 13 @lru_cache(maxsize=1)
+142 15 print("private", x)
+143 16 return x
+f 139 144 13 _private
+151 13 @lru_cache(maxsize=1)
+f 203 209 13 _private
+234 27 @cache
+294 1 """Cached functions another module calls."""
+298 7 @cache
+305 13 @lru_cache(maxsize=1)
+313 27 @cache
+f 295 320 1 <module>
+324 1 """Cached functions another module calls."""
 file cachemain.cppm cachemain.py
 file cachemain.impl.cpp cachemain.py
 26 3 import cachelib

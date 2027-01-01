@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -60,7 +61,7 @@ SNK_SMALL void B2::fill()
 }
 
 // L14: def swap(self):
-SNK_SMALL Int B2::swap()
+SNK_SMALL std::int64_t B2::swap()
 {
     this->xs = py::stored<Optional<Int>>(this, Optional<Int>{py::some, 9});
     return 3;
@@ -122,10 +123,9 @@ void snk_h_top()
                     (B*) part_union_member0, (Optional<list<Int>>) part_none_before_9_4,
                     (list<Int>) value_1, (list<Int>) part_none_given_9_4, (B3*) part_union_member1,
                     (list<Int>) value_2, (Optional<Int>) part_none_before_16_5,
-                    (Int) part_none_given_16_5, (Int) part_none_after_16_5,
-                    (Optional<list<Int>>) go_1, (Optional<list<Int>>) part_none_before_26_9,
-                    (list<Int>) part_none_given_26_9, (Optional<list<Int>>) print_arg1,
-                    (str) print_text0);
+                    (Int) part_none_after_16_5, (Optional<list<Int>>) go_1,
+                    (Optional<list<Int>>) part_none_before_26_9, (list<Int>) part_none_given_26_9,
+                    (Optional<list<Int>>) print_arg1, (str) print_text0);
     // L8: b.fill()
     if (dynamic_none_updates::b.index() == 0) {
         (*std::get_if<0>(&dynamic_none_updates::b))->fill();  SNK_CHECK(8);
@@ -190,12 +190,14 @@ void snk_h_top()
     dynamic_none_updates::b2->fill();
     Optional<Int> part_none_before_16_5 = dynamic_none_updates::b2->xs;
             SNK_KEEP(part_none_before_16_5);
-    Int part_none_given_16_5 = dynamic_none_updates::b2->swap();  SNK_KEEP(part_none_given_16_5);
+    // L16: b2.xs += b2.swap()
+    std::int64_t swap_5 = dynamic_none_updates::b2->swap();
+    std::int64_t part_none_given_16_5 = swap_5;
     // L16: b2.xs += b2.swap()
     SNK_REQUIRE(py::not_none_or(part_none_before_16_5,
             "unsupported operand type(s) for +=: 'NoneType' and 'int'"), 16);  SNK_GC();
-    Int part_none_after_16_5 = py::not_none(part_none_before_16_5) + part_none_given_16_5;
-            SNK_KEEP(part_none_after_16_5);
+    Int part_none_after_16_5 = py::not_none(part_none_before_16_5) +
+            py::small(part_none_given_16_5);  SNK_KEEP(part_none_after_16_5);
     dynamic_none_updates::b2->xs = py::stored<Optional<Int>>(dynamic_none_updates::b2,
             Optional<Int>{py::some, part_none_after_16_5});
     // L17: print(b2.xs)

@@ -120,111 +120,111 @@ f 66 103 40 __init__
 f 113 119 22 pair
 122 59 def churn(n: int) -> int:
 126 60 total = 0
-129 61 for i in range(n):
-142 62 total += pair(i).whole()
-156 63 return total
-f 123 157 59 churn
-159 70 def step() -> int:
-163 72 big += 1
-164 73 old = node
-166 74 node = pair(old.n + 1)
-169 75 return big - BIG + old.whole()
-f 160 171 70 step
-174 66 def counter(start: int) -> Callable[[], int]:
-179 67 big = BIG + start
-182 68 node = pair(start)
-186 70 def step() -> int:
-188 77 return step
-f 175 189 66 counter
-193 80 def change(s: Store, i: int, k: int) -> int:
-198 82 n = i * 3 + k
-199 83 out: list[Node] = []
-200 84 items = s.items
-202 85 out.append(items[n % len(items)])
-216 86 items[n % len(items)] = pair(n)
-221 87 items.append(pair(n + 1))
-224 88 out.append(items.pop())
-227 89 out.append(items.pop(n % 7))
-230 90 items.insert(n % 11, pair(n + 2))
-232 91 if i % 9 == 0:
-233 92 out += items[5:25]
-234 93 items[5:25] = [pair(j) for j in range(20)]
-244 94 items.reverse()
-246 95 if i % 23 == 0:
-247 96 out.extend(items)
-248 97 kept = items[:]
-250 98 items.clear()
-251 99 items.extend(kept)
-253 100 name = str(n % 40)
-254 101 old = s.names.get(name)
-255 102 if old is not None:
-256 103 out.append(old)
-259 104 s.names[name] = pair(n)
-261 105 if i % 3 == 0:
-262 106 gone = s.names.pop(str((n + 5) % 40), None)
-264 107 if gone is not None:
-265 108 out.append(gone)
-269 109 s.keys[Key(n % 30)] = pair(n)
-271 110 if Key((n + 3) % 30) in s.keys:
-273 111 out.append(s.keys.pop(Key((n + 3) % 30)))
-279 112 s.few.add("x" + name)
-280 113 s.few.discard("x" + str((n + 11) % 40))
-281 114 s.wide.add(Key(n % 50))
-282 115 s.wide.discard(Key((n + 9) % 50))
-283 116 s.bytes[n % 16] = n % 256
-286 117 s.pairs.append((n, pair(n)))
-290 118 if len(s.pairs) > 40:
-292 119 out += [p[1] for p in s.pairs[:30]]
-301 120 del s.pairs[:30]
-303 121 out.append(s.last)
-305 122 s.last = pair(n)
-307 123 was = s.either
-309 124 s.either = pair(n) if i % 2 == 0 else "text" + name
-319 125 if isinstance(was, Node):
-320 126 out.append(was)
-322 127 out.append(s.both[0])
-324 128 s.both = (pair(n), "both" + name)
-327 129 number = s.count
-328 130 s.count = number + (1 << 65)
-333 131 s.count -= 1 << 65
-338 132 if i % 17 == 0:
-340 133 s.call = counter(n)
-347 134 total = s.call()
-349 135 churn(6)
-350 136 for x in out:
-353 137 if x.whole() != 0:
-354 138 return -1
-357 139 return 0 if number == BIG and total >= 0 else -1
-f 194 358 80 change
-361 142 def work(k: int, bad: list[int]) -> None:
-366 143 for i in range(160):
-370 144 s = STORES[(i + k) % len(STORES)]
-377 145 with s.lock:
-381 146 r = change(s, i, k)
-l 379 384
-387 147 if r != 0:
-388 148 bad.append(i)
-390 149 churn(4)
-f 362 393 142 work
-396 152 def main() -> None:
-400 153 bads: list[list[int]] = [[] for _ in range(3)]
-406 154 ts = [Thread(target=work, args=(k, bads[k])) for k in range(3)]
-429 155 for t in ts:
-431 156 t.start()
-433 157 for t in ts:
-435 158 t.join()
-438 159 print(bads)
-439 160 for s in STORES:
-448 161 print(
-449 162 len(s.items),
-450 163 all([x.whole() == 0 for x in s.items]),
-467 164 all([x.whole() == 0 for x in s.names.values()]),
-484 161 print(
-485 165 s.count == BIG,
-f 397 488 152 main
-491 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
-497 9 BIG: int = 1 << 70
-503 56 STORES = [Store(k) for k in range(3)]
-519 169 main()
-f 492 520 1 <module>
-524 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+127 61 for i in range(n):
+131 62 total += pair(i).whole()
+135 63 return total
+f 123 136 59 churn
+138 70 def step() -> int:
+142 72 big += 1
+143 73 old = node
+145 74 node = pair(old.n + 1)
+148 75 return big - BIG + old.whole()
+f 139 150 70 step
+153 66 def counter(start: int) -> Callable[[], int]:
+158 67 big = BIG + start
+161 68 node = pair(start)
+165 70 def step() -> int:
+167 77 return step
+f 154 168 66 counter
+172 80 def change(s: Store, i: int, k: int) -> int:
+177 82 n = i * 3 + k
+178 83 out: list[Node] = []
+179 84 items = s.items
+181 85 out.append(items[n % len(items)])
+195 86 items[n % len(items)] = pair(n)
+200 87 items.append(pair(n + 1))
+203 88 out.append(items.pop())
+206 89 out.append(items.pop(n % 7))
+209 90 items.insert(n % 11, pair(n + 2))
+211 91 if i % 9 == 0:
+212 92 out += items[5:25]
+213 93 items[5:25] = [pair(j) for j in range(20)]
+223 94 items.reverse()
+225 95 if i % 23 == 0:
+226 96 out.extend(items)
+227 97 kept = items[:]
+229 98 items.clear()
+230 99 items.extend(kept)
+232 100 name = str(n % 40)
+233 101 old = s.names.get(name)
+234 102 if old is not None:
+235 103 out.append(old)
+238 104 s.names[name] = pair(n)
+240 105 if i % 3 == 0:
+241 106 gone = s.names.pop(str((n + 5) % 40), None)
+243 107 if gone is not None:
+244 108 out.append(gone)
+248 109 s.keys[Key(n % 30)] = pair(n)
+250 110 if Key((n + 3) % 30) in s.keys:
+254 111 out.append(s.keys.pop(Key((n + 3) % 30)))
+260 112 s.few.add("x" + name)
+261 113 s.few.discard("x" + str((n + 11) % 40))
+262 114 s.wide.add(Key(n % 50))
+263 115 s.wide.discard(Key((n + 9) % 50))
+264 116 s.bytes[n % 16] = n % 256
+267 117 s.pairs.append((n, pair(n)))
+271 118 if len(s.pairs) > 40:
+273 119 out += [p[1] for p in s.pairs[:30]]
+282 120 del s.pairs[:30]
+284 121 out.append(s.last)
+286 122 s.last = pair(n)
+288 123 was = s.either
+290 124 s.either = pair(n) if i % 2 == 0 else "text" + name
+300 125 if isinstance(was, Node):
+301 126 out.append(was)
+303 127 out.append(s.both[0])
+305 128 s.both = (pair(n), "both" + name)
+308 129 number = s.count
+309 130 s.count = number + (1 << 65)
+314 131 s.count -= 1 << 65
+319 132 if i % 17 == 0:
+321 133 s.call = counter(n)
+328 134 total = s.call()
+330 135 churn(6)
+331 136 for x in out:
+334 137 if x.whole() != 0:
+335 138 return -1
+338 139 return 0 if number == BIG and total >= 0 else -1
+f 173 340 80 change
+343 142 def work(k: int, bad: list[int]) -> None:
+347 143 for i in range(160):
+351 144 s = STORES[(i + k) % len(STORES)]
+358 145 with s.lock:
+362 146 r = change(s, i, k)
+l 360 365
+368 147 if r != 0:
+369 148 bad.append(i)
+371 149 churn(4)
+f 344 374 142 work
+377 152 def main() -> None:
+381 153 bads: list[list[int]] = [[] for _ in range(3)]
+387 154 ts = [Thread(target=work, args=(k, bads[k])) for k in range(3)]
+408 155 for t in ts:
+411 156 t.start()
+413 157 for t in ts:
+416 158 t.join()
+419 159 print(bads)
+420 160 for s in STORES:
+429 161 print(
+430 162 len(s.items),
+431 163 all([x.whole() == 0 for x in s.items]),
+448 164 all([x.whole() == 0 for x in s.names.values()]),
+465 161 print(
+466 165 s.count == BIG,
+f 378 469 152 main
+472 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+478 9 BIG: int = 1 << 70
+484 56 STORES = [Store(k) for k in range(3)]
+500 169 main()
+f 473 501 1 <module>
+505 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,

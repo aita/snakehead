@@ -70,12 +70,12 @@ SNK_SMALL double Square::area()
 }
 
 // L38: def __init__(self, side: float, depth: int) -> None:
-SNK_SMALL void Cube::init_(double side, Int depth)
+SNK_SMALL void Cube::init_(double side, std::int64_t depth)
 {
     SNK_DEF("__init__", 38, void);
 
     Square::init_(side);  SNK_CHECK(39);
-    this->depth = py::stored<Int>(this, depth);
+    this->depth = depth;
 }
 
 // L44: def __init__(self, item: Shape | None) -> None:
@@ -140,8 +140,7 @@ void structural()
     py::stack<Movie> movie_obj;
     py::stack<Tank> tank_obj;
             SNK_ROOTS(movie_obj, (py::stack<Tank>) tank_obj, (const py::Descriptor*) print_arg2,
-                    (list<Unit*>) units, (Unit*) u, (str) print_arg1_2, (Int) value_1,
-                    (Int) print_arg5);
+                    (list<Unit*>) units, (Unit*) u, (str) print_arg1_2, (Int) print_arg5);
     Movie* m = movie_obj.make(py::KeyOrder<1>{0}, "Alien");  SNK_GC();
     str mode = "fast";
     // L77: print(type(m), type(m) is dict, type(mode), type(mode) is str)
@@ -160,12 +159,12 @@ void structural()
         //         "LIMIT"), getattr(u, "armor", -1))
         str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2, tank_obj);
         bool print_arg2_2 = u->eq_(py::init_fresh(tank_obj.make(), "t", 9));
-        Int value_1;  SNK_KEEP(value_1);
+        Int value_1;
         if (py::is<Tank>(u)) {
             SNK_REQUIRE((py::attr_ok<Tank, Unit>(u, "armor")), 80);
-            value_1 = py::narrowed_cast<Tank, Unit>(u)->armor;  SNK_KEEP(value_1);
+            value_1 = py::narrowed_cast<Tank, Unit>(u)->armor;
         } else {
-            value_1 = Int(-1);  SNK_KEEP(value_1);
+            value_1 = Int(-1);
         }
         Int print_arg5 = value_1;  SNK_KEEP(print_arg5);
         py::print(py::text_of(u), print_arg1_2, print_arg2_2, true, Unit::LIMIT, print_arg5);
@@ -280,8 +279,8 @@ void attributes(Shape* s)
     }
     py::print(snk_u, py::is<Circle>(s), value_1, s->name);  SNK_CHECK_GC(129);
     if (py::is<Cube>(s)) {
-        static_cast<Cube*>(s)->depth = py::stored<Int>(static_cast<Cube*>(s),
-                static_cast<Cube*>(s)->depth + 1);
+        static_cast<Cube*>(s)->depth = py::counted_to(static_cast<Cube*>(s)->depth + 1,
+                "Cube.depth");
         py::print("depth", static_cast<Cube*>(s)->depth);  SNK_CHECK_GC(132);
     }
 }

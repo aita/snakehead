@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file narrowed_by_assignment_tests.cppm narrowed_by_assignment_tests.py
-28 5 class P:
-40 10 class T:
+29 5 class P:
+41 10 class T:
 file narrowed_by_assignment_tests.impl.cpp narrowed_by_assignment_tests.py
 28 6 def __init__(self, v: int) -> None:
 30 7 self.v = v
@@ -107,16 +107,16 @@ f 208 219 132 n
 238 105 truth2(None),
 240 103 print(
 246 109 eq("a", None),
-250 110 tr(None),
-251 111 loop(),
-252 112 lam(),
-253 103 print(
-254 104 truth(None),
-255 105 truth2(None),
-256 109 eq("a", None),
-257 110 tr(None),
-258 111 loop(),
-259 112 lam(),
-262 141 print(k(1), m(2), n(3))
-f 223 267 1 <module>
-271 103 print(
+248 110 tr(None),
+249 111 loop(),
+250 112 lam(),
+251 103 print(
+252 104 truth(None),
+253 105 truth2(None),
+254 109 eq("a", None),
+255 110 tr(None),
+256 111 loop(),
+257 112 lam(),
+260 141 print(k(1), m(2), n(3))
+f 223 265 1 <module>
+269 103 print(

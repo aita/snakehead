@@ -74,7 +74,7 @@ bool Pair::eq_(const Pair& other) const
 }
 
 // L36: def attempt(k: int, key: Key) -> str:
-str attempt(Int k, Key* key)
+str attempt(std::int64_t k, Key* key)
 {
     SNK_DEF("attempt", 36, str);
 
@@ -155,9 +155,9 @@ str attempt(Int k, Key* key)
 void fail(::snk::threading::Event* start, list<str> out_)
 {
     SNK_DEF("fail", 63, void);
-    SNK_ROOTS(start, out_, (dict<str, Int>) seen, (py::shadow::ErasedWide) held, (str) bad);
+    SNK_ROOTS(out_, (dict<str, Int>) seen, (py::shadow::ErasedWide) held, (str) bad);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(64);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(64);
     dict<str, Int> seen;  SNK_KEEP(seen);
     for (std::int64_t _ = 0; _ < 60; ) {  SNK_GC_POLL(66);
         const std::int64_t _end_1 = py::range_block_end(_, 60, 1);
@@ -170,7 +170,7 @@ void fail(::snk::threading::Event* start, list<str> out_)
                         for (str bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(68);
                             // L69: r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
                             std::int64_t tmp_1 = k;
-                            str attempt_1 = threads_key_errors::attempt(py::small(k),
+                            str attempt_1 = threads_key_errors::attempt(k,
                                     py::init(py::make<Key>(), 1000, bad));  SNK_CHECK(69);
                             str value_1 = py::format(tmp_1, " ", bad, " ", attempt_1);
                                     SNK_CHECK(69);
@@ -188,9 +188,9 @@ void fail(::snk::threading::Event* start, list<str> out_)
 // L74: def work(start: Event, first: int, out: list[str]) -> None:
 void work(::snk::threading::Event* start, Int first, list<str> out_)
 {
-    SNK_DEF("work", 74, void);  SNK_ROOTS(start, first, out_, (Key*) k, (str) item_1);
+    SNK_DEF("work", 74, void);  SNK_ROOTS(first, out_, (Key*) k, (str) item_1);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(75);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(75);
     std::int64_t wrong = 0;
     for (std::int64_t i = 0; i < 1500; ) {  SNK_GC_POLL(77);
         const std::int64_t i_end_1 = py::range_block_end(i, 1500, 1);
@@ -248,10 +248,8 @@ void main()
                     (fn<void()>) _call2_1, (::snk::threading::Thread*) thread_1,
                     (fn<void()>) _call2_2, (list<::snk::threading::Thread*>) ts,
                     (fn<void()>) _call3_1, (::snk::threading::Thread*) thread_3,
-                    (fn<void()>) _call3_2, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (list<str>) item_5, (str) line, (list<str>) item_8, (list<str>) item_9,
-                    (Int) tmp_1);
+                    (fn<void()>) _call3_2, (list<str>) item_5, (list<str>) item_8,
+                    (list<str>) item_9, (Int) tmp_1);
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start);
     list<list<str>> comp = list<list<str>>::to_fill();
@@ -301,23 +299,26 @@ void main()
             Optional<str>{py::nothing}, "work");  SNK_DROP(_call3_2); SNK_CHECK(96);
     ts += list<::snk::threading::Thread*>{thread_3, thread_4};
             SNK_KEEP(ts); SNK_DROP(thread_3); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(97);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 97);
         t->start();  SNK_CHECK(98);
     }
     start->set();  SNK_DROP(start); SNK_CHECK(99);
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(100);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 100);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(101);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     py::ListNote outs_own_1 = outs.look();
     // L102: for line in outs[0]:
     //           print(line)
     list<str> item_5 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item_asked(outs_own_1, 0, item_5), 102);  SNK_KEEP(item_5);
-    for (str line : item_5) {  SNK_KEEP(line); SNK_GC_POLL(102);
+    for (str line : item_5) {  SNK_GC_WITH(line);
+        SNK_REQUIRE(SNK_POLLED_WITH(line), 102);
         py::print(line);  SNK_CHECK(103);
     }
             SNK_DROP(item_5);

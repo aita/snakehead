@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file star_args_derived.cppm star_args_derived.py
 0 65 main()
-29 5 class Animal:
-44 13 class Cat(Animal):
-59 22 class Kitten(Cat):
-67 43 class Zoo:
+30 5 class Animal:
+45 13 class Cat(Animal):
+60 22 class Kitten(Cat):
+68 43 class Zoo:
 file star_args_derived.impl.cpp star_args_derived.py
 0 65 main()
-27 6 def __init__(self, name: str) -> None:
-29 7 self.name = name
-33 9 def says(self) -> str:
-35 10 return self.name + " says nothing"
-39 14 def __init__(self, name: str, lives: int) -> None:
-43 15 super().__init__(name)
-44 16 self.lives = lives
-f 40 45 14 __init__
-48 18 def says(self) -> str:
-53 19 return f"{self.name} says meow ({self.lives})"
-f 49 56 18 says
-59 44 def __init__(self, *animals: Animal) -> None:
-63 45 self.animals = list(animals)
-f 60 64 44 __init__
-67 26 def chorus(*animals: Animal, end: str = ".") -> str:
-72 27 return ", ".join([a.says() for a in animals]) + end
-f 68 80 26 chorus
+28 6 def __init__(self, name: str) -> None:
+30 7 self.name = name
+34 9 def says(self) -> str:
+36 10 return self.name + " says nothing"
+40 14 def __init__(self, name: str, lives: int) -> None:
+44 15 super().__init__(name)
+45 16 self.lives = lives
+f 41 46 14 __init__
+49 18 def says(self) -> str:
+54 19 return f"{self.name} says meow ({self.lives})"
+f 50 57 18 says
+60 44 def __init__(self, *animals: Animal) -> None:
+64 45 self.animals = list(animals)
+f 61 65 44 __init__
+68 26 def chorus(*animals: Animal, end: str = ".") -> str:
+73 27 return ", ".join([a.says() for a in animals]) + end
+f 69 80 26 chorus
 83 30 def kept(*animals: Animal) -> tuple[Animal, ...]:
 85 31 return animals
 89 34 def another(cats: list[Cat], name: str) -> Cat:

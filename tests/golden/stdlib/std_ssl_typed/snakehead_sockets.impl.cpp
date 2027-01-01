@@ -71,10 +71,10 @@ bytes Endpoint::recv(Int bufsize, Int flags)
     }
     double seconds = this->_snk_seconds;
     double until = snakehead_sockets::deadline(seconds);
-            SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply, (Int) r);
+            SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply);
     while (true) {
         Any reply = py::socket::recv(this->_snk_fd, bufsize, flags, seconds);  SNK_KEEP(reply);
-        Int r = py::socket::left(reply);  SNK_KEEP(r); SNK_CHECK(135);
+        Int r = py::socket::left(reply);  SNK_CHECK(135);
         if (r >= 0) {
             // L137: return _data(reply)
             bytes tmp_1 = py::socket::data(reply);  SNK_CHECK(137);

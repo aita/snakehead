@@ -858,6 +858,7 @@ let parts_of t : T.type_expr list = match class_of t with
   | Pointer ->
     match desc t with
     | T.Ttuple l -> l
+    | T.Tvariant row -> List.filter_map (fun (_, f) -> match T.row_field_repr f with T.Rpresent t -> t | _ -> None) (T.row_fields row)
     | T.Tconstr (p, args, _) ->
       (match type_of_path p with
        | Other ("option" | "list" | "array" | "Hashtbl.t" | "Stdlib.Hashtbl.t") -> args
@@ -867,6 +868,8 @@ let parts_of t : T.type_expr list = match class_of t with
          (match i.decl.type_kind with T.Type_variant (l, _) -> List.concat_map (fun (d : T.constructor_declaration) -> List.map (inst_of i.params args) (tuple_args d.cd_args)) l | _ -> no_bytes t)
        | _ -> no_bytes t)
     | _ -> no_bytes t
+
+let tags_of row = List.filter_map (fun (tag, f) -> match T.row_field_repr f with T.Rpresent t -> Some (tag, t) | _ -> None) (T.row_fields row)
 
 let is_record t = match desc t with T.Tconstr (p, _, _) -> (match type_of_path p with User (_, _, { kind = Record _; _ }) -> true | _ -> false) | _ -> false
 
@@ -925,6 +928,10 @@ and writer t : string =
       let def body = [ B (strf "def %s(w: %s, b: bytearray, a: %s) -> None:" n (rt "TreeWriter") text, body) ] in
       match desc t, parts_of t with
       | T.Ttuple _, ts -> def (List.mapi (fun i t -> L (put_text t (strf "a[%d]" i))) ts)
+      | T.Tvariant row, _ ->
+        def [ B ("match a:", List.mapi (fun i (tag, t) -> match t with
+            | Some t -> let x = "of_" ^ tag in B (strf "case %s(%s):" (poly_class tag true) x, [ L (strf "%s(b, %d)" (rt "tree_int") i); L (put_text t x) ])
+            | None -> B (strf "case %s():" (poly_class tag false), [ L (strf "%s(b, %d)" (rt "tree_int") i) ])) (tags_of row)) ]
       | T.Tconstr (p, _, _), ts ->
         (match type_of_path p, ts with
          | Other "option", [ t ] -> def [ B ("if a is None:", [ L "b.append(0)" ]); B ("else:", [ L "b.append(1)"; L (put_text t "a.v") ]) ]
@@ -985,6 +992,10 @@ and reader t : string =
   registered ("reader " ^ text) "take" (fun n ->
       let def body = [ B (strf "def %s(r: %s) -> %s:" n (rt "TreeReader") text, body) ] in
       match desc t, parts_of t with
+      | T.Tvariant row, _ ->
+        def (L "k = r.number()" :: by_number "k" 0 (List.map (fun (tag, t) -> match t with
+            | Some t -> [ L (strf "return %s(%s)" (poly_class tag true) (take_text t)) ]
+            | None -> [ L (strf "return %s_" (poly_class tag false)) ]) (tags_of row)))
       | T.Ttuple _, ts -> def [ L (strf "a: %s = (%s)" text (String.concat ", " (List.map take_text ts))); L "return a" ]
       | T.Tconstr (p, _, _), ts ->
         (match type_of_path p, ts with

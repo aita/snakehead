@@ -63,9 +63,8 @@ using py::operator*;
 void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, filenames, (str) ext, (str) type_, (py::shadow::ErasedWide) held,
-            (std::pair<str, str>) item324_12, (py::shadow::ErasedWide) held_2,
-            (std::pair<str, str>) item326_12, (py::shadow::ErasedWide) held_3, (str) name);
+    SNK_ROOTS(this, filenames, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3);
 
     if (!mimetypes::inited) {
         mimetypes::init(Optional<list<str>>{py::nothing});  SNK_CHECK_GC(319);
@@ -78,34 +77,38 @@ void MimeTypes::init_(Optional<list<str>> filenames, bool strict)
             list<dict<str, str>>{dict<str, str>(), dict<str, str>()});  SNK_GC();
     this->types_map_inv = py::stored<list<dict<str, list<str>>>>(this,
             list<dict<str, list<str>>>{dict<str, list<str>>(), dict<str, list<str>>()});  SNK_GC();
-    str ext;  SNK_KEEP(ext);
-    str type_;  SNK_KEEP(type_);
+    str ext;
+    str type_;
     {
-        auto&& held = mimetypes::_types_map_default.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, str> item324_12 : held) {  SNK_KEEP(item324_12); SNK_GC_POLL(324);
+        auto&& held = mimetypes::_types_map_default.items();
+                SNK_KEEP(held); SNK_GC_WITH(ext, type_);
+        for (std::pair<str, str> item324_12 : held) {
+                    SNK_GC_WITH(ext, type_, item324_12); SNK_POLL(324);
             // L324: for (ext, type) in _types_map_default.items():
             std::pair<str, str> values_1 = item324_12;
-            ext = values_1.first;  SNK_KEEP(ext);
-            type_ = values_1.second;  SNK_KEEP(type_);
+            ext = values_1.first;
+            type_ = values_1.second;
             add_type(type_, ext, true);  SNK_CHECK(325);
         }
     }
             SNK_CHECK(324);
     {
-        auto&& held_2 = mimetypes::_common_types_default.items();  SNK_KEEP(held_2); SNK_GC();
-        for (std::pair<str, str> item326_12 : held_2) {  SNK_KEEP(item326_12); SNK_GC_POLL(326);
+        auto&& held_2 = mimetypes::_common_types_default.items();
+                SNK_KEEP(held_2); SNK_GC_WITH(ext, type_);
+        for (std::pair<str, str> item326_12 : held_2) {
+                    SNK_GC_WITH(ext, type_, item326_12); SNK_POLL(326);
             // L326: for (ext, type) in _common_types_default.items():
             std::pair<str, str> values_2 = item326_12;
-            ext = values_2.first;  SNK_KEEP(ext);
-            type_ = values_2.second;  SNK_KEEP(type_);
+            ext = values_2.first;
+            type_ = values_2.second;
             add_type(type_, ext, false);  SNK_CHECK(327);
         }
     }
-            SNK_DROP(ext, type_); SNK_CHECK(326);
+            SNK_CHECK(326);
     if (filenames != none) {
         {
             auto&& held_3 = *filenames;  SNK_KEEP(held_3);
-            for (str name : held_3) {  SNK_KEEP(name); SNK_GC_POLL(329);
+            for (str name : held_3) {  SNK_GC_WITH(name); SNK_POLL(329);
                 read(name, strict);  SNK_CHECK(330);
             }
         }
@@ -230,18 +233,18 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
         fn<std::pair<str, str>(str)> splitext)
 {
     SNK_LIB_FRAME(std::pair<Optional<str>, Optional<str>>);
-    SNK_ROOTS_IN(py::ctx(), this, splitext, (py::shadow::ErasedWide) held, (str) ext_lower,
-            (str) item_1, (Optional<str>) encoding);
+    SNK_ROOTS_IN(py::ctx(), this, splitext, (py::shadow::ErasedWide) held, (str) item_1,
+            (Optional<str>) encoding);
 
     // L411: base, ext = splitext(path)
     std::pair<str, str> result_1 = splitext(path);  SNK_CHECK(411);
     auto held = result_1;  SNK_KEEP(held);
     auto& [base, ext] = held;
-    str ext_lower;  SNK_KEEP(ext_lower);
+    str ext_lower;
     // L412: while (ext_lower := ext.lower()) in self.suffix_map:
     //           base, ext = splitext(base + self.suffix_map[ext_lower])
     while (true) {
-        ext_lower = ext.lower();  SNK_KEEP(ext_lower);
+        ext_lower = ext.lower();
         if (!this->suffix_map.contains(ext_lower))
             break;
         // L413: base, ext = splitext(base + self.suffix_map[ext_lower])
@@ -252,7 +255,6 @@ std::pair<Optional<str>, Optional<str>> MimeTypes::_guess_file_type(str path, bo
         base = values_1.first;
         ext = values_1.second;  SNK_KEEP(held);
     }
-            SNK_DROP(ext_lower);
     Optional<str> encoding = Optional<str>{py::nothing};  SNK_KEEP(encoding);
     if (this->encodings_map.contains(ext)) {
         // L417: encoding = self.encodings_map[ext]

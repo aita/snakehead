@@ -1,51 +1,51 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 178 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 181 for value in it:
-36 182 given = yield value
-45 183 if given is not None:
-46 184 it.send(given)  # (CPython's AttributeError)
-68 202 given = yield value
-91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 181 for value in it:
-121 185 return None
-125 186 given = None
-126 187 thrown = None
-127 188 while True:
-128 189 try:
-129 190 if thrown is not None:
-130 191 if not hasattr(it, "throw"):
-142 192 raise thrown
-152 193 value = it.throw(thrown)
-159 194 elif given is None:
-160 195 value = next(it)
-168 197 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 167 for value in it:
+121 171 return None
+125 172 given = None
+126 173 thrown = None
+127 174 while True:
+128 175 try:
+129 176 if thrown is not None:
+130 177 if not hasattr(it, "throw"):
+142 178 raise thrown
+152 179 value = it.throw(thrown)
+159 180 elif given is None:
+160 181 value = next(it)
+168 183 value = it.send(given)
 l 129 176
-178 199 return stop.value
+178 185 return stop.value
 l 177 180
-181 189 try:
-185 200 thrown = None
-188 201 try:
-197 204 if hasattr(it, "close"):
-200 205 it.close()
-203 206 raise
-207 201 try:
-211 208 thrown = e
+181 175 try:
+185 186 thrown = None
+188 187 try:
+197 190 if hasattr(it, "close"):
+200 191 it.close()
+203 192 raise
+207 187 try:
+211 194 thrown = e
 file dynamic_generators_from.cppm dynamic_generators_from.py
 32 43 class Node:
-47 67 class Tree:
-67 4 def g(n):
-91 9 def h():
-118 21 def count(n):
-147 27 def outer():
-174 34 def walk(tree):
-204 54 def words(s):
-234 81 def down(n):
-259 87 def digits(n):
-285 48 def __iter__(self):
-324 73 def walk(self):
+46 67 class Tree:
+65 4 def g(n):
+89 9 def h():
+116 21 def count(n):
+145 27 def outer():
+172 34 def walk(tree):
+202 54 def words(s):
+232 81 def down(n):
+257 87 def digits(n):
+283 48 def __iter__(self):
+322 73 def walk(self):
 file dynamic_generators_from.impl.cpp dynamic_generators_from.py
 41 5 yield n
 51 6 yield n + 1
@@ -124,7 +124,7 @@ f 850 861 14 total
 947 95 print(list(down(3)), list(digits(1203)))
 f 865 964 1 <module>
 968 0 
-g 1146
-g 1150
-g 1179
-g 1187
+g 1144
+g 1148
+g 1176
+g 1184

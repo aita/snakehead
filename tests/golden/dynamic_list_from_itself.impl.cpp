@@ -326,8 +326,7 @@ Any flags(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(xs, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Any) tmp_1,
-                    (Any) tmp_5);
+            SNK_ROOTS(xs, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Any) tmp_1, (Any) tmp_5);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -484,10 +483,9 @@ list<str> texts(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Widget*>) widgets_1, (Widget*) w_item_1, (Int) held105, (list<Int>) held105_2,
-            (Widget*) w_3, (Any) held105_3, (list<Node*>) nodes_1, (Node*) x_item_1, (Node*) x_1,
-            (Node*) x_3, (list<Int>) snk_u_2, (list<Int>) ints_1,
-            (list<std::variant<double, Int>>) numbers_1,
+    SNK_ROOTS((list<Widget*>) widgets_1, (Int) held105, (list<Int>) held105_2, (Widget*) w_3,
+            (Any) held105_3, (list<Node*>) nodes_1, (Node*) x_1, (Node*) x_3, (list<Int>) snk_u_2,
+            (list<Int>) ints_1, (list<std::variant<double, Int>>) numbers_1,
             (list<std::variant<double, Int, str>>) held112, (Any) held112_2, (list<Int>) held112_3,
             (list<str>) held112_4);
 
@@ -496,7 +494,7 @@ void snk_h_top()
 
     list<Widget*> widgets_1 = dynamic_list_from_itself::widgets(4);
             SNK_KEEP(widgets_1); SNK_CHECK(104);
-    for (Widget* w_item_1 : widgets_1) {  SNK_KEEP(w_item_1); SNK_GC();
+    for (Widget* w_item_1 : widgets_1) {  SNK_GC_WITH(w_item_1);
         dynamic_list_from_itself::w = w_item_1;  SNK_POLL(104);
 
 
@@ -522,7 +520,7 @@ void snk_h_top()
     // L106: for x in nodes(3):
     //           print(type(x).__name__, x.name, x.seen)
     list<Node*> nodes_1 = dynamic_list_from_itself::nodes(3);  SNK_KEEP(nodes_1); SNK_CHECK(106);
-    for (Node* x_item_1 : nodes_1) {  SNK_KEEP(x_item_1); SNK_GC();
+    for (Node* x_item_1 : nodes_1) {  SNK_GC_WITH(x_item_1);
         dynamic_list_from_itself::x = x_item_1;  SNK_POLL(106);
         dynamic_list_from_itself::snk_h_set_x = true;
         // L107: print(type(x).__name__, x.name, x.seen)
@@ -599,7 +597,6 @@ void Widget::trace_fields(py::Tracer& t) const
     py::trace(t, this->number);
     py::trace(t, this->before);
     py::trace(t, this->parts);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Widget::gc_type{sizeof(Widget), &py::trace_object<Widget>, nullptr, false, 0,
@@ -611,7 +608,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
     py::trace(t, this->seen);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -630,7 +626,6 @@ const py::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::gc_type,
 void Counter::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");
@@ -670,8 +665,7 @@ static const py::dyn::DataField snk_dyn_Widget_data_[] = {
     {"parts", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Widget_{&Widget::descriptor, snk_dyn_Widget_fields_, 3,
-        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Widget*>(o)->dyn_attrs_;
-        }, snk_dyn_Widget_init_, 3,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Widget_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
@@ -700,8 +694,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"name", 0, false}, {"seen", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a[1]))); },
@@ -737,8 +730,7 @@ static const py::dyn::Method snk_dyn_Counter_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, snk_dyn_Counter_fields_, 1,
-        snk_dyn_Counter_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Counter*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Counter_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Counter>()))); },
         "Counter.__init__", 0, nullptr, 0, &py::dyn::clone_object<Counter>};

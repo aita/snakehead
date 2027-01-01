@@ -535,7 +535,7 @@ str join_strs(list<str> row, Dialect* d)
         attribute_value_6 = d->snk_h_get0_quotechar();
     }
     Optional<str> quote = attribute_value_6;
-            SNK_ROOTS_IN(py::ctx(), row, d, how, quote, (str) attribute_value_11, (str) line,
+            SNK_ROOTS_IN(py::ctx(), row, d, quote, (str) attribute_value_11, (str) line,
                     (str) attribute_value_13);
     // L191: if how == QUOTE_MINIMAL and quote is not None and d.escapechar is None and d.delimiter
     //         != " " and d.lineterminator == "\r\n":
@@ -723,7 +723,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
     std::int64_t i_stop_1 = py::len(fields).value();
             SNK_ROOTS_IN(py::ctx(), fields, quoted, nulls, d, out_, delimiter, quote, escape,
                     terminator, (str) field, (str) c, (py::shadow::ErasedWide) held,
-                    (Int) attribute_value_22, (list<str>) chars, (py::shadow::ErasedWide) held_2);
+                    (list<str>) chars, (py::shadow::ErasedWide) held_2);
     for (std::int64_t i = 0; i < i_stop_1; i++) {
         str field = fields.unchecked(i);  SNK_KEEP(field);
         // L209: wrap = quoted[i]
@@ -824,9 +824,9 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
                 SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 222);
                 attribute_value_22 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
-                        "quoting");  SNK_KEEP(attribute_value_22);
+                        "quoting");
             } else {
-                attribute_value_22 = d->snk_h_get0_quoting();  SNK_KEEP(attribute_value_22);
+                attribute_value_22 = d->snk_h_get0_quoting();
             }
             bool and_2 = attribute_value_22 != QUOTE_NONE;
             if (and_2) {

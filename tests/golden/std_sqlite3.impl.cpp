@@ -163,14 +163,13 @@ str show(Any v)
 // a row's values shown: an Any, which is a tuple where there is no row_factory
 list<str> values_of(Any row)
 {
-    SNK_DEF("values_of", 23, list<str>);
-    SNK_ROOTS(row, (list<str>) comp, (list<Any>) tmp_1, (Any) v);
+    SNK_DEF("values_of", 23, list<str>);  SNK_ROOTS(row, (list<str>) comp, (list<Any>) tmp_1);
 
     if (py::any_is_tuple(row)) {
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         // L26: [show(v) for v in row]
         list<Any> tmp_1 = py::unbox_tuple(row, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        for (Any v : tmp_1) {  SNK_KEEP(v); SNK_GC_POLL(26);
+        for (Any v : tmp_1) {  SNK_GC_WITH(v); SNK_POLL(26);
             // L26: [show(v) for v in row]
             str show_1 = std_sqlite3::show(v);  SNK_CHECK(26);
             comp.append(show_1);
@@ -355,8 +354,8 @@ void cursors(::snk::sqlite3::Connection* con)
             (list<Any>) fetchmany_1, (Int) snk_u_6, (list<Any>) fetchmany_2, (Int) snk_u_7,
             (list<Any>) fetchall_1, (Int) snk_u_8, (Any) fetchone_1, (list<Any>) fetchall_2,
             (Int) snk_u_10, (::snk::sqlite3::Cursor*) a, (::snk::sqlite3::Cursor*) b,
-            (list<str>) out_, (py::shadow::ErasedWide) held, (::snk::sqlite3::Cursor*) c,
-            (str) rows_1, (str) rows_2, (str) rows_3);
+            (list<str>) out_, (py::shadow::ErasedWide) held, (str) rows_1, (str) rows_2,
+            (str) rows_3);
 
     ::snk::sqlite3::Cursor* cur = con->cursor();  SNK_KEEP(cur); SNK_CHECK(79);
     py::print(cur->rowcount, std_sqlite3::union_text_(cur->lastrowid), cur->description == none,
@@ -433,7 +432,7 @@ void cursors(::snk::sqlite3::Connection* con)
         for (; _ < _end_1; _++) {  SNK_GC();
             {
                 auto&& held = list<::snk::sqlite3::Cursor*>{a, b};  SNK_KEEP(held);
-                for (::snk::sqlite3::Cursor* c : held) {  SNK_KEEP(c); SNK_GC_POLL(104);
+                for (::snk::sqlite3::Cursor* c : held) {  SNK_GC_WITH(c); SNK_POLL(104);
                     // L105: out += values_of(c.fetchone())
                     Any fetchone_2 = c->fetchone();  SNK_CHECK(105);
                     list<str> values_of_2 = std_sqlite3::values_of(fetchone_2);  SNK_CHECK(105);
@@ -719,12 +718,12 @@ void recursion()
 // the first row of more, from a cursor that nothing holds afterwards
 SNK_SMALL list<str> first(::snk::sqlite3::Connection* con, str sql)
 {
-    SNK_DEF("first", 211, list<str>);  SNK_ROOTS(con, (::snk::sqlite3::Cursor*) execute_1);
+    SNK_DEF("first", 211, list<str>);  SNK_ROOTS((::snk::sqlite3::Cursor*) execute_1);
 
     // L213: return values_of(con.execute(sql).fetchone())
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-            SNK_KEEP(execute_1); SNK_DROP(con); SNK_CHECK(213);
+            SNK_KEEP(execute_1); SNK_CHECK(213);
     Any fetchone_1 = execute_1->fetchone();  SNK_DROP(execute_1); SNK_CHECK(213);
     list<str> values_of_1 = std_sqlite3::values_of(fetchone_1);  SNK_CHECK(213);
     return values_of_1;
@@ -980,8 +979,8 @@ void shared()
 void many()
 {
     SNK_DEF("many", 312, void);
-    SNK_ROOTS((::snk::sqlite3::Connection*) con, (Int) total, (::snk::sqlite3::Cursor*) cur,
-            (Any) row, (Any) v, (::snk::sqlite3::Connection*) other, (list<std::tuple<str>>) comp);
+    SNK_ROOTS((::snk::sqlite3::Connection*) con, (Int) total, (Any) row,
+            (::snk::sqlite3::Connection*) other, (list<std::tuple<str>>) comp);
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0, Optional<str>{py::some, ""}, true, 5, false);
@@ -993,20 +992,19 @@ void many()
             ::snk::sqlite3::Cursor* cur = con->execute(
                     py::format("select ", py::mod64(i, 40), " union all select 1000"),
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-                    SNK_KEEP(cur); SNK_CHECK(317);
-            Any row = cur->fetchone();  SNK_KEEP(row); SNK_DROP(cur); SNK_CHECK(318);
+                    SNK_CHECK(317);
+            Any row = cur->fetchone();  SNK_KEEP(row); SNK_CHECK(318);
             if (py::any_is_tuple(row)) {
                 // L320: v = row[0]
                 tuple_of<Any> tmp_1 = py::unbox_tuple(row, nullptr);  SNK_CHECK(320);
                 Any item_1{};
                 SNK_REQUIRE(tmp_1.item(0, item_1), 320);
-                Any v = item_1;  SNK_KEEP(v);
+                Any v = item_1;
                 if (py::any_is_int(v)) {
                     // L322: total += v
                     Int tmp_2 = py::unbox_int(v, nullptr);  SNK_CHECK(322);
                     total += tmp_2;  SNK_KEEP(total);
                 }
-                        SNK_DROP(v);
             }
                     SNK_DROP(row);
         }
@@ -1075,7 +1073,7 @@ void factories()
             (::snk::sqlite3::Row*) item_4, (Int) _hash_1, (Int) tmp_15, (Int) _hash_2, (Int) tmp_16,
             (::snk::sqlite3::Cursor*) execute_3, (Any) fetchone_1, (list<str>) values_of_1,
             (Any) tmp_17, (::snk::sqlite3::Cursor*) execute_4, (Any) got, (list<str>) comp_3,
-            (list<Any>) tmp_18, (Any) v_2, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_2,
+            (list<Any>) tmp_18, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_2,
             (list<str>) values_of_2);
 
     ::snk::sqlite3::Connection* con =
@@ -1255,7 +1253,7 @@ void factories()
         // L360: print([show(v) for v in got])
         list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
         list<Any> tmp_18 = py::unbox_list(got, nullptr);  SNK_KEEP(tmp_18); SNK_CHECK_GC(360);
-        for (Any v_2 : tmp_18) {  SNK_KEEP(v_2); SNK_GC_POLL(360);
+        for (Any v_2 : tmp_18) {  SNK_GC_WITH(v_2); SNK_POLL(360);
             str show_5 = std_sqlite3::show(v_2);  SNK_CHECK(360);
             comp_3.append(show_5);
         }

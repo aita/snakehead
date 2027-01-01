@@ -76,7 +76,7 @@ void Rows::init_(Int w, Int h)
 double Rows::snk_u_ZuZugetitem_Zu(Any i)
 {
     SNK_DEF("__getitem__", 36, double);
-    SNK_ROOTS(this, i, (Any) part_sliced, (Any) value_2, (Any) part_sliced_result);
+    SNK_ROOTS(this, i, (Any) part_sliced, (Any) part_sliced_result);
 
     // L38: return self.data[i[1]][i[0]]
     Any part_sliced = py::dyn::box_list(data, "list[array[float]]");
@@ -105,14 +105,15 @@ double Rows::snk_u_ZuZugetitem_Zu(Any i)
         quick_2 = true;
         break;
     }
-            SNK_KEEP(value_2); SNK_GC();
+            SNK_GC_WITH(value_2);
     if (!quick_2) {
-        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
+        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));
+                SNK_CHECK(38); SNK_GC_WITH(value_2, tmp_1);
         Any tmp_2 = py::dyn::getitem(part_sliced, tmp_1);  SNK_CHECK(38);
         value_2 = tmp_2;  SNK_CHECK(38);
     }
             SNK_DROP(part_sliced);
-    Any part_sliced_result = value_2;  SNK_KEEP(part_sliced_result); SNK_DROP(value_2);
+    Any part_sliced_result = value_2;  SNK_KEEP(part_sliced_result);
     Any tmp_3 = py::dyn::getitem(i, py::box(Int(0)));
             SNK_DROP(i); SNK_CHECK(38); SNK_GC_WITH(tmp_3);
     Any tmp_4 = py::dyn::getitem(part_sliced_result, tmp_3);
@@ -136,7 +137,7 @@ SNK_SMALL py::array<double> Rows::snk_h_ov240_ZuZugetitem_Zu(Int i)
 void Rows::snk_u_ZuZusetitem_Zu(Any i, Any val)
 {
     SNK_DEF("__setitem__", 42, void);
-    SNK_ROOTS(this, i, val, (Any) part_sliced6, (Any) value_1, (Any) part_sliced6_result);
+    SNK_ROOTS(this, i, val, (Any) part_sliced6, (Any) part_sliced6_result);
 
     // L44: self.data[i[1]][i[0]] = val
     Any part_sliced6 = py::dyn::box_list(data, "list[array[float]]");
@@ -165,14 +166,15 @@ void Rows::snk_u_ZuZusetitem_Zu(Any i, Any val)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
+        Any tmp_1 = py::dyn::getitem(i, py::box(Int(1)));
+                SNK_CHECK(44); SNK_GC_WITH(value_1, tmp_1);
         Any tmp_2 = py::dyn::getitem(part_sliced6, tmp_1);  SNK_CHECK(44);
         value_1 = tmp_2;  SNK_CHECK(44);
     }
             SNK_DROP(part_sliced6);
-    Any part_sliced6_result = value_1;  SNK_KEEP(part_sliced6_result); SNK_DROP(value_1);
+    Any part_sliced6_result = value_1;  SNK_KEEP(part_sliced6_result);
     Any tmp_3 = py::dyn::getitem(i, py::box(Int(0)));
             SNK_DROP(i); SNK_CHECK(44); SNK_GC_WITH(tmp_3);
     py::dyn::setitem(part_sliced6_result, tmp_3, val);  SNK_CHECK(44);
@@ -181,7 +183,7 @@ void Rows::snk_u_ZuZusetitem_Zu(Any i, Any val)
 // L42: def __setitem__(self, i, val):
 SNK_SMALL void Rows::snk_h_ov240_ZuZusetitem_Zu(Int i, py::array<double> val)
 {
-    SNK_DEF("__setitem__", 42, void);
+    SNK_DEF_LEAF("__setitem__", 42, void);
 
     py::dyn::own_list(this->data);  SNK_CHECK(46);
     SNK_REQUIRE(this->data.put(i, val), 46);
@@ -471,9 +473,8 @@ void main()
                     (dynamic_replaced_methods_of_base::Flat_places*) Flat_places_1,
                     (py::shadow::ErasedWide) held, (py::array<double>) put1,
                     (py::array<double>) put2, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
-                    (py::array<double>) r, (Any) snk_u, (py::shadow::ErasedWide) held_3,
-                    (Any) item117_8, (Shape*) s, (std::variant<double, Int>) area_1, (str) name_1,
-                    (Int) sides_1, (Int) value_2);
+                    (py::array<double>) r, (Any) snk_u, (py::shadow::ErasedWide) held_3, (Shape*) s,
+                    (std::variant<double, Int>) area_1, (str) name_1, (Int) sides_1, (Int) value_2);
     Rows* a = py::init_rooted(py::make<Rows>(), 3, 3);  SNK_KEEP(a); SNK_CHECK(105);
     n = py::box(0.5);  SNK_KEEP(n); SNK_GC();
     std::pair<Int, Int> item107_8;  SNK_KEEP(item107_8);
@@ -574,7 +575,7 @@ void main()
         auto&& held_3 = list<Any>{py::box(py::init(py::make<Square>(), 3)),
                 py::box(py::init(py::make<Low>(), 5)), py::box(py::init(py::make<Middle>(), 7))};
                 SNK_KEEP(held_3); SNK_GC();
-        for (Any item117_8 : held_3) {  SNK_KEEP(item117_8); SNK_GC_POLL(117);
+        for (Any item117_8 : held_3) {  SNK_GC_WITH(item117_8); SNK_POLL(117);
             Shape* s = py::dyn::to_object<Shape>(item117_8, false);  SNK_KEEP(s); SNK_CHECK(117);
             // L118: print(s.area(), s.name(), s.sides())
             std::variant<double, Int> area_1 = s->area();  SNK_KEEP(area_1); SNK_CHECK(118);
@@ -634,7 +635,6 @@ void Flat::trace_fields(py::Tracer& t) const
     py::trace(t, this->width);
     py::trace(t, this->height);
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Flat, "Flat", "__main__");
@@ -653,7 +653,6 @@ const py::Descriptor Rows::descriptor{"Rows", &Flat::descriptor, &Rows::gc_type,
 void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
@@ -691,12 +690,12 @@ const py::Descriptor Low::descriptor{"Low", &Middle::descriptor, &Low::gc_type, 
         py::type_id("__main__", "Low"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Low>, 2, py::ancestors<Shape, Middle>};
 
-void Kept::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Kept::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Kept, "Kept", "__main__");
+const py::GcType Kept::gc_type{sizeof(Kept), nullptr, nullptr, false, 0, &Kept::descriptor};
+const py::Descriptor Kept::descriptor{"Kept", nullptr, &Kept::gc_type, "__main__",
+        py::type_id("__main__", "Kept"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Kept>};
 
 void Half::trace_fields(py::Tracer& t) const
 {
@@ -769,8 +768,7 @@ static const py::dyn::Method snk_dyn_Flat_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Flat_init_[] = {{"w", 0, false}, {"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Flat_{&Flat::descriptor, snk_dyn_Flat_fields_, 3,
-        snk_dyn_Flat_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Flat*>(o)->dyn_attrs_; }, snk_dyn_Flat_init_, 2,
+        snk_dyn_Flat_methods_, 5, nullptr, 0, nullptr, snk_dyn_Flat_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Flat>(), a[0], a[1])));
         }, "Flat.__init__", 0, nullptr, 0, &py::dyn::clone_object<Flat>};
@@ -828,9 +826,8 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 1,
-        snk_dyn_Shape_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Shape_methods_, 4, nullptr, 0, nullptr, snk_dyn_Shape_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a0_))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};
@@ -893,8 +890,7 @@ static const py::dyn::Method snk_dyn_Kept_methods_[] = {
          return py::box(static_cast<Kept*>(o)->other()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Kept_{&Kept::descriptor, nullptr, 0, snk_dyn_Kept_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Kept*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Kept>())); }, "Kept", 0, nullptr, 0,
         &py::dyn::clone_object<Kept>};

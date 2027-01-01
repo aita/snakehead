@@ -66,9 +66,9 @@ SNK_SMALL Int Signed::hash_()
 }
 
 // L31: def give(n: int) -> Never | None:
-SNK_SMALL Never* give(Int n)
+SNK_SMALL Never* give(std::int64_t n)
 {
-    return n != 0 ? py::init_fresh(py::make<Never>(), n) : nullptr;
+    return n != 0 ? py::init_fresh(py::make<Never>(), py::small(n)) : nullptr;
 }
 
 // L35: def main() -> None:

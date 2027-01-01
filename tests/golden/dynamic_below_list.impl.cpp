@@ -180,21 +180,20 @@ void snk_h_top()
                     (str) held15_6, (str) tmp_8, (str) held15_7, (L*) l_3, (Any) tmp_9,
                     (std::pair<Any, Any>) values_1, (Any) x_1, (Any) held16, (Any) held16_2,
                     (Any) snk_u_2, (L*) l_4, (Any) tmp_10, (Any) held16_3,
-                    (py::shadow::ErasedWide) held, (Any) counted17_12, (Int) held17, (Any) v_1,
-                    (Any) tmp_11, (str) tmp_12, (D*) d_1, (Any) tmp_13, (Any) tmp_14),
-                    ((Any) tmp_15, (Any) held20, (Int) held20_2, (Any) held20_3, (Any) held20_4,
-                    (Any) held20_6, (Any) held20_7, (Any) tmp_16, (Any) held20_9, (Any) tmp_17,
-                    (Any) held20_10, (L*) l_6, (Any) tmp_19, (Any) held21, (L*) l_7, (Any) tmp_20,
-                    (Any) held21_2, (L*) part_ordered_with, (Any) tmp_21, (L*) l_8, (Any) tmp_22,
-                    (L*) l_9, (Any) tmp_23, (Any) held21_5, (Any) snk_u_3, (D*) d_2, (Any) tmp_24,
-                    (Any) held21_6, (py::shadow::ErasedWide) held_2, (Any) elt, (L*) l_11,
-                    (Any) tmp_26, (Any) tmp_27, (Any) held21_8, (L*) l_12, (Any) tmp_28, (L*) l_13,
-                    (Any) tmp_29, (Any) tmp_30, (Any) held21_9, (Any) tmp_31, (L*) l_14,
-                    (Any) tmp_32, (Any) tmp_33, (D*) d_3, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-                    (L*) l_15, (Any) tmp_37, (L*) l_18, (str) print_arg0, (str) print_text1,
-                    (L*) l_19, (Any) tmp_41, (str) dumps_1, (D*) d_4, (Any) tmp_42, (str) dumps_2,
-                    (L*) l_20));
-    ::snk::_dyn_bases::snk_h_init();
+                    (py::shadow::ErasedWide) held, (Int) held17, (Any) v_1, (Any) tmp_11,
+                    (str) tmp_12, (D*) d_1, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15),
+                    ((Any) held20, (Int) held20_2, (Any) held20_3, (Any) held20_4, (Any) held20_6,
+                    (Any) held20_7, (Any) tmp_16, (Any) held20_9, (Any) tmp_17, (Any) held20_10,
+                    (L*) l_6, (Any) tmp_19, (Any) held21, (L*) l_7, (Any) tmp_20, (Any) held21_2,
+                    (L*) part_ordered_with, (Any) tmp_21, (L*) l_8, (Any) tmp_22, (L*) l_9,
+                    (Any) tmp_23, (Any) held21_5, (Any) snk_u_3, (D*) d_2, (Any) tmp_24,
+                    (Any) held21_6, (py::shadow::ErasedWide) held_2, (L*) l_11, (Any) tmp_26,
+                    (Any) tmp_27, (Any) held21_8, (L*) l_12, (Any) tmp_28, (L*) l_13, (Any) tmp_29,
+                    (Any) tmp_30, (Any) held21_9, (Any) tmp_31, (L*) l_14, (Any) tmp_32,
+                    (Any) tmp_33, (D*) d_3, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (L*) l_15,
+                    (Any) tmp_37, (L*) l_18, (str) print_arg0, (str) print_text1, (L*) l_19,
+                    (Any) tmp_41, (str) dumps_1, (D*) d_4, (Any) tmp_42, (str) dumps_2, (L*) l_20));
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     dynamic_below_list::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list::m = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list::d = py::stored_global<Any>(py::dyn::unbound());
@@ -354,7 +353,7 @@ void snk_h_top()
     {
         auto&& held = py::get_field(l_5, &::snk::_dyn_bases::ListObject::_snk_l,
                 &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l");  SNK_KEEP(held);
-        for (Any counted17_12 : held) {  SNK_KEEP(counted17_12); SNK_GC_POLL(17);
+        for (Any counted17_12 : held) {  SNK_GC_WITH(counted17_12); SNK_POLL(17);
             // L17: for i, v in enumerate(L("ab")): print(i, v)
             std::pair<Int, Any> values_2 = std::pair<Int, Any>{count17_12, counted17_12};
             dynamic_below_list::i = py::stored_global<Int>(values_2.first);
@@ -463,7 +462,7 @@ void snk_h_top()
     {
         auto&& held_2 = py::get_field(l_10, &::snk::_dyn_bases::ListObject::_snk_l,
                 &::snk::_dyn_bases::ListObject::fields_set_, 0, "_snk_l");  SNK_KEEP(held_2);
-        for (Any elt : held_2) {  SNK_KEEP(elt); SNK_GC_POLL(21);
+        for (Any elt : held_2) {  SNK_GC_WITH(elt); SNK_POLL(21);
             bool tmp_25 = py::dyn::truth(elt);  SNK_CHECK(21);
             if (tmp_25) {
                 comp_2 = true;

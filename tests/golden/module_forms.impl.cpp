@@ -80,9 +80,9 @@ SNK_SMALL Int C::run()
 }
 
 // L67: def __init__(self, t: int) -> None:
-SNK_SMALL void Clock::init_(Int t)
+SNK_SMALL void Clock::init_(std::int64_t t)
 {
-    this->t = py::stored<Int>(this, t);
+    this->t = t;
 }
 
 // L74: def __init__(self) -> None:
@@ -132,14 +132,9 @@ list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs)
 }
 
 // L57: def shadow(t: list[int], field: int) -> int:
-SNK_SMALL Int shadow(list<Int> t, Int field)
+SNK_SMALL Int shadow(list<Int> t, std::int64_t field)
 {
-    SNK_DEF_LEAF("shadow", 57, Int);
-
-    // L58: enum = t[0] + field
-    Int item_1{};
-    SNK_REQUIRE(t.item(0, item_1), 58);
-    Int enum_ = item_1 + field;
+    Int enum_ = t.unchecked(0) + py::small(field);
     return enum_;
 }
 
@@ -167,7 +162,7 @@ void main()
             SNK_ROOTS(deque_obj, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<C>) c_obj,
                     (py::stack<Clock>) clock_obj, (py::stack<Noted>) noted_obj,
                     (::snk::collections::deque<Int>*) e, (Color) print_arg4, (Q*) snk_u,
-                    (Int) first_1, (list<Int>) apply_1, (Int) shadow_1,
+                    (Int) first_1, (list<Int>) apply_1, (Int) snk_u_1,
                     (py::shadow::ErasedWide) held, (C*) c);
     ::snk::collections::deque<Int>* d =
             py::init_rooted(deque_obj.make(), py::iter_list(list<Int>{1, 2}),
@@ -186,10 +181,9 @@ void main()
     Int first_1 = module_forms::first<Int>(list<Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
     fn<Int(Int)> f = lambda_closure_1{};
     list<Int> apply_1 = module_forms::apply(f, list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(92);
-    Int shadow_1 = module_forms::shadow(list<Int>{4}, 5);
-            SNK_KEEP(shadow_1); SNK_CHECK(92); SNK_KEEP(c_obj);
+    Int snk_u_1 = module_forms::shadow(list<Int>{4}, 5);  SNK_KEEP(snk_u_1, c_obj);
     str go_1 = module_forms::go<C*>(c_obj.make(), 3, "t.a");  SNK_CHECK(92); SNK_GC_WITH(go_1);
-    py::print(snk_u, first_1, apply_1, shadow_1, go_1);
+    py::print(snk_u, first_1, apply_1, snk_u_1, go_1);
             SNK_DROP(apply_1, snk_u); SNK_CHECK_GC(92); SNK_KEEP(clock_obj);
     Clock* k = py::init(clock_obj.make(), 4);  SNK_GC(); SNK_KEEP(noted_obj);
     py::print(k->t, py::init(noted_obj.make())->note, Named::enum_, Named::double_);

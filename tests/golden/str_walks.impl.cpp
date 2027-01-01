@@ -65,11 +65,10 @@ void places()
                         (Int) floordiv_1, (str) value_1, (str) s, (Int) i, (Int) i_from_1,
                         (Int) i_to_1, (py::RangeLoop<false>) i_range_1, (Int) i_from_2,
                         (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) part_range_step,
-                        (Int) part_range_at_from_1, (Int) part_range_at_to_1,
                         (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1,
                         (Int) a, (py::shadow::ErasedWide) held_2, (Int) d, (str) part,
-                        (Int) sum_of_comp, (py::shadow::ErasedWide) held_4, (str) c, (str) t,
-                        (str) u, (str) last, (Int) len_of_comp, (Int) sum_of_comp_2);
+                        (Int) sum_of_comp, (py::shadow::ErasedWide) held_4, (str) t, (str) u,
+                        (str) last, (Int) len_of_comp, (Int) sum_of_comp_2);
                 SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(9);
             // L10: s = (unit * (n // len(unit) + 1))[:n]
@@ -135,7 +134,6 @@ void places()
             bool part_range_at_cut_1 = false;
             py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
                     part_range_at_b_1, nullptr, &part_range_at_cut_1);
-                    SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
             if (part_range_at_cut_1) {
                 py::RangeLoop<true> part_range_at_range_1 =
                         py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -232,11 +230,11 @@ void places()
                     }
                 }
             }
-            str c;  SNK_KEEP(c);
+            str c;
             {
                 auto held_6 = s.each_char();
-                for (str c_item_1 : held_6) {  SNK_GC_WITH(held_6, c_item_1);
-                    c = c_item_1;  SNK_KEEP(c); SNK_POLL(23);
+                for (str c_item_1 : held_6) {  SNK_GC_WITH(c, held_6, c_item_1);
+                    c = c_item_1;  SNK_POLL(23);
                     // L24: h = (h * 31 + ord(c)) % 1000003
                     Int tmp_13 = py::ord(c);  SNK_CHECK(24);
                     h = py::mod64(h * 31 + tmp_13.value(), 1000003);
@@ -245,11 +243,12 @@ void places()
             std::int64_t count25_20 = 0;
             {
                 auto held_7 = s.each_char();
-                for (str counted25_20 : held_7) {  SNK_GC_WITH(held_7, counted25_20); SNK_POLL(25);
+                for (str counted25_20 : held_7) {
+                            SNK_GC_WITH(c, held_7, counted25_20); SNK_POLL(25);
                     // L25: for k, c in enumerate(s):
                     std::pair<Int, str> values_1 = std::pair<Int, str>{count25_20, counted25_20};
                     Int k = values_1.first;
-                    c = values_1.second;  SNK_KEEP(c);
+                    c = values_1.second;
                     count25_20 += 1;
                     // L26: h = (h + k * ord(c)) % 1000003
                     Int tmp_14 = py::ord(c);  SNK_CHECK(26);
@@ -261,8 +260,8 @@ void places()
             str t = s;  SNK_KEEP(t);
             {
                 auto held_8 = py::own::share(t, t_room).each_char();
-                for (str c_item_2 : held_8) {  SNK_GC_WITH(held_8, c_item_2);
-                    c = c_item_2;  SNK_KEEP(c); SNK_POLL(28);
+                for (str c_item_2 : held_8) {  SNK_GC_WITH(c, held_8, c_item_2);
+                    c = c_item_2;  SNK_POLL(28);
                     if (py::len(t) < 3 * n) {
                         t = py::own::append(t, t_room, c);  SNK_KEEP(t);
                     }
@@ -273,8 +272,8 @@ void places()
             str u = str("").join(list<str>{s, "é"});  SNK_KEEP(u);
             {
                 auto held_9 = py::own::share(u, u_room).each_char();
-                for (str c_item_3 : held_9) {  SNK_GC_WITH(held_9, c_item_3);
-                    c = c_item_3;  SNK_KEEP(c); SNK_POLL(33);
+                for (str c_item_3 : held_9) {  SNK_GC_WITH(c, held_9, c_item_3);
+                    c = c_item_3;  SNK_POLL(33);
                     u = py::own::append(u, u_room, "x");  SNK_KEEP(u);
                 }
             }
@@ -282,12 +281,11 @@ void places()
             str last = "";  SNK_KEEP(last);
             {
                 auto held_10 = (s + "漢").each_char();
-                for (str c_item_4 : held_10) {  SNK_GC_WITH(held_10, c_item_4);
-                    c = c_item_4;  SNK_KEEP(c); SNK_POLL(37);
+                for (str c_item_4 : held_10) {  SNK_GC_WITH(c, held_10, c_item_4);
+                    c = c_item_4;  SNK_POLL(37);
                     last = c;  SNK_KEEP(last);
                 }
             }
-                    SNK_DROP(c);
             // L39: print(n, h, last, len([c for c in s if c != "a"]), sum(1 for c in s if c ==
             //         "€"))
             Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
@@ -371,31 +369,16 @@ str spin(str s)
 }
 
 // L65: def grows(n: int) -> int:
-Int grows(Int n)
+std::int64_t grows(std::int64_t n)
 {
-    SNK_DEF("grows", 65, Int);
+    SNK_DEF("grows", 65, std::int64_t);
 
     std::uint64_t s_room = 0;
     s_room = 0;
-    str s = "é";
-    // L67: for i in range(n):
-    //          s += "漢"
-    //          for c in s:
-    //              if c == "é":
-    //                  s += c
-    //                  break
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, s, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(s, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(67);
+    str s = "é";  SNK_ROOTS(s);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(67);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             s = py::own::append(s, s_room, "漢");  SNK_KEEP(s);
             {
                 auto held = py::own::share(s, s_room).each_char();
@@ -407,25 +390,8 @@ Int grows(Int n)
                 }
             }
         }
-                SNK_GC();
-    } else {  SNK_ROOTS(s);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(67);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                s = py::own::append(s, s_room, "漢");  SNK_KEEP(s);
-                {
-                    auto held_2 = py::own::share(s, s_room).each_char();
-                    for (str c : held_2) {  SNK_GC_WITH(held_2, c); SNK_POLL(69);
-                        if (c == "é") {
-                            s = py::own::append(s, s_room, c);  SNK_KEEP(s);
-                            break;
-                        }
-                    }
-                }
-            }
-        }
     }
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L76: def walked() -> None:
@@ -436,7 +402,7 @@ void walked()
     // L77: print(pieces("ab", "漢字"), spin("漢字😀" * 1000), grows(3000))
     str pieces_1 = str_walks::pieces("ab", "漢字");  SNK_KEEP(pieces_1); SNK_CHECK(77);
     str spin_1 = str_walks::spin(str("漢字😀") * 1000);  SNK_KEEP(spin_1); SNK_CHECK_GC(77);
-    Int grows_1 = str_walks::grows(3000);  SNK_CHECK(77);
+    std::int64_t grows_1 = str_walks::grows(3000);  SNK_CHECK(77);
     py::print(pieces_1, spin_1, grows_1);  SNK_DROP(pieces_1, spin_1); SNK_CHECK_GC(77);
     Int total = 0;  SNK_KEEP(total);
     for (std::int64_t i = 0; i < 2000; ) {  SNK_GC_POLL(79);
@@ -468,7 +434,7 @@ void lists()
     list<list<Int>> kept = list<list<Int>>::to_fill();
     list<std::pair<Int, str>> pairs = list<std::pair<Int, str>>::to_fill();
             SNK_ROOTS(kept, pairs, (list<Int>) xs, (list<Int>) ys, (list<str>) one,
-                    (list<str>) comp, (Int) sum_of_comp, (list<Int>) ys_2);
+                    (list<str>) comp, (Int) sum_of_comp);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(88);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -505,7 +471,7 @@ void lists()
     }
     // L103: print(sum(sum(ys) for ys in kept), sum(len(p[1]) + p[0] for p in pairs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (list<Int> ys_2 : kept) {  SNK_KEEP(ys_2); SNK_GC_POLL(103);
+    for (list<Int> ys_2 : kept) {  SNK_GC_WITH(ys_2); SNK_POLL(103);
         sum_of_comp += py::list_sum(ys_2);  SNK_KEEP(sum_of_comp);
     }
             SNK_DROP(kept);

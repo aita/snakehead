@@ -150,9 +150,9 @@ Any Grows::snk_u_ZuZumissing_Zu(Any key)
     // L84: if len(self.list_) < 9:
     //          self.list_.append(len(self.list_))
     Any tmp_1 = py::box(this);  SNK_CHECK(84); SNK_GC_WITH(this, key, tmp_1);
-            SNK_ROOTS(this, (Int) tmp_3, (Any) tmp_6, (Int) tmp_9);
+            SNK_ROOTS(this, (Any) tmp_6, (Int) tmp_9);
     Any tmp_2 = py::dyn::getattr(site_list_1, tmp_1);  SNK_CHECK(84);
-    Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(84);
+    Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(84);
     if (tmp_3 < 9) {
         // L85: self.list_.append(len(self.list_))
         Any tmp_4 = py::box(this);  SNK_CHECK(85); SNK_GC_WITH(tmp_4);
@@ -584,7 +584,7 @@ void snk_h_top()
             (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
             (Any) tmp_26);
 
-    ::snk::_dyn_bases::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
 
     ::snk::_dyn_collections::snk_h_init();
 
@@ -865,7 +865,6 @@ void Same::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
@@ -942,8 +941,7 @@ static const py::dyn::Method snk_dyn_Same_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Same_init_[] = {{"n", 0, false}, {"items", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 2,
-        snk_dyn_Same_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 2,
+        snk_dyn_Same_methods_, 4, nullptr, 0, nullptr, snk_dyn_Same_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a[0], a[1])));
         }, "Same.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};

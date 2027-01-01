@@ -8,6 +8,7 @@
 // A class attribute assigned after a test of it: the variable, not what the test narrowed it to.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -26,9 +27,9 @@ using py::operator*;
 constexpr const char* snk_file_ = "class_attribute_reset.py";
 
 // L5: def __init__(self, k: int) -> None:
-SNK_SMALL void N::init_(Int k)
+SNK_SMALL void N::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L14: def show() -> None:

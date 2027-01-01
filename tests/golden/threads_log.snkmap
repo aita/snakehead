@@ -498,63 +498,63 @@ f 33 37 9 __init__
 47 17 def work(k: int, n: int) -> None:
 53 18 mine = log.bind(worker=k)
 58 19 for i in range(n):
-71 20 mine.info("step", i=i, xs=[k, i])
-f 48 104 17 work
-107 23 def apart(k: int, out: list[int]) -> None:
-116 25 log.info("to the process", k=k)
-128 26 with log.capture() as cap:
-133 27 for i in range(50):
-136 28 log.info("kept", i=i)
-l 130 148
-150 26 with log.capture() as cap:
-153 29 out.append(len(cap.records) if all([r.thread == threading.get_ident() for r in cap.records]) else -1)
-f 108 170 23 apart
-173 32 def changes(done: threading.Event) -> None:
-177 33 n = 0
-178 34 while not done.is_set():
-179 35 log.configure(level=log.INFO if n % 2 == 0 else log.DEBUG, values={"n": 0})
-185 36 n += 1
-f 174 187 32 changes
-189 42 log.configure(sink=log.tee((0, log.Json(lines)), (0, kept.append)))
-f 196 200 42 <lambda>
-203 39 def main() -> None:
-225 40 lines = Lines()
-226 41 kept: list[log.Record] = []
-229 42 log.configure(sink=log.tee((0, log.Json(lines)), (0, kept.append)))
-245 43 threads = [threading.Thread(target=work, args=(k, 200)) for k in range(4)]
-261 44 for t in threads:
-263 45 t.start()
-265 46 for t in threads:
-267 47 t.join()
-272 48 print(len(lines.lines), len(kept), all([s.startswith('{"time":') and s.endswith("}\n") and s.count("\n") == 1 for s in lines.lines]))
-293 49 for k in range(4):
-296 51 order = [s for s in lines.lines if f'"worker":{k},' in s]
-309 52 print(k, len(order), all([f'"i":{i},"xs":[{k},{i}]' in s for i, s in enumerate(order)]), all(['"thread":' in s for s in order]))
-352 53 print(len({r.thread for r in kept}), threading.get_ident() in {r.thread for r in kept})
-370 55 text = Lines()
-372 56 log.configure(sink=log.Text(text, time=False))
-378 57 counts: list[int] = []
-380 58 with log.capture() as cap:
-385 59 more = [threading.Thread(target=apart, args=(k, counts)) for k in range(3)]
-401 60 for t in more:
-403 61 t.start()
-405 62 for t in more:
-407 63 t.join()
-410 64 log.info("the main thread's")
-l 382 421
-425 65 print(cap.messages(), counts, sorted(text.lines))
-429 67 done = threading.Event()
-432 68 log.configure(sink=log.Text(Lines(), time=False))
-440 69 turning = threading.Thread(target=changes, args=(done,))
-446 70 turning.start()
-447 71 work(9, 300)
-448 72 done.set()
-449 73 turning.join()
-450 74 print("done")
-f 204 451 39 main
-454 2 """snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each thread."""
-460 5 from snakehead import log
-f 455 461 1 <module>
-465 2 """snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each thread."""
-476 39 def main() -> None:
-481 78 main()
+70 20 mine.info("step", i=i, xs=[k, i])
+f 48 103 17 work
+106 23 def apart(k: int, out: list[int]) -> None:
+115 25 log.info("to the process", k=k)
+127 26 with log.capture() as cap:
+132 27 for i in range(50):
+135 28 log.info("kept", i=i)
+l 129 147
+149 26 with log.capture() as cap:
+152 29 out.append(len(cap.records) if all([r.thread == threading.get_ident() for r in cap.records]) else -1)
+f 107 169 23 apart
+172 32 def changes(done: threading.Event) -> None:
+176 33 n = 0
+177 34 while not done.is_set():
+178 35 log.configure(level=log.INFO if n % 2 == 0 else log.DEBUG, values={"n": 0})
+184 36 n += 1
+f 173 186 32 changes
+188 42 log.configure(sink=log.tee((0, log.Json(lines)), (0, kept.append)))
+f 195 199 42 <lambda>
+202 39 def main() -> None:
+222 40 lines = Lines()
+223 41 kept: list[log.Record] = []
+226 42 log.configure(sink=log.tee((0, log.Json(lines)), (0, kept.append)))
+242 43 threads = [threading.Thread(target=work, args=(k, 200)) for k in range(4)]
+258 44 for t in threads:
+260 45 t.start()
+262 46 for t in threads:
+264 47 t.join()
+269 48 print(len(lines.lines), len(kept), all([s.startswith('{"time":') and s.endswith("}\n") and s.count("\n") == 1 for s in lines.lines]))
+290 49 for k in range(4):
+293 51 order = [s for s in lines.lines if f'"worker":{k},' in s]
+306 52 print(k, len(order), all([f'"i":{i},"xs":[{k},{i}]' in s for i, s in enumerate(order)]), all(['"thread":' in s for s in order]))
+349 53 print(len({r.thread for r in kept}), threading.get_ident() in {r.thread for r in kept})
+367 55 text = Lines()
+369 56 log.configure(sink=log.Text(text, time=False))
+375 57 counts: list[int] = []
+377 58 with log.capture() as cap:
+382 59 more = [threading.Thread(target=apart, args=(k, counts)) for k in range(3)]
+398 60 for t in more:
+400 61 t.start()
+402 62 for t in more:
+404 63 t.join()
+407 64 log.info("the main thread's")
+l 379 418
+422 65 print(cap.messages(), counts, sorted(text.lines))
+426 67 done = threading.Event()
+429 68 log.configure(sink=log.Text(Lines(), time=False))
+437 69 turning = threading.Thread(target=changes, args=(done,))
+443 70 turning.start()
+444 71 work(9, 300)
+445 72 done.set()
+446 73 turning.join()
+447 74 print("done")
+f 203 448 39 main
+451 2 """snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each thread."""
+457 5 from snakehead import log
+f 452 458 1 <module>
+462 2 """snakehead.log with threads: whole lines, one sink for the process, a stack of its own for each thread."""
+473 39 def main() -> None:
+478 78 main()

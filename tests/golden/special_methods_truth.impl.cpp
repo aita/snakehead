@@ -26,21 +26,21 @@ using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "special_methods_truth.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def __len__(self) -> int:
 Int A::snk_u_ZuZulen_Zu()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L15: def __len__(self) -> int:
 SNK_SMALL Int B::snk_u_ZuZulen_Zu()
 {
-    return this->n * 2;
+    return py::small(this->n * 2);
 }
 
 // L19: def pick(a: A | None) -> int:
@@ -111,11 +111,11 @@ void main()
                     py::stack<::snk::collections::defaultdict<std::pair<Int, Int>,
                     Int>>) defaultdict_obj,
                     (py::stack<::snk::collections::defaultdict<str, double>>) defaultdict_obj_1,
-                    (py::stack<::snk::collections::Counter<Int>>) counter_obj, xs, comp, (A*) x_2,
-                    (Int) snk_u, (Int) tmp_3, (A*) x, (Int) tmp_4, (Int) tmp_5, (str) snk_u_1,
-                    (str) snk_u_2, (std::pair<Int, Int>) key50_9, (std::pair<Int, Int>) key51_9,
-                    (Int) _getitem_1, (list<Int>) comp_3, (Int) print_arg0);
-    for (A* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(36);
+                    (py::stack<::snk::collections::Counter<Int>>) counter_obj, xs, comp,
+                    (Int) snk_u, (Int) tmp_3, (A*) x, (str) snk_u_1, (str) snk_u_2,
+                    (std::pair<Int, Int>) key50_9, (std::pair<Int, Int>) key51_9, (Int) _getitem_1,
+                    (list<Int>) comp_3, (Int) print_arg0);
+    for (A* x_2 : xs) {  SNK_GC_WITH(x_2); SNK_POLL(36);
         Int _len_1 = x_2->snk_u_ZuZulen_Zu();
         Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(36);
         comp.append(tmp_1);
@@ -140,10 +140,10 @@ void main()
     // L39: if x and len(x) > 0:
     //          print("and")
     Int _len_4 = x->snk_u_ZuZulen_Zu();
-    Int tmp_4 = py::len_result(_len_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+    Int tmp_4 = py::len_result(_len_4);  SNK_CHECK(39); SNK_GC_WITH(tmp_4);
     if (tmp_4 != 0) {
         Int _len_5 = x->snk_u_ZuZulen_Zu();
-        Int tmp_5 = py::len_result(_len_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
+        Int tmp_5 = py::len_result(_len_5);  SNK_CHECK(39); SNK_GC_WITH(tmp_5);
         if (tmp_5 > 0) {
             py::print("and");  SNK_GC();
         }
@@ -155,7 +155,7 @@ void main()
         Int tmp_6 = py::len_result(_len_6);  SNK_CHECK(41);
         if (!(tmp_6 != 0))
             break;  SNK_POLL(41);
-        x->n -= 1;
+        x->n = py::counted(x->n, -1, "A.n");
     }
             SNK_DROP(x);
     // L43: print(opt(None), opt(deque()), opt(deque([1])))

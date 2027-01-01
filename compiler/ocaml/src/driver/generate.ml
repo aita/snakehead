@@ -187,16 +187,23 @@ let on_trees : (trees -> unit) option ref = ref None
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
+(* What is built is the register VM's own library (Std_library): its unit of entries, by the root module's name *)
+let vm_library : (string -> string) option ref = ref None
+
 let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with
     | Some (p : Hir.program) when List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules ->
       failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
     | Some p -> p
-    | None -> if loadable then Exports.load_module ~project file else Exports.load ~project file in
+    | None -> if loadable && !vm_library = None then Exports.load_module ~project file else Exports.load ~project file in
   check_cycle_reads ();
   ignore (Opt.run p);
   Syntax.Timing.phase "field ranges" (fun () ->
       Semantic.Field_ranges.program ~unseen:(Semantic.Project.has_host project || project.register <> Reg_none) p);
+  (* (an index that is proven with what holds at the calls raises nothing: what may raise is found again) *)
+  if Syntax.Timing.phase "entry facts" (fun () -> Semantic.Entry_facts.program p) then
+    Syntax.Timing.phase "analyses" (fun () -> Semantic.Passes.analyse_again p);
+  Syntax.Timing.phase "field ranges" (fun () -> Semantic.Field_ranges.allocations p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then

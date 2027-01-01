@@ -1878,8 +1878,8 @@ void Pipes_::close_childs()
         ends.append(py::load(this->devnull));
         py::store(this, this->devnull, py::stored<Int>(this, -1));
     }
-            SNK_ROOTS_IN(py::ctx(), ends, (Int) fd);
-    for (Int fd : ends) {  SNK_KEEP(fd);
+            SNK_ROOTS_IN(py::ctx(), ends);
+    for (Int fd : ends) {
         subprocess::_close(fd);  SNK_CHECK(366);
     }
 }
@@ -1888,13 +1888,13 @@ void Pipes_::close_childs()
 // There is no child: every end that no file has.
 void Pipes_::close()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) fd);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     close_childs();  SNK_CHECK(370);
     {
         auto held = list<Int>{py::load(this->p2cwrite), py::load(this->c2pread),
                 py::load(this->errread)};  SNK_KEEP(held);
-        for (Int fd : held) {  SNK_KEEP(fd);
+        for (Int fd : held) {
             if (fd != -1) {
                 subprocess::_close(fd);  SNK_CHECK(373);
             }

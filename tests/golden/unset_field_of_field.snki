@@ -27,4 +27,4 @@ class Outer: heap
   def state() -> tuple[bool, bool, int]: may raise AttributeError, RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, io.UnsupportedOperation; may allocate
 def $init() -> None: may raise RecursionError, AttributeError, TypeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, io.UnsupportedOperation; may allocate
 def $start() -> None: may raise RecursionError, AttributeError, TypeError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, io.UnsupportedOperation; may allocate
-cpp-interface 03b3e791b6a1efb5705db033aff72f23
+cpp-interface fb5de50e8034026d0109864fd2d218b2

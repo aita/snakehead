@@ -50,7 +50,7 @@ void main()
                     (Optional<double>) item_5, (Optional<double>) item_6, (Optional<double>) tmp_3,
                     (dict<Int, std::pair<list<Int>, str>>) aa, (list<Int>) snk_u_1,
                     (std::pair<list<Int>, str>) item_7, (Optional<std::pair<list<Int>, str>>) cc,
-                    (Int) item_8, (py::shadow::ErasedWide) held_3, (Int) i,
+                    (Int) item_8, (py::shadow::ErasedWide) held_3,
                     (Optional<std::pair<Int, bool>>) ee);
     if (s != none) {
         py::print(std::get<0>(*s));  SNK_CHECK_GC(19);
@@ -226,7 +226,7 @@ void main()
     py::print(snk_u_2, snk_u_3, comp);  SNK_CHECK_GC(76);
     {
         auto&& held_3 = list<Int>{1, 2};  SNK_KEEP(held_3);
-        for (Int i : held_3) {  SNK_KEEP(i); SNK_GC_POLL(77);
+        for (Int i : held_3) {  SNK_GC_WITH(i); SNK_POLL(77);
             Optional<std::pair<Int, bool>> ee;
             // L78: if (ee := S.get(i)) is not None:
             //          print(ee[0] + ee[1], ee)

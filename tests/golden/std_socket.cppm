@@ -21,7 +21,7 @@ import socket;
 namespace snk::std_socket {
 
 namespace py = snakehead;
-using py::Any, py::str, py::tuple_of;
+using py::Any, py::Int, py::str, py::tuple_of;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -46,6 +46,10 @@ std::string union_repr_(const std::variant<Ts...>& v)
             return repr_text(x);
     }, v);
 }
+
+Any snk_h_called_htons_of_socket(Any x);
+Any snk_h_called_getaddrinfo_of_socket(Any host, Any port, Any family, Any type_, Any proto,
+        Any flags);
 
 }  // namespace snk::std_socket
 
@@ -83,6 +87,21 @@ void unix();
 
 // L164: def bad():
 void bad();
+
+}  // namespace snk::std_socket
+
+namespace snk::std_socket {
+
+// L185: socket.htons
+Any snk_h_called_htons_of_socket(Any x);
+
+// L191: socket.getaddrinfo(*args) except socket.gaierror as e:
+Any snk_h_called_getaddrinfo_of_socket(Any host, Any port, Any family = py::box(Int(0)),
+        Any type_ = py::box(Int(0)), Any proto = py::box(Int(0)), Any flags = py::box(Int(0)));
+
+}  // namespace snk::std_socket
+
+export namespace snk::std_socket {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

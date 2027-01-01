@@ -30,7 +30,6 @@ struct Task : Object {
     static const py::Descriptor descriptor;
     Int rank{};
     str name{};
-    Any dyn_attrs_{};
 
     // L57: def __init__(self, rank, name):
     SNK_SMALL void init_(Int rank, str name);

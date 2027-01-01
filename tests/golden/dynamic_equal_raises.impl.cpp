@@ -53,10 +53,8 @@ Any nest(Int n, Any make)
 {
     SNK_DEF("nest", 17, Any);
 
-    Any x = py::dyn::unbound();
-            SNK_ROOTS(n, make, (Any) x, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    x = py::dyn::call(make, {Any()});  SNK_KEEP(x); SNK_CHECK_GC(18);
+    Any x = py::dyn::unbound();  SNK_ROOTS(n, make, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    x = py::dyn::call(make, {Any()});  SNK_CHECK(18); SNK_GC_WITH(x);
     // L19: for i in range(n):
     //          x = make(x)
     Int i_from_1 = Int(0);
@@ -65,21 +63,20 @@ Any nest(Int n, Any make)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC_WITH(x);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
-            x = py::dyn::call(make, {x});  SNK_KEEP(x); SNK_CHECK(20);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_WITH(x); SNK_POLL(19);
+            x = py::dyn::call(make, {x});  SNK_CHECK(20);
         }
-                SNK_GC();
+                SNK_GC_WITH(x);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(x); SNK_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                x = py::dyn::call(make, {x});  SNK_KEEP(x); SNK_CHECK(20);
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(x);
+                x = py::dyn::call(make, {x});  SNK_CHECK(20);
             }
         }
     }
@@ -547,7 +544,6 @@ void snk_h_start()
 void E::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
@@ -657,8 +653,7 @@ static const py::dyn::Method snk_dyn_E_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_E_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1,
-        snk_dyn_E_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1,
+        snk_dyn_E_methods_, 3, nullptr, 0, nullptr, snk_dyn_E_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },

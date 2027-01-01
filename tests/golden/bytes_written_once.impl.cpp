@@ -64,18 +64,17 @@ void bytes_edges()
     SNK_DEF("bytes_edges", 11, void);
 
     bytes s;
-            SNK_ROOTS(s, (py::shadow::ErasedWide) held, (bytes) s_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) n, (py::shadow::ErasedWide) held_3,
-                    (bytes) new_, (list<Int>) comp, (py::shadow::ErasedWide) held_4, (Int) k,
-                    (py::shadow::ErasedWide) held_5, (bytes) s_item_2, (list<bytes>) snk_u,
-                    (list<bytes>) snk_u_1, (list<bytes>) snk_u_2, (list<bytes>) snk_u_3,
-                    (list<bytes>) tmp_2, (list<bytes>) tmp_3, (list<bytes>) tmp_4,
-                    (list<list<bytes>>) lists, (list<bytes>) parts);
+            SNK_ROOTS(s, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) n,
+                    (py::shadow::ErasedWide) held_3, (bytes) new_, (list<Int>) comp,
+                    (py::shadow::ErasedWide) held_4, (Int) k, (py::shadow::ErasedWide) held_5,
+                    (list<bytes>) snk_u, (list<bytes>) snk_u_1, (list<bytes>) snk_u_2,
+                    (list<bytes>) snk_u_3, (list<bytes>) tmp_2, (list<bytes>) tmp_3,
+                    (list<bytes>) tmp_4, (list<list<bytes>>) lists, (list<bytes>) parts);
     {
         auto&& held = list<bytes>{py::bytes_literal<"">(), py::bytes_literal<"a">(),
                 py::bytes_literal<"A">(), py::bytes_literal<"aB">(), py::bytes_literal<"\351z">(),
                 py::bytes_literal<"abc">() * 100};  SNK_KEEP(held); SNK_GC();
-        for (bytes s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (bytes s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(12);
             py::print(s.upper(), s.lower(), s.hex(), py::len(s.hex()));  SNK_CHECK(13);
         }
@@ -123,7 +122,7 @@ void bytes_edges()
                 py::bytes_literal<"a">(), py::bytes_literal<" a b  c ">(),
                 py::bytes_literal<"a,b,,c,">(), py::bytes_literal<",">(),
                 py::bytes_literal<"\011\012 x\013\014y \015">()};  SNK_KEEP(held_5);
-        for (bytes s_item_2 : held_5) {  SNK_KEEP(s_item_2); SNK_GC();
+        for (bytes s_item_2 : held_5) {  SNK_GC_WITH(s_item_2);
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(20);
             // L21: print(s.split(), s.split(None, 0), s.split(None, 1), s.split(None, 2),
             //         s.split(b","), s.split(b",", 0), s.split(b",", 1), s.split(b",,", 5))
@@ -200,9 +199,8 @@ void codecs()
 
     bytes t;
             SNK_ROOTS(t, (bytes) s, (bytes) snk_u_1, (py::shadow::ErasedWide) held,
-                    (bytes) t_item_1, (py::shadow::ErasedWide) held_2, (bytes) bad,
-                    (py::shadow::ErasedWide) held_3, (str) u, (bytes) b, (Int) snk_u_3,
-                    (Int) snk_u_5, (str) shown_1);
+                    (py::shadow::ErasedWide) held_2, (bytes) bad, (py::shadow::ErasedWide) held_3,
+                    (bytes) b, (Int) snk_u_3, (Int) snk_u_5, (str) shown_1);
     for (std::int64_t n = 0; n < 9; ) {  SNK_GC_POLL(38);
         const std::int64_t n_end_1 = py::range_block_end(n, 9, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -231,7 +229,7 @@ void codecs()
                 py::bytes_literal<"QUI=">(), py::bytes_literal<"QUJD">(),
                 py::bytes_literal<"QUJDRA==">(), py::bytes_literal<"QU JD">(),
                 py::bytes_literal<"QUJD\012">()};  SNK_KEEP(held);
-        for (bytes t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (bytes t_item_1 : held) {  SNK_GC_WITH(t_item_1);
             t = t_item_1;  SNK_KEEP(t); SNK_POLL(42);
             // L43: print(t, base64.b64decode(t))
             bytes b64decode_2 = ::snk::base64::b64decode(
@@ -261,7 +259,7 @@ void codecs()
     {
         auto&& held_3 = list<str>{"", "a", "é", "éa", str("ÿ") * 5 + str("z") * 300};
                 SNK_KEEP(held_3); SNK_GC();
-        for (str u : held_3) {  SNK_KEEP(u); SNK_GC_POLL(49);
+        for (str u : held_3) {  SNK_GC_WITH(u); SNK_POLL(49);
             bytes b = py::encode_latin1(u);  SNK_KEEP(b); SNK_CHECK(50);
             // L51: print(len(b), b.decode("latin-1") == u, len(b.decode("latin-1")),
             //         shown(b.decode("latin-1")[:9]), b.decode("latin-1")[-1:].upper())

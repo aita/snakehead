@@ -158,9 +158,8 @@ void snk_h_top()
     //              g(x, y)
     Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(tmp_1);
             SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
-                    (Any) x_item_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held_2, (Any) y_item_1, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (py::shadow::ErasedWide) held_3, (Any) y_item_2);
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held_2,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (py::shadow::ErasedWide) held_3);
     E* e_1 = py::init_rooted(py::make<E>(), "a");  SNK_CHECK(24);
     Any tmp_2 = py::box(e_1);  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
@@ -169,7 +168,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
-        for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             dynamic_raise_from_order::x = x_item_1;  SNK_POLL(24);
 
 
@@ -183,7 +182,7 @@ void snk_h_top()
             {
                 auto&& held_2 = list<Any>{tmp_5, tmp_6, tmp_7, py::box(str("s"))};
                         SNK_KEEP(held_2);
-                for (Any y_item_1 : held_2) {  SNK_KEEP(y_item_1); SNK_GC();
+                for (Any y_item_1 : held_2) {  SNK_GC_WITH(y_item_1);
                     dynamic_raise_from_order::y = y_item_1;  SNK_POLL(25);
                     dynamic_raise_from_order::snk_h_set_y = true;
                     // L26: g(x, y)
@@ -206,7 +205,7 @@ void snk_h_top()
     {
         auto&& held_3 = list<Any>{tmp_8, tmp_9, tmp_10};  SNK_KEEP(held_3);
 
-        for (Any y_item_2 : held_3) {  SNK_KEEP(y_item_2); SNK_GC();
+        for (Any y_item_2 : held_3) {  SNK_GC_WITH(y_item_2);
             dynamic_raise_from_order::y = y_item_2;  SNK_POLL(50);
 
 

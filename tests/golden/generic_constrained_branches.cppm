@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -45,7 +46,7 @@ struct Text : Object {
     SNK_SMALL str plain();
 
     // L13: def part(self, a: int) -> S:
-    SNK_SMALL S part(Int a);
+    SNK_SMALL S part(std::int64_t a);
 
     Int code(Int i);
 
@@ -70,12 +71,12 @@ template <class S> SNK_SMALL str Text<S>::plain()
 }
 
 // L13: def part(self, a: int) -> S:
-template <class S> SNK_SMALL S Text<S>::part(Int a)
+template <class S> SNK_SMALL S Text<S>::part(std::int64_t a)
 {
     SNK_DEF("part", 13, S);  SNK_ROOTS(this);
 
     // L14: return cut(self.s, a)
-    S cut_1 = generic_constrained_branches::cut<S>(this->s, a, 1000);
+    S cut_1 = generic_constrained_branches::cut<S>(this->s, py::small(a), 1000);
             SNK_CHECK(14); SNK_GC_WITH(cut_1);
     return cut_1;
 }

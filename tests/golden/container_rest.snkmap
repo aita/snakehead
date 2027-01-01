@@ -73,32 +73,32 @@ f 212 216 106 empty
 224 110 def chains() -> None:
 228 111 n = 2
 230 112 print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
-258 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
-287 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
-319 115 for k in [2, -1, 5]:
-322 116 try:
-324 117 print(1 < middle(k) < 3, 9 < k < middle(k))
-l 323 338
-339 119 print("oops", k)
-l 339 340
-343 120 words = ["a", "bb"]
-345 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-f 225 358 110 chains
-361 124 def flags() -> None:
-365 125 v = Color.BLUE | Color.RED
-369 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-377 127 for c in v:
-380 128 print(c)
-384 129 print([c for c in Color.PURPLE | Color.GREEN])
-393 130 p = Perm.R | Perm.X | 8
-401 131 print(len(p), [m for m in p])
-f 362 410 124 flags
-413 134 def main() -> None:
-417 135 equality()
-418 136 keys()
-419 137 fixed()
-420 138 no_key()
-421 139 empty()
-422 140 chains()
-423 141 flags()
-f 414 424 134 main
+257 113 print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
+286 114 print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
+318 115 for k in [2, -1, 5]:
+321 116 try:
+323 117 print(1 < middle(k) < 3, 9 < k < middle(k))
+l 322 337
+338 119 print("oops", k)
+l 338 339
+342 120 words = ["a", "bb"]
+344 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+f 225 356 110 chains
+359 124 def flags() -> None:
+363 125 v = Color.BLUE | Color.RED
+367 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
+375 127 for c in v:
+378 128 print(c)
+382 129 print([c for c in Color.PURPLE | Color.GREEN])
+391 130 p = Perm.R | Perm.X | 8
+399 131 print(len(p), [m for m in p])
+f 360 408 124 flags
+411 134 def main() -> None:
+415 135 equality()
+416 136 keys()
+417 137 fixed()
+418 138 no_key()
+419 139 empty()
+420 140 chains()
+421 141 flags()
+f 412 422 134 main

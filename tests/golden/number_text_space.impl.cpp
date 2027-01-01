@@ -28,10 +28,10 @@ void f(str s)
 
     std::uint64_t r_room = 0;
     r_room = 0;
-    str r = "";  SNK_ROOTS(s, r, (py::shadow::ErasedWide) held, (str) ch, (Int) tmp_1);
+    str r = "";  SNK_ROOTS(s, r, (py::shadow::ErasedWide) held, (Int) tmp_1);
     {
         auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
-        for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(5);
+        for (str ch : held) {  SNK_GC_WITH(ch); SNK_POLL(5);
             // L6: r += str(ord(ch)) + " "
             Int tmp_1 = py::ord(ch);  SNK_KEEP(tmp_1); SNK_CHECK(6);
             r = py::own::append(r, r_room, py::to_str(tmp_1), " ");  SNK_KEEP(r);

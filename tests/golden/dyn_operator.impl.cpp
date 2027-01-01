@@ -15,6 +15,7 @@ import snakehead;
 import _dyn_builtins;
 import _dyn_functools;
 import _dyn_operator;
+import _dyn_snakehead_complex;
 import functools;
 import operator_;
 
@@ -383,18 +384,19 @@ void snk_h_top()
                     (Any) tmp_12, (Any) tmp_13, (Any) held46_3, (Any) tmp_14, (Any) tmp_15),
                     ((Any) held46_4, (Any) held46_5, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (py::shadow::ErasedWide) held,
-                    (Any) g_item_1, (str) print_arg0, (Any) held53, (Any) held53_2, (Any) held53_3,
-                    (Any) held53_4, (Any) held53_5, (Any) held53_6, (Any) tmp_24, (Any) held66,
-                    (Any) tmp_25, (Any) held66_2, (Any) tmp_26, (Any) held66_3, (Any) tmp_27,
-                    (Any) held66_4, (Any) held66_5, (Any) tmp_28, (Any) held68, (Any) tmp_29,
-                    (Any) held68_2, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) iterable,
-                    (Any) held68_3, (Any) tmp_33, (Any) tmp_34, (Any) snk_u_10, (Any) tmp_35,
-                    (Any) tmp_36, (Any) tmp_37, (py::shadow::ErasedWide) held_2, (Any) h_item_1,
-                    (Any) tmp_40, (Any) reduce_1, (Int) tmp_41, (Int) held75, (Any) tmp_42,
-                    (Any) held75_2, (Any) tmp_43, (Any) held78, (list<Any>) comp, (Any) tmp_44,
-                    (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (py::shadow::ErasedWide) held_3,
-                    (Any) f_3, (Any) tmp_48, (Any) tmp_49, (Any) held78_2, (Any) snk_u_11,
-                    (Any) tmp_50, (Any) held78_3), ((Any) tmp_51, (Any) held78_4));
+                    (str) print_arg0, (Any) held53, (Any) held53_2, (Any) held53_3, (Any) held53_4,
+                    (Any) held53_5, (Any) held53_6, (Any) tmp_24, (Any) held66, (Any) tmp_25,
+                    (Any) held66_2, (Any) tmp_26, (Any) held66_3, (Any) tmp_27, (Any) held66_4,
+                    (Any) held66_5, (Any) tmp_28, (Any) held68, (Any) tmp_29, (Any) held68_2,
+                    (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) iterable, (Any) held68_3,
+                    (Any) tmp_33, (Any) tmp_34, (Any) snk_u_10, (Any) tmp_35, (Any) tmp_36,
+                    (Any) tmp_37, (py::shadow::ErasedWide) held_2, (Any) tmp_40, (Any) reduce_1,
+                    (Int) tmp_41, (Int) held75, (Any) tmp_42, (Any) held75_2, (Any) tmp_43,
+                    (Any) held78, (list<Any>) comp, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46,
+                    (Any) tmp_47, (py::shadow::ErasedWide) held_3, (Any) f_3, (Any) tmp_48,
+                    (Any) tmp_49, (Any) held78_2, (Any) snk_u_11, (Any) tmp_50, (Any) held78_3,
+                    (Any) tmp_51, (Any) held78_4));
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     dyn_operator::xs = py::stored_global<Any>(py::dyn::unbound());
     dyn_operator::d = py::stored_global<Any>(py::dyn::unbound());
@@ -482,7 +484,7 @@ void snk_h_top()
     dyn_operator::w = py::stored_global<Any>(iadd_1);  SNK_CHECK(35);
     // L36: print(w is v, abs(v), operator.abs(v), operator.abs(-4), operator.abs(-0.5),
     //         operator.add(v, v))
-    bool held36 = py::any_is(dyn_operator::w, py::box(dyn_operator::v));  SNK_GC();
+    bool held36 = py::same_object(dyn_operator::w, dyn_operator::v);
     Any held36_2 = py::dyn::absolute(py::box(dyn_operator::v));
             SNK_KEEP(held36_2); SNK_CHECK_GC(36);
     Any held36_3 = ::snk::_dyn_operator::abs(py::box(dyn_operator::v));
@@ -641,7 +643,7 @@ void snk_h_top()
             SNK_KEEP(tmp_21); SNK_CHECK_GC(47);
     {
         auto&& held = list<Any>{tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21};  SNK_KEEP(held);
-        for (Any g_item_1 : held) {  SNK_KEEP(g_item_1); SNK_GC();
+        for (Any g_item_1 : held) {  SNK_GC_WITH(g_item_1);
             dyn_operator::g = g_item_1;  SNK_POLL(47);
             dyn_operator::snk_h_set_g = true;
             SNK_TRY {
@@ -822,7 +824,7 @@ void snk_h_top()
             SNK_KEEP(tmp_37); SNK_CHECK_GC(69);
     {
         auto&& held_2 = list<Any>{tmp_36, tmp_37};  SNK_KEEP(held_2);
-        for (Any h_item_1 : held_2) {  SNK_KEEP(h_item_1); SNK_GC();
+        for (Any h_item_1 : held_2) {  SNK_GC_WITH(h_item_1);
             dyn_operator::h = h_item_1;  SNK_POLL(69);
             dyn_operator::snk_h_set_h = true;
             SNK_TRY {

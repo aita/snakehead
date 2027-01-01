@@ -48,7 +48,7 @@ SNK_SMALL void Node::take(Any v)
 }
 
 // L25: def data_or(self, default: int) -> int:
-SNK_SMALL Int Node::data_or(Int default_)
+SNK_SMALL Int Node::data_or(std::int64_t default_)
 {
     SNK_DEF("data_or", 25, Int);
 
@@ -57,7 +57,7 @@ SNK_SMALL Int Node::data_or(Int default_)
         Int tmp_1 = py::unbox_int(this->data, "field 'data' of 'Node'");  SNK_CHECK(27);
         return tmp_1;
     }
-    return default_;
+    return py::small(default_);
 }
 
 values::values() {}
@@ -233,7 +233,7 @@ void main()
                     (str) kind_of_3, (Any) tag_2, (str) kind_of_4, (py::shadow::ErasedWide) held_3,
                     (Int) i, (list<Any>) flags, (Int) ints, (Any) x, (dict<str, Any>) m,
                     (str) kind_of_6, (str) kind_of_7, (list<Any>) mixed, (list<Int>) comp,
-                    (Any) x_2, (list<Int>) small);
+                    (list<Int>) small);
     Event* e = py::init_fresh(event_obj.make(), "click", py::box(Int(3)));  SNK_KEEP(e); SNK_GC();
     // L86: print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
     str snk_u = e->kind;  SNK_KEEP(snk_u);
@@ -375,8 +375,8 @@ void main()
     list<Any> mixed{py::box(Int(3)), py::box(str("a")), py::box(4.0), py::box(true),
             py::box(Int(5))};  SNK_KEEP(mixed); SNK_GC();
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-    for (Any x_2 : mixed) {  SNK_KEEP(x_2); SNK_POLL(149);
-        if (py::any_is_int(x_2) && !py::any_is_bool(x_2)) {  SNK_GC();
+    for (Any x_2 : mixed) {  SNK_POLL(149);
+        if (py::any_is_int(x_2) && !py::any_is_bool(x_2)) {  SNK_GC_WITH(x_2);
             // L149: [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
             Int tmp_7 = py::unbox_int(x_2, nullptr);  SNK_CHECK(149);
             comp.append(tmp_7 * 2);

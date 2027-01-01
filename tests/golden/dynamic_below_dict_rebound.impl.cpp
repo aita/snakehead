@@ -399,7 +399,7 @@ void snk_h_top()
                     (X*) x_1, (X*) x_2, (Any) tmp_17, (X*) x_3, (Any) aug_item39_37, (X*) x_4,
                     (X*) x_5, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (X*) x_6, (Any) tmp_21,
                     (Any) tmp_22, (X*) x_7);
-    ::snk::_dyn_bases::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_below_dict_rebound::d = py::stored_global<Any>(py::dyn::unbound());
     // L21: d = D(); print(d.m({"a": 4}), d.r({"a": 5}), d.l([{"a": 6}, {}])); d.f([{"a": 7}, d]);

@@ -256,7 +256,7 @@ file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file threads_waits.cppm threads_waits.py
 0 155 main()
-33 11 class Node:
+34 11 class Node:
 file threads_waits.impl.cpp threads_waits.py
 0 155 main()
 33 12 def __init__(self, n: int) -> None:
@@ -313,66 +313,66 @@ f 173 181 78 on_result
 189 84 wait()
 f 185 190 82 begin
 193 87 def during(wait: Callable[[], None], replace: Callable[[], None]) -> None:
-199 88 STARTED.clear()
-201 89 waiter = Thread(target=begin, args=(wait,))
-207 90 waiter.start()
-208 91 STARTED.wait()   # (a loaded machine may start it late)
-209 92 sleep(0.05)
-210 93 replace()
-212 94 n = garbage() + garbage()
-215 95 waiter.join()
-217 96 print(OUT.pop(), n)
-f 194 219 87 during
-222 99 def new_lock() -> None:
-226 101 LOCK = Lock()
-f 223 229 99 new_lock
-232 104 def let_go_and_new_lock() -> None:
-236 106 old = LOCK
-237 107 LOCK = Lock()
-240 108 old.release()
-f 233 241 104 let_go_and_new_lock
-244 111 def new_rlock() -> None:
-248 113 RLOCK = RLock()
-f 245 251 111 new_rlock
-254 116 def new_condition() -> None:
-258 118 CONDITION = Condition()
-f 255 263 116 new_condition
-266 121 def new_event() -> None:
-270 123 EVENT = Event()
-f 267 273 121 new_event
-276 126 def new_thread() -> None:
-281 128 THREAD = Thread(target=nap)
-f 277 288 126 new_thread
-291 131 def new_future() -> None:
-296 133 FUTURE = POOL.submit(slow, 1)
-f 292 301 131 new_future
-304 136 def main() -> None:
-308 138 for round_ in range(2):
-311 139 LOCK.acquire()
-312 140 during(on_lock, new_lock)
-313 141 LOCK.acquire()
-314 142 during(on_with, let_go_and_new_lock)
-316 143 RLOCK.acquire()
-317 144 during(on_rlock, new_rlock)
-319 145 during(on_condition, new_condition)
-321 146 during(on_event, new_event)
-323 147 THREAD.start()
-324 148 during(on_join, new_thread)
-327 149 FUTURE = POOL.submit(slow, round_ + 10)
-332 150 during(on_result, new_future)
-336 151 POOL.shutdown()
-f 305 337 136 main
-340 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
-347 26 LOCK = Lock()
-350 27 RLOCK = RLock()
-353 28 CONDITION = Condition()
-358 29 EVENT = Event()
-362 30 THREAD = Thread(target=nap)
-370 31 POOL = InterpreterPoolExecutor(2)
-373 32 FUTURE: Future[int] = POOL.submit(slow, 0)
-378 33 OUT: list[str] = []
-379 34 STARTED = Event()
-f 341 382 1 <module>
-386 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
-402 136 def main() -> None:
-407 155 main()
+198 88 STARTED.clear()
+200 89 waiter = Thread(target=begin, args=(wait,))
+206 90 waiter.start()
+207 91 STARTED.wait()   # (a loaded machine may start it late)
+208 92 sleep(0.05)
+209 93 replace()
+211 94 n = garbage() + garbage()
+214 95 waiter.join()
+216 96 print(OUT.pop(), n)
+f 194 218 87 during
+221 99 def new_lock() -> None:
+225 101 LOCK = Lock()
+f 222 228 99 new_lock
+231 104 def let_go_and_new_lock() -> None:
+235 106 old = LOCK
+236 107 LOCK = Lock()
+239 108 old.release()
+f 232 240 104 let_go_and_new_lock
+243 111 def new_rlock() -> None:
+247 113 RLOCK = RLock()
+f 244 250 111 new_rlock
+253 116 def new_condition() -> None:
+257 118 CONDITION = Condition()
+f 254 262 116 new_condition
+265 121 def new_event() -> None:
+269 123 EVENT = Event()
+f 266 272 121 new_event
+275 126 def new_thread() -> None:
+280 128 THREAD = Thread(target=nap)
+f 276 287 126 new_thread
+290 131 def new_future() -> None:
+295 133 FUTURE = POOL.submit(slow, 1)
+f 291 300 131 new_future
+303 136 def main() -> None:
+307 138 for round_ in range(2):
+310 139 LOCK.acquire()
+311 140 during(on_lock, new_lock)
+312 141 LOCK.acquire()
+313 142 during(on_with, let_go_and_new_lock)
+315 143 RLOCK.acquire()
+316 144 during(on_rlock, new_rlock)
+318 145 during(on_condition, new_condition)
+320 146 during(on_event, new_event)
+322 147 THREAD.start()
+323 148 during(on_join, new_thread)
+326 149 FUTURE = POOL.submit(slow, round_ + 10)
+331 150 during(on_result, new_future)
+335 151 POOL.shutdown()
+f 304 336 136 main
+339 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
+346 26 LOCK = Lock()
+349 27 RLOCK = RLock()
+352 28 CONDITION = Condition()
+357 29 EVENT = Event()
+361 30 THREAD = Thread(target=nap)
+369 31 POOL = InterpreterPoolExecutor(2)
+372 32 FUTURE: Future[int] = POOL.submit(slow, 0)
+377 33 OUT: list[str] = []
+378 34 STARTED = Event()
+f 340 381 1 <module>
+385 1 """What a thread waits on lives as long as it waits, also when the waiter had it as a temporary alone: a module
+401 136 def main() -> None:
+406 155 main()

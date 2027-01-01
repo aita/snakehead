@@ -70,7 +70,8 @@ SNK_SMALL str describe(Optional<Reg> r)
     if (r == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(r);
-        str value_2 = py::format("r", (*r).num);  SNK_DROP(r); SNK_CHECK(23); SNK_GC_WITH(value_2);
+        str value_2 = py::format("r", (*r).num);
+                SNK_DROP(r); SNK_CHECK(23); SNK_GC_WITH(value_1, value_2);
         value_1 = value_2;
     }
     return value_1;

@@ -73,7 +73,7 @@ bool K::eq_(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, other, (Any) snk_u, (Any) value_1);
+            SNK_ROOTS(this, other, (Any) snk_u);
     // L28: LOG.append(self.x)
     Any tmp_1 = py::dyn::method_there(site_append_1, dynamic_set_operators_sizes::LOG);
             SNK_CHECK(28); SNK_GC_WITH(tmp_1);
@@ -82,12 +82,12 @@ bool K::eq_(Any other)
     Any snk_u = this->x;  SNK_KEEP(snk_u);
     Any value_1;
     if (py::any_is_object<K>(other)) {
-        K* tmp_2 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(29); SNK_GC_WITH(tmp_2);
-        value_1 = tmp_2->x;  SNK_KEEP(value_1);
+        K* tmp_2 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_2);
+        value_1 = tmp_2->x;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
-            SNK_DROP(other); SNK_GC();
+            SNK_DROP(other); SNK_GC_WITH(value_1);
     bool tmp_3 = py::dyn::eq(snk_u, value_1);  SNK_CHECK(29);
     return tmp_3;
 }
@@ -119,10 +119,9 @@ Any make(str kind, Int n, Int start, Int step, Int holes)
     Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
             SNK_ROOTS(kind, n, start, step, holes, (Any) out_, x, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_x_35_8, (Int) i, (Int) n_2, (Int) start_2, (Int) step_2, (Int) x_2,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Any) tmp_1,
-                    (str) value_1, (Any) tmp_2, (Any) _dyn_x_46_8, (Any) tmp_3,
-                    (py::dyn::Loop) loop_1);
+                    (Int) i, (Int) n_2, (Int) start_2, (Int) step_2, (Int) x_2, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Any) tmp_1, (str) value_1,
+                    (Any) tmp_2, (Any) _dyn_x_46_8, (Any) tmp_3, (py::dyn::Loop) loop_1);
     out_ = py::dyn::empty_set();  SNK_KEEP(out_); SNK_CHECK_GC(33);
     if (kind == "all") {
         {
@@ -133,7 +132,7 @@ Any make(str kind, Int n, Int start, Int step, Int holes)
                     &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                     return py::bigint::constant_int(k); }())), py::box(true)};
                     SNK_KEEP(held); SNK_GC();
-            for (Any _dyn_x_35_8 : held) {  SNK_KEEP(_dyn_x_35_8); SNK_GC_POLL(35);
+            for (Any _dyn_x_35_8 : held) {  SNK_GC_WITH(_dyn_x_35_8); SNK_POLL(35);
                 x = _dyn_x_35_8;  SNK_KEEP(x);
                 py::dyn::callmethod(site_add_1, out_, {x});  SNK_CHECK(36);
             }
@@ -360,7 +359,6 @@ void snk_h_start()
 void K::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
@@ -388,8 +386,7 @@ static const py::dyn::Method snk_dyn_K_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
-        snk_dyn_K_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
+        snk_dyn_K_methods_, 4, nullptr, 0, nullptr, snk_dyn_K_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a[0]))); },
         "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};

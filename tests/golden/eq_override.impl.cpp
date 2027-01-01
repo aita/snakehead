@@ -9,6 +9,7 @@
 // operand of a subclass first); a __ne__ beside it overrides the default one.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module eq_override;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::eq_override {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Any, py::list;
 
 constexpr const char* snk_file_ = "eq_override.py";
 
@@ -29,9 +30,9 @@ bool A::ne_(Any other)
 }
 
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L8: def __eq__(self, other: object) -> bool:
@@ -41,12 +42,12 @@ bool A::eq_(A* other)
 }
 
 // L15: def __init__(self, n: int, m: int) -> None:
-SNK_SMALL void B::init_(Int n, Int m)
+SNK_SMALL void B::init_(std::int64_t n, std::int64_t m)
 {
     SNK_DEF("__init__", 15, void);
 
     A::init_(n);
-    this->m = py::stored<Int>(this, m);
+    this->m = m;
 }
 
 // L19: def __eq__(self, other: object) -> bool:
@@ -66,15 +67,15 @@ SNK_SMALL bool B::ne_(Any other)
     // L25: return not isinstance(other, B) or self.m != other.m or self.n != other.n
     bool or_1 = !py::any_is_object<B>(other);
     if (!or_1) {
-        Int tmp_1 = this->m;
+        std::int64_t tmp_1 = this->m;
         B* tmp_2 = py::unbox_object<B>(other, nullptr);  SNK_CHECK(25);
-        Int tmp_3 = tmp_2->m;
+        std::int64_t tmp_3 = tmp_2->m;
         or_1 = tmp_1 != tmp_3;
     }
     if (!or_1) {
-        Int tmp_4 = this->n;
+        std::int64_t tmp_4 = this->n;
         B* tmp_5 = py::unbox_object<B>(other, nullptr);  SNK_CHECK(25);
-        Int tmp_6 = tmp_5->n;
+        std::int64_t tmp_6 = tmp_5->n;
         or_1 = tmp_4 != tmp_6;
     }
     return or_1;

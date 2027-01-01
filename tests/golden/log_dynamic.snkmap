@@ -30,6 +30,7 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 86 153 for k, v in self.values.items():
 93 154 if k not in merged:
 94 155 merged[k] = v
+98 153 for k, v in self.values.items():
 99 156 return self._holding(merged)
 103 158 def _holding(self, values: dict[str, Any]) -> Record:
 105 159 return Record(self.time_ns, self.level, self.logger, self.msg, values, self.file, self.line, self.func, self.thread, self.span,
@@ -206,7 +207,7 @@ g 1054
 1055 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic.cppm log_dynamic.py
 32 8 class P:
-48 16 class Out:
+47 16 class Out:
 file log_dynamic.impl.cpp log_dynamic.py
 33 9 def __init__(self, x):
 35 10 self.x = x
@@ -259,24 +260,24 @@ l 302 312
 l 313 314
 317 43 d = {"n": 1}
 319 44 d["self"] = [d]
-320 45 log.info("a cycle", d=d)
-331 46 f = None
-332 47 for _ in range(200):
-333 48 f = {"f": f}
-337 49 log.info("deep", f=f)
-349 50 x: log.Logger = log.bind(who=P(1))
-354 51 x.warning("bound", more={"a": [P(2)]})
-368 52 log.configure(sink=keep, values={"v": P(9)})
-373 53 x.info("kept", n=1)
-384 54 x.debug("off")
-f 256 395 34 main
-398 5 from snakehead import log
-404 57 main()
-f 399 405 1 <module>
-409 5 from snakehead import log
-g 458
-459 5 from snakehead import log
-g 462
-463 5 from snakehead import log
+322 45 log.info("a cycle", d=d)
+333 46 f = None
+334 47 for _ in range(200):
+335 48 f = {"f": f}
+339 49 log.info("deep", f=f)
+351 50 x: log.Logger = log.bind(who=P(1))
+356 51 x.warning("bound", more={"a": [P(2)]})
+370 52 log.configure(sink=keep, values={"v": P(9)})
+375 53 x.info("kept", n=1)
+386 54 x.debug("off")
+f 256 397 34 main
+400 5 from snakehead import log
+406 57 main()
+f 401 407 1 <module>
+411 5 from snakehead import log
+g 459
+460 5 from snakehead import log
+g 463
+464 5 from snakehead import log
 g 478
 479 5 from snakehead import log

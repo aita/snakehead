@@ -61,11 +61,10 @@ void snk_h_top()
 
     {
         auto&& held = list<Int>{-1, 2, 9};
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_item_1, (str) value_1, (str) tmp_1,
-                        (str) tmp_2);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (str) value_1, (str) tmp_1, (str) tmp_2);
                 SNK_KEEP(held);
 
-        for (Int i_item_1 : held) {  SNK_KEEP(i_item_1); SNK_GC();
+        for (Int i_item_1 : held) {  SNK_GC_WITH(i_item_1);
             dynamic_union_texts::i = i_item_1;  SNK_POLL(24);
 
 

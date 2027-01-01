@@ -5,7 +5,7 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dyn_identity_meets_ints.cppm dyn_identity_meets_ints.py
 26 4 class Node:
-39 9 class Same(Node):
+38 9 class Same(Node):
 file dyn_identity_meets_ints.impl.cpp dyn_identity_meets_ints.py
 25 5 def __init__(self, n):
 27 6 self.n = n
@@ -17,25 +17,25 @@ f 32 64 10 __eq__
 73 0 
 82 17 nodes = [Node(1) for _ in range(50)]
 94 18 d = {Same(i): i for i in range(60)}
-114 19 s = set(d)
-118 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
-l 120 130
-l 131 134
-l 137 147
-l 148 151
-154 21 for x in nodes:
-160 22 d[x] = -1
-165 23 s.add(x)
-171 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
-l 175 183
-l 184 187
-191 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-l 193 219
-l 220 223
-g 241
-242 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
-f 74 252 1 <module>
-256 0 
-g 311
+113 19 s = set(d)
+117 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
+l 119 129
+l 130 133
+l 136 146
+l 147 150
+153 21 for x in nodes:
+159 22 d[x] = -1
+164 23 s.add(x)
+170 24 print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
+l 174 182
+l 183 186
+190 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+l 192 218
+l 219 222
+g 240
+241 25 print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in nodes}), min(map(hash, nodes)) > 100000)
+f 74 251 1 <module>
+255 0 
+g 309
+g 325
 g 328
-g 331

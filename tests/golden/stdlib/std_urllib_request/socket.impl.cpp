@@ -97,25 +97,27 @@ namespace snk::socket {
 void Pair_::init_(Any raw, Any size)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, raw, size, (::snk::io::FileIO*) tmp_1, (Int) tmp_2,
-            (::snk::io::FileIO*) tmp_3, (Int) tmp_4);
+    SNK_ROOTS_IN(py::ctx(), this, raw, size, (::snk::io::FileIO*) tmp_1, (Int) tmp_3,
+            (::snk::io::FileIO*) tmp_4, (Int) tmp_6);
 
     ::snk::io::IOBase::init_();
     py::store(this, this->_snk_raw, py::stored<Any>(this, raw));
     // L1417: self._snk_reader = io.BufferedReader(raw, size)
     ::snk::io::FileIO* tmp_1 = py::dyn::to_object<::snk::io::FileIO>(raw, false);
             SNK_KEEP(tmp_1); SNK_CHECK(1417);
-    Int tmp_2 = py::dyn::to_int(size);  SNK_KEEP(tmp_2); SNK_CHECK(1417);
+    Any tmp_2 = py::box(py::dyn::index_value(size));  SNK_CHECK(1417);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(1417);
     ::snk::io::BufferedReader* bufferedreader_1 =
-            py::init_rooted(py::make<::snk::io::BufferedReader>(), tmp_1, tmp_2);
+            py::init_rooted(py::make<::snk::io::BufferedReader>(), tmp_1, tmp_3);
             SNK_DROP(tmp_1); SNK_CHECK(1417);
     py::store(this, this->_snk_reader, py::stored<Any>(this, py::box(bufferedreader_1)));
     // L1418: self._snk_writer = io.BufferedWriter(raw, size)
-    ::snk::io::FileIO* tmp_3 = py::dyn::to_object<::snk::io::FileIO>(raw, false);
-            SNK_KEEP(tmp_3); SNK_CHECK(1418);
-    Int tmp_4 = py::dyn::to_int(size);  SNK_KEEP(tmp_4); SNK_CHECK(1418);
+    ::snk::io::FileIO* tmp_4 = py::dyn::to_object<::snk::io::FileIO>(raw, false);
+            SNK_KEEP(tmp_4); SNK_CHECK(1418);
+    Any tmp_5 = py::box(py::dyn::index_value(size));  SNK_CHECK(1418);
+    Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(1418);
     ::snk::io::BufferedWriter* bufferedwriter_1 =
-            py::init_rooted(py::make<::snk::io::BufferedWriter>(), tmp_3, tmp_4);  SNK_CHECK(1418);
+            py::init_rooted(py::make<::snk::io::BufferedWriter>(), tmp_4, tmp_6);  SNK_CHECK(1418);
     py::store(this, this->_snk_writer, py::stored<Any>(this, py::box(bufferedwriter_1)));
 }
 
@@ -301,8 +303,8 @@ void snk_h_type_socket::init_(Any family, Any type_, Int proto, Optional<Int> fi
     Any fd = py::dyn::unbound();
     Any asked = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, family, type_, proto, fileno, reply, fd, asked,
-                    (Any) tmp_8, (str) tmp_9, (Int) tmp_11, (bytes) tmp_16, (Int) tmp_18,
-                    (Int) tmp_19, (Int) value_1, (Int) tmp_20, (Int) tmp_27, (Int) tmp_28);
+                    (Any) tmp_9, (str) tmp_10, (bytes) tmp_18, (Int) tmp_21, (Int) tmp_22,
+                    (Int) tmp_24, (Int) tmp_34);
     ::snk::snakehead_sockets::Endpoint::init_();
     py::store(this, this->_snk_handle, py::stored<Any>(this, Any()));
     // L863: self._snk_seconds = _default_timeout
@@ -336,20 +338,21 @@ void snk_h_type_socket::init_(Any family, Any type_, Int proto, Optional<Int> fi
         bool tmp_5 = py::dyn::lt(fd, py::box(Int(0)));  SNK_CHECK(875);
         if (tmp_5) {
             // L876: raise os_error(fd)
-            Int tmp_6 = py::dyn::to_int(fd);  SNK_CHECK(876);
-            OSError* os_error_1 = ::snk::snakehead_files::os_error(tmp_6);  SNK_CHECK(876);
+            Any tmp_6 = py::box(py::dyn::index_value(fd));  SNK_CHECK(876);
+            Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_CHECK(876);
+            OSError* os_error_1 = ::snk::snakehead_files::os_error(tmp_7);  SNK_CHECK(876);
             SNK_RAISE(os_error_1, 876);
         }
     } else {
         if (!py::dyn::is_int(py::box(*fileno))) {
             // L879: raise TypeError(f"'{fileno.__class__.__name__}' object cannot be interpreted as
             //         an integer")
-            Any tmp_7 = py::dyn::type_of(py::box(*fileno));  SNK_CHECK(879);
-            Any tmp_8 = py::dyn::getattr(site_name_1, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(879);
-            str tmp_9 = py::dyn::as_str(py::dyn::plain_text(tmp_8));
-                    SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(879);
+            Any tmp_8 = py::dyn::type_of(py::box(*fileno));  SNK_CHECK(879);
+            Any tmp_9 = py::dyn::getattr(site_name_1, tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(879);
+            str tmp_10 = py::dyn::as_str(py::dyn::plain_text(tmp_9));
+                    SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(879);
             SNK_RAISE(py::exception_with<TypeError>(
-                    py::box(py::format("'", tmp_9,
+                    py::box(py::format("'", tmp_10,
                     "' object cannot be interpreted as an integer"))), 879);
         }
         if (*fileno < 0) {
@@ -359,89 +362,94 @@ void snk_h_type_socket::init_(Any family, Any type_, Int proto, Optional<Int> fi
         }
         fd = py::box(*fileno);  SNK_KEEP(fd);
         // L883: asked = _name(fd, False)
-        Int tmp_10 = py::dyn::to_int(fd);  SNK_CHECK(883);
-        asked = py::socket::name(tmp_10, false);  SNK_KEEP(asked);
+        Any tmp_11 = py::box(py::dyn::index_value(fd));  SNK_CHECK(883);
+        Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_CHECK(883);
+        asked = py::socket::name(tmp_12, false);  SNK_KEEP(asked);
         // L884: if _left(asked) < 0 and (family == -1 or _left(asked) == -EBADF):
         //           raise os_error(_left(asked))
-        Int tmp_11 = py::socket::left(asked);  SNK_KEEP(tmp_11); SNK_CHECK(884);
-        if (tmp_11 < 0) {
-            bool tmp_12 = py::dyn::eq(family, py::box(Int(-1)));  SNK_CHECK(884);
-            bool or_1 = tmp_12;
+        Int tmp_13 = py::socket::left(asked);  SNK_CHECK(884);
+        if (tmp_13 < 0) {
+            bool tmp_14 = py::dyn::eq(family, py::box(Int(-1)));  SNK_CHECK(884);
+            bool or_1 = tmp_14;
             if (!or_1) {
-                Int tmp_13 = py::socket::left(asked);  SNK_CHECK(884);
-                or_1 = tmp_13 == -py::load_global(socket::EBADF_);
+                Int tmp_15 = py::socket::left(asked);  SNK_CHECK(884);
+                or_1 = tmp_15 == -py::load_global(socket::EBADF_);
             }
             if (or_1) {
                 // L885: raise os_error(_left(asked))
-                Int tmp_14 = py::socket::left(asked);  SNK_CHECK(885);
-                OSError* os_error_2 = ::snk::snakehead_files::os_error(tmp_14);  SNK_CHECK(885);
+                Int tmp_16 = py::socket::left(asked);  SNK_CHECK(885);
+                OSError* os_error_2 = ::snk::snakehead_files::os_error(tmp_16);  SNK_CHECK(885);
                 SNK_RAISE(os_error_2, 885);
             }
         }
         // L886: if family == -1:
         //           family = _family(_family_of(_data(asked)))
-        bool tmp_15 = py::dyn::eq(family, py::box(Int(-1)));  SNK_CHECK(886);
-        if (tmp_15) {
+        bool tmp_17 = py::dyn::eq(family, py::box(Int(-1)));  SNK_CHECK(886);
+        if (tmp_17) {
             // L887: family = _family(_family_of(_data(asked)))
-            bytes tmp_16 = py::socket::data(asked);  SNK_KEEP(tmp_16); SNK_CHECK(887);
-            family = socket::_family(py::box(py::socket::family_of(tmp_16)));
-                    SNK_KEEP(family); SNK_DROP(tmp_16); SNK_CHECK(887);
+            bytes tmp_18 = py::socket::data(asked);  SNK_KEEP(tmp_18); SNK_CHECK(887);
+            family = socket::_family(py::box(py::socket::family_of(tmp_18)));
+                    SNK_KEEP(family); SNK_DROP(tmp_18); SNK_CHECK(887);
         }
         // L888: if type == -1:
         //           type = _checked(_left(_get_option(fd, SOL_SOCKET, SO_TYPE, 0)))
-        bool tmp_17 = py::dyn::eq(type_, py::box(Int(-1)));  SNK_CHECK(888);
-        if (tmp_17) {
+        bool tmp_19 = py::dyn::eq(type_, py::box(Int(-1)));  SNK_CHECK(888);
+        if (tmp_19) {
             // L889: type = _checked(_left(_get_option(fd, SOL_SOCKET, SO_TYPE, 0)))
-            Int tmp_18 = py::dyn::to_int(fd);  SNK_KEEP(tmp_18); SNK_CHECK(889);
-            Int tmp_19 = py::socket::left(
-                    py::socket::get_option(tmp_18, py::load_global(socket::SOL_SOCKET_),
-                    py::load_global(socket::SO_TYPE_), 0));  SNK_KEEP(tmp_19); SNK_CHECK(889);
-            type_ = socket::_checked(py::box(tmp_19));  SNK_KEEP(type_); SNK_CHECK(889);
+            Any tmp_20 = py::box(py::dyn::index_value(fd));  SNK_CHECK(889);
+            Int tmp_21 = py::dyn::to_int(tmp_20);  SNK_KEEP(tmp_21); SNK_CHECK(889);
+            Int tmp_22 = py::socket::left(
+                    py::socket::get_option(tmp_21, py::load_global(socket::SOL_SOCKET_),
+                    py::load_global(socket::SO_TYPE_), 0));  SNK_KEEP(tmp_22); SNK_CHECK(889);
+            type_ = socket::_checked(py::box(tmp_22));  SNK_KEEP(type_); SNK_CHECK(889);
         }
         if (proto == -1) {
             // L891: proto = _left(_get_option(fd, SOL_SOCKET, SO_PROTOCOL, 0)) if SO_PROTOCOL >= 0
             //         else 0
-            Int value_1;  SNK_KEEP(value_1);
+            Int value_1;
             if (py::load_global(socket::SO_PROTOCOL_) >= 0) {
-                Int tmp_20 = py::dyn::to_int(fd);  SNK_KEEP(tmp_20); SNK_CHECK(891);
-                Int tmp_21 = py::socket::left(
-                        py::socket::get_option(tmp_20, py::load_global(socket::SOL_SOCKET_),
+                Any tmp_23 = py::box(py::dyn::index_value(fd));  SNK_CHECK(891);
+                Int tmp_24 = py::dyn::to_int(tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(891);
+                Int tmp_25 = py::socket::left(
+                        py::socket::get_option(tmp_24, py::load_global(socket::SOL_SOCKET_),
                         py::load_global(socket::SO_PROTOCOL_), 0));  SNK_CHECK(891);
-                value_1 = tmp_21;  SNK_KEEP(value_1);
+                value_1 = tmp_25;
             } else {
-                value_1 = Int(0);  SNK_KEEP(value_1);
+                value_1 = Int(0);
             }
             proto = value_1;  SNK_KEEP(proto);
         }
         // L892: reply = _adopt(fd)
-        Int tmp_22 = py::dyn::to_int(fd);  SNK_CHECK(892);
-        reply = py::socket::adopt(tmp_22);  SNK_KEEP(reply);
+        Any tmp_26 = py::box(py::dyn::index_value(fd));  SNK_CHECK(892);
+        Int tmp_27 = py::dyn::to_int(tmp_26);  SNK_CHECK(892);
+        reply = py::socket::adopt(tmp_27);  SNK_KEEP(reply);
     }
             SNK_DROP(fileno);
     // L893: self._snk_family: int = int(family)
-    Int tmp_23 = py::dyn::whole_of(family);  SNK_CHECK(893);
-    py::store(this, this->_snk_family, py::stored<Int>(this, tmp_23));
+    Int tmp_28 = py::dyn::whole_of(family);  SNK_CHECK(893);
+    py::store(this, this->_snk_family, py::stored<Int>(this, tmp_28));
     // L894: self._snk_type: int = int(type) & ~(2048 | 524288)
-    Int tmp_24 = py::dyn::whole_of(type_);  SNK_CHECK(894);
-    py::store(this, this->_snk_type, py::stored<Int>(this, tmp_24 & ((2048 | 524288) ^ -1)));
+    Int tmp_29 = py::dyn::whole_of(type_);  SNK_CHECK(894);
+    py::store(this, this->_snk_type, py::stored<Int>(this, tmp_29 & ((2048 | 524288) ^ -1)));
     py::store(this, this->_snk_proto, py::stored<Int>(this, proto));  SNK_DROP(proto);
     // L896: self._snk_fd = fd
-    Int tmp_25 = py::dyn::to_int(fd);  SNK_CHECK(896);
-    py::store(this, this->_snk_fd, py::stored<Int>(this, tmp_25));
+    Int tmp_30 = py::dyn::to_int(fd);  SNK_CHECK(896);
+    py::store(this, this->_snk_fd, py::stored<Int>(this, tmp_30));
     // L897: self._snk_handle = _made(reply)
-    Any tmp_26 = py::socket::made(reply);  SNK_CHECK(897);
-    py::store(this, this->_snk_handle, py::stored<Any>(this, tmp_26));
+    Any tmp_31 = py::socket::made(reply);  SNK_CHECK(897);
+    py::store(this, this->_snk_handle, py::stored<Any>(this, tmp_31));
     // L898: if int(type) & 2048:
     //           self._snk_seconds = 0.0
     //       elif self._snk_seconds >= 0.0:
     //           _checked(_set_blocking(fd, False))
-    Int tmp_27 = py::dyn::whole_of(type_);  SNK_KEEP(tmp_27); SNK_CHECK(898);
-    if (static_cast<std::int64_t>(tmp_27.low_bits() & 2048ULL) != 0) {
+    Int tmp_32 = py::dyn::whole_of(type_);  SNK_CHECK(898);
+    if (static_cast<std::int64_t>(tmp_32.low_bits() & 2048ULL) != 0) {
         py::store(this->_snk_seconds, 0.0);
     } else if (py::load(this->_snk_seconds) >= 0.0) {
         // L901: _checked(_set_blocking(fd, False))
-        Int tmp_28 = py::dyn::to_int(fd);  SNK_KEEP(tmp_28); SNK_CHECK(901);
-        socket::_checked(py::box(py::socket::set_blocking(tmp_28, false)));  SNK_CHECK(901);
+        Any tmp_33 = py::box(py::dyn::index_value(fd));  SNK_CHECK(901);
+        Int tmp_34 = py::dyn::to_int(tmp_33);  SNK_KEEP(tmp_34); SNK_CHECK(901);
+        socket::_checked(py::box(py::socket::set_blocking(tmp_34, false)));  SNK_CHECK(901);
     }
 }
 
@@ -797,12 +805,12 @@ Any snk_h_type_socket::getsockopt(Int level, Int optname, Int buflen)
         SNK_RAISE(py::exception_with<OSError>(py::box(str("getsockopt buflen out of range"))),
                 1061);
     }
-            SNK_ROOTS_IN(py::ctx(), this, buflen, reply, (Int) tmp_1);
+            SNK_ROOTS_IN(py::ctx(), this, buflen, reply);
     reply = py::socket::get_option(py::load(this->_snk_fd), level, optname, buflen);
             SNK_KEEP(reply);
     // L1063: if _failure(reply) != 0:
     //            raise os_error(_left(reply))
-    Int tmp_1 = py::socket::failure(reply);  SNK_KEEP(tmp_1); SNK_CHECK(1063);
+    Int tmp_1 = py::socket::failure(reply);  SNK_CHECK(1063);
     if (tmp_1 != 0) {
         // L1064: raise os_error(_left(reply))
         Int tmp_2 = py::socket::left(reply);  SNK_CHECK(1064);
@@ -926,26 +934,29 @@ Any snk_h_type_socket::_snk_accept_raw()
     Any reply = py::dyn::unbound();
     Any fd = py::dyn::unbound();
     seconds = py::box(py::load(this->_snk_seconds));
+            SNK_ROOTS_IN(py::ctx(), this, seconds, until, collected, reply, fd, (Int) snk_u,
+                    (bytes) tmp_7, (Int) tmp_11);
     // L1109: until = deadline(seconds)
-    double tmp_1 = py::dyn::to_float(seconds);  SNK_CHECK(1109);
-    until = py::box(::snk::snakehead_sockets::deadline(tmp_1));
-    collected = py::box(false);
-            SNK_ROOTS_IN(py::ctx(), this, seconds, until, collected, reply, fd, (bytes) tmp_5);
+    Any tmp_1 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1109);
+    double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(1109);
+    until = py::box(::snk::snakehead_sockets::deadline(tmp_2));  SNK_KEEP(until);
+    collected = py::box(false);  SNK_KEEP(collected);
     while (true) {
         // L1112: reply = _accept(self._snk_fd, seconds)
-        Int snk_u = py::load(this->_snk_fd);
-        double tmp_2 = py::dyn::to_float(seconds);  SNK_CHECK(1112);
-        reply = py::socket::accept(snk_u, tmp_2);  SNK_KEEP(reply);
+        Int snk_u = py::load(this->_snk_fd);  SNK_KEEP(snk_u);
+        Any tmp_3 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1112);
+        double tmp_4 = py::dyn::to_float(tmp_3);  SNK_CHECK(1112);
+        reply = py::socket::accept(snk_u, tmp_4);  SNK_KEEP(reply);
         // L1113: fd = _left(reply)
-        Int tmp_3 = py::socket::left(reply);  SNK_CHECK(1113);
-        fd = py::box(tmp_3);  SNK_KEEP(fd);
+        Int tmp_5 = py::socket::left(reply);  SNK_CHECK(1113);
+        fd = py::box(tmp_5);  SNK_KEEP(fd);
         // L1114: if fd >= 0:
         //            return fd, _address(_data(reply))
-        bool tmp_4 = py::dyn::ge(fd, py::box(Int(0)));  SNK_CHECK(1114);
-        if (tmp_4) {
+        bool tmp_6 = py::dyn::ge(fd, py::box(Int(0)));  SNK_CHECK(1114);
+        if (tmp_6) {
             // L1115: return fd, _address(_data(reply))
-            bytes tmp_5 = py::socket::data(reply);  SNK_KEEP(tmp_5); SNK_CHECK(1115);
-            Any _address_1 = socket::_address(py::box(tmp_5));  SNK_CHECK(1115);
+            bytes tmp_7 = py::socket::data(reply);  SNK_KEEP(tmp_7); SNK_CHECK(1115);
+            Any _address_1 = socket::_address(py::box(tmp_7));  SNK_CHECK(1115);
             return py::box(std::pair<Any, Any>{fd, _address_1});
         }
         // L1116: if fd in _NO_MORE and not collected:
@@ -953,21 +964,24 @@ Any snk_h_type_socket::_snk_accept_raw()
         //            _collect()
         //        else:
         //            seconds = again(fd, seconds, until)
-        bool tmp_6 = py::dyn::is_in(fd, py::load_global(socket::NO_MORE_));  SNK_CHECK(1116);
-        bool and_1 = tmp_6;
+        bool tmp_8 = py::dyn::is_in(fd, py::load_global(socket::NO_MORE_));  SNK_CHECK(1116);
+        bool and_1 = tmp_8;
         if (and_1) {
-            bool tmp_7 = py::dyn::truth(collected);  SNK_CHECK(1116);
-            and_1 = !tmp_7;
+            bool tmp_9 = py::dyn::truth(collected);  SNK_CHECK(1116);
+            and_1 = !tmp_9;
         }
         if (and_1) {
             collected = py::box(true);  SNK_KEEP(collected);
             socket::_collect();  SNK_CHECK(1118);
         } else {
             // L1120: seconds = again(fd, seconds, until)
-            Int tmp_8 = py::dyn::to_int(fd);  SNK_CHECK(1120);
-            double tmp_9 = py::dyn::to_float(seconds);  SNK_CHECK(1120);
-            double tmp_10 = py::dyn::to_float(until);  SNK_CHECK(1120);
-            double again_1 = ::snk::snakehead_sockets::again(tmp_8, tmp_9, tmp_10);
+            Any tmp_10 = py::box(py::dyn::index_value(fd));  SNK_CHECK(1120);
+            Int tmp_11 = py::dyn::to_int(tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(1120);
+            Any tmp_12 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1120);
+            double tmp_13 = py::dyn::to_float(tmp_12);  SNK_CHECK(1120);
+            Any tmp_14 = py::box(py::dyn::real_value(until));  SNK_CHECK(1120);
+            double tmp_15 = py::dyn::to_float(tmp_14);  SNK_CHECK(1120);
+            double again_1 = ::snk::snakehead_sockets::again(tmp_11, tmp_13, tmp_15);
                     SNK_CHECK(1120);
             seconds = py::box(again_1);  SNK_KEEP(seconds);
         }
@@ -1019,37 +1033,43 @@ Any snk_h_type_socket::_snk_connected(Any address)
     Any until = py::dyn::unbound();
     Any r = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, address, raw, seconds, until, r, (Int) snk_u,
-                    (bytes) tmp_2, (Int) snk_u_1, (bytes) tmp_8);
+                    (bytes) tmp_3, (Int) tmp_8, (Int) snk_u_1, (bytes) tmp_13);
     raw = socket::_packed(address, py::box(py::load(this->_snk_family)), py::box(str("connect")));
             SNK_KEEP(raw); SNK_CHECK(1140);
     seconds = py::box(py::load(this->_snk_seconds));  SNK_KEEP(seconds);
     // L1142: until = deadline(seconds)
-    double tmp_1 = py::dyn::to_float(seconds);  SNK_CHECK(1142);
-    until = py::box(::snk::snakehead_sockets::deadline(tmp_1));  SNK_KEEP(until);
+    Any tmp_1 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1142);
+    double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(1142);
+    until = py::box(::snk::snakehead_sockets::deadline(tmp_2));  SNK_KEEP(until);
     // L1143: r = _connect(self._snk_fd, raw, seconds, False)
     Int snk_u = py::load(this->_snk_fd);  SNK_KEEP(snk_u);
-    bytes tmp_2 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_2); SNK_CHECK(1143);
-    double tmp_3 = py::dyn::to_float(seconds);  SNK_CHECK(1143);
-    r = py::box(py::socket::connect(snk_u, tmp_2, tmp_3, false));  SNK_KEEP(r); SNK_DROP(tmp_2);
+    bytes tmp_3 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_3); SNK_CHECK(1143);
+    Any tmp_4 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1143);
+    double tmp_5 = py::dyn::to_float(tmp_4);  SNK_CHECK(1143);
+    r = py::box(py::socket::connect(snk_u, tmp_3, tmp_5, false));  SNK_KEEP(r); SNK_DROP(tmp_3);
     // L1144: while r == EINTR:
     //            seconds = again(r, seconds, until)
     //            r = _connect(self._snk_fd, raw, seconds, True)
     while (true) {
-        bool tmp_4 = py::dyn::eq(r, py::box(Int(::snk::snakehead_files::EINTR_)));  SNK_CHECK(1144);
-        if (!tmp_4)
+        bool tmp_6 = py::dyn::eq(r, py::box(Int(::snk::snakehead_files::EINTR_)));  SNK_CHECK(1144);
+        if (!tmp_6)
             break;
         // L1145: seconds = again(r, seconds, until)
-        Int tmp_5 = py::dyn::to_int(r);  SNK_CHECK(1145);
-        double tmp_6 = py::dyn::to_float(seconds);  SNK_CHECK(1145);
-        double tmp_7 = py::dyn::to_float(until);  SNK_CHECK(1145);
-        double again_1 = ::snk::snakehead_sockets::again(tmp_5, tmp_6, tmp_7);  SNK_CHECK(1145);
+        Any tmp_7 = py::box(py::dyn::index_value(r));  SNK_CHECK(1145);
+        Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(1145);
+        Any tmp_9 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1145);
+        double tmp_10 = py::dyn::to_float(tmp_9);  SNK_CHECK(1145);
+        Any tmp_11 = py::box(py::dyn::real_value(until));  SNK_CHECK(1145);
+        double tmp_12 = py::dyn::to_float(tmp_11);  SNK_CHECK(1145);
+        double again_1 = ::snk::snakehead_sockets::again(tmp_8, tmp_10, tmp_12);  SNK_CHECK(1145);
         seconds = py::box(again_1);  SNK_KEEP(seconds);
         // L1146: r = _connect(self._snk_fd, raw, seconds, True)
         Int snk_u_1 = py::load(this->_snk_fd);  SNK_KEEP(snk_u_1);
-        bytes tmp_8 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_8); SNK_CHECK(1146);
-        double tmp_9 = py::dyn::to_float(seconds);  SNK_CHECK(1146);
-        r = py::box(py::socket::connect(snk_u_1, tmp_8, tmp_9, true));
-                SNK_KEEP(r); SNK_DROP(tmp_8);
+        bytes tmp_13 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_13); SNK_CHECK(1146);
+        Any tmp_14 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1146);
+        double tmp_15 = py::dyn::to_float(tmp_14);  SNK_CHECK(1146);
+        r = py::box(py::socket::connect(snk_u_1, tmp_13, tmp_15, true));
+                SNK_KEEP(r); SNK_DROP(tmp_13);
     }
     return r;
 }
@@ -1152,22 +1172,24 @@ Int snk_h_type_socket::recv_into(Any buffer, Int nbytes, Int flags)
     SNK_LIB_FRAME(Int);
 
     Any data = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, buffer, nbytes, flags, data, (Any) snk_u, (Any) snk_u_1);
+            SNK_ROOTS_IN(py::ctx(), this, buffer, nbytes, flags, data, (Any) _room_in_1,
+                    (Any) snk_u, (Any) snk_u_1);
     // L1206: data = self.recv(_room_in(buffer, nbytes, "recv_into"), flags)
     Any _room_in_1 = socket::_room_in(buffer, py::box(nbytes), py::box(str("recv_into")));
-            SNK_DROP(nbytes); SNK_CHECK(1206);
-    Int tmp_1 = py::dyn::to_int(_room_in_1);  SNK_CHECK(1206);
-    bytes recv_1 = recv(tmp_1, flags);  SNK_DROP(flags); SNK_CHECK(1206);
+            SNK_KEEP(_room_in_1); SNK_DROP(nbytes); SNK_CHECK(1206);
+    Any tmp_1 = py::box(py::dyn::index_value(_room_in_1));  SNK_DROP(_room_in_1); SNK_CHECK(1206);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(1206);
+    bytes recv_1 = recv(tmp_2, flags);  SNK_DROP(flags); SNK_CHECK(1206);
     data = py::box(recv_1);  SNK_KEEP(data);
     // L1207: buffer[: len(data)] = data
     Any snk_u = Any();  SNK_KEEP(snk_u);
-    Int tmp_2 = py::dyn::len(data);  SNK_CHECK(1207);
-    Any snk_u_1 = py::box(tmp_2);  SNK_KEEP(snk_u_1);
+    Int tmp_3 = py::dyn::len(data);  SNK_CHECK(1207);
+    Any snk_u_1 = py::box(tmp_3);  SNK_KEEP(snk_u_1);
     py::dyn::setslice(buffer, snk_u, snk_u_1, Any(), data);
             SNK_DROP(snk_u, snk_u_1); SNK_CHECK(1207);
     // L1208: return len(data)
-    Int tmp_3 = py::dyn::len(data);  SNK_CHECK(1208);
-    return tmp_3;
+    Int tmp_4 = py::dyn::len(data);  SNK_CHECK(1208);
+    return tmp_4;
 }
 
 // L1210: def recvfrom(self, bufsize: int, flags: int = 0, /) -> tuple[bytes, Any]:
@@ -1189,53 +1211,59 @@ std::pair<bytes, Any> snk_h_type_socket::recvfrom(Int bufsize, Int flags)
                 1215);
     }
     seconds = py::box(py::load(this->_snk_seconds));
-    // L1217: until = deadline(seconds)
-    double tmp_1 = py::dyn::to_float(seconds);  SNK_CHECK(1217);
-    until = py::box(::snk::snakehead_sockets::deadline(tmp_1));
             SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, seconds, until, reply, r, data, n,
-                    (Int) snk_u, (Int) tmp_3, (bytes) tmp_5, (Any) snk_u_1, (Any) tmp_7,
-                    (Any) tmp_8, (bytes) tmp_11);
+                    (Any) tmp_1, (Int) snk_u, (Any) tmp_3, (Int) tmp_5, (bytes) tmp_7,
+                    (Any) snk_u_1, (Any) tmp_9, (Any) tmp_10, (bytes) tmp_13, (Int) tmp_16);
+    // L1217: until = deadline(seconds)
+    Any tmp_1 = py::box(py::dyn::real_value(seconds));  SNK_KEEP(tmp_1); SNK_CHECK(1217);
+    double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(1217);
+    until = py::box(::snk::snakehead_sockets::deadline(tmp_2));  SNK_KEEP(until);
     while (true) {
         // L1219: reply = _recvfrom(self._snk_fd, bufsize, flags, seconds)
         Int snk_u = py::load(this->_snk_fd);  SNK_KEEP(snk_u);
-        double tmp_2 = py::dyn::to_float(seconds);  SNK_CHECK(1219);
-        reply = py::socket::recvfrom(snk_u, bufsize, flags, tmp_2);  SNK_KEEP(reply);
+        Any tmp_3 = py::box(py::dyn::real_value(seconds));  SNK_KEEP(tmp_3); SNK_CHECK(1219);
+        double tmp_4 = py::dyn::to_float(tmp_3);  SNK_CHECK(1219);
+        reply = py::socket::recvfrom(snk_u, bufsize, flags, tmp_4);  SNK_KEEP(reply);
         // L1220: r = _left(reply)
-        Int tmp_3 = py::socket::left(reply);  SNK_KEEP(tmp_3); SNK_CHECK(1220);
-        r = py::box(tmp_3);  SNK_KEEP(r);
+        Int tmp_5 = py::socket::left(reply);  SNK_KEEP(tmp_5); SNK_CHECK(1220);
+        r = py::box(tmp_5);  SNK_KEEP(r);
         // L1221: if r >= 0:
         //            data = _data(reply)
         //            n = 4 + int.from_bytes(data[:4], sys.byteorder)
         //            return data[n:], _address(data[4:n])
-        bool tmp_4 = py::dyn::ge(r, py::box(Int(0)));  SNK_CHECK(1221);
-        if (tmp_4) {
+        bool tmp_6 = py::dyn::ge(r, py::box(Int(0)));  SNK_CHECK(1221);
+        if (tmp_6) {
             // L1222: data = _data(reply)
-            bytes tmp_5 = py::socket::data(reply);  SNK_KEEP(tmp_5); SNK_CHECK(1222);
-            data = py::box(tmp_5);  SNK_KEEP(data);
+            bytes tmp_7 = py::socket::data(reply);  SNK_KEEP(tmp_7); SNK_CHECK(1222);
+            data = py::box(tmp_7);  SNK_KEEP(data);
             // L1223: n = 4 + int.from_bytes(data[:4], sys.byteorder)
             Any snk_u_1 = py::box(Int(4));  SNK_KEEP(snk_u_1);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-                    SNK_DROP(tmp_5); SNK_CHECK(1223);
-            Any tmp_7 = py::dyn::method_there(site_from_bytes_1, tmp_6);
-                    SNK_KEEP(tmp_7); SNK_CHECK(1223);
-            Any tmp_8 = py::dyn::getslice(data, Any(), py::box(Int(4)), Any());
-                    SNK_KEEP(tmp_8); SNK_CHECK(1223);
-            Any tmp_9 = py::dyn::callmethod(site_from_bytes_2, tmp_7,
-                    {tmp_8, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
-                    SNK_DROP(tmp_7, tmp_8); SNK_CHECK(1223);
-            n = py::dyn::add(snk_u_1, tmp_9);  SNK_KEEP(n); SNK_DROP(snk_u_1); SNK_CHECK(1223);
+            Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+                    SNK_DROP(tmp_7); SNK_CHECK(1223);
+            Any tmp_9 = py::dyn::method_there(site_from_bytes_1, tmp_8);
+                    SNK_KEEP(tmp_9); SNK_CHECK(1223);
+            Any tmp_10 = py::dyn::getslice(data, Any(), py::box(Int(4)), Any());
+                    SNK_KEEP(tmp_10); SNK_CHECK(1223);
+            Any tmp_11 = py::dyn::callmethod(site_from_bytes_2, tmp_9,
+                    {tmp_10, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
+                    SNK_DROP(tmp_10, tmp_9); SNK_CHECK(1223);
+            n = py::dyn::add(snk_u_1, tmp_11);  SNK_KEEP(n); SNK_DROP(snk_u_1); SNK_CHECK(1223);
             // L1224: return data[n:], _address(data[4:n])
-            Any tmp_10 = py::dyn::getslice(data, n, Any(), Any());  SNK_CHECK(1224);
-            bytes tmp_11 = py::dyn::to_bytes(tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(1224);
-            Any tmp_12 = py::dyn::getslice(data, py::box(Int(4)), n, Any());  SNK_CHECK(1224);
-            Any _address_1 = socket::_address(tmp_12);  SNK_CHECK(1224);
-            return {tmp_11, _address_1};
+            Any tmp_12 = py::dyn::getslice(data, n, Any(), Any());  SNK_CHECK(1224);
+            bytes tmp_13 = py::dyn::to_bytes(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(1224);
+            Any tmp_14 = py::dyn::getslice(data, py::box(Int(4)), n, Any());  SNK_CHECK(1224);
+            Any _address_1 = socket::_address(tmp_14);  SNK_CHECK(1224);
+            return {tmp_13, _address_1};
         }
+                SNK_DROP(tmp_3);
         // L1225: seconds = again(r, seconds, until)
-        Int tmp_13 = py::dyn::to_int(r);  SNK_CHECK(1225);
-        double tmp_14 = py::dyn::to_float(seconds);  SNK_CHECK(1225);
-        double tmp_15 = py::dyn::to_float(until);  SNK_CHECK(1225);
-        double again_1 = ::snk::snakehead_sockets::again(tmp_13, tmp_14, tmp_15);  SNK_CHECK(1225);
+        Any tmp_15 = py::box(py::dyn::index_value(r));  SNK_CHECK(1225);
+        Int tmp_16 = py::dyn::to_int(tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(1225);
+        Any tmp_17 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1225);
+        double tmp_18 = py::dyn::to_float(tmp_17);  SNK_CHECK(1225);
+        Any tmp_19 = py::box(py::dyn::real_value(until));  SNK_CHECK(1225);
+        double tmp_20 = py::dyn::to_float(tmp_19);  SNK_CHECK(1225);
+        double again_1 = ::snk::snakehead_sockets::again(tmp_16, tmp_18, tmp_20);  SNK_CHECK(1225);
         seconds = py::box(again_1);  SNK_KEEP(seconds);
     }
     py::unreachable();
@@ -1248,13 +1276,14 @@ std::pair<Int, Any> snk_h_type_socket::recvfrom_into(Any buffer, Int nbytes, Int
 
     Any data = py::dyn::unbound();
     Any address = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, buffer, nbytes, flags, data, address,
+            SNK_ROOTS_IN(py::ctx(), this, buffer, nbytes, flags, data, address, (Any) _room_in_1,
                     (std::pair<bytes, Any>) recvfrom_1, (Any) snk_u, (Any) snk_u_1);
     // L1231: data, address = self.recvfrom(_room_in(buffer, nbytes, "recvfrom_into"), flags)
     Any _room_in_1 = socket::_room_in(buffer, py::box(nbytes), py::box(str("recvfrom_into")));
-            SNK_DROP(nbytes); SNK_CHECK(1231);
-    Int tmp_1 = py::dyn::to_int(_room_in_1);  SNK_CHECK(1231);
-    std::pair<bytes, Any> recvfrom_1 = recvfrom(tmp_1, flags);
+            SNK_KEEP(_room_in_1); SNK_DROP(nbytes); SNK_CHECK(1231);
+    Any tmp_1 = py::box(py::dyn::index_value(_room_in_1));  SNK_DROP(_room_in_1); SNK_CHECK(1231);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(1231);
+    std::pair<bytes, Any> recvfrom_1 = recvfrom(tmp_2, flags);
             SNK_KEEP(recvfrom_1); SNK_DROP(flags); SNK_CHECK(1231);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(py::box(recvfrom_1), 2));
             SNK_DROP(recvfrom_1); SNK_CHECK(1231);
@@ -1262,13 +1291,13 @@ std::pair<Int, Any> snk_h_type_socket::recvfrom_into(Any buffer, Int nbytes, Int
     address = values_1.second;  SNK_KEEP(address);
     // L1232: buffer[: len(data)] = data
     Any snk_u = Any();  SNK_KEEP(snk_u);
-    Int tmp_2 = py::dyn::len(data);  SNK_CHECK(1232);
-    Any snk_u_1 = py::box(tmp_2);  SNK_KEEP(snk_u_1);
+    Int tmp_3 = py::dyn::len(data);  SNK_CHECK(1232);
+    Any snk_u_1 = py::box(tmp_3);  SNK_KEEP(snk_u_1);
     py::dyn::setslice(buffer, snk_u, snk_u_1, Any(), data);
             SNK_DROP(snk_u, snk_u_1); SNK_CHECK(1232);
     // L1233: return len(data), address
-    Int tmp_3 = py::dyn::len(data);  SNK_CHECK(1233);
-    return {tmp_3, address};
+    Int tmp_4 = py::dyn::len(data);  SNK_CHECK(1233);
+    return {tmp_4, address};
 }
 
 // L1235: def recvmsg(self, bufsize: int, ancbufsize: int = 0, flags: int = 0, /) -> tuple[bytes,
@@ -1307,39 +1336,45 @@ std::tuple<bytes, list<Any>, Int, Any> snk_h_type_socket::recvmsg(Int bufsize, I
                 py::box(str("invalid ancillary data buffer length"))), 1245);
     }
     seconds = py::box(py::load(this->_snk_seconds));
-    // L1247: until = deadline(seconds)
-    double tmp_1 = py::dyn::to_float(seconds);  SNK_CHECK(1247);
-    until = py::box(::snk::snakehead_sockets::deadline(tmp_1));
             SNK_ROOTS_IN(py::ctx(), this, bufsize, ancbufsize, flags, seconds, until, reply, r,
-                    data, shown, named, extra, at, ancillary, end, level, kind, n, (bytes) tmp_8,
-                    (Any) _three_1, (std::tuple<Any, Any, Any>) values_1, (Any) _three_2,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (bytes) tmp_17,
-                    (list<Any>) tmp_18, (Int) tmp_19, (Any) snk_u_1, (Any) tmp_20);
+                    data, shown, named, extra, at, ancillary, end, level, kind, n, (Any) tmp_1,
+                    (Int) snk_u, (Int) tmp_8, (bytes) tmp_13, (Any) _three_1,
+                    (std::tuple<Any, Any, Any>) values_1, (Any) _three_2, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_18, (Any) tmp_19, (bytes) tmp_22, (list<Any>) tmp_23,
+                    (Int) tmp_24, (Any) snk_u_1, (Any) tmp_25);
+    // L1247: until = deadline(seconds)
+    Any tmp_1 = py::box(py::dyn::real_value(seconds));  SNK_KEEP(tmp_1); SNK_CHECK(1247);
+    double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(1247);
+    until = py::box(::snk::snakehead_sockets::deadline(tmp_2));  SNK_KEEP(until);
     while (true) {
         // L1249: reply = _receive_message(self._snk_fd, bufsize, ancbufsize, flags, seconds)
-        Int snk_u = py::load(this->_snk_fd);
-        double tmp_2 = py::dyn::to_float(seconds);  SNK_CHECK(1249);
-        reply = py::socket::receive_message(snk_u, bufsize, ancbufsize, flags, tmp_2);
+        Int snk_u = py::load(this->_snk_fd);  SNK_KEEP(snk_u);
+        Any tmp_3 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1249);
+        double tmp_4 = py::dyn::to_float(tmp_3);  SNK_CHECK(1249);
+        reply = py::socket::receive_message(snk_u, bufsize, ancbufsize, flags, tmp_4);
                 SNK_KEEP(reply);
         // L1250: r = _left(reply)
-        Int tmp_3 = py::socket::left(reply);  SNK_CHECK(1250);
-        r = py::box(tmp_3);  SNK_KEEP(r);
+        Int tmp_5 = py::socket::left(reply);  SNK_CHECK(1250);
+        r = py::box(tmp_5);  SNK_KEEP(r);
         // L1251: if r >= 0:
         //            break
-        bool tmp_4 = py::dyn::ge(r, py::box(Int(0)));  SNK_CHECK(1251);
-        if (tmp_4) {
+        bool tmp_6 = py::dyn::ge(r, py::box(Int(0)));  SNK_CHECK(1251);
+        if (tmp_6) {
             break;
         }
         // L1253: seconds = again(r, seconds, until)
-        Int tmp_5 = py::dyn::to_int(r);  SNK_CHECK(1253);
-        double tmp_6 = py::dyn::to_float(seconds);  SNK_CHECK(1253);
-        double tmp_7 = py::dyn::to_float(until);  SNK_CHECK(1253);
-        double again_1 = ::snk::snakehead_sockets::again(tmp_5, tmp_6, tmp_7);  SNK_CHECK(1253);
+        Any tmp_7 = py::box(py::dyn::index_value(r));  SNK_CHECK(1253);
+        Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(1253);
+        Any tmp_9 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1253);
+        double tmp_10 = py::dyn::to_float(tmp_9);  SNK_CHECK(1253);
+        Any tmp_11 = py::box(py::dyn::real_value(until));  SNK_CHECK(1253);
+        double tmp_12 = py::dyn::to_float(tmp_11);  SNK_CHECK(1253);
+        double again_1 = ::snk::snakehead_sockets::again(tmp_8, tmp_10, tmp_12);  SNK_CHECK(1253);
         seconds = py::box(again_1);  SNK_KEEP(seconds);
     }
     // L1254: data = _data(reply)
-    bytes tmp_8 = py::socket::data(reply);  SNK_KEEP(tmp_8); SNK_CHECK(1254);
-    data = py::box(tmp_8);  SNK_KEEP(data);
+    bytes tmp_13 = py::socket::data(reply);  SNK_KEEP(tmp_13); SNK_CHECK(1254);
+    data = py::box(tmp_13);  SNK_KEEP(data);
     // L1255: shown, named, extra = _three(data, 0)
     Any _three_1 = socket::_three(data, py::box(Int(0)));  SNK_KEEP(_three_1); SNK_CHECK(1255);
     std::tuple<Any, Any, Any> values_1 =
@@ -1357,8 +1392,8 @@ std::tuple<bytes, list<Any>, Int, Any> snk_h_type_socket::recvmsg(Int bufsize, I
     //            ancillary.append((level, kind, data[at + 12 : at + 12 + n]))
     //            at += 12 + n
     while (true) {
-        bool tmp_9 = py::dyn::lt(at, end);  SNK_CHECK(1259);
-        if (!tmp_9)
+        bool tmp_14 = py::dyn::lt(at, end);  SNK_CHECK(1259);
+        if (!tmp_14)
             break;
         // L1260: level, kind, n = _three(data, at)
         Any _three_2 = socket::_three(data, at);  SNK_KEEP(_three_2); SNK_CHECK(1260);
@@ -1370,32 +1405,32 @@ std::tuple<bytes, list<Any>, Int, Any> snk_h_type_socket::recvmsg(Int bufsize, I
         kind = std::get<1>(values_2);  SNK_KEEP(kind);
         n = std::get<2>(values_2);  SNK_KEEP(n);
         // L1261: ancillary.append((level, kind, data[at + 12 : at + 12 + n]))
-        Any tmp_10 = py::dyn::method_there(site_append_1, ancillary);
-                SNK_KEEP(tmp_10); SNK_CHECK(1261);
-        Any tmp_11 = py::dyn::add(at, py::box(Int(12)));  SNK_KEEP(tmp_11); SNK_CHECK(1261);
-        Any tmp_12 = py::dyn::add(at, py::box(Int(12)));  SNK_CHECK(1261);
-        Any tmp_13 = py::dyn::add(tmp_12, n);  SNK_KEEP(tmp_13); SNK_CHECK(1261);
-        Any tmp_14 = py::dyn::getslice(data, tmp_11, tmp_13, Any());
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_11, tmp_13); SNK_CHECK(1261);
-        py::dyn::callmethod(site_append_2, tmp_10,
-                {py::box(std::tuple<Any, Any, Any>{level, kind, tmp_14})});
-                SNK_DROP(tmp_10, tmp_14); SNK_CHECK(1261);
+        Any tmp_15 = py::dyn::method_there(site_append_1, ancillary);
+                SNK_KEEP(tmp_15); SNK_CHECK(1261);
+        Any tmp_16 = py::dyn::add(at, py::box(Int(12)));  SNK_KEEP(tmp_16); SNK_CHECK(1261);
+        Any tmp_17 = py::dyn::add(at, py::box(Int(12)));  SNK_CHECK(1261);
+        Any tmp_18 = py::dyn::add(tmp_17, n);  SNK_KEEP(tmp_18); SNK_CHECK(1261);
+        Any tmp_19 = py::dyn::getslice(data, tmp_16, tmp_18, Any());
+                SNK_KEEP(tmp_19); SNK_DROP(tmp_16, tmp_18); SNK_CHECK(1261);
+        py::dyn::callmethod(site_append_2, tmp_15,
+                {py::box(std::tuple<Any, Any, Any>{level, kind, tmp_19})});
+                SNK_DROP(tmp_15, tmp_19); SNK_CHECK(1261);
         // L1262: at += 12 + n
-        Any tmp_15 = py::dyn::add(py::box(Int(12)), n);  SNK_CHECK(1262);
-        at = py::dyn::iadd(at, tmp_15);  SNK_KEEP(at); SNK_CHECK(1262);
+        Any tmp_20 = py::dyn::add(py::box(Int(12)), n);  SNK_CHECK(1262);
+        at = py::dyn::iadd(at, tmp_20);  SNK_KEEP(at); SNK_CHECK(1262);
     }
-            SNK_DROP(_three_1, ancbufsize, bufsize, flags, tmp_8, values_1);
+            SNK_DROP(_three_1, ancbufsize, bufsize, flags, tmp_1, tmp_13, values_1);
     // L1263: return data[end:], ancillary, shown, _address(data[12 : 12 + named])
-    Any tmp_16 = py::dyn::getslice(data, end, Any(), Any());  SNK_CHECK(1263);
-    bytes tmp_17 = py::dyn::to_bytes(tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(1263);
-    list<Any> tmp_18 = py::dyn::to_list(ancillary);  SNK_KEEP(tmp_18); SNK_CHECK(1263);
-    Int tmp_19 = py::dyn::to_int(shown);  SNK_KEEP(tmp_19); SNK_CHECK(1263);
+    Any tmp_21 = py::dyn::getslice(data, end, Any(), Any());  SNK_CHECK(1263);
+    bytes tmp_22 = py::dyn::to_bytes(tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(1263);
+    list<Any> tmp_23 = py::dyn::to_list(ancillary);  SNK_KEEP(tmp_23); SNK_CHECK(1263);
+    Int tmp_24 = py::dyn::to_int(shown);  SNK_KEEP(tmp_24); SNK_CHECK(1263);
     Any snk_u_1 = py::box(Int(12));  SNK_KEEP(snk_u_1);
-    Any tmp_20 = py::dyn::add(py::box(Int(12)), named);  SNK_KEEP(tmp_20); SNK_CHECK(1263);
-    Any tmp_21 = py::dyn::getslice(data, snk_u_1, tmp_20, Any());
-            SNK_DROP(snk_u_1, tmp_20); SNK_CHECK(1263);
-    Any _address_1 = socket::_address(tmp_21);  SNK_CHECK(1263);
-    return {tmp_17, tmp_18, tmp_19, _address_1};
+    Any tmp_25 = py::dyn::add(py::box(Int(12)), named);  SNK_KEEP(tmp_25); SNK_CHECK(1263);
+    Any tmp_26 = py::dyn::getslice(data, snk_u_1, tmp_25, Any());
+            SNK_DROP(snk_u_1, tmp_25); SNK_CHECK(1263);
+    Any _address_1 = socket::_address(tmp_26);  SNK_CHECK(1263);
+    return {tmp_22, tmp_23, tmp_24, _address_1};
 }
 
 // L1265: def send(self, data: Any, flags: int = 0, /) -> int:
@@ -1440,7 +1475,7 @@ Int snk_h_type_socket::sendto(Any data, Any flags_or_address, Any address)
     Any flags = py::dyn::unbound();
     flags = py::box(Int(0));
             SNK_ROOTS_IN(py::ctx(), this, data, flags_or_address, address, flags, (bytes) tmp_1,
-                    (Int) tmp_2);
+                    (Int) tmp_3);
     if (address.is_none()) {
         address = flags_or_address;  SNK_KEEP(address);
     } else {
@@ -1450,11 +1485,12 @@ Int snk_h_type_socket::sendto(Any data, Any flags_or_address, Any address)
     //         "sendto"), self._snk_seconds)
     Any _content_1 = socket::_content(data);  SNK_CHECK(1292);
     bytes tmp_1 = py::dyn::to_bytes(_content_1);  SNK_KEEP(tmp_1); SNK_CHECK(1292);
-    Int tmp_2 = py::dyn::to_int(flags);  SNK_KEEP(tmp_2); SNK_CHECK(1292);
+    Any tmp_2 = py::box(py::dyn::index_value(flags));  SNK_CHECK(1292);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(1292);
     Any _packed_1 = socket::_packed(address, py::box(py::load(this->_snk_family)),
             py::box(str("sendto")));  SNK_CHECK(1292);
-    bytes tmp_3 = py::dyn::to_bytes(_packed_1);  SNK_CHECK(1292);
-    Int _snk_sent_1 = _snk_sent(tmp_1, 0, tmp_2, tmp_3, py::load(this->_snk_seconds));
+    bytes tmp_4 = py::dyn::to_bytes(_packed_1);  SNK_CHECK(1292);
+    Int _snk_sent_1 = _snk_sent(tmp_1, 0, tmp_3, tmp_4, py::load(this->_snk_seconds));
             SNK_CHECK(1292);
     return _snk_sent_1;
 }
@@ -1486,7 +1522,8 @@ Int snk_h_type_socket::sendmsg(Any buffers, Any ancdata, Int flags, Any address)
                     (Any) b, (py::dyn::Loop) loop_1, (Any) item1302_12, (Any) boolop,
                     (py::dyn::Loop) loop_2, (std::tuple<Any, Any, Any>) held, (Int) tmp_3,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_number_1304_12, (Any) tmp_4,
-                    (Int) tmp_5, (Int) snk_u, (bytes) tmp_8, (bytes) tmp_10, (bytes) tmp_11);
+                    (Int) tmp_5, (Int) snk_u, (bytes) tmp_9, (bytes) tmp_11, (bytes) tmp_12,
+                    (Int) tmp_18);
     // L1300: content = b"".join([_content(b) for b in buffers])
     Any tmp_1 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_1); SNK_CHECK(1300);
@@ -1557,32 +1594,37 @@ Int snk_h_type_socket::sendmsg(Any buffers, Any ancdata, Int flags, Any address)
     to = value_1;  SNK_KEEP(to);
     seconds = py::box(py::load(this->_snk_seconds));  SNK_KEEP(seconds);
     // L1309: until = deadline(seconds)
-    double tmp_7 = py::dyn::to_float(seconds);  SNK_CHECK(1309);
-    until = py::box(::snk::snakehead_sockets::deadline(tmp_7));  SNK_KEEP(until);
+    Any tmp_7 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1309);
+    double tmp_8 = py::dyn::to_float(tmp_7);  SNK_CHECK(1309);
+    until = py::box(::snk::snakehead_sockets::deadline(tmp_8));  SNK_KEEP(until);
     while (true) {
         // L1311: r = _send_message(self._snk_fd, content, b"".join(pieces), flags, to, seconds)
         Int snk_u = py::load(this->_snk_fd);  SNK_KEEP(snk_u);
-        bytes tmp_8 = py::dyn::to_bytes(content);  SNK_KEEP(tmp_8); SNK_CHECK(1311);
-        Any tmp_9 = py::dyn::callmethod(site_join_3, py::box(py::bytes_literal<"">()), {pieces});
+        bytes tmp_9 = py::dyn::to_bytes(content);  SNK_KEEP(tmp_9); SNK_CHECK(1311);
+        Any tmp_10 = py::dyn::callmethod(site_join_3, py::box(py::bytes_literal<"">()), {pieces});
                 SNK_CHECK(1311);
-        bytes tmp_10 = py::dyn::to_bytes(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(1311);
-        bytes tmp_11 = py::dyn::to_bytes(to);  SNK_KEEP(tmp_11); SNK_CHECK(1311);
-        double tmp_12 = py::dyn::to_float(seconds);  SNK_CHECK(1311);
-        r = py::box(py::socket::send_message(snk_u, tmp_8, tmp_10, flags, tmp_11, tmp_12));
-                SNK_KEEP(r); SNK_DROP(tmp_10, tmp_11, tmp_8);
+        bytes tmp_11 = py::dyn::to_bytes(tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(1311);
+        bytes tmp_12 = py::dyn::to_bytes(to);  SNK_KEEP(tmp_12); SNK_CHECK(1311);
+        Any tmp_13 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1311);
+        double tmp_14 = py::dyn::to_float(tmp_13);  SNK_CHECK(1311);
+        r = py::box(py::socket::send_message(snk_u, tmp_9, tmp_11, flags, tmp_12, tmp_14));
+                SNK_KEEP(r); SNK_DROP(tmp_11, tmp_12, tmp_9);
         // L1312: if r >= 0:
         //            return r
-        bool tmp_13 = py::dyn::ge(r, py::box(Int(0)));  SNK_CHECK(1312);
-        if (tmp_13) {
+        bool tmp_15 = py::dyn::ge(r, py::box(Int(0)));  SNK_CHECK(1312);
+        if (tmp_15) {
             // L1313: return r
-            Int tmp_14 = py::dyn::to_int(r);  SNK_CHECK(1313);
-            return tmp_14;
+            Int tmp_16 = py::dyn::to_int(r);  SNK_CHECK(1313);
+            return tmp_16;
         }
         // L1314: seconds = again(r, seconds, until)
-        Int tmp_15 = py::dyn::to_int(r);  SNK_CHECK(1314);
-        double tmp_16 = py::dyn::to_float(seconds);  SNK_CHECK(1314);
-        double tmp_17 = py::dyn::to_float(until);  SNK_CHECK(1314);
-        double again_1 = ::snk::snakehead_sockets::again(tmp_15, tmp_16, tmp_17);  SNK_CHECK(1314);
+        Any tmp_17 = py::box(py::dyn::index_value(r));  SNK_CHECK(1314);
+        Int tmp_18 = py::dyn::to_int(tmp_17);  SNK_KEEP(tmp_18); SNK_CHECK(1314);
+        Any tmp_19 = py::box(py::dyn::real_value(seconds));  SNK_CHECK(1314);
+        double tmp_20 = py::dyn::to_float(tmp_19);  SNK_CHECK(1314);
+        Any tmp_21 = py::box(py::dyn::real_value(until));  SNK_CHECK(1314);
+        double tmp_22 = py::dyn::to_float(tmp_21);  SNK_CHECK(1314);
+        double again_1 = ::snk::snakehead_sockets::again(tmp_18, tmp_20, tmp_22);  SNK_CHECK(1314);
         seconds = py::box(again_1);  SNK_KEEP(seconds);
     }
     py::unreachable();
@@ -2268,8 +2310,9 @@ Any _kind(Any number)
     }
     if (or_1) {
         // L684: return kind_of(number)
-        Int tmp_5 = py::dyn::to_int(number);  SNK_CHECK(684);
-        ::snk::snakehead_sockets::SocketKind kind_of_1 = ::snk::snakehead_sockets::kind_of(tmp_5);
+        Any tmp_5 = py::box(py::dyn::index_value(number));  SNK_CHECK(684);
+        Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_CHECK(684);
+        ::snk::snakehead_sockets::SocketKind kind_of_1 = ::snk::snakehead_sockets::kind_of(tmp_6);
                 SNK_CHECK(684);
         return py::box(kind_of_1);
     }
@@ -2286,8 +2329,9 @@ Any _checked(Any r)
     bool tmp_1 = py::dyn::lt(r, py::box(Int(0)));  SNK_CHECK(689);
     if (tmp_1) {
         // L690: raise os_error(r)
-        Int tmp_2 = py::dyn::to_int(r);  SNK_CHECK(690);
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(tmp_2);  SNK_CHECK(690);
+        Any tmp_2 = py::box(py::dyn::index_value(r));  SNK_CHECK(690);
+        Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(690);
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(tmp_3);  SNK_CHECK(690);
         SNK_RAISE(os_error_1, 690);
     }
     return r;
@@ -2298,10 +2342,10 @@ Any _answer(Any reply)
 {
     SNK_LIB_FRAME(Any);
 
-    Any r = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply, r, (Int) tmp_1, (Any) tmp_3);
+    Any r = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply, r, (Any) tmp_3);
     // L696: if _failure(reply) != 0:
     //           raise gaierror(_left(reply), _message(reply))
-    Int tmp_1 = py::socket::failure(reply);  SNK_KEEP(tmp_1); SNK_CHECK(696);
+    Int tmp_1 = py::socket::failure(reply);  SNK_CHECK(696);
     if (tmp_1 != 0) {
         // L697: raise gaierror(_left(reply), _message(reply))
         Int tmp_2 = py::socket::left(reply);  SNK_CHECK(697);
@@ -2318,13 +2362,14 @@ Any _answer(Any reply)
     bool tmp_7 = py::dyn::lt(r, py::box(Int(0)));  SNK_CHECK(699);
     if (tmp_7) {
         // L700: raise os_error(r)
-        Int tmp_8 = py::dyn::to_int(r);  SNK_CHECK(700);
-        OSError* os_error_1 = ::snk::snakehead_files::os_error(tmp_8);  SNK_CHECK(700);
+        Any tmp_8 = py::box(py::dyn::index_value(r));  SNK_CHECK(700);
+        Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_CHECK(700);
+        OSError* os_error_1 = ::snk::snakehead_files::os_error(tmp_9);  SNK_CHECK(700);
         SNK_RAISE(os_error_1, 700);
     }
     // L701: return _data(reply)
-    bytes tmp_9 = py::socket::data(reply);  SNK_CHECK(701);
-    return py::box(tmp_9);
+    bytes tmp_10 = py::socket::data(reply);  SNK_CHECK(701);
+    return py::box(tmp_10);
 }
 
 // L704: def _content(data):
@@ -2443,9 +2488,9 @@ Any _packed(Any address, Any family, Any caller)
     Any path = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), address, family, caller, n, flow, scope, host, port, raw, path,
                     (str) tmp_4, (str) tmp_6, (str) tmp_7, (Int) tmp_8, (Any) tmp_15, (str) tmp_16,
-                    (bytes) tmp_17, (Any) _system_family_1, (Int) tmp_18, (Int) tmp_19,
-                    (str) tmp_21, (str) tmp_24, (bytes) tmp_25, (Int) tmp_26, (Int) tmp_27,
-                    (Int) tmp_28, (str) tmp_34, (bytes) tmp_35, (str) tmp_37);
+                    (bytes) tmp_17, (Any) _system_family_1, (Any) tmp_18, (Int) tmp_19,
+                    (Int) tmp_20, (str) tmp_22, (str) tmp_25, (bytes) tmp_26, (Int) tmp_27,
+                    (Int) tmp_29, (Int) tmp_31, (str) tmp_37, (bytes) tmp_38, (str) tmp_40);
     // L733: if family == 2 or family == 10:
     //           if not isinstance(address, tuple):
     //               raise TypeError(f"{caller}(): AF_INET{'6' if family == 10 else ''} address must
@@ -2574,45 +2619,49 @@ Any _packed(Any address, Any family, Any caller)
         bytes tmp_17 = py::dyn::to_bytes(host);  SNK_KEEP(tmp_17); SNK_CHECK(752);
         Any _system_family_1 = socket::_system_family(family);
                 SNK_KEEP(_system_family_1); SNK_CHECK(752);
-        Int tmp_18 = py::dyn::to_int(_system_family_1);  SNK_KEEP(tmp_18); SNK_CHECK(752);
-        raw = socket::_answer(py::socket::resolve(tmp_17, tmp_18));  SNK_KEEP(raw); SNK_CHECK(752);
+        Any tmp_18 = py::box(py::dyn::index_value(_system_family_1));
+                SNK_KEEP(tmp_18); SNK_CHECK(752);
+        Int tmp_19 = py::dyn::to_int(tmp_18);  SNK_KEEP(tmp_19); SNK_CHECK(752);
+        raw = socket::_answer(py::socket::resolve(tmp_17, tmp_19));  SNK_KEEP(raw); SNK_CHECK(752);
         // L753: if port < 0 or port > 0xFFFF:
         //           raise OverflowError(f"{caller}(): port must be 0-65535.")
-        Int tmp_19 = py::dyn::to_int(port);  SNK_KEEP(tmp_19); SNK_CHECK(753);
-        bool or_3 = tmp_19 < 0;
+        Int tmp_20 = py::dyn::to_int(port);  SNK_KEEP(tmp_20); SNK_CHECK(753);
+        bool or_3 = tmp_20 < 0;
         if (!or_3) {
-            Int tmp_20 = py::dyn::to_int(port);  SNK_CHECK(753);
-            or_3 = tmp_20 > 65535;
+            Int tmp_21 = py::dyn::to_int(port);  SNK_CHECK(753);
+            or_3 = tmp_21 > 65535;
         }
         if (or_3) {
             // L754: raise OverflowError(f"{caller}(): port must be 0-65535.")
-            str tmp_21 = py::dyn::as_str(py::dyn::plain_text(caller));
-                    SNK_KEEP(tmp_21); SNK_CHECK(754);
+            str tmp_22 = py::dyn::as_str(py::dyn::plain_text(caller));
+                    SNK_KEEP(tmp_22); SNK_CHECK(754);
             SNK_RAISE(py::exception_with<OverflowError>(
-                    py::box(py::format(tmp_21, "(): port must be 0-65535."))), 754);
+                    py::box(py::format(tmp_22, "(): port must be 0-65535."))), 754);
         }
         // L755: if flow < 0 or flow > 0xFFFFF:
         //           raise OverflowError(f"{caller}(): flowinfo must be 0-1048575.")
-        bool tmp_22 = py::dyn::lt(flow, py::box(Int(0)));  SNK_CHECK(755);
-        bool or_4 = tmp_22;
+        bool tmp_23 = py::dyn::lt(flow, py::box(Int(0)));  SNK_CHECK(755);
+        bool or_4 = tmp_23;
         if (!or_4) {
-            bool tmp_23 = py::dyn::gt(flow, py::box(Int(1048575)));  SNK_CHECK(755);
-            or_4 = tmp_23;
+            bool tmp_24 = py::dyn::gt(flow, py::box(Int(1048575)));  SNK_CHECK(755);
+            or_4 = tmp_24;
         }
         if (or_4) {
             // L756: raise OverflowError(f"{caller}(): flowinfo must be 0-1048575.")
-            str tmp_24 = py::dyn::as_str(py::dyn::plain_text(caller));
-                    SNK_KEEP(tmp_24); SNK_CHECK(756);
+            str tmp_25 = py::dyn::as_str(py::dyn::plain_text(caller));
+                    SNK_KEEP(tmp_25); SNK_CHECK(756);
             SNK_RAISE(py::exception_with<OverflowError>(
-                    py::box(py::format(tmp_24, "(): flowinfo must be 0-1048575."))), 756);
+                    py::box(py::format(tmp_25, "(): flowinfo must be 0-1048575."))), 756);
         }
-                SNK_DROP(_system_family_1, tmp_15, tmp_17);
+                SNK_DROP(_system_family_1, tmp_15, tmp_17, tmp_18);
         // L757: return _internet(raw, port, flow, scope)
-        bytes tmp_25 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_25); SNK_CHECK(757);
-        Int tmp_26 = py::dyn::to_int(port);  SNK_KEEP(tmp_26); SNK_CHECK(757);
-        Int tmp_27 = py::dyn::to_int(flow);  SNK_KEEP(tmp_27); SNK_CHECK(757);
-        Int tmp_28 = py::dyn::to_int(scope);  SNK_KEEP(tmp_28); SNK_CHECK(757);
-        return py::box(py::socket::internet(tmp_25, tmp_26, tmp_27, tmp_28));
+        bytes tmp_26 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_26); SNK_CHECK(757);
+        Int tmp_27 = py::dyn::to_int(port);  SNK_KEEP(tmp_27); SNK_CHECK(757);
+        Any tmp_28 = py::box(py::dyn::index_value(flow));  SNK_CHECK(757);
+        Int tmp_29 = py::dyn::to_int(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(757);
+        Any tmp_30 = py::box(py::dyn::index_value(scope));  SNK_CHECK(757);
+        Int tmp_31 = py::dyn::to_int(tmp_30);  SNK_KEEP(tmp_31); SNK_CHECK(757);
+        return py::box(py::socket::internet(tmp_26, tmp_27, tmp_29, tmp_31));
     }
     // L758: if family == 1:
     //           if isinstance(address, str):
@@ -2626,28 +2675,28 @@ Any _packed(Any address, Any family, Any caller)
     //           if not raw:
     //               raise OSError("AF_UNIX path too long")
     //           return raw
-    bool tmp_29 = py::dyn::eq(family, py::box(Int(1)));  SNK_CHECK(758);
-    if (tmp_29) {
+    bool tmp_32 = py::dyn::eq(family, py::box(Int(1)));  SNK_CHECK(758);
+    if (tmp_32) {
         if (py::dyn::is_str(address)) {
             // L760: path = address.encode("utf-8", "surrogateescape")
-            str tmp_30 = py::dyn::to_str(address);  SNK_CHECK(760);
-            bytes tmp_31 = py::encode_named(tmp_30, "utf-8", "surrogateescape");  SNK_CHECK(760);
-            path = py::box(tmp_31);  SNK_KEEP(path);
+            str tmp_33 = py::dyn::to_str(address);  SNK_CHECK(760);
+            bytes tmp_34 = py::encode_named(tmp_33, "utf-8", "surrogateescape");  SNK_CHECK(760);
+            path = py::box(tmp_34);  SNK_KEEP(path);
         } else {
             // L761: elif (isinstance(address, bytes) or isinstance(address, bytearray)):
             //           path = bytes(address)
             //       else:
             //           raise TypeError(f"a bytes-like object is required, not
             //         '{type(address).__name__}'")
-            bool tmp_32 = py::dyn::as_bool(
+            bool tmp_35 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                     {address, py::box(str("bytes"))}));  SNK_CHECK(761);
-            bool or_5 = tmp_32;
+            bool or_5 = tmp_35;
             if (!or_5) {
-                bool tmp_33 = py::dyn::as_bool(
+                bool tmp_36 = py::dyn::as_bool(
                         py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                         {address, py::box(str("bytearray"))}));  SNK_CHECK(761);
-                or_5 = tmp_33;
+                or_5 = tmp_36;
             }
             if (or_5) {
                 path = py::dyn::run(py::dyn::Op(49), "bytes", {address});
@@ -2655,28 +2704,28 @@ Any _packed(Any address, Any family, Any caller)
             } else {
                 // L764: raise TypeError(f"a bytes-like object is required, not
                 //         '{type(address).__name__}'")
-                str tmp_34 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {address}));
-                        SNK_KEEP(tmp_34); SNK_CHECK(764);
+                str tmp_37 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {address}));
+                        SNK_KEEP(tmp_37); SNK_CHECK(764);
                 SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(py::format("a bytes-like object is required, not '", tmp_34, "'"))),
+                        py::box(py::format("a bytes-like object is required, not '", tmp_37, "'"))),
                         764);
             }
         }
         // L765: raw = _local(path)
-        bytes tmp_35 = py::dyn::to_bytes(path);  SNK_KEEP(tmp_35); SNK_CHECK(765);
-        raw = py::box(py::socket::local(tmp_35));  SNK_KEEP(raw); SNK_DROP(tmp_35);
+        bytes tmp_38 = py::dyn::to_bytes(path);  SNK_KEEP(tmp_38); SNK_CHECK(765);
+        raw = py::box(py::socket::local(tmp_38));  SNK_KEEP(raw); SNK_DROP(tmp_38);
         // L766: if not raw:
         //           raise OSError("AF_UNIX path too long")
-        bool tmp_36 = py::dyn::truth(raw);  SNK_CHECK(766);
-        if (!tmp_36) {
+        bool tmp_39 = py::dyn::truth(raw);  SNK_CHECK(766);
+        if (!tmp_39) {
             // L767: raise OSError("AF_UNIX path too long")
             SNK_RAISE(py::exception_with<OSError>(py::box(str("AF_UNIX path too long"))), 767);
         }
         return raw;
     }
     // L769: raise OSError(f"{caller}(): bad family")
-    str tmp_37 = py::dyn::as_str(py::dyn::plain_text(caller));  SNK_KEEP(tmp_37); SNK_CHECK(769);
-    SNK_RAISE(py::exception_with<OSError>(py::box(py::format(tmp_37, "(): bad family"))), 769);
+    str tmp_40 = py::dyn::as_str(py::dyn::plain_text(caller));  SNK_KEEP(tmp_40); SNK_CHECK(769);
+    SNK_RAISE(py::exception_with<OSError>(py::box(py::format(tmp_40, "(): bad family"))), 769);
 }
 
 // L772: def _address(raw):
@@ -2811,27 +2860,35 @@ Any _made_one(Any family, Any kind, Any proto)
     SNK_LIB_FRAME(Any);
 
     Any reply = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), family, kind, proto, reply, (Int) tmp_1, (Int) tmp_4,
-                    (Int) tmp_6);
+            SNK_ROOTS_IN(py::ctx(), family, kind, proto, reply, (Any) _system_family_1, (Int) tmp_2,
+                    (Int) tmp_3, (Int) tmp_6, (Any) _system_family_2, (Int) tmp_9, (Int) tmp_10);
     // L828: reply = _open(_system_family(family), int(kind), proto)
-    Any _system_family_1 = socket::_system_family(family);  SNK_CHECK(828);
-    Int tmp_1 = py::dyn::to_int(_system_family_1);  SNK_KEEP(tmp_1); SNK_CHECK(828);
-    Int tmp_2 = py::dyn::whole_of(kind);  SNK_CHECK(828);
-    Int tmp_3 = py::dyn::to_int(proto);  SNK_CHECK(828);
-    reply = py::socket::open(tmp_1, tmp_2, tmp_3);  SNK_KEEP(reply);
+    Any _system_family_1 = socket::_system_family(family);
+            SNK_KEEP(_system_family_1); SNK_CHECK(828);
+    Any tmp_1 = py::box(py::dyn::index_value(_system_family_1));
+            SNK_DROP(_system_family_1); SNK_CHECK(828);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(828);
+    Int tmp_3 = py::dyn::whole_of(kind);  SNK_KEEP(tmp_3); SNK_CHECK(828);
+    Any tmp_4 = py::box(py::dyn::index_value(proto));  SNK_CHECK(828);
+    Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_CHECK(828);
+    reply = py::socket::open(tmp_2, tmp_3, tmp_5);  SNK_KEEP(reply);
     // L829: if _left(reply) in _NO_MORE:
     //           _collect()
     //           reply = _open(_system_family(family), int(kind), proto)
-    Int tmp_4 = py::socket::left(reply);  SNK_KEEP(tmp_4); SNK_CHECK(829);
-    bool tmp_5 = py::dyn::is_in(py::box(tmp_4), py::load_global(socket::NO_MORE_));  SNK_CHECK(829);
-    if (tmp_5) {
+    Int tmp_6 = py::socket::left(reply);  SNK_KEEP(tmp_6); SNK_CHECK(829);
+    bool tmp_7 = py::dyn::is_in(py::box(tmp_6), py::load_global(socket::NO_MORE_));  SNK_CHECK(829);
+    if (tmp_7) {
         socket::_collect();  SNK_CHECK(830);
         // L831: reply = _open(_system_family(family), int(kind), proto)
-        Any _system_family_2 = socket::_system_family(family);  SNK_CHECK(831);
-        Int tmp_6 = py::dyn::to_int(_system_family_2);  SNK_KEEP(tmp_6); SNK_CHECK(831);
-        Int tmp_7 = py::dyn::whole_of(kind);  SNK_CHECK(831);
-        Int tmp_8 = py::dyn::to_int(proto);  SNK_CHECK(831);
-        reply = py::socket::open(tmp_6, tmp_7, tmp_8);
+        Any _system_family_2 = socket::_system_family(family);
+                SNK_KEEP(_system_family_2); SNK_CHECK(831);
+        Any tmp_8 = py::box(py::dyn::index_value(_system_family_2));
+                SNK_DROP(_system_family_2); SNK_CHECK(831);
+        Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(831);
+        Int tmp_10 = py::dyn::whole_of(kind);  SNK_KEEP(tmp_10); SNK_CHECK(831);
+        Any tmp_11 = py::box(py::dyn::index_value(proto));  SNK_CHECK(831);
+        Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_CHECK(831);
+        reply = py::socket::open(tmp_9, tmp_10, tmp_12);
     }
     return reply;
 }
@@ -3145,7 +3202,8 @@ Any _pair_over_tcp(Any family, Any type_, Any proto)
     Any ssock = py::dyn::unbound();
     Any _ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), family, type_, proto, host, lsock, port, csock, ssock, _,
-                    (Int) tmp_5, (Any) tmp_6, (Int) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_13);
+                    (Int) tmp_6, (Any) tmp_7, (Int) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_15);
     // L1521: if family == 2:
     //            host = "127.0.0.1"
     //        elif family == 10:
@@ -3190,23 +3248,25 @@ Any _pair_over_tcp(Any family, Any type_, Any proto)
                 1530);
     }
     // L1531: lsock = socket(family, type, proto)
-    Int tmp_5 = py::dyn::to_int(proto);  SNK_KEEP(tmp_5); SNK_CHECK(1531);
+    Any tmp_5 = py::box(py::dyn::index_value(proto));  SNK_CHECK(1531);
+    Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(1531);
     snk_h_type_socket* socket_1 = py::init_rooted(py::make<snk_h_type_socket>(), family, type_,
-            tmp_5, Optional<Int>{py::nothing});  SNK_CHECK(1531);
+            tmp_6, Optional<Int>{py::nothing});  SNK_CHECK(1531);
     lsock = py::box(socket_1);  SNK_KEEP(lsock);
     SNK_TRY {
         py::dyn::callmethod(site_bind_1, lsock,
                 {py::box(std::pair<Any, Any>{host, py::box(Int(0))})});  SNK_CHECK(1533);
         py::dyn::callmethod(site_listen_1, lsock, {});  SNK_CHECK(1534);
         // L1536: port = lsock.getsockname()[1]
-        Any tmp_6 = py::dyn::callmethod(site_getsockname_1, lsock, {});
-                SNK_KEEP(tmp_6); SNK_CHECK(1536);
-        Any tmp_7 = py::dyn::getitem(tmp_6, py::box(Int(1)));  SNK_DROP(tmp_6); SNK_CHECK(1536);
-        port = tmp_7;  SNK_KEEP(port);
+        Any tmp_7 = py::dyn::callmethod(site_getsockname_1, lsock, {});
+                SNK_KEEP(tmp_7); SNK_CHECK(1536);
+        Any tmp_8 = py::dyn::getitem(tmp_7, py::box(Int(1)));  SNK_DROP(tmp_7); SNK_CHECK(1536);
+        port = tmp_8;  SNK_KEEP(port);
         // L1537: csock = socket(family, type, proto)
-        Int tmp_8 = py::dyn::to_int(proto);  SNK_KEEP(tmp_8); SNK_CHECK(1537);
+        Any tmp_9 = py::box(py::dyn::index_value(proto));  SNK_CHECK(1537);
+        Int tmp_10 = py::dyn::to_int(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(1537);
         snk_h_type_socket* socket_2 = py::init_rooted(py::make<snk_h_type_socket>(), family, type_,
-                tmp_8, Optional<Int>{py::nothing});  SNK_CHECK(1537);
+                tmp_10, Optional<Int>{py::nothing});  SNK_CHECK(1537);
         csock = py::box(socket_2);  SNK_KEEP(csock);
         SNK_TRY {
             py::dyn::callmethod(site_setblocking_1, csock, {py::box(false)});  SNK_CHECK(1539);
@@ -3217,10 +3277,10 @@ Any _pair_over_tcp(Any family, Any type_, Any proto)
             } SNK_END_TRY
             py::dyn::callmethod(site_setblocking_2, csock, {py::box(true)});  SNK_CHECK(1544);
             // L1545: ssock, _ = lsock.accept()
-            Any tmp_9 = py::dyn::callmethod(site_accept_1, lsock, {});
-                    SNK_KEEP(tmp_9); SNK_CHECK(1545);
-            std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_9, 2));
-                    SNK_DROP(tmp_9); SNK_CHECK(1545);
+            Any tmp_11 = py::dyn::callmethod(site_accept_1, lsock, {});
+                    SNK_KEEP(tmp_11); SNK_CHECK(1545);
+            std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_11, 2));
+                    SNK_DROP(tmp_11); SNK_CHECK(1545);
             ssock = values_1.first;  SNK_KEEP(ssock);
             _ = values_1.second;  SNK_KEEP(_);
         } SNK_EXCEPT(BaseException) {
@@ -3235,17 +3295,17 @@ Any _pair_over_tcp(Any family, Any type_, Any proto)
         // L1554: if ssock.getsockname() != csock.getpeername() or csock.getsockname() !=
         //         ssock.getpeername():
         //            raise ConnectionError("Unexpected peer connection")
-        Any tmp_10 = py::dyn::callmethod(site_getsockname_2, ssock, {});
-                SNK_KEEP(tmp_10); SNK_CHECK(1554);
-        Any tmp_11 = py::dyn::callmethod(site_getpeername_1, csock, {});  SNK_CHECK(1554);
-        bool tmp_12 = py::dyn::ne(tmp_10, tmp_11);  SNK_DROP(tmp_10); SNK_CHECK(1554);
-        bool or_1 = tmp_12;
+        Any tmp_12 = py::dyn::callmethod(site_getsockname_2, ssock, {});
+                SNK_KEEP(tmp_12); SNK_CHECK(1554);
+        Any tmp_13 = py::dyn::callmethod(site_getpeername_1, csock, {});  SNK_CHECK(1554);
+        bool tmp_14 = py::dyn::ne(tmp_12, tmp_13);  SNK_DROP(tmp_12); SNK_CHECK(1554);
+        bool or_1 = tmp_14;
         if (!or_1) {
-            Any tmp_13 = py::dyn::callmethod(site_getsockname_3, csock, {});
-                    SNK_KEEP(tmp_13); SNK_CHECK(1554);
-            Any tmp_14 = py::dyn::callmethod(site_getpeername_2, ssock, {});  SNK_CHECK(1554);
-            bool tmp_15 = py::dyn::ne(tmp_13, tmp_14);  SNK_CHECK(1554);
-            or_1 = tmp_15;
+            Any tmp_15 = py::dyn::callmethod(site_getsockname_3, csock, {});
+                    SNK_KEEP(tmp_15); SNK_CHECK(1554);
+            Any tmp_16 = py::dyn::callmethod(site_getpeername_2, ssock, {});  SNK_CHECK(1554);
+            bool tmp_17 = py::dyn::ne(tmp_15, tmp_16);  SNK_CHECK(1554);
+            or_1 = tmp_17;
         }
         if (or_1) {
             // L1555: raise ConnectionError("Unexpected peer connection")
@@ -3292,51 +3352,54 @@ std::pair<snk_h_type_socket*, snk_h_type_socket*> socketpair(Any family, Any typ
         return tmp_1;
     }
             SNK_ROOTS_IN(py::ctx(), family, type_, proto, reply, both, (Any) _system_family_1,
-                    (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (bytes) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (Optional<Int>) tmp_10, (snk_h_type_socket*) socket_1,
-                    (Any) tmp_12, (Any) tmp_13, (Optional<Int>) tmp_15);
+                    (Any) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (bytes) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Optional<Int>) tmp_11,
+                    (snk_h_type_socket*) socket_1, (Any) tmp_13, (Any) tmp_14,
+                    (Optional<Int>) tmp_16);
     if (family.is_none()) {
         family = py::box(Int(1));  SNK_KEEP(family);
     }
     // L1574: reply = _pair(_system_family(family), int(type), proto)
     Any _system_family_1 = socket::_system_family(family);
             SNK_KEEP(_system_family_1); SNK_CHECK(1574);
-    Int tmp_2 = py::dyn::to_int(_system_family_1);  SNK_KEEP(tmp_2); SNK_CHECK(1574);
-    Int tmp_3 = py::dyn::whole_of(type_);  SNK_KEEP(tmp_3); SNK_CHECK(1574);
-    reply = py::socket::pair(tmp_2, tmp_3, proto);  SNK_KEEP(reply);
+    Any tmp_2 = py::box(py::dyn::index_value(_system_family_1));  SNK_KEEP(tmp_2); SNK_CHECK(1574);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(1574);
+    Int tmp_4 = py::dyn::whole_of(type_);  SNK_KEEP(tmp_4); SNK_CHECK(1574);
+    reply = py::socket::pair(tmp_3, tmp_4, proto);  SNK_KEEP(reply);
     // L1575: _checked(_left(reply))
-    Int tmp_4 = py::socket::left(reply);  SNK_KEEP(tmp_4); SNK_CHECK(1575);
-    socket::_checked(py::box(tmp_4));  SNK_CHECK(1575);
+    Int tmp_5 = py::socket::left(reply);  SNK_KEEP(tmp_5); SNK_CHECK(1575);
+    socket::_checked(py::box(tmp_5));  SNK_CHECK(1575);
     // L1576: both = _data(reply)
-    bytes tmp_5 = py::socket::data(reply);  SNK_KEEP(tmp_5); SNK_CHECK(1576);
-    both = py::box(tmp_5);  SNK_KEEP(both);
+    bytes tmp_6 = py::socket::data(reply);  SNK_KEEP(tmp_6); SNK_CHECK(1576);
+    both = py::box(tmp_6);  SNK_KEEP(both);
     // L1577: return (socket(family, type, proto, int.from_bytes(both[:8], sys.byteorder)),
     //                socket(family, type, proto, int.from_bytes(both[8:], sys.byteorder)))
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_6); SNK_CHECK(1577);
-    Any tmp_7 = py::dyn::method_there(site_from_bytes_1, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(1577);
-    Any tmp_8 = py::dyn::getslice(both, Any(), py::box(Int(8)), Any());
-            SNK_KEEP(tmp_8); SNK_CHECK(1577);
-    Any tmp_9 = py::dyn::callmethod(site_from_bytes_2, tmp_7,
-            {tmp_8, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+            SNK_KEEP(tmp_7); SNK_CHECK(1577);
+    Any tmp_8 = py::dyn::method_there(site_from_bytes_1, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(1577);
+    Any tmp_9 = py::dyn::getslice(both, Any(), py::box(Int(8)), Any());
             SNK_KEEP(tmp_9); SNK_CHECK(1577);
-    Optional<Int> tmp_10 = py::dyn::to_union<Optional<Int>>(tmp_9, "int | None");
+    Any tmp_10 = py::dyn::callmethod(site_from_bytes_2, tmp_8,
+            {tmp_9, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
             SNK_KEEP(tmp_10); SNK_CHECK(1577);
+    Optional<Int> tmp_11 = py::dyn::to_union<Optional<Int>>(tmp_10, "int | None");
+            SNK_KEEP(tmp_11); SNK_CHECK(1577);
     snk_h_type_socket* socket_1 = py::init_rooted(py::make<snk_h_type_socket>(), family, type_,
-            proto, tmp_10);  SNK_KEEP(socket_1); SNK_CHECK(1577);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_DROP(_system_family_1, tmp_10, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(1578);
-    Any tmp_12 = py::dyn::method_there(site_from_bytes_3, tmp_11);
-            SNK_KEEP(tmp_12); SNK_CHECK(1578);
-    Any tmp_13 = py::dyn::getslice(both, py::box(Int(8)), Any(), Any());
+            proto, tmp_11);  SNK_KEEP(socket_1); SNK_CHECK(1577);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
+            SNK_DROP(_system_family_1, tmp_10, tmp_11, tmp_2, tmp_6, tmp_7, tmp_8, tmp_9);
+            SNK_CHECK(1578);
+    Any tmp_13 = py::dyn::method_there(site_from_bytes_3, tmp_12);
             SNK_KEEP(tmp_13); SNK_CHECK(1578);
-    Any tmp_14 = py::dyn::callmethod(site_from_bytes_4, tmp_12,
-            {tmp_13, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
-            SNK_DROP(tmp_12, tmp_13); SNK_CHECK(1578);
-    Optional<Int> tmp_15 = py::dyn::to_union<Optional<Int>>(tmp_14, "int | None");
-            SNK_KEEP(tmp_15); SNK_CHECK(1578);
+    Any tmp_14 = py::dyn::getslice(both, py::box(Int(8)), Any(), Any());
+            SNK_KEEP(tmp_14); SNK_CHECK(1578);
+    Any tmp_15 = py::dyn::callmethod(site_from_bytes_4, tmp_13,
+            {tmp_14, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
+            SNK_DROP(tmp_13, tmp_14); SNK_CHECK(1578);
+    Optional<Int> tmp_16 = py::dyn::to_union<Optional<Int>>(tmp_15, "int | None");
+            SNK_KEEP(tmp_16); SNK_CHECK(1578);
     snk_h_type_socket* socket_2 = py::init_rooted(py::make<snk_h_type_socket>(), family, type_,
-            proto, tmp_15);  SNK_CHECK(1578);
+            proto, tmp_16);  SNK_CHECK(1578);
     return {socket_1,
             socket_2};
 }
@@ -3386,11 +3449,11 @@ Any _entry(Any reply)
     static constinit const py::dyn::Site site_index_1{"index"};
     Any words = py::dyn::unbound();
     Any end = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), reply, words, end, (Int) tmp_1, (Any) tmp_3, (bytes) tmp_6,
-                    (str) tmp_7, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
+            SNK_ROOTS_IN(py::ctx(), reply, words, end, (Any) tmp_3, (bytes) tmp_6, (str) tmp_7,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
     // L1598: if _failure(reply) != 0:
     //            raise herror(_left(reply), _message(reply))
-    Int tmp_1 = py::socket::failure(reply);  SNK_KEEP(tmp_1); SNK_CHECK(1598);
+    Int tmp_1 = py::socket::failure(reply);  SNK_CHECK(1598);
     if (tmp_1 != 0) {
         // L1599: raise herror(_left(reply), _message(reply))
         Int tmp_2 = py::socket::left(reply);  SNK_CHECK(1599);
@@ -3650,27 +3713,31 @@ bytes inet_pton(Any address_family, str ip_string)
     SNK_LIB_FRAME(bytes);
 
     Any reply = py::dyn::unbound();
-    Any r = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), address_family, ip_string, reply, r);
+    Any r = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), address_family, ip_string, reply, r, (Any) _system_family_1);
     // L1708: reply = _pton(_system_family(address_family), ip_string.encode())
-    Any _system_family_1 = socket::_system_family(address_family);  SNK_CHECK(1708);
-    Int tmp_1 = py::dyn::to_int(_system_family_1);  SNK_CHECK(1708);
-    bytes tmp_2 = py::encode_utf8(ip_string);  SNK_DROP(ip_string); SNK_CHECK(1708);
-    reply = py::socket::pton(tmp_1, tmp_2);  SNK_KEEP(reply);
+    Any _system_family_1 = socket::_system_family(address_family);
+            SNK_KEEP(_system_family_1); SNK_CHECK(1708);
+    Any tmp_1 = py::box(py::dyn::index_value(_system_family_1));
+            SNK_DROP(_system_family_1); SNK_CHECK(1708);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(1708);
+    bytes tmp_3 = py::encode_utf8(ip_string);  SNK_DROP(ip_string); SNK_CHECK(1708);
+    reply = py::socket::pton(tmp_2, tmp_3);  SNK_KEEP(reply);
     // L1709: r = _left(reply)
-    Int tmp_3 = py::socket::left(reply);  SNK_CHECK(1709);
-    r = py::box(tmp_3);  SNK_KEEP(r);
+    Int tmp_4 = py::socket::left(reply);  SNK_CHECK(1709);
+    r = py::box(tmp_4);  SNK_KEEP(r);
     // L1710: if r == 0:
     //            raise OSError("illegal IP address string passed to inet_pton")
-    bool tmp_4 = py::dyn::eq(r, py::box(Int(0)));  SNK_CHECK(1710);
-    if (tmp_4) {
+    bool tmp_5 = py::dyn::eq(r, py::box(Int(0)));  SNK_CHECK(1710);
+    if (tmp_5) {
         // L1711: raise OSError("illegal IP address string passed to inet_pton")
         SNK_RAISE(py::exception_with<OSError>(
                 py::box(str("illegal IP address string passed to inet_pton"))), 1711);
     }
     socket::_checked(r);  SNK_CHECK(1712);
     // L1713: return _data(reply)
-    bytes tmp_5 = py::socket::data(reply);  SNK_CHECK(1713);
-    return tmp_5;
+    bytes tmp_6 = py::socket::data(reply);  SNK_CHECK(1713);
+    return tmp_6;
 }
 
 // L1716: def inet_ntop(address_family: Any, packed_ip: Any, /) -> str:
@@ -3679,7 +3746,8 @@ str inet_ntop(Any address_family, Any packed_ip)
     SNK_LIB_FRAME(str);
 
     Any packed = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), address_family, packed_ip, packed, (Int) tmp_4, (Int) tmp_6);
+            SNK_ROOTS_IN(py::ctx(), address_family, packed_ip, packed, (Int) tmp_4,
+                    (Any) _system_family_1, (Int) tmp_7);
     packed = socket::_content(packed_ip);  SNK_KEEP(packed); SNK_CHECK(1720);
     // L1721: if address_family != 2 and address_family != 10:
     //            raise ValueError(f"unknown address family {int(address_family)}")
@@ -3703,10 +3771,13 @@ str inet_ntop(Any address_family, Any packed_ip)
                 py::box(str("invalid length of packed IP address string"))), 1724);
     }
     // L1725: return _ntop(_system_family(address_family), packed)
-    Any _system_family_1 = socket::_system_family(address_family);  SNK_CHECK(1725);
-    Int tmp_6 = py::dyn::to_int(_system_family_1);  SNK_KEEP(tmp_6); SNK_CHECK(1725);
-    bytes tmp_7 = py::dyn::to_bytes(packed);  SNK_CHECK(1725);
-    return py::socket::ntop(tmp_6, tmp_7);
+    Any _system_family_1 = socket::_system_family(address_family);
+            SNK_KEEP(_system_family_1); SNK_CHECK(1725);
+    Any tmp_6 = py::box(py::dyn::index_value(_system_family_1));
+            SNK_DROP(_system_family_1); SNK_CHECK(1725);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(1725);
+    bytes tmp_8 = py::dyn::to_bytes(packed);  SNK_CHECK(1725);
+    return py::socket::ntop(tmp_7, tmp_8);
 }
 
 // L1728: def if_nameindex() -> list[tuple[int, str]]:
@@ -3959,7 +4030,7 @@ snk_h_type_socket* create_connection(Any address, Any timeout, Any source_addres
     }
             SNK_ROOTS_IN(py::ctx(), address, timeout, source_address, result, host, port,
                     exceptions, af, socktype, proto, _, sa, sock, (std::pair<Any, Any>) values_1,
-                    (list<Any>) getaddrinfo_1, (Any) item1831_8, (Int) tmp_1, (Any) tmp_6);
+                    (list<Any>) getaddrinfo_1, (Any) item1831_8, (Int) tmp_2, (Any) tmp_7);
     // L1829: host, port = address
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(address, 2));
             SNK_KEEP(values_1); SNK_CHECK(1829);
@@ -3998,28 +4069,29 @@ snk_h_type_socket* create_connection(Any address, Any timeout, Any source_addres
         sock = Any();  SNK_KEEP(sock);
         SNK_TRY {
             // L1834: sock = socket(af, socktype, proto)
-            Int tmp_1 = py::dyn::to_int(proto);  SNK_KEEP(tmp_1); SNK_CHECK(1834);
+            Any tmp_1 = py::box(py::dyn::index_value(proto));  SNK_CHECK(1834);
+            Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1834);
             snk_h_type_socket* socket_1 = py::init_rooted(py::make<snk_h_type_socket>(), af,
-                    socktype, tmp_1, Optional<Int>{py::nothing});  SNK_CHECK(1834);
+                    socktype, tmp_2, Optional<Int>{py::nothing});  SNK_CHECK(1834);
             sock = py::box(socket_1);  SNK_KEEP(sock);
             // L1835: if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
             //            sock.settimeout(timeout)
-            bool tmp_2 = py::dyn::is_not_same(timeout,
+            bool tmp_3 = py::dyn::is_not_same(timeout,
                     py::load_global(socket::GLOBAL_DEFAULT_TIMEOUT_));  SNK_CHECK(1835);
-            if (tmp_2) {
+            if (tmp_3) {
                 py::dyn::callmethod(site_settimeout_1, sock, {timeout});  SNK_CHECK(1836);
             }
             // L1837: if source_address:
             //            sock.bind(source_address)
-            bool tmp_3 = py::dyn::truth(source_address);  SNK_CHECK(1837);
-            if (tmp_3) {
+            bool tmp_4 = py::dyn::truth(source_address);  SNK_CHECK(1837);
+            if (tmp_4) {
                 py::dyn::callmethod(site_bind_1, sock, {source_address});  SNK_CHECK(1838);
             }
             py::dyn::callmethod(site_connect_1, sock, {sa});  SNK_CHECK(1839);
             // L1840: return sock
-            snk_h_type_socket* tmp_4 = py::dyn::to_object<snk_h_type_socket>(sock, false);
+            snk_h_type_socket* tmp_5 = py::dyn::to_object<snk_h_type_socket>(sock, false);
                     SNK_CHECK(1840);
-            result = tmp_4;  SNK_KEEP(result);
+            result = tmp_5;  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(OSError, exc) {
             returning = false;
@@ -4034,15 +4106,15 @@ snk_h_type_socket* create_connection(Any address, Any timeout, Any source_addres
     }
     // L1846: if exceptions:
     //            raise exceptions[0]
-    bool tmp_5 = py::dyn::truth(exceptions);  SNK_CHECK(1846);
-    if (tmp_5) {
+    bool tmp_6 = py::dyn::truth(exceptions);  SNK_CHECK(1846);
+    if (tmp_6) {
         // L1847: raise exceptions[0]
-        Any tmp_6 = py::dyn::getitem(exceptions, py::box(Int(0)));
-                SNK_KEEP(tmp_6); SNK_CHECK(1847);
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "to_raise", {tmp_6});
-                SNK_DROP(tmp_6); SNK_CHECK(1847);
-        BaseException* tmp_8 = py::dyn::to_object<BaseException>(tmp_7, false);  SNK_CHECK(1847);
-        SNK_RAISE(tmp_8, 1847);
+        Any tmp_7 = py::dyn::getitem(exceptions, py::box(Int(0)));
+                SNK_KEEP(tmp_7); SNK_CHECK(1847);
+        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "to_raise", {tmp_7});
+                SNK_DROP(tmp_7); SNK_CHECK(1847);
+        BaseException* tmp_9 = py::dyn::to_object<BaseException>(tmp_8, false);  SNK_CHECK(1847);
+        SNK_RAISE(tmp_9, 1847);
     }
     // L1848: raise OSError("getaddrinfo returns an empty list")
     SNK_RAISE(py::exception_with<OSError>(py::box(str("getaddrinfo returns an empty list"))), 1848);
@@ -4228,10 +4300,11 @@ list<Any> getaddrinfo(Any host, Any port, Any family, Any type_, Int proto, Int 
     Any value_1;
             SNK_ROOTS_IN(py::ctx(), host, port, family, type_, proto, flags, name, service, data,
                     out_, at, af, kind, protocol, named, size, _, canonical, (Any) value_1,
-                    (bytes) tmp_7, (bytes) tmp_8, (Any) _system_family_1, (Int) tmp_9, (Int) tmp_10,
-                    (Int) tmp_11, (Any) _three_1, (std::tuple<Any, Any, Any>) values_1,
-                    (Any) tmp_13, (Any) tmp_14, (Any) _three_2, (Any) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17, (Any) _family_1, (Any) _kind_1, (Any) tmp_18, (Any) _address_1);
+                    (bytes) tmp_7, (bytes) tmp_8, (Any) _system_family_1, (Any) tmp_9, (Int) tmp_10,
+                    (Int) tmp_11, (Int) tmp_12, (Any) _three_1,
+                    (std::tuple<Any, Any, Any>) values_1, (Any) tmp_14, (Any) tmp_15,
+                    (Any) _three_2, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) _family_1,
+                    (Any) _kind_1, (Any) tmp_19, (Any) _address_1);
     if (host.is_none()) {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
     } else {
@@ -4273,11 +4346,12 @@ list<Any> getaddrinfo(Any host, Any port, Any family, Any type_, Int proto, Int 
     bytes tmp_8 = py::dyn::to_bytes(service);  SNK_KEEP(tmp_8); SNK_CHECK(1937);
     Any _system_family_1 = socket::_system_family(family);
             SNK_KEEP(_system_family_1); SNK_CHECK(1937);
-    Int tmp_9 = py::dyn::to_int(_system_family_1);  SNK_KEEP(tmp_9); SNK_CHECK(1937);
-    Int tmp_10 = py::dyn::whole_of(type_);  SNK_KEEP(tmp_10); SNK_CHECK(1937);
+    Any tmp_9 = py::box(py::dyn::index_value(_system_family_1));  SNK_KEEP(tmp_9); SNK_CHECK(1937);
+    Int tmp_10 = py::dyn::to_int(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(1937);
+    Int tmp_11 = py::dyn::whole_of(type_);  SNK_KEEP(tmp_11); SNK_CHECK(1937);
     data =
             socket::_answer(py::socket::getaddrinfo(tmp_7, host.is_none(), tmp_8, port.is_none(),
-            tmp_9, tmp_10, proto, flags));  SNK_KEEP(data); SNK_CHECK(1937);
+            tmp_10, tmp_11, proto, flags));  SNK_KEEP(data); SNK_CHECK(1937);
     out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
     at = py::box(Int(0));  SNK_KEEP(at);
     // L1940: while at < len(data):
@@ -4290,9 +4364,9 @@ list<Any> getaddrinfo(Any host, Any port, Any family, Any type_, Int proto, Int 
     //         size])))
     //            at += size
     while (true) {
-        Int tmp_11 = py::dyn::len(data);  SNK_KEEP(tmp_11); SNK_CHECK(1940);
-        bool tmp_12 = py::dyn::lt(at, py::box(tmp_11));  SNK_CHECK(1940);
-        if (!tmp_12)
+        Int tmp_12 = py::dyn::len(data);  SNK_KEEP(tmp_12); SNK_CHECK(1940);
+        bool tmp_13 = py::dyn::lt(at, py::box(tmp_12));  SNK_CHECK(1940);
+        if (!tmp_13)
             break;
         // L1941: af, kind, protocol = _three(data, at)
         Any _three_1 = socket::_three(data, at);  SNK_KEEP(_three_1); SNK_CHECK(1941);
@@ -4304,44 +4378,44 @@ list<Any> getaddrinfo(Any host, Any port, Any family, Any type_, Int proto, Int 
         kind = std::get<1>(values_1);  SNK_KEEP(kind);
         protocol = std::get<2>(values_1);  SNK_KEEP(protocol);
         // L1942: named, size, _ = _three(data + b"\0\0\0\0", at + 12)
-        Any tmp_13 = py::dyn::add(data, py::box(py::bytes_literal<"\000\000\000\000">()));
-                SNK_KEEP(tmp_13); SNK_CHECK(1942);
-        Any tmp_14 = py::dyn::add(at, py::box(Int(12)));  SNK_KEEP(tmp_14); SNK_CHECK(1942);
-        Any _three_2 = socket::_three(tmp_13, tmp_14);  SNK_KEEP(_three_2); SNK_CHECK(1942);
+        Any tmp_14 = py::dyn::add(data, py::box(py::bytes_literal<"\000\000\000\000">()));
+                SNK_KEEP(tmp_14); SNK_CHECK(1942);
+        Any tmp_15 = py::dyn::add(at, py::box(Int(12)));  SNK_KEEP(tmp_15); SNK_CHECK(1942);
+        Any _three_2 = socket::_three(tmp_14, tmp_15);  SNK_KEEP(_three_2); SNK_CHECK(1942);
         std::tuple<Any, Any, Any> values_2 =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(_three_2, 3));
-                SNK_DROP(_three_1, _three_2, tmp_13, tmp_14, values_1); SNK_CHECK(1942);
+                SNK_DROP(_three_1, _three_2, tmp_14, tmp_15, values_1); SNK_CHECK(1942);
         named = std::get<0>(values_2);  SNK_KEEP(named);
         size = std::get<1>(values_2);  SNK_KEEP(size);
         _ = std::get<2>(values_2);  SNK_KEEP(_);
         at = py::dyn::iadd(at, py::box(Int(20)));  SNK_KEEP(at); SNK_CHECK(1943);
         // L1944: canonical = data[at : at + named].decode("utf-8", "surrogateescape")
-        Any tmp_15 = py::dyn::add(at, named);  SNK_KEEP(tmp_15); SNK_CHECK(1944);
-        Any tmp_16 = py::dyn::getslice(data, at, tmp_15, Any());
-                SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK(1944);
-        canonical = py::dyn::callmethod(site_decode_1, tmp_16,
+        Any tmp_16 = py::dyn::add(at, named);  SNK_KEEP(tmp_16); SNK_CHECK(1944);
+        Any tmp_17 = py::dyn::getslice(data, at, tmp_16, Any());
+                SNK_KEEP(tmp_17); SNK_DROP(tmp_16); SNK_CHECK(1944);
+        canonical = py::dyn::callmethod(site_decode_1, tmp_17,
                 {py::box(str("utf-8")), py::box(str("surrogateescape"))});
-                SNK_KEEP(canonical); SNK_DROP(tmp_16); SNK_CHECK(1944);
+                SNK_KEEP(canonical); SNK_DROP(tmp_17); SNK_CHECK(1944);
         at = py::dyn::iadd(at, named);  SNK_KEEP(at); SNK_CHECK(1945);
         // L1946: out.append((_family(af), _kind(kind), protocol, canonical, _address(data[at : at +
         //         size])))
-        Any tmp_17 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_17); SNK_CHECK(1946);
+        Any tmp_18 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_18); SNK_CHECK(1946);
         Any _family_1 = socket::_family(af);  SNK_KEEP(_family_1); SNK_CHECK(1946);
         Any _kind_1 = socket::_kind(kind);  SNK_KEEP(_kind_1); SNK_CHECK(1946);
-        Any tmp_18 = py::dyn::add(at, size);  SNK_KEEP(tmp_18); SNK_CHECK(1946);
-        Any tmp_19 = py::dyn::getslice(data, at, tmp_18, Any());  SNK_DROP(tmp_18); SNK_CHECK(1946);
-        Any _address_1 = socket::_address(tmp_19);  SNK_KEEP(_address_1); SNK_CHECK(1946);
-        py::dyn::callmethod(site_append_2, tmp_17,
+        Any tmp_19 = py::dyn::add(at, size);  SNK_KEEP(tmp_19); SNK_CHECK(1946);
+        Any tmp_20 = py::dyn::getslice(data, at, tmp_19, Any());  SNK_DROP(tmp_19); SNK_CHECK(1946);
+        Any _address_1 = socket::_address(tmp_20);  SNK_KEEP(_address_1); SNK_CHECK(1946);
+        py::dyn::callmethod(site_append_2, tmp_18,
                 {
                 py::box(std::tuple<Any, Any, Any, Any, Any>{_family_1, _kind_1, protocol, canonical,
-                _address_1})});  SNK_DROP(_address_1, _family_1, _kind_1, tmp_17); SNK_CHECK(1946);
+                _address_1})});  SNK_DROP(_address_1, _family_1, _kind_1, tmp_18); SNK_CHECK(1946);
         at = py::dyn::iadd(at, size);  SNK_KEEP(at); SNK_CHECK(1947);
     }
-            SNK_DROP(_system_family_1, flags, proto, tmp_7, tmp_8, value_1);
+            SNK_DROP(_system_family_1, flags, proto, tmp_7, tmp_8, tmp_9, value_1);
     // L1948: return out
-    list<Any> tmp_20 = py::dyn::to_list(out_);  SNK_CHECK(1948);
-    return tmp_20;
+    list<Any> tmp_21 = py::dyn::to_list(out_);  SNK_CHECK(1948);
+    return tmp_21;
 }
 
 // L1951: def getnameinfo(sockaddr: Any, flags: int, /) -> tuple[str, str]:
@@ -4373,9 +4447,9 @@ std::pair<str, str> getnameinfo(Any sockaddr, Int flags)
     }
             SNK_ROOTS_IN(py::ctx(), sockaddr, flags, n, host, port, flow, found, family, raw, name,
                     service, (Int) tmp_2, (Any) tmp_5, (Any) tmp_6, (std::pair<Any, Any>) values_1,
-                    (Any) value_3, (Any) tmp_12, (bytes) tmp_17, (Int) tmp_18, (bytes) tmp_19,
-                    (Int) tmp_20, (Int) tmp_21, (Int) tmp_24, (bytes) tmp_25, (Any) _answer_2,
-                    (Any) tmp_26, (str) tmp_28);
+                    (Any) value_3, (Any) tmp_12, (bytes) tmp_17, (Any) _system_family_1,
+                    (Int) tmp_19, (bytes) tmp_20, (Int) tmp_22, (Int) tmp_24, (Any) value_8,
+                    (Int) tmp_28, (bytes) tmp_29, (Any) _answer_2, (Any) tmp_30, (str) tmp_32);
     // L1957: n = len(sockaddr)
     Int tmp_2 = py::dyn::len(sockaddr);  SNK_KEEP(tmp_2); SNK_CHECK(1957);
     n = py::box(tmp_2);  SNK_KEEP(n);
@@ -4454,41 +4528,47 @@ std::pair<str, str> getnameinfo(Any sockaddr, Int flags)
     //         sockaddr[3] if n > 3 else 0)
     Any _host_1 = socket::_host(host);  SNK_CHECK(1970);
     bytes tmp_17 = py::dyn::to_bytes(_host_1);  SNK_KEEP(tmp_17); SNK_CHECK(1970);
-    Any _system_family_1 = socket::_system_family(family);  SNK_CHECK(1970);
-    Int tmp_18 = py::dyn::to_int(_system_family_1);  SNK_KEEP(tmp_18); SNK_CHECK(1970);
-    Any _answer_1 = socket::_answer(py::socket::resolve(tmp_17, tmp_18));
+    Any _system_family_1 = socket::_system_family(family);
+            SNK_KEEP(_system_family_1); SNK_CHECK(1970);
+    Any tmp_18 = py::box(py::dyn::index_value(_system_family_1));
+            SNK_DROP(_system_family_1); SNK_CHECK(1970);
+    Int tmp_19 = py::dyn::to_int(tmp_18);  SNK_KEEP(tmp_19); SNK_CHECK(1970);
+    Any _answer_1 = socket::_answer(py::socket::resolve(tmp_17, tmp_19));
             SNK_DROP(tmp_17); SNK_CHECK(1970);
-    bytes tmp_19 = py::dyn::to_bytes(_answer_1);  SNK_KEEP(tmp_19); SNK_CHECK(1970);
-    Int tmp_20 = py::dyn::to_int(port);  SNK_KEEP(tmp_20); SNK_CHECK(1970);
-    Int tmp_21 = py::dyn::to_int(flow);  SNK_KEEP(tmp_21); SNK_CHECK(1970);
-    bool tmp_22 = py::dyn::gt(n, py::box(Int(3)));  SNK_CHECK(1970);
+    bytes tmp_20 = py::dyn::to_bytes(_answer_1);  SNK_KEEP(tmp_20); SNK_CHECK(1970);
+    Any tmp_21 = py::box(py::dyn::index_value(port));  SNK_CHECK(1970);
+    Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(1970);
+    Any tmp_23 = py::box(py::dyn::index_value(flow));  SNK_CHECK(1970);
+    Int tmp_24 = py::dyn::to_int(tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(1970);
+    bool tmp_25 = py::dyn::gt(n, py::box(Int(3)));  SNK_CHECK(1970);
     Any value_8;
-    if (tmp_22) {
-        Any tmp_23 = py::dyn::getitem(sockaddr, py::box(Int(3)));  SNK_CHECK(1970);
-        value_8 = tmp_23;
+    if (tmp_25) {
+        Any tmp_26 = py::dyn::getitem(sockaddr, py::box(Int(3)));  SNK_CHECK(1970);
+        value_8 = tmp_26;  SNK_KEEP(value_8);
     } else {
-        value_8 = py::box(Int(0));
+        value_8 = py::box(Int(0));  SNK_KEEP(value_8);
     }
-    Int tmp_24 = py::dyn::to_int(value_8);  SNK_KEEP(tmp_24); SNK_CHECK(1970);
-    raw = py::box(py::socket::internet(tmp_19, tmp_20, tmp_21, tmp_24));
-            SNK_KEEP(raw); SNK_DROP(tmp_19);
+    Any tmp_27 = py::box(py::dyn::index_value(value_8));  SNK_DROP(value_8); SNK_CHECK(1970);
+    Int tmp_28 = py::dyn::to_int(tmp_27);  SNK_KEEP(tmp_28); SNK_CHECK(1970);
+    raw = py::box(py::socket::internet(tmp_20, tmp_22, tmp_24, tmp_28));
+            SNK_KEEP(raw); SNK_DROP(tmp_20);
     // L1971: name, service = _answer(_getnameinfo(raw, flags)).split(b"\0")
-    bytes tmp_25 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_25); SNK_CHECK(1971);
-    Any _answer_2 = socket::_answer(py::socket::getnameinfo(tmp_25, flags));
-            SNK_KEEP(_answer_2); SNK_DROP(flags, tmp_25); SNK_CHECK(1971);
-    Any tmp_26 = py::dyn::callmethod(site_split_1, _answer_2,
+    bytes tmp_29 = py::dyn::to_bytes(raw);  SNK_KEEP(tmp_29); SNK_CHECK(1971);
+    Any _answer_2 = socket::_answer(py::socket::getnameinfo(tmp_29, flags));
+            SNK_KEEP(_answer_2); SNK_DROP(flags, tmp_29); SNK_CHECK(1971);
+    Any tmp_30 = py::dyn::callmethod(site_split_1, _answer_2,
             {py::box(py::bytes_literal<"\000">())});
-            SNK_KEEP(tmp_26); SNK_DROP(_answer_2); SNK_CHECK(1971);
-    std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(tmp_26, 2));
-            SNK_DROP(tmp_26); SNK_CHECK(1971);
+            SNK_KEEP(tmp_30); SNK_DROP(_answer_2); SNK_CHECK(1971);
+    std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(tmp_30, 2));
+            SNK_DROP(tmp_30); SNK_CHECK(1971);
     name = values_2.first;  SNK_KEEP(name);
     service = values_2.second;  SNK_KEEP(service);
     // L1972: return name.decode(), service.decode()
-    Any tmp_27 = py::dyn::callmethod(site_decode_1, name, {});  SNK_CHECK(1972);
-    str tmp_28 = py::dyn::to_str(tmp_27);  SNK_KEEP(tmp_28); SNK_CHECK(1972);
-    Any tmp_29 = py::dyn::callmethod(site_decode_2, service, {});  SNK_CHECK(1972);
-    str tmp_30 = py::dyn::to_str(tmp_29);  SNK_CHECK(1972);
-    return {tmp_28, tmp_30};
+    Any tmp_31 = py::dyn::callmethod(site_decode_1, name, {});  SNK_CHECK(1972);
+    str tmp_32 = py::dyn::to_str(tmp_31);  SNK_KEEP(tmp_32); SNK_CHECK(1972);
+    Any tmp_33 = py::dyn::callmethod(site_decode_2, service, {});  SNK_CHECK(1972);
+    str tmp_34 = py::dyn::to_str(tmp_33);  SNK_CHECK(1972);
+    return {tmp_32, tmp_34};
 }
 
 // ../../stdlib/socket.py's top, which the initialisation runs.

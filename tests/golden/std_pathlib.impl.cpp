@@ -253,12 +253,11 @@ void flavours()
 
 list<str> lambda_closure_0::operator()(::snk::pathlib::PurePosixPath* key)
 {
-    SNK_DEF("<lambda>", 53, list<str>);  SNK_ROOTS(key);
+    SNK_DEF("<lambda>", 53, list<str>);
 
     // L53: sorted([PurePosixPath("b"), PurePosixPath("a/z"), PurePosixPath("a.b"),
     //         PurePosixPath("a")])
-    list<str> _snk_sort_key_1 = key->_snk_sort_key();
-            SNK_DROP(key); SNK_CHECK(53); SNK_GC_WITH(_snk_sort_key_1);
+    list<str> _snk_sort_key_1 = key->_snk_sort_key();  SNK_CHECK(53); SNK_GC_WITH(_snk_sort_key_1);
     return _snk_sort_key_1;
 }
 
@@ -418,8 +417,7 @@ void pure()
                     (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_4,
                     (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_5,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_8>>) lambda_frame_6, text,
-                    (py::shadow::ErasedWide) held, (str) text_item_1,
-                    (py::shadow::ErasedWide) held_2, (str) text_item_2,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (::snk::pathlib::PurePosixPath*) p, (::snk::pathlib::PurePosixPath*) print_arg0,
                     (::snk::pathlib::PurePosixPath*) print_arg1,
                     (::snk::pathlib::PurePosixPath*) print_arg2,
@@ -441,11 +439,9 @@ void pure()
                     (::snk::pathlib::PurePosixPath*) print_arg0_3,
                     (::snk::pathlib::PurePosixPath*) print_arg3_3,
                     (::snk::pathlib::PurePosixPath*) print_arg4_3, (py::Cell<str>*) name,
-                    (py::shadow::ErasedWide) held_3, (str) name_value, (str) pattern,
-                    (py::shadow::ErasedWide) held_4, (str) pattern_item_1,
-                    (py::shadow::ErasedWide) held_5, (str) text_item_3,
-                    (py::shadow::ErasedWide) held_6, (str) pattern_item_2, (str) print_arg0_4,
-                    (str) print_arg1_4, (str) print_arg2_4,
+                    (py::shadow::ErasedWide) held_3, (str) pattern, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6,
+                    (str) print_arg0_4, (str) print_arg1_4, (str) print_arg2_4,
                     (::snk::pathlib::PurePath*) print_arg3_4,
                     (tuple_of<::snk::pathlib::PurePath*>) print_arg5_2);
     {
@@ -471,7 +467,7 @@ void pure()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str text_item_1 : held) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (str text_item_1 : held) {  SNK_GC_WITH(text_item_1);
             text = text_item_1;  SNK_KEEP(text); SNK_POLL(44);
             // L45: show(PurePosixPath(text))
             ::snk::pathlib::PurePosixPath* pureposixpath_1 =
@@ -501,7 +497,7 @@ void pure()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_2);
-        for (str text_item_2 : held_2) {  SNK_KEEP(text_item_2); SNK_GC();
+        for (str text_item_2 : held_2) {  SNK_GC_WITH(text_item_2);
             text = text_item_2;  SNK_KEEP(text); SNK_POLL(46);
             // L47: show(PureWindowsPath(text))
             ::snk::pathlib::PureWindowsPath* purewindowspath_1 =
@@ -748,7 +744,7 @@ void pure()
     py::Cell<str>* name = py::make<py::Cell<str>>();  SNK_KEEP(name);
     {
         auto&& held_3 = list<str>{"", ".", "a/b"};  SNK_KEEP(held_3);
-        for (str name_value : held_3) {  SNK_KEEP(name_value); SNK_GC_POLL(59);
+        for (str name_value : held_3) {  SNK_GC_WITH(name_value); SNK_POLL(59);
             name->value = py::stored<str>(name, name_value);  SNK_KEEP(lambda_frame_3);
             std_pathlib::attempt("with_name",
                     py::in_frame(lambda_frame_3.make(lambda_closure_4{p, name})));  SNK_CHECK(60);
@@ -778,7 +774,7 @@ void pure()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_4);
-        for (str pattern_item_1 : held_4) {  SNK_KEEP(pattern_item_1); SNK_GC();
+        for (str pattern_item_1 : held_4) {  SNK_GC_WITH(pattern_item_1);
             pattern = pattern_item_1;  SNK_KEEP(pattern); SNK_POLL(64);
             // L65: print(pattern, p.match(pattern), p.full_match(pattern), p.match(pattern,
             //         case_sensitive=False), PureWindowsPath("a/b.txt").full_match(pattern))
@@ -809,7 +805,7 @@ void pure()
     }
     {
         auto&& held_5 = list<str>{"/a", "/srv/x", "a", "/"};  SNK_KEEP(held_5);
-        for (str text_item_3 : held_5) {  SNK_KEEP(text_item_3); SNK_GC();
+        for (str text_item_3 : held_5) {  SNK_GC_WITH(text_item_3);
             text = text_item_3;  SNK_KEEP(text); SNK_POLL(66);
             {
                 auto&& held_6 = [] {
@@ -829,7 +825,7 @@ void pure()
                     };
                     return py::of_rows<list<str>>(snk_rows_);
                 }();  SNK_KEEP(held_6);
-                for (str pattern_item_2 : held_6) {  SNK_KEEP(pattern_item_2); SNK_GC();
+                for (str pattern_item_2 : held_6) {  SNK_GC_WITH(pattern_item_2);
                     pattern = pattern_item_2;
                             SNK_KEEP(pattern); SNK_POLL(67); SNK_KEEP(pureposixpath_obj_4);
                     // L68: print(text, pattern, PurePosixPath(text).match(pattern),

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file assignment_expr_reread.cppm assignment_expr_reread.py
-29 35 class P:
-47 65 class Holder:
+30 35 class P:
+48 65 class Holder:
 file assignment_expr_reread.impl.cpp assignment_expr_reread.py
 28 36 def __init__(self, v: int) -> None:
 30 37 self._v = v
@@ -54,54 +54,54 @@ f 203 208 54 num
 211 74 def texts() -> None:
 215 75 x = 1
 221 77 "{} {}".format(x, (x := 4)),
-233 78 "{0} {k} {0}".format(x, k=(x := 5)),
-241 79 "{:{}}|".format(x, (x := 6)),
-248 76 print(
-250 81 w = 6
-252 82 print("%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
-279 83 s = "abcdef"
-281 84 print(s[len(s := "ab") :], s)
-287 85 print(s[(x := 1) :] + s[x - 1 : x], s[x], s.replace(s, (s := "z") + s) + s)
-301 86 b = b"abcd"
-303 87 print(b[len(b := b"xy") :], b)
-308 88 xs = [1, 2, 3]
-310 89 print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
-f 212 321 74 texts
-324 92 def stores() -> None:
-339 93 a = P(1)
-340 94 old = a
-342 95 a.v = (a := P(2)).v
-345 96 print(old.v, a.v)
-347 97 a.v += (a := P(7)).v
-354 98 print(a.v)
-355 99 h = Holder(1)
-356 100 first = h
-358 101 h.n += (h := Holder(3)).n + 5
-364 102 print(first.n, h.n)
-366 103 h.box.v = (h := Holder(4)).n
-369 104 print(h.box.v)
-370 105 i = 0
-371 106 xs = [10, 20, 30]
-372 107 xs[i] += (i := 2)
-381 108 xs[i] = (i := 1)
-385 109 xs[i], xs[i - 1] = i, (i := 2)
-392 110 print(xs, i)
-393 111 h.items[i] += (i := 0) + len(h.items)
-402 112 print(h.items, i)
-403 113 d = {1: 1, 2: 2}
-404 114 d[i + 1] += (i := 1)
-414 115 d[i] = (i := 2)
-418 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
-422 117 n = 0
-423 118 for v in range(i, (i := 5)):
-431 119 n += v
-434 120 print(n, i)
-f 325 435 92 stores
-438 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-460 60 comps([1, 2, 3])
+232 78 "{0} {k} {0}".format(x, k=(x := 5)),
+240 79 "{:{}}|".format(x, (x := 6)),
+247 76 print(
+249 81 w = 6
+251 82 print("%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
+278 83 s = "abcdef"
+280 84 print(s[len(s := "ab") :], s)
+286 85 print(s[(x := 1) :] + s[x - 1 : x], s[x], s.replace(s, (s := "z") + s) + s)
+300 86 b = b"abcd"
+302 87 print(b[len(b := b"xy") :], b)
+307 88 xs = [1, 2, 3]
+309 89 print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
+f 212 320 74 texts
+323 92 def stores() -> None:
+338 93 a = P(1)
+339 94 old = a
+341 95 a.v = (a := P(2)).v
+344 96 print(old.v, a.v)
+346 97 a.v += (a := P(7)).v
+353 98 print(a.v)
+354 99 h = Holder(1)
+355 100 first = h
+357 101 h.n += (h := Holder(3)).n + 5
+363 102 print(first.n, h.n)
+365 103 h.box.v = (h := Holder(4)).n
+368 104 print(h.box.v)
+369 105 i = 0
+370 106 xs = [10, 20, 30]
+371 107 xs[i] += (i := 2)
+380 108 xs[i] = (i := 1)
+384 109 xs[i], xs[i - 1] = i, (i := 2)
+391 110 print(xs, i)
+392 111 h.items[i] += (i := 0) + len(h.items)
+401 112 print(h.items, i)
+402 113 d = {1: 1, 2: 2}
+403 114 d[i + 1] += (i := 1)
+413 115 d[i] = (i := 2)
+417 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
+421 117 n = 0
+422 118 for v in range(i, (i := 5)):
+430 119 n += v
+433 120 print(n, i)
+f 324 434 92 stores
+437 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+459 60 comps([1, 2, 3])
 461 61 make(1).v = num(2)
-465 62 make(3).v += num(4)
-471 123 texts()
-472 124 stores()
-f 439 473 1 <module>
-477 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+466 62 make(3).v += num(4)
+472 123 texts()
+473 124 stores()
+f 438 474 1 <module>
+478 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))

@@ -33,48 +33,48 @@ f 199 278 21 down
 f 281 286 33 say
 289 32 def order() -> None:
 293 33 def say(n: int) -> int:
-301 37 for i in range(say(0), say(9), say(4)):
-351 38 print(i)
-362 37 for i in range(say(0), say(9), say(4)):
-363 38 print(i)
-f 290 367 32 order
-370 6 SIZE = 4
-375 7 size = 3
-377 41 for i in range(0, 20, SIZE * 2):
-442 42 print(i)
-454 41 for i in range(0, 20, SIZE * 2):
-459 42 print(i)
-464 43 for a, b, k in [
-493 54 up(a, b, k),
-497 55 down(a, b, k),
-502 56 [i * i for i in range(a, b, k)],
-561 57 sum(i for i in range(a, b, k)),
-618 53 print(
-619 54 up(a, b, k),
-620 55 down(a, b, k),
-625 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-729 60 order()
-730 61 big = 2**70
-734 62 for i in range(big, big * 3, big):
-773 63 print(i)
-783 62 for i in range(big, big * 3, big):
-788 63 print(i)
-793 64 for x in range(0, 100, big):
-835 65 x += 1
-838 66 print(x)
-848 64 for x in range(0, 100, big):
-852 65 x += 1
-855 66 print(x)
-860 67 try:
-861 68 up(1, 2, 0)
-l 861 862
-864 70 print(e)
-l 863 866
-867 71 print("a", 1, flush=True)
-869 72 print("b", end="", flush=False)
-870 73 print("c", sep="-", flush=None is None)
-875 74 verbose = SIZE > 3
-876 75 print("d", file=sys.stderr, flush=verbose)
-881 76 print("e", flush=len([1]) == 1)
-f 371 886 1 <module>
-890 6 SIZE = 4
+300 37 for i in range(say(0), say(9), say(4)):
+349 38 print(i)
+360 37 for i in range(say(0), say(9), say(4)):
+361 38 print(i)
+f 290 365 32 order
+368 6 SIZE = 4
+373 7 size = 3
+375 41 for i in range(0, 20, SIZE * 2):
+439 42 print(i)
+451 41 for i in range(0, 20, SIZE * 2):
+456 42 print(i)
+461 43 for a, b, k in [
+490 54 up(a, b, k),
+494 55 down(a, b, k),
+499 56 [i * i for i in range(a, b, k)],
+558 57 sum(i for i in range(a, b, k)),
+615 53 print(
+616 54 up(a, b, k),
+617 55 down(a, b, k),
+622 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
+726 60 order()
+727 61 big = 2**70
+731 62 for i in range(big, big * 3, big):
+770 63 print(i)
+780 62 for i in range(big, big * 3, big):
+785 63 print(i)
+790 64 for x in range(0, 100, big):
+831 65 x += 1
+834 66 print(x)
+844 64 for x in range(0, 100, big):
+848 65 x += 1
+851 66 print(x)
+856 67 try:
+857 68 up(1, 2, 0)
+l 857 858
+860 70 print(e)
+l 859 862
+863 71 print("a", 1, flush=True)
+865 72 print("b", end="", flush=False)
+866 73 print("c", sep="-", flush=None is None)
+871 74 verbose = SIZE > 3
+872 75 print("d", file=sys.stderr, flush=verbose)
+877 76 print("e", flush=len([1]) == 1)
+f 369 882 1 <module>
+886 6 SIZE = 4

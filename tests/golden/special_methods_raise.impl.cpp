@@ -27,9 +27,9 @@ using py::Any, py::BaseException, py::Int, py::Iterator, py::Optional, py::Value
 constexpr const char* snk_file_ = "special_methods_raise.py";
 
 // L11: def __init__(self, x: int) -> None:
-SNK_SMALL void Plain::init_(Int x)
+SNK_SMALL void Plain::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L14: def __eq__(self, o: object) -> bool:
@@ -53,7 +53,7 @@ Int Plain::hash_()
         // L21: raise ValueError("__hash__")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("__hash__"))), 21);
     }
-    return this->x;
+    return py::small(this->x);
 }
 
 // L24: def __str__(self) -> str:
@@ -101,7 +101,7 @@ Int Plain::snk_u_ZuZuneg_Zu()
         // L41: raise ValueError("__neg__")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("__neg__"))), 41);
     }
-    return -this->x;
+    return py::small(-this->x);
 }
 
 // L44: def __abs__(self) -> int:
@@ -113,7 +113,7 @@ Int Plain::snk_u_ZuZuabs_Zu()
         // L46: raise ValueError("__abs__")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("__abs__"))), 46);
     }
-    return this->x;
+    return py::small(this->x);
 }
 
 // L49: def __invert__(self) -> int:
@@ -125,7 +125,7 @@ Int Plain::snk_u_ZuZuinvert_Zu()
         // L51: raise ValueError("__invert__")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("__invert__"))), 51);
     }
-    return this->x ^ -1;
+    return py::small(this->x ^ -1);
 }
 
 // L54: def __radd__(self, o: int) -> int:
@@ -137,7 +137,7 @@ Int Plain::snk_u_ZuZuradd_Zu(Int o)
         // L56: raise ValueError("__radd__")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("__radd__"))), 56);
     }
-    return o + this->x;
+    return o + py::small(this->x);
 }
 
 // L59: def __mul__(self, o: "Plain") -> "Plain":
@@ -185,7 +185,7 @@ bool Plain::snk_u_ZuZucontains_Zu(Int i)
         // L76: raise ValueError("__contains__")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("__contains__"))), 76);
     }
-    return i == this->x;
+    return i == py::small(this->x);
 }
 
 // L79: def __getitem__(self, i: int) -> int:
@@ -222,7 +222,7 @@ Int Plain::snk_u_ZuZuint_Zu()
         // L91: raise ValueError("__int__")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("__int__"))), 91);
     }
-    return this->x;
+    return py::small(this->x);
 }
 
 // L94: def __float__(self) -> float:

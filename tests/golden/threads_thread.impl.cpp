@@ -69,10 +69,10 @@ SNK_SMALL str said(BaseException* e)
     str value_1;
     if (py::is<OverflowError>(e)) {
         value_1 = "OverflowError";
-    } else {  SNK_ROOTS(e, (str) value_1, (str) tmp_1);
-        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_DROP(e); SNK_CHECK(29); SNK_GC_WITH(tmp_2);
-        value_1 = py::format(tmp_1, ": ", tmp_2);  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_GC();
+    } else {  SNK_ROOTS(e, (str) tmp_1);
+        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC_WITH(value_1);
+        str tmp_2 = py::exception_str(e);  SNK_DROP(e); SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_2);
+        value_1 = py::format(tmp_1, ": ", tmp_2);  SNK_DROP(tmp_1); SNK_GC_WITH(value_1);
     }
     return value_1;
 }

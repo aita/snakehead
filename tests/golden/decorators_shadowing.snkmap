@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file decorators_shadowing.cppm decorators_shadowing.py
-40 9 def helper(n: int) -> int:
-47 8 def inner(x: int) -> int:
-55 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-65 22 g: Callable[[int], int] = lambda n: n * 2
-72 21 def inner(x: int) -> int:
-81 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-92 32 def inner(x: int) -> int:
-101 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-112 43 def risky(s: str) -> str:
-119 42 def inner(x: int) -> int:
-128 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-139 59 def helper(f: int) -> int:
-146 58 def inner(x: int) -> int:
-157 69 def inner(x: int) -> int:
-166 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-177 83 def inner(x: int) -> int:
-187 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-299 108 def show() -> None:
+41 9 def helper(n: int) -> int:
+48 8 def inner(x: int) -> int:
+56 7 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+66 22 g: Callable[[int], int] = lambda n: n * 2
+73 21 def inner(x: int) -> int:
+82 20 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+93 32 def inner(x: int) -> int:
+102 31 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+113 43 def risky(s: str) -> str:
+120 42 def inner(x: int) -> int:
+129 41 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+140 59 def helper(f: int) -> int:
+147 58 def inner(x: int) -> int:
+158 69 def inner(x: int) -> int:
+167 68 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+178 83 def inner(x: int) -> int:
+188 82 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+300 108 def show() -> None:
 file decorators_shadowing.impl.cpp decorators_shadowing.py
 27 9 def helper(n: int) -> int:
 29 10 return n + 1
@@ -135,67 +135,67 @@ f 319 328 149 inner
 339 70 if pre is not None:
 343 71 print(pre.upper())
 347 72 return f(x)
-f 336 349 148 inner
-356 154 @limit(0)
-358 156 return x + 1
-366 154 @limit(0)
-370 84 if n == 0:
-371 85 return -f(x)
-374 86 return f(x) // n + int(scale)
-f 367 379 154 inner
-386 159 @limit(2, scale=2.5)
-388 161 return x + 1
-396 159 @limit(2, scale=2.5)
-400 84 if n == 0:
-401 85 return -f(x)
-404 86 return f(x) // n + int(scale)
-f 397 409 159 inner
-416 164 @quiet
-420 166 print(s)
-f 417 421 164 say
-428 164 @quiet
-432 95 r = f(*args, **kwargs)
-435 96 out: R = r
-437 97 last = out
-439 98 print("done", last)
-f 429 441 164 wrapper
-448 169 @quiet
-453 171 return s * 2
-f 449 455 169 two
-462 169 @quiet
-466 95 r = f(*args, **kwargs)
-467 96 out: R = r
-468 97 last = out
-469 98 print("done", last)
-470 99 return last
-f 463 471 169 wrapper
-478 179 @shown
-482 181 print(s)
-f 479 483 179 bye
-489 108 def show() -> None:
-493 109 print("result", r)
-f 490 494 108 show
-497 179 @shown
-501 106 r = f(*args, **kwargs)
-506 108 def show() -> None:
-508 111 show()
-509 112 match f.__name__:
-510 113 case "bye":
-511 114 t = f(*args, **kwargs)
-514 115 print(t)
-f 498 517 179 wrapper
-520 123 @times(5)
-538 128 @lam(7)
-545 133 @comp(100)
-552 138 @shadow
-557 143 @caught(3)
-563 149 @opt(None)
-566 148 @opt("a")
-569 154 @limit(0)
-573 159 @limit(2, scale=2.5)
-578 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
-588 175 print(caught_one(1))
-590 176 say("hi")
-592 184 bye("bye")
-f 521 593 1 <module>
-597 123 @times(5)
+f 336 350 148 inner
+357 154 @limit(0)
+359 156 return x + 1
+367 154 @limit(0)
+371 84 if n == 0:
+372 85 return -f(x)
+375 86 return f(x) // n + int(scale)
+f 368 380 154 inner
+387 159 @limit(2, scale=2.5)
+389 161 return x + 1
+397 159 @limit(2, scale=2.5)
+401 84 if n == 0:
+402 85 return -f(x)
+405 86 return f(x) // n + int(scale)
+f 398 410 159 inner
+417 164 @quiet
+421 166 print(s)
+f 418 422 164 say
+429 164 @quiet
+433 95 r = f(*args, **kwargs)
+436 96 out: R = r
+438 97 last = out
+440 98 print("done", last)
+f 430 442 164 wrapper
+449 169 @quiet
+454 171 return s * 2
+f 450 456 169 two
+463 169 @quiet
+467 95 r = f(*args, **kwargs)
+468 96 out: R = r
+469 97 last = out
+470 98 print("done", last)
+471 99 return last
+f 464 472 169 wrapper
+479 179 @shown
+483 181 print(s)
+f 480 484 179 bye
+490 108 def show() -> None:
+494 109 print("result", r)
+f 491 495 108 show
+498 179 @shown
+502 106 r = f(*args, **kwargs)
+507 108 def show() -> None:
+509 111 show()
+510 112 match f.__name__:
+511 113 case "bye":
+512 114 t = f(*args, **kwargs)
+515 115 print(t)
+f 499 518 179 wrapper
+521 123 @times(5)
+539 128 @lam(7)
+546 133 @comp(100)
+553 138 @shadow
+558 143 @caught(3)
+564 149 @opt(None)
+567 148 @opt("a")
+570 154 @limit(0)
+574 159 @limit(2, scale=2.5)
+579 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
+589 175 print(caught_one(1))
+591 176 say("hi")
+593 184 bye("bye")
+f 522 594 1 <module>
+598 123 @times(5)

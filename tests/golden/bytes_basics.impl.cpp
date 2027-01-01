@@ -52,7 +52,7 @@ void main()
                     (dict<bytes, Int>) keys, (Int) item_2, (list<Int>) snk_u_5, (str) snk_u_6,
                     (str) tmp_14, (bytearray) ba, (Int) snk_u_7, (Int) item_3, (Int) snk_u_8,
                     (bytearray) c, (bytearray) tmp_16, (bytearray) tmp_18, (bytearray) tmp_19,
-                    (bytes) tmp_20, (py::shadow::ErasedWide) held, (Int) x);
+                    (bytes) tmp_20, (py::shadow::ErasedWide) held);
     bytes_basics::show("a", a);  SNK_CHECK(17);
     // L18: print(a[0], a[-1], a[1:3], a[::-1], a[::2])
     Int item_1{};
@@ -193,13 +193,13 @@ void main()
             bytearray::of_view(py::bytes_literal<"r">()));  SNK_DROP(ba); SNK_GC();
     {
         auto&& held = bytearray::of_view(py::bytes_literal<"AB">());  SNK_KEEP(held); SNK_GC();
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(76);
+        for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(76);
             py::print(x);  SNK_CHECK(77);
         }
     }
     bytes s = py::bytes_literal<"x">();
     s += py::bytes_literal<"y">();
-    bytes r_1 = s * 3;  SNK_CHECK(80); SNK_GC_WITH(r_1);
+    bytes r_1 = s * 3;  SNK_CHECK(80); SNK_GC_WITH(s, r_1);
     s = r_1;
     py::print(s);  SNK_GC();
 }

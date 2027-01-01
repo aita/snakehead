@@ -1,0 +1,16 @@
+snakehead-sourcemap 1
+file generator_local_named_next.cppm generator_local_named_next.py
+0 17 main()
+26 4 def count(n: int) -> Iterator[int]:
+file generator_local_named_next.impl.cpp generator_local_named_next.py
+0 17 main()
+35 5 next = 0
+36 6 while next < n:
+38 7 yield next
+42 8 next += 1
+c 26 47 4 count
+74 11 def main() -> None:
+79 12 for x in count(3):
+82 13 print(x)
+84 12 for x in count(3):
+f 75 85 11 main

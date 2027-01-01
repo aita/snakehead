@@ -46,7 +46,7 @@ SNK_SMALL str Node::describe()
     if (this->next != none) {
         // L23: return self.name + "->" + self.next.name
         str tmp_1 = this->name;
-        SNK_REQUIRE(py::not_none_attr_ok(this->next, "name"), 23);  SNK_ROOTS(this, tmp_1);
+        SNK_REQUIRE(py::not_none_attr_ok(this->next, "name"), 23);  SNK_ROOTS(this);
         return py::format(tmp_1, "->", py::not_none(this->next)->name);
     }
     return this->name + "->end";

@@ -267,9 +267,8 @@ void raises()
             "symmetric_difference_update"};
     Any s = py::dyn::unbound();
             SNK_ROOTS(s, (fn<Iterator<Int>*()>) some, (Any) change, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) change_item_1,
-                    (Iterator<Int>*) result_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held_2, (Any) change_item_2);
+                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Iterator<Int>*) result_1,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held_2);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});  SNK_KEEP(s); SNK_CHECK_GC(45);
     py::print(s);  SNK_CHECK_GC(46);
@@ -291,7 +290,7 @@ void raises()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3};  SNK_KEEP(held);
 
-        for (Any change_item_1 : held) {  SNK_KEEP(change_item_1); SNK_GC();
+        for (Any change_item_1 : held) {  SNK_GC_WITH(change_item_1);
             change = change_item_1;  SNK_KEEP(change); SNK_POLL(52);
 
             SNK_TRY {
@@ -319,7 +318,7 @@ void raises()
             SNK_KEEP(tmp_7); SNK_CHECK(57);
     {
         auto&& held_2 = list<Any>{tmp_5, tmp_6, tmp_7};  SNK_KEEP(held_2);
-        for (Any change_item_2 : held_2) {  SNK_KEEP(change_item_2); SNK_GC();
+        for (Any change_item_2 : held_2) {  SNK_GC_WITH(change_item_2);
             change = change_item_2;  SNK_KEEP(change); SNK_POLL(57);
             SNK_TRY {
                 py::dyn::call(change, {py::box(list<Any>{py::box(list<Any>{py::box(Int(1))})})});

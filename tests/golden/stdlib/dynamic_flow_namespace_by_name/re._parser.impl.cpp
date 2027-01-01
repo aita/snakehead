@@ -53,107 +53,113 @@ SNK_SMALL void SubPattern::init_(State* state_, list<Item*> data)
 void SubPattern::dump(Int level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, level, (list<str>) names, (Item*) item, (Int) op, (str) value_1, (str) item_1,
-            (list<Item*>) get_items_1, (Item*) a, (str) value_2, (str) item_2,
+    SNK_ROOTS(this, level, (list<str>) names, (py::shadow::ErasedWide) held, (Item*) item, (Int) op,
+            (str) value_1, (str) item_1, (list<Item*>) get_items_1, (str) value_2, (str) item_2,
             (list<SubPattern*>) get_branches_1, (SubPattern*) p, (str) value_3,
             (SubPattern*) get_sub_1, (SubPattern*) item_no, (str) value_4, (SubPattern*) get_sub_2,
             (Int) snk_u, (SubPattern*) get_sub_3);
 
     list<str> names = ::snk::re::_constants::opnames();  SNK_KEEP(names); SNK_GC();
-    for (Item* item : this->data) {  SNK_KEEP(item); SNK_GC_POLL(255);
-        Int op = item->op;  SNK_KEEP(op);
-        // L257: print(level * "  " + names[op], end="")
-        str value_1 = level * str("  ");  SNK_KEEP(value_1); SNK_CHECK(257);
-        str item_1{};
-        SNK_REQUIRE(names.item(op, item_1), 257);  SNK_KEEP(item_1);
-        py::print_with(" ", "", value_1 + item_1);  SNK_DROP(item_1, value_1); SNK_CHECK(257);
-        if (op == ::snk::re::_constants::IN_) {
-            py::print();
-            // L261: for a in item.get_items():
-            //           print((level + 1) * "  " + names[a.op], _shown(a))
-            list<Item*> get_items_1 = item->get_items();  SNK_KEEP(get_items_1); SNK_CHECK(261);
-            for (Item* a : get_items_1) {  SNK_KEEP(a); SNK_GC_POLL(261);
-                // L262: print((level + 1) * "  " + names[a.op], _shown(a))
-                str value_2 = (level + 1) * str("  ");  SNK_KEEP(value_2); SNK_CHECK(262);
-                str item_2{};
-                SNK_REQUIRE(names.item(a->op, item_2), 262);  SNK_KEEP(item_2);
-                str _shown_1 = _parser::_shown(a);  SNK_CHECK(262);
-                py::print(value_2 + item_2, _shown_1);  SNK_DROP(item_2, value_2); SNK_CHECK(262);
-            }
-                    SNK_DROP(get_items_1);
-        } else if (op == ::snk::re::_constants::BRANCH) {
-            py::print();
-            bool first = true;
-            // L266: for p in item.get_branches():
-            //           if not first:
-            //               print(level * "  " + "OR")
-            //           first = False
-            //           p.dump(level + 1)
-            list<SubPattern*> get_branches_1 = item->get_branches();
-                    SNK_KEEP(get_branches_1); SNK_CHECK(266);
-            for (SubPattern* p : get_branches_1) {  SNK_KEEP(p); SNK_GC_POLL(266);
-                if (!first) {
-                    // L268: print(level * "  " + "OR")
-                    str value_3 = level * str("  ");  SNK_KEEP(value_3); SNK_CHECK(268);
-                    py::print(value_3 + "OR");  SNK_DROP(value_3); SNK_CHECK(268);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Item* item : held) {  SNK_KEEP(item); SNK_GC_POLL(255);
+            Int op = item->op;  SNK_KEEP(op);
+            // L257: print(level * "  " + names[op], end="")
+            str value_1 = level * str("  ");  SNK_KEEP(value_1); SNK_CHECK(257);
+            str item_1{};
+            SNK_REQUIRE(names.item(op, item_1), 257);  SNK_KEEP(item_1);
+            py::print_with(" ", "", value_1 + item_1);  SNK_DROP(item_1, value_1); SNK_CHECK(257);
+            if (op == ::snk::re::_constants::IN_) {
+                py::print();
+                // L261: for a in item.get_items():
+                //           print((level + 1) * "  " + names[a.op], _shown(a))
+                list<Item*> get_items_1 = item->get_items();  SNK_KEEP(get_items_1); SNK_CHECK(261);
+                for (Item* a : get_items_1) {  SNK_GC_WITH(a); SNK_POLL(261);
+                    // L262: print((level + 1) * "  " + names[a.op], _shown(a))
+                    str value_2 = (level + 1) * str("  ");  SNK_KEEP(value_2); SNK_CHECK(262);
+                    str item_2{};
+                    SNK_REQUIRE(names.item(a->op, item_2), 262);  SNK_KEEP(item_2);
+                    str _shown_1 = _parser::_shown(a);  SNK_CHECK(262);
+                    py::print(value_2 + item_2, _shown_1);
+                            SNK_DROP(item_2, value_2); SNK_CHECK(262);
                 }
-                first = false;
-                p->dump(level + 1);  SNK_CHECK(270);
-            }
-                    SNK_DROP(get_branches_1);
-        } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {
-            py::print("", item->arg);  SNK_CHECK(272);
-            // L273: item.get_sub().dump(level + 1)
-            SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(273);
-            get_sub_1->dump(level + 1);  SNK_DROP(get_sub_1); SNK_CHECK(273);
-            SubPattern* item_no = item->other;  SNK_KEEP(item_no);
-            if (item_no != none && py::len(item_no->data) > 0) {
-                // L276: print(level * "  " + "ELSE")
-                str value_4 = level * str("  ");  SNK_KEEP(value_4); SNK_CHECK(276);
-                py::print(value_4 + "ELSE");  SNK_DROP(value_4); SNK_CHECK(276);
-                item_no->dump(level + 1);  SNK_CHECK(277);
-            }
-                    SNK_DROP(item_no);
-        } else if (op == ::snk::re::_constants::ATOMIC_GROUP) {
-            py::print();
-            // L280: item.get_sub().dump(level + 1)
-            SubPattern* get_sub_2 = item->get_sub();  SNK_KEEP(get_sub_2); SNK_CHECK(280);
-            get_sub_2->dump(level + 1);  SNK_DROP(get_sub_2); SNK_CHECK(280);
-        } else if (_parser::_is_repeat(op) || op == ::snk::re::_constants::SUBPATTERN ||
-                op == ::snk::re::_constants::ASSERT || op == ::snk::re::_constants::ASSERT_NOT) {
-            if (_parser::_is_repeat(op)) {
-                // L283: print("", item.lo, "MAXREPEAT" if item.hi == MAXREPEAT else str(item.hi))
-                Int snk_u = item->lo;  SNK_KEEP(snk_u);
-                str value_5;
-                if (item->hi == ::snk::re::_constants::MAXREPEAT) {
-                    value_5 = "MAXREPEAT";
+                        SNK_DROP(get_items_1);
+            } else if (op == ::snk::re::_constants::BRANCH) {
+                py::print();
+                bool first = true;
+                // L266: for p in item.get_branches():
+                //           if not first:
+                //               print(level * "  " + "OR")
+                //           first = False
+                //           p.dump(level + 1)
+                list<SubPattern*> get_branches_1 = item->get_branches();
+                        SNK_KEEP(get_branches_1); SNK_CHECK(266);
+                for (SubPattern* p : get_branches_1) {  SNK_KEEP(p); SNK_GC_POLL(266);
+                    if (!first) {
+                        // L268: print(level * "  " + "OR")
+                        str value_3 = level * str("  ");  SNK_KEEP(value_3); SNK_CHECK(268);
+                        py::print(value_3 + "OR");  SNK_DROP(value_3); SNK_CHECK(268);
+                    }
+                    first = false;
+                    p->dump(level + 1);  SNK_CHECK(270);
+                }
+                        SNK_DROP(get_branches_1);
+            } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {
+                py::print("", item->arg);  SNK_CHECK(272);
+                // L273: item.get_sub().dump(level + 1)
+                SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(273);
+                get_sub_1->dump(level + 1);  SNK_DROP(get_sub_1); SNK_CHECK(273);
+                SubPattern* item_no = item->other;  SNK_KEEP(item_no);
+                if (item_no != none && py::len(item_no->data) > 0) {
+                    // L276: print(level * "  " + "ELSE")
+                    str value_4 = level * str("  ");  SNK_KEEP(value_4); SNK_CHECK(276);
+                    py::print(value_4 + "ELSE");  SNK_DROP(value_4); SNK_CHECK(276);
+                    item_no->dump(level + 1);  SNK_CHECK(277);
+                }
+                        SNK_DROP(item_no);
+            } else if (op == ::snk::re::_constants::ATOMIC_GROUP) {
+                py::print();
+                // L280: item.get_sub().dump(level + 1)
+                SubPattern* get_sub_2 = item->get_sub();  SNK_KEEP(get_sub_2); SNK_CHECK(280);
+                get_sub_2->dump(level + 1);  SNK_DROP(get_sub_2); SNK_CHECK(280);
+            } else if (_parser::_is_repeat(op) || op == ::snk::re::_constants::SUBPATTERN ||
+                    op == ::snk::re::_constants::ASSERT ||
+                    op == ::snk::re::_constants::ASSERT_NOT) {
+                if (_parser::_is_repeat(op)) {
+                    // L283: print("", item.lo, "MAXREPEAT" if item.hi == MAXREPEAT else
+                    //         str(item.hi))
+                    Int snk_u = item->lo;  SNK_KEEP(snk_u);
+                    str value_5;
+                    if (item->hi == ::snk::re::_constants::MAXREPEAT) {
+                        value_5 = "MAXREPEAT";
+                    } else {
+                        str tmp_1 = py::to_str(item->hi);  SNK_CHECK(283);
+                        value_5 = tmp_1;
+                    }
+                    py::print("", snk_u, value_5);  SNK_CHECK(283);
+                } else if (op == ::snk::re::_constants::SUBPATTERN) {
+                    // L285: print("", "None" if item.arg == 0 else str(item.arg), item.lo, item.hi)
+                    str value_6;
+                    if (item->arg == 0) {
+                        value_6 = "None";
+                    } else {
+                        str tmp_2 = py::to_str(item->arg);  SNK_CHECK(285);
+                        value_6 = tmp_2;
+                    }
+                    py::print("", value_6, item->lo, item->hi);  SNK_CHECK(285);
                 } else {
-                    str tmp_1 = py::to_str(item->hi);  SNK_CHECK(283);
-                    value_5 = tmp_1;
+                    py::print("", item->arg);  SNK_CHECK(287);
                 }
-                py::print("", snk_u, value_5);  SNK_CHECK(283);
-            } else if (op == ::snk::re::_constants::SUBPATTERN) {
-                // L285: print("", "None" if item.arg == 0 else str(item.arg), item.lo, item.hi)
-                str value_6;
-                if (item->arg == 0) {
-                    value_6 = "None";
-                } else {
-                    str tmp_2 = py::to_str(item->arg);  SNK_CHECK(285);
-                    value_6 = tmp_2;
-                }
-                py::print("", value_6, item->lo, item->hi);  SNK_CHECK(285);
+                // L288: item.get_sub().dump(level + 1)
+                SubPattern* get_sub_3 = item->get_sub();  SNK_KEEP(get_sub_3); SNK_CHECK(288);
+                get_sub_3->dump(level + 1);  SNK_DROP(get_sub_3); SNK_CHECK(288);
+            } else if (op == ::snk::re::_constants::FAILURE) {
+                py::print();
             } else {
-                py::print("", item->arg);  SNK_CHECK(287);
+                // L292: print("", _shown(item))
+                str _shown_2 = _parser::_shown(item);  SNK_CHECK(292);
+                py::print("", _shown_2);  SNK_CHECK(292);
             }
-            // L288: item.get_sub().dump(level + 1)
-            SubPattern* get_sub_3 = item->get_sub();  SNK_KEEP(get_sub_3); SNK_CHECK(288);
-            get_sub_3->dump(level + 1);  SNK_DROP(get_sub_3); SNK_CHECK(288);
-        } else if (op == ::snk::re::_constants::FAILURE) {
-            py::print();
-        } else {
-            // L292: print("", _shown(item))
-            str _shown_2 = _parser::_shown(item);  SNK_CHECK(292);
-            py::print("", _shown_2);  SNK_CHECK(292);
         }
     }
 }
@@ -169,98 +175,102 @@ std::pair<Int, Int> SubPattern::getwidth()
     }
     Int lo = 0;
     Int hi = 0;
-            SNK_ROOTS(this, lo, hi, (Item*) item, (Int) op, (Int) l, (Int) h, (Int) i, (Int) j,
-                    (list<SubPattern*>) get_branches_1, (SubPattern*) p, (SubPattern*) get_sub_1,
-                    (SubPattern*) get_sub_2, (SubPattern*) get_sub_3, (SubPattern*) item_no);
-    for (Item* item : this->data) {  SNK_KEEP(item); SNK_POLL(300);
-        Int op = item->op;  SNK_KEEP(op);
-        Int l;  SNK_KEEP(l);
-        Int h;  SNK_KEEP(h);
-        if (op == ::snk::re::_constants::BRANCH) {  SNK_GC();
-            Int i = MAXWIDTH;  SNK_KEEP(i);
-            Int j = 0;  SNK_KEEP(j);
-            // L305: for p in item.get_branches():
-            //           l, h = p.getwidth()
-            //           i = min(i, l)
-            //           j = max(j, h)
-            list<SubPattern*> get_branches_1 = item->get_branches();
-                    SNK_KEEP(get_branches_1); SNK_CHECK(305);
-            for (SubPattern* p : get_branches_1) {  SNK_KEEP(p); SNK_GC_POLL(305);
-                // L306: l, h = p.getwidth()
-                std::pair<Int, Int> values_1 = p->getwidth();  SNK_CHECK(306);
-                l = values_1.first;  SNK_KEEP(l);
-                h = values_1.second;  SNK_KEEP(h);
-                i = py::min_of<Int>(i, l);  SNK_KEEP(i);
-                j = py::max_of<Int>(j, h);  SNK_KEEP(j);
+    {
+        auto&& held = this->data;
+                SNK_ROOTS(this, lo, hi, (py::shadow::ErasedWide) held, (Item*) item, (Int) l,
+                        (Int) h, (Int) i, (Int) j, (list<SubPattern*>) get_branches_1,
+                        (SubPattern*) get_sub_1, (SubPattern*) get_sub_2, (SubPattern*) get_sub_3);
+                SNK_KEEP(held);
+        for (Item* item : held) {  SNK_KEEP(item); SNK_POLL(300);
+            Int op = item->op;
+            Int l;  SNK_KEEP(l);
+            Int h;  SNK_KEEP(h);
+            if (op == ::snk::re::_constants::BRANCH) {  SNK_GC();
+                Int i = MAXWIDTH;  SNK_KEEP(i);
+                Int j = 0;  SNK_KEEP(j);
+                // L305: for p in item.get_branches():
+                //           l, h = p.getwidth()
+                //           i = min(i, l)
+                //           j = max(j, h)
+                list<SubPattern*> get_branches_1 = item->get_branches();
+                        SNK_KEEP(get_branches_1); SNK_CHECK(305);
+                for (SubPattern* p : get_branches_1) {  SNK_GC_WITH(p); SNK_POLL(305);
+                    // L306: l, h = p.getwidth()
+                    std::pair<Int, Int> values_1 = p->getwidth();  SNK_CHECK(306);
+                    l = values_1.first;  SNK_KEEP(l);
+                    h = values_1.second;  SNK_KEEP(h);
+                    i = py::min_of<Int>(i, l);  SNK_KEEP(i);
+                    j = py::max_of<Int>(j, h);  SNK_KEEP(j);
+                }
+                        SNK_DROP(get_branches_1);
+                lo = lo + i;
+                hi = hi + j;
+            } else if (op == ::snk::re::_constants::ATOMIC_GROUP ||
+                    op == ::snk::re::_constants::SUBPATTERN) {  SNK_GC();
+                // L312: l, h = item.get_sub().getwidth()
+                SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(312);
+                std::pair<Int, Int> values_2 = get_sub_1->getwidth();
+                        SNK_DROP(get_sub_1); SNK_CHECK(312);
+                l = values_2.first;  SNK_KEEP(l);
+                h = values_2.second;  SNK_KEEP(h);
+                lo = lo + l;
+                hi = hi + h;
+            } else if (_parser::_is_repeat(op)) {  SNK_GC();
+                // L316: l, h = item.get_sub().getwidth()
+                SubPattern* get_sub_2 = item->get_sub();  SNK_KEEP(get_sub_2); SNK_CHECK(316);
+                std::pair<Int, Int> values_3 = get_sub_2->getwidth();
+                        SNK_DROP(get_sub_2); SNK_CHECK(316);
+                l = values_3.first;  SNK_KEEP(l);
+                h = values_3.second;  SNK_KEEP(h);
+                // L317: lo = lo + _times(l, item.lo)
+                Int _times_1 = _parser::_times(l, item->lo);  SNK_CHECK(317);
+                lo = lo + _times_1;  SNK_KEEP(lo);
+                if (item->hi == ::snk::re::_constants::MAXREPEAT && h != 0) {
+                    hi = MAXWIDTH;
+                } else {
+                    // L321: hi = hi + _times(h, item.hi)
+                    Int _times_2 = _parser::_times(h, item->hi);  SNK_CHECK(321);
+                    hi = hi + _times_2;
+                }
+            } else if (op == ::snk::re::_constants::ANY || op == ::snk::re::_constants::RANGE ||
+                    op == ::snk::re::_constants::IN_ || op == ::snk::re::_constants::LITERAL ||
+                    op == ::snk::re::_constants::NOT_LITERAL ||
+                    op == ::snk::re::_constants::CATEGORY) {
+                lo = lo + 1;  SNK_KEEP(lo); SNK_GC_BIG(lo);
+                hi = hi + 1;  SNK_KEEP(hi); SNK_GC_BIG(hi);
+            } else if (op == ::snk::re::_constants::GROUPREF) {
+                // L327: lo = lo + self.state.groupwidths_lo[item.arg]
+                Int item_1{};
+                SNK_REQUIRE(this->state_->groupwidths_lo.item(item->arg, item_1), 327);
+                lo = lo + item_1;  SNK_KEEP(lo); SNK_GC_BIG(lo);
+                // L328: hi = hi + self.state.groupwidths_hi[item.arg]
+                Int item_2{};
+                SNK_REQUIRE(this->state_->groupwidths_hi.item(item->arg, item_2), 328);
+                hi = hi + item_2;  SNK_KEEP(hi); SNK_GC_BIG(hi);
+            } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {  SNK_GC();
+                // L330: l, h = item.get_sub().getwidth()
+                SubPattern* get_sub_3 = item->get_sub();  SNK_KEEP(get_sub_3); SNK_CHECK(330);
+                std::pair<Int, Int> values_4 = get_sub_3->getwidth();
+                        SNK_DROP(get_sub_3); SNK_CHECK(330);
+                l = values_4.first;  SNK_KEEP(l);
+                h = values_4.second;  SNK_KEEP(h);
+                SubPattern* item_no = item->other;
+                if (item_no != none) {
+                    auto held_2 = item_no->getwidth();
+                    auto& [l2, h2] = held_2;  SNK_CHECK(333);
+                    l = py::min_of<Int>(l, l2);  SNK_KEEP(l);
+                    h = py::max_of<Int>(h, h2);  SNK_KEEP(h);
+                } else {
+                    l = 0;  SNK_KEEP(l);
+                }
+                lo = lo + l;
+                hi = hi + h;
+            } else if (op == ::snk::re::_constants::SUCCESS) {
+                break;
             }
-                    SNK_DROP(get_branches_1);
-            lo = lo + i;
-            hi = hi + j;
-        } else if (op == ::snk::re::_constants::ATOMIC_GROUP ||
-                op == ::snk::re::_constants::SUBPATTERN) {  SNK_GC();
-            // L312: l, h = item.get_sub().getwidth()
-            SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(312);
-            std::pair<Int, Int> values_2 = get_sub_1->getwidth();
-                    SNK_DROP(get_sub_1); SNK_CHECK(312);
-            l = values_2.first;  SNK_KEEP(l);
-            h = values_2.second;  SNK_KEEP(h);
-            lo = lo + l;
-            hi = hi + h;
-        } else if (_parser::_is_repeat(op)) {  SNK_GC();
-            // L316: l, h = item.get_sub().getwidth()
-            SubPattern* get_sub_2 = item->get_sub();  SNK_KEEP(get_sub_2); SNK_CHECK(316);
-            std::pair<Int, Int> values_3 = get_sub_2->getwidth();
-                    SNK_DROP(get_sub_2); SNK_CHECK(316);
-            l = values_3.first;  SNK_KEEP(l);
-            h = values_3.second;  SNK_KEEP(h);
-            // L317: lo = lo + _times(l, item.lo)
-            Int _times_1 = _parser::_times(l, item->lo);  SNK_CHECK(317);
-            lo = lo + _times_1;  SNK_KEEP(lo);
-            if (item->hi == ::snk::re::_constants::MAXREPEAT && h != 0) {
-                hi = MAXWIDTH;
-            } else {
-                // L321: hi = hi + _times(h, item.hi)
-                Int _times_2 = _parser::_times(h, item->hi);  SNK_CHECK(321);
-                hi = hi + _times_2;
-            }
-        } else if (op == ::snk::re::_constants::ANY || op == ::snk::re::_constants::RANGE ||
-                op == ::snk::re::_constants::IN_ || op == ::snk::re::_constants::LITERAL ||
-                op == ::snk::re::_constants::NOT_LITERAL || op == ::snk::re::_constants::CATEGORY) {
-            lo = lo + 1;  SNK_KEEP(lo); SNK_GC_BIG(lo);
-            hi = hi + 1;  SNK_KEEP(hi); SNK_GC_BIG(hi);
-        } else if (op == ::snk::re::_constants::GROUPREF) {
-            // L327: lo = lo + self.state.groupwidths_lo[item.arg]
-            Int item_1{};
-            SNK_REQUIRE(this->state_->groupwidths_lo.item(item->arg, item_1), 327);
-            lo = lo + item_1;  SNK_KEEP(lo); SNK_GC_BIG(lo);
-            // L328: hi = hi + self.state.groupwidths_hi[item.arg]
-            Int item_2{};
-            SNK_REQUIRE(this->state_->groupwidths_hi.item(item->arg, item_2), 328);
-            hi = hi + item_2;  SNK_KEEP(hi); SNK_GC_BIG(hi);
-        } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {  SNK_GC();
-            // L330: l, h = item.get_sub().getwidth()
-            SubPattern* get_sub_3 = item->get_sub();  SNK_KEEP(get_sub_3); SNK_CHECK(330);
-            std::pair<Int, Int> values_4 = get_sub_3->getwidth();
-                    SNK_DROP(get_sub_3); SNK_CHECK(330);
-            l = values_4.first;  SNK_KEEP(l);
-            h = values_4.second;  SNK_KEEP(h);
-            SubPattern* item_no = item->other;  SNK_KEEP(item_no);
-            if (item_no != none) {
-                auto held = item_no->getwidth();
-                auto& [l2, h2] = held;  SNK_CHECK(333);
-                l = py::min_of<Int>(l, l2);  SNK_KEEP(l);
-                h = py::max_of<Int>(h, h2);  SNK_KEEP(h);
-            } else {
-                l = 0;  SNK_KEEP(l);
-            }
-                    SNK_DROP(item_no);
-            lo = lo + l;
-            hi = hi + h;
-        } else if (op == ::snk::re::_constants::SUCCESS) {
-            break;
+            lo = py::min_of<Int>(lo, MAXWIDTH);  SNK_KEEP(lo);
+            hi = py::min_of<Int>(hi, MAXWIDTH);  SNK_KEEP(hi);
         }
-        lo = py::min_of<Int>(lo, MAXWIDTH);  SNK_KEEP(lo);
-        hi = py::min_of<Int>(hi, MAXWIDTH);  SNK_KEEP(hi);
     }
     this->lo = py::stored<Int>(this, lo);
     this->hi = py::stored<Int>(this, hi);
@@ -683,7 +693,7 @@ Int State::opengroup(Optional<str> name)
 // L220: def closegroup(self, gid: int, p: "SubPattern") -> None:
 void State::closegroup(Int gid, SubPattern* p)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, gid, p);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, gid);
 
     auto held = p->getwidth();
     auto& [lo, hi] = held;  SNK_CHECK(221);
@@ -715,13 +725,13 @@ void State::checklookbehindgroup(Int gid, Tokenizer* source)
         // L230: if not self.checkgroup(gid):
         //           raise source.error("cannot refer to an open group")
         bool checkgroup_1 = checkgroup(gid);  SNK_CHECK(230);
-        if (!checkgroup_1) {  SNK_ROOTS_IN(py::ctx(), source);
+        if (!checkgroup_1) {
             // L231: raise source.error("cannot refer to an open group")
             ::snk::re::_constants::PatternError* error_1 =
                     source->error("cannot refer to an open group", 0);  SNK_CHECK(231);
             SNK_RAISE(error_1, 231);
         }
-        if (gid >= this->lookbehindgroups) {  SNK_ROOTS_IN(py::ctx(), source);
+        if (gid >= this->lookbehindgroups) {
             // L233: raise source.error("cannot refer to group defined in the same "
             //                          "lookbehind subpattern")
             ::snk::re::_constants::PatternError* error_2 =
@@ -925,7 +935,7 @@ str _shown(Item* item)
     }
     if (op == ::snk::re::_constants::AT) {
         // L357: return atnames()[item.arg]
-        str item_1{};  SNK_ROOTS_IN(py::ctx(), item, op, item_1);
+        str item_1{};  SNK_ROOTS_IN(py::ctx(), item, item_1);
         SNK_REQUIRE(::snk::re::_constants::atnames().item(item->arg, item_1), 357);
         return item_1;
     }
@@ -1057,13 +1067,12 @@ Item* _class_escape(Tokenizer* source, str escape)
                 Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
                 Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
-            SNK_ROOTS_IN(py::ctx(), source, escape, c, char_, (Int) value);
+            SNK_ROOTS_IN(py::ctx(), source, escape, c, (Int) value);
     Item* code = _parser::_category(c);
     if (code != none && code->op == ::snk::re::_constants::IN_) {
         return code;
     }
-    char_ = _parser::_coded_escape(source, py::own::share(escape, escape_room), c);
-            SNK_KEEP(char_); SNK_CHECK(504);
+    char_ = _parser::_coded_escape(source, py::own::share(escape, escape_room), c);  SNK_CHECK(504);
     if (char_ >= 0) {
         return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
                 Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
@@ -1110,20 +1119,19 @@ Item* _escape(Tokenizer* source, str escape, State* state_)
     str item_1{};
     SNK_REQUIRE(escape.item(1, item_1), 521);
     str c = item_1;
-            SNK_ROOTS_IN(py::ctx(), source, escape, state_, c, (Int) char_, (Int) value,
-                    (Int) group, (str) value_1);
+            SNK_ROOTS_IN(py::ctx(), source, escape, state_, c, (Int) value, (Int) group,
+                    (str) value_1);
     Item* code = _parser::_category(c);
     if (code != none) {
         return code;
     }
-    Int char_ = _parser::_escape_char(c);  SNK_KEEP(char_);
+    Int char_ = _parser::_escape_char(c);
     if (char_ >= 0) {
         return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
                 Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
                 Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
     }
-    char_ = _parser::_coded_escape(source, py::own::share(escape, escape_room), c);
-            SNK_KEEP(char_); SNK_CHECK(528);
+    char_ = _parser::_coded_escape(source, py::own::share(escape, escape_room), c);  SNK_CHECK(528);
     if (char_ >= 0) {
         return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
                 Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
@@ -1238,8 +1246,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
 
     list<SubPattern*> items = list<SubPattern*>::to_fill();
             SNK_ROOTS(source, state_, nested, items, (SubPattern*) subpattern, (SubPattern*) p,
-                    (SubPattern*) p_item_1, (list<Item*>) charset, (Item*) item,
-                    (list<Item*>) snk_u_1);
+                    (list<Item*>) charset, (list<Item*>) snk_u_1);
     while (true) {  SNK_GC_POLL(575);
         // L576: items.append(_parse(source, state, verbose, nested + 1, nested == 0 and not items))
         SubPattern* _parse_1 = _parser::_parse(source, state_, verbose, nested + 1,
@@ -1283,7 +1290,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
         Item* item_2 = nullptr;
         SNK_REQUIRE(item_1->data.item(0, item_2), 591);
         snk_u.append(item_2);
-        for (SubPattern* p_item_1 : items) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (SubPattern* p_item_1 : items) {  SNK_GC_WITH(p_item_1);
             p = p_item_1;  SNK_KEEP(p); SNK_POLL(592);
             p->data.erase(0);  SNK_CHECK(593);
         }
@@ -1297,8 +1304,8 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
             broke597_4 = true;
             break;
         }
-        Item* item = p->data.unchecked(0);  SNK_KEEP(item);
-        if (item->op == ::snk::re::_constants::LITERAL) {  SNK_GC();
+        Item* item = p->data.unchecked(0);
+        if (item->op == ::snk::re::_constants::LITERAL) {  SNK_GC_WITH(item);
             charset.append(item);
         } else {
             // L603: elif item.op == IN and item.get_items()[0].op != NEGATE:
@@ -1312,7 +1319,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
                 SNK_REQUIRE(get_items_1.item(0, item_3), 603);
                 and_1 = item_3->op != ::snk::re::_constants::NEGATE;
             }
-            if (and_1) {  SNK_GC();
+            if (and_1) {  SNK_GC_WITH(item);
                 // L604: charset.extend(item.get_items())
                 list<Item*> get_items_2 = item->get_items();  SNK_CHECK(604);
                 charset.extend(get_items_2);
@@ -1321,7 +1328,6 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
                 break;
             }
         }
-                SNK_DROP(item);
     }
             SNK_DROP(p);
     if (!broke597_4) {
@@ -1694,8 +1700,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, b
                     (Int) add_flags, (Int) del_flags, (SubPattern*) p, (Optional<str>) char_,
                     (str) groupname, (str) refname, (Int) gid, (Int) lookbehindgroups,
                     (list<Item*>) snk_u_3, (Optional<std::pair<Int, Int>>) flags, (Int) group,
-                    (list<Item*>) data, (py::shadow::ErasedWide) held, (Item*) item,
-                    (SubPattern*) get_sub_1);
+                    (list<Item*>) data, (py::shadow::ErasedWide) held, (SubPattern*) get_sub_1);
 
     while (true) {  SNK_GC_POLL(748);
 
@@ -2321,13 +2326,13 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, b
     list<Item*> data = list<Item*>::to_fill();  SNK_KEEP(data);
     {
         auto&& held = subpattern->data;  SNK_KEEP(held);
-        for (Item* item : held) {  SNK_KEEP(item); SNK_POLL(914);
+        for (Item* item : held) {  SNK_POLL(914);
             if (item->op == ::snk::re::_constants::SUBPATTERN && item->arg == 0 && item->lo == 0 &&
-                    item->hi == 0) {  SNK_GC();
+                    item->hi == 0) {  SNK_GC_WITH(item);
                 // L916: data.extend(item.get_sub().data)
                 SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(916);
                 data.extend(get_sub_1->data);  SNK_DROP(get_sub_1);
-            } else {  SNK_GC();
+            } else {  SNK_GC_WITH(item);
                 data.append(item);
             }
         }
@@ -2699,7 +2704,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
     SNK_LIB_FRAME(std::pair<list<str>, list<Int>>);
     SNK_ROOTS_IN(py::ctx(), source, groups, groupindex, (Tokenizer*) s, (list<str>) literals,
             (list<Int>) indices, (list<str>) literal, (Optional<str>) this_, (str) c, (Int) index,
-            (str) name, (Int) value, (Int) char_, (str) value_1);
+            (str) name, (Int) value, (str) value_1);
 
     Tokenizer* s = py::init_rooted(py::make<Tokenizer>(), source, istext);
             SNK_KEEP(s); SNK_DROP(source); SNK_CHECK(1066);
@@ -2813,7 +2818,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 pos = py::len(*this_).value() - 1;
             }
         } else {
-            Int char_ = _parser::_escape_char(c);  SNK_KEEP(char_);
+            Int char_ = _parser::_escape_char(c);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
                 str tmp_4 = py::chr(char_);  SNK_CHECK(1115);

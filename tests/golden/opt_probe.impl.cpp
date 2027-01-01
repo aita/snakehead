@@ -62,10 +62,8 @@ void counted(list<str> ws)
     dict<str, str> c;
     dict<str, Int> e;
     dict<str, double> f;
-    str w;
-            SNK_ROOTS(ws, a, b, c, e, f, w, (str) w_item_1, (py::shadow::ErasedWide) held,
-                    (str) w_item_2);
-    for (str w_item_1 : ws) {  SNK_KEEP(w_item_1); SNK_GC();
+    str w;  SNK_ROOTS(ws, a, b, c, e, f, w, (py::shadow::ErasedWide) held);
+    for (str w_item_1 : ws) {  SNK_GC_WITH(w_item_1);
         w = w_item_1;  SNK_KEEP(w); SNK_POLL(22);
         a.add_or(w, 10, py::len(w));
         b.add_or(w, 0, 1);
@@ -82,7 +80,7 @@ void counted(list<str> ws)
     }
     {
         auto&& held = ws.slice(0, 2);  SNK_KEEP(held); SNK_GC();
-        for (str w_item_2 : held) {  SNK_KEEP(w_item_2); SNK_GC();
+        for (str w_item_2 : held) {  SNK_GC_WITH(w_item_2);
             w = w_item_2;  SNK_KEEP(w); SNK_POLL(34);
             a.set(w, a.get("fig", 0) + 1);
             b.set(w + "s", b.get(w, 0) + 1);
@@ -107,9 +105,8 @@ void paired(list<str> ws)
 
     dict<std::pair<Int, str>, Int> n;
     dict<std::pair<str, std::pair<Int, bool>>, str> t;
-    std::int64_t count48_16 = 0;
-            SNK_ROOTS(ws, n, t, (str) counted48_16, (Int) i, (str) w, (std::pair<Int, str>) key);
-    for (str counted48_16 : ws) {  SNK_KEEP(counted48_16); SNK_GC_POLL(48);
+    std::int64_t count48_16 = 0;  SNK_ROOTS(ws, n, t, (Int) i, (str) w, (std::pair<Int, str>) key);
+    for (str counted48_16 : ws) {  SNK_GC_WITH(counted48_16); SNK_POLL(48);
         Int i = py::small(count48_16);  SNK_KEEP(i);
         str w = counted48_16;  SNK_KEEP(w);
         count48_16 += 1;
@@ -139,9 +136,7 @@ void stepped()
     SNK_DEF("stepped", 59, void);
 
     py::stack<py::fn_object<fn<Int(Int)>, turn_closure_0>> turn_frame;
-    dict<Int, Int> d;
-            SNK_ROOTS(turn_frame, d, (Int) k, (Int) tmp_1, (Int) snk_u, (Int) k_item_1,
-                    (Int) k_item_2);
+    dict<Int, Int> d;  SNK_ROOTS(turn_frame, d, (Int) k, (Int) tmp_1, (Int) snk_u);
 
     fn<Int(Int)> turn = py::in_frame(turn_frame.make(turn_closure_0{d}));
     Int k;  SNK_KEEP(k);
@@ -162,14 +157,14 @@ void stepped()
         }
     }
     py::print(d);  SNK_CHECK_GC(69);
-    for (Int k_item_1 : d) {  SNK_KEEP(k_item_1); SNK_GC();
+    for (Int k_item_1 : d) {  SNK_GC_WITH(k_item_1);
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(70);
         d.add_or(k, 0, 1);
     }
             SNK_CHECK(70);
     py::print(d);  SNK_CHECK_GC(72);
     SNK_TRY {
-        for (Int k_item_2 : d) {  SNK_KEEP(k_item_2); SNK_GC();
+        for (Int k_item_2 : d) {  SNK_GC_WITH(k_item_2);
             k = k_item_2;  SNK_KEEP(k); SNK_POLL(74);
             d.set(k + 10, d.get(k + 10, 0) + 1);
         }

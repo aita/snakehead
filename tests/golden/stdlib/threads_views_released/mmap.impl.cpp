@@ -1813,7 +1813,7 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("mmap invalid access parameter."))),
                 109);
     }
-            SNK_ROOTS_IN(py::ctx(), this, length, access, offset, (Int) failed);
+            SNK_ROOTS_IN(py::ctx(), this, length, access, offset);
     // L110: self._map = ffi.gc(lib.map_new(fileno, length, how, protection, offset), lib.map_free)
     py::ffi::CData* map_new_1 = py::host_call_allocating(ffi_fn_snakehead_system_map_new_, fileno,
             length, how, protection, offset);  SNK_CHECK(110);
@@ -1823,7 +1823,7 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
     py::store(this, this->_pos, 0);
     Int failed = py::ffi::int_result(
             py::host_call(ffi_fn_snakehead_system_map_failed_, py::load(this->_map)));
-            SNK_KEEP(failed); SNK_CHECK(114);
+            SNK_CHECK(114);
     if (failed == 1) {
         // L116: raise ValueError("mmap length is greater than file size")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -2370,24 +2370,24 @@ bool mmap::closed()
 // L353: def close(self) -> None:
 void mmap::close()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Int) map_exports_1, (Int) r);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L354: if lib.map_exports(self._map) > 0:
     //           collect()   # (the views that the program let go of are gone then)
     Int map_exports_1 = py::ffi::int_result(
             py::host_call(ffi_fn_snakehead_system_map_exports_, py::load(this->_map)));
-            SNK_KEEP(map_exports_1); SNK_CHECK(354);
+            SNK_CHECK(354);
     if (map_exports_1 > 0) {
         ::snk::gc::collect(2);  SNK_CHECK(355);
     }
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_close_,
-            py::load(this->_map)));  SNK_KEEP(r); SNK_CHECK(356);
+            py::load(this->_map)));  SNK_CHECK(356);
     while (r < 0) {
         py::check_signals();  SNK_CHECK(358);
         r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_close_,
-                py::load(this->_map)));  SNK_KEEP(r); SNK_CHECK(359);
+                py::load(this->_map)));  SNK_CHECK(359);
     }
     if (r == 0) {
         // L361: raise BufferError("cannot close exported pointers exist")

@@ -166,9 +166,9 @@ bool workdir::next(str& out)
 
 // L13: def work() -> int:
 // Allocates enough for several collections, in few steps (a collection at each, in the stress run).
-Int work()
+std::int64_t work()
 {
-    SNK_DEF("work", 13, Int);
+    SNK_DEF("work", 13, std::int64_t);
 
     std::int64_t total = 0;
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
@@ -176,7 +176,7 @@ Int work()
         bytes tmp_1 = bytes::of_count(1000000 + i);  SNK_CHECK(17);
         total += py::len(tmp_1).value();
     }
-    return py::small(total);
+    return total;
 }
 
 // L21: def new_dir(prefix: str) -> tempfile.TemporaryDirectory[str]:
@@ -342,8 +342,8 @@ void held()
             SNK_ROOTS(outer_obj, (Int) fd, (::snk::io::TextIOWrapper*) tmp_1,
                     (list<::snk::io::TextIOWrapper*>) files, (list<Int>) fds,
                     (::snk::io::TextIOWrapper*) first, (Int) second, (Int) third,
-                    (::snk::io::TextIOWrapper*) maybe, (Int) value_1, (Int) fourth,
-                    (list<Int>) comp_2, (py::shadow::ErasedWide) held_2, (Int) n);
+                    (::snk::io::TextIOWrapper*) maybe, (Int) fourth, (list<Int>) comp_2,
+                    (py::shadow::ErasedWide) held_2);
     Outer* outer = py::init_rooted(outer_obj.make(), io_in_scope::ROOT + "/held.txt");
             SNK_CHECK_GC(71);
     Int fd = outer->holder->file->fileno();  SNK_KEEP(fd); SNK_CHECK(72);
@@ -404,9 +404,9 @@ void held()
     Int value_1;
     if (maybe != none) {
         Int fileno_2 = maybe->fileno();  SNK_CHECK(78);
-        value_1 = fileno_2;  SNK_KEEP(value_1);
+        value_1 = fileno_2;
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
     Int fourth = value_1;  SNK_KEEP(fourth);
     io_in_scope::work();  SNK_CHECK(79);
@@ -414,7 +414,7 @@ void held()
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = list<Int>{fd} + fds + list<Int>{third, fourth};  SNK_KEEP(held_2); SNK_GC();
-        for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(80);
+        for (Int n : held_2) {  SNK_GC_WITH(n); SNK_POLL(80);
             ::snk::snakehead_osbase::stat_result* fstat_1 = ::snk::os::fstat(n);  SNK_CHECK(80);
             comp_2.append(fstat_1->st_size);
         }
@@ -506,8 +506,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-            SNK_ROOTS((list<str>) listdir_1, (py::shadow::ErasedWide) held, (str) name_item_1,
-                    (str) name_2);
+            SNK_ROOTS((list<str>) listdir_1, (py::shadow::ErasedWide) held, (str) name_2);
     ::snk::os::snk_h_init();  SNK_CHECK(5);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(6);
 
@@ -522,7 +521,7 @@ void snk_h_top()
             std::in_place_index<1>, io_in_scope::ROOT});  SNK_KEEP(listdir_1); SNK_CHECK(135);
     {
         auto&& held = py::sorted(listdir_1, false);  SNK_KEEP(held); SNK_GC();
-        for (str name_item_1 : held) {  SNK_KEEP(name_item_1); SNK_GC();
+        for (str name_item_1 : held) {  SNK_GC_WITH(name_item_1);
             io_in_scope::name = name_item_1;  SNK_POLL(135);
             io_in_scope::snk_h_set_name = true;
             // L136: if name.endswith(".txt"):

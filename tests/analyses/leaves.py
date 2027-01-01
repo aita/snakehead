@@ -16,6 +16,44 @@ class Point:
         self.next_x = next_x
 
 
+# methods that begin no activation, whichever a call comes to, and objects compared by what they are
+class Shape:
+    def side(self) -> int:
+        raise NotImplementedError("a shape")
+
+    def same(self, other: Shape | None) -> bool:
+        return self == other
+
+
+class Square(Shape):
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+    def side(self) -> int:
+        return self.n
+
+
+class Counted(Square):
+    def side(self) -> int:
+        return total([self.n])
+
+
+class Named:
+    def __init__(self, name: str) -> None:
+        self.name = name
+
+    def __ne__(self, other: object) -> bool:
+        return True
+
+
+def side_of(s: Shape) -> int:
+    return s.side()
+
+
+def differ(a: Named, b: Named) -> bool:
+    return a != b
+
+
 def total(xs: list[int]) -> int:
     return sum(xs)
 

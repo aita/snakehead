@@ -58,9 +58,7 @@ bool Other::eq_(const Other* other) const
 // generic_hashed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) uniq_1, (Int) uniq_2, (Int) outer_1, (Int) put_1, (Int) put_2, (Int) put_4,
-            (Int) put_5, (Int) add_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) uniq_1, (Int) uniq_2, (Int) outer_1);
 
     // L76: print(uniq([Key(1), Key(1), Key(2)]), uniq([P(), P()]), outer(R(), R()), outer(Key(1),
     //         Key(1)))
@@ -78,28 +76,28 @@ void snk_h_top()
     generic_hashed::rows = py::stored_global<Rows*>(rows_1);  SNK_CHECK(77);
     generic_hashed::q = py::stored_global<Q*>(py::make<Q>());
     // L79: print(rows.put(q, 1), rows.put(q, 2), rows.put(Q(), 3))
-    Int put_1 = generic_hashed::rows->put(generic_hashed::q, 1);  SNK_KEEP(put_1); SNK_CHECK(79);
-    Int put_2 = generic_hashed::rows->put(generic_hashed::q, 2);  SNK_KEEP(put_2); SNK_CHECK(79);
-    Int put_3 = generic_hashed::rows->put(py::make<Q>(), 3);  SNK_CHECK(79);
+    std::int64_t put_1 = generic_hashed::rows->put(generic_hashed::q, 1);  SNK_CHECK(79);
+    std::int64_t put_2 = generic_hashed::rows->put(generic_hashed::q, 2);  SNK_CHECK(79);
+    std::int64_t put_3 = generic_hashed::rows->put(py::make<Q>(), 3);  SNK_CHECK(79);
     py::print(put_1, put_2, put_3);  SNK_CHECK_GC(79);
     // L80: keys = Keys()
     Keys* keys_1 = py::init_rooted(py::make<Keys>());  SNK_CHECK(80);
     generic_hashed::keys = py::stored_global<Keys*>(keys_1);  SNK_CHECK(80);
     // L81: print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"),
     //         keys.put(Other("a", Key(2)), "z"))
-    Int put_4 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{1}), "x");
-            SNK_KEEP(put_4); SNK_CHECK(81);
-    Int put_5 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{1}), "y");
-            SNK_KEEP(put_5); SNK_CHECK(81);
-    Int put_6 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{2}), "z");
-            SNK_CHECK(81);
+    std::int64_t put_4 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{1}),
+            "x");  SNK_CHECK(81);
+    std::int64_t put_5 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{1}),
+            "y");  SNK_CHECK(81);
+    std::int64_t put_6 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{2}),
+            "z");  SNK_CHECK(81);
     py::print(put_4, put_5, put_6);  SNK_CHECK_GC(81);
     // L82: bag: Bag[P] = Bag()
     Bag<P*>* bag_1 = py::init_rooted(py::make<Bag<P*>>());  SNK_CHECK(82);
     generic_hashed::bag = py::stored_global<Bag<P*>*>(bag_1);  SNK_CHECK(82);
     // L83: print(bag.add(P()), bag.add(P()))
-    Int add_1 = generic_hashed::bag->add(py::make<P>());  SNK_KEEP(add_1); SNK_CHECK(83);
-    Int add_2 = generic_hashed::bag->add(py::make<P>());  SNK_CHECK(83);
+    std::int64_t add_1 = generic_hashed::bag->add(py::make<P>());  SNK_CHECK(83);
+    std::int64_t add_2 = generic_hashed::bag->add(py::make<P>());  SNK_CHECK(83);
     py::print(add_1, add_2);  SNK_CHECK_GC(83);
 }
 

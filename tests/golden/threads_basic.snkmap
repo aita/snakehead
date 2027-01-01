@@ -99,18 +99,18 @@ l 63 67
 f 26 74 8 add
 77 17 def main() -> None:
 81 18 ts = [Thread(target=add, args=(1000, k)) for k in range(4)]
-99 19 for t in ts:
-101 20 t.start()
-103 21 for t in ts:
+97 19 for t in ts:
+100 20 t.start()
+102 21 for t in ts:
 105 22 t.join()
-108 23 print(len(items), sum(items), total)
-112 24 print(ts[0].name, ts[0].is_alive())
-f 78 119 17 main
-122 1 from threading import Condition, Event, Lock, RLock, Thread
-128 3 items: list[int] = []
-129 4 total: int = 0
-130 5 lock = Lock()
-f 123 133 1 <module>
-137 1 from threading import Condition, Event, Lock, RLock, Thread
-153 17 def main() -> None:
-158 28 main()
+107 23 print(len(items), sum(items), total)
+111 24 print(ts[0].name, ts[0].is_alive())
+f 78 118 17 main
+121 1 from threading import Condition, Event, Lock, RLock, Thread
+127 3 items: list[int] = []
+128 4 total: int = 0
+129 5 lock = Lock()
+f 122 132 1 <module>
+136 1 from threading import Condition, Event, Lock, RLock, Thread
+152 17 def main() -> None:
+157 28 main()

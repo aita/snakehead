@@ -155,11 +155,11 @@ void numbers::snk_h_release()
 }
 
 // L30: def noisy(x: int) -> int:
-SNK_SMALL Int noisy(Int x)
+SNK_SMALL std::int64_t noisy(std::int64_t x)
 {
-    SNK_DEF("noisy", 30, Int);
+    SNK_DEF("noisy", 30, std::int64_t);
 
-    py::print("noisy", x);  SNK_CHECK(31);
+    py::print("noisy", x);
     return x;
 }
 
@@ -419,8 +419,8 @@ void arithmetic()
             SNK_CHECK(83); SNK_GC_WITH(tmp_10);
     py::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_GC();
     // L84: q, r = divmod(noisy(17), noisy(5))
-    Int noisy_1 = builtins_more::noisy(17);  SNK_CHECK(84);
-    Int noisy_2 = builtins_more::noisy(5);  SNK_CHECK(84);
+    std::int64_t noisy_1 = builtins_more::noisy(17);  SNK_CHECK(84);
+    std::int64_t noisy_2 = builtins_more::noisy(5);  SNK_CHECK(84);
     auto held = py::divmod_int(noisy_1, noisy_2);  SNK_KEEP(held); SNK_GC();
     auto& [q, r] = held;  SNK_CHECK(84);
     py::print(q, r);  SNK_CHECK_GC(85);
@@ -616,24 +616,22 @@ void iterators()
     }
             SNK_ROOTS_GROUPS((xs, (list<Int>) seen, x, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
                     (Int) i_from_3, (Int) i_to_3, (Int) i_by_2, (Int) i_from_5, (Int) i_to_5,
-                    (Int) i_by_3, (Int) i_from_7, (Int) i_to_7, (Int) i_by_4,
-                    (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_9, (Int) i_to_9,
-                    (Int) i_by_5, (list<Int>) comp, (Int) i_from_1_2, (Int) i_to_1_2,
+                    (Int) i_by_3, (Int) i_from_7, (Int) i_to_7, (Int) i_by_4, (Int) i_from_9,
+                    (Int) i_to_9, (Int) i_by_5, (list<Int>) comp, (Int) i_from_1_2, (Int) i_to_1_2,
                     (Int) i_by_1_2, (list<Int>) comp_2, (list<str>) comp_3, (list<str>) comp_4,
                     (list<Int>) comp_5, (list<Int>) comp_6, (list<str>) comp_7,
-                    (fn<str(Int)>) made8_elt, (list<Int>) from9_elt, (Int) now8_elt,
-                    (Int) sum_of_comp, (list<Int>) comp_8, (Int) elt_7, (fn<Int(Int, Int)>) snk_u,
+                    (fn<str(Int)>) made8_elt, (list<Int>) from9_elt, (Int) sum_of_comp,
+                    (list<Int>) comp_8, (Int) elt_7, (fn<Int(Int, Int)>) snk_u,
                     (Iterator<Int>*) generator_1, (list<Int>) comp_9, (list<Int>) comp_10,
-                    (Int) elt_9, (Iterator<Int>*) generator_2, (Int) max_of_comp, (Int) min_of_comp,
+                    (Int) elt_9, (Iterator<Int>*) generator_2, (Int) max_of_comp,
                     (list<str>) comp_14, (fn<str(Int)>) made24_elt, (list<Int>) from25_elt,
-                    (Int) now24_elt, (str) snk_u_1, (set<Int>) comp_15, (list<Int>) from27_elt,
-                    (Int) now26_elt, (list<Int>) snk_u_2, (list<str>) comp_16,
-                    (list<str>) from29_elt, (str) now28_elt, (list<str>) words,
-                    (list<str>) from36_word, (str) now35_word, (list<Int>) from38_n, (Int) now37_n,
-                    (Int) x_item_1, (Iterator<Int>*) it, (Int) tmp_3),
-                    ((Int) tmp_4, (list<Int>) comp_19, (Int) elt_19, (Iterator<Int>*) generator_3,
-                    (list<Int>) comp_20, (Int) elt_20, (Iterator<Int>*) generator_4,
-                    (Iterator<Int>*) m, (Int) tmp_5, (Int) v, (Iterator<Int>*) generator_5,
+                    (str) snk_u_1, (set<Int>) comp_15, (list<Int>) from27_elt, (list<Int>) snk_u_2,
+                    (list<str>) comp_16, (list<str>) from29_elt, (str) now28_elt, (list<str>) words,
+                    (list<str>) from36_word, (str) now35_word, (list<Int>) from38_n,
+                    (Iterator<Int>*) it, (Int) tmp_3, (Int) tmp_4, (list<Int>) comp_19,
+                    (Int) elt_19, (Iterator<Int>*) generator_3, (list<Int>) comp_20, (Int) elt_20,
+                    (Iterator<Int>*) generator_4, (Iterator<Int>*) m),
+                    ((Int) tmp_5, (Int) v, (Iterator<Int>*) generator_5,
                     (Iterator<Int>*) generator_6, (Iterator<Int>*) g, (Iterator<Int>*) generator_7,
                     (Int) tmp_7, (list<Int>) comp_21, (Int) elt_21, (Iterator<Int>*) generator_8,
                     (Iterator<Int>*) rs, (list<Int>) comp_22, (Int) elt_22,
@@ -686,64 +684,42 @@ void iterators()
         }
     }
             SNK_GC();
-    Int start126_22 = builtins_more::noisy(4);  SNK_CHECK(126);
     // L126: for i in reversed(range(noisy(4), 1)):
     //           print("never", i)
-    Int i_from_7 = start126_22;  SNK_KEEP(i_from_7);
+    std::int64_t noisy_1 = builtins_more::noisy(4);  SNK_CHECK(126);
+    std::int64_t start126_22 = noisy_1;
+    // L126: for i in reversed(range(noisy(4), 1)):
+    //           print("never", i)
+    Int i_from_7 = Int(start126_22);  SNK_KEEP(i_from_7);
     Int i_to_7 = Int(1);  SNK_KEEP(i_to_7);
     Int i_by_4 = Int(1);  SNK_KEEP(i_by_4);
-    const bool i_past_1 = py::range_past(i_from_7, i_to_7, i_by_4);  SNK_GC();
-    if (i_past_1) {
-        py::RangeLoop<false> i_range_1 =
-                py::RangeLoop<false>(py::range_last(i_from_7, i_to_7, i_by_4), i_from_7 - i_by_4,
-                -1);  SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(126);
-            py::print("never", i_big_1);  SNK_CHECK(127);
+    std::uint64_t i_left_4 = py::range_count(i_from_7, i_to_7, i_by_4);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_7, i_to_7, i_by_4).value(); i_left_4 != 0; ) {
+                SNK_GC_POLL(126);
+        std::uint64_t i_block_4 = py::range_block_steps(i_left_4);
+        i_left_4 -= i_block_4;
+        for (; i_block_4-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
+            py::print("never", i);
         }
-                SNK_GC();
-    } else {
-        std::uint64_t i_left_4 = py::range_count(i_from_7, i_to_7, i_by_4);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_7, i_to_7, i_by_4).value(); i_left_4 != 0; ) {
-                    SNK_GC_POLL(126);
-            std::uint64_t i_block_4 = py::range_block_steps(i_left_4);
-            i_left_4 -= i_block_4;
-            for (; i_block_4-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                py::print("never", i);
-            }
-        }
-                SNK_GC();
     }
+            SNK_GC();
     std::int64_t start128_22 = py::len(xs).value() - 6;
     // L128: for i in reversed(range(len(xs) - 6, noisy(4))):
     //           seen.append(i)
-    Int noisy_1 = builtins_more::noisy(4);  SNK_CHECK(128);
+    std::int64_t noisy_2 = builtins_more::noisy(4);  SNK_CHECK(128);
     Int i_from_9 = Int(start128_22);  SNK_KEEP(i_from_9);
-    Int i_to_9 = noisy_1;  SNK_KEEP(i_to_9);
+    Int i_to_9 = Int(noisy_2);  SNK_KEEP(i_to_9);
     Int i_by_5 = Int(1);  SNK_KEEP(i_by_5);
-    const bool i_past_2 = py::range_past(i_from_9, i_to_9, i_by_5);  SNK_GC();
-    if (i_past_2) {
-        py::RangeLoop<false> i_range_2 =
-                py::RangeLoop<false>(py::range_last(i_from_9, i_to_9, i_by_5), i_from_9 - i_by_5,
-                -1);  SNK_GC_WITH(i_range_2);
-        Int i_big_2;
-        for (; i_range_2.next(i_big_2); ) {  SNK_GC_WITH(i_range_2, i_big_2); SNK_POLL(128);
-            seen.append(i_big_2);
+    std::uint64_t i_left_5 = py::range_count(i_from_9, i_to_9, i_by_5);  SNK_GC();
+    for (std::int64_t i = py::range_last(i_from_9, i_to_9, i_by_5).value(); i_left_5 != 0; ) {
+                SNK_GC_POLL(128);
+        std::uint64_t i_block_5 = py::range_block_steps(i_left_5);
+        i_left_5 -= i_block_5;
+        for (; i_block_5-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
+            seen.append(i);
         }
-                SNK_GC();
-    } else {
-        std::uint64_t i_left_5 = py::range_count(i_from_9, i_to_9, i_by_5);  SNK_GC();
-        for (std::int64_t i = py::range_last(i_from_9, i_to_9, i_by_5).value(); i_left_5 != 0; ) {
-                    SNK_GC_POLL(128);
-            std::uint64_t i_block_5 = py::range_block_steps(i_left_5);
-            i_left_5 -= i_block_5;
-            for (; i_block_5-- != 0; i = py::range_next(i, -1)) {  SNK_GC();
-                seen.append(i);
-            }
-        }
-                SNK_GC();
     }
+            SNK_GC();
     // L130: print(seen, [i * i for i in reversed(range(4))])
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
@@ -823,7 +799,7 @@ void iterators()
     list<str> comp_7 = list<str>::to_fill();  SNK_KEEP(comp_7);
     fn<str(Int)> made8_elt = lambda_closure_1{};  SNK_KEEP(made8_elt);
     list<Int> from9_elt = xs;  SNK_KEEP(from9_elt);
-    for (Int now8_elt : from9_elt) {  SNK_KEEP(now8_elt); SNK_GC_POLL(132);
+    for (Int now8_elt : from9_elt) {  SNK_GC_WITH(now8_elt); SNK_POLL(132);
         str result_1 = made8_elt(now8_elt);  SNK_CHECK(132);
         str elt_5 = result_1;
         comp_7.append(elt_5);
@@ -890,22 +866,22 @@ void iterators()
     if (!seen_of_comp) {
         max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(134);
     }
-    Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
+    Int min_of_comp = 0;
     bool seen_of_comp_2 = false;
     list<Int> from19_elt = xs;
     for (Int now18_elt : from19_elt) {  SNK_POLL(134);
         if (builtins_more::is_even(now18_elt)) {
             Int elt_12 = now18_elt;
             if (!seen_of_comp_2) {
-                min_of_comp = elt_12;  SNK_KEEP(min_of_comp);
+                min_of_comp = elt_12;
                 seen_of_comp_2 = true;
             } else if (elt_12 < min_of_comp) {
-                min_of_comp = elt_12;  SNK_KEEP(min_of_comp);
+                min_of_comp = elt_12;
             }
         }
     }
     if (!seen_of_comp_2) {
-        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(134);
+        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_CHECK(134); SNK_GC_WITH(min_of_comp);
     }
     bool comp_12 = false;
     list<Int> from21_elt = xs;
@@ -931,7 +907,7 @@ void iterators()
     list<str> comp_14 = list<str>::to_fill();  SNK_KEEP(comp_14);
     fn<str(Int)> made24_elt = lambda_closure_5{};  SNK_KEEP(made24_elt);
     list<Int> from25_elt = xs;  SNK_KEEP(from25_elt);
-    for (Int now24_elt : from25_elt) {  SNK_KEEP(now24_elt); SNK_GC_POLL(135);
+    for (Int now24_elt : from25_elt) {  SNK_GC_WITH(now24_elt); SNK_POLL(135);
         str result_2 = made24_elt(now24_elt);  SNK_CHECK(135);
         str elt_15 = result_2;
         comp_14.append(elt_15);
@@ -940,7 +916,7 @@ void iterators()
     str snk_u_1 = str(", ").join(comp_14);  SNK_KEEP(snk_u_1); SNK_DROP(comp_14); SNK_GC();
     set<Int> comp_15;  SNK_KEEP(comp_15);
     list<Int> from27_elt{1, 1, 2};  SNK_KEEP(from27_elt);
-    for (Int now26_elt : from27_elt) {  SNK_KEEP(now26_elt); SNK_GC_POLL(135);
+    for (Int now26_elt : from27_elt) {  SNK_GC_WITH(now26_elt); SNK_POLL(135);
         Int elt_16 = builtins_more::double_(now26_elt);
         comp_15.add(elt_16);
     }
@@ -982,8 +958,8 @@ void iterators()
     }
             SNK_DROP(from36_word);
     list<Int> from38_n = xs;  SNK_KEEP(from38_n);
-    for (Int now37_n : from38_n) {  SNK_KEEP(now37_n); SNK_POLL(140);
-        if (builtins_more::is_even(now37_n)) {  SNK_GC();
+    for (Int now37_n : from38_n) {  SNK_POLL(140);
+        if (builtins_more::is_even(now37_n)) {  SNK_GC_WITH(now37_n);
             Int n = now37_n;
             // L141: words.append(str(n))
             str tmp_1 = py::to_str(n);  SNK_CHECK(141);
@@ -991,7 +967,7 @@ void iterators()
         }
     }
             SNK_DROP(from38_n);
-    for (Int x_item_1 : xs) {  SNK_KEEP(x_item_1); SNK_GC();
+    for (Int x_item_1 : xs) {  SNK_GC_WITH(x_item_1);
         x = x_item_1;  SNK_KEEP(x); SNK_POLL(142);
         // L143: words.append(str(x))
         str tmp_2 = py::to_str(x);  SNK_CHECK(143);

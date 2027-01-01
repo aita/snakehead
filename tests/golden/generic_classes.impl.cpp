@@ -10,6 +10,7 @@
 // generic class, a frozen generic dataclass. The last call pops an empty stack (IndexError).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -68,9 +69,9 @@ void main()
                     (py::stack<Stack<double>>) stack_obj, (py::stack<Pair<str, Int>>) pair_obj,
                     (py::stack<Pair<str, list<Int>>>) pair_obj_1,
                     (py::stack<Tagged<Int>>) tagged_obj, (py::stack<Stack<str>>) stack_obj_1,
-                    (Box<Int>*) c, (str) print_arg0, (Unit*) print_arg1, (Int) snk_u,
-                    (Stack<Int>*) ints, (Pair<str, Int>*) p, (Pair<str, list<Int>>*) q,
-                    (str) print_arg2, (list<Int>) print_arg3, (Int) print_arg4, (Mark<str>) mark);
+                    (Box<Int>*) c, (str) print_arg0, (Unit*) print_arg1, (Stack<Int>*) ints,
+                    (Pair<str, Int>*) p, (Pair<str, list<Int>>*) q, (str) print_arg2,
+                    (list<Int>) print_arg3, (Int) print_arg4, (Mark<str>) mark);
     Box<Int>* b = py::init_rooted(box_obj.make(), 3);  SNK_CHECK_GC(68);
     b->put(4);
     b->apply(lambda_closure_0{});  SNK_CHECK(70);
@@ -94,7 +95,7 @@ void main()
     st->push(1.5);
     st->push(2.5);
     // L83: print(st.size(), st.pop(), st.size())
-    Int snk_u = st->size();  SNK_KEEP(snk_u);
+    std::int64_t snk_u = st->size();
     double pop_1 = st->pop();  SNK_CHECK(83);
     py::print(snk_u, pop_1, st->size());  SNK_CHECK_GC(83);
     // L84: ints = fill(Stack[int](), [1, 2, 3])

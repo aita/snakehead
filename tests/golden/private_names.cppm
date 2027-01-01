@@ -35,16 +35,16 @@ struct P : Object {
     SNK_SMALL void init_();
 
     // L14: def get(self) -> int:
-    SNK_SMALL Int get();
+    SNK_SMALL std::int64_t get();
 
     // L17: def __helper(self) -> int:
-    SNK_SMALL Int snk_u_ZuP_Zuhelper();
+    SNK_SMALL std::int64_t snk_u_ZuP_Zuhelper();
 
     // L20: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
     // L23: def count(self) -> int:
-    SNK_SMALL Int count();
+    SNK_SMALL std::int64_t count();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -59,13 +59,13 @@ struct Q : P {
     SNK_SMALL void init_();
 
     // L32: def get2(self) -> int:
-    SNK_SMALL Int get2();
+    SNK_SMALL std::int64_t get2();
 
     // L35: def __helper(self) -> int:
-    SNK_SMALL Int snk_u_ZuQ_Zuhelper();
+    SNK_SMALL std::int64_t snk_u_ZuQ_Zuhelper();
 
     // L38: def peek(self, other: "Q") -> int:
-    SNK_SMALL Int peek(Q* other);
+    SNK_SMALL std::int64_t peek(Q* other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -84,7 +84,7 @@ struct Under_ : Object {
     SNK_SMALL void init_();
 
     // L47: def x(self) -> int:
-    SNK_SMALL Int x();
+    SNK_SMALL std::int64_t x();
 
     void trace_fields(py::Tracer& t) const;
 };

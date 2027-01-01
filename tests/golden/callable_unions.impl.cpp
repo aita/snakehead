@@ -22,11 +22,11 @@ using py::Int, py::bytes, py::fn, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "callable_unions.py";
 
 // L25: def __init__(self, by: int) -> None:
-SNK_SMALL void Adder::init_(Int by)
+SNK_SMALL void Adder::init_(std::int64_t by)
 {
     SNK_DEF("__init__", 25, void);
 
-    this->by = py::stored<Int>(this, by);
+    this->by = by;
     this->show = py::stored<std::variant<fn<str(Int)>, str>>(this,
             std::variant<fn<str(Int)>, str>{std::in_place_index<0>, callable_unions::hexa});
 }
@@ -37,12 +37,13 @@ SNK_SMALL str Adder::text(Int n)
     SNK_DEF("text", 29, str);  SNK_ROOTS(this, n);
 
     // L30: return "m" + str(n + self.by)
-    str value_1 = py::format("m", n + this->by);  SNK_DROP(n); SNK_CHECK(30); SNK_GC_WITH(value_1);
+    str value_1 = py::format("m", n + py::small(this->by));
+            SNK_DROP(n); SNK_CHECK(30); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L32: def shown(self, n: int) -> str:
-SNK_SMALL str Adder::shown(Int n)
+SNK_SMALL str Adder::shown(std::int64_t n)
 {
     SNK_DEF("shown", 32, str);
 
@@ -51,9 +52,9 @@ SNK_SMALL str Adder::shown(Int n)
     str value_1;
     if (show.index() == 1) {
         value_1 = *std::get_if<1>(&show) + "!";  SNK_GC_WITH(value_1);
-    } else {  SNK_ROOTS(this, n, show);
-        str result_1 = (*std::get_if<0>(&show))(n);
-                SNK_DROP(n, show); SNK_CHECK(34); SNK_GC_WITH(result_1);
+    } else {  SNK_ROOTS(this, show);
+        str result_1 = (*std::get_if<0>(&show))(Int(n));
+                SNK_DROP(show); SNK_CHECK(34); SNK_GC_WITH(value_1, result_1);
         value_1 = result_1;
     }
     return value_1;
@@ -86,17 +87,17 @@ template <> bytes Holder<bytes>::put(std::variant<fn<bytes(Holder<bytes>*)>, byt
 }
 
 // L6: def sub(repl: str | Callable[[int], str], n: int) -> str:
-SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, Int n)
+SNK_SMALL str sub(std::variant<fn<str(Int)>, str> repl, std::int64_t n)
 {
     SNK_DEF("sub", 6, str);
 
     if (repl.index() == 1) {
         return *std::get_if<1>(&repl);
     }
-            SNK_ROOTS(repl, n);
+            SNK_ROOTS(repl);
     // L9: return repl(n)
-    str result_1 = (*std::get_if<0>(&repl))(n);
-            SNK_DROP(n, repl); SNK_CHECK(9); SNK_GC_WITH(result_1);
+    str result_1 = (*std::get_if<0>(&repl))(Int(n));
+            SNK_DROP(repl); SNK_CHECK(9); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -197,8 +198,7 @@ void main()
                     (str) sub_5, (std::variant<fn<str(Int)>, str>) f, (str) sub_6, (str) sub_7,
                     (str) opt_1, (str) opt_2, (str) opt_3, (str) opt_4, (str) opt_5, (Adder*) a,
                     (str) shown_1, (str) shown_2, (list<std::variant<fn<str(Int)>, str>>) xs,
-                    (list<str>) comp, (std::variant<fn<str(Int)>, str>) x, (str) put_1, (str) put_2,
-                    (bytes) put_4);
+                    (list<str>) comp, (str) put_1, (str) put_2, (bytes) put_4);
     // L53: print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3),
     //         sub(str, 8))
     str sub_1 = callable_unions::sub(std::variant<fn<str(Int)>, str>{std::in_place_index<1>, "x"},
@@ -269,7 +269,7 @@ void main()
             SNK_KEEP(xs);
     // L66: print([sub(x, 6) for x in xs])
     list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp);
-    for (std::variant<fn<str(Int)>, str> x : xs) {  SNK_KEEP(x); SNK_GC_POLL(66);
+    for (std::variant<fn<str(Int)>, str> x : xs) {  SNK_GC_WITH(x); SNK_POLL(66);
         str sub_8 = callable_unions::sub(x, 6);  SNK_CHECK(66);
         comp.append(sub_8);
     }

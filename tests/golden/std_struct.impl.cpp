@@ -24,20 +24,19 @@ constexpr const char* snk_file_ = "std_struct.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) prefix_item_1, (str) snk_u, (list<Int>) comp,
-            (str) codes_1, (py::shadow::ErasedWide) held_2, (str) c, (str) prefix_4,
-            (list<Int>) comp_2, (str) codes_2, (py::shadow::ErasedWide) held_3, (str) c_2,
-            (str) prefix_5, (list<Int>) comp_3, (str) codes_3, (py::shadow::ErasedWide) held_4,
-            (str) c_3, (str) prefix_6, (py::shadow::ErasedWide) held_5, (str) f_item_1,
-            (str) snk_u_1, (str) f_2, (py::shadow::ErasedWide) held_6, (str) f_item_2, (str) f_3,
-            (Int) attribute_value_7);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) snk_u, (list<Int>) comp, (str) codes_1,
+            (py::shadow::ErasedWide) held_2, (str) c, (str) prefix_4, (list<Int>) comp_2,
+            (str) codes_2, (py::shadow::ErasedWide) held_3, (str) c_2, (str) prefix_5,
+            (list<Int>) comp_3, (str) codes_3, (py::shadow::ErasedWide) held_4, (str) c_3,
+            (str) prefix_6, (py::shadow::ErasedWide) held_5, (str) snk_u_1, (str) f_2,
+            (py::shadow::ErasedWide) held_6, (str) f_3);
 
     ::snk::struct_::snk_h_init();
 
     {
         auto&& held = list<str>{"", "@", "=", "<", ">", "!"};  SNK_KEEP(held);
 
-        for (str prefix_item_1 : held) {  SNK_KEEP(prefix_item_1); SNK_GC();
+        for (str prefix_item_1 : held) {  SNK_GC_WITH(prefix_item_1);
             std_struct::prefix = prefix_item_1;  SNK_POLL(4);
 
 
@@ -123,7 +122,7 @@ void snk_h_top()
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_5);
 
-        for (str f_item_1 : held_5) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (str f_item_1 : held_5) {  SNK_GC_WITH(f_item_1);
             std_struct::f = f_item_1;  SNK_POLL(12);
 
 
@@ -155,7 +154,7 @@ void snk_h_top()
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_6);
 
-        for (str f_item_2 : held_6) {  SNK_KEEP(f_item_2); SNK_GC();
+        for (str f_item_2 : held_6) {  SNK_GC_WITH(f_item_2);
             std_struct::f = f_item_2;  SNK_POLL(15);
 
 
@@ -186,9 +185,9 @@ void snk_h_top()
         SNK_REQUIRE(py::field_set_ok(std_struct::s, &::snk::struct_::Struct::fields_set_, 0,
                 "size"), 22);
         attribute_value_7 = py::get_field(std_struct::s, &::snk::struct_::Struct::size,
-                &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_7);
+                &::snk::struct_::Struct::fields_set_, 0, "size");
     } else {
-        attribute_value_7 = ::snk::struct_::snk_h_class_StructZd_size;  SNK_KEEP(attribute_value_7);
+        attribute_value_7 = ::snk::struct_::snk_h_class_StructZd_size;
     }
     py::print(attribute_value_7, std_struct::s->format);  SNK_CHECK_GC(22);
 }

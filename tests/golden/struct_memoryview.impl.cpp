@@ -46,16 +46,16 @@ void error(str what, fn<Any()> f)
 }
 
 // L16: def put(v: memoryview, at: int, x: int) -> int:
-Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
+std::int64_t put(::snk::snakehead_memoryview::memoryview* v, Int at, std::int64_t x)
 {
-    SNK_DEF("put", 16, Int);
+    SNK_DEF("put", 16, std::int64_t);
 
     // L17: struct.pack_into("<I", v, at, x)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer = v;
     Int part_struct_offset = at;
-    Int part_struct_value1 = x;
-            SNK_ROOTS(part_struct_buffer, part_struct_offset, part_struct_value1,
-                    (bytearray) part_struct_data, (Int) part_struct_at, (Int) part_struct_from);
+    std::int64_t part_struct_value1 = x;
+            SNK_ROOTS(part_struct_buffer, part_struct_offset, (bytearray) part_struct_data,
+                    (Int) part_struct_from);
     bytearray part_struct_data = part_struct_buffer->_writable(4);
             SNK_KEEP(part_struct_data); SNK_CHECK(17);
     Int part_struct_at;
@@ -66,7 +66,7 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
         and_1 = 0 <= py::own::sub<1>(_byte_count_1 - 4, part_struct_offset);
     }
     if (and_1) {
-        part_struct_at = part_struct_offset;  SNK_KEEP(part_struct_at);
+        part_struct_at = part_struct_offset;
     } else {
         // L17: struct.pack_into("<I", v, at, x)
         Int _byte_count_2 = part_struct_buffer->_byte_count();  SNK_CHECK(17);
@@ -74,7 +74,6 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
                 SNK_CHECK(17);
         part_struct_at =
                 py::small(static_cast<std::int64_t>(_into_start_1.low_bits() & 281474976710655ULL));
-                SNK_KEEP(part_struct_at);
     }
     Int part_struct_from = part_struct_buffer->_place(part_struct_at);  SNK_KEEP(part_struct_from);
     SNK_TRY {
@@ -84,7 +83,8 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
             py::structs::write_bytes(part_struct_data, part_struct_from, 4,
                     py::bytes_literal<"">());  SNK_GC();
             // L17: struct.pack_into("<I", v, at, x)
-            Int _int_1 = ::snk::struct_::_int(part_struct_value1, "I", 4, false);  SNK_CHECK(17);
+            Int _int_1 = ::snk::struct_::_int(py::small(part_struct_value1), "I", 4, false);
+                    SNK_CHECK(17);
             py::structs::write_int(part_struct_data, part_struct_from, 4, true, _int_1);
         }
     } SNK_FINALLY {
@@ -94,17 +94,16 @@ Int put(::snk::snakehead_memoryview::memoryview* v, Int at, Int x)
 }
 
 // L21: def put_two(v: memoryview, x: int, y: int) -> int:
-Int put_two(::snk::snakehead_memoryview::memoryview* v, Int x, Int y)
+std::int64_t put_two(::snk::snakehead_memoryview::memoryview* v, std::int64_t x, std::int64_t y)
 {
-    SNK_DEF("put_two", 21, Int);
+    SNK_DEF("put_two", 21, std::int64_t);
 
     // L22: struct.pack_into("<BB", v, 0, x, y)
     ::snk::snakehead_memoryview::memoryview* part_struct_buffer = v;
     std::int64_t part_struct_offset = 0;
-    Int part_struct_value1 = x;
-    Int part_struct_value2 = y;
-            SNK_ROOTS(part_struct_buffer, part_struct_value1, part_struct_value2,
-                    (bytearray) part_struct_data, (Int) part_struct_from);
+    std::int64_t part_struct_value1 = x;
+    std::int64_t part_struct_value2 = y;
+            SNK_ROOTS(part_struct_buffer, (bytearray) part_struct_data, (Int) part_struct_from);
     bytearray part_struct_data = part_struct_buffer->_writable(2);
             SNK_KEEP(part_struct_data); SNK_CHECK(22);
     std::int64_t part_struct_at;
@@ -135,10 +134,12 @@ Int put_two(::snk::snakehead_memoryview::memoryview* v, Int x, Int y)
             py::structs::write_bytes(part_struct_data, part_struct_from, 2,
                     py::bytes_literal<"">());  SNK_GC();
             // L22: struct.pack_into("<BB", v, 0, x, y)
-            Int _int_1 = ::snk::struct_::_int(part_struct_value1, "B", 1, false);  SNK_CHECK(22);
+            Int _int_1 = ::snk::struct_::_int(py::small(part_struct_value1), "B", 1, false);
+                    SNK_CHECK(22);
             py::structs::write_int(part_struct_data, part_struct_from, 1, true, _int_1);
             // L22: struct.pack_into("<BB", v, 0, x, y)
-            Int _int_2 = ::snk::struct_::_int(part_struct_value2, "B", 1, false);  SNK_CHECK(22);
+            Int _int_2 = ::snk::struct_::_int(py::small(part_struct_value2), "B", 1, false);
+                    SNK_CHECK(22);
             py::structs::write_int(part_struct_data, part_struct_from + 1, 1, true, _int_2);
         }
     } SNK_FINALLY {
@@ -236,8 +237,8 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_8,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_9,
                     (bytes) part_struct_window_9, (Int) part_struct_from_9, (bytes) tmp_7,
-                    (py::Cell<Int>*) at, (py::shadow::ErasedWide) held, (Int) at_value, (Int) total,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::Cell<Int>*) at, (py::shadow::ErasedWide) held, (Int) total,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_10,
                     (Int) part_struct_at_10);
     bytes part_struct_window = part_struct_buffer->_window(py::small(part_struct_at), 6);
@@ -426,7 +427,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     py::Cell<Int>* at = py::make<py::Cell<Int>>();  SNK_KEEP(at);
     {
         auto&& held = list<Int>{17, -21, -2, std::int64_t{1099511627776}};  SNK_KEEP(held);
-        for (Int at_value : held) {  SNK_KEEP(at_value); SNK_GC_POLL(30);
+        for (Int at_value : held) {  SNK_GC_WITH(at_value); SNK_POLL(30);
             at->value = py::stored<Int>(at, at_value);  SNK_KEEP(lambda_frame);
             struct_memoryview::error("read",
                     py::in_frame(lambda_frame.make(lambda_closure_0{v, at})));  SNK_CHECK(31);
@@ -446,7 +447,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 4, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 4);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -531,8 +531,8 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 50, Any);
 
     // L50: put(v, at, 1)
-    Int put_1 = struct_memoryview::put(v, at->value, 1);  SNK_CHECK(50); SNK_GC_WITH(put_1);
-    return py::box(put_1);
+    std::int64_t put_1 = struct_memoryview::put(v, at->value, 1);  SNK_CHECK_GC(50);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_3::operator()()
@@ -540,8 +540,8 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 51, Any);
 
     // L51: put_two(v, 9, 300)
-    Int put_two_1 = struct_memoryview::put_two(v, 9, 300);  SNK_CHECK(51); SNK_GC_WITH(put_two_1);
-    return py::box(put_two_1);
+    std::int64_t put_two_1 = struct_memoryview::put_two(v, 9, 300);  SNK_CHECK_GC(51);
+    return py::box(Int(put_two_1));
 }
 
 Any lambda_closure_4::operator()()
@@ -552,8 +552,9 @@ Any lambda_closure_4::operator()()
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 8}, Optional<Int>{py::nothing});
             SNK_CHECK(53); SNK_GC_WITH(_part_1);
-    Int put_1 = struct_memoryview::put(_part_1, 0, std::int64_t{4294967296});  SNK_CHECK(53);
-    return py::box(put_1);
+    std::int64_t put_1 = struct_memoryview::put(_part_1, 0, std::int64_t{4294967296});
+            SNK_CHECK(53);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_5::operator()()
@@ -563,8 +564,8 @@ Any lambda_closure_5::operator()()
     // L54: put(v.toreadonly(), 0, 1)
     ::snk::snakehead_memoryview::memoryview* toreadonly_1 = v->toreadonly();
             SNK_CHECK(54); SNK_GC_WITH(toreadonly_1);
-    Int put_1 = struct_memoryview::put(toreadonly_1, 0, 1);  SNK_CHECK(54);
-    return py::box(put_1);
+    std::int64_t put_1 = struct_memoryview::put(toreadonly_1, 0, 1);  SNK_CHECK(54);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_6::operator()()
@@ -578,8 +579,8 @@ Any lambda_closure_6::operator()()
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"abcdef">()});  SNK_CHECK_GC(55);
-    Int put_1 = struct_memoryview::put(memoryview_1, 0, 1);  SNK_CHECK(55);
-    return py::box(put_1);
+    std::int64_t put_1 = struct_memoryview::put(memoryview_1, 0, 1);  SNK_CHECK(55);
+    return py::box(Int(put_1));
 }
 
 Any lambda_closure_7::operator()()
@@ -615,8 +616,8 @@ Any lambda_closure_8::operator()()
     SNK_DEF("<lambda>", 59, Any);
 
     // L59: put(v, 0, 1)
-    Int put_1 = struct_memoryview::put(v, 0, 1);  SNK_CHECK(59); SNK_GC_WITH(put_1);
-    return py::box(put_1);
+    std::int64_t put_1 = struct_memoryview::put(v, 0, 1);  SNK_CHECK_GC(59);
+    return py::box(Int(put_1));
 }
 
 // L40: def writes(a: bytearray) -> None:
@@ -646,8 +647,7 @@ void writes(bytearray a)
                     (bytearray) part_struct_data_4, (Int) part_struct_from_4,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_5,
                     (bytearray) part_struct_data_5, (Int) part_struct_from_5, (py::Cell<Int>*) at,
-                    (py::shadow::ErasedWide) held, (Int) at_value,
-                    (::snk::snakehead_memoryview::memoryview*) part);
+                    (py::shadow::ErasedWide) held, (::snk::snakehead_memoryview::memoryview*) part);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
@@ -839,7 +839,7 @@ void writes(bytearray a)
     py::Cell<Int>* at = py::make<py::Cell<Int>>();  SNK_KEEP(at);
     {
         auto&& held = list<Int>{18, -3, -30};  SNK_KEEP(held);
-        for (Int at_value : held) {  SNK_KEEP(at_value); SNK_GC_POLL(49);
+        for (Int at_value : held) {  SNK_GC_WITH(at_value); SNK_POLL(49);
             at->value = py::stored<Int>(at, at_value);  SNK_KEEP(lambda_frame);
             struct_memoryview::error("write",
                     py::in_frame(lambda_frame.make(lambda_closure_2{v, at})));  SNK_CHECK(50);

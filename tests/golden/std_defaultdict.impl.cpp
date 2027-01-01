@@ -180,10 +180,10 @@ void main()
                     (list<str>) print_arg1_2, (list<str>) print_arg2_2, (list<Int>) comp_2,
                     (Int) elt_2, (Iterator<Int>*) generator_2, (list<Int>) print_arg3_2,
                     (dict<Int, list<str>>) print_arg4_2, (list<str>) before, (Int) k,
-                    (py::shadow::ErasedWide) held_2, (std::pair<Int, list<str>>) item33_8,
-                    (Iterator<Int>*) generator_3, (set<Int>) _getitem_2, (set<Int>) _getitem_3,
-                    (Int) snk_u, (Int) snk_u_1, (set<Int>) _getitem_6, (Int) _getitem_7,
-                    (Int) _getitem_8, (::snk::collections::defaultdict<str, Int>*) object48_4,
+                    (py::shadow::ErasedWide) held_2, (Iterator<Int>*) generator_3,
+                    (set<Int>) _getitem_2, (set<Int>) _getitem_3, (Int) snk_u, (Int) snk_u_1,
+                    (set<Int>) _getitem_6, (Int) _getitem_7, (Int) _getitem_8,
+                    (::snk::collections::defaultdict<str, Int>*) object48_4,
                     (::snk::collections::defaultdict<str, Int>*) print_arg0,
                     (::snk::collections::defaultdict<str, Int>*) _getitem_10, (Int) print_arg1_3,
                     (Int) print_arg2_3, (P*) _getitem_15,
@@ -256,7 +256,7 @@ void main()
     Int k;  SNK_KEEP(k);
     {
         auto&& held_2 = g->_dict().items_view();  SNK_KEEP(held_2); SNK_GC();
-        for (std::pair<Int, list<str>> item33_8 : held_2) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
+        for (std::pair<Int, list<str>> item33_8 : held_2) {  SNK_GC_WITH(item33_8); SNK_POLL(33);
             // L33: for k, v in g.items():
             std::pair<Int, list<str>> values_1 = item33_8;
             k = values_1.first;  SNK_KEEP(k);

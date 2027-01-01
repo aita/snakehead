@@ -343,10 +343,9 @@ void snk_h_top()
     Any snk_u = py::box(str("rows"));  SNK_GC_WITH(snk_u);
             SNK_ROOTS(snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_2, (Any) snk_u_3,
                     (Any) snk_u_4, (Any) tmp_3, (Any) snk_u_5, (py::shadow::ErasedWide) held,
-                    (str) key_item_1, (str) key_1, (Any) held89, (str) key_2, (Any) held89_2,
-                    (Any) held90, (Any) held90_2, (list<Any>) again_1, (Any) held92, (Any) held92_2,
-                    (Any) held93, (Any) held93_2, (Any) held94, (Any) held94_2,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_t_95_0_item_1);
+                    (str) key_1, (Any) held89, (str) key_2, (Any) held89_2, (Any) held90,
+                    (Any) held90_2, (list<Any>) again_1, (Any) held92, (Any) held92_2, (Any) held93,
+                    (Any) held93_2, (Any) held94, (Any) held94_2, (py::shadow::ErasedWide) held_2);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::rows>,
             fn<Any(Any, Any)>>(dynamic_star_targets::rows,
@@ -390,7 +389,7 @@ void snk_h_top()
     {
         auto&& held = list<str>{"rows", "words", "pair"};  SNK_KEEP(held);
 
-        for (str key_item_1 : held) {  SNK_KEEP(key_item_1); SNK_GC();
+        for (str key_item_1 : held) {  SNK_GC_WITH(key_item_1);
             dynamic_star_targets::key = key_item_1;  SNK_POLL(88);
 
 
@@ -440,7 +439,7 @@ void snk_h_top()
         auto&& held_2 = list<Any>{py::box(std::tuple<Int>{1}), py::box(list<Any>::to_fill()),
                 py::box(std::pair<Int, Int>{1, 2}), py::box(std::tuple<Int, Int, Int>{1, 2, 3})};
                 SNK_KEEP(held_2); SNK_GC();
-        for (Any _dyn_t_95_0_item_1 : held_2) {  SNK_KEEP(_dyn_t_95_0_item_1); SNK_GC();
+        for (Any _dyn_t_95_0_item_1 : held_2) {  SNK_GC_WITH(_dyn_t_95_0_item_1);
             dynamic_star_targets::_dyn_t_95_0 = _dyn_t_95_0_item_1;  SNK_POLL(95);
             dynamic_star_targets::snk_h_set_Zudyn_t_95_0 = true;
             // L95: t
@@ -502,7 +501,6 @@ void Pair::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
     py::trace(t, this->b);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Pair, "Pair", "__main__");
@@ -526,8 +524,7 @@ static const py::dyn::Method snk_dyn_Pair_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Pair_init_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
-        snk_dyn_Pair_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Pair*>(o)->dyn_attrs_; }, snk_dyn_Pair_init_, 2,
+        snk_dyn_Pair_methods_, 1, nullptr, 0, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
         }, "Pair.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pair>};

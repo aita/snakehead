@@ -63,7 +63,7 @@ void snk_h_top()
 
     py::stack<E> e_obj;
             SNK_ROOTS((py::stack<E>) e_obj, (Int) _hash_1, (py::shadow::ErasedWide) held,
-                    (H*) h_item_1, (Int) _hash_2);
+                    (Int) _hash_2);
 
     SNK_TRY {
         // L19: print(len({E(): 1}))
@@ -88,7 +88,7 @@ void snk_h_top()
             list<H*>{py::make<H>(), py::make<E>(), py::make<F>(), py::make<G>()});
     {
         auto&& held = unhashable_below_hashed::hs;  SNK_KEEP(held);
-        for (H* h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
+        for (H* h_item_1 : held) {  SNK_GC_WITH(h_item_1);
             unhashable_below_hashed::h = h_item_1;  SNK_POLL(38);
             unhashable_below_hashed::snk_h_set_h = true;
             SNK_TRY {

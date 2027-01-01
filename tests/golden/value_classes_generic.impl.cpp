@@ -55,9 +55,9 @@ SNK_SMALL Int Number::compare_to(const Number& other) const
 }
 
 // L40: def __init__(self, n: int) -> None:
-SNK_SMALL void Counted::init_(Int n)
+SNK_SMALL void Counted::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->hits = 0;
 }
 
@@ -70,13 +70,13 @@ SNK_SMALL Int Counted::compare_to(Ordered* other)
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(45);
     }
     this->hits = py::counted(this->hits, 1, "Counted.hits");
-    return this->n - static_cast<Counted*>(other)->n;
+    return py::small(this->n - static_cast<Counted*>(other)->n);
 }
 
 // L170: def __init__(self, n: int) -> None:
-SNK_SMALL void InList::init_(Int n)
+SNK_SMALL void InList::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L173: def __eq__(self, o: object) -> bool:
@@ -86,15 +86,15 @@ SNK_SMALL bool InList::eq_(InList* o)
 }
 
 // L182: def __init__(self, n: int) -> None:
-SNK_SMALL void Passed::init_(Int n)
+SNK_SMALL void Passed::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L191: def __init__(self, n: int) -> None:
-SNK_SMALL void Moved::init_(Int n)
+SNK_SMALL void Moved::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L213: def area(self) -> float:
@@ -137,9 +137,9 @@ str Tested::kind()
 }
 
 // L239: def __init__(self, n: int) -> None:
-SNK_SMALL void Test::init_(Int n)
+SNK_SMALL void Test::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L242: def kind(self) -> str:
@@ -155,21 +155,21 @@ Int Partly::one()
 }
 
 // L250: def two(self) -> int:
-SNK_SMALL Int Partly::two()
+SNK_SMALL std::int64_t Partly::two()
 {
     return 2;
 }
 
 // L255: def __init__(self, n: int) -> None:
-SNK_SMALL void Part::init_(Int n)
+SNK_SMALL void Part::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L258: def one(self) -> int:
 SNK_SMALL Int Part::one()
 {
-    return this->n;
+    return py::small(this->n);
 }
 
 // L263: def name(self) -> str:
@@ -225,9 +225,9 @@ SNK_SMALL double Hidden::both() const
 }
 
 // L306: def __init__(self, n: int) -> None:
-SNK_SMALL void ByName::init_(Int n)
+SNK_SMALL void ByName::init_(std::int64_t n)
 {
-    this->_n = py::stored<Int>(this, n);
+    this->_n = n;
 }
 
 // L63: def least[K: Ordered](a: K, b: K) -> K:
@@ -281,8 +281,8 @@ void chains()
             // L108: print(c.put(p, p) is None, d.put(Counted(i % 3), p) is None, c.ends())
             Optional<Point> put_1 = c->put(p, p);  SNK_CHECK(108);
             bool snk_u = put_1 == none;
-            Optional<Point> put_2 = d->put(
-                    py::init(py::make<Counted>(), py::small(py::mod64(i, 3))), p);  SNK_CHECK(108);
+            Optional<Point> put_2 = d->put(py::init(py::make<Counted>(), py::mod64(i, 3)), p);
+                    SNK_CHECK(108);
             bool snk_u_1 = put_2 == none;
             bool ends_1 = c->ends();  SNK_CHECK(108);
             py::print(snk_u, snk_u_1, ends_1);
@@ -370,7 +370,7 @@ void objects()
     Moved* m = py::init(py::make<Moved>(), 1);  SNK_KEEP(m);
     // L206: print(move(m).n, m.n)
     Moved* move_1 = value_classes_generic::move<Moved*>(m);
-    Int snk_u = move_1->n;
+    std::int64_t snk_u = move_1->n;
     py::print(snk_u, m->n);  SNK_DROP(m); SNK_CHECK_GC(206);
 }
 

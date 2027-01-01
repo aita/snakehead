@@ -1,67 +1,71 @@
 snakehead-sourcemap 1
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+24 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
-55 43 class _GeneratorContextManager[T]:
-79 46 def __init__(self, gen: Generator[T, None, None]) -> None:
-82 47 self.gen = gen
-86 49 def __enter__(self) -> T:
-92 50 try:
-94 51 return next(self.gen)
-l 93 96
-98 53 raise RuntimeError("generator didn't yield") from None
-l 97 101
-102 50 try:
-107 55 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-115 57 if value is None:
-117 58 return self._finish()
-121 59 try:
-122 60 self.gen.throw(value)
-l 122 123
-124 65 return exc is not value
-l 124 126
-127 68 if exc is value:
-128 69 exc.with_traceback(traceback)
-129 70 return False
-133 74 if isinstance(value, StopIteration) and exc.__cause__ is value:
-135 75 value.with_traceback(traceback)
-136 76 return False
-141 77 raise
-l 127 142
-143 83 if exc is not value:
-145 84 raise
-147 85 exc.with_traceback(traceback)
-148 86 return False
-l 143 150
-151 59 try:
-153 87 try:
-155 88 raise RuntimeError("generator didn't stop after throw()")
-l 154 157
-158 90 self.gen.close()
-l 158 159
-160 87 try:
-165 92 def _finish(self) -> bool:
-171 94 try:
-172 95 next(self.gen)
-l 172 173
-174 97 return False
-l 174 176
-177 94 try:
-179 98 try:
-181 99 raise RuntimeError("generator didn't stop")
-l 180 182
-183 101 self.gen.close()
-l 183 184
-185 98 try:
+54 44 class _GeneratorContextManager[T]:
+78 47 def __init__(self, gen: Generator[T, None, None]) -> None:
+81 48 self.gen = gen
+85 50 def __enter__(self) -> T:
+91 51 try:
+93 52 return next(self.gen)
+l 92 95
+97 54 raise RuntimeError("generator didn't yield") from None
+l 96 100
+101 51 try:
+106 56 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+114 58 if value is None:
+116 59 return self._finish()
+120 60 try:
+121 61 self.gen.throw(value)
+l 121 122
+123 66 return exc is not value
+l 123 125
+126 69 if exc is value:
+127 70 exc.with_traceback(traceback)
+128 71 return False
+132 75 if isinstance(value, StopIteration) and exc.__cause__ is value:
+134 76 value.with_traceback(traceback)
+135 77 return False
+140 78 raise
+l 126 141
+142 84 if exc is not value:
+144 85 raise
+146 86 exc.with_traceback(traceback)
+147 87 return False
+l 142 149
+150 60 try:
+152 88 try:
+154 89 raise RuntimeError("generator didn't stop after throw()")
+l 153 156
+157 91 self.gen.close()
+l 157 158
+159 88 try:
+164 93 def _finish(self) -> bool:
+170 95 try:
+171 96 next(self.gen)
+l 171 172
+173 98 return False
+l 173 175
+176 95 try:
+178 99 try:
+180 100 raise RuntimeError("generator didn't stop")
+l 179 181
+182 102 self.gen.close()
+l 182 183
+184 99 try:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
+48 34 from snakehead_group_parts import group_size, rest_of
 file features_exceptions_generators.cppm features_exceptions_generators.py
-59 12 class AppError(Exception):
-67 16 class NotFound(AppError):
-79 22 class Session:
-104 37 @contextmanager
-143 89 def counter(n: int) -> Generator[int, int, str]:
-171 100 def cleanup(n: int) -> Generator[int, None, None]:
-210 108 def inner(n: int) -> Iterator[int]:
-238 113 def outer(n: int) -> Iterator[int]:
-263 119 def throwing() -> Generator[int, None, None]:
+60 12 class AppError(Exception):
+68 16 class NotFound(AppError):
+80 22 class Session:
+105 37 @contextmanager
+144 89 def counter(n: int) -> Generator[int, int, str]:
+172 100 def cleanup(n: int) -> Generator[int, None, None]:
+211 108 def inner(n: int) -> Iterator[int]:
+239 113 def outer(n: int) -> Iterator[int]:
+264 119 def throwing() -> Generator[int, None, None]:
 file features_exceptions_generators.impl.cpp features_exceptions_generators.py
 37 17 def __init__(self, key: str) -> None:
 41 18 super().__init__("missing " + key)
@@ -134,78 +138,78 @@ l 639 645
 l 646 650
 651 62 return "other"
 l 651 653
-655 64 return "ok " + str(r)
-l 654 658
-659 66 print("finally", n)
-l 659 660
-661 55 try:
-f 628 664 54 catch
-667 69 def chain() -> None:
-671 70 try:
-672 71 try:
-674 72 raise AppError("inner")
-l 673 675
-677 74 raise RuntimeError("outer") from e
-l 676 679
-l 672 680
-682 76 print(type(e).__name__, str(e), type(e.__cause__).__name__)
-l 681 686
-f 668 687 69 chain
-690 79 def chain_none() -> None:
-694 80 try:
-696 81 raise AppError("a")
-l 695 697
-698 83 try:
-700 84 raise RuntimeError("b") from None
-l 699 702
-704 86 print(str(e), e.__cause__, e.__suppress_context__)
-l 703 711
-l 698 712
-f 691 713 79 chain_none
-716 128 def main() -> None:
-729 129 print(catch(-1), catch(0), catch(1), catch(4))
-735 130 chain()
-736 131 chain_none()
-738 133 with Session("s1") as s, Session("s2"):
-748 134 print("body", s.name)
-l 747 749
-751 133 with Session("s1") as s, Session("s2"):
-l 741 752
-755 135 with Session("sup", True):
-759 136 raise AppError("swallowed")
-l 757 760
-762 135 with Session("sup", True):
-763 137 print("after suppress")
-767 139 with tag("t") as name:
-771 140 print("inside", name)
-l 769 772
-774 142 g = counter(10)
-777 143 print(next(g))
-780 144 print(g.send(3))
-783 145 print(g.send(5))
-785 146 try:
-786 147 g.send(1)
+654 64 return "ok " + str(r)
+l 654 656
+657 66 print("finally", n)
+l 657 658
+659 55 try:
+f 628 662 54 catch
+665 69 def chain() -> None:
+669 70 try:
+670 71 try:
+672 72 raise AppError("inner")
+l 671 673
+675 74 raise RuntimeError("outer") from e
+l 674 677
+l 670 678
+680 76 print(type(e).__name__, str(e), type(e.__cause__).__name__)
+l 679 684
+f 666 685 69 chain
+688 79 def chain_none() -> None:
+692 80 try:
+694 81 raise AppError("a")
+l 693 695
+696 83 try:
+698 84 raise RuntimeError("b") from None
+l 697 700
+702 86 print(str(e), e.__cause__, e.__suppress_context__)
+l 701 709
+l 696 710
+f 689 711 79 chain_none
+714 128 def main() -> None:
+727 129 print(catch(-1), catch(0), catch(1), catch(4))
+733 130 chain()
+734 131 chain_none()
+736 133 with Session("s1") as s, Session("s2"):
+746 134 print("body", s.name)
+l 745 747
+749 133 with Session("s1") as s, Session("s2"):
+l 739 750
+753 135 with Session("sup", True):
+757 136 raise AppError("swallowed")
+l 755 758
+760 135 with Session("sup", True):
+761 137 print("after suppress")
+765 139 with tag("t") as name:
+769 140 print("inside", name)
+l 767 770
+772 142 g = counter(10)
+775 143 print(next(g))
+778 144 print(g.send(3))
+781 145 print(g.send(5))
+783 146 try:
+784 147 g.send(1)
+l 784 785
+786 149 print("stop")
 l 786 787
-788 149 print("stop")
-l 788 789
-791 151 c = cleanup(2)
-794 152 print(next(c), next(c))
-797 153 c.close()
-799 154 print(list(outer(3)))
-809 156 d = inner(2)
-811 157 print(next(d, -1), next(d, -1), next(d, -1))
-816 159 th = throwing()
-819 160 print(next(th))
-822 161 print(th.throw(ValueError("boom")))
-826 162 print(next(th, None))
-831 164 x: int | None = 4
-832 165 assert x is not None
-835 166 print(x + 1)
-836 167 assert len("abc") == 3, "length"
-839 168 assert 1 < 2
-842 169 assert False, "tail assert"
-f 717 843 128 main
-846 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+789 151 c = cleanup(2)
+792 152 print(next(c), next(c))
+795 153 c.close()
+797 154 print(list(outer(3)))
+807 156 d = inner(2)
+809 157 print(next(d, -1), next(d, -1), next(d, -1))
+814 159 th = throwing()
+817 160 print(next(th))
+820 161 print(th.throw(ValueError("boom")))
+824 162 print(next(th, None))
+829 164 x: int | None = 4
+830 165 assert x is not None
+833 166 print(x + 1)
+834 167 assert len("abc") == 3, "length"
+837 168 assert 1 < 2
+840 169 assert False, "tail assert"
+f 715 841 128 main
+844 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
 850 172 main()
-f 847 851 1 <module>
+f 845 851 1 <module>
 855 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with

@@ -38,10 +38,10 @@ inline Player* HERO{};
 inline Int FIRST{};
 
 // L10: def log(what: str) -> int:
-inline SNK_SMALL Int log(str what)
+inline SNK_SMALL std::int64_t log(str what)
 {
     registry::EVENTS.append(what);
-    return py::len(registry::EVENTS);
+    return py::len(registry::EVENTS).value();
 }
 
 // L23: def bump() -> None:

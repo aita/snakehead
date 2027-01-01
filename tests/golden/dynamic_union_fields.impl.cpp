@@ -120,8 +120,7 @@ void look(Neg* x)
                     (Any) tmp_6, (Any) tmp_7, (std::variant<Neg*, Num*>) item_1, (Any) tmp_9,
                     (Any) tmp_10, (Any) snk_u, (std::variant<Neg*, Num*>) item_2, (Any) tmp_12,
                     (std::variant<Neg*, Num*>) item_3, (std::variant<Neg*, Num*>) part_union_object,
-                    (Neg*) part_union_member0, (Any) tmp_15, (Any) aug_item30_4,
-                    (std::variant<Neg*, Num*, std::monostate>) part_union_object_2, (Any) tmp_17,
+                    (Neg*) part_union_member0, (Any) tmp_15, (Any) aug_item30_4, (Any) tmp_17,
                     (py::shadow::ErasedWide) held, (std::variant<Neg*, Num*>) m);
     // L24: print(x.of, x.more, x.pair, x.plain, x.maybe, x.mixed)
     Any print_arg0 = std::visit([](const auto& v) { return py::box(v); }, x->of);
@@ -212,7 +211,6 @@ void look(Neg* x)
     if (x->of != none) {
         std::int64_t held_value33_21 = 99;
         std::variant<Neg*, Num*, std::monostate> part_union_object_2 = x->of;
-                SNK_KEEP(part_union_object_2);
         if (part_union_object_2.index() == 0) {
             Neg* part_union_member0_2 = *std::get_if<0>(&part_union_object_2);
             // L33: x.of.value = 99
@@ -226,7 +224,6 @@ void look(Neg* x)
             Num* part_union_member1_2 = *std::get_if<1>(&part_union_object_2);
             part_union_member1_2->value = py::small(held_value33_21);
         }
-                SNK_DROP(part_union_object_2);
     }
     {
         auto&& held = x->more;  SNK_KEEP(held);

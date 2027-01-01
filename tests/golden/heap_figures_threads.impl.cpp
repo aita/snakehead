@@ -43,8 +43,7 @@ void work(Int n)
     SNK_DEF("work", 22, void);
 
     list<Node*> comp = list<Node*>::to_fill();
-            SNK_ROOTS(n, comp, (list<Node*>) mine, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(n, comp, (list<Node*>) mine, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     for (std::int64_t i_2 = 0; i_2 < 100; ) {  SNK_GC_POLL(23);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 100, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -65,7 +64,6 @@ void work(Int n)
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -114,12 +112,12 @@ void work(Int n)
 }
 
 // L35: def late(n: int) -> str:
-SNK_SMALL str late(Int n)
+SNK_SMALL str late(std::int64_t n)
 {
     SNK_DEF("late", 35, str);
 
-    py::stack<Node> node_obj;  SNK_ROOTS(n, node_obj);
-    Node* kept = py::init_rooted(node_obj.make(), n);  SNK_DROP(n); SNK_CHECK_GC(37);
+    py::stack<Node> node_obj;  SNK_ROOTS(node_obj);
+    Node* kept = py::init_rooted(node_obj.make(), py::small(n));  SNK_CHECK_GC(37);
     // L39: return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
     Int bisect_left_1 = ::snk::bisect::bisect_left<Int>(list<Int>{1, 2, 3}, 2, 0,
             Optional<Int>{py::nothing});  SNK_CHECK(39);
@@ -143,9 +141,8 @@ void main()
     SNK_DEF("main", 42, void);
     SNK_ROOTS((list<str>) texts, (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call1_1,
             (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call0_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (::snk::_snakehead_heap::HeapInfo) h, (Int) snk_u);
+            (list<::snk::threading::Thread*>) ts, (::snk::_snakehead_heap::HeapInfo) h,
+            (Int) snk_u);
 
     // L43: LONG.extend([i for i in range(20000)])
     list<Int> comp = py::range_list(0, 20000, 1);  SNK_GC_WITH(comp);
@@ -181,17 +178,20 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp_2 + comp_3;
             SNK_KEEP(ts); SNK_DROP(comp_3, comp_2); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(46);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 46);
         t->start();  SNK_CHECK(47);
     }
-    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.02});  SNK_CHECK_GC(48);
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(49);
+    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.02});
+            SNK_CHECK(48); SNK_GC_WITH(t);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 49);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(50);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     ::snk::_snakehead_heap::HeapInfo h = ::snk::_snakehead_heap::heap_info();  SNK_KEEP(h);
     // L52: print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG),
     //         sum(LONG[20:30]))

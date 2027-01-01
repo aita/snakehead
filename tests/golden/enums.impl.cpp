@@ -65,7 +65,7 @@ SNK_SMALL void Unit::hit()
 }
 
 // L60: def weight(n: int) -> int:
-SNK_SMALL Int weight(Int n)
+SNK_SMALL std::int64_t weight(std::int64_t n)
 {
     return n * 100;
 }
@@ -108,16 +108,15 @@ void main()
     py::stack<Order> order_obj;
     State s{};
             SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Order>) order_obj, s,
-                    (py::shadow::ErasedWide) held, (State) s_item_1, (str) describe_1,
-                    (dict<State, Int>) counts, (py::shadow::ErasedWide) held_2, (State) s_item_2,
-                    (set<Mode>) seen, (Order*) o, (Tile) t, (str) snk_u, (State) snk_u_1,
-                    (Int) Level_doubled_1, (Level) tmp_1, (str) tmp_2, (str) Color_shout_1, (Dir) d,
-                    (Dir) Dir_turned_1, (Dir) Dir_opposite_1, (str) Dir_label_1, (str) Dir_label_2,
-                    (str) name, (Dir) snk_u_2, (Dir) snk_u_3, (Int) snk_u_4, (str) value_1,
-                    (Int) value_2);
+                    (py::shadow::ErasedWide) held, (str) describe_1, (dict<State, Int>) counts,
+                    (py::shadow::ErasedWide) held_2, (set<Mode>) seen, (Order*) o, (Tile) t,
+                    (str) snk_u, (State) snk_u_1, (Int) Level_doubled_1, (Level) tmp_1, (str) tmp_2,
+                    (str) Color_shout_1, (Dir) d, (Dir) Dir_turned_1, (Dir) Dir_opposite_1,
+                    (str) Dir_label_1, (str) Dir_label_2, (str) name, (Dir) snk_u_2, (Dir) snk_u_3,
+                    (Int) snk_u_4, (str) value_1, (Int) value_2);
     {
         auto&& held = enum_members_(State{});  SNK_KEEP(held); SNK_GC();
-        for (State s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (State s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(109);
             py::print(s, str(repr_text(s)), str(enum_name_(s)), enum_value_(s));  SNK_CHECK(110);
         }
@@ -142,7 +141,7 @@ void main()
     {
         auto&& held_2 = list<State>{State::IDLE, State::DEAD, State::IDLE, State::WALKING};
                 SNK_KEEP(held_2);
-        for (State s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
+        for (State s_item_2 : held_2) {  SNK_GC_WITH(s_item_2);
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(119);
             counts.add_or(s, 0, 1);
         }
@@ -179,7 +178,7 @@ void main()
     py::print(Level::MID, str(repr_text(Level::MID)), enum_value_(Level::HIGH).value() + 1,
             enum_value_(Level::LOW) == py::len("a"),
             enum_value_(Level::MID) < enum_value_(Level::HIGH),
-            enums::weight(enum_value_(Level::HIGH)));  SNK_CHECK_GC(130);
+            enums::weight(enum_value_(Level::HIGH).value()));  SNK_CHECK_GC(130);
     // L131: print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID),
     //         f"{Level.HIGH}-{Level.MID:03d}")
     Int Level_doubled_1 = enums::Level_doubled(Level::MID);

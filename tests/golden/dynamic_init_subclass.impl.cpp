@@ -81,8 +81,7 @@ SNK_SMALL Any Sq::area()
     SNK_FRAME(Any);
     SNK_ENTER();  SNK_ROOTS(this);
     // L23: return self.s ** 2
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->s, py::box(Int(2)));
-            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::dyn::power(this->s, py::box(Int(2)));  SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -374,19 +373,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Runner::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Runner::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Runner, "Runner", "__main__");
+const py::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0, &Runner::descriptor};
+const py::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
+        py::type_id("__main__", "Runner"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Runner>};
 
 void RA::trace_fields(py::Tracer& t) const
 {
     Runner::trace_fields(t);
 }
 
-const py::GcType RA::gc_type{sizeof(RA), &py::trace_object<RA>, Runner::gc_type.finalize, false, 0,
+const py::GcType RA::gc_type{sizeof(RA), nullptr, Runner::gc_type.finalize, false, 0,
         &RA::descriptor};
 const py::Descriptor RA::descriptor{"RA", &Runner::descriptor, &RA::gc_type, "__main__",
         py::type_id("__main__", "RA"), py::Kind::Class, py::DescFlags::identity_eq,
@@ -397,7 +396,7 @@ void RB::trace_fields(py::Tracer& t) const
     Runner::trace_fields(t);
 }
 
-const py::GcType RB::gc_type{sizeof(RB), &py::trace_object<RB>, Runner::gc_type.finalize, false, 0,
+const py::GcType RB::gc_type{sizeof(RB), nullptr, Runner::gc_type.finalize, false, 0,
         &RB::descriptor};
 const py::Descriptor RB::descriptor{"RB", &Runner::descriptor, &RB::gc_type, "__main__",
         py::type_id("__main__", "RB"), py::Kind::Class, py::DescFlags::identity_eq,
@@ -408,18 +407,17 @@ void RC::trace_fields(py::Tracer& t) const
     RB::trace_fields(t);
 }
 
-const py::GcType RC::gc_type{sizeof(RC), &py::trace_object<RC>, RB::gc_type.finalize, false, 0,
-        &RC::descriptor};
+const py::GcType RC::gc_type{sizeof(RC), nullptr, RB::gc_type.finalize, false, 0, &RC::descriptor};
 const py::Descriptor RC::descriptor{"RC", &RB::descriptor, &RC::gc_type, "__main__",
         py::type_id("__main__", "RC"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<RC>, 2, py::ancestors<Runner, RB>};
 
-void Shape::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Shape::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
+const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 void Sq::trace_fields(py::Tracer& t) const
 {
@@ -445,19 +443,19 @@ const py::Descriptor Ci::descriptor{"Ci", &Shape::descriptor, &Ci::gc_type, "__m
         py::type_id("__main__", "Ci"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Ci>, 1, py::ancestors<Shape>};
 
-void Tagged::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Tagged::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Tagged, "Tagged", "__main__");
+const py::GcType Tagged::gc_type{sizeof(Tagged), nullptr, nullptr, false, 0, &Tagged::descriptor};
+const py::Descriptor Tagged::descriptor{"Tagged", nullptr, &Tagged::gc_type, "__main__",
+        py::type_id("__main__", "Tagged"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tagged>};
 
 void T1::trace_fields(py::Tracer& t) const
 {
     Tagged::trace_fields(t);
 }
 
-const py::GcType T1::gc_type{sizeof(T1), &py::trace_object<T1>, Tagged::gc_type.finalize, false, 0,
+const py::GcType T1::gc_type{sizeof(T1), nullptr, Tagged::gc_type.finalize, false, 0,
         &T1::descriptor};
 const py::Descriptor T1::descriptor{"T1", &Tagged::descriptor, &T1::gc_type, "__main__",
         py::type_id("__main__", "T1"), py::Kind::Class, py::DescFlags::identity_eq,
@@ -468,7 +466,7 @@ void T2::trace_fields(py::Tracer& t) const
     Tagged::trace_fields(t);
 }
 
-const py::GcType T2::gc_type{sizeof(T2), &py::trace_object<T2>, Tagged::gc_type.finalize, false, 0,
+const py::GcType T2::gc_type{sizeof(T2), nullptr, Tagged::gc_type.finalize, false, 0,
         &T2::descriptor};
 const py::Descriptor T2::descriptor{"T2", &Tagged::descriptor, &T2::gc_type, "__main__",
         py::type_id("__main__", "T2"), py::Kind::Class, py::DescFlags::identity_eq,
@@ -479,8 +477,7 @@ void T3::trace_fields(py::Tracer& t) const
     T2::trace_fields(t);
 }
 
-const py::GcType T3::gc_type{sizeof(T3), &py::trace_object<T3>, T2::gc_type.finalize, false, 0,
-        &T3::descriptor};
+const py::GcType T3::gc_type{sizeof(T3), nullptr, T2::gc_type.finalize, false, 0, &T3::descriptor};
 const py::Descriptor T3::descriptor{"T3", &T2::descriptor, &T3::gc_type, "__main__",
         py::type_id("__main__", "T3"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<T3>, 2, py::ancestors<Tagged, T2>};
@@ -497,8 +494,7 @@ static const py::dyn::Method snk_dyn_Runner_methods_[] = {
          return static_cast<Runner*>(o)->Runner::run(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Runner_{&Runner::descriptor, nullptr, 0,
-        snk_dyn_Runner_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Runner*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Runner_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Runner>())); }, "Runner", 0, nullptr, 0,
         &py::dyn::clone_object<Runner>, false, &py::dyn::class_itself<Runner>};
@@ -542,8 +538,7 @@ static const py::dyn::Field snk_dyn_Shape_attrs_[] = {
         &dynamic_init_subclass::snk_u_Zudyncls_ShapeZd_kinds},
 };
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, nullptr, 0,
-        snk_dyn_Shape_methods_, 1, snk_dyn_Shape_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Shape_methods_, 1, snk_dyn_Shape_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Shape>())); }, "Shape", 0, nullptr, 0,
         &py::dyn::clone_object<Shape>, false, &py::dyn::class_itself<Shape>};
@@ -619,8 +614,7 @@ static const py::dyn::Field snk_dyn_Tagged_attrs_[] = {
         &dynamic_init_subclass::snk_u_Zudyncls_TaggedZd_tags},
 };
 static const py::dyn::ClassTable snk_dyn_Tagged_{&Tagged::descriptor, nullptr, 0,
-        snk_dyn_Tagged_methods_, 1, snk_dyn_Tagged_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Tagged*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Tagged_methods_, 1, snk_dyn_Tagged_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Tagged>())); }, "Tagged", 0, nullptr, 0,
         &py::dyn::clone_object<Tagged>, false, &py::dyn::class_itself<Tagged>};

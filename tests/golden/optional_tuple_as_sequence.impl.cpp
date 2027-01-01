@@ -104,14 +104,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Row*) fill_1, (Any) held18, (list<Any>) comp, (py::shadow::ErasedWide) held,
             (Any) item18_28, (Any) held18_2, (Any) item_1, (Any) held18_3, (Any) item_2,
-            (Any) snk_u, (Any) snk_u_1, (py::shadow::ErasedWide) held_3, (Any) counted20_12,
-            (Any) held22, (Optional<tuple_of<Any>>) part_none_left2,
-            (std::tuple<Int>) part_none_right2, (Any) part_none_right2_result,
-            (Any) part_none_left2_result, (Any) held22_2, (Any) held22_3, (Any) tmp_3,
-            (Any) held22_4, (Any) tmp_4, (Any) held22_5, (tuple_of<Any>) unpacked23_0, (Any) item_3,
-            (Any) item_4, (Any) item_5, (Any) held24, (Any) held24_2, (Any) held24_3, (Any) snk_u_2,
-            (Any) tmp_5, (Any) held24_4, (py::shadow::ErasedWide) held_4, (Any) elt, (Any) tmp_7,
-            (Any) held24_6);
+            (Any) snk_u, (Any) snk_u_1, (py::shadow::ErasedWide) held_3, (Any) held22,
+            (Optional<tuple_of<Any>>) part_none_left2, (std::tuple<Int>) part_none_right2,
+            (Any) part_none_right2_result, (Any) part_none_left2_result, (Any) held22_2,
+            (Any) held22_3, (Any) tmp_3, (Any) held22_4, (Any) tmp_4, (Any) held22_5,
+            (tuple_of<Any>) unpacked23_0, (Any) item_3, (Any) item_4, (Any) item_5, (Any) held24,
+            (Any) held24_2, (Any) held24_3, (Any) snk_u_2, (Any) tmp_5, (Any) held24_4,
+            (py::shadow::ErasedWide) held_4, (Any) tmp_7, (Any) held24_6);
 
     // L16: r = Row().fill(3)
 
@@ -174,7 +173,7 @@ void snk_h_top()
             "'NoneType' object is not iterable"), 20);  SNK_GC();
     {
         auto&& held_3 = py::not_none(optional_tuple_as_sequence::r->names);  SNK_KEEP(held_3);
-        for (Any counted20_12 : held_3) {  SNK_KEEP(counted20_12); SNK_GC_POLL(20);
+        for (Any counted20_12 : held_3) {  SNK_GC_WITH(counted20_12); SNK_POLL(20);
             // L20: for i, b in enumerate(r.names):
             std::pair<Int, Any> values_1 = std::pair<Int, Any>{count20_12, counted20_12};
             optional_tuple_as_sequence::i = py::stored_global<Int>(values_1.first);
@@ -271,7 +270,7 @@ void snk_h_top()
             "'NoneType' object is not iterable"), 24);  SNK_GC();
     {
         auto&& held_4 = py::not_none(optional_tuple_as_sequence::r->names);  SNK_KEEP(held_4);
-        for (Any elt : held_4) {  SNK_KEEP(elt); SNK_GC_POLL(24);
+        for (Any elt : held_4) {  SNK_GC_WITH(elt); SNK_POLL(24);
             bool tmp_6 = py::dyn::truth(elt);  SNK_CHECK(24);
             if (tmp_6) {
                 comp_2 = true;
@@ -335,7 +334,6 @@ void snk_h_start()
 void Row::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->names);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Row, "Row", "__main__");
@@ -363,8 +361,7 @@ static const py::dyn::Method snk_dyn_Row_methods_[] = {
         return py::box(static_cast<Row*>(o)->fill(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 1,
-        snk_dyn_Row_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Row_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Row>()))); },
         "Row.__init__", 0, nullptr, 0, &py::dyn::clone_object<Row>};

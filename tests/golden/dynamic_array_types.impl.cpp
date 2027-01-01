@@ -217,7 +217,7 @@ Any mixed(bool k)
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
             SNK_ROOTS((Any) a, (Any) b, (py::array<double>) tmp_1, (py::array<Int>) tmp_2, (Any) c,
-                    (Any) d, (Any) value_1, (Any) tmp_3, (Any) tmp_4);
+                    (Any) d, (Any) tmp_3, (Any) tmp_4);
     // L50: a = array("d", [1, 2])
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.0, 2.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
@@ -259,13 +259,15 @@ Any mixed(bool k)
             break;
         }
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Any tmp_3 = py::dyn::getitem(c, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
-        Any tmp_4 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
+        Any tmp_3 = py::dyn::getitem(c, py::box(Int(0)));
+                SNK_KEEP(tmp_3); SNK_CHECK(56); SNK_GC_WITH(value_1);
+        Any tmp_4 = py::dyn::getitem(d, py::box(Int(0)));
+                SNK_KEEP(tmp_4); SNK_CHECK(56); SNK_GC_WITH(value_1);
         bool tmp_5 = py::dyn::eq(c, d);  SNK_CHECK(56);
         value_1 = py::box(std::tuple<Any, Any, Any, Any, Any>{c, d, tmp_3, tmp_4, py::box(tmp_5)});
-                SNK_KEEP(value_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+                SNK_DROP(tmp_3, tmp_4); SNK_GC_WITH(value_1);
     }
     return value_1;
 }

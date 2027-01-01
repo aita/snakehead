@@ -22,16 +22,16 @@ using py::Int, py::list;
 snk_h_type_Size::snk_h_type_Size(Int& size) : size(size) {}
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Sq::init_(Int n)
+SNK_SMALL void Sq::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
-    this->size = py::stored<Int>(this, n);
+    this->n = n;
+    this->size = py::small(n);
 }
 
 // L17: def area(self) -> int:
 SNK_SMALL Int Sq::area()
 {
-    return this->n * this->n;
+    return py::small(this->n * this->n);
 }
 
 // L22: def __init__(self, s: Shape) -> None:
@@ -69,8 +69,8 @@ Int big(list<snk_h_type_Size*> xs)
             max_of_comp = item_of_comp;
         }
     }
-    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(36);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(36); SNK_GC_WITH(max_of_comp);
     }
     return max_of_comp;
 }

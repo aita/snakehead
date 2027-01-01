@@ -56,7 +56,6 @@ struct Vec : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -84,7 +83,6 @@ struct Point : Object {
     static const py::Descriptor descriptor;
     Int x{};
     std::variant<double, Int> y{};
-    Any dyn_attrs_{};
 
     // L28: def __init__(self, x, y):
     SNK_SMALL void init_(Int x, std::variant<double, Int> y);
@@ -107,7 +105,6 @@ struct Ray : Object {
     static const py::Descriptor descriptor;
     py::member<Point> start{};
     py::member<Vec> way{};
-    Any dyn_attrs_{};
 
     // L46: def __init__(self, start, end):
     SNK_SMALL void init_(Point* start, Point* end);

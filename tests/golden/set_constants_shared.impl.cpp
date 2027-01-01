@@ -91,15 +91,14 @@ void snk_h_top()
 
     list<Int> from2_elt{1};
             SNK_ROOTS((py::stack<C>) c_obj, comp, from2_elt, (Int) now1_elt, (str) m_1,
-                    (py::shadow::ErasedWide) held, (set<Int>) q_item_1, (set<double>) snk_u,
-                    (set<double>) snk_u_1, (set<double>) snk_u_2, (set<str>) snk_u_3,
-                    (set<str>) snk_u_4, (str) item_1, (set<str>) snk_u_5, (str) item_2,
-                    (Int) item_3, (set<Int>) snk_u_6, (Int) item_4, (set<Int>) snk_u_7,
-                    (str) item_5, (set<str>) snk_u_9, (str) item_6, (set<str>) snk_u_10,
-                    (set<str>) snk_u_11, (set<str>) snk_u_12, (str) tmp_1, (set<str>) snk_u_13,
-                    (str) tmp_2, (set<str>) snk_u_14, (set<str>) snk_u_15, (str) item_7,
-                    (set<str>) snk_u_16, (str) item_8, (set<Int>) snk_u_17, (set<Int>) snk_u_18,
-                    (set<double>) snk_u_19);
+                    (py::shadow::ErasedWide) held, (set<double>) snk_u, (set<double>) snk_u_1,
+                    (set<double>) snk_u_2, (set<str>) snk_u_3, (set<str>) snk_u_4, (str) item_1,
+                    (set<str>) snk_u_5, (str) item_2, (Int) item_3, (set<Int>) snk_u_6,
+                    (Int) item_4, (set<Int>) snk_u_7, (str) item_5, (set<str>) snk_u_9,
+                    (str) item_6, (set<str>) snk_u_10, (set<str>) snk_u_11, (set<str>) snk_u_12,
+                    (str) tmp_1, (set<str>) snk_u_13, (str) tmp_2, (set<str>) snk_u_14,
+                    (set<str>) snk_u_15, (str) item_7, (set<str>) snk_u_16, (str) item_8,
+                    (set<Int>) snk_u_17, (set<Int>) snk_u_18, (set<double>) snk_u_19);
 
     for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(17);
 
@@ -128,7 +127,7 @@ void snk_h_top()
     {
         auto&& held = list<set<Int>>{py::set_constant<Int>({5, 13, 21}),
                 py::set_constant<Int>({5, 13, 21})};  SNK_KEEP(held); SNK_GC();
-        for (set<Int> q_item_1 : held) {  SNK_KEEP(q_item_1); SNK_GC();
+        for (set<Int> q_item_1 : held) {  SNK_GC_WITH(q_item_1);
             set_constants_shared::q = q_item_1;  SNK_POLL(33);
             set_constants_shared::snk_h_set_q = true;
             // L34: print(q)

@@ -44,12 +44,9 @@ str shown(Any o)
         str tmp_1 = py::to_str(n);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
         return tmp_1;
     } else {
-                SNK_ROOTS(o, (bytes) b, (list<Any>) value_1, (list<Any>) value_2, (list<Any>) tmp_3,
-                        (Any) a, (list<Any>) value_3, (list<Any>) value_4, (list<Any>) tmp_5,
-                        (list<Any>) value_5, (list<Any>) value_6, (list<Any>) tmp_7,
-                        (list<Any>) rest, (str) shown_2, (dict<str, Any>) tmp_8, (Any) part_value,
-                        (list<Any>) value_7, (list<Any>) value_8, (list<Any>) tmp_11, (Any) q,
-                        (str) shown_4);
+                SNK_ROOTS(o, (bytes) b, (list<Any>) tmp_3, (list<Any>) tmp_5, (list<Any>) tmp_7,
+                        (list<Any>) rest, (str) shown_2, (Any) part_value, (list<Any>) tmp_11,
+                        (Any) q, (str) shown_4);
         if (py::any_is_str(o)) {
             str s = py::unbox_str(o, nullptr);  SNK_CHECK(18); SNK_GC_WITH(s);
             return py::repr(s);
@@ -67,23 +64,24 @@ str shown(Any o)
                         list<Any> value_1 = py::unset<list<Any>>();
                         if (py::any_is_list(o)) {
                             list<Any> tmp_2 = py::unbox_list(o, nullptr);
-                                    SNK_CHECK(24); SNK_GC_WITH(tmp_2);
-                            value_1 = tmp_2;  SNK_KEEP(value_1);
+                                    SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_2);
+                            value_1 = tmp_2;
                         } else {
                             list<Any> value_2 = py::unset<list<Any>>();
                             if (py::any_is_tuple(o)) {
                                 list<Any> tmp_3 = py::unbox_tuple(o, nullptr);
-                                        SNK_KEEP(tmp_3); SNK_CHECK_GC(24);
+                                        SNK_KEEP(tmp_3); SNK_CHECK(24);
+                                        SNK_GC_WITH(value_1, value_2);
                                 value_2 = tmp_3.copy();
-                                        SNK_KEEP(value_2); SNK_DROP(tmp_3); SNK_GC();
+                                        SNK_DROP(tmp_3); SNK_GC_WITH(value_1, value_2);
                             } else {
-                                value_2 = list<Any>::to_fill();  SNK_KEEP(value_2);
+                                value_2 = list<Any>::to_fill();
                             }
-                                    SNK_GC();
-                            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                                    SNK_GC_WITH(value_1, value_2);
+                            value_1 = value_2;
                         }
-                                SNK_GC();
-                        list<Any> part_sequence = value_1;  SNK_DROP(value_1);
+                                SNK_GC_WITH(value_1);
+                        list<Any> part_sequence = value_1;
                         if (py::len(part_sequence) == 0) {
                             matched = true;
                             return "[]";
@@ -97,23 +95,24 @@ str shown(Any o)
                             list<Any> value_3 = py::unset<list<Any>>();
                             if (py::any_is_list(o)) {
                                 list<Any> tmp_4 = py::unbox_list(o, nullptr);
-                                        SNK_CHECK(26); SNK_GC_WITH(tmp_4);
-                                value_3 = tmp_4;  SNK_KEEP(value_3);
+                                        SNK_CHECK(26); SNK_GC_WITH(a, value_3, tmp_4);
+                                value_3 = tmp_4;
                             } else {
                                 list<Any> value_4 = py::unset<list<Any>>();
                                 if (py::any_is_tuple(o)) {
                                     list<Any> tmp_5 = py::unbox_tuple(o, nullptr);
-                                            SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
+                                            SNK_KEEP(tmp_5); SNK_CHECK(26);
+                                            SNK_GC_WITH(a, value_3, value_4);
                                     value_4 = tmp_5.copy();
-                                            SNK_KEEP(value_4); SNK_DROP(tmp_5); SNK_GC();
+                                            SNK_DROP(tmp_5); SNK_GC_WITH(a, value_3, value_4);
                                 } else {
-                                    value_4 = list<Any>::to_fill();  SNK_KEEP(value_4);
+                                    value_4 = list<Any>::to_fill();
                                 }
-                                        SNK_GC();
-                                value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+                                        SNK_GC_WITH(a, value_3, value_4);
+                                value_3 = value_4;
                             }
-                                    SNK_GC();
-                            list<Any> part_sequence_2 = value_3;  SNK_DROP(value_3);
+                                    SNK_GC_WITH(a, value_3);
+                            list<Any> part_sequence_2 = value_3;
                             if (py::len(part_sequence_2) == 1) {
                                 a = part_sequence_2.unchecked(0);
                                 matched = true;
@@ -122,35 +121,36 @@ str shown(Any o)
                                 return py::format("[", shown_1, "]");
                             }
                         }
-                                SNK_GC();
+                                SNK_GC_WITH(a);
                         if (!matched) {
                             if (py::any_is_list(o) || py::any_is_tuple(o)) {
                                 // L28: [a, *rest]
                                 list<Any> value_5 = py::unset<list<Any>>();
                                 if (py::any_is_list(o)) {
                                     list<Any> tmp_6 = py::unbox_list(o, nullptr);
-                                            SNK_CHECK(28); SNK_GC_WITH(tmp_6);
-                                    value_5 = tmp_6;  SNK_KEEP(value_5);
+                                            SNK_CHECK(28); SNK_GC_WITH(a, value_5, tmp_6);
+                                    value_5 = tmp_6;
                                 } else {
                                     list<Any> value_6 = py::unset<list<Any>>();
                                     if (py::any_is_tuple(o)) {
                                         list<Any> tmp_7 = py::unbox_tuple(o, nullptr);
-                                                SNK_KEEP(tmp_7); SNK_CHECK_GC(28);
+                                                SNK_KEEP(tmp_7); SNK_CHECK(28);
+                                                SNK_GC_WITH(a, value_5, value_6);
                                         value_6 = tmp_7.copy();
-                                                SNK_KEEP(value_6); SNK_DROP(tmp_7); SNK_GC();
+                                                SNK_DROP(tmp_7); SNK_GC_WITH(a, value_5, value_6);
                                     } else {
-                                        value_6 = list<Any>::to_fill();  SNK_KEEP(value_6);
+                                        value_6 = list<Any>::to_fill();
                                     }
-                                            SNK_GC();
-                                    value_5 = value_6;  SNK_KEEP(value_5); SNK_DROP(value_6);
+                                            SNK_GC_WITH(a, value_5, value_6);
+                                    value_5 = value_6;
                                 }
-                                        SNK_GC();
-                                list<Any> part_sequence_3 = value_5;  SNK_DROP(value_5);
+                                        SNK_GC_WITH(a, value_5);
+                                list<Any> part_sequence_3 = value_5;
                                 if (py::len(part_sequence_3) >= 1) {
-                                    a = part_sequence_3.unchecked(0);  SNK_KEEP(a);
+                                    a = part_sequence_3.unchecked(0);
                                     list<Any> rest = part_sequence_3.slice(1,
                                             py::int_constant<std::int64_t{9223372036854775807}>());
-                                            SNK_KEEP(rest); SNK_GC();
+                                            SNK_KEEP(rest); SNK_GC_WITH(a);
                                     matched = true;
                                     // L29: return f"{shown(a)}, " + shown(rest)
                                     str shown_2 = match_object_sequences::shown(a);
@@ -165,7 +165,7 @@ str shown(Any o)
                                 // L30: {"k": [p, q]}
                                 if (py::any_is_dict(o)) {
                                     dict<str, Any> tmp_8 = py::unbox_dict(o, nullptr);
-                                            SNK_KEEP(tmp_8); SNK_CHECK_GC(30);
+                                            SNK_CHECK(30); SNK_GC_WITH(tmp_8);
                                     if (tmp_8.contains("k")) {
                                         dict<str, Any> tmp_9 = py::unbox_dict(o, nullptr);
                                                 SNK_CHECK(30); SNK_GC_WITH(tmp_9);
@@ -178,27 +178,26 @@ str shown(Any o)
                                             if (py::any_is_list(part_value)) {
                                                 list<Any> tmp_10 =
                                                         py::unbox_list(part_value, nullptr);
-                                                        SNK_CHECK(30); SNK_GC_WITH(tmp_10);
-                                                value_7 = tmp_10;  SNK_KEEP(value_7);
+                                                        SNK_CHECK(30); SNK_GC_WITH(value_7, tmp_10);
+                                                value_7 = tmp_10;
                                             } else {
                                                 list<Any> value_8 = py::unset<list<Any>>();
                                                 if (py::any_is_tuple(part_value)) {
                                                     list<Any> tmp_11 =
                                                             py::unbox_tuple(part_value, nullptr);
-                                                            SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
+                                                            SNK_KEEP(tmp_11); SNK_CHECK(30);
+                                                            SNK_GC_WITH(value_7, value_8);
                                                     value_8 = tmp_11.copy();
-                                                            SNK_KEEP(value_8); SNK_DROP(tmp_11);
-                                                            SNK_GC();
+                                                            SNK_DROP(tmp_11);
+                                                            SNK_GC_WITH(value_7, value_8);
                                                 } else {
                                                     value_8 = list<Any>::to_fill();
-                                                            SNK_KEEP(value_8);
                                                 }
-                                                        SNK_GC();
+                                                        SNK_GC_WITH(value_7, value_8);
                                                 value_7 = value_8;
-                                                        SNK_KEEP(value_7); SNK_DROP(value_8);
                                             }
-                                                    SNK_GC();
-                                            list<Any> part_sequence_4 = value_7;  SNK_DROP(value_7);
+                                                    SNK_GC_WITH(value_7);
+                                            list<Any> part_sequence_4 = value_7;
                                             if (py::len(part_sequence_4) == 2) {
                                                 Any p = part_sequence_4.unchecked(0);
                                                 Any q = part_sequence_4.unchecked(1);  SNK_KEEP(q);
@@ -213,7 +212,6 @@ str shown(Any o)
                                         }
                                                 SNK_DROP(part_value); SNK_GC();
                                     }
-                                            SNK_DROP(tmp_8);
                                 }
                                         SNK_GC();
                                 if (!matched) {
@@ -221,7 +219,6 @@ str shown(Any o)
                                 }
                             }
                         }
-                                SNK_DROP(a);
                     }
                 }
                         SNK_GC();
@@ -239,35 +236,33 @@ str kind(Any o)
     SNK_DEF("kind", 36, str);
 
     bool matched = false;
-            SNK_ROOTS(o, (list<Any>) value_1, (list<Any>) value_2, (list<Any>) tmp_2,
-                    (Any) part_item, (Any) part_item_2, (Int) a, (str) b, (Int) tmp_3,
-                    (list<Any>) value_4, (list<Any>) value_5, (list<Any>) tmp_5, (Any) part_item_3,
-                    (Any) part_item_4, (list<Any>) value_6, (list<Any>) value_7, (list<Any>) tmp_7,
-                    (Any) part_item_5, (Int) x, (Int) y, (list<Any>) value_9, (list<Any>) value_10,
-                    (list<Any>) tmp_9, (list<Any>) part_sequence_4, (list<Any>) value_11,
-                    (list<Any>) value_12, (list<Any>) tmp_11, (list<Any>) part_sequence_5,
-                    (Any) part_item_6, (Any) s, (list<Any>) more, (list<Any>) value_13,
-                    (list<Any>) value_14, (list<Any>) tmp_13, (list<Any>) value_15,
-                    (list<Any>) value_16, (list<Any>) tmp_15, (list<Any>) all_);
+            SNK_ROOTS(o, (list<Any>) tmp_2, (Any) part_item, (Any) part_item_2, (Int) a, (str) b,
+                    (Int) tmp_3, (list<Any>) tmp_5, (Any) part_item_3, (Any) part_item_4,
+                    (list<Any>) tmp_7, (Any) part_item_5, (Int) x, (Int) y, (list<Any>) tmp_9,
+                    (list<Any>) part_sequence_4, (list<Any>) tmp_11, (list<Any>) part_sequence_5,
+                    (Any) part_item_6, (Any) s, (list<Any>) more, (list<Any>) tmp_13,
+                    (list<Any>) tmp_15, (list<Any>) all_);
     if (py::any_is_list(o) || py::any_is_tuple(o)) {
         // L38: [int(a), str(b)]
         list<Any> value_1 = py::unset<list<Any>>();
         if (py::any_is_list(o)) {
-            list<Any> tmp_1 = py::unbox_list(o, nullptr);  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
-            value_1 = tmp_1;  SNK_KEEP(value_1);
+            list<Any> tmp_1 = py::unbox_list(o, nullptr);
+                    SNK_CHECK(38); SNK_GC_WITH(value_1, tmp_1);
+            value_1 = tmp_1;
         } else {
             list<Any> value_2 = py::unset<list<Any>>();
             if (py::any_is_tuple(o)) {
-                list<Any> tmp_2 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-                value_2 = tmp_2.copy();  SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_GC();
+                list<Any> tmp_2 = py::unbox_tuple(o, nullptr);
+                        SNK_KEEP(tmp_2); SNK_CHECK(38); SNK_GC_WITH(value_1, value_2);
+                value_2 = tmp_2.copy();  SNK_DROP(tmp_2); SNK_GC_WITH(value_1, value_2);
             } else {
-                value_2 = list<Any>::to_fill();  SNK_KEEP(value_2);
+                value_2 = list<Any>::to_fill();
             }
-                    SNK_GC();
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                    SNK_GC_WITH(value_1, value_2);
+            value_1 = value_2;
         }
-                SNK_GC();
-        list<Any> part_sequence = value_1;  SNK_DROP(value_1);
+                SNK_GC_WITH(value_1);
+        list<Any> part_sequence = value_1;
         if (py::len(part_sequence) == 2) {
             Any part_item = part_sequence.unchecked(0);  SNK_KEEP(part_item);
             if (py::any_is_int(part_item)) {
@@ -293,22 +288,23 @@ str kind(Any o)
             // L40: (int(x), [int(y), *_])
             list<Any> value_4 = py::unset<list<Any>>();
             if (py::any_is_list(o)) {
-                list<Any> tmp_4 = py::unbox_list(o, nullptr);  SNK_CHECK(40); SNK_GC_WITH(tmp_4);
-                value_4 = tmp_4;  SNK_KEEP(value_4);
+                list<Any> tmp_4 = py::unbox_list(o, nullptr);
+                        SNK_CHECK(40); SNK_GC_WITH(value_4, tmp_4);
+                value_4 = tmp_4;
             } else {
                 list<Any> value_5 = py::unset<list<Any>>();
                 if (py::any_is_tuple(o)) {
                     list<Any> tmp_5 = py::unbox_tuple(o, nullptr);
-                            SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
-                    value_5 = tmp_5.copy();  SNK_KEEP(value_5); SNK_DROP(tmp_5); SNK_GC();
+                            SNK_KEEP(tmp_5); SNK_CHECK(40); SNK_GC_WITH(value_4, value_5);
+                    value_5 = tmp_5.copy();  SNK_DROP(tmp_5); SNK_GC_WITH(value_4, value_5);
                 } else {
-                    value_5 = list<Any>::to_fill();  SNK_KEEP(value_5);
+                    value_5 = list<Any>::to_fill();
                 }
-                        SNK_GC();
-                value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
+                        SNK_GC_WITH(value_4, value_5);
+                value_4 = value_5;
             }
-                    SNK_GC();
-            list<Any> part_sequence_2 = value_4;  SNK_DROP(value_4);
+                    SNK_GC_WITH(value_4);
+            list<Any> part_sequence_2 = value_4;
             if (py::len(part_sequence_2) == 2) {
                 Any part_item_3 = part_sequence_2.unchecked(0);  SNK_KEEP(part_item_3);
                 if (py::any_is_int(part_item_3)) {
@@ -317,23 +313,24 @@ str kind(Any o)
                         list<Any> value_6 = py::unset<list<Any>>();
                         if (py::any_is_list(part_item_4)) {
                             list<Any> tmp_6 = py::unbox_list(part_item_4, nullptr);
-                                    SNK_CHECK(40); SNK_GC_WITH(tmp_6);
-                            value_6 = tmp_6;  SNK_KEEP(value_6);
+                                    SNK_CHECK(40); SNK_GC_WITH(value_6, tmp_6);
+                            value_6 = tmp_6;
                         } else {
                             list<Any> value_7 = py::unset<list<Any>>();
                             if (py::any_is_tuple(part_item_4)) {
                                 list<Any> tmp_7 = py::unbox_tuple(part_item_4, nullptr);
-                                        SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
+                                        SNK_KEEP(tmp_7); SNK_CHECK(40);
+                                        SNK_GC_WITH(value_6, value_7);
                                 value_7 = tmp_7.copy();
-                                        SNK_KEEP(value_7); SNK_DROP(tmp_7); SNK_GC();
+                                        SNK_DROP(tmp_7); SNK_GC_WITH(value_6, value_7);
                             } else {
-                                value_7 = list<Any>::to_fill();  SNK_KEEP(value_7);
+                                value_7 = list<Any>::to_fill();
                             }
-                                    SNK_GC();
-                            value_6 = value_7;  SNK_KEEP(value_6); SNK_DROP(value_7);
+                                    SNK_GC_WITH(value_6, value_7);
+                            value_6 = value_7;
                         }
-                                SNK_GC();
-                        list<Any> part_sequence_3 = value_6;  SNK_DROP(value_6);
+                                SNK_GC_WITH(value_6);
+                        list<Any> part_sequence_3 = value_6;
                         if (py::len(part_sequence_3) >= 1) {
                             Any part_item_5 = part_sequence_3.unchecked(0);  SNK_KEEP(part_item_5);
                             if (py::any_is_int(part_item_5)) {
@@ -362,22 +359,22 @@ str kind(Any o)
                 list<Any> value_9 = py::unset<list<Any>>();
                 if (py::any_is_list(o)) {
                     list<Any> tmp_8 = py::unbox_list(o, nullptr);
-                            SNK_CHECK(42); SNK_GC_WITH(tmp_8);
-                    value_9 = tmp_8;  SNK_KEEP(value_9);
+                            SNK_CHECK(42); SNK_GC_WITH(value_9, tmp_8);
+                    value_9 = tmp_8;
                 } else {
                     list<Any> value_10 = py::unset<list<Any>>();
                     if (py::any_is_tuple(o)) {
                         list<Any> tmp_9 = py::unbox_tuple(o, nullptr);
-                                SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
-                        value_10 = tmp_9.copy();  SNK_KEEP(value_10); SNK_DROP(tmp_9); SNK_GC();
+                                SNK_KEEP(tmp_9); SNK_CHECK(42); SNK_GC_WITH(value_9, value_10);
+                        value_10 = tmp_9.copy();  SNK_DROP(tmp_9); SNK_GC_WITH(value_9, value_10);
                     } else {
-                        value_10 = list<Any>::to_fill();  SNK_KEEP(value_10);
+                        value_10 = list<Any>::to_fill();
                     }
-                            SNK_GC();
-                    value_9 = value_10;  SNK_KEEP(value_9); SNK_DROP(value_10);
+                            SNK_GC_WITH(value_9, value_10);
+                    value_9 = value_10;
                 }
-                        SNK_GC();
-                list<Any> part_sequence_4 = value_9;  SNK_KEEP(part_sequence_4); SNK_DROP(value_9);
+                        SNK_GC_WITH(value_9);
+                list<Any> part_sequence_4 = value_9;  SNK_KEEP(part_sequence_4);
                 if (py::len(part_sequence_4) >= 1 && part_sequence_4[-1].is_none()) {
                     matched = true;
                     return "ends in None";
@@ -391,24 +388,24 @@ str kind(Any o)
                     list<Any> value_11 = py::unset<list<Any>>();
                     if (py::any_is_list(o)) {
                         list<Any> tmp_10 = py::unbox_list(o, nullptr);
-                                SNK_CHECK(44); SNK_GC_WITH(tmp_10);
-                        value_11 = tmp_10;  SNK_KEEP(value_11);
+                                SNK_CHECK(44); SNK_GC_WITH(value_11, tmp_10);
+                        value_11 = tmp_10;
                     } else {
                         list<Any> value_12 = py::unset<list<Any>>();
                         if (py::any_is_tuple(o)) {
                             list<Any> tmp_11 = py::unbox_tuple(o, nullptr);
-                                    SNK_KEEP(tmp_11); SNK_CHECK_GC(44);
+                                    SNK_KEEP(tmp_11); SNK_CHECK(44);
+                                    SNK_GC_WITH(value_11, value_12);
                             value_12 = tmp_11.copy();
-                                    SNK_KEEP(value_12); SNK_DROP(tmp_11); SNK_GC();
+                                    SNK_DROP(tmp_11); SNK_GC_WITH(value_11, value_12);
                         } else {
-                            value_12 = list<Any>::to_fill();  SNK_KEEP(value_12);
+                            value_12 = list<Any>::to_fill();
                         }
-                                SNK_GC();
-                        value_11 = value_12;  SNK_KEEP(value_11); SNK_DROP(value_12);
+                                SNK_GC_WITH(value_11, value_12);
+                        value_11 = value_12;
                     }
-                            SNK_GC();
-                    list<Any> part_sequence_5 = value_11;
-                            SNK_KEEP(part_sequence_5); SNK_DROP(value_11);
+                            SNK_GC_WITH(value_11);
+                    list<Any> part_sequence_5 = value_11;  SNK_KEEP(part_sequence_5);
                     if (py::len(part_sequence_5) >= 2) {
                         Any part_item_6 = part_sequence_5.unchecked(0);  SNK_KEEP(part_item_6);
                         if (py::any_is_str(part_item_6) || py::any_is_bytes(part_item_6)) {
@@ -433,23 +430,24 @@ str kind(Any o)
                         list<Any> value_13 = py::unset<list<Any>>();
                         if (py::any_is_list(o)) {
                             list<Any> tmp_12 = py::unbox_list(o, nullptr);
-                                    SNK_CHECK(46); SNK_GC_WITH(tmp_12);
-                            value_13 = tmp_12;  SNK_KEEP(value_13);
+                                    SNK_CHECK(46); SNK_GC_WITH(value_13, tmp_12);
+                            value_13 = tmp_12;
                         } else {
                             list<Any> value_14 = py::unset<list<Any>>();
                             if (py::any_is_tuple(o)) {
                                 list<Any> tmp_13 = py::unbox_tuple(o, nullptr);
-                                        SNK_KEEP(tmp_13); SNK_CHECK_GC(46);
+                                        SNK_KEEP(tmp_13); SNK_CHECK(46);
+                                        SNK_GC_WITH(value_13, value_14);
                                 value_14 = tmp_13.copy();
-                                        SNK_KEEP(value_14); SNK_DROP(tmp_13); SNK_GC();
+                                        SNK_DROP(tmp_13); SNK_GC_WITH(value_13, value_14);
                             } else {
-                                value_14 = list<Any>::to_fill();  SNK_KEEP(value_14);
+                                value_14 = list<Any>::to_fill();
                             }
-                                    SNK_GC();
-                            value_13 = value_14;  SNK_KEEP(value_13); SNK_DROP(value_14);
+                                    SNK_GC_WITH(value_13, value_14);
+                            value_13 = value_14;
                         }
-                                SNK_GC();
-                        list<Any> part_sequence_6 = value_13;  SNK_DROP(value_13);
+                                SNK_GC_WITH(value_13);
+                        list<Any> part_sequence_6 = value_13;
                         if (py::len(part_sequence_6) == 3) {
                             matched = true;
                             return "three";
@@ -462,23 +460,24 @@ str kind(Any o)
                             list<Any> value_15 = py::unset<list<Any>>();
                             if (py::any_is_list(o)) {
                                 list<Any> tmp_14 = py::unbox_list(o, nullptr);
-                                        SNK_CHECK(48); SNK_GC_WITH(tmp_14);
-                                value_15 = tmp_14;  SNK_KEEP(value_15);
+                                        SNK_CHECK(48); SNK_GC_WITH(value_15, tmp_14);
+                                value_15 = tmp_14;
                             } else {
                                 list<Any> value_16 = py::unset<list<Any>>();
                                 if (py::any_is_tuple(o)) {
                                     list<Any> tmp_15 = py::unbox_tuple(o, nullptr);
-                                            SNK_KEEP(tmp_15); SNK_CHECK_GC(48);
+                                            SNK_KEEP(tmp_15); SNK_CHECK(48);
+                                            SNK_GC_WITH(value_15, value_16);
                                     value_16 = tmp_15.copy();
-                                            SNK_KEEP(value_16); SNK_DROP(tmp_15); SNK_GC();
+                                            SNK_DROP(tmp_15); SNK_GC_WITH(value_15, value_16);
                                 } else {
-                                    value_16 = list<Any>::to_fill();  SNK_KEEP(value_16);
+                                    value_16 = list<Any>::to_fill();
                                 }
-                                        SNK_GC();
-                                value_15 = value_16;  SNK_KEEP(value_15); SNK_DROP(value_16);
+                                        SNK_GC_WITH(value_15, value_16);
+                                value_15 = value_16;
                             }
-                                    SNK_GC();
-                            list<Any> part_sequence_7 = value_15;  SNK_DROP(value_15);
+                                    SNK_GC_WITH(value_15);
+                            list<Any> part_sequence_7 = value_15;
                             list<Any> all_ = part_sequence_7.slice(0,
                                     py::int_constant<std::int64_t{9223372036854775807}>());
                                     SNK_KEEP(all_); SNK_GC();
@@ -499,28 +498,28 @@ Int walk(Any x)
     SNK_DEF_RECURSIVE("walk", 53, Int);
 
     bool matched = false;
-            SNK_ROOTS(x, (list<Any>) value_1, (list<Any>) value_2, (list<Any>) tmp_2,
-                    (list<Any>) value_3, (list<Any>) value_4, (list<Any>) tmp_4, (list<Any>) rest,
-                    (Int) walk_1);
+            SNK_ROOTS(x, (list<Any>) tmp_2, (list<Any>) tmp_4, (list<Any>) rest, (Int) walk_1);
     if (py::any_is_list(x) || py::any_is_tuple(x)) {
         // L55: []
         list<Any> value_1 = py::unset<list<Any>>();
         if (py::any_is_list(x)) {
-            list<Any> tmp_1 = py::unbox_list(x, nullptr);  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
-            value_1 = tmp_1;  SNK_KEEP(value_1);
+            list<Any> tmp_1 = py::unbox_list(x, nullptr);
+                    SNK_CHECK(55); SNK_GC_WITH(value_1, tmp_1);
+            value_1 = tmp_1;
         } else {
             list<Any> value_2 = py::unset<list<Any>>();
             if (py::any_is_tuple(x)) {
-                list<Any> tmp_2 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
-                value_2 = tmp_2.copy();  SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_GC();
+                list<Any> tmp_2 = py::unbox_tuple(x, nullptr);
+                        SNK_KEEP(tmp_2); SNK_CHECK(55); SNK_GC_WITH(value_1, value_2);
+                value_2 = tmp_2.copy();  SNK_DROP(tmp_2); SNK_GC_WITH(value_1, value_2);
             } else {
-                value_2 = list<Any>::to_fill();  SNK_KEEP(value_2);
+                value_2 = list<Any>::to_fill();
             }
-                    SNK_GC();
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                    SNK_GC_WITH(value_1, value_2);
+            value_1 = value_2;
         }
-                SNK_GC();
-        list<Any> part_sequence = value_1;  SNK_DROP(value_1);
+                SNK_GC_WITH(value_1);
+        list<Any> part_sequence = value_1;
         if (py::len(part_sequence) == 0) {
             matched = true;
             return 0;
@@ -532,22 +531,23 @@ Int walk(Any x)
             // L57: [first, *rest]
             list<Any> value_3 = py::unset<list<Any>>();
             if (py::any_is_list(x)) {
-                list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_CHECK(57); SNK_GC_WITH(tmp_3);
-                value_3 = tmp_3;  SNK_KEEP(value_3);
+                list<Any> tmp_3 = py::unbox_list(x, nullptr);
+                        SNK_CHECK(57); SNK_GC_WITH(value_3, tmp_3);
+                value_3 = tmp_3;
             } else {
                 list<Any> value_4 = py::unset<list<Any>>();
                 if (py::any_is_tuple(x)) {
                     list<Any> tmp_4 = py::unbox_tuple(x, nullptr);
-                            SNK_KEEP(tmp_4); SNK_CHECK_GC(57);
-                    value_4 = tmp_4.copy();  SNK_KEEP(value_4); SNK_DROP(tmp_4); SNK_GC();
+                            SNK_KEEP(tmp_4); SNK_CHECK(57); SNK_GC_WITH(value_3, value_4);
+                    value_4 = tmp_4.copy();  SNK_DROP(tmp_4); SNK_GC_WITH(value_3, value_4);
                 } else {
-                    value_4 = list<Any>::to_fill();  SNK_KEEP(value_4);
+                    value_4 = list<Any>::to_fill();
                 }
-                        SNK_GC();
-                value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+                        SNK_GC_WITH(value_3, value_4);
+                value_3 = value_4;
             }
-                    SNK_GC();
-            list<Any> part_sequence_2 = value_3;  SNK_DROP(value_3);
+                    SNK_GC_WITH(value_3);
+            list<Any> part_sequence_2 = value_3;
             if (py::len(part_sequence_2) >= 1) {
                 Any first = part_sequence_2.unchecked(0);
                 list<Any> rest = part_sequence_2.slice(1,
@@ -580,7 +580,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((str) shown_1, (str) shown_2, (str) shown_3, (str) shown_4, (str) shown_5,
             (str) shown_6, (str) shown_7, (str) shown_9, (str) shown_10,
-            (py::shadow::ErasedWide) held, (Any) v_item_1);
+            (py::shadow::ErasedWide) held);
 
     // L65: print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"),
     //         shown(b"ab"), shown(Other()), shown(None))
@@ -631,7 +631,7 @@ void snk_h_top()
             py::box(py::init_fresh(py::make<P>(), 3, "w")), py::box(py::make<Other>())});  SNK_GC();
     {
         auto&& held = match_object_sequences::vs;  SNK_KEEP(held);
-        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             match_object_sequences::v = v_item_1;  SNK_POLL(68);
             match_object_sequences::snk_h_set_v = true;
             // L69: print(kind(v))

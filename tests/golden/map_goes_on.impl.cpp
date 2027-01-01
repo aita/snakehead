@@ -321,10 +321,10 @@ Int lambda_closure_0::operator()(Int key)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Int>) from2_x, (Int) now1_x, (Int) asked1_x, (Iterator<Int>*) generator_1,
-            (Iterator<double>*) generator_2, (list<double>) comp_2, (Iterator<double>*) generator_3,
-            (fn<double(Int)>) snk_u_6, (Iterator<double>*) generator_4, (Int) count87_16,
-            (Iterator<double>*) generator_5, (Iterator<double>*) generator_6);
+    SNK_ROOTS((list<Int>) from2_x, (Iterator<Int>*) generator_1, (Iterator<double>*) generator_2,
+            (list<double>) comp_2, (Iterator<double>*) generator_3, (fn<double(Int)>) snk_u_6,
+            (Iterator<double>*) generator_4, (Int) count87_16, (Iterator<double>*) generator_5,
+            (Iterator<double>*) generator_6);
 
     // L32: print(drain(map(f, [1, 2, 3, 4, 5])))
 
@@ -338,13 +338,13 @@ void snk_h_top()
     list<Int> drain_2 = map_goes_on::drain(tmp_2);  SNK_CHECK(33);
     py::print(drain_2);  SNK_CHECK_GC(33);
     list<Int> from2_x{1, 2, 3};  SNK_KEEP(from2_x);
-    for (Int now1_x : from2_x) {  SNK_KEEP(now1_x); SNK_GC();
+    for (Int now1_x : from2_x) {  SNK_GC_WITH(now1_x);
         bool breaking = false;  SNK_POLL(34);
-        Int asked1_x;  SNK_KEEP(asked1_x);
+        Int asked1_x;
         SNK_TRY {
             // L34: f
             Int f_1 = map_goes_on::f(now1_x);  SNK_CHECK(34);
-            asked1_x = f_1;  SNK_KEEP(asked1_x);
+            asked1_x = f_1;
         } SNK_EXCEPT(StopIteration) {
             breaking = true;
         } SNK_END_TRY

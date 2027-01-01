@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_raise_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_raise_values
 
@@ -28,9 +28,8 @@ export namespace snk::dynamic_raise_values {
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Int i{};

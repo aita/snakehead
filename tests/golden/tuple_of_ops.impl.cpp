@@ -36,7 +36,7 @@ void main()
     tuple_of<Int> t = tuple_of<Int>{1, 2};
     std::tuple<Int, Int, Int> u = std::tuple<Int, Int, Int>{1, 2, 3};
             SNK_ROOTS(t, u, (tuple_of<Int>) v, (tuple_of<Int>) w, (list<tuple_of<Int>>) snk_u,
-                    (tuple_of<Int>) snk_u_1, (tuple_of<Int>) r);
+                    (tuple_of<Int>) snk_u_1);
     py::print(t + tuple_of<Int>::of(py::spread(u)), tuple_of<Int>::of(py::spread(u)) + t, t * 2,
             2 * t, t * 0, t < tuple_of<Int>::of(py::spread(u)),
             py::py_eq(t, tuple_of<Int>::of(py::spread(u))),
@@ -68,8 +68,8 @@ void main()
             t <= tuple_of<Int>{1, 2}, t >= tuple_of<Int>{1, 2, 0});  SNK_DROP(t); SNK_GC();
     tuple_of<Int> r = tuple_of_ops::collect(tuple_of<Int>{7});
     tuple_of<Int> r2 = r;
-    r = r * 3;  SNK_KEEP(r); SNK_GC_WITH(r2);
-    py::print(r, r2);  SNK_DROP(r); SNK_CHECK_GC(22);
+    r = r * 3;  SNK_GC_WITH(r, r2);
+    py::print(r, r2);  SNK_CHECK_GC(22);
 }
 
 // tuple_of_ops.py's top, which the initialisation runs.

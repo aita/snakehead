@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file closure_values.cppm closure_values.py
-26 10 class Num:
-43 15 class Pair:
-61 23 return lambda: n
-69 25 return lambda: n * 10 + k
-78 28 return lambda: n
-89 39 def f() -> int:
-100 46 f: Callable[[], int] = lambda: v
-111 61 fs.append(lambda: v)
-119 63 g: Callable[[], int] = lambda: w + v
-131 71 f: Callable[[], int] = lambda: v
-142 78 f: Callable[[], str] = lambda: s
-150 86 g: Callable[[], str] = lambda: s
-161 98 def bump() -> None:
-169 101 read: Callable[[], int] = lambda: n
-180 114 def inner() -> int:
-188 113 def outer() -> int:
-199 124 f: Callable[[], int] = lambda: y
-207 123 def outer() -> int:
-218 133 f: Callable[[], int] = lambda: x
-226 136 def g() -> int:
-237 144 def go(n: int) -> int:
-245 147 def go(n: int) -> int:
-256 153 f: Callable[[], int] = lambda: k
+27 10 class Num:
+44 15 class Pair:
+62 23 return lambda: n
+70 25 return lambda: n * 10 + k
+79 28 return lambda: n
+90 39 def f() -> int:
+101 46 f: Callable[[], int] = lambda: v
+112 61 fs.append(lambda: v)
+120 63 g: Callable[[], int] = lambda: w + v
+132 71 f: Callable[[], int] = lambda: v
+143 78 f: Callable[[], str] = lambda: s
+151 86 g: Callable[[], str] = lambda: s
+162 98 def bump() -> None:
+170 101 read: Callable[[], int] = lambda: n
+181 114 def inner() -> int:
+189 113 def outer() -> int:
+200 124 f: Callable[[], int] = lambda: y
+208 123 def outer() -> int:
+219 133 f: Callable[[], int] = lambda: x
+227 136 def g() -> int:
+238 144 def go(n: int) -> int:
+246 147 def go(n: int) -> int:
+257 153 f: Callable[[], int] = lambda: k
 file closure_values.impl.cpp closure_values.py
 36 23 return lambda: n
 41 25 return lambda: n * 10 + k
@@ -149,36 +149,36 @@ f 319 331 120 nested_later
 f 345 365 130 parameter
 367 144 def go(n: int) -> int:
 372 145 return 0 if n == 0 else 1 + go(n - 1)
-f 368 380 144 go
-382 147 def go(n: int) -> int:
-387 148 return 0 if n == 0 else 2 + go(n - 1)
-f 383 395 147 go
-398 142 def itself(k: int) -> int:
-403 143 if k > 100:
-404 144 def go(n: int) -> int:
-406 147 def go(n: int) -> int:
-410 149 return go(3)
-f 399 412 142 itself
-414 153 f: Callable[[], int] = lambda: k
-420 152 def subject(k: int) -> list[int]:
-428 153 f: Callable[[], int] = lambda: k
-429 154 out: list[int] = []
-435 155 match f():
-437 156 case 1 if f() == 1:
-443 157 out.append(1)
-445 158 case k:
-446 159 out.append(k + 10)
-450 160 out.append(f())
-452 161 return out
-f 421 453 152 subject
-456 164 def main() -> None:
-468 165 print(arms(Num(3))(), arms(Pair(1, 2))(), arms(None)())
-483 166 print([chosen(i) for i in range(3)])
-493 167 print(later(True), later(False))
-497 168 print(loops(), after_loop())
-501 169 print(handled(0), handled(1))
-505 170 print(counted(), nested(-4), nested_later(1), parameter(-3), parameter(3))
-513 171 print(itself(1), itself(200), subject(1), subject(2))
-f 457 518 164 main
-521 174 main()
-f 522 526 1 <module>
+f 368 381 144 go
+383 147 def go(n: int) -> int:
+388 148 return 0 if n == 0 else 2 + go(n - 1)
+f 384 397 147 go
+400 142 def itself(k: int) -> int:
+405 143 if k > 100:
+406 144 def go(n: int) -> int:
+408 147 def go(n: int) -> int:
+412 149 return go(3)
+f 401 414 142 itself
+416 153 f: Callable[[], int] = lambda: k
+422 152 def subject(k: int) -> list[int]:
+430 153 f: Callable[[], int] = lambda: k
+431 154 out: list[int] = []
+437 155 match f():
+439 156 case 1 if f() == 1:
+445 157 out.append(1)
+447 158 case k:
+448 159 out.append(k + 10)
+452 160 out.append(f())
+454 161 return out
+f 423 455 152 subject
+458 164 def main() -> None:
+470 165 print(arms(Num(3))(), arms(Pair(1, 2))(), arms(None)())
+485 166 print([chosen(i) for i in range(3)])
+495 167 print(later(True), later(False))
+499 168 print(loops(), after_loop())
+503 169 print(handled(0), handled(1))
+507 170 print(counted(), nested(-4), nested_later(1), parameter(-3), parameter(3))
+515 171 print(itself(1), itself(200), subject(1), subject(2))
+f 459 520 164 main
+523 174 main()
+f 524 528 1 <module>

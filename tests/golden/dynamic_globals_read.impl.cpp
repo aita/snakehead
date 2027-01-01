@@ -32,12 +32,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_33);
     SNK_TRY {
-        // L22: obj, count = globals()[case]
+        // L22:  count = globals()[case]
         bool tmp_1 = py::dyn::eq(name, py::box(str("CASES")));  SNK_CHECK_GC(22);
         if (tmp_1) {
-            // L22:   obj, count = globals()[case]
+            // L22: obj, count = globals()[case]
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_2) {
+                // L22:   obj, count = globals()[case]
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -126,6 +127,8 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
         if (tmp_15) {
             bool tmp_16 = py::dyn::truth(there);  SNK_CHECK(22);
             if (tmp_16) {
+                SNK_REQUIRE(py::var_is_set(dynamic_globals_read::snk_h_set_later,
+                        py::FaultKind::NameError, "name 'later' is not defined"), 22);  SNK_GC();
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -460,8 +463,8 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{tmp_1, py::box(Int(20))}));  SNK_GC_WITH(tmp_1);
             SNK_ROOTS(tmp_1, (Any) held34, (Any) held34_2, (Any) ask_1, (Any) held35,
                     (Any) held35_2, (Any) held35_3, (Any) held35_4, (Any) held37, (Any) held37_2,
-                    (Any) held37_3, (Any) held37_4, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_name_38_0_item_1, (Any) name_1, (Any) _dyn_global_1, (Any) name_2);
+                    (Any) held37_3, (Any) held37_4, (py::shadow::ErasedWide) held, (Any) name_1,
+                    (Any) _dyn_global_1, (Any) name_2);
     // L7: SMALL = ({"a": 1}, 10)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_DROP(tmp_1); SNK_CHECK(7); SNK_GC_WITH(tmp_2);
@@ -511,7 +514,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{py::box(str("later")), py::box(str("missing")),
                 py::box(str("EMPTY"))};  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_name_38_0_item_1 : held) {  SNK_KEEP(_dyn_name_38_0_item_1); SNK_GC();
+        for (Any _dyn_name_38_0_item_1 : held) {  SNK_GC_WITH(_dyn_name_38_0_item_1);
             dynamic_globals_read::_dyn_name_38_0 = _dyn_name_38_0_item_1;  SNK_POLL(38);
             dynamic_globals_read::snk_h_set_Zudyn_name_38_0 = true;
             // L38: name

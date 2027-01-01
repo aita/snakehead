@@ -49,10 +49,10 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
     // L60: return ntpath.join(a, *p) if on_windows else posixpath.join(a, *p)
     str value_1;
     if (::snk::snakehead_osbase::on_windows) {  SNK_ROOTS(a, p);
-        str join_1 = ::snk::ntpath::join(a, p);  SNK_CHECK(60); SNK_GC_WITH(join_1);
+        str join_1 = ::snk::ntpath::join(a, p);  SNK_CHECK(60); SNK_GC_WITH(value_1, join_1);
         value_1 = join_1;
     } else {  SNK_ROOTS(a, p);
-        str join_2 = ::snk::posixpath::join(a, p);  SNK_CHECK(60); SNK_GC_WITH(join_2);
+        str join_2 = ::snk::posixpath::join(a, p);  SNK_CHECK(60); SNK_GC_WITH(value_1, join_2);
         value_1 = join_2;
     }
     return value_1;

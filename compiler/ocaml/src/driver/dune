@@ -7,5 +7,6 @@
   opt
   cppgen
   lowering
+  vmgen
   formatter
   host))

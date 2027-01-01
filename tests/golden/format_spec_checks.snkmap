@@ -35,9 +35,9 @@ f 65 84 19 mix
 157 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
 178 36 for k in range(4):
 184 37 r = one(k, a + s + z + h + w + g + p + t)
-190 38 n += 1
+189 38 n += 1
 191 39 h1 = mix(h1, r)
-212 40 print(n, h1)
-f 88 213 23 main
-216 43 main()
-f 217 221 1 <module>
+214 40 print(n, h1)
+f 88 215 23 main
+218 43 main()
+f 219 223 1 <module>

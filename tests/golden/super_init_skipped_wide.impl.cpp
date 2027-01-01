@@ -454,9 +454,9 @@ void main()
     SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 128, "f128"), 261);
     Int snk_u_4 = py::get_field(a, &Wide::f128, &Wide::fields_set_, 128, "f128");
     SNK_REQUIRE(py::field_set_ok(a, &Wide::fields_set_, 129, "f129"), 261);
-            SNK_ROOTS(a, b, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, (Int) value_1,
-                    (Int) snk_u_11, (Int) f100_of_1, (str) describe_1, (str) describe_2, (Late*) c,
-                    (Int) snk_u_12, (Int) snk_u_13, (Int) snk_u_14, (Int) snk_u_15, (Int) value_2);
+            SNK_ROOTS(a, b, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, (Int) snk_u_11,
+                    (Int) f100_of_1, (str) describe_1, (str) describe_2, (Late*) c, (Int) snk_u_12,
+                    (Int) snk_u_13, (Int) snk_u_14, (Int) snk_u_15);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
             py::get_field(a, &Wide::f129, &Wide::fields_set_, 129, "f129"));  SNK_CHECK_GC(261);
     // L262: print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129",
@@ -468,9 +468,8 @@ void main()
     if (py::field_is_set(b, &Wide::fields_set_, 129)) {
         SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 129, "f129"), 262);
         value_1 = py::get_field(b, &Wide::f129, &Wide::fields_set_, 129, "f129");
-                SNK_KEEP(value_1);
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
     py::print(snk_u_5, snk_u_6, snk_u_7, value_1);  SNK_CHECK_GC(262);
     py::set_field(b, &Wide::f064, &Wide::fields_set_, 64, &Wide::fields_order_, 64) = 7;
@@ -528,9 +527,8 @@ void main()
     if (py::field_is_set(b, &Wide::fields_set_, 100)) {
         SNK_REQUIRE(py::field_set_ok(b, &Wide::fields_set_, 100, "f100"), 278);
         value_2 = py::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100");
-                SNK_KEEP(value_2);
     } else {
-        value_2 = Int(-1);  SNK_KEEP(value_2);
+        value_2 = Int(-1);
     }
     py::print(tmp_3, value_2);  SNK_CHECK_GC(278);
     // L279: print(f100_of(b))

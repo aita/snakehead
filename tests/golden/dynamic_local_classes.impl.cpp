@@ -402,6 +402,8 @@ Any reduces()
     static constinit const py::dyn::Site site_b_3{"b"};
 
     Any c = py::dyn::unbound();
+
+    Any d = py::dyn::unbound();
             SNK_ROOTS((Any) c, (Any) d, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_6,
                     (Any) tmp_7);
     // L48: c = C()
@@ -416,7 +418,7 @@ Any reduces()
             ? static_cast<void>(py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(c)->a =
             py::stored<Any>(py::dyn::as_a<snk_u_reducesZpZflocalsZgZpC>(c), py::box(Int(7))))
             : py::dyn::setattr(site_a_1, c, py::box(Int(7))));  SNK_CHECK_GC(49);
-    Any d = ::snk::copy::deepcopy(c, Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
+    d = ::snk::copy::deepcopy(c, Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
     // L51: return d.a, d.b, d.b is c.b, type(d) is C
     Any tmp_1 = py::dyn::is_exactly<snk_u_simpleZpZflocalsZgZpC>(d)
             ? py::dyn::as_a<snk_u_simpleZpZflocalsZgZpC>(d)->a

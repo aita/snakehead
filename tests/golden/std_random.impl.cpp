@@ -23,9 +23,9 @@ using py::IndexError, py::Int, py::Optional, py::ValueError, py::bytes, py::list
 constexpr const char* snk_file_ = "std_random.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Card::init_(Int n)
+SNK_SMALL void Card::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def floats(xs: list[float]) -> str:
@@ -47,14 +47,14 @@ void shared(Int seed)
 {
     SNK_DEF("shared", 16, void);
     SNK_ROOTS(seed, (list<double>) comp, (list<Int>) comp_2, (py::shadow::ErasedWide) held,
-            (Int) k_2, (list<Int>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5,
-            (list<Int>) comp_6, (list<Int>) comp_7, (Int) randrange_4, (list<Int>) xs,
-            (Int) choice_1, (str) choice_2, (Card*) choice_3, (list<Int>) comp_9,
-            (list<Int>) sample_1, (list<Int>) comp_10, (list<Int>) sample_2, (list<str>) sample_3,
-            (list<str>) sample_4, (list<Int>) comp_11, (list<Int>) sample_5, (list<Int>) sample_6,
-            (list<str>) choices_1, (list<Int>) choices_2, (list<Int>) choices_3,
-            (list<Int>) choices_4, (list<Int>) weights, (list<str>) choices_5, (bytes) randbytes_1,
-            (list<double>) comp_12, (list<double>) comp_13, (py::shadow::ErasedWide) held_2);
+            (list<Int>) comp_3, (list<Int>) comp_4, (list<Int>) comp_5, (list<Int>) comp_6,
+            (list<Int>) comp_7, (Int) randrange_4, (list<Int>) xs, (Int) choice_1, (str) choice_2,
+            (Card*) choice_3, (list<Int>) comp_9, (list<Int>) sample_1, (list<Int>) comp_10,
+            (list<Int>) sample_2, (list<str>) sample_3, (list<str>) sample_4, (list<Int>) comp_11,
+            (list<Int>) sample_5, (list<Int>) sample_6, (list<str>) choices_1,
+            (list<Int>) choices_2, (list<Int>) choices_3, (list<Int>) choices_4,
+            (list<Int>) weights, (list<str>) choices_5, (bytes) randbytes_1, (list<double>) comp_12,
+            (list<double>) comp_13, (py::shadow::ErasedWide) held_2);
 
     ::snk::random::seed(Optional<Int>{py::some, seed});  SNK_DROP(seed);
     // L18: print(floats([random.random() for _ in range(5)]))
@@ -81,7 +81,7 @@ void shared(Int seed)
             };
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (Int k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(19);
+        for (Int k_2 : held) {  SNK_GC_WITH(k_2); SNK_POLL(19);
             Int getrandbits_1 = ::snk::random::getrandbits(k_2);  SNK_CHECK(19);
             comp_2.append(getrandbits_1);
         }
@@ -481,8 +481,7 @@ void snk_h_top()
     py::stack<::snk::random::Random> random_obj;
     py::stack<::snk::random::Random> random_obj_1;
             SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
-                    (py::stack<::snk::random::Random>) random_obj_1, (py::shadow::ErasedWide) held,
-                    (Int) seed_item_1);
+                    (py::stack<::snk::random::Random>) random_obj_1, (py::shadow::ErasedWide) held);
     ::snk::random::snk_h_init();  SNK_CHECK(3);
 
     {
@@ -500,7 +499,7 @@ void snk_h_top()
                 &py::bigint::Big::gc_type, 5, 5, {0u, 668304384u, 172751547u, 175927511u, 7523u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
 
-        for (Int seed_item_1 : held) {  SNK_KEEP(seed_item_1); SNK_GC();
+        for (Int seed_item_1 : held) {  SNK_GC_WITH(seed_item_1);
             std_random::seed = seed_item_1;  SNK_POLL(102);
 
 

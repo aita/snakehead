@@ -52,8 +52,7 @@ void run(str doc)
 // std_tomllib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) doc_item_1, (str) doc_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) doc_2);
 
     ::snk::tomllib::snk_h_init();  SNK_CHECK(4);
 
@@ -161,7 +160,7 @@ void snk_h_top()
     {
         auto&& held = std_tomllib::DOCS;  SNK_KEEP(held);
 
-        for (str doc_item_1 : held) {  SNK_KEEP(doc_item_1); SNK_GC();
+        for (str doc_item_1 : held) {  SNK_GC_WITH(doc_item_1);
             std_tomllib::doc = doc_item_1;  SNK_POLL(31);
 
 

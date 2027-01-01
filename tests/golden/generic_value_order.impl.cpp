@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_value_order;
@@ -18,9 +19,9 @@ namespace py = snakehead;
 using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 // L11: def __init__(self, n: int) -> None:
-SNK_SMALL void V::init_(Int n)
+SNK_SMALL void V::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L14: def __lt__(self, o: "V") -> bool:
@@ -118,7 +119,7 @@ void main()
             b(list<V*>{py::init(py::make<V>(), 3), py::init(py::make<V>(), 1),
             py::init(py::make<V>(), 2)});  SNK_DROP(b); SNK_CHECK(69); SNK_GC_WITH(result_4);
     for (V* v : result_4) {  SNK_GC_WITH(result_4, v); SNK_POLL(69);
-        comp.append(v->n);
+        comp.append(py::small(v->n));
     }
     V* result_5 =
             c(list<V*>{py::init(py::make<V>(), 3), py::init(py::make<V>(), 1),

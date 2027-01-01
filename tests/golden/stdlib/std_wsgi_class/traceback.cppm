@@ -36,7 +36,7 @@
 // LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 // frames read from the traceback's entries through the runtime instead of from frame objects; the
 // chain walked directly (compact=True's single line of causes and contexts) instead of through
-// TracebackException objects; no colours, exception groups or SyntaxError details.
+// TracebackException objects; no colours or SyntaxError details.
 module;
 
 #include <string>
@@ -82,7 +82,21 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::traceback {
 
-// L78: class FrameSummary:
+struct FrameSummary;
+list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit);
+
+}  // namespace snk::traceback
+
+namespace snk::traceback {
+
+list<str> _format_frames(list<FrameSummary*> frames);
+list<str> _exception_only(BaseException* exc);
+
+}  // namespace snk::traceback
+
+export namespace snk::traceback {
+
+// L90: class FrameSummary:
 // Information about a single frame from a traceback.
 //
 // - :attr:`filename` The filename for the frame.
@@ -102,7 +116,7 @@ struct FrameSummary : Object {
     str name{};
     SNK_FIELD(Optional<str>) line{};
 
-    // L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
+    // L104: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
     //         None) -> None:
     // Construct a FrameSummary.
     //
@@ -117,20 +131,68 @@ struct FrameSummary : Object {
     SNK_SMALL void init_(str filename, Optional<Int> lineno, str name,
             Optional<str> line = Optional<str>{py::nothing});
 
-    // L116: def __eq__(self, other: object) -> bool:
+    // L128: def __eq__(self, other: object) -> bool:
     // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
     // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
     SNK_SMALL bool eq_(FrameSummary* other);
 
-    // L123: def __repr__(self) -> str:
+    // L135: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
+}  // namespace snk::traceback
+
+namespace snk::traceback {
+
+// L268: class _Shown:
+// An exception with those that are shown before it and, of a group, below it (TracebackException).
+struct Shown_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    BaseException* exc{};
+    py::member<Shown_> cause{};
+    py::member<Shown_> context{};
+    list<Shown_*> below = py::unfilled<list<Shown_*>>();
+
+    // L271: def __init__(self, exc: BaseException) -> None:
+    SNK_SMALL void init_(BaseException* exc);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L306: class _Text:
+// The lines of an exception's report (TracebackException.format and its _ExceptionPrintContext).
+struct Text_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    SNK_FIELD(Optional<Int>) limit{};
+    bool chain{};
+    list<str> out_ = py::unfilled<list<str>>();
+    Int depth{};
+    bool need_close{};
+
+    SNK_SMALL void init_(Optional<Int> limit, bool chain);
+
+    void emit(list<str> texts, str margin = "|");
+
+    void group(Shown_* s, list<str> frames);
+
+    void exception(Shown_* top);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::traceback
+
+export namespace snk::traceback {
+
 inline Int RECURSIVE_CUTOFF_{};
 inline str CAUSE_{};
 inline str CONTEXT_{};
+inline Int GROUP_WIDTH_{};
+inline Int GROUP_DEPTH_{};
 
 }  // namespace snk::traceback
 
@@ -156,11 +218,19 @@ SNK_SMALL str _type_name(BaseException* exc);
 // str(exc), or "<exception str() failed>" when its __str__ raises.
 SNK_SMALL str _safe_str(BaseException* exc);
 
+// L79: def _group_size(exc: BaseException, /) -> int:
+// How many exceptions the group exc has; -1 for an exception that is no group.
+SNK_SMALL Int _group_size(BaseException* exc);
+
+// L85: def _group_item(exc: BaseException, i: int, /) -> BaseException:
+// The i-th of them.
+SNK_SMALL BaseException* _group_item(BaseException* exc, Int i);
+
 }  // namespace snk::traceback
 
 export namespace snk::traceback {
 
-// L127: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+// L139: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
 // Return a StackSummary object representing a list of
 // pre-processed entries from traceback.
 //
@@ -179,30 +249,32 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit = Optional
 
 namespace snk::traceback {
 
-// L152: def _format_frame(frame: FrameSummary) -> str:
+// L164: def _format_frame(frame: FrameSummary) -> str:
 // StackSummary.format_frame_summary, without colours or carets.
 SNK_SMALL str _format_frame(FrameSummary* frame);
 
-// L161: def _repeated(count: int) -> str:
+// L173: def _repeated(count: int) -> str:
 SNK_SMALL str _repeated(Int count);
 
-// L166: def _format_frames(frames: list[FrameSummary]) -> list[str]:
+// L178: def _format_frames(frames: list[FrameSummary]) -> list[str]:
 // StackSummary.format: a string per frame; a frame repeated more than three times in a row
 // is shown three times, then counted.
 list<str> _format_frames(list<FrameSummary*> frames);
 
-// L231: def _exception_only(exc: BaseException | None) -> list[str]:
+// L243: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 list<str> _exception_only(BaseException* exc);
 
-// L251: def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
-bool _seen_in(BaseException* exc, list<BaseException*> seen);
+// L278: def _shown(exc: BaseException) -> _Shown:
+// exc with its chain, in the order in which TracebackException meets them: one met again ends the
+//         chain.
+Shown_* _shown(BaseException* exc);
 
 }  // namespace snk::traceback
 
 export namespace snk::traceback {
 
-// L258: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool
+// L381: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool
 //         = True) -> list[str]:
 // Format a stack trace and the exception information.
 //
@@ -211,10 +283,10 @@ export namespace snk::traceback {
 // ending in a newline and some containing internal newlines.  When
 // these lines are concatenated and printed, exactly the same text is
 // printed as does print_exception().
-list<str> format_exception(BaseException* exc, Optional<Int> limit = Optional<Int>{py::nothing},
-        bool chain = true);
+SNK_SMALL list<str> format_exception(BaseException* exc,
+        Optional<Int> limit = Optional<Int>{py::nothing}, bool chain = true);
 
-// L307: def print_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool
+// L405: def print_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool
 //         = True) -> None:
 // Print exception up to 'limit' stack trace entries from 'tb' to 'file'.
 //
@@ -230,7 +302,7 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit = Optional<In
 void print_exception(BaseException* exc, Optional<Int> limit = Optional<Int>{py::nothing},
         bool chain = true);
 
-// L324: def print_exc(limit: int | None = None, *, chain: bool = True) -> None:
+// L422: def print_exc(limit: int | None = None, *, chain: bool = True) -> None:
 // Shorthand for 'print_exception(sys.exception(), limit=limit, file=file, chain=chain)'.
 //
 // Snakehead: written to sys.stderr (no file).
@@ -238,7 +310,7 @@ inline SNK_SMALL void print_exc(Optional<Int> limit = Optional<Int>{py::nothing}
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), limit);
 
-    traceback::print_exception(py::handling(), limit, chain);  SNK_CHECK(329);
+    traceback::print_exception(py::handling(), limit, chain);  SNK_CHECK(427);
 }
 
 // The module variables that hold references: roots of the collector.
@@ -247,6 +319,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, RECURSIVE_CUTOFF_);
     py::trace(tracer, CAUSE_);
     py::trace(tracer, CONTEXT_);
+    py::trace(tracer, GROUP_WIDTH_);
+    py::trace(tracer, GROUP_DEPTH_);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

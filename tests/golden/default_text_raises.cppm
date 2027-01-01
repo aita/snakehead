@@ -10,6 +10,7 @@
 // through the default __str__ and __format__: the error comes before what follows.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module default_text_raises;
@@ -29,7 +30,7 @@ export namespace snk::default_text_raises {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // (object.__str__: its __repr__)
     virtual str str_();
@@ -38,7 +39,7 @@ struct A : Object {
     str format_(str);
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __repr__(self) -> str:
     str repr_();

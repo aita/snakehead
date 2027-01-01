@@ -103,12 +103,12 @@ void snk_h_top()
             "--gap",
         };
         return py::of_rows<list<str>>(snk_rows_);
-    }());  SNK_ROOTS((py::shadow::ErasedWide) held, (str) line_item_1, (str) line_1, (str) line_2);
+    }());  SNK_ROOTS((py::shadow::ErasedWide) held, (str) line_1, (str) line_2);
 
     {
         auto&& held = std_getopt::LINES;  SNK_KEEP(held);
 
-        for (str line_item_1 : held) {  SNK_KEEP(line_item_1); SNK_GC();
+        for (str line_item_1 : held) {  SNK_GC_WITH(line_item_1);
             std_getopt::line = line_item_1;  SNK_POLL(25);
 
 

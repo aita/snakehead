@@ -19,6 +19,7 @@ module;
 module dynamic_flow_proofs;
 
 import snakehead;
+import _dyn_docs;
 import _enum;
 
 namespace snk::dynamic_flow_proofs {
@@ -48,15 +49,33 @@ SNK_SMALL void N::init_(Int v, N* nx)
 }
 
 // L27: class N:
-SNK_SMALL str N::repr_()
+str N::repr_()
 {
     SNK_DEF("__repr__", 27, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    py::Unrooted unrooted_;
 
-    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
-            py::type_attr_name(py::type_of(this)), " object at ",
-            py::format_int(py::id_of(this), "#x"), ">");
+    // L27: class N:
+    //          def __init__(self, v, nx):
+    //              self.v = v
+    //              self.nx = nx
+    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
+            SNK_CHECK(27); SNK_GC_WITH(module_of_1);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(27);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(27);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(27);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
+            SNK_DROP(tmp_5); SNK_CHECK(27); SNK_GC_WITH(tmp_6);
+    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(27);
+    return tmp_7;
 }
 
 // L34: def __init__(self):
@@ -86,14 +105,15 @@ SNK_SMALL void Sink::write(str s)
     SNK_FRAME(void);
     SNK_ENTER();
     // L39: self.text = s if self.text is None else self.text + s
-    Any value_1;  SNK_ROOTS(this, s, (Any) value_1);
+    Any value_1;  SNK_ROOTS(this, s);
     if (this->text.is_none()) {
-        value_1 = py::box(s);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(s);  SNK_GC_WITH(value_1);
     } else {
-        Any tmp_1 = py::dyn::add(this->text, py::box(s));  SNK_CHECK(39); SNK_GC_WITH(tmp_1);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        Any tmp_1 = py::dyn::add(this->text, py::box(s));
+                SNK_CHECK(39); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = tmp_1;
     }
-            SNK_DROP(s); SNK_GC();
+            SNK_DROP(s); SNK_GC_WITH(value_1);
     this->text = py::stored<Any>(this, value_1);
 }
 
@@ -415,7 +435,7 @@ void walrus()
     SNK_DEF("walrus", 121, void);
 
     N* value_1 = py::unset<N*>();
-    bool quick_1 = false;  SNK_ROOTS((N*) value_1, (N*) x, (N*) y);
+    bool quick_1 = false;  SNK_ROOTS((N*) x, (N*) y);
     if (!py::shadow::step_due()) {
         while (!quick_1) {
             value_1 = py::quick_made<N, &N::v, &N::nx>(Int(1),
@@ -424,11 +444,11 @@ void walrus()
             break;
         }
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
         value_1 = py::init(py::make<N>(), 1, py::init(py::make<N>(), 0, nullptr));
     }
-    N* x = value_1;  SNK_KEEP(x); SNK_DROP(value_1);
+    N* x = value_1;  SNK_KEEP(x);
     // L123: if x is not None and ((x := x.nx) is None or x.v) and used(x):
     //           show(a_node(x))
     if (x != py::none) {
@@ -580,40 +600,60 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     py::stack<Box> box_obj;
+            SNK_ROOTS((py::stack<Box>) box_obj, (Any) module_1, (Any) _dyncls_IE_members_1,
+                    (Any) _dyncls_SE_members_1, (N*) value_1, (Any) through_an_else_1,
+                    (Box*) none_1, (Box*) none_2);
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(3);
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu = false;
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = false;
+    // L3: """What built-ins and operators give is of the type of what they are given: a start, a
+    //         default, a sentinel's callable, the
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("Asked")), Any(), py::box(str("Asked.__init__")), Any(),
+            py::box(str("Asked.p")), Any(), py::box(str("Box")), Any(),
+            py::box(str("Box.__init__")), Any(), py::box(str("IE")), Any(), py::box(str("N")),
+            Any(), py::box(str("N.__init__")), Any(), py::box(str("N.__repr__")), Any(),
+            py::box(str("Other")), Any(), py::box(str("Other.__init__")), Any(), py::box(str("SE")),
+            Any(), py::box(str("Sink")), Any(), py::box(str("Sink.__init__")), Any(),
+            py::box(str("Sink.flush")), Any(), py::box(str("Sink.write")), Any(),
+            py::box(str("a_float")), Any(), py::box(str("a_node")), Any(), py::box(str("a_str")),
+            Any(), py::box(str("an_int")), Any(), py::box(str("calls_back")), Any(),
+            py::box(str("iterators")), Any(), py::box(str("member")), Any(),
+            py::box(str("numbers")), Any(), py::box(str("one")), Any(), py::box(str("show")), Any(),
+            py::box(str("through_an_else")), Any(), py::box(str("used")), Any(),
+            py::box(str("walrus")), Any(), py::box(str("words")), Any()});
+            SNK_CHECK(3); SNK_GC_WITH(tmp_1);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1); SNK_CHECK(3);
 
     // L9: class IE(IntEnum):
     //         A = 1
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(9);
-    dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
+    Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(9);
+    dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_2);
             SNK_CHECK(9);
 
     dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu = true;
-            SNK_ROOTS((py::stack<Box>) box_obj, (Any) _dyncls_IE_members_1,
-                    (Any) _dyncls_SE_members_1, (N*) value_1, (Any) through_an_else_1,
-                    (Box*) none_1, (Box*) none_2);
     // L10: A = 1
     IE* self_1 = py::class_object<IE>();  SNK_GC();
     Any _dyncls_IE_members_1 = dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_IE_members_1);
     IE* ie_1 = py::init_rooted(py::make<IE>(), py::box(str("A")), py::box(Int(1)));
             SNK_CHECK(10); SNK_GC_WITH(ie_1);
-    Any tmp_2 = py::box(ie_1);  SNK_CHECK(10); SNK_GC_WITH(tmp_2);
-    Any _add_1 = IE::_add_(_dyncls_IE_members_1, tmp_2);
+    Any tmp_3 = py::box(ie_1);  SNK_CHECK(10); SNK_GC_WITH(tmp_3);
+    Any _add_1 = IE::_add_(_dyncls_IE_members_1, tmp_3);
             SNK_DROP(_dyncls_IE_members_1); SNK_CHECK(10);
-    IE* tmp_3 = py::dyn::to_object<IE>(_add_1, false);  SNK_CHECK(10); SNK_GC_WITH(tmp_3);
-    dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A = py::stored_global<IE*>(tmp_3);  SNK_CHECK(10);
+    IE* tmp_4 = py::dyn::to_object<IE>(_add_1, false);  SNK_CHECK(10); SNK_GC_WITH(tmp_4);
+    dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A = py::stored_global<IE*>(tmp_4);  SNK_CHECK(10);
     dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_A = true;
 
     // L13: class SE(StrEnum):
     //          A = "x"
-    Any tmp_4 = py::dyn::empty_dict();  SNK_CHECK(13);
-    dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_4);
+    Any tmp_5 = py::dyn::empty_dict();  SNK_CHECK(13);
+    dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_5);
             SNK_CHECK(13);
 
     dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = true;
@@ -623,11 +663,11 @@ void snk_h_top()
             SNK_KEEP(_dyncls_SE_members_1);
     SE* se_1 = py::init_rooted(py::make<SE>(), py::box(str("A")), py::box(str("x")));
             SNK_CHECK(14); SNK_GC_WITH(se_1);
-    Any tmp_5 = py::box(se_1);  SNK_CHECK(14); SNK_GC_WITH(tmp_5);
-    Any _add_2 = SE::_add_(_dyncls_SE_members_1, tmp_5);
+    Any tmp_6 = py::box(se_1);  SNK_CHECK(14); SNK_GC_WITH(tmp_6);
+    Any _add_2 = SE::_add_(_dyncls_SE_members_1, tmp_6);
             SNK_DROP(_dyncls_SE_members_1); SNK_CHECK(14);
-    SE* tmp_6 = py::dyn::to_object<SE>(_add_2, false);  SNK_CHECK(14); SNK_GC_WITH(tmp_6);
-    dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = py::stored_global<SE*>(tmp_6);  SNK_CHECK(14);
+    SE* tmp_7 = py::dyn::to_object<SE>(_add_2, false);  SNK_CHECK(14); SNK_GC_WITH(tmp_7);
+    dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = py::stored_global<SE*>(tmp_7);  SNK_CHECK(14);
     dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A = true;
 
     dynamic_flow_proofs::others = py::stored_global<list<Other*>>(
@@ -701,12 +741,16 @@ void snk_h_init()
     }
 }
 
-// L6: from enum import IntEnum
+// L3: """What built-ins and operators give is of the type of what they are given: a start, a
+//         default, a sentinel's callable, the digits of round(), an Enum's member. A value that
+//         goes through a field of several types to a name of one type is read as that type where
+//         that is proved (docs/design/flow-types.md, 10), and keeps its own type and value.""" from
+//         enum import IntEnum
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_flow_proofs::snk_h_init();  SNK_CHECK(6);
+    dynamic_flow_proofs::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -736,7 +780,6 @@ const py::Descriptor SE::descriptor{"SE", &::snk::_enum::StrEnum::descriptor, &S
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -744,7 +787,6 @@ SNK_CLASS_TABLES(Box, "Box", "__main__");
 void Other::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Other, "Other", "__main__");
@@ -753,7 +795,6 @@ void N::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->nx);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(N, "N", "__main__");
@@ -762,7 +803,6 @@ void Sink::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
     py::trace(t, this->flushed);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Sink, "Sink", "__main__");
@@ -770,7 +810,6 @@ SNK_CLASS_TABLES(Sink, "Sink", "__main__");
 void Asked::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->times);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Asked, "Asked", "__main__");
@@ -828,8 +867,7 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        snk_dyn_Box_methods_, 1, nullptr, 0, nullptr, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
@@ -852,9 +890,7 @@ static const py::dyn::Method snk_dyn_Other_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Other_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Other_fields_, 1,
-        snk_dyn_Other_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Other*>(o)->dyn_attrs_; }, snk_dyn_Other_init_,
-        1,
+        snk_dyn_Other_methods_, 1, nullptr, 0, nullptr, snk_dyn_Other_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[0],
         "int | str | None"); if (py::raised()) return Any();
@@ -882,8 +918,7 @@ static const py::dyn::Method snk_dyn_N_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_N_init_[] = {{"v", 0, false}, {"nx", 0, false}};
 static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 2,
-        snk_dyn_N_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 2,
+        snk_dyn_N_methods_, 2, nullptr, 0, nullptr, snk_dyn_N_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_object<N>(a[1], true); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a0_, a1_))); },
@@ -909,8 +944,7 @@ static const py::dyn::Method snk_dyn_Sink_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Sink_{&Sink::descriptor, snk_dyn_Sink_fields_, 2,
-        snk_dyn_Sink_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Sink*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Sink_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sink>()))); },
         "Sink.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sink>};
@@ -929,8 +963,7 @@ static const py::dyn::Field snk_dyn_Asked_attrs_[] = {
         &py::dyn::property_set},
 };
 static const py::dyn::ClassTable snk_dyn_Asked_{&Asked::descriptor, snk_dyn_Asked_fields_, 1,
-        snk_dyn_Asked_methods_, 1, snk_dyn_Asked_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Asked*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Asked_methods_, 1, snk_dyn_Asked_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Asked>()))); },
         "Asked.__init__", 0, nullptr, 0, &py::dyn::clone_object<Asked>};

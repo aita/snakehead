@@ -29,11 +29,11 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "formatting.py";
 
 // L10: def noisy(x: int) -> int:
-SNK_SMALL Int noisy(Int x)
+SNK_SMALL std::int64_t noisy(std::int64_t x)
 {
-    SNK_DEF("noisy", 10, Int);
+    SNK_DEF("noisy", 10, std::int64_t);
 
-    py::print("noisy", x);  SNK_CHECK(11);
+    py::print("noisy", x);
     return x;
 }
 
@@ -260,26 +260,30 @@ void main()
     py::print(snk_u_8, snk_u_9, formatted);  SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(51);
     // L52: print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4),
     //         noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    Int arg0_2 = formatting::noisy(1);  SNK_CHECK(52);
-    Int arg1 = formatting::noisy(2);  SNK_CHECK(52);
-    Int arg2 = formatting::noisy(3);  SNK_CHECK(52);
-    str value_2 = py::format(arg0_2, " ", arg1, " ", arg2);  SNK_CHECK(52); SNK_GC_WITH(value_2);
-    str formatted_2 = value_2;  SNK_KEEP(formatted_2);
-    Int arg0_3 = formatting::noisy(4);  SNK_CHECK(52);
-    Int arg1_2 = formatting::noisy(5);  SNK_CHECK(52);
-    str value_3 = py::format(arg1_2, " ", arg0_3);  SNK_CHECK(52); SNK_GC_WITH(value_3);
-    str formatted_3 = value_3;  SNK_KEEP(formatted_3);
-    Int arg0_4 = formatting::noisy(6);  SNK_CHECK(52);
-    Int arg1_3 = formatting::noisy(7);  SNK_CHECK(52);
-    str value_4 = py::format(arg1_3, arg0_4);  SNK_CHECK(52); SNK_GC_WITH(value_4);
-    str formatted_4 = value_4;
+    std::int64_t noisy_1 = formatting::noisy(1);  SNK_CHECK(52);
+    std::int64_t arg0_2 = noisy_1;
+    std::int64_t noisy_2 = formatting::noisy(2);  SNK_CHECK(52);
+    std::int64_t arg1 = noisy_2;
+    std::int64_t noisy_3 = formatting::noisy(3);  SNK_CHECK(52);
+    std::int64_t arg2 = noisy_3;
+    str formatted_2 = py::format(arg0_2, " ", arg1, " ", arg2);  SNK_KEEP(formatted_2); SNK_GC();
+    std::int64_t noisy_4 = formatting::noisy(4);  SNK_CHECK(52);
+    std::int64_t arg0_3 = noisy_4;
+    std::int64_t noisy_5 = formatting::noisy(5);  SNK_CHECK(52);
+    std::int64_t arg1_2 = noisy_5;
+    str formatted_3 = py::format(arg1_2, " ", arg0_3);  SNK_KEEP(formatted_3); SNK_GC();
+    std::int64_t noisy_6 = formatting::noisy(6);  SNK_CHECK(52);
+    std::int64_t arg0_4 = noisy_6;
+    std::int64_t noisy_7 = formatting::noisy(7);  SNK_CHECK(52);
+    std::int64_t arg1_3 = noisy_7;
+    str formatted_4 = py::format(arg1_3, arg0_4);  SNK_GC_WITH(formatted_4);
     py::print(formatted_2, formatted_3, formatted_4);
             SNK_DROP(formatted_2, formatted_3); SNK_CHECK_GC(52);
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
     str snk_u_10 = py::format("k", "=", py::format_int(7, "d"));  SNK_KEEP(snk_u_10); SNK_GC();
-    Int arg0_5 = formatting::noisy(8);  SNK_CHECK(53);
-    str value_5 = py::format(arg0_5, arg0_5);  SNK_CHECK(53); SNK_GC_WITH(value_5);
-    str formatted_5 = value_5;
+    std::int64_t noisy_8 = formatting::noisy(8);  SNK_CHECK(53);
+    std::int64_t arg0_5 = noisy_8;
+    str formatted_5 = py::format(arg0_5, arg0_5);  SNK_GC_WITH(formatted_5);
     py::print(snk_u_10, formatted_5);  SNK_DROP(snk_u_10); SNK_CHECK_GC(53);
     str code = py::len(py::sys::argv) > 0 ? str("q") : str("d");  SNK_KEEP(code); SNK_GC();
     // L55: print(f"{n:{code}}")

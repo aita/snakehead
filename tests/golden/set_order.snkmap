@@ -1,93 +1,61 @@
 snakehead-sourcemap 1
 file set_order.cppm set_order.py
-26 4 class Rng:
+27 4 class Rng:
 file set_order.impl.cpp set_order.py
 25 5 def __init__(self, seed: int) -> None:
 27 6 self.x = seed
 31 8 def below(self, n: int) -> int:
 35 9 self.x = (self.x * 1103515245 + 12345) % 2147483648
-39 10 return (self.x >> 8) % n
-f 32 42 8 below
-45 13 def digest(s: set[int]) -> int:
-49 14 h = 7
-52 15 for c in str(s):
-57 16 h = (h * 31 + ord(c)) % 1000000007
-61 17 return h
-f 46 62 13 digest
-65 20 def run(seed: int, span: int, steps: int) -> None:
-78 21 r = Rng(seed)
-79 22 sets: list[set[int]] = [set(), set(), set(), set()]
-80 23 trace = 0
-116 24 for step in range(steps):
-129 25 i, j = r.below(4), r.below(4)
-132 26 a, b = sets[i], sets[j]
-139 27 op = r.below(16)
-141 28 v = r.below(span) * (1 if r.below(3) else -4099)
-144 29 if op < 5:
-145 30 a.add(v)
-146 31 elif op < 7:
-147 32 a.discard(v)
-150 33 elif op == 7:
-153 34 for k in range(r.below(40)):
-168 35 a.add(r.below(span))
-172 36 elif op == 8:
-175 37 for k in range(r.below(60)):
-190 38 a.discard(r.below(span))
-194 39 elif op == 9:
-195 40 sets[i] = a | b
-196 41 elif op == 10:
-198 42 sets[i] = a & b if r.below(4) == 0 else a - b
-200 43 elif op == 11:
-201 44 sets[i] = a ^ b
-202 45 elif op == 12:
-203 46 a |= b
-204 47 elif op == 13:
-209 48 if r.below(3) == 0:
-211 49 a &= b
-213 51 a ^= b
-215 52 elif op == 14:
-216 53 a -= b
-219 55 sets[i] = set(b) if r.below(2) else set(sorted(b))
-233 56 trace = (trace * 1000003 + digest(sets[i])) % 2147483647
-235 57 if step % 97 == 0:
-236 58 print(step, sets[i])
-244 25 i, j = r.below(4), r.below(4)
-247 26 a, b = sets[i], sets[j]
-254 27 op = r.below(16)
-256 28 v = r.below(span) * (1 if r.below(3) else -4099)
-259 29 if op < 5:
-260 30 a.add(v)
-261 31 elif op < 7:
-262 32 a.discard(v)
-265 33 elif op == 7:
-268 34 for k in range(r.below(40)):
-284 35 a.add(r.below(span))
-297 36 elif op == 8:
-300 37 for k in range(r.below(60)):
-316 38 a.discard(r.below(span))
-329 39 elif op == 9:
-330 40 sets[i] = a | b
-331 41 elif op == 10:
-333 42 sets[i] = a & b if r.below(4) == 0 else a - b
-335 43 elif op == 11:
-336 44 sets[i] = a ^ b
-337 45 elif op == 12:
-338 46 a |= b
-339 47 elif op == 13:
-344 48 if r.below(3) == 0:
-346 49 a &= b
-348 51 a ^= b
-350 52 elif op == 14:
-351 53 a -= b
-354 55 sets[i] = set(b) if r.below(2) else set(sorted(b))
-368 56 trace = (trace * 1000003 + digest(sets[i])) % 2147483647
-371 57 if step % 97 == 0:
-372 58 print(step, sets[i])
-379 59 print(seed, trace, [len(s) for s in sets])
-f 66 385 20 run
-388 62 def main() -> None:
-392 63 for seed in range(1, 5):
-395 64 run(seed, [12, 40, 300, 5000][seed % 4], 600)
-f 389 400 62 main
-403 67 main()
-f 404 408 1 <module>
+37 10 return (self.x >> 8) % n
+f 32 40 8 below
+43 13 def digest(s: set[int]) -> int:
+47 14 h = 7
+50 15 for c in str(s):
+55 16 h = (h * 31 + ord(c)) % 1000000007
+59 17 return h
+f 44 60 13 digest
+63 20 def run(seed: int, span: int, steps: int) -> None:
+71 21 r = Rng(seed)
+72 22 sets: list[set[int]] = [set(), set(), set(), set()]
+73 23 trace = 0
+74 24 for step in range(steps):
+77 25 i, j = r.below(4), r.below(4)
+80 26 a, b = sets[i], sets[j]
+87 27 op = r.below(16)
+89 28 v = r.below(span) * (1 if r.below(3) else -4099)
+92 29 if op < 5:
+93 30 a.add(v)
+94 31 elif op < 7:
+95 32 a.discard(v)
+98 33 elif op == 7:
+101 34 for k in range(r.below(40)):
+115 35 a.add(r.below(span))
+128 36 elif op == 8:
+131 37 for k in range(r.below(60)):
+145 38 a.discard(r.below(span))
+158 39 elif op == 9:
+159 40 sets[i] = a | b
+160 41 elif op == 10:
+162 42 sets[i] = a & b if r.below(4) == 0 else a - b
+164 43 elif op == 11:
+165 44 sets[i] = a ^ b
+166 45 elif op == 12:
+167 46 a |= b
+168 47 elif op == 13:
+173 48 if r.below(3) == 0:
+175 49 a &= b
+177 51 a ^= b
+179 52 elif op == 14:
+180 53 a -= b
+183 55 sets[i] = set(b) if r.below(2) else set(sorted(b))
+197 56 trace = (trace * 1000003 + digest(sets[i])) % 2147483647
+199 57 if step % 97 == 0:
+200 58 print(step, sets[i])
+206 59 print(seed, trace, [len(s) for s in sets])
+f 64 212 20 run
+215 62 def main() -> None:
+219 63 for seed in range(1, 5):
+222 64 run(seed, [12, 40, 300, 5000][seed % 4], 600)
+f 216 226 62 main
+229 67 main()
+f 230 234 1 <module>

@@ -347,8 +347,7 @@ void snk_h_top()
                     (Any) nested_1, (Any) lists_1, (Any) lol_1, (Any) tup_1,
                     (dict<Int, std::pair<Int, Int>>) keyed_1, (Any) tmp_2, (Any) dl_1,
                     (py::set<std::pair<Int, Int>>) sets_1, (Any) tmp_3, (Any) default_1,
-                    (Any) typed_1, (py::shadow::ErasedWide) held, (Any) _dyn_r_67_0_item_1,
-                    (Q*) q_1,
+                    (Any) typed_1, (py::shadow::ErasedWide) held, (Q*) q_1,
                     (list<std::pair<std::variant<Int, str>, std::variant<Int, str>>>) held71,
                     (Any) held71_2, (py::dyn::Loop) loop_1, (list<Any>) annotated_1);
     // L67: for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1),
@@ -378,7 +377,7 @@ void snk_h_top()
         auto&& held = list<Any>{f_1, tmp_1, lit_1, nested_1, lists_1, lol_1, tup_1, tmp_2, dl_1,
                 tmp_3, default_1, typed_1};  SNK_KEEP(held);
 
-        for (Any _dyn_r_67_0_item_1 : held) {  SNK_KEEP(_dyn_r_67_0_item_1); SNK_GC();
+        for (Any _dyn_r_67_0_item_1 : held) {  SNK_GC_WITH(_dyn_r_67_0_item_1);
             dynamic_list_of_tuples::_dyn_r_67_0 = _dyn_r_67_0_item_1;  SNK_POLL(67);
 
 
@@ -465,7 +464,6 @@ void snk_h_start()
 void Q::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Q, "Q", "__main__");
@@ -503,8 +501,7 @@ static const py::dyn::Method snk_dyn_Q_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
-        snk_dyn_Q_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
+        snk_dyn_Q_methods_, 2, nullptr, 0, nullptr, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_))); },

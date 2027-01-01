@@ -73,7 +73,7 @@ Int f_closure_3::operator()()
 }
 
 // L31: def chosen(flag: int) -> int:
-Int chosen(Int flag)
+Int chosen(std::int64_t flag)
 {
     SNK_DEF("chosen", 31, Int);
 
@@ -195,7 +195,7 @@ str lambda_closure_9::operator()()
 }
 
 // L75: def handled(x: int) -> list[str]:
-list<str> handled(Int x)
+list<str> handled(std::int64_t x)
 {
     SNK_DEF("handled", 75, list<str>);
 
@@ -279,12 +279,12 @@ Int outer_closure_13::operator()()
 }
 
 // L107: def nested(x: int) -> int:
-Int nested(Int x)
+Int nested(std::int64_t x)
 {
     SNK_DEF("nested", 107, Int);
 
     py::stack<py::fn_object<fn<Int()>, outer_closure_13>> outer_frame;
-    Int y;
+    std::int64_t y;
     if (x > 0) {
         y = x;
     } else {
@@ -315,7 +315,7 @@ Int outer_closure_15::operator()()
 }
 
 // L120: def nested_later(x: int) -> int:
-Int nested_later(Int x)
+Int nested_later(std::int64_t x)
 {
     SNK_DEF("nested_later", 120, Int);
 
@@ -372,8 +372,9 @@ Int go_closure_18::operator()(Int n)
     Int value_1;
     if (n == 0) {
         value_1 = Int(0);
-    } else {  SNK_ROOTS(n, value_1);
-        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(145); SNK_GC_WITH(result_1);
+    } else {  SNK_ROOTS(n);
+        Int result_1 = go->value(n - 1);
+                SNK_DROP(n); SNK_CHECK(145); SNK_GC_WITH(value_1, result_1);
         value_1 = 1 + result_1;
     }
     return value_1;
@@ -387,15 +388,16 @@ Int go_closure_19::operator()(Int n)
     Int value_1;
     if (n == 0) {
         value_1 = Int(0);
-    } else {  SNK_ROOTS(n, value_1);
-        Int result_1 = go->value(n - 1);  SNK_DROP(n); SNK_CHECK(148); SNK_GC_WITH(result_1);
+    } else {  SNK_ROOTS(n);
+        Int result_1 = go->value(n - 1);
+                SNK_DROP(n); SNK_CHECK(148); SNK_GC_WITH(value_1, result_1);
         value_1 = 2 + result_1;
     }
     return value_1;
 }
 
 // L142: def itself(k: int) -> int:
-Int itself(Int k)
+Int itself(std::int64_t k)
 {
     SNK_DEF("itself", 142, Int);
 
@@ -484,7 +486,7 @@ void main()
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(166);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Int chosen_1 = closure_values::chosen(py::small(i));  SNK_CHECK(166);
+            Int chosen_1 = closure_values::chosen(i);  SNK_CHECK(166);
             comp.append(chosen_1);
         }
     }

@@ -33,7 +33,6 @@ struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::_dyn_collections::deque> d{};
-    Any dyn_attrs_{};
 
     void init_(Any it = Any());
 

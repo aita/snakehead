@@ -6,8 +6,8 @@ $init: noraise; may allocate: line 24 allocates a str
 [../../stdlib/traceback.py]
 _type_name: noraise; may allocate: line 67 allocates a str
 _safe_str: noraise; may allocate: line 73 allocates a str
-format_exception_only: may raise ValueError; may allocate: line 228 calls _exception_only, which allocates a list (line 234)
-_exception_only: may raise ValueError; may allocate: line 234 allocates a list
+format_exception_only: may raise ValueError; may allocate: line 240 calls _exception_only, which allocates a list (line 246)
+_exception_only: may raise ValueError; may allocate: line 246 allocates a list
 $init: noraise; noalloc
 [dynamic_unicode_errors.py]
 show: may raise ValueError; may allocate: line 28 allocates a str

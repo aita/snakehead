@@ -117,8 +117,7 @@ void main()
     py::stack<Node> node_obj;
     Node* m = nullptr;
             SNK_ROOTS((py::stack<Node>) node_obj, (Node*) m, (Node*) n, (Int) k,
-                    (py::shadow::ErasedWide) held, (Int) k_item_1, (Bag*) b,
-                    (py::shadow::ErasedWide) held_2, (Int) k_item_2,
+                    (py::shadow::ErasedWide) held, (Bag*) b, (py::shadow::ErasedWide) held_2,
                     (std::variant<Int, str, std::monostate>) x,
                     (std::variant<Int, str, std::monostate>) y, (Int) walk_1, (Int) q, (Node*) node,
                     (Optional<Int>) w);
@@ -163,7 +162,7 @@ void main()
     Int k;  SNK_KEEP(k);
     {
         auto&& held = list<Int>{-1, 0, 1};  SNK_KEEP(held);
-        for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (Int k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(58);
             Bag* b;
             // L59: if b := bag(k):
@@ -186,7 +185,7 @@ void main()
     }
     {
         auto&& held_2 = list<Int>{-2, 0, 5};  SNK_KEEP(held_2);
-        for (Int k_item_2 : held_2) {  SNK_KEEP(k_item_2); SNK_GC();
+        for (Int k_item_2 : held_2) {  SNK_GC_WITH(k_item_2);
             k = k_item_2;  SNK_KEEP(k); SNK_POLL(63);
             std::variant<Int, str, std::monostate> x;
             // L64: if isinstance(x := val(k), int):

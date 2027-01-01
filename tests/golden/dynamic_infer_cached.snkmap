@@ -4,7 +4,7 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 g 51
 file dynamic_infer_cached.cppm dynamic_infer_cached.py
-36 18 class Grid:
+37 18 class Grid:
 file dynamic_infer_cached.impl.cpp dynamic_infer_cached.py
 30 19 def __init__(self, w):
 32 20 self.w = w
@@ -12,28 +12,28 @@ file dynamic_infer_cached.impl.cpp dynamic_infer_cached.py
 40 24 if r == 0 or c == 0:
 41 25 return 1
 45 26 return self.paths(r - 1, c) + self.paths(r, c - 1)
-f 37 50 22 paths
-53 22 @cache
-f 54 61 22 paths
-68 7 @cache
-73 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 69 83 7 fib
-90 7 @cache
-f 131 137 7 fib
-162 12 @lru_cache(maxsize=2)
-166 14 print("made", a, b)
-167 15 return a + b
-f 163 168 12 join
-175 12 @lru_cache(maxsize=2)
-f 225 231 12 join
-252 22 @cache
-312 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
-318 7 @cache
-326 12 @lru_cache(maxsize=2)
-334 22 @cache
-343 29 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
-358 30 print(Grid(3).paths(3, 4))
-361 31 print(fib.cache_info(), join.cache_info().hits)
-363 32 fib.cache_clear()
-f 313 364 1 <module>
-368 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
+f 37 52 22 paths
+55 22 @cache
+f 56 63 22 paths
+70 7 @cache
+75 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 71 85 7 fib
+92 7 @cache
+f 133 139 7 fib
+164 12 @lru_cache(maxsize=2)
+168 14 print("made", a, b)
+169 15 return a + b
+f 165 170 12 join
+177 12 @lru_cache(maxsize=2)
+f 227 233 12 join
+254 22 @cache
+314 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
+320 7 @cache
+328 12 @lru_cache(maxsize=2)
+336 22 @cache
+345 29 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
+360 30 print(Grid(3).paths(3, 4))
+363 31 print(fib.cache_info(), join.cache_info().hits)
+365 32 fib.cache_clear()
+f 315 366 1 <module>
+370 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""

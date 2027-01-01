@@ -36,6 +36,6 @@ f 123 131 50 lam
 140 21 def free(n: int) -> int:
 142 22 return n + 1
 146 54 print(A().go(Color.RED, V(1)))
-161 55 print(A().total(), A().lam())
-f 147 164 1 <module>
-168 54 print(A().go(Color.RED, V(1)))
+160 55 print(A().total(), A().lam())
+f 147 163 1 <module>
+167 54 print(A().go(Color.RED, V(1)))

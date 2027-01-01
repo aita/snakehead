@@ -27,6 +27,7 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 86 153 for k, v in self.values.items():
 93 154 if k not in merged:
 94 155 merged[k] = v
+98 153 for k, v in self.values.items():
 99 156 return self._holding(merged)
 103 158 def _holding(self, values: dict[str, Any]) -> Record:
 105 159 return Record(self.time_ns, self.level, self.logger, self.msg, values, self.file, self.line, self.func, self.thread, self.span,
@@ -204,7 +205,7 @@ g 1054
 file log_values_raise.cppm log_values_raise.py
 0 55 main()
 30 11 class Leaves:
-42 16 class Fails:
+41 16 class Fails:
 file log_values_raise.impl.cpp log_values_raise.py
 0 55 main()
 32 12 def __repr__(self) -> str:
@@ -248,5 +249,5 @@ f 206 210 1 <module>
 233 55 main()
 g 260
 261 55 main()
-g 273
-274 55 main()
+g 272
+273 55 main()

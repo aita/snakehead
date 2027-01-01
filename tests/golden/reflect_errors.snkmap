@@ -37,51 +37,51 @@ f 103 135 57 text
 143 73 d = Drone()
 144 74 lab = Label()
 145 75 pl = Plain()
-153 77 for n in ["n", "nope", "__dict__", "scale"]:
-157 78 try:
-158 79 v: Any = getattr(p, n)
-160 80 print("getattr", n, text(v))
-l 158 162
-163 82 report("getattr " + n, e)
-l 163 164
-167 83 for n in ["n", "nope", "scale", "bump", "LIMIT"]:
-172 84 print("hasattr", n, hasattr(p, n))
-176 86 for n in ["tag", "count", "raw"]:
-180 87 iv: Any = getattr(pl, n)
-182 88 print("initvar", n, text(iv), hasattr(pl, n))
-188 90 value: Any = 5
-189 91 for n in ["nope", "LIMIT", "bump", "scale"]:
-193 92 try:
-194 93 setattr(p, n, value)
-195 94 print("set", n)
-l 194 196
-197 96 report("setattr " + n, e)
-l 197 198
-201 98 for n in ["name", "size", "nope", "show"]:
-205 99 try:
-206 100 setattr(lab, n, value)
+151 77 for n in ["n", "nope", "__dict__", "scale"]:
+155 78 try:
+156 79 v: Any = getattr(p, n)
+158 80 print("getattr", n, text(v))
+l 156 160
+161 82 report("getattr " + n, e)
+l 161 162
+165 83 for n in ["n", "nope", "scale", "bump", "LIMIT"]:
+170 84 print("hasattr", n, hasattr(p, n))
+174 86 for n in ["tag", "count", "raw"]:
+178 87 iv: Any = getattr(pl, n)
+180 88 print("initvar", n, text(iv), hasattr(pl, n))
+186 90 value: Any = 5
+187 91 for n in ["nope", "LIMIT", "bump", "scale"]:
+191 92 try:
+192 93 setattr(p, n, value)
+193 94 print("set", n)
+l 192 194
+195 96 report("setattr " + n, e)
+l 195 196
+199 98 for n in ["name", "size", "nope", "show"]:
+203 99 try:
+204 100 setattr(lab, n, value)
+l 204 205
+206 102 report("frozen " + n, e)
 l 206 207
-208 102 report("frozen " + n, e)
-l 208 209
-213 103 try:
-214 104 reflect.set(lab, "size", 2)
+211 103 try:
+212 104 reflect.set(lab, "size", 2)
+l 212 213
+214 106 report("reflect.set frozen", e)
 l 214 215
-216 106 report("reflect.set frozen", e)
-l 216 217
-218 108 try:
-219 109 reflect.set(d, "small", 1e300)
-l 219 220
-222 111 print("reflect.set", type(e).__name__, str(e))
-l 221 225
-226 112 try:
-227 113 reflect.set(d, "hp", "x")
-l 227 228
-230 115 print("reflect.set", type(e).__name__, str(e))
-l 229 233
-234 116 try:
-235 117 reflect.set(d, "owner", lab)
-l 235 236
-238 119 print("reflect.set", type(e).__name__, str(e))
-l 237 241
-242 120 print(d.hp, d.speed, d.small, p.n)
-f 139 244 71 main
+216 108 try:
+217 109 reflect.set(d, "small", 1e300)
+l 217 218
+220 111 print("reflect.set", type(e).__name__, str(e))
+l 219 223
+224 112 try:
+225 113 reflect.set(d, "hp", "x")
+l 225 226
+228 115 print("reflect.set", type(e).__name__, str(e))
+l 227 231
+232 116 try:
+233 117 reflect.set(d, "owner", lab)
+l 233 234
+236 119 print("reflect.set", type(e).__name__, str(e))
+l 235 239
+240 120 print(d.hp, d.speed, d.small, p.n)
+f 139 242 71 main

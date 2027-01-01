@@ -46,7 +46,7 @@ list<Int> f();
 // L19: lambda:
 struct lambda_closure_1 {
     py::Cell<Any>* n;
-    Any operator()();
+    Int operator()();
 
     void trace_fields(py::Tracer& t) const;
 };

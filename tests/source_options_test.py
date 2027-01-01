@@ -131,7 +131,7 @@ SAID = [
     ("# snakehead: int=64\n", ["--report=options"], "int=64                       program.py:1\n"),
     ("# snakehead: int=64\n", ["--report=options", "--int", "32"], "int=32                       the command line\n"),
     ("# snakehead: int=big\nassert 2**64 > 0\n", ["--report=options", "PROJECT", '[build]\nint = 32\nstatic-cxx = true'], "static-cxx                   snakehead.toml\n"),
-    ("x = 1\n", ["--report=options", "PROJECT", '[profile.release]\nseparate-methods = true'], "separate-methods             snakehead.toml\n"),
+    ("x = 1\n", ["--report=options", "PROJECT", '[build]\nprofile = "release"\n[profile.release]\nseparate-methods = true'], "separate-methods             the profile release\n"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nint = 32'], "int=32                       snakehead.toml\n"),
     ("# snakehead: dynamic, pedantic\nimport json\nd = json.loads('1')\nprint(d)\n", [], "[untyped]"),
     # the warnings' levels are the module's
@@ -231,7 +231,7 @@ def builds(snakehead: Path, tmp: Path) -> list[str]:
         wrong.append("build: the program differs")
     # the form on the command line stands for all that the comment says of it; run does not ask the comment
     r = run(snakehead, "build", "program.py", "--vm", cwd=tmp / "build_comment")
-    if r.stdout.split() != ["build/bytecode/program.shbc"]:
+    if r.stdout.replace("\\", "/").split() != ["build/bytecode/program.shbc"]:
         wrong.append(f"build --vm: {r.stdout!r} {r.stderr[-800:]}")
     r = run(snakehead, "run", "program.py", cwd=tmp / "build_comment")
     if r.stdout != f"hi {2**70}\n":

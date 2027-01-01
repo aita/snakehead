@@ -9,6 +9,7 @@
 // with isinstance(x, bool) before int.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -59,7 +60,7 @@ struct Node : Object {
     SNK_SMALL void take(Any v);
 
     // L25: def data_or(self, default: int) -> int:
-    SNK_SMALL Int data_or(Int default_);
+    SNK_SMALL Int data_or(std::int64_t default_);
 
     void trace_fields(py::Tracer& t) const;
 };

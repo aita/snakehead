@@ -32,13 +32,13 @@ SNK_SMALL str C::str_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (C*) c_item_1, (C*) print_arg0, (str) print_arg1,
-            (list<str>) print_arg2, (py::shadow::ErasedWide) held_2, (Int) j_item_1);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (C*) print_arg0, (str) print_arg1,
+            (list<str>) print_arg2, (py::shadow::ErasedWide) held_2);
 
     {
         auto&& held = list<C*>{py::make<C>(), py::make<C>()};  SNK_KEEP(held);
 
-        for (C* c_item_1 : held) {  SNK_KEEP(c_item_1); SNK_GC();
+        for (C* c_item_1 : held) {  SNK_GC_WITH(c_item_1);
             loop_variable_comprehension::c = c_item_1;  SNK_POLL(9);
 
 
@@ -68,7 +68,7 @@ void snk_h_top()
             loop_variable_comprehension::snk_h_set_i = true;
             {
                 auto&& held_2 = list<Int>{3, 4};  SNK_KEEP(held_2);
-                for (Int j_item_1 : held_2) {  SNK_KEEP(j_item_1); SNK_GC();
+                for (Int j_item_1 : held_2) {  SNK_GC_WITH(j_item_1);
                     loop_variable_comprehension::j = j_item_1;  SNK_POLL(12);
                     loop_variable_comprehension::snk_h_set_j = true;
                     // L13: print([i + j + k for k in range(2)], sum(i * j for _ in range(3)))

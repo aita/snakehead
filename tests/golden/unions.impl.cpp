@@ -132,7 +132,7 @@ void main()
     py::stack<Point> point_obj;
     py::stack<Circle> circle_obj;
             SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Circle>) circle_obj,
-                    (str) describe_1, (str) describe_2, (py::shadow::ErasedWide) held, (str) t,
+                    (str) describe_1, (str) describe_2, (py::shadow::ErasedWide) held,
                     (std::variant<Int, str>) p, (str) tmp_1, (str) tmp_2, (str) value_1,
                     (Optional<str>) w, (Slot*) s, (list<std::variant<Int, str>>) items, (Int) total,
                     (std::variant<Int, str>) it, (dict<str, Optional<Kind>>) names, (str) k,
@@ -158,7 +158,7 @@ void main()
     py::print(size_1, size_2);  SNK_GC();
     {
         auto&& held = list<str>{"12", "abc", "7"};  SNK_KEEP(held);
-        for (str t : held) {  SNK_KEEP(t); SNK_GC_POLL(67);
+        for (str t : held) {  SNK_GC_WITH(t); SNK_POLL(67);
             std::variant<Int, str> p = unions::parse(t);  SNK_KEEP(p); SNK_CHECK(68);
             // L69: print(p, repr(p), str(p), f"<{p}>")
             str tmp_1 = str(unions::union_repr_(p));  SNK_KEEP(tmp_1); SNK_CHECK(69);

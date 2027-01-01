@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -22,9 +23,9 @@ using py::Int, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "order_reflected.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Version::init_(Int n)
+SNK_SMALL void Version::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def __lt__(self, other: "Version") -> bool:
@@ -70,9 +71,9 @@ SNK_SMALL bool Dev::snk_u_ZuZugt_Zu(Version* other)
 }
 
 // L44: def __init__(self, n: int) -> None:
-SNK_SMALL void Alone::init_(Int n)
+SNK_SMALL void Alone::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L47: def __lt__(self, other: "Alone") -> bool:
@@ -88,11 +89,11 @@ SNK_SMALL bool Alone::snk_u_ZuZugt_Zu(Alone* other)
 }
 
 // L54: def made(n: int, dev: bool) -> Version:
-SNK_SMALL Version* made(Int n, bool dev)
+SNK_SMALL Version* made(std::int64_t n, bool dev)
 {
-    SNK_DEF("made", 54, Version*);  SNK_ROOTS(n);
+    SNK_DEF("made", 54, Version*);
 
-    py::print("made", n);  SNK_CHECK_GC(55);
+    py::print("made", n);  SNK_GC();
     return dev ? static_cast<Version*>(py::init(py::make<Dev>(), n))
             : py::init(py::make<Version>(), n);
 }
@@ -339,8 +340,7 @@ void main()
                     (py::stack<Alone>) alone_obj, (py::stack<Alone>) alone_obj_1,
                     (py::stack<Alone>) alone_obj_2, (py::stack<Alone>) alone_obj_3, v, d, s, n,
                     (Version*) part_ordered_5, (Version*) part_ordered_6, (list<Version*>) vs,
-                    (Int) snk_u_4, (Int) snk_u_5, (Int) snk_u_8, (list<Version*>) heap,
-                    (Version*) x, (list<Version*>) comp, (Int) _bisect_left_objects_1);
+                    (list<Version*>) heap, (list<Version*>) comp, (Int) _bisect_left_objects_1);
     py::print(value_1, value_2, value_3, value_4);  SNK_GC();
     // L66: print(v < s, s < v, v > s, s > v)
     bool value_5;
@@ -431,9 +431,9 @@ void main()
     py::print(shown_2);  SNK_CHECK_GC(72);
     // L73: print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
     Version* tmp_3 = py::list_min_less(vs, lambda_closure_2{});  SNK_CHECK(73); SNK_GC_WITH(tmp_3);
-    Int snk_u_4 = tmp_3->n;  SNK_KEEP(snk_u_4);
+    std::int64_t snk_u_4 = tmp_3->n;
     Version* tmp_4 = py::list_max_less(vs, lambda_closure_3{});  SNK_CHECK(73); SNK_GC_WITH(tmp_4);
-    Int snk_u_5 = tmp_4->n;  SNK_KEEP(snk_u_5);
+    std::int64_t snk_u_5 = tmp_4->n;
     Version* item_1 = nullptr;
     SNK_REQUIRE(vs.item(0, item_1), 73);
     Version* item_2 = nullptr;
@@ -441,7 +441,7 @@ void main()
     list<Version*> snk_u_6 = list<Version*>{item_1, item_2};
     fn<bool(Version*, Version*)> snk_u_7 = lambda_closure_4{};
     Version* tmp_5 = py::list_min_less(snk_u_6, snk_u_7);  SNK_CHECK(73); SNK_GC_WITH(tmp_5);
-    Int snk_u_8 = tmp_5->n;  SNK_KEEP(snk_u_8);
+    std::int64_t snk_u_8 = tmp_5->n;
     Version* item_3 = nullptr;
     SNK_REQUIRE(vs.item(0, item_3), 73);
     Version* item_4 = nullptr;
@@ -449,10 +449,10 @@ void main()
     list<Version*> snk_u_9 = list<Version*>{item_3, item_4};
     fn<bool(Version*, Version*)> snk_u_10 = lambda_closure_5{};
     Version* tmp_6 = py::list_max_less(snk_u_9, snk_u_10);  SNK_CHECK(73); SNK_GC_WITH(tmp_6);
-    Int snk_u_11 = tmp_6->n;
+    std::int64_t snk_u_11 = tmp_6->n;
     py::print(snk_u_4, snk_u_5, snk_u_8, snk_u_11);  SNK_CHECK_GC(73);
     list<Version*> heap = list<Version*>::to_fill();  SNK_KEEP(heap);
-    for (Version* x : vs) {  SNK_KEEP(x); SNK_GC_POLL(75);
+    for (Version* x : vs) {  SNK_GC_WITH(x); SNK_POLL(75);
         ::snk::heapq::_heappush_objects<Version*>(heap, x, lambda_closure_6{});  SNK_CHECK(76);
     }
     // L77: print(shown(heap))

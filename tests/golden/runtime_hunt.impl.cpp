@@ -29,9 +29,9 @@ using py::IndexError, py::Int, py::Iterator, py::OverflowError, py::RuntimeError
 constexpr const char* snk_file_ = "runtime_hunt.py";
 
 // L103: def __init__(self, i: int) -> None:
-SNK_SMALL void Boom::init_(Int i)
+SNK_SMALL void Boom::init_(std::int64_t i)
 {
-    this->i = py::stored<Int>(this, i);
+    this->i = i;
 }
 
 // L106: def __repr__(self) -> str:
@@ -169,11 +169,10 @@ void dict_iteration()
     dict<Int, Int> d = dict<Int, Int>{{1, 1}, {2, 2}, {3, 3}};
     list<Int> seen = list<Int>::to_fill();
     Int k;
-            SNK_ROOTS(d, seen, k, (Int) k_item_1, (dict<Int, Int>) e, (list<Int>) got,
-                    (Int) k_item_2, (dict<Int, Int>) f, (dict<str, Int>) g, (list<Int>) vals,
-                    (py::shadow::ErasedWide) held, (Int) v, (dict<Int, Int>) h, (Iterator<Int>*) it,
-                    (Int) tmp_1);
-    for (Int k_item_1 : d) {  SNK_KEEP(k_item_1); SNK_GC();
+            SNK_ROOTS(d, seen, k, (dict<Int, Int>) e, (list<Int>) got, (dict<Int, Int>) f,
+                    (dict<str, Int>) g, (list<Int>) vals, (py::shadow::ErasedWide) held,
+                    (dict<Int, Int>) h, (Iterator<Int>*) it, (Int) tmp_1);
+    for (Int k_item_1 : d) {  SNK_GC_WITH(k_item_1);
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(38);
         seen.append(k);
         if (k == 2) {
@@ -186,7 +185,7 @@ void dict_iteration()
     dict<Int, Int> e = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(e);
     list<Int> got = list<Int>::to_fill();  SNK_KEEP(got);
     SNK_TRY {
-        for (Int k_item_2 : e) {  SNK_KEEP(k_item_2); SNK_GC();
+        for (Int k_item_2 : e) {  SNK_GC_WITH(k_item_2);
             k = k_item_2;  SNK_KEEP(k); SNK_POLL(48);
             got.append(k);
             if (k == 2) {
@@ -212,7 +211,7 @@ void dict_iteration()
     list<Int> vals = list<Int>::to_fill();  SNK_KEEP(vals);
     {
         auto&& held = g.values();  SNK_KEEP(held); SNK_GC();
-        for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(63);
+        for (Int v : held) {  SNK_GC_WITH(v); SNK_POLL(63);
             vals.append(v);
             if (v == 1) {
                 g.erase("c");  SNK_CHECK(66);

@@ -56,9 +56,7 @@ bool Writer::eq_(Writer* o)
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, o);
     dict_changed_by_runtime::grow(this->d);  SNK_CHECK_GC(25);
-    // L26: return self is o
-    bool tmp_1 = py::same_object(this, o);  SNK_CHECK(26);
-    return tmp_1;
+    return py::same_object(this, o);
 }
 
 // L28: def __hash__(self) -> int:

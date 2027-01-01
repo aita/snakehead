@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file dynamic_base_init_unused.cppm dynamic_base_init_unused.py
 28 7 class Grid(object):
-56 30 class Rows(Grid):
-74 57 class Shape(object):
-92 66 class Half(Shape):
-103 71 class Early(Shape):
-119 84 class Some(Shape):
+55 30 class Rows(Grid):
+73 57 class Shape(object):
+90 66 class Half(Shape):
+101 71 class Early(Shape):
+117 84 class Some(Shape):
 file dynamic_base_init_unused.impl.cpp dynamic_base_init_unused.py
 26 8 def __init__(self, w, h):
 30 9 self.w = w
@@ -68,49 +68,49 @@ f 286 300 77 look
 306 87 if n:
 307 88 self.name = "some"
 312 46 g = Grid(3, 2)
-335 47 g[2, 1] = 1.5
-337 48 g[0, 0] = 2
-340 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
-360 50 for xy in ((3, 0), (0, 2), (-1, 0)):
-366 51 try:
-368 52 g[xy]
-l 367 371
-373 54 print("IndexError", repr(e))
-l 372 375
-381 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
-391 92 for s in (Half(3), Some(0)):
-397 93 try:
-399 94 print(s.show())
-l 398 405
-406 96 print("AttributeError", e)
-l 406 407
-f 313 410 1 <module>
-414 46 g = Grid(3, 2)
-g 534
-535 46 g = Grid(3, 2)
-g 538
-539 46 g = Grid(3, 2)
+334 47 g[2, 1] = 1.5
+336 48 g[0, 0] = 2
+339 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
+359 50 for xy in ((3, 0), (0, 2), (-1, 0)):
+365 51 try:
+367 52 g[xy]
+l 366 370
+372 54 print("IndexError", repr(e))
+l 371 374
+380 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
+390 92 for s in (Half(3), Some(0)):
+396 93 try:
+398 94 print(s.show())
+l 397 404
+405 96 print("AttributeError", e)
+l 405 406
+f 313 409 1 <module>
+413 46 g = Grid(3, 2)
+g 531
+532 46 g = Grid(3, 2)
+g 535
+536 46 g = Grid(3, 2)
+g 539
+540 46 g = Grid(3, 2)
 g 542
 543 46 g = Grid(3, 2)
-g 545
-546 46 g = Grid(3, 2)
-g 553
-554 46 g = Grid(3, 2)
+g 550
+551 46 g = Grid(3, 2)
+g 580
+581 46 g = Grid(3, 2)
 g 584
 585 46 g = Grid(3, 2)
 g 588
 589 46 g = Grid(3, 2)
-g 592
-593 46 g = Grid(3, 2)
+g 617
+618 46 g = Grid(3, 2)
 g 621
 622 46 g = Grid(3, 2)
-g 625
-626 46 g = Grid(3, 2)
-g 641
-642 46 g = Grid(3, 2)
-g 665
-666 46 g = Grid(3, 2)
-g 669
-670 46 g = Grid(3, 2)
-g 684
-685 46 g = Grid(3, 2)
+g 636
+637 46 g = Grid(3, 2)
+g 660
+661 46 g = Grid(3, 2)
+g 664
+665 46 g = Grid(3, 2)
+g 679
+680 46 g = Grid(3, 2)

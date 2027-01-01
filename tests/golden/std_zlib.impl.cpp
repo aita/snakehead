@@ -73,11 +73,10 @@ void round_trips()
 
     py::stack<::snk::random::Random> random_obj;
             SNK_ROOTS(random_obj, (Int) good, (py::shadow::ErasedWide) held, (Int) size,
-                    (py::shadow::ErasedWide) held_2, (Int) kinds, (bytes) data,
-                    (py::shadow::ErasedWide) held_3, (Int) level, (py::shadow::ErasedWide) held_4,
-                    (Int) wbits, (bytes) packed, (py::shadow::ErasedWide) held_5, (Int) strategy,
-                    (Int) randrange_2, (::snk::zlib::Compress_*) c, (bytes) compress_1,
-                    (bytes) flush_1);
+                    (py::shadow::ErasedWide) held_2, (bytes) data, (py::shadow::ErasedWide) held_3,
+                    (Int) level, (py::shadow::ErasedWide) held_4, (Int) wbits, (bytes) packed,
+                    (py::shadow::ErasedWide) held_5, (Int) strategy, (Int) randrange_2,
+                    (::snk::zlib::Compress_*) c, (bytes) compress_1, (bytes) flush_1);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 7});
             SNK_CHECK_GC(39);
     Int good = 0;  SNK_KEEP(good);
@@ -86,7 +85,7 @@ void round_trips()
         for (Int size : held) {  SNK_KEEP(size); SNK_GC_POLL(41);
             {
                 auto&& held_2 = list<Int>{1, 4, 256};  SNK_KEEP(held_2);
-                for (Int kinds : held_2) {  SNK_KEEP(kinds); SNK_GC_POLL(42);
+                for (Int kinds : held_2) {  SNK_GC_WITH(kinds); SNK_POLL(42);
                     bytes data = std_zlib::noise(rng, size, kinds);  SNK_KEEP(data); SNK_CHECK(43);
                     {
                         auto&& held_3 = list<Int>{-1, 0, 1, 5, 9};  SNK_KEEP(held_3);

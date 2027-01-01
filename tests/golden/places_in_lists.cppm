@@ -9,6 +9,7 @@
 // of several operands, some with a test of their own before them.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -35,7 +36,7 @@ str put(list<Int> xs, Int i);
 str part(list<std::pair<Int, str>> xs, Int i);
 
 // L27: def near(xs: list[int], i: int, d: dict[int, int]) -> int:
-Int near_(list<Int> xs, Int i, dict<Int, Int> d);
+std::int64_t near_(list<Int> xs, std::int64_t i, dict<Int, Int> d);
 
 // L40: def main() -> None:
 void main();

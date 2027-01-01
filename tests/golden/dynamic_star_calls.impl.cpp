@@ -22,6 +22,7 @@ import _dyn_builtins;
 import _dyn_functools;
 import _dyn_itertools;
 import _dyn_operator;
+import _dyn_snakehead_complex;
 import _dyn_string;
 import functools;
 import itertools;
@@ -268,15 +269,17 @@ void snk_h_top()
                     (Any) held58_3, (Any) tmp_73, (::snk::_dyn_functools::partial*) partial_2,
                     (Any) held58_4, (Any) tmp_74, (::snk::_dyn_functools::partial*) partial_3,
                     (Any) snk_u_1, (Any) held58_5, (::snk::_dyn_functools::partial*) partial_4,
-                    (Any) held58_6, (Any) tmp_75, (Any) starmap_1, (Any) held59, (Any) tmp_76,
-                    (Any) starmap_2, (Any) held59_2, (Any) tmp_77, (Any) starmap_3, (Any) tmp_78,
-                    (::snk::_dyn_operator::attrgetter*) attrgetter_1, (Any) snk_u_2, (Any) held61,
-                    (::snk::_dyn_operator::attrgetter*) attrgetter_2, (Any) snk_u_3,
+                    (Any) held58_6, (Any) tmp_75, (::snk::_dyn_itertools::starmap*) starmap_1,
+                    (Any) held59, (Any) tmp_76, (::snk::_dyn_itertools::starmap*) starmap_2,
+                    (Any) held59_2, (Any) tmp_77, (::snk::_dyn_itertools::starmap*) starmap_3,
+                    (Any) tmp_78, (::snk::_dyn_operator::attrgetter*) attrgetter_1, (Any) snk_u_2,
+                    (Any) held61, (::snk::_dyn_operator::attrgetter*) attrgetter_2, (Any) snk_u_3,
                     (Any) held61_2), ((::snk::_dyn_operator::attrgetter*) attrgetter_3,
                     (Any) snk_u_4, (Any) held61_3, (::snk::_dyn_operator::attrgetter*) attrgetter_4,
                     (Any) h, (::snk::_dyn_string::Template*) template_1, (Any) held64, (Any) tmp_79,
                     (Any) held64_2, (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held66,
                     (Any) held66_2, (Any) tmp_80));
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_string::snk_h_init();  SNK_CHECK(7);
@@ -764,11 +767,12 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"mul", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_75); SNK_CHECK_GC(59);
-    Any starmap_1 = ::snk::_dyn_itertools::starmap(tmp_75,
+    ::snk::_dyn_itertools::starmap* starmap_1 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_75,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})}));
             SNK_KEEP(starmap_1); SNK_CHECK_GC(59);
-    Any held59 = py::dyn::run(py::dyn::Op(49), "list", {starmap_1});
+    Any held59 = py::dyn::run(py::dyn::Op(49), "list", {py::box(starmap_1)});
             SNK_KEEP(held59); SNK_CHECK_GC(59);
     Any tmp_76 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,
@@ -782,11 +786,12 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_76); SNK_CHECK_GC(59);
-    Any starmap_2 = ::snk::_dyn_itertools::starmap(tmp_76,
+    ::snk::_dyn_itertools::starmap* starmap_2 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_76,
             py::box(list<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})}));
             SNK_KEEP(starmap_2); SNK_CHECK_GC(59);
-    Any held59_2 = py::dyn::run(py::dyn::Op(49), "list", {starmap_2});
+    Any held59_2 = py::dyn::run(py::dyn::Op(49), "list", {py::box(starmap_2)});
             SNK_KEEP(held59_2); SNK_CHECK_GC(59);
     py::print_in_turn(held59, held59_2);  SNK_CHECK_GC(59);
     // L60: print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
@@ -801,11 +806,12 @@ void snk_h_top()
              const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
             if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
             SNK_KEEP(tmp_77); SNK_CHECK_GC(60);
-    Any starmap_3 = ::snk::_dyn_itertools::starmap(tmp_77,
+    ::snk::_dyn_itertools::starmap* starmap_3 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_77,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}),
             py::box(std::tuple<Any, Any, Any>{py::box(Int(3)), py::box(Int(2)),
             py::box(Int(5))})}));  SNK_KEEP(starmap_3); SNK_CHECK_GC(60);
-    Any tmp_78 = py::dyn::run(py::dyn::Op(49), "list", {starmap_3});
+    Any tmp_78 = py::dyn::run(py::dyn::Op(49), "list", {py::box(starmap_3)});
             SNK_KEEP(tmp_78); SNK_CHECK_GC(60);
     py::print(tmp_78);  SNK_CHECK_GC(60);
     // L61: print(operator.attrgetter("x")(C(5)), operator.attrgetter("x", "y")(C(5)),

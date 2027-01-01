@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file taken_after_arguments.cppm taken_after_arguments.py
-28 11 class Bag:
-42 21 def gen(n: int) -> Iterator[int]:
-70 15 def __iter__(self) -> Iterator[int]:
-108 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-115 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+29 11 class Bag:
+43 21 def gen(n: int) -> Iterator[int]:
+71 15 def __iter__(self) -> Iterator[int]:
+109 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+116 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
 file taken_after_arguments.impl.cpp taken_after_arguments.py
 37 22 for i in range(n):
 41 23 print("gen", i, end="; ")
@@ -38,12 +38,12 @@ f 195 201 51 <lambda>
 204 40 def main() -> None:
 208 41 b = Bag([1, 2])
 210 42 print(max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))
-286 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
-326 44 print(max((x + 1 for x in b), default=tr(5, 9)))
-349 45 print(max(gen(2), key=down, default=tr(6, 9)))
-363 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-378 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
-401 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
+287 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
+327 44 print(max((x + 1 for x in b), default=tr(5, 9)))
+350 45 print(max(gen(2), key=down, default=tr(6, 9)))
+364 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+379 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
+402 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
 l 421 424
 l 425 426
 430 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
@@ -57,6 +57,6 @@ l 579 603
 605 57 print(e)
 l 604 607
 609 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 205 628 40 main
-631 61 main()
-f 632 636 1 <module>
+f 205 627 40 main
+630 61 main()
+f 631 635 1 <module>

@@ -25,9 +25,9 @@ using py::Int, py::dict, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "set_of_objects_hashes.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Known::init_(Int n)
+SNK_SMALL void Known::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // (the __repr__ @dataclass generates)
@@ -43,9 +43,9 @@ bool Fields::eq_(const Fields& other) const
 }
 
 // L19: def __init__(self, n: int) -> None:
-SNK_SMALL void Hashed::init_(Int n)
+SNK_SMALL void Hashed::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L22: def __hash__(self) -> int:
@@ -71,21 +71,21 @@ void main()
     py::stack<Known> known_obj;
     std::int64_t n = 50000;
             SNK_ROOTS((py::stack<Hashed>) hashed_obj, (py::stack<Known>) known_obj,
-                    (list<Known*>) items, (set<Known*>) comp_2, (Known*) k, (set<Known*>) known,
+                    (list<Known*>) items, (set<Known*>) comp_2, (set<Known*>) known,
                     (set<Fields>) comp_3, (set<Fields>) fields, (set<Hashed*>) comp_4,
                     (set<Hashed*>) hashed, (dict<Known*, Int>) keys, (Int) snk_u, (Int) snk_u_1,
-                    (Int) tmp_1, (Known*) k_3);
+                    (Int) tmp_1);
     double start = py::time::perf_counter();  SNK_GC();
     list<Known*> comp = list<Known*>::to_fill();
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(comp); SNK_POLL(32);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-            comp.append(py::init(py::make<Known>(), py::small(i)));
+            comp.append(py::init(py::make<Known>(), i));
         }
     }
     list<Known*> items = comp;  SNK_KEEP(items);
     set<Known*> comp_2;  SNK_KEEP(comp_2);
-    for (Known* k : items) {  SNK_KEEP(k); SNK_GC_POLL(33);
+    for (Known* k : items) {  SNK_GC_WITH(k); SNK_POLL(33);
         comp_2.add(k);
     }
     set<Known*> known = comp_2;  SNK_KEEP(known); SNK_DROP(comp_2);
@@ -101,8 +101,7 @@ void main()
     for (std::int64_t i_3 = 0; i_3 < n; ) {  SNK_GC_POLL(35);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, n, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-            comp_4.add(py::init(py::make<Hashed>(), py::small(py::mod64(i_3, 30000))));
-                    SNK_CHECK(35);
+            comp_4.add(py::init(py::make<Hashed>(), py::mod64(i_3, 30000)));  SNK_CHECK(35);
         }
     }
     set<Hashed*> hashed = comp_4;  SNK_KEEP(hashed); SNK_DROP(comp_4);
@@ -124,7 +123,7 @@ void main()
     py::print(snk_u_2, tmp_2, known.contains(py::init(known_obj.make(), 3)));  SNK_GC();
     // L39: print(all(k in known for k in keys), time.perf_counter() - start < 20)
     bool comp_6 = true;
-    for (Known* k_3 : keys) {  SNK_KEEP(k_3); SNK_GC_POLL(39);
+    for (Known* k_3 : keys) {  SNK_GC_WITH(k_3); SNK_POLL(39);
         if (!known.contains(k_3)) {
             comp_6 = false;
             break;

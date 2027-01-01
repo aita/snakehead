@@ -50,7 +50,7 @@ void snk_h_top()
     Any tmp_1 = py::box(Int(0));  SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::box(Int(3));  SNK_GC_WITH(tmp_1, tmp_2);
             SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held, (Any) v_item_1, (Int) tmp_8);
+                    (py::shadow::ErasedWide) held, (Int) tmp_8);
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(str("text"));  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(true);  SNK_KEEP(tmp_5); SNK_GC();
@@ -59,7 +59,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7};  SNK_KEEP(held);
 
-        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             dyn_sys_exit::v = v_item_1;  SNK_POLL(13);
 
 

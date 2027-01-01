@@ -196,8 +196,7 @@ namespace snk::getopt {
 // one long option; where the reading of args goes on
 Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<str> args, Int at)
 {
-    SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), opts, opt, longopts, args, at, (str) optarg, (Int) has_arg);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), opts, opt, longopts, args, at, (str) optarg);
 
     Int i = opt.find("=");
     bool given = i >= 0;
@@ -212,7 +211,7 @@ Int _do_longs(list<std::pair<str, str>> opts, str opt, list<str> longopts, list<
     // L120: has_arg, opt = _long_has_args(opt, longopts)
     std::pair<Int, str> values_2 = getopt::_long_has_args(opt, longopts);
             SNK_DROP(longopts); SNK_CHECK(120);
-    Int has_arg = values_2.first;  SNK_KEEP(has_arg);
+    Int has_arg = values_2.first;
     opt = values_2.second;  SNK_KEEP(opt);
     if (has_arg != getopt::NONE_) {
         if (!given && has_arg != getopt::MAYBE_) {
@@ -283,8 +282,7 @@ std::pair<Int, str> _long_has_args(str opt, list<str> longopts)
 // the short options written together; where the reading of args goes on
 Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, list<str> args, Int at)
 {
-    SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), opts, optstring, shortopts, args, at, (str) opt, (Int) has_arg);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), opts, optstring, shortopts, args, at, (str) opt);
 
     while (optstring != "") {
         // L159: opt, optstring = optstring[0], optstring[1:]
@@ -294,7 +292,7 @@ Int _do_shorts(list<std::pair<str, str>> opts, str optstring, str shortopts, lis
                 optstring.slice(1, py::len(optstring))};
         str opt = values_1.first;  SNK_KEEP(opt);
         optstring = values_1.second;  SNK_KEEP(optstring);
-        Int has_arg = getopt::_short_has_arg(opt, shortopts);  SNK_KEEP(has_arg); SNK_CHECK(160);
+        Int has_arg = getopt::_short_has_arg(opt, shortopts);  SNK_CHECK(160);
         str optarg = "";
         if (has_arg != getopt::NONE_) {
             if (optstring == "" && has_arg != getopt::MAYBE_) {

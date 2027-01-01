@@ -24,22 +24,22 @@ using py::Exception, py::IndexError, py::Int, py::KeyError, py::ValueError, py::
 constexpr const char* snk_file_ = "values_not_read.py";
 
 // L4: def __init__(self, v: int) -> None:
-SNK_SMALL void P::init_(Int v)
+SNK_SMALL void P::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
     this->o = nullptr;
 }
 
 // L9: def g(n: int) -> int:
-SNK_SMALL Int g(Int n)
+SNK_SMALL std::int64_t g(std::int64_t n)
 {
     return n;
 }
 
 // L13: def f(a: int, b: int, t: tuple[int, str], p: P, xs: list[int], q: int | str, fl: float, d:
 //         dict[str, P], ys: list[tuple[int, P]]) -> None:
-void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int, str> q, double fl,
-        dict<str, P*> d, list<std::pair<Int, P*>> ys)
+void f(std::int64_t a, std::int64_t b, std::pair<Int, str> t, P* p, list<Int> xs,
+        std::variant<Int, str> q, double fl, dict<str, P*> d, list<std::pair<Int, P*>> ys)
 {
     SNK_DEF("f", 13, void);
 
@@ -54,16 +54,13 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     static_cast<void>(list<Int>{a, b});
     static_cast<void>(std::pair<Int, Int>{a, b});
     static_cast<void>(dict<Int, Int>{{a, b}});
-    static_cast<void>(set<Int>{a, b});  SNK_ROOTS(a, b, p, xs, q, d, ys);
+    static_cast<void>(set<Int>{a, b});  SNK_ROOTS(p, xs, q, d, ys);
     // L27: 5
-    // L28: f"{a}"
-    str value_1 = py::format(a);  SNK_CHECK_GC(28);
-    static_cast<void>(a != 0 ? b : a);
-    static_cast<void>(a != 0 ? a : values_not_read::g(b));
-    static_cast<void>(b != 0 ? a : values_not_read::g(3));
-    // L32: b // a
-    Int floordiv_1{};
-    SNK_REQUIRE(py::floordiv(b, a, floordiv_1), 32);
+    py::format(a);  SNK_GC();
+    static_cast<void>(a != 0 ? py::small(b) : py::small(a));
+    static_cast<void>(a != 0 ? py::small(a) : py::small(values_not_read::g(b)));
+    static_cast<void>(b != 0 ? py::small(a) : py::small(values_not_read::g(3)));
+    py::floordiv64(b, a);
     static_cast<void>(fl * 2.0);
     static_cast<void>(fl / 2.0);
     // L35: xs[0]
@@ -78,13 +75,10 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     // L40: d["a"]
     P* item_3 = nullptr;
     SNK_REQUIRE(d.item("a", item_3), 40);  SNK_DROP(d);
-    // L41: ys[0][0]
-    std::pair<Int, P*> item_4{};
-    SNK_REQUIRE(ys.item(0, item_4), 41);
-    static_cast<void>(std::get<0>(item_4));
+    static_cast<void>(std::get<0>(ys.unchecked(0)));
     // L42: ys[0][1].v
-    P* item_5 = nullptr;
-    SNK_REQUIRE(py::item_part<1>(ys, 0, item_5), 42);  SNK_DROP(ys);
+    P* item_4 = nullptr;
+    SNK_REQUIRE(py::item_part<1>(ys, 0, item_4), 42);  SNK_DROP(ys);
     if (p->o != none) {
         // L44: p.o.v
         SNK_REQUIRE(py::not_none_attr_ok(p->o, "v"), 44);
@@ -102,37 +96,34 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
     xs.contains(a);
     // L50: None
     py::parse_int("3");  SNK_CHECK_GC(51);
-    // L52: float(a)
-    double value_2{};
-    SNK_REQUIRE(py::to_float(a, value_2), 52);
-    py::to_str(a);  SNK_CHECK_GC(53);
+    static_cast<void>(static_cast<double>(a));
+    py::to_str(Int(a));  SNK_GC();
     py::len(xs);
     py::abs_int(a);
     py::max_of<Int>(a, b);
     // L57: a**b
     Int ipow_1{};
-    SNK_REQUIRE(py::ipow(a, b, ipow_1), 57);  SNK_GC();
-    // L58: a << b
-    Int lshift_1{};
-    SNK_REQUIRE(py::lshift(a, b, lshift_1), 58);
+    SNK_REQUIRE(py::ipow(py::small(a), py::small(b), ipow_1), 57);  SNK_GC();
+    py::lshift64(a, b);
     // L59: "x" * a
-    str value_3 = str("x") * a;  SNK_CHECK_GC(59);
+    str value_1 = str("x") * a;  SNK_CHECK_GC(59);
     static_cast<void>(str("a") + str("b"));  SNK_GC();
     // L61: "abc"[a]
-    str item_6{};
-    SNK_REQUIRE(str("abc").item(a, item_6), 61);  SNK_GC();
+    str item_5{};
+    SNK_REQUIRE(str("abc").item(a, item_5), 61);  SNK_GC();
     // L62: "abc"[a] == "b"
     char32_t code_1{};
     SNK_REQUIRE(str("abc").code(a, code_1), 62);  SNK_GC_WITH(code_1);
-    static_cast<void>(code_1 == U'b');  SNK_DROP(b);
-    static_cast<void>(a != 0);  SNK_DROP(a);
+    static_cast<void>(code_1 == U'b');
+    static_cast<void>(a != 0);
     py::round_float(fl);  SNK_CHECK_GC(64);
     py::py_eq(xs, list<Int>{1});  SNK_DROP(xs); SNK_GC();
 }
 
 // L69: def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int,
 //         str]]) -> None:
-void failing(Int k, Int z, str s, list<Int> xs, dict<str, Int> d, list<std::pair<Int, str>> ys)
+void failing(std::int64_t k, std::int64_t z, str s, list<Int> xs, dict<str, Int> d,
+        list<std::pair<Int, str>> ys)
 {
     SNK_DEF("failing", 69, void);
 
@@ -151,7 +142,7 @@ void failing(Int k, Int z, str s, list<Int> xs, dict<str, Int> d, list<std::pair
     } else if (k == 3) {
         // L77: 1 // z
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_1), 77);
+        SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_1), 77);
     } else if (k == 4) {
         // L79: ys[4][1]
         std::pair<Int, str> item_4{};
@@ -164,10 +155,8 @@ void failing(Int k, Int z, str s, list<Int> xs, dict<str, Int> d, list<std::pair
         static_cast<void>(code_1 == U'b');
     } else {
         // L83: ys[0][0] % z
-        Int item_5{};
-        SNK_REQUIRE(py::item_part<0>(ys, 0, item_5), 83);
         Int mod_1{};
-        SNK_REQUIRE(py::mod(item_5, z, mod_1), 83);
+        SNK_REQUIRE(py::mod(std::get<0>(ys.unchecked(0)), py::small(z), mod_1), 83);
     }
 }
 
@@ -182,8 +171,7 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                values_not_read::failing(py::small(k), 0, "abc", list<Int>{1, 2},
-                        dict<str, Int>{{"a", 1}},
+                values_not_read::failing(k, 0, "abc", list<Int>{1, 2}, dict<str, Int>{{"a", 1}},
                         list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"},
                         std::pair<Int, str>{2, "b"}});  SNK_CHECK(89);
             } SNK_EXCEPT_OF(Exception, (KeyError, IndexError, ZeroDivisionError), e) {

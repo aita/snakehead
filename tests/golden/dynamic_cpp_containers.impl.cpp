@@ -162,9 +162,8 @@ void tables()
                     (Any) held32_4, (Any) tmp_1, (Any) held32_5, (Any) item33_8, (Any) tmp_2,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) keys, (Any) held38,
                     (Int) held38_2, (Any) held38_4, (list<str>) held38_5, (dict<str, Int>) counts,
-                    (py::shadow::ErasedWide) held_2, (str) w, (dict<str, Int>) comp,
-                    (dict<str, Int>) comp_2, (list<str>) from0_1_item42_67,
-                    (list<Int>) from1_1_item42_67);
+                    (py::shadow::ErasedWide) held_2, (dict<str, Int>) comp, (dict<str, Int>) comp_2,
+                    (list<str>) from0_1_item42_67, (list<Int>) from1_1_item42_67);
     Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("a")),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), py::box(str("b")),
@@ -222,7 +221,7 @@ void tables()
     dict<str, Int> counts;  SNK_KEEP(counts);
     {
         auto&& held_2 = str("a b a c b a").split();  SNK_KEEP(held_2); SNK_GC();
-        for (str w : held_2) {  SNK_KEEP(w); SNK_GC_POLL(40);
+        for (str w : held_2) {  SNK_GC_WITH(w); SNK_POLL(40);
             counts.add_or(w, 0, 1);
         }
     }
@@ -397,7 +396,7 @@ void walks()
     bool is_set_late = false;
             SNK_ROOTS((Any) r, (Any) held73, (Int) held73_2, (Any) held73_3, (Any) held73_4,
                     (Any) held73_7, (list<Int>) held73_8, (Int) held73_9,
-                    (py::shadow::ErasedWide) held, (str) counted74_17, (list<Int>) from0_1_item76_8,
+                    (py::shadow::ErasedWide) held, (list<Int>) from0_1_item76_8,
                     (list<str>) from1_1_item76_8, (py::shadow::ErasedWide) held_2,
                     (list<Int>) comp_2, (list<str>) comp_3, (Iterator<Int>*) it, (Int) tmp_1,
                     (Int) tmp_2, (std::variant<Int, str>) tmp_3, (list<std::pair<Int, str>>) comp_4,
@@ -427,7 +426,7 @@ void walks()
     std::int64_t count74_17 = 1;
     {
         auto&& held = str("abc").each_char();  SNK_KEEP(held); SNK_GC();
-        for (str counted74_17 : held) {  SNK_KEEP(counted74_17); SNK_GC_POLL(74);
+        for (str counted74_17 : held) {  SNK_GC_WITH(counted74_17); SNK_POLL(74);
             Int i = py::small(count74_17);
             str ch = counted74_17;
             count74_17 += 1;

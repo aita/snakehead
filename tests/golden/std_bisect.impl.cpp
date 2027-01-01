@@ -46,10 +46,10 @@ void main()
             SNK_ROOTS(xs, (py::shadow::ErasedWide) held, (Int) x, (Int) bisect_left_1,
                     (Int) bisect_right_1, (Int) bisect_left_2, (Int) bisect_right_2,
                     (Int) bisect_left_3, (Int) bisect_left_4, (list<str>) comp,
-                    (py::shadow::ErasedWide) held_2, (Int) s, (list<Int>) ys,
-                    (py::shadow::ErasedWide) held_3, (Int) v, (list<str>) words,
-                    (Int) bisect_left_5, (list<double>) fs, (Int) bisect_left_6,
-                    (list<std::pair<Int, str>>) pairs, (Int) bisect_left_7);
+                    (py::shadow::ErasedWide) held_2, (list<Int>) ys,
+                    (py::shadow::ErasedWide) held_3, (list<str>) words, (Int) bisect_left_5,
+                    (list<double>) fs, (Int) bisect_left_6, (list<std::pair<Int, str>>) pairs,
+                    (Int) bisect_left_7);
     {
         auto&& held = list<Int>{0, 1, 2, 4, 8, 9};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(15);
@@ -84,7 +84,7 @@ void main()
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<Int>{33, 99, 77, 70, 89, 90, 100};  SNK_KEEP(held_2);
-        for (Int s : held_2) {  SNK_KEEP(s); SNK_GC_POLL(19);
+        for (Int s : held_2) {  SNK_GC_WITH(s); SNK_POLL(19);
             str grade_1 = std_bisect::grade(s);  SNK_CHECK(19);
             comp.append(grade_1);
         }
@@ -105,7 +105,7 @@ void main()
             };
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held_3);
-        for (Int v : held_3) {  SNK_KEEP(v); SNK_GC_POLL(21);
+        for (Int v : held_3) {  SNK_GC_WITH(v); SNK_POLL(21);
             ::snk::bisect::insort<Int>(ys, v, 0, Optional<Int>{py::nothing});  SNK_CHECK(22);
         }
     }

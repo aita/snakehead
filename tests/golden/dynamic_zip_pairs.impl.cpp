@@ -157,12 +157,11 @@ void snk_h_top()
                     (list<Int>) held19_2, (Any) a, (Any) tmp_3, (Any) held19_3,
                     (list<std::tuple<Int>>) comp_3, (list<Int>) from0_2_elt,
                     (list<std::tuple<Int>>) held19_4, (py::shadow::ErasedWide) held, (Any) item20_4,
-                    (Any) a_2, (Any) tmp_6, (Any) item34_4, (py::dyn::Loop) loop_1, (Int) tmp_10,
-                    (Any) tmp_11, (Any) a_3, (Any) a_4, (Any) b_2, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_2,
-                    (Any) c_item_1, (std::tuple<bool, bool, bool>) same_1,
-                    (std::tuple<bool, bool, bool>) same_2);
+                    (Any) a_2, (Any) tmp_6, (Any) item34_4, (py::dyn::Loop) loop_1, (Any) tmp_11,
+                    (Any) a_3, (Any) a_4, (Any) b_2, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_2,
+                    (std::tuple<bool, bool, bool>) same_1, (std::tuple<bool, bool, bool>) same_2);
     // L17: print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x":
     //         1}), list(zip([1], [2], [3], [4], [5])))
 
@@ -348,7 +347,7 @@ void snk_h_top()
         dynamic_zip_pairs::snk_h_set_a = true;
         // L35: if len(xs) < 6:
         //          xs.append(a * 10)
-        Int tmp_10 = py::dyn::len(dynamic_zip_pairs::xs);  SNK_KEEP(tmp_10); SNK_CHECK(35);
+        Int tmp_10 = py::dyn::len(dynamic_zip_pairs::xs);  SNK_CHECK(35);
         if (tmp_10 < 6) {
             // L36: xs.append(a * 10)
             Any tmp_11 = py::dyn::method_there(site_append_1, dynamic_zip_pairs::xs);
@@ -389,7 +388,7 @@ void snk_h_top()
                 tmp_21, tmp_22, py::box(std::pair<bool, Int>{true, 2}), py::box(str("ab"))};
                 SNK_KEEP(held_2); SNK_GC();
 
-        for (Any c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
+        for (Any c_item_1 : held_2) {  SNK_GC_WITH(c_item_1);
             dynamic_zip_pairs::c = c_item_1;  SNK_POLL(53);
 
 

@@ -80,10 +80,9 @@ void main()
             SNK_ROOTS_GROUPS(((py::stack<::snk::io::BytesIO>) bytesio_obj,
                     (py::stack<::snk::io::StringIO>) stringio_obj, w,
                     (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) w_1,
-                    (Int) size, (py::shadow::ErasedWide) held, (Int) size_item_1,
-                    (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) w_2,
-                    (::snk::io::TextIOWrapper*) t, (py::shadow::ErasedWide) held_2,
-                    (Int) size_item_2, (::snk::io::BufferedReader*) below,
+                    (Int) size, (py::shadow::ErasedWide) held, (::snk::io::BufferedWriter*) tmp_2,
+                    (::snk::io::BufferedWriter*) w_2, (::snk::io::TextIOWrapper*) t,
+                    (py::shadow::ErasedWide) held_2, (::snk::io::BufferedReader*) below,
                     (::snk::io::TextIOWrapper*) textiowrapper_1, (::snk::io::TextIOWrapper*) t_1,
                     (str) snk_u, (Int) tell_1, (::snk::io::BufferedReader*) f,
                     (::snk::io::BufferedRandom*) g, (py::shadow::ErasedWide) held_3, (Int) n,
@@ -103,11 +102,11 @@ void main()
                     (::snk::io::BufferedRandom*) bufferedrandom_1, (::snk::io::BufferedRandom*) g_2,
                     (Int) snk_u_8, (Int) seek_1, (Int) snk_u_9, (Int) readinto_1, (Int) seek_2,
                     (Int) snk_u_10, (::snk::io::TextIOWrapper*) tmp_13,
-                    (::snk::io::TextIOWrapper*) t_3),
-                    ((str) read_10, (str) read_11, (Int) at, (str) snk_u_11,
-                    (::snk::io::BufferedReader*) tmp_14, (::snk::io::BufferedReader*) f_4,
-                    (::snk::io::TextIOWrapper*) tmp_15, (::snk::io::TextIOWrapper*) t_4,
-                    (::snk::io::BufferedReader*) tmp_16, (::snk::io::BufferedReader*) f_5));
+                    (::snk::io::TextIOWrapper*) t_3, (str) read_10, (str) read_11),
+                    ((Int) at, (str) snk_u_11, (::snk::io::BufferedReader*) tmp_14,
+                    (::snk::io::BufferedReader*) f_4, (::snk::io::TextIOWrapper*) tmp_15,
+                    (::snk::io::TextIOWrapper*) t_4, (::snk::io::BufferedReader*) tmp_16,
+                    (::snk::io::BufferedReader*) f_5));
     // L22: with open(PATH, "wb") as w:
     //          w.write(b"ok line\n" * 2900 + b"\xff bad\n" + b"ok line\n" * 900)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -128,7 +127,7 @@ void main()
     Int size;  SNK_KEEP(size);
     {
         auto&& held = list<Int>{2, 100, 4096, 8192, 12000, 16384, 131072};  SNK_KEEP(held);
-        for (Int size_item_1 : held) {  SNK_KEEP(size_item_1); SNK_GC();
+        for (Int size_item_1 : held) {  SNK_GC_WITH(size_item_1);
             size = size_item_1;  SNK_KEEP(size); SNK_POLL(24);
             io_pieces::lines(size);  SNK_CHECK(25);
         }
@@ -153,7 +152,7 @@ void main()
     ::snk::io::TextIOWrapper* t;
     {
         auto&& held_2 = list<Int>{2, 16, 5000, 8192, 131072};  SNK_KEEP(held_2);
-        for (Int size_item_2 : held_2) {  SNK_KEEP(size_item_2); SNK_GC();
+        for (Int size_item_2 : held_2) {  SNK_GC_WITH(size_item_2);
             size = size_item_2;  SNK_KEEP(size); SNK_POLL(28);
             // L29: below = io.BufferedReader(io.FileIO(PATH), size)
             ::snk::io::FileIO* fileio_1 = py::init_rooted(py::make<::snk::io::FileIO>(),

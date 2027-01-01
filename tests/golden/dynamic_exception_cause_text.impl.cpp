@@ -128,14 +128,14 @@ void snk_h_top()
     Any tmp_4 =
             py::box(py::exception_with<OSError>(py::box(Int(2)), py::box(str("gone")),
             py::box(str("a.txt"))));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
-            SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, (py::shadow::ErasedWide) held, (Any) cause_item_1,
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, (py::shadow::ErasedWide) held,
                     (BaseException*) print_arg1, (str) print_arg2, (Any) print_arg3,
                     (str) print_arg4, (str) print_text1, (Any) last_1, (Any) last_2, (str) tmp_6,
                     (Any) last_3);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
-        for (Any cause_item_1 : held) {  SNK_KEEP(cause_item_1); SNK_GC();
+        for (Any cause_item_1 : held) {  SNK_GC_WITH(cause_item_1);
             dynamic_exception_cause_text::cause = cause_item_1;  SNK_POLL(24);
 
 

@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_decorated_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Object, py::dict, py::fn, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_decorated_attributes
 
@@ -96,8 +96,6 @@ inline bool snk_h_set_Zudyncls_KZd_w{};
 inline Any snk_u_Zudyncls_LZd_ZuZurepr_Zu{};
 inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu{};
 inline Any snk_u_Zudyncls_LZd_bad{};
-inline Any f{};
-inline bool snk_h_set_f{};
 inline Any call{};
 inline bool snk_h_set_call{};
 
@@ -113,7 +111,7 @@ struct d_closure_5 {
 };
 
 // L7: def note(**kw):
-Any note(dict<str, Any> _dyn_kw);
+fn<Any(Any)> note(dict<str, Any> _dyn_kw);
 
 // L14: def in1():
 struct in1_closure_6 {
@@ -150,7 +148,7 @@ struct deep_closure_9 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L20: def two(x):
+// L18: @reg @note(a=1) def two(x):
 struct _decorated_two_closure_10 {
     static constexpr bool made_anew = true;
     Any operator()(Any x);
@@ -159,7 +157,7 @@ struct _decorated_two_closure_10 {
 };
 
 // L17: def f():
-Any _decorated_f();
+Any f();
 
 // L27: eg def m(self, x):
 struct m_closure_11 {
@@ -266,7 +264,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_LZd_ZuZurepr_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_bad);
-    py::trace(tracer, f);
     py::trace(tracer, call);
 }
 

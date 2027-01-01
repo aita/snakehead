@@ -28,13 +28,12 @@ void snk_h_top()
 
     std_textwrap_wrap::TEXT_ = py::stored_global<str>(
             "Look, goof-ball -- use the -b option!  It's a well-known e-mail-like  thing.\tSee \"here.\" And 'there'? Yes! supercalifragilisticexpialidocious café-au-lait and x--y, a---b, --foo, -1-2, I'm done.\n");
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) width_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) lines_item_1, (Int) lines_1,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) lines_1,
                     (str) fill_1, (str) shorten_1, (str) shorten_2, (str) shorten_3,
                     (list<str>) wrap_7, (str) fill_3, (str) snk_u);
     {
         auto&& held = list<Int>{3, 7, 10, 16, 30, 70};  SNK_KEEP(held);
-        for (Int width_item_1 : held) {  SNK_KEEP(width_item_1); SNK_GC();
+        for (Int width_item_1 : held) {  SNK_GC_WITH(width_item_1);
             std_textwrap_wrap::width = width_item_1;  SNK_POLL(7);
             std_textwrap_wrap::snk_h_set_width = true;
             // L8: print(wrap(TEXT, width))
@@ -63,7 +62,7 @@ void snk_h_top()
             py::print(wrap_4);  SNK_CHECK(11);
             {
                 auto&& held_2 = list<Int>{1, 2, 4};  SNK_KEEP(held_2);
-                for (Int lines_item_1 : held_2) {  SNK_KEEP(lines_item_1); SNK_GC();
+                for (Int lines_item_1 : held_2) {  SNK_GC_WITH(lines_item_1);
                     std_textwrap_wrap::lines = lines_item_1;  SNK_POLL(12);
                     std_textwrap_wrap::snk_h_set_lines = true;
                     SNK_TRY {

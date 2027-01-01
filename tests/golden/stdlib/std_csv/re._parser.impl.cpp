@@ -387,7 +387,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
     SNK_LIB_FRAME(std::pair<list<str>, list<Int>>);
     SNK_ROOTS_IN(py::ctx(), source, groups, groupindex, (Tokenizer*) s, (list<str>) literals,
             (list<Int>) indices, (list<str>) literal, (Optional<str>) this_, (str) c, (Int) index,
-            (str) name, (Int) value, (Int) char_, (str) value_1);
+            (str) name, (Int) value, (str) value_1);
 
     Tokenizer* s = py::init_rooted(py::make<Tokenizer>(), source, istext);
             SNK_KEEP(s); SNK_DROP(source); SNK_CHECK(1066);
@@ -501,7 +501,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 pos = py::len(*this_).value() - 1;
             }
         } else {
-            Int char_ = _parser::_escape_char(c);  SNK_KEEP(char_);
+            Int char_ = _parser::_escape_char(c);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
                 str tmp_4 = py::chr(char_);  SNK_CHECK(1115);

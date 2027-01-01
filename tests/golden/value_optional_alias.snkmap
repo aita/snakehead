@@ -11,10 +11,10 @@ g 49
 g 58
 64 22 def describe(r: OptReg = None) -> str:
 69 23 return "none" if r is None else f"r{r.num}"
-f 65 77 22 describe
-80 26 def run() -> None:
-84 27 m = Mem(None, 4)
-85 28 n = Mem(Reg(3), 8)
-87 29 print(m, n, m.base is None, n.base is not None)
-89 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
-f 81 98 26 run
+f 65 78 22 describe
+81 26 def run() -> None:
+85 27 m = Mem(None, 4)
+86 28 n = Mem(Reg(3), 8)
+88 29 print(m, n, m.base is None, n.base is not None)
+90 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
+f 82 99 26 run

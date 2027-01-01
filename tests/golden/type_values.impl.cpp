@@ -22,9 +22,9 @@ using py::Any, py::Int, py::TypeError, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "type_values.py";
 
 // L7: def __init__(self, size: int) -> None:
-SNK_SMALL void Shape::init_(Int size)
+SNK_SMALL void Shape::init_(std::int64_t size)
 {
-    this->size = py::stored<Int>(this, size);
+    this->size = size;
 }
 
 // L10: def area(self) -> int:
@@ -36,7 +36,7 @@ Int Shape::area()
 // L15: def area(self) -> int:
 SNK_SMALL Int Square::area()
 {
-    return this->size * this->size;
+    return py::small(this->size * this->size);
 }
 
 // L20: def area(self) -> int:
@@ -65,21 +65,21 @@ str Factory::str_()
 }
 
 // L33: def make(self, n: int) -> Shape:
-Shape* Factory::make(Int n)
+Shape* Factory::make(std::int64_t n)
 {
     SNK_DEF("make", 33, Shape*);
 
     Shape* tcall_value = nullptr;
     // L34: return self.kind(n)
     const py::Descriptor* tcall_type = this->kind;
-    Int tcall_arg0 = n;
+    std::int64_t tcall_arg0 = n;
     if (tcall_type == &Square::descriptor) {
         tcall_value = py::init(py::make<Square>(), tcall_arg0);
     } else if (tcall_type == &Line::descriptor) {
         tcall_value = py::init(py::make<Line>(), tcall_arg0);
     } else if (tcall_type == &Shape::descriptor) {
         tcall_value = py::init(py::make<Shape>(), tcall_arg0);
-    } else {  SNK_ROOTS(this, n, tcall_value, tcall_type, tcall_arg0);
+    } else {  SNK_ROOTS(this, tcall_value, tcall_type);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -104,21 +104,21 @@ SNK_SMALL const py::Descriptor* pick(str name)
 }
 
 // L42: def make(t: type[Shape], n: int) -> Shape:
-Shape* make(const py::Descriptor* t, Int n)
+Shape* make(const py::Descriptor* t, std::int64_t n)
 {
     SNK_DEF("make", 42, Shape*);
 
     Shape* tcall_value = nullptr;
     // L43: return t(n)
     const py::Descriptor* tcall_type = t;
-    Int tcall_arg0 = n;
+    std::int64_t tcall_arg0 = n;
     if (tcall_type == &Square::descriptor) {
         tcall_value = py::init(py::make<Square>(), tcall_arg0);
     } else if (tcall_type == &Line::descriptor) {
         tcall_value = py::init(py::make<Line>(), tcall_arg0);
     } else if (tcall_type == &Shape::descriptor) {
         tcall_value = py::init(py::make<Shape>(), tcall_arg0);
-    } else {  SNK_ROOTS(n, tcall_value, tcall_type, tcall_arg0);
+    } else {  SNK_ROOTS(tcall_value, tcall_type);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -144,11 +144,11 @@ void main()
         const py::Descriptor* tcall_type = k;  SNK_KEEP(tcall_type);
         std::int64_t tcall_arg0 = 3;
         if (tcall_type == &Square::descriptor) {
-            tcall_value = py::init(py::make<Square>(), py::small(tcall_arg0));
+            tcall_value = py::init(py::make<Square>(), tcall_arg0);
         } else if (tcall_type == &Line::descriptor) {
-            tcall_value = py::init(py::make<Line>(), py::small(tcall_arg0));
+            tcall_value = py::init(py::make<Line>(), tcall_arg0);
         } else if (tcall_type == &Shape::descriptor) {
-            tcall_value = py::init(py::make<Shape>(), py::small(tcall_arg0));
+            tcall_value = py::init(py::make<Shape>(), tcall_arg0);
         } else {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(

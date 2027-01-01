@@ -70,22 +70,20 @@ void main()
     str enc;
     str errors;
             SNK_ROOTS(broken, enc, errors, (bytes) b, (py::shadow::ErasedWide) held,
-                    (str) enc_item_1, (py::shadow::ErasedWide) held_2, (str) errors_item_1,
-                    (str) tmp_2, (str) tmp_6, (str) tmp_7, (py::shadow::ErasedWide) held_3, (str) s,
-                    (py::shadow::ErasedWide) held_4, (str) enc_item_2,
-                    (py::shadow::ErasedWide) held_5, (str) errors_item_2, (str) bogus, (str) tmp_8,
-                    (bytes) tmp_9, (bytes) tmp_10, (bytes) tmp_11, (str) tmp_12, (str) tmp_13,
-                    (str) tmp_14, (str) tmp_15, (str) tmp_16, (py::shadow::ErasedWide) held_6,
-                    (str) errors_item_3);
+                    (py::shadow::ErasedWide) held_2, (str) tmp_2, (str) tmp_6, (str) tmp_7,
+                    (py::shadow::ErasedWide) held_3, (str) s, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_5, (str) bogus, (str) tmp_8, (bytes) tmp_9,
+                    (bytes) tmp_10, (bytes) tmp_11, (str) tmp_12, (str) tmp_13, (str) tmp_14,
+                    (str) tmp_15, (str) tmp_16, (py::shadow::ErasedWide) held_6);
     for (bytes b : broken) {  SNK_KEEP(b); SNK_GC_POLL(23);
         {
             auto&& held = list<str>{"utf-8", "ascii"};  SNK_KEEP(held);
-            for (str enc_item_1 : held) {  SNK_KEEP(enc_item_1); SNK_GC();
+            for (str enc_item_1 : held) {  SNK_GC_WITH(enc_item_1);
                 enc = enc_item_1;  SNK_KEEP(enc); SNK_POLL(24);
                 {
                     auto&& held_2 = list<str>{"ignore", "replace", "backslashreplace",
                             "surrogateescape", "surrogatepass", "strict"};  SNK_KEEP(held_2);
-                    for (str errors_item_1 : held_2) {  SNK_KEEP(errors_item_1); SNK_GC();
+                    for (str errors_item_1 : held_2) {  SNK_GC_WITH(errors_item_1);
                         errors = errors_item_1;  SNK_KEEP(errors); SNK_POLL(25);
                         bytes_codec_handlers::decoded(b, enc, errors);  SNK_CHECK(26);
                     }
@@ -113,12 +111,12 @@ void main()
         for (str s : held_3) {  SNK_KEEP(s); SNK_GC_POLL(27);
             {
                 auto&& held_4 = list<str>{"utf-8", "ascii", "latin-1"};  SNK_KEEP(held_4);
-                for (str enc_item_2 : held_4) {  SNK_KEEP(enc_item_2); SNK_GC();
+                for (str enc_item_2 : held_4) {  SNK_GC_WITH(enc_item_2);
                     enc = enc_item_2;  SNK_KEEP(enc); SNK_POLL(28);
                     {
                         auto&& held_5 = list<str>{"ignore", "replace", "backslashreplace",
                                 "surrogateescape", "surrogatepass", "strict"};  SNK_KEEP(held_5);
-                        for (str errors_item_2 : held_5) {  SNK_KEEP(errors_item_2); SNK_GC();
+                        for (str errors_item_2 : held_5) {  SNK_GC_WITH(errors_item_2);
                             errors = errors_item_2;  SNK_KEEP(errors); SNK_POLL(29);
                             bytes_codec_handlers::encoded(s, enc, errors);  SNK_CHECK(30);
                         }
@@ -166,7 +164,7 @@ void main()
     {
         auto&& held_6 = list<str>{str("ign") + str("ore"), str("repl") + str("ace"),
                 str("backslash") + str("replace")};  SNK_KEEP(held_6); SNK_GC();
-        for (str errors_item_3 : held_6) {  SNK_KEEP(errors_item_3); SNK_GC();
+        for (str errors_item_3 : held_6) {  SNK_GC_WITH(errors_item_3);
             errors = errors_item_3;  SNK_KEEP(errors); SNK_POLL(44);
             bytes_codec_handlers::decoded(py::bytes_literal<"a\377b">(), "utf-8", errors);
                     SNK_CHECK(45);

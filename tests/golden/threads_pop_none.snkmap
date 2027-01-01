@@ -248,7 +248,7 @@ l 762 766
 796 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_pop_none.cppm threads_pop_none.py
 0 56 main()
-30 6 class Node:
+31 6 class Node:
 file threads_pop_none.impl.cpp threads_pop_none.py
 0 56 main()
 30 7 def __init__(self, v: int) -> None:
@@ -271,16 +271,16 @@ file threads_pop_none.impl.cpp threads_pop_none.py
 57 31 out.append(s)
 f 37 58 16 take
 61 34 def main() -> None:
-71 35 for i in range(3000):
-74 36 NUMBERS[i] = 2 * i
-75 37 NODES[f"k{i}"] = Node(i)
-79 38 start = Event()
-81 39 outs: list[list[int]] = [[] for _ in range(4)]
-87 40 ts = [Thread(target=take, args=(start, out)) for out in outs]
-100 41 for t in ts:
-102 42 t.start()
-104 43 start.set()
-105 44 for t in ts:
+68 35 for i in range(3000):
+71 36 NUMBERS[i] = 2 * i
+72 37 NODES[f"k{i}"] = Node(i)
+76 38 start = Event()
+78 39 outs: list[list[int]] = [[] for _ in range(4)]
+84 40 ts = [Thread(target=take, args=(start, out)) for out in outs]
+98 41 for t in ts:
+101 42 t.start()
+103 43 start.set()
+104 44 for t in ts:
 107 45 t.join()
 117 47 sum([out[0] for out in outs]),
 125 48 sum([out[1] for out in outs]),

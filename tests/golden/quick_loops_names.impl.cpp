@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::quick_loops_names {
 
 namespace py = snakehead;
-using py::Int, py::list;
+using py::list;
 
 constexpr const char* snk_file_ = "quick_loops_names.py";
 
@@ -45,18 +45,18 @@ void Held::add(double data_1_len, double data_len_1)
 }
 
 // L6: def scaled(xs: array[float], items_1_len: float, xs_len_1: float, n: int) -> None:
-void scaled(py::array<double> xs, double items_1_len, double xs_len_1, Int n)
+void scaled(py::array<double> xs, double items_1_len, double xs_len_1, std::int64_t n)
 {
     SNK_DEF("scaled", 6, void);
 
     // L7: for i in range(n):
     //         xs[i] = xs[i] * items_1_len + xs_len_1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
+    std::int64_t i_from_1 = 0;
+    const std::int64_t i_to_1 = n;
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
-    std::int64_t i_quick_1 = 0;
-    std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+    std::int64_t i_quick_1 = i_from_1;
+    const std::int64_t i_stop_1 = i_to_1;
+    if (i_quick_1 < i_stop_1) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(7);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
@@ -73,60 +73,39 @@ void scaled(py::array<double> xs, double items_1_len, double xs_len_1, Int n)
             if (i_quick_1 < i_end_1)
                 break;
         }
-        i_from_1 = Int(i_quick_1);
+        i_from_1 = i_quick_1;
     }
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(7);
+    for (std::int64_t i = i_from_1; i < i_to_1; ) {  SNK_POLL(7);
+        const std::int64_t i_end_2 = py::range_block_end(i, i_to_1, 1);
+        for (; i < i_end_2; i++) {
             // L8: xs[i] = xs[i] * items_1_len + xs_len_1
             double item_1{};
-            SNK_REQUIRE(xs.item(i_big_1, item_1), 8);
-            SNK_REQUIRE(xs.put(i_big_1, item_1 * items_1_len + xs_len_1), 8);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(7);
-            const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_2; i++) {
-                // L8: xs[i] = xs[i] * items_1_len + xs_len_1
-                double item_3{};
-                SNK_REQUIRE(xs.item(i, item_3), 8);
-                SNK_REQUIRE(xs.put(i, item_3 * items_1_len + xs_len_1), 8);
-            }
+            SNK_REQUIRE(xs.item(i, item_1), 8);
+            SNK_REQUIRE(xs.put(i, item_1 * items_1_len + xs_len_1), 8);
         }
     }
 }
 
 // L11: def moved(xs: array[float], items_1_len: int, items_len_1: int, n: int) -> None:
-void moved(py::array<double> xs, Int items_1_len, Int items_len_1, Int n)
+void moved(py::array<double> xs, std::int64_t items_1_len, std::int64_t items_len_1, std::int64_t n)
 {
     SNK_DEF("moved", 11, void);
 
     // L12: for i in range(n):
     //          xs[items_1_len - items_len_1] = xs[i] + 1.0
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
+    std::int64_t i_from_1 = 0;
+    const std::int64_t i_to_1 = n;
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
-    std::int64_t i_quick_1 = 0;
-    std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+    std::int64_t i_quick_1 = i_from_1;
+    const std::int64_t i_stop_1 = i_to_1;
+    if (i_quick_1 < i_stop_1) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(12);
             double* items_1 = nullptr;
             std::int64_t items_len_2 = 0;
             if (!py::quick_items(xs, items_1, items_len_2))
                 break;
-            std::int64_t items_1_len_1 = 0;
-            if (!py::quick_int(items_1_len, items_1_len_1))
-                break;
-            std::int64_t items_len_1_1 = 0;
-            if (!py::quick_int(items_len_1, items_len_1_1))
-                break;
             std::int64_t n_1 = 0;
-            if (!py::quick_sub(items_1_len_1, items_len_1_1, n_1) ||
+            if (!py::quick_sub(items_1_len, items_len_1, n_1) ||
                     !py::quick_inside(n_1, items_len_2))
                 break;
             const std::int64_t i_end_1 = py::range_block_end(i_quick_1, i_stop_1, 1);
@@ -140,52 +119,33 @@ void moved(py::array<double> xs, Int items_1_len, Int items_len_1, Int n)
             if (i_quick_1 < i_end_1)
                 break;
         }
-        i_from_1 = Int(i_quick_1);
+        i_from_1 = i_quick_1;
     }
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, items_1_len, items_len_1, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, items_1_len, items_len_1, i_range_1, i_big_1); SNK_POLL(12);
+    for (std::int64_t i = i_from_1; i < i_to_1; ) {  SNK_POLL(12);
+        const std::int64_t i_end_2 = py::range_block_end(i, i_to_1, 1);
+        for (; i < i_end_2; i++) {
             // L13: xs[items_1_len - items_len_1] = xs[i] + 1.0
             double item_1{};
-            SNK_REQUIRE(xs.item(i_big_1, item_1), 13);
+            SNK_REQUIRE(xs.item(i, item_1), 13);
             SNK_REQUIRE(xs.put(items_1_len - items_len_1, item_1 + 1.0), 13);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                    SNK_GC_WITH(xs, items_1_len, items_len_1); SNK_POLL(12);
-            const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_2; i++) {  SNK_GC_WITH(xs, items_1_len, items_len_1);
-                // L13: xs[items_1_len - items_len_1] = xs[i] + 1.0
-                double item_3{};
-                SNK_REQUIRE(xs.item(i, item_3), 13);
-                SNK_REQUIRE(xs.put(items_1_len - items_len_1, item_3 + 1.0), 13);
-            }
         }
     }
 }
 
 // L16: def summed(xs: array[float], last_1_at: float, last_at_1: float, last_1: float, n: int) ->
 //         None:
-void summed(py::array<double> xs, double last_1_at, double last_at_1, double last_1, Int n)
+void summed(py::array<double> xs, double last_1_at, double last_at_1, double last_1, std::int64_t n)
 {
     SNK_DEF("summed", 16, void);
 
     // L17: for i in range(1, n):
     //          xs[i] = xs[i - 1] + last_1_at + last_at_1 + last_1
-    Int i_from_1 = Int(1);
-    Int i_to_1 = n;
+    std::int64_t i_from_1 = 1;
+    const std::int64_t i_to_1 = n;
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
-    std::int64_t i_quick_1 = 0;
-    std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
+    std::int64_t i_quick_1 = i_from_1;
+    const std::int64_t i_stop_1 = i_to_1;
+    if (i_quick_1 < i_stop_1) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(17);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
@@ -211,32 +171,15 @@ void summed(py::array<double> xs, double last_1_at, double last_at_1, double las
             if (i_quick_1 < i_end_1)
                 break;
         }
-        i_from_1 = Int(i_quick_1);
+        i_from_1 = i_quick_1;
     }
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, i_range_1, i_big_1); SNK_POLL(17);
+    for (std::int64_t i = i_from_1; i < i_to_1; ) {  SNK_POLL(17);
+        const std::int64_t i_end_2 = py::range_block_end(i, i_to_1, 1);
+        for (; i < i_end_2; i++) {
             // L18: xs[i] = xs[i - 1] + last_1_at + last_at_1 + last_1
             double item_1{};
-            SNK_REQUIRE(xs.item(i_big_1 - 1, item_1), 18);
-            SNK_REQUIRE(xs.put(i_big_1, item_1 + last_1_at + last_at_1 + last_1), 18);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs); SNK_POLL(17);
-            const std::int64_t i_end_2 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_2; i++) {  SNK_GC_WITH(xs);
-                // L18: xs[i] = xs[i - 1] + last_1_at + last_at_1 + last_1
-                double item_3{};
-                SNK_REQUIRE(xs.item(Int(i) - 1, item_3), 18);
-                SNK_REQUIRE(xs.put(i, item_3 + last_1_at + last_at_1 + last_1), 18);
-            }
+            SNK_REQUIRE(xs.item(i - 1, item_1), 18);
+            SNK_REQUIRE(xs.put(i, item_1 + last_1_at + last_at_1 + last_1), 18);
         }
     }
 }

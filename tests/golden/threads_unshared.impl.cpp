@@ -62,19 +62,19 @@ bool OwnData::eq_(const OwnData* other) const
 }
 
 // L34: def __init__(self, n: int) -> None:
-SNK_SMALL void Given::init_(Int n)
+SNK_SMALL void Given::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L39: def __init__(self, n: int) -> None:
-SNK_SMALL void InField::init_(Int n)
+SNK_SMALL void InField::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L44: def __init__(self, n: int) -> None:
-SNK_SMALL void Holds::init_(Int n)
+SNK_SMALL void Holds::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 44, void);
 
@@ -82,9 +82,9 @@ SNK_SMALL void Holds::init_(Int n)
 }
 
 // L49: def __init__(self, n: int) -> None:
-SNK_SMALL void InGlobal::init_(Int n)
+SNK_SMALL void InGlobal::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L54: def __init__(self) -> None:
@@ -94,27 +94,27 @@ SNK_SMALL void Base::init_()
 }
 
 // L67: def __init__(self, n: int) -> None:
-SNK_SMALL void InBelow::init_(Int n)
+SNK_SMALL void InBelow::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L72: def __init__(self, n: int) -> None:
-SNK_SMALL void Captured::init_(Int n)
+SNK_SMALL void Captured::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L86: def __init__(self, n: int) -> None:
-SNK_SMALL void InBox::init_(Int n)
+SNK_SMALL void InBox::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L98: def __init__(self, n: int) -> None:
-SNK_SMALL void CapturedLater::init_(Int n)
+SNK_SMALL void CapturedLater::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L103: def __init__(self) -> None:
@@ -124,30 +124,30 @@ SNK_SMALL void Later::init_()
 }
 
 // L110: def __init__(self, n: int) -> None:
-SNK_SMALL void MadeThere::init_(Int n)
+SNK_SMALL void MadeThere::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L115: def __init__(self, n: int) -> None:
-SNK_SMALL void RunsArgument::init_(Int n)
+SNK_SMALL void RunsArgument::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L61: def __init__(self, n: int) -> None:
-void Below::init_(Int n)
+void Below::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 61, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 61, void);  SNK_ROOTS(this);
 
     Base::init_();  SNK_GC();
     py::store(this, this->inner, py::init(py::make<InBelow>(), n));
 }
 
 // L77: def __init__(self, n: int) -> None:
-void Bound::init_(Int n)
+void Bound::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L80: def go(self) -> None:
@@ -159,7 +159,7 @@ void Bound::go()
         auto held = py::load_global(threads_unshared::lock);
                 SNK_ROOTS(this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 81, bool) {
-            py::store(this, this->n, py::stored<Int>(this, py::load(this->n) + 1));
+            py::store(this->n, py::counted(py::load(this->n), 1, "Bound.n"));
         } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
@@ -183,27 +183,26 @@ void Runs::run()
         auto held = py::load_global(threads_unshared::lock);
                 SNK_ROOTS(this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 125, bool) {
-            py::store(py::load(this->arg)->n,
-                    py::stored<Int>(py::load(this->arg), py::load(py::load(this->arg)->n) + 1));
+            // L126: self.arg.n += 1
+            RunsArgument* target_1 = py::load(this->arg);
+            py::store(target_1->n, py::counted(py::load(target_1->n), 1, "RunsArgument.n"));
         } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
 
 // L134: def own_work(n: int) -> int:
-Int own_work(Int n)
+Int own_work(std::int64_t n)
 {
     SNK_DEF("own_work", 134, Int);
 
     py::stack<OwnBelow> ownbelow_obj;
     py::stack<OwnData> owndata_obj;
     py::stack<OwnData> owndata_obj_1;
-            SNK_ROOTS(n, ownbelow_obj, (py::stack<OwnData>) owndata_obj,
-                    (py::stack<OwnData>) owndata_obj_1, (Own*) last, (Int) total, (Own*) at,
-                    (OwnData*) data);
-    OwnBelow* first = py::init(ownbelow_obj.make(), 1.0,
-            py::int_constant<std::int64_t{4611686018427387904}>() + n, list<Int>{n});
-            SNK_CHECK_GC(135);
+            SNK_ROOTS(ownbelow_obj, (py::stack<OwnData>) owndata_obj,
+                    (py::stack<OwnData>) owndata_obj_1, (Own*) last, (Int) total, (OwnData*) data);
+    OwnBelow* first = py::init(ownbelow_obj.make(), 1.0, std::int64_t{4611686018427387904} + n,
+            list<Int>{n});  SNK_CHECK_GC(135);
     Own* last = first;  SNK_KEEP(last);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(137);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
@@ -226,21 +225,24 @@ Int own_work(Int n)
     }
             SNK_DROP(last);
     Int total = 0;  SNK_KEEP(total);
-    Own* at = first;  SNK_KEEP(at);
-    while (at != none) {  SNK_GC_POLL(149);
+    Own* at = first;
+    while (at != none) {  SNK_GC_WITH(at);
+        SNK_REQUIRE(SNK_POLLED_WITH(at), 149);
         // L150: total += at.n + int(at.x + at.y) + len(at.name)
         Int tmp_1 = py::load(at->n);
         Int tmp_2 = py::to_int(py::load(at->x) + py::load(at->y));  SNK_CHECK(150);
         total = py::own::add<3>(total, py::own::add<1>(tmp_1 + tmp_2, py::len(py::load(at->name))));
                 SNK_KEEP(total);
-        at = py::load(at->next);  SNK_KEEP(at);
+        at = py::load(at->next);
     }
-            SNK_DROP(at); SNK_KEEP(owndata_obj);
-    OwnData* data = py::init_fresh(owndata_obj.make(), n, "b");  SNK_KEEP(data); SNK_GC();
+            SNK_KEEP(owndata_obj);
+    OwnData* data = py::init_fresh(owndata_obj.make(), py::small(n), "b");
+            SNK_KEEP(data); SNK_GC();
     py::store(data, data->a, py::stored<Int>(data, py::load(data->a) + 1));
             SNK_KEEP(owndata_obj_1);
     return py::own::add<1>(total + py::load(data->a),
-            data->eq_(py::init_fresh(owndata_obj_1.make(), n + 1, "b")) ? Int(1) : Int(0));
+            data->eq_(py::init_fresh(owndata_obj_1.make(), py::small(n + 1), "b")) ? Int(1)
+            : Int(0));
 }
 
 // L157: def work(g: Given, h: Holds, b: Base, box: Box[InBox], later: Later, out: list[int]) ->
@@ -255,22 +257,24 @@ void work(Given* g, Holds* h, Base* b, Box<InBox*>* box, Later* later, list<Int>
     {
         auto held = py::load_global(threads_unshared::lock);  SNK_KEEP(held);
         SNK_WITH(held, 161, bool) {
-            py::store(g, g->n, py::stored<Int>(g, py::load(g->n) + 1));
-            py::store(py::load(h->field)->n,
-                    py::stored<Int>(py::load(h->field), py::load(py::load(h->field)->n) + 1));
+            py::store(g->n, py::counted(py::load(g->n), 1, "Given.n"));
+            // L163: h.field.n += 1
+            InField* target_1 = py::load(h->field);
+            py::store(target_1->n, py::counted(py::load(target_1->n), 1, "InField.n"));
             // L164: table["a"][0].n += 1
             list<InGlobal*> item_1 = py::unfilled<list<InGlobal*>>();
             SNK_REQUIRE(py::load_global(threads_unshared::table).item("a", item_1), 164);
             InGlobal* item_2 = nullptr;
             SNK_REQUIRE(item_1.item(0, item_2), 164);
-            py::store(item_2, item_2->n, py::stored<Int>(item_2, py::load(item_2->n) + 1));
+            py::store(item_2->n, py::counted(py::load(item_2->n), 1, "InGlobal.n"));
             if (py::is<Below>(b)) {
-                py::store(py::load(static_cast<Below*>(b)->inner)->n,
-                        py::stored<Int>(py::load(static_cast<Below*>(b)->inner),
-                        py::load(py::load(static_cast<Below*>(b)->inner)->n) + 1));
+                // L166: b.inner.n += 1
+                InBelow* target_2 = py::load(static_cast<Below*>(b)->inner);
+                py::store(target_2->n, py::counted(py::load(target_2->n), 1, "InBelow.n"));
             }
-            py::store(py::load(box->item)->n,
-                    py::stored<Int>(py::load(box->item), py::load(py::load(box->item)->n) + 1));
+            // L167: box.item.n += 1
+            InBox* target_3 = py::load(box->item);
+            py::store(target_3->n, py::counted(py::load(target_3->n), 1, "InBox.n"));
             fn<Int()> then = py::load(later->then);  SNK_KEEP(then);
             if (then != none) {
                 total += then();  SNK_KEEP(total); SNK_GC();
@@ -285,7 +289,7 @@ void work(Given* g, Holds* h, Base* b, Box<InBox*>* box, Later* later, list<Int>
 
 Int lambda_closure_0::operator()()
 {
-    return py::load(held->n);
+    return py::small(py::load(held->n));
 }
 
 void with_captured_closure_1::operator()()
@@ -296,7 +300,7 @@ void with_captured_closure_1::operator()()
         auto held = py::load_global(threads_unshared::lock);
                 SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 191, bool) {
-            py::store(c, c->n, py::stored<Int>(c, py::load(c->n) + 1));
+            py::store(c->n, py::counted(py::load(c->n), 1, "Captured.n"));
         } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
@@ -315,9 +319,8 @@ void main()
                     (fn<void()>) with_captured, (list<::snk::threading::Thread*>) comp,
                     (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) threads,
                     (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call0_2,
-                    (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call6_1,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1, (Int) mine,
-                    (::snk::threading::Thread*) t_item_2, (InGlobal*) item_2, (list<Int>) comp_4);
+                    (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call6_1, (Int) mine,
+                    (InGlobal*) item_2, (list<Int>) comp_4);
     Holds* h = py::init_rooted(py::make<Holds>(), 0);  SNK_KEEP(h); SNK_CHECK(178);
     Below* b_made = py::init_rooted(py::make<Below>(), 0);  SNK_KEEP(b_made); SNK_CHECK(179);
     Base* b = b_made;  SNK_KEEP(b);
@@ -395,23 +398,25 @@ void main()
     }
             SNK_DROP(b, later);
     threads += comp_3;  SNK_KEEP(threads); SNK_DROP(comp_3); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(199);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 199);
         t->start();  SNK_CHECK(200);
     }
     Int mine = threads_unshared::own_work(3);  SNK_KEEP(mine); SNK_CHECK(201);
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(202);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 202);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(203);
     }
-            SNK_DROP(t, threads);
+            SNK_DROP(threads);
     // L204: print(
     //           g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
     //       )
-    Int snk_u =
+    std::int64_t snk_u =
             py::load(g->n);  SNK_DROP(g);
-    Int snk_u_1 =
+    std::int64_t snk_u_1 =
             py::load(py::load(h->field)->n);  SNK_DROP(h);
     list<InGlobal*> item_1 = py::unfilled<list<InGlobal*>>();
     SNK_REQUIRE(py::load_global(threads_unshared::table).item("a", item_1), 205);
@@ -433,7 +438,7 @@ void main()
         auto held_2 = py::load_global(threads_unshared::made);
         for (MadeThere* m : held_2) {  SNK_GC_WITH(held_2, m);
             SNK_REQUIRE(SNK_POLLED_WITH(held_2, m), 207);
-            comp_4.append(py::load(m->n), py::Asked{comp_own_1});
+            comp_4.append(py::small(py::load(m->n)), py::Asked{comp_own_1});
         }
     }
     comp_4.sort(false);  SNK_GC();

@@ -137,14 +137,13 @@ void snk_h_top()
     dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop =
             py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((py::stack<NominalX>) nominalx_obj, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (Any) cls, (py::shadow::ErasedWide) held_2,
-                    (Any) p_item_1, (Any) p_1, (Any) held82, (list<Any>) comp_2,
-                    (list<Any>) values_1, (Any) v, (Any) p_2, (Any) held82_2, (list<bool>) comp_3,
-                    (list<Any>) values_2, (Any) v_2, (py::shadow::ErasedWide) held_3, (Any) p,
-                    (list<Any>) comp_4, (py::shadow::ErasedWide) held_4, (Any) c, (Any) held84,
-                    (Any) held84_2, (Any) tmp_5, (Any) attempt_1, (py::shadow::ErasedWide) held_5,
-                    (Any) p_item_2, (Any) snk_u, (Any) p_3, (Any) snk_u_1, (Any) item_1,
-                    (WithX*) withx_1);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Any) p_item_1,
+                    (Any) p_1, (Any) held82, (list<Any>) comp_2, (list<Any>) values_1, (Any) v,
+                    (Any) p_2, (Any) held82_2, (list<bool>) comp_3, (list<Any>) values_2, (Any) v_2,
+                    (py::shadow::ErasedWide) held_3, (Any) p, (list<Any>) comp_4,
+                    (py::shadow::ErasedWide) held_4, (Any) c, (Any) held84, (Any) held84_2,
+                    (Any) tmp_5, (Any) attempt_1, (py::shadow::ErasedWide) held_5, (Any) p_item_2,
+                    (Any) snk_u, (Any) p_3, (Any) snk_u_1, (Any) item_1, (WithX*) withx_1);
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasX::descriptor), py::box(str("")), py::box(str("x")), py::box(true)});
             SNK_CHECK_GC(8);
@@ -178,7 +177,7 @@ void snk_h_top()
                 py::box(&Late::descriptor), py::box(&Runner::descriptor),
                 py::box(&RunnerY::descriptor), py::box(&NoStop::descriptor),
                 py::box(&Nominal::descriptor)};  SNK_KEEP(held); SNK_GC();
-        for (Any cls : held) {  SNK_KEEP(cls); SNK_GC_POLL(80);
+        for (Any cls : held) {  SNK_GC_WITH(cls); SNK_POLL(80);
             Any tmp_1 = py::dyn::call(cls, {});  SNK_CHECK(80);
             comp.append(tmp_1);  SNK_CHECK(80);
         }

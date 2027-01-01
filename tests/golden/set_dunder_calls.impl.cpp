@@ -24,10 +24,10 @@ using py::Int, py::KeyError, py::ValueError, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "set_dunder_calls.py";
 
 // L8: def __init__(self, n: int, h: int) -> None:
-SNK_SMALL void K::init_(Int n, Int h)
+SNK_SMALL void K::init_(std::int64_t n, std::int64_t h)
 {
-    this->n = py::stored<Int>(this, n);
-    this->h = py::stored<Int>(this, h);
+    this->n = n;
+    this->h = h;
 }
 
 // L12: def __hash__(self) -> int:
@@ -40,7 +40,7 @@ Int K::hash_()
         // L15: raise ValueError("no hash")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no hash"))), 15);
     }
-    return this->h;
+    return py::small(this->h);
 }
 
 // L18: def __eq__(self, other: object) -> bool:
@@ -69,11 +69,11 @@ void main()
     K* b = py::init(py::make<K>(), 2, 5);
     K* c = py::init(py::make<K>(), 3, 13);
             SNK_ROOTS((py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, s, a, b,
-                    c, (py::shadow::ErasedWide) held, (K*) k, (set<K*>) t, (Int) tmp_9,
-                    (Int) tmp_10, (Int) tmp_11);
+                    c, (py::shadow::ErasedWide) held, (set<K*>) t, (Int) tmp_9, (Int) tmp_10,
+                    (Int) tmp_11);
     {
         auto&& held = list<K*>{a, b, c, a, py::init(py::make<K>(), 1, 5)};  SNK_KEEP(held);
-        for (K* k : held) {  SNK_KEEP(k); SNK_GC_POLL(30);
+        for (K* k : held) {  SNK_GC_WITH(k); SNK_POLL(30);
             s.add(k);  SNK_CHECK(31);
             // L32: print(len(s))
             Int tmp_1 = py::len(s);  SNK_CHECK(32);

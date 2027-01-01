@@ -174,15 +174,13 @@ void pairs()
     bool broke28_4 = false;
             SNK_ROOTS(d, total, k, v, (dict<str, double>) texts,
                     (list<std::pair<str, double>>) comp_2, (dict<double, str>) comp_3,
-                    (py::shadow::ErasedWide) held_7, (std::pair<str, double>) t,
-                    (py::shadow::ErasedWide) held_8,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
                     (dict<std::pair<Int, Int>, dict<str, list<Int>>>) nested,
-                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10,
-                    (py::shadow::ErasedWide) held_11, (dict<str, list<Int>>) inner,
-                    (py::shadow::ErasedWide) held_12, (py::shadow::ErasedWide) held_13,
-                    (py::shadow::ErasedWide) held_14, (py::shadow::ErasedWide) held_15,
-                    (Iterator<std::pair<Int, Int>>*) it, (std::pair<Int, Int>) first,
-                    (Int) len_of_comp, (std::pair<Int, Int>) elt,
+                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_11,
+                    (dict<str, list<Int>>) inner, (py::shadow::ErasedWide) held_12,
+                    (py::shadow::ErasedWide) held_13, (py::shadow::ErasedWide) held_14,
+                    (py::shadow::ErasedWide) held_15, (Iterator<std::pair<Int, Int>>*) it,
+                    (std::pair<Int, Int>) first, (Int) len_of_comp, (std::pair<Int, Int>) elt,
                     (Iterator<std::pair<Int, Int>>*) generator_1);
     {
         auto held = d.items();  SNK_GC_WITH(held);
@@ -240,7 +238,7 @@ void pairs()
     py::print(comp_2, comp_3);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(41);
     {
         auto&& held_7 = texts.items();  SNK_KEEP(held_7); SNK_GC();
-        for (std::pair<str, double> t : held_7) {  SNK_KEEP(t); SNK_GC_POLL(42);
+        for (std::pair<str, double> t : held_7) {  SNK_GC_WITH(t); SNK_POLL(42);
             auto held_8 = t;  SNK_KEEP(held_8);
             auto& [x, y] = held_8;
             py::print(t, x, y);  SNK_CHECK(44);
@@ -254,7 +252,7 @@ void pairs()
     // L46: for (p, q), inner in nested.items():
     {
         auto&& held_9 = nested.items();  SNK_KEEP(held_9); SNK_GC();
-        for (auto held_10 : held_9) {  SNK_KEEP(held_10); SNK_GC();
+        for (auto held_10 : held_9) {  SNK_GC_WITH(held_10);
             auto& [unpacked46, unpacked46_2] = held_10;  SNK_POLL(46);
             auto held_11 = unpacked46;  SNK_KEEP(held_11);
             auto& [p, q] = held_11;

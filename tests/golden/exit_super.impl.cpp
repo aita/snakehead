@@ -218,8 +218,8 @@ void snk_h_top()
     py::stack<Closing> closing_obj_1;
             SNK_ROOTS(c_obj, (py::stack<F>) f_obj, (py::stack<Closing>) closing_obj,
                     (py::stack<ClosingObjects>) closingobjects_obj,
-                    (py::stack<Closing>) closing_obj_1, (py::shadow::ErasedWide) held,
-                    (A*) m_item_1, (A*) m_2, (A*) m_3);
+                    (py::stack<Closing>) closing_obj_1, (py::shadow::ErasedWide) held, (A*) m_2,
+                    (A*) m_3);
 
     exit_super::g(c_obj.make());  SNK_CHECK_GC(114); SNK_KEEP(f_obj);
     exit_super::g(f_obj.make());  SNK_CHECK_GC(115);
@@ -227,7 +227,7 @@ void snk_h_top()
             list<A*>{py::make<A>(), py::make<B>(), py::make<D>(), py::make<E>()});
     {
         auto&& held = exit_super::ms;  SNK_KEEP(held);
-        for (A* m_item_1 : held) {  SNK_KEEP(m_item_1); SNK_GC();
+        for (A* m_item_1 : held) {  SNK_GC_WITH(m_item_1);
             exit_super::m = m_item_1;  SNK_POLL(117);
             exit_super::snk_h_set_m = true;
             // L118: f(m, None)

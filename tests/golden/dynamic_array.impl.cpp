@@ -150,13 +150,13 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS((py::stack<Shape>) shape_obj, (py::array<Int>) canvas_1, (Shape*) shape_1,
                     (std::variant<double, Int>) grow_1, (std::variant<double, Int>) grow_2,
-                    (py::shadow::ErasedWide) held, (Any) wrong_item_1, (Any) wrong_1,
-                    (Grid*) grid_1, (Grid*) grid_2, (std::pair<Grid*, Grid*>) values_1, (Grid*) h_1,
-                    (Grid*) h_2, (Any) object53_0, (Any) snk_u_1, (Grid*) h_3, (Any) snk_u_2,
-                    (Any) snk_u, (Grid*) h_4, (Any) snk_u_3, (Grid*) h_5,
-                    (py::shadow::ErasedWide) held_2, (Optional<str>) bad_item_1,
-                    (Optional<str>) bad_1, (Any) snk_u_4, (list<Int>) comp, (py::array<Int>) tmp_5,
-                    (Any) snk_u_5, (py::shadow::ErasedWide) held_3, (std::pair<str, Any>) item61_4,
+                    (py::shadow::ErasedWide) held, (Any) wrong_1, (Grid*) grid_1, (Grid*) grid_2,
+                    (std::pair<Grid*, Grid*>) values_1, (Grid*) h_1, (Grid*) h_2, (Any) object53_0,
+                    (Any) snk_u_1, (Grid*) h_3, (Any) snk_u_2, (Any) snk_u, (Grid*) h_4,
+                    (Any) snk_u_3, (Grid*) h_5, (py::shadow::ErasedWide) held_2,
+                    (Optional<str>) bad_item_1, (Optional<str>) bad_1, (Any) snk_u_4,
+                    (list<Int>) comp, (py::array<Int>) tmp_5, (Any) snk_u_5,
+                    (py::shadow::ErasedWide) held_3, (std::pair<str, Any>) item61_4,
                     (std::pair<str, Any>) values_2, (Any) v_1, (str) name_1, (str) held63,
                     (Any) v_2, (Any) held63_2, (Any) v_3, (Int) held63_3, (Any) v_4, (Any) held63_4,
                     (Any) v_5, (Any) held63_5, (Any) snk_u_6, (Any) item_1, (Any) item_2);
@@ -183,7 +183,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{py::box(str("abc")), Any(), py::box(Int(5))};
                 SNK_KEEP(held); SNK_GC();
-        for (Any wrong_item_1 : held) {  SNK_KEEP(wrong_item_1); SNK_GC();
+        for (Any wrong_item_1 : held) {  SNK_GC_WITH(wrong_item_1);
             dynamic_array::wrong = wrong_item_1;  SNK_POLL(25);
             dynamic_array::snk_h_set_wrong = true;
             SNK_TRY {
@@ -348,7 +348,6 @@ void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->sides);
     py::trace(t, this->lengths);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
@@ -357,7 +356,6 @@ void Grid::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
@@ -381,9 +379,7 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"sides", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 2,
-        snk_dyn_Shape_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        1,
+        snk_dyn_Shape_methods_, 2, nullptr, 0, nullptr, snk_dyn_Shape_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a[0]))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};
@@ -432,8 +428,7 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
 static const py::dyn::Param snk_dyn_Grid_init_[] =
         {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 2,
-        snk_dyn_Grid_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grid*>(o)->dyn_attrs_; }, snk_dyn_Grid_init_, 3,
+        snk_dyn_Grid_methods_, 3, nullptr, 0, nullptr, snk_dyn_Grid_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]);
         const auto a2_ = (py::dyn::missing(a[2])

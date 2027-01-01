@@ -58,18 +58,17 @@ void main()
     list<Int> from1_reduced = xs;
     Int value_1;
             SNK_ROOTS(xs, step1_reduced, from1_reduced, value_1, (Int) total1_reduced,
-                    (Int) now1_reduced, (fn<Int(Int, Int)>) step2_reduced,
-                    (list<Int>) from3_reduced, (Int) total2_reduced, (Int) now2_reduced,
-                    (list<Int>) from4_reduced, (Int) value_2, (fn<Int(Int, Int)>) function,
-                    (Int) total4_reduced, (fn<str(str, str)>) step5_reduced,
-                    (list<str>) from5_reduced, (str) value_3, (str) total5_reduced,
-                    (str) now5_reduced, (fn<double(double, double)>) step6_reduced,
+                    (fn<Int(Int, Int)>) step2_reduced, (list<Int>) from3_reduced,
+                    (Int) total2_reduced, (list<Int>) from4_reduced, (Int) value_2,
+                    (fn<Int(Int, Int)>) function, (Int) total4_reduced,
+                    (fn<str(str, str)>) step5_reduced, (list<str>) from5_reduced, (str) value_3,
+                    (str) total5_reduced, (fn<double(double, double)>) step6_reduced,
                     (list<double>) from7_reduced, (fn<Int(Int, Int)>) step8_reduced,
                     (list<Int>) from8_reduced, (Int) value_4, (Int) total8_reduced,
-                    (Int) now8_reduced, (list<Int>) empty, (fn<Int(Int, Int)>) step9_reduced,
-                    (list<Int>) from10_reduced, (Int) total9_reduced, (Int) now9_reduced,
-                    (list<Int>) comp, (list<Int>) from12_x, (fn<Int(Int, Int)>) step11_x,
-                    (Int) total11_x, (Int) now11_x, (Int) asked11_x, (Int) floordiv_1, (Int) mod_1,
+                    (list<Int>) empty, (fn<Int(Int, Int)>) step9_reduced,
+                    (list<Int>) from10_reduced, (Int) total9_reduced, (list<Int>) comp,
+                    (list<Int>) from12_x, (fn<Int(Int, Int)>) step11_x, (Int) total11_x,
+                    (Int) now11_x, (Int) asked11_x, (Int) floordiv_1, (Int) mod_1,
                     (fn<bool(bool, bool)>) step13_reduced, (list<bool>) from13_reduced,
                     (fn<bool(bool, bool)>) step14_reduced, (list<bool>) from14_reduced,
                     (fn<bool(bool, bool)>) step15_reduced, (list<bool>) from15_reduced,
@@ -87,17 +86,17 @@ void main()
     }
     Int total1_reduced = value_1;  SNK_KEEP(total1_reduced);
     bool first1_reduced = true;
-    for (Int now1_reduced : from1_reduced) {  SNK_KEEP(now1_reduced); SNK_POLL(12);
+    for (Int now1_reduced : from1_reduced) {  SNK_POLL(12);
         if (first1_reduced) {
             first1_reduced = false;
-        } else {  SNK_GC();
+        } else {  SNK_GC_WITH(now1_reduced);
             total1_reduced = step1_reduced(total1_reduced, now1_reduced);  SNK_KEEP(total1_reduced);
         }
     }
     fn<Int(Int, Int)> step2_reduced = ::snk::operator_::mul<Int>;  SNK_KEEP(step2_reduced);
     list<Int> from3_reduced = xs;  SNK_KEEP(from3_reduced);
     Int total2_reduced = 1;  SNK_KEEP(total2_reduced);
-    for (Int now2_reduced : from3_reduced) {  SNK_KEEP(now2_reduced); SNK_GC_POLL(12);
+    for (Int now2_reduced : from3_reduced) {  SNK_GC_WITH(now2_reduced); SNK_POLL(12);
         total2_reduced = step2_reduced(total2_reduced, now2_reduced);  SNK_KEEP(total2_reduced);
     }
     list<Int> from4_reduced = xs;  SNK_KEEP(from4_reduced);
@@ -136,10 +135,10 @@ void main()
     }
     str total5_reduced = value_3;  SNK_KEEP(total5_reduced);
     bool first5_reduced = true;
-    for (str now5_reduced : from5_reduced) {  SNK_KEEP(now5_reduced); SNK_POLL(13);
+    for (str now5_reduced : from5_reduced) {  SNK_POLL(13);
         if (first5_reduced) {
             first5_reduced = false;
-        } else {  SNK_GC();
+        } else {  SNK_GC_WITH(now5_reduced);
             total5_reduced = step5_reduced(total5_reduced, now5_reduced);  SNK_KEEP(total5_reduced);
         }
     }
@@ -163,10 +162,10 @@ void main()
     }
     Int total8_reduced = value_4;  SNK_KEEP(total8_reduced);
     bool first8_reduced = true;
-    for (Int now8_reduced : from8_reduced) {  SNK_KEEP(now8_reduced); SNK_POLL(13);
+    for (Int now8_reduced : from8_reduced) {  SNK_POLL(13);
         if (first8_reduced) {
             first8_reduced = false;
-        } else {  SNK_GC();
+        } else {  SNK_GC_WITH(now8_reduced);
             total8_reduced = step8_reduced(total8_reduced, now8_reduced);  SNK_KEEP(total8_reduced);
         }
     }
@@ -176,7 +175,7 @@ void main()
     fn<Int(Int, Int)> step9_reduced = ::snk::operator_::add<Int>;  SNK_KEEP(step9_reduced);
     list<Int> from10_reduced = empty;  SNK_KEEP(from10_reduced);
     Int total9_reduced = 0;  SNK_KEEP(total9_reduced);
-    for (Int now9_reduced : from10_reduced) {  SNK_KEEP(now9_reduced); SNK_GC_POLL(15);
+    for (Int now9_reduced : from10_reduced) {  SNK_GC_WITH(now9_reduced); SNK_POLL(15);
         total9_reduced = step9_reduced(total9_reduced, now9_reduced);  SNK_KEEP(total9_reduced);
     }
     py::print(total9_reduced);  SNK_CHECK_GC(15);

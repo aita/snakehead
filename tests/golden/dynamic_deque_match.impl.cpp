@@ -169,7 +169,7 @@ void snk_h_top()
             (::snk::_dyn_collections::deque*) deque_2, (Any) tmp_2,
             (::snk::_dyn_collections::deque*) deque_3, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
             (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-            (Any) tmp_12, (py::shadow::ErasedWide) held, (Any) x_item_1);
+            (Any) tmp_12, (py::shadow::ErasedWide) held);
 
     ::snk::_dyn_collections::snk_h_init();
     // L12: for x in [deque(), deque([1, 2]), deque([1, 5, 6, 9]), range(4), range(2), (1, 2, 9),
@@ -210,7 +210,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10, tmp_11, tmp_12, Any(), py::box(Int(5))};  SNK_KEEP(held); SNK_GC();
-        for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             dynamic_deque_match::x = x_item_1;  SNK_POLL(12);
             dynamic_deque_match::snk_h_set_x = true;
             Any x_1 = dynamic_deque_match::x;

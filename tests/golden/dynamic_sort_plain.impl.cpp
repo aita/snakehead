@@ -118,8 +118,7 @@ Any summed(Any given)
     Int count23_22 = 0;
     Any counted23_22;
             SNK_ROOTS(total, count23_22, counted23_22, (py::dyn::Loop) loop_1, (Any) unpacked23_2,
-                    (Int) at, (py::shadow::ErasedWide) held, (Int) value_1, (Any) snk_u,
-                    (Any) tmp_2);
+                    (Int) at, (py::shadow::ErasedWide) held, (Any) snk_u, (Any) tmp_2);
     // L23: for at, (_, i) in enumerate(given):
     //          total = (total * 31 + at * i) % 1000003
     py::dyn::Loop loop_1 = py::dyn::loop(given);  SNK_KEEP(loop_1); SNK_CHECK_GC(23);
@@ -131,7 +130,7 @@ Any summed(Any given)
                 SNK_KEEP(held); SNK_DROP(unpacked23_2);
         auto& [_, i] = held;  SNK_CHECK(23);
         count23_22 += 1;  SNK_KEEP(count23_22);
-        Int value_1;  SNK_KEEP(value_1);
+        Int value_1;
         bool quick_1 = false;
         while (!quick_1) {
             std::int64_t total_3 = 0;
@@ -159,7 +158,6 @@ Any summed(Any given)
             quick_1 = true;
             break;
         }
-                SNK_KEEP(value_1);
         if (!quick_1) {
             Any snk_u = py::box(total * 31);  SNK_KEEP(snk_u);
             Any tmp_1 = py::dyn::mul(py::box(at), i);  SNK_CHECK(24);
@@ -167,7 +165,7 @@ Any summed(Any given)
                     SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK(24);
             Any tmp_3 = py::dyn::mod(tmp_2, py::box(Int(1000003)));  SNK_DROP(tmp_2); SNK_CHECK(24);
             Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(24);
-            value_1 = tmp_4;  SNK_KEEP(value_1); SNK_CHECK(24);
+            value_1 = tmp_4;  SNK_CHECK(24);
         }
         total = value_1;  SNK_KEEP(total);
     }
@@ -441,7 +439,6 @@ void snk_h_start()
 void Key::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Key, "Key", "__main__");
@@ -475,8 +472,7 @@ static const py::dyn::Method snk_dyn_Key_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Key_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fields_, 1,
-        snk_dyn_Key_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1,
+        snk_dyn_Key_methods_, 2, nullptr, 0, nullptr, snk_dyn_Key_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Key>(), a0_))); },

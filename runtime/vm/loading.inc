@@ -140,6 +140,9 @@ void note_modules(const Image* im, const std::string& file)
 VClass module_class;   // its words: the attributes given to it from outside (a dict of strs, or None), its place among the entries
 
 bool is_module_class(const VClass* c) { return c == &module_class; }
+#if SNAKEHEAD_VM_BORDER
+const Descriptor* module_type() { return module_class.descp; }
+#endif
 bool is_module(Word w) { return any_kind(w) == A_OBJ && w.p->type == &module_class.gctype; }
 ModuleEntry* entry_of(Word m) { return module_entries()[static_cast<std::size_t>(any_Int(fields_of(m.p)[1]).value())]; }
 
@@ -280,6 +283,63 @@ bool module_getattr(Word w, std::string_view name, Word* out)
     return false;
 }
 
+Callee callees[256];
+#if SNAKEHEAD_VM_BORDER
+// (each function's once, by its word, whatever the places that call it)
+std::unordered_map<std::uint64_t, Any>& overs()
+{
+    static std::unordered_map<std::uint64_t, Any> all;
+    return all;
+}
+#endif
+void forget_callees() { std::fill(std::begin(callees), std::end(callees), Callee{}); }
+Callee& callee_at(const Object* module, const char* name)
+{
+    return callees[(reinterpret_cast<std::uintptr_t>(module) / 32 ^ reinterpret_cast<std::uintptr_t>(name) / 4) % std::size(callees)];
+}
+[[gnu::noinline]] bool find_callee(Callee& c, Word m, std::string_view name)
+{
+    const ModuleEntry* const e = entry_of(m);
+    const ModuleEntry::Name* const n = module_name(e, name);
+    if (n == nullptr || e->running)
+        return false;
+    const Word f = n->kind == 1 ? wp(function_value(e->im->funcrefs[n->at])) : n->kind == 7 && e->got[n->at].u != UNBOUND ? e->got[n->at] : Word();
+    if (any_kind(f) != A_OBJ || f.p == nullptr)
+        return false;
+    c = Callee{};
+    c.f = f;
+    c.module = m.p;
+    c.name = name.data();
+    return true;
+}
+// What m.name(...) calls (spec: "name", or "name/k1,k2" with keywords), m a module; null where module_getattr has to look
+Callee* module_callee(Word m, std::string_view spec)
+{
+    Callee& c = callee_at(m.p, spec.data());
+    if (c.module == m.p && c.name == spec.data()) [[likely]]
+        return &c;
+    if (!find_callee(c, m, spec.substr(0, spec.find('/'))))
+        return nullptr;
+    c.keywords = spec.find('/') != std::string_view::npos;
+    return &c;
+}
+#if SNAKEHEAD_VM_BORDER
+// ... in the program's code; null: as above
+const Any* module_callee_over(const Object* m, const char* name, std::size_t size)
+{
+    Callee& c = callee_at(m, name);
+    if ((c.module != m || c.name != name) && !find_callee(c, wp(const_cast<Object*>(m)), std::string_view(name, size))) [[unlikely]]
+        return nullptr;
+    if (c.over.is_none()) [[unlikely]] {
+        const auto [at, is_new] = overs().try_emplace(c.f.u);
+        if (is_new)
+            at->second = over(c.f);
+        c.over = at->second;
+    }
+    return &c.over;
+}
+#endif
+
 void no_module_attribute(Word w, std::string_view name)
 {
     const ModuleEntry* m = entry_of(w);
@@ -373,6 +433,10 @@ void trace_modules(Tracer& t) noexcept
         for (const Word& w : m->got)
             mark_raw(t, w);
     }
+#if SNAKEHEAD_VM_BORDER
+    for (const auto& [f, a] : overs())
+        trace(t, a);
+#endif
     mark_raw(t, search_path_slot());
     trace_derivables(t);
 }
@@ -620,6 +684,7 @@ Word import_module(const std::string& name, bool first)
         if (!next->imported) {
 #endif
             next->imported = next->running = true;
+            forget_callees();
             if (next->init != nullptr)
                 (void)call_function(next->init, nullptr, 0);
             // (an Enum of its typed code is a class of another module here, which may not have run: enum_twins.ml)

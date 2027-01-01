@@ -273,7 +273,6 @@ void InList::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(InList, "InList", "__main__");
@@ -281,7 +280,6 @@ SNK_CLASS_TABLES(InList, "InList", "__main__");
 void InDict::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->by_name);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(InDict, "InDict", "__main__");
@@ -290,7 +288,6 @@ void InSet::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->all);
     py::trace(t, this->kept);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(InSet, "InSet", "__main__");
@@ -298,7 +295,6 @@ SNK_CLASS_TABLES(InSet, "InSet", "__main__");
 void Nested::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->rows);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Nested, "Nested", "__main__");
@@ -306,7 +302,6 @@ SNK_CLASS_TABLES(Nested, "Nested", "__main__");
 void InTuple::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->args);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(InTuple, "InTuple", "__main__");
@@ -338,9 +333,7 @@ static const py::dyn::Method snk_dyn_InList_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_InList_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_InList_{&InList::descriptor, snk_dyn_InList_fields_, 2,
-        snk_dyn_InList_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<InList*>(o)->dyn_attrs_; },
-        snk_dyn_InList_init_, 1,
+        snk_dyn_InList_methods_, 2, nullptr, 0, nullptr, snk_dyn_InList_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<InList>(), a0_))); },
@@ -365,8 +358,7 @@ static const py::dyn::Method snk_dyn_InDict_methods_[] = {
          return py::box(static_cast<InDict*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_InDict_{&InDict::descriptor, snk_dyn_InDict_fields_, 1,
-        snk_dyn_InDict_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<InDict*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_InDict_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<InDict>()))); },
         "InDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<InDict>};
@@ -385,8 +377,7 @@ static const py::dyn::Method snk_dyn_InSet_methods_[] = {
          return py::box(static_cast<InSet*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_InSet_{&InSet::descriptor, snk_dyn_InSet_fields_, 2,
-        snk_dyn_InSet_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<InSet*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_InSet_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<InSet>()))); },
         "InSet.__init__", 0, nullptr, 0, &py::dyn::clone_object<InSet>};
@@ -416,8 +407,7 @@ static const py::dyn::Method snk_dyn_Nested_methods_[] = {
          return py::box(static_cast<Nested*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Nested_{&Nested::descriptor, snk_dyn_Nested_fields_, 1,
-        snk_dyn_Nested_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Nested*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Nested_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Nested>()))); },
         "Nested.__init__", 0, nullptr, 0, &py::dyn::clone_object<Nested>};
@@ -435,8 +425,7 @@ static const py::dyn::Method snk_dyn_InTuple_methods_[] = {
          return py::box(static_cast<InTuple*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_InTuple_{&InTuple::descriptor, snk_dyn_InTuple_fields_, 1,
-        snk_dyn_InTuple_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<InTuple*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_InTuple_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<InTuple>()))); },
         "InTuple.__init__", 0, nullptr, 0, &py::dyn::clone_object<InTuple>};

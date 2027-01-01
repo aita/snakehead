@@ -16,6 +16,7 @@ module;
 module dynamic_any_hints;
 
 import snakehead;
+import _dyn_docs;
 
 namespace snk::dynamic_any_hints {
 
@@ -99,15 +100,45 @@ SNK_SMALL Vec* Vec::scaled(Int k)
 }
 
 // L8: class Vec:
-SNK_SMALL str Vec::repr_()
+str Vec::repr_()
 {
     SNK_DEF("__repr__", 8, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    py::Unrooted unrooted_;
 
-    return py::format("<", py::type_attr_module(py::type_of(this)), ".",
-            py::type_attr_name(py::type_of(this)), " object at ",
-            py::format_int(py::id_of(this), "#x"), ">");
+    // L8: class Vec:
+    //         x: Any
+    //         y: Any
+    //
+    //         def __init__(self, x: Any, y: Any = 0) -> None:
+    //             self.x = x
+    //             self.y = y
+    //             self.tag: Any = None
+    //
+    //         def dot(self, o: Any) -> Any:
+    //             return self.x * o.x + self.y * o.y
+    //
+    //         def scaled(self, k: Any) -> Any:
+    //             if k == 0:
+    //                 return None
+    //             return Vec(self.x * k, self.y * k)
+    Any snk_u = py::box(str("<"));  SNK_GC_WITH(this, snk_u);
+            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    Any module_of_1 = ::snk::_dyn_docs::module_of(py::box(py::type_of(this)));
+            SNK_CHECK(8); SNK_GC_WITH(module_of_1);
+    Any tmp_1 = py::dyn::add(snk_u, module_of_1);  SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK(8);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(str(".")));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::add(tmp_2, py::box(py::type_attr_name(py::type_of(this))));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(" object at ")));
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(8);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(py::format_int(py::id_of(this), "#x")));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(8);
+    Any tmp_6 = py::dyn::add(tmp_5, py::box(str(">")));
+            SNK_DROP(tmp_5); SNK_CHECK(8); SNK_GC_WITH(tmp_6);
+    str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(8);
+    return tmp_7;
 }
 
 // L26: def anything(x: Any) -> Any:
@@ -145,7 +176,8 @@ void main()
             std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_CHECK(41); SNK_GC_WITH(v);
             SNK_ROOTS(v, (std::variant<double, Int>) held42, (std::variant<double, Int>) held42_2,
                     (Any) held42_3, (Any) held42_4, (std::variant<double, Int>) held42_5,
-                    (Any) held42_6, (std::variant<double, Int>) total_1,
+                    (Any) held42_6, (Any) held45, (Any) held45_2, (Any) held45_3, (Any) held45_4,
+                    (Any) held45_5, (Any) held45_6, (std::variant<double, Int>) total_1,
                     (std::variant<double, Int>) total_2, (std::variant<double, Int>) total_3,
                     (Int) k);
     // L42: print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
@@ -165,16 +197,24 @@ void main()
     std::variant<double, Int> held42_5 = py::not_none(scaled_2)->y;  SNK_KEEP(held42_5);
     Any held42_6 = v->tag;  SNK_KEEP(held42_6);
     py::print_with(" ", " ", dynamic_any_hints::union_text_(held42),
-            dynamic_any_hints::union_text_(held42_2), held42_3);
-            SNK_DROP(held42, held42_2, held42_3); SNK_CHECK_GC(42);
-    py::print_with(" ", "\n", held42_4, dynamic_any_hints::union_text_(held42_5), held42_6);
-            SNK_DROP(held42_4, held42_5, held42_6); SNK_CHECK_GC(42);
+            dynamic_any_hints::union_text_(held42_2));
+            SNK_DROP(held42, held42_2); SNK_CHECK_GC(42);
+    py::print_with(" ", " ", held42_3);  SNK_DROP(held42_3); SNK_CHECK_GC(42);
+    py::print_with(" ", " ", held42_4, dynamic_any_hints::union_text_(held42_5));
+            SNK_DROP(held42_4, held42_5); SNK_CHECK_GC(42);
+    py::print(held42_6);  SNK_DROP(held42_6); SNK_CHECK_GC(42);
     v->x = py::stored<Any>(v, py::box(str("text")));  SNK_GC();
     v->tag = py::stored<Any>(v, py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));  SNK_GC();
-    py::print(v->x, v->tag, dynamic_any_hints::anything(py::box(Int(1))),
-            dynamic_any_hints::anything(py::box(str("s"))), dynamic_any_hints::anything(Any()),
-            dynamic_any_hints::anything(py::box(list<Any>{py::box(Int(1)), py::box(2.5)})));
-            SNK_DROP(v); SNK_CHECK_GC(45);
+    // L45: print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+    Any held45 = v->x;  SNK_KEEP(held45);
+    Any held45_2 = v->tag;  SNK_KEEP(held45_2); SNK_DROP(v);
+    Any held45_3 = dynamic_any_hints::anything(py::box(Int(1)));  SNK_KEEP(held45_3); SNK_GC();
+    Any held45_4 = dynamic_any_hints::anything(py::box(str("s")));  SNK_KEEP(held45_4); SNK_GC();
+    Any held45_5 = dynamic_any_hints::anything(Any());  SNK_KEEP(held45_5); SNK_GC();
+    Any held45_6 = dynamic_any_hints::anything(py::box(list<Any>{py::box(Int(1)), py::box(2.5)}));
+            SNK_KEEP(held45_6); SNK_GC();
+    py::print_in_turn(held45, held45_2, held45_3, held45_4, held45_5, held45_6);
+            SNK_DROP(held45, held45_2, held45_3, held45_4, held45_5, held45_6); SNK_CHECK_GC(45);
     // L46: print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
     std::variant<double, Int> total_1 =
             dynamic_any_hints::total(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
@@ -189,7 +229,9 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())), py::box(Int(1))}));
-            SNK_KEEP(total_3); SNK_CHECK_GC(46);
+            SNK_KEEP(total_3); SNK_CHECK(46);
+    SNK_REQUIRE(py::var_is_set(dynamic_any_hints::snk_h_set_LIMIT, py::FaultKind::NameError,
+            "name 'LIMIT' is not defined"), 46);  SNK_GC(); SNK_GC();
     double value_2{};
     SNK_REQUIRE(py::to_float(dynamic_any_hints::LIMIT, value_2), 46);
     py::print(dynamic_any_hints::union_text_(total_1), dynamic_any_hints::union_text_(total_2),
@@ -203,9 +245,22 @@ void main()
 // dynamic_any_hints.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1);
+
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(5);
+    // L5: from typing import Any
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("Vec")), Any(), py::box(str("Vec.__init__")), Any(),
+            py::box(str("Vec.__repr__")), Any(), py::box(str("Vec.dot")), Any(),
+            py::box(str("Vec.scaled")), Any(), py::box(str("anything")), Any(),
+            py::box(str("main")), Any(), py::box(str("total")), Any()});
+            SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1); SNK_CHECK(5);
 
     dynamic_any_hints::LIMIT = 3;
+
+    dynamic_any_hints::snk_h_set_LIMIT = true;
 
     dynamic_any_hints::main();  SNK_CHECK(52);
 }
@@ -230,12 +285,12 @@ void snk_h_init()
     }
 }
 
-// L37: LIMIT:
+// L5: from typing import Any class Vec:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_any_hints::snk_h_init();  SNK_CHECK(37);
+    dynamic_any_hints::snk_h_init();  SNK_CHECK(5);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -245,7 +300,6 @@ void Vec::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
     py::trace(t, this->y);
     py::trace(t, this->tag);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Vec, "Vec", "__main__");
@@ -283,8 +337,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 3,
-        snk_dyn_Vec_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
+        snk_dyn_Vec_methods_, 4, nullptr, 0, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1])
         ? static_cast<std::variant<double, Int>>(

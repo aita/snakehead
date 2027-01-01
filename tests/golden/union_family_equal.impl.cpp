@@ -25,9 +25,9 @@ using py::Int, py::Optional, py::dict, py::list, py::none, py::set, py::str;
 constexpr const char* snk_file_ = "union_family_equal.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Address::init_(Int n)
+SNK_SMALL void Address::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -65,7 +65,7 @@ SNK_SMALL Int V6::hash_()
 }
 
 // L38: def make(kind: int, n: int) -> V4 | V6 | Named:
-SNK_SMALL std::variant<Named*, V4*, V6*> make(Int kind, Int n)
+SNK_SMALL std::variant<Named*, V4*, V6*> make(Int kind, std::int64_t n)
 {
     SNK_DEF("make", 38, std::variant<Named*, V4*, V6*>);
 
@@ -78,7 +78,7 @@ SNK_SMALL std::variant<Named*, V4*, V6*> make(Int kind, Int n)
 }
 
 // L44: def maybe(kind: int, n: int) -> V4 | Named | None:
-SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(Int kind, Int n)
+SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(Int kind, std::int64_t n)
 {
     SNK_DEF("maybe", 44, std::variant<Named*, V4*, std::monostate>);
 

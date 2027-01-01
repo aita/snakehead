@@ -279,7 +279,7 @@ SNK_SMALL Any Chain::snk_u_ZuZugetattr_Zu(Any name)
     }
     static constexpr py::Function fn_{"__getattr__", snk_file_, 82};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, name, (Any) value_1, (str) tmp_2, (str) tmp_3);
+    SNK_ENTER();  SNK_ROOTS(this, name, (str) tmp_2, (str) tmp_3);
     // L82: return Chain(f"{self.path}.{name}" if self.path else name)
     bool tmp_1 = py::dyn::truth(this->path);  SNK_CHECK_GC(82);
     Any value_1;
@@ -288,7 +288,7 @@ SNK_SMALL Any Chain::snk_u_ZuZugetattr_Zu(Any name)
                 SNK_KEEP(tmp_2); SNK_CHECK(82);
         str tmp_3 = py::dyn::as_str(py::dyn::plain_text(name));  SNK_KEEP(tmp_3); SNK_CHECK(82);
         value_1 = py::box(py::format(tmp_2, ".", tmp_3));
-                SNK_KEEP(value_1); SNK_DROP(tmp_2, tmp_3); SNK_GC();
+                SNK_DROP(tmp_2, tmp_3); SNK_GC_WITH(value_1);
     } else {
         value_1 = name;
     }
@@ -638,25 +638,25 @@ void snk_h_top()
                     (Any) held22_3, (Any) tmp_2, (Cfg*) c_1, (Any) held32, (Cfg*) c_2,
                     (Any) held32_2, (Any) tmp_3, (Any) s_1, (Any) held36, (Any) s_2, (Any) held36_2,
                     (Any) s_3, (Any) held36_3, (Cfg*) c_3, (Any) tmp_4, (Any) s_4,
-                    (py::shadow::ErasedWide) held, (Any) o_item_1, (Any) r_4, (Any) held46,
-                    (Any) r_5, (Any) held46_2, (Any) r_6, (Any) tmp_6, (Any) f_1, (Any) tmp_7,
+                    (py::shadow::ErasedWide) held, (Any) r_4, (Any) held46, (Any) r_5,
+                    (Any) held46_2, (Any) r_6, (Any) tmp_6, (Any) f_1, (Any) tmp_7,
                     (LazyValue*) lazyvalue_1, (LazyValue*) z_1, (Any) held57, (LazyValue*) z_2,
                     (Any) held57_2, (LazyValue*) z_3, (Any) held57_3, (LazyValue*) z_4, (G*) g_1,
                     (G*) g_2, (Any) held73, (G*) g_3, (Any) held73_2, (G*) g_4, (Any) held73_3,
                     (G*) g_5, (Any) held73_4, (G*) g_6, (Any) held73_5, (G*) g_7, (G*) g_8,
-                    (Any) tmp_9, (G*) g_9), ((Any) tmp_10, (Any) held75, (G*) g_10, (Any) held75_2,
-                    (G*) g_11, (Chain*) api_1, (Any) tmp_13, (Any) held86, (Chain*) api_2,
-                    (Any) tmp_14, (Any) tmp_15, (Any) held86_2, (Chain*) api_3, (Any) tmp_16,
-                    (str) held86_3, (W*) w_1, (W*) w_2, (W*) w_3, (Any) held97, (W*) w_4,
-                    (Int) held97_2, (W*) w_5, (Any) held97_3, (W*) w_6, (Any) held97_4, (W*) w2_1,
-                    (Any) held98, (W*) w2_2, (Any) held98_2, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held_2, (str) m, (W*) w2_3, (Any) held98_3, (W*) w2_4,
-                    (Any) tmp_19, (W*) w_7, (Any) tmp_20, (list<Any>) comp_2, (list<Any>) fs_1,
-                    (Any) f, (Any) held121, (Any) held121_2, (Any) held121_3, (list<Any>) attrs_1,
-                    (Lazy*) lazy_1, (Lazy*) lazy_2, (Any) a_1, (Any) held140, (Any) b_1,
-                    (Any) held140_2, (Any) a_2, (Any) held140_3, (Any) b_2, (Any) held140_4,
-                    (Any) a_3, (Any) a_4, (Any) a_5, (Any) held143, (Any) held143_2, (Any) b_3,
-                    (Any) held143_3));
+                    (Any) tmp_9, (G*) g_9, (Any) tmp_10),
+                    ((Any) held75, (G*) g_10, (Any) held75_2, (G*) g_11, (Chain*) api_1,
+                    (Any) tmp_13, (Any) held86, (Chain*) api_2, (Any) tmp_14, (Any) tmp_15,
+                    (Any) held86_2, (Chain*) api_3, (Any) tmp_16, (str) held86_3, (W*) w_1,
+                    (W*) w_2, (W*) w_3, (Any) held97, (W*) w_4, (Int) held97_2, (W*) w_5,
+                    (Any) held97_3, (W*) w_6, (Any) held97_4, (W*) w2_1, (Any) held98, (W*) w2_2,
+                    (Any) held98_2, (list<Any>) comp, (py::shadow::ErasedWide) held_2, (str) m,
+                    (W*) w2_3, (Any) held98_3, (W*) w2_4, (Any) tmp_19, (W*) w_7, (Any) tmp_20,
+                    (list<Any>) comp_2, (list<Any>) fs_1, (Any) held121, (Any) held121_2,
+                    (Any) held121_3, (list<Any>) attrs_1, (Lazy*) lazy_1, (Lazy*) lazy_2, (Any) a_1,
+                    (Any) held140, (Any) b_1, (Any) held140_2, (Any) a_2, (Any) held140_3,
+                    (Any) b_2, (Any) held140_4, (Any) a_3, (Any) a_4, (Any) a_5, (Any) held143,
+                    (Any) held143_2, (Any) b_3, (Any) held143_3));
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_getattr_method::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_method::r = py::stored_global<Any>(py::dyn::unbound());
@@ -760,7 +760,7 @@ void snk_h_top()
     Any s_4 = dynamic_getattr_method::s;  SNK_KEEP(s_4);
     {
         auto&& held = list<Any>{tmp_4, s_4};  SNK_KEEP(held);
-        for (Any o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (Any o_item_1 : held) {  SNK_GC_WITH(o_item_1);
             dynamic_getattr_method::o = o_item_1;  SNK_POLL(37);
             dynamic_getattr_method::snk_h_set_o = true;
             SNK_TRY {
@@ -928,7 +928,7 @@ void snk_h_top()
     dynamic_getattr_method::snk_h_set_fs = true;
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     list<Any> fs_1 = dynamic_getattr_method::fs;  SNK_KEEP(fs_1);
-    for (Any f : fs_1) {  SNK_KEEP(f); SNK_GC_POLL(99);
+    for (Any f : fs_1) {  SNK_GC_WITH(f); SNK_POLL(99);
         Any tmp_21 = py::dyn::call(f, {});  SNK_CHECK(99);
         comp_2.append(tmp_21);  SNK_CHECK(99);
     }

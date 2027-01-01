@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file assign_targets.cppm assign_targets.py
 0 76 main()
-29 6 class Body:
+30 6 class Body:
 file assign_targets.impl.cpp assign_targets.py
 0 76 main()
 28 7 def __init__(self, x: float, y: float) -> None:
@@ -25,38 +25,38 @@ f 53 59 17 pairs
 91 32 print([s for label, (s, _) in pairs()], label)
 f 70 101 26 scoped
 104 35 def main() -> None:
-115 36 b = Body(1.0, 2.0)
-116 37 b.push((0.5, -0.5))
-117 38 print(b.x, b.y, b.vx, b.vy)
-118 40 xs = [3, 1, 2]
-119 41 i, j = 0, 2
-121 42 xs[i], xs[j] = xs[j], xs[i]
-125 43 print(xs)
-126 45 xs[xs[0] - 1], xs[0] = 9, 1
-130 46 print(xs)
-131 47 a, (s, f) = 1, ("s", 2.5)
-136 48 print(a, s, f)
-137 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
-148 50 print(a, b.hits, xs, f)
-149 51 [u, v] = 4, 5
-151 52 print(u, v)
-152 53 d = {"k": 0}
-153 54 d["k"], u = u, d["k"]
-160 55 print(d, u)
-164 56 for n, (s, f) in pairs():
-173 57 print(n, s, f)
-178 58 for [n, (s, f)] in pairs():
-187 59 print(n + 1, s)
-191 60 print([n * f for n, (s, f) in pairs()])
-204 61 print({s: n for n, (s, _) in pairs()})
-214 63 calls: list[str] = []
-215 64 q = r = "same"
-217 65 print(q, r)
-218 66 m = k = noted(calls, "once", len(xs))
+113 36 b = Body(1.0, 2.0)
+114 37 b.push((0.5, -0.5))
+115 38 print(b.x, b.y, b.vx, b.vy)
+116 40 xs = [3, 1, 2]
+117 41 i, j = 0, 2
+119 42 xs[i], xs[j] = xs[j], xs[i]
+123 43 print(xs)
+124 45 xs[xs[0] - 1], xs[0] = 9, 1
+128 46 print(xs)
+129 47 a, (s, f) = 1, ("s", 2.5)
+134 48 print(a, s, f)
+135 49 a, (b.hits, (xs[2], f)) = 2, (3, (4, 0.25))
+146 50 print(a, b.hits, xs, f)
+147 51 [u, v] = 4, 5
+149 52 print(u, v)
+150 53 d = {"k": 0}
+151 54 d["k"], u = u, d["k"]
+158 55 print(d, u)
+162 56 for n, (s, f) in pairs():
+171 57 print(n, s, f)
+176 58 for [n, (s, f)] in pairs():
+185 59 print(n + 1, s)
+189 60 print([n * f for n, (s, f) in pairs()])
+202 61 print({s: n for n, (s, _) in pairs()})
+212 63 calls: list[str] = []
+213 64 q = r = "same"
+215 65 print(q, r)
+217 66 m = k = noted(calls, "once", len(xs))
 221 67 print(m, k, calls)
-222 68 b.hits = xs[1] = noted(calls, "again", 7)
-225 69 print(b.hits, xs, calls)
-226 70 t1 = t2 = (1, 2)
-229 71 print(t1, t2)
-230 72 scoped()
-f 105 231 35 main
+223 68 b.hits = xs[1] = noted(calls, "again", 7)
+227 69 print(b.hits, xs, calls)
+228 70 t1 = t2 = (1, 2)
+231 71 print(t1, t2)
+232 72 scoped()
+f 105 233 35 main

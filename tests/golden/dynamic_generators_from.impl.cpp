@@ -998,7 +998,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->kids);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -1008,7 +1007,6 @@ void Tree::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
     py::trace(t, this->left);
     py::trace(t, this->right);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Tree, "Tree", "__main__");
@@ -1152,8 +1150,7 @@ static const py::dyn::Method snk_dyn_Node_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"v", 0, false}, {"kids", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 2, nullptr, 0, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_, a[1]))); },
@@ -1190,8 +1187,7 @@ static const py::dyn::Method snk_dyn_Tree_methods_[] = {
 static const py::dyn::Param snk_dyn_Tree_init_[] =
         {{"v", 0, false}, {"left", 0, true}, {"right", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 3,
-        snk_dyn_Tree_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Tree*>(o)->dyn_attrs_; }, snk_dyn_Tree_init_, 3,
+        snk_dyn_Tree_methods_, 2, nullptr, 0, nullptr, snk_dyn_Tree_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Tree*>(nullptr)
         : py::dyn::to_object<Tree>(a[1], true));

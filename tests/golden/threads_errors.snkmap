@@ -253,8 +253,8 @@ l 762 766
 796 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_errors.cppm threads_errors.py
 0 112 main()
-30 7 class Oops(Exception):
-38 48 class Worker(Thread):
+31 7 class Oops(Exception):
+39 48 class Worker(Thread):
 file threads_errors.impl.cpp threads_errors.py
 0 112 main()
 30 49 def __init__(self, n: int) -> None:
@@ -282,63 +282,63 @@ l 95 100
 f 77 101 11 divide
 104 24 def deep(n: int) -> int:
 109 25 return 0 if n == 0 else 1 + deep(n - 1)
-f 105 117 24 deep
-120 28 def endless(n: int) -> int:
-125 29 return endless(n + 1) + 1
-f 121 128 28 endless
-131 32 def recurse(out: list[str], gate: Event) -> None:
-135 33 gate.wait()
-137 34 out.append(str(deep(800)))
-140 35 try:
-141 36 endless(0)
-l 141 142
-143 38 out.append("recursion")
-l 143 144
-f 132 145 32 recurse
-148 41 def leave(done: Event) -> None:
-152 42 try:
-154 43 sys.exit(3)
-l 153 155
-156 45 done.set()
-l 156 157
-f 149 158 41 leave
-161 59 def chain(lock: Lock) -> None:
-165 60 with lock:
-166 61 try:
-168 62 raise Oops("first")
-l 167 169
-171 64 raise ValueError("second") from e
-l 170 173
-l 165 174
-f 162 175 59 chain
-178 67 def main() -> None:
-183 68 out: list[str] = []
-184 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
-210 70 for t in ts:
-212 71 t.start()
-214 72 for t in ts:
-216 73 t.join()
-218 74 for line in sorted(out):
-221 75 print(line)
-224 76 out = []
-225 77 gate = Event()
-227 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-242 79 for t in ts:
-244 80 t.start()
-246 81 gate.set()
-247 82 for t in ts:
-249 83 t.join()
-252 84 print(sorted(out))
-253 85 done = Event()
-256 86 t = Thread(target=leave, args=(done,))
-260 87 t.start()
-261 88 t.join()
-262 89 print("left", done.is_set(), t.is_alive())
-263 90 ws = [Worker(n) for n in (10, 100, 1000)]
-274 91 for w in ws:
+f 105 118 24 deep
+121 28 def endless(n: int) -> int:
+126 29 return endless(n + 1) + 1
+f 122 129 28 endless
+132 32 def recurse(out: list[str], gate: Event) -> None:
+136 33 gate.wait()
+138 34 out.append(str(deep(800)))
+141 35 try:
+142 36 endless(0)
+l 142 143
+144 38 out.append("recursion")
+l 144 145
+f 133 146 32 recurse
+149 41 def leave(done: Event) -> None:
+153 42 try:
+155 43 sys.exit(3)
+l 154 156
+157 45 done.set()
+l 157 158
+f 150 159 41 leave
+162 59 def chain(lock: Lock) -> None:
+166 60 with lock:
+167 61 try:
+169 62 raise Oops("first")
+l 168 170
+172 64 raise ValueError("second") from e
+l 171 174
+l 166 175
+f 163 176 59 chain
+179 67 def main() -> None:
+184 68 out: list[str] = []
+185 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
+208 70 for t in ts:
+210 71 t.start()
+212 72 for t in ts:
+214 73 t.join()
+216 74 for line in sorted(out):
+220 75 print(line)
+223 76 out = []
+224 77 gate = Event()
+226 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
+241 79 for t in ts:
+243 80 t.start()
+245 81 gate.set()
+246 82 for t in ts:
+248 83 t.join()
+251 84 print(sorted(out))
+252 85 done = Event()
+255 86 t = Thread(target=leave, args=(done,))
+259 87 t.start()
+260 88 t.join()
+261 89 print("left", done.is_set(), t.is_alive())
+262 90 ws = [Worker(n) for n in (10, 100, 1000)]
+273 91 for w in ws:
 276 92 w.start()
 278 93 for w in ws:
-280 94 w.join()
+281 94 w.join()
 284 95 print([(w.name, w.result) for w in ws])
 294 96 lock = Lock()
 296 97 t = Thread(target=chain, args=(lock,), name="chained")
@@ -355,7 +355,7 @@ l 307 310
 l 312 319
 321 108 print(e)
 l 320 323
-f 179 324 67 main
+f 180 324 67 main
 327 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
 f 328 332 1 <module>
 347 67 def main() -> None:

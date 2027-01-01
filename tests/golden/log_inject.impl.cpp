@@ -52,8 +52,8 @@ void main()
                     (py::shadow::ErasedWide) held, (str) s, (Optional<dict<str, Any>>) made_22_34_,
                     (::snk::_snakehead_log::Logger*) logger_23_31_,
                     (Optional<dict<str, Any>>) made_23_31_, (Optional<dict<str, Any>>) made_27_35_,
-                    (list<str>) lines, (list<str>) tmp_3, (str) line, (str) line_item_1,
-                    (list<str>) tmp_4, (str) line_item_2, (Int) tmp_5);
+                    (list<str>) lines, (list<str>) tmp_3, (str) line, (list<str>) tmp_4,
+                    (Int) tmp_5);
     // L20: log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
@@ -133,7 +133,7 @@ void main()
     py::print(py::len(tmp_3).value() - 1, py::len(log_inject::BAD).value() * 3);
             SNK_DROP(tmp_3); SNK_GC();
     str line;  SNK_KEEP(line);
-    for (str line_item_1 : lines) {  SNK_KEEP(line_item_1); SNK_GC();
+    for (str line_item_1 : lines) {  SNK_GC_WITH(line_item_1);
         line = line_item_1;  SNK_KEEP(line); SNK_POLL(33);
         py::print(line);  SNK_CHECK(34);
     }
@@ -142,7 +142,7 @@ void main()
     //          if line:
     //              print(ascii_only(line[line.index(",") + 1:]))
     list<str> tmp_4 = json->text.split("\n");  SNK_KEEP(tmp_4); SNK_DROP(json); SNK_CHECK_GC(35);
-    for (str line_item_2 : tmp_4) {  SNK_KEEP(line_item_2); SNK_GC();
+    for (str line_item_2 : tmp_4) {  SNK_GC_WITH(line_item_2);
         line = line_item_2;  SNK_KEEP(line); SNK_POLL(35);
         if (py::len(line) != 0) {
             // L37: print(ascii_only(line[line.index(",") + 1:]))
@@ -239,10 +239,10 @@ str ascii_only(str s)
 
     // L58: return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c, (Int) tmp_1);
+            SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (Int) tmp_1);
     {
         auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(58);
+        for (str c : held) {  SNK_GC_WITH(c); SNK_POLL(58);
             str value_1;
             if (" " <= c && c <= "~") {
                 value_1 = c;

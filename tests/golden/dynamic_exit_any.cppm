@@ -132,7 +132,7 @@ template <> inline void go<V*>(V* m)
     SNK_TRY {
         SNK_TRY {
             Any x = _dyn_with_got_32_9;  SNK_KEEP(x);
-            py::print(py::any_is(x, py::box(m)));  SNK_DROP(x); SNK_GC();
+            py::print(py::same_object(x, m));  SNK_DROP(x); SNK_GC();
             // L34: raise ValueError(1)
             SNK_RAISE(py::exception_with<ValueError>(py::box(Int(1))), 34);
         } SNK_EXCEPT(BaseException, _dyn_with_e_32_9) {

@@ -1,50 +1,84 @@
 snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 11 def note(module, docs):
+36 12 for name in docs:
+48 13 held = _noted.setdefault(name, [])
+52 14 if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+57 15 held.append((module, docs[name]))
+64 12 for name in docs:
+68 47 def module_of(x):
+75 48 """x.__module__, x maybe a function"""
+81 49 if isinstance(x, type):
+86 50 return x.__module__
+89 51 name = getattr(x, "__qualname__", None)
+91 52 if name is None:
+93 53 return type(x).__module__
+97 54 own = attributes(x)
+100 55 if own is not None and "__module__" in own:
+104 56 return own["__module__"]
+109 57 found = _noted.get(name)
+111 58 if found is None:
+113 59 raise TypeError(f"the __module__ of '{name}' is not supported by Snakehead yet")
+123 60 if len(found) > 1:
+129 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+130 61 raise TypeError(
+131 62 f"the __module__ of '{name}', which several modules define, is not supported by Snakehead yet"
+136 64 return found[0][0]
+166 6 from _dyn_class_parts import attributes
+170 0 
+173 8 _noted = {}
+179 6 from _dyn_class_parts import attributes
 file dynamic_any_hints.cppm dynamic_any_hints.py
 53 8 class Vec:
 file dynamic_any_hints.impl.cpp dynamic_any_hints.py
-28 12 def __init__(self, x: Any, y: Any = 0) -> None:
-32 13 self.x = x
-33 14 self.y = y
-34 15 self.tag: Any = None
-f 29 35 12 __init__
-38 17 def dot(self, o: Any) -> Any:
-44 18 return self.x * o.x + self.y * o.y
-f 39 50 17 dot
-53 20 def scaled(self, k: Any) -> Any:
-90 21 if k == 0:
-91 22 return None
-95 23 return Vec(self.x * k, self.y * k)
-f 54 99 20 scaled
-102 8 class Vec:
-f 103 111 8 __repr__
-114 26 def anything(x: Any) -> Any:
-116 27 return x
-120 30 def total(xs: Any) -> Any:
-124 31 t: Any = 0
-128 32 for x in xs:
-131 33 t += x
-136 34 return t
-f 121 137 30 total
-140 40 def main() -> None:
-144 41 v = Vec(1, 2.5)
-152 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-172 43 v.x = "text"
-173 44 v.tag = [1, "a"]
-174 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
-179 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-198 47 k: Any = 1
-199 48 k = k + 1
-200 49 print(k, type(k).__name__)
-f 141 201 40 main
-204 37 LIMIT: Any = 3
-210 52 main()
-f 205 211 1 <module>
-215 37 LIMIT: Any = 3
-g 266
-267 37 LIMIT: Any = 3
-g 273
-274 37 LIMIT: Any = 3
-g 277
-278 37 LIMIT: Any = 3
-g 281
-282 37 LIMIT: Any = 3
+29 12 def __init__(self, x: Any, y: Any = 0) -> None:
+33 13 self.x = x
+34 14 self.y = y
+35 15 self.tag: Any = None
+f 30 36 12 __init__
+39 17 def dot(self, o: Any) -> Any:
+45 18 return self.x * o.x + self.y * o.y
+f 40 51 17 dot
+54 20 def scaled(self, k: Any) -> Any:
+91 21 if k == 0:
+92 22 return None
+96 23 return Vec(self.x * k, self.y * k)
+f 55 100 20 scaled
+103 8 class Vec:
+f 104 142 8 __repr__
+145 26 def anything(x: Any) -> Any:
+147 27 return x
+151 30 def total(xs: Any) -> Any:
+155 31 t: Any = 0
+159 32 for x in xs:
+162 33 t += x
+167 34 return t
+f 152 168 30 total
+171 40 def main() -> None:
+175 41 v = Vec(1, 2.5)
+184 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+206 43 v.x = "text"
+207 44 v.tag = [1, "a"]
+209 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+219 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+240 47 k: Any = 1
+241 48 k = k + 1
+242 49 print(k, type(k).__name__)
+f 172 243 40 main
+246 5 from typing import Any
+261 37 LIMIT: Any = 3
+265 52 main()
+f 247 266 1 <module>
+270 5 from typing import Any
+g 320
+321 5 from typing import Any
+g 327
+328 5 from typing import Any
+g 331
+332 5 from typing import Any
+g 335
+336 5 from typing import Any

@@ -25,41 +25,22 @@ using py::Int, py::KeyError, py::Optional, py::dict, py::list, py::set;
 constexpr const char* snk_file_ = "dict_by_identity.py";
 
 // L4: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def fill(d: dict[Node, int], n: int) -> list[Node]:
-list<Node*> fill(dict<Node*, Int> d, Int n)
+list<Node*> fill(dict<Node*, Int> d, std::int64_t n)
 {
     SNK_DEF("fill", 12, list<Node*>);
 
     list<Node*> comp = list<Node*>::to_fill();
-    // L13: [Leaf(i) if i % 3 == 0 else Node(i) for i in range(n)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(d, comp, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(d, comp, i_range_1, i_big_1); SNK_POLL(13);
-            comp.append(i_big_1 % 3 == 0 ? static_cast<Node*>(py::init(py::make<Leaf>(), i_big_1))
-                    : py::init(py::make<Node>(), i_big_1));
-        }
-                SNK_GC_WITH(d, comp);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(d, comp); SNK_POLL(13);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(d, comp);
-                comp.append(py::small(py::mod64(i, 3)) == 0
-                        ? static_cast<Node*>(py::init(py::make<Leaf>(), i))
-                        : py::init(py::make<Node>(), i));
-            }
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(d, comp); SNK_POLL(13);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(d, comp);
+            comp.append(py::mod64(i, 3) == 0 ? static_cast<Node*>(py::init(py::make<Leaf>(), i))
+                    : py::init(py::make<Node>(), i));
         }
     }
     list<Node*> ns = comp;
@@ -74,10 +55,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (list<Int>) snk_u_2, (dict<Node*, Int>) more_2,
-            (Node*) k_2, (py::shadow::ErasedWide) held_2, (Node*) k_3, (Int) item_4,
-            (Optional<Int>) snk_u_5, (Int) tmp_2, (Int) snk_u_6, (Node*) item_6, (Int) snk_u_7,
-            (Int) item_8, (Node*) item_9, (Int) item_12, (Int) snk_u_9, (Node*) item_16,
-            (dict<Node*, Int>) comp_4, (Int) snk_u_11, (Int) tmp_4, (Int) tmp_5, (Int) item_22);
+            (py::shadow::ErasedWide) held_2, (Node*) k_3, (Int) item_4, (Optional<Int>) snk_u_5,
+            (Int) tmp_2, (Int) snk_u_6, (Node*) item_6, (Int) snk_u_7, (Int) item_8, (Node*) item_9,
+            (Int) item_12, (Int) snk_u_9, (Node*) item_16, (dict<Node*, Int>) comp_4,
+            (Int) snk_u_11, (Int) tmp_4, (Int) tmp_5, (Int) item_22);
 
     dict_by_identity::d = py::stored_global<dict<Node*, Int>>(dict<Node*, Int>());  SNK_GC();
     // L20: kept = fill(d, 900)
@@ -100,7 +81,7 @@ void snk_h_top()
     {
         auto held = dict_by_identity::d;
         for (Node* k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(23);
-            comp.append(k->n);
+            comp.append(py::small(k->n));
         }
     }
     list<Int> snk_u_2 = comp.slice(0, 5);  SNK_KEEP(snk_u_2); SNK_GC();
@@ -128,7 +109,7 @@ void snk_h_top()
             // L28: assert all(k not in d for k in more)
             bool comp_2 = true;
             dict<Node*, Int> more_2 = dict_by_identity::more;  SNK_KEEP(more_2);
-            for (Node* k_2 : more_2) {  SNK_KEEP(k_2); SNK_GC_POLL(28);
+            for (Node* k_2 : more_2) {  SNK_GC_WITH(k_2); SNK_POLL(28);
                 if (!(!dict_by_identity::d.contains(k_2))) {
                     comp_2 = false;
                     break;
@@ -148,7 +129,7 @@ void snk_h_top()
         for (Node* k_3 : held_2) {  SNK_KEEP(k_3); SNK_GC_POLL(29);
             Int item_4{};
             SNK_REQUIRE(dict_by_identity::d.item(k_3, item_4), 29);  SNK_KEEP(item_4);
-            if (!(item_4 == k_3->n)) {
+            if (!(item_4 == py::small(k_3->n))) {
                 comp_3 = false;
                 break;
             }

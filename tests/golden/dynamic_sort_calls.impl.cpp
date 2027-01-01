@@ -445,9 +445,9 @@ void snk_h_top()
                     (list<std::pair<Int, Int>>) snk_u, (list<std::pair<Int, Int>>) tmp_23),
                     ((list<std::pair<Int, Int>>) snk_u_1, (list<Int>) comp_10, (list<Int>) tmp_24,
                     (list<str>) comp_11, (fn<str(Int)>) made1_elt, (list<Int>) from2_elt,
-                    (Int) now1_elt, (list<str>) snk_u_3, (list<Int>) comp_12, (list<C*>) comp_13,
-                    (list<C*>) tmp_25, (list<Int>) tmp_26, (list<C*>) snk_u_4, (list<C*>) comp_14,
-                    (list<Int>) comp_15, (list<Int>) comp_16));
+                    (list<str>) snk_u_3, (list<Int>) comp_12, (list<C*>) comp_13, (list<C*>) tmp_25,
+                    (list<Int>) tmp_26, (list<C*>) snk_u_4, (list<C*>) comp_14, (list<Int>) comp_15,
+                    (list<Int>) comp_16));
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(5);
     dynamic_sort_calls::vs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_sort_calls::x = py::stored_global<Any>(py::dyn::unbound());
@@ -785,7 +785,7 @@ void snk_h_top()
     list<str> comp_11 = list<str>::to_fill();  SNK_KEEP(comp_11);
     fn<str(Int)> made1_elt = fn<str(Int)>::anew(lambda_closure_4{});  SNK_KEEP(made1_elt); SNK_GC();
     list<Int> from2_elt = dynamic_sort_calls::zs;  SNK_KEEP(from2_elt);
-    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(132);
+    for (Int now1_elt : from2_elt) {  SNK_GC_WITH(now1_elt); SNK_POLL(132);
         str result_1 = made1_elt(now1_elt);  SNK_CHECK(132);
         str elt = result_1;
         comp_11.append(elt);
@@ -919,7 +919,6 @@ void snk_h_start()
 void Rng::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Rng, "Rng", "__main__");
@@ -927,7 +926,6 @@ SNK_CLASS_TABLES(Rng, "Rng", "__main__");
 void Version::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Version, "Version", "__main__");
@@ -947,7 +945,6 @@ void Job::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
     py::trace(t, this->pri);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Job, "Job", "__main__");
@@ -955,7 +952,6 @@ SNK_CLASS_TABLES(Job, "Job", "__main__");
 void Grows::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grows, "Grows", "__main__");
@@ -963,7 +959,6 @@ SNK_CLASS_TABLES(Grows, "Grows", "__main__");
 void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
@@ -1014,8 +1009,7 @@ static const py::dyn::Method snk_dyn_Rng_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Rng_init_[] = {{"seed", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Rng_{&Rng::descriptor, snk_dyn_Rng_fields_, 1,
-        snk_dyn_Rng_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Rng*>(o)->dyn_attrs_; }, snk_dyn_Rng_init_, 1,
+        snk_dyn_Rng_methods_, 3, nullptr, 0, nullptr, snk_dyn_Rng_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Rng>(), a0_))); },
@@ -1044,9 +1038,7 @@ static const py::dyn::Method snk_dyn_Version_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Version_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Version_{&Version::descriptor, snk_dyn_Version_fields_, 1,
-        snk_dyn_Version_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Version*>(o)->dyn_attrs_; },
-        snk_dyn_Version_init_, 1,
+        snk_dyn_Version_methods_, 3, nullptr, 0, nullptr, snk_dyn_Version_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Version>(), a0_))); },
@@ -1092,8 +1084,7 @@ static const py::dyn::Method snk_dyn_Job_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Job_init_[] = {{"name", 0, false}, {"pri", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Job_{&Job::descriptor, snk_dyn_Job_fields_, 2,
-        snk_dyn_Job_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Job*>(o)->dyn_attrs_; }, snk_dyn_Job_init_, 2,
+        snk_dyn_Job_methods_, 2, nullptr, 0, nullptr, snk_dyn_Job_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_union<Optional<Int>>(a[1], "int | None");
         if (py::raised()) return Any();
@@ -1119,9 +1110,8 @@ static const py::dyn::Method snk_dyn_Grows_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Grows_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Grows_{&Grows::descriptor, snk_dyn_Grows_fields_, 1,
-        snk_dyn_Grows_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grows*>(o)->dyn_attrs_; }, snk_dyn_Grows_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Grows_methods_, 2, nullptr, 0, nullptr, snk_dyn_Grows_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grows>(), a0_))); },
         "Grows.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grows>};
@@ -1145,8 +1135,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 2, nullptr, 0, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },

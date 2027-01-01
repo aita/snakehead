@@ -25,9 +25,9 @@ constexpr const char* snk_file_ = "std_quopri.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) data_item_1, (bytes) data_1, (bytes) coded_1,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) data_1, (bytes) coded_1,
             (bytes) decodestring_1, (bytes) data_2, (bytes) snk_u, (bytes) data_5,
-            (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (bytes) snk_u_2, (bytes) snk_u_3);
+            (py::shadow::ErasedWide) held_2, (bytes) snk_u_2, (bytes) snk_u_3);
 
     ::snk::binascii::snk_h_init();
     ::snk::quopri::snk_h_init();
@@ -60,7 +60,7 @@ void snk_h_top()
             tmp_12});
     {
         auto&& held = std_quopri::SAMPLES;  SNK_KEEP(held);
-        for (bytes data_item_1 : held) {  SNK_KEEP(data_item_1); SNK_GC();
+        for (bytes data_item_1 : held) {  SNK_GC_WITH(data_item_1);
             std_quopri::data = data_item_1;  SNK_POLL(9);
             std_quopri::snk_h_set_data = true;
             // L10: coded = quopri.encodestring(data)
@@ -93,7 +93,7 @@ void snk_h_top()
                 py::bytes_literal<"a=\015\012b">(), py::bytes_literal<"==41">(),
                 py::bytes_literal<"=zz">(), py::bytes_literal<"a_b">(),
                 py::bytes_literal<"=\015xyz\012rest">()};  SNK_KEEP(held_2);
-        for (bytes text_item_1 : held_2) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (bytes text_item_1 : held_2) {  SNK_GC_WITH(text_item_1);
             std_quopri::text = text_item_1;  SNK_POLL(14);
             std_quopri::snk_h_set_text = true;
             // L15: print(quopri.decodestring(text), quopri.decodestring(text, header=True),

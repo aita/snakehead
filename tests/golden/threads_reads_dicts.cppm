@@ -10,6 +10,7 @@
 //         each way there is.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -71,7 +72,7 @@ struct Random : Object {
     SNK_SMALL void init_(Int seed);
 
     // L33: def below(self, n: int) -> int:
-    SNK_SMALL Int below(Int n);
+    SNK_SMALL std::int64_t below(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -86,11 +87,13 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
 {
     SNK_DEF("change", 38, void);
 
-    Int k = r->below(12);  SNK_CHECK(40);
+    // L40: k = r.below(12)
+    std::int64_t below_1 = r->below(12);  SNK_CHECK(40);
+    std::int64_t k = below_1;
     // L41: key = keys[r.below(len(keys))]
-    Int below_1 = r->below(py::len(keys));  SNK_CHECK(41);
+    std::int64_t below_2 = r->below(py::len(keys).value());  SNK_CHECK(41);
     K item_1 = py::unfilled<K>();
-    SNK_REQUIRE(keys.item(below_1, item_1), 41);
+    SNK_REQUIRE(keys.item(below_2, item_1), 41);
     K key = item_1;
     if (k < 4) {
         // L43: d[key] = more[key]
@@ -129,8 +132,8 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
         //                  d.pop(other)
         bool and_1 = k == 9;
         if (and_1) {
-            Int below_2 = r->below(4);  SNK_CHECK(56);
-            and_1 = below_2 == 0;
+            std::int64_t below_3 = r->below(4);  SNK_CHECK(56);
+            and_1 = below_3 == 0;
         }
         if (and_1) {  SNK_ROOTS(d);
             d.clear();  SNK_DROP(d); SNK_GC();
@@ -138,8 +141,7 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
             d |= more;  SNK_DROP(d, more); SNK_GC();
         } else {
             {
-                auto held = keys.slice(0, 20);
-                        SNK_GC_WITH(d, more, keys, r, k, below_1, item_1, key, held);
+                auto held = keys.slice(0, 20);  SNK_GC_WITH(d, more, keys, r, item_1, key, held);
                         SNK_ROOTS(d, (py::shadow::ErasedWide) held, (K) other); SNK_KEEP(held);
                 for (K other : held) {  SNK_KEEP(other); SNK_GC_POLL(61);
                     if (d.contains(other)) {
@@ -152,7 +154,7 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
 }
 
 // L66: def text(i: int) -> str:
-SNK_SMALL str text(Int i);
+SNK_SMALL str text(std::int64_t i);
 
 // L70: def write(rounds: int) -> None:
 void write(Int rounds);

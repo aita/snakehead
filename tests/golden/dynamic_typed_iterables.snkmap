@@ -134,8 +134,8 @@ file snakehead_files.cppm ../../stdlib/snakehead_files.py
 524 55 return ffi.buffer(lib.sys_data(), n)[:]
 556 91 def decode_name(name: bytes) -> str:
 562 93 if lib.sys_is_windows():
-567 94 return name.decode("utf-8", "surrogatepass")
-571 95 return name.decode("utf-8", "surrogateescape")
+566 94 return name.decode("utf-8", "surrogatepass")
+570 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
@@ -155,8 +155,8 @@ file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1672 84 if "\0" in path:
 1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
 1683 86 if lib.sys_is_windows():
-1688 87 return path.encode("utf-8", "surrogatepass")
-1692 88 return path.encode("utf-8", "surrogateescape")
+1687 87 return path.encode("utf-8", "surrogatepass")
+1691 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 115 class IOBase:
@@ -1216,364 +1216,364 @@ l 4822 4823
 5033 2375 return low
 5037 2377 def _characters(self, data: bytes) -> int:
 5042 2378 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
-5054 2379 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-5056 2380 return len(text) - text.count("\r\n") if self._translate else len(text)
-5064 2382 def tell(self) -> int:
-5069 2388 self._check_closed()
-5072 2389 if not self.buffer.seekable():
-5075 2390 raise UnsupportedOperation("underlying stream is not seekable")
-5078 2391 if not self._telling:
-5080 2392 raise OSError("telling position disabled by next() call")
-5083 2393 self.flush()
-5084 2394 self._enter()
-5085 2395 try:
-5086 2396 ahead = len(self._tail)
-5087 2397 if self._text:
-5089 2398 ahead += len(self._raw) - self._bytes_read()
-5094 2399 return self.buffer.tell() - ahead
-l 5086 5096
-5097 2401 _leave(self)
-l 5097 5098
-5099 2395 try:
-5121 2403 def seek(self, cookie: int, whence: int = 0, /) -> int:
-5125 2423 self._check_closed()
-5128 2424 if not self.buffer.seekable():
-5131 2425 raise UnsupportedOperation("underlying stream is not seekable")
-5134 2426 if whence == 1:
-5135 2427 if cookie != 0:
-5137 2428 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
-5140 2429 cookie = self.tell()
-5141 2430 elif whence == 2:
-5142 2431 if cookie != 0:
-5144 2432 raise UnsupportedOperation("can't do nonzero end-relative seeks")
-5147 2433 self.flush()
-5148 2434 end = self._go(0, 2)
-5149 2435 self._mark_due = self._kind == 1 and end == 0
-5150 2436 return end
-5151 2437 elif whence != 0:
-5153 2438 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-5158 2439 if cookie < 0:
-5160 2440 raise ValueError(f"negative seek position {cookie}")
-5164 2441 self.flush()
-5165 2442 self._go(cookie, 0)
-5166 2443 self._starting = self._kind == 1 and cookie == 0
-5167 2444 self._mark_due = self._starting
-5168 2445 return cookie
-5172 2447 def _go(self, offset: int, whence: int) -> int:
-5177 2448 self._enter()
-5178 2449 try:
-5179 2450 self._forget()
-5181 2451 return self.buffer.seek(offset, whence)
-l 5179 5183
-5184 2453 _leave(self)
-l 5184 5185
-5186 2449 try:
-5190 2455 def truncate(self, pos: int | None = None, /) -> int:
-5194 2456 self.flush()
-5196 2457 return self.buffer.truncate(pos)
-5201 2308 def __next__(self) -> str:
-5213 63 def _room(n: int, /) -> bytes:
-5220 69 def _give_back(data: bytes, /) -> None:
-5228 81 def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
-5235 87 def _request_collection() -> None:
-5242 93 def _claim(file: IOBase) -> bool:
-5248 99 def _leave(file: IOBase) -> None: ...
-5254 105 def _claim_now(file: IOBase) -> bool: ...
-5260 109 def _leave_now(file: IOBase) -> None: ...
-5267 424 def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
-5271 426 if not closefd:
-5273 427 raise ValueError("Cannot use closefd=False with file name")
-5277 428 name = encode_path(path)
-5278 429 fd = lib.sys_open(name, flags)
-5281 430 while fd == EINTR:
-5282 431 check_signals()
-5283 432 fd = lib.sys_open(name, flags)
-5288 433 if fd < 0:
-5290 434 raise path_error(fd, path)
-5293 435 r = lib.sys_look(fd)
-5295 436 if r < 0:
-5296 437 lib.sys_close(fd)
-5298 438 raise path_error(r, path)
-5301 439 return fd, r
-5305 447 def _checked_descriptor(fd: int) -> tuple[int, int]:
-5309 448 if fd == _NO_DESCRIPTOR:
-5310 449 return -1, 1
-5312 450 if fd < 0:
-5314 451 raise ValueError("negative file descriptor")
-5317 452 r = lib.sys_look(fd)
-5319 453 if r < 0:
-5321 454 raise os_error(r)
-5324 455 return fd, r
-5328 458 def _name_of(file: str | PathLike | int) -> str | int:
-5331 459 if isinstance(file, int):
-5332 460 return file
-5334 461 return fspath(file)
-5342 1704 def _codec_kind(encoding: str) -> int:
-5346 1707 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
-5347 1708 return 1
-5351 1710 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
-5356 1717 def _open_kept_output() -> int: ...
-5362 1721 def _close_kept_output(number: int, /) -> None: ...
-5368 1725 def _take_kept_output(number: int, /) -> str: ...
-5376 1729 def _push_output(which: int, to: int, /) -> None:
-5382 1735 def _pop_output(which: int, to: int, /) -> None: ...
-5388 1896 def _line_ends(text: str) -> int:
-5390 1897 crs = text.count("\r")
-5391 1898 if crs == 0:
-5392 1899 return _LF if "\n" in text else 0
-5394 1900 crlfs = text.count("\r\n")
-5395 1901 seen = _CRLF if crlfs > 0 else 0
-5396 1902 if crs > crlfs:
-5397 1903 seen |= _CR
-5399 1904 if text.count("\n") > crlfs:
-5400 1905 seen |= _LF
-5402 1906 return seen
-5406 1909 def _shown_line_ends(seen: int) -> str | None:
-5410 1910 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5419 1911 if not found:
-5420 1912 return None
-5422 1913 if len(found) > 1:
-5425 1915 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5431 1916 return found[0]
-5435 1919 def _check_newline(newline: str | None) -> None:
-5439 1920 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5442 1921 raise ValueError(f"illegal newline value: {newline}")
-5449 2672 def _write_output(which: int, data: bytes, /) -> int:
-5455 2678 def _flush_output(which: int, /) -> int: ...
-5462 2682 def _output_lines(which: int, on: bool, /) -> None:
-5471 2726 def _ignored(file: str, e: OSError) -> None:
-5478 2729 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
-5492 2760 def _sys_stderr() -> TextIOWrapper:
-5496 2763 made = _stderr
-5497 2764 if made is not None:
-5498 2765 return made
-5501 2766 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
-5505 2767 f.mode = "w"
-5506 2768 _stderr = f
-5507 2769 return f
-5511 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5513 2721 _stdin: TextIOWrapper | None = None
-5514 2722 _stdout: TextIOWrapper | None = None
-5515 2723 _stderr: TextIOWrapper | None = None
-5517 2774 _stdout_now: TextIOBase | None = None
-5518 2775 _stderr_now: TextIOBase | None = None
-5523 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5850
-5851 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5853
-5854 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5856
-5857 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5859
-5860 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5862
-5863 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5865
-5866 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5868
-5869 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5871
-5872 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5874
-5875 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5880
-5881 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5883
-5884 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5889
-5890 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5917
-5918 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5923
-5924 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5927
-5928 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5933
-5934 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5939
-5940 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5946
-5947 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5949
-5950 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5952
-5953 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5955
-5956 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5958
-5959 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5961
-5962 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5967
-5968 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5973
-5974 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5980
-5981 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5985
-5986 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 5998
-5999 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6013
-6014 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6019
-6020 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6023
-6024 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6050
-6051 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6059
-6060 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6062
-6063 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6065
-6066 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6068
-6069 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6071
-6072 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6074
-6075 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6077
-6078 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6080
-6081 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6083
-6084 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6086
-6087 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6091
-6092 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6094
-6095 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6100
-6101 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6106
-6107 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6109
-6110 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6113
-6114 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6117
-6118 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6154
-6155 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6159
-6160 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6162
-6163 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6165
-6166 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6168
-6169 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6171
-6172 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6174
-6175 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6177
-6178 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6180
-6181 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6214
-6215 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6220
-6221 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6223
-6224 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6226
-6227 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6229
-6230 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6233
-6234 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6239
-6240 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6242
-6243 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6275
-6276 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6281
-6282 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6285
-6286 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6290
-6291 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6296
-6297 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6302
-6303 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6306
-6307 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6309
-6310 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6312
-6313 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6315
-6316 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6318
-6319 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6324
-6325 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6329
-6330 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6336
-6337 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6341
-6342 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6390
-6391 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6407
-6408 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6410
-6411 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6415
-6416 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6418
-6419 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6427
-6428 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6430
-6431 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6433
-6434 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6436
-6437 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6439
-6440 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6442
-6443 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6445
-6446 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6448
-6449 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6454
-6455 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6459
-6460 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6462
-6463 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6465
-6466 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6469
-6470 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6472
-6473 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6478
-6479 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6484
-6485 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6532
-6533 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6536
-6537 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6539
-6540 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6542
-6543 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6545
-6546 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 6549
-6550 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5053 2379 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+5055 2380 return len(text) - text.count("\r\n") if self._translate else len(text)
+5063 2382 def tell(self) -> int:
+5068 2388 self._check_closed()
+5071 2389 if not self.buffer.seekable():
+5074 2390 raise UnsupportedOperation("underlying stream is not seekable")
+5077 2391 if not self._telling:
+5079 2392 raise OSError("telling position disabled by next() call")
+5082 2393 self.flush()
+5083 2394 self._enter()
+5084 2395 try:
+5085 2396 ahead = len(self._tail)
+5086 2397 if self._text:
+5088 2398 ahead += len(self._raw) - self._bytes_read()
+5093 2399 return self.buffer.tell() - ahead
+l 5085 5095
+5096 2401 _leave(self)
+l 5096 5097
+5098 2395 try:
+5120 2403 def seek(self, cookie: int, whence: int = 0, /) -> int:
+5124 2423 self._check_closed()
+5127 2424 if not self.buffer.seekable():
+5130 2425 raise UnsupportedOperation("underlying stream is not seekable")
+5133 2426 if whence == 1:
+5134 2427 if cookie != 0:
+5136 2428 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+5139 2429 cookie = self.tell()
+5140 2430 elif whence == 2:
+5141 2431 if cookie != 0:
+5143 2432 raise UnsupportedOperation("can't do nonzero end-relative seeks")
+5146 2433 self.flush()
+5147 2434 end = self._go(0, 2)
+5148 2435 self._mark_due = self._kind == 1 and end == 0
+5149 2436 return end
+5150 2437 elif whence != 0:
+5152 2438 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+5157 2439 if cookie < 0:
+5159 2440 raise ValueError(f"negative seek position {cookie}")
+5163 2441 self.flush()
+5164 2442 self._go(cookie, 0)
+5165 2443 self._starting = self._kind == 1 and cookie == 0
+5166 2444 self._mark_due = self._starting
+5167 2445 return cookie
+5171 2447 def _go(self, offset: int, whence: int) -> int:
+5176 2448 self._enter()
+5177 2449 try:
+5178 2450 self._forget()
+5180 2451 return self.buffer.seek(offset, whence)
+l 5178 5182
+5183 2453 _leave(self)
+l 5183 5184
+5185 2449 try:
+5189 2455 def truncate(self, pos: int | None = None, /) -> int:
+5193 2456 self.flush()
+5195 2457 return self.buffer.truncate(pos)
+5200 2308 def __next__(self) -> str:
+5212 63 def _room(n: int, /) -> bytes:
+5219 69 def _give_back(data: bytes, /) -> None:
+5227 81 def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
+5234 87 def _request_collection() -> None:
+5241 93 def _claim(file: IOBase) -> bool:
+5247 99 def _leave(file: IOBase) -> None: ...
+5253 105 def _claim_now(file: IOBase) -> bool: ...
+5259 109 def _leave_now(file: IOBase) -> None: ...
+5266 424 def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
+5270 426 if not closefd:
+5272 427 raise ValueError("Cannot use closefd=False with file name")
+5276 428 name = encode_path(path)
+5277 429 fd = lib.sys_open(name, flags)
+5280 430 while fd == EINTR:
+5281 431 check_signals()
+5282 432 fd = lib.sys_open(name, flags)
+5287 433 if fd < 0:
+5289 434 raise path_error(fd, path)
+5292 435 r = lib.sys_look(fd)
+5294 436 if r < 0:
+5295 437 lib.sys_close(fd)
+5297 438 raise path_error(r, path)
+5300 439 return fd, r
+5304 447 def _checked_descriptor(fd: int) -> tuple[int, int]:
+5308 448 if fd == _NO_DESCRIPTOR:
+5309 449 return -1, 1
+5311 450 if fd < 0:
+5313 451 raise ValueError("negative file descriptor")
+5316 452 r = lib.sys_look(fd)
+5318 453 if r < 0:
+5320 454 raise os_error(r)
+5323 455 return fd, r
+5327 458 def _name_of(file: str | PathLike | int) -> str | int:
+5330 459 if isinstance(file, int):
+5331 460 return file
+5333 461 return fspath(file)
+5341 1704 def _codec_kind(encoding: str) -> int:
+5345 1707 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+5346 1708 return 1
+5350 1710 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+5355 1717 def _open_kept_output() -> int: ...
+5361 1721 def _close_kept_output(number: int, /) -> None: ...
+5367 1725 def _take_kept_output(number: int, /) -> str: ...
+5375 1729 def _push_output(which: int, to: int, /) -> None:
+5381 1735 def _pop_output(which: int, to: int, /) -> None: ...
+5387 1896 def _line_ends(text: str) -> int:
+5389 1897 crs = text.count("\r")
+5390 1898 if crs == 0:
+5391 1899 return _LF if "\n" in text else 0
+5393 1900 crlfs = text.count("\r\n")
+5394 1901 seen = _CRLF if crlfs > 0 else 0
+5395 1902 if crs > crlfs:
+5396 1903 seen |= _CR
+5398 1904 if text.count("\n") > crlfs:
+5399 1905 seen |= _LF
+5401 1906 return seen
+5405 1909 def _shown_line_ends(seen: int) -> str | None:
+5409 1910 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+5418 1911 if not found:
+5419 1912 return None
+5421 1913 if len(found) > 1:
+5424 1915 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5430 1916 return found[0]
+5434 1919 def _check_newline(newline: str | None) -> None:
+5438 1920 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5441 1921 raise ValueError(f"illegal newline value: {newline}")
+5448 2672 def _write_output(which: int, data: bytes, /) -> int:
+5454 2678 def _flush_output(which: int, /) -> int: ...
+5461 2682 def _output_lines(which: int, on: bool, /) -> None:
+5470 2726 def _ignored(file: str, e: OSError) -> None:
+5477 2729 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
+5491 2760 def _sys_stderr() -> TextIOWrapper:
+5495 2763 made = _stderr
+5496 2764 if made is not None:
+5497 2765 return made
+5500 2766 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+5504 2767 f.mode = "w"
+5505 2768 _stderr = f
+5506 2769 return f
+5510 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5512 2721 _stdin: TextIOWrapper | None = None
+5513 2722 _stdout: TextIOWrapper | None = None
+5514 2723 _stderr: TextIOWrapper | None = None
+5516 2774 _stdout_now: TextIOBase | None = None
+5517 2775 _stderr_now: TextIOBase | None = None
+5522 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5849
+5850 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5852
+5853 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5855
+5856 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5858
+5859 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5861
+5862 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5864
+5865 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5867
+5868 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5870
+5871 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5873
+5874 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5879
+5880 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5882
+5883 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5888
+5889 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5916
+5917 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5922
+5923 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5926
+5927 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5932
+5933 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5938
+5939 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5945
+5946 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5948
+5949 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5951
+5952 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5954
+5955 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5957
+5958 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5960
+5961 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5966
+5967 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5972
+5973 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5979
+5980 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5984
+5985 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 5997
+5998 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6012
+6013 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6018
+6019 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6022
+6023 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6049
+6050 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6058
+6059 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6061
+6062 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6064
+6065 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6067
+6068 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6070
+6071 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6073
+6074 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6076
+6077 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6079
+6080 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6082
+6083 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6085
+6086 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6090
+6091 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6093
+6094 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6099
+6100 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6105
+6106 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6108
+6109 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6112
+6113 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6116
+6117 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6153
+6154 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6158
+6159 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6161
+6162 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6164
+6165 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6167
+6168 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6170
+6171 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6173
+6174 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6176
+6177 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6179
+6180 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6213
+6214 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6219
+6220 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6222
+6223 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6225
+6226 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6228
+6229 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6232
+6233 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6238
+6239 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6241
+6242 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6274
+6275 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6280
+6281 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6284
+6285 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6289
+6290 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6295
+6296 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6301
+6302 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6305
+6306 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6308
+6309 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6311
+6312 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6314
+6315 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6317
+6318 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6323
+6324 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6328
+6329 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6335
+6336 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6340
+6341 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6389
+6390 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6406
+6407 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6409
+6410 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6414
+6415 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6417
+6418 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6426
+6427 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6429
+6430 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6432
+6433 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6435
+6436 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6438
+6439 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6441
+6442 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6444
+6445 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6447
+6448 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6453
+6454 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6458
+6459 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6461
+6462 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6464
+6465 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6468
+6469 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6471
+6472 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6477
+6478 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6483
+6484 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6531
+6532 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6535
+6536 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6538
+6539 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6541
+6542 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6544
+6545 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 6548
+6549 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1688,119 +1688,119 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1611 179 for key in list(self._data):
 1617 180 yield key
 1646 137 def __init__(self) -> None:
-1651 138 self._data: dict[str, str] = {}
-1652 139 i = 0
-1653 140 n = lib.sys_environ(i)
-1655 141 while n >= 0:
-1657 142 entry = decode_name(taken(n))
-1659 144 at = entry.find("=")
-1660 145 if at > 0:
-1661 146 name = entry[:at]
-1662 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
-1666 148 i += 1
-1667 149 n = lib.sys_environ(i)
-1673 151 def _key(self, key: str) -> str:
-1677 152 return key.upper() if on_windows else key
-1681 154 def __getitem__(self, key: str) -> str:
-1685 155 value = self._data.get(self._key(key))
-1686 156 if value is None:
-1688 157 raise KeyError(key)
-1690 158 return value
-1694 160 def __setitem__(self, key: str, value: str) -> None:
-1698 161 name = self._key(key)
-1699 162 put(name, value)
-1700 163 self._data[name] = value
-1704 165 def __delitem__(self, key: str) -> None:
-1708 166 name = self._key(key)
-1709 167 remove(name)
-1710 168 if name not in self._data:
-1712 169 raise KeyError(key)
-1715 170 del self._data[name]
-1719 172 def __contains__(self, key: str) -> bool:
-1723 173 return self._key(key) in self._data
-1727 175 def __len__(self) -> int:
-1729 176 return len(self._data)
-1733 178 def __iter__(self) -> Iterator[str]:
-1739 182 def __repr__(self) -> str:
-1743 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-1754 184 return f"environ({{{shown}}})"
-1759 186 def get(self, key: str, default: str | None = None) -> str | None:
-1763 188 value = self._data.get(self._key(key))
-1764 189 return default if value is None else value
-1768 191 def keys(self) -> list[str]:
-1772 192 return list(self._data)
-1776 194 def values(self) -> list[str]:
-1780 195 return list(self._data.values())
-1784 197 def items(self) -> list[tuple[str, str]]:
-1788 198 return list(self._data.items())
-1792 200 def copy(self) -> dict[str, str]:
-1796 201 return dict(self._data)
-1800 203 def setdefault(self, key: str, value: str) -> str:
-1804 204 if key not in self:
-1805 205 self[key] = value
-1809 206 return self[key]
-1814 208 def pop(self, key: str, default: str | None = None) -> str | None:
-1819 209 value = self._data.get(self._key(key))
-1820 210 if value is None:
-1821 211 if default is None:
-1823 212 raise KeyError(key)
-1825 213 return default
-1828 214 del self[key]
-1829 215 return value
-1833 217 def update(self, other: dict[str, str]) -> None:
-1838 218 for key, value in other.items():
-1844 219 self[key] = value
-1847 218 for key, value in other.items():
-1851 222 def put(name: str, value: str) -> None:
-1856 223 if not name or "=" in name:
-1858 224 raise ValueError("illegal environment variable name")
-1862 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1870 226 if r < 0:
-1872 227 raise os_error(r)
-1878 230 def remove(name: str) -> None:
-1882 231 none = b""
-1885 232 r = lib.sys_setenv(encode_path(name), none, 1)
-1890 233 if r < 0:
-1892 234 raise os_error(r)
-1898 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1903 19 on_windows: bool = lib.sys_is_windows() != 0
-1907 29 ALLOW_MISSING = AllowMissing()
-1910 237 environ = Environ()
-1916 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 1968
-1969 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 1989
-1990 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 1992
-1993 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 1996
-1997 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2001
-2002 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2005
-2006 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2009
-2010 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2012
-2013 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2015
-2016 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2018
-2019 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2025
-2026 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2028
-2029 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2031
-2032 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2034
-2035 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2037
-2038 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2042
-2043 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-g 2049
-2050 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1650 138 self._data: dict[str, str] = {}
+1651 139 i = 0
+1652 140 n = lib.sys_environ(i)
+1654 141 while n >= 0:
+1656 142 entry = decode_name(taken(n))
+1658 144 at = entry.find("=")
+1659 145 if at > 0:
+1660 146 name = entry[:at]
+1661 147 self._data[name.upper() if on_windows else name] = entry[at + 1 :]
+1665 148 i += 1
+1666 149 n = lib.sys_environ(i)
+1672 151 def _key(self, key: str) -> str:
+1676 152 return key.upper() if on_windows else key
+1680 154 def __getitem__(self, key: str) -> str:
+1684 155 value = self._data.get(self._key(key))
+1685 156 if value is None:
+1687 157 raise KeyError(key)
+1689 158 return value
+1693 160 def __setitem__(self, key: str, value: str) -> None:
+1697 161 name = self._key(key)
+1698 162 put(name, value)
+1699 163 self._data[name] = value
+1703 165 def __delitem__(self, key: str) -> None:
+1707 166 name = self._key(key)
+1708 167 remove(name)
+1709 168 if name not in self._data:
+1711 169 raise KeyError(key)
+1714 170 del self._data[name]
+1718 172 def __contains__(self, key: str) -> bool:
+1722 173 return self._key(key) in self._data
+1726 175 def __len__(self) -> int:
+1728 176 return len(self._data)
+1732 178 def __iter__(self) -> Iterator[str]:
+1738 182 def __repr__(self) -> str:
+1742 183 shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
+1753 184 return f"environ({{{shown}}})"
+1758 186 def get(self, key: str, default: str | None = None) -> str | None:
+1762 188 value = self._data.get(self._key(key))
+1763 189 return default if value is None else value
+1767 191 def keys(self) -> list[str]:
+1771 192 return list(self._data)
+1775 194 def values(self) -> list[str]:
+1779 195 return list(self._data.values())
+1783 197 def items(self) -> list[tuple[str, str]]:
+1787 198 return list(self._data.items())
+1791 200 def copy(self) -> dict[str, str]:
+1795 201 return dict(self._data)
+1799 203 def setdefault(self, key: str, value: str) -> str:
+1803 204 if key not in self:
+1804 205 self[key] = value
+1808 206 return self[key]
+1813 208 def pop(self, key: str, default: str | None = None) -> str | None:
+1818 209 value = self._data.get(self._key(key))
+1819 210 if value is None:
+1820 211 if default is None:
+1822 212 raise KeyError(key)
+1824 213 return default
+1827 214 del self[key]
+1828 215 return value
+1832 217 def update(self, other: dict[str, str]) -> None:
+1837 218 for key, value in other.items():
+1843 219 self[key] = value
+1846 218 for key, value in other.items():
+1850 222 def put(name: str, value: str) -> None:
+1855 223 if not name or "=" in name:
+1857 224 raise ValueError("illegal environment variable name")
+1861 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1869 226 if r < 0:
+1871 227 raise os_error(r)
+1877 230 def remove(name: str) -> None:
+1881 231 none = b""
+1884 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1889 233 if r < 0:
+1891 234 raise os_error(r)
+1897 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1902 19 on_windows: bool = lib.sys_is_windows() != 0
+1906 29 ALLOW_MISSING = AllowMissing()
+1909 237 environ = Environ()
+1915 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 1967
+1968 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 1988
+1989 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 1991
+1992 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 1995
+1996 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2000
+2001 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2004
+2005 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2008
+2009 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2011
+2012 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2014
+2015 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2017
+2018 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2024
+2025 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2027
+2028 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2030
+2031 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2033
+2034 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2036
+2037 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2041
+2042 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2048
+2049 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1595 51 def join(path: StrPath, *paths: StrPath) -> str:
@@ -1972,7 +1972,7 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1664 19 from io import open as fdopen
 file dynamic_typed_iterables.cppm dynamic_typed_iterables.py
 56 10 class Up:
-80 35 tried(math.fsum, (x for x in xs)),
+79 35 tried(math.fsum, (x for x in xs)),
 file dynamic_typed_iterables.impl.cpp dynamic_typed_iterables.py
 38 11 def __init__(self, n):
 40 12 self.n = n
@@ -1991,78 +1991,78 @@ l 210 212
 213 19 try:
 f 188 214 18 tried
 221 27 tried(math.fsum, xs),
-235 35 tried(math.fsum, (x for x in xs)),
-f 236 240 35 <genexpr>
-243 0 
-248 6 import math
-266 7 import os
-267 0 
-270 25 xs = [0.1] * 10
-279 27 tried(math.fsum, xs),
-g 285
-286 27 tried(math.fsum, xs),
-290 28 tried(math.fsum, tuple(xs)),
-g 296
-297 28 tried(math.fsum, tuple(xs)),
-302 29 tried(math.fsum, Up(4)),
-g 308
-309 29 tried(math.fsum, Up(4)),
-314 30 tried(math.fsum, {1.5, 2.5}),
-g 320
-321 30 tried(math.fsum, {1.5, 2.5}),
-326 26 print(
-327 27 tried(math.fsum, xs),
-328 28 tried(math.fsum, tuple(xs)),
-329 29 tried(math.fsum, Up(4)),
-330 30 tried(math.fsum, {1.5, 2.5}),
-337 33 tried(math.fsum, [1, 2.5, True]),
-g 343
-344 33 tried(math.fsum, [1, 2.5, True]),
-349 34 tried(math.fsum, []),
-g 355
-356 34 tried(math.fsum, []),
-360 35 tried(math.fsum, (x for x in xs)),
-g 366
-367 35 tried(math.fsum, (x for x in xs)),
-376 36 tried(math.fsum, range(5)),
-g 382
-383 36 tried(math.fsum, range(5)),
-389 32 print(
-390 33 tried(math.fsum, [1, 2.5, True]),
-391 34 tried(math.fsum, []),
-392 35 tried(math.fsum, (x for x in xs)),
-393 36 tried(math.fsum, range(5)),
-400 39 tried(math.fsum, [1.0, "a"]),
-g 406
-407 39 tried(math.fsum, [1.0, "a"]),
-412 40 tried(math.fsum, 5),
-g 418
-419 40 tried(math.fsum, 5),
-423 41 tried(math.fsum, [10**400]),
-g 429
-430 41 tried(math.fsum, [10**400]),
-446 42 tried(math.fsum, [2**70, 1e10]),
-g 452
-453 42 tried(math.fsum, [2**70, 1e10]),
-464 38 print(
-465 39 tried(math.fsum, [1.0, "a"]),
-466 40 tried(math.fsum, 5),
-467 41 tried(math.fsum, [10**400]),
-468 42 tried(math.fsum, [2**70, 1e10]),
-470 44 print(math.fsum(xs + [1e100, 1.0, -1e100]), xs == [0.1] * 10)
-479 45 big = [i * 0.1 for i in range(2000)]
-485 46 print(math.fsum(big), math.fsum(big))
-490 47 xs.append(3)
-493 48 print(math.fsum(xs), xs[-1], type(xs[-1]).__name__)
-509 49 print(math.gcd(*[12, 18]), math.dist([1, 2], [4.0, 6]), os.path.join(*["a", "b"]))
-523 51 bisect.bisect([1, 3, 5], 3),
-525 52 os.path.commonprefix(["abc", "abd"]),
-527 53 os.path.commonpath(("/a/b", "/a/c")),
-529 50 print(
-530 51 bisect.bisect([1, 3, 5], 3),
-531 52 os.path.commonprefix(["abc", "abd"]),
+236 35 tried(math.fsum, (x for x in xs)),
+f 237 241 35 <genexpr>
+244 0 
+249 6 import math
+267 7 import os
+268 0 
+271 25 xs = [0.1] * 10
+280 27 tried(math.fsum, xs),
+g 286
+287 27 tried(math.fsum, xs),
+291 28 tried(math.fsum, tuple(xs)),
+g 297
+298 28 tried(math.fsum, tuple(xs)),
+303 29 tried(math.fsum, Up(4)),
+g 309
+310 29 tried(math.fsum, Up(4)),
+315 30 tried(math.fsum, {1.5, 2.5}),
+g 321
+322 30 tried(math.fsum, {1.5, 2.5}),
+327 26 print(
+328 27 tried(math.fsum, xs),
+329 28 tried(math.fsum, tuple(xs)),
+330 29 tried(math.fsum, Up(4)),
+331 30 tried(math.fsum, {1.5, 2.5}),
+338 33 tried(math.fsum, [1, 2.5, True]),
+g 344
+345 33 tried(math.fsum, [1, 2.5, True]),
+350 34 tried(math.fsum, []),
+g 356
+357 34 tried(math.fsum, []),
+361 35 tried(math.fsum, (x for x in xs)),
+g 367
+368 35 tried(math.fsum, (x for x in xs)),
+377 36 tried(math.fsum, range(5)),
+g 383
+384 36 tried(math.fsum, range(5)),
+390 32 print(
+391 33 tried(math.fsum, [1, 2.5, True]),
+392 34 tried(math.fsum, []),
+393 35 tried(math.fsum, (x for x in xs)),
+394 36 tried(math.fsum, range(5)),
+401 39 tried(math.fsum, [1.0, "a"]),
+g 407
+408 39 tried(math.fsum, [1.0, "a"]),
+413 40 tried(math.fsum, 5),
+g 419
+420 40 tried(math.fsum, 5),
+424 41 tried(math.fsum, [10**400]),
+g 430
+431 41 tried(math.fsum, [10**400]),
+447 42 tried(math.fsum, [2**70, 1e10]),
+g 453
+454 42 tried(math.fsum, [2**70, 1e10]),
+465 38 print(
+466 39 tried(math.fsum, [1.0, "a"]),
+467 40 tried(math.fsum, 5),
+468 41 tried(math.fsum, [10**400]),
+469 42 tried(math.fsum, [2**70, 1e10]),
+471 44 print(math.fsum(xs + [1e100, 1.0, -1e100]), xs == [0.1] * 10)
+482 45 big = [i * 0.1 for i in range(2000)]
+488 46 print(math.fsum(big), math.fsum(big))
+493 47 xs.append(3)
+496 48 print(math.fsum(xs), xs[-1], type(xs[-1]).__name__)
+514 49 print(math.gcd(*[12, 18]), math.dist([1, 2], [4.0, 6]), os.path.join(*["a", "b"]))
+528 51 bisect.bisect([1, 3, 5], 3),
+530 52 os.path.commonprefix(["abc", "abd"]),
 532 53 os.path.commonpath(("/a/b", "/a/c")),
-f 244 533 1 <module>
-537 0 
-g 603
+534 50 print(
+535 51 bisect.bisect([1, 3, 5], 3),
+536 52 os.path.commonprefix(["abc", "abd"]),
+537 53 os.path.commonpath(("/a/b", "/a/c")),
+f 245 538 1 <module>
+542 0 
 g 607
+g 611

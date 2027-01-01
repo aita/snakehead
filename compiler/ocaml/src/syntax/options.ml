@@ -59,16 +59,18 @@ let table =
     internal (flag Build "host-threads" ~key:"threads = true in [host]");
     internal (flag Build "host-shares" ~key:"shares = true in [host]");
     internal (flag Build "host-enters" ~key:"enters = true in [host]");
+    valued Profile "profile" (Text "a profile's name") ~cpp:true ~key:"profile in [build]";
     flag Profile "release" ~cpp:true ~key:"profile = \"release\" in [build]";
     flag Profile "dev" ~cpp:true;
     valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"opt-level = \"s\" in [profile.release]";
     flag Profile "debug-checks" ~cpp:true;
-    valued Profile "debug" (One [ "full"; "lines"; "none" ]) ~cpp:true ~key:"debug in [build]";
+    valued Profile "debug" (One [ "full"; "lines"; "none" ]) ~cpp:true ~key:"debug in [profile.NAME]";
     flag Machine "native";
     flag Machine "lib";
     valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack in [build]";
     valued Machine "project" (Text "a project file");
     valued Machine "bin" (Text "a program that the project file names");
+    valued Machine "config" (Text "a setting of the project file: KEY=VALUE, as in TOML");
     valued Machine "build-dir" (Text "a directory");
     valued Machine "cc" (Text "a C++ compiler") ~cpp:true;
     valued Machine "runtime" (Text "a directory");
@@ -109,7 +111,7 @@ let says o value =
   let value = Option.value value ~default:"on" in
   match o.name with
   | "native" -> ("vm", "off")
-  | "dev" -> ("release", "off")
+  | "release" | "dev" -> ("profile", o.name)
   | n -> (n, value)
 let subject o = fst (says o None)
 
@@ -371,11 +373,11 @@ let comments = Parse.once @@ fun src ->
 (* The options that a file's top has *)
 let in_source src = of_words (List.concat (fst (comments src)))
 
-(* Whether it is dynamic code, by its top; an error there is said where the module is read (note) *)
-let is_dynamic src =
+(* What its top says that it is written in, if anything; an error there is said where the module is read (note) *)
+let dialect src =
   match fst (comments src) with
-  | words -> List.exists (List.exists (fun (_, w) -> w = "dynamic")) words
-  | exception Diag.Error _ -> false
+  | words -> if List.exists (List.exists (fun (_, w) -> w = "dynamic")) words then Some Dialect.Python else None
+  | exception Diag.Error _ -> None
 
 (* What a word sets of the warnings, in a place's settings *)
 let set_warnings (s : Diag.settings) o value =
@@ -390,7 +392,7 @@ let set_warnings (s : Diag.settings) o value =
 (* Whether it is what the compiler does with no option *)
 let is_default o value =
   match says o value with
-  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "release" | "vm"), "off") -> true
+  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "vm"), "off") | ("profile", "dev") -> true
   | about, answer when String.ends_with ~suffix:"-warnings" about ->
     (match Diag.tag_named (String.sub about 0 (String.length about - 9)) with
      | Some tag -> Diag.mode_name (Diag.kind_of tag).default = answer

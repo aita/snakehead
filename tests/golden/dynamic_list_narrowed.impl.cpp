@@ -109,12 +109,12 @@ void heaps()
     SNK_DEF("heaps", 31, void);
 
     list<Int> h = list<Int>::to_fill();
-            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) x, (Int) heappushpop_1, (Int) t,
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) heappushpop_1, (Int) t,
                     (list<std::pair<double, str>>) k, (std::pair<double, str>) item_1,
                     (std::pair<double, str>) heappop_2, (list<str>) s);
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(33);
+        for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(33);
             ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(34);
         }
     }

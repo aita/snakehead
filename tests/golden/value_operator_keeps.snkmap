@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file value_operator_keeps.cppm value_operator_keeps.py
-29 7 class Node:
-42 16 class V:
+30 7 class Node:
+43 16 class V:
 file value_operator_keeps.impl.cpp value_operator_keeps.py
 28 8 def __init__(self, n: int) -> None:
 30 9 self.n = n

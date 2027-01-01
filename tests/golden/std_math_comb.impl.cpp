@@ -30,9 +30,8 @@ void snk_h_top()
     ::snk::math::snk_h_init();  SNK_CHECK(4);
 
     std_math_comb::total = 0;
-            SNK_ROOTS((list<Int>) comp, (Int) n_1, (Int) n_2, (Int) n_5, (list<Int>) comp_2,
-                    (Int) n_6, (Int) n_7, (Int) n_8, (Int) item_4, (Int) item_5, (Int) item_6,
-                    (Int) comb_3, (Int) comb_4, (Int) comb_5);
+            SNK_ROOTS((list<Int>) comp, (Int) n_1, (Int) n_2, (list<Int>) comp_2, (Int) n_6,
+                    (Int) n_7, (Int) n_8, (Int) comb_3, (Int) comb_4, (Int) comb_5);
     for (std::int64_t n_i_1 = 0; n_i_1 < 75; ) {  SNK_GC_POLL(7);
         const std::int64_t n_i_1_end_1 = py::range_block_end(n_i_1, 75, 1);
         for (; n_i_1 < n_i_1_end_1; n_i_1++) {  SNK_GC();
@@ -78,7 +77,7 @@ void snk_h_top()
             //          before = [math.comb(n - 1, k) for k in range(n + 1)]
             //          for k in range(1, n + 1):
             //              assert row[k] == before[k - 1] + before[k]
-            Int n_5 = std_math_comb::n;  SNK_KEEP(n_5);
+            Int n_5 = std_math_comb::n;
             if (n_5 > 0) {
                 list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
                 Int n_6 = std_math_comb::n;  SNK_KEEP(n_6);
@@ -103,15 +102,15 @@ void snk_h_top()
                         list<Int> row_4 = std_math_comb::row;
                         Int k_1 = std_math_comb::k;
                         Int item_4{};
-                        SNK_REQUIRE(row_4.item(k_1, item_4), 13);  SNK_KEEP(item_4);
+                        SNK_REQUIRE(row_4.item(k_1, item_4), 13);
                         list<Int> before_1 = std_math_comb::before;
                         Int k_2 = std_math_comb::k;
                         Int item_5{};
-                        SNK_REQUIRE(before_1.item(k_2.value() - 1, item_5), 13);  SNK_KEEP(item_5);
+                        SNK_REQUIRE(before_1.item(k_2.value() - 1, item_5), 13);
                         list<Int> before_2 = std_math_comb::before;
                         Int k_3 = std_math_comb::k;
                         Int item_6{};
-                        SNK_REQUIRE(before_2.item(k_3, item_6), 13);  SNK_KEEP(item_6);
+                        SNK_REQUIRE(before_2.item(k_3, item_6), 13);
                         if (!(item_4 == item_5 + item_6)) {
                             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(13);
                         }

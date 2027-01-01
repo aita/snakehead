@@ -79,73 +79,73 @@ file generic_base.impl.cpp generic_base.py
 0 182 main()
 25 70 def __init__(self, name: str, n: int) -> None:
 30 71 super().__init__(name * n)
-33 72 self.n = n
-f 26 34 70 __init__
-37 74 def get(self) -> str:
-41 75 return "<" + super().get() + ">"
-f 38 42 74 get
-45 79 def get(self) -> int:
-47 80 return -self.item
-51 114 def join(self) -> str:
-55 115 return " ".join(self.item)
-f 52 56 114 join
-59 119 def __init__(self, w: int) -> None:
-61 120 self.w = w
-65 124 def weight(self) -> int:
-70 125 return self.item.w + sum([i.w for i in self.log])
-f 66 76 124 weight
-79 56 def double(self) -> int:
-83 57 self.item *= 2
-84 58 self.item += 1
-86 59 return self.item + self.get()
-f 80 89 56 double
-92 61 def put(self, item: int) -> None:
-96 62 super().put(item + 100)
-f 93 97 61 put
-100 65 def kind() -> str:
-102 66 return "int box"
-106 52 class IntBox(Box[int]):
-118 138 def total(boxes: list[Box[int]]) -> int:
-122 139 n = 0
-123 140 for b in boxes:
-125 141 n += b.get()
-128 142 return n
-f 119 129 138 total
-132 149 def main() -> None:
-158 150 b = IntBox(4)
-160 151 print(b.get(), b.item + 1, b.double(), b.size, b.show())
-166 152 b.put(5)
-168 153 print(b.log, b.with_item(6).double(), b.show())
-176 154 boxes: list[Box[int]] = [Box(1), b, Deep(7)]
-179 155 for x in boxes:
-180 156 x.put(10)
-182 157 print(x.show(), x.get(), isinstance(x, IntBox), type(x) is Deep)
-188 158 print(total(boxes), first(boxes[2]))
-193 159 boxes[0].swap(b)
-195 160 print(boxes[0].get(), b.get())
-200 161 n = Named("ab", 2)
-202 162 print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
-209 163 s = Stack("a")
-211 164 print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
-219 165 t: Stack[int] = Stack(1, limit=9)
-221 166 print(t.push(2), t.all(), sum(t.log))
-223 167 p = Pairs(("k", 2.5))
-226 168 print(p.key() + "!", p.value() * 2, p.show())
-231 169 w = Words(["x", "y"])
-232 170 w.push(["p", "q", "r"])
-234 171 print(w.first(), w.join(), w.all(), w.limit)
-239 172 print(ItemBox(Item(3)).weight())
-245 173 print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a", 1).tags)
-258 174 print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
-269 175 try:
-271 176 raise IntFault(41)
-l 270 273
-275 178 print(e, e.value + 1)
-l 274 277
-f 133 278 149 main
-281 8 tags = ["box"]
-286 54 tags = ["int", "box"]
-f 282 287 1 <module>
-291 8 tags = ["box"]
-310 149 def main() -> None:
-315 182 main()
+32 72 self.n = n
+f 26 33 70 __init__
+36 74 def get(self) -> str:
+40 75 return "<" + super().get() + ">"
+f 37 41 74 get
+44 79 def get(self) -> int:
+46 80 return -self.item
+50 114 def join(self) -> str:
+54 115 return " ".join(self.item)
+f 51 55 114 join
+58 119 def __init__(self, w: int) -> None:
+60 120 self.w = w
+64 124 def weight(self) -> int:
+69 125 return self.item.w + sum([i.w for i in self.log])
+f 65 75 124 weight
+78 56 def double(self) -> int:
+82 57 self.item *= 2
+83 58 self.item += 1
+85 59 return self.item + self.get()
+f 79 88 56 double
+91 61 def put(self, item: int) -> None:
+95 62 super().put(item + 100)
+f 92 96 61 put
+99 65 def kind() -> str:
+101 66 return "int box"
+105 52 class IntBox(Box[int]):
+117 138 def total(boxes: list[Box[int]]) -> int:
+121 139 n = 0
+122 140 for b in boxes:
+124 141 n += b.get()
+127 142 return n
+f 118 128 138 total
+131 149 def main() -> None:
+156 150 b = IntBox(4)
+158 151 print(b.get(), b.item + 1, b.double(), b.size, b.show())
+164 152 b.put(5)
+166 153 print(b.log, b.with_item(6).double(), b.show())
+174 154 boxes: list[Box[int]] = [Box(1), b, Deep(7)]
+177 155 for x in boxes:
+178 156 x.put(10)
+180 157 print(x.show(), x.get(), isinstance(x, IntBox), type(x) is Deep)
+186 158 print(total(boxes), first(boxes[2]))
+191 159 boxes[0].swap(b)
+193 160 print(boxes[0].get(), b.get())
+198 161 n = Named("ab", 2)
+200 162 print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
+207 163 s = Stack("a")
+209 164 print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
+217 165 t: Stack[int] = Stack(1, limit=9)
+219 166 print(t.push(2), t.all(), sum(t.log))
+221 167 p = Pairs(("k", 2.5))
+224 168 print(p.key() + "!", p.value() * 2, p.show())
+229 169 w = Words(["x", "y"])
+230 170 w.push(["p", "q", "r"])
+232 171 print(w.first(), w.join(), w.all(), w.limit)
+237 172 print(ItemBox(Item(3)).weight())
+243 173 print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a", 1).tags)
+256 174 print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
+267 175 try:
+269 176 raise IntFault(41)
+l 268 271
+273 178 print(e, e.value + 1)
+l 272 275
+f 132 276 149 main
+279 8 tags = ["box"]
+284 54 tags = ["int", "box"]
+f 280 285 1 <module>
+289 8 tags = ["box"]
+308 149 def main() -> None:
+313 182 main()

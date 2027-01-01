@@ -246,11 +246,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<list<double>>) comp, (py::shadow::ErasedWide) held, (py::array<double>) row,
             (list<list<double>>) comp_2, (py::shadow::ErasedWide) held_2, (py::array<double>) row_2,
-            (py::shadow::ErasedWide) held_3, (std::tuple<Int, Int, Int>) item47_4,
-            (list<list<double>>) comp_3, (py::shadow::ErasedWide) held_4, (py::array<double>) row_3,
-            (py::array<double>) tmp_1, (py::array<Int>) tmp_3, (py::array<Int>) tmp_4,
-            (py::array<Int>) tmp_5, (py::array<Int>) tmp_6, (py::array<Int>) tmp_7,
-            (py::shadow::ErasedWide) held_5, (py::array<Int>) col_item_1, (py::array<Int>) tmp_8);
+            (py::shadow::ErasedWide) held_3, (list<list<double>>) comp_3,
+            (py::shadow::ErasedWide) held_4, (py::array<double>) row_3, (py::array<double>) tmp_1,
+            (py::array<Int>) tmp_3, (py::array<Int>) tmp_4, (py::array<Int>) tmp_5,
+            (py::array<Int>) tmp_6, (py::array<Int>) tmp_7, (py::shadow::ErasedWide) held_5,
+            (py::array<Int>) tmp_8);
 
     // L39: r = Rows(4)
 
@@ -290,7 +290,7 @@ void snk_h_top()
         auto&& held_3 = list<std::tuple<Int, Int, Int>>{std::tuple<Int, Int, Int>{1, 0, 5},
                 std::tuple<Int, Int, Int>{9, 0, 4}, std::tuple<Int, Int, Int>{-1, 0, 4},
                 std::tuple<Int, Int, Int>{1, -3, 3}};  SNK_KEEP(held_3);
-        for (std::tuple<Int, Int, Int> item47_4 : held_3) {  SNK_KEEP(item47_4); SNK_GC_POLL(47);
+        for (std::tuple<Int, Int, Int> item47_4 : held_3) {  SNK_GC_WITH(item47_4); SNK_POLL(47);
             // L47: for ii, j, n in ((1, 0, 5), (9, 0, 4), (-1, 0, 4), (1, -3, 3)):
             std::tuple<Int, Int, Int> values_1 = item47_4;
             dynamic_quick_loops_more::ii = py::stored_global<Int>(std::get<0>(values_1));
@@ -348,7 +348,7 @@ void snk_h_top()
             SNK_KEEP(tmp_7); SNK_CHECK_GC(54);
     {
         auto&& held_5 = list<py::array<Int>>{tmp_3, tmp_4, tmp_5, tmp_6, tmp_7};  SNK_KEEP(held_5);
-        for (py::array<Int> col_item_1 : held_5) {  SNK_KEEP(col_item_1); SNK_GC();
+        for (py::array<Int> col_item_1 : held_5) {  SNK_GC_WITH(col_item_1);
             dynamic_quick_loops_more::col = col_item_1;  SNK_POLL(54);
             dynamic_quick_loops_more::snk_h_set_col = true;
             // L55: print(dot(x, col, val, 0, 3), dot(x, col, val, 2, 2), dot(x, col, val, -2, 1))
@@ -419,7 +419,6 @@ void snk_h_start()
 void Rows::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Rows, "Rows", "__main__");
@@ -459,8 +458,7 @@ static const py::dyn::Method snk_dyn_Rows_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Rows_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Rows_{&Rows::descriptor, snk_dyn_Rows_fields_, 1,
-        snk_dyn_Rows_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Rows*>(o)->dyn_attrs_; }, snk_dyn_Rows_init_, 1,
+        snk_dyn_Rows_methods_, 3, nullptr, 0, nullptr, snk_dyn_Rows_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Rows>(), a0_))); },

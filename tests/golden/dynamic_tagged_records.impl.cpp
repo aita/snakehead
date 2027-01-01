@@ -418,7 +418,7 @@ void snk_h_top()
                 std::variant<Int, str>{std::in_place_index<1>, "a"});
     }
             SNK_ROOTS((Int) one_1, (Int) one_2, (std::variant<double, Int>) folded_1,
-                    (py::shadow::ErasedWide) held, (list<Any>) bad_item_1, (list<Any>) bad_1,
+                    (py::shadow::ErasedWide) held, (list<Any>) bad_1,
                     (std::variant<double, Int>) folded_2);
     // L43: draw(ops(7))
     Any ops_1 = dynamic_tagged_records::ops(7);  SNK_CHECK(43);
@@ -451,7 +451,7 @@ void snk_h_top()
     {
         auto&& held = list<list<Any>>{list<Any>{py::box(Int(1)), py::box(2.5)},
                 list<Any>{py::box(Int(1)), py::box(str("a"))}};  SNK_KEEP(held); SNK_GC();
-        for (list<Any> bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (list<Any> bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             dynamic_tagged_records::bad = bad_item_1;  SNK_POLL(84);
             dynamic_tagged_records::snk_h_set_bad = true;
             SNK_TRY {

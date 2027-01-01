@@ -140,9 +140,7 @@ void texts()
     SNK_DEF("texts", 56, void);
 
     str middle = "9007199254740993";
-    str t;
-            SNK_ROOTS(middle, t, (py::shadow::ErasedWide) held, (str) t_item_1,
-                    (py::shadow::ErasedWide) held_2, (str) t_item_2);
+    str t;  SNK_ROOTS(middle, t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     {
         auto&& held = list<str>{middle, middle + ".0", py::format(middle, ".", str("0") * 400, "1"),
                 "9007199254740992." + str("9") * 800, "9007199254740995", "2.4703282292062327e-324",
@@ -151,7 +149,7 @@ void texts()
                 py::format("0.", str("0") * 400, "1e401"), "1_000.5e1_0", " -Infinity ", "+nan",
                 "1e99999999999999999999", "0e99999999999999999999",
                 "123456789012345678901234567890", ".5", "5.", "1.e3"};  SNK_KEEP(held); SNK_GC();
-        for (str t_item_1 : held) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (str t_item_1 : held) {  SNK_GC_WITH(t_item_1);
             t = t_item_1;  SNK_KEEP(t); SNK_POLL(58);
             // L62: print(repr(float(t)))
             double tmp_1 = py::parse_float(t);  SNK_CHECK(62);
@@ -180,7 +178,7 @@ void texts()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_2);
-        for (str t_item_2 : held_2) {  SNK_KEEP(t_item_2); SNK_GC();
+        for (str t_item_2 : held_2) {  SNK_GC_WITH(t_item_2);
             t = t_item_2;  SNK_KEEP(t); SNK_POLL(63);
             SNK_TRY {
                 // L65: print(float(t))
@@ -204,7 +202,7 @@ void rounds()
         auto&& held = list<double>{2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0,
                 5e-324, 1.7976931348623157e308, 1e16 + 2.0};
                 SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) comp,
-                        (py::shadow::ErasedWide) held_2, (Int) n);
+                        (py::shadow::ErasedWide) held_2);
                 SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(71);
             // L72: print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
@@ -226,7 +224,7 @@ void rounds()
                     };
                     return py::of_rows<list<Int>>(snk_rows_);
                 }();  SNK_KEEP(held_2);
-                for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(72);
+                for (Int n : held_2) {  SNK_GC_WITH(n); SNK_POLL(72);
                     double tmp_1 = py::round_float_digits(x, n);  SNK_CHECK(72);
                     comp.append(py::to_str(tmp_1));
                 }

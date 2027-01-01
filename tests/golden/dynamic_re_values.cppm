@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::dynamic_re_values {
 
 namespace py = snakehead;
-using py::Any, py::list, py::tuple_of;
+using py::Any, py::Int, py::list, py::tuple_of;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -59,6 +59,17 @@ inline Any m{};
 
 // L6: def show(f, *a):
 void show(Any f, tuple_of<Any> _dyn_a);
+
+}  // namespace snk::dynamic_re_values
+
+namespace snk::dynamic_re_values {
+
+// L16: re.compile
+Any snk_h_called_compile_of_Zudyn_re(Any pattern, Any flags = py::box(Int(0)));
+
+}  // namespace snk::dynamic_re_values
+
+export namespace snk::dynamic_re_values {
 
 // L11: lambda m:
 struct lambda_closure_0 {

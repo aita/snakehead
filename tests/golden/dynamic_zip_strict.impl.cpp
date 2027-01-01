@@ -525,12 +525,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Yes::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Yes::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Yes, "Yes", "__main__");
+const py::GcType Yes::gc_type{sizeof(Yes), nullptr, nullptr, false, 0, &Yes::descriptor};
+const py::Descriptor Yes::descriptor{"Yes", nullptr, &Yes::gc_type, "__main__",
+        py::type_id("__main__", "Yes"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Yes>};
 
 void numbers::trace_fields(py::Tracer& t) const
 {
@@ -557,7 +557,7 @@ static const py::dyn::Method snk_dyn_Yes_methods_[] = {
          return py::box(static_cast<Yes*>(o)->snk_u_ZuZubool_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Yes_{&Yes::descriptor, nullptr, 0, snk_dyn_Yes_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Yes*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Yes>())); }, "Yes", 0, nullptr, 0,
         &py::dyn::clone_object<Yes>};

@@ -19,13 +19,13 @@ namespace py = snakehead;
 using py::Generator, py::Int, py::Iterator, py::ValueError, py::list, py::none, py::str;
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Item::init_(Int n)
+SNK_SMALL void Item::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def size(self) -> int:
-SNK_SMALL Int Item::size()
+SNK_SMALL std::int64_t Item::size()
 {
     return this->n;
 }
@@ -215,7 +215,7 @@ void main()
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(132);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            objs->add(py::init(py::make<Item>(), py::small(i)));
+            objs->add(py::init(py::make<Item>(), i));
         }
     }
     Int t = 0;  SNK_KEEP(t);
@@ -253,11 +253,11 @@ void main()
     Item* old = big->offer(py::init(py::make<Item>(), 5));
     // L145: print(old.n if old is not None else 0, big.best.n if big.best is not None else 0,
     //         len(big.seen))
-    Int snk_u = old != none ? old->n : Int(0);  SNK_KEEP(snk_u);
+    Int snk_u = old != none ? py::small(old->n) : Int(0);  SNK_KEEP(snk_u);
     Int value_1;
     if (big->best != none) {
         SNK_REQUIRE(py::not_none_attr_ok(big->best, "n"), 145);
-        value_1 = py::not_none(big->best)->n;  SNK_KEEP(value_1);
+        value_1 = py::small(py::not_none(big->best)->n);  SNK_KEEP(value_1);
     } else {
         value_1 = Int(0);  SNK_KEEP(value_1);
     }

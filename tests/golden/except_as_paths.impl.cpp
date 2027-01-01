@@ -9,6 +9,7 @@
 // holds on after a with statement whose __exit__ swallows nothing.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module except_as_paths;
@@ -44,9 +45,9 @@ SNK_SMALL bool Swallow::exit_(BaseException*)
 }
 
 // L23: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(Int v)
+SNK_SMALL void Node::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L27: def assigned_each_pass(words: list[str]) -> None:
@@ -70,9 +71,9 @@ void assigned_each_pass(list<str> words)
 }
 
 // L37: def quiet(n: Node | None) -> int:
-Int quiet(Node* n)
+std::int64_t quiet(Node* n)
 {
-    SNK_DEF("quiet", 37, Int);
+    SNK_DEF("quiet", 37, std::int64_t);
 
     py::stack<Quiet> quiet_obj;
     {  SNK_ROOTS(n, quiet_obj);
@@ -88,9 +89,9 @@ Int quiet(Node* n)
 }
 
 // L43: def swallowed(n: Node | None) -> int:
-Int swallowed(Node* n)
+std::int64_t swallowed(Node* n)
 {
-    SNK_DEF("swallowed", 43, Int);
+    SNK_DEF("swallowed", 43, std::int64_t);
 
     py::stack<Swallow> swallow_obj;
     if (n == none) {
@@ -114,17 +115,16 @@ void snk_h_top()
 
     py::stack<Node> node_obj;
     py::stack<Node> node_obj_1;
-            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Int) swallowed_1);
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1);
 
     except_as_paths::assigned_each_pass(list<str>{"1", "x"});  SNK_CHECK(51); SNK_KEEP(node_obj);
     // L52: print(quiet(Node(4)))
-    Int quiet_1 = except_as_paths::quiet(py::init(node_obj.make(), 4));
-            SNK_CHECK(52); SNK_GC_WITH(quiet_1);
+    std::int64_t quiet_1 = except_as_paths::quiet(py::init(node_obj.make(), 4));  SNK_CHECK_GC(52);
     py::print(quiet_1);  SNK_CHECK_GC(52); SNK_KEEP(node_obj_1);
     // L53: print(swallowed(Node(5)), swallowed(None))
-    Int swallowed_1 = except_as_paths::swallowed(py::init(node_obj_1.make(), 5));
-            SNK_KEEP(swallowed_1); SNK_CHECK_GC(53);
-    Int swallowed_2 = except_as_paths::swallowed(nullptr);  SNK_CHECK(53);
+    std::int64_t swallowed_1 = except_as_paths::swallowed(py::init(node_obj_1.make(), 5));
+            SNK_CHECK_GC(53);
+    std::int64_t swallowed_2 = except_as_paths::swallowed(nullptr);  SNK_CHECK(53);
     py::print(swallowed_1, swallowed_2);  SNK_CHECK_GC(53);
 }
 

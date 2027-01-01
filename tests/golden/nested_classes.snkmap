@@ -74,15 +74,15 @@ f 277 282 33 __init__
 285 37 def add(self, v: int) -> Node:
 289 38 if v < 0:
 291 39 raise self.Error(v)
-296 40 self.root = self.make(v)
-298 41 return self.root
-f 286 300 37 add
-303 43 def values(self) -> Iterator[int]:
-f 304 308 43 values
-311 50 def single(cls, v: int) -> Node:
-313 51 return cls.Node(v)
-317 35 self.make: Callable[[int], Tree.Node] = lambda v: self.Node(v, self.root)
-323 131 def main() -> None:
+297 40 self.root = self.make(v)
+299 41 return self.root
+f 286 301 37 add
+304 43 def values(self) -> Iterator[int]:
+f 305 309 43 values
+312 50 def single(cls, v: int) -> Node:
+314 51 return cls.Node(v)
+318 35 self.make: Callable[[int], Tree.Node] = lambda v: self.Node(v, self.root)
+324 131 def main() -> None:
 352 132 t = Tree()
 353 133 for i in range(4):
 356 134 t.add(i)
@@ -117,7 +117,7 @@ l 478 481
 501 163 conf = Conf("a", Conf.Db(port=3))
 503 164 conf.more["x"] = Conf.Db()
 505 165 print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
-f 324 513 131 main
+f 325 513 131 main
 516 59 def label(self) -> str:
 520 60 return self.name.lower()
 f 517 521 59 Shape.Kind_label

@@ -71,8 +71,6 @@ SNK_SMALL void Shop::grow()
 // L34: def same(self, d: dict[str, int]) -> bool:
 SNK_SMALL bool Shop::same(dict<str, Int> d)
 {
-    SNK_DEF("same", 34, bool);
-
     return py::same_object(this->words, d);
 }
 
@@ -321,7 +319,7 @@ void main()
                     (Any) tmp_10, (Any) tmp_11, (Any) snk_u, (Any) tmp_12, (Any) snk_u_1,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (dict<str, Int>) unpacked135,
-                    (set<Int>) s, (Any) tmp_21, (dict<str, Int>) tmp_23, (Any) snk_u_3,
+                    (set<Int>) s, (Any) tmp_21, (dict<str, Int>) tmp_23, (Any) snk_u_4,
                     (Any) tmp_24, (Any) tmp_26, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
                     (std::tuple<Any, Any, Any>) values_1, (Int) held140, (Any) held140_2,
                     (Any) held140_3, (Any) tmp_31, (Any) held140_4, (Any) tmp_32, (str) result_2,
@@ -402,13 +400,13 @@ void main()
             [](const Any& x) -> str { return py::dyn::to_str(x); },
             [](const Any& x) -> Int { return py::dyn::to_int(x); }); }(d);
             SNK_KEEP(tmp_23); SNK_CHECK_GC(136);
-    bool same_1 = shop->same(tmp_23);  SNK_CHECK(136);
-    Any snk_u_3 = py::box(py::id_of(shop->words));  SNK_KEEP(snk_u_3); SNK_GC();
+    bool snk_u_3 = shop->same(tmp_23);
+    Any snk_u_4 = py::box(py::id_of(shop->words));  SNK_KEEP(snk_u_4); SNK_GC();
     Any tmp_24 = py::dyn::id_of(d);  SNK_KEEP(tmp_24); SNK_CHECK(136);
-    bool tmp_25 = py::dyn::eq(snk_u_3, tmp_24);  SNK_CHECK(136);
+    bool tmp_25 = py::dyn::eq(snk_u_4, tmp_24);  SNK_CHECK(136);
     Any tmp_26 = py::dyn::boxed(shop->empty);  SNK_KEEP(tmp_26); SNK_CHECK_GC(136);
     bool tmp_27 = py::dyn::is_same(d, tmp_26);  SNK_CHECK_GC(136);
-    py::print(tmp_22, snk_u_2, same_1, tmp_25, tmp_27);  SNK_GC();
+    py::print(tmp_22, snk_u_2, snk_u_3, tmp_25, tmp_27);  SNK_GC();
     // L137: keys, items, steps = d.keys(), d.items(), iter(d)
     Any tmp_28 = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(tmp_28); SNK_CHECK(137);
     Any tmp_29 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_29); SNK_CHECK(137);
@@ -454,7 +452,7 @@ void main()
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_34); SNK_DROP(d, each, items, keys, result_2, s, held140_2, held140_3);
-            SNK_DROP(held140_4, unpacked135, snk_u, snk_u_1, snk_u_3, steps, tmp_1, tmp_10);
+            SNK_DROP(held140_4, unpacked135, snk_u, snk_u_1, snk_u_4, steps, tmp_1, tmp_10);
             SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
             SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_21, tmp_23, tmp_24, tmp_26, tmp_28);
             SNK_DROP(tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_4, tmp_5);
@@ -470,22 +468,22 @@ void main()
     own145.append(3);  SNK_DROP(own145);
     // L146: print(shop.lists, shop.nested["a"], shop.nested["a"] is shop.nested["a"],
     //         shop.items["i"] is shop.items["i"], shop.items["i"].n)
-    dict<str, list<Int>> snk_u_4 = shop->lists;
+    dict<str, list<Int>> snk_u_5 = shop->lists;
     dict<str, Int> item_2 = py::unfilled<dict<str, Int>>();
     SNK_REQUIRE(shop->nested.item("a", item_2), 146);
     dict<str, Int> item_3 = py::unfilled<dict<str, Int>>();
     SNK_REQUIRE(shop->nested.item("a", item_3), 146);
     dict<str, Int> item_4 = py::unfilled<dict<str, Int>>();
     SNK_REQUIRE(shop->nested.item("a", item_4), 146);
-    bool snk_u_5 = py::same_object(item_3, item_4);
+    bool snk_u_6 = py::same_object(item_3, item_4);
     Item* item_5 = nullptr;
     SNK_REQUIRE(shop->items.item("i", item_5), 146);
     Item* item_6 = nullptr;
     SNK_REQUIRE(shop->items.item("i", item_6), 146);
-    bool snk_u_6 = py::same_object(item_5, item_6);
+    bool snk_u_7 = py::same_object(item_5, item_6);
     Item* item_7 = nullptr;
     SNK_REQUIRE(shop->items.item("i", item_7), 146);  SNK_KEEP(item_7); SNK_DROP(shop);
-    py::print(snk_u_4, item_2, snk_u_5, snk_u_6, item_7->n);  SNK_DROP(item_7); SNK_CHECK_GC(146);
+    py::print(snk_u_5, item_2, snk_u_6, snk_u_7, item_7->n);  SNK_DROP(item_7); SNK_CHECK_GC(146);
 }
 
 Any lambda_closure_0::operator()(Any d)

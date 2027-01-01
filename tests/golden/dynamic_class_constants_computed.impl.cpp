@@ -24,15 +24,15 @@ using py::Any, py::Int, py::Object, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_class_constants_computed.py";
 
 // L9: def out(self, x):
-SNK_SMALL Any Knobs::out_(Any x)
+SNK_SMALL Int Knobs::out_(Int x)
 {
-    SNK_DEF("out", 9, Any);
+    SNK_DEF("out", 9, Int);
 
     static constinit const py::dyn::Site site_gain_1{"gain"};  SNK_ROOTS(this, x);
     // L10: return x * self.gain
     Any tmp_1 = py::dyn::getattr(site_gain_1, py::box(this));  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::dyn::mul(x, tmp_1);  SNK_CHECK(10);
-    return tmp_2;
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(10); SNK_GC_WITH(tmp_2);
+    return x * tmp_2;
 }
 
 // L23: def out(self):
@@ -56,8 +56,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_out_1{"out"};
     static constinit const py::dyn::Site site_out_2{"out"};
     static constinit const py::dyn::Site site_out_3{"out"};
-    static constinit const py::dyn::Site site_out_4{"out"};
-    static constinit const py::dyn::Site site_out_5{"out"};
             SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (std::pair<str, Int>) item15_4,
                     (std::pair<str, Int>) values_1, (Any) snk_u, (str) n_1, (Any) snk_u_1,
                     (Int) v_1, (Any) held17, (Any) held17_2, (Any) snk_u_2, (Panel*) p_1,
@@ -74,7 +72,7 @@ void snk_h_top()
     dynamic_class_constants_computed::k = py::stored_global<Knobs*>(py::make<Knobs>());
     // L14: print(k.out(5))
     Any tmp_1 = py::dyn::is_exactly_plainly<Knobs>(py::box(dynamic_class_constants_computed::k))
-            ? static_cast<Knobs*>(dynamic_class_constants_computed::k)->out_(py::box(Int(5)))
+            ? py::box(static_cast<Knobs*>(dynamic_class_constants_computed::k)->out_(Int(5)))
             : py::dyn::callmethod(site_out_1, py::box(dynamic_class_constants_computed::k),
             {py::box(Int(5))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     py::print(tmp_1);  SNK_CHECK_GC(14);
@@ -100,7 +98,7 @@ void snk_h_top()
             SNK_DROP(tmp_1);
     // L17: print(k.out(5), Knobs().out(5))
     Any held17 = py::dyn::is_exactly_plainly<Knobs>(py::box(dynamic_class_constants_computed::k))
-            ? static_cast<Knobs*>(dynamic_class_constants_computed::k)->out_(py::box(Int(5)))
+            ? py::box(static_cast<Knobs*>(dynamic_class_constants_computed::k)->out_(Int(5)))
             : py::dyn::callmethod(site_out_2, py::box(dynamic_class_constants_computed::k),
             {py::box(Int(5))});  SNK_KEEP(held17); SNK_CHECK_GC(17);
     Any held17_2 = py::dyn::callmethod(site_out_3, py::box(py::make<Knobs>()), {py::box(Int(5))});
@@ -122,11 +120,8 @@ void snk_h_top()
             SNK_DROP(object_dict_1, snk_u_2); SNK_CHECK_GC(28);
     // L29: print(p.out(), Panel().out())
     Panel* p_2 = dynamic_class_constants_computed::p;  SNK_KEEP(p_2);
-    Any held29 = py::dyn::is_exactly_plainly<Panel>(py::box(p_2)) ? static_cast<Panel*>(p_2)->out_()
-            : py::dyn::callmethod(site_out_4, py::box(p_2), {});
-            SNK_KEEP(held29); SNK_DROP(p_2); SNK_CHECK_GC(29);
-    Any held29_2 = py::dyn::callmethod(site_out_5, py::box(py::make<Panel>()), {});
-            SNK_KEEP(held29_2); SNK_CHECK_GC(29);
+    Any held29 = p_2->out_();  SNK_KEEP(held29); SNK_DROP(p_2); SNK_CHECK(29);
+    Any held29_2 = py::make<Panel>()->out_();  SNK_KEEP(held29_2); SNK_CHECK(29);
     py::print_in_turn(held29, held29_2);  SNK_DROP(held29_2, held29); SNK_CHECK_GC(29);
 }
 
@@ -188,7 +183,8 @@ static const py::dyn::Param snk_dyn_Knobs_params0_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_Knobs_methods_[] = {
     {"out", snk_dyn_Knobs_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Knobs*>(o)->out_(a[0]); }},
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Knobs*>(o)->out_(a0_)); }},
 };
 static const py::dyn::Field snk_dyn_Knobs_attrs_[] = {
     {"gain",

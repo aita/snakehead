@@ -125,19 +125,19 @@ g 143
 201 52 c = [q.a, r.a]
 202 53 if c == [r.a, q.a]:
 203 54 n += 1
-209 55 out.append(1)
-f 153 210 22 work
-213 58 def main() -> None:
-217 59 q = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
-220 60 r = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
-223 61 out: list[int] = []
-224 62 ts = [Thread(target=work, args=(q, r, k, out)) for k in range(4)]
-242 63 for t in ts:
-244 64 t.start()
-246 65 for t in ts:
+208 55 out.append(1)
+f 153 209 22 work
+212 58 def main() -> None:
+216 59 q = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
+219 60 r = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
+222 61 out: list[int] = []
+223 62 ts = [Thread(target=work, args=(q, r, k, out)) for k in range(4)]
+240 63 for t in ts:
+243 64 t.start()
+245 65 for t in ts:
 248 66 t.join()
 251 67 print(len(out), len(q.a), len(r.a), len(r.p.tags))
-f 214 253 58 main
+f 213 253 58 main
 256 1 """The methods a dataclass gets (==, order, repr) and nested lists compared, while other threads change
 f 257 261 1 <module>
 276 58 def main() -> None:

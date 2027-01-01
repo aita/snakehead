@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_method_owner_names.cppm dynamic_method_owner_names.py
 25 3 class A:
-43 9 class B(A):
-54 11 class C(B): pass
+42 9 class B(A):
+53 11 class C(B): pass
 file dynamic_method_owner_names.impl.cpp dynamic_method_owner_names.py
 23 4 def g(self): pass
 26 6 def s(): pass
@@ -12,11 +12,11 @@ file dynamic_method_owner_names.impl.cpp dynamic_method_owner_names.py
 78 13 print(repr(A.g)[:18], repr(C.g)[:18])
 f 36 87 1 <module>
 91 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
+g 144
+145 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
 g 146
 147 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
 g 148
 149 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
-g 150
-151 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
-g 161
-162 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)
+g 159
+160 12 print(A.g.__qualname__, B.g.__qualname__, C.g.__qualname__, C.s.__qualname__, C.c.__qualname__, C.g.__name__)

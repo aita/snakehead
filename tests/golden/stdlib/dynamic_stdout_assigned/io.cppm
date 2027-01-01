@@ -1755,7 +1755,7 @@ inline SNK_SMALL TextIOBase* _now_sys_stderr()
 
     TextIOBase* now = io::_stderr_now;
     // L2787: return _sys_stderr() if now is None else now
-    TextIOBase* value_1 = nullptr;
+    TextIOBase* value_1;
     if (now == none) {  SNK_ROOTS_IN(py::ctx(), now);
         TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2787);
         value_1 = static_cast<TextIOBase*>(_sys_stderr_1);

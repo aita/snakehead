@@ -98,31 +98,31 @@ file std_counted_args.impl.cpp std_counted_args.py
 38 15 def main() -> None:
 42 16 xs = [1, 2, 3]
 44 17 print(reduce(add, xs, initial=5))
-56 18 print(functools.reduce(add, xs, initial=7))
-64 19 empty: list[int] = []
-66 20 print(reduce(add, empty, initial=0))
-74 21 one: list[int] = [0]
-76 22 print(reduce(add, xs, *one))
-80 23 two: list[int] = [1, 2]
-81 24 try:
-83 25 print(reduce(add, xs, *two))
-l 82 86
-87 27 print("TypeError", e)
-l 87 88
-89 28 stop: list[int | None] = [2]
-93 29 for x in islice(xs, *stop):
-99 30 print(x)
-l 98 102
-l 103 104
-105 31 four: list[int | None] = [1, 2, 3, 4]
-107 32 try:
-110 33 for x in islice(xs, *four):
-116 34 print(x)
-l 115 119
+55 18 print(functools.reduce(add, xs, initial=7))
+62 19 empty: list[int] = []
+64 20 print(reduce(add, empty, initial=0))
+71 21 one: list[int] = [0]
+73 22 print(reduce(add, xs, *one))
+77 23 two: list[int] = [1, 2]
+78 24 try:
+80 25 print(reduce(add, xs, *two))
+l 79 83
+84 27 print("TypeError", e)
+l 84 85
+86 28 stop: list[int | None] = [2]
+90 29 for x in islice(xs, *stop):
+96 30 print(x)
+l 95 99
+l 100 101
+102 31 four: list[int | None] = [1, 2, 3, 4]
+104 32 try:
+107 33 for x in islice(xs, *four):
+113 34 print(x)
+l 112 116
+l 117 118
+l 105 119
+120 36 print("TypeError", e)
 l 120 121
-l 108 122
-123 36 print("TypeError", e)
-l 123 124
-125 37 for x in itertools.islice(xs, 1, None):
-132 38 print(x)
-f 39 134 15 main
+122 37 for x in itertools.islice(xs, 1, None):
+129 38 print(x)
+f 39 131 15 main

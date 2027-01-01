@@ -29,7 +29,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<str>) comp, (tuple_of<str>) p_2, (Iterator<tuple_of<str>>*) generator_1,
             (Iterator<tuple_of<str>>*) generator_2, (list<str>) p_1, (list<bool>) comp_3,
-            (list<str>) found_3, (str) x_2);
+            (list<str>) found_3);
 
     ::snk::fnmatch::snk_h_init();
 
@@ -117,7 +117,7 @@ void snk_h_top()
                     bool comp_2 = true;
                     list<bool> comp_3 = list<bool>::to_fill();  SNK_KEEP(comp_3);
                     list<str> found_3 = std_fnmatch_all::found;  SNK_KEEP(found_3);
-                    for (str x_2 : found_3) {  SNK_KEEP(x_2); SNK_GC_POLL(15);
+                    for (str x_2 : found_3) {  SNK_GC_WITH(x_2); SNK_POLL(15);
                         str pattern_2 = std_fnmatch_all::pattern;
                         bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(x_2, pattern_2);
                                 SNK_CHECK(15);

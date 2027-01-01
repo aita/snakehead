@@ -8,6 +8,7 @@
 // isinstance() of a value already of the class is True, and its argument runs all the same.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module isinstance_evaluated;
@@ -17,22 +18,22 @@ import snakehead;
 namespace snk::isinstance_evaluated {
 
 namespace py = snakehead;
-using py::Int, py::none;
+using py::none;
 
 constexpr const char* snk_file_ = "isinstance_evaluated.py";
 
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def made(n: int) -> Node:
-SNK_SMALL Node* made(Int n)
+SNK_SMALL Node* made(std::int64_t n)
 {
-    SNK_DEF("made", 13, Node*);  SNK_ROOTS(n);
+    SNK_DEF("made", 13, Node*);
 
-    py::print("made", n);  SNK_CHECK_GC(14);
+    py::print("made", n);  SNK_GC();
     return n > 1 ? static_cast<Node*>(py::init(py::make<Leaf>(), n))
             : py::init(py::make<Node>(), n);
 }

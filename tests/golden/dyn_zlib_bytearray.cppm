@@ -34,7 +34,6 @@ struct Png : Object {
     static const py::Descriptor descriptor;
     bytearray buf{};
     dict<str, bytearray> parts = py::unfilled<dict<str, bytearray>>();
-    Any dyn_attrs_{};
 
     // L10: def __init__(self):
     SNK_SMALL void init_();

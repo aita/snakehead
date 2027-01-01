@@ -34,9 +34,9 @@ SNK_SMALL void H::init_()
 }
 
 // L6: def __init__(self, x: int) -> None:
-void K::init_(Int x)
+void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L9: def __hash__(self) -> int:

@@ -13,6 +13,7 @@
 // base's __init__ that reaches a subclass's __eq__ override through `self == self`.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module init_dispatch_more;
@@ -25,16 +26,16 @@ namespace py = snakehead;
 using py::Int, py::fn, py::str;
 
 // L11: def __init__(self, n: int) -> None:
-void Lam::init_(Int n)
+void Lam::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 11, void);
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>> lambda_frame;
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->out_ = 0;  SNK_ROOTS(this, lambda_frame);
     fn<Int(Int)> f = py::in_frame(lambda_frame.make(lambda_closure_0{this}));
     // L15: self.out = f(n)
-    Int result_1 = f(n);  SNK_CHECK(15); SNK_GC_WITH(result_1);
+    Int result_1 = f(Int(n));  SNK_CHECK(15); SNK_GC_WITH(result_1);
     this->out_ = py::stored<Int>(this, result_1);
 }
 
@@ -110,8 +111,6 @@ str Labelled::show()
 // L73: def __init__(self) -> None:
 SNK_SMALL void Root::init_()
 {
-    SNK_DEF("__init__", 73, void);
-
     this->tag = py::stored<str>(this, "");
     // L75: self.tag = self.kind()
     str kind_1 = kind();
@@ -136,7 +135,7 @@ SNK_SMALL void Tip::init_(str k)
     SNK_DEF("__init__", 87, void);
 
     this->k = py::stored<str>(this, k);
-    Root::init_();  SNK_CHECK(89);
+    Root::init_();
 }
 
 // L93: def __init__(self) -> None:
@@ -244,11 +243,10 @@ void main()
     // L112: print(t.tag, t.k, Mid().tag, Root().tag)
     str snk_u_13 = t->tag;
     str snk_u_14 = t->k;  SNK_KEEP(mid_obj);
-    Mid* mid_1 = py::init(mid_obj.make());  SNK_CHECK(112); SNK_GC_WITH(snk_u_13, snk_u_14);
-    str snk_u_15 = mid_1->tag;  SNK_KEEP(root_obj);
-    Root* root_1 = py::init(root_obj.make());
-            SNK_CHECK(112); SNK_GC_WITH(snk_u_13, snk_u_14, snk_u_15);
-    str snk_u_16 = root_1->tag;
+    str snk_u_15 = py::init(mid_obj.make())->tag;
+            SNK_GC_WITH(snk_u_13, snk_u_14, snk_u_15); SNK_KEEP(root_obj);
+    str snk_u_16 = py::init(root_obj.make())->tag;
+            SNK_GC_WITH(snk_u_13, snk_u_14, snk_u_15, snk_u_16);
     py::print(snk_u_13, snk_u_14, snk_u_15, snk_u_16);  SNK_CHECK_GC(112); SNK_KEEP(eqa_obj);
     // L113: print(EqA().same, EqB().same)
     EqA* eqa_1 = py::init(eqa_obj.make());  SNK_CHECK_GC(113);

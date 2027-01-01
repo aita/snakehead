@@ -29,33 +29,30 @@ export namespace snk::class_method_attributes {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     Int add(Int by = 1);
 
     SNK_SMALL void reset();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L20: class Single:
 struct Single : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Single* get();
 
     SNK_SMALL Single* snk_h_new_0_Single_0();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L30: class Registry:
 struct Registry : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L35: def add(cls, key):
     SNK_SMALL void add(Int key);
@@ -66,7 +63,7 @@ struct Registry : Object {
     // L43: def missing(cls):
     SNK_SMALL Any missing();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L47: class Shares(Registry):

@@ -2008,16 +2008,21 @@ set<str> _ignore_patterns_closure_0::operator()(str path, list<str> names)
     SNK_LIB_FRAME(set<str>);
 
     set<str> ignored_names;
-            SNK_ROOTS_IN(py::ctx(), names, ignored_names, (str) pattern, (list<str>) filter_1);
-    for (str pattern : kept) {  SNK_KEEP(pattern);
-        // L196: for name in fnmatch.filter(names, pattern):
-        //           ignored_names.add(name)
-        list<str> filter_1 = ::snk::fnmatch::filter(py::iter_list(names), pattern);
-                SNK_KEEP(filter_1); SNK_CHECK(196);
-        for (str name : filter_1) {
-            ignored_names.add(name);
+    {
+        auto&& held = kept;
+                SNK_ROOTS_IN(py::ctx(), names, ignored_names, (py::shadow::ErasedWide) held,
+                        (str) pattern, (list<str>) filter_1);
+                SNK_KEEP(held);
+        for (str pattern : held) {  SNK_KEEP(pattern);
+            // L196: for name in fnmatch.filter(names, pattern):
+            //           ignored_names.add(name)
+            list<str> filter_1 = ::snk::fnmatch::filter(py::iter_list(names), pattern);
+                    SNK_KEEP(filter_1); SNK_CHECK(196);
+            for (str name : filter_1) {
+                ignored_names.add(name);
+            }
+                    SNK_DROP(filter_1);
         }
-                SNK_DROP(filter_1);
     }
     return ignored_names;
 }

@@ -535,8 +535,7 @@ Any Match::start(Any group)
     if (this->_snk_s != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "start"), 171);
         ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);
-        Any _group_1 = _dyn_re::_group(group);  SNK_CHECK(171);
-                SNK_ROOTS_IN(py::ctx(), value_2, self_1);
+        Any _group_1 = _dyn_re::_group(group);  SNK_CHECK(171);  SNK_ROOTS_IN(py::ctx(), self_1);
         std::variant<Int, str> tmp_1 = py::dyn::to_union<std::variant<Int, str>>(_group_1,
                 "int | str");  SNK_CHECK(171);
         Int start_1 = self_1->start(tmp_1);  SNK_CHECK(171);
@@ -544,8 +543,7 @@ Any Match::start(Any group)
     } else {
         ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(171);
         ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;
-        Any _group_2 = _dyn_re::_group(group);  SNK_CHECK(171);
-                SNK_ROOTS_IN(py::ctx(), value_2, self_2);
+        Any _group_2 = _dyn_re::_group(group);  SNK_CHECK(171);  SNK_ROOTS_IN(py::ctx(), self_2);
         std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(_group_2,
                 "int | str");  SNK_CHECK(171);
         Int start_2 = self_2->start(tmp_2);  SNK_CHECK(171);
@@ -566,8 +564,7 @@ Any Match::end(Any group)
     if (this->_snk_s != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->_snk_s, "end"), 175);
         ::snk::re::Match<str>* self_1 = py::not_none(this->_snk_s);
-        Any _group_1 = _dyn_re::_group(group);  SNK_CHECK(175);
-                SNK_ROOTS_IN(py::ctx(), value_2, self_1);
+        Any _group_1 = _dyn_re::_group(group);  SNK_CHECK(175);  SNK_ROOTS_IN(py::ctx(), self_1);
         std::variant<Int, str> tmp_1 = py::dyn::to_union<std::variant<Int, str>>(_group_1,
                 "int | str");  SNK_CHECK(175);
         Int end_1 = self_1->end(tmp_1);  SNK_CHECK(175);
@@ -575,8 +572,7 @@ Any Match::end(Any group)
     } else {
         ::snk::re::Match<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(175);
         ::snk::re::Match<bytes>* self_2 = _snk_of_b_1;
-        Any _group_2 = _dyn_re::_group(group);  SNK_CHECK(175);
-                SNK_ROOTS_IN(py::ctx(), value_2, self_2);
+        Any _group_2 = _dyn_re::_group(group);  SNK_CHECK(175);  SNK_ROOTS_IN(py::ctx(), self_2);
         std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(_group_2,
                 "int | str");  SNK_CHECK(175);
         Int end_2 = self_2->end(tmp_2);  SNK_CHECK(175);
@@ -1020,8 +1016,18 @@ Any Pattern::groupindex()
 // L261: def _snk_of_str(self, string, m: re.Match[str] | None):
 Any Pattern::_snk_of_str(Any string, ::snk::re::Match<str>* m)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::shadow::step_due()) {
+        while (true) {
+            if (m == nullptr) {
+                return Any();
+            }
+            return py::box(
+                    py::quick_made<Match, &Match::re, &Match::string, &Match::_snk_s,
+                    &Match::_snk_b>(py::box(this), string, m, nullptr));
+        }
+    }
     SNK_LIB_FRAME(Any);
-
     // L262: return None if m is None else Match(self, string, m, None)
     Any value_1;
     if (m == none) {
@@ -1036,8 +1042,18 @@ Any Pattern::_snk_of_str(Any string, ::snk::re::Match<str>* m)
 // L264: def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
 Any Pattern::_snk_of_bytes(Any string, ::snk::re::Match<bytes>* m)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::shadow::step_due()) {
+        while (true) {
+            if (m == nullptr) {
+                return Any();
+            }
+            return py::box(
+                    py::quick_made<Match, &Match::re, &Match::string, &Match::_snk_s,
+                    &Match::_snk_b>(py::box(this), string, nullptr, m));
+        }
+    }
     SNK_LIB_FRAME(Any);
-
     // L265: return None if m is None else Match(self, string, None, m)
     Any value_1;
     if (m == none) {
@@ -1055,7 +1071,8 @@ Any Pattern::match(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (::snk::re::Pattern<str>*) self_1,
-            (::snk::re::Pattern<bytes>*) self_2);
+            (str) _str_1, (Int) tmp_3, (::snk::re::Pattern<bytes>*) self_2, (bytes) _bytes_1,
+            (Int) tmp_7);
 
     // L267: _END
 
@@ -1075,22 +1092,26 @@ Any Pattern::match(Any string, Any pos, Any endpos)
         ::snk::re::Pattern<str>* self_1 =
                 py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
                 "_snk_s"));  SNK_KEEP(self_1);
-        str _str_1 = _dyn_re::_str(string);  SNK_CHECK(270);
-        Int tmp_2 = py::dyn::to_int(pos);  SNK_CHECK(270);
-        Int tmp_3 = py::dyn::to_int(endpos);  SNK_CHECK(270);
-        ::snk::re::Match<str>* match_1 = self_1->match(_str_1, tmp_2, tmp_3);
-                SNK_DROP(self_1); SNK_CHECK(270);
+        str _str_1 = _dyn_re::_str(string);  SNK_KEEP(_str_1); SNK_CHECK(270);
+        Any tmp_2 = py::box(py::dyn::index_value(pos));  SNK_CHECK(270);
+        Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(270);
+        Any tmp_4 = py::box(py::dyn::index_value(endpos));  SNK_CHECK(270);
+        Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_CHECK(270);
+        ::snk::re::Match<str>* match_1 = self_1->match(_str_1, tmp_3, tmp_5);
+                SNK_DROP(_str_1, self_1); SNK_CHECK(270);
         Any _snk_of_str_1 = _snk_of_str(string, match_1);  SNK_CHECK(270);
         return _snk_of_str_1;
     }
     // L271: return self._snk_of_bytes(string, self._snk_of_b().match(_bytes(string), pos, endpos))
     ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(271);
     ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
-    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(271);
-    Int tmp_4 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(271);
-    Int tmp_5 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(271);
-    ::snk::re::Match<bytes>* match_2 = self_2->match(_bytes_1, tmp_4, tmp_5);
-            SNK_DROP(self_2); SNK_CHECK(271);
+    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_KEEP(_bytes_1); SNK_CHECK(271);
+    Any tmp_6 = py::box(py::dyn::index_value(pos));  SNK_DROP(pos); SNK_CHECK(271);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(271);
+    Any tmp_8 = py::box(py::dyn::index_value(endpos));  SNK_DROP(endpos); SNK_CHECK(271);
+    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_CHECK(271);
+    ::snk::re::Match<bytes>* match_2 = self_2->match(_bytes_1, tmp_7, tmp_9);
+            SNK_DROP(_bytes_1, self_2); SNK_CHECK(271);
     Any _snk_of_bytes_1 = _snk_of_bytes(string, match_2);  SNK_CHECK(271);
     return _snk_of_bytes_1;
 }
@@ -1101,7 +1122,8 @@ Any Pattern::fullmatch(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (::snk::re::Pattern<str>*) self_1,
-            (::snk::re::Pattern<bytes>*) self_2);
+            (str) _str_1, (Int) tmp_3, (::snk::re::Pattern<bytes>*) self_2, (bytes) _bytes_1,
+            (Int) tmp_7);
 
     // L273: _END
 
@@ -1121,11 +1143,13 @@ Any Pattern::fullmatch(Any string, Any pos, Any endpos)
         ::snk::re::Pattern<str>* self_1 =
                 py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
                 "_snk_s"));  SNK_KEEP(self_1);
-        str _str_1 = _dyn_re::_str(string);  SNK_CHECK(276);
-        Int tmp_2 = py::dyn::to_int(pos);  SNK_CHECK(276);
-        Int tmp_3 = py::dyn::to_int(endpos);  SNK_CHECK(276);
-        ::snk::re::Match<str>* fullmatch_1 = self_1->fullmatch(_str_1, tmp_2, tmp_3);
-                SNK_DROP(self_1); SNK_CHECK(276);
+        str _str_1 = _dyn_re::_str(string);  SNK_KEEP(_str_1); SNK_CHECK(276);
+        Any tmp_2 = py::box(py::dyn::index_value(pos));  SNK_CHECK(276);
+        Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(276);
+        Any tmp_4 = py::box(py::dyn::index_value(endpos));  SNK_CHECK(276);
+        Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_CHECK(276);
+        ::snk::re::Match<str>* fullmatch_1 = self_1->fullmatch(_str_1, tmp_3, tmp_5);
+                SNK_DROP(_str_1, self_1); SNK_CHECK(276);
         Any _snk_of_str_1 = _snk_of_str(string, fullmatch_1);  SNK_CHECK(276);
         return _snk_of_str_1;
     }
@@ -1133,11 +1157,13 @@ Any Pattern::fullmatch(Any string, Any pos, Any endpos)
     //         endpos))
     ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(277);
     ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
-    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(277);
-    Int tmp_4 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(277);
-    Int tmp_5 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(277);
-    ::snk::re::Match<bytes>* fullmatch_2 = self_2->fullmatch(_bytes_1, tmp_4, tmp_5);
-            SNK_DROP(self_2); SNK_CHECK(277);
+    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_KEEP(_bytes_1); SNK_CHECK(277);
+    Any tmp_6 = py::box(py::dyn::index_value(pos));  SNK_DROP(pos); SNK_CHECK(277);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(277);
+    Any tmp_8 = py::box(py::dyn::index_value(endpos));  SNK_DROP(endpos); SNK_CHECK(277);
+    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_CHECK(277);
+    ::snk::re::Match<bytes>* fullmatch_2 = self_2->fullmatch(_bytes_1, tmp_7, tmp_9);
+            SNK_DROP(_bytes_1, self_2); SNK_CHECK(277);
     Any _snk_of_bytes_1 = _snk_of_bytes(string, fullmatch_2);  SNK_CHECK(277);
     return _snk_of_bytes_1;
 }
@@ -1150,7 +1176,8 @@ Any Pattern::search(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (::snk::re::Pattern<str>*) self_1,
-            (::snk::re::Pattern<bytes>*) self_2);
+            (str) _str_1, (Int) tmp_3, (::snk::re::Pattern<bytes>*) self_2, (bytes) _bytes_1,
+            (Int) tmp_7);
 
     // L279: _END
 
@@ -1170,22 +1197,26 @@ Any Pattern::search(Any string, Any pos, Any endpos)
         ::snk::re::Pattern<str>* self_1 =
                 py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
                 "_snk_s"));  SNK_KEEP(self_1);
-        str _str_1 = _dyn_re::_str(string);  SNK_CHECK(284);
-        Int tmp_2 = py::dyn::to_int(pos);  SNK_CHECK(284);
-        Int tmp_3 = py::dyn::to_int(endpos);  SNK_CHECK(284);
-        ::snk::re::Match<str>* search_1 = self_1->search(_str_1, tmp_2, tmp_3);
-                SNK_DROP(self_1); SNK_CHECK(284);
+        str _str_1 = _dyn_re::_str(string);  SNK_KEEP(_str_1); SNK_CHECK(284);
+        Any tmp_2 = py::box(py::dyn::index_value(pos));  SNK_CHECK(284);
+        Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(284);
+        Any tmp_4 = py::box(py::dyn::index_value(endpos));  SNK_CHECK(284);
+        Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_CHECK(284);
+        ::snk::re::Match<str>* search_1 = self_1->search(_str_1, tmp_3, tmp_5);
+                SNK_DROP(_str_1, self_1); SNK_CHECK(284);
         Any _snk_of_str_1 = _snk_of_str(string, search_1);  SNK_CHECK(284);
         return _snk_of_str_1;
     }
     // L285: return self._snk_of_bytes(string, self._snk_of_b().search(_bytes(string), pos, endpos))
     ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(285);
     ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
-    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(285);
-    Int tmp_4 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(285);
-    Int tmp_5 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(285);
-    ::snk::re::Match<bytes>* search_2 = self_2->search(_bytes_1, tmp_4, tmp_5);
-            SNK_DROP(self_2); SNK_CHECK(285);
+    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_KEEP(_bytes_1); SNK_CHECK(285);
+    Any tmp_6 = py::box(py::dyn::index_value(pos));  SNK_DROP(pos); SNK_CHECK(285);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(285);
+    Any tmp_8 = py::box(py::dyn::index_value(endpos));  SNK_DROP(endpos); SNK_CHECK(285);
+    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_CHECK(285);
+    ::snk::re::Match<bytes>* search_2 = self_2->search(_bytes_1, tmp_7, tmp_9);
+            SNK_DROP(_bytes_1, self_2); SNK_CHECK(285);
     Any _snk_of_bytes_1 = _snk_of_bytes(string, search_2);  SNK_CHECK(285);
     return _snk_of_bytes_1;
 }
@@ -1198,8 +1229,9 @@ Any Pattern::finditer(Any string, Any pos, Any endpos)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (Any) tmp_2,
-            (::snk::re::Pattern<str>*) self_1, (Iterator<::snk::re::Match<str>*>*) finditer_1,
-            (Any) tmp_5, (::snk::re::Pattern<bytes>*) self_2,
+            (::snk::re::Pattern<str>*) self_1, (str) _str_1, (Int) tmp_4,
+            (Iterator<::snk::re::Match<str>*>*) finditer_1, (Any) tmp_7,
+            (::snk::re::Pattern<bytes>*) self_2, (bytes) _bytes_1, (Int) tmp_9,
             (Iterator<::snk::re::Match<bytes>*>*) finditer_2);
 
     // L287: _END
@@ -1221,24 +1253,28 @@ Any Pattern::finditer(Any string, Any pos, Any endpos)
         ::snk::re::Pattern<str>* self_1 =
                 py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
                 "_snk_s"));  SNK_KEEP(self_1);
-        str _str_1 = _dyn_re::_str(string);  SNK_CHECK(292);
-        Int tmp_3 = py::dyn::to_int(pos);  SNK_CHECK(292);
-        Int tmp_4 = py::dyn::to_int(endpos);  SNK_CHECK(292);
-        Iterator<::snk::re::Match<str>*>* finditer_1 = self_1->finditer(_str_1, tmp_3, tmp_4);
-                SNK_KEEP(finditer_1); SNK_DROP(self_1);
+        str _str_1 = _dyn_re::_str(string);  SNK_KEEP(_str_1); SNK_CHECK(292);
+        Any tmp_3 = py::box(py::dyn::index_value(pos));  SNK_CHECK(292);
+        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(292);
+        Any tmp_5 = py::box(py::dyn::index_value(endpos));  SNK_CHECK(292);
+        Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_CHECK(292);
+        Iterator<::snk::re::Match<str>*>* finditer_1 = self_1->finditer(_str_1, tmp_4, tmp_6);
+                SNK_KEEP(finditer_1); SNK_DROP(_str_1, self_1);
         return py::dyn::from_generator(py::make<_dyn_re::_each_str>(tmp_2, string, finditer_1));
     }
     // L293: return _each_bytes(self, string, self._snk_of_b().finditer(_bytes(string), pos,
     //         endpos))
-    Any tmp_5 = py::box(this);  SNK_KEEP(tmp_5); SNK_CHECK(293);
+    Any tmp_7 = py::box(this);  SNK_KEEP(tmp_7); SNK_CHECK(293);
     ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(293);
     ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;  SNK_KEEP(self_2);
-    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_CHECK(293);
-    Int tmp_6 = py::dyn::to_int(pos);  SNK_DROP(pos); SNK_CHECK(293);
-    Int tmp_7 = py::dyn::to_int(endpos);  SNK_DROP(endpos); SNK_CHECK(293);
-    Iterator<::snk::re::Match<bytes>*>* finditer_2 = self_2->finditer(_bytes_1, tmp_6, tmp_7);
-            SNK_KEEP(finditer_2); SNK_DROP(self_2);
-    return py::dyn::from_generator(py::make<_dyn_re::_each_bytes>(tmp_5, string, finditer_2));
+    bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_KEEP(_bytes_1); SNK_CHECK(293);
+    Any tmp_8 = py::box(py::dyn::index_value(pos));  SNK_DROP(pos); SNK_CHECK(293);
+    Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(293);
+    Any tmp_10 = py::box(py::dyn::index_value(endpos));  SNK_DROP(endpos); SNK_CHECK(293);
+    Int tmp_11 = py::dyn::to_int(tmp_10);  SNK_CHECK(293);
+    Iterator<::snk::re::Match<bytes>*>* finditer_2 = self_2->finditer(_bytes_1, tmp_9, tmp_11);
+            SNK_KEEP(finditer_2); SNK_DROP(_bytes_1, self_2);
+    return py::dyn::from_generator(py::make<_dyn_re::_each_bytes>(tmp_7, string, finditer_2));
 }
 
 // L295: def findall(self, string, pos=0, endpos=_END):
@@ -1254,6 +1290,7 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_groups_1{"groups"};
     static constinit const py::dyn::Site site_string_2{"string"};
+    static constinit const py::dyn::Site site_groups_2{"groups"};
     static constinit const py::dyn::Site site_append_4{"append"};
     Any out_ = py::dyn::unbound();
     Any m = py::dyn::unbound();
@@ -1304,12 +1341,12 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
             // L302: out.append(m.groups(m.string[:0]))
             Any tmp_6 = py::dyn::method_there(site_append_3, out_);
                     SNK_KEEP(tmp_6); SNK_CHECK(302);
-            Any attribute_of_6 = py::dyn::method_held(site_groups_1, m);
+            Any attribute_of_6 = py::dyn::method_kept(site_groups_1, m);
                     SNK_KEEP(attribute_of_6); SNK_CHECK(302);
             Any tmp_7 = py::dyn::getattr(site_string_2, m);  SNK_KEEP(tmp_7); SNK_CHECK(302);
             Any tmp_8 = py::dyn::getslice(tmp_7, Any(), py::box(Int(0)), Any());
                     SNK_DROP(tmp_7); SNK_CHECK(302);
-            Any attribute_value_6 = py::dyn::call(attribute_of_6, {tmp_8});
+            Any attribute_value_6 = py::dyn::call_kept(site_groups_2, attribute_of_6, {tmp_8});
                     SNK_DROP(attribute_of_6); SNK_CHECK(302);
             py::dyn::callmethod(site_append_4, tmp_6, {attribute_value_6});
                     SNK_DROP(tmp_6); SNK_CHECK(302);
@@ -1348,10 +1385,12 @@ Any Pattern::split(Any string, Any maxsplit)
                 py::not_none(py::get_field(this, &Pattern::_snk_s, &Pattern::fields_set_, 0,
                 "_snk_s"));
                 SNK_ROOTS_IN(py::ctx(), this, string, maxsplit, out_, s, b, self_1, (str) _str_1,
-                        (Int) tmp_1, (list<Optional<str>>) split_1, (Optional<str>) _dyn_s_309_12);
+                        (Any) tmp_1, (Int) tmp_2, (list<Optional<str>>) split_1,
+                        (Optional<str>) _dyn_s_309_12);
         str _str_1 = _dyn_re::_str(string);  SNK_KEEP(_str_1); SNK_CHECK(309);
-        Int tmp_1 = py::dyn::to_int(maxsplit);  SNK_KEEP(tmp_1); SNK_CHECK(309);
-        list<Optional<str>> split_1 = self_1->split(_str_1, tmp_1);
+        Any tmp_1 = py::box(py::dyn::index_value(maxsplit));  SNK_KEEP(tmp_1); SNK_CHECK(309);
+        Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(309);
+        list<Optional<str>> split_1 = self_1->split(_str_1, tmp_2);
                 SNK_KEEP(split_1); SNK_CHECK(309);
         for (Optional<str> _dyn_s_309_12 : split_1) {  SNK_KEEP(_dyn_s_309_12);
             s = std::visit([](const auto& v) { return py::box(v); }, _dyn_s_309_12);  SNK_KEEP(s);
@@ -1363,11 +1402,12 @@ Any Pattern::split(Any string, Any maxsplit)
         ::snk::re::Pattern<bytes>* _snk_of_b_1 = _snk_of_b();  SNK_CHECK(312);
         ::snk::re::Pattern<bytes>* self_2 = _snk_of_b_1;
                 SNK_ROOTS_IN(py::ctx(), this, string, maxsplit, out_, s, b, _snk_of_b_1, self_2,
-                        (bytes) _bytes_1, (Int) tmp_2, (list<Optional<bytes>>) split_2,
+                        (bytes) _bytes_1, (Any) tmp_3, (Int) tmp_4, (list<Optional<bytes>>) split_2,
                         (Optional<bytes>) _dyn_b_312_12);
         bytes _bytes_1 = _dyn_re::_bytes(string);  SNK_KEEP(_bytes_1); SNK_CHECK(312);
-        Int tmp_2 = py::dyn::to_int(maxsplit);  SNK_KEEP(tmp_2); SNK_CHECK(312);
-        list<Optional<bytes>> split_2 = self_2->split(_bytes_1, tmp_2);
+        Any tmp_3 = py::box(py::dyn::index_value(maxsplit));  SNK_KEEP(tmp_3); SNK_CHECK(312);
+        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(312);
+        list<Optional<bytes>> split_2 = self_2->split(_bytes_1, tmp_4);
                 SNK_KEEP(split_2); SNK_CHECK(312);
         for (Optional<bytes> _dyn_b_312_12 : split_2) {  SNK_KEEP(_dyn_b_312_12);
             b = std::visit([](const auto& v) { return py::box(v); }, _dyn_b_312_12);  SNK_KEEP(b);
@@ -1411,11 +1451,11 @@ Any Pattern::subn(Any repl, Any string, Any count)
     Any item = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, repl, string, count, out_, last, n, m, item,
                     (::snk::re::Pattern<str>*) self_1,
-                    (std::variant<fn<str(::snk::re::Match<str>*)>, str>) repl_1,
+                    (std::variant<fn<str(::snk::re::Match<str>*)>, str>) repl_1, (str) _str_2,
                     (::snk::re::Pattern<bytes>*) self_2,
                     (std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>) repl_2,
-                    (Any) _dyn_m_328_8, (py::dyn::Loop) loop_1, (Any) tmp_9, (Any) tmp_10,
-                    (Int) tmp_12, (Any) tmp_14);
+                    (bytes) _bytes_2, (Any) _dyn_m_328_8, (py::dyn::Loop) loop_1, (Any) tmp_11,
+                    (Any) tmp_12, (Int) tmp_14, (Any) tmp_16);
     // L322: if not callable(repl):
     //           if self._snk_s is not None:
     //               return self._snk_s.subn(_str(repl), _str(string), count)
@@ -1439,9 +1479,10 @@ Any Pattern::subn(Any repl, Any string, Any count)
             std::variant<fn<str(::snk::re::Match<str>*)>, str> repl_1 =
                     std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
                     _str_1};  SNK_KEEP(repl_1);
-            str _str_2 = _dyn_re::_str(string);  SNK_CHECK(324);
-            Int tmp_3 = py::dyn::to_int(count);  SNK_CHECK(324);
-            std::pair<str, Int> subn_1 = self_1->subn(repl_1, _str_2, tmp_3);  SNK_CHECK(324);
+            str _str_2 = _dyn_re::_str(string);  SNK_KEEP(_str_2); SNK_CHECK(324);
+            Any tmp_3 = py::box(py::dyn::index_value(count));  SNK_CHECK(324);
+            Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(324);
+            std::pair<str, Int> subn_1 = self_1->subn(repl_1, _str_2, tmp_4);  SNK_CHECK(324);
             return py::box(subn_1);
         }
         // L325: return self._snk_of_b().subn(_bytes(repl), _bytes(string), count)
@@ -1451,9 +1492,10 @@ Any Pattern::subn(Any repl, Any string, Any count)
         std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes> repl_2 =
                 std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
                 _bytes_1};  SNK_KEEP(repl_2);
-        bytes _bytes_2 = _dyn_re::_bytes(string);  SNK_CHECK(325);
-        Int tmp_4 = py::dyn::to_int(count);  SNK_CHECK(325);
-        std::pair<bytes, Int> subn_2 = self_2->subn(repl_2, _bytes_2, tmp_4);  SNK_CHECK(325);
+        bytes _bytes_2 = _dyn_re::_bytes(string);  SNK_KEEP(_bytes_2); SNK_CHECK(325);
+        Any tmp_5 = py::box(py::dyn::index_value(count));  SNK_CHECK(325);
+        Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_CHECK(325);
+        std::pair<bytes, Int> subn_2 = self_2->subn(repl_2, _bytes_2, tmp_6);  SNK_CHECK(325);
         return py::box(subn_2);
     }
     out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
@@ -1476,26 +1518,26 @@ Any Pattern::subn(Any repl, Any string, Any count)
         m = _dyn_m_328_8;  SNK_KEEP(m);
         // L329: if count and n >= count:
         //           break
-        bool tmp_5 = py::dyn::truth(count);  SNK_CHECK(329);
-        if (tmp_5) {
-            bool tmp_6 = py::dyn::ge(n, count);  SNK_CHECK(329);
-            if (tmp_6) {
+        bool tmp_7 = py::dyn::truth(count);  SNK_CHECK(329);
+        if (tmp_7) {
+            bool tmp_8 = py::dyn::ge(n, count);  SNK_CHECK(329);
+            if (tmp_8) {
                 break;
             }
         }
         // L331: if last < m.start():
         //           out.append(string[last:m.start()])
-        Any tmp_7 = py::dyn::callmethod(site_start_1, m, {});  SNK_CHECK(331);
-        bool tmp_8 = py::dyn::lt(last, tmp_7);  SNK_CHECK(331);
-        if (tmp_8) {
+        Any tmp_9 = py::dyn::callmethod(site_start_1, m, {});  SNK_CHECK(331);
+        bool tmp_10 = py::dyn::lt(last, tmp_9);  SNK_CHECK(331);
+        if (tmp_10) {
             // L332: out.append(string[last:m.start()])
-            Any tmp_9 = py::dyn::method_there(site_append_1, out_);
-                    SNK_KEEP(tmp_9); SNK_CHECK(332);
-            Any tmp_10 = py::dyn::callmethod(site_start_2, m, {});
-                    SNK_KEEP(tmp_10); SNK_CHECK(332);
-            Any tmp_11 = py::dyn::getslice(string, last, tmp_10, Any());
-                    SNK_DROP(tmp_10); SNK_CHECK(332);
-            py::dyn::callmethod(site_append_2, tmp_9, {tmp_11});  SNK_DROP(tmp_9); SNK_CHECK(332);
+            Any tmp_11 = py::dyn::method_there(site_append_1, out_);
+                    SNK_KEEP(tmp_11); SNK_CHECK(332);
+            Any tmp_12 = py::dyn::callmethod(site_start_2, m, {});
+                    SNK_KEEP(tmp_12); SNK_CHECK(332);
+            Any tmp_13 = py::dyn::getslice(string, last, tmp_12, Any());
+                    SNK_DROP(tmp_12); SNK_CHECK(332);
+            py::dyn::callmethod(site_append_2, tmp_11, {tmp_13});  SNK_DROP(tmp_11); SNK_CHECK(332);
         }
         item = py::dyn::call(repl, {m});  SNK_KEEP(item); SNK_CHECK(333);
         if (!item.is_none()) {
@@ -1507,20 +1549,20 @@ Any Pattern::subn(Any repl, Any string, Any count)
             SNK_DROP(_dyn_m_328_8, count, item, loop_1, m, repl); SNK_CHECK(328);
     // L338: if last < len(string):
     //           out.append(string[last:])
-    Int tmp_12 = py::dyn::len(string);  SNK_KEEP(tmp_12); SNK_CHECK(338);
-    bool tmp_13 = py::dyn::lt(last, py::box(tmp_12));  SNK_CHECK(338);
-    if (tmp_13) {
+    Int tmp_14 = py::dyn::len(string);  SNK_KEEP(tmp_14); SNK_CHECK(338);
+    bool tmp_15 = py::dyn::lt(last, py::box(tmp_14));  SNK_CHECK(338);
+    if (tmp_15) {
         // L339: out.append(string[last:])
-        Any tmp_14 = py::dyn::method_there(site_append_4, out_);  SNK_KEEP(tmp_14); SNK_CHECK(339);
-        Any tmp_15 = py::dyn::getslice(string, last, Any(), Any());  SNK_CHECK(339);
-        py::dyn::callmethod(site_append_5, tmp_14, {tmp_15});  SNK_DROP(tmp_14); SNK_CHECK(339);
+        Any tmp_16 = py::dyn::method_there(site_append_4, out_);  SNK_KEEP(tmp_16); SNK_CHECK(339);
+        Any tmp_17 = py::dyn::getslice(string, last, Any(), Any());  SNK_CHECK(339);
+        py::dyn::callmethod(site_append_5, tmp_16, {tmp_17});  SNK_DROP(tmp_16); SNK_CHECK(339);
     }
             SNK_DROP(last);
     // L340: return string[:0].join(out), n
-    Any tmp_16 = py::dyn::getslice(string, Any(), py::box(Int(0)), Any());
+    Any tmp_18 = py::dyn::getslice(string, Any(), py::box(Int(0)), Any());
             SNK_DROP(string); SNK_CHECK(340);
-    Any tmp_17 = py::dyn::callmethod(site_join_1, tmp_16, {out_});  SNK_CHECK(340);
-    return py::box(std::pair<Any, Any>{tmp_17, n});
+    Any tmp_19 = py::dyn::callmethod(site_join_1, tmp_18, {out_});  SNK_CHECK(340);
+    return py::box(std::pair<Any, Any>{tmp_19, n});
 }
 
 // L342: def __eq__(self, other):
@@ -1528,7 +1570,7 @@ bool Pattern::eq_(Any other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) flags_1, (Any) tmp_6, (Any) pattern_3);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) flags_1, (Any) tmp_5, (Any) pattern_3);
     if (!py::any_is_object<Pattern>(other)) {
         // L344: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -1539,34 +1581,33 @@ bool Pattern::eq_(Any other)
     // L345: if self is other:
     //           return True
     Pattern* tmp_2 = py::unbox_object<Pattern>(other, nullptr);  SNK_CHECK(345); SNK_GC_WITH(tmp_2);
-    bool tmp_3 = py::same_object(this, tmp_2);  SNK_CHECK(345);
-    if (tmp_3) {
+    if (py::same_object(this, tmp_2)) {
         return true;
     }
     // L347: return self.flags == other.flags and type(self.pattern) is type(other.pattern) and
     //         self.pattern == other.pattern
     Any flags_1 = flags();  SNK_KEEP(flags_1); SNK_CHECK(347);
-    Pattern* tmp_4 = py::unbox_object<Pattern>(other, nullptr);  SNK_CHECK(347); SNK_GC_WITH(tmp_4);
-    Any flags_2 = tmp_4->flags();  SNK_CHECK(347);
-    bool tmp_5 = py::dyn::eq(flags_1, flags_2);  SNK_DROP(flags_1); SNK_CHECK(347);
-    bool and_1 = tmp_5;
+    Pattern* tmp_3 = py::unbox_object<Pattern>(other, nullptr);  SNK_CHECK(347); SNK_GC_WITH(tmp_3);
+    Any flags_2 = tmp_3->flags();  SNK_CHECK(347);
+    bool tmp_4 = py::dyn::eq(flags_1, flags_2);  SNK_DROP(flags_1); SNK_CHECK(347);
+    bool and_1 = tmp_4;
     if (and_1) {
         Any pattern_1 = pattern();  SNK_CHECK(347);
-        Any tmp_6 = py::dyn::type_of(pattern_1);  SNK_KEEP(tmp_6); SNK_CHECK(347);
-        Pattern* tmp_7 = py::unbox_object<Pattern>(other, nullptr);
-                SNK_CHECK(347); SNK_GC_WITH(tmp_7);
-        Any pattern_2 = tmp_7->pattern();  SNK_CHECK(347);
-        Any tmp_8 = py::dyn::type_of(pattern_2);  SNK_CHECK(347);
-        bool tmp_9 = py::dyn::is_same(tmp_6, tmp_8);  SNK_DROP(tmp_6); SNK_CHECK_GC(347);
-        and_1 = tmp_9;
+        Any tmp_5 = py::dyn::type_of(pattern_1);  SNK_KEEP(tmp_5); SNK_CHECK(347);
+        Pattern* tmp_6 = py::unbox_object<Pattern>(other, nullptr);
+                SNK_CHECK(347); SNK_GC_WITH(tmp_6);
+        Any pattern_2 = tmp_6->pattern();  SNK_CHECK(347);
+        Any tmp_7 = py::dyn::type_of(pattern_2);  SNK_CHECK(347);
+        bool tmp_8 = py::dyn::is_same(tmp_5, tmp_7);  SNK_DROP(tmp_5); SNK_CHECK_GC(347);
+        and_1 = tmp_8;
     }
     if (and_1) {
         Any pattern_3 = pattern();  SNK_KEEP(pattern_3); SNK_CHECK(347);
-        Pattern* tmp_10 = py::unbox_object<Pattern>(other, nullptr);
-                SNK_CHECK(347); SNK_GC_WITH(tmp_10);
-        Any pattern_4 = tmp_10->pattern();  SNK_CHECK(347);
-        bool tmp_11 = py::dyn::eq(pattern_3, pattern_4);  SNK_CHECK(347);
-        and_1 = tmp_11;
+        Pattern* tmp_9 = py::unbox_object<Pattern>(other, nullptr);
+                SNK_CHECK(347); SNK_GC_WITH(tmp_9);
+        Any pattern_4 = tmp_9->pattern();  SNK_CHECK(347);
+        bool tmp_10 = py::dyn::eq(pattern_3, pattern_4);  SNK_CHECK(347);
+        and_1 = tmp_10;
     }
     return and_1;
 }

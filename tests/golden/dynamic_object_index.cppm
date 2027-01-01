@@ -6,7 +6,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_object_index;
@@ -16,7 +19,31 @@ import snakehead;
 namespace snk::dynamic_object_index {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::fn, py::list;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_object_index
 
@@ -27,7 +54,6 @@ struct At : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -39,7 +65,7 @@ struct At : Object {
 };
 
 // L14: def attempt(f):
-void attempt(fn<Any()> f);
+void attempt(fn<std::variant<Int, str>()> f);
 
 // L21: def pick(x):
 SNK_SMALL Any pick(Any x);
@@ -47,7 +73,7 @@ SNK_SMALL Any pick(Any x);
 // L33: lambda:
 struct lambda_closure_0 {
     list<Int> xs;
-    Any operator()();
+    std::variant<Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -55,7 +81,7 @@ struct lambda_closure_0 {
 // L34: lambda:
 struct lambda_closure_1 {
     list<Int> xs;
-    Any operator()();
+    std::variant<Int, str> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -63,7 +89,7 @@ struct lambda_closure_1 {
 // L35: lambda:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
-    Any operator()();
+    std::variant<Int, str> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -71,7 +97,7 @@ struct lambda_closure_2 {
 // L36: lambda:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
-    Any operator()();
+    std::variant<Int, str> operator()();
 
     void trace_fields(py::Tracer&) const;
 };

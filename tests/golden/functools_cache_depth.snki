@@ -9,4 +9,4 @@ def $info_deep() -> CacheInfo: may allocate
 def $clear_deep() -> None: noalloc
 def $init() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 0bf262fda0dd40b58d95fb87c36b0270
+cpp-interface 28939347643ab5fb1c218770fe57bfc1

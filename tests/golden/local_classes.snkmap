@@ -32,13 +32,13 @@ f 95 103 36 of
 120 18 return out.n
 f 107 121 7 total
 124 36 @cache
-182 34 def squares(n: int) -> int:
-186 41 s = Square()
-189 42 return s.of(n) + s.of(n)
-f 183 195 34 squares
-198 1 """Classes defined in the functions of typed code."""
-203 36 @cache
-210 45 print(total([1, 2, 3]), squares(3))
-214 46 print(Shelf().sizes(["a", "bc"]))
-f 199 217 1 <module>
-221 1 """Classes defined in the functions of typed code."""
+185 34 def squares(n: int) -> int:
+189 41 s = Square()
+192 42 return s.of(n) + s.of(n)
+f 186 198 34 squares
+201 1 """Classes defined in the functions of typed code."""
+206 36 @cache
+213 45 print(total([1, 2, 3]), squares(3))
+217 46 print(Shelf().sizes(["a", "bc"]))
+f 202 220 1 <module>
+224 1 """Classes defined in the functions of typed code."""

@@ -57,10 +57,9 @@ void f()
     }
     list<std::pair<Int, Int>> ys = comp;
             SNK_ROOTS(p, (str) q, (list<str>) comp_2, (py::shadow::ErasedWide) held_2,
-                    (str) counted8_33, (std::pair<Int, str>) q_2,
-                    (list<std::pair<Int, str>>) comp_3, (list<std::pair<Int, Int>>) comp_4,
-                    (list<std::pair<Int, str>>) comp_5, (list<list<std::pair<Int, Int>>>) comp_7,
-                    (std::pair<Int, Int>) tmp_2);
+                    (std::pair<Int, str>) q_2, (list<std::pair<Int, str>>) comp_3,
+                    (list<std::pair<Int, Int>>) comp_4, (list<std::pair<Int, str>>) comp_5,
+                    (list<list<std::pair<Int, Int>>>) comp_7, (std::pair<Int, Int>) tmp_2);
     py::print(ys, p);  SNK_CHECK_GC(6);
     str q = "q";  SNK_KEEP(q);
     // L8: print([str(q) + "!" for q in enumerate(["a"])], q)
@@ -68,7 +67,7 @@ void f()
     std::int64_t count8_33 = 0;
     {
         auto&& held_2 = list<str>{"a"};  SNK_KEEP(held_2);
-        for (str counted8_33 : held_2) {  SNK_KEEP(counted8_33); SNK_GC_POLL(8);
+        for (str counted8_33 : held_2) {  SNK_GC_WITH(counted8_33); SNK_POLL(8);
             std::pair<Int, str> q_2 = std::pair<Int, str>{count8_33, counted8_33};  SNK_KEEP(q_2);
             count8_33 += 1;
             str tmp_1 = str(py::repr_text(q_2));  SNK_DROP(q_2); SNK_CHECK(8);

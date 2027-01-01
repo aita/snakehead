@@ -10,6 +10,7 @@
 // (docs/design/threads-gc.md section 18): what is new in them, and below it, is shared as well.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -21,7 +22,7 @@ import threading;
 namespace snk::threads_republish {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::threads_republish
 
@@ -44,13 +45,13 @@ struct Point : Object {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     py::member<Point> at{};
     py::member<Node> next{};
     list<str> names = py::unfilled<list<str>>();
 
     // L14: def __init__(self, n: int, at: Point) -> None:
-    SNK_SMALL void init_(Int n, Point* at);
+    SNK_SMALL void init_(std::int64_t n, Point* at);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -62,7 +63,7 @@ struct Data : Object {
     list<Node*> nodes = py::unfilled<list<Node*>>();
     list<Node*> maybe = py::unfilled<list<Node*>>();
     list<list<Node*>> groups = py::unfilled<list<list<Node*>>>();
-    Int round{};
+    std::int64_t round{};
 
     // L22: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -76,7 +77,7 @@ inline ::snk::threading::Event* STOP{};
 inline ::snk::threading::Thread* t{};
 
 // L34: def new_node(n: int) -> Node:
-Node* new_node(Int n);
+Node* new_node(std::int64_t n);
 
 // L41: def look(node: Node) -> None:
 void look(Node* node);
@@ -85,7 +86,7 @@ void look(Node* node);
 void read(Data* d);
 
 // L63: def renew(d: Data, rounds: int) -> None:
-void renew(Data* d, Int rounds);
+void renew(Data* d, std::int64_t rounds);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

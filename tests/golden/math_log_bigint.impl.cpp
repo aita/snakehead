@@ -49,11 +49,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::math::snk_h_init();  SNK_CHECK(3);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) bad_item_1,
-                    (py::shadow::ErasedWide) held_3, (fn<double(double)>) f_item_1,
-                    (fn<double(double)>) f_1, (fn<double(double)>) f_2,
-                    (fn<double(double)>) item_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (fn<double(double)>) f_1,
+                    (fn<double(double)>) f_2, (fn<double(double)>) item_1);
 
     {
         auto&& held = list<Int>{1, 7, std::int64_t{9007199254740993},
@@ -144,7 +142,7 @@ void snk_h_top()
                 124643116u, 362162492u, 743046641u, 104350850u, 870425006u, 335497945u, 868711601u,
                 385485797u, 995458u}}; return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
 
-        for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
+        for (Int k_item_1 : held) {  SNK_GC_WITH(k_item_1);
             math_log_bigint::k = k_item_1;  SNK_POLL(7);
 
 
@@ -190,7 +188,7 @@ void snk_h_top()
                 196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u,
                 22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
                 991945829u, 436u}}; return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2);
-        for (Int bad_item_1 : held_2) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Int bad_item_1 : held_2) {  SNK_GC_WITH(bad_item_1);
             math_log_bigint::bad = bad_item_1;  SNK_POLL(10);
             math_log_bigint::snk_h_set_bad = true;
             SNK_TRY {
@@ -231,7 +229,7 @@ void snk_h_top()
             list<fn<double(double)>>{tmp_1, tmp_2});
     {
         auto&& held_3 = math_log_bigint::logs;  SNK_KEEP(held_3);
-        for (fn<double(double)> f_item_1 : held_3) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (fn<double(double)> f_item_1 : held_3) {  SNK_GC_WITH(f_item_1);
             math_log_bigint::f = f_item_1;  SNK_POLL(24);
             math_log_bigint::snk_h_set_f = true;
             // L25: print(f(8.0), f(1000.0))

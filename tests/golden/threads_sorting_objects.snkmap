@@ -80,12 +80,12 @@ l 306 310
 335 401 _counter: int = 0
 340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sorting_objects.cppm threads_sorting_objects.py
-29 7 class V:
-53 21 ys = sorted(shared)
-60 22 out[k] = ys[0].n + max(shared).n + min(shared).n
-78 40 changing.sort(reverse=k == 1)
-89 30 shared.sort()
-96 50 changing.sort()
+30 7 class V:
+54 21 ys = sorted(shared)
+61 22 out[k] = ys[0].n + max(shared).n + min(shared).n
+79 40 changing.sort(reverse=k == 1)
+90 30 shared.sort()
+97 50 changing.sort()
 file threads_sorting_objects.impl.cpp threads_sorting_objects.py
 28 8 def __init__(self, n: int) -> None:
 30 9 self.n = n
@@ -115,22 +115,22 @@ f 104 108 30 <lambda>
 110 50 changing.sort()
 f 111 115 50 <lambda>
 118 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
-133 15 shared = [V((i * 7919) % 101) for i in range(200)]
-146 16 out: list[int] = [0, 0, 0, 0]
-149 25 ts = [threading.Thread(target=work, args=(i,)) for i in range(4)]
-170 26 for t in ts:
-178 27 t.start()
-183 28 for t in ts:
+130 15 shared = [V((i * 7919) % 101) for i in range(200)]
+143 16 out: list[int] = [0, 0, 0, 0]
+146 25 ts = [threading.Thread(target=work, args=(i,)) for i in range(4)]
+167 26 for t in ts:
+177 27 t.start()
+182 28 for t in ts:
 192 29 t.join()
 197 30 shared.sort()
 200 31 print(out, shared[0].n, shared[-1].n)
 209 33 changing = [V(i % 7) for i in range(50)]
 223 45 ps = [threading.Thread(target=sorts, args=(k,)) for k in range(2)]
-243 46 for t in ps:
-252 47 t.start()
-257 48 for t in ps:
-266 49 t.join()
-272 50 changing.sort()
-275 51 print(len(changing), changing[0].n, changing[-1].n)
-f 119 283 1 <module>
-287 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""
+244 46 for t in ps:
+254 47 t.start()
+259 48 for t in ps:
+269 49 t.join()
+274 50 changing.sort()
+277 51 print(len(changing), changing[0].n, changing[-1].n)
+f 119 285 1 <module>
+289 2 """Objects ordered by their __lt__, sorted and searched by several threads at once."""

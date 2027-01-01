@@ -571,7 +571,6 @@ void Flat::trace_fields(py::Tracer& t) const
     py::trace(t, this->width);
     py::trace(t, this->height);
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Flat, "Flat", "__main__");
@@ -603,7 +602,6 @@ void Early::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->pairs);
     py::trace(t, this->ones);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Early, "Early", "__main__");
@@ -656,8 +654,7 @@ static const py::dyn::Method snk_dyn_Flat_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Flat_init_[] = {{"w", 0, false}, {"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Flat_{&Flat::descriptor, snk_dyn_Flat_fields_, 3,
-        snk_dyn_Flat_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Flat*>(o)->dyn_attrs_; }, snk_dyn_Flat_init_, 2,
+        snk_dyn_Flat_methods_, 4, nullptr, 0, nullptr, snk_dyn_Flat_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Flat>(), a0_, a1_))); },
@@ -748,8 +745,7 @@ static const py::dyn::Method snk_dyn_Early_methods_[] = {
         return py::box(static_cast<Early*>(o)->snk_u_ZuZugetitem_Zu(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Early_{&Early::descriptor, snk_dyn_Early_fields_, 2,
-        snk_dyn_Early_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Early*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Early_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Early>()))); },
         "Early.__init__", 0, nullptr, 0, &py::dyn::clone_object<Early>};

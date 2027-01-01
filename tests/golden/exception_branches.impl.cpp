@@ -37,9 +37,9 @@ SNK_SMALL void Made::init_(Int n)
 }
 
 // L23: def __init__(self, n: int) -> None:
-SNK_SMALL void Key::init_(Int n)
+SNK_SMALL void Key::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L26: def __hash__(self) -> int:
@@ -51,7 +51,7 @@ Int Key::hash_()
         // L28: raise KeyError("in the hash")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("in the hash"))), 28);
     }
-    return this->n;
+    return py::small(this->n);
 }
 
 // L31: def __eq__(self, other: object) -> bool:
@@ -298,8 +298,7 @@ void gives::snk_h_release()
 // L35: def handled() -> str:
 SNK_SMALL str handled()
 {
-    SNK_DEF("handled", 35, str);
-    SNK_ROOTS((BaseException*) e, (str) value_1, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("handled", 35, str);  SNK_ROOTS((BaseException*) e, (str) tmp_1, (str) tmp_2);
 
     BaseException* e = py::handling();  SNK_KEEP(e); SNK_GC();
     // L37: return "nothing" if e is None else f"{type(e).__name__} {e} {e.__context__!r}"
@@ -307,28 +306,28 @@ SNK_SMALL str handled()
     if (e == none) {
         value_1 = "nothing";
     } else {
-        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
+        str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC_WITH(value_1);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK(37); SNK_GC_WITH(value_1);
         str tmp_3 = py::exception_repr_or_none(py::exception_context(e));
-                SNK_CHECK(37); SNK_GC_WITH(tmp_3);
+                SNK_CHECK(37); SNK_GC_WITH(value_1, tmp_3);
         value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3);
-                SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+                SNK_DROP(tmp_1, tmp_2); SNK_GC_WITH(value_1);
     }
     return value_1;
 }
 
 // L40: def key(d: dict[int, int], k: int) -> int:
-Int key(dict<Int, Int> d, Int k)
+Int key(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("key", 40, Int);
 
-    Int t = 0;  SNK_ROOTS(d, k, t);
+    Int t = 0;  SNK_ROOTS(d, t);
     for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();
         bool missed = false;
         SNK_TRY {
             // L44: t += d[k + i] * 10
             Int item_1{};
-            SNK_MISSED(d.found(k + py::small(i), item_1), missed);
+            SNK_MISSED(d.found(k + i, item_1), missed);
             t = py::own::add<3>(t, item_1 * 10);  SNK_KEEP(t);
             // L45: t += d[i]
             Int item_2{};
@@ -370,7 +369,7 @@ str names(dict<str, str> d, str k)
 }
 
 // L60: def pairs(d: dict[tuple[int, str], float], a: int, b: str) -> float:
-double pairs(dict<std::pair<Int, str>, double> d, Int a, str b)
+double pairs(dict<std::pair<Int, str>, double> d, std::int64_t a, str b)
 {
     SNK_DEF("pairs", 60, double);
 
@@ -411,13 +410,13 @@ dict<str, Int> count(list<str> words)
 }
 
 // L77: def nested(d: dict[int, dict[str, int]], k: int, s: str) -> int:
-Int nested(dict<Int, dict<str, Int>> d, Int k, str s)
+Int nested(dict<Int, dict<str, Int>> d, std::int64_t k, str s)
 {
     SNK_DEF("nested", 77, Int);
 
     Int result = 0;
     bool returning = false;
-    bool missed = false;  SNK_ROOTS(d, k, s, result, (dict<str, Int>) target_1);
+    bool missed = false;  SNK_ROOTS(d, s, result, (dict<str, Int>) target_1);
     SNK_TRY {
         // L79: d[k][s] *= 3
         dict<str, Int> item_1 = py::unfilled<dict<str, Int>>();
@@ -442,12 +441,12 @@ Int nested(dict<Int, dict<str, Int>> d, Int k, str s)
 }
 
 // L85: def item(xs: list[int], i: int) -> int:
-Int item(list<Int> xs, Int i)
+Int item(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("item", 85, Int);
 
     Int result = 0;
-    bool missed = false;  SNK_ROOTS(xs, i, result);
+    bool missed = false;  SNK_ROOTS(xs, result);
     SNK_TRY {
         // L87: return xs[i]
         SNK_MISSED(py::reaches(xs, i), missed);  SNK_GC();
@@ -456,7 +455,7 @@ Int item(list<Int> xs, Int i)
         result = item_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError) {
         missed = true;
-    } SNK_END_GUARD  SNK_DROP(i, xs); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(xs); py::expect_none_left(); SNK_GC();
     if (missed) {
         return -100;
     }
@@ -464,23 +463,23 @@ Int item(list<Int> xs, Int i)
 }
 
 // L92: def store(xs: list[int], i: int) -> int:
-Int store(list<Int> xs, Int i)
+Int store(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("store", 92, Int);
 
     Int result = 0;
     bool returning = false;
-    bool missed = false;  SNK_ROOTS(xs, i, result);
+    bool missed = false;  SNK_ROOTS(xs, result);
     SNK_TRY {
         // L94: xs[i] += 5
         SNK_MISSED(py::reaches(xs, i), missed);  SNK_GC();
         Int item_1{};
         SNK_REQUIRE(xs.item(i, item_1), 94);
         SNK_REQUIRE(xs.put(i, item_1 + 5), 94);
-        SNK_REQUIRE(xs.put(i.value() + 1, 7), 95);
+        SNK_REQUIRE(xs.put(i + 1, 7), 95);
     } SNK_EXCEPT(IndexError) {
         missed = true;
-    } SNK_END_GUARD  SNK_DROP(i); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     if (missed) {
         return -1;
     }
@@ -490,25 +489,25 @@ Int store(list<Int> xs, Int i)
 }
 
 // L101: def letters(s: str, i: int) -> str:
-str letters(str s, Int i)
+str letters(str s, std::int64_t i)
 {
     SNK_DEF("letters", 101, str);
 
     str result = {};
-    bool missed = false;  SNK_ROOTS(s, i, result, (str) item_1);
+    bool missed = false;  SNK_ROOTS(s, result, (str) item_1);
     SNK_TRY {
         // L103: return s[i] + s[i + 1]
         SNK_MISSED(py::reaches(s, i), missed);  SNK_GC();
         str item_1{};
         SNK_REQUIRE(s.item(i, item_1), 103);  SNK_KEEP(item_1);
-        std::int64_t at_1 = i.value() + 1;
+        std::int64_t at_1 = i + 1;
         SNK_MISSED(py::reaches(s, at_1), missed);  SNK_GC();
         str item_2{};
         SNK_REQUIRE(s.item(at_1, item_2), 103);
         result = item_1 + item_2;  SNK_KEEP(result); SNK_DROP(item_1); SNK_GC();
     } SNK_EXCEPT(IndexError) {
         missed = true;
-    } SNK_END_GUARD  SNK_DROP(i, s); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(s); py::expect_none_left(); SNK_GC();
     if (missed) {
         return "none";
     }
@@ -516,25 +515,25 @@ str letters(str s, Int i)
 }
 
 // L108: def octets(b: bytes, i: int) -> int:
-Int octets(bytes b, Int i)
+std::int64_t octets(bytes b, std::int64_t i)
 {
-    SNK_DEF("octets", 108, Int);
+    SNK_DEF("octets", 108, std::int64_t);
 
-    Int result = 0;
-    bool missed = false;  SNK_ROOTS(b, i, result, (Int) item_1);
+    std::int64_t result = 0;
+    bool missed = false;  SNK_ROOTS(b, (Int) item_1);
     SNK_TRY {
         // L110: return b[i] - b[i - 1]
         SNK_MISSED(py::reaches(b, i), missed);  SNK_GC();
         Int item_1{};
         SNK_REQUIRE(b.item(i, item_1), 110);  SNK_KEEP(item_1);
-        std::int64_t at_1 = i.value() - 1;
+        std::int64_t at_1 = i - 1;
         SNK_MISSED(py::reaches(b, at_1), missed);  SNK_GC();
         Int item_2{};
         SNK_REQUIRE(b.item(at_1, item_2), 110);
-        result = py::small(item_1.value() - item_2.value());  SNK_KEEP(result);
+        result = item_1.value() - item_2.value();
     } SNK_EXCEPT(IndexError) {
         missed = true;
-    } SNK_END_GUARD  SNK_DROP(b, i); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(b); py::expect_none_left(); SNK_GC();
     if (missed) {
         return -1;
     }
@@ -542,12 +541,12 @@ Int octets(bytes b, Int i)
 }
 
 // L115: def many(t: tuple[int, ...], i: int) -> int:
-Int many(tuple_of<Int> t, Int i)
+Int many(tuple_of<Int> t, std::int64_t i)
 {
     SNK_DEF("many", 115, Int);
 
     Int result = 0;
-    bool missed = false;  SNK_ROOTS(t, i, result);
+    bool missed = false;  SNK_ROOTS(t, result);
     SNK_TRY {
         // L117: return t[i]
         SNK_MISSED(py::reaches(t, i), missed);  SNK_GC();
@@ -556,7 +555,7 @@ Int many(tuple_of<Int> t, Int i)
         result = item_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(LookupError, (KeyError, IndexError)) {
         missed = true;
-    } SNK_END_GUARD  SNK_DROP(i, t); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(t); py::expect_none_left(); SNK_GC();
     if (missed) {
         return -1;
     }
@@ -564,7 +563,7 @@ Int many(tuple_of<Int> t, Int i)
 }
 
 // L122: def far(xs: list[int], i: int) -> str:
-str far_(list<Int> xs, Int i)
+str far_(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("far", 122, str);
 
@@ -572,7 +571,7 @@ str far_(list<Int> xs, Int i)
     bool missed = false;  SNK_ROOTS(xs, result, (Int) at_1);
     SNK_TRY {
         // L124: xs[i << 70]
-        Int at_1 = py::lshift(i, Int(70));  SNK_KEEP(at_1);
+        Int at_1 = py::lshift(py::small(i), Int(70));  SNK_KEEP(at_1);
         SNK_MISSED(py::reaches(xs, at_1), missed);  SNK_GC();
         Int item_1{};
         SNK_REQUIRE(xs.item(at_1, item_1), 124);
@@ -587,24 +586,24 @@ str far_(list<Int> xs, Int i)
 }
 
 // L130: def share(a: int, b: int) -> int:
-Int share(Int a, Int b)
+std::int64_t share(std::int64_t a, std::int64_t b)
 {
-    SNK_DEF("share", 130, Int);
+    SNK_DEF("share", 130, std::int64_t);
 
-    Int result = 0;
-    bool missed = false;  SNK_ROOTS(a, b, result, (Int) floordiv_1);
+    std::int64_t result = 0;
+    bool missed = false;
     SNK_TRY {
         // L132: return a // b + a % b
         SNK_MISSED(py::divides(b), missed);  SNK_GC();
-        Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(a, b, floordiv_1), 132);  SNK_KEEP(floordiv_1);
+        std::int64_t floordiv64_1{};
+        SNK_REQUIRE(py::floordiv64(a, b, floordiv64_1), 132);
         SNK_MISSED(py::divides(b), missed);  SNK_GC();
-        Int mod_1{};
-        SNK_REQUIRE(py::mod(a, b, mod_1), 132);
-        result = py::own::add<3>(floordiv_1, mod_1);  SNK_KEEP(result);
+        std::int64_t mod64_1{};
+        SNK_REQUIRE(py::mod64(a, b, mod64_1), 132);
+        result = floordiv64_1 + mod64_1;
     } SNK_EXCEPT(ZeroDivisionError) {
         missed = true;
-    } SNK_END_GUARD  SNK_DROP(a, b); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     if (missed) {
         return -1;
     }
@@ -634,166 +633,72 @@ double part(double a, double b)
 }
 
 // L144: def raised(n: int) -> int:
-Int raised(Int n)
+std::int64_t raised(std::int64_t n)
 {
-    SNK_DEF("raised", 144, Int);
+    SNK_DEF("raised", 144, std::int64_t);
 
-    Int t = 0;
-    // L146: for i in range(n):
-    //           try:
-    //               if i % 5 == 0:
-    //                   raise ValueError("five")
-    //               if i % 5 == 1:
-    //                   raise Below
-    //               if i % 5 == 2:
-    //                   raise Own(i, "two")
-    //               for j in range(9):
-    //                   if j == i:
-    //                       raise KeyError(j)
-    //               t += 100
-    //           except ValueError:
-    //               t += 1
-    //           except Below:
-    //               t += 2
-    //               continue
-    //           except Own:
-    //               t += 4
-    //           except LookupError:
-    //               t += 8
-    //               if t > 90:
-    //                   break
-    //           t += 1000
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(t, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(146);
-            bool missed_4 = false;
-            bool missed_5 = false;
-            bool missed_6 = false;
-            bool missed_7 = false;
-            SNK_TRY {
-                if (i_big_1 % 5 == 0) {
-                    // L149: raise ValueError("five")
-                    missed_4 = true;
-                    return;
-                }
-                if (i_big_1 % 5 == 1) {
-                    // L151: raise Below
-                    missed_5 = true;
-                    return;
-                }
-                if (i_big_1 % 5 == 2) {
-                    // L153: raise Own(i, "two")
-                    missed_6 = true;
-                    return;
-                }
-                for (std::int64_t j = 0; j < 9; j++) {
-                    if (py::small(j) == i_big_1) {  SNK_GC();
-                        // L156: raise KeyError(j)
-                        missed_7 = true;
-                        return;
-                    }
-                }
-                t = py::own::add<1>(t, Int(100));  SNK_KEEP(t);
-            } SNK_EXCEPT(ValueError) {
-                missed_4 = true;
-            } SNK_EXCEPT(Below) {
-                missed_5 = true;
-            } SNK_EXCEPT(Own) {
-                missed_6 = true;
-            } SNK_EXCEPT(LookupError) {
-                missed_7 = true;
-            } SNK_END_GUARD  py::expect_none_left();
-            if (missed_4) {
-                t = py::own::add<1>(t, Int(1));
-            }
-            if (missed_5) {
-                t = py::own::add<1>(t, Int(2));  SNK_KEEP(t);
-                continue;
-            }
-            if (missed_6) {
-                t = py::own::add<1>(t, Int(4));
-            }
-            if (missed_7) {
-                t = py::own::add<1>(t, Int(8));  SNK_KEEP(t);
-                if (t > 90) {
-                    break;
-                }
-            }
-            t = py::own::add<1>(t, Int(1000));  SNK_KEEP(t);
-        }
-                SNK_GC();
-    } else {  SNK_ROOTS(t);
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_POLL(146);
-            bool missed = false;
-            bool missed_1 = false;
-            bool missed_2 = false;
-            bool missed_3 = false;
-            SNK_TRY {
-                if (py::small(py::mod64(i, 5)) == 0) {
-                    // L149: raise ValueError("five")
-                    missed = true;
-                    return;
-                }
-                if (py::small(py::mod64(i, 5)) == 1) {
-                    // L151: raise Below
-                    missed_1 = true;
-                    return;
-                }
-                if (py::small(py::mod64(i, 5)) == 2) {
-                    // L153: raise Own(i, "two")
-                    missed_2 = true;
-                    return;
-                }
-                for (std::int64_t j = 0; j < 9; j++) {
-                    if (j == i) {  SNK_GC();
-                        // L156: raise KeyError(j)
-                        missed_3 = true;
-                        return;
-                    }
-                }
-                t = py::own::add<1>(t, Int(100));  SNK_KEEP(t);
-            } SNK_EXCEPT(ValueError) {
+    std::int64_t t = 0;
+    for (std::int64_t i = 0; i < n; i++) {  SNK_GC_POLL(146);
+        bool missed = false;
+        bool missed_1 = false;
+        bool missed_2 = false;
+        bool missed_3 = false;
+        SNK_TRY {
+            if (py::mod64(i, 5) == 0) {
+                // L149: raise ValueError("five")
                 missed = true;
-            } SNK_EXCEPT(Below) {
+                return;
+            }
+            if (py::mod64(i, 5) == 1) {
+                // L151: raise Below
                 missed_1 = true;
-            } SNK_EXCEPT(Own) {
+                return;
+            }
+            if (py::mod64(i, 5) == 2) {
+                // L153: raise Own(i, "two")
                 missed_2 = true;
-            } SNK_EXCEPT(LookupError) {
-                missed_3 = true;
-            } SNK_END_GUARD  py::expect_none_left();
-            if (missed) {
-                t = py::own::add<1>(t, Int(1));
+                return;
             }
-            if (missed_1) {
-                t = py::own::add<1>(t, Int(2));  SNK_KEEP(t);
-                continue;
-            }
-            if (missed_2) {
-                t = py::own::add<1>(t, Int(4));
-            }
-            if (missed_3) {
-                t = py::own::add<1>(t, Int(8));
-                if (t > 90) {
-                    break;
+            for (std::int64_t j = 0; j < 9; j++) {
+                if (j == i) {  SNK_GC();
+                    // L156: raise KeyError(j)
+                    missed_3 = true;
+                    return;
                 }
             }
-            t = py::own::add<1>(t, Int(1000));  SNK_KEEP(t);
+            t += 100;
+        } SNK_EXCEPT(ValueError) {
+            missed = true;
+        } SNK_EXCEPT(Below) {
+            missed_1 = true;
+        } SNK_EXCEPT(Own) {
+            missed_2 = true;
+        } SNK_EXCEPT(LookupError) {
+            missed_3 = true;
+        } SNK_END_GUARD  py::expect_none_left();
+        if (missed) {
+            t += 1;
         }
+        if (missed_1) {
+            t += 2;
+            continue;
+        }
+        if (missed_2) {
+            t += 4;
+        }
+        if (missed_3) {
+            t += 8;
+            if (t > 90) {
+                break;
+            }
+        }
+        t += 1000;
     }
     return t;
 }
 
 // L173: def order(d: dict[int, int], k: int) -> int:
-Int order(dict<Int, Int> d, Int k)
+Int order(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("order", 173, Int);
 
@@ -801,11 +706,12 @@ Int order(dict<Int, Int> d, Int k)
     bool missed = false;
     SNK_TRY {
         // L175: return say(1) + d[k] + say(2)
-        Int say_1 = exception_branches::say(1);  SNK_CHECK(175);
+        std::int64_t say_1 = exception_branches::say(1);  SNK_CHECK(175);
         Int item_1{};
         SNK_MISSED(d.found(k, item_1), missed);
-        Int say_2 = exception_branches::say(2);  SNK_CHECK(175);
-        result = py::own::add<1>(say_1 + item_1, say_2);
+        Int tmp_1 = py::small(say_1) + item_1;
+        std::int64_t say_2 = exception_branches::say(2);  SNK_CHECK(175);
+        result = py::own::add<1>(tmp_1, py::small(say_2));
     } SNK_EXCEPT(KeyError) {
         missed = true;
     } SNK_END_TRY
@@ -816,32 +722,32 @@ Int order(dict<Int, Int> d, Int k)
 }
 
 // L180: def say(n: int) -> int:
-SNK_SMALL Int say(Int n)
+SNK_SMALL std::int64_t say(std::int64_t n)
 {
-    SNK_DEF("say", 180, Int);
+    SNK_DEF("say", 180, std::int64_t);
 
-    py::print("say", n);  SNK_CHECK(181);
+    py::print("say", n);
     return n;
 }
 
 // L185: def constructed(i: int) -> str:
-str constructed(Int i)
+str constructed(std::int64_t i)
 {
     SNK_DEF("constructed", 185, str);
 
     str result = {};
     bool missed = false;
-    bool missed_1 = false;  SNK_ROOTS(result, (Int) say_1);
+    bool missed_1 = false;  SNK_ROOTS(result);
     SNK_TRY {
         if (i == 0) {
             // L188: raise Made(say(i))
-            Int say_1 = exception_branches::say(i);  SNK_KEEP(say_1); SNK_CHECK(188);
-            Made* made_1 = py::init_rooted(py::make<Made>(), say_1);  SNK_CHECK(188);
+            std::int64_t say_1 = exception_branches::say(i);  SNK_CHECK(188);
+            Made* made_1 = py::init_rooted(py::make<Made>(), py::small(say_1));  SNK_CHECK(188);
             SNK_RAISE(made_1, 188);
         }
         // L189: raise ValueError(say(i))
-        Int say_2 = exception_branches::say(i);  SNK_CHECK(189);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(say_2)), 189);
+        std::int64_t say_2 = exception_branches::say(i);  SNK_CHECK(189);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(Int(say_2))), 189);
     } SNK_EXCEPT(Made) {
         missed = true;
     } SNK_EXCEPT(ValueError) {
@@ -927,19 +833,19 @@ str first_clause(dict<Int, Int> d, list<Int> xs)
 }
 
 // L223: def keyed(d: dict[Key, int], n: int) -> int:
-Int keyed(dict<Key*, Int> d, Int n)
+Int keyed(dict<Key*, Int> d, std::int64_t n)
 {
     SNK_DEF("keyed", 223, Int);
 
-    Int result = 0;  SNK_ROOTS(d, n, result, (Int) item_1);
+    Int result = 0;  SNK_ROOTS(d, result, (Int) item_1);
     SNK_TRY {
         // L225: return d[Key(n)]
         Int item_1{};
         SNK_REQUIRE(d.item(py::init(py::make<Key>(), n), item_1), 225);  SNK_KEEP(item_1); SNK_GC();
         result = item_1;  SNK_KEEP(result);
     } SNK_EXCEPT(KeyError) {
-        result = -n;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(d, n); py::expect_none_left(); SNK_GC();
+        result = py::small(-n);  SNK_KEEP(result);
+    } SNK_END_GUARD  SNK_DROP(d); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -1120,7 +1026,7 @@ void throws(ValueError* e)
 }
 
 // L299: def last(d: dict[int, int], k: int) -> int:
-Int last(dict<Int, Int> d, Int k)
+Int last(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("last", 299, Int);
 
@@ -1148,7 +1054,7 @@ Int last(dict<Int, Int> d, Int k)
 }
 
 // L312: def inner_finally(d: dict[int, int], k: int) -> int:
-Int inner_finally(dict<Int, Int> d, Int k)
+Int inner_finally(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("inner_finally", 312, Int);
 
@@ -1172,13 +1078,13 @@ Int inner_finally(dict<Int, Int> d, Int k)
 }
 
 // L333: def managed(d: dict[int, int], k: int) -> int:
-Int managed(dict<Int, Int> d, Int k)
+Int managed(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("managed", 333, Int);
 
     py::stack<Manager> manager_obj;
     Int result = 0;
-    bool returning = false;  SNK_ROOTS(d, k, (py::stack<Manager>) manager_obj, result);
+    bool returning = false;  SNK_ROOTS(d, (py::stack<Manager>) manager_obj, result);
     SNK_TRY {
         {  SNK_KEEP(manager_obj);
             auto&& held = manager_obj.make();  SNK_GC();
@@ -1252,11 +1158,11 @@ Int comprehended(dict<Int, Int> d, list<Int> ks)
 }
 
 // L379: def either(d: dict[int, int], k: int) -> int:
-Int either(dict<Int, Int> d, Int k)
+std::int64_t either(dict<Int, Int> d, std::int64_t k)
 {
-    SNK_DEF("either", 379, Int);
+    SNK_DEF("either", 379, std::int64_t);
 
-    Int result = 0;
+    std::int64_t result = 0;
     bool missed = false;
     SNK_TRY {
         // L381: return 1 if k == 0 or d[k] > 2 and d[k + 1] > 0 else 2
@@ -1272,10 +1178,10 @@ Int either(dict<Int, Int> d, Int k)
             }
             or_1 = and_1;
         }
-        result = or_1 ? Int(1) : Int(2);
+        result = (or_1 ? Int(1) : Int(2)).value();
     } SNK_EXCEPT(KeyError) {
         missed = true;
-    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     if (missed) {
         return 3;
     }
@@ -1301,7 +1207,7 @@ void add_closure_0::operator()()
 }
 
 // L386: def closure(d: dict[int, int], k: int) -> int:
-Int closure(dict<Int, Int> d, Int k)
+Int closure(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("closure", 386, Int);
 
@@ -1317,12 +1223,12 @@ Int closure(dict<Int, Int> d, Int k)
 }
 
 // L401: def below(d: dict[int, int], k: int) -> int:
-Int below(dict<Int, Int> d, Int k)
+Int below(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("below", 401, Int);
 
     Int result = 0;
-    bool missed = false;  SNK_ROOTS(d, k, result);
+    bool missed = false;  SNK_ROOTS(d, result);
     SNK_TRY {
         // L403: return key(d, k) + d[k] + deep(d, k)
         Int key_1 = exception_branches::key(d, k);  SNK_CHECK(403);
@@ -1340,7 +1246,7 @@ Int below(dict<Int, Int> d, Int k)
 }
 
 // L408: def deep(d: dict[int, int], k: int) -> int:
-SNK_SMALL Int deep(dict<Int, Int> d, Int k)
+SNK_SMALL Int deep(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("deep", 408, Int);
 
@@ -1351,12 +1257,12 @@ SNK_SMALL Int deep(dict<Int, Int> d, Int k)
 }
 
 // L412: def tail(d: dict[int, int], k: int) -> None:
-void tail(dict<Int, Int> d, Int k)
+void tail(dict<Int, Int> d, std::int64_t k)
 {
     SNK_DEF("tail", 412, void);
 
     bool returning = false;
-    bool missed = false;  SNK_ROOTS(k);
+    bool missed = false;
     SNK_TRY {
         // L414: print("got", d[k])
         Int item_1{};
@@ -1371,7 +1277,7 @@ void tail(dict<Int, Int> d, Int k)
     }
     if (returning)
         return;
-    py::print("missing", k);  SNK_DROP(k); SNK_CHECK_GC(418);
+    py::print("missing", k);  SNK_GC();
 }
 
 // L421: def main() -> None:
@@ -1380,36 +1286,30 @@ void main()
     SNK_DEF("main", 421, void);
 
     dict<Int, Int> d = dict<Int, Int>{{1, 2}, {2, 3}, {3, 4}};
-            SNK_ROOTS(d, (Int) key_1, (Int) order_1, (Int) below_1, (Int) either_1, (Int) closure_1,
-                    (Int) last_1, (Int) inner_finally_1, (str) names_1, (str) names_2,
-                    (dict<str, Int>) count_1, (Int) nested_1, (Int) nested_2, (Int) item_1,
-                    (Int) store_1, (str) letters_1, (Int) octets_1, (Int) many_1, (str) far_1,
-                    (Int) share_1, (Int) raised_1, (Int) raised_2, (list<str>) comp, (str) digits_1,
-                    (str) digits_2, (str) first_clause_1, (Int) keyed_1, (Int) keyed_2,
-                    (Int) looped_1, (list<Int>) comp_2, (Int) elt,
-                    (exception_branches::gives*) gives_1, (Int) comprehended_1);
+            SNK_ROOTS(d, (Int) key_1, (Int) order_1, (Int) below_1, (Int) closure_1, (Int) last_1,
+                    (Int) inner_finally_1, (str) names_1, (str) names_2, (dict<str, Int>) count_1,
+                    (Int) nested_1, (Int) nested_2, (Int) item_1, (Int) store_1, (str) letters_1,
+                    (Int) many_1, (str) far_1, (list<str>) comp, (str) digits_1, (str) digits_2,
+                    (str) first_clause_1, (Int) keyed_1, (Int) keyed_2, (Int) looped_1,
+                    (list<Int>) comp_2, (Int) elt, (exception_branches::gives*) gives_1,
+                    (Int) comprehended_1);
     for (std::int64_t k = -1; k < 6; ) {  SNK_GC_POLL(423);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             // L424: print(k, key(d, k), order(d, k), below(d, k), either(d, k), closure(d, k),
             //         last(d, k), inner_finally(d, k), managed(d, k))
-            Int key_1 = exception_branches::key(d, py::small(k));  SNK_KEEP(key_1); SNK_CHECK(424);
-            Int order_1 = exception_branches::order(d, py::small(k));
-                    SNK_KEEP(order_1); SNK_CHECK(424);
-            Int below_1 = exception_branches::below(d, py::small(k));
-                    SNK_KEEP(below_1); SNK_CHECK(424);
-            Int either_1 = exception_branches::either(d, py::small(k));
-                    SNK_KEEP(either_1); SNK_CHECK(424);
-            Int closure_1 = exception_branches::closure(d, py::small(k));
-                    SNK_KEEP(closure_1); SNK_CHECK(424);
-            Int last_1 = exception_branches::last(d, py::small(k));
-                    SNK_KEEP(last_1); SNK_CHECK(424);
-            Int inner_finally_1 = exception_branches::inner_finally(d, py::small(k));
+            Int key_1 = exception_branches::key(d, k);  SNK_KEEP(key_1); SNK_CHECK(424);
+            Int order_1 = exception_branches::order(d, k);  SNK_KEEP(order_1); SNK_CHECK(424);
+            Int below_1 = exception_branches::below(d, k);  SNK_KEEP(below_1); SNK_CHECK(424);
+            std::int64_t either_1 = exception_branches::either(d, k);  SNK_CHECK(424);
+            Int closure_1 = exception_branches::closure(d, k);  SNK_KEEP(closure_1); SNK_CHECK(424);
+            Int last_1 = exception_branches::last(d, k);  SNK_KEEP(last_1); SNK_CHECK(424);
+            Int inner_finally_1 = exception_branches::inner_finally(d, k);
                     SNK_KEEP(inner_finally_1); SNK_CHECK(424);
-            Int managed_1 = exception_branches::managed(d, py::small(k));  SNK_CHECK(424);
+            Int managed_1 = exception_branches::managed(d, k);  SNK_CHECK(424);
             py::print(k, key_1, order_1, below_1, either_1, closure_1, last_1, inner_finally_1,
                     managed_1);  SNK_CHECK(424);
-            exception_branches::tail(d, py::small(k));  SNK_CHECK(425);
+            exception_branches::tail(d, k);  SNK_CHECK(425);
         }
     }
     // L426: print(names({"a": "b"}, "a"), names({"a": "b"}, "é"), pairs({(1, "x"): 2.5}, 1, "x"),
@@ -1444,20 +1344,18 @@ void main()
             // L429: print(i, item([1, 2, 3], i), store([1, 2, 3], i), letters("héé", i),
             //         octets(b"abc", i), many((4, 5, 6), i), far([1], i), share(7, i), part(1.0,
             //         i))
-            Int item_1 = exception_branches::item(list<Int>{1, 2, 3}, py::small(i));
+            Int item_1 = exception_branches::item(list<Int>{1, 2, 3}, i);
                     SNK_KEEP(item_1); SNK_CHECK(429);
-            Int store_1 = exception_branches::store(list<Int>{1, 2, 3}, py::small(i));
+            Int store_1 = exception_branches::store(list<Int>{1, 2, 3}, i);
                     SNK_KEEP(store_1); SNK_CHECK(429);
-            str letters_1 = exception_branches::letters("héé", py::small(i));
+            str letters_1 = exception_branches::letters("héé", i);
                     SNK_KEEP(letters_1); SNK_CHECK(429);
-            Int octets_1 = exception_branches::octets(py::bytes_literal<"abc">(), py::small(i));
-                    SNK_KEEP(octets_1); SNK_CHECK(429);
-            Int many_1 = exception_branches::many(tuple_of<Int>{4, 5, 6}, py::small(i));
+            std::int64_t octets_1 = exception_branches::octets(py::bytes_literal<"abc">(), i);
+                    SNK_CHECK(429);
+            Int many_1 = exception_branches::many(tuple_of<Int>{4, 5, 6}, i);
                     SNK_KEEP(many_1); SNK_CHECK(429);
-            str far_1 = exception_branches::far_(list<Int>{1}, py::small(i));
-                    SNK_KEEP(far_1); SNK_CHECK(429);
-            Int share_1 = exception_branches::share(7, py::small(i));
-                    SNK_KEEP(share_1); SNK_CHECK(429);
+            str far_1 = exception_branches::far_(list<Int>{1}, i);  SNK_KEEP(far_1); SNK_CHECK(429);
+            std::int64_t share_1 = exception_branches::share(7, i);  SNK_CHECK(429);
             double part_1 = exception_branches::part(1.0, static_cast<double>(i));  SNK_CHECK(429);
             py::print(i, item_1, store_1, letters_1, octets_1, many_1, far_1, share_1, part_1);
                     SNK_DROP(far_1, letters_1); SNK_CHECK(429);
@@ -1465,13 +1363,13 @@ void main()
     }
     // L430: print(raised(4), raised(20), [constructed(i) for i in range(2)], digits(12),
     //         digits(10**5000), of_errno())
-    Int raised_1 = exception_branches::raised(4);  SNK_KEEP(raised_1); SNK_CHECK(430);
-    Int raised_2 = exception_branches::raised(20);  SNK_KEEP(raised_2); SNK_CHECK(430);
+    std::int64_t raised_1 = exception_branches::raised(4);  SNK_CHECK(430);
+    std::int64_t raised_2 = exception_branches::raised(20);  SNK_CHECK(430);
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 2; ) {  SNK_GC_POLL(430);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 2, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            str constructed_1 = exception_branches::constructed(py::small(i_2));  SNK_CHECK(430);
+            str constructed_1 = exception_branches::constructed(i_2);  SNK_CHECK(430);
             comp.append(constructed_1);
         }
     }

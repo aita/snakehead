@@ -57,9 +57,9 @@ void snk_h_top()
                     (tuple_of<Int>) x_7, (Iterator<tuple_of<Int>>*) generator_7,
                     (list<tuple_of<Int>>) comp_8, (tuple_of<Int>) x_8,
                     (Iterator<tuple_of<Int>>*) generator_8, (py::shadow::ErasedWide) held,
-                    (std::tuple<Int, Int, Int>) item14_4, (list<Int>) comp_9, (list<Int>) comp_10,
-                    (Int) x_9, (Int) lo_1, (Int) hi_1, (Int) by_1, (Iterator<Int>*) generator_9,
-                    (Optional<Int>) tmp_1, (list<Int>) comp_11, (list<Int>) comp_12, (Int) x_10,
+                    (list<Int>) comp_9, (list<Int>) comp_10, (Int) x_9, (Int) lo_1, (Int) hi_1,
+                    (Int) by_1, (Iterator<Int>*) generator_9, (Optional<Int>) tmp_1,
+                    (list<Int>) comp_11, (list<Int>) comp_12, (Int) x_10,
                     (Iterator<Int>*) generator_10, (list<Int>) comp_13, (list<Int>) comp_15,
                     (Int) x_12, (Iterator<Int>*) generator_11, (list<Int>) comp_16, (Int) x_13,
                     (Iterator<Int>*) generator_12, (list<Int>) comp_17, (Int) x_14,
@@ -74,9 +74,9 @@ void snk_h_top()
                     (::snk::itertools::zip_longest<Int>*) zip_longest_1,
                     (list<std::pair<Optional<Int>, Optional<Int>>>) comp_20,
                     (std::pair<Optional<Int>, Optional<Int>>) x_18,
-                    (::snk::itertools::zip_longest<Int>*) zip_longest_2),
-                    ((list<std::pair<Optional<Int>, Optional<Int>>>) comp_21,
-                    (std::pair<Optional<Int>, Optional<Int>>) x_19,
+                    (::snk::itertools::zip_longest<Int>*) zip_longest_2,
+                    (list<std::pair<Optional<Int>, Optional<Int>>>) comp_21),
+                    ((std::pair<Optional<Int>, Optional<Int>>) x_19,
                     (::snk::itertools::zip_longest<Int>*) zip_longest_3, (list<Int>) comp_22,
                     (Int) x_20, (Iterator<Int>*) generator_18, (list<Int>) comp_23, (Int) x_21,
                     (Iterator<Int>*) generator_19, (list<Int>) comp_24, (Int) x_22,
@@ -234,7 +234,7 @@ void snk_h_top()
             };
             return py::of_rows<list<std::tuple<Int, Int, Int>>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (std::tuple<Int, Int, Int> item14_4 : held) {  SNK_KEEP(item14_4); SNK_GC_POLL(14);
+        for (std::tuple<Int, Int, Int> item14_4 : held) {  SNK_GC_WITH(item14_4); SNK_POLL(14);
             // L14: for lo, hi, by in [
             std::tuple<Int, Int, Int> values_1 = item14_4;
             dynamic_itertools_steps::lo = py::stored_global<Int>(std::get<0>(values_1));

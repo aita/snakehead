@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file assignment_expr_comprehensions.cppm assignment_expr_comprehensions.py
-33 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
+34 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
 file assignment_expr_comprehensions.impl.cpp assignment_expr_comprehensions.py
 27 6 def f(x: int) -> int:
 29 7 return x * x
@@ -9,26 +9,26 @@ f 33 40 23 <lambda>
 43 10 def main() -> None:
 47 11 y, k, j, t, ln = 0, 0, 0, 0, 0
 53 12 print([y for x in range(6) if (y := f(x)) % 2 == 0], y)
-65 13 total = 0
-67 14 print([total := total + v for v in [1, 2, 3]], total)
-76 15 last = -1
-78 16 print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
-91 17 print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
-104 18 print({(k := v): k + 1 for v in range(3)}, k)
-114 19 print([[(j := a * b) for a in range(3)] for b in range(3)], j)
-131 20 print(sum((t := t0) for t0 in [1, 2, 3]), t)
-142 21 ys = [z := 5, z**2]
-144 22 print(ys, z)
-146 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
-150 24 n = 0
-153 25 while n < 3 and (n := n + 1) != 2:
-161 26 print("n", n)
-163 27 print(n)
-164 28 words = ["a", "bb", "ccc"]
-166 29 print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
-f 44 174 10 main
-177 32 y = 100
-182 34 y = 0
-183 35 main()
-f 178 184 1 <module>
-188 32 y = 100
+66 13 total = 0
+68 14 print([total := total + v for v in [1, 2, 3]], total)
+77 15 last = -1
+79 16 print(any((last := v) > 2 for v in [1, 2, 3, 4]), last)
+92 17 print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
+105 18 print({(k := v): k + 1 for v in range(3)}, k)
+115 19 print([[(j := a * b) for a in range(3)] for b in range(3)], j)
+132 20 print(sum((t := t0) for t0 in [1, 2, 3]), t)
+143 21 ys = [z := 5, z**2]
+145 22 print(ys, z)
+147 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
+151 24 n = 0
+154 25 while n < 3 and (n := n + 1) != 2:
+162 26 print("n", n)
+164 27 print(n)
+165 28 words = ["a", "bb", "ccc"]
+167 29 print([w for w in words if (ln := len(w)) > 1 and ln < 3], ln)
+f 44 175 10 main
+178 32 y = 100
+183 34 y = 0
+184 35 main()
+f 179 185 1 <module>
+189 32 y = 100

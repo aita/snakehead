@@ -52,8 +52,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
             (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held, (Any) v_item_1,
-            (py::shadow::ErasedWide) held_2, (Any) f_item_1, (str) print_arg0, (Any) v_2,
-            (str) print_arg0_2);
+            (py::shadow::ErasedWide) held_2, (str) print_arg0, (Any) v_2, (str) print_arg0_2);
 
     // L24: b = [bytes, 1][0]
 
@@ -91,7 +90,7 @@ void snk_h_top()
             dyn_own_bytes::snk_h_set_v = true;
             {
                 auto&& held_2 = list<Any>{dyn_own_bytes::b, dyn_own_bytes::ba};  SNK_KEEP(held_2);
-                for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+                for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
                     dyn_own_bytes::f = f_item_1;  SNK_POLL(27);
                     dyn_own_bytes::snk_h_set_f = true;
                     SNK_TRY {
@@ -155,33 +154,33 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void B::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void B::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(B, "B", "__main__");
+const py::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>};
 
-void I::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void I::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(I, "I", "__main__");
+const py::GcType I::gc_type{sizeof(I), nullptr, nullptr, false, 0, &I::descriptor};
+const py::Descriptor I::descriptor{"I", nullptr, &I::gc_type, "__main__",
+        py::type_id("__main__", "I"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<I>};
 
-void L::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void L::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(L, "L", "__main__");
+const py::GcType L::gc_type{sizeof(L), nullptr, nullptr, false, 0, &L::descriptor};
+const py::Descriptor L::descriptor{"L", nullptr, &L::gc_type, "__main__",
+        py::type_id("__main__", "L"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<L>};
 
-void Bad::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Bad::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Bad, "Bad", "__main__");
+const py::GcType Bad::gc_type{sizeof(Bad), nullptr, nullptr, false, 0, &Bad::descriptor};
+const py::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__main__",
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>};
 // the names of class B for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_B_methods_[] = {
     {"__bytes__", nullptr, 0,
@@ -189,7 +188,7 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
          return py::box(static_cast<B*>(o)->snk_u_ZuZubytes_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
         &py::dyn::clone_object<B>};
@@ -201,7 +200,7 @@ static const py::dyn::Method snk_dyn_I_methods_[] = {
          return py::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<I>())); }, "I", 0, nullptr, 0,
         &py::dyn::clone_object<I>};
@@ -213,7 +212,7 @@ static const py::dyn::Method snk_dyn_L_methods_[] = {
          return py::dyn::from_iterator(static_cast<L*>(o)->snk_u_ZuZuiter_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<L>())); }, "L", 0, nullptr, 0,
         &py::dyn::clone_object<L>};
@@ -225,7 +224,7 @@ static const py::dyn::Method snk_dyn_Bad_methods_[] = {
          return py::box(static_cast<Bad*>(o)->snk_u_ZuZubytes_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Bad_{&Bad::descriptor, nullptr, 0, snk_dyn_Bad_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bad*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Bad>())); }, "Bad", 0, nullptr, 0,
         &py::dyn::clone_object<Bad>};

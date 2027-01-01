@@ -47,11 +47,11 @@ void D::init_(str line, std::variant<A*, D*, std::monostate> next)
 }
 
 // L35: def __init__(self, line: int) -> None:
-SNK_SMALL void Plain::init_(Int line)
+SNK_SMALL void Plain::init_(std::int64_t line)
 {
     SNK_DEF("__init__", 35, void);
 
-    this->line = py::stored<Int>(this, line);
+    this->line = line;
     this->kids = py::stored<list<std::variant<A*, Plain*>>>(this,
             list<std::variant<A*, Plain*>>::to_fill());
 }
@@ -59,7 +59,7 @@ SNK_SMALL void Plain::init_(Int line)
 // L39: def twice(self) -> int:
 SNK_SMALL Int Plain::twice()
 {
-    return this->line * 2;
+    return py::small(this->line * 2);
 }
 
 // L24: def f(r: A | B | C) -> int:
@@ -86,17 +86,19 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
             ? std::variant<Int, str>{std::in_place_index<0>, (*std::get_if<0>(&d))->line}
             : std::variant<Int, str>{std::in_place_index<1>, (*std::get_if<1>(&d))->line}));
             SNK_DROP(d); SNK_CHECK_GC(46);
-    if (p == none || (p.index() == 0 ? (*std::get_if<0>(&p))->line : (*std::get_if<1>(&p))->line) ==
-            3) {
+    if (p == none || (p.index() == 0 ? (*std::get_if<0>(&p))->line
+            : py::small((*std::get_if<1>(&p))->line)) == 3) {
         return;
     }
     list<std::variant<A*, Plain*>> both{py::union_cast<std::variant<A*, Plain*>>(p),
             py::union_cast<std::variant<A*, Plain*>>(p)};  SNK_GC_WITH(both);
     // L50: print(p.line, [q.line for q in both])
-    Int snk_u = p.index() == 0 ? (*std::get_if<0>(&p))->line : (*std::get_if<1>(&p))->line;
+    Int snk_u = p.index() == 0 ? (*std::get_if<0>(&p))->line
+            : py::small((*std::get_if<1>(&p))->line);
     list<Int> comp = list<Int>::with_room(py::room_of(both));
     for (std::variant<A*, Plain*> q : both) {  SNK_GC_WITH(both, snk_u, comp, q); SNK_POLL(50);
-        comp.append(q.index() == 0 ? (*std::get_if<0>(&q))->line : (*std::get_if<1>(&q))->line);
+        comp.append(q.index() == 0 ? (*std::get_if<0>(&q))->line
+                : py::small((*std::get_if<1>(&q))->line));
     }
     py::print(snk_u, comp);  SNK_CHECK_GC(50);
     if (!(p.index() == 0)) {
@@ -104,7 +106,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
             auto&& held = (*std::get_if<1>(&p))->kids;  SNK_KEEP(held);
             for (std::variant<A*, Plain*> k : held) {  SNK_KEEP(k); SNK_GC_POLL(52);
                 py::print_with(" ", " ", k.index() == 0 ? (*std::get_if<0>(&k))->line
-                        : (*std::get_if<1>(&k))->line);  SNK_CHECK(53);
+                        : py::small((*std::get_if<1>(&k))->line));  SNK_CHECK(53);
             }
         }
         // L54: print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
@@ -112,28 +114,29 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
         SNK_REQUIRE((*std::get_if<1>(&p))->kids.item(0, item_1), 54);
         std::variant<A*, Plain*> part_union = item_1;
         Int part_union_result = part_union.index() == 0 ? (*std::get_if<0>(&part_union))->line
-                : (*std::get_if<1>(&part_union))->line;
+                : py::small((*std::get_if<1>(&part_union))->line);
         std::variant<A*, Plain*> item_2{};
         SNK_REQUIRE((*std::get_if<1>(&p))->kids.item(1, item_2), 54);
         std::variant<A*, Plain*> part_union_2 = item_2;
         Int part_union_result_2 = part_union_2.index() == 0 ? (*std::get_if<0>(&part_union_2))->line
-                : (*std::get_if<1>(&part_union_2))->line;  SNK_KEEP(part_union_result_2);
+                : py::small((*std::get_if<1>(&part_union_2))->line);  SNK_KEEP(part_union_result_2);
         std::variant<A*, Plain*> part_union_3 = (*std::get_if<1>(&p))->kids.unchecked(0);
         Int part_union_result_3 = part_union_3.index() == 0 ? (*std::get_if<0>(&part_union_3))->line
-                : (*std::get_if<1>(&part_union_3))->line;  SNK_KEEP(part_union_result_3);
+                : py::small((*std::get_if<1>(&part_union_3))->line);  SNK_KEEP(part_union_result_3);
         py::print(part_union_result, part_union_result_2 + part_union_result_3);  SNK_CHECK_GC(54);
     }
 }
 
 // L57: def pick(n: int) -> A | B:
-SNK_SMALL std::variant<A*, B*> pick(Int n)
+SNK_SMALL std::variant<A*, B*> pick(std::int64_t n)
 {
-    SNK_DEF("pick", 57, std::variant<A*, B*>);  SNK_ROOTS(n);
+    SNK_DEF("pick", 57, std::variant<A*, B*>);
 
-    py::print("pick", n);  SNK_CHECK_GC(58);
-    return static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0
-            ? std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(py::make<A>(), n, "")}
-            : std::variant<A*, B*>{std::in_place_index<1>, py::init_fresh(py::make<B>(), n, n)};
+    py::print("pick", n);  SNK_GC();
+    return py::mod64(n, 2) == 0 ? std::variant<A*, B*>{std::in_place_index<0>,
+            py::init_fresh(py::make<A>(), py::small(n), "")}
+            : std::variant<A*, B*>{std::in_place_index<1>,
+            py::init_fresh(py::make<B>(), py::small(n), py::small(n))};
 }
 
 // L62: def deep(d: D) -> str:
@@ -151,7 +154,7 @@ str deep(D* d)
                 : std::variant<Int, str>{std::in_place_index<1>,
                 (*std::get_if<1>(&part_union))->line};  SNK_ROOTS(part_union_result);
         str value_2 = py::format(union_fields::union_text_(part_union_result));
-                SNK_DROP(part_union_result); SNK_CHECK(63); SNK_GC_WITH(value_2);
+                SNK_DROP(part_union_result); SNK_CHECK(63); SNK_GC_WITH(value_1, value_2);
         value_1 = value_2;
     } else {
         value_1 = "end";

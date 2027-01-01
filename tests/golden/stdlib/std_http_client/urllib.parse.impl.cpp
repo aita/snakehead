@@ -451,7 +451,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
 {
     SNK_LIB_FRAME(std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>>);
     SNK_ROOTS_IN(py::ctx(), url, scheme, (Optional<str>) netloc, (Optional<str>) query,
-            (Optional<str>) fragment, (Int) i, (str) c, (str) item_1, (Int) delim,
+            (Optional<str>) fragment, (Int) i, (str) item_1, (Int) delim,
             (py::shadow::ErasedWide) held_2, (str) host, (py::shadow::ErasedWide) held_3);
 
     url =
@@ -473,7 +473,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
     Optional<str> query = Optional<str>{py::nothing};  SNK_KEEP(query);
     Optional<str> fragment = Optional<str>{py::nothing};  SNK_KEEP(fragment);
     Int i = url.find(":");  SNK_KEEP(i);
-    str c;  SNK_KEEP(c);
+    str c;
     // L453: if i > 0 and url[0].isascii() and url[0].isalpha():
     //           valid = True
     //           for c in url[:i]:
@@ -490,7 +490,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
             {
                 auto held = url.slice(0, i).each_char();
                 for (str c_item_1 : held) {
-                    c = c_item_1;  SNK_KEEP(c);
+                    c = c_item_1;
                     if (
                             !py::text_has(
                             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.",
@@ -517,7 +517,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         {
             auto held_2 = str("/?#").each_char();  SNK_KEEP(held_2);
             for (str c_item_2 : held_2) {
-                c = c_item_2;  SNK_KEEP(c);
+                c = c_item_2;
                 Int found = url.find(c, 2);
                 if (found >= 0) {
                     delim = py::min_of<Int>(delim, found);  SNK_KEEP(delim);
@@ -561,7 +561,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         {
             auto held_3 = (*netloc).each_char();  SNK_KEEP(held_3);
             for (str c_item_3 : held_3) {
-                c = c_item_3;  SNK_KEEP(c);
+                c = c_item_3;
                 if (py::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠", c)) {
                     // L482: raise ValueError("netloc '" + netloc + "' contains invalid characters
                     //         under NFKC normalization")

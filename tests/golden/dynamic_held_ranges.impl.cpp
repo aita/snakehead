@@ -266,8 +266,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) held28, (Any) held28_2, (Int) held28_3, (Int) held28_4, (Int) held28_5,
-            (Int) held28_6, (py::shadow::ErasedWide) held, (Any) x_item_1, (Int) print_arg1,
-            (Any) shown_1, (std::pair<list<Int>, list<Int>>) twice_1, (Int) closed_1,
+            (Int) held28_6, (py::shadow::ErasedWide) held, (Int) print_arg1, (Any) shown_1,
+            (std::pair<list<Int>, list<Int>>) twice_1, (Int) closed_1,
             (list<std::pair<Int, Int>>) later_1);
 
     // L28: print(a(5), b(3), c(4), a(I()), a(True), a(-2))
@@ -283,7 +283,7 @@ void snk_h_top()
             SNK_DROP(held28_2); SNK_CHECK_GC(28);
     {
         auto&& held = list<Any>{py::box(str("a")), Any(), py::box(1.5)};  SNK_KEEP(held); SNK_GC();
-        for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             dynamic_held_ranges::x = x_item_1;  SNK_POLL(29);
             dynamic_held_ranges::snk_h_set_x = true;
             SNK_TRY {
@@ -347,12 +347,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void I::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void I::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(I, "I", "__main__");
+const py::GcType I::gc_type{sizeof(I), nullptr, nullptr, false, 0, &I::descriptor};
+const py::Descriptor I::descriptor{"I", nullptr, &I::gc_type, "__main__",
+        py::type_id("__main__", "I"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<I>};
 
 void inner_closure_0::trace_fields(py::Tracer& t) const
 {
@@ -366,7 +366,7 @@ static const py::dyn::Method snk_dyn_I_methods_[] = {
          return py::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<I>())); }, "I", 0, nullptr, 0,
         &py::dyn::clone_object<I>};

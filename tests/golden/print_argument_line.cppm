@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module print_argument_line;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::print_argument_line {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
+using py::Object, py::str;
 
 }  // namespace snk::print_argument_line
 
@@ -25,13 +26,13 @@ export namespace snk::print_argument_line {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L4: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L7: def __repr__(self):
     SNK_SMALL str repr_();
@@ -40,7 +41,7 @@ struct R : Object {
 };
 
 // L11: def bad(n):
-R* bad(Int n);
+R* bad(std::int64_t n);
 
 // print_argument_line.py's top, which the initialisation runs.
 void snk_h_top();

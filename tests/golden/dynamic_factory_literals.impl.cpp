@@ -278,7 +278,6 @@ void snk_h_start()
 void T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->z);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, nullptr, false, 0, &T::descriptor};
@@ -294,7 +293,6 @@ void U::trace_fields(py::Tracer& t) const
     py::trace(t, this->e);
     py::trace(t, this->f);
     py::trace(t, this->g);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, nullptr, false, 0, &U::descriptor};
@@ -304,7 +302,6 @@ const py::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
 void snk_u_nestedZpZflocalsZgZpV::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->z);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType snk_u_nestedZpZflocalsZgZpV::gc_type{sizeof(snk_u_nestedZpZflocalsZgZpV),
@@ -325,8 +322,8 @@ static const py::dyn::DataField snk_dyn_T_data_[] = {
     {"z", 15},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 1, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; },
-        snk_dyn_T_init_, 1, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        nullptr, 0, nullptr, snk_dyn_T_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(dynamic_factory_literals::_snk_factory_T_z())
         : py::dyn::to_list(a[0])); if (py::raised()) return Any();
@@ -366,8 +363,8 @@ static const py::dyn::DataField snk_dyn_U_data_[] = {
     {"g", 15},
 };
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 7, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; },
-        snk_dyn_U_init_, 7, []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
+        nullptr, 0, nullptr, snk_dyn_U_init_, 7,
+        []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(dynamic_factory_literals::_snk_factory_U_a())
         : py::dyn::to_list(a[0])); const auto a1_ =
@@ -402,9 +399,7 @@ static const py::dyn::DataField snk_dyn_snk_u_nestedZpZflocalsZgZpV_data_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_nestedZpZflocalsZgZpV_{
         &snk_u_nestedZpZflocalsZgZpV::descriptor, snk_dyn_snk_u_nestedZpZflocalsZgZpV_fields_, 1,
-        nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<snk_u_nestedZpZflocalsZgZpV*>(o)->dyn_attrs_; },
-        snk_dyn_snk_u_nestedZpZflocalsZgZpV_init_, 1,
+        nullptr, 0, nullptr, 0, nullptr, snk_dyn_snk_u_nestedZpZflocalsZgZpV_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const py::Unrooted unrooted_;
         const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<list<Any>>(

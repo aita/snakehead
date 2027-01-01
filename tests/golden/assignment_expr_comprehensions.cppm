@@ -9,6 +9,7 @@
 // lambda.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module assignment_expr_comprehensions;
@@ -27,7 +28,7 @@ export namespace snk::assignment_expr_comprehensions {
 inline Int y{};
 
 // L6: def f(x: int) -> int:
-SNK_SMALL Int f(Int x);
+SNK_SMALL std::int64_t f(std::int64_t x);
 
 // L23: lambda q:
 struct lambda_closure_0 {

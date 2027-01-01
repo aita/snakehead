@@ -97,7 +97,7 @@ void main()
     SNK_REQUIRE(py::field_readable_ok(t, &Temp::fields_set_, 1, 1, "count"), 25);
     Int snk_u_2 = py::get_field_d(t, &Temp::count, &Temp::fields_set_, 1, 1, "count");
             SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1, t, snk_u_1, snk_u_2,
-                    (list<str>) keys, (str) k, (Any) val, (dict<str, Any>) tmp_2, (list<str>) keys2,
+                    (list<str>) keys, (dict<str, Any>) tmp_2, (list<str>) keys2,
                     (dict<str, Any>) tmp_3, (list<str>) snk_u_3);
     str describe_1 = t->describe();  SNK_CHECK(25);
     py::print(snk_u, snk_u_1, snk_u_2, describe_1);  SNK_DROP(snk_u_1); SNK_CHECK_GC(25);
@@ -116,40 +116,44 @@ void main()
         py::print("repr:", py::text_of_exception(e));  SNK_CHECK_GC(33);
     } SNK_END_TRY
     list<str> keys = list<str>::to_fill();  SNK_KEEP(keys);
-    str k;  SNK_KEEP(k);
-    Any val;  SNK_KEEP(val);
+    str k;
+    Any val;
     // L35: for k, val in vars(t).items():
     //          keys.append(k)
-    dict<str, Any> tmp_2 = py::reflect::vars(t);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
+    dict<str, Any> tmp_2 = py::reflect::vars(t);
+            SNK_KEEP(tmp_2); SNK_CHECK(35); SNK_GC_WITH(k, val);
     {
-        auto held = tmp_2.items();  SNK_GC_WITH(held);
-        for (std::pair<str, Any> item35_8 : held) {  SNK_GC_WITH(held, item35_8); SNK_POLL(35);
+        auto held = tmp_2.items();  SNK_GC_WITH(k, val, held);
+        for (std::pair<str, Any> item35_8 : held) {
+                    SNK_GC_WITH(k, val, held, item35_8); SNK_POLL(35);
             // L35: for k, val in vars(t).items():
             std::pair<str, Any> values_1 = item35_8;
-            k = values_1.first;  SNK_KEEP(k);
-            val = values_1.second;  SNK_KEEP(val);
+            k = values_1.first;
+            val = values_1.second;
             keys.append(k);
         }
     }
             SNK_CHECK(35);
-    py::print(keys);  SNK_DROP(keys); SNK_CHECK_GC(37);
+    py::print(keys);  SNK_DROP(keys); SNK_CHECK(37); SNK_GC_WITH(k, val);
     py::set_field(t, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
             py::stored<str>(t, "z");
     list<str> keys2 = list<str>::to_fill();  SNK_KEEP(keys2);
     // L40: for k, val in vars(t).items():
     //          keys2.append(k)
-    dict<str, Any> tmp_3 = py::reflect::vars(t);  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
+    dict<str, Any> tmp_3 = py::reflect::vars(t);
+            SNK_KEEP(tmp_3); SNK_CHECK(40); SNK_GC_WITH(k, val);
     {
-        auto held_2 = tmp_3.items();  SNK_GC_WITH(held_2);
-        for (std::pair<str, Any> item40_8 : held_2) {  SNK_GC_WITH(held_2, item40_8); SNK_POLL(40);
+        auto held_2 = tmp_3.items();  SNK_GC_WITH(k, val, held_2);
+        for (std::pair<str, Any> item40_8 : held_2) {
+                    SNK_GC_WITH(k, val, held_2, item40_8); SNK_POLL(40);
             // L40: for k, val in vars(t).items():
             std::pair<str, Any> values_2 = item40_8;
-            k = values_2.first;  SNK_KEEP(k);
-            val = values_2.second;  SNK_KEEP(val);
+            k = values_2.first;
+            val = values_2.second;
             keys2.append(k);
         }
     }
-            SNK_DROP(k, val); SNK_CHECK(40);
+            SNK_CHECK(40);
     py::print(keys2);  SNK_DROP(keys2); SNK_CHECK_GC(42);
     py::set_field(t, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_, 3) =
             py::stored<list<str>>(t, list<str>{"a", "b"});

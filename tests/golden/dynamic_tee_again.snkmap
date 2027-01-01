@@ -1,70 +1,71 @@
 snakehead-sourcemap 1
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-34 255 class _Read:
-52 283 class _tee:
+38 375 class _Read:
+56 403 class _tee:
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-35 286 def __init__(self, iterable):
-39 287 it = iter(iterable)
-41 288 if isinstance(it, _tee):
-45 289 self._snk_read = it._snk_read
-48 290 self._snk_at = it._snk_at
-51 292 self._snk_read = _Read(it)
-52 293 self._snk_at = 0
-57 295 def __iter__(self):
-59 296 return self
-63 298 def __next__(self):
-69 299 read = self._snk_read
-72 300 at = self._snk_at
-75 301 if not read.fill(at):
-79 302 raise StopIteration
-82 303 self._snk_at = at + 1
-85 304 return read.values[at]
-93 306 def __copy__(self):
-98 308 return _tee(self)
-107 258 def __init__(self, it):
-109 259 self.it = it
-110 260 self.values = []
-111 261 self.done = False
-112 262 self.running = False
-116 264 def fill(self, i: int) -> bool:
-121 265 if i < len(self.values):
-126 266 return True
-130 267 if self.done:
-132 268 return False
-136 269 if self.running:
-139 270 raise RuntimeError("cannot re-enter the tee iterator")
-142 271 self.running = True
-143 272 try:
-145 273 value = next(self.it, _missing)
-l 144 148
-149 275 self.running = False
-l 149 150
-154 276 if value is _missing:
-156 277 self.done = True
-157 278 return False
-159 279 self.values.append(value)
-160 280 return True
-168 311 def tee(iterable, n=2, /):
-173 312 """Returns a tuple of n independent iterators."""
-178 313 if not isinstance(n, int):
-182 314 if not hasattr(n, "__index__"):
-188 315 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
-195 316 n = n.__index__()
-199 317 if n < 0:
-202 318 raise ValueError("n must be >= 0")
-206 319 if n == 0:
-208 320 return ()
-211 321 first = _tee(iterable)
-214 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
-247 0 
-254 17 _missing = object()
-260 0 
-g 319
-g 322
-g 345
-g 348
-g 351
+39 406 def __init__(self, iterable):
+43 407 it = iter(iterable)
+45 408 if isinstance(it, _tee):
+49 409 self._snk_read = it._snk_read
+52 410 self._snk_at = it._snk_at
+55 412 self._snk_read = _Read(it)
+56 413 self._snk_at = 0
+61 415 def __iter__(self):
+63 416 return self
+67 418 def __next__(self):
+73 419 read = self._snk_read
+76 420 at = self._snk_at
+79 421 if not read.fill(at):
+83 422 raise StopIteration
+86 423 self._snk_at = at + 1
+89 424 return read.values[at]
+97 426 def __copy__(self):
+102 428 return _tee(self)
+111 378 def __init__(self, it):
+113 379 self.it = it
+114 380 self.values = []
+115 381 self.done = False
+116 382 self.running = False
+120 384 def fill(self, i: int) -> bool:
+125 385 if i < len(self.values):
+130 386 return True
+134 387 if self.done:
+136 388 return False
+140 389 if self.running:
+143 390 raise RuntimeError("cannot re-enter the tee iterator")
+146 391 self.running = True
+147 392 try:
+149 393 value = next(self.it, _missing)
+l 148 152
+153 395 self.running = False
+l 153 154
+158 396 if value is _missing:
+160 397 self.done = True
+161 398 return False
+163 399 self.values.append(value)
+164 400 return True
+172 431 def tee(iterable, n=2, /):
+177 432 """Returns a tuple of n independent iterators."""
+182 433 if not isinstance(n, int):
+186 434 if not hasattr(n, "__index__"):
+192 435 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
+199 436 n = n.__index__()
+203 437 if n < 0:
+206 438 raise ValueError("n must be >= 0")
+210 439 if n == 0:
+212 440 return ()
+215 441 first = _tee(iterable)
+218 442 return tuple([first] + [_tee(first) for _ in range(n - 1)])
+251 0 
+259 20 _missing = object()
+263 114 _nothing = iter(())
+269 0 
+g 328
+g 331
 g 354
+g 357
+g 360
+g 363
 file dynamic_tee_again.cppm dynamic_tee_again.py
 30 8 def counted(log: list[int]) -> Iterator[int]:
 file dynamic_tee_again.impl.cpp dynamic_tee_again.py

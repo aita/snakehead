@@ -230,7 +230,8 @@ Any lambda_closure_3::operator()(Any n)
     if (tmp_2) {
         value_1 = n;
     } else {
-        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));  SNK_CHECK(59); SNK_GC_WITH(tmp_3);
+        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));
+                SNK_CHECK(59); SNK_GC_WITH(value_1, tmp_3);
         value_1 = tmp_3;
     }
     return value_1;
@@ -294,7 +295,8 @@ Any lambda_closure_8::operator()(Any n)
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }())));  SNK_CHECK(64); SNK_GC_WITH(tmp_3);
+                return py::bigint::constant_int(k); }())));
+                SNK_CHECK(64); SNK_GC_WITH(value_1, tmp_3);
         value_1 = tmp_3;
     } else {
         value_1 = n;
@@ -380,7 +382,8 @@ Any lambda_closure_16::operator()(Any n)
     if (tmp_2) {
         value_1 = n;
     } else {
-        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));  SNK_CHECK(59); SNK_GC_WITH(tmp_3);
+        Any tmp_3 = py::dyn::truediv(n, py::box(Int(2)));
+                SNK_CHECK(59); SNK_GC_WITH(value_1, tmp_3);
         value_1 = tmp_3;
     }
     return value_1;
@@ -444,7 +447,8 @@ Any lambda_closure_21::operator()(Any n)
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }())));  SNK_CHECK(64); SNK_GC_WITH(tmp_3);
+                return py::bigint::constant_int(k); }())));
+                SNK_CHECK(64); SNK_GC_WITH(value_1, tmp_3);
         value_1 = tmp_3;
     } else {
         value_1 = n;
@@ -501,19 +505,19 @@ Any lambda_closure_26::operator()()
 {
     SNK_DEF("<lambda>", 88, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Int) tmp_1, (Any) value_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L88: h.pop() if len(h) == 11 else None
     SNK_REQUIRE(py::var_is_set(dynamic_heapq_kinds::snk_h_set_h, py::FaultKind::NameError,
             "name 'h' is not defined"), 88);  SNK_GC();
-    Int tmp_1 = py::dyn::len(dynamic_heapq_kinds::h);  SNK_KEEP(tmp_1); SNK_CHECK(88);
+    Int tmp_1 = py::dyn::len(dynamic_heapq_kinds::h);  SNK_CHECK(88);
     Any value_1;
     if (tmp_1 == 11) {
         SNK_REQUIRE(py::var_is_set(dynamic_heapq_kinds::snk_h_set_h, py::FaultKind::NameError,
-                "name 'h' is not defined"), 88);  SNK_GC();
+                "name 'h' is not defined"), 88);  SNK_GC_WITH(value_1);
         Any tmp_2 = py::dyn::callmethod(site_pop_1, dynamic_heapq_kinds::h, {});  SNK_CHECK(88);
         value_1 = tmp_2;
     } else {
-        value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = Any();  SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -912,7 +916,6 @@ void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->act);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
@@ -994,8 +997,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"n", 0, false}, {"act", 0, true}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 2,
+        snk_dyn_P_methods_, 3, nullptr, 0, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();

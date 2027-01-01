@@ -80,7 +80,7 @@ l 306 310
 335 401 _counter: int = 0
 340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start_eq.cppm threads_first_start_eq.py
-34 26 class W:
+35 26 class W:
 file threads_first_start_eq.impl.cpp threads_first_start_eq.py
 31 27 def __init__(self, n: int) -> None:
 33 28 self.n = n
@@ -97,32 +97,32 @@ f 48 65 12 grow
 68 19 def start() -> None:
 72 20 if not STARTED:
 75 21 t = Thread(target=grow)
-80 22 STARTED.append(t)
-81 23 t.start()
-f 69 83 19 start
-86 35 def work(ws: list[W], w: W) -> int:
-90 36 xs = TABLE
-91 37 bad = 0
-92 38 for i in range(200000):
-97 39 if i == 1000 and w in ws:
-100 40 bad += 1
-103 41 xs[0] = i
-106 42 if xs[0] != i:
-109 43 bad += 1
-113 44 return bad
-f 87 114 35 work
-117 47 def main() -> None:
-121 48 w = W(1)
-124 49 print(work([W(2)], w))
-127 50 STOP[0] = True
-128 51 for t in STARTED:
-131 52 t.join()
-134 53 print(len(STARTED))
-f 118 135 47 main
-138 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
-144 7 TABLE: list[int] = [0] * 8
-146 8 STOP: list[bool] = [False]
-148 9 STARTED: list[Thread] = []
-152 56 main()
-f 139 153 1 <module>
-157 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
+79 22 STARTED.append(t)
+80 23 t.start()
+f 69 82 19 start
+85 35 def work(ws: list[W], w: W) -> int:
+89 36 xs = TABLE
+90 37 bad = 0
+91 38 for i in range(200000):
+96 39 if i == 1000 and w in ws:
+99 40 bad += 1
+102 41 xs[0] = i
+105 42 if xs[0] != i:
+108 43 bad += 1
+112 44 return bad
+f 86 113 35 work
+116 47 def main() -> None:
+120 48 w = W(1)
+122 49 print(work([W(2)], w))
+125 50 STOP[0] = True
+126 51 for t in STARTED:
+130 52 t.join()
+133 53 print(len(STARTED))
+f 117 134 47 main
+137 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
+143 7 TABLE: list[int] = [0] * 8
+145 8 STOP: list[bool] = [False]
+147 9 STARTED: list[Thread] = []
+151 56 main()
+f 138 152 1 <module>
+156 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a

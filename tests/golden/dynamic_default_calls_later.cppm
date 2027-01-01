@@ -60,11 +60,10 @@ Any deep(Any o, Any f);
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     SNK_SMALL Int m(std::variant<Int, str> x, Any seen = Any::of_type(&py::dyn::omitted));
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyndef_aZd_f{};

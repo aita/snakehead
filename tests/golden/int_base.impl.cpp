@@ -35,7 +35,7 @@ SNK_SMALL Int base_zero(str s)
 }
 
 // L14: def parse(s: str, base: int) -> int:
-SNK_SMALL Int parse(str s, Int base)
+SNK_SMALL Int parse(str s, std::int64_t base)
 {
     SNK_DEF("parse", 14, Int);
 
@@ -50,14 +50,13 @@ void main()
     SNK_DEF("main", 18, void);
 
     str s;
-            SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) s_item_1, (str) snk_u,
-                    (py::shadow::ErasedWide) held_2, (str) s_item_2, (str) snk_u_1, (Int) tmp_3,
-                    (Int) tmp_4, (Int) tmp_5, (py::shadow::ErasedWide) held_3, (str) s_item_3,
-                    (Int) tmp_8, (Int) tmp_9, (Int) tmp_10, (Int) tmp_12, (Int) tmp_14,
-                    (py::shadow::ErasedWide) held_4, (str) s_item_4, (Int) value_1);
+            SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) snk_u,
+                    (py::shadow::ErasedWide) held_2, (str) snk_u_1, (Int) tmp_3, (Int) tmp_4,
+                    (Int) tmp_5, (py::shadow::ErasedWide) held_3, (Int) tmp_8, (Int) tmp_9,
+                    (Int) tmp_10, (Int) tmp_12, (Int) tmp_14, (py::shadow::ErasedWide) held_4);
     {
         auto&& held = list<str>{"ff", "FF", "0xff", "0X_1", "1_0", " f "};  SNK_KEEP(held);
-        for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (str s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             s = s_item_1;  SNK_KEEP(s); SNK_POLL(19);
             // L20: print(repr(s), int(s, BASE))
             str snk_u = py::repr(s);  SNK_KEEP(snk_u);
@@ -67,7 +66,7 @@ void main()
     }
     {
         auto&& held_2 = list<str>{"101", "0b101", "0B_1_0", "0b1_0"};  SNK_KEEP(held_2);
-        for (str s_item_2 : held_2) {  SNK_KEEP(s_item_2); SNK_GC();
+        for (str s_item_2 : held_2) {  SNK_GC_WITH(s_item_2);
             s = s_item_2;  SNK_KEEP(s); SNK_POLL(21);
             // L22: print(repr(s), int(s, 2))
             str snk_u_1 = py::repr(s);  SNK_KEEP(snk_u_1);
@@ -98,7 +97,7 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_3);
-        for (str s_item_3 : held_3) {  SNK_KEEP(s_item_3); SNK_GC();
+        for (str s_item_3 : held_3) {  SNK_GC_WITH(s_item_3);
             s = s_item_3;  SNK_KEEP(s); SNK_POLL(25);
             // L26: print(repr(s), base_zero(s))
             str snk_u_2 = py::repr(s);
@@ -145,17 +144,17 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_4);
-        for (str s_item_4 : held_4) {  SNK_KEEP(s_item_4); SNK_GC();
+        for (str s_item_4 : held_4) {  SNK_GC_WITH(s_item_4);
             s = s_item_4;  SNK_KEEP(s); SNK_POLL(35);
             SNK_TRY {
                 // L37: print(int(s, 0) if s != "0o7" else int(s, 16))
-                Int value_1;  SNK_KEEP(value_1);
+                Int value_1;
                 if (s != "0o7") {
                     Int tmp_16 = py::parse_int_base(s, 0);  SNK_CHECK(37);
-                    value_1 = tmp_16;  SNK_KEEP(value_1);
+                    value_1 = tmp_16;
                 } else {
                     Int tmp_17 = py::parse_int_base(s, 16);  SNK_CHECK(37);
-                    value_1 = tmp_17;  SNK_KEEP(value_1);
+                    value_1 = tmp_17;
                 }
                 py::print(value_1);  SNK_CHECK(37);
             } SNK_EXCEPT(ValueError, e) {

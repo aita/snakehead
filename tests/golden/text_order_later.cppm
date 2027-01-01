@@ -96,7 +96,7 @@ inline Box* box{};
 inline Optional<list<str>> opt = Optional<list<str>>{std::monostate{}};
 
 // L52: def grow() -> int:
-SNK_SMALL Int grow();
+SNK_SMALL std::int64_t grow();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

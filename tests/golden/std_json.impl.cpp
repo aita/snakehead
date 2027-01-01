@@ -39,8 +39,7 @@ double total(Any x)
         SNK_REQUIRE(py::to_float(tmp_1, value_1), 13);
         return value_1;
     }
-            SNK_ROOTS(x, (list<Any>) tmp_3, (Any) y, (dict<str, Any>) tmp_4,
-                    (py::shadow::ErasedWide) held, (Any) y_2);
+            SNK_ROOTS(x, (list<Any>) tmp_3, (dict<str, Any>) tmp_4, (py::shadow::ErasedWide) held);
     if (py::any_is_float(x)) {
         // L15: return x
         double tmp_2 = py::unbox_float(x, nullptr);  SNK_CHECK_GC(15);
@@ -52,7 +51,7 @@ double total(Any x)
         double sum_of_comp = 0.0;
         double low_of_comp = 0.0;
         list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
-        for (Any y : tmp_3) {  SNK_KEEP(y); SNK_GC_POLL(17);
+        for (Any y : tmp_3) {  SNK_GC_WITH(y); SNK_POLL(17);
             double item_of_comp = std_json::total(y);  SNK_CHECK(17);
             double next_of_comp = sum_of_comp + item_of_comp;
             if (py::abs(sum_of_comp) >= py::abs(item_of_comp)) {
@@ -75,7 +74,7 @@ double total(Any x)
         dict<str, Any> tmp_4 = py::unbox_dict(x, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
         {
             auto&& held = tmp_4.values();  SNK_KEEP(held); SNK_GC();
-            for (Any y_2 : held) {  SNK_KEEP(y_2); SNK_GC_POLL(19);
+            for (Any y_2 : held) {  SNK_GC_WITH(y_2); SNK_POLL(19);
                 double item_of_comp_2 = std_json::total(y_2);  SNK_CHECK(19);
                 double next_of_comp_2 = sum_of_comp_2 + item_of_comp_2;
                 if (py::abs(sum_of_comp_2) >= py::abs(item_of_comp_2)) {
@@ -105,12 +104,11 @@ void main()
             "{\"name\": \"caf\\u00e9 \\ud83d\\ude00\", \"n\": [1, -2.5, 1e3, true, null], \"o\": {\"big\": 123456789012345678901234567890}}";
             SNK_ROOTS(text, (Any) v, (Any) snk_u, (Any) item_1, (str) dumps_4, (str) dumps_5,
                     (str) dumps_6, (Any) loads_1, (str) dumps_7, (str) bad,
-                    (py::shadow::ErasedWide) held, (str) bad_item_1, (str) print_arg0,
-                    (str) print_arg4, (Int) print_arg5, (Int) print_arg6, (Int) print_arg7,
-                    (str) wide, (Any) loads_2, (str) dumps_8, (Any) loads_3,
-                    (py::shadow::ErasedWide) held_2, (str) bad_item_2, (str) print_arg0_2,
-                    (Int) print_arg4_2, (list<Any>) loop, (Any) tmp_7, (str) dumps_10,
-                    (str) dumps_11);
+                    (py::shadow::ErasedWide) held, (str) print_arg0, (str) print_arg4,
+                    (Int) print_arg5, (Int) print_arg6, (Int) print_arg7, (str) wide, (Any) loads_2,
+                    (str) dumps_8, (Any) loads_3, (py::shadow::ErasedWide) held_2,
+                    (str) print_arg0_2, (Int) print_arg4_2, (list<Any>) loop, (Any) tmp_7,
+                    (str) dumps_10, (str) dumps_11);
     Any v = ::snk::json::loads(text, Any(), Any(), Any(), Any(), Any(), Any(), dict<str, Any>());
             SNK_KEEP(v); SNK_DROP(text); SNK_CHECK_GC(25);
     // L26: print(total(v))
@@ -178,7 +176,7 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (str bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             bad = bad_item_1;  SNK_KEEP(bad); SNK_POLL(33);
             SNK_TRY {
                 ::snk::json::loads(bad, Any(), Any(), Any(), Any(), Any(), Any(), dict<str, Any>());
@@ -223,7 +221,7 @@ void main()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_2);
-        for (str bad_item_2 : held_2) {  SNK_KEEP(bad_item_2); SNK_GC();
+        for (str bad_item_2 : held_2) {  SNK_GC_WITH(bad_item_2);
             bad = bad_item_2;  SNK_KEEP(bad); SNK_POLL(42);
             SNK_TRY {
                 ::snk::json::loads(bad, Any(), Any(), Any(), Any(), Any(), Any(), dict<str, Any>());

@@ -366,7 +366,7 @@ bytes unquote_to_bytes(std::variant<bytes, str> string)
         data = *std::get_if<0>(&string);
     }
             SNK_ROOTS_IN(py::ctx(), data, (list<bytes>) bits, (bytearray) res,
-                    (py::shadow::ErasedWide) held, (bytes) item, (Int) high, (Int) low);
+                    (py::shadow::ErasedWide) held, (bytes) item);
     list<bytes> bits = data.split(py::bytes_literal<"%">());  SNK_KEEP(bits); SNK_CHECK(141);
     if (py::len(bits) == 1) {
         return data;
@@ -381,9 +381,7 @@ bytes unquote_to_bytes(std::variant<bytes, str> string)
                 SNK_KEEP(held);
         for (bytes item : held) {  SNK_KEEP(item);
             Int high = py::len(item) >= 2 ? parse::_hex_value(item.unchecked(0)) : Int(-1);
-                    SNK_KEEP(high);
             Int low = py::len(item) >= 2 ? parse::_hex_value(item.unchecked(1)) : Int(-1);
-                    SNK_KEEP(low);
             if (high >= 0 && low >= 0) {
                 res.append(py::own::add<1>(high * 16, low));  SNK_CHECK(149);
                 res.extend(item.slice(2, py::int_constant<std::int64_t{9223372036854775807}>()));
@@ -406,15 +404,14 @@ bytes unquote_to_bytes(std::variant<bytes, str> string)
 str unquote(str string, str encoding, str errors)
 {
     SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), string, encoding, errors, (list<str>) out_, (Int) start, (Int) end,
-            (str) part);
+    SNK_ROOTS_IN(py::ctx(), string, encoding, errors, (list<str>) out_, (Int) end, (str) part);
 
     if (!string.contains("%")) {
         return string;
     }
     list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     std::int64_t n = py::len(string).value();
-    Int start = 0;  SNK_KEEP(start);
+    Int start = 0;
     while (start < py::small(n)) {
         Int end = start;  SNK_KEEP(end);
         // L173: ascii = ord(string[start]) < 128
@@ -445,7 +442,7 @@ str unquote(str string, str encoding, str errors)
         }
                 SNK_DROP(part);
         out_.append(value_1);
-        start = end;  SNK_KEEP(start);
+        start = end;
     }
             SNK_DROP(encoding, errors, string);
     return str("").join(out_);
@@ -804,7 +801,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
 {
     SNK_LIB_FRAME(std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>>);
     SNK_ROOTS_IN(py::ctx(), url, scheme, (Optional<str>) netloc, (Optional<str>) query,
-            (Optional<str>) fragment, (Int) i, (str) c, (str) item_1, (Int) delim,
+            (Optional<str>) fragment, (Int) i, (str) item_1, (Int) delim,
             (py::shadow::ErasedWide) held_2, (str) host, (py::shadow::ErasedWide) held_3);
 
     url =
@@ -826,7 +823,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
     Optional<str> query = Optional<str>{py::nothing};  SNK_KEEP(query);
     Optional<str> fragment = Optional<str>{py::nothing};  SNK_KEEP(fragment);
     Int i = url.find(":");  SNK_KEEP(i);
-    str c;  SNK_KEEP(c);
+    str c;
     // L453: if i > 0 and url[0].isascii() and url[0].isalpha():
     //           valid = True
     //           for c in url[:i]:
@@ -843,7 +840,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
             {
                 auto held = url.slice(0, i).each_char();
                 for (str c_item_1 : held) {
-                    c = c_item_1;  SNK_KEEP(c);
+                    c = c_item_1;
                     if (
                             !py::text_has(
                             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.",
@@ -870,7 +867,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         {
             auto held_2 = str("/?#").each_char();  SNK_KEEP(held_2);
             for (str c_item_2 : held_2) {
-                c = c_item_2;  SNK_KEEP(c);
+                c = c_item_2;
                 Int found = url.find(c, 2);
                 if (found >= 0) {
                     delim = py::min_of<Int>(delim, found);  SNK_KEEP(delim);
@@ -914,7 +911,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         {
             auto held_3 = (*netloc).each_char();  SNK_KEEP(held_3);
             for (str c_item_3 : held_3) {
-                c = c_item_3;  SNK_KEEP(c);
+                c = c_item_3;
                 if (py::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠", c)) {
                     // L482: raise ValueError("netloc '" + netloc + "' contains invalid characters
                     //         under NFKC normalization")
@@ -1022,7 +1019,7 @@ SNK_SMALL SplitResult* urlsplit(str url, str scheme, bool allow_fragments)
 ParseResult* urlparse(str url, str scheme, bool allow_fragments)
 {
     SNK_LIB_FRAME(ParseResult*);
-    SNK_ROOTS_IN(py::ctx(), (SplitResult*) split, (str) path, (str) params, (Int) i);
+    SNK_ROOTS_IN(py::ctx(), (SplitResult*) split, (str) path, (str) params);
 
     SplitResult* split = parse::urlsplit(url, scheme, allow_fragments);
             SNK_KEEP(split); SNK_CHECK(540);
@@ -1030,7 +1027,7 @@ ParseResult* urlparse(str url, str scheme, bool allow_fragments)
     str params = "";  SNK_KEEP(params);
     if (py::py_contains(py::load_global(parse::_uses_params), py::load(split->scheme)) &&
             path.contains(";")) {
-        Int i;  SNK_KEEP(i);
+        Int i;
         if (path.contains("/")) {
             i = path.find(";", path.rfind("/"));
         } else {

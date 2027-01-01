@@ -12,6 +12,7 @@
 // ClassVar as an attribute, and a NamedTuple's type.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module kinds;
@@ -32,10 +33,10 @@ export namespace snk::kinds {
 struct Cat : ::snk::creatures::Animal {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int lives{};
+    std::int64_t lives{};
 
     // L14: def __init__(self, name: str, lives: int) -> None:
-    SNK_SMALL void init_(str name, Int lives);
+    SNK_SMALL void init_(str name, std::int64_t lives);
 
     // L18: def sound(self) -> str:
     SNK_SMALL str sound() override;

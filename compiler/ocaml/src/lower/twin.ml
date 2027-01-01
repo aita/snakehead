@@ -44,7 +44,9 @@ type value =
   | Omitted   (* an argument left out *)
   | As_is of C.expr * ty   (* a value of another type, passed on *)
 
-type store = { obj : C.expr; owner : cls; fld : field; what : value }
+type store =
+  | Kept of { obj : C.expr; fld : field; machine : bool; what : value }
+  | Put of { list : C.expr; elem : ty; at : C.expr; what : value }   (* list[at], which is there *)
 
 type env = {
   self : value option;
@@ -77,6 +79,8 @@ type st = {
   mutable worth : bool;   (* it saves something: an operation on an Any, a call *)
   mutable numbers : bool;   (* arithmetic on two Anys *)
   mutable makes : bool;
+  mutable puts : bool;   (* an item of a list stored *)
+  mutable partly : bool;   (* a way of a test leaves: the body has more to it, and a frame for that *)
   mutable ids : int;
   mutable ending : bool;
   mutable placed : int list;   (* the objects made that this end has made: each once *)
@@ -151,7 +155,10 @@ let rec either st env (c : C.expr) ~yes ~no =
     let env = tick st env 1 in
     let so b does env = does { env with facts = (c, Boo (id (string_of_bool b))) :: env.facts } in
     let yes = so true yes and no = so false no in
-    match way env (fun () -> yes env), way env (fun () -> no env) with
+    let a = way env (fun () -> yes env) in
+    let b = way env (fun () -> no env) in
+    if a = None || b = None then st.partly <- true;
+    match a, b with
     | None, None -> raise No
     | Some a, Some b -> line (C.If (c, a, [])) :: b
     | Some a, None -> line (C.If (c, a, [])) :: env.leave
@@ -168,8 +175,8 @@ let plain_class (c : cls) =
   c.ckind = CKPlain && not c.value && c.chost = None && not c.cbuiltin && c.tparams = [] && c.targs = [] && c.origin = None && not (is_protocol c)
 
 (* A class that this module's C++ may name *)
-let named st (c : cls) =
-  if not (plain_class c && (c.cmod = st.mine.mod_name || (List.mem c.cmod st.mine.imports && not (Syntax.Ast_walk.is_private c.cname)))) then raise No
+let nameable st (c : cls) = plain_class c && (c.cmod = st.mine.mod_name || (List.mem c.cmod st.mine.imports && not (Syntax.Ast_walk.is_private c.cname)))
+let named st c = if not (nameable st c) then raise No
 
 let rec above (c : cls) = match c.base with Some b -> b :: above b | None -> []
 let rec below (c : cls) = List.concat_map (fun (d : cls) -> d :: below d) c.subclasses
@@ -190,6 +197,8 @@ let optional_number t = match t with
 let any_or_none t = match t with TUnion ts -> List.length ts = 3 && Semantic.Types.number_or_none t | _ -> false
 let maybe_number t = any_or_none t || optional_number t <> None
 let is_a_number c = dyn "quick_number" [ c ]
+(* list[T] | None, however it was written: the list's type *)
+let maybe_list t = match t with TOptional (TList _ as l) | TUnion [ (TList _ as l); TNone ] | TUnion [ TNone; (TList _ as l) ] -> Some l | _ -> None
 let object_union t = match t with TUnion (_ :: _ :: _ as ts) -> List.for_all (function TClass q -> plain_class q | _ -> false) ts | _ -> false
 
 (* The C++ value [c] of the type [t] *)
@@ -200,15 +209,17 @@ let rec of_type st env stem (t : ty) (c : C.expr) k =
   | TFloat -> float_of st env stem c k
   | TBool -> hold st env "bool" stem c (fun env c -> k env (Boo c))
   | TNone -> k env Nil
-  | TClass q when plain_class q -> named st q; pointer st env q stem c (fun env c -> k env (object_ q c))
-  | TOptional (TClass q) when plain_class q -> named st q; pointer st env q stem c (fun env c -> k env (Opt (c, q)))
+  (* (an object of a class that this module's C++ only knows the name of: passed on) *)
+  | (TClass q | TOptional (TClass q)) when plain_class q && not (nameable st q) -> pointer st env q stem c (fun env c -> k env (As_is (c, t)))
+  | TClass q when plain_class q -> pointer st env q stem c (fun env c -> k env (object_ q c))
+  | TOptional (TClass q) when plain_class q -> pointer st env q stem c (fun env c -> k env (Opt (c, q)))
   | TTuple ts when List.length ts <= 4 ->
     let rec parts env i ts done_ = match ts with
       | [] -> k env (Tup (List.rev done_))
       | t :: ts -> of_type st env stem t (C.Call (id (Printf.sprintf "std::get<%d>" i), [ c ])) (fun env v -> parts env (i + 1) ts (v :: done_)) in
     parts env 0 ts []
   | TStr | TBytes | TList _ -> hold st env (cty t) stem c (fun env c -> k env (As_is (c, t)))
-  | t when object_union t -> hold st env (cty t) stem c (fun env c -> k env (As_is (c, t)))
+  | t when object_union t || maybe_list t <> None -> hold st env (cty t) stem c (fun env c -> k env (As_is (c, t)))
   | t when number_type t -> hold st env "snakehead::Any" stem (dyn "quick_boxed" [ c ]) (fun env c -> k (learn env (is_a_number c) (Boo (id "true"))) (Dyn c))
   | t when maybe_number t -> hold st env "snakehead::Any" stem (dyn "quick_boxed" [ c ]) (fun env c -> k env (Dyn c))
   | _ -> raise No
@@ -263,9 +274,12 @@ and as_type st env (t : ty) (v : value) : C.expr =
   | TOptional (TClass k), Ref { at; cls; _ } when k == cls || List.memq k (above cls) -> at
   | TOptional (TClass k), Opt (at, cls) when k == cls || List.memq k (above cls) -> at
   | TOptional (TClass _), Nil -> id "nullptr"
+  | t, Nil when maybe_list t <> None -> C.Braced (Some (cty t), [ id "snakehead::nothing" ])
+  | t, As_is (c, u) when (match maybe_list t with Some l -> equal_ty l u | None -> false) -> C.Braced (Some (cty t), [ id "snakehead::some"; c ])
   | (TClass k | TOptional (TClass k)), Made (i, cls) when k == cls || List.memq k (above cls) -> made st env i cls
   | TTuple ts, Tup vs when List.length ts = List.length vs -> C.Braced (Some (cty t), List.map2 (as_type st env) ts vs)
   | TStr, As_is (c, TStr) -> text c
+  | TOptional (TClass k), As_is (c, TClass q) when k == q -> c
   | t, As_is (c, u) when equal_ty t u -> c
   (* (an Any here was asked: [convert]) *)
   | t, (Num _ | Flo _ | Dyn _) when number_type t -> dyn "quick_num" [ (match v with Num c -> C.Call (rt "Int", [ c ]) | Flo c | Dyn c -> c | _ -> raise No) ]
@@ -416,8 +430,8 @@ let read st env (o : value) name k =
       let f = match Known_classes.own_field owner name with Some f -> f | None -> raise No in
       if not (plain_class owner) || is_defaultable owner name || is_instance_attribute owner name then raise No;
       let c = C.Arrow (at, Semantic.Names.cpp name) in
-      (match List.find_opt (fun s -> s.fld.fname = name) env.stores with
-       | Some s when s.obj = at -> k env s.what
+      (match List.find_opt (function Kept s -> s.fld.fname = name | Put _ -> false) env.stores with
+       | Some (Kept s) when s.obj = at -> k env s.what
        (* (perhaps the same object by another name) *)
        | Some _ -> raise No
        | None ->
@@ -466,6 +480,7 @@ let rec convert st env (t : ty) (v : value) k =
   | TClass q, (Ref { cls; _ } | Made (_, cls) as v) when q == cls || List.memq q (above cls) -> k env v
   | TOptional (TClass q), (Ref { cls; _ } | Made (_, cls) | Opt (_, cls) as v) when q == cls || List.memq q (above cls) -> k env v
   | TOptional _, Nil -> k env Nil
+  | TOptional (TClass c), (As_is (_, TClass q) as v) when c == q -> k env v
   | TClass q, Opt (c, cls) when q == cls || List.memq q (above cls) -> not_null st env c (fun env -> k env (object_ cls c))
   | TClass q, Dyn c when plain_class q ->
     named st q;
@@ -478,7 +493,17 @@ let rec convert st env (t : ty) (v : value) k =
       | _ -> k env (Tup (List.rev done_)) in
     each env ts vs []
   | t, (As_is (_, u) as v) when equal_ty t u -> k env v
+  | t, (Nil as v) when maybe_list t <> None -> k env v
+  | t, (As_is (_, u) as v) when (match maybe_list t with Some l -> equal_ty l u | None -> false) -> k env v
   | _ -> raise No
+
+(* The items of lists are not looked at after one was stored: they may be the same list's *)
+let no_puts env = if List.exists (function Put _ -> true | Kept _ -> false) env.stores then raise No
+
+let put st env (list : C.expr) elem at (v : value) k =
+  (match elem, v with (TClass _ | TOptional (TClass _) | TAny), Made _ -> () | t, v -> ignore (as_type st env t v));
+  st.puts <- true;
+  k (tick st { env with stores = Put { list; elem; at; what = v } :: env.stores } 1)
 
 (* The object whose class was found to be one of [classes] of one family: their nearest class above *)
 let write st env (o : value) name (v : value) k =
@@ -488,11 +513,16 @@ let write st env (o : value) name (v : value) k =
     let owner = match field_owner cls name with Some g -> g | None -> raise No in
     let f = match Known_classes.own_field owner name with Some f -> f | None -> raise No in
     if not (plain_class owner) || is_defaultable owner name || is_instance_attribute owner name || bit_field cls name <> None
-       || List.exists (fun (d : cls) -> d.frozen) (cls :: above cls @ below cls) || Semantic.Field_ranges.is_machine cls f
+       || List.exists (fun (d : cls) -> d.frozen) (cls :: above cls @ below cls)
        (* (two stores to the field: of one object, the last; else in their order, as they are) *)
     then raise No;
+    let machine = Semantic.Field_ranges.is_machine cls f in
     (match f.fty, v with (TClass _ | TOptional (TClass _) | TAny), Made _ -> () | t, v -> ignore (as_type st env t v));
-    k (tick st { env with stores = { obj = at; owner; fld = f; what = v } :: env.stores } 1)
+    let store env = k (tick st { env with stores = Kept { obj = at; fld = f; machine; what = v } :: env.stores } 1) in
+    (match v with
+     (* (a counter past the small ints stops the program: snakehead::counted, in the body) *)
+     | Num n when machine && not (is_const n) -> test st env (C.Un ("!", C.Call (rt "quick_fits", [ n ]))) store
+     | _ -> store env)
   | _ -> raise No
 
 (* -- expressions ------------------------------------------------------------------ *)
@@ -523,7 +553,14 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
   | Str _ -> (match st.global x with Some c -> k env (As_is (c, TStr)) | None -> raise No)
   | Self -> (match env.self with Some v -> k env v | None -> raise No)
   | Local v when v.vglobal <> None ->
-    if v.vglobal <> Some st.mine.mod_name || v.vmaybe || v.vforward <> None then raise No;
+    if v.vglobal <> Some st.mine.mod_name || v.vforward <> None then raise No;
+    if v.vmaybe then begin
+      (* (a variable that the module's code perhaps did not come to: its flag says) *)
+      let set = id (module_var_cpp st.mine.mod_name (Semantic.Names.cpp (Semantic.Check.flag_name v))) in
+      let there = { x with e = Local { v with vmaybe = false } } in
+      if List.mem_assoc set env.facts then eval st env there k
+      else test st env (C.Un ("!", set)) (fun env -> eval st (learn env set (Boo (id "true"))) there k)
+    end else
     (match st.global x with
      | None -> raise No
      | Some c ->
@@ -571,10 +608,19 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
       | Flo c -> float_of st env "real" (C.Un ("-", c)) k
       | Num c -> int_given st env "n" (rt "quick_sub") [ id "0"; c ] k
       | _ -> raise No)
+  | UnionGet (a, _) when some_list a.ty && x.ty <> TNone -> eval st env a (fun env v -> the_list st env v k)
   | NotNone (a, _) -> eval st env a (fun env v -> match v with
+      | As_is _ when some_list a.ty -> the_list st env v k
+      | As_is (c, TOptional (TClass _ as t)) -> not_null st env c (fun env -> k env (As_is (c, t)))
+      | As_is (_, TClass _) -> k env v
+      | (Num _ | Flo _ | Dyn _) as v when optional_number a.ty <> None -> convert st env (Option.get (optional_number a.ty)) v k
       | Opt (c, q) -> not_null st env c (fun env -> k env (object_ q c))
       | (Ref _ | Made _) as v -> k env v
       | _ -> raise No)
+  (* (statements before the value, as a target that is kept for its test) *)
+  | Comp (b, v) when not v.boxed ->
+    let after env = eval st env { x with e = Local v } k in
+    run st { env with next = Some (fun inner -> after { inner with next = env.next; out = env.out }); out = None } b
   | IfExp (c, a, b) -> cond st env c ~yes:(fun env -> eval st env a k) ~no:(fun env -> eval st env b k)
   | Not _ | And _ | Or _ | Compare _ | Chain _ | Truth _ | IsNone _ when x.ty = TBool -> truth st env x k
   | Call (Ctor (c, _), args, _) -> each st env args (fun env args -> construct st env c args k)
@@ -598,13 +644,24 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
     run st { env with nested = env.nested + 1; next = Some done_ } b
   | _ -> raise No
 
+and some_list t = maybe_list t <> None
+
+(* The list that is there *)
+and the_list st env (v : value) k = match v with
+  | As_is (_, TList _) -> k env v
+  | As_is (c, t) -> (match maybe_list t with
+      | Some l -> test st env (C.Bin ("==", c, rt "none")) (fun env -> k env (As_is (C.Un ("*", c), l)))
+      | None -> raise No)
+  | _ -> raise No
+
 (* A parameter or another local as it is *)
 and argument st env stem (t : ty) c next = match t with
   | TAny -> next env (Dyn c)
   | TFloat -> next env (Flo c)
   | TBool -> next env (Boo c)
-  | TClass q when plain_class q -> named st q; next env (object_ q c)
-  | TOptional (TClass q) when plain_class q -> named st q; next env (Opt (c, q))
+  | (TClass q | TOptional (TClass q)) when plain_class q && not (nameable st q) -> next env (As_is (c, t))
+  | TClass q when plain_class q -> next env (object_ q c)
+  | TOptional (TClass q) when plain_class q -> next env (Opt (c, q))
   | TInt -> int_given st env stem (rt "quick_int") [ c ] next
   | t when number_type t || maybe_number t -> of_type st env stem t c next
   | t -> next env (As_is (c, t))
@@ -770,6 +827,7 @@ and special_call st env (o : value) (c : cls) name args k =
 
 (* a[i], [t] the type that it is given as *)
 and item st env (a : value) (i : value) (t : ty) k =
+  no_puts env;
   match known env a, known env i with
   | Tup vs, Num (C.Id n) when (match int_of_string_opt n with Some n -> n >= 0 && n < List.length vs | None -> false) -> k env (List.nth vs (int_of_string n))
   | a, Dyn i -> st.worth <- true; int_given st env "n" (id "snakehead::dyn::quick_small") [ i ] (fun env n -> item st (learn env i n) a n t k)
@@ -804,6 +862,13 @@ and builtin st env (x : expr) (b : builtin) args k =
   | Runtime, [ a ] when b.info.bcall = CFunc "snakehead::math::sqrt" ->
     eval st env a (fun env v -> as_double st env v (fun env c ->
         test st env (C.Un ("!", C.Bin (">=", c, id "0.0"))) (fun env -> need "cmath"; float_of st env "root" (C.Call (id "std::sqrt", [ c ])) k)))
+  | Runtime, [ a; c ] when b.info.bcall = CFunc "snakehead::same_object" -> eval st env a (fun env a -> eval st env c (fun env c ->
+      let pointer = function Ref { at; _ } -> at | Opt (c, _) | As_is (c, (TClass _ | TOptional (TClass _))) -> c | _ -> raise No in
+      k env (Boo (C.Call (rt "same_object", [ pointer a; pointer c ])))))
+  (* (a list that dynamic code changes: no copy of another) *)
+  | Runtime, [ a ] when b.info.bcall = CFunc "snakehead::dyn::own_list" -> eval st env a (fun env v -> match v with
+      | As_is (c, TList _) -> test st env (C.Un ("!", dyn "quick_owned" [ c ])) (fun env -> k env Nil)
+      | _ -> raise No)
   | Abs, [ a ] -> eval st env a (fun env a -> magnitude st env a k)
   | Len, [ a ] -> eval st env a (fun env v -> match v with
       | As_is (c, TList _) -> hold st env "std::int64_t" "size" (dyn "quick_size" [ c ]) (fun env c -> k env (Num c))
@@ -817,7 +882,7 @@ and builtin st env (x : expr) (b : builtin) args k =
      | _, "", [ a; b ] when List.mem op binops || (op.[0] = 'i' && List.mem (String.sub op 1 (String.length op - 1)) binops) ->
        eval st env a (fun env a -> eval st env b (fun env b -> operate st env ~inplace:(op.[0] = 'i') (binop op) a b k))
      | ("contains" | "notcontains"), "", [ a; c ] ->
-       eval st env a (fun env a -> eval st env c (fun env c -> match known env a, known env c with
+       eval st env a (fun env a -> eval st env c (fun env c -> no_puts env; match known env a, known env c with
            | (Num _ | Dyn _ as a), Dyn c ->
              st.worth <- true;
              bool_given st env "in" (id "snakehead::dyn::quick_contains") [ any st env a; c ] (fun env v -> match v with
@@ -918,6 +983,9 @@ and truth st env (x : expr) k =
       match known env v with
       | Nil -> boo (id "true")
       | Opt (c, _) -> boo (C.Bin ("==", c, id "nullptr"))
+      | As_is (c, t) when some_list t -> boo (C.Bin ("==", c, rt "none"))
+      | As_is (_, (TList _ | TClass _)) -> boo (id "false")
+      | As_is (c, TOptional (TClass _)) -> boo (C.Bin ("==", c, id "nullptr"))
       | Dyn c -> boo (C.Call (C.Dot (c, "is_none"), []))
       | Ref _ | Made _ | Num _ | Flo _ | Real _ | Boo _ | Tup _ -> boo (id "false")
       | _ -> raise No)
@@ -974,6 +1042,9 @@ and run st env (body : stmt list) : C.stmt list =
     | SetField (o, _, f, x) -> eval st env o (fun env o -> eval st env x (fun env v -> set st env o f.fname v go))
     | AugField (o, _, f, op, x) ->
       eval st env o (fun env o -> read st env o f.fname (fun env old -> eval st env x (fun env x -> arith st env op old x (fun env v -> set st env o f.fname v go))))
+    | SetIndex ({ ty = TList elem; _ } as l, i, x) ->
+      eval st env x (fun env v -> eval st env l (fun env l -> eval st env i (fun env i ->
+          place st env l i (fun env l at -> convert st env elem v (fun env v -> put st env l elem at v go)))))
     | BaseInit (m, args, _) -> (match env.self with
         | Some self -> each st env args (fun env args -> call st env m self args (fun env _ -> go env))
         | None -> raise No)
@@ -1009,8 +1080,19 @@ and run st env (body : stmt list) : C.stmt list =
       loop st env ~var:None ~test:c body go (fun _ round -> C.While (id "true", round)) (fun env _ k -> k env None)
     | _ -> raise No
 
+(* The place of a list's that an item is stored in *)
+and place st env (l : value) (i : value) k =
+  match l, known env i with
+  | As_is (c, TList _), Num i ->
+    int_given st env "at" (rt "quick_index") [ i; dyn "quick_size" [ c ] ] (fun env at -> match at with
+        | Num at -> test st env (C.Un ("!", dyn "quick_owned" [ c ])) (fun env -> k env c at)
+        | _ -> raise No)
+  | l, Dyn i -> int_given st env "n" (id "snakehead::dyn::quick_small") [ i ] (fun env n -> place st (learn env i n) l n k)
+  | _ -> raise No
+
 (* A loop over so many items, each read by [item] *)
 and over st env v size item body go =
+  no_puts env;
   loop st env ~var:(Some v) body go (fun i round ->
       C.For ({ C.ftype = Some "std::int64_t"; fvar = i; fstart = id "0"; fcond = C.Bin ("<", id i, size); fstep = C.Post ("++", id i) }, round))
     (fun env i k -> item env i (fun env v -> k env (Some v)))
@@ -1126,22 +1208,29 @@ and loop st env ~var ?test:while_ body go head element =
   | exception No -> attempt ~anys:true
 
 (* What waits is stored, and the value given: [how] of its C++, None where [t] is None's type *)
-let finish t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt list =
+let finish ?(machine = false) t st env (v : value) ~(how : C.expr option -> C.stmt list) : C.stmt list =
   st.ends <- st.ends + 1;
   st.placed <- [];
   st.ending <- true;
   Fun.protect ~finally:(fun () -> st.ending <- false) @@ fun () ->
   let result = match t, v with
     | TNone, _ -> None
+    (* (a machine integer, as every value that the function gives fits one: Field_ranges) *)
+    | _, Num n when machine -> Some n
+    | _, _ when machine -> raise No
     | t, v -> Some (as_type st env t v) in
   (* (a field stored twice in one object: the last alone) *)
   let rec last seen = function
     | [] -> []
-    | s :: more when List.exists (fun t -> t.obj = s.obj && t.fld == s.fld) seen -> last seen more
-    | s :: more -> s :: last (s :: seen) more in
-  let stores = List.rev_map (fun s ->
-      line (C.ExprS (C.Call (id (Printf.sprintf "snakehead::quick_store<%s>" (cty s.fld.fty)),
-                             [ s.obj; C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname); as_type st env s.fld.fty s.what ])))) (last [] env.stores) in
+    | Kept s :: more when List.exists (fun (obj, fld) -> obj = s.obj && fld == s.fld) seen -> last seen more
+    | (Kept s as one) :: more -> one :: last ((s.obj, s.fld) :: seen) more
+    | one :: more -> one :: last seen more in
+  let stores = List.rev_map (function
+      | Kept { obj; fld; machine = true; what = Num n } -> line (C.ExprS (C.Bin ("=", C.Arrow (obj, Semantic.Names.cpp fld.fname), n)))
+      | Kept s ->
+        line (C.ExprS (C.Call (id (Printf.sprintf "snakehead::quick_store<%s>" (cty s.fld.fty)),
+                               [ s.obj; C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname); as_type st env s.fld.fty s.what ])))
+      | Put s -> line (C.ExprS (dyn (Printf.sprintf "quick_put<%s>" (cty s.elem)) [ s.list; s.at; as_type st env s.elem s.what ]))) (last [] env.stores) in
   (* (an object made for the result is made after what was stored, and reads none of it) *)
   stores @ how result
 
@@ -1151,7 +1240,7 @@ let allowed () = !Quick.enabled && !Syntax.Int_mode.bigint && not (!Syntax.Threa
 type kinds = Reals | Floats | Any_numbers
 
 let state fx (m : module_) ~global ~outer ~most ~kinds ~counted =
-  { fx; mine = m; floats = kinds <> Any_numbers; reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; ids = 0; ending = false; placed = [] }
+  { fx; mine = m; floats = kinds <> Any_numbers; reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; puts = false; partly = false; ids = 0; ending = false; placed = [] }
 
 let around ?self ~counted ret =
   { self; vars = []; heap = []; doubles = []; facts = []; stores = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret; next = None; out = None }
@@ -1182,29 +1271,38 @@ let ways ~unfinished (one : kinds -> (st * C.stmt list) option) : C.stmt list =
     | [] -> code
     | c :: cs -> [ line (C.If (List.fold_left (fun a b -> C.Bin ("&&", a, b)) c cs, code, [])) ]
 
-let attempt st code = match code () with
-  | code when st.worth && st.ends > 0 -> Some (st, code)
+(* [typed]: a module without an Any, whose bodies are quick but for the frame that a way seldom taken needs *)
+let attempt ?(typed = false) st code = match code () with
+  | code when ((st.worth && not typed) || (st.puts && st.partly)) && st.ends > 0 -> Some (st, code)
   | _ -> None
   | exception (No | Large) -> None
 
 (* The quick way through the function whose body is [body], to be before it; [] where there is none *)
 let before fx (m : module_) ~(global : expr -> C.expr option) ~(self : cls option) ~static ~counts ~recursive (sg : signature) (body : stmt list) : C.stmt list =
-  if not (allowed ()) || recursive || not (Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) || body = []
+  let typed = not (Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) in
+  let puts = ref false in
+  if typed then List.iter (iter_stmt (fun (s : stmt) -> match s.s with SetIndex _ -> puts := true | _ -> ())) body;
+  if not (allowed ()) || recursive || body = [] || (typed && not !puts)
      || List.exists (fun (p : param) -> p.pvar.boxed || p.pvar.vglobal <> None) sg.params
      || (match self with Some c -> not (plain_class c) | None -> false) then []
   else begin
+    let names = Hashtbl.copy fx.names in
     let counted = if counts then 1 else 0 in
     let self = match self with Some c when not static -> Some (object_ c (id "this")) | Some c -> Some (Class c) | None -> None in
     let one kinds =
       let st = state fx m ~global ~outer:(fun _ -> None) ~most:most_total ~kinds ~counted in
-      let ret env v = finish sg.ret st env v ~how:(fun c -> [ line (C.Return c) ]) in
-      attempt st (fun () ->
+      let ret env v = finish ~machine:(fx.machine_ret <> None) sg.ret st env v ~how:(fun c -> [ line (C.Return c) ]) in
+      attempt ~typed st (fun () ->
           let rec bind env ps vars = match ps with
             | [] -> run st { env with vars } body
+            | (p : param) :: ps when p.pvar.raw -> bind env ps ((p.pvar.vid, Num (id p.pvar.cname_)) :: vars)
             | (p : param) :: ps -> argument st env p.pname p.pty (id p.pvar.cname_) (fun env v -> bind env ps ((p.pvar.vid, v) :: vars)) in
           bind (around ?self ~counted ret) sg.params []) in
     match ways ~unfinished:(id "true") one with
-    | [] -> []
+    | [] ->
+      (* (the body's names are as if nothing had been tried) *)
+      if typed then (Hashtbl.reset fx.names; Hashtbl.iter (Hashtbl.replace fx.names) names);
+      []
     | code -> line (C.Comment [ "The quick way, which leaves for the body below where a value is not what it takes." ]) :: code
   end
 

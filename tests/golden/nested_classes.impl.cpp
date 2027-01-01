@@ -106,9 +106,9 @@ SNK_SMALL str snk_u_ShapeZpPointZpUnit::snk_h_get0_NAME()
 }
 
 // L74: def __init__(self, x: int) -> None:
-SNK_SMALL void snk_u_ShapeZpPoint::init_(Int x)
+SNK_SMALL void snk_u_ShapeZpPoint::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
     this->unit = py::make<snk_u_ShapeZpPointZpUnit>();
 }
 
@@ -282,18 +282,19 @@ void Tree::init_()
 }
 
 // L37: def add(self, v: int) -> Node:
-snk_u_TreeZpNode* Tree::add(Int v)
+snk_u_TreeZpNode* Tree::add(std::int64_t v)
 {
     SNK_DEF("add", 37, snk_u_TreeZpNode*);
 
-    if (v < 0) {  SNK_ROOTS(v);
+    if (v < 0) {
         // L39: raise self.Error(v)
-        snk_u_TreeZpError* tree_error_1 = py::init_rooted(py::make<snk_u_TreeZpError>(), v);
+        snk_u_TreeZpError* tree_error_1 =
+                py::init_rooted(py::make<snk_u_TreeZpError>(), py::small(v));
                 SNK_CHECK(39); SNK_GC_WITH(tree_error_1);
         SNK_RAISE(tree_error_1, 39);
     }
             SNK_ROOTS(this);
-    this->root = this->make(v);  SNK_GC();
+    this->root = this->make(Int(v));  SNK_GC();
     // L41: return self.root
     SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Tree.Node"), 41);  SNK_GC();
     return py::not_none(this->root);
@@ -342,18 +343,17 @@ void main()
                     (nested_classes::Tree_values*) Tree_values_1, (list<Int>) print_arg2,
                     (Int) print_arg2_2, (str) print_arg3, (str) print_arg4, (str) print_arg5,
                     (snk_u_TreeZpNode*) n, (snk_u_TreeZpNode*) print_arg3_2,
-                    (const py::Descriptor*) print_arg1_2, (Int) snk_u_1, (Int) snk_u_3,
-                    (snk_u_ShapeZpPoint*) origin_1, (snk_u_ShapeZpKind) snk_u_4,
-                    (const py::Descriptor*) print_arg0_3, (const py::Descriptor*) print_arg1_3,
-                    (const py::Descriptor*) print_arg2_4, (const py::Descriptor*) print_arg3_3,
-                    (list<Int>) print_arg5_2, (list<snk_u_ShapeZpKind>) comp_2,
-                    (list<snk_u_ShapeZpKind>) print_arg6, (str) label_1, (str) Shape_Kind_label_1,
-                    (Int) item_1, (Int) print_arg2_5);
+                    (const py::Descriptor*) print_arg1_2, (snk_u_ShapeZpPoint*) origin_1,
+                    (snk_u_ShapeZpKind) snk_u_4, (const py::Descriptor*) print_arg0_3,
+                    (const py::Descriptor*) print_arg1_3, (const py::Descriptor*) print_arg2_4,
+                    (const py::Descriptor*) print_arg3_3, (list<Int>) print_arg5_2,
+                    (list<snk_u_ShapeZpKind>) comp_2, (list<snk_u_ShapeZpKind>) print_arg6,
+                    (str) label_1, (str) Shape_Kind_label_1, (Int) item_1, (Int) print_arg2_5);
     Tree* t = py::init_rooted(py::make<Tree>());  SNK_KEEP(t); SNK_CHECK(132);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(133);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            t->add(py::small(i));  SNK_CHECK(134);
+            t->add(i);  SNK_CHECK(134);
         }
     }
     if (!(t->root != none)) {
@@ -419,9 +419,9 @@ void main()
     // L148: print(c.is_round(), c.at.x, isinstance(c.at, Circle.Center), Circle.Point(3).x,
     //         Circle.origin().x, c.at.unit.NAME)
     bool snk_u = c->is_round();
-    Int snk_u_1 = c->at->x;  SNK_KEEP(snk_u_1);
+    std::int64_t snk_u_1 = c->at->x;
     bool snk_u_2 = py::is<snk_u_CircleZpCenter>(c->at);  SNK_KEEP(shape_point_obj);
-    Int snk_u_3 = py::init_rooted(shape_point_obj.make(), 3)->x;  SNK_KEEP(snk_u_3); SNK_GC();
+    std::int64_t snk_u_3 = py::init_rooted(shape_point_obj.make(), 3)->x;  SNK_GC();
     snk_u_ShapeZpPoint* origin_1 = Circle::origin();  SNK_KEEP(origin_1); SNK_CHECK(148);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, origin_1->x, c->at->unit->snk_h_get0_NAME());
             SNK_DROP(origin_1); SNK_CHECK_GC(148);

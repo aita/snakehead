@@ -150,7 +150,7 @@ SNK_SMALL void Outer::init_()
 }
 
 // L71: def bump() -> int:
-SNK_SMALL Int bump()
+SNK_SMALL std::int64_t bump()
 {
     special_methods_aug::i += 1;
     special_methods_aug::i = py::stored_global<Int>(special_methods_aug::i);
@@ -158,9 +158,9 @@ SNK_SMALL Int bump()
 }
 
 // L77: def swap(h: Holder) -> int:
-SNK_SMALL Int swap(Holder* h)
+SNK_SMALL std::int64_t swap(Holder* h)
 {
-    SNK_DEF("swap", 77, Int);  SNK_ROOTS(h);
+    SNK_DEF("swap", 77, std::int64_t);  SNK_ROOTS(h);
 
     // L78: h.c = Counter()
     ::snk::collections::Counter<str>* counter_1 =
@@ -255,7 +255,7 @@ void once()
     Int key114_6 = special_methods_aug::i;
     Int aug_item114_4 = b->snk_u_ZuZugetitem_Zu(key114_6);  SNK_CHECK(114);
     // L114: b[i] += bump()
-    Int bump_1 = special_methods_aug::bump();
+    std::int64_t bump_1 = special_methods_aug::bump();
     aug_item114_4 += bump_1;
     b->snk_u_ZuZusetitem_Zu(key114_6, aug_item114_4);  SNK_CHECK(114);
     py::print(b->xs, special_methods_aug::i);  SNK_CHECK_GC(115);
@@ -291,8 +291,8 @@ void plain()
                     (py::stack<Outer>) outer_obj, (py::stack<V>) v_obj_3, (py::stack<V>) v_obj_4,
                     (py::stack<V>) v_obj_5, (V*) a, (V*) b, (Int) snk_u, (Int) snk_u_1,
                     (Int) snk_u_2, (Int) snk_u_3, (V*) _invert_1, (Holder*) object129_4,
-                    (V*) aug_item129_4, (Holder*) object130_4, (Bag*) aug_item130_4, (list<V*>) vs,
-                    (V*) aug_item133_4, (dict<str, V*>) ds, (V*) aug_item135_4, (V*) item_2,
+                    (V*) aug_item129_4, (Holder*) object130_4, (list<V*>) vs, (V*) aug_item133_4,
+                    (dict<str, V*>) ds, (V*) aug_item135_4, (V*) item_2,
                     (::snk::collections::deque<Int>*) d, (list<::snk::collections::deque<Int>*>) m,
                     (::snk::collections::deque<Int>*) aug_item139_4,
                     (dict<str, ::snk::collections::deque<Int>*>) k,
@@ -318,9 +318,9 @@ void plain()
             SNK_KEEP(aug_item129_4); SNK_CHECK_GC(129);
     object129_4->v = aug_item129_4;  SNK_DROP(aug_item129_4, object129_4);
     Holder* object130_4 = o->h;  SNK_KEEP(object130_4);
-    Bag* aug_item130_4 = object130_4->bag;  SNK_KEEP(aug_item130_4);
+    Bag* aug_item130_4 = object130_4->bag;
     aug_item130_4 = aug_item130_4->snk_u_ZuZuiadd_Zu(list<Int>{2});  SNK_CHECK(130);
-    object130_4->bag = aug_item130_4;  SNK_DROP(aug_item130_4, object130_4);
+    object130_4->bag = aug_item130_4;  SNK_DROP(object130_4);
     py::print(o->h->v->n, o->h->bag->xs);  SNK_CHECK_GC(131);
     list<V*> vs{py::init(py::make<V>(), 1), py::init(py::make<V>(), 2)};  SNK_KEEP(vs);
     V* aug_item133_4 = vs[-1];  SNK_KEEP(aug_item133_4, v_obj_4);
@@ -366,10 +366,10 @@ void plain()
             SNK_KEEP(aug_item141_4); SNK_CHECK_GC(141);
     k.set("x", aug_item141_4);  SNK_DROP(aug_item141_4); SNK_CHECK(141);
     // L142: print(d, m[0] is d, k["x"] is d)
-    bool print_arg1 = py::same_object(m.unchecked(0), d);  SNK_DROP(m); SNK_CHECK(142);
+    bool print_arg1 = py::same_object(m.unchecked(0), d);  SNK_DROP(m);
     ::snk::collections::deque<Int>* item_4 = nullptr;
     SNK_REQUIRE(k.item("x", item_4), 142);  SNK_DROP(k);
-    bool print_arg2 = py::same_object(item_4, d);  SNK_CHECK(142);
+    bool print_arg2 = py::same_object(item_4, d);
     py::print(py::text_of(d), print_arg1, print_arg2);  SNK_DROP(d); SNK_CHECK_GC(142);
 }
 
@@ -381,7 +381,7 @@ void main()
     py::stack<Holder> holder_obj;
             SNK_ROOTS((py::stack<Holder>) holder_obj, (Bag*) tested152_7, (Bag*) tested155_20,
                     (str) snk_u, (Bag*) tested155_44, (Bag*) tested155_65, (Int) n,
-                    (Bag*) tested157_10, (Bag*) aug_item161_8);
+                    (Bag*) tested157_10);
     special_methods_aug::once();  SNK_CHECK(146);
     special_methods_aug::plain();  SNK_CHECK(147);
     // L148: print(truth())
@@ -461,9 +461,9 @@ void main()
     if (h->maybe != none) {
         // L161: h.maybe += [5]
         SNK_REQUIRE(py::not_none_ok(h->maybe, "field 'maybe' of 'Holder'", "Bag"), 161);  SNK_GC();
-        Bag* aug_item161_8 = py::not_none(h->maybe);  SNK_KEEP(aug_item161_8);
+        Bag* aug_item161_8 = py::not_none(h->maybe);
         aug_item161_8 = aug_item161_8->snk_u_ZuZuiadd_Zu(list<Int>{5});  SNK_CHECK(161);
-        h->maybe = aug_item161_8;  SNK_DROP(aug_item161_8);
+        h->maybe = aug_item161_8;
         // L162: print(len(h.maybe))
         SNK_REQUIRE(py::not_none_ok(h->maybe, "field 'maybe' of 'Holder'", "Bag"), 162);  SNK_GC();
         Int tmp_6 = py::len_result(py::not_none(h->maybe)->snk_u_ZuZulen_Zu());

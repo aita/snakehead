@@ -71,6 +71,40 @@ SNK_SMALL Int fed(Any o, Any data)
     return tmp_2;
 }
 
+}  // namespace snk::dynamic_bytes_like
+
+namespace snk::dynamic_bytes_like {
+
+// L41: zlib.crc32
+Any snk_h_called_crc32_of_zlib(Any data, Any value)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2);
+
+    // L41: zlib.crc32
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes_like", {data});  SNK_DROP(data); SNK_CHECK(41);
+    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(41);
+    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_CHECK(41);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(41);
+    return py::box(::snk::zlib::crc32(tmp_2, tmp_4));
+}
+
+// L41: zlib.adler32
+Any snk_h_called_adler32_of_zlib(Any data, Any value)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), data, value, (bytes) tmp_2);
+
+    // L41: zlib.adler32
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes_like", {data});  SNK_DROP(data); SNK_CHECK(41);
+    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(41);
+    Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_CHECK(41);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(41);
+    return py::box(::snk::zlib::adler32(tmp_2, tmp_4));
+}
+
+}  // namespace snk::dynamic_bytes_like
+
+namespace snk::dynamic_bytes_like {
+
 // dynamic_bytes_like.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -99,13 +133,13 @@ void snk_h_top()
                     (::snk::zlib::Decompress_*) x_item_1, (::snk::zlib::Decompress_*) x_1,
                     (bytes) whole_1, (bytes) decompress_1, (Any) snk_u, (Any) d_4,
                     (::snk::zlib::Decompress_*) x_2, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (py::shadow::ErasedWide) held_5, (Any) f_item_1, (Any) f_1,
+                    (py::shadow::ErasedWide) held_5, (Any) f_1,
                     (::snk::zlib::Compress_*) compressobj_3, (Any) tmp_24,
                     (::snk::hashlib::Hash_*) sha256_2, (Any) tmp_25,
-                    (py::shadow::ErasedWide) held_6, (Any) o_item_2, (Any) tmp_26),
-                    ((Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (py::shadow::ErasedWide) held_7,
-                    (Any) bad_item_1, (Any) o_3, (Any) tmp_30, (Any) value_2, (Any) o_4,
-                    (Any) bad_1, (Any) o_5, (Any) bad_2));
+                    (py::shadow::ErasedWide) held_6, (Any) o_item_2, (Any) tmp_26, (Any) tmp_27),
+                    ((Any) tmp_28, (Any) tmp_29, (py::shadow::ErasedWide) held_7, (Any) bad_item_1,
+                    (Any) o_3, (Any) tmp_30, (Any) value_2, (Any) o_4, (Any) bad_1, (Any) o_5,
+                    (Any) bad_2));
     ::snk::hashlib::snk_h_init();  SNK_CHECK(4);
     ::snk::zlib::snk_h_init();
 
@@ -268,26 +302,24 @@ void snk_h_top()
     // L41: for f in (zlib.crc32, zlib.adler32, len):
     //          print(f(held))
     Any tmp_20 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::zlib::crc32>,
-            fn<Int(bytes, Int)>>(::snk::zlib::crc32,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_bytes_like::snk_h_called_crc32_of_zlib>,
+            fn<Any(Any, Any)>>(dynamic_bytes_like::snk_h_called_crc32_of_zlib,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"data", 1, false}, {"value", 1, true}};
             static constexpr py::dyn::FuncInfo info{"crc32", ps, 2}; return &info; }(),
-            [](const fn<Int(bytes, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_bytes_taken(a[0]);
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_20); SNK_CHECK_GC(41);
     Any tmp_21 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::zlib::adler32>,
-            fn<Int(bytes, Int)>>(::snk::zlib::adler32,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_bytes_like::snk_h_called_adler32_of_zlib>,
+            fn<Any(Any, Any)>>(dynamic_bytes_like::snk_h_called_adler32_of_zlib,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"data", 1, false}, {"value", 1, true}};
             static constexpr py::dyn::FuncInfo info{"adler32", ps, 2}; return &info; }(),
-            [](const fn<Int(bytes, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_bytes_taken(a[0]);
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(1) : py::dyn::to_int(a[1]));
-            if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
+            if (py::raised()) return Any(); return f(a[0], a1_); });
             SNK_KEEP(tmp_21); SNK_CHECK_GC(41);
     Any tmp_22 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
@@ -299,7 +331,7 @@ void snk_h_top()
             SNK_KEEP(tmp_22); SNK_CHECK_GC(41);
     {
         auto&& held_5 = list<Any>{tmp_20, tmp_21, tmp_22};  SNK_KEEP(held_5);
-        for (Any f_item_1 : held_5) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_5) {  SNK_GC_WITH(f_item_1);
             dynamic_bytes_like::f = f_item_1;  SNK_POLL(41);
             dynamic_bytes_like::snk_h_set_f = true;
             // L42: print(f(held))
@@ -410,7 +442,6 @@ void snk_h_start()
 void Other::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->got);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Other, "Other", "__main__");
@@ -434,8 +465,7 @@ static const py::dyn::Method snk_dyn_Other_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Other_{&Other::descriptor, snk_dyn_Other_fields_, 1,
-        snk_dyn_Other_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Other*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Other_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Other>()))); },
         "Other.__init__", 0, nullptr, 0, &py::dyn::clone_object<Other>};

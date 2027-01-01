@@ -249,7 +249,8 @@ let first_opened ~more ~(project : Semantic.Project.t) ~view file =
     | found ->
       Syntax.Open_containers.files := List.map snd found;
       let names = more @ List.map fst found in
-      load { project with dynamic = Semantic.Project.also project.dynamic names }
+      let given = Semantic.Project.also (Semantic.Project.said_of Syntax.Dialect.Python project.dialects) names in
+      load { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python given project.dialects }
   end
 
 (* [load], where an error in a typed module, which uses what such a container holds without narrowing it, makes that one dynamic code too *)
@@ -262,7 +263,7 @@ let with_users ~(project : Semantic.Project.t) load =
       result
     | exception (Syntax.Diag.Error _ as e) when !Syntax.Open_containers.files <> [] ->
       let at = !Syntax.Diag.file in
-      (match Front.typed_module { project with dynamic = Named more } at with
+      (match Front.typed_module { project with dialects = [ (Syntax.Dialect.Python, Named more) ] } at with
        | Some m when not (List.mem m more || Front.is_open at) && List.length more < 50 -> go (m :: more)
        | _ -> raise e) in
   go []

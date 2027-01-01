@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file dynamic_hasattr_every.cppm dynamic_hasattr_every.py
 31 6 class Plain:
-43 11 class Below(Plain):
-51 15 class Slots:
-66 19 def numbers():
-89 23 def shown(o, names):
-96 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 92 134 23 shown
-136 23 def shown(o, names):
-142 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 138 175 23 shown
-177 23 def shown(o, names):
-183 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 179 214 23 shown
-216 23 def shown(o, names):
-222 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 218 253 23 shown
-255 23 def shown(o, names):
-261 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 257 291 23 shown
-293 23 def shown(o, names):
-298 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 294 327 23 shown
+42 11 class Below(Plain):
+50 15 class Slots:
+65 19 def numbers():
+88 23 def shown(o, names):
+95 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 91 133 23 shown
+135 23 def shown(o, names):
+141 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 137 174 23 shown
+176 23 def shown(o, names):
+182 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 178 213 23 shown
+215 23 def shown(o, names):
+221 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 217 252 23 shown
+254 23 def shown(o, names):
+260 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 256 290 23 shown
+292 23 def shown(o, names):
+297 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 293 326 23 shown
 file dynamic_hasattr_every.impl.cpp dynamic_hasattr_every.py
 25 7 def m(self):
 27 8 return 1

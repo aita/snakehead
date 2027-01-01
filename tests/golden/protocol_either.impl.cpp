@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module protocol_either;
@@ -23,16 +24,16 @@ SNK_SMALL Int G::next()
 }
 
 // L20: def __init__(self, n: int) -> None:
-SNK_SMALL void H::init_(Int n)
+SNK_SMALL void H::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L23: def next(self) -> int:
 SNK_SMALL Int H::next()
 {
-    this->n += 1;
-    return this->n;
+    this->n = py::counted(this->n, 1, "H.n");
+    return py::small(this->n);
 }
 
 // L29: def __init__(self, s: S) -> None:

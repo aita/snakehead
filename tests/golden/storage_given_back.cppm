@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -24,7 +25,7 @@ using py::Int, py::list, py::str;
 export namespace snk::storage_given_back {
 
 // L4: def strs(z: str, one: int, zero: int) -> None:
-void strs(str z, Int one, Int zero);
+void strs(str z, std::int64_t one, std::int64_t zero);
 
 // L65: def one_char(z: str) -> None:
 void one_char(str z);
@@ -36,13 +37,13 @@ list<str> loops(list<str> xs, str z);
 str raising(list<str> xs, str z);
 
 // L121: def ints(a: int, n1: int, n0: int) -> None:
-void ints(Int a, Int n1, Int n0);
+void ints(Int a, std::int64_t n1, std::int64_t n0);
 
 // L149: def int_errors(a: int, zero: int) -> None:
-void int_errors(Int a, Int zero);
+void int_errors(Int a, std::int64_t zero);
 
 // L168: def fibs(n: int) -> tuple[int, int]:
-std::pair<Int, Int> fibs(Int n);
+std::pair<Int, Int> fibs(std::int64_t n);
 
 // L182: def moves(n: int) -> int:
 Int moves(Int n);

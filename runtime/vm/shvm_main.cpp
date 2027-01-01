@@ -35,6 +35,9 @@ import snakehead;
 #endif
 #include "vm_host.hpp"
 #include "attached.hpp"
+#if SNAKEHEAD_VM_STD
+#include "std_so.hpp"
+#endif
 #if SNAKEHEAD_VM_BORDER
 #include "border.hpp"
 #endif
@@ -114,6 +117,15 @@ int main(int argc, char** argv)
     g_argc = argc - own;
     g_argv = argv + own;
 #else
+#if SNAKEHEAD_VM_STD
+    // (--std FILE before all else: the library of standard modules compiled to C++, which is no argument of the program's)
+    if (argc > 2 && std::strcmp(argv[1], "--std") == 0) {
+        snakehead::vm::host::std_file = argv[2];
+        argv[2] = argv[0];
+        argv += 2;
+        argc -= 2;
+    }
+#endif
     g_argc = argc;
     g_argv = argv;
 #endif

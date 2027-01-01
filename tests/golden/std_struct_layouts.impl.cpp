@@ -39,7 +39,6 @@ void t0()
             (Int) tmp_11, (std::tuple<Int, bytes, Int, Int, Int>) part_struct_struct_4,
             (std::tuple<Int, bytes, Int, Int, Int>) x, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, bytes, Int, Int, Int>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_18, (Int) tmp_23,
             (Iterator<std::tuple<Int, bytes, Int, Int, Int>>*) generator_1);
@@ -211,14 +210,13 @@ void t0()
                 SNK_CHECK(50);
         list<std::tuple<Int, bytes, Int, Int, Int>> part_struct_all =
                 list<std::tuple<Int, bytes, Int, Int, Int>>::to_fill();  SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -290,9 +288,9 @@ void t1()
             (str) print_arg0, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
             (bytearray) part_struct_buffer_4, (std::pair<bytes, double>) part_struct_struct_4,
             (std::pair<bytes, double>) x, (bytes) part_struct_buffer_5,
-            (list<std::pair<bytes, double>>) part_struct_all, (Int) part_struct_record_from_1,
-            (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-            (Int) part_struct_record_big_1, (Iterator<std::pair<bytes, double>>*) generator_1);
+            (list<std::pair<bytes, double>>) part_struct_all,
+            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
+            (Iterator<std::pair<bytes, double>>*) generator_1);
 
     SNK_TRY {
         // L58: b = struct.pack('@s1d', b'\x97', 1.5)
@@ -413,14 +411,13 @@ void t1()
                 SNK_CHECK(75);
         list<std::pair<bytes, double>> part_struct_all = list<std::pair<bytes, double>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -477,7 +474,6 @@ void t2()
             (bytearray) part_struct_buffer_3, (str) print_arg0_2, (Int) tmp_5,
             (std::pair<Int, bytes>) part_struct_struct_4, (std::pair<Int, bytes>) x,
             (bytes) part_struct_buffer_5, (list<std::pair<Int, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_9, (Int) tmp_11, (Iterator<std::pair<Int, bytes>>*) generator_1);
 
@@ -602,14 +598,13 @@ void t2()
                 SNK_CHECK(100);
         list<std::pair<Int, bytes>> part_struct_all = list<std::pair<Int, bytes>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -668,7 +663,6 @@ void t3()
             (std::tuple<Int, Int, bytes, Int>) part_struct_struct_4,
             (std::tuple<Int, Int, bytes, Int>) x, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, Int, bytes, Int>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_15, (Int) tmp_16, (Int) tmp_19, (Int) tmp_20,
             (Iterator<std::tuple<Int, Int, bytes, Int>>*) generator_1);
@@ -829,14 +823,13 @@ void t3()
                 SNK_CHECK(125);
         list<std::tuple<Int, Int, bytes, Int>> part_struct_all =
                 list<std::tuple<Int, Int, bytes, Int>>::to_fill();  SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -2403,9 +2396,9 @@ void t11()
             (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
             (bytearray) part_struct_buffer_4, (std::tuple<bytes>) part_struct_struct_4,
             (std::tuple<bytes>) x, (bytes) part_struct_buffer_5,
-            (list<std::tuple<bytes>>) part_struct_all, (Int) part_struct_record_from_1,
-            (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-            (Int) part_struct_record_big_1, (Iterator<std::tuple<bytes>>*) generator_1);
+            (list<std::tuple<bytes>>) part_struct_all,
+            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
+            (Iterator<std::tuple<bytes>>*) generator_1);
 
     SNK_TRY {
         // L308: b = struct.pack('=1c', b"a")
@@ -2516,14 +2509,13 @@ void t11()
                 SNK_CHECK(325);
         list<std::tuple<bytes>> part_struct_all = list<std::tuple<bytes>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -2758,7 +2750,6 @@ void t13()
             (std::tuple<Int, Int, Int, bytes, double, bytes>) part_struct_struct_4,
             (std::tuple<Int, Int, Int, bytes, double, bytes>) x, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, Int, Int, bytes, double, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_21, (Int) tmp_22, (Int) tmp_23, (bytes) tmp_24, (Int) tmp_27, (Int) tmp_28,
             (Int) tmp_29, (bytes) tmp_30,
@@ -2932,14 +2923,13 @@ void t13()
         list<std::tuple<Int, Int, Int, bytes, double, bytes>> part_struct_all =
                 list<std::tuple<Int, Int, Int, bytes, double, bytes>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -3608,7 +3598,6 @@ void t17()
             (Int) tmp_13, (std::tuple<Int, double, bytes, Int, Int, Int>) part_struct_struct_4,
             (std::tuple<Int, double, bytes, Int, Int, Int>) x, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, double, bytes, Int, Int, Int>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_21, (Int) tmp_27,
             (Iterator<std::tuple<Int, double, bytes, Int, Int, Int>>*) generator_1);
@@ -3784,14 +3773,13 @@ void t17()
         list<std::tuple<Int, double, bytes, Int, Int, Int>> part_struct_all =
                 list<std::tuple<Int, double, bytes, Int, Int, Int>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -3869,7 +3857,6 @@ void t18()
             (std::tuple<double, bytes, double, double, double>) part_struct_struct_4,
             (std::tuple<double, bytes, double, double, double>) x, (bytes) part_struct_buffer_5,
             (list<std::tuple<double, bytes, double, double, double>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Iterator<std::tuple<double, bytes, double, double, double>>*) generator_1);
 
@@ -4019,14 +4006,13 @@ void t18()
         list<std::tuple<double, bytes, double, double, double>> part_struct_all =
                 list<std::tuple<double, bytes, double, double, double>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -4103,7 +4089,6 @@ void t19()
             (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) part_struct_struct_4,
             (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) x, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Int) tmp_24, (Int) tmp_25, (Int) tmp_26, (Int) tmp_27, (bytes) tmp_29, (Int) tmp_31,
             (Int) tmp_32, (Int) tmp_33, (Int) tmp_34, (bytes) tmp_36,
@@ -4299,14 +4284,13 @@ void t19()
         list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>> part_struct_all =
                 list<std::tuple<Int, Int, Int, Int, bool, bytes, bytes>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -4663,7 +4647,6 @@ void t21()
             (std::tuple<bytes, Int, Int, Int, Int>) part_struct_struct_4,
             (std::tuple<bytes, Int, Int, Int, Int>) x, (bytes) part_struct_buffer_5,
             (list<std::tuple<bytes, Int, Int, Int, Int>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
             (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
             (Iterator<std::tuple<bytes, Int, Int, Int, Int>>*) generator_1);
 
@@ -4817,14 +4800,13 @@ void t21()
                 SNK_CHECK(575);
         list<std::tuple<bytes, Int, Int, Int, Int>> part_struct_all =
                 list<std::tuple<bytes, Int, Int, Int, Int>>::to_fill();  SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);
@@ -4896,9 +4878,9 @@ void t22()
             (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
             (bytearray) part_struct_buffer_4, (std::tuple<bytes>) part_struct_struct_4,
             (std::tuple<bytes>) x, (bytes) part_struct_buffer_5,
-            (list<std::tuple<bytes>>) part_struct_all, (Int) part_struct_record_from_1,
-            (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
-            (Int) part_struct_record_big_1, (Iterator<std::tuple<bytes>>*) generator_1);
+            (list<std::tuple<bytes>>) part_struct_all,
+            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
+            (Iterator<std::tuple<bytes>>*) generator_1);
 
     SNK_TRY {
         // L583: b = struct.pack('0s', b'\xfc9')
@@ -5004,14 +4986,13 @@ void t22()
                 SNK_CHECK(600);
         list<std::tuple<bytes>> part_struct_all = list<std::tuple<bytes>>::to_fill();
                 SNK_KEEP(part_struct_all);
-        Int part_struct_record_from_1 = Int(0);  SNK_KEEP(part_struct_record_from_1);
-        Int part_struct_record_to_1 = part_struct_records;  SNK_KEEP(part_struct_record_to_1);
+        Int part_struct_record_from_1 = Int(0);
+        Int part_struct_record_to_1 = part_struct_records;
         std::int64_t part_struct_record_a_1 = 0;
         std::int64_t part_struct_record_b_1 = 0;
         bool part_struct_record_cut_1 = false;
         py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1,
                 part_struct_record_a_1, part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
-                SNK_KEEP(part_struct_record_from_1, part_struct_record_to_1);
         if (part_struct_record_cut_1) {
             py::RangeLoop<true> part_struct_record_range_1 =
                     py::RangeLoop<true>(part_struct_record_from_1, part_struct_record_to_1, 1);

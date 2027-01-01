@@ -41,12 +41,12 @@ SNK_SMALL str label()
 }
 
 // L44: def add(key: str, n: int) -> None:
-SNK_SMALL void add(str key, Int n)
+SNK_SMALL void add(str key, std::int64_t n)
 {
-    SNK_DEF("add", 44, void);  SNK_ROOTS(key, n);
+    SNK_DEF("add", 44, void);  SNK_ROOTS(key);
 
-    module_var_declared::cache.setdefault(key, list<Int>::to_fill()).append(n);
-            SNK_DROP(key, n); SNK_GC();
+    module_var_declared::cache.setdefault(key, list<Int>::to_fill()).append(py::small(n));
+            SNK_DROP(key); SNK_GC();
 }
 
 // L48: def grow() -> None:
@@ -62,6 +62,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;
+            SNK_ROOTS((py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
+                    (Int) opened_1);
+
+    ::snk::contextlib::snk_h_init();
 
     if (py::len("abc") > 5) {
         module_var_declared::size = 1;
@@ -70,8 +74,6 @@ void snk_h_top()
     }
     module_var_declared::current = py::stored_global<Node*>(nullptr);
     module_var_declared::ratio = 2.0;
-            SNK_ROOTS((py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
-                    (Int) opened_1);
     SNK_TRY {
         // L27: cache = {"a": [int("7")]}
         Int tmp_1 = py::parse_int("7");  SNK_CHECK(27); SNK_GC_WITH(tmp_1);

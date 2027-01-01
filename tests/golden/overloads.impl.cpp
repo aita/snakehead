@@ -11,6 +11,7 @@
 // arguments and an overload's `...` defaults (the implementation's are used).
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -68,17 +69,14 @@ SNK_SMALL Box* find(str name, bool missing_ok)
 }
 
 // L39: def scale(x: int | float, by: int = 3) -> int | float:
-SNK_SMALL std::variant<double, Int> scale(std::variant<double, Int> x, Int by)
+SNK_SMALL std::variant<double, Int> scale(std::variant<double, Int> x, std::int64_t by)
 {
-    SNK_DEF_LEAF("scale", 39, std::variant<double, Int>);
-
     if (x.index() == 1) {
-        return std::variant<double, Int>{std::in_place_index<1>, *std::get_if<1>(&x) * by};
+        return std::variant<double, Int>{std::in_place_index<1>,
+                *std::get_if<1>(&x) * py::small(by)};
     }
-    // L42: return x * by
-    double value_1{};
-    SNK_REQUIRE(py::to_float(by, value_1), 42);
-    return std::variant<double, Int>{std::in_place_index<0>, *std::get_if<0>(&x) * value_1};
+    return std::variant<double, Int>{std::in_place_index<0>,
+            *std::get_if<0>(&x) * static_cast<double>(by)};
 }
 
 // L49: def parse(text: str | int, as_int: bool = True) -> int | str | float:

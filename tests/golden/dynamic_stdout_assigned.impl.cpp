@@ -211,7 +211,7 @@ void snk_h_top()
     ::snk::io::TextIOWrapper* _own_sys_stdout_1 = ::snk::io::_own_sys_stdout();  SNK_CHECK(27);
     ::snk::io::_set_sys_stdout(_own_sys_stdout_1);  SNK_CHECK(27);
     py::print("out");  SNK_GC();
-    ::snk::_dyn_contextlib::snk_h_init();
+    ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK(31);
     Any _dyn_with_mgr_37_5 = py::box(py::init(py::make<Tee>()));
             SNK_KEEP(_dyn_with_mgr_37_5); SNK_GC();
     Any _dyn_with_got_37_5 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_37_5, {});
@@ -283,7 +283,6 @@ void Tee::trace_fields(py::Tracer& t) const
     py::trace(t, this->buf);
     py::trace(t, this->old);
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Tee, "Tee", "__main__");
@@ -324,8 +323,7 @@ static const py::dyn::Method snk_dyn_Tee_methods_[] = {
         static_cast<Tee*>(o)->exit_(a0_); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Tee_{&Tee::descriptor, snk_dyn_Tee_fields_, 3,
-        snk_dyn_Tee_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Tee*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Tee_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tee>()))); },
         "Tee.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tee>};

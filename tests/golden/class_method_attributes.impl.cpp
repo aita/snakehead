@@ -263,34 +263,36 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Counter::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Counter::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Counter, "Counter", "__main__");
+const py::GcType Counter::gc_type{sizeof(Counter), nullptr, nullptr, false, 0,
+        &Counter::descriptor};
+const py::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
+        py::type_id("__main__", "Counter"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Counter>};
 
-void Single::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Single::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Single, "Single", "__main__");
+const py::GcType Single::gc_type{sizeof(Single), nullptr, nullptr, false, 0, &Single::descriptor};
+const py::Descriptor Single::descriptor{"Single", nullptr, &Single::gc_type, "__main__",
+        py::type_id("__main__", "Single"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Single>};
 
-void Registry::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Registry::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Registry, "Registry", "__main__");
+const py::GcType Registry::gc_type{sizeof(Registry), nullptr, nullptr, false, 0,
+        &Registry::descriptor};
+const py::Descriptor Registry::descriptor{"Registry", nullptr, &Registry::gc_type, "__main__",
+        py::type_id("__main__", "Registry"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Registry>};
 
 void Shares::trace_fields(py::Tracer& t) const
 {
     Registry::trace_fields(t);
 }
 
-const py::GcType Shares::gc_type{sizeof(Shares), &py::trace_object<Shares>,
-        Registry::gc_type.finalize, false, 0, &Shares::descriptor};
+const py::GcType Shares::gc_type{sizeof(Shares), nullptr, Registry::gc_type.finalize, false, 0,
+        &Shares::descriptor};
 const py::Descriptor Shares::descriptor{"Shares", &Registry::descriptor, &Shares::gc_type,
         "__main__", py::type_id("__main__", "Shares"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shares>, 1, py::ancestors<Registry>};
@@ -300,8 +302,8 @@ void Own::trace_fields(py::Tracer& t) const
     Registry::trace_fields(t);
 }
 
-const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Registry::gc_type.finalize,
-        false, 0, &Own::descriptor};
+const py::GcType Own::gc_type{sizeof(Own), nullptr, Registry::gc_type.finalize, false, 0,
+        &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Registry::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Own>, 1, py::ancestors<Registry>};
@@ -330,8 +332,7 @@ static const py::dyn::Field snk_dyn_Counter_attrs_[] = {
         &class_method_attributes::snk_u_Zudyncls_CounterZd_label},
 };
 static const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, nullptr, 0,
-        snk_dyn_Counter_methods_, 2, snk_dyn_Counter_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Counter*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Counter_methods_, 2, snk_dyn_Counter_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Counter>())); }, "Counter", 0, nullptr,
         0, &py::dyn::clone_object<Counter>, false, &py::dyn::class_itself<Counter>};
@@ -349,8 +350,7 @@ static const py::dyn::Field snk_dyn_Single_attrs_[] = {
         &class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone},
 };
 static const py::dyn::ClassTable snk_dyn_Single_{&Single::descriptor, nullptr, 0,
-        snk_dyn_Single_methods_, 1, snk_dyn_Single_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Single*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Single_methods_, 1, snk_dyn_Single_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Single>())); }, "Single", 0, nullptr, 0,
         &py::dyn::clone_object<Single>, false, &py::dyn::class_itself<Single>};
@@ -381,8 +381,7 @@ static const py::dyn::Field snk_dyn_Registry_attrs_[] = {
         &class_method_attributes::snk_u_Zudyncls_RegistryZd_tag},
 };
 static const py::dyn::ClassTable snk_dyn_Registry_{&Registry::descriptor, nullptr, 0,
-        snk_dyn_Registry_methods_, 3, snk_dyn_Registry_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Registry*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Registry_methods_, 3, snk_dyn_Registry_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Registry>())); }, "Registry", 0,
         nullptr, 0, &py::dyn::clone_object<Registry>, false, &py::dyn::class_itself<Registry>};

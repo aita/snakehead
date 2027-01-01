@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module bound_method_of_field;
@@ -26,10 +27,10 @@ struct Inner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     dict<Int, bool> seen = py::unfilled<dict<Int, bool>>();
-    Int limit{};
+    std::int64_t limit{};
 
     // L9: def __init__(self, limit: int) -> None:
-    SNK_SMALL void init_(Int limit);
+    SNK_SMALL void init_(std::int64_t limit);
 
     // L13: def ask(self, n: int) -> bool:
     virtual bool ask(Int n);
@@ -58,7 +59,7 @@ struct Outer : Object {
     SNK_SMALL void init_(Inner* inner);
 
     // L29: def count(self, xs: list[int]) -> int:
-    Int count(list<Int> xs);
+    std::int64_t count(list<Int> xs);
 
     // L33: def test(self) -> Callable[[int], bool]:
     SNK_SMALL fn<bool(Int)> test();

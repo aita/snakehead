@@ -36,15 +36,15 @@ SNK_SMALL Int get(list<Int> xs, Int i)
 }
 
 // L9: def put(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void put(list<Int> xs, Int i, Int v)
+SNK_SMALL void put(list<Int> xs, std::int64_t i, std::int64_t v)
 {
     SNK_DEF_LEAF("put", 9, void);
 
-    SNK_REQUIRE(xs.put(i, v), 10);
+    SNK_REQUIRE(xs.put(i, py::small(v)), 10);
 }
 
 // L13: def aug(xs: list[int], i: int, v: int) -> None:
-SNK_SMALL void aug(list<Int> xs, Int i, Int v)
+SNK_SMALL void aug(list<Int> xs, std::int64_t i, std::int64_t v)
 {
     SNK_DEF_LEAF("aug", 13, void);
 
@@ -76,18 +76,19 @@ SNK_SMALL void daug2(dict<str, list<Int>> d, str k)
 }
 
 // L25: def text(s: str, i: int) -> bool:
-SNK_SMALL bool text(str s, Int i)
+SNK_SMALL bool text(str s, std::int64_t i)
 {
     SNK_DEF("text", 25, bool);
 
     // L26: return s[i] == "(" or s[i] in "ab" or s[i] == s[0]
     char32_t code_1{};
-    SNK_REQUIRE(s.code(i, code_1), 26);  SNK_ROOTS(s, i, code_1);
-    return code_1 == U'(' || py::text_has("ab", s.code_at(i)) || s[i] == s.unchecked(0);
+    SNK_REQUIRE(s.code(i, code_1), 26);  SNK_ROOTS(s, code_1);
+    return code_1 == U'(' || py::text_has("ab", s.code_unchecked(i)) ||
+            s.unchecked(i) == s.unchecked(0);
 }
 
 // L29: def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
-SNK_SMALL str key(dict<std::pair<Int, double>, str> d, Int k, double f)
+SNK_SMALL str key(dict<std::pair<Int, double>, str> d, std::int64_t k, double f)
 {
     SNK_DEF("key", 29, str);
 
@@ -98,7 +99,7 @@ SNK_SMALL str key(dict<std::pair<Int, double>, str> d, Int k, double f)
 }
 
 // L33: def tup(t: tuple[int, ...], i: int) -> int:
-SNK_SMALL Int tup(tuple_of<Int> t, Int i)
+SNK_SMALL Int tup(tuple_of<Int> t, std::int64_t i)
 {
     SNK_DEF_LEAF("tup", 33, Int);
 
@@ -109,18 +110,19 @@ SNK_SMALL Int tup(tuple_of<Int> t, Int i)
 }
 
 // L37: def by(b: bytearray, i: int, v: int) -> int:
-SNK_SMALL Int by(bytearray b, Int i, Int v)
+SNK_SMALL std::int64_t by(bytearray b, std::int64_t i, std::int64_t v)
 {
-    SNK_DEF("by", 37, Int);
+    SNK_DEF("by", 37, std::int64_t);
 
-    SNK_REQUIRE(b.put(i, v), 38);
-    SNK_REQUIRE(b.put(i, b[i] + 1), 39);
-    return b[i];
+    SNK_REQUIRE(b.put(i, py::small(v)), 38);
+    SNK_REQUIRE(b.put(i, b.unchecked(i) + 1), 39);
+    return b.unchecked(i).value();
 }
 
 // L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b:
 //         bytearray,) -> None:
-void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e, bytearray b)
+void one(std::int64_t n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e,
+        bytearray b)
 {
     SNK_DEF("one", 43, void);
 
@@ -192,13 +194,13 @@ void main()
     py::print(e);  SNK_CHECK_GC(95);
     bytearray b = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(b); SNK_GC();
     // L97: print(by(b, 0, 7))
-    Int by_1 = element_errors::by(b, 0, 7);  SNK_CHECK(97);
+    std::int64_t by_1 = element_errors::by(b, 0, 7);  SNK_CHECK(97);
     py::print(by_1);  SNK_CHECK_GC(97);
     for (std::int64_t n = 1; n < 15; ) {  SNK_GC_POLL(98);
         const std::int64_t n_end_1 = py::range_block_end(n, 15, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
             SNK_TRY {
-                element_errors::one(py::small(n), xs, big, d, e, b);  SNK_CHECK(100);
+                element_errors::one(n, xs, big, d, e, b);  SNK_CHECK(100);
             } SNK_EXCEPT(Exception, x) {
                 // L102: print(n, type(x).__name__, x, repr(x))
                 str print_arg1 = py::type_attr_name(py::type_of(x));  SNK_KEEP(print_arg1);

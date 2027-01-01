@@ -80,12 +80,9 @@ struct Mixed : ::snk::_enum::Enum {
 struct Pair : ::snk::_enum::Enum {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    Int y{};
-    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L33: def __init__(self, x, y):
-    SNK_SMALL void init_(Any member_name_, Any member_value_, Int x, Int y);
+    SNK_SMALL void _init_Pair(Any x, Any y);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -95,7 +92,6 @@ struct Job : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L48: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -114,7 +110,6 @@ struct Maybe : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L59: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -130,7 +125,6 @@ struct Countdown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int n);
 
@@ -143,12 +137,11 @@ struct Countdown : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L111: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Base* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Base* a, Base* b) { return py::py_eq(a, b); }

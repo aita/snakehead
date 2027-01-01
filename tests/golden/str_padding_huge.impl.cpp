@@ -28,69 +28,71 @@ str run(Int k, Int w)
     str s = "ab";
     if (k == 0) {  SNK_ROOTS(s);
         // L5: return s.ljust(w)
-        str tmp_1 = s.ljust(w);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+        str tmp_1 = s.ljust(w);  SNK_CHECK(5); SNK_GC_WITH(k, tmp_1);
         return tmp_1;
     }
     if (k == 1) {  SNK_ROOTS(s);
         // L6: return s.rjust(w, "é")
-        str tmp_2 = s.rjust(w, "é");  SNK_CHECK(6); SNK_GC_WITH(tmp_2);
+        str tmp_2 = s.rjust(w, "é");  SNK_CHECK(6); SNK_GC_WITH(k, tmp_2);
         return tmp_2;
     }
     if (k == 2) {  SNK_ROOTS(s);
         // L7: return s.center(w)
-        str tmp_3 = s.center(w);  SNK_CHECK(7); SNK_GC_WITH(tmp_3);
+        str tmp_3 = s.center(w);  SNK_CHECK(7); SNK_GC_WITH(k, tmp_3);
         return tmp_3;
     }
     if (k == 3) {  SNK_ROOTS(s);
         // L8: return s.zfill(w)
-        str tmp_4 = s.zfill(w);  SNK_CHECK(8); SNK_GC_WITH(tmp_4);
+        str tmp_4 = s.zfill(w);  SNK_CHECK(8); SNK_GC_WITH(k, tmp_4);
         return tmp_4;
     }
     if (k == 8) {  SNK_ROOTS(s);
         // L9: return f"{s:{w}}"
-        str value_1 = py::format(w);  SNK_CHECK(9); SNK_GC_WITH(value_1);
-        str tmp_5 = py::format_str(s, value_1);  SNK_CHECK(9); SNK_GC_WITH(tmp_5);
+        str value_1 = py::format(w);  SNK_CHECK(9); SNK_GC_WITH(k, value_1);
+        str tmp_5 = py::format_str(s, value_1);  SNK_CHECK(9); SNK_GC_WITH(k, tmp_5);
         return py::format(tmp_5);
     }
     if (k == 9) {
         // L10: return f"{5:{w}}"
-        str value_2 = py::format(w);  SNK_CHECK(10); SNK_GC_WITH(value_2);
-        str tmp_6 = py::format_int(5, value_2);  SNK_CHECK(10); SNK_GC_WITH(tmp_6);
+        str value_2 = py::format(w);  SNK_CHECK(10); SNK_GC_WITH(k, value_2);
+        str tmp_6 = py::format_int(5, value_2);  SNK_CHECK(10); SNK_GC_WITH(k, tmp_6);
         return py::format(tmp_6);
     }
     if (k == 10) {
         // L11: return f"{1.5:0{w}}"
-        str value_3 = py::format("0", w);  SNK_CHECK(11); SNK_GC_WITH(value_3);
-        str tmp_7 = py::format_float(1.5, value_3);  SNK_CHECK(11); SNK_GC_WITH(tmp_7);
+        str value_3 = py::format("0", w);  SNK_CHECK(11); SNK_GC_WITH(k, value_3);
+        str tmp_7 = py::format_float(1.5, value_3);  SNK_CHECK(11); SNK_GC_WITH(k, tmp_7);
         return py::format(tmp_7);
     }
     if (k == 11) {
         // L12: return f"{1.5:.{w}f}"
-        str value_4 = py::format(".", w, "f");  SNK_CHECK(12); SNK_GC_WITH(value_4);
-        str tmp_8 = py::format_float(1.5, value_4);  SNK_CHECK(12); SNK_GC_WITH(tmp_8);
+        str value_4 = py::format(".", w, "f");  SNK_CHECK(12); SNK_GC_WITH(k, value_4);
+        str tmp_8 = py::format_float(1.5, value_4);  SNK_CHECK(12); SNK_GC_WITH(k, tmp_8);
         return py::format(tmp_8);
     }
     if (k == 12) {  SNK_ROOTS((str) tmp_9);
         // L13: return "%*d" % (w, 5)
-        str tmp_9 = py::percent_spec("", "d", "d", w, false, 0);  SNK_KEEP(tmp_9); SNK_CHECK_GC(13);
+        str tmp_9 = py::percent_spec("", "d", "d", w, false, 0);
+                SNK_KEEP(tmp_9); SNK_CHECK(13); SNK_GC_WITH(k);
         str tmp_10 = py::format_int(5, py::format(tmp_9));
-                SNK_DROP(tmp_9); SNK_CHECK(13); SNK_GC_WITH(tmp_10);
+                SNK_DROP(tmp_9); SNK_CHECK(13); SNK_GC_WITH(k, tmp_10);
         return py::format(tmp_10);
     }
     if (k == 13) {  SNK_ROOTS(s);
         // L14: return s.expandtabs(w)
-        str tmp_11 = s.expandtabs(w);  SNK_CHECK(14); SNK_GC_WITH(tmp_11);
+        str tmp_11 = s.expandtabs(w);  SNK_CHECK(14); SNK_GC_WITH(k, tmp_11);
         return tmp_11;
     }
     if (k == 15) {  SNK_ROOTS(s);
         // L15: return f"{s:.{w}}"
-        str value_5 = py::format(".", w);  SNK_CHECK(15); SNK_GC_WITH(value_5);
-        str tmp_12 = py::format_str(s, value_5);  SNK_DROP(s); SNK_CHECK(15); SNK_GC_WITH(tmp_12);
+        str value_5 = py::format(".", w);  SNK_CHECK(15); SNK_GC_WITH(k, value_5);
+        str tmp_12 = py::format_str(s, value_5);
+                SNK_DROP(s); SNK_CHECK(15); SNK_GC_WITH(k, tmp_12);
         return py::format(tmp_12);
     }
     if (k == 16) {  SNK_ROOTS(w);
         // L16: return ("a\tb").expandtabs(w)
-        str tmp_13 = str("a\tb").expandtabs(w);  SNK_CHECK(16); SNK_GC_WITH(s, tmp_13);
+        str tmp_13 = str("a\tb").expandtabs(w);  SNK_CHECK(16); SNK_GC_WITH(k, s, tmp_13);
         return tmp_13;
     }
     if (k == 17) {  SNK_ROOTS((str) tmp_14);

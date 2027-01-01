@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file print_before_raise.cppm print_before_raise.py
-28 6 class X:
+29 6 class X:
 file print_before_raise.impl.cpp print_before_raise.py
 g 27
 33 7 def __init__(self, n: int) -> None:
@@ -20,20 +20,20 @@ f 56 61 17 ev
 69 24 return n
 f 65 70 22 out
 73 27 for args in [(1, 2), (1, 0), (0, 1)]:
-93 28 a, b = X(args[0]), X(args[1])
-102 29 for k in range(5):
-107 30 try:
-118 31 if k == 0:
-121 32 print("a", a, "b", b, "c")
-137 33 elif k == 1:
-140 34 print("a", 1, a, b, sep="-", end="!\n")
-155 35 elif k == 2:
-158 36 print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
-179 37 elif k == 3:
-182 38 print(a, b, file=sys.stdout)
-190 40 print(f"{a}{b}", b)
-l 108 206
-207 42 print("|", e)
-l 207 208
-f 74 213 1 <module>
-217 27 for args in [(1, 2), (1, 0), (0, 1)]:
+92 28 a, b = X(args[0]), X(args[1])
+101 29 for k in range(5):
+106 30 try:
+117 31 if k == 0:
+120 32 print("a", a, "b", b, "c")
+136 33 elif k == 1:
+139 34 print("a", 1, a, b, sep="-", end="!\n")
+154 35 elif k == 2:
+157 36 print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
+178 37 elif k == 3:
+181 38 print(a, b, file=sys.stdout)
+189 40 print(f"{a}{b}", b)
+l 107 205
+206 42 print("|", e)
+l 206 207
+f 74 212 1 <module>
+216 27 for args in [(1, 2), (1, 0), (0, 1)]:

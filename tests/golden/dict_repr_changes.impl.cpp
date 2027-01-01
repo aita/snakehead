@@ -9,6 +9,7 @@
 //         CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dict_repr_changes;
@@ -23,9 +24,9 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "dict_repr_changes.py";
 
 // L7: def __init__(self, n: int) -> None:
-void K::init_(Int n)
+void K::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def __repr__(self) -> str:

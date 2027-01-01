@@ -32,11 +32,11 @@ SNK_SMALL void Acc::init_(Int n, list<Int> big)
 }
 
 // L13: def __init__(self, n: int) -> None:
-void Sub::init_(Int n)
+void Sub::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 13, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 13, void);  SNK_ROOTS(this);
 
-    Acc::init_(n, list<Int>{n});  SNK_GC();
+    Acc::init_(py::small(n), list<Int>{n});  SNK_GC();
     if (n == 7) {
         // L16: raise ValueError("seven")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("seven"))), 16);
@@ -131,11 +131,11 @@ SNK_SMALL Int peek(Acc* a)
 }
 
 // L35: def fresh(n: int) -> Acc:
-SNK_SMALL Acc* fresh(Int n)
+SNK_SMALL Acc* fresh(std::int64_t n)
 {
     SNK_DEF("fresh", 35, Acc*);
 
-    return py::init(py::make<Acc>(), n, list<Int>{n});
+    return py::init(py::make<Acc>(), py::small(n), list<Int>{n});
 }
 
 // L39: def through_call() -> int:
@@ -190,7 +190,7 @@ Int in_finally()
             const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L57: a = Sub(i)
-                Sub* sub_1 = py::init_rooted(py::make<Sub>(), py::small(i));  SNK_CHECK(57);
+                Sub* sub_1 = py::init_rooted(py::make<Sub>(), i);  SNK_CHECK(57);
                 a = sub_1;  SNK_KEEP(a);
             }
         }
@@ -215,7 +215,7 @@ Int in_with()
                 const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
                     // L77: a = Sub(i)
-                    Sub* sub_1 = py::init_rooted(py::make<Sub>(), py::small(i));  SNK_CHECK(77);
+                    Sub* sub_1 = py::init_rooted(py::make<Sub>(), i);  SNK_CHECK(77);
                     a = sub_1;  SNK_KEEP(a);
                 }
             }
@@ -281,17 +281,16 @@ Int in_while()
 }
 
 // L101: def conditional(k: int) -> int:
-Int conditional(Int k)
+Int conditional(std::int64_t k)
 {
     SNK_DEF("conditional", 101, Int);
 
     py::stack<Acc> acc_obj;  SNK_ROOTS(acc_obj);
-    Acc* a = py::init(acc_obj.make(), 1, list<Int>{1});  SNK_GC_WITH(k, a);
-    for (std::int64_t i = 0; i < 6; ) {  SNK_GC_WITH(k, a); SNK_POLL(103);
+    Acc* a = py::init(acc_obj.make(), 1, list<Int>{1});  SNK_GC_WITH(a);
+    for (std::int64_t i = 0; i < 6; ) {  SNK_GC_WITH(a); SNK_POLL(103);
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(k, a);
-            a = py::small(py::mod64(i, 2)) == k
-                    ? py::init(py::make<Acc>(), py::small(i), list<Int>{a->n}) : a;
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(a);
+            a = py::mod64(i, 2) == k ? py::init(py::make<Acc>(), py::small(i), list<Int>{a->n}) : a;
         }
     }
     // L105: return a.n + a.big[0]

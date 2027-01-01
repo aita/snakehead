@@ -274,7 +274,6 @@ void main()
             SNK_ROOTS((Any) bad, (Node*) o, (list<::snk::threading::Thread*>) comp,
                     (fn<void(Any, Any, Any)>) function, (Node*) item_1, (fn<void()>) _call3_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
                     (Any) tmp_1, (Int) tmp_2, (str) tmp_3);
     Node* o = py::init_rooted(py::make<Node>(), py::box(Int(0)));  SNK_KEEP(o); SNK_CHECK_GC(53);
     bad = py::box(list<Any>::to_fill());  SNK_KEEP(bad); SNK_GC();
@@ -297,11 +296,11 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(56);
         t->start();  SNK_CHECK(57);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(58);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(59);
     }

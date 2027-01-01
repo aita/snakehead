@@ -1,5 +1,5 @@
 snakehead-interface 1
 module snk_u_a_Zub (a__b.py)
 imports 
-def twice(x: int) -> int: may allocate
-cpp-interface 842696bcbebb3b3226da3a740abb2b14
+def twice(x: int) -> int: noalloc
+cpp-interface 15107d2a392ecfc2a9dfba83c8cd60c9

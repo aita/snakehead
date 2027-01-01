@@ -274,12 +274,20 @@ TextIOBase__snk_iterate: may raise UnsupportedOperation, ValueError, RuntimeErro
 TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 2288 is a generator, whose call allocates its frame
 TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate: line 2308 is a generator, whose call allocates its frame
 $init: noraise; noalloc
+[../../stdlib/snakehead_group_parts.py]
+$init: noraise; may allocate: line 10 allocates a list
 [../../stdlib/contextlib.py]
+$init: noraise; may allocate: line 34 calls $init, which allocates a list (line 10)
+[../../stdlib/_dyn_class_parts.py]
+[../../stdlib/_dyn_docs.py]
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 8 runs a dynamic operation, which may do anything
+[../../stdlib/_dyn_functools.py]
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
 [../../stdlib/_dyn_contextlib.py]
-RedirectStream.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 87 runs a dynamic operation, which may do anything
-RedirectStream.__enter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 92 runs a dynamic operation, which may do anything
-RedirectStream.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 96 runs a dynamic operation, which may do anything
-$init: noraise; noalloc
+RedirectStream.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 209 runs a dynamic operation, which may do anything
+RedirectStream.__enter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 214 runs a dynamic operation, which may do anything
+RedirectStream.__exit__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 218 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 11 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 8)
 [../../stdlib/snakehead_sys.py]
 _platform: noraise; may allocate: line 21 allocates a str
 float_info.__init__: noraise; noalloc
@@ -371,5 +379,5 @@ $init: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 say: noraise; noalloc
 capture: may raise ValueError, MemoryError, OverflowError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 36 allocates a StringIO object (it escapes: passed to redirect_stdout(), which keeps it at line 37)
 add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 39 makes the text it prints, which allocates
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException, FileNotFoundError; may allocate: line 4 allocates a StringIO object (it escapes: stored in a module variable at line 4)
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException, FileNotFoundError; may allocate: line 3 calls $init, which allocates a StringIO object (it escapes: stored in a module variable at line 4) (line 4)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException, FileNotFoundError; may allocate: line 3 calls $init, which calls $init, which allocates a list (line 10)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, BaseException, FileNotFoundError; may allocate: line 3 calls $init, which calls $init, which calls $init, which allocates a list (line 10)

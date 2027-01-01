@@ -10,6 +10,7 @@
 // object, a result narrower than the base's object. A call through the base runs them.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module override_more_forms;
@@ -97,7 +98,8 @@ struct Loud : Node {
     SNK_SMALL Int size(Int n) override;
 
     // L36: def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
-    SNK_SMALL Int snk_h_own_4_size_Loud(Int n, Int step, tuple_of<Int> more, bool loud = false);
+    SNK_SMALL Int snk_h_own_4_size_Loud(Int n, std::int64_t step, tuple_of<Int> more,
+            bool loud = false);
 
     void trace_fields(py::Tracer& t) const;
 };

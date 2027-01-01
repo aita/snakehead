@@ -107,7 +107,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
             SNK_ROOTS((Int) write_1, (str) read_1, (Int) getsize_1, (list<str>) comp,
-                    (py::shadow::ErasedWide) held, (str) m, (str) attempt_2, (str) attempt_3,
+                    (py::shadow::ErasedWide) held, (str) attempt_2, (str) attempt_3,
                     (str) attempt_4);
 
     ::snk::os::snk_h_init();  SNK_CHECK(4);
@@ -130,7 +130,7 @@ void snk_h_top()
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<str>{"", "rw", "rr", "tb", "rbt", "b", "+"};  SNK_KEEP(held);
-        for (str m : held) {  SNK_KEEP(m); SNK_GC_POLL(26);
+        for (str m : held) {  SNK_GC_WITH(m); SNK_POLL(26);
             str attempt_1 = io_dynamic::attempt(io_dynamic::place, m);  SNK_CHECK(26);
             comp.append(attempt_1);
         }

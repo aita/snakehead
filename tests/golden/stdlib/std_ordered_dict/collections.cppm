@@ -1170,7 +1170,7 @@ template <class K, class V> void OrderedDict<K, V>::update(Iterator<std::pair<K,
 
     K key = py::unset<K>();
     V value = py::unset<V>();
-            SNK_ROOTS_IN(py::ctx(), this, _mapping, key, value, (std::pair<K, V>) item668_16,
+            SNK_ROOTS_IN(py::ctx(), this, _mapping, (std::pair<K, V>) item668_16,
                     (Iterator<std::pair<K, V>>*) generator_1, (py::shadow::ErasedWide) held);
     if (iterable != none) {
         std::pair<K, V> item668_16 = py::unset<std::pair<K, V>>();  SNK_KEEP(item668_16);
@@ -1180,8 +1180,8 @@ template <class K, class V> void OrderedDict<K, V>::update(Iterator<std::pair<K,
         while (generator_1->next(item668_16)) {  SNK_KEEP(item668_16);
             // L668: for key, value in iterable:
             std::pair<K, V> values_1 = item668_16;
-            key = values_1.first;  SNK_KEEP(key);
-            value = values_1.second;  SNK_KEEP(value);
+            key = values_1.first;
+            value = values_1.second;
             snk_u_ZuZusetitem_Zu(key, value);
         }
                 SNK_DROP(generator_1, item668_16); SNK_CHECK(668);
@@ -1192,8 +1192,8 @@ template <class K, class V> void OrderedDict<K, V>::update(Iterator<std::pair<K,
             for (std::pair<K, V> item671_16 : held) {
                 // L671: for key, value in _mapping.items():
                 std::pair<K, V> values_2 = item671_16;
-                key = values_2.first;  SNK_KEEP(key);
-                value = values_2.second;  SNK_KEEP(value);
+                key = values_2.first;
+                value = values_2.second;
                 snk_u_ZuZusetitem_Zu(key, value);
             }
         }

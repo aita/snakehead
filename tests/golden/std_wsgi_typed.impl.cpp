@@ -140,10 +140,10 @@ list<bytes> app(dict<str, Any> environ_, fn<Any(str, list<std::pair<str, str>>)>
     if (and_1) {
         ::snk::io::BufferedReader* tmp_2 =
                 py::unbox_object<::snk::io::BufferedReader>(stream, nullptr);
-                SNK_CHECK(24); SNK_GC_WITH(tmp_2);
+                SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_2);
         ::snk::io::BufferedReader* self_1 = tmp_2;  SNK_KEEP(self_1);
         str tmp_3 = py::dyn::to_str(size);  SNK_CHECK(24);
-        Int tmp_4 = py::parse_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
+        Int tmp_4 = py::parse_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(24); SNK_GC_WITH(value_1);
         bytes read_1 = self_1->read(Optional<Int>{py::some, tmp_4});
                 SNK_DROP(self_1); SNK_CHECK(24);
         value_1 = read_1;
@@ -267,8 +267,7 @@ void main()
                     (fn<void()>) _call0_2, (list<str>) out_, (fn<void(Int)>) work,
                     (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
                     (list<::snk::threading::Thread*>) workers, (::snk::threading::Thread*) w,
-                    (::snk::threading::Thread*) w_item_1, (::snk::threading::Thread*) w_item_2,
-                    (str) line, (str) output_1,
+                    (str) output_1,
                     (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_1);
     ::snk::wsgiref::util::setup_testing_defaults(py::box(env));  SNK_CHECK_GC(49);
     // L50: print(request_uri(env))
@@ -422,16 +421,17 @@ void main()
 
         list<::snk::threading::Thread*> workers = comp;  SNK_KEEP(workers); SNK_DROP(comp);
         ::snk::threading::Thread* w;
-        for (::snk::threading::Thread* w_item_1 : workers) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (::snk::threading::Thread* w_item_1 : workers) {  SNK_GC_WITH(w_item_1);
             w = w_item_1;  SNK_KEEP(w); SNK_POLL(76);
             w->start();  SNK_CHECK(77);
         }
-        for (::snk::threading::Thread* w_item_2 : workers) {  SNK_KEEP(w_item_2); SNK_GC();
+        for (::snk::threading::Thread* w_item_2 : workers) {  SNK_GC_WITH(w_item_2);
             w = w_item_2;  SNK_KEEP(w); SNK_POLL(78);
             w->join(Optional<double>{py::nothing});  SNK_CHECK(79);
         }
         py::ListNote out_own_1 = out_.look();
-        for (str line : out_.each_asked(out_own_1)) {  SNK_KEEP(line); SNK_GC_POLL(80);
+        for (str line : out_.each_asked(out_own_1)) {  SNK_GC_WITH(line);
+            SNK_REQUIRE(SNK_POLLED_WITH(line), 80);
             py::print(line);  SNK_CHECK(81);
         }
                 SNK_DROP(out_);

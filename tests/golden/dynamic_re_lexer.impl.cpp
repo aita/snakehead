@@ -171,7 +171,6 @@ void Lexer::trace_fields(py::Tracer& t) const
     py::trace(t, this->rx);
     py::trace(t, this->m);
     py::trace(t, this->q);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Lexer, "Lexer", "__main__");
@@ -203,9 +202,8 @@ static const py::dyn::Method snk_dyn_Lexer_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Lexer_init_[] = {{"text", 0, false}, {"pat", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Lexer_{&Lexer::descriptor, snk_dyn_Lexer_fields_, 5,
-        snk_dyn_Lexer_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->dyn_attrs_; }, snk_dyn_Lexer_init_,
-        2, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        snk_dyn_Lexer_methods_, 2, nullptr, 0, nullptr, snk_dyn_Lexer_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lexer>(), a0_, a1_))); },

@@ -94,14 +94,14 @@ f 36 40 12 __init__
 51 20 def __init__(self, n: int) -> None:
 53 21 self.n = n
 57 24 def main() -> None:
-63 25 b = Bound()
-65 26 t = Thread(target=b.go)
-69 27 t.start()
-70 28 t.join()
-71 29 own = [Own(i) for i in range(10)]
-81 30 print(b.held.n, sum(o.n for o in own))
-f 58 89 24 main
-92 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
-98 33 main()
-f 93 99 1 <module>
-103 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+62 25 b = Bound()
+64 26 t = Thread(target=b.go)
+68 27 t.start()
+69 28 t.join()
+70 29 own = [Own(i) for i in range(10)]
+80 30 print(b.held.n, sum(o.n for o in own))
+f 58 88 24 main
+91 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+97 33 main()
+f 92 98 1 <module>
+102 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""

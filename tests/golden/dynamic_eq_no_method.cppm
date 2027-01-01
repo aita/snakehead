@@ -31,7 +31,6 @@ struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, v):
     SNK_SMALL void init_(Int v);
@@ -52,7 +51,6 @@ struct WithEq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    Any dyn_attrs_{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -77,24 +75,22 @@ struct BelowEq : WithEq {
 struct Loud : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L30: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: class OnlyNe:
 struct OnlyNe : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L36: def __ne__(self, other):
     SNK_SMALL bool ne_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L40: @dataclass
@@ -104,7 +100,6 @@ struct Point : Object {
     static const py::Descriptor descriptor;
     Int x{};
     Int y{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);

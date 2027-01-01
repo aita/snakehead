@@ -45,32 +45,32 @@ file math_log_bigint.impl.cpp math_log_bigint.py
 f 25 33 23 <lambda>
 f 36 44 23 <lambda>
 47 3 import math
-58 7 for k in (1, 7, 2**53 + 1, 10**308, 2**1023, 2**1024 - 2**970, 2**1024 - 2**969, 2**1024 - 1, 2**1024, 10**309, 10**1000, 3**2000):
-153 8 print(math.log(k), math.log2(k), math.log10(k), math.log(k, 7), math.log(k, 2.5))
-175 9 print(math.log2(8.0), math.log10(1000.0), math.log2(True))
-182 10 for bad in (0, -5, -(10**400)):
-196 11 try:
-198 12 print(math.log(bad))
-l 197 204
-205 14 print("log", e)
-l 205 206
-207 15 try:
-209 16 print(math.log2(bad))
-l 208 213
-214 18 print("log2", e)
-l 214 215
-216 19 try:
-218 20 print(math.log10(bad))
-l 217 222
-223 22 print("log10", e)
-l 223 224
-228 23 logs: list[Callable[[float], float]] = [math.log2, log10]
-232 24 for f in logs:
-238 25 print(f(8.0), f(1000.0))
-245 26 try:
-247 27 print(logs[0](-1.0))
-l 246 251
-253 29 print(e)
-l 252 255
-f 48 256 1 <module>
-260 3 import math
+56 7 for k in (1, 7, 2**53 + 1, 10**308, 2**1023, 2**1024 - 2**970, 2**1024 - 2**969, 2**1024 - 1, 2**1024, 10**309, 10**1000, 3**2000):
+151 8 print(math.log(k), math.log2(k), math.log10(k), math.log(k, 7), math.log(k, 2.5))
+173 9 print(math.log2(8.0), math.log10(1000.0), math.log2(True))
+180 10 for bad in (0, -5, -(10**400)):
+194 11 try:
+196 12 print(math.log(bad))
+l 195 202
+203 14 print("log", e)
+l 203 204
+205 15 try:
+207 16 print(math.log2(bad))
+l 206 211
+212 18 print("log2", e)
+l 212 213
+214 19 try:
+216 20 print(math.log10(bad))
+l 215 220
+221 22 print("log10", e)
+l 221 222
+226 23 logs: list[Callable[[float], float]] = [math.log2, log10]
+230 24 for f in logs:
+236 25 print(f(8.0), f(1000.0))
+243 26 try:
+245 27 print(logs[0](-1.0))
+l 244 249
+251 29 print(e)
+l 250 253
+f 48 254 1 <module>
+258 3 import math

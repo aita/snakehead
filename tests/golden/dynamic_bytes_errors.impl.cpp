@@ -1279,8 +1279,9 @@ Any lambda_closure_99::operator()()
     SNK_DEF("<lambda>", 119, Any);
 
     // L119: bytes(v(1),2,3,4)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
-            {dynamic_bytes_errors::v(py::box(Int(1))), py::box(Int(2)), py::box(Int(3)),
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "wrong_arguments",
+            {py::box(str("bytes() takes at most 3 arguments (4 given)")),
+            dynamic_bytes_errors::v(py::box(Int(1))), py::box(Int(2)), py::box(Int(3)),
             py::box(Int(4))});  SNK_CHECK(119); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -2451,7 +2452,7 @@ Any lambda_closure_192::operator()()
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) f);
+                    (py::shadow::ErasedWide) held);
     // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytes"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(211);
@@ -2463,7 +2464,7 @@ Any lambda_closure_192::operator()()
             SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(211);
     {
         auto&& held = list<Any>{tmp_2, tmp_4, tmp_5};  SNK_KEEP(held);
-        for (Any f : held) {  SNK_KEEP(f); SNK_GC_POLL(211);
+        for (Any f : held) {  SNK_GC_WITH(f); SNK_POLL(211);
             // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
             Any tmp_6 = py::dyn::call(f, {dynamic_bytes_errors::AA});  SNK_CHECK(211);
             comp.append(tmp_6);  SNK_CHECK(211);

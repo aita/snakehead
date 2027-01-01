@@ -430,8 +430,8 @@ namespace snk::math {
 // Greatest Common Divisor.
 Int gcd(tuple_of<Int> integers)
 {
-    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers, g, (Int) a);
-    for (Int a : integers) {  SNK_KEEP(a);
+    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers);
+    for (Int a : integers) {
         g = py::math::gcd2(g, a);
     }
     return g;

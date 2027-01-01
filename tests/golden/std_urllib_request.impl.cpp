@@ -856,18 +856,32 @@ void proxied(Any base)
     static constinit const py::dyn::Site site_read_1{"read"};
     Any saved = py::dyn::unbound();
             SNK_ROOTS(base, saved, (Any) tmp_1, (::snk::urllib::request::ProxyHandler*) handler,
+                    (Any) comp, (py::shadow::ErasedWide) held, (str) name, (Any) snk_u,
                     (Optional<str>) pop_1, (::snk::urllib::request::OpenerDirector*) opener,
-                    (Any) open_1, (Any) tmp_2, (str) tmp_3, (Any) tmp_4);
+                    (Any) open_1, (Any) tmp_2, (dict<str, str>) tmp_3, (Any) tmp_4);
     // L188: handler = urllib.request.ProxyHandler({"http": base})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("http")), base});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(188);
     ::snk::urllib::request::ProxyHandler* handler =
             py::init_rooted(py::make<::snk::urllib::request::ProxyHandler>(), tmp_1);
             SNK_KEEP(handler); SNK_CHECK(188);
-    // L189: saved = os.environ.pop("no_proxy")
-    Optional<str> pop_1 = py::load_global(::snk::snakehead_osbase::environ_)->pop("no_proxy",
-            Optional<str>{py::nothing});  SNK_KEEP(pop_1); SNK_CHECK(189);
-    saved = std::visit([](const auto& v) { return py::box(v); }, pop_1);  SNK_KEEP(saved); SNK_GC();
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(189);
+    {
+        auto held = list<str>{"no_proxy", "NO_PROXY"};  SNK_KEEP(held);
+        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(189);
+            if (py::load_global(::snk::snakehead_osbase::environ_)->snk_u_ZuZucontains_Zu(name)) {
+                // L189: {name: os.environ.pop(name) for name in ("no_proxy", "NO_PROXY") if name in
+                //         os.environ}
+                Any snk_u = py::box(name);  SNK_KEEP(snk_u);
+                Optional<str> pop_1 = py::load_global(::snk::snakehead_osbase::environ_)->pop(name,
+                        Optional<str>{py::nothing});  SNK_KEEP(pop_1); SNK_CHECK(189);
+                Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, pop_1);
+                        SNK_DROP(pop_1);
+                py::dyn::include_item(comp, snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(189);
+            }
+        }
+    }
+    saved = comp;  SNK_KEEP(saved);
     ::snk::urllib::request::OpenerDirector* opener =
             ::snk::urllib::request::build_opener(tuple_of<Any>{py::box(handler)});
             SNK_KEEP(opener); SNK_CHECK_GC(190);
@@ -877,10 +891,13 @@ void proxied(Any base)
             SNK_KEEP(open_1); SNK_CHECK_GC(191);
     Any tmp_2 = py::dyn::callmethod(site_read_1, open_1, {});  SNK_KEEP(tmp_2); SNK_CHECK(191);
     py::print(tmp_2);  SNK_CHECK_GC(191);
-    // L192: os.environ["no_proxy"] = saved
-    str tmp_3 = py::dyn::to_str(saved);  SNK_KEEP(tmp_3); SNK_CHECK(192);
-    py::load_global(::snk::snakehead_osbase::environ_)->snk_u_ZuZusetitem_Zu("no_proxy", tmp_3);
-            SNK_CHECK(192);
+    // L192: os.environ.update(saved)
+    dict<str, str> tmp_3 = [](const Any& v) -> dict<str, str> {
+             return py::dyn::to_dict_by<str, str>(v, "dict[str, str]", py::dyn::Given::Keep,
+            [](const Any& x) -> str { return py::dyn::to_str(x); },
+            [](const Any& x) -> str { return py::dyn::to_str(x); }); }(saved);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(192);
+    py::load_global(::snk::snakehead_osbase::environ_)->update(tmp_3);  SNK_CHECK(192);
     // L193: print(urllib.request.proxy_bypass_environment("a.test:80", {"no": "b.test, .test"}),
     //         urllib.request.proxy_bypass_environment("a.test", {"no": "b.test"}))
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -890,7 +907,7 @@ void proxied(Any base)
             ::snk::urllib::request::proxy_bypass_environment("a.test:80", tmp_4);  SNK_CHECK(193);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("no")), py::box(str("b.test"))});
-            SNK_DROP(open_1, pop_1, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(193); SNK_GC_WITH(tmp_5);
+            SNK_DROP(open_1, comp, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(193); SNK_GC_WITH(tmp_5);
     bool proxy_bypass_environment_2 =
             ::snk::urllib::request::proxy_bypass_environment("a.test", tmp_5);  SNK_CHECK(193);
     py::print(proxy_bypass_environment_1, proxy_bypass_environment_2);  SNK_GC();

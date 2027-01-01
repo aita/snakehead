@@ -68,10 +68,10 @@ Int many(list<Any> vs, Int n)
     {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_GC_WITH(vs, n, total, _from_1, _to_1, _range_1);
-        Int _big_1;  SNK_ROOTS(vs, total, _range_1, _big_1, (Any) v);
+        Int _big_1;  SNK_ROOTS(vs, total, _range_1, _big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(21);
-            for (Any v : vs) {  SNK_KEEP(v); SNK_GC_POLL(22);
+            for (Any v : vs) {  SNK_GC_WITH(v); SNK_POLL(22);
                 // L23: total += after(v)
                 std::variant<Int, str> tmp_7 =
                         py::dyn::to_union<std::variant<Int, str>>(v, "int | str");  SNK_CHECK(23);

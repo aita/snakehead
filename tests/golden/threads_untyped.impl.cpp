@@ -268,11 +268,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS((Box*) box_1, (Any) tmp_1, (Named*) named_1, (Any) tmp_2,
                     (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
-                    (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
-                    (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-                    (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-                    (::snk::threading::Thread*) t_2, (list<Int>) snk_u, (Int) tmp_6, (Int) snk_u_1,
-                    (Int) tmp_7, (Int) tmp_8, (Any) tmp_9);
+                    (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_1,
+                    (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_2,
+                    (list<Int>) snk_u, (Int) tmp_6, (Int) snk_u_1, (Int) tmp_7, (Int) tmp_8,
+                    (Any) tmp_9);
     ::snk::threading::snk_h_init();
     py::store_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind,
             py::stored_global<Any>(py::dyn::unbound()));
@@ -330,11 +329,13 @@ void snk_h_top()
 
     py::store_global(threads_untyped::ts, py::stored_global<list<::snk::threading::Thread*>>(comp));
             SNK_DROP(comp);
-    ::snk::threading::Thread* t_value;
+    ::snk::threading::Thread* t_value = nullptr;
     {
         auto held = py::load_global(threads_untyped::ts);  SNK_KEEP(held);
-        for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_KEEP(t_value_item_1); SNK_GC();
-            t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(60);
+        for (::snk::threading::Thread* t_value_item_1 : held) {
+                    SNK_GC_WITH(t_value, t_value_item_1);
+            t_value = t_value_item_1;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 60);
             py::store_global(threads_untyped::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_untyped::snk_h_set_t, true);
@@ -346,8 +347,9 @@ void snk_h_top()
     {
         auto held_2 = py::load_global(threads_untyped::ts);  SNK_KEEP(held_2);
         for (::snk::threading::Thread* t_value_item_2 : held_2) {
-                    SNK_KEEP(t_value_item_2); SNK_GC();
-            t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(62);
+                    SNK_GC_WITH(t_value, t_value_item_2);
+            t_value = t_value_item_2;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 62);
             py::store_global(threads_untyped::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_untyped::snk_h_set_t, true);
@@ -356,7 +358,6 @@ void snk_h_top()
             t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(63);
         }
     }
-            SNK_DROP(t_value);
     // L64: print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table),
     //         repr(box[1:]))
     list<Int> snk_u = py::sorted(py::load_global(threads_untyped::done), false);
@@ -409,7 +410,6 @@ void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -450,8 +450,7 @@ static const py::dyn::Field snk_dyn_Box_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2,
-        snk_dyn_Box_methods_, 2, snk_dyn_Box_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        snk_dyn_Box_methods_, 2, snk_dyn_Box_attrs_, 1, nullptr, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};

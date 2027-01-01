@@ -235,22 +235,22 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Leaves::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Leaves::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Leaves, "Leaves", "__main__");
+const py::GcType Leaves::gc_type{sizeof(Leaves), nullptr, nullptr, false, 0, &Leaves::descriptor};
+const py::Descriptor Leaves::descriptor{"Leaves", nullptr, &Leaves::gc_type, "__main__",
+        py::type_id("__main__", "Leaves"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Leaves>};
 static const bool Leaves_repr_registered_ =
         py::register_object_repr(&Leaves::descriptor,
         [](Object* o) -> str { return static_cast<Leaves*>(o)->repr_(); });
 
-void Fails::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Fails::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Fails, "Fails", "__main__");
+const py::GcType Fails::gc_type{sizeof(Fails), nullptr, nullptr, false, 0, &Fails::descriptor};
+const py::Descriptor Fails::descriptor{"Fails", nullptr, &Fails::gc_type, "__main__",
+        py::type_id("__main__", "Fails"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Fails>};
 static const bool Fails_repr_registered_ =
         py::register_object_repr(&Fails::descriptor,
         [](Object* o) -> str { return static_cast<Fails*>(o)->repr_(); });
@@ -261,8 +261,7 @@ static const py::dyn::Method snk_dyn_Leaves_methods_[] = {
          return py::box(static_cast<Leaves*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Leaves_{&Leaves::descriptor, nullptr, 0,
-        snk_dyn_Leaves_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Leaves*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Leaves_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Leaves>())); }, "Leaves", 0, nullptr, 0,
         &py::dyn::clone_object<Leaves>};
@@ -274,8 +273,7 @@ static const py::dyn::Method snk_dyn_Fails_methods_[] = {
          return py::box(static_cast<Fails*>(o)->repr_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Fails_{&Fails::descriptor, nullptr, 0,
-        snk_dyn_Fails_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Fails*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Fails_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Fails>())); }, "Fails", 0, nullptr, 0,
         &py::dyn::clone_object<Fails>};

@@ -77,7 +77,7 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
     bool tmp_1 = py::dyn::is_tuple_value(at);  SNK_CHECK(15);
     if (tmp_1) {
         Any value_1;
-        bool quick_1 = false;  SNK_ROOTS(this, at, (Any) value_1, (Any) snk_u, (Any) tmp_3);
+        bool quick_1 = false;  SNK_ROOTS(this, at, (Any) snk_u, (Any) tmp_3);
         while (!quick_1) {
             const Any data_1 = this->data;
             std::int64_t size_1 = 0;
@@ -118,13 +118,15 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
             quick_1 = true;
             break;
         }
-                SNK_KEEP(value_1); SNK_GC();
+                SNK_GC_WITH(value_1);
         if (!quick_1) {
             Any snk_u = this->data;  SNK_KEEP(snk_u);
-            Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_CHECK(16); SNK_GC_WITH(tmp_2);
+            Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));
+                    SNK_CHECK(16); SNK_GC_WITH(value_1, tmp_2);
             Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
                     SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK(16);
-            Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(16); SNK_GC_WITH(tmp_4);
+            Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));
+                    SNK_CHECK(16); SNK_GC_WITH(value_1, tmp_4);
             Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_CHECK(16);
             value_1 = tmp_5;  SNK_CHECK(16);
         }
@@ -347,13 +349,13 @@ void snk_h_top()
                     (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23),
                     ((Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Rows*) rows_10,
                     (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
-                    (py::shadow::ErasedWide) held_7, (Any) x_item_1, (Any) tmp_32, (Any) tmp_33,
-                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_38, (Any) tmp_39,
-                    (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
-                    (py::shadow::ErasedWide) held_8, (Any) x_item_2, (Any) x_2, (Any) tmp_45,
-                    (Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_51,
-                    (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (Any) tmp_55, (Any) tmp_56,
-                    (py::shadow::ErasedWide) held_9, (Any) x_item_3, (Any) x_3));
+                    (py::shadow::ErasedWide) held_7, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34,
+                    (Any) tmp_35, (Any) tmp_36, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40,
+                    (Any) tmp_41, (Any) tmp_42, (Any) tmp_43, (py::shadow::ErasedWide) held_8,
+                    (Any) x_item_2, (Any) x_2, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47,
+                    (Any) tmp_48, (Any) tmp_49, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53,
+                    (Any) tmp_54, (Any) tmp_55, (Any) tmp_56, (py::shadow::ErasedWide) held_9,
+                    (Any) x_item_3, (Any) x_3));
     // L81: for rows in (Rows(3, 2), Below(3, 2)):
     //          rows[1, 0] = 2.5
     //          rows[1][2] = 7
@@ -660,7 +662,7 @@ void snk_h_top()
                 return py::bigint::constant_int(k); }())), py::box(py::bytes_literal<"x">()),
                 py::box(py::array_new<double, 'd'>())};  SNK_KEEP(held_7); SNK_GC();
 
-        for (Any x_item_1 : held_7) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held_7) {  SNK_GC_WITH(x_item_1);
             dynamic_index_fast_paths::x = x_item_1;  SNK_POLL(106);
 
 

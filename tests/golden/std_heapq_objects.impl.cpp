@@ -329,7 +329,7 @@ void snk_h_top()
             (Job*) print_arg1, (Job*) print_arg2, (Job*) print_arg0_2,
             (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
             (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2,
-            (py::shadow::ErasedWide) held_2, (Task*) t_item_1);
+            (py::shadow::ErasedWide) held_2);
 
     // L41: q = Queue()
 
@@ -456,7 +456,7 @@ void snk_h_top()
         auto&& held_2 = list<Task*>{py::init_fresh(py::make<Task>(), 3, "c"),
                 py::init_fresh(py::make<Task>(), 1, "b"), py::init_fresh(py::make<Task>(), 1, "a")};
                 SNK_KEEP(held_2);
-        for (Task* t_item_1 : held_2) {  SNK_KEEP(t_item_1); SNK_GC();
+        for (Task* t_item_1 : held_2) {  SNK_GC_WITH(t_item_1);
             std_heapq_objects::t = t_item_1;  SNK_POLL(71);
             std_heapq_objects::snk_h_set_t = true;
             // L72: heapq.heappush(tasks, t)

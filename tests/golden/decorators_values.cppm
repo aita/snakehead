@@ -10,6 +10,7 @@
 // name.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_values;
@@ -46,7 +47,7 @@ fn<Int(Int)> twice(fn<Int(Int)> f);
 
 // L21: def wrapper(x: int) -> int:
 struct wrapper_closure_1 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> f;
     Int operator()(Int x);
 
@@ -55,14 +56,14 @@ struct wrapper_closure_1 {
 
 // L20: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_2 {
-    Int n;
+    std::int64_t n;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L17: def repeat(n: int) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(Int n);
+fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(std::int64_t n);
 
 // L34: def wrapper(n: int) -> int:
 struct wrapper_closure_3 {

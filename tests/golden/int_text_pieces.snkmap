@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file int_text_pieces.cppm int_text_pieces.py
-55 45 class D:
+56 45 class D:
 file int_text_pieces.impl.cpp int_text_pieces.py
 g 36
 g 52

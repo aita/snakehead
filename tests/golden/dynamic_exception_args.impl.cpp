@@ -119,13 +119,12 @@ void snk_h_top()
     {
         auto held = list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(str("s"))};
                 SNK_GC_WITH(held);
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Int) f_1, (Any) held23,
-                        (Any) tmp_2, (Any) held23_2, (Int) held23_3, (Any) a_1, (str) held25,
-                        (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held25_2,
-                        (Any) tmp_6);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) f_1, (Any) held23, (Any) tmp_2,
+                        (Any) held23_2, (Int) held23_3, (Any) a_1, (str) held25, (list<Any>) comp,
+                        (Any) x, (py::dyn::Loop) loop_1, (Any) held25_2, (Any) tmp_6);
                 SNK_KEEP(held);
 
-        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             dynamic_exception_args::v = v_item_1;  SNK_POLL(19);
 
 

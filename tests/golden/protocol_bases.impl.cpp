@@ -92,8 +92,7 @@ void snk_h_top()
     py::stack<Loud> loud_obj;
 
     protocol_bases::t = py::stored_global<Text*>(py::init(py::make<Text>(), "abcdef"));
-            SNK_ROOTS((py::stack<Loud>) loud_obj, (py::shadow::ErasedWide) held, (File*) f_item_1,
-                    (str) twice_3);
+            SNK_ROOTS((py::stack<Loud>) loud_obj, (py::shadow::ErasedWide) held, (str) twice_3);
     // L93: print(twice(t), same(t).size, same(t).tell(), finish(t))
     str twice_1 = protocol_bases::twice<Text*>(protocol_bases::t);  SNK_CHECK(93);
     Text* same_1 = protocol_bases::same<Text*>(protocol_bases::t);  SNK_CHECK(93);
@@ -111,7 +110,7 @@ void snk_h_top()
             py::make<File_of<Loud*>>(py::init(py::make<Loud>(), "6789"))});
     {
         auto&& held = protocol_bases::files;  SNK_KEEP(held);
-        for (File* f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (File* f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             protocol_bases::f = f_item_1;  SNK_POLL(96);
             protocol_bases::snk_h_set_f = true;
             // L97: print(twice(f), head(f), finish(f))

@@ -86,7 +86,7 @@ l 306 310
 340 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_none.cppm threads_none.py
 0 62 main()
-28 6 class Node:
+29 6 class Node:
 file threads_none.impl.cpp threads_none.py
 0 62 main()
 28 7 def __init__(self, n: int) -> None:
@@ -120,15 +120,15 @@ f 78 118 25 reads
 121 43 def main() -> None:
 125 45 kinds: set[str] = set()
 126 46 wrong: list[int] = []
-132 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
-136 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
-152 50 writer = Thread(target=flips, args=(20000,))
-159 51 for t in readers:
-161 52 t.start()
-163 53 writer.start()
-164 54 writer.join()
-165 55 stop = True
-166 56 for t in readers:
+130 47 known = {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
+134 49 readers = [Thread(target=reads, args=(kinds, wrong)) for _ in range(2)]
+150 50 writer = Thread(target=flips, args=(20000,))
+157 51 for t in readers:
+160 52 t.start()
+162 53 writer.start()
+163 54 writer.join()
+164 55 stop = True
+165 56 for t in readers:
 168 57 t.join()
 171 58 print(len(wrong), len(kinds - known))
 f 122 172 43 main

@@ -28,13 +28,13 @@ using py::BaseException, py::IndexError, py::Int, py::KeyError, py::Optional, py
 constexpr const char* snk_file_ = "std_traceback_frames.py";
 
 // L22: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(Int n)
+SNK_SMALL void Box::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L25: def get(self, i: int) -> int:
-SNK_SMALL Int Box::get(Int i)
+SNK_SMALL Int Box::get(std::int64_t i)
 {
     SNK_DEF("get", 25, Int);
 
@@ -42,11 +42,11 @@ SNK_SMALL Int Box::get(Int i)
     // L27: return xs[i] + self.n
     Int item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 27);
-    return item_1 + this->n;
+    return item_1 + py::small(this->n);
 }
 
 // L29: def twice(self, i: int) -> int:
-SNK_SMALL Int Box::twice(Int i)
+SNK_SMALL Int Box::twice(std::int64_t i)
 {
     SNK_DEF("twice", 29, Int);  SNK_ROOTS(this);
 
@@ -86,7 +86,7 @@ list<str> names(BaseException* e)
 }
 
 // L33: def fails(k: int) -> bool:
-bool fails(Int k)
+bool fails(std::int64_t k)
 {
     SNK_DEF_LEAF("fails", 33, bool);
 
@@ -98,7 +98,7 @@ bool fails(Int k)
 }
 
 // L39: def cleanup(k: int) -> int:
-Int cleanup(Int k)
+Int cleanup(std::int64_t k)
 {
     SNK_DEF("cleanup", 39, Int);
 
@@ -106,10 +106,10 @@ Int cleanup(Int k)
     SNK_TRY {
         // L41: return 10 // k
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(10), k, floordiv_1), 41);
+        SNK_REQUIRE(py::floordiv(Int(10), py::small(k), floordiv_1), 41);
         result = floordiv_1;
     } SNK_FINALLY {
-        py::print("cleanup", k);  SNK_CHECK(43);
+        py::print("cleanup", k);
     } SNK_END_TRY
     return result;
 }
@@ -145,10 +145,10 @@ void main()
 
     py::stack<Box> box_obj;
             SNK_ROOTS(box_obj, (list<Int>) lines_1, (list<Int>) lines_2, (list<Int>) lines_3,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Int>) lines_4, (list<Int>) lines_5, (list<Int>) lines_6,
-                    (BaseException*) ctx, (list<Int>) lines_7, (fn<Int(Int)>) f,
-                    (list<Int>) lines_8, (list<Int>) lines_9, (ValueError*) e2);
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) lines_4,
+                    (list<Int>) lines_5, (list<Int>) lines_6, (BaseException*) ctx,
+                    (list<Int>) lines_7, (fn<Int(Int)>) f, (list<Int>) lines_8, (list<Int>) lines_9,
+                    (ValueError*) e2);
     Box* b = py::init(box_obj.make(), 1);  SNK_GC();
     SNK_TRY {
         b->twice(5);  SNK_CHECK(56);
@@ -191,15 +191,14 @@ void main()
     SNK_TRY {
         // L70: for i in range(10 // 0):
         //          print(i)
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int i_from_1 = Int(0);
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(Int(10), Int(0), floordiv_1), 70);
-        Int i_to_1 = floordiv_1;  SNK_KEEP(i_to_1);
+        Int i_to_1 = floordiv_1;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();

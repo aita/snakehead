@@ -325,9 +325,8 @@ void snk_h_top()
                     (py::stack<Early>) early_obj_1, (py::stack<Some>) some_obj, (Any) held49,
                     (Any) held49_2, (Any) held49_3, (Int) held49_4, (Any) _getitem_1,
                     (Any) held49_5, (Int) held49_6, (py::shadow::ErasedWide) held,
-                    (std::pair<Int, Int>) xy_item_1, (std::pair<Int, Int>) xy_1, (str) show_1,
-                    (str) snk_u, (str) show_2, (py::shadow::ErasedWide) held_2, (Any) s_item_1,
-                    (Any) s_1);
+                    (std::pair<Int, Int>) xy_1, (str) show_1, (str) snk_u, (str) show_2,
+                    (py::shadow::ErasedWide) held_2, (Any) s_1);
     // L46: g = Grid(3, 2)
 
     Grid* grid_1 = py::init_rooted(py::make<Grid>(), 3, 2);  SNK_CHECK(46);
@@ -360,7 +359,7 @@ void snk_h_top()
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{3, 0},
                 std::pair<Int, Int>{0, 2}, std::pair<Int, Int>{-1, 0}};  SNK_KEEP(held);
-        for (std::pair<Int, Int> xy_item_1 : held) {  SNK_KEEP(xy_item_1); SNK_GC();
+        for (std::pair<Int, Int> xy_item_1 : held) {  SNK_GC_WITH(xy_item_1);
             dynamic_base_init_unused::xy = xy_item_1;  SNK_POLL(50);
             dynamic_base_init_unused::snk_h_set_xy = true;
             SNK_TRY {
@@ -391,7 +390,7 @@ void snk_h_top()
     {
         auto&& held_2 = list<Any>{py::box(py::init(py::make<Half>(), 3)),
                 py::box(py::init(py::make<Some>(), 0))};  SNK_KEEP(held_2); SNK_GC();
-        for (Any s_item_1 : held_2) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (Any s_item_1 : held_2) {  SNK_GC_WITH(s_item_1);
             dynamic_base_init_unused::s = s_item_1;  SNK_POLL(92);
             dynamic_base_init_unused::snk_h_set_s = true;
             SNK_TRY {
@@ -445,7 +444,6 @@ void Grid::trace_fields(py::Tracer& t) const
     py::trace(t, this->w);
     py::trace(t, this->h);
     py::trace(t, this->data);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Grid, "Grid", "__main__");
@@ -466,7 +464,6 @@ void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
     py::trace(t, this->name);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Shape, "Shape", "__main__");
@@ -555,8 +552,7 @@ static const py::dyn::Method snk_dyn_Grid_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Grid_init_[] = {{"w", 0, false}, {"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_fields_, 3,
-        snk_dyn_Grid_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Grid*>(o)->dyn_attrs_; }, snk_dyn_Grid_init_, 2,
+        snk_dyn_Grid_methods_, 5, nullptr, 0, nullptr, snk_dyn_Grid_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Grid>(), a0_, a1_))); },
@@ -627,9 +623,8 @@ static const py::dyn::Method snk_dyn_Shape_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 2,
-        snk_dyn_Shape_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Shape_methods_, 2, nullptr, 0, nullptr, snk_dyn_Shape_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a0_))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};

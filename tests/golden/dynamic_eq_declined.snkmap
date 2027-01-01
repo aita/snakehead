@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_eq_declined.cppm dynamic_eq_declined.py
 25 3 class A:
-41 9 class B(A):
-52 15 class C:
-71 25 class D(C):
-79 29 class E(A):
+40 9 class B(A):
+51 15 class C:
+69 25 class D(C):
+77 29 class E(A):
 file dynamic_eq_declined.impl.cpp dynamic_eq_declined.py
 23 4 def __eq__(self, other):
 28 5 print("A.eq", end=" ")
@@ -37,11 +37,11 @@ f 75 94 33 f
 f 98 116 41 main
 119 48 main()
 f 120 124 1 <module>
-g 205
-206 48 main()
-g 218
-219 48 main()
-g 232
-233 48 main()
-g 235
-236 48 main()
+g 196
+197 48 main()
+g 209
+210 48 main()
+g 223
+224 48 main()
+g 226
+227 48 main()

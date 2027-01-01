@@ -54,222 +54,234 @@ g 35
 398 99 self._snk_merge(self._snk_d, "update", args, kwds)
 405 101 def _snk_merge(self, d, what, args, kwds):
 409 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-416 103 if len(args) > 1:
-419 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-429 105 for other in args:
-432 106 _fill(d, other)
-438 107 for key in kwds:
-442 108 d[key] = kwds[key]
-445 107 for key in kwds:
-449 134 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-454 135 if default_factory is not None and not callable(default_factory):
-464 136 raise TypeError("first argument must be callable or None")
-470 137 self._snk_d = {}
-473 138 self.default_factory = default_factory
-474 139 self._snk_in_repr = False
-475 140 if iterable is not None:
-477 141 _fill(self._snk_d, iterable)
-485 142 for key in kwds:
-489 143 self._snk_d[key] = kwds[key]
-494 142 for key in kwds:
-498 145 def __getitem__(self, key):
-503 146 value = self._snk_d.get(key, _nothing)
-511 147 return value if value is not _nothing else getattr(self, "__missing__")(key)
-526 149 def __missing__(self, key):
-533 150 if self.default_factory is None:
-535 151 raise KeyError(key)
-538 153 return self._snk_d.setdefault(key, self.default_factory())
-550 155 def update(self, other=None, /, **kwds):
-556 156 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
-564 158 def __repr__(self):
-574 159 if self._snk_in_repr:   # it holds itself
-577 160 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-582 161 self._snk_in_repr = True
-583 162 try:
-585 163 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
-l 584 594
-595 165 self._snk_in_repr = False
-l 595 596
-597 162 try:
-602 167 def copy(self):
-607 169 return _new(type(self), self.default_factory, self)
-616 171 def __copy__(self):
-621 172 return self.copy()
-626 174 def __or__(self, other):
-631 175 if not isinstance(other, dict):
-643 176 return NotImplemented
-646 177 new = self.copy()
-648 178 _fill(new._snk_d, other)
-650 179 return new
-654 181 def __ror__(self, other):
-661 182 if not isinstance(other, dict):
-673 183 return NotImplemented
-676 184 new = _new(type(self), self.default_factory, other)
-680 185 new._snk_d.update(self._snk_d)
-686 186 return new
-690 188 def __ior__(self, other):
-695 189 _fill(self._snk_d, other)
-700 190 return self
-710 111 def _fill(d, other):
-718 113 if isinstance(other, DictBase):
-720 114 d.update(other._snk_held())
-725 116 d.update(other)
-730 119 def _new(cls, *args):
-736 121 return cls(*args)
-748 0 
-754 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-756 826 def update(self, other=(), /, **kwds):
-762 0 
-g 854
-g 857
-g 860
-g 863
-g 866
-g 869
-g 872
-g 875
-g 878
-g 881
-g 884
-g 887
-g 890
-g 893
-g 896
-g 900
-g 904
-g 908
-g 911
-g 914
-g 919
-g 947
-g 953
-g 956
-g 959
-g 964
-g 967
-g 970
-g 973
-g 976
-g 979
+415 103 if len(args) > 1:
+418 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+428 105 for other in args:
+431 106 _fill(d, other)
+437 107 for key in kwds:
+441 108 d[key] = kwds[key]
+444 107 for key in kwds:
+448 134 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+453 135 if default_factory is not None and not callable(default_factory):
+463 136 raise TypeError("first argument must be callable or None")
+469 137 self._snk_d = {}
+472 138 self.default_factory = default_factory
+473 139 self._snk_in_repr = False
+474 140 if iterable is not None:
+476 141 _fill(self._snk_d, iterable)
+484 142 for key in kwds:
+488 143 self._snk_d[key] = kwds[key]
+493 142 for key in kwds:
+497 145 def __getitem__(self, key):
+502 146 value = self._snk_d.get(key, _nothing)
+510 147 return value if value is not _nothing else getattr(self, "__missing__")(key)
+525 149 def __missing__(self, key):
+532 150 if self.default_factory is None:
+534 151 raise KeyError(key)
+537 153 return self._snk_d.setdefault(key, self.default_factory())
+549 155 def update(self, other=None, /, **kwds):
+555 156 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+563 158 def __repr__(self):
+573 159 if self._snk_in_repr:   # it holds itself
+576 160 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+581 161 self._snk_in_repr = True
+582 162 try:
+584 163 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 583 593
+594 165 self._snk_in_repr = False
+l 594 595
+596 162 try:
+601 167 def copy(self):
+606 169 return _new(type(self), self.default_factory, self)
+615 171 def __copy__(self):
+620 172 return self.copy()
+625 174 def __or__(self, other):
+630 175 if not isinstance(other, dict):
+642 176 return NotImplemented
+645 177 new = self.copy()
+647 178 _fill(new._snk_d, other)
+649 179 return new
+653 181 def __ror__(self, other):
+660 182 if not isinstance(other, dict):
+672 183 return NotImplemented
+675 184 new = _new(type(self), self.default_factory, other)
+679 185 new._snk_d.update(self._snk_d)
+685 186 return new
+689 188 def __ior__(self, other):
+694 189 _fill(self._snk_d, other)
+699 190 return self
+709 111 def _fill(d, other):
+717 113 if isinstance(other, DictBase):
+719 114 d.update(other._snk_held())
+724 116 d.update(other)
+729 119 def _new(cls, *args):
+735 121 return cls(*args)
+747 0 
+753 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+755 826 def update(self, other=(), /, **kwds):
+761 0 
+g 853
+g 856
+g 859
+g 862
+g 865
+g 868
+g 871
+g 874
+g 877
+g 880
+g 883
+g 886
+g 889
+g 892
+g 895
+g 899
+g 903
+g 907
+g 910
+g 913
+g 918
+g 946
+g 952
+g 955
+g 958
+g 963
+g 966
+g 969
+g 972
+g 975
+g 978
+file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
+file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
+29 0 
+41 8 _none_given = object()
+44 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+49 12 __slots__ = ("start", "stop", "step")
+57 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-35 13 class DictObject(DictBase):
+35 14 class DictObject(DictBase):
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
-g 32
-38 14 def __init__(self, /, *args, **kwds):
-45 16 self._snk_d: dict = self._snk_own()
-49 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
-58 19 def _snk_own(self) -> dict:
-63 21 return self._snk_d if hasattr(self, "_snk_d") else {}
-77 23 def _snk_start(self):
-82 24 self._snk_d = self._snk_own()
-89 26 def _snk_raw(self):
-94 28 return self._snk_d
-101 30 def __repr__(self):
-107 31 return repr(self._snk_d)
-117 33 def __copy__(self):
-123 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-130 36 def copy(self):
-135 38 return dict(self._snk_d)
-144 41 def fromkeys(cls, iterable, value=None, /):
-148 42 """Create a new dictionary with keys from iterable and values set to value."""
-153 43 made = cls()
-158 44 for key in iterable:
-162 45 made[key] = value
-164 44 for key in iterable:
-165 46 return made
-169 48 def __or__(self, other):
-174 49 if not isinstance(other, dict):
-186 50 return NotImplemented
-190 51 made = dict(self._snk_d)
-196 52 made.update(other)
-197 53 return made
-201 55 def __ror__(self, other):
-207 56 if not isinstance(other, dict):
-219 57 return NotImplemented
-222 58 made = dict(other)
-225 59 made.update(self._snk_d)
-231 60 return made
-235 62 def __ior__(self, other):
-240 63 self._snk_merge(self._snk_d, "update", (other,), {})
-249 64 return self
-254 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-277 67 if isinstance(other, DictBase):
-279 68 return self._snk_d != other._snk_held()
-291 69 if isinstance(other, dict):
-300 70 return self._snk_d != other
-309 71 return NotImplemented
-314 41 def fromkeys(cls, iterable, value=None, /):
-330 10 from _dyn_collections import DictBase
-333 0 
-337 81 _EMPTY = ()   # (what list() is given where nothing is)
-338 95 def __init__(self, iterable=_EMPTY, /):
-344 10 from _dyn_collections import DictBase
-g 389
-390 10 from _dyn_collections import DictBase
-g 394
-395 10 from _dyn_collections import DictBase
-g 397
-398 10 from _dyn_collections import DictBase
-g 400
-401 10 from _dyn_collections import DictBase
-g 403
-404 10 from _dyn_collections import DictBase
-g 406
-407 10 from _dyn_collections import DictBase
-g 409
-410 10 from _dyn_collections import DictBase
-g 412
-413 10 from _dyn_collections import DictBase
-g 417
-418 10 from _dyn_collections import DictBase
-g 420
-421 10 from _dyn_collections import DictBase
-g 423
-424 10 from _dyn_collections import DictBase
-g 426
-427 10 from _dyn_collections import DictBase
+g 33
+39 15 def __init__(self, /, *args, **kwds):
+46 17 self._snk_d: dict = self._snk_own()
+50 18 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+59 20 def _snk_own(self) -> dict:
+64 22 return self._snk_d if hasattr(self, "_snk_d") else {}
+78 24 def _snk_start(self):
+83 25 self._snk_d = self._snk_own()
+90 27 def _snk_raw(self):
+95 29 return self._snk_d
+102 31 def __repr__(self):
+108 32 return repr(self._snk_d)
+118 34 def __copy__(self):
+124 35 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+131 37 def copy(self):
+136 39 return dict(self._snk_d)
+145 42 def fromkeys(cls, iterable, value=None, /):
+149 43 """Create a new dictionary with keys from iterable and values set to value."""
+154 44 made = cls()
+159 45 for key in iterable:
+163 46 made[key] = value
+165 45 for key in iterable:
+166 47 return made
+170 49 def __or__(self, other):
+175 50 if not isinstance(other, dict):
+187 51 return NotImplemented
+191 52 made = dict(self._snk_d)
+197 53 made.update(other)
+198 54 return made
+202 56 def __ror__(self, other):
+208 57 if not isinstance(other, dict):
+220 58 return NotImplemented
+223 59 made = dict(other)
+226 60 made.update(self._snk_d)
+232 61 return made
+236 63 def __ior__(self, other):
+241 64 self._snk_merge(self._snk_d, "update", (other,), {})
+250 65 return self
+255 67 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+278 68 if isinstance(other, DictBase):
+280 69 return self._snk_d != other._snk_held()
+292 70 if isinstance(other, dict):
+301 71 return self._snk_d != other
+310 72 return NotImplemented
+315 42 def fromkeys(cls, iterable, value=None, /):
+331 10 from _dyn_collections import DictBase
+336 11 from _dyn_slice import slice
+337 0 
+347 82 _EMPTY = ()   # (what list() is given where nothing is)
+348 96 def __init__(self, iterable=_EMPTY, /):
+351 269 _shown: Any = []   # (the sets whose repr() is being made)
+352 394 def __init__(self, iterable=_EMPTY, /):
+354 486 def __init__(self, iterable=_EMPTY, /):
+357 489 def _snk_start(self, iterable=_EMPTY, /):
+363 10 from _dyn_collections import DictBase
+g 408
+409 10 from _dyn_collections import DictBase
+g 413
+414 10 from _dyn_collections import DictBase
+g 416
+417 10 from _dyn_collections import DictBase
+g 419
+420 10 from _dyn_collections import DictBase
+g 422
+423 10 from _dyn_collections import DictBase
+g 425
+426 10 from _dyn_collections import DictBase
+g 428
+429 10 from _dyn_collections import DictBase
+g 431
+432 10 from _dyn_collections import DictBase
+g 436
+437 10 from _dyn_collections import DictBase
+g 439
+440 10 from _dyn_collections import DictBase
+g 442
+443 10 from _dyn_collections import DictBase
+g 445
+446 10 from _dyn_collections import DictBase
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-29 211 def bind_(name, names, kinds, given, defaults, args, keywords, module):
-38 212 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-55 215 kwds = {}
-84 216 for part in keywords:
-93 217 for key in part:
-99 218 if key in kwds:
-103 219 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-114 220 kwds[key] = part[key]
-120 221 values = list(defaults)
-121 222 have = [c == "1" for c in given]
-132 223 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-154 224 for i, value in zip(positional, args):
-161 225 values[i] = value
-162 226 have[i] = True
-173 227 if "*" in kinds:
-176 228 values[kinds.index("*")] = tuple(args[len(positional):])
-191 229 elif len(args) > len(positional):
-195 230 least = len([i for i in positional if given[i] == "0"]) + 1
-232 231 most = len(positional) + 1
-236 232 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-253 233 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-263 234 rest = {}
-276 235 for key in kwds:
-279 236 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-326 237 if at:
-330 238 if at[0] in positional[:len(args)]:
-339 239 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-349 240 values[at[0]] = kwds[key]
-353 241 have[at[0]] = True
-361 242 elif "K" in kinds:
-364 243 rest[key] = kwds[key]
-368 245 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-382 246 if "K" in kinds:
-385 247 values[kinds.index("K")] = rest
-389 248 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-398 249 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-432 250 if missing:
-434 251 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-490 252 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-507 253 return values
+29 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+38 198 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+55 201 kwds = {}
+83 202 for part in keywords:
+92 203 for key in part:
+98 204 if key in kwds:
+102 205 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+113 206 kwds[key] = part[key]
+119 207 values = list(defaults)
+120 208 have = [c == "1" for c in given]
+131 209 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+153 210 for i, value in zip(positional, args):
+160 211 values[i] = value
+161 212 have[i] = True
+172 213 if "*" in kinds:
+175 214 values[kinds.index("*")] = tuple(args[len(positional):])
+190 215 elif len(args) > len(positional):
+194 216 least = len([i for i in positional if given[i] == "0"]) + 1
+231 217 most = len(positional) + 1
+235 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+252 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+262 220 rest = {}
+275 221 for key in kwds:
+278 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+325 223 if at:
+329 224 if at[0] in positional[:len(args)]:
+338 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+348 226 values[at[0]] = kwds[key]
+352 227 have[at[0]] = True
+360 228 elif "K" in kinds:
+363 229 rest[key] = kwds[key]
+367 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+381 232 if "K" in kinds:
+384 233 values[kinds.index("K")] = rest
+388 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+397 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+431 236 if missing:
+433 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+489 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+506 239 return values
 file dynamic_below_dict_rebound.cppm dynamic_below_dict_rebound.py
 35 13 def h(self, k): return dict.get(self, k)
 42 8 class D(dict):

@@ -47,12 +47,14 @@ let told ~file ~cname ~unordered (trees : A.module_ list) : told =
   let by_file (f, _) = f = file and by_module (m, _) = m = cname and by_name n = Hashtbl.mem names n in
   Syntax.{ entries = {
       ignores = some (fun f -> f = file) Diag.ignores; own = some (fun f -> f = file) Diag.own; words = some (fun f -> f = file) Options.modules;
-      shown_names = some by_name Diag.shown_names; constant_of = some by_name Class_consts.constant_of;
+      (* (the methods of hooks are of the program's classes, which stdlib/_dyn_attributes.py asks for them) *)
+      shown_names = some (fun n -> by_name n && not (List.exists (fun (_, b) -> b = n) Attribute_hooks.methods)) Diag.shown_names; constant_of = some by_name Class_consts.constant_of;
       of_methods = some by_module Overloads.of_methods; none_params = keys by_file Overloads.none_params; of_def = some by_module Read_params.of_def;
       unhinted = keys by_file Exit_args.unhinted; generated = keys by_file Ctxmgr.generated; passes_on = keys by_file Ctxmgr.passes_on;
       source_names = some (fun (f, _, _) -> f = file) Ctxmgr.source_names; alone = keys by_name Made.alone;
       attr_places = some (fun (f, _, _) -> f = file) Dynamic.attr_places; attr_values = some (fun (f, _, _) -> f = file) Dynamic.attr_values;
-      loops_made = keys (fun (f, _, _) -> f = file) Typed_loops.made };
+      loops_made = keys (fun (f, _, _) -> f = file) Typed_loops.made; own_enums = some by_file Dynamic.own_enums; flag_enums = keys by_file Dynamic.flag_enums;
+      enum_values = some by_file Dynamic.enum_values; protocol_names = keys by_module Syntax.Dyn_protocols.names };
     unordered;
     walrus = List.exists has_walrus trees }
 
@@ -74,6 +76,10 @@ let tell (t : told) =
   List.iter (fun (k, v) -> Hashtbl.replace Dynamic.attr_places k v) e.attr_places;
   List.iter (fun (k, v) -> Hashtbl.replace Dynamic.attr_values k v) e.attr_values;
   List.iter (fun k -> Hashtbl.replace Typed_loops.made k ()) e.loops_made;
+  List.iter (fun (k, v) -> Hashtbl.replace Dynamic.own_enums k v) e.own_enums;
+  List.iter (fun k -> Hashtbl.replace Dynamic.flag_enums k ()) e.flag_enums;
+  List.iter (fun (k, v) -> Hashtbl.replace Dynamic.enum_values k v) e.enum_values;
+  List.iter (fun k -> Hashtbl.replace Syntax.Dyn_protocols.names k ()) e.protocol_names;
   List.iter (fun (n, xs) -> Dynamic.not_in_order n xs) t.unordered;
   if t.walrus then W.any_walrus := true
 

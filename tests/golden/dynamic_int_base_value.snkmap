@@ -1,44 +1,58 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-44 128 class partial:
+44 132 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-38 133 def __init__(self, func, /, *args, **keywords):
-50 134 if not callable(func):
-59 135 raise TypeError("the first argument must be callable")
-62 136 if isinstance(func, partial):
-64 137 args = func.args + args
-68 138 merged = dict(func.keywords)
-72 139 merged.update(keywords)
-73 140 keywords = merged
-74 141 func = func.func
-77 142 self.func = func
-78 143 self.args = args
-79 144 self.keywords = keywords
-83 146 def __call__(self, /, *args, **keywords):
-93 147 if not self.keywords:
-105 148 func = self.func
-107 149 given = self.args + args if args else self.args
-118 150 if not keywords:
-121 151 return func(*given)
-128 152 return func(*given, **keywords)
-132 153 given = dict(self.keywords)
-134 154 given.update(keywords)
-136 155 return self.func(*self.args, *args, **given)
-146 157 def __repr__(self):
-157 158 args = [repr(self.func)]
-166 159 args.extend([repr(x) for x in self.args])
-177 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-194 161 return f"functools.partial({', '.join(args)})"
-200 0 
-210 15 _missing = object()
-213 18 def reduce(function, iterable, initial=_missing, /):
-217 35 _kwd_mark = (object(),)
-223 0 
-g 269
-g 274
-g 279
+40 137 def __init__(self, func, /, *args, **keywords):
+52 138 if not callable(func):
+61 139 raise TypeError("the first argument must be callable")
+64 140 if isinstance(func, partial):
+66 141 args = func.args + args
+70 142 merged = dict(func.keywords)
+74 143 merged.update(keywords)
+75 144 keywords = merged
+76 145 func = func.func
+79 146 self.func = func
+80 147 self.args = args
+81 148 self.keywords = keywords
+85 150 def __call__(self, /, *args, **keywords):
+95 151 if not self.keywords:
+107 152 func = self.func
+109 153 given = self.args + args if args else self.args
+120 154 if not keywords:
+123 155 return func(*given)
+130 156 return func(*given, **keywords)
+134 157 given = dict(self.keywords)
+136 158 given.update(keywords)
+138 159 return self.func(*self.args, *args, **given)
+148 161 def __repr__(self):
+159 162 args = [repr(self.func)]
+168 163 args.extend([repr(x) for x in self.args])
+179 164 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+196 165 return f"functools.partial({', '.join(args)})"
+202 15 from _dyn_class_parts import attributes as _attributes
+206 16 from _dyn_docs import doc_of as _doc_of
+207 0 
+213 18 _missing = object()
+216 21 def reduce(function, iterable, initial=_missing, /):
+220 38 _kwd_mark = (object(),)
+223 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+230 15 from _dyn_class_parts import attributes as _attributes
+g 276
+277 15 from _dyn_class_parts import attributes as _attributes
+g 281
+282 15 from _dyn_class_parts import attributes as _attributes
+g 286
+287 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py

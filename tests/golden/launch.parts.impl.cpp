@@ -7,6 +7,7 @@
 // A submodule __main__.py imports: loaded after the package's __init__.py.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module launch.parts;

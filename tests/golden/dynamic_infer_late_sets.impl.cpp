@@ -95,7 +95,7 @@ std::variant<double, Int> PowerA::up(Int k)
     // L135: self.n += 2 ** k
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, this->n);
             SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(k));
+    Any tmp_1 = py::dyn::power(py::box(Int(2)), py::box(k));
             SNK_DROP(k); SNK_CHECK(135); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::iadd(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(135);
     std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(135);
@@ -368,8 +368,8 @@ list<str> keys_m(list<str> ws)
 {
     SNK_DEF("keys_m", 69, list<str>);
 
-    dict<str, Int> freq;  SNK_ROOTS(ws, freq, (str) w);
-    for (str w : ws) {  SNK_KEEP(w); SNK_GC_POLL(71);
+    dict<str, Int> freq;  SNK_ROOTS(ws, freq);
+    for (str w : ws) {  SNK_GC_WITH(w); SNK_POLL(71);
         freq.add_or(w, 0, 1);
     }
             SNK_DROP(ws);
@@ -397,8 +397,8 @@ SNK_SMALL Int late_d(Optional<dict<str, Int>> cache)
 {
     SNK_DEF("late_d", 86, Int);
 
-    if (cache == none) {  SNK_ROOTS((decltype(cache)) cache);
-        cache = Optional<dict<str, Int>>{py::some, dict<str, Int>()};  SNK_KEEP(cache); SNK_GC();
+    if (cache == none) {
+        cache = Optional<dict<str, Int>>{py::some, dict<str, Int>()};  SNK_GC_WITH(cache);
     }
     (*cache).set("k", 1);
     // L90: return cache["k"]
@@ -431,7 +431,7 @@ std::variant<double, Int> power_f(Int n)
             SNK_ROOTS(n, t, (Any) snk_u);
     // L119: t += 2 ** n
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, t);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(n));
+    Any tmp_1 = py::dyn::power(py::box(Int(2)), py::box(n));
             SNK_DROP(n); SNK_CHECK(119); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::iadd(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(119);
     t = py::num::read(tmp_2);  SNK_CHECK(119);
@@ -453,7 +453,7 @@ std::variant<double, Int> power_g(list<Int> ds)
         // L126: t += d * 2 ** i
         Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, t);  SNK_KEEP(snk_u_1);
         Any snk_u = py::box(d);  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(i));  SNK_CHECK(126);
+        Any tmp_1 = py::dyn::power(py::box(Int(2)), py::box(i));  SNK_CHECK(126);
         Any tmp_2 = py::dyn::mul(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(126);
         Any tmp_3 = py::dyn::iadd(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(126);
         t = py::num::read(tmp_3);  SNK_KEEP(t); SNK_CHECK(126);
@@ -653,7 +653,6 @@ void lambda_closure_16::trace_fields(py::Tracer& t) const
 void KeysA::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(KeysA, "KeysA", "__main__");
@@ -661,7 +660,6 @@ SNK_CLASS_TABLES(KeysA, "KeysA", "__main__");
 void LateA::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(LateA, "LateA", "__main__");
@@ -669,7 +667,6 @@ SNK_CLASS_TABLES(LateA, "LateA", "__main__");
 void PowerA::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(PowerA, "PowerA", "__main__");
@@ -759,9 +756,8 @@ static const py::dyn::Method snk_dyn_KeysA_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_KeysA_init_[] = {{"w", 0, false}};
 static const py::dyn::ClassTable snk_dyn_KeysA_{&KeysA::descriptor, snk_dyn_KeysA_fields_, 1,
-        snk_dyn_KeysA_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<KeysA*>(o)->dyn_attrs_; }, snk_dyn_KeysA_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_KeysA_methods_, 3, nullptr, 0, nullptr, snk_dyn_KeysA_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<KeysA>(), a0_))); },
         "KeysA.__init__", 0, nullptr, 0, &py::dyn::clone_object<KeysA>};
@@ -787,8 +783,7 @@ static const py::dyn::Method snk_dyn_LateA_methods_[] = {
         return py::box(static_cast<LateA*>(o)->put(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_LateA_{&LateA::descriptor, snk_dyn_LateA_fields_, 1,
-        snk_dyn_LateA_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<LateA*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_LateA_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<LateA>()))); },
         "LateA.__init__", 0, nullptr, 0, &py::dyn::clone_object<LateA>};
@@ -811,8 +806,7 @@ static const py::dyn::Method snk_dyn_PowerA_methods_[] = {
         return py::dyn::boxed(static_cast<PowerA*>(o)->up(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_PowerA_{&PowerA::descriptor, snk_dyn_PowerA_fields_, 1,
-        snk_dyn_PowerA_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<PowerA*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_PowerA_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<PowerA>()))); },
         "PowerA.__init__", 0, nullptr, 0, &py::dyn::clone_object<PowerA>};

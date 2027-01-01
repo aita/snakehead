@@ -1,7 +1,7 @@
 snakehead-interface 1
 module functools_cache_names (functools_cache_names.py)
 imports functools
-def _decorated_f(len: int, int_: str) -> int: may allocate
+def _decorated_f(len: int, int_: str) -> int: noalloc
 def $cached_f($how: int, len: int, int_: str) -> int: may raise IndexError, KeyError; may allocate; escapes $how, len, int_
 def $value_f(len: int, int_: str) -> int: may raise IndexError, KeyError; may allocate; escapes len, int_
 def f(len: int, int_: str) -> int: may raise IndexError, KeyError, RecursionError; may allocate; escapes len, int_
@@ -21,4 +21,4 @@ class C: heap
   def __init__(cache: int) -> None: noalloc; escapes cache
 def $init() -> None: may raise ValueError, IndexError, KeyError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise ValueError, IndexError, KeyError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface ec09a2b4aeb9209665063d919d51e8b7
+cpp-interface 40839988b1e4cd85eaa5ee37362b0061

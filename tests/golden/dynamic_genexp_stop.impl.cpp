@@ -178,11 +178,11 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 22, Any);
 
     // L22: set(stop(x) for x in xs)
-    set<Int> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x);
+    set<Int> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held);
     SNK_TRY {
         {
             auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
-            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(22);
+            for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(22);
                 // L22: set(stop(x) for x in xs)
                 Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_CHECK(22);
                 comp.add(stop_1);
@@ -276,8 +276,8 @@ Any lambda_closure_8::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 27);
     } SNK_END_TRY
-    if (!seen_of_comp) {  SNK_ROOTS(min_of_comp);
-        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(27);
+    if (!seen_of_comp) {
+        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_CHECK(27); SNK_GC_WITH(min_of_comp);
     }
     return py::box(min_of_comp);
 }
@@ -308,8 +308,8 @@ Any lambda_closure_9::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 27);
     } SNK_END_TRY
-    if (!seen_of_comp) {  SNK_ROOTS(min_of_comp);
-        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(27);
+    if (!seen_of_comp) {
+        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_CHECK(27); SNK_GC_WITH(min_of_comp);
     }
     return py::box(min_of_comp);
 }
@@ -448,8 +448,8 @@ Any lambda_closure_14::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 32);
     } SNK_END_TRY
-    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(32);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(32); SNK_GC_WITH(max_of_comp);
     }
     return py::box(max_of_comp);
 }
@@ -480,8 +480,8 @@ Any lambda_closure_15::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 32);
     } SNK_END_TRY
-    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(32);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(32); SNK_GC_WITH(max_of_comp);
     }
     return py::box(max_of_comp);
 }
@@ -512,8 +512,8 @@ Any lambda_closure_16::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 32);
     } SNK_END_TRY
-    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(32);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(32); SNK_GC_WITH(max_of_comp);
     }
     return py::box(max_of_comp);
 }
@@ -544,8 +544,8 @@ Any lambda_closure_17::operator()()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 32);
     } SNK_END_TRY
-    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
-        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(32);
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_CHECK(32); SNK_GC_WITH(max_of_comp);
     }
     return py::box(max_of_comp);
 }
@@ -572,11 +572,11 @@ Any lambda_closure_19::operator()()
     SNK_DEF("<lambda>", 34, Any);
 
     // L34: ",".join(str(stop(x)) for x in xs)
-    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (py::shadow::ErasedWide) held);
     SNK_TRY {
         {
             auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
-            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(34);
+            for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(34);
                 Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_CHECK(34);
                 str tmp_1 = py::to_str(stop_1);  SNK_CHECK(34);
                 comp.append(tmp_1);
@@ -595,11 +595,11 @@ Any lambda_closure_20::operator()()
     SNK_DEF("<lambda>", 34, Any);
 
     // L34: ",".join(str(stop(x)) for x in xs)
-    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Int) x);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (py::shadow::ErasedWide) held);
     SNK_TRY {
         {
             auto&& held = dynamic_genexp_stop::xs;  SNK_KEEP(held);
-            for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(34);
+            for (Int x : held) {  SNK_GC_WITH(x); SNK_POLL(34);
                 Int stop_1 = dynamic_genexp_stop::stop(x);  SNK_CHECK(34);
                 str tmp_1 = py::to_str(stop_1);  SNK_CHECK(34);
                 comp.append(tmp_1);

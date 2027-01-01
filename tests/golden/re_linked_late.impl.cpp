@@ -171,10 +171,8 @@ void snk_h_top()
             (list<::snk::threading::Thread*>) comp,
             (fn<void(::snk::re::Pattern<str>*, str, list<str>, ::snk::threading::Lock*)>) function,
             (::snk::re::Pattern<str>*) fresh_1, (fn<void()>) _call4_1,
-            (::snk::threading::Thread*) t_value, (list<::snk::threading::Thread*>) threads_1,
-            (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-            (list<::snk::threading::Thread*>) threads_2, (::snk::threading::Thread*) t_value_item_2,
-            (::snk::threading::Thread*) t_2, (list<str>) found_2);
+            (list<::snk::threading::Thread*>) threads_1, (::snk::threading::Thread*) t_1,
+            (list<::snk::threading::Thread*>) threads_2, (::snk::threading::Thread*) t_2);
 
     ::snk::threading::snk_h_init();
     ::snk::re::snk_h_init();
@@ -260,14 +258,15 @@ void snk_h_top()
             py::store_global(re_linked_late::threads,
                     py::stored_own_global<list<::snk::threading::Thread*>>(comp));  SNK_DROP(comp);
             py::store_global(re_linked_late::snk_h_set_threads, true);
-            ::snk::threading::Thread* t_value;
+            ::snk::threading::Thread* t_value = nullptr;
             // L33: for t in threads:
             //          t.start()
             list<::snk::threading::Thread*> threads_1 =
                     py::load_own_global(re_linked_late::threads);  SNK_KEEP(threads_1);
             for (::snk::threading::Thread* t_value_item_1 : threads_1) {
-                        SNK_KEEP(t_value_item_1); SNK_GC();
-                t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(33);
+                        SNK_GC_WITH(t_value, t_value_item_1);
+                t_value = t_value_item_1;
+                SNK_REQUIRE(SNK_POLLED_WITH(t_value), 33);
                 py::store_global(re_linked_late::t,
                         py::stored_own_global<::snk::threading::Thread*>(t_value));
                 py::store_global(re_linked_late::snk_h_set_t, true);
@@ -282,8 +281,9 @@ void snk_h_top()
             list<::snk::threading::Thread*> threads_2 =
                     py::load_own_global(re_linked_late::threads);  SNK_KEEP(threads_2);
             for (::snk::threading::Thread* t_value_item_2 : threads_2) {
-                        SNK_KEEP(t_value_item_2); SNK_GC();
-                t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(35);
+                        SNK_GC_WITH(t_value, t_value_item_2);
+                t_value = t_value_item_2;
+                SNK_REQUIRE(SNK_POLLED_WITH(t_value), 35);
                 py::store_global(re_linked_late::t,
                         py::stored_own_global<::snk::threading::Thread*>(t_value));
                 py::store_global(re_linked_late::snk_h_set_t, true);
@@ -292,16 +292,15 @@ void snk_h_top()
                         SNK_KEEP(t_2);
                 t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(36);
             }
-                    SNK_DROP(t_value, threads_2);
+                    SNK_DROP(threads_2);
             // L37: if found != ["abc123"] * 4:
             //          print("other:", found)
-            list<str> found_2 = py::load_global(re_linked_late::found);  SNK_KEEP(found_2);
+            list<str> found_2 = py::load_global(re_linked_late::found);
             if (!py::py_eq(found_2, list<str>{"abc123"} * 4)) {
                 // L38: print("other:", found)
                 list<str> found_3 = py::load_global(re_linked_late::found);
                 py::print("other:", found_3);  SNK_CHECK(38);
             }
-                    SNK_DROP(found_2);
         }
     }
             SNK_DROP(compile_1, held20, print_arg0, print_arg3, print_text4);

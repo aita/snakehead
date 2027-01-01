@@ -53,10 +53,10 @@ str tried(bytes data)
 
 // L20: def member(data: bytes, flag: int, extra: bytes) -> bytes:
 // a member whose header has the fields of flag
-bytes member(bytes data, Int flag, bytes extra)
+bytes member(bytes data, std::int64_t flag, bytes extra)
 {
     SNK_DEF("member", 20, bytes);
-    SNK_ROOTS(data, flag, extra, (::snk::zlib::Compress_*) body, (bytes) compress_1, (bytes) tmp_3,
+    SNK_ROOTS(data, extra, (::snk::zlib::Compress_*) body, (bytes) compress_1, (bytes) tmp_3,
             (bytes) tmp_4);
 
     ::snk::zlib::Compress_* body = ::snk::zlib::compressobj(-1, 8, -15, 8, 0,
@@ -68,8 +68,7 @@ bytes member(bytes data, Int flag, bytes extra)
     // L24: return b"\x1f\x8b\x08" + bytes([flag]) + b"\0\0\0\0\0\xff" + extra + raw +
     //         zlib.crc32(data).to_bytes(4, "little") + len(data).to_bytes(4, "little")
     bytes tmp_1 = py::bytes_literal<"\037\213\010">();
-    bytes tmp_2 = bytes::of_ints(list<Int>{flag});
-            SNK_DROP(flag); SNK_CHECK(24); SNK_GC_WITH(raw, tmp_1, tmp_2);
+    bytes tmp_2 = bytes::of_ints(list<Int>{flag});  SNK_CHECK(24); SNK_GC_WITH(raw, tmp_1, tmp_2);
     bytes tmp_3 = tmp_1 + tmp_2 + py::bytes_literal<"\000\000\000\000\000\377">() + extra + raw;
             SNK_KEEP(tmp_3); SNK_DROP(extra); SNK_GC();
     bytes tmp_4 = py::int_to_bytes(::snk::zlib::crc32(data, 0), 4, "little", false);
@@ -86,16 +85,15 @@ void main()
 
     py::stack<::snk::random::Random> random_obj;
             SNK_ROOTS(random_obj, (bytes) packed, (py::shadow::ErasedWide) held, (Int) size,
-                    (list<Int>) comp, (Int) ZuZu30_21_from_1, (Int) ZuZu30_21_to_1,
-                    (py::RangeLoop<true>) ZuZu30_21_range_1, (Int) ZuZu30_21_big_1, (bytes) data,
-                    (py::shadow::ErasedWide) held_2, (Int) level, (bytes) snk_u, (bytes) text,
-                    (bytes) snk_u_3, (bytes) decompress_3, (bytes) value_1, (bytes) decompress_4,
-                    (bytes) value_2, (bytes) decompress_5, (str) tried_1, (str) tried_2,
-                    (str) tried_3, (dict<Int, bytes>) fields, (bytes) snk_u_5, (bytes) extra,
-                    (bytes) whole, (str) tried_5, (str) tried_6, (py::shadow::ErasedWide) held_4,
-                    (Int) cut, (str) value_3, (py::shadow::ErasedWide) held_5, (Int) at,
-                    (str) value_4, (bytes) tmp_3, (bytes) tmp_4, (py::shadow::ErasedWide) held_6,
-                    (Int) bad);
+                    (list<Int>) comp, (py::RangeLoop<true>) ZuZu30_21_range_1,
+                    (Int) ZuZu30_21_big_1, (bytes) data, (py::shadow::ErasedWide) held_2,
+                    (Int) level, (bytes) snk_u, (bytes) text, (bytes) snk_u_3, (bytes) decompress_3,
+                    (bytes) value_1, (bytes) decompress_4, (bytes) value_2, (bytes) decompress_5,
+                    (str) tried_1, (str) tried_2, (str) tried_3, (dict<Int, bytes>) fields,
+                    (bytes) snk_u_5, (bytes) extra, (bytes) whole, (str) tried_5, (str) tried_6,
+                    (py::shadow::ErasedWide) held_4, (Int) cut, (str) value_3,
+                    (py::shadow::ErasedWide) held_5, (Int) at, (str) value_4, (bytes) tmp_3,
+                    (bytes) tmp_4, (py::shadow::ErasedWide) held_6, (Int) bad);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 5});
             SNK_CHECK_GC(28);
     bytes packed;  SNK_KEEP(packed);
@@ -110,7 +108,7 @@ void main()
             std::int64_t ZuZu30_21_b_1 = 0;
             bool ZuZu30_21_cut_1 = false;
             py::range_bounds(ZuZu30_21_from_1, ZuZu30_21_to_1, 1, ZuZu30_21_a_1, ZuZu30_21_b_1,
-                    nullptr, &ZuZu30_21_cut_1);  SNK_KEEP(ZuZu30_21_from_1, ZuZu30_21_to_1);
+                    nullptr, &ZuZu30_21_cut_1);
             if (ZuZu30_21_cut_1) {
                 py::RangeLoop<true> ZuZu30_21_range_1 =
                         py::RangeLoop<true>(ZuZu30_21_from_1, ZuZu30_21_to_1, 1);
@@ -207,8 +205,7 @@ void main()
                 }
             }
             bytes extra = snk_u_5.join(comp_2);  SNK_KEEP(extra); SNK_DROP(snk_u_5);
-            bytes whole = std_gzip::member(text, py::small(flag), extra);
-                    SNK_KEEP(whole); SNK_CHECK(42);
+            bytes whole = std_gzip::member(text, flag, extra);  SNK_KEEP(whole); SNK_CHECK(42);
             // L43: print(flag, tried(whole), tried(whole[:10 + len(extra)]), tried(whole[:9 +
             //         len(extra)]))
             str tried_5 = std_gzip::tried(whole);  SNK_KEEP(tried_5); SNK_CHECK(43);

@@ -178,19 +178,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Pair::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Pair::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Pair, "Pair", "__main__");
+const py::GcType Pair::gc_type{sizeof(Pair), nullptr, nullptr, false, 0, &Pair::descriptor};
+const py::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "__main__",
+        py::type_id("__main__", "Pair"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Pair>};
 
-void Body::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Body::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Body, "Body", "__main__");
+const py::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
+const py::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
+        py::type_id("__main__", "Body"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Body>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -213,8 +213,7 @@ static const py::dyn::Method snk_dyn_Pair_methods_[] = {
         return py::box(static_cast<Pair*>(o)->snk_u_ZuZugetitem_Zu(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, nullptr, 0, snk_dyn_Pair_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Pair*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Pair>())); }, "Pair", 0, nullptr, 0,
         &py::dyn::clone_object<Pair>};
@@ -231,8 +230,7 @@ static const py::dyn::Field snk_dyn_Body_attrs_[] = {
         &dynamic_index_apart_places::snk_u_Zudyncls_BodyZd_y},
 };
 static const py::dyn::ClassTable snk_dyn_Body_{&Body::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Body_attrs_, 2, [](Object* o) -> Any* { return &static_cast<Body*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Body_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Body>())); }, "Body", 0, nullptr, 0,
         &py::dyn::clone_object<Body>};

@@ -561,6 +561,9 @@ of an object that a name stands for makes a local of its own, which is the field
 be in the range *held*, and the last one before other code can look in the range *settled*, which is what each body may assume of what it reads. A store through
 another name leaves either value. Given and not checked: that nothing but the program's assignments writes such a field
 (`Field_ranges.fields` says why any other has no range), and the test at run time that keeps a counter small. The control, `narrow-fields`, takes each range narrower by one.
+Parameters and results of plain `int` are machine integers by the same proof, and checked in the same run: a parameter's range is taken as given in its body, a result's at each call, and
+each argument, default and returned value must be in the range of where it goes. Given: that only the calls of the HIR give a parameter its value (`Field_ranges.parameters`), and the test of one that is stepped.
+A body with an assignment expression that gives one is counted as not checked.
 What the check does not follow is code that no value reaches, where the analysis may use a contradiction: it refuses that, which no program here has.
 
 A build also holds some ordinary classes by value (`docs/design/value-classes.md`), and compiles another program than the one

@@ -65,52 +65,54 @@ g 418
 g 421
 g 424
 file traceback.cppm ../../stdlib/traceback.py
-96 78 class FrameSummary:
+96 90 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-70 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-74 104 self.filename = filename
-75 105 self.lineno = lineno
-76 106 self.name = name
-77 109 text: str | None = None
-78 110 if line is not None:
-80 111 text = line.split("\n", 1)[0].strip()
-82 112 elif lineno is not None:
-83 113 text = ""
-85 114 self.line = text
-91 116 def __eq__(self, other: object) -> bool:
-93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-98 123 def __repr__(self) -> str:
-104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+70 104 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+74 116 self.filename = filename
+75 117 self.lineno = lineno
+76 118 self.name = name
+77 121 text: str | None = None
+78 122 if line is not None:
+80 123 text = line.split("\n", 1)[0].strip()
+82 124 elif lineno is not None:
+83 125 text = ""
+85 126 self.line = text
+91 128 def __eq__(self, other: object) -> bool:
+93 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 135 def __repr__(self) -> str:
+104 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
 115 49 def _tb_name(tb: TracebackType, /) -> str:
 122 55 def _tb_filename(tb: TracebackType, /) -> str:
 129 61 def _tb_source(tb: TracebackType, /) -> str:
-151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-155 143 frames: list[FrameSummary] = []
-158 144 while tb is not None:
-161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-168 146 tb = tb.tb_next
-170 147 if limit is not None:
-171 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-174 149 return frames
+151 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 155 frames: list[FrameSummary] = []
+158 156 while tb is not None:
+161 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 158 tb = tb.tb_next
+170 159 if limit is not None:
+171 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 161 return frames
 178 45 _RECURSIVE_CUTOFF = 3
-182 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-184 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-190 45 _RECURSIVE_CUTOFF = 3
-g 249
-250 45 _RECURSIVE_CUTOFF = 3
-g 258
-259 45 _RECURSIVE_CUTOFF = 3
-g 263
-264 45 _RECURSIVE_CUTOFF = 3
+182 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+187 264 _GROUP_WIDTH = 15
+188 265 _GROUP_DEPTH = 10
+193 45 _RECURSIVE_CUTOFF = 3
+g 252
+253 45 _RECURSIVE_CUTOFF = 3
+g 261
+262 45 _RECURSIVE_CUTOFF = 3
+g 266
+267 45 _RECURSIVE_CUTOFF = 3
 file dynamic_index_apart.cppm dynamic_index_apart.py
 55 8 class Flat(object):
-81 27 class Rows(Flat):
-99 46 class Early:
-119 74 class Below(Early):
-128 78 class Gone:
-141 89 class Unsure:
-154 98 class Named:
-180 116 class Late(Flat):
+80 27 class Rows(Flat):
+98 46 class Early:
+117 74 class Below(Early):
+126 78 class Gone:
+138 89 class Unsure:
+150 98 class Named:
+175 116 class Late(Flat):
 file dynamic_index_apart.impl.cpp dynamic_index_apart.py
 32 9 def __init__(self, w, h):
 36 10 self.width = w
@@ -137,103 +139,103 @@ f 140 179 28 __init__
 182 33 def __getitem__(self, at):
 190 34 if isinstance(at, tuple):
 192 35 return self.data[at[1]][at[0]]
-251 37 return self.data[at]
-258 34 if isinstance(at, tuple):
-f 183 259 33 __getitem__
-262 39 def __setitem__(self, at, v):
-270 40 if isinstance(at, tuple):
-273 41 self.data[at[1]][at[0]] = v
-284 43 self.data[at] = v
-f 263 289 39 __setitem__
-292 49 def __init__(self):
-296 50 self.log = []
-298 51 self.cells = {}
-f 293 300 49 __init__
-303 53 def __getitem__(self, key):
-307 54 self.log.append("get")
-309 55 what = "pair" if isinstance(key, tuple) else "one"
-311 56 self.log.append(what)
-314 57 if not isinstance(key, tuple):
-317 58 return "row " + str(key)
-321 59 a, b = key
-325 60 return a * 100 + b
-f 304 330 53 __getitem__
-333 62 def __setitem__(self, key, v):
-337 63 self.log.append("set")
-346 64 if isinstance(key, tuple) and key[0] == 9:
-355 65 raise KeyError(key)
-363 66 elif isinstance(key, tuple):
-366 67 self.cells[key[0]] = v
-374 68 elif key == 7:
-377 69 raise ValueError("seven")
-379 71 self.cells[key] = v
-f 334 383 62 __setitem__
-386 81 def __getitem__(self, i):
-392 82 if isinstance(i, tuple):
-395 83 return sum(i)
-402 84 if i > 3:
-405 85 raise IndexError(i)
-408 86 return i * i
-f 387 411 81 __getitem__
-414 92 def __getitem__(self, i):
-420 93 if isinstance(i, tuple):
-423 94 return len(i)
-427 95 return i
-f 415 429 92 __getitem__
-432 101 def __init__(self):
-436 102 self.held = {}
-f 433 437 101 __init__
-440 104 def __getitem__(self, i):
-444 106 return i[0]
-f 441 445 104 __getitem__
-448 104 def __getitem__(self, i):
-450 107 return -i
-454 109 def __setitem__(self, i, v):
-458 111 self.held[i[0]] = v
-f 455 459 109 __setitem__
-462 109 def __setitem__(self, i, v):
-466 113 self.held[-i] = v
-f 463 467 109 __setitem__
-470 119 def __init__(self):
-472 120 self.width = 1
-476 122 def fill(self):
-480 123 self.data = "text"
-f 477 482 122 fill
-485 125 def read(self):
-490 126 return self.data
-f 486 492 125 read
-495 132 def say(x, what):
-497 133 said.append(what)
-498 134 return x
-502 137 def swap(m, i, j):
-506 138 m[i], m[j] = m[j], m[i]
-f 503 510 137 swap
-513 141 def order(m):
-520 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
-534 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
-540 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
-f 514 547 141 order
-550 147 def total(m, w, h):
-554 148 t = 0.0
-559 149 for y in range(h):
-575 150 for x in range(w):
-588 151 t = t * 0.5 + m[x, y]
-775 152 return t
-f 551 776 147 total
-779 155 def rows(m, h):
-783 156 return [[c * 2 for c in m[y]] for y in range(h)]
-f 780 813 155 rows
-816 159 def change(m):
-822 160 m[1][0] += 3
-826 161 m[1, 1] += 4
-833 162 m[0][1:] = [6.0, 7.0]
-840 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
-848 164 return x + a + b
-f 817 849 159 change
-852 167 def either(u, flag):
-856 168 k = (1, 2) if flag else 5
+253 37 return self.data[at]
+260 34 if isinstance(at, tuple):
+f 183 261 33 __getitem__
+264 39 def __setitem__(self, at, v):
+272 40 if isinstance(at, tuple):
+275 41 self.data[at[1]][at[0]] = v
+286 43 self.data[at] = v
+f 265 291 39 __setitem__
+294 49 def __init__(self):
+298 50 self.log = []
+300 51 self.cells = {}
+f 295 302 49 __init__
+305 53 def __getitem__(self, key):
+309 54 self.log.append("get")
+311 55 what = "pair" if isinstance(key, tuple) else "one"
+313 56 self.log.append(what)
+316 57 if not isinstance(key, tuple):
+319 58 return "row " + str(key)
+323 59 a, b = key
+327 60 return a * 100 + b
+f 306 332 53 __getitem__
+335 62 def __setitem__(self, key, v):
+339 63 self.log.append("set")
+348 64 if isinstance(key, tuple) and key[0] == 9:
+357 65 raise KeyError(key)
+365 66 elif isinstance(key, tuple):
+368 67 self.cells[key[0]] = v
+376 68 elif key == 7:
+379 69 raise ValueError("seven")
+381 71 self.cells[key] = v
+f 336 385 62 __setitem__
+388 81 def __getitem__(self, i):
+394 82 if isinstance(i, tuple):
+397 83 return sum(i)
+404 84 if i > 3:
+407 85 raise IndexError(i)
+410 86 return i * i
+f 389 413 81 __getitem__
+416 92 def __getitem__(self, i):
+422 93 if isinstance(i, tuple):
+425 94 return len(i)
+429 95 return i
+f 417 431 92 __getitem__
+434 101 def __init__(self):
+438 102 self.held = {}
+f 435 439 101 __init__
+442 104 def __getitem__(self, i):
+446 106 return i[0]
+f 443 447 104 __getitem__
+450 104 def __getitem__(self, i):
+452 107 return -i
+456 109 def __setitem__(self, i, v):
+460 111 self.held[i[0]] = v
+f 457 461 109 __setitem__
+464 109 def __setitem__(self, i, v):
+468 113 self.held[-i] = v
+f 465 469 109 __setitem__
+472 119 def __init__(self):
+474 120 self.width = 1
+478 122 def fill(self):
+482 123 self.data = "text"
+f 479 484 122 fill
+487 125 def read(self):
+492 126 return self.data
+f 488 494 125 read
+497 132 def say(x, what):
+499 133 said.append(what)
+500 134 return x
+504 137 def swap(m, i, j):
+508 138 m[i], m[j] = m[j], m[i]
+f 505 512 137 swap
+515 141 def order(m):
+522 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
+536 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
+542 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
+f 516 549 141 order
+552 147 def total(m, w, h):
+556 148 t = 0.0
+561 149 for y in range(h):
+577 150 for x in range(w):
+589 151 t = t * 0.5 + m[x, y]
+776 152 return t
+f 553 777 147 total
+780 155 def rows(m, h):
+784 156 return [[c * 2 for c in m[y]] for y in range(h)]
+f 781 814 155 rows
+817 159 def change(m):
+823 160 m[1][0] += 3
+827 161 m[1, 1] += 4
+834 162 m[0][1:] = [6.0, 7.0]
+841 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+849 164 return x + a + b
+f 818 850 159 change
+853 167 def either(u, flag):
+857 168 k = (1, 2) if flag else 5
 859 169 return u[k]
-f 853 861 167 either
+f 854 861 167 either
 864 172 def maybe(e, there):
 869 173 r = e if there else None
 870 174 try:
@@ -300,39 +302,39 @@ g 1154
 1200 229 print(late.read(), late.width)
 f 961 1206 1 <module>
 1210 5 import traceback
-g 1342
-1343 5 import traceback
+g 1339
+1340 5 import traceback
+g 1343
+1344 5 import traceback
 g 1346
 1347 5 import traceback
 g 1349
 1350 5 import traceback
-g 1352
-1353 5 import traceback
+g 1366
+1367 5 import traceback
 g 1370
 1371 5 import traceback
-g 1374
-1375 5 import traceback
-g 1377
-1378 5 import traceback
-g 1405
-1406 5 import traceback
-g 1408
-1409 5 import traceback
-g 1411
-1412 5 import traceback
-g 1432
-1433 5 import traceback
-g 1446
-1447 5 import traceback
-g 1469
-1470 5 import traceback
+g 1373
+1374 5 import traceback
+g 1401
+1402 5 import traceback
+g 1404
+1405 5 import traceback
+g 1407
+1408 5 import traceback
+g 1427
+1428 5 import traceback
+g 1440
+1441 5 import traceback
+g 1462
+1463 5 import traceback
+g 1465
+1466 5 import traceback
 g 1472
 1473 5 import traceback
-g 1479
-1480 5 import traceback
-g 1496
-1497 5 import traceback
-g 1499
-1500 5 import traceback
-g 1502
-1503 5 import traceback
+g 1488
+1489 5 import traceback
+g 1491
+1492 5 import traceback
+g 1494
+1495 5 import traceback

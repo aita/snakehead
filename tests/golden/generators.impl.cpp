@@ -458,7 +458,7 @@ bool positives::snk_h_step(Int& out)
     SNK_PART_OF("positives", 80);
 
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Int) check_1);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -472,7 +472,7 @@ bool positives::snk_h_step(Int& out)
             SNK_TRY {
                 {
                     // L83: y = check(x)
-                    Int check_1 = generators::check(x);  SNK_KEEP(check_1);
+                    Int check_1 = generators::check(x);
                     if (py::raised()) {
                         py::tb_here(&fn_, 83);
                         return;

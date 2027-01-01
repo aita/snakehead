@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -45,7 +46,7 @@ SNK_SMALL Iterator<str>* Seen::snk_u_ZuZuiter_Zu()
 }
 
 // L16: def nothing(x: dict[int, None], k: int) -> None:
-SNK_SMALL void nothing(dict<Int, py::NoneType> x, Int k)
+SNK_SMALL void nothing(dict<Int, py::NoneType> x, std::int64_t k)
 {
     SNK_DEF("nothing", 16, void);
 
@@ -61,7 +62,7 @@ void main()
     SNK_DEF("main", 20, void);
 
     py::stack<Seen> seen_obj;
-            SNK_ROOTS(seen_obj, (py::shadow::ErasedWide) held, (str) n, (list<str>) comp, (str) elt,
+            SNK_ROOTS(seen_obj, (py::shadow::ErasedWide) held, (list<str>) comp, (str) elt,
                     (Iterator<str>*) generator_1, (dict<str, dict<Int, py::NoneType>>) d,
                     (dict<Int, py::NoneType>) item_6, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (dict<std::pair<Int, str>, py::NoneType>) c,
@@ -69,7 +70,7 @@ void main()
     Seen* s = py::init_rooted(seen_obj.make());  SNK_CHECK_GC(21);
     {
         auto&& held = list<str>{"b", "a", "b"};  SNK_KEEP(held);
-        for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(22);
+        for (str n : held) {  SNK_GC_WITH(n); SNK_POLL(22);
             s->add(n);  SNK_CHECK(23);
         }
     }

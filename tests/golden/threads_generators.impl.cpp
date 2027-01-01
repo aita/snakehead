@@ -92,46 +92,22 @@ bool gen::next(Int& out)
 }
 
 // L18: def churn(k: int) -> int:
-Int churn(Int k)
+std::int64_t churn(std::int64_t k)
 {
-    SNK_DEF("churn", 18, Int);
+    SNK_DEF("churn", 18, std::int64_t);
 
     list<list<Int>> xs = list<list<Int>>::to_fill();
-    py::ListNote xs_own_1 = xs.look();
-    // L20: for i in range(k):
-    //          xs.append([i])
-    //          if len(xs) > 100:
-    //              xs.pop()
-    Int i_from_1 = Int(0);
-    Int i_to_1 = k;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(k, xs, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(xs, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
-            xs.append(list<Int>{i_big_1}, py::Asked{xs_own_1});
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs);
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_POLL(20);
+        const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            xs.append(list<Int>{i}, py::Asked{xs_own_1});
             if (xs.size_asked(xs_own_1) > 100) {
                 xs.pop(py::Asked{xs_own_1});
             }
         }
-                SNK_GC();
-    } else {  SNK_ROOTS(xs);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(20);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                xs.append(list<Int>{i}, py::Asked{xs_own_1});
-                if (xs.size_asked(xs_own_1) > 100) {
-                    xs.pop(py::Asked{xs_own_1});
-                }
-            }
-        }
     }
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L27: def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: Event, taken:
@@ -149,12 +125,13 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
         }
     }
     py::store(h, h->held, py::stored<Iterator<Int>*>(h, py::make<threads_generators::gen>(100)));
-            SNK_ROOTS(back, h, made, taken, out_, (Iterator<Int>*) g, (Int) sum_of_comp, (Int) elt,
+            SNK_ROOTS(back, h, taken, out_, (Int) sum_of_comp, (Int) elt,
                     (Iterator<Int>*) generator_1, (Iterator<Int>*) value_1);
-    made->set();  SNK_DROP(made); SNK_CHECK_GC(31);
+    made->set();  SNK_CHECK_GC(31);
     taken->wait(Optional<double>{py::nothing});  SNK_DROP(taken); SNK_CHECK(32);
     threads_generators::churn(100000);  SNK_CHECK(33);
-    for (Iterator<Int>* g : back) {  SNK_KEEP(g); SNK_GC_POLL(35);
+    for (Iterator<Int>* g : back) {  SNK_GC_WITH(g);
+        SNK_REQUIRE(SNK_POLLED_WITH(g), 35);
         // L36: out.append(sum(g))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         Int elt;  SNK_KEEP(elt);

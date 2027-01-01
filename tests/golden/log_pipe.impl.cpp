@@ -71,7 +71,7 @@ SNK_SMALL ::snk::_snakehead_log::Record* no_peer(::snk::_snakehead_log::Record* 
     if (r->values.contains("peer")) {  SNK_ROOTS(r);
         ::snk::_snakehead_log::Record* _with_values_1 =
                 r->_with_values(py::log::converted("peer", "-"));
-                SNK_DROP(r); SNK_CHECK(26); SNK_GC_WITH(_with_values_1);
+                SNK_DROP(r); SNK_CHECK(26); SNK_GC_WITH(value_1, _with_values_1);
         value_1 = _with_values_1;
     } else {
         value_1 = r;

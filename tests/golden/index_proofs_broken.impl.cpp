@@ -29,10 +29,10 @@ str Popper::format_(str)
 }
 
 // L10: def __init__(self, xs: list[int], n: int) -> None:
-SNK_SMALL void Popper::init_(list<Int> xs, Int n)
+SNK_SMALL void Popper::init_(list<Int> xs, std::int64_t n)
 {
     this->xs = py::stored<list<Int>>(this, xs);
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L14: def cut(self) -> None:
@@ -159,7 +159,7 @@ bool popping::next(Int& out)
 }
 
 // L53: def by(k: int, xs: list[int], p: Popper, f: Callable[[int], int]) -> int:
-Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
+Int by(std::int64_t k, list<Int> xs, Popper* p, fn<Int(Int)> f)
 {
     SNK_DEF("by", 53, Int);
 
@@ -180,11 +180,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
     Iterator<Int>* g = py::make<index_proofs_broken::popping>(xs);
     std::int64_t n = py::len(xs).value();
     Int i;
-    if (k == 0) {  SNK_ROOTS(xs, p, t, ys, i);
-        for (std::int64_t i_i_1 = 0; i_i_1 < n; ) {  SNK_GC_POLL(61);
+    if (k == 0) {  SNK_ROOTS(xs, p, t, ys);
+        for (std::int64_t i_i_1 = 0; i_i_1 < n; ) {  SNK_GC_WITH(i); SNK_POLL(61);
             const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, n, 1);
-            for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
-                i = i_i_1;  SNK_KEEP(i);
+            for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC_WITH(i);
+                i = i_i_1;
                 // L62: t += xs[i]
                 Int item_1{};
                 SNK_REQUIRE(xs.item(i, item_1), 62);
@@ -193,11 +193,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 1) {
-        std::int64_t i_stop_1 = py::len(xs).value();  SNK_ROOTS(xs, p, t, i);
-        for (std::int64_t i_i_2 = 0; i_i_2 < i_stop_1; ) {  SNK_GC_POLL(65);
+        std::int64_t i_stop_1 = py::len(xs).value();  SNK_ROOTS(xs, p, t);
+        for (std::int64_t i_i_2 = 0; i_i_2 < i_stop_1; ) {  SNK_GC_WITH(i); SNK_POLL(65);
             const std::int64_t i_i_2_end_1 = py::range_block_end(i_i_2, i_stop_1, 1);
-            for (; i_i_2 < i_i_2_end_1; i_i_2++) {  SNK_GC();
-                i = i_i_2;  SNK_KEEP(i);
+            for (; i_i_2 < i_i_2_end_1; i_i_2++) {  SNK_GC_WITH(i);
+                i = i_i_2;
                 // L66: t += xs[i]
                 Int item_2{};
                 SNK_REQUIRE(xs.item(i, item_2), 66);
@@ -211,11 +211,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 2) {
-        std::int64_t i_stop_2 = py::len(xs).value();  SNK_ROOTS(xs, p, t, d, i);
-        for (std::int64_t i_i_3 = 0; i_i_3 < i_stop_2; ) {  SNK_GC_POLL(70);
+        std::int64_t i_stop_2 = py::len(xs).value();  SNK_ROOTS(xs, p, t, d);
+        for (std::int64_t i_i_3 = 0; i_i_3 < i_stop_2; ) {  SNK_GC_WITH(i); SNK_POLL(70);
             const std::int64_t i_i_3_end_1 = py::range_block_end(i_i_3, i_stop_2, 1);
-            for (; i_i_3 < i_i_3_end_1; i_i_3++) {  SNK_GC();
-                i = i_i_3;  SNK_KEEP(i);
+            for (; i_i_3 < i_i_3_end_1; i_i_3++) {  SNK_GC_WITH(i);
+                i = i_i_3;
                 // L71: t += xs[i]
                 Int item_3{};
                 SNK_REQUIRE(xs.item(i, item_3), 71);
@@ -229,11 +229,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 3) {
-        std::int64_t i_stop_3 = py::len(xs).value();  SNK_ROOTS(xs, p, t, i, (str) _format_1);
-        for (std::int64_t i_i_4 = 0; i_i_4 < i_stop_3; ) {  SNK_GC_POLL(75);
+        std::int64_t i_stop_3 = py::len(xs).value();  SNK_ROOTS(xs, p, t, (str) _format_1);
+        for (std::int64_t i_i_4 = 0; i_i_4 < i_stop_3; ) {  SNK_GC_WITH(i); SNK_POLL(75);
             const std::int64_t i_i_4_end_1 = py::range_block_end(i_i_4, i_stop_3, 1);
-            for (; i_i_4 < i_i_4_end_1; i_i_4++) {  SNK_GC();
-                i = i_i_4;  SNK_KEEP(i);
+            for (; i_i_4 < i_i_4_end_1; i_i_4++) {  SNK_GC_WITH(i);
+                i = i_i_4;
                 // L76: t += xs[i]
                 Int item_4{};
                 SNK_REQUIRE(xs.item(i, item_4), 76);
@@ -244,11 +244,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 4) {
-        std::int64_t i_stop_4 = py::len(xs).value();  SNK_ROOTS(xs, p, f, t, i);
-        for (std::int64_t i_i_5 = 0; i_i_5 < i_stop_4; ) {  SNK_GC_POLL(79);
+        std::int64_t i_stop_4 = py::len(xs).value();  SNK_ROOTS(xs, p, f, t);
+        for (std::int64_t i_i_5 = 0; i_i_5 < i_stop_4; ) {  SNK_GC_WITH(i); SNK_POLL(79);
             const std::int64_t i_i_5_end_1 = py::range_block_end(i_i_5, i_stop_4, 1);
-            for (; i_i_5 < i_i_5_end_1; i_i_5++) {  SNK_GC();
-                i = i_i_5;  SNK_KEEP(i);
+            for (; i_i_5 < i_i_5_end_1; i_i_5++) {  SNK_GC_WITH(i);
+                i = i_i_5;
                 // L80: t += xs[i]
                 Int item_5{};
                 SNK_REQUIRE(xs.item(i, item_5), 80);
@@ -259,11 +259,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 5) {
-        std::int64_t i_stop_5 = py::len(xs).value();  SNK_ROOTS(xs, p, t, g, i);
-        for (std::int64_t i_i_6 = 0; i_i_6 < i_stop_5; ) {  SNK_GC_POLL(83);
+        std::int64_t i_stop_5 = py::len(xs).value();  SNK_ROOTS(xs, p, t, g);
+        for (std::int64_t i_i_6 = 0; i_i_6 < i_stop_5; ) {  SNK_GC_WITH(i); SNK_POLL(83);
             const std::int64_t i_i_6_end_1 = py::range_block_end(i_i_6, i_stop_5, 1);
-            for (; i_i_6 < i_i_6_end_1; i_i_6++) {  SNK_GC();
-                i = i_i_6;  SNK_KEEP(i);
+            for (; i_i_6 < i_i_6_end_1; i_i_6++) {  SNK_GC_WITH(i);
+                i = i_i_6;
                 // L84: t += xs[i]
                 Int item_6{};
                 SNK_REQUIRE(xs.item(i, item_6), 84);
@@ -274,11 +274,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 6) {
-        std::int64_t i_stop_6 = py::len(xs).value();  SNK_ROOTS(xs, p, t, i, (Int) q);
-        for (std::int64_t i_i_7 = 0; i_i_7 < i_stop_6; ) {  SNK_GC_POLL(87);
+        std::int64_t i_stop_6 = py::len(xs).value();  SNK_ROOTS(xs, p, t, (Int) q);
+        for (std::int64_t i_i_7 = 0; i_i_7 < i_stop_6; ) {  SNK_GC_WITH(i); SNK_POLL(87);
             const std::int64_t i_i_7_end_1 = py::range_block_end(i_i_7, i_stop_6, 1);
-            for (; i_i_7 < i_i_7_end_1; i_i_7++) {  SNK_GC();
-                i = i_i_7;  SNK_KEEP(i);
+            for (; i_i_7 < i_i_7_end_1; i_i_7++) {  SNK_GC_WITH(i);
+                i = i_i_7;
                 // L88: t += xs[i]
                 Int item_7{};
                 SNK_REQUIRE(xs.item(i, item_7), 88);
@@ -303,11 +303,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 8) {
-        std::int64_t i_stop_8 = py::len(xs).value();  SNK_ROOTS(xs, p, f, t, i);
-        for (std::int64_t i_i_9 = 0; i_i_9 < i_stop_8; ) {  SNK_GC_POLL(95);
+        std::int64_t i_stop_8 = py::len(xs).value();  SNK_ROOTS(xs, p, f, t);
+        for (std::int64_t i_i_9 = 0; i_i_9 < i_stop_8; ) {  SNK_GC_WITH(i); SNK_POLL(95);
             const std::int64_t i_i_9_end_1 = py::range_block_end(i_i_9, i_stop_8, 1);
-            for (; i_i_9 < i_i_9_end_1; i_i_9++) {  SNK_GC();
-                i = i_i_9;  SNK_KEEP(i);
+            for (; i_i_9 < i_i_9_end_1; i_i_9++) {  SNK_GC_WITH(i);
+                i = i_i_9;
                 // L96: t += xs[i]
                 Int item_9{};
                 SNK_REQUIRE(xs.item(i, item_9), 96);
@@ -318,20 +318,20 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 9) {
-        std::int64_t i_stop_9 = py::len(xs).value();  SNK_ROOTS(xs, p, f, t, i, (Int) sum_of_comp);
-        for (std::int64_t i_i_10 = 0; i_i_10 < i_stop_9; ) {  SNK_GC_POLL(99);
+        std::int64_t i_stop_9 = py::len(xs).value();  SNK_ROOTS(xs, p, f, t, (Int) sum_of_comp);
+        for (std::int64_t i_i_10 = 0; i_i_10 < i_stop_9; ) {  SNK_GC_WITH(i); SNK_POLL(99);
             const std::int64_t i_i_10_end_1 = py::range_block_end(i_i_10, i_stop_9, 1);
-            for (; i_i_10 < i_i_10_end_1; i_i_10++) {  SNK_GC();
-                i = i_i_10;  SNK_KEEP(i);
+            for (; i_i_10 < i_i_10_end_1; i_i_10++) {  SNK_GC_WITH(i);
+                i = i_i_10;
                 // L100: t += xs[i]
                 Int item_10{};
                 SNK_REQUIRE(xs.item(i, item_10), 100);
                 t += item_10;  SNK_KEEP(t);
                 // L101: t += sum([f(j) for j in range(1)])
                 Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-                for (std::int64_t j_2 = 0; j_2 < 1; ) {  SNK_GC_POLL(101);
+                for (std::int64_t j_2 = 0; j_2 < 1; ) {  SNK_GC_WITH(i); SNK_POLL(101);
                     const std::int64_t j_end_1_2 = py::range_block_end(j_2, 1, 1);
-                    for (; j_2 < j_end_1_2; j_2++) {  SNK_GC();
+                    for (; j_2 < j_end_1_2; j_2++) {  SNK_GC_WITH(i);
                         Int result_2 = f(Int(j_2));  SNK_CHECK(101);
                         sum_of_comp = py::own::add<1>(sum_of_comp, result_2);
                                 SNK_KEEP(sum_of_comp);
@@ -341,11 +341,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 10) {
-        std::int64_t i_stop_10 = py::len(xs).value();  SNK_ROOTS(xs, p, t, ys, i);
-        for (std::int64_t i_i_11 = 0; i_i_11 < i_stop_10; ) {  SNK_GC_POLL(103);
+        std::int64_t i_stop_10 = py::len(xs).value();  SNK_ROOTS(xs, p, t, ys);
+        for (std::int64_t i_i_11 = 0; i_i_11 < i_stop_10; ) {  SNK_GC_WITH(i); SNK_POLL(103);
             const std::int64_t i_i_11_end_1 = py::range_block_end(i_i_11, i_stop_10, 1);
-            for (; i_i_11 < i_i_11_end_1; i_i_11++) {  SNK_GC();
-                i = i_i_11;  SNK_KEEP(i);
+            for (; i_i_11 < i_i_11_end_1; i_i_11++) {  SNK_GC_WITH(i);
+                i = i_i_11;
                 // L104: t += xs[i]
                 Int item_11{};
                 SNK_REQUIRE(xs.item(i, item_11), 104);
@@ -355,11 +355,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 11) {
-        std::int64_t i_stop_11 = py::len(xs).value();  SNK_ROOTS(xs, p, t, ys, i);
-        for (std::int64_t i_i_12 = 0; i_i_12 < i_stop_11; ) {  SNK_GC_POLL(107);
+        std::int64_t i_stop_11 = py::len(xs).value();  SNK_ROOTS(xs, p, t, ys);
+        for (std::int64_t i_i_12 = 0; i_i_12 < i_stop_11; ) {  SNK_GC_WITH(i); SNK_POLL(107);
             const std::int64_t i_i_12_end_1 = py::range_block_end(i_i_12, i_stop_11, 1);
-            for (; i_i_12 < i_i_12_end_1; i_i_12++) {  SNK_GC();
-                i = i_i_12;  SNK_KEEP(i);
+            for (; i_i_12 < i_i_12_end_1; i_i_12++) {  SNK_GC_WITH(i);
+                i = i_i_12;
                 // L108: t += xs[i]
                 Int item_12{};
                 SNK_REQUIRE(xs.item(i, item_12), 108);
@@ -419,11 +419,12 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 t += item_15;
             }
         }
-    } else if (k == 15) {  SNK_ROOTS(xs, p, t, ys, i);
-        for (std::int64_t i_i_16 = py::len(xs).value() - 1; i_i_16 > -1; ) {  SNK_GC_POLL(125);
+    } else if (k == 15) {  SNK_ROOTS(xs, p, t, ys);
+        for (std::int64_t i_i_16 = py::len(xs).value() - 1; i_i_16 > -1; ) {
+                    SNK_GC_WITH(i); SNK_POLL(125);
             const std::int64_t i_i_16_end_1 = py::range_block_end(i_i_16, -1, -1);
-            for (; i_i_16 > i_i_16_end_1; i_i_16--) {  SNK_GC();
-                i = i_i_16;  SNK_KEEP(i);
+            for (; i_i_16 > i_i_16_end_1; i_i_16--) {  SNK_GC_WITH(i);
+                i = i_i_16;
                 // L126: t += xs[i] * (i + 1)
                 Int item_16{};
                 SNK_REQUIRE(xs.item(i, item_16), 126);
@@ -436,14 +437,14 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
     } else if (k == 16) {
         Int i_from_17 = Int(0);
         Int i_to_17 = py::len(xs);
-        Int i_by_1 = Int(1);  SNK_ROOTS(xs, p, t, ys, i, i_from_17, i_to_17, i_by_1);
-        std::uint64_t i_left_1 = py::range_count(i_from_17, i_to_17, i_by_1);  SNK_GC();
+        Int i_by_1 = Int(1);  SNK_ROOTS(xs, p, t, ys, i_from_17, i_to_17, i_by_1);
+        std::uint64_t i_left_1 = py::range_count(i_from_17, i_to_17, i_by_1);  SNK_GC_WITH(i);
         for (std::int64_t i_i_17 = py::range_last(i_from_17, i_to_17, i_by_1).value();
-                i_left_1 != 0; ) {  SNK_GC_POLL(130);
+                i_left_1 != 0; ) {  SNK_GC_WITH(i); SNK_POLL(130);
             std::uint64_t i_i_17_block_1 = py::range_block_steps(i_left_1);
             i_left_1 -= i_i_17_block_1;
-            for (; i_i_17_block_1-- != 0; i_i_17 = py::range_next(i_i_17, -1)) {  SNK_GC();
-                i = i_i_17;  SNK_KEEP(i);
+            for (; i_i_17_block_1-- != 0; i_i_17 = py::range_next(i_i_17, -1)) {  SNK_GC_WITH(i);
+                i = i_i_17;
                 // L131: t += xs[i] * (i + 1)
                 Int item_17{};
                 SNK_REQUIRE(xs.item(i, item_17), 131);
@@ -476,11 +477,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 t += item_18;  SNK_KEEP(t);
             }
         }
-    } else if (k == 18) {  SNK_ROOTS(xs, p, t, i);
-        for (std::int64_t i_i_19 = 0; i_i_19 < n; ) {  SNK_GC_POLL(140);
+    } else if (k == 18) {  SNK_ROOTS(xs, p, t);
+        for (std::int64_t i_i_19 = 0; i_i_19 < n; ) {  SNK_GC_WITH(i); SNK_POLL(140);
             const std::int64_t i_i_19_end_1 = py::range_block_end(i_i_19, n, 1);
-            for (; i_i_19 < i_i_19_end_1; i_i_19++) {  SNK_GC();
-                i = i_i_19;  SNK_KEEP(i);
+            for (; i_i_19 < i_i_19_end_1; i_i_19++) {  SNK_GC_WITH(i);
+                i = i_i_19;
                 // L141: t += xs[i]
                 Int item_19{};
                 SNK_REQUIRE(xs.item(i, item_19), 141);
@@ -491,11 +492,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 t += tmp_8;  SNK_KEEP(t);
             }
         }
-    } else if (k == 19) {  SNK_ROOTS(xs, p, t, i, (Int) tmp_9, (str) _str_2, (str) _format_2);
-        for (std::int64_t i_i_20 = 0; i_i_20 < n; ) {  SNK_GC_POLL(144);
+    } else if (k == 19) {  SNK_ROOTS(xs, p, t, (Int) tmp_9, (str) _str_2, (str) _format_2);
+        for (std::int64_t i_i_20 = 0; i_i_20 < n; ) {  SNK_GC_WITH(i); SNK_POLL(144);
             const std::int64_t i_i_20_end_1 = py::range_block_end(i_i_20, n, 1);
-            for (; i_i_20 < i_i_20_end_1; i_i_20++) {  SNK_GC();
-                i = i_i_20;  SNK_KEEP(i);
+            for (; i_i_20 < i_i_20_end_1; i_i_20++) {  SNK_GC_WITH(i);
+                i = i_i_20;
                 // L145: t += xs[i]
                 Int item_20{};
                 SNK_REQUIRE(xs.item(i, item_20), 145);
@@ -583,19 +584,19 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
         }
     } else if (k == 25) {
         for (std::int64_t i_i_25 = 0; i_i_25 < n; ) {
-                    SNK_GC_WITH(k, xs, p, f, t, ys, ps, value_1, d, g, i); SNK_POLL(172);
+                    SNK_GC_WITH(xs, p, f, t, ys, ps, value_1, d, g, i); SNK_POLL(172);
             const std::int64_t i_i_25_end_1 = py::range_block_end(i_i_25, n, 1);
             for (; i_i_25 < i_i_25_end_1; i_i_25++) {
                 i = i_i_25;
                 t += xs.unchecked(i.value());
-                        SNK_GC_BIG_WITH(t, k, xs, p, f, t, ys, ps, value_1, d, g, i);
+                        SNK_GC_BIG_WITH(t, xs, p, f, t, ys, ps, value_1, d, g, i);
             }
         }
-                SNK_ROOTS(xs, p, f, t, i);
-        for (std::int64_t i_i_26 = 0; i_i_26 < n; ) {  SNK_GC_POLL(174);
+                SNK_ROOTS(xs, p, f, t);
+        for (std::int64_t i_i_26 = 0; i_i_26 < n; ) {  SNK_GC_WITH(i); SNK_POLL(174);
             const std::int64_t i_i_26_end_1 = py::range_block_end(i_i_26, n, 1);
-            for (; i_i_26 < i_i_26_end_1; i_i_26++) {  SNK_GC();
-                i = i_i_26;  SNK_KEEP(i);
+            for (; i_i_26 < i_i_26_end_1; i_i_26++) {  SNK_GC_WITH(i);
+                i = i_i_26;
                 // L175: t += xs[i]
                 Int item_26{};
                 SNK_REQUIRE(xs.item(i, item_26), 175);
@@ -612,21 +613,21 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 26) {
-        std::int64_t count178_20 = 0;  SNK_ROOTS(xs, p, t, ys, i, (Int) counted178_20);
-        for (Int counted178_20 : xs) {  SNK_KEEP(counted178_20); SNK_GC_POLL(178);
+        std::int64_t count178_20 = 0;  SNK_ROOTS(xs, p, t, ys);
+        for (Int counted178_20 : xs) {  SNK_GC_WITH(i, counted178_20); SNK_POLL(178);
             // L178: for i, x in enumerate(xs):
             std::pair<Int, Int> values_2 = std::pair<Int, Int>{count178_20, counted178_20};
-            i = values_2.first;  SNK_KEEP(i);
+            i = values_2.first;
             Int x = values_2.second;
             count178_20 += 1;
             t += xs.unchecked(i.value()) + x;  SNK_KEEP(t);
             ys.pop();
         }
-    } else if (k == 27) {  SNK_ROOTS(xs, p, f, t, i);
-        for (std::int64_t i_i_27 = 0; i_i_27 < n; ) {  SNK_GC_POLL(182);
+    } else if (k == 27) {  SNK_ROOTS(xs, p, f, t);
+        for (std::int64_t i_i_27 = 0; i_i_27 < n; ) {  SNK_GC_WITH(i); SNK_POLL(182);
             const std::int64_t i_i_27_end_1 = py::range_block_end(i_i_27, n, 1);
-            for (; i_i_27 < i_i_27_end_1; i_i_27++) {  SNK_GC();
-                i = i_i_27;  SNK_KEEP(i);
+            for (; i_i_27 < i_i_27_end_1; i_i_27++) {  SNK_GC_WITH(i);
+                i = i_i_27;
                 // L183: t += xs[i]
                 Int item_27{};
                 SNK_REQUIRE(xs.item(i, item_27), 183);
@@ -637,12 +638,12 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             }
         }
     } else if (k == 28) {
-                SNK_ROOTS(xs, p, f, t, i, (Int) sum_of_comp_2, (fn<Int(Int)>) made1_elt,
+                SNK_ROOTS(xs, p, f, t, (Int) sum_of_comp_2, (fn<Int(Int)>) made1_elt,
                         (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt);
-        for (std::int64_t i_i_28 = 0; i_i_28 < n; ) {  SNK_GC_POLL(186);
+        for (std::int64_t i_i_28 = 0; i_i_28 < n; ) {  SNK_GC_WITH(i); SNK_POLL(186);
             const std::int64_t i_i_28_end_1 = py::range_block_end(i_i_28, n, 1);
-            for (; i_i_28 < i_i_28_end_1; i_i_28++) {  SNK_GC();
-                i = i_i_28;  SNK_KEEP(i);
+            for (; i_i_28 < i_i_28_end_1; i_i_28++) {  SNK_GC_WITH(i);
+                i = i_i_28;
                 // L187: t += xs[i]
                 Int item_28{};
                 SNK_REQUIRE(xs.item(i, item_28), 187);
@@ -651,7 +652,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
                 fn<Int(Int)> made1_elt = f;  SNK_KEEP(made1_elt);
                 list<Int> from2_elt{1};  SNK_KEEP(from2_elt);
-                for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+                for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_WITH(i);
                     bool breaking = false;  SNK_POLL(188);
                     Int asked1_elt;  SNK_KEEP(asked1_elt);
                     SNK_TRY {
@@ -669,11 +670,11 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 t += sum_of_comp_2;  SNK_KEEP(t);
             }
         }
-    } else if (k == 29) {  SNK_ROOTS(xs, p, f, t, i);
-        for (std::int64_t i_i_29 = 0; i_i_29 < n; ) {  SNK_GC_POLL(190);
+    } else if (k == 29) {  SNK_ROOTS(xs, p, f, t);
+        for (std::int64_t i_i_29 = 0; i_i_29 < n; ) {  SNK_GC_WITH(i); SNK_POLL(190);
             const std::int64_t i_i_29_end_1 = py::range_block_end(i_i_29, n, 1);
-            for (; i_i_29 < i_i_29_end_1; i_i_29++) {  SNK_GC();
-                i = i_i_29;  SNK_KEEP(i);
+            for (; i_i_29 < i_i_29_end_1; i_i_29++) {  SNK_GC_WITH(i);
+                i = i_i_29;
                 // L191: t += xs[i]
                 Int item_29{};
                 SNK_REQUIRE(xs.item(i, item_29), 191);
@@ -688,7 +689,7 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
 }
 
 // L196: def strs(k: int, s: str, n: int) -> str:
-str strs(Int k, str s, Int n)
+str strs(std::int64_t k, str s, Int n)
 {
     SNK_DEF("strs", 196, str);
 
@@ -697,9 +698,9 @@ str strs(Int k, str s, Int n)
     out_room = 0;
     str out_ = "";
     std::int64_t m = py::len(s).value();
-    for (std::int64_t i = 0; i < m; ) {  SNK_GC_WITH(k, s, n, out_); SNK_POLL(199);
+    for (std::int64_t i = 0; i < m; ) {  SNK_GC_WITH(s, n, out_); SNK_POLL(199);
         const std::int64_t i_end_1 = py::range_block_end(i, m, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(k, s, n, out_);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(s, n, out_);
             // L200: out += s[i]
             str item_1{};
             SNK_REQUIRE(s.item(i, item_1), 200);
@@ -742,8 +743,7 @@ void main()
 
     std::int64_t k;
     py::Cell<list<Int>>* xs = py::make<py::Cell<list<Int>>>();
-            SNK_ROOTS(xs, (Popper*) p, (fn<Int(Int)>) cut, (list<Int>) print_arg2,
-                    (py::shadow::ErasedWide) held, (Int) n);
+            SNK_ROOTS(xs, (list<Int>) print_arg2, (py::shadow::ErasedWide) held, (Int) n);
     for (std::int64_t k = 0; k < 30; ) {  SNK_GC_POLL(213);
         const std::int64_t k_end_1 = py::range_block_end(k, 30, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -752,21 +752,20 @@ void main()
                 comp.append(py::small(i * i + 1));
             }
             xs->value = py::stored<list<Int>>(xs, comp);
-            Popper* p = py::init(py::make<Popper>(), xs->value, py::small(k));  SNK_KEEP(p);
+            Popper* p = py::init(py::make<Popper>(), xs->value, k);
 
-            fn<Int(Int)> cut = cut_closure_0{xs};  SNK_KEEP(cut);
+            fn<Int(Int)> cut = cut_closure_0{xs};
 
             SNK_TRY {
                 // L223: print(k, by(k, xs, p, cut), xs)
-                Int by_1 = index_proofs_broken::by(py::small(k), xs->value, p, cut);
-                        SNK_CHECK(223);
+                Int by_1 = index_proofs_broken::by(k, xs->value, p, cut);  SNK_CHECK(223);
                 py::print(k, by_1, xs->value);  SNK_CHECK(223);
             } SNK_EXCEPT(IndexError, e) {
                 // L225: print(k, e, xs)
                 list<Int> print_arg2 = xs->value;  SNK_KEEP(print_arg2);
                 py::print(k, py::text_of_exception(e), print_arg2);
                         SNK_DROP(print_arg2); SNK_CHECK(225);
-            } SNK_END_GUARD  SNK_DROP(cut, p); SNK_PASS();
+            } SNK_END_TRY
         }
     }
             SNK_DROP(xs);
@@ -778,8 +777,7 @@ void main()
                 for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(227);
                     SNK_TRY {
                         // L229: print(strs(k, "ab漢def", n))
-                        str strs_1 = index_proofs_broken::strs(py::small(k), "ab漢def", n);
-                                SNK_CHECK(229);
+                        str strs_1 = index_proofs_broken::strs(k, "ab漢def", n);  SNK_CHECK(229);
                         py::print(strs_1);  SNK_CHECK(229);
                     } SNK_EXCEPT(IndexError, e) {
                         py::print(k, n, py::text_of_exception(e));  SNK_CHECK(231);

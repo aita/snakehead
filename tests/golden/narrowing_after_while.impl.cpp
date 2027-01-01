@@ -25,9 +25,9 @@ using py::operator*;
 constexpr const char* snk_file_ = "narrowing_after_while.py";
 
 // L7: def __init__(self, n: int, next: "Node | None" = None) -> None:
-SNK_SMALL void Node::init_(Int n, Node* next)
+SNK_SMALL void Node::init_(std::int64_t n, Node* next)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->next = next;
 }
 
@@ -102,9 +102,9 @@ str told(std::variant<Int, str> v)
 }
 
 // L38: def first_big(n: Node | None) -> int:
-Int first_big(Node* n)
+std::int64_t first_big(Node* n)
 {
-    SNK_DEF("first_big", 38, Int);  SNK_ROOTS(n);
+    SNK_DEF("first_big", 38, std::int64_t);  SNK_ROOTS(n);
 
     while (n == none || n->n < 3) {  SNK_GC_POLL(39);
         // L40: n = Node(1) if n is None else n.next if n.next is not None else Node(9)
@@ -188,11 +188,11 @@ Int taken(list<Optional<Int>> xs)
 {
     SNK_DEF("taken", 70, Int);
 
-    Optional<Int> x;  SNK_ROOTS(xs, x);
+    Optional<Int> x;  SNK_ROOTS(xs);
     // L71: while (x := xs.pop()) is None:
     //          pass
-    while (true) {  SNK_GC();
-        x = xs.pop();  SNK_KEEP(x); SNK_CHECK(71);
+    while (true) {  SNK_GC_WITH(x);
+        x = xs.pop();  SNK_CHECK(71);
         if (!(x == none))
             break;  SNK_POLL(71);
     }
@@ -219,9 +219,8 @@ void snk_h_top()
     py::stack<Node> node_obj;
     py::stack<Node> node_obj_1;
             SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (str) last_1,
-                    (str) last_2, (str) told_1, (str) told_2, (Int) first_big_1, (Int) first_big_2,
-                    (str) broken_1, (str) broken_2, (str) inner_1, (Int) taken_1, (Int) two_1,
-                    (Int) two_2);
+                    (str) last_2, (str) told_1, (str) told_2, (str) broken_1, (str) broken_2,
+                    (str) inner_1, (Int) taken_1, (Int) two_1, (Int) two_2);
     // L83: print(last(1), last("a"), told(3), told("b"), first_big(None), first_big(Node(1,
     //         Node(5))), length(Node(1, Node(2))))
 
@@ -233,11 +232,11 @@ void snk_h_top()
             SNK_KEEP(told_1); SNK_CHECK(83);
     str told_2 = narrowing_after_while::told(std::variant<Int, str>{std::in_place_index<1>, "b"});
             SNK_KEEP(told_2); SNK_CHECK(83);
-    Int first_big_1 = narrowing_after_while::first_big(nullptr);
-            SNK_KEEP(first_big_1); SNK_CHECK(83); SNK_KEEP(node_obj);
-    Int first_big_2 = narrowing_after_while::first_big(
+    std::int64_t first_big_1 = narrowing_after_while::first_big(nullptr);
+            SNK_CHECK(83); SNK_KEEP(node_obj);
+    std::int64_t first_big_2 = narrowing_after_while::first_big(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 5, nullptr)));
-            SNK_KEEP(first_big_2); SNK_CHECK_GC(83); SNK_KEEP(node_obj_1);
+            SNK_CHECK_GC(83); SNK_KEEP(node_obj_1);
     Int length_1 = narrowing_after_while::length(
             py::init(node_obj_1.make(), 1, py::init(py::make<Node>(), 2, nullptr)));
             SNK_CHECK(83); SNK_GC_WITH(length_1);

@@ -31,7 +31,7 @@ void down()
     Down v = Down::X | Down::R;
             SNK_ROOTS(v, (Down) snk_u, (str) snk_u_1, (Down) snk_u_2, (Down) snk_u_3,
                     (Down) snk_u_4, (Down) snk_u_5, (Down) m, (py::shadow::ErasedWide) held,
-                    (Down) m_item_1, (py::shadow::ErasedWide) held_2, (Down) m_item_2);
+                    (py::shadow::ErasedWide) held_2);
     py::print(v, str(repr_text(v)), enum_flag_order::union_text_(enum_name_or_none_(v)),
             py::format(v), enum_value_(v));  SNK_CHECK_GC(37);
     // L38: print(Down(7), repr(Down(7)), Down(3), Down(5), Down(6), Down.RW, Down(0), repr(Down.R &
@@ -81,7 +81,7 @@ void down()
     }
     {
         auto&& held = enum_value_members_(static_cast<Down>(member_7));  SNK_KEEP(held); SNK_GC();
-        for (Down m_item_1 : held) {  SNK_KEEP(m_item_1); SNK_GC();
+        for (Down m_item_1 : held) {  SNK_GC_WITH(m_item_1);
             m = m_item_1;  SNK_KEEP(m); SNK_POLL(40);
             py::print(m, enum_flag_order::union_text_(enum_name_or_none_(m)), enum_value_(m));
                     SNK_CHECK(41);
@@ -89,7 +89,7 @@ void down()
     }
     {
         auto&& held_2 = enum_members_(Down{});  SNK_KEEP(held_2); SNK_GC();
-        for (Down m_item_2 : held_2) {  SNK_KEEP(m_item_2); SNK_GC();
+        for (Down m_item_2 : held_2) {  SNK_GC_WITH(m_item_2);
             m = m_item_2;  SNK_KEEP(m); SNK_POLL(42);
             py::print(m);
         }
@@ -101,7 +101,7 @@ void mixed()
 {
     SNK_DEF("mixed", 46, void);
     SNK_ROOTS((Mixed) v, (str) snk_u, (Optional<str>) snk_u_1, (Mixed) snk_u_2,
-            (py::shadow::ErasedWide) held, (Mixed) m);
+            (py::shadow::ErasedWide) held);
 
     // L47: v = Mixed(15)
     std::int64_t member_1 = enum_index_(Mixed{}, 15);  SNK_GC();
@@ -128,7 +128,7 @@ void mixed()
             SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(48);
     {
         auto&& held = enum_value_members_(v);  SNK_KEEP(held); SNK_GC();
-        for (Mixed m : held) {  SNK_KEEP(m); SNK_GC_POLL(49);
+        for (Mixed m : held) {  SNK_GC_WITH(m); SNK_POLL(49);
             py::print(m);
         }
     }
@@ -139,7 +139,7 @@ void up()
 {
     SNK_DEF("up", 53, void);
 
-    Up v = Up::C | Up::A;  SNK_ROOTS(v, (str) snk_u, (py::shadow::ErasedWide) held, (Up) m);
+    Up v = Up::C | Up::A;  SNK_ROOTS(v, (str) snk_u, (py::shadow::ErasedWide) held);
     // L55: print(v, repr(v), Up(7), ~Up.B, len(Up))
     str snk_u = str(repr_text(v));  SNK_KEEP(snk_u); SNK_GC();
     std::int64_t member_1 = enum_index_(Up{}, 7);  SNK_GC();
@@ -156,7 +156,7 @@ void up()
     }
     {
         auto&& held = enum_value_members_(static_cast<Up>(member_2));  SNK_KEEP(held); SNK_GC();
-        for (Up m : held) {  SNK_KEEP(m); SNK_GC_POLL(56);
+        for (Up m : held) {  SNK_GC_WITH(m); SNK_POLL(56);
             py::print(m);
         }
     }

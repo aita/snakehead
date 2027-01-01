@@ -74,19 +74,19 @@ void main()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Base::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Sub::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Base::gc_type.finalize, false, 0,
+const py::GcType Sub::gc_type{sizeof(Sub), nullptr, Base::gc_type.finalize, false, 0,
         &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
         py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
@@ -98,8 +98,7 @@ static const py::dyn::Method snk_dyn_Base_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
         &py::dyn::clone_object<Base>};

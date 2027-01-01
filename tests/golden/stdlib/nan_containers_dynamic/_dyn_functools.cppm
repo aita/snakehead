@@ -33,11 +33,13 @@ namespace snk::_dyn_functools {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
+void _copy_attributes(Any wrapper, Any wrapped);
+
 }  // namespace snk::_dyn_functools
 
 export namespace snk::_dyn_functools {
 
-// L38: class CacheInfo:
+// L41: class CacheInfo:
 struct CacheInfo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -47,10 +49,10 @@ struct CacheInfo : Object {
     Any currsize{};
     Any dyn_attrs_{};
 
-    // L39: def __init__(self, hits, misses, maxsize, currsize):
+    // L42: def __init__(self, hits, misses, maxsize, currsize):
     SNK_SMALL void init_(Any hits, Any misses, Any maxsize, Any currsize);
 
-    // L45: def __repr__(self):
+    // L48: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -60,7 +62,7 @@ struct CacheInfo : Object {
 
 namespace snk::_dyn_functools {
 
-// L49: class _lru_cache_wrapper:
+// L52: class _lru_cache_wrapper:
 struct _lru_cache_wrapper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -73,7 +75,7 @@ struct _lru_cache_wrapper : Object {
     Any _snk_misses{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any function, Any maxsize, Any typed);
+    void init_(Any function, Any maxsize, Any typed);
 
     Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
@@ -93,8 +95,9 @@ export namespace snk::_dyn_functools {
 inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
+inline Any ASSIGNED_{};
 
-// L117: def decorating_function(user_function):
+// L121: def decorating_function(user_function):
 struct decorating_function_closure_0 {
     Any maxsize;
     Any typed;
@@ -103,16 +106,27 @@ struct decorating_function_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L104: def lru_cache(maxsize=128, typed=False):
+// L108: def lru_cache(maxsize=128, typed=False):
 // Least-recently-used cache decorator.
 //
 // If *maxsize* is set to None, the LRU features are disabled and the cache
 // can grow without bound.
 Any lru_cache(Any maxsize = py::box(Int(128)), Any typed = py::box(false));
 
-// L123: def cache(user_function, /):
+// L127: def cache(user_function, /):
 // Simple lightweight unbounded cache.  Sometimes called "memoize".
 SNK_SMALL Any cache(Any user_function);
+
+}  // namespace snk::_dyn_functools
+
+namespace snk::_dyn_functools {
+
+// L275: def _copy_attributes(wrapper, wrapped):
+void _copy_attributes(Any wrapper, Any wrapped);
+
+}  // namespace snk::_dyn_functools
+
+export namespace snk::_dyn_functools {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -120,6 +134,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, _missing);
     py::trace(tracer, snk_u_Zudyndef_reduceZd_initial);
     py::trace(tracer, _kwd_mark);
+    py::trace(tracer, ASSIGNED_);
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.

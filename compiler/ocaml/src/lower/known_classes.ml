@@ -162,13 +162,25 @@ let skipped ~of_ (o : C.expr) name n (general : C.expr) =
                             C.Un ("!", C.Call (C.Arrow (as_class ~of_ c o, Semantic.Names.cpp m.mname), []))) in
           C.Cond (test, C.Id "snakehead::Any()", rest)) general cs
 
+(* Whether [name] is a method of [c] and of every class below it, and nothing else there *)
+let method_alone (c : cls) name =
+  let as_method (d : cls) = own_field d name = None && not (own_attr d name) && List.for_all (fun (me : meth) -> me.mhost = None && not (Hir.is_property me)) (Option.to_list (own_method d name)) in
+  own_method c name <> None && as_method c && List.for_all (fun d -> not (has d name) || as_method d) (below c)
+
+(* o.name of a call o.name(...) whose arguments are still to run: the object itself where the call is of its class's method, which nothing that
+   they do changes; [general] tells it of any other (dynamic.hpp, method_kept) *)
+let keep ~of_ (o : C.expr) name (general : C.expr) =
+  if String.starts_with ~prefix:"__" name then general
+  else choose ~most:most_called ~of_ ~plainly:true o name general (fun c _ ->
+      if method_alone c name && (List.exists Dyn_conv.carries_extras (c :: above c) || not (List.exists Dyn_conv.carries_extras (below c))) then Some o else None)
+
 (* o.name(args): [general] is the call by name *)
-let call ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general : C.expr) =
+let call ?(of_ = TAny) ?(kept = false) (o : C.expr) name (args : (C.expr * typed) list) (general : C.expr) =
   let typed = List.map snd args in
   if String.starts_with ~prefix:"__" name then general
   else
     let general = skipped ~of_ o name (List.length args) general in
-    choose ~most:most_called ~of_ ~plainly:true o name general (fun c self ->
+    choose ~most:most_called ~of_ ~plainly:(not kept) o name general (fun c self ->
       match own_method c name with
       (* (typed code's class, of whose subclasses' objects some keep attributes set later: [plainly] does not see those) *)
       | Some _ when not (List.exists Dyn_conv.carries_extras (c :: above c)) && List.exists Dyn_conv.carries_extras (below c) -> None
@@ -216,6 +228,9 @@ let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general
                       [ C.Bin ("=", member self f, C.Call (C.Id (Printf.sprintf "snakehead::stored<%s>" (cty f.fty)), [ self; x ])) ])) in
       match field_of c name, typed with
       | Some ({ fty = TAny; _ } as f), _ when not frozen -> set f v
+      (* (None) *)
+      | Some { fty = TOptional (TClass k); _ }, _ when not frozen && v = C.Call (C.Id "snakehead::Any", []) ->
+        set (Option.get (field_of c name)) (C.Call (C.Id (Printf.sprintf "static_cast<%s*>" (cls_cpp k)), [ C.Id "nullptr" ]))
       | Some f, Some (t, x) when not frozen && not (Semantic.Field_ranges.is_machine c f) && goes ~target:f.fty t -> set f x
       | _ -> None)
 

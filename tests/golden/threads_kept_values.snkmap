@@ -252,8 +252,8 @@ l 762 766
 791 401 _counter: int = 0
 796 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_kept_values.cppm threads_kept_values.py
-33 9 class Node:
-48 17 class Shared:
+34 9 class Node:
+49 17 class Shared:
 file threads_kept_values.impl.cpp threads_kept_values.py
 32 10 def __init__(self, n: int, x: float) -> None:
 34 11 self.n = n
@@ -383,31 +383,31 @@ f 251 309 142 add
 318 155 def main() -> None:
 324 156 a = Node(0, 0.0)
 328 157 print(
-339 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
-340 157 print(
-341 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
-343 160 print([branches(Node(0, 0.0), k) for k in range(5)])
-353 161 s = ALL
-355 162 t = Thread(target=finish, args=(s,))
-359 163 t.start()
-361 164 print(poll(s))
-363 165 t.join()
-365 166 t = Thread(target=answer, args=(s,))
-369 167 t.start()
-371 168 print(poll_counted(s))
-373 169 t.join()
-374 170 s.box = Node(0, 0.0)
-376 171 t = Thread(target=publish, args=(s,))
-380 172 t.start()
-382 173 print(published(s))
-384 174 t.join()
-385 175 s.count = 0
-386 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
-401 177 for t in ts:
-403 178 t.start()
-405 179 for t in ts:
-407 180 t.join()
-410 181 print(s.count, s.total, s.last.n == s.count)
+338 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
+339 157 print(
+340 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
+342 160 print([branches(Node(0, 0.0), k) for k in range(5)])
+352 161 s = ALL
+354 162 t = Thread(target=finish, args=(s,))
+358 163 t.start()
+360 164 print(poll(s))
+362 165 t.join()
+364 166 t = Thread(target=answer, args=(s,))
+368 167 t.start()
+370 168 print(poll_counted(s))
+372 169 t.join()
+373 170 s.box = Node(0, 0.0)
+375 171 t = Thread(target=publish, args=(s,))
+379 172 t.start()
+381 173 print(published(s))
+383 174 t.join()
+384 175 s.count = 0
+385 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
+400 177 for t in ts:
+402 178 t.start()
+404 179 for t in ts:
+406 180 t.join()
+409 181 print(s.count, s.total, s.last.n == s.count)
 f 319 412 155 main
 415 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
 422 29 ALL = Shared()

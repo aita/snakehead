@@ -55,7 +55,7 @@ struct Counter : Object {
 SNK_SMALL Int total(Counter* c);
 
 // L19: def bump(c: Counter, n: int) -> None:
-SNK_SMALL void bump(Counter* c, Int n);
+SNK_SMALL void bump(Counter* c, std::int64_t n);
 
 // L23: def main() -> None:
 void main();

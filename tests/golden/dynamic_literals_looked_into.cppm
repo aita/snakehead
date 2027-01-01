@@ -32,7 +32,6 @@ struct Loud : Object {
     static const py::Descriptor descriptor;
     Any h{};
     bool equal{};
-    Any dyn_attrs_{};
 
     // L7: def __init__(self, h, equal):
     SNK_SMALL void init_(std::variant<Int, str> h, bool equal);
@@ -52,24 +51,22 @@ inline bool key_equal(Loud* a, Loud* b) { return py::py_eq(a, b); }
 struct NoHash : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L21: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: class Broken:
 struct Broken : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L26: def __hash__(self):
     Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Broken* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Broken* a, Broken* b) { return py::py_eq(a, b); }

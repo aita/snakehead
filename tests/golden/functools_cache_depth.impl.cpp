@@ -9,6 +9,7 @@
 // exception that nothing catches.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -26,7 +27,7 @@ using py::Int, py::KeyError, py::Optional, py::dict, py::str;
 constexpr const char* snk_file_ = "functools_cache_depth.py";
 
 // L7: @cache def deep(n: int) -> int:
-Int _decorated_deep(Int n)
+Int _decorated_deep(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("deep", 7, Int);
 
@@ -34,10 +35,9 @@ Int _decorated_deep(Int n)
         // L10: raise KeyError("bottom")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("bottom"))), 10);
     }
-            SNK_ROOTS(n);
     // L11: return 1 + deep(n - 1)
-    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n - 1);
-            SNK_DROP(n); SNK_CHECK(11); SNK_GC_WITH(cached_deep_1);
+    Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2,
+            py::counted_to(n - 1, "$cached_deep(n)"));  SNK_CHECK(11); SNK_GC_WITH(cached_deep_1);
     return 1 + cached_deep_1;
 }
 
@@ -46,7 +46,7 @@ Int _decorated_deep(Int n)
 namespace snk::functools_cache_depth {
 
 // L7: e def deep(n: int) -> int:
-Int snk_h_cached_deep(Int how, Int n)
+Int snk_h_cached_deep(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
@@ -76,7 +76,7 @@ Int snk_h_cached_deep(Int how, Int n)
 }
 
 // L7: def deep(n: int) -> int:
-Int snk_h_value_deep(Int n)
+Int snk_h_value_deep(std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
@@ -86,7 +86,7 @@ Int snk_h_value_deep(Int n)
 }
 
 // L7: def deep(n: int) -> int:
-SNK_SMALL Int deep(Int n)
+SNK_SMALL Int deep(std::int64_t n)
 {
     SNK_DEF("deep", 7, Int);
 

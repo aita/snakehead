@@ -256,7 +256,7 @@ SNK_SMALL void Base::init_()
 // L151: def change(self) -> None:
 void Base::change()
 {
-    this->kept = py::small(static_cast<std::int64_t>(this->kept.low_bits() * 5ULL & 255ULL));
+    this->kept = static_cast<std::int64_t>(static_cast<std::uint64_t>(this->kept) * 5ULL & 255ULL);
 }
 
 // L154: def around(self) -> int:
@@ -396,15 +396,15 @@ SNK_SMALL Int Late::bump()
     // L234: self.late = (self.late + 1) % 100
     SNK_REQUIRE(py::field_set_ok(this, &Late::fields_set_, 0, "late"), 234);
     py::set_field(this, &Late::late, &Late::fields_set_, 0) =
-            py::stored<Int>(this,
-            py::own::mod<1>(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") + 1,
-            Int(100)));
+            py::mod64(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") + 1, 100);
     // L235: self.late += 1
     SNK_REQUIRE(py::field_set_ok(this, &Late::fields_set_, 0, "late"), 235);
-    py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") += 1;
+    py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") =
+            py::counted(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late"), 1,
+            "Late.late");
     // L236: return self.late
     SNK_REQUIRE(py::field_set_ok(this, &Late::fields_set_, 0, "late"), 236);
-    return py::get_field(this, &Late::late, &Late::fields_set_, 0, "late");
+    return py::small(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late"));
 }
 
 steps::steps(Base* b) : b(b) {}
@@ -421,7 +421,7 @@ bool steps::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         while (b->kept != 0) {  SNK_GC(); SNK_LEAVE_POLL();
-            b->kept -= 1;
+            b->kept = py::counted(b->kept, -1, "Base.kept");
             // L242: yield b.kept
             out = b->kept;  SNK_KEEP(out);
             state = 1;
@@ -474,7 +474,7 @@ fn<Int(Int)> adder(Pair* b)
 }
 
 // L253: def attempt(h: Halfway, what: int) -> None:
-void attempt(Halfway* h, Int what)
+void attempt(Halfway* h, std::int64_t what)
 {
     SNK_DEF("attempt", 253, void);
 
@@ -540,12 +540,11 @@ void main()
                     (py::stack<Halfway>) halfway_obj, (py::stack<Operations>) operations_obj,
                     (py::stack<Constant>) constant_obj, (py::stack<Late>) late_obj,
                     (py::stack<Late>) late_obj_1, (Int) snk_u, (Int) snk_u_1, (list<Int>) snk_u_2,
-                    (dict<Int, Int>) snk_u_3, (str) tmp_1, (str) snk_u_4, (list<Ball*>) balls,
-                    (list<Int>) comp_2, (list<std::pair<Int, Int>>) comp_3, (Pair*) p, (Pair*) q,
+                    (dict<Int, Int>) snk_u_3, (str) tmp_1, (str) snk_u_4, (Pair*) p, (Pair*) q,
                     (fn<Int(Int)>) add, (list<Int>) comp_6, (py::shadow::ErasedWide) held,
-                    (Int) k_3, (Base*) b, (Below*) d, (list<Int>) comp_9, (Int) elt,
-                    (field_ranges::steps*) steps_1, (Int) snk_u_12, (py::shadow::ErasedWide) held_2,
-                    (Int) k, (Int) print_arg2, (Int) print_arg2_2);
+                    (Base*) b, (Below*) d, (list<Int>) comp_9, (Int) elt,
+                    (field_ranges::steps*) steps_1, (py::shadow::ErasedWide) held_2, (Int) k,
+                    (Int) print_arg2, (Int) print_arg2_2);
     Edges* e = py::init(edges_obj.make());  SNK_GC();
     py::print(e->top, e->low, e->past, e->below, e->small, e->flip(), e->top + 1, e->low - 1,
             -e->low, py::abs_int(e->low), e->top * e->top);  SNK_CHECK_GC(287);
@@ -583,15 +582,16 @@ void main()
             comp.append(py::init(py::make<Ball>(), py::small(74755 * k_2)));
         }
     }
-    list<Ball*> balls = comp;  SNK_KEEP(balls);
+    list<Ball*> balls = comp;
     // L297: print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for
     //         b in balls], local(balls), [b.x for b in balls])
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-    for (std::int64_t ZuZu297_10 = 0; ZuZu297_10 < 12; ) {  SNK_GC_POLL(297);
+    list<Int> comp_2 = list<Int>::to_fill();
+    for (std::int64_t ZuZu297_10 = 0; ZuZu297_10 < 12; ) {
+                SNK_GC_WITH(balls, comp_2); SNK_POLL(297);
         const std::int64_t ZuZu297_10_end_1 = py::range_block_end(ZuZu297_10, 12, 1);
-        for (; ZuZu297_10 < ZuZu297_10_end_1; ZuZu297_10++) {  SNK_GC();
+        for (; ZuZu297_10 < ZuZu297_10_end_1; ZuZu297_10++) {  SNK_GC_WITH(balls, comp_2);
             std::int64_t sum_of_comp = 0;
-            for (Ball* b_2 : balls) {  SNK_GC_WITH(b_2); SNK_POLL(297);
+            for (Ball* b_2 : balls) {  SNK_GC_WITH(balls, comp_2, b_2); SNK_POLL(297);
                 bool move_1 = b_2->move();
                 sum_of_comp += (move_1 ? Int(1) : Int(0)).value();
             }
@@ -599,18 +599,16 @@ void main()
         }
     }
     list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::with_room(py::room_of(balls));
-            SNK_KEEP(comp_3);
-    for (Ball* b_3 : balls) {  SNK_GC_WITH(b_3); SNK_POLL(297);
+    for (Ball* b_3 : balls) {  SNK_GC_WITH(balls, comp_2, comp_3, b_3); SNK_POLL(297);
         comp_3.append(std::pair<Int, Int>{b_3->x, b_3->vx});
     }
     Int local_1 = field_ranges::local(balls);  SNK_CHECK(297);
     list<Int> comp_4 = list<Int>::with_room(py::room_of(balls));
-    for (Ball* b_4 : balls) {  SNK_GC_WITH(local_1, comp_4, b_4); SNK_POLL(297);
+    for (Ball* b_4 : balls) {
+                SNK_GC_WITH(balls, comp_2, comp_3, local_1, comp_4, b_4); SNK_POLL(297);
         comp_4.append(py::small(b_4->x));
     }
-            SNK_DROP(balls);
-    py::print(comp_2, comp_3, local_1, comp_4);
-            SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(297); SNK_KEEP(counter_obj);
+    py::print(comp_2, comp_3, local_1, comp_4);  SNK_CHECK_GC(297); SNK_KEEP(counter_obj);
     Counter* c = py::init(counter_obj.make());  SNK_GC();
     // L299: print([c.count() for _ in range(5)])
     list<Int> comp_5 = list<Int>::to_fill();
@@ -629,7 +627,7 @@ void main()
             for (std::int64_t what = 0; what < 3; ) {  SNK_GC_POLL(302);
                 const std::int64_t what_end_1 = py::range_block_end(what, 3, 1);
                 for (; what < what_end_1; what++) {  SNK_GC();
-                    field_ranges::attempt(h, py::small(what));  SNK_CHECK(303);
+                    field_ranges::attempt(h, what);  SNK_CHECK(303);
                 }
             }
             h->shows();  SNK_CHECK(304);
@@ -664,7 +662,7 @@ void main()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
-        for (Int k_3 : held) {  SNK_KEEP(k_3); SNK_GC_POLL(316);
+        for (Int k_3 : held) {  SNK_GC_WITH(k_3); SNK_POLL(316);
             Int result_1 = add(k_3);  SNK_CHECK(316);
             comp_6.append(result_1);
         }
@@ -683,14 +681,14 @@ void main()
             comp_7.append(around_1);
         }
     }
-    Int snk_u_10 = b->kept;
+    std::int64_t snk_u_10 = b->kept;
     Int snk_u_11 = b->shared;
     list<Int> comp_8 = list<Int>::to_fill();
     for (std::int64_t ZuZu318_60 = 0; ZuZu318_60 < 3; ) {
-                SNK_GC_WITH(comp_7, snk_u_10, snk_u_11, comp_8); SNK_POLL(318);
+                SNK_GC_WITH(comp_7, snk_u_11, comp_8); SNK_POLL(318);
         const std::int64_t ZuZu318_60_end_1 = py::range_block_end(ZuZu318_60, 3, 1);
         for (; ZuZu318_60 < ZuZu318_60_end_1; ZuZu318_60++) {
-                    SNK_GC_WITH(comp_7, snk_u_10, snk_u_11, comp_8);
+                    SNK_GC_WITH(comp_7, snk_u_11, comp_8);
             Int around_2 = d->around();  SNK_CHECK(318);
             comp_8.append(around_2);
         }
@@ -707,7 +705,7 @@ void main()
             SNK_KEEP(elt); SNK_DROP(steps_1); SNK_CHECK(320);
     Any copy_1 = ::snk::copy::copy(py::box(b));  SNK_DROP(b); SNK_CHECK(320); SNK_GC_WITH(copy_1);
     Base* tmp_3 = py::dyn::to_object<Base>(copy_1, false);  SNK_CHECK(320); SNK_GC_WITH(tmp_3);
-    Int snk_u_12 = tmp_3->kept;  SNK_KEEP(snk_u_12);
+    std::int64_t snk_u_12 = tmp_3->kept;
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(d), Any());
             SNK_DROP(d); SNK_CHECK(320); SNK_GC_WITH(deepcopy_1);
     Below* tmp_4 = py::dyn::to_object<Below>(deepcopy_1, false);
@@ -1143,9 +1141,8 @@ static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_f
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Base_fields_[] = {
-    {"kept", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->kept); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Base*>(o)->kept = py::stored<Int>(o, x); }, true},
+    {"kept", [](Object* o) -> Any { return py::box(Int(static_cast<Base*>(o)->kept)); }, nullptr,
+        true},
     {"shared", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->shared); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Base*>(o)->shared = py::stored<Int>(o, x); }, true},
@@ -1243,10 +1240,8 @@ static const bool snk_dyn_Constant_registered_ = py::dyn::register_class(&snk_dy
 static const py::dyn::Field snk_dyn_Late_fields_[] = {
     {"first", [](Object* o) -> Any { return py::box(Int(static_cast<Late*>(o)->first)); }, nullptr,
         true},
-    {"late", [](Object* o) -> Any { return py::box(static_cast<Late*>(o)->late); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Late*>(o), &Late::late, &Late::fields_set_, 0) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"late", [](Object* o) -> Any { return py::box(Int(static_cast<Late*>(o)->late)); }, nullptr,
+        true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Late*>(o), &Late::fields_set_,
         0); }},
 };

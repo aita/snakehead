@@ -307,18 +307,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::sqlite3::Connection*) connect_1, (::snk::sqlite3::Connection*) connect_2,
             (::snk::sqlite3::Connection*) connect_3, (::snk::sqlite3::Connection*) connect_4,
-            (list<::snk::threading::Thread*>) comp, (py::shadow::ErasedWide) held, (Int) s,
+            (list<::snk::threading::Thread*>) comp, (py::shadow::ErasedWide) held,
             (fn<void()>) _call1_1, (fn<void()>) _call1_2, (::snk::threading::Thread*) thread_2,
             (list<::snk::threading::Thread*>) old_1, (list<::snk::threading::Thread*>) comp_2,
             (fn<void()>) _call1_3, (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_4,
             (list<::snk::threading::Thread*>) old_2, (list<::snk::threading::Thread*>) comp_3,
             (fn<void()>) _call1_4, (fn<void()>) _call0_2, (::snk::threading::Thread*) thread_6,
             (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held_2,
-            (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-            (str) print_arg1, (py::shadow::ErasedWide) held_3,
-            (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
-            (Any) row_value, (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) row_1,
-            (list<Int>) comp_4, (list<Any>) tmp_1, (Any) v);
+            (::snk::threading::Thread*) t_1, (str) print_arg1, (py::shadow::ErasedWide) held_3,
+            (::snk::threading::Thread*) t_2, (Any) row_value,
+            (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (list<Int>) comp_4,
+            (list<Any>) tmp_1);
 
     ::snk::threading::snk_h_init();
     ::snk::sqlite3::snk_h_init();  SNK_CHECK(4);
@@ -374,8 +373,9 @@ void snk_h_top()
     {
         auto held = list<Int>{1, 2, 3};  SNK_KEEP(held);
 
-        for (Int s : held) {  SNK_KEEP(s); SNK_GC_POLL(87);
+        for (Int s : held) {  SNK_GC_WITH(s);
 
+            SNK_REQUIRE(SNK_POLLED_WITH(s), 87);
 
             fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_sqlite3::own, s);
                     SNK_KEEP(_call1_1);
@@ -448,8 +448,7 @@ void snk_h_top()
     ::snk::threading::Thread* t_value;
     {
         auto held_2 = py::load_global(threads_sqlite3::threads);  SNK_KEEP(held_2);
-        for (::snk::threading::Thread* t_value_item_1 : held_2) {
-                    SNK_KEEP(t_value_item_1); SNK_GC();
+        for (::snk::threading::Thread* t_value_item_1 : held_2) {  SNK_GC_WITH(t_value_item_1);
             t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(91);
             py::store_global(threads_sqlite3::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
@@ -473,8 +472,7 @@ void snk_h_top()
     py::load_global(threads_sqlite3::stopped)->set();  SNK_CHECK(98);
     {
         auto held_3 = py::load_global(threads_sqlite3::threads);  SNK_KEEP(held_3);
-        for (::snk::threading::Thread* t_value_item_2 : held_3) {
-                    SNK_KEEP(t_value_item_2); SNK_GC();
+        for (::snk::threading::Thread* t_value_item_2 : held_3) {  SNK_GC_WITH(t_value_item_2);
             t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(99);
             py::store_global(threads_sqlite3::t,
                     py::stored_global<::snk::threading::Thread*>(t_value));
@@ -505,13 +503,14 @@ void snk_h_top()
         py::store_global(threads_sqlite3::snk_h_set_row, true);
         // L103: if isinstance(row, tuple):
         //           print([v for v in row if isinstance(v, int)])
-        Any row_1 = py::load_global(threads_sqlite3::row);  SNK_KEEP(row_1);
+        Any row_1 = py::load_global(threads_sqlite3::row);
         if (py::any_is_tuple(row_1)) {
             // L104: print([v for v in row if isinstance(v, int)])
             list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
             Any row_2 = py::load_global(threads_sqlite3::row);
             list<Any> tmp_1 = py::unbox_tuple(row_2, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(104);
-            for (Any v : tmp_1) {  SNK_KEEP(v); SNK_GC_POLL(104);
+            for (Any v : tmp_1) {  SNK_GC_WITH(v);
+                SNK_REQUIRE(SNK_POLLED_WITH(v), 104);
                 if (py::any_is_int(v)) {
                     Int tmp_2 = py::unbox_int(v, nullptr);  SNK_CHECK(104);
                     comp_4.append(tmp_2);
@@ -520,7 +519,6 @@ void snk_h_top()
                     SNK_DROP(tmp_1);
             py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK(104);
         }
-                SNK_DROP(row_1);
     }
             SNK_CHECK(102);
 }

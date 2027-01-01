@@ -305,8 +305,7 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_8>>) lambda_frame_3,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_9>>) lambda_frame_4,
                     (str) shown_1, (str) shown_2, (py::Cell<bytes>*) part,
-                    (py::shadow::ErasedWide) held, (bytes) part_value, (str) shown_5,
-                    (list<str>) tmp_1);
+                    (py::shadow::ErasedWide) held, (str) shown_5, (list<str>) tmp_1);
     // L50: print(name, shown(lambda: str(len(again(whole)))), shown(lambda: str(len(again(whole +
     //         whole)))), shown(lambda: str(again(b""))))
     str shown_1 = std_compressed_files::shown(
@@ -323,7 +322,7 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
         auto&& held = list<bytes>{whole.slice(0, py::floordiv64(py::len(whole).value(), 2)),
                 whole.slice(0, -1), whole.slice(0, 3), whole.slice(0, 1)};
                 SNK_KEEP(held); SNK_GC();
-        for (bytes part_value : held) {  SNK_KEEP(part_value); SNK_GC_POLL(51);
+        for (bytes part_value : held) {  SNK_GC_WITH(part_value); SNK_POLL(51);
             part->value = py::stored<bytes>(part, part_value);  SNK_KEEP(lambda_frame_3);
             // L52: print("  cut:", shown(lambda: str(again(part))))
             str shown_4 = std_compressed_files::shown(

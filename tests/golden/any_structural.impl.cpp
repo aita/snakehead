@@ -10,6 +10,7 @@
 // overloaded function whose implementation returns Any.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -31,12 +32,12 @@ SNK_SMALL void Shape::init_(str name)
 }
 
 // L15: def __init__(self, name: str, sides: int) -> None:
-SNK_SMALL void Polygon::init_(str name, Int sides)
+SNK_SMALL void Polygon::init_(str name, std::int64_t sides)
 {
     SNK_DEF("__init__", 15, void);
 
     Shape::init_(name);
-    this->sides = py::stored<Int>(this, sides);
+    this->sides = sides;
 }
 
 // L21: def __init__(self) -> None:
@@ -224,10 +225,10 @@ void main()
             py::box(py::make<Oops>()), py::box(str("text")), py::box(Int(4))};
             SNK_GC_WITH(square_1, tmp_1, polygon_1, things);
             SNK_ROOTS((py::stack<Release>) release_obj, (py::stack<Release>) release_obj_1, things,
-                    (Any) t, (str) shape_name_1, (str) shape_name_2, (Any) keep, (Any) first,
+                    (str) shape_name_1, (str) shape_name_2, (Any) keep, (Any) first,
                     (Polygon*) tmp_2, (Any) v, (Int) snk_u, (list<str>) snk_u_1, (Version*) tmp_5,
                     (Any) m, (Int) n, (str) s);
-    for (Any t : things) {  SNK_KEEP(t); SNK_GC_POLL(93);
+    for (Any t : things) {  SNK_GC_WITH(t); SNK_POLL(93);
         // L94: print(classify(t))
         str classify_1 = any_structural::classify(t);  SNK_CHECK(94);
         py::print(classify_1);  SNK_CHECK(94);

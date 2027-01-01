@@ -106,7 +106,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_4{"__exit__"};
             SNK_ROOTS((Any) _dyn_with_mgr_43_5, (Any) tmp_1, (Optional<Int>) quiet_1,
                     (Optional<Int>) quiet_2, (Optional<Int>) quiet_3, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Any) m_item_1, (Any) m_1);
+                    (py::shadow::ErasedWide) held_2, (Any) m_1);
 
     dynamic_exit_any::go<V*>(py::make<V>());  SNK_CHECK(42);
     Any _dyn_with_mgr_43_5 = py::box(py::make<V>());  SNK_KEEP(_dyn_with_mgr_43_5); SNK_GC();
@@ -166,7 +166,7 @@ void snk_h_top()
             SNK_GC();
     {
         auto&& held_2 = dynamic_exit_any::o;  SNK_KEEP(held_2);
-        for (Any m_item_1 : held_2) {  SNK_KEEP(m_item_1); SNK_GC();
+        for (Any m_item_1 : held_2) {  SNK_GC_WITH(m_item_1);
             dynamic_exit_any::m = m_item_1;  SNK_POLL(51);
             dynamic_exit_any::snk_h_set_m = true;
             // L52: print(m.__exit__(None, None, None))

@@ -290,19 +290,18 @@ void snk_h_top()
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (C*) _dyncls_C_R_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_o_78_4_item_1, (Any) _dyn_o_78_4_1, (Any) o_1, (Any) value_1,
-                    (Any) look_2, (Any) look_3, (Any) held97, (Any) held97_2,
-                    (py::shadow::ErasedWide) held_3, (std::variant<B*, Int>) elt,
-                    (py::shadow::ErasedWide) held_4, (Any) elt_2, (py::shadow::ErasedWide) held_6,
-                    (Any) elt_4, (py::shadow::ErasedWide) held_7, (Any) elt_5,
-                    (py::shadow::ErasedWide) held_8, (Any) elt_6, (Any) tmp_25, (Any) tmp_26,
-                    (Int) held148, (Any) held148_2, (py::shadow::ErasedWide) held_9, (Int) n_item_1,
+                    (Any) _dyn_o_78_4_item_1, (Any) _dyn_o_78_4_1, (Any) o_1, (Any) look_2,
+                    (Any) look_3, (Any) held97, (Any) held97_2, (py::shadow::ErasedWide) held_3,
+                    (std::variant<B*, Int>) elt, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_6, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8, (Any) tmp_25, (Any) tmp_26, (Int) held148,
+                    (Any) held148_2, (py::shadow::ErasedWide) held_9, (Int) n_item_1,
                     (list<Int>) comp_7, (Int) i_from_1, (Int) n_1, (Int) i_to_1,
                     (py::set<Int>) tmp_28, (Any) tmp_29, (Any) tmp_30, (list<str>) comp_8,
                     (Int) i_from_1_2, (Int) n_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2,
-                    (Int) i_big_1_2, (Any) tmp_31, (Any) tmp_32, (list<str>) comp_9),
-                    ((Int) i_from_1_3, (Int) n_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3,
-                    (Int) i_big_1_3, (py::set<str>) tmp_33, (Any) tmp_34, (Any) tmp_35,
+                    (Int) i_big_1_2, (Any) tmp_31, (Any) tmp_32, (list<str>) comp_9,
+                    (Int) i_from_1_3, (Int) n_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3,
+                    (Int) i_big_1_3), ((py::set<str>) tmp_33, (Any) tmp_34, (Any) tmp_35,
                     (Any) tmp_37, (Any) tmp_38, (list<Int>) held164, (list<Int>) held165,
                     (Any) held166, (list<Int>) held167, (Any) held168, (Any) held169, (Any) held170,
                     (list<Int>) comp_10, (list<Int>) held171, (bytes) held178, (Any) held178_2,
@@ -316,11 +315,11 @@ void snk_h_top()
                     (Int) held188_3, (Int) n_5, (str) held188_4, (Int) n_6, (str) held188_5,
                     (Int) n_7, (str) held188_6, (list<Int>) comp_15, (list<Int>) ys_5,
                     (py::set<Int>) tmp_47, (Any) tmp_48, (Any) tmp_49, (tuple_of<Int>) tmp_50,
-                    (list<Int>) ys_9, (Int) held190),
-                    ((Any) held190_2, (Any) held190_3, (str) held190_4, (str) held190_5,
-                    (str) held190_6, (list<str>) comp_18, (py::shadow::ErasedWide) held_13,
-                    (Int) v_2, (list<Any>) comp_19, (py::shadow::ErasedWide) held_14, (Int) n,
-                    (Any) held192, (Any) held192_2, (Any) comp_21, (py::shadow::ErasedWide) held_15,
+                    (list<Int>) ys_9, (Int) held190, (Any) held190_2, (Any) held190_3,
+                    (str) held190_4, (str) held190_5, (str) held190_6),
+                    ((list<str>) comp_18, (py::shadow::ErasedWide) held_13, (Int) v_2,
+                    (list<Any>) comp_19, (py::shadow::ErasedWide) held_14, (Any) held192,
+                    (Any) held192_2, (Any) comp_21, (py::shadow::ErasedWide) held_15,
                     (Any) item193_16, (py::shadow::ErasedWide) held_16, (Any) comp_22,
                     (Any) comp_23, (py::shadow::ErasedWide) held_17, (list<Int>) k_5,
                     (Any) tmp_52));
@@ -410,16 +409,16 @@ void snk_h_top()
                     if (tmp_18) {
                         Any o_2 = dynamic_short_lists::o;
                         Any look_1 = dynamic_short_lists::look(o_2);  SNK_CHECK(93);
-                        value_1 = look_1;  SNK_KEEP(value_1);
+                        value_1 = look_1;
                     } else {
                         Any o_3 = dynamic_short_lists::o;
                         Any look_2 = dynamic_short_lists::look(o_3);
                                 SNK_KEEP(look_2); SNK_CHECK(93);
                         Any tmp_19 = py::dyn::getslice(look_2, py::box(Int(1)), Any(), Any());
                                 SNK_DROP(look_2); SNK_CHECK(93);
-                        value_1 = tmp_19;  SNK_KEEP(value_1);
+                        value_1 = tmp_19;
                     }
-                    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(93);
+                    py::print(value_1);  SNK_CHECK(93);
                 }
             }
                     SNK_DROP(_dyncls_C_R_1);
@@ -469,7 +468,7 @@ void snk_h_top()
         auto&& held_4 = list<Any>{py::box(Int(0)), py::box(str("")), Any(),
                 py::box(list<Any>::to_fill()), py::box(false), py::box(0.0)};
                 SNK_KEEP(held_4); SNK_GC();
-        for (Any elt_2 : held_4) {  SNK_KEEP(elt_2); SNK_GC_POLL(116);
+        for (Any elt_2 : held_4) {  SNK_GC_WITH(elt_2); SNK_POLL(116);
             bool tmp_21 = py::dyn::truth(elt_2);  SNK_CHECK(116);
             if (tmp_21) {
                 comp_2 = true;
@@ -491,7 +490,7 @@ void snk_h_top()
     {
         auto&& held_6 = list<Any>{py::box(Int(1)), py::box(str("a")),
                 py::box(list<Any>::to_fill())};  SNK_KEEP(held_6); SNK_GC();
-        for (Any elt_4 : held_6) {  SNK_KEEP(elt_4); SNK_GC_POLL(120);
+        for (Any elt_4 : held_6) {  SNK_GC_WITH(elt_4); SNK_POLL(120);
             bool tmp_22 = py::dyn::truth(elt_4);  SNK_CHECK(120);
             if (!tmp_22) {
                 comp_4 = false;
@@ -503,7 +502,7 @@ void snk_h_top()
     {
         auto&& held_7 = list<Any>{py::box(Int(1)), py::box(2.5), py::box(true)};
                 SNK_KEEP(held_7); SNK_GC();
-        for (Any elt_5 : held_7) {  SNK_KEEP(elt_5); SNK_GC_POLL(121);
+        for (Any elt_5 : held_7) {  SNK_GC_WITH(elt_5); SNK_POLL(121);
             bool tmp_23 = py::dyn::truth(elt_5);  SNK_CHECK(121);
             if (!tmp_23) {
                 comp_5 = false;
@@ -519,7 +518,7 @@ void snk_h_top()
         {
             auto&& held_8 = list<Any>{py::box(Int(0)), py::box(py::make<R>())};
                     SNK_KEEP(held_8); SNK_GC();
-            for (Any elt_6 : held_8) {  SNK_KEEP(elt_6); SNK_GC_POLL(131);
+            for (Any elt_6 : held_8) {  SNK_GC_WITH(elt_6); SNK_POLL(131);
                 // L131: any([0, R()])
                 bool tmp_24 = py::dyn::truth(elt_6);  SNK_CHECK(131);
                 if (tmp_24) {
@@ -931,7 +930,7 @@ void snk_h_top()
     list<Any> comp_19 = list<Any>::to_fill();  SNK_KEEP(comp_19);
     {
         auto&& held_14 = list<Int>{0, 1, 64, 65, 200};  SNK_KEEP(held_14);
-        for (Int n : held_14) {  SNK_KEEP(n); SNK_GC_POLL(192);
+        for (Int n : held_14) {  SNK_GC_WITH(n); SNK_POLL(192);
             list<Int> comp_20 = py::range_list(0, n, 1);
             bytes tmp_51 = bytes::of_ints(comp_20);  SNK_CHECK(192);
             comp_19.append(
@@ -1020,7 +1019,6 @@ void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->z);
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
@@ -1071,22 +1069,20 @@ void B::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->l);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
 
-void R::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void R::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(R, "R", "__main__");
+const py::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
+const py::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>};
 
 void H::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->l);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(H, "H", "__main__");
@@ -1118,8 +1114,7 @@ static const py::dyn::Field snk_dyn_P_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 2, nullptr, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
@@ -1227,8 +1222,7 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_B_init_[] = {{"v", 0, false}, {"l", 0, false}};
 static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 2,
-        snk_dyn_B_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, snk_dyn_B_init_, 2,
+        snk_dyn_B_methods_, 2, nullptr, 0, nullptr, snk_dyn_B_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<std::variant<B*, Int>> {
@@ -1246,7 +1240,7 @@ static const py::dyn::Method snk_dyn_R_methods_[] = {
          return py::box(static_cast<R*>(o)->snk_u_ZuZubool_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
         &py::dyn::clone_object<R>};
@@ -1282,8 +1276,7 @@ static const py::dyn::Method snk_dyn_H_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_H_init_[] = {{"l", 0, false}};
 static const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 1,
-        snk_dyn_H_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<H*>(o)->dyn_attrs_; }, snk_dyn_H_init_, 1,
+        snk_dyn_H_methods_, 2, nullptr, 0, nullptr, snk_dyn_H_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<std::variant<H*, Int>> {

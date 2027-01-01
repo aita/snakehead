@@ -142,7 +142,7 @@ void snk_h_top()
                     (Any) tmp_29), ((Any) held31_8, (SE*) _dyncls_SE_A_7, (Any) tmp_30,
                     (IE*) _dyncls_IE_A_7, (Any) tmp_31, (Any) held31_9, (IE*) _dyncls_IE_A_8,
                     (Any) tmp_32, (Any) held31_10, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
-                    (Any) tmp_36, (py::shadow::ErasedWide) held_2, (Any) f_item_1));
+                    (Any) tmp_36, (py::shadow::ErasedWide) held_2));
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
@@ -333,7 +333,7 @@ void snk_h_top()
             SNK_DROP(tmp_31, tmp_32, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(32);
     {
         auto&& held_2 = list<Any>{tmp_33, tmp_34, tmp_35, tmp_36};  SNK_KEEP(held_2);
-        for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
             dynamic_enum_reflected::f = f_item_1;  SNK_POLL(32);
             dynamic_enum_reflected::snk_h_set_f = true;
             SNK_TRY {
@@ -412,7 +412,6 @@ const py::Descriptor IE::descriptor{"IE", &::snk::_enum::IntEnum::descriptor, &I
 void Own::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Own, "Own", "__main__");
@@ -487,8 +486,7 @@ static const py::dyn::Method snk_dyn_Own_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Own_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, snk_dyn_Own_fields_, 1,
-        snk_dyn_Own_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, snk_dyn_Own_init_, 1,
+        snk_dyn_Own_methods_, 3, nullptr, 0, nullptr, snk_dyn_Own_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Own>(), a[0]))); },
         "Own.__init__", 0, nullptr, 0, &py::dyn::clone_object<Own>};

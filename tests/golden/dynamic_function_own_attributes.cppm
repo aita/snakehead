@@ -30,54 +30,26 @@ struct K : Object {
 
     // L41: def m(self):
     // m doc
-    SNK_SMALL Any m();
+    SNK_SMALL Int m();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any snk_u_Zudyn_attr_fZdcalls{};
-inline bool snk_h_set_Zudyn_attr_fZdcalls{};
-inline Any snk_u_Zudyn_attr_fZdtag{};
-inline bool snk_h_set_Zudyn_attr_fZdtag{};
 inline Any a{};
+inline bool snk_h_set_a{};
 inline Any b{};
-inline Any snk_u_Zudecorated_gZd_2{};
-inline bool snk_h_set_Zudecorated_gZd_2{};
-inline Any snk_u_Zudecorated_gZd_3{};
-inline bool snk_h_set_Zudecorated_gZd_3{};
-inline Any snk_u_Zudecorated_gZd_4{};
-inline bool snk_h_set_Zudecorated_gZd_4{};
-inline Any snk_u_Zudyn_attr_regZdall{};
-inline Any snk_u_Zudecorated_h1Zd_2{};
-inline Any snk_u_Zudecorated_h1Zd_3{};
-inline bool snk_h_set_Zudecorated_h1Zd_3{};
-inline Any snk_u_Zudecorated_h2Zd_2{};
-inline Any snk_u_Zudecorated_h2Zd_3{};
-inline bool snk_h_set_Zudecorated_h2Zd_3{};
-inline Any snk_u_Zudyn_attr_factZdmemo{};
-inline Any snk_u_Zudyn_attr_handlerZdtable{};
-inline Any snk_u_Zudyn_attr_handlerZddefault{};
-inline Any q{};
-inline bool snk_h_set_q{};
-inline Any f{};
 inline Any g{};
 inline Any h1{};
 inline Any h2{};
-inline Any plain{};
+inline Any q{};
+inline bool snk_h_set_q{};
+inline bool snk_u_Zudyn_attr_factZdmemo{};
+inline Any snk_u_Zudyn_attr_handlerZdtable{};
+inline bool snk_h_set_Zudyn_attr_handlerZdtable{};
+inline Any snk_u_Zudyn_attr_handlerZddefault{};
+inline bool snk_h_set_Zudyn_attr_handlerZddefault{};
 inline Any _dyn_q_57_0{};
 inline bool snk_h_set_Zudyn_q_57_0{};
-
-}  // namespace snk::dynamic_function_own_attributes
-
-namespace snk::dynamic_function_own_attributes {
-
-// L0: import functools def f(x):
-Any snk_u_Zudyn_attr_fZdcallsZdof(Any other = Any(), Any has_other = py::box(false),
-        Any there = py::box(false));
-
-// L0: import functools def f(x):
-Any snk_u_Zudyn_attr_fZdtagZdof(Any other = Any(), Any has_other = py::box(false),
-        Any there = py::box(false));
 
 // L0: import functools def f(x):
 Any snk_u_Zudyn_attr_factZdmemoZdof(Any other = Any(), Any has_other = py::box(false),
@@ -91,21 +63,13 @@ Any snk_u_Zudyn_attr_handlerZddefaultZdof(Any other = Any(), Any has_other = py:
 Any snk_u_Zudyn_attr_handlerZdtableZdof(Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
 
-// L0: import functools def f(x):
-Any snk_u_Zudyn_attr_regZdallZdof(Any other = Any(), Any has_other = py::box(false),
-        Any there = py::box(false));
-
 // L5: def f(x):
 // Doc of f.
-SNK_SMALL Any _decorated_f(Any x);
-
-}  // namespace snk::dynamic_function_own_attributes
-
-export namespace snk::dynamic_function_own_attributes {
+Any f(Any x);
 
 // L13: def inc():
-struct _decorated_inc_closure_1 {
-    py::Cell<Any>* inc;
+struct inc_closure_2 {
+    py::Cell<py::fn<Any()>>* inc;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -114,9 +78,9 @@ struct _decorated_inc_closure_1 {
 // L12: def counter():
 Any counter();
 
-// L22: def w(*a, **k):
-struct _decorated_w_closure_2 {
-    Any tag;
+// L21: @functools.wraps(fn) def w(*a, **k):
+struct _decorated_w_closure_3 {
+    str tag;
     Any fn;
     Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
@@ -124,34 +88,22 @@ struct _decorated_w_closure_2 {
 };
 
 // L20: def d(fn):
-struct d_closure_3 {
-    Any tag;
+struct d_closure_4 {
+    str tag;
     Any operator()(Any fn);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L19: def deco(tag):
-Any deco(Any tag);
-
-}  // namespace snk::dynamic_function_own_attributes
-
-namespace snk::dynamic_function_own_attributes {
+py::fn<Any(Any)> deco(str tag);
 
 // L26: @deco("T") def g(x, y=1):
 // G doc.
 SNK_SMALL Any _decorated_g(Any x, Any y = py::box(Int(1)));
 
-}  // namespace snk::dynamic_function_own_attributes
-
-export namespace snk::dynamic_function_own_attributes {
-
 // L31: def reg(fn):
-SNK_SMALL Any reg(Any fn);
-
-}  // namespace snk::dynamic_function_own_attributes
-
-namespace snk::dynamic_function_own_attributes {
+Any reg(Any fn);
 
 // L33: @reg def h1():
 SNK_SMALL void _decorated_h1();
@@ -160,29 +112,17 @@ SNK_SMALL void _decorated_h1();
 // two
 SNK_SMALL void _decorated_h2();
 
-}  // namespace snk::dynamic_function_own_attributes
-
-export namespace snk::dynamic_function_own_attributes {
-
 // L38: def fact(n):
-Any fact(Any n);
+Int fact(Int n);
 
 // L45: def handler(e):
-Any handler(Any e);
-
-}  // namespace snk::dynamic_function_own_attributes
-
-namespace snk::dynamic_function_own_attributes {
+Any handler(str e);
 
 // L50: def plain(x):
-SNK_SMALL Any _decorated_plain(Any x);
-
-}  // namespace snk::dynamic_function_own_attributes
-
-export namespace snk::dynamic_function_own_attributes {
+SNK_SMALL Any plain(Any x);
 
 // L52: def plain(y):
-struct snk_u_Zudecorated_plainZd_2_closure_4 {
+struct plain_closure_5 {
     static constexpr bool made_anew = true;
     Any operator()(Any y);
 
@@ -200,30 +140,25 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
+// L46: lambda e:
+struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
+    Any operator()(Any e);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyn_attr_fZdcalls);
-    py::trace(tracer, snk_u_Zudyn_attr_fZdtag);
     py::trace(tracer, a);
     py::trace(tracer, b);
-    py::trace(tracer, snk_u_Zudecorated_gZd_2);
-    py::trace(tracer, snk_u_Zudecorated_gZd_3);
-    py::trace(tracer, snk_u_Zudecorated_gZd_4);
-    py::trace(tracer, snk_u_Zudyn_attr_regZdall);
-    py::trace(tracer, snk_u_Zudecorated_h1Zd_2);
-    py::trace(tracer, snk_u_Zudecorated_h1Zd_3);
-    py::trace(tracer, snk_u_Zudecorated_h2Zd_2);
-    py::trace(tracer, snk_u_Zudecorated_h2Zd_3);
-    py::trace(tracer, snk_u_Zudyn_attr_factZdmemo);
-    py::trace(tracer, snk_u_Zudyn_attr_handlerZdtable);
-    py::trace(tracer, snk_u_Zudyn_attr_handlerZddefault);
-    py::trace(tracer, q);
-    py::trace(tracer, f);
     py::trace(tracer, g);
     py::trace(tracer, h1);
     py::trace(tracer, h2);
-    py::trace(tracer, plain);
+    py::trace(tracer, q);
+    py::trace(tracer, snk_u_Zudyn_attr_handlerZdtable);
+    py::trace(tracer, snk_u_Zudyn_attr_handlerZddefault);
     py::trace(tracer, _dyn_q_57_0);
 }
 

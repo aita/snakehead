@@ -74,10 +74,9 @@ SNK_SMALL timedelta* timedelta::operator-(timedelta* other)
 {
     SNK_DEF("__sub__", 24, timedelta*);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L26: return self + -other
-    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();
-            SNK_DROP(other); SNK_CHECK(26); SNK_GC_WITH(_neg_1);
+    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_CHECK(26); SNK_GC_WITH(_neg_1);
     timedelta* _add_1 = operator+(_neg_1);  SNK_CHECK(26);
     return _add_1;
 }

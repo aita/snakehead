@@ -10,6 +10,7 @@
 // (tests/rejects/dataclass_init_false.py).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dataclass_init_false;
@@ -72,7 +73,7 @@ bool Range::eq_(const Range* other) const
 }
 
 // L23: def __init__(self, high: int) -> None:
-void Range::init_(Int high)
+void Range::init_(std::int64_t high)
 {
     SNK_DEF_LEAF("__init__", 23, void);
 
@@ -81,7 +82,7 @@ void Range::init_(Int high)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 25);
     }
     this->low = 0;
-    this->high = py::stored<Int>(this, high);
+    this->high = py::small(high);
 }
 
 // L29: def size(self) -> int:

@@ -33,9 +33,9 @@ void ascii85()
             (bytes) tmp_6, (bytes) tmp_7, (bytes) tmp_8, (bytes) tmp_9, (bytes) tmp_10,
             (bytes) tmp_11, (bytes) tmp_12, (bytes) tmp_13, (bytes) tmp_14, (list<bytes>) samples,
             (bytes) data, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) wrap,
-            (bytes) text, (bytes) b85encode_1, (bytes) z85encode_1, (bytes) b85encode_3,
-            (bytes) z85encode_2, (str) tmp_15, (bytes) a85decode_1, (bytes) a85decode_3);
+            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (bytes) text,
+            (bytes) b85encode_1, (bytes) z85encode_1, (bytes) b85encode_3, (bytes) z85encode_2,
+            (str) tmp_15, (bytes) a85decode_1, (bytes) a85decode_3);
 
     ::snk::random::seed(Optional<Int>{py::some, 5});
     // L10: samples = [b"", b"a", b"ab", b"abc", b"abcd", b"\0" * 4, b"\0" * 5, b"\0" * 3, b"    ",
@@ -77,7 +77,7 @@ void ascii85()
                             for (bool adobe : held_3) {  SNK_GC_POLL(15);
                                 {
                                     auto&& held_4 = list<Int>{0, 1, 7};  SNK_KEEP(held_4);
-                                    for (Int wrap : held_4) {  SNK_KEEP(wrap); SNK_GC_POLL(16);
+                                    for (Int wrap : held_4) {  SNK_GC_WITH(wrap); SNK_POLL(16);
                                         bytes text = ::snk::base64::a85encode(
                                                 std::variant<bytearray, bytes>{
                                                 std::in_place_index<1>, data}, spaces, wrap, pad,
@@ -178,9 +178,8 @@ void errors()
     SNK_DEF("errors", 29, void);
 
     str text;
-            SNK_ROOTS(text, (py::shadow::ErasedWide) held, (str) text_item_1,
-                    (py::shadow::ErasedWide) held_2, (bytes) tmp_1, (bytes) tmp_2,
-                    (py::shadow::ErasedWide) held_3, (str) text_item_2, (bytes) tmp_5,
+            SNK_ROOTS(text, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (bytes) tmp_1, (bytes) tmp_2, (py::shadow::ErasedWide) held_3, (bytes) tmp_5,
                     (bytes) print_arg0, (bytes) tmp_6, (bytes) tmp_7, (bytes) print_arg0_2);
     {
         auto&& held = [] {
@@ -200,7 +199,7 @@ void errors()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str text_item_1 : held) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (str text_item_1 : held) {  SNK_GC_WITH(text_item_1);
             text = text_item_1;  SNK_KEEP(text); SNK_POLL(30);
             {
                 auto&& held_2 = list<bool>{false, true};  SNK_KEEP(held_2);
@@ -242,7 +241,7 @@ void errors()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_3);
-        for (str text_item_2 : held_3) {  SNK_KEEP(text_item_2); SNK_GC();
+        for (str text_item_2 : held_3) {  SNK_GC_WITH(text_item_2);
             text = text_item_2;  SNK_KEEP(text); SNK_POLL(36);
             SNK_TRY {
                 // L38: print(text.encode(), base64.b85decode(text))

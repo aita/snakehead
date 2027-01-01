@@ -104,9 +104,9 @@ void main()
     str s = "alphabet";
             SNK_ROOTS(d, s, (Int) first, (Int) snk_u, (Int) snk_u_1, (str) item_1,
                     (py::shadow::ErasedWide) held, (str) t, (Int) h,
-                    (py::shadow::ErasedWide) held_2, (str) counted39_16, (Int) i, (str) w,
-                    (Any) tmp_1, (Any) tmp_2, (Any) held43, (Any) held43_2, (Int) held43_3,
-                    (set<str>) tmp_6, (set<str>) tmp_7, (::snk::io::TextIOWrapper*) _sys_stdout_1);
+                    (py::shadow::ErasedWide) held_2, (Int) i, (str) w, (Any) tmp_1, (Any) tmp_2,
+                    (Any) held43, (Any) held43_2, (Int) held43_3, (set<str>) tmp_6,
+                    (set<str>) tmp_7, (::snk::io::TextIOWrapper*) _sys_stdout_1);
     Int first = py::hash_str(s);  SNK_KEEP(first); SNK_GC();
     py::print(first == py::hash_str(s), first == py::hash_str(str("alpha") + str("bet")),
             py::hash_str(s.slice(0, 5)) == py::hash_str("alpha"),
@@ -137,7 +137,7 @@ void main()
     {
         auto&& held_2 = str("one two three two one naïve naïve").split();
                 SNK_KEEP(held_2); SNK_GC();
-        for (str counted39_16 : held_2) {  SNK_KEEP(counted39_16); SNK_GC_POLL(39);
+        for (str counted39_16 : held_2) {  SNK_GC_WITH(counted39_16); SNK_POLL(39);
             Int i = py::small(count39_16);  SNK_KEEP(i);
             str w = counted39_16;  SNK_KEEP(w);
             count39_16 += 1;
@@ -217,7 +217,6 @@ void snk_h_start()
 void Same::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
@@ -246,8 +245,7 @@ static const py::dyn::Method snk_dyn_Same_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Same_init_[] = {{"text", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1,
-        snk_dyn_Same_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1,
+        snk_dyn_Same_methods_, 3, nullptr, 0, nullptr, snk_dyn_Same_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a0_))); },

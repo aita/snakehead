@@ -28,9 +28,9 @@ void Box::init_(fn<void(Int)> f)
 // L7: def each(xs: list[int], f: Callable[[int], None]) -> None:
 void each(list<Int> xs, fn<void(Int)> f)
 {
-    SNK_DEF("each", 7, void);  SNK_ROOTS(xs, f, (Int) x);
+    SNK_DEF("each", 7, void);  SNK_ROOTS(xs, f);
 
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(8);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(8);
         f(x);  SNK_CHECK(9);
     }
 }

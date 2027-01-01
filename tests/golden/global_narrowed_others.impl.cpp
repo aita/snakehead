@@ -201,9 +201,9 @@ void snk_h_top()
 
     {
         auto&& held = list<Int>{0, 2, 3, 4};
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_item_1); SNK_KEEP(held);
+                SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
 
-        for (Int i_item_1 : held) {  SNK_KEEP(i_item_1); SNK_GC();
+        for (Int i_item_1 : held) {  SNK_GC_WITH(i_item_1);
             global_narrowed_others::i = i_item_1;  SNK_POLL(58);
 
 

@@ -154,19 +154,19 @@ SNK_SMALL Int capped(Int n)
 }
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
-Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
+std::int64_t take_all(list<::snk::inventory::Stock*> stocks, std::int64_t n)
 {
-    SNK_DEF("take_all", 36, Int);
+    SNK_DEF("take_all", 36, std::int64_t);
 
     std::int64_t failures = 0;
-    for (::snk::inventory::Stock* s : stocks) {  SNK_GC_WITH(stocks, n, s); SNK_POLL(38);
+    for (::snk::inventory::Stock* s : stocks) {  SNK_GC_WITH(stocks, s); SNK_POLL(38);
         SNK_TRY {
             s->take(n);  SNK_CHECK(40);
         } SNK_EXCEPT(::snk::inventory::StockError) {
             failures += 1;
         } SNK_END_TRY
     }
-    return py::small(failures);
+    return failures;
 }
 
 // L46: def main() -> None:
@@ -179,10 +179,9 @@ void main()
     ::snk::geometry::vec::Vec b = ::snk::geometry::unit_x().operator+(a.scaled(2.0));
             SNK_ROOTS((py::stack<::snk::inventory::Stock>) stock_obj, a, b,
                     (list<::snk::geometry::shapes::Shape*>) shapes,
-                    (::snk::geometry::shapes::Shape*) s, (list<::snk::inventory::Stock*>) stocks,
-                    (list<Int>) comp, (Int) c_2, (::snk::inventory::counts*) counts_1,
-                    (list<Int>) left, (str) Kind_label_1, (Int) c,
-                    (::snk::inventory::guarded*) guarded_1, (list<Int>) comp_2, (Int) c_3,
+                    (list<::snk::inventory::Stock*>) stocks, (list<Int>) comp, (Int) c_2,
+                    (::snk::inventory::counts*) counts_1, (list<Int>) left, (str) Kind_label_1,
+                    (Int) c, (::snk::inventory::guarded*) guarded_1, (list<Int>) comp_2, (Int) c_3,
                     (::snk::inventory::guarded*) guarded_2, (list<Int>) seen,
                     (zoo::guarded*) guarded_3);
     py::print(b.x, b.y, ::snk::geometry::vec::dot(a, b),
@@ -197,7 +196,7 @@ void main()
             py::init(py::make<::snk::geometry::shapes::Square>(),
             ::snk::geometry::vec::Vec{0.0, 0.0}, 0.5);  SNK_CHECK(50);
     list<::snk::geometry::shapes::Shape*> shapes{square_1, circle_1, square_2};  SNK_KEEP(shapes);
-    for (::snk::geometry::shapes::Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(51);
+    for (::snk::geometry::shapes::Shape* s : shapes) {  SNK_GC_WITH(s); SNK_POLL(51);
         // L52: print(s.describe())
         str describe_1 = s->describe();  SNK_CHECK(52);
         py::print(describe_1);  SNK_CHECK(52);
@@ -220,7 +219,7 @@ void main()
             SNK_KEEP(c_2); SNK_DROP(counts_1); SNK_CHECK(55);
     list<Int> left = comp;  SNK_KEEP(left); SNK_DROP(comp);
     // L56: print(take_all(stocks, 2), left)
-    Int take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
+    std::int64_t take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
     py::print(take_all_1, left);  SNK_DROP(left); SNK_CHECK_GC(56);
     // L57: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW <
     //         Priority.HIGH)

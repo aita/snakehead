@@ -244,7 +244,7 @@ Token* Parser::peek()
     Token* value_2 = nullptr;
     if (this->toks->snk_u_ZuZulen_Zu() != 0) {  SNK_ROOTS(this);
         Token* _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(0);
-                SNK_CHECK(18); SNK_GC_WITH(_getitem_1);
+                SNK_CHECK(18); SNK_GC_WITH(value_2, _getitem_1);
         value_2 = _getitem_1;
     } else {
         value_2 = nullptr;
@@ -553,7 +553,6 @@ void Token::trace_fields(py::Tracer& t) const
     py::trace(t, this->kind);
     py::trace(t, this->val);
     py::trace(t, this->pos);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Token, "Token", "__main__");
@@ -561,7 +560,6 @@ SNK_CLASS_TABLES(Token, "Token", "__main__");
 void Lexer::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Lexer, "Lexer", "__main__");
@@ -570,7 +568,6 @@ void Parser::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->toks);
     py::trace(t, this->env);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Parser, "Parser", "__main__");
@@ -628,9 +625,7 @@ static const py::dyn::Method snk_dyn_Token_methods_[] = {
 static const py::dyn::Param snk_dyn_Token_init_[] =
         {{"kind", 0, false}, {"val", 0, false}, {"pos", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Token_{&Token::descriptor, snk_dyn_Token_fields_, 3,
-        snk_dyn_Token_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Token*>(o)->dyn_attrs_; }, snk_dyn_Token_init_,
-        3,
+        snk_dyn_Token_methods_, 2, nullptr, 0, nullptr, snk_dyn_Token_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Token>(), a[0], a[1], a[2]))); }, "Token.__init__", 0, nullptr, 0,
@@ -664,9 +659,8 @@ static const py::dyn::Field snk_dyn_Lexer_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Lexer_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Lexer_{&Lexer::descriptor, snk_dyn_Lexer_fields_, 1,
-        snk_dyn_Lexer_methods_, 2, snk_dyn_Lexer_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->dyn_attrs_; }, snk_dyn_Lexer_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        snk_dyn_Lexer_methods_, 2, snk_dyn_Lexer_attrs_, 2, nullptr, snk_dyn_Lexer_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lexer>(), a0_))); },
         "Lexer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lexer>};
@@ -709,9 +703,7 @@ static const py::dyn::Field snk_dyn_Parser_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Parser_init_[] = {{"s", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Parser_{&Parser::descriptor, snk_dyn_Parser_fields_, 2,
-        snk_dyn_Parser_methods_, 3, snk_dyn_Parser_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<Parser*>(o)->dyn_attrs_; },
-        snk_dyn_Parser_init_, 1,
+        snk_dyn_Parser_methods_, 3, snk_dyn_Parser_attrs_, 2, nullptr, snk_dyn_Parser_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Parser>(), a0_))); },

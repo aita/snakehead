@@ -171,10 +171,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((str) h_1, (str) h_2, (str) h_3, (str) h_4, (str) h_5, (py::shadow::ErasedWide) held,
-            (const py::Descriptor*) c_item_1, (const py::Descriptor*) c_1, (list<Any>) comp,
-            (py::shadow::ErasedWide) held_2, (const py::Descriptor*) k, (A*) mk_1,
-            (std::variant<Int, str, std::monostate>) f_1, (Any) tmp_2,
-            (std::variant<Int, str, std::monostate>) f_2);
+            (const py::Descriptor*) c_1, (list<Any>) comp, (py::shadow::ErasedWide) held_2,
+            (const py::Descriptor*) k, (A*) mk_1, (std::variant<Int, str, std::monostate>) f_1,
+            (Any) tmp_2, (std::variant<Int, str, std::monostate>) f_2);
 
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&A::descriptor),
@@ -212,7 +211,7 @@ void snk_h_top()
     {
         auto&& held = list<const py::Descriptor*>{&A::descriptor, &M::descriptor, &B::descriptor};
                 SNK_KEEP(held);
-        for (const py::Descriptor* c_item_1 : held) {  SNK_KEEP(c_item_1); SNK_GC();
+        for (const py::Descriptor* c_item_1 : held) {  SNK_GC_WITH(c_item_1);
             dynamic_abstract_values::c = c_item_1;  SNK_POLL(18);
             dynamic_abstract_values::snk_h_set_c = true;
             // L18: print(h(c))

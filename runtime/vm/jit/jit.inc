@@ -802,9 +802,32 @@ const Func* call_method(Word self, std::uint32_t n, std::uint8_t* flags)
 std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCell* cell, void* cont, void* boxed)
 {
     const Image* const im = frames[nframes - 1].fn->image;
-    const std::uint32_t w = dyn_word(im, ip), a = opA(ins), n = opC(ins);
-    const auto op = static_cast<DOp>(w & 0xff);
+    std::uint32_t w = dyn_word(im, ip);
+    const std::uint32_t a = opA(ins), n = opC(ins);
     Word* const x = R + opB(ins);
+#if SNAKEHEAD_VM_LOADING
+    // (a module's function that is given what it takes, by the module's name)
+    Callee* const callee = static_cast<DOp>(w & 0xff) == DOp::CallMethod && is_module(x[0]) ? module_callee(x[0], const_name(im, w >> 8)) : nullptr;
+    if (callee != nullptr && callee->direct != nullptr && callee->n == n) [[likely]] {
+        const Func* const f = callee->direct;
+        const bool box = callee->boxes;
+        frames[nframes - 1].ip = ip + 2;
+        if (!push_frame(f, x + 1, static_cast<std::uint16_t>(a), box ? M_BOXRET : M_NEXT))
+            return 2;
+        frames[nframes - 1].jret = box ? boxed : cont;
+        return counted(f) && f->jit_code != nullptr ? reinterpret_cast<std::uint64_t>(f->jit_code) : 3;
+    }
+#endif
+    const auto op = by_module(static_cast<DOp>(w & 0xff), x, im, &w);
+    const bool replaced = op != static_cast<DOp>(dyn_word(im, ip) & 0xff);   // (DCALL looks for a method of x[0])
+#if SNAKEHEAD_VM_BORDER
+    if (Word v; op == DOp::Call && (w >> 8) == 0 && call_compiled(x, n, &v)) {
+        if (raised())
+            return 2;
+        R[a] = v;
+        return 4;
+    }
+#endif
     const VClass* const c = op == DOp::CallMethod ? script_class(x[0]) : nullptr;
     MethodEntry* const e = c == nullptr ? nullptr : (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->method : entry_at<MethodEntry>(ip + 2, c);
     std::uint32_t skip;
@@ -812,7 +835,16 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
     std::uint8_t flags;
     const Func* f = dyn_direct(op, x, n, im, w, e, &skip, &fn_value, &flags);
     cache.asked += cell != nullptr && f != nullptr;
-    if (cell != nullptr && f != nullptr && (flags & ~(D_BOX | D_CONVERT)) == D_DIRECT && f->jit_code != nullptr
+#if SNAKEHEAD_VM_LOADING
+    if (callee != nullptr && replaced && f != nullptr && (flags & ~D_BOX) == D_DIRECT && static_cast<FnObj*>(x[0].p)->self_ == nullptr && static_cast<FnObj*>(x[0].p)->ncap == 0) {
+        if ((flags & D_BOX) != 0)
+            (void)boxes_of(f);
+        callee->n = n;
+        callee->boxes = (flags & D_BOX) != 0;
+        callee->direct = f;
+    }
+#endif
+    if (cell != nullptr && f != nullptr && !replaced && (flags & ~(D_BOX | D_CONVERT)) == D_DIRECT && f->jit_code != nullptr
         && (c != nullptr ? !snakehead::load(c->hides) : fn_value && static_cast<FnObj*>(x[0].p)->self_ == nullptr)) {
         // (what DCALL does without a call from now on)
         const Target* const to = target_of(c, f, (flags & D_BOX) != 0, (flags & D_CONVERT) != 0);
@@ -1091,6 +1123,20 @@ JH(h_dyn)
         return 1;
     R[a] = v;
     return 0;
+}
+// a ** b of two Anys: of floats at once
+JH(h_dpow)
+{
+    const Word x[2] = {R[opB(ins)], R[opC(ins)]};
+    if (anyw::is_float(x[0]) && anyw::is_float(x[1])) [[likely]] {
+        const double base = any_float(x[0]);
+        if (base > 0.0) [[likely]]
+            if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) [[likely]] {
+                R[opA(ins)] = box_float(r);
+                return 0;
+            }
+    }
+    return h_dyn(R, ins, im, ip, cell);
 }
 // The builtins a loop asks most, each by a function of its own: found by the name when the code is made (what a
 // module defines itself under such a name, or assigns later, is no Builtin operation)
@@ -1393,16 +1439,16 @@ std::uint64_t h_holds(Word* R, std::uint32_t ins)
     auto mode = static_cast<ResumeMode>(ip[1] & 0x7f);
     const std::uint32_t a = opA(ins);
     if (mode == M_DROP) {
-        if (o->type == &dyniter_class.gctype && static_cast<DynIter*>(o)->kind == DI_GEN)
+        if (is_dyniter_type(o->type) && static_cast<DynIter*>(o)->kind == DI_GEN)
             o = static_cast<DynIter*>(o)->src.p;
-        if (o->type != &dyniter_class.gctype && static_cast<GenObj*>(o)->state != G_FINISHED)
+        if (!is_dyniter_type(o->type) && static_cast<GenObj*>(o)->state != G_FINISHED)
             return 0;
         R[a].u = 0;
         return reinterpret_cast<std::uint64_t>(on);
     }
     if (mode != M_FOR && mode != M_FORANY && mode != M_NEXT && mode != M_SEND)
         return 0;
-    if (o->type == &dyniter_class.gctype) {
+    if (is_dyniter_type(o->type)) {
         if (static_cast<DynIter*>(o)->kind != DI_GEN) {
             Word x;
             if ((ip[1] & 0x200) != 0 ? step_apart(static_cast<DynIter*>(o), &x) : dyn_step(static_cast<DynIter*>(o), &x)) {
@@ -1454,7 +1500,7 @@ std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void
 {
     Object* const o = R[opB(ins)].p;
     auto* const g = static_cast<GenObj*>(o);
-    if ((ip[1] & 0x1ff) != M_FOR || o->type == &dyniter_class.gctype || g->state != G_SUSPENDED || g->exc != nullptr) [[unlikely]]
+    if ((ip[1] & 0x1ff) != M_FOR || is_dyniter_type(o->type) || g->state != G_SUSPENDED || g->exc != nullptr) [[unlikely]]
         return h_resume_any(R, ins, ip, on);
     const Func* const f = g->fn;
     if (f->countdown != 1 || f->jit == nullptr || nframes >= frame_limit) [[unlikely]]
@@ -2023,6 +2069,14 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         wrote_t(a);
         return true;
     }
+    case DOp::Pow:
+        if (two)
+            helper(pc, &h_dpow, a);
+        else {
+            by_oper(emit(ST_OPER, pc));
+            wrote_t(a);
+        }
+        return true;
     DB(case DOp::Lt:, DLT)
     DB(case DOp::Le:, DLE)
     DB(case DOp::Gt:, DGT)
@@ -2128,7 +2182,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     case DOp::Iter:
         helper(pc, two ? &h_dyn : &h_iter, a);
         return true;
-    case DOp::Pow: case DOp::IPow: case DOp::MatMul: case DOp::IMatMul:
+    case DOp::IPow: case DOp::MatMul: case DOp::IMatMul:
         by_oper(emit(ST_OPER, pc));
         wrote_t(a);
         return true;
@@ -2703,7 +2757,7 @@ bool Compiler::run(FnCode* out)
         case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
         case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
         case H_str_type: v = reinterpret_cast<std::uint64_t>(&StrObject::gc_type); break;
-        case H_dyniter_type: v = reinterpret_cast<std::uint64_t>(&dyniter_class.gctype); break;
+        case H_dyniter_type: v = reinterpret_cast<std::uint64_t>(&dyniter_classes[0].gctype); break;
         case H_tuple_type: v = reinterpret_cast<std::uint64_t>(&tuple_class.gctype); break;
         case H_bytes_type: v = reinterpret_cast<std::uint64_t>(&BytesObject::gc_type); break;
 #if defined(SNAKEHEAD_THREADS)   // (one's bytes are read under its lock)

@@ -72,13 +72,55 @@ export namespace snk::dynamic_types_kept {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any w{};
-    std::variant<double, Int> h{};
-    list<std::variant<double, Int>> cells = py::unfilled<list<std::variant<double, Int>>>();
-    Any dyn_attrs_{};
+    Int w{};
+    double h{};
+    list<Int> cells = py::unfilled<list<Int>>();
 
     // L41: def __init__(self, w=COUNT, h=RATE):
-    void init_(Any w, std::variant<double, Int> h);
+    void init_(Int w, double h = 1.5);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L40: class Box:
+struct snk_u_BoxZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int w{};
+    Int h{};
+    list<Int> cells = py::unfilled<list<Int>>();
+
+    // L41: def __init__(self, w=COUNT, h=RATE):
+    void init_(Int w, std::variant<double, Int> h =
+            std::variant<double, Int>{std::in_place_index<0>, 1.5});
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L40: class Box:
+struct snk_u_BoxZd902 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    double w{};
+    double h{};
+    list<double> cells = py::unfilled<list<double>>();
+
+    // L41: def __init__(self, w=COUNT, h=RATE):
+    void init_(double w, double h = 1.5);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L40: class Box:
+struct snk_u_BoxZd903 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    bool w{};
+    double h{};
+    list<Int> cells = py::unfilled<list<Int>>();
+
+    // L41: def __init__(self, w=COUNT, h=RATE):
+    void init_(bool w, double h = 1.5);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -91,15 +133,15 @@ inline bool snk_h_set_v{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
-inline double snk_h_default_scaledZd_by{};
 inline Int snk_h_default_scaledZd_times{};
-inline double snk_h_default_Zdov200_scaledZd_by{};
 inline Int snk_h_default_Zdov200_scaledZd_times{};
 inline Int snk_h_default_Zdov250_scaledZd_times{};
 inline Int snk_h_default_Zdov300_scaledZd_times{};
 inline list<Int> snk_h_default_grownZd_xs = list<Int>::of_object(nullptr);
-inline Any snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
-inline std::variant<double, Int> snk_h_default_BoxZd_ZuZuinit_ZuZd_h{};
+inline Int snk_h_default_BoxZd_ZuZuinit_ZuZd_w{};
+inline Int snk_h_default_BoxZd901Zd_ZuZuinit_ZuZd_w{};
+inline Int snk_h_default_BoxZd902Zd_ZuZuinit_ZuZd_w{};
+inline Int snk_h_default_BoxZd903Zd_ZuZuinit_ZuZd_w{};
 inline std::variant<Int, str> mixed{};
 inline list<std::variant<double, Int>> halves = list<std::variant<double, Int>>::of_object(nullptr);
 inline list<list<Int>> grid = list<list<Int>>::of_object(nullptr);
@@ -452,7 +494,9 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_h_default_Zdov300_scaledZd_times);
     py::trace(tracer, snk_h_default_grownZd_xs);
     py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_w);
-    py::trace(tracer, snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
+    py::trace(tracer, snk_h_default_BoxZd901Zd_ZuZuinit_ZuZd_w);
+    py::trace(tracer, snk_h_default_BoxZd902Zd_ZuZuinit_ZuZd_w);
+    py::trace(tracer, snk_h_default_BoxZd903Zd_ZuZuinit_ZuZd_w);
     py::trace(tracer, mixed);
     py::trace(tracer, halves);
     py::trace(tracer, grid);
@@ -476,7 +520,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Names without hints that have a type beside ones that have none: built-ins of values of
+// L2: """Names without hints that have a type beside ones that have none: built-ins of values of
 //         one type, list comprehensions, tuples that are walked, defaults read from variables. An
 //         int stays an int, a bool a bool, and a tuple the object it is.""" COUNT = 3 RATE = 1.5
 //         PAIR = (1, 2) SHARED = [1] def clamp(low, x, high):

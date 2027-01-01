@@ -216,8 +216,7 @@ void sizes(str d)
             (Optional<dict<str, Any>>) made_43_21_, (list<str>) comp, (py::shadow::ErasedWide) held,
             (str) name, (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f,
             (list<str>) comp_2, (str) line,
-            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2,
-            (Int) value_1);
+            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2);
 
     str path = ::snk::os::path::join(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, d},
@@ -314,13 +313,13 @@ void sizes(str d)
                         SNK_KEEP(TextIOWrapper_iter_1);
                 while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(47);
                     Int tmp_2 = line.index("\"msg\"");  SNK_KEEP(tmp_2); SNK_CHECK(47);
-                    Int value_1;  SNK_KEEP(value_1);
+                    Int value_1;
                     if (line.contains("\"pad\"")) {
                         Int tmp_3 = line.index(",\"pad\"");  SNK_CHECK(47);
-                        value_1 = tmp_3;  SNK_KEEP(value_1);
+                        value_1 = tmp_3;
                     } else {
                         Int tmp_4 = line.index(",\"file\"");  SNK_CHECK(47);
-                        value_1 = tmp_4;  SNK_KEEP(value_1);
+                        value_1 = tmp_4;
                     }
                     comp_2.append(line.slice(tmp_2, value_1));
                 }
@@ -453,9 +452,8 @@ void fails(str d)
     SNK_DEF("fails", 73, void);
 
     str path;
-            SNK_ROOTS(d, path, (py::shadow::ErasedWide) held, (str) path_item_1, (str) snk_u,
-                    (str) tmp_1, (Optional<dict<str, Any>>) made_88_17_,
-                    (Optional<dict<str, Any>>) made_89_17_);
+            SNK_ROOTS(d, path, (py::shadow::ErasedWide) held, (str) snk_u, (str) tmp_1,
+                    (Optional<dict<str, Any>>) made_88_17_, (Optional<dict<str, Any>>) made_89_17_);
     {
         auto&& held =
                 list<str>{::snk::os::path::join(
@@ -465,7 +463,7 @@ void fails(str d)
                 "none"},
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 "x.log"}}), d, str(std::string_view("a\000b", 3))};  SNK_KEEP(held); SNK_GC();
-        for (str path_item_1 : held) {  SNK_KEEP(path_item_1); SNK_GC();
+        for (str path_item_1 : held) {  SNK_GC_WITH(path_item_1);
             path = path_item_1;  SNK_KEEP(path); SNK_POLL(74);
             SNK_TRY {
                 ::snk::_snakehead_log::File(path, false, 0, 3);  SNK_CHECK(76);

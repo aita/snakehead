@@ -37,7 +37,7 @@ Int lambda_closure_1::operator()(Int x)
 }
 
 // L3: def attempt(k: int, a: int) -> None:
-void attempt(Int k, Int a)
+void attempt(std::int64_t k, Int a)
 {
     SNK_DEF("attempt", 3, void);
 
@@ -99,7 +99,7 @@ void attempt(Int k, Int a)
     } else if (k == 9) {
         // L21: print([x // 2 for x in xs], sum([a, a], a))
         list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));
-        for (Int x_3 : xs) {  SNK_GC_WITH(k, a, xs, s, d, comp_2, x_3); SNK_POLL(21);
+        for (Int x_3 : xs) {  SNK_GC_WITH(a, xs, s, d, comp_2, x_3); SNK_POLL(21);
             comp_2.append(py::floordiv(x_3, Int(2)));
         }
                 SNK_ROOTS(a, comp_2);
@@ -130,11 +130,11 @@ void attempt(Int k, Int a)
     } else if (k == 14) {
         // L36: print(f"{a:x} {a:>40} {a:,}", "%d %x" % (a, abs(a)), str(a), repr(a), int(str(a)) ==
         //         a)
-        str tmp_8 = py::format_int(a, "x");  SNK_GC_WITH(k, a, xs, s, d, tmp_8);
+        str tmp_8 = py::format_int(a, "x");  SNK_GC_WITH(a, xs, s, d, tmp_8);
         str tmp_9 = py::format_int(a, ">40");
-                SNK_CHECK(36); SNK_GC_WITH(k, a, xs, s, d, tmp_8, tmp_9);
+                SNK_CHECK(36); SNK_GC_WITH(a, xs, s, d, tmp_8, tmp_9);
         str tmp_10 = py::format_int(a, ",");
-                SNK_CHECK(36); SNK_GC_WITH(k, a, xs, s, d, tmp_8, tmp_9, tmp_10);
+                SNK_CHECK(36); SNK_GC_WITH(a, xs, s, d, tmp_8, tmp_9, tmp_10);
                 SNK_ROOTS(a, d, (str) snk_u_5, (str) tmp_11, (str) snk_u_6, (str) tmp_12,
                         (str) tmp_13, (Int) tmp_15);
         str snk_u_5 = py::format(tmp_8, " ", tmp_9, " ", tmp_10);  SNK_KEEP(snk_u_5); SNK_GC();
@@ -183,8 +183,8 @@ void attempt(Int k, Int a)
         py::print(tmp_16, tmp_17, value_4, py::ipow(a, 2), py::lshift(a, Int(3)),
                 py::rshift(a, Int(60)));  SNK_DROP(a, tmp_16); SNK_CHECK_GC(42);
     } else if (k == 19) {
-        Int count44_20 = a;  SNK_ROOTS(xs, count44_20, (Int) counted44_20);
-        for (Int counted44_20 : xs) {  SNK_KEEP(counted44_20); SNK_GC_POLL(44);
+        Int count44_20 = a;  SNK_ROOTS(xs, count44_20);
+        for (Int counted44_20 : xs) {  SNK_GC_WITH(counted44_20); SNK_POLL(44);
             Int i = count44_20;
             Int v = counted44_20;
             count44_20 += 1;  SNK_KEEP(count44_20);
@@ -215,7 +215,7 @@ void main()
                 const std::int64_t k_end_1 = py::range_block_end(k, 20, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();
                     SNK_TRY {
-                        int_big_containers::attempt(py::small(k), a);  SNK_CHECK(52);
+                        int_big_containers::attempt(k, a);  SNK_CHECK(52);
                     } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError, MemoryError, KeyError),
                             e) {
                         // L54: print(k, a, type(e).__name__, e)

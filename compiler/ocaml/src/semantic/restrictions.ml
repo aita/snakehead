@@ -167,11 +167,7 @@ let defaults (ps : param list) = List.iter (fun p -> Option.iter (outside ~top:f
 
 let func (f : func) =
   defaults f.fsig.params;
-  body ~gen:(f.generator <> None) ~params:f.fsig.params f.body;
-  if f.generator <> None then
-    match Cpp_shape.generator_member_clash f with
-    | Some v -> error f.floc_ "a local of generator %s named %s is not supported yet" f.name v.vname
-    | None -> ()
+  body ~gen:(f.generator <> None) ~params:f.fsig.params f.body
 
 (* A closure: its captured values are the parameters of its struct's operator(). A closure in
    a method of a class (other than a value class) is defined after the classes, which a
@@ -252,10 +248,16 @@ let private_names (m : module_) =
         | Some t -> t
         | None -> let t = Hashtbl.create 64 in Hashtbl.replace exported md t; t in
       if not (Hashtbl.mem of_module n) then
-        if Cpp_shape.private_in md (Names.cpp n) then
-          error !at
+        if Cpp_shape.private_in md (Names.cpp n) then begin
+          if List.exists (fun t -> Hashtbl.mem t md) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ] && not (Hashtbl.mem Context.wanted_names (md, n)) then begin
+            (* (dynamic code's own: exported in the next load, for which this one goes on, to find all of them) *)
+            Hashtbl.replace Context.wanted_names (md, n) ();
+            Anys.imports_asked := true
+          end
+          else if not (Hashtbl.mem Context.wanted_names (md, n)) then error !at
             "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
             (shown m.mod_name) n (shown md)
+        end
         else Hashtbl.replace of_module n ()
     end in
   let cls_ (c : cls) = let g = generic_of c in name g.cmod g.cname in

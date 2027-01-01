@@ -10,6 +10,7 @@
 // parameters have the names of the wrapper's own variables.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_wrappers;
@@ -29,7 +30,7 @@ inline Int snk_u_Zudecorated_parseZd_times{};
 
 // L9: def wrapper(s: str) -> int:
 struct wrapper_closure_0 {
-    Int times;
+    std::int64_t times;
     fn<Int(str)> f;
     Int operator()(str s);
 
@@ -38,14 +39,14 @@ struct wrapper_closure_0 {
 
 // L8: def deco(f: Callable[[str], int]) -> Callable[[str], int]:
 struct deco_closure_1 {
-    Int times;
+    std::int64_t times;
     fn<Int(str)> operator()(fn<Int(str)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L7: def retry(times: int) -> Callable[[Callable[[str], int]], Callable[[str], int]]:
-fn<fn<Int(str)>(fn<Int(str)>)> retry(Int times);
+fn<fn<Int(str)>(fn<Int(str)>)> retry(std::int64_t times);
 
 }  // namespace snk::decorators_wrappers
 
@@ -66,7 +67,7 @@ Int parse(str s);
 namespace snk::decorators_wrappers {
 
 // L41: @timed def total(xs: list[int], *, start: int = 0) -> int:
-SNK_SMALL Int _decorated_total(list<Int> xs, Int start = 0);
+SNK_SMALL Int _decorated_total(list<Int> xs, std::int64_t start = 0);
 
 }  // namespace snk::decorators_wrappers
 
@@ -81,14 +82,14 @@ struct lambda_closure_2 {
 };
 
 // L41: timed def total(xs: list[int], *, start: int = 0) -> int:
-Int total(list<Int> xs, Int start = 0);
+Int total(list<Int> xs, std::int64_t start = 0);
 
 }  // namespace snk::decorators_wrappers
 
 namespace snk::decorators_wrappers {
 
 // L46: @timed def squares(n: int) -> list[int]:
-list<Int> _decorated_squares(Int n);
+list<Int> _decorated_squares(std::int64_t n);
 
 }  // namespace snk::decorators_wrappers
 
@@ -103,7 +104,7 @@ struct lambda_closure_3 {
 };
 
 // L46: timed def squares(n: int) -> list[int]:
-list<Int> squares(Int n);
+list<Int> squares(std::int64_t n);
 
 // L52: def check(x: int) -> bool:
 struct check_closure_4 {
@@ -135,7 +136,8 @@ SNK_SMALL bool even(Int x);
 namespace snk::decorators_wrappers {
 
 // L71: @timed def clash(args: list[int], names: str, k: int = 1, g: int = 2, f: int = 3) -> str:
-SNK_SMALL str _decorated_clash(list<Int> args, str names, Int k = 1, Int g = 2, Int f = 3);
+SNK_SMALL str _decorated_clash(list<Int> args, str names, std::int64_t k = 1, std::int64_t g = 2,
+        std::int64_t f = 3);
 
 }  // namespace snk::decorators_wrappers
 
@@ -150,7 +152,7 @@ struct lambda_closure_5 {
 };
 
 // L71: timed def clash(args: list[int], names: str, k: int = 1, g: int = 2, f: int = 3) -> str:
-str clash(list<Int> args, str names, Int k = 1, Int g = 2, Int f = 3);
+str clash(list<Int> args, str names, std::int64_t k = 1, std::int64_t g = 2, std::int64_t f = 3);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -8,6 +8,7 @@
 // attribute, a parameter, a field.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module narrowed_lazily;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::narrowed_lazily {
 
 namespace py = snakehead;
-using py::Int, py::Object;
+using py::Object;
 
 }  // namespace snk::narrowed_lazily
 
@@ -27,10 +28,10 @@ export namespace snk::narrowed_lazily {
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L6: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -47,10 +48,10 @@ struct C : Object {
 struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
 
     // L42: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -65,7 +66,7 @@ struct H : Object {
     SNK_SMALL void init_();
 
     // L56: def f(self) -> int:
-    SNK_SMALL Int f();
+    SNK_SMALL std::int64_t f();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,13 +75,13 @@ inline N* snk_h_class_CZd_cur{};
 inline N* g{};
 
 // L17: def lazy() -> int:
-SNK_SMALL Int lazy();
+SNK_SMALL std::int64_t lazy();
 
 // L23: def lazy_g() -> int:
-SNK_SMALL Int lazy_g();
+SNK_SMALL std::int64_t lazy_g();
 
 // L46: def loc(x: M | None) -> int:
-SNK_SMALL Int loc(M* x);
+SNK_SMALL std::int64_t loc(M* x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

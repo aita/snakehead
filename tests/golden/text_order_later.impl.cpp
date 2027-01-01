@@ -76,7 +76,7 @@ str Pop::str_()
 }
 
 // L52: def grow() -> int:
-SNK_SMALL Int grow()
+SNK_SMALL std::int64_t grow()
 {
     text_order_later::xs.append("c");
     return 3;
@@ -196,19 +196,19 @@ void snk_h_top()
     text_order_later::xs = py::stored_global<list<str>>(list<str>{"a"});
     // L58: print(f"{xs} {grow()}")
     str tmp_15 = py::format(text_order_later::xs);  SNK_KEEP(tmp_15); SNK_GC();
-    Int grow_1 = text_order_later::grow();
+    std::int64_t grow_1 = text_order_later::grow();
     str value_1 = py::format(tmp_15, " ", grow_1);
             SNK_DROP(tmp_15); SNK_CHECK(58); SNK_GC_WITH(value_1);
     py::print(value_1);  SNK_CHECK_GC(58);
     // L59: print(f"{xs} {grow() + 1:>4} {xs}")
     str tmp_16 = py::format(text_order_later::xs);  SNK_KEEP(tmp_16); SNK_GC();
-    Int grow_2 = text_order_later::grow();
+    std::int64_t grow_2 = text_order_later::grow();
     str tmp_17 = py::format_int(grow_2 + 1, ">4");  SNK_KEEP(tmp_17); SNK_CHECK_GC(59);
     py::print(py::format(tmp_16, " ", tmp_17, " ", text_order_later::xs));
             SNK_DROP(tmp_16, tmp_17); SNK_CHECK_GC(59);
     // L60: print(f"{xs} {grow() / 2:.2f} {xs}")
     str tmp_18 = py::format(text_order_later::xs);  SNK_KEEP(tmp_18); SNK_GC();
-    Int grow_3 = text_order_later::grow();
+    std::int64_t grow_3 = text_order_later::grow();
     double truediv_1{};
     SNK_REQUIRE(py::truediv(grow_3, 2, truediv_1), 60);
     py::print(py::format(tmp_18, " ", py::fixed(truediv_1, 2), " ", text_order_later::xs));

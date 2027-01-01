@@ -38,35 +38,35 @@ g 165
 g 178
 194 90 def more() -> None:
 202 91 a = Declines(1)
-207 92 print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
-215 93 n = Never(3)
-216 94 maybe: Declines | None = a if len("ab") == 2 else None
-218 95 print(a == maybe, a != maybe, maybe == a)
-252 96 s: TD = {"v": n, "n": 1}
-253 97 t: TD = {"v": n, "n": 1}
-255 98 print(s == t, [s] == [t])
-259 99 print({"k": n} == {"k": n}, {"k": (n, 1)} == {"k": (n, 1)})
-f 195 269 90 more
-272 102 def main() -> None:
-309 103 more()
-310 104 x = Never(9)
-312 105 print(Maybe(x, 1) == Maybe(x, 1), Maybe(None, 1) == Maybe(None, 1))
-318 106 a = Never(1)
-319 107 b = Never(2)
-321 108 print((a, 1) == (a, 1), (a, 1) != (a, 1), (a, 1) == (b, 1), (a, 1) == (a, 2))
-331 109 print(N(a, 1) == N(a, 1), N(a, 1) != N(a, 1), N(a, 1) == N(b, 1), N(a, 1) == N(a, 2))
-340 110 n = N(a, 1)
-342 111 print(n == n, n in [n], [n] == [N(a, 1)], [N(a, 1)].count(n), (n, 2) == (N(a, 1), 2))
-351 112 d = Deep((a, 1), [a], n)
-355 113 print(d == Deep((a, 1), [a], N(a, 1)), d == Deep((b, 1), [a], n), d == Deep((a, 1), [b], n))
-366 114 print(M(a, "s") == M(a, "s"), M(None, "s") == M(None, "s"))
-372 115 print(D(a, 1) == D(a, 1), D(a, 1) != D(a, 1), G(a) == G(a))
-379 116 e = D(a, 1)
-380 117 g = G(a)
-382 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
-390 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
-397 120 nan = float("nan")
-398 121 print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
-f 273 400 102 main
-403 124 main()
-f 404 408 1 <module>
+206 92 print(DD(a, None) == DD(a, None), ND(a, a) == ND(a, a), (a, 1) == (a, 1))
+214 93 n = Never(3)
+215 94 maybe: Declines | None = a if len("ab") == 2 else None
+217 95 print(a == maybe, a != maybe, maybe == a)
+248 96 s: TD = {"v": n, "n": 1}
+249 97 t: TD = {"v": n, "n": 1}
+251 98 print(s == t, [s] == [t])
+255 99 print({"k": n} == {"k": n}, {"k": (n, 1)} == {"k": (n, 1)})
+f 195 265 90 more
+268 102 def main() -> None:
+305 103 more()
+306 104 x = Never(9)
+308 105 print(Maybe(x, 1) == Maybe(x, 1), Maybe(None, 1) == Maybe(None, 1))
+314 106 a = Never(1)
+315 107 b = Never(2)
+317 108 print((a, 1) == (a, 1), (a, 1) != (a, 1), (a, 1) == (b, 1), (a, 1) == (a, 2))
+327 109 print(N(a, 1) == N(a, 1), N(a, 1) != N(a, 1), N(a, 1) == N(b, 1), N(a, 1) == N(a, 2))
+336 110 n = N(a, 1)
+338 111 print(n == n, n in [n], [n] == [N(a, 1)], [N(a, 1)].count(n), (n, 2) == (N(a, 1), 2))
+347 112 d = Deep((a, 1), [a], n)
+351 113 print(d == Deep((a, 1), [a], N(a, 1)), d == Deep((b, 1), [a], n), d == Deep((a, 1), [b], n))
+362 114 print(M(a, "s") == M(a, "s"), M(None, "s") == M(None, "s"))
+368 115 print(D(a, 1) == D(a, 1), D(a, 1) != D(a, 1), G(a) == G(a))
+375 116 e = D(a, 1)
+376 117 g = G(a)
+378 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
+386 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
+393 120 nan = float("nan")
+394 121 print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
+f 269 396 102 main
+399 124 main()
+f 400 404 1 <module>

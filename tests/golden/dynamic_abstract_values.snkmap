@@ -34,44 +34,44 @@ f 128 148 14 h
 151 21 def mk(c=A): return c()
 f 152 167 21 mk
 170 4 class A(ABC):
-185 10 class M(A):
-191 28 class S(A):
-197 0 
-201 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
-212 18 for c in (A, M, B): print(h(c))
-225 19 kinds = {"a": A, "b": B}
-229 20 print([h(k) for k in kinds.values()])
-239 21 def mk(c=A): return c()
-242 22 try: mk()
-l 243 244
-246 23 except TypeError as e: print(e)
-l 245 248
-250 24 print(mk(B).f())
-254 25 k = A
-255 26 try: k(**{"v": 3})
-l 256 263
-265 27 except TypeError as e: print(e)
-l 264 267
-269 34 print(T.make().f())
-272 35 try: S.make()
-l 273 274
-276 36 except TypeError as e: print(e)
-l 275 278
-279 37 try: A(1)
-l 280 288
-290 38 except TypeError as e: print(e)
-l 289 292
-f 171 293 1 <module>
-297 4 class A(ABC):
-g 388
-389 4 class A(ABC):
-g 407
-408 4 class A(ABC):
-g 422
-423 4 class A(ABC):
-g 436
-437 4 class A(ABC):
-g 451
-452 4 class A(ABC):
-g 454
-455 4 class A(ABC):
+184 10 class M(A):
+190 28 class S(A):
+196 0 
+200 17 print(h(B), h(A), h(M), h(B, 1), h(A, 2))
+211 18 for c in (A, M, B): print(h(c))
+224 19 kinds = {"a": A, "b": B}
+228 20 print([h(k) for k in kinds.values()])
+238 21 def mk(c=A): return c()
+241 22 try: mk()
+l 242 243
+245 23 except TypeError as e: print(e)
+l 244 247
+249 24 print(mk(B).f())
+253 25 k = A
+254 26 try: k(**{"v": 3})
+l 255 262
+264 27 except TypeError as e: print(e)
+l 263 266
+268 34 print(T.make().f())
+271 35 try: S.make()
+l 272 273
+275 36 except TypeError as e: print(e)
+l 274 277
+278 37 try: A(1)
+l 279 287
+289 38 except TypeError as e: print(e)
+l 288 291
+f 171 292 1 <module>
+296 4 class A(ABC):
+g 387
+388 4 class A(ABC):
+g 406
+407 4 class A(ABC):
+g 421
+422 4 class A(ABC):
+g 435
+436 4 class A(ABC):
+g 450
+451 4 class A(ABC):
+g 453
+454 4 class A(ABC):

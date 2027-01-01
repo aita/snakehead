@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file dynamic_unhashable_below.cppm dynamic_unhashable_below.py
 32 5 class H:
-50 8 class H0:
-64 10 class E(H):
-77 12 class F(H): pass
-85 13 class G(E):
-98 15 class K(E): pass
-107 17 class D1(H0):
-124 20 class D2:
-141 23 class D5:
-163 26 class D6(D5): pass
-172 28 class D7(D5):
-190 31 class D8(H0):
+49 8 class H0:
+62 10 class E(H):
+75 12 class F(H): pass
+83 13 class G(E):
+96 15 class K(E): pass
+105 17 class D1(H0):
+122 20 class D2:
+139 23 class D5:
+160 26 class D6(D5): pass
+169 28 class D7(D5):
+187 31 class D8(H0):
 file dynamic_unhashable_below.impl.cpp dynamic_unhashable_below.py
 30 6 def __init__(self, a): self.a = a
 36 7 def __hash__(self): return 1
@@ -34,15 +34,15 @@ l 127 131
 f 98 135 33 f
 138 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
 f 139 172 1 <module>
-g 335
-336 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 338
-339 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 352
-353 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 365
-366 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 386
-387 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 438
-439 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 333
+334 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 336
+337 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 349
+350 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 362
+363 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 383
+384 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 435
+436 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))

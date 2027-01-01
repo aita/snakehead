@@ -1,0 +1,11 @@
+snakehead-sourcemap 1
+file exception_type_call.cppm exception_type_call.py
+25 4 class E(ValueError): pass
+file exception_type_call.impl.cpp exception_type_call.py
+23 1 def raiser(t: type[ValueError], msg: str) -> ValueError:
+29 2 return t(msg)
+f 24 47 1 raiser
+50 3 print(repr(raiser(ValueError, "a")))
+59 5 print(repr(raiser(E, "a")))
+f 51 62 1 <module>
+66 3 print(repr(raiser(ValueError, "a")))

@@ -33,6 +33,8 @@ let by_name = [ "getattr"; "setattr"; "hasattr"; "delattr"; "attrgetter"; "metho
 let called_by_runtime = [ "keys"; "write"; "flush"; "close"; "read"; "readline"; "readlines"; "fileno"; "send"; "throw"; "run"; "mro" ]
 
 let special n = String.length n > 2 && n.[0] = '_' && n.[String.length n - 1] = '_'
+(* ... and those that a call of the class and `del o.x` run without a name of them in the module (Syntax.New_method, Small_forms) *)
+let unnamed n = special n || n = Syntax.New_method.make || n = Syntax.Small_forms.hash_marker || String.starts_with ~prefix:Syntax.Small_forms.deleter_prefix n
 
 let words s =
   let word w = w <> "" && not (w.[0] >= '0' && w.[0] <= '9')
@@ -40,8 +42,23 @@ let words s =
   let parts = String.split_on_char '.' s in
   if List.for_all word parts then parts else []
 
+(* The computed names that the flow of types follows by itself (Flow.of_any_name), while it asks whether there is another: of an
+   attribute of one object, `setattr(o, n, v)`, `vars(o)`. Not `setattr` as a value *)
+let is_followed (e : A.expr) = match e.desc with
+  | A.Call ({ desc = A.Name n; _ }, args, []) ->
+    List.mem (n, List.length args) [ ("setattr", 3); ("getattr", 2); ("getattr", 3); ("hasattr", 2); ("vars", 1) ]
+    && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args)
+  | A.Attribute (_, "__dict__") -> true
+  | _ -> false
+let follows = ref false
+let following on f = let was = !follows in follows := on; Fun.protect ~finally:(fun () -> follows := was) f
+
 let rec expr use (e : A.expr) =
   (match e.desc with
+   | A.Name ("setattr" | "getattr" | "delattr") when !follows -> raise Open   (* (a value, called elsewhere) *)
+   | A.Call ({ desc = A.Attribute (_, ("__setattr__" | "__getattribute__" | "__delattr__")); _ }, args, _)
+     when !follows && not (List.exists (fun (a : A.expr) -> match a.desc with A.Constant (A.Str _) -> true | _ -> false) args) -> raise Open
+   | _ when !follows && is_followed e -> ()
    | A.Name n when List.mem n listing -> raise Open
    | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise Open
    (* (a copy of a method, for a constant or for a type, is called by the method's own name on an object whose class is not known) *)
@@ -54,9 +71,14 @@ let rec expr use (e : A.expr) =
        | ("attrgetter" | "methodcaller"), xs -> xs
        | _, _ :: x :: _ -> [ x ]
        | _ -> raise Open in
+     (* (the dict of an object's attributes, by its name: `getattr(o, "__dict__")["n"] = 1` is `o.__dict__["n"] = 1`) *)
+     let lists (x : A.expr) = match x.desc with A.Constant (A.Str s) -> List.mem "__dict__" (String.split_on_char '.' s) | _ -> false in
+     if n <> "hasattr" && List.exists lists named then raise Open;
      if not (List.for_all (fun (x : A.expr) -> match x.desc with A.Constant _ -> true | _ -> n = "methodcaller" && x != List.hd args) named) then raise Open
    | _ -> ());
-  List.iter (expr use) (W.children e)
+  (* (the function's own name is no value there) *)
+  let called = match e.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> !follows && (List.mem n by_name || is_followed e) | _ -> false in
+  List.iter (expr use) (if called then List.tl (W.children e) else W.children e)
 
 let rec pattern use (p : A.pattern) = match p.p with
   | A.MatchClass (_, ps, names, qs) -> List.iter use names; List.iter (pattern use) (ps @ qs)
@@ -137,14 +159,14 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
         end) units;
     (* (a special method is its class's: called without its name) *)
     let by = Hashtbl.create 64 in
-    List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when special fn.name -> c | _ -> fn.name) fn) !fns;
+    List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name) fn) !fns;
     while not (Queue.is_empty todo) do
       let n = Queue.pop todo in
       List.iter (fun fn -> stmts fn.use nothing None fn.body) (Hashtbl.find_all by n)
     done;
     let functions = Hashtbl.create 16 in
     List.iter (fun fn ->
-        if not (Hashtbl.mem live (match fn.cls with Some c when special fn.name -> c | _ -> fn.name)) then Hashtbl.replace functions fn.place ()) !fns;
+        if not (Hashtbl.mem live (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name)) then Hashtbl.replace functions fn.place ()) !fns;
     functions
   with Open -> out
 

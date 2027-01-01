@@ -48,7 +48,7 @@ struct Name : Object {
 
     SNK_SMALL str str_();
 
-    SNK_SMALL str tag(Int n);
+    SNK_SMALL str tag(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -124,8 +124,8 @@ template <> inline str total<Int>(list<Int> xs)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "of ";  SNK_ROOTS(xs, out_, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
+    str out_ = "of ";  SNK_ROOTS(xs, out_);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(105);
         // L106: out = out + str(x) + " "
         str tmp_1 = py::to_str(x);  SNK_CHECK(106);
         out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_);
@@ -149,7 +149,7 @@ template <> inline str total<str>(list<str> xs)
 
 // L110: def past(k: int, n: int) -> str:
 // An int's text past 4300 digits is an error where it stands: what is after it does not run.
-str past(Int k, Int n);
+str past(std::int64_t k, Int n);
 
 // L129: def named(n: int) -> str:
 // Assignment expressions among the pieces.

@@ -49,7 +49,7 @@ class Slot: heap
   def __init__() -> None: noalloc
   def clear() -> None: noalloc
   def read(how: int) -> None: may raise RecursionError, ValueError, OverflowError, ZeroDivisionError, UnicodeEncodeError; may allocate
-def far(r: Ray, n: int) -> Vec: may raise RecursionError, KeyboardInterrupt; may allocate
+def far(r: Ray, n: int) -> Vec: may raise RecursionError, KeyboardInterrupt; noalloc
 def pair(n: int) -> tuple[Vec, Big]: may raise OverflowError; noalloc; escapes n
 def fails(x: float) -> Vec: may raise ValueError, RecursionError; noalloc; escapes x
 class P: value dataclass frozen
@@ -69,4 +69,4 @@ def order() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, Va
 def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
-cpp-interface 5c2ef6223bce008a018eb6f2f7ac0b2a
+cpp-interface 7ba54bffc559759f4b82207f6c5e90d6

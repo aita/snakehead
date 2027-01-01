@@ -51,7 +51,7 @@ str Temperature::names(Int n, str sep)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(sep, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(sep, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -171,15 +171,12 @@ Temperature* Temperature::snk_h_new_0_Temperature_1(double maker_arg0)
 }
 
 // L43: def __init__(self, degrees: float, label: str = "r", scale: int = 2) -> None:
-SNK_SMALL void Reading::init_(double degrees, str label, Int scale)
+SNK_SMALL void Reading::init_(double degrees, str label, std::int64_t scale)
 {
     SNK_DEF("__init__", 43, void);
 
-    // L44: super().__init__(degrees * scale, label)
-    double value_1{};
-    SNK_REQUIRE(py::to_float(scale, value_1), 44);
-    Temperature::init_(degrees * value_1, label);
-    this->scale = py::stored<Int>(this, scale);
+    Temperature::init_(degrees * static_cast<double>(scale), label);
+    this->scale = scale;
 }
 
 // L48: def names(n: int, sep: str = ",") -> str:
@@ -227,12 +224,12 @@ SNK_SMALL Temperature* Reading::snk_h_new_0_Temperature_1(double maker_arg0)
 }
 
 // L55: def __init__(self, degrees: float, label: str, extra: int) -> None:
-SNK_SMALL void Strict::init_(double degrees, str label, Int extra)
+SNK_SMALL void Strict::init_(double degrees, str label, std::int64_t extra)
 {
     SNK_DEF("__init__", 55, void);
 
     Temperature::init_(degrees, label);
-    this->extra = py::stored<Int>(this, extra);
+    this->extra = extra;
 }
 
 // L52: class Strict(Temperature):
@@ -667,11 +664,11 @@ Int Counter::default_step()
 }
 
 // L149: def upto(n: int) -> Iterator[int]:
-Iterator<Int>* Counter::upto(Int n)
+Iterator<Int>* Counter::upto(std::int64_t n)
 {
     SNK_DEF("upto", 149, Iterator<Int>*);
 
-    return py::make<class_level_methods::Counter_upto>(n);
+    return py::make<class_level_methods::Counter_upto>(py::small(n));
 }
 
 // L154: def named(cls, n: int) -> Iterator[str]:
@@ -697,11 +694,11 @@ Counter* Counter::snk_h_new_0_Counter_1(Int maker_arg0)
 }
 
 // L178: def apply(f: Callable[[int], int], n: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t n)
 {
     SNK_DEF("apply", 178, Int);  SNK_ROOTS(f);
 
-    return f(n);
+    return f(Int(n));
 }
 
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
@@ -761,9 +758,9 @@ void main()
                     (Temperature*) zero_1, (Temperature*) zero_2, (Temperature*) from_fahrenheit_1,
                     (py::shadow::ErasedWide) held, (Temperature*) x, (str) show_2,
                     (Temperature*) zero_3, (str) show_3, (list<str>) comp, (list<str>) comp_2,
-                    (list<Temperature*>) many_2, (Temperature*) m_2, (Shape*) shape_1,
-                    (Square*) square_1, (Unit*) unit_1, (Shape*) build_1, (list<Shape*>) shapes,
-                    (Shape*) s, (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2,
+                    (list<Temperature*>) many_2, (Shape*) shape_1, (Square*) square_1,
+                    (Unit*) unit_1, (Shape*) build_1, (list<Shape*>) shapes, (Shape*) s,
+                    (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2,
                     (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2,
                     (Point*) print_arg3, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4,
                     (Int) snk_u_5, (list<Int>) comp_3, (Int) v,
@@ -811,7 +808,7 @@ void main()
     list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<Temperature*> many_2 = py::class_object<Reading>()->many(2);
             SNK_KEEP(many_2); SNK_CHECK_GC(195);
-    for (Temperature* m_2 : many_2) {  SNK_KEEP(m_2); SNK_GC_POLL(195);
+    for (Temperature* m_2 : many_2) {  SNK_GC_WITH(m_2); SNK_POLL(195);
         str show_4 = m_2->show();  SNK_CHECK(195);
         comp_2.append(show_4);
     }

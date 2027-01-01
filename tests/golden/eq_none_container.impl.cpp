@@ -10,6 +10,7 @@
 // (None's own __eq__ answers NotImplemented), and so does Snakehead where its other is Any.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module eq_none_container;
@@ -24,9 +25,9 @@ using py::Any, py::Int, py::list, py::none;
 constexpr const char* snk_file_ = "eq_none_container.py";
 
 // L10: def __init__(self, v: int) -> None:
-SNK_SMALL void K::init_(Int v)
+SNK_SMALL void K::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L13: def __eq__(self, other: Any) -> bool:
@@ -40,7 +41,7 @@ SNK_SMALL bool K::eq_(Any other)
     if (!or_1) {
         bool and_1 = py::any_is_object<K>(other);
         if (and_1) {
-            Int tmp_1 = this->v;
+            std::int64_t tmp_1 = this->v;
             K* tmp_2 = py::unbox_object<K>(other, nullptr);  SNK_CHECK(15);
             and_1 = tmp_1 == tmp_2->v;
         }

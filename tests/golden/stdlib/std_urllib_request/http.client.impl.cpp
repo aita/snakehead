@@ -456,7 +456,7 @@ Any HTTPResponse::_read_status()
     Any status = py::dyn::unbound();
     Any reason = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, line, words, version, status, reason, (Any) tmp_1,
-                    (Any) tmp_3, (Int) tmp_4, (Int) tmp_9, (Int) tmp_11, (Int) tmp_13);
+                    (Any) tmp_3, (Int) tmp_4);
     // L401: line = self.fp.readline(_MAXLINE + 1).decode("iso-8859-1")
     Any tmp_1 = py::dyn::method_there(site_readline_1, py::load(this->fp));
             SNK_KEEP(tmp_1); SNK_CHECK(401);
@@ -498,7 +498,7 @@ Any HTTPResponse::_read_status()
     words = py::dyn::callmethod(site_split_1, line, {Any(), py::box(Int(2))});
             SNK_KEEP(words); SNK_CHECK(411);
     // L413: version = words[0] if len(words) > 1 else ""
-    Int tmp_9 = py::dyn::len(words);  SNK_KEEP(tmp_9); SNK_CHECK(413);
+    Int tmp_9 = py::dyn::len(words);  SNK_CHECK(413);
     Any value_2;
     if (tmp_9 > 1) {
         Any tmp_10 = py::dyn::getitem(words, py::box(Int(0)));  SNK_CHECK(413);
@@ -508,7 +508,7 @@ Any HTTPResponse::_read_status()
     }
     version = value_2;  SNK_KEEP(version);
     // L414: status = words[1] if len(words) > 1 else ""
-    Int tmp_11 = py::dyn::len(words);  SNK_KEEP(tmp_11); SNK_CHECK(414);
+    Int tmp_11 = py::dyn::len(words);  SNK_CHECK(414);
     Any value_3;
     if (tmp_11 > 1) {
         Any tmp_12 = py::dyn::getitem(words, py::box(Int(1)));  SNK_CHECK(414);
@@ -518,7 +518,7 @@ Any HTTPResponse::_read_status()
     }
     status = value_3;  SNK_KEEP(status);
     // L415: reason = words[2] if len(words) > 2 else ""
-    Int tmp_13 = py::dyn::len(words);  SNK_KEEP(tmp_13); SNK_CHECK(415);
+    Int tmp_13 = py::dyn::len(words);  SNK_CHECK(415);
     Any value_4;
     if (tmp_13 > 2) {
         Any tmp_14 = py::dyn::getitem(words, py::box(Int(2)));  SNK_CHECK(415);
@@ -3829,8 +3829,8 @@ Any _is_illegal_header_value(Any value)
     Any c = py::dyn::unbound();
     Any after = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), value, i, c, after, (Int) _dyn_i_235_4_from_1,
-                    (Int) _dyn_i_235_4_to_1, (py::RangeLoop<true>) _dyn_i_235_4_range_1,
-                    (Int) _dyn_i_235_4_big_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+                    (py::RangeLoop<true>) _dyn_i_235_4_range_1, (Int) _dyn_i_235_4_big_1,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
     // L233: if b"\n" not in value and b"\r" not in value:
     //           return False
     bool tmp_1 = py::dyn::is_not_in(py::box(py::bytes_literal<"\012">()), value);  SNK_CHECK(233);
@@ -3854,7 +3854,7 @@ Any _is_illegal_header_value(Any value)
     std::int64_t _dyn_i_235_4_b_1 = 0;
     bool _dyn_i_235_4_cut_1 = false;
     py::range_bounds(_dyn_i_235_4_from_1, _dyn_i_235_4_to_1, 1, _dyn_i_235_4_a_1, _dyn_i_235_4_b_1,
-            nullptr, &_dyn_i_235_4_cut_1);  SNK_KEEP(_dyn_i_235_4_from_1, _dyn_i_235_4_to_1);
+            nullptr, &_dyn_i_235_4_cut_1);  SNK_KEEP(_dyn_i_235_4_from_1);
     {
         py::RangeLoop<true> _dyn_i_235_4_range_1 =
                 py::RangeLoop<true>(_dyn_i_235_4_from_1, _dyn_i_235_4_to_1, 1);
@@ -4193,7 +4193,7 @@ void snk_h_top()
             (::snk::http::HTTPStatus) member_of_62, (::snk::http::HTTPStatus) member_of_63,
             (::snk::http::HTTPStatus) member_of_64),
             ((::snk::http::HTTPStatus) member_of_65, (::snk::http::HTTPStatus) member_of_66,
-            (Any) tmp_1, (py::shadow::ErasedWide) held, (Int) snk_u_Zudyn_Zucode_191_0_value));
+            (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) _code_1));
 
     ::snk::io::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(82);
@@ -4661,7 +4661,7 @@ void snk_h_top()
             };
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (Int snk_u_Zudyn_Zucode_191_0_value : held) {  SNK_KEEP(snk_u_Zudyn_Zucode_191_0_value);
+        for (Int snk_u_Zudyn_Zucode_191_0_value : held) {
             py::store_global(client::snk_u_Zudyn_Zucode_191_0,
                     py::stored_global<Int>(snk_u_Zudyn_Zucode_191_0_value));
             py::store_global(client::snk_h_set_Zudyn_Zucode_191_0, true);
@@ -4670,9 +4670,10 @@ void snk_h_top()
             py::store_global(client::_code, py::stored_global<Any>(py::box(_dyn_code_191_0_1)));
             py::store_global(client::snk_h_set_Zucode, true);
             // L192: responses[_code] = phrase_of(_code)
-            Any _code_1 = py::load_global(client::_code);
-            Int tmp_2 = py::dyn::to_int(_code_1);  SNK_CHECK(192);
-            str phrase_of_1 = ::snk::_http_codes::phrase_of(tmp_2);  SNK_CHECK(192);
+            Any _code_1 = py::load_global(client::_code);  SNK_KEEP(_code_1);
+            Any tmp_2 = py::box(py::dyn::index_value(_code_1));  SNK_DROP(_code_1); SNK_CHECK(192);
+            Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(192);
+            str phrase_of_1 = ::snk::_http_codes::phrase_of(tmp_3);  SNK_CHECK(192);
             Any snk_u = py::box(phrase_of_1);
             Any _code_2 = py::load_global(client::_code);
             py::dyn::setitem(py::load_global(client::responses), _code_2, snk_u);  SNK_CHECK(192);
@@ -4685,9 +4686,9 @@ void snk_h_top()
     py::store_global(client::MIN_READ_BUF_SIZE_, py::stored_global<Any>(py::box(Int(1048576))));
 
     // L267: _METHODS_EXPECTING_BODY = {'PATCH', 'POST', 'PUT'}
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(str("PATCH")), py::box(str("POST")), py::box(str("PUT"))});  SNK_CHECK(267);
-    py::store_global(client::METHODS_EXPECTING_BODY_, py::stored_global<Any>(tmp_3));
+    py::store_global(client::METHODS_EXPECTING_BODY_, py::stored_global<Any>(tmp_4));
             SNK_CHECK(267);
 
     py::store_global(client::snk_u_Zudyndef_Zuparse_header_linesZd_Zuclass,

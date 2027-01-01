@@ -9,6 +9,7 @@
 // holds then.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -26,9 +27,9 @@ using py::Int, py::fn, py::none, py::str;
 constexpr const char* snk_file_ = "narrowed_by_assignment_shared.py";
 
 // L7: def __init__(self, k: int) -> None:
-SNK_SMALL void C::init_(Int k)
+SNK_SMALL void C::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L10: def __bool__(self) -> bool:
@@ -56,7 +57,7 @@ SNK_SMALL str show(C* c)
     if (c == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(c);
-        str tmp_1 = py::to_str(c->k);  SNK_DROP(c); SNK_CHECK(29); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(Int(c->k));  SNK_DROP(c); SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;

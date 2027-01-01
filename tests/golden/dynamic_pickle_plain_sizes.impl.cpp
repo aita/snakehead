@@ -32,13 +32,12 @@ str digest(Any value)
     SNK_DEF("digest", 7, str);
 
     list<bytes> comp = list<bytes>::to_fill();
-            SNK_ROOTS(value, comp, (py::shadow::ErasedWide) held, (Optional<Int>) p,
-                    (list<bytes>) streams, (bytes) s, (bytes) dumps_2, (bytes) item_1,
-                    (list<str>) comp_2, (bytes) s_2, (Int) tmp_1, (Int) tmp_2);
+            SNK_ROOTS(value, comp, (py::shadow::ErasedWide) held, (list<bytes>) streams, (bytes) s,
+                    (bytes) dumps_2, (bytes) item_1, (list<str>) comp_2, (Int) tmp_1, (Int) tmp_2);
     {
         auto&& held = list<Optional<Int>>{Optional<Int>{py::some, 4}, Optional<Int>{py::some, 5},
                 Optional<Int>{py::nothing}, Optional<Int>{py::some, 2}};  SNK_KEEP(held);
-        for (Optional<Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(8);
+        for (Optional<Int> p : held) {  SNK_GC_WITH(p); SNK_POLL(8);
             // L8: [pickle.dumps(value, p) for p in (4, 5, None, 2)]
             bytes dumps_1 = ::snk::pickle::dumps(value, p, true);  SNK_CHECK(8);
             comp.append(dumps_1);
@@ -68,7 +67,7 @@ str digest(Any value)
     // L11: return " ".join(str(len(s)) + ":" + hex(int.from_bytes(s, "big") % (2**31 - 1)) for s in
     //         streams)
     list<str> comp_2 = list<str>::with_room(py::room_of(streams));  SNK_KEEP(comp_2);
-    for (bytes s_2 : streams) {  SNK_KEEP(s_2); SNK_GC_POLL(11);
+    for (bytes s_2 : streams) {  SNK_GC_WITH(s_2); SNK_POLL(11);
         Int tmp_1 = py::len(s_2);  SNK_KEEP(tmp_1);
         Int tmp_2 = py::int_from_bytes(s_2, "big", false);  SNK_KEEP(tmp_2); SNK_CHECK(11);
         comp_2.append(py::format(tmp_1, ":", py::format_int(tmp_2 % 2147483647, "#x")));
@@ -84,8 +83,8 @@ void snk_h_top()
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_1, (Int) n_2, (list<Int>) comp,
             (Any) tmp_1, (str) digest_1, (Any) comp_2, (Int) i_from_1, (Int) n_3, (Int) i_to_1,
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) snk_u, (str) tmp_2,
-            (str) digest_2, (Int) n_4, (Any) tmp_3, (py::shadow::ErasedWide) held_2, (Int) n_item_2,
-            (Int) n_5, (str) value_1, (str) digest_4, (bytes) value_2, (str) digest_5, (Any) tmp_6,
+            (str) digest_2, (Int) n_4, (Any) tmp_3, (py::shadow::ErasedWide) held_2, (Int) n_5,
+            (str) value_1, (str) digest_4, (bytes) value_2, (str) digest_5, (Any) tmp_6,
             (Any) tmp_7, (str) value_4, (list<Any>) comp_3, (str) digest_7, (Any) comp_4,
             (Any) tmp_9);
 
@@ -163,7 +162,7 @@ void snk_h_top()
     }
     {
         auto&& held_2 = list<Int>{255, 256, 65535, 65536, 65537, 200000};  SNK_KEEP(held_2);
-        for (Int n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (Int n_item_2 : held_2) {  SNK_GC_WITH(n_item_2);
             dynamic_pickle_plain_sizes::n = n_item_2;  SNK_POLL(16);
             dynamic_pickle_plain_sizes::snk_h_set_n = true;
             // L17: print(n, digest("x" * n), digest(b"x" * n), digest(["\u00e9" * n, 1, "y" * n]))

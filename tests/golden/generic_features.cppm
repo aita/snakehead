@@ -274,11 +274,10 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
     list<T> out_ = list<T>::with_room(py::room_of(xs));
             SNK_ROOTS(xs, f, times,
                     (py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>>) lambda_frame, out_,
-                    (T) x, (T) y, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1);
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(86); SNK_KEEP(lambda_frame);
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
+    for (T x : xs) {  SNK_GC_WITH(x); SNK_POLL(86); SNK_KEEP(lambda_frame);
         fn<T(T)> step = py::in_frame(lambda_frame.make(lambda_closure_1<T>{f}));
-        T y = x;  SNK_KEEP(y);
+        T y = x;
         // L89: for _ in range(times):
         //          y = step(y)
         Int _from_1 = Int(0);
@@ -287,28 +286,27 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
         std::int64_t _b_1 = 0;
         bool _cut_1 = false;
         py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                SNK_KEEP(_from_1, _to_1);
         if (_cut_1) {
             py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                     SNK_KEEP(_range_1);
             Int _big_1;  SNK_KEEP(_big_1);
             for (; _range_1.next(_big_1); ) {
-                        SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(89);
+                        SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_WITH(y); SNK_POLL(89);
                 // L90: y = step(y)
                 T result_1 = step(y);  SNK_CHECK(90);
-                y = result_1;  SNK_KEEP(y);
+                y = result_1;
             }
         } else {
-            for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(89);
+            for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(y); SNK_POLL(89);
                 const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-                for (; _ < _end_1; _++) {  SNK_GC();
+                for (; _ < _end_1; _++) {  SNK_GC_WITH(y);
                     // L90: y = step(y)
                     T result_2 = step(y);  SNK_CHECK(90);
-                    y = result_2;  SNK_KEEP(y);
+                    y = result_2;
                 }
             }
         }
-        out_.append(y);  SNK_DROP(y);
+        out_.append(y);
     }
     return out_;
 }

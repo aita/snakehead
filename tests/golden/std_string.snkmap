@@ -82,19 +82,19 @@ file string.impl.cpp ../../stdlib/string.py
 225 174 ids: list[str] = []
 226 175 i = 0
 227 176 n = len(self.template)
-229 177 while i < n:
-230 178 j = self.template.find("$", i)
-231 179 if j < 0:
-232 180 break
-234 181 kind, name, k = self._match(j + 1)
-236 182 if (kind == "named" or kind == "braced") and name not in ids:
-237 183 ids.append(name)
-239 184 i = k
-241 185 return ids
-250 59 def _is_id_start(c: str) -> bool:
-252 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
-257 64 def _is_id_cont(c: str) -> bool:
-259 66 return _is_id_start(c) or ("0" <= c <= "9")
+228 177 while i < n:
+229 178 j = self.template.find("$", i)
+230 179 if j < 0:
+231 180 break
+233 181 kind, name, k = self._match(j + 1)
+235 182 if (kind == "named" or kind == "braced") and name not in ids:
+236 183 ids.append(name)
+238 184 i = k
+240 185 return ids
+249 59 def _is_id_start(c: str) -> bool:
+251 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
+256 64 def _is_id_cont(c: str) -> bool:
+258 66 return _is_id_start(c) or ("0" <= c <= "9")
 file std_string.cppm std_string.py
 0 52 main()
 file std_string.impl.cpp std_string.py
@@ -132,14 +132,14 @@ file std_string.impl.cpp std_string.py
 242 33 print(Template("plain").substitute(), Template("plain").safe_substitute())
 f 30 249 10 substitution
 252 36 def validity_and_ids() -> None:
-266 37 for text in ["", "plain", "$a", "${a}", "$$", "$$$a", "$_", "${_}", "$a1", "$A_b"]:
-285 38 print(text, Template(text).is_valid())
-289 39 for text in ["$", "a$", "$1", "$9x", "${", "${}", "${a", "${a!r}", "$ä", "${ä}", "$.x", "a\n$"]:
-310 40 print(text, Template(text).is_valid())
-314 41 for text in ["", "plain", "$a", "$a$b$a", "${a}${b}${a}", "$$$a", "$$a", "$a$$b",
-336 43 print(text, Template(text).get_identifiers())
-f 253 341 36 validity_and_ids
-344 46 def main() -> None:
-348 47 substitution()
-349 48 validity_and_ids()
-f 345 350 46 main
+265 37 for text in ["", "plain", "$a", "${a}", "$$", "$$$a", "$_", "${_}", "$a1", "$A_b"]:
+284 38 print(text, Template(text).is_valid())
+288 39 for text in ["$", "a$", "$1", "$9x", "${", "${}", "${a", "${a!r}", "$ä", "${ä}", "$.x", "a\n$"]:
+309 40 print(text, Template(text).is_valid())
+313 41 for text in ["", "plain", "$a", "$a$b$a", "${a}${b}${a}", "$$$a", "$$a", "$a$$b",
+335 43 print(text, Template(text).get_identifiers())
+f 253 340 36 validity_and_ids
+343 46 def main() -> None:
+347 47 substitution()
+348 48 validity_and_ids()
+f 344 349 46 main

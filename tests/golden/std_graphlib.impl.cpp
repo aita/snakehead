@@ -27,7 +27,7 @@ list<str> order(dict<str, Any> graph)
 {
     SNK_DEF("order", 10, list<str>);
     SNK_ROOTS(graph, (::snk::graphlib::TopologicalSorter*) ts, (list<str>) out_,
-            (tuple_of<Any>) ready, (list<str>) comp, (Any) n);
+            (tuple_of<Any>) ready, (list<str>) comp);
 
     ::snk::graphlib::TopologicalSorter* ts =
             py::init_rooted(py::make<::snk::graphlib::TopologicalSorter>(), py::box(graph));
@@ -47,7 +47,7 @@ list<str> order(dict<str, Any> graph)
         // L16: for node in sorted([narrow(str, n) for n in ready]):
         //          out.append(node)
         list<str> comp = list<str>::with_room(py::room_of(ready));  SNK_KEEP(comp);
-        for (Any n : ready) {  SNK_KEEP(n); SNK_GC_POLL(16);
+        for (Any n : ready) {  SNK_GC_WITH(n); SNK_POLL(16);
             str tmp_1 = py::narrow_any_str(n);  SNK_CHECK(16);
             comp.append(tmp_1);
         }

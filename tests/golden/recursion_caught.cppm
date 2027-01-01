@@ -28,8 +28,8 @@ using py::BaseException, py::Generator, py::Int, py::Object, py::fn, py::list, p
 
 export namespace snk::recursion_caught {
 
-Int down(Int n);
-Int helper(Int n);
+std::int64_t down(std::int64_t n);
+std::int64_t helper(std::int64_t n);
 
 // L28: class Walker:
 struct Walker : Object {
@@ -41,7 +41,7 @@ struct Walker : Object {
     SNK_SMALL void init_();
 
     // L32: def walk(self, n: int) -> int:
-    Int walk(Int n);
+    std::int64_t walk(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -50,10 +50,10 @@ struct Walker : Object {
 struct Deep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L112: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L115: def __repr__(self) -> str:
     SNK_SMALL str repr_();
@@ -131,7 +131,7 @@ struct closing final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L11: def down(n: int) -> int:
-Int down(Int n);
+std::int64_t down(std::int64_t n);
 
 // L17: def plain() -> None:
 void plain();
@@ -187,7 +187,7 @@ void key_function();
 void dunders();
 
 // L146: def helper(n: int) -> int:
-SNK_SMALL Int helper(Int n);
+SNK_SMALL std::int64_t helper(std::int64_t n);
 
 // L150: def close_runs_code() -> None:
 SNK_SMALL void close_runs_code();

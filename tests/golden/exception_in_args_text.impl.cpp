@@ -77,7 +77,7 @@ void show(Exception* e)
                 str _repr_1 = py::narrowed_cast<Bad, Exception>(e)->repr_();  SNK_CHECK(25);
                 value_3 = _repr_1;
             } else {
-                str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
+                str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(25); SNK_GC_WITH(value_3, tmp_2);
                 value_3 = tmp_2;
             }
             value_2 = value_3;  SNK_KEEP(value_2);
@@ -113,8 +113,7 @@ void snk_h_top()
             py::box(py::exception_with<Loud>(py::box(str("a")))));  SNK_GC_WITH(tmp_1);
             SNK_ROOTS(tmp_1, (Wrap*) wrap_1, (RuntimeError*) tmp_2, (KeyError*) tmp_3,
                     (ValueError*) tmp_4, (ValueError*) tmp_5, (ValueError*) tmp_6,
-                    (py::shadow::ErasedWide) held, (Exception*) x_item_1,
-                    (list<str>) format_exception_only_1);
+                    (py::shadow::ErasedWide) held, (list<str>) format_exception_only_1);
     Wrap* wrap_1 = py::init_rooted(py::make<Wrap>(), py::exception_with<Loud>(py::box(str("b"))),
             1);  SNK_KEEP(wrap_1); SNK_CHECK_GC(30);
     RuntimeError* tmp_2 = py::exception_with<RuntimeError>(
@@ -139,7 +138,7 @@ void snk_h_top()
             SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, wrap_1); SNK_GC();
     {
         auto&& held = exception_in_args_text::errors;  SNK_KEEP(held);
-        for (Exception* x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Exception* x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             exception_in_args_text::x = x_item_1;  SNK_POLL(33);
             exception_in_args_text::snk_h_set_x = true;
             // L34: show(x)

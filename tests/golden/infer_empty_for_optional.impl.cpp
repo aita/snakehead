@@ -9,6 +9,7 @@
 //         its own.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -25,16 +26,15 @@ using py::operator*;
 constexpr const char* snk_file_ = "infer_empty_for_optional.py";
 
 // L5: def count(xs: list[str] | None) -> int:
-SNK_SMALL Int count(Optional<list<str>> xs)
+SNK_SMALL std::int64_t count(Optional<list<str>> xs)
 {
-    return xs == none ? Int(0) : py::len(*xs);
+    return (xs == none ? Int(0) : py::len(*xs)).value();
 }
 
 // L13: def sizes(d: dict[str, int] | None, s: set[int] | None = None) -> int:
-SNK_SMALL Int sizes(Optional<dict<str, Int>> d, Optional<set<Int>> s)
+SNK_SMALL std::int64_t sizes(Optional<dict<str, Int>> d, Optional<set<Int>> s)
 {
-    return py::small((d == none ? Int(0) : py::len(*d)).value() +
-            (s == none ? Int(0) : py::len(*s)).value());
+    return (d == none ? Int(0) : py::len(*d)).value() + (s == none ? Int(0) : py::len(*s)).value();
 }
 
 // L17: def main():

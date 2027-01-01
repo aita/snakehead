@@ -88,17 +88,17 @@ void start()
 }
 
 // L22: def mixed(mode: str, size: int, seed: int) -> None:
-void mixed(str mode, Int size, Int seed)
+void mixed(str mode, Int size, std::int64_t seed)
 {
     SNK_DEF("mixed", 22, void);
 
     py::stack<::snk::random::Random> random_obj;
-            SNK_ROOTS(mode, size, seed, random_obj, (list<str>) seen,
+            SNK_ROOTS(mode, size, random_obj, (list<str>) seen,
                     (::snk::io::BufferedRandom*) bufferedrandom_1, (::snk::io::BufferedRandom*) f,
                     (Int) op, (Int) n, (str) got, (bytes) read_1, (bytes) read1_1,
                     (bytes) readline_1, (bytes) readline_2, (bytes) peek_1, (bytes) content_1,
-                    (bytearray) b, (Int) readinto_1, (Int) value_3, (bytes) read_2, (bytes) read_3,
-                    (Int) tmp_7, (str) tmp_8, (Int) tmp_10, (Int) crc32_1, (Int) snk_u);
+                    (bytearray) b, (Int) readinto_1, (bytes) read_2, (bytes) read_3, (Int) tmp_7,
+                    (str) tmp_8, (Int) tmp_10, (Int) crc32_1, (Int) snk_u);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
             SNK_CHECK_GC(23);
     io_mixed::start();  SNK_CHECK(24);
@@ -234,14 +234,14 @@ void mixed(str mode, Int size, Int seed)
                         got = value_2;  SNK_KEEP(got);
                     } else if (op == 13) {
                         // L56: got = str(f.truncate() if n == 7 else f.tell())
-                        Int value_3;  SNK_KEEP(value_3);
+                        Int value_3;
                         if (n == 7) {
                             Int truncate_1 = f->truncate(Optional<Int>{py::nothing});
                                     SNK_CHECK(56);
-                            value_3 = truncate_1;  SNK_KEEP(value_3);
+                            value_3 = truncate_1;
                         } else {
                             Int tell_1 = f->tell();  SNK_CHECK(56);
-                            value_3 = tell_1;  SNK_KEEP(value_3);
+                            value_3 = tell_1;
                         }
                         str tmp_6 = py::to_str(value_3);  SNK_CHECK(56);
                         got = tmp_6;  SNK_KEEP(got);
@@ -289,8 +289,7 @@ void mixed(str mode, Int size, Int seed)
     Int snk_u = py::len(content_2);  SNK_KEEP(snk_u);
     bytes content_3 = io_mixed::content();  SNK_CHECK(62);
     bytes snk_u_1 = content_3.slice(0, 30);  SNK_GC_WITH(snk_u_1);
-    py::print(mode, size, seed, crc32_1, snk_u, snk_u_1);
-            SNK_DROP(mode, seed, size); SNK_CHECK_GC(62);
+    py::print(mode, size, seed, crc32_1, snk_u, snk_u_1);  SNK_DROP(mode, size); SNK_CHECK_GC(62);
 }
 
 // L65: def update() -> None:
@@ -650,19 +649,18 @@ void main()
 
     Int size;
             SNK_ROOTS(size, (py::shadow::ErasedWide) held, (str) mode,
-                    (py::shadow::ErasedWide) held_2, (Int) size_item_1,
-                    (py::shadow::ErasedWide) held_3, (Int) size_item_2);
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
     {
         auto&& held = list<str>{"rb+", "ab+", "wb+"};  SNK_KEEP(held);
         for (str mode : held) {  SNK_KEEP(mode); SNK_GC_POLL(143);
             {
                 auto&& held_2 = list<Int>{1, 7, 16, 64, 8192};  SNK_KEEP(held_2);
-                for (Int size_item_1 : held_2) {  SNK_KEEP(size_item_1); SNK_GC();
+                for (Int size_item_1 : held_2) {  SNK_GC_WITH(size_item_1);
                     size = size_item_1;  SNK_KEEP(size); SNK_POLL(144);
                     for (std::int64_t seed = 0; seed < 4; ) {  SNK_GC_POLL(145);
                         const std::int64_t seed_end_1 = py::range_block_end(seed, 4, 1);
                         for (; seed < seed_end_1; seed++) {  SNK_GC();
-                            io_mixed::mixed(mode, size, py::small(seed));  SNK_CHECK(146);
+                            io_mixed::mixed(mode, size, seed);  SNK_CHECK(146);
                         }
                     }
                 }
@@ -673,7 +671,7 @@ void main()
     io_mixed::text();  SNK_CHECK(148);
     {
         auto&& held_3 = list<Int>{2, 16, 100, 8192};  SNK_KEEP(held_3);
-        for (Int size_item_2 : held_3) {  SNK_KEEP(size_item_2); SNK_GC();
+        for (Int size_item_2 : held_3) {  SNK_GC_WITH(size_item_2);
             size = size_item_2;  SNK_KEEP(size); SNK_POLL(149);
             io_mixed::reader(size, size);  SNK_CHECK(150);
         }

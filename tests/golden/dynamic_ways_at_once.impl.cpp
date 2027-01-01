@@ -395,7 +395,7 @@ Any walk(::snk::_dyn_bases::ListObject* xs)
 
     Any total = py::dyn::unbound();
     total = py::box(Int(0));  SNK_GC_WITH(xs, total);
-    Any x;  SNK_ROOTS(xs, total, x, (py::dyn::Loop) loop_1, (Int) tmp_3, (Any) tmp_6);
+    Any x;  SNK_ROOTS(xs, total, x, (py::dyn::Loop) loop_1, (Any) tmp_6);
     // L55: for x in xs:
     //          total += x
     //          if x == 2 and len(xs) < 6:
@@ -409,7 +409,7 @@ Any walk(::snk::_dyn_bases::ListObject* xs)
         bool tmp_1 = py::dyn::eq(x, py::box(Int(2)));  SNK_CHECK(57);
         if (tmp_1) {
             Any tmp_2 = py::box(xs);  SNK_CHECK(57);
-            Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(57);
+            Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(57);
             if (tmp_3 < 6) {
                 xs->append(py::box(Int(10)));  SNK_CHECK(58);
             }
@@ -545,7 +545,7 @@ list<Int> grows(list<Int> xs)
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = xs;  SNK_KEEP(held);
-            for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(90);
+            for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_WITH(value_1); SNK_POLL(90);
                 py::dyn::own_list(xs);  SNK_CHECK(90);
                 xs.append(x_2);
                 Any part_none = Any();
@@ -637,8 +637,8 @@ void deletes()
             SNK_ROOTS(d, i, key, (str) tmp_1, (Any) tmp_2, (Any) tmp_4, (str) tmp_6, (Int) held131,
                     (Any) tmp_7, (Any) held131_2, (Any) tmp_8, (Any) held131_3, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_key_132_4, (str) print_arg0,
-                    (Any) _dyn_key_137_4, (py::dyn::Loop) loop_1);
+                    (py::shadow::ErasedWide) held, (str) print_arg0, (Any) _dyn_key_137_4,
+                    (py::dyn::Loop) loop_1);
     for (std::int64_t _dyn_i_124_4 = 0; _dyn_i_124_4 < 60; _dyn_i_124_4++) {  SNK_GC();
         i = py::box(Int(_dyn_i_124_4));  SNK_KEEP(i);
         py::dyn::setitem(d, i, i);  SNK_CHECK(125);
@@ -711,7 +711,7 @@ void deletes()
     Any tmp_13 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_13); SNK_CHECK_GC(132);
     {
         auto&& held = list<Any>{tmp_9, tmp_10, tmp_11, tmp_12, tmp_13};  SNK_KEEP(held);
-        for (Any _dyn_key_132_4 : held) {  SNK_KEEP(_dyn_key_132_4); SNK_GC_POLL(132);
+        for (Any _dyn_key_132_4 : held) {  SNK_GC_WITH(_dyn_key_132_4); SNK_POLL(132);
             key = _dyn_key_132_4;  SNK_KEEP(key);
             SNK_TRY {
                 py::dyn::delitem(d, key);  SNK_CHECK(134);
@@ -883,11 +883,11 @@ void snk_h_top()
                     (Generator<Any, Any, py::NoneType>*) g_1, (Any) held183,
                     (Generator<Any, Any, py::NoneType>*) g_2, (Any) held183_2,
                     (Generator<Any, Any, py::NoneType>*) g_3, (Any) held183_3,
-                    (py::shadow::ErasedWide) held_2, (str) word_item_1, (str) word_1,
-                    (Any) aug_item187_4, (str) word_2, (Any) aug_item188_0,
+                    (py::shadow::ErasedWide) held_2, (str) word_1, (Any) aug_item187_4,
+                    (str) word_2, (Any) aug_item188_0,
                     (::snk::_dyn_collections::Counter*) print_arg0, (Any) print_arg1,
                     (Int) print_arg2);
-    ::snk::_dyn_bases::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_ways_at_once::t = py::stored_global<Any>(py::dyn::unbound());
 
@@ -1090,7 +1090,7 @@ void snk_h_top()
             SNK_CHECK(185);
     {
         auto&& held_2 = str("a b a c b a").split();  SNK_KEEP(held_2); SNK_GC();
-        for (str word_item_1 : held_2) {  SNK_KEEP(word_item_1); SNK_GC();
+        for (str word_item_1 : held_2) {  SNK_GC_WITH(word_item_1);
             dynamic_ways_at_once::word = word_item_1;  SNK_POLL(186);
             dynamic_ways_at_once::snk_h_set_word = true;
             // L187: counter[word] += 1
@@ -1245,17 +1245,16 @@ const py::Descriptor Counting::descriptor{"Counting", &::snk::_dyn_bases::ListOb
         &Counting::gc_type, "__main__", py::type_id("__main__", "Counting"), py::Kind::Class, 0,
         py::object_offset_of<Counting>, 1, py::ancestors<::snk::_dyn_bases::ListObject>};
 
-void Holder::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Holder::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+const py::GcType Holder::gc_type{sizeof(Holder), nullptr, nullptr, false, 0, &Holder::descriptor};
+const py::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+        py::type_id("__main__", "Holder"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Holder>};
 
 void Item::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
@@ -1383,8 +1382,7 @@ static const py::dyn::Method snk_dyn_Holder_methods_[] = {
          return static_cast<Holder*>(o)->snk_u_ZuZuiter_Zu(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, nullptr, 0,
-        snk_dyn_Holder_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Holder_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Holder>())); }, "Holder", 0, nullptr, 0,
         &py::dyn::clone_object<Holder>};
@@ -1404,8 +1402,7 @@ static const py::dyn::Method snk_dyn_Item_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Item_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 1,
-        snk_dyn_Item_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        snk_dyn_Item_methods_, 1, nullptr, 0, nullptr, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },

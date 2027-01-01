@@ -45,19 +45,13 @@ void Point::init_(Int y, Int tags)
 }
 
 // L17: def __init__(self, go: Any, x: Any) -> None:
-SNK_SMALL void Some::init_(Any go, Any x)
+SNK_SMALL void Some::init_(bool go, Int x)
 {
     SNK_DEF("__init__", 17, void);
 
     py::stamp_field(this->s, this->fields_order_, 3) = py::stored<Any>(this, py::box(Int(1)));
-            SNK_GC_WITH(this, go, x);  SNK_ROOTS(this, x, (Int) tmp_2);
-    // L19: if go:
-    //          super().__init__(x)
-    bool tmp_1 = py::dyn::truth(go);  SNK_CHECK(19);
-    if (tmp_1) {
-        // L20: super().__init__(x)
-        Int tmp_2 = py::dyn::to_int(x);  SNK_KEEP(tmp_2); SNK_CHECK(20);
-        Point::init_(tmp_2, dynamic_vars_order_quick::_snk_factory_Point_tags());  SNK_GC();
+    if (go) {
+        Point::init_(x, dynamic_vars_order_quick::_snk_factory_Point_tags());
     }
 }
 
@@ -97,13 +91,11 @@ void main()
     SNK_DEF("main", 30, void);
 
     static constinit const py::dyn::Site site_y_1{"y"};
-            SNK_ROOTS((Some*) b, (Some*) e, (list<Any>) names_1, (Any) held33, (list<Any>) names_2,
-                    (Any) held33_2, (Any) tmp_1, (Any) held35, (Any) held35_2, (Int) held35_3,
-                    (Any) tmp_2, (Any) held35_4);
-    Some* b = py::init_rooted(py::make<Some>(), py::box(true), py::box(Int(3)));
-            SNK_KEEP(b); SNK_CHECK_GC(31);
-    Some* e = py::init_rooted(py::make<Some>(), py::box(false), py::box(Int(0)));
-            SNK_KEEP(e); SNK_CHECK_GC(32);
+    Some* b = py::init(py::make<Some>(), true, 3);  SNK_CHECK(31);
+    Some* e = py::init(py::make<Some>(), false, 0);  SNK_CHECK(32);
+            SNK_ROOTS(b, e, (list<Any>) names_1, (Any) held33, (list<Any>) names_2, (Any) held33_2,
+                    (Any) tmp_1, (Any) held35, (Any) held35_2, (Int) held35_3, (Any) tmp_2,
+                    (Any) held35_4);
     // L33: print(names(b), names(e))
     list<Any> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK(33);
     Any held33 = py::box(names_1);  SNK_KEEP(held33); SNK_GC();
@@ -239,14 +231,16 @@ static const py::dyn::Param snk_dyn_Some_params0_[] = {{"go", 0, false}, {"x", 0
 static const py::dyn::Method snk_dyn_Some_methods_[] = {
     {"__init__", snk_dyn_Some_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Some*>(o)->init_(a[0], a[1]); return Any(); }},
+         const auto a0_ = py::dyn::to_bool(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<Some*>(o)->init_(a0_, a1_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Some_init_[] = {{"go", 0, false}, {"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Some_{&Some::descriptor, snk_dyn_Some_fields_, 1,
         snk_dyn_Some_methods_, 1, nullptr, 0, nullptr, snk_dyn_Some_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Some>(), a[0], a[1])));
-        }, "Some.__init__", 0, nullptr, 0, &py::dyn::clone_object<Some>};
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Some>(), a0_, a1_))); },
+        "Some.__init__", 0, nullptr, 0, &py::dyn::clone_object<Some>};
 static const bool snk_dyn_Some_registered_ = py::dyn::register_class(&snk_dyn_Some_);
 
 }  // namespace snk::dynamic_vars_order_quick

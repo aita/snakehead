@@ -328,14 +328,13 @@ void snk_h_top()
             (Int) _int_2, (Int) _int_3, (Int) _int_4, (Int) _int_5, (Int) _int_6,
             (bytes) part_struct_struct, (std::pair<bytes, Int>) head_1,
             (list<std::pair<Int, Int>>) pairs_1, (std::pair<tuple_of<Int>, Int>) many_1,
-            (list<Int>) each_1, (py::shadow::ErasedWide) held, (Int) n_item_1,
-            (py::shadow::ErasedWide) held_2, (Any) d_item_1, (Any) d_1,
-            (std::pair<double, bool>) loose_1, (Any) d_2, (Any) tmp_2,
+            (list<Int>) each_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (Any) d_item_1, (Any) d_1, (std::pair<double, bool>) loose_1, (Any) d_2, (Any) tmp_2,
             (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) unpack_from_1,
             (std::tuple<Int>) tmp_4, (Any) d_3, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
             (tuple_of<Any>) unpack_from_2, (std::tuple<Int>) tmp_7, (Any) tmp_8, (Any) tmp_9,
-            (Any) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_3, (Any) bad_item_1,
-            (str) print_arg0, (bytes) join_1, (bytes) packed_1);
+            (Any) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held_3, (str) print_arg0,
+            (bytes) join_1, (bytes) packed_1);
 
     ::snk::struct_::snk_h_init();
 
@@ -396,7 +395,7 @@ void snk_h_top()
     py::print(head_1, pairs_1, many_1, each_1);  SNK_CHECK_GC(35);
     {
         auto&& held = list<Int>{3, -1};  SNK_KEEP(held);
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             dynamic_struct_formats::n = n_item_1;  SNK_POLL(36);
             dynamic_struct_formats::snk_h_set_n = true;
             SNK_TRY {
@@ -506,7 +505,7 @@ void snk_h_top()
             SNK_DROP(struct_1); SNK_CHECK_GC(54);
     {
         auto&& held_3 = list<Any>{tmp_8, tmp_9, tmp_10, tmp_11};  SNK_KEEP(held_3);
-        for (Any bad_item_1 : held_3) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Any bad_item_1 : held_3) {  SNK_GC_WITH(bad_item_1);
             dynamic_struct_formats::bad = bad_item_1;  SNK_POLL(54);
             dynamic_struct_formats::snk_h_set_bad = true;
             SNK_TRY {

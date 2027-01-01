@@ -37,9 +37,9 @@ str A::format_(str)
 }
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void A::init_(Int n)
+SNK_SMALL void A::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __repr__(self) -> str:
@@ -142,17 +142,17 @@ str Q::str_()
 // L38: def show(b: A) -> None:
 void show(A* b)
 {
-    SNK_DEF("show", 38, void);  SNK_ROOTS(b, (str) t);
+    SNK_DEF("show", 38, void);  SNK_ROOTS(b);
 
     SNK_TRY {
         // L40: t = f"{b}"
         str _format_1 = b->format_("");  SNK_CHECK(40);
-        str t = py::format(_format_1);  SNK_KEEP(t); SNK_GC();
-        py::print("made", t);  SNK_CHECK_GC(41);
+        str t = py::format(_format_1);  SNK_GC_WITH(t);
+        py::print("made", t);  SNK_CHECK(41); SNK_GC_WITH(t);
         // L42: t = str(b)
         str _str_1 = b->str_();  SNK_CHECK(42);
         t = _str_1;
-        py::print("made", t);  SNK_DROP(t); SNK_CHECK_GC(43);
+        py::print("made", t);  SNK_CHECK_GC(43);
     } SNK_EXCEPT(ValueError, e) {
         py::print("error", py::text_of_exception(e));  SNK_CHECK_GC(45);
     } SNK_END_TRY

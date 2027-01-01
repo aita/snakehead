@@ -51,14 +51,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    {
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Any) text_item_1,
-                        (py::shadow::ErasedWide) held_2, (Any) size_item_1);
+    {  SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
         auto&& held = list<Any>{py::box(str("a\tb")), py::box(py::bytes_literal<"a\011b">()),
                 py::box(bytearray::of_view(py::bytes_literal<"a\011b">()))};
                 SNK_KEEP(held); SNK_GC();
 
-        for (Any text_item_1 : held) {  SNK_KEEP(text_item_1); SNK_GC();
+        for (Any text_item_1 : held) {  SNK_GC_WITH(text_item_1);
             dynamic_expandtabs::text = text_item_1;  SNK_POLL(13);
 
 
@@ -79,7 +77,7 @@ void snk_h_top()
                         py::box(Int(std::int64_t{1099511627776})), py::box(Int(-5)),
                         py::box(Int(3)), py::box(true), py::box(str("a")), Any()};
                         SNK_KEEP(held_2);
-                for (Any size_item_1 : held_2) {  SNK_KEEP(size_item_1); SNK_GC();
+                for (Any size_item_1 : held_2) {  SNK_GC_WITH(size_item_1);
                     dynamic_expandtabs::size = size_item_1;  SNK_POLL(14);
                     dynamic_expandtabs::snk_h_set_size = true;
                     // L15: print(expanded(text, size))

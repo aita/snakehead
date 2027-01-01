@@ -1,98 +1,198 @@
 snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 18 def doc_of(x):
+38 19 if isinstance(x, type):
+59 20 name = x.__qualname__
+64 21 for module, doc in _noted.get(name, []):
+74 22 if module == x.__module__:
+77 23 return doc
+84 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+85 24 raise TypeError(
+86 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+88 27 own = attributes(x)
+91 28 if own is not None and "__doc__" in own:
+95 29 return own["__doc__"]
+101 30 name = getattr(x, "__qualname__", None)
+103 31 if name is None:
+105 32 return doc_of(type(x))
+112 33 if name.endswith("<lambda>"):
+116 34 return None
+118 35 docs = _noted.get(name)
+120 36 if docs is None:
+122 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+128 38 doc = docs[0][1]
+165 39 for other in docs:
+168 40 if other[1] != doc:
+195 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+197 41 raise TypeError(
+198 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+204 44 return doc
+208 6 from _dyn_class_parts import attributes
+212 0 
+215 8 _noted = {}
+221 6 from _dyn_class_parts import attributes
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+39 244 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 245 """Update a wrapper function to look like the wrapped function
+69 249 if (
+71 251 and type(wrapper).__name__ == "function"
+76 249 if (
+77 252 and hasattr(wrapped, "__name__")
+83 249 if (
+84 254 _function_wraps(wrapper, wrapped)
+85 255 if updated is None:
+86 256 return wrapper
+98 258 for attr in _ASSIGNED if assigned is None else assigned:
+109 259 if attr == "__doc__":
+111 260 try:
+113 261 setattr(wrapper, attr, _doc_of(wrapped))
+l 112 117
+l 118 118
+122 264 elif hasattr(wrapped, attr):
+127 265 setattr(wrapper, attr, getattr(wrapped, attr))
+136 266 wrapper.__wrapped__ = wrapped
+144 267 for attr in ("__dict__",) if updated is None else updated:
+153 268 if attr == "__dict__":
+155 269 _copy_attributes(wrapper, wrapped)
+158 271 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+168 267 for attr in ("__dict__",) if updated is None else updated:
+169 272 return wrapper
+177 275 def _copy_attributes(wrapper, wrapped):
+181 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+185 277 theirs = _attributes(wrapped)
+186 278 if theirs is not None:
+190 279 for name in theirs:
+194 280 setattr(wrapper, name, theirs[name])
+198 279 for name in theirs:
+207 15 from _dyn_class_parts import attributes as _attributes
+211 16 from _dyn_docs import doc_of as _doc_of
+212 0 
+218 18 _missing = object()
+221 21 def reduce(function, iterable, initial=_missing, /):
+225 38 _kwd_mark = (object(),)
+228 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+235 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
-38 22 def inner(*args, **kwds):
-47 12 class GeneratorContextManager:
-75 77 def helper(*args, **kwds):
+38 24 def inner(*args, **kwds):
+47 14 class GeneratorContextManager:
+75 79 def helper(*args, **kwds):
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-33 15 def __init__(self, func, args, kwds):
-38 16 self.gen = func(*args, **kwds)
-41 17 self.func = func
-42 18 self.args = args
-43 19 self.kwds = kwds
-47 21 def __call__(self, func):
-51 22 def inner(*args, **kwds):
-55 26 return inner
-g 62
-63 26 return inner
-69 28 def __enter__(self):
-76 29 try:
-78 30 return next(self.gen)
-l 77 81
-84 32 raise RuntimeError("generator didn't yield") from None
-l 82 87
-88 29 try:
-94 34 def __exit__(self, typ, value, traceback):
-104 35 if typ is None:
-105 36 try:
-106 37 next(self.gen)
-l 106 107
-108 39 return False
-l 108 110
-111 36 try:
-113 40 try:
-115 41 raise RuntimeError("generator didn't stop")
-l 114 116
-117 43 self.gen.close()
-l 117 118
-120 44 try:
-121 45 self.gen.throw(value)
-l 121 122
-123 50 return exc is not value
-l 123 125
-126 53 if exc is value:
-127 54 return False
-133 58 if isinstance(value, StopIteration) and exc.__cause__ is value:
-136 59 return False
-142 60 raise
-l 126 143
-144 65 if exc is not value:
-146 66 raise
-148 67 return False
-l 144 150
-151 44 try:
-153 68 try:
-155 69 raise RuntimeError("generator didn't stop after throw()")
-l 154 157
-158 71 self.gen.close()
-l 158 159
-160 68 try:
-164 22 def inner(*args, **kwds):
-176 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-181 24 return func(*args, **kwds)
-l 179 185
-189 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-194 77 def helper(*args, **kwds):
-202 78 return GeneratorContextManager(func, args, kwds)
-209 74 def contextmanager(func):
-213 77 def helper(*args, **kwds):
-217 80 return helper
-g 224
-225 80 return helper
-231 0 
-237 84 _snk_which = 1
-240 116 _snk_which = 2
-246 0 
-g 312
-g 315
-g 318
-g 321
+34 17 def __init__(self, func, args, kwds):
+39 18 self.gen = func(*args, **kwds)
+42 19 self.func = func
+43 20 self.args = args
+44 21 self.kwds = kwds
+48 23 def __call__(self, func):
+52 24 def inner(*args, **kwds):
+56 28 return inner
+g 63
+64 28 return inner
+70 30 def __enter__(self):
+77 31 try:
+79 32 return next(self.gen)
+l 78 82
+85 34 raise RuntimeError("generator didn't yield") from None
+l 83 88
+89 31 try:
+95 36 def __exit__(self, typ, value, traceback):
+106 37 if typ is None:
+107 38 try:
+108 39 next(self.gen)
+l 108 109
+110 41 return False
+l 110 112
+113 38 try:
+115 42 try:
+117 43 raise RuntimeError("generator didn't stop")
+l 116 118
+119 45 self.gen.close()
+l 119 120
+122 46 try:
+123 47 self.gen.throw(value)
+l 123 124
+125 52 return exc is not value
+l 125 127
+128 55 if exc is value:
+129 56 return False
+135 60 if isinstance(value, StopIteration) and exc.__cause__ is value:
+139 61 return False
+146 62 raise
+l 128 147
+148 67 if exc is not value:
+150 68 raise
+152 69 return False
+l 148 154
+155 46 try:
+157 70 try:
+159 71 raise RuntimeError("generator didn't stop after throw()")
+l 158 161
+162 73 self.gen.close()
+l 162 163
+164 70 try:
+168 24 def inner(*args, **kwds):
+180 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+185 26 return func(*args, **kwds)
+l 183 189
+193 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+198 79 def helper(*args, **kwds):
+206 80 return GeneratorContextManager(func, args, kwds)
+213 76 def contextmanager(func):
+217 79 def helper(*args, **kwds):
+221 82 return update_wrapper(helper, func)
+g 228
+229 82 return update_wrapper(helper, func)
+238 11 from _dyn_functools import update_wrapper
+243 0 
+247 206 _snk_which = 1
+250 238 _snk_which = 2
+256 11 from _dyn_functools import update_wrapper
+g 322
+323 11 from _dyn_functools import update_wrapper
+g 325
+326 11 from _dyn_functools import update_wrapper
+g 328
+329 11 from _dyn_functools import update_wrapper
+g 331
+332 11 from _dyn_functools import update_wrapper
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+32 38 def group_size(exc: BaseException, /) -> int:
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+26 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
+31 50 return _rest[0](group, taken)
+38 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
-61 276 class suppress:
+60 277 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-49 292 def __init__(self, *exceptions: type[BaseException]) -> None:
-51 293 self._exceptions = exceptions
-55 295 def __enter__(self) -> None:
-59 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-61 300 if exctype is None:
-62 301 return False
-64 302 for e in self._exceptions:
-65 303 if issubclass(exctype, e):
-66 304 return True
-69 305 return False
-g 96
-97 305 return False
-g 99
-100 305 return False
+49 293 def __init__(self, *exceptions: type[BaseException]) -> None:
+51 294 self._exceptions = exceptions
+55 296 def __enter__(self) -> None:
+59 299 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+64 301 if exctype is None:
+65 302 return False
+68 303 for e in self._exceptions:
+71 304 if issubclass(exctype, e):
+72 305 return True
+76 306 if excinst is not None and group_size(excinst) >= 0:
+77 307 rest = rest_of(excinst, self._takes)
+79 308 if rest is None:
+80 309 return True
+83 310 raise rest
+85 311 return False
+89 313 def _takes(self, exc: BaseException) -> bool:
+91 314 for e in self._exceptions:
+92 315 if issubclass(type(exc), e):
+93 316 return True
+96 317 return False
+100 34 from snakehead_group_parts import group_size, rest_of
+g 144
+145 34 from snakehead_group_parts import group_size, rest_of
+g 147
+148 34 from snakehead_group_parts import group_size, rest_of
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file dynamic_contextmanager.cppm dynamic_contextmanager.py
@@ -121,54 +221,55 @@ f 308 312 18 _contextmanager_hold
 315 19 def hold(self): self.n += 1; yield self; self.n -= 1
 f 316 330 19 hold
 333 2 """@contextmanager functions and methods without hints."""
-367 0 
-374 4 @contextlib.contextmanager
-g 384
-385 4 @contextlib.contextmanager
-389 9 l = []
-390 10 with cd(3, l) as y: print(y)
-l 398 403
-l 404 416
-l 397 417
-l 418 422
-423 11 with cd("a", l) as y: print(y)
-l 431 436
-l 437 449
-l 430 450
-l 451 455
-456 12 try:
-457 13 with cd([1], l): raise KeyError("k")
-l 464 466
-l 467 479
-l 463 480
-l 481 485
-l 457 486
-487 14 except KeyError as e: print("caught", e)
-l 487 488
-489 15 print(l)
-491 20 r = R()
-493 21 with r.hold() as q: print(q.n, r is q)
-l 500 510
-l 511 523
-l 499 524
-l 525 529
-531 22 print(r.n)
-537 23 @contextlib.contextmanager
-g 544
-545 23 @contextlib.contextmanager
-551 27 with sup(): raise ValueError
-l 557 559
-l 560 572
-l 556 573
-l 574 578
-579 28 with contextlib.suppress(KeyError): {}["a"]
-l 580 583
-l 584 584
-f 334 585 1 <module>
-589 2 """@contextmanager functions and methods without hints."""
-g 672
-673 2 """@contextmanager functions and methods without hints."""
-g 675
-676 2 """@contextmanager functions and methods without hints."""
-g 678
-679 2 """@contextmanager functions and methods without hints."""
+367 3 import contextlib, time
+368 0 
+375 4 @contextlib.contextmanager
+g 385
+386 4 @contextlib.contextmanager
+390 9 l = []
+391 10 with cd(3, l) as y: print(y)
+l 399 404
+l 405 417
+l 398 418
+l 419 423
+424 11 with cd("a", l) as y: print(y)
+l 432 437
+l 438 450
+l 431 451
+l 452 456
+457 12 try:
+458 13 with cd([1], l): raise KeyError("k")
+l 465 467
+l 468 480
+l 464 481
+l 482 486
+l 458 487
+488 14 except KeyError as e: print("caught", e)
+l 488 489
+490 15 print(l)
+492 20 r = R()
+494 21 with r.hold() as q: print(q.n, r is q)
+l 501 511
+l 512 524
+l 500 525
+l 526 530
+532 22 print(r.n)
+538 23 @contextlib.contextmanager
+g 545
+546 23 @contextlib.contextmanager
+552 27 with sup(): raise ValueError
+l 558 560
+l 561 573
+l 557 574
+l 575 579
+580 28 with contextlib.suppress(KeyError): {}["a"]
+l 581 584
+l 585 585
+f 334 586 1 <module>
+590 2 """@contextmanager functions and methods without hints."""
+g 673
+674 2 """@contextmanager functions and methods without hints."""
+g 676
+677 2 """@contextmanager functions and methods without hints."""
+g 679
+680 2 """@contextmanager functions and methods without hints."""

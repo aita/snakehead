@@ -200,6 +200,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_text_2{"text"};
     static constinit const py::dyn::Site site_shout_1{"shout"};
@@ -213,29 +216,40 @@ void snk_h_top()
     dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_ZuZumembers_Zu = false;
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_ = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_Zuraw_ = false;
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_ant = false;
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_bee = false;
     dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_ZuZumembers_Zu = false;
+    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_Zuraw_ = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_Zuraw_ = false;
+    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_oak = false;
             SNK_ROOTS_GROUPS(((Any) _snk_function_dynamic_enum_flow_Kind_snk_as_text_1,
                     (Any) twice_1, (Any) tmp_1, (Kind*) self_1, (Any) _dyncls_Kind_members_1,
                     (Kind*) kind_1, (Any) tmp_2, (Any) _add_1, (Kind*) tmp_3, (Kind*) self_2,
                     (Any) _dyncls_Kind_members_2, (Kind*) kind_2, (Any) tmp_4, (Any) _add_2,
                     (Kind*) tmp_5, (Any) tmp_6, (Any) tmp_7, (Animal*) self_3,
-                    (Any) _dyncls_Animal_members_1, (Any) member_name, (Animal*) self_4,
-                    (Any) _dyncls_Animal_members_2, (Any) _auto_1, (Animal*) animal_1, (Any) tmp_8,
-                    (Any) _add_3, (Animal*) tmp_9, (Animal*) self_5, (Any) _dyncls_Animal_members_3,
-                    (Any) member_name_1, (Animal*) self_6, (Any) _dyncls_Animal_members_4,
-                    (Any) _auto_2, (Animal*) animal_2, (Any) tmp_10, (Any) _add_4, (Animal*) tmp_11,
-                    (Any) tmp_12, (Plant*) self_7, (Any) _dyncls_Plant_members_1,
-                    (Any) member_name_2, (Plant*) self_8, (Any) _dyncls_Plant_members_2,
-                    (Any) _auto_3, (Plant*) plant_1, (Any) tmp_13, (Any) _add_5, (Plant*) tmp_14,
-                    (Kind*) _dyncls_Kind_A_1, (Any) tmp_15, (Any) held41, (Any) tmp_16,
-                    (Any) held41_2, (list<Any>) comp, (Any) tmp_17, (list<Any>) tmp_18,
-                    (Any) member41_60, (Any) held41_3, (Kind*) _dyncls_Kind_B_1, (Any) held41_4,
-                    (Animal*) _dyncls_Animal_bee_1, (Any) tmp_21, (Any) held42,
-                    (Plant*) _dyncls_Plant_oak_1),
-                    ((Any) tmp_22, (Any) held42_2, (Any) tmp_23, (Any) held42_3, (list<Any>) comp_2,
-                    (list<Any>) tmp_25, (Any) member42_86, (Animal*) a, (Any) held42_4));
+                    (Any) _dyncls_Animal_raw_1, (Any) _auto_1, (Any) _dyncls_Animal_raw_2,
+                    (Any) _dyncls_Animal_ant_1, (Animal*) self_4, (Any) _dyncls_Animal_members_1,
+                    (Any) member_name, (Any) _dyncls_Animal_ant_2, (Animal*) animal_1, (Any) tmp_8,
+                    (Any) _add_3, (Animal*) self_5, (Any) _dyncls_Animal_raw_3, (Any) _auto_2,
+                    (Any) _dyncls_Animal_raw_4, (Any) _dyncls_Animal_bee_1, (Animal*) self_6,
+                    (Any) _dyncls_Animal_members_2, (Any) member_name_1, (Any) _dyncls_Animal_bee_2,
+                    (Animal*) animal_2, (Any) tmp_9, (Any) _add_4, (Any) tmp_10, (Plant*) self_7,
+                    (Any) _dyncls_Plant_raw_1, (Any) _auto_3, (Any) _dyncls_Plant_raw_2,
+                    (Any) _dyncls_Plant_oak_1, (Plant*) self_8, (Any) _dyncls_Plant_members_1,
+                    (Any) member_name_2, (Any) _dyncls_Plant_oak_2, (Plant*) plant_1, (Any) tmp_11,
+                    (Any) _add_5, (Kind*) _dyncls_Kind_A_1, (Any) tmp_12, (Any) held41,
+                    (Any) tmp_13, (Any) held41_2, (list<Any>) comp, (Any) tmp_14,
+                    (list<Any>) tmp_15, (Any) held41_3, (Kind*) _dyncls_Kind_B_1),
+                    ((Any) held41_4, (Any) _dyncls_Animal_bee_3, (Any) held42,
+                    (Any) _dyncls_Plant_oak_3, (Any) held42_2, (Any) tmp_18, (Any) held42_3,
+                    (list<Any>) comp_2, (list<Any>) tmp_20, (Animal*) a, (Any) held42_4));
     // L16: twice
 
     Any _snk_function_dynamic_enum_flow_Kind_snk_as_text_1 =
@@ -299,90 +313,129 @@ void snk_h_top()
 
     dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_ZuZumembers_Zu = true;
 
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_ =
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
+
+    dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_Zuraw_ = true;
+
     Animal* self_3 = py::class_object<Animal>();  SNK_KEEP(self_3); SNK_GC();
-    Any _dyncls_Animal_members_1 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu;
-            SNK_KEEP(_dyncls_Animal_members_1);
-    Any member_name = py::box(str("ant"));  SNK_KEEP(member_name); SNK_GC();
-    Animal* self_4 = py::class_object<Animal>();  SNK_KEEP(self_4); SNK_GC();
-    Any _dyncls_Animal_members_2 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu;
-            SNK_KEEP(_dyncls_Animal_members_2);
-    Any _auto_1 = self_4->_auto_(_dyncls_Animal_members_2, py::box(str("ant")), py::box(Int(1)));
+    Any _dyncls_Animal_raw_1 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_;
+            SNK_KEEP(_dyncls_Animal_raw_1);
+    Any _auto_1 = self_3->_auto_(_dyncls_Animal_raw_1, py::box(str("ant")), py::box(Int(1)));
             SNK_KEEP(_auto_1); SNK_CHECK_GC(33);
-    Animal* animal_1 = py::init_rooted(py::make<Animal>(), member_name, _auto_1);
-            SNK_KEEP(animal_1); SNK_CHECK(33);
-    Any tmp_8 = py::box(animal_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(33);
-    Any _add_3 = Animal::_add_(_dyncls_Animal_members_1, tmp_8);  SNK_KEEP(_add_3); SNK_CHECK(33);
-    Animal* tmp_9 = py::dyn::to_object<Animal>(_add_3, false);  SNK_KEEP(tmp_9); SNK_CHECK_GC(33);
-    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant = py::stored_global<Animal*>(tmp_9);
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant = py::stored_global<Any>(_auto_1);
             SNK_CHECK(33);
 
     dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_ant = true;
 
+    Any _dyncls_Animal_raw_2 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_;
+            SNK_KEEP(_dyncls_Animal_raw_2);
+    Any _dyncls_Animal_ant_1 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant;
+            SNK_KEEP(_dyncls_Animal_ant_1);
+    py::dyn::callmethod(site_append_1, _dyncls_Animal_raw_2, {_dyncls_Animal_ant_1});
+            SNK_CHECK(33);
+
+    Animal* self_4 = py::class_object<Animal>();  SNK_KEEP(self_4); SNK_GC();
+    Any _dyncls_Animal_members_1 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu;
+            SNK_KEEP(_dyncls_Animal_members_1);
+    Any member_name = py::box(str("ant"));  SNK_KEEP(member_name); SNK_GC();
+    Any _dyncls_Animal_ant_2 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant;
+            SNK_KEEP(_dyncls_Animal_ant_2);
+    Animal* animal_1 = py::init_rooted(py::make<Animal>(), member_name, _dyncls_Animal_ant_2);
+            SNK_KEEP(animal_1); SNK_CHECK(33);
+    Any tmp_8 = py::box(animal_1);  SNK_KEEP(tmp_8); SNK_CHECK_GC(33);
+    Any _add_3 = Animal::_add_(_dyncls_Animal_members_1, tmp_8);  SNK_KEEP(_add_3); SNK_CHECK(33);
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant = py::stored_global<Any>(_add_3);  SNK_CHECK(33);
+
+    dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_ant = true;
+
     Animal* self_5 = py::class_object<Animal>();  SNK_KEEP(self_5); SNK_GC();
-    Any _dyncls_Animal_members_3 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu;
-            SNK_KEEP(_dyncls_Animal_members_3);
-    Any member_name_1 = py::box(str("bee"));  SNK_KEEP(member_name_1); SNK_GC();
-    Animal* self_6 = py::class_object<Animal>();  SNK_KEEP(self_6); SNK_GC();
-    Any _dyncls_Animal_members_4 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu;
-            SNK_KEEP(_dyncls_Animal_members_4);
-    Any _auto_2 = self_6->_auto_(_dyncls_Animal_members_4, py::box(str("bee")), py::box(Int(1)));
+    Any _dyncls_Animal_raw_3 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_;
+            SNK_KEEP(_dyncls_Animal_raw_3);
+    Any _auto_2 = self_5->_auto_(_dyncls_Animal_raw_3, py::box(str("bee")), py::box(Int(1)));
             SNK_KEEP(_auto_2); SNK_CHECK_GC(33);
-    Animal* animal_2 = py::init_rooted(py::make<Animal>(), member_name_1, _auto_2);
-            SNK_KEEP(animal_2); SNK_CHECK(33);
-    Any tmp_10 = py::box(animal_2);  SNK_KEEP(tmp_10); SNK_CHECK_GC(33);
-    Any _add_4 = Animal::_add_(_dyncls_Animal_members_3, tmp_10);  SNK_KEEP(_add_4); SNK_CHECK(33);
-    Animal* tmp_11 = py::dyn::to_object<Animal>(_add_4, false);  SNK_KEEP(tmp_11); SNK_CHECK_GC(33);
-    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee = py::stored_global<Animal*>(tmp_11);
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee = py::stored_global<Any>(_auto_2);
             SNK_CHECK(33);
 
     dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_bee = true;
+
+    Any _dyncls_Animal_raw_4 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_;
+            SNK_KEEP(_dyncls_Animal_raw_4);
+    Any _dyncls_Animal_bee_1 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee;
+            SNK_KEEP(_dyncls_Animal_bee_1);
+    py::dyn::callmethod(site_append_2, _dyncls_Animal_raw_4, {_dyncls_Animal_bee_1});
+            SNK_CHECK(33);
+
+    Animal* self_6 = py::class_object<Animal>();  SNK_KEEP(self_6); SNK_GC();
+    Any _dyncls_Animal_members_2 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu;
+            SNK_KEEP(_dyncls_Animal_members_2);
+    Any member_name_1 = py::box(str("bee"));  SNK_KEEP(member_name_1); SNK_GC();
+    Any _dyncls_Animal_bee_2 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee;
+            SNK_KEEP(_dyncls_Animal_bee_2);
+    Animal* animal_2 = py::init_rooted(py::make<Animal>(), member_name_1, _dyncls_Animal_bee_2);
+            SNK_KEEP(animal_2); SNK_CHECK(33);
+    Any tmp_9 = py::box(animal_2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(33);
+    Any _add_4 = Animal::_add_(_dyncls_Animal_members_2, tmp_9);  SNK_KEEP(_add_4); SNK_CHECK(33);
+    dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee = py::stored_global<Any>(_add_4);  SNK_CHECK(33);
+
+    dynamic_enum_flow::snk_h_set_Zudyncls_AnimalZd_bee = true;
     // L34: Plant = Loud("Plant", names=["oak"])
-    Any tmp_12 = py::dyn::empty_dict();  SNK_KEEP(tmp_12); SNK_CHECK(34);
-    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_12);
+    Any tmp_10 = py::dyn::empty_dict();  SNK_KEEP(tmp_10); SNK_CHECK(34);
+    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_10);
             SNK_CHECK(34);
     dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_ZuZumembers_Zu = true;
+    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_Zuraw_ =
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
+    dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_Zuraw_ = true;
     Plant* self_7 = py::class_object<Plant>();  SNK_KEEP(self_7); SNK_GC();
+    Any _dyncls_Plant_raw_1 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_Zuraw_;
+            SNK_KEEP(_dyncls_Plant_raw_1);
+    Any _auto_3 = self_7->_auto_(_dyncls_Plant_raw_1, py::box(str("oak")), py::box(Int(1)));
+            SNK_KEEP(_auto_3); SNK_CHECK_GC(34);
+    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak = py::stored_global<Any>(_auto_3);  SNK_CHECK(34);
+    dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_oak = true;
+    Any _dyncls_Plant_raw_2 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_Zuraw_;
+            SNK_KEEP(_dyncls_Plant_raw_2);
+    Any _dyncls_Plant_oak_1 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak;
+            SNK_KEEP(_dyncls_Plant_oak_1);
+    py::dyn::callmethod(site_append_3, _dyncls_Plant_raw_2, {_dyncls_Plant_oak_1});  SNK_CHECK(34);
+    Plant* self_8 = py::class_object<Plant>();  SNK_KEEP(self_8); SNK_GC();
     Any _dyncls_Plant_members_1 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Plant_members_1);
     Any member_name_2 = py::box(str("oak"));  SNK_KEEP(member_name_2); SNK_GC();
-    Plant* self_8 = py::class_object<Plant>();  SNK_KEEP(self_8); SNK_GC();
-    Any _dyncls_Plant_members_2 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu;
-            SNK_KEEP(_dyncls_Plant_members_2);
-    Any _auto_3 = self_8->_auto_(_dyncls_Plant_members_2, py::box(str("oak")), py::box(Int(1)));
-            SNK_KEEP(_auto_3); SNK_CHECK_GC(34);
-    Plant* plant_1 = py::init_rooted(py::make<Plant>(), member_name_2, _auto_3);
+    Any _dyncls_Plant_oak_2 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak;
+            SNK_KEEP(_dyncls_Plant_oak_2);
+    Plant* plant_1 = py::init_rooted(py::make<Plant>(), member_name_2, _dyncls_Plant_oak_2);
             SNK_KEEP(plant_1); SNK_CHECK(34);
-    Any tmp_13 = py::box(plant_1);  SNK_KEEP(tmp_13); SNK_CHECK_GC(34);
-    Any _add_5 = Plant::_add_(_dyncls_Plant_members_1, tmp_13);  SNK_KEEP(_add_5); SNK_CHECK(34);
-    Plant* tmp_14 = py::dyn::to_object<Plant>(_add_5, false);  SNK_KEEP(tmp_14); SNK_CHECK_GC(34);
-    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak = py::stored_global<Plant*>(tmp_14);
-            SNK_CHECK(34);
+    Any tmp_11 = py::box(plant_1);  SNK_KEEP(tmp_11); SNK_CHECK_GC(34);
+    Any _add_5 = Plant::_add_(_dyncls_Plant_members_1, tmp_11);  SNK_KEEP(_add_5); SNK_CHECK(34);
+    dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak = py::stored_global<Any>(_add_5);  SNK_CHECK(34);
     dynamic_enum_flow::snk_h_set_Zudyncls_PlantZd_oak = true;
 
     // L41: print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
     Kind* _dyncls_Kind_A_1 = dynamic_enum_flow::snk_u_Zudyncls_KindZd_A;
             SNK_KEEP(_dyncls_Kind_A_1);
-    Any tmp_15 = py::box(_dyncls_Kind_A_1);  SNK_KEEP(tmp_15); SNK_CHECK_GC(41);
-    Any held41 = dynamic_enum_flow::show(tmp_15);  SNK_KEEP(held41); SNK_CHECK(41);
+    Any tmp_12 = py::box(_dyncls_Kind_A_1);  SNK_KEEP(tmp_12); SNK_CHECK_GC(41);
+    Any held41 = dynamic_enum_flow::show(tmp_12);  SNK_KEEP(held41); SNK_CHECK(41);
 
-    Any tmp_16 = py::dyn::call(py::box(&Kind::descriptor), {py::box(str("b"))});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(41);
-    Any held41_2 = py::dyn::callmethod(site_text_1, tmp_16, {py::box(str("?"))});
+    Any tmp_13 = py::dyn::call(py::box(&Kind::descriptor), {py::box(str("b"))});
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(41);
+    Any held41_2 = py::dyn::callmethod(site_text_1, tmp_13, {py::box(str("?"))});
             SNK_KEEP(held41_2); SNK_CHECK_GC(41);
 
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Kind::descriptor)});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(41);
-    list<Any> tmp_18 = py::dyn::to_list(tmp_17);  SNK_KEEP(tmp_18); SNK_CHECK_GC(41);
-    for (Any member41_60 : tmp_18) {  SNK_KEEP(member41_60); SNK_GC_POLL(41);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Kind::descriptor)});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(41);
+    list<Any> tmp_15 = py::dyn::to_list(tmp_14);  SNK_KEEP(tmp_15); SNK_CHECK_GC(41);
+    for (Any member41_60 : tmp_15) {  SNK_GC_WITH(member41_60); SNK_POLL(41);
 
 
         Kind* k = py::dyn::to_object<Kind>(member41_60, false);  SNK_CHECK(41);
 
-        Any tmp_19 = py::box(k);  SNK_CHECK(41);
-        Any tmp_20 = py::dyn::callmethod(site_text_2, tmp_19, {});  SNK_CHECK(41);
-        comp.append(tmp_20);  SNK_CHECK(41);
+        Any tmp_16 = py::box(k);  SNK_CHECK(41);
+        Any tmp_17 = py::dyn::callmethod(site_text_2, tmp_16, {});  SNK_CHECK(41);
+        comp.append(tmp_17);  SNK_CHECK(41);
     }
 
     Any held41_3 = py::box(comp);  SNK_KEEP(held41_3); SNK_GC();
@@ -394,39 +447,40 @@ void snk_h_top()
     py::print_in_turn(held41, held41_2, held41_3, held41_4);  SNK_CHECK_GC(41);
     // L42: print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in
     //         Animal])
-    Animal* _dyncls_Animal_bee_1 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee;
-            SNK_KEEP(_dyncls_Animal_bee_1);
-    Any tmp_21 = py::box(_dyncls_Animal_bee_1);  SNK_KEEP(tmp_21); SNK_CHECK_GC(42);
-    Any held42 = dynamic_enum_flow::heard(tmp_21);  SNK_KEEP(held42); SNK_CHECK(42);
-    Plant* _dyncls_Plant_oak_1 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak;
-            SNK_KEEP(_dyncls_Plant_oak_1);
-    Any tmp_22 = py::box(_dyncls_Plant_oak_1);  SNK_KEEP(tmp_22); SNK_CHECK_GC(42);
-    Any held42_2 = dynamic_enum_flow::heard(tmp_22);  SNK_KEEP(held42_2); SNK_CHECK(42);
-    Any tmp_23 = py::dyn::getitem(py::box(&Animal::descriptor), py::box(str("ant")));
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(42);
-    Any held42_3 = py::dyn::callmethod(site_shout_1, tmp_23, {});
+    Any _dyncls_Animal_bee_3 = dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee;
+            SNK_KEEP(_dyncls_Animal_bee_3);
+    Any held42 = dynamic_enum_flow::heard(_dyncls_Animal_bee_3);  SNK_KEEP(held42); SNK_CHECK(42);
+    Any _dyncls_Plant_oak_3 = dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak;
+            SNK_KEEP(_dyncls_Plant_oak_3);
+    Any held42_2 = dynamic_enum_flow::heard(_dyncls_Plant_oak_3);
+            SNK_KEEP(held42_2); SNK_CHECK(42);
+    Any tmp_18 = py::dyn::getitem(py::box(&Animal::descriptor), py::box(str("ant")));
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(42);
+    Any held42_3 = py::dyn::callmethod(site_shout_1, tmp_18, {});
             SNK_KEEP(held42_3); SNK_CHECK(42);
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
-    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Animal::descriptor)});
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Animal::descriptor)});
             SNK_DROP(_add_1, _add_2, _add_3, _add_4, _add_5, _auto_1, _auto_2, _auto_3);
-            SNK_DROP(_dyncls_Animal_bee_1, _dyncls_Animal_members_1, _dyncls_Animal_members_2);
-            SNK_DROP(_dyncls_Animal_members_3, _dyncls_Animal_members_4, _dyncls_Kind_A_1);
+            SNK_DROP(_dyncls_Animal_ant_1, _dyncls_Animal_ant_2, _dyncls_Animal_bee_1);
+            SNK_DROP(_dyncls_Animal_bee_2, _dyncls_Animal_bee_3, _dyncls_Animal_members_1);
+            SNK_DROP(_dyncls_Animal_members_2, _dyncls_Animal_raw_1, _dyncls_Animal_raw_2);
+            SNK_DROP(_dyncls_Animal_raw_3, _dyncls_Animal_raw_4, _dyncls_Kind_A_1);
             SNK_DROP(_dyncls_Kind_B_1, _dyncls_Kind_members_1, _dyncls_Kind_members_2);
-            SNK_DROP(_dyncls_Plant_members_1, _dyncls_Plant_members_2, _dyncls_Plant_oak_1);
+            SNK_DROP(_dyncls_Plant_members_1, _dyncls_Plant_oak_1, _dyncls_Plant_oak_2);
+            SNK_DROP(_dyncls_Plant_oak_3, _dyncls_Plant_raw_1, _dyncls_Plant_raw_2);
             SNK_DROP(_snk_function_dynamic_enum_flow_Kind_snk_as_text_1, animal_1, animal_2);
             SNK_DROP(kind_1, kind_2, member_name, member_name_1, member_name_2, plant_1, self_1);
             SNK_DROP(self_2, self_3, self_4, self_5, self_6, self_7, self_8, comp);
             SNK_DROP(held41_2, held41_3, held41_4, held41, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_2, tmp_21);
-            SNK_DROP(tmp_22, tmp_23, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
-            SNK_DROP(tmp_9, twice_1); SNK_CHECK(42); SNK_GC_WITH(tmp_24);
-    list<Any> tmp_25 = py::dyn::to_list(tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK_GC(42);
-    for (Any member42_86 : tmp_25) {  SNK_KEEP(member42_86); SNK_GC_POLL(42);
+            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_18, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, twice_1); SNK_CHECK(42); SNK_GC_WITH(tmp_19);
+    list<Any> tmp_20 = py::dyn::to_list(tmp_19);  SNK_KEEP(tmp_20); SNK_CHECK_GC(42);
+    for (Any member42_86 : tmp_20) {  SNK_GC_WITH(member42_86); SNK_POLL(42);
         Animal* a = py::dyn::to_object<Animal>(member42_86, false);  SNK_KEEP(a); SNK_CHECK(42);
         Any shout_1 = a->shout(py::box(str("")));  SNK_DROP(a); SNK_CHECK(42);
         comp_2.append(shout_1);  SNK_CHECK(42);
     }
-            SNK_DROP(tmp_25);
+            SNK_DROP(tmp_20);
     Any held42_4 = py::box(comp_2);  SNK_KEEP(held42_4); SNK_DROP(comp_2); SNK_GC();
     py::print_in_turn(held42, held42_2, held42_3, held42_4);
             SNK_DROP(held42_2, held42_3, held42_4, held42); SNK_CHECK_GC(42);
@@ -584,19 +638,19 @@ static const py::dyn::Field snk_dyn_Animal_attrs_[] = {
         [](Object* , const Any& v) { dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu},
-    {"ant",
-        [](Object* ) -> Any { return py::box(
-        static_cast<Animal*>(dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant)); },
+    {"_raw_", [](Object* ) -> Any { return dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_; },
+        [](Object* , const Any& v) { dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_ =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_Zuraw_},
+    {"ant", [](Object* ) -> Any { return dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_ant; },
         [](Object*, const Any&) { py::dyn::over_member("ant"); }},
-    {"bee",
-        [](Object* ) -> Any { return py::box(
-        static_cast<Animal*>(dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee)); },
+    {"bee", [](Object* ) -> Any { return dynamic_enum_flow::snk_u_Zudyncls_AnimalZd_bee; },
         [](Object*, const Any&) { py::dyn::over_member("bee"); }},
 };
 static const py::dyn::Param snk_dyn_Animal_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Animal_{&Animal::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Animal_attrs_, 3, nullptr, snk_dyn_Animal_init_, 2,
+        snk_dyn_Animal_attrs_, 4, nullptr, snk_dyn_Animal_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Animal>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0,
@@ -609,15 +663,17 @@ static const py::dyn::Field snk_dyn_Plant_attrs_[] = {
         [](Object* , const Any& v) { dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu =
         py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
         &dynamic_enum_flow::snk_u_Zudyncls_PlantZd_ZuZumembers_Zu},
-    {"oak",
-        [](Object* ) -> Any { return py::box(
-        static_cast<Plant*>(dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak)); },
+    {"_raw_", [](Object* ) -> Any { return dynamic_enum_flow::snk_u_Zudyncls_PlantZd_Zuraw_; },
+        [](Object* , const Any& v) { dynamic_enum_flow::snk_u_Zudyncls_PlantZd_Zuraw_ =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_enum_flow::snk_u_Zudyncls_PlantZd_Zuraw_},
+    {"oak", [](Object* ) -> Any { return dynamic_enum_flow::snk_u_Zudyncls_PlantZd_oak; },
         [](Object*, const Any&) { py::dyn::over_member("oak"); }},
 };
 static const py::dyn::Param snk_dyn_Plant_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Plant_{&Plant::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Plant_attrs_, 2, nullptr, snk_dyn_Plant_init_, 2,
+        snk_dyn_Plant_attrs_, 3, nullptr, snk_dyn_Plant_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Plant>(), a[0], a[1])));
         }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Plant>, false,

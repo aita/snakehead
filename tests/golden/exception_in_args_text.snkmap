@@ -1,28 +1,30 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
-95 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
-100 228 return _exception_only(exc)
+97 221 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+102 240 return _exception_only(exc)
 file traceback.impl.cpp ../../stdlib/traceback.py
 55 67 def _type_name(exc: BaseException, /) -> str:
 62 73 def _safe_str(exc: BaseException, /) -> str:
-73 231 def _exception_only(exc: BaseException | None) -> list[str]:
-77 233 if exc is None:
-78 234 return ["NoneType: None\n"]
-82 235 text = _safe_str(exc)
-83 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-86 237 try:
-88 238 notes = exc.__notes__
+73 243 def _exception_only(exc: BaseException | None) -> list[str]:
+77 245 if exc is None:
+78 246 return ["NoneType: None\n"]
+82 247 text = _safe_str(exc)
+83 248 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+86 249 try:
+88 250 notes = exc.__notes__
 l 87 90
-91 240 notes = []
+91 252 notes = []
 l 91 92
-93 241 for note in notes:
-96 242 for part in note.split("\n"):
-98 243 lines.append(part + "\n")
-101 244 return lines
+93 253 for note in notes:
+96 254 for part in note.split("\n"):
+98 255 lines.append(part + "\n")
+101 256 return lines
 109 45 _RECURSIVE_CUTOFF = 3
-113 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-115 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-121 45 _RECURSIVE_CUTOFF = 3
+113 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+115 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+118 264 _GROUP_WIDTH = 15
+119 265 _GROUP_DEPTH = 10
+124 45 _RECURSIVE_CUTOFF = 3
 file exception_in_args_text.cppm exception_in_args_text.py
 25 4 class Loud(Exception):
 39 12 class Bad(Exception):
@@ -48,12 +50,12 @@ l 96 97
 f 56 98 23 show
 101 1 import traceback
 112 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-140 33 for x in errors:
-146 34 show(x)
-150 35 try:
-152 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 151 157
-159 38 print("".join(traceback.format_exception_only(v)), end="")
-l 158 163
-f 102 164 1 <module>
-168 1 import traceback
+139 33 for x in errors:
+145 34 show(x)
+149 35 try:
+151 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 150 156
+158 38 print("".join(traceback.format_exception_only(v)), end="")
+l 157 162
+f 102 163 1 <module>
+167 1 import traceback

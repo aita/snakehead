@@ -192,8 +192,8 @@ list<tree::TreeNode*> nodes(tree::TreeNode* root)
 tree::TreeNode* build(Int count)
 {
     SNK_DEF("build", 91, tree::TreeNode*);
-    SNK_ROOTS(count, (Item*) root, (list<tree::TreeNode*>) made, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value_1, (Item*) it);
+    SNK_ROOTS(count, (Item*) root, (list<tree::TreeNode*>) made, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (str) value_1, (Item*) it);
 
     Item* root = py::init_rooted(py::make<Item>(), "root", 0);  SNK_KEEP(root); SNK_CHECK(92);
     list<tree::TreeNode*> made{root};  SNK_KEEP(made);
@@ -207,7 +207,6 @@ tree::TreeNode* build(Int count)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

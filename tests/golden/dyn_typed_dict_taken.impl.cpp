@@ -486,7 +486,6 @@ void Names::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->names);
     py::trace(t, this->tags);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Names, "Names", "__main__");
@@ -530,9 +529,7 @@ static const py::dyn::Method snk_dyn_Names_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Names_init_[] = {{"names", 0, false}, {"tags", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Names_{&Names::descriptor, snk_dyn_Names_fields_, 2,
-        snk_dyn_Names_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Names*>(o)->dyn_attrs_; }, snk_dyn_Names_init_,
-        2,
+        snk_dyn_Names_methods_, 3, nullptr, 0, nullptr, snk_dyn_Names_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict_by<str, Int>(a[0], "dict[str, int]",
         py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },

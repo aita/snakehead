@@ -9,6 +9,7 @@
 //         Python 3.12.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -36,7 +37,7 @@ SNK_SMALL void Animal::init_(str name)
 namespace snk::typevar_generics {
 
 // L74: @twice def show(a: int, b: str) -> str:
-SNK_SMALL str _decorated_show(Int a, str b)
+SNK_SMALL str _decorated_show(std::int64_t a, str b)
 {
     SNK_DEF("show", 74, str);
 
@@ -49,7 +50,7 @@ SNK_SMALL str _decorated_show(Int a, str b)
 namespace snk::typevar_generics {
 
 // L74: twice def show(a: int, b: str) -> str:
-SNK_SMALL str show(Int a, str b)
+SNK_SMALL str show(std::int64_t a, str b)
 {
     SNK_DEF("inner", 74, str);
 

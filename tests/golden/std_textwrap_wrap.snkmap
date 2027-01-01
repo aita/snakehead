@@ -156,47 +156,47 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 487 92 return j
 500 292 def wrap(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
 507 297 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-512 300 return w.wrap(text)
-522 303 def fill(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
-529 308 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-534 311 return w.fill(text)
-552 314 def shorten(text: str, width: int, *, initial_indent: str = "", subsequent_indent: str = "",
-558 329 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-563 332 return w.fill(" ".join(text.strip().split()))
-574 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-576 374 prefixed_lines: list[str] = []
-579 375 for line in text.splitlines(True):
-582 376 if (not line.isspace()) if predicate is None else predicate(line):
-583 377 prefixed_lines.append(prefix)
-585 378 prefixed_lines.append(line)
-589 379 return "".join(prefixed_lines)
+511 300 return w.wrap(text)
+521 303 def fill(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
+528 308 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+532 311 return w.fill(text)
+550 314 def shorten(text: str, width: int, *, initial_indent: str = "", subsequent_indent: str = "",
+556 329 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+561 332 return w.fill(" ".join(text.strip().split()))
+572 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+574 374 prefixed_lines: list[str] = []
+577 375 for line in text.splitlines(True):
+580 376 if (not line.isspace()) if predicate is None else predicate(line):
+581 377 prefixed_lines.append(prefix)
+583 378 prefixed_lines.append(line)
+587 379 return "".join(prefixed_lines)
 file std_textwrap_wrap.cppm std_textwrap_wrap.py
 file std_textwrap_wrap.impl.cpp std_textwrap_wrap.py
 25 2 import textwrap
 29 5 TEXT = ("Look, goof-ball -- use the -b option!  It's a well-known e-mail-like  thing.\tSee \"here.\" And 'there'? "
-35 7 for width in [3, 7, 10, 16, 30, 70]:
-41 8 print(wrap(TEXT, width))
-47 9 print(wrap(TEXT, width, break_long_words=False))
-53 10 print(wrap(TEXT, width, break_on_hyphens=False, fix_sentence_endings=True))
-59 11 print(wrap(TEXT, width, drop_whitespace=False, expand_tabs=False))
-64 12 for lines in [1, 2, 4]:
-69 13 try:
-71 14 print(wrap(TEXT, width, max_lines=lines))
-l 70 77
-79 16 print(e)
-l 78 81
-87 17 print(fill(TEXT, 40, initial_indent="* ", subsequent_indent="  "))
-93 18 print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!", width=11, placeholder="..."))
-100 19 w = TextWrapper(width=20, placeholder=" (more)", max_lines=3)
-105 20 print(w.wrap(TEXT))
-107 21 w.max_lines = None
-109 22 w.width = 25
-111 23 print(w.fill(TEXT))
-115 24 print(textwrap.wrap(""), textwrap.fill("   "), repr(textwrap.shorten("", 10)), textwrap.wrap("a\u00a0b c", 2))
-125 25 try:
-126 26 wrap(TEXT, 0)
-l 126 128
-130 28 print(e)
-l 129 132
-f 26 133 1 <module>
-137 2 import textwrap
+34 7 for width in [3, 7, 10, 16, 30, 70]:
+40 8 print(wrap(TEXT, width))
+46 9 print(wrap(TEXT, width, break_long_words=False))
+52 10 print(wrap(TEXT, width, break_on_hyphens=False, fix_sentence_endings=True))
+58 11 print(wrap(TEXT, width, drop_whitespace=False, expand_tabs=False))
+63 12 for lines in [1, 2, 4]:
+68 13 try:
+70 14 print(wrap(TEXT, width, max_lines=lines))
+l 69 76
+78 16 print(e)
+l 77 80
+86 17 print(fill(TEXT, 40, initial_indent="* ", subsequent_indent="  "))
+92 18 print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!", width=11, placeholder="..."))
+99 19 w = TextWrapper(width=20, placeholder=" (more)", max_lines=3)
+104 20 print(w.wrap(TEXT))
+106 21 w.max_lines = None
+108 22 w.width = 25
+110 23 print(w.fill(TEXT))
+114 24 print(textwrap.wrap(""), textwrap.fill("   "), repr(textwrap.shorten("", 10)), textwrap.wrap("a\u00a0b c", 2))
+124 25 try:
+125 26 wrap(TEXT, 0)
+l 125 127
+129 28 print(e)
+l 128 131
+f 26 132 1 <module>
+136 2 import textwrap

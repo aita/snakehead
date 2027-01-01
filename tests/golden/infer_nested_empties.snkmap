@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file infer_nested_empties.cppm infer_nested_empties.py
-59 111 class G:
+60 111 class G:
 file infer_nested_empties.impl.cpp infer_nested_empties.py
 35 112 def __init__(self):
 39 113 self.edges = {}
@@ -35,85 +35,82 @@ f 78 93 15 group
 f 97 105 28 group_c
 108 38 def buckets(xs, n):
 112 40 [[] for _ in range(n)])
-140 39 g = (
-141 41 for x in xs:
-143 42 g[x % n].append(x)
-149 43 return g
-f 109 150 38 buckets
-153 49 def graph(es):
-157 50 g = {}
-159 51 for a, b in es:
-161 52 g.setdefault(a, {})
-163 53 g[a][b] = 1.5
-167 54 return g
-f 154 168 49 graph
-171 57 def rows(n):
-175 58 m = []
-180 59 for i in range(n):
-191 60 m.append([])
-192 61 for j in range(i):
-196 62 m[i].append(j)
-205 60 m.append([])
-206 61 for j in range(i):
-209 62 m[i].append(j)
-215 63 return m
-f 172 216 57 rows
-219 69 def countdown(n):
-223 70 if n == 0:
-224 71 return []
-227 72 return [n] + countdown(n - 1)
-f 220 231 69 countdown
-234 75 def pair(n):
-238 76 if n == 0:
-239 77 return (0, [])
-243 78 return (n, [str(n)])
-f 235 245 75 pair
-248 81 def table(n):
-252 82 if n < 0:
-253 83 return {}
-255 84 return {n: "x"}
-f 249 256 81 table
-259 90 def h(xs):
-263 91 out = None
-264 92 for x in xs:
-265 93 if out is None:
-266 94 out = []
-268 95 out.append(x)
-270 96 return out
-f 260 271 90 h
-274 99 def adj(es):
-278 100 d = {}
-283 101 for a, b in es:
-285 102 if a not in d:
-286 103 d[a] = set()
-289 104 d[a].add(b)
-294 105 return {k: sorted(v) for k, v in d.items()}
-f 275 305 99 adj
-308 129 def comp(n):
-312 131 {i: [] for i in range(n)})
-338 130 d = (
-340 132 d[0].append("s")
-343 134 {i: set() for i in range(n)})
-370 133 e = (
-372 135 e[1].add(2.5)
-375 136 return d, e
-f 309 376 129 comp
-379 139 def deep(ps):
-383 140 t = {}
-386 141 for a, b, v in ps:
-389 142 t.setdefault(a, {}).setdefault(b, []).append(v)
-393 143 return t
-f 380 394 139 deep
-397 12 print(f(3), f(0))
-413 25 print(group([1, 2, 3]))
-417 35 print(group_c(["a", "bb", "c"]))
-422 46 print(buckets([1, 2, 3], 2))
-427 66 print(graph([("a", "b"), ("a", "c")]), rows(3))
-434 87 print(countdown(3), pair(0), pair(2), table(-1), table(2))
-446 108 print(h([1, 2]), h([]), adj([(1, 2), (1, 3)]))
-457 124 g = G()
-459 125 g.add(1, "x")
-460 126 print(g.edges, g.grid)
-463 146 print(comp(2), deep([(1, "a", 2.0), (1, "b", 3.0)]))
-f 398 470 1 <module>
-474 12 print(f(3), f(0))
+119 39 g = (
+120 41 for x in xs:
+121 42 g[x % n].append(x)
+123 43 return g
+f 109 124 38 buckets
+127 49 def graph(es):
+131 50 g = {}
+133 51 for a, b in es:
+135 52 g.setdefault(a, {})
+137 53 g[a][b] = 1.5
+141 54 return g
+f 128 142 49 graph
+145 57 def rows(n):
+149 58 m = []
+150 59 for i in range(n):
+153 60 m.append([])
+154 61 for j in range(i):
+157 62 m[i].append(j)
+162 63 return m
+f 146 163 57 rows
+166 69 def countdown(n):
+170 70 if n == 0:
+171 71 return []
+174 72 return [n] + countdown(n - 1)
+f 167 178 69 countdown
+181 75 def pair(n):
+185 76 if n == 0:
+186 77 return (0, [])
+188 78 return (n, [str(n)])
+f 182 189 75 pair
+192 81 def table(n):
+196 82 if n < 0:
+197 83 return {}
+199 84 return {n: "x"}
+f 193 200 81 table
+203 90 def h(xs):
+207 91 out = None
+208 92 for x in xs:
+209 93 if out is None:
+210 94 out = []
+212 95 out.append(x)
+214 96 return out
+f 204 215 90 h
+218 99 def adj(es):
+222 100 d = {}
+227 101 for a, b in es:
+229 102 if a not in d:
+230 103 d[a] = set()
+233 104 d[a].add(b)
+238 105 return {k: sorted(v) for k, v in d.items()}
+f 219 249 99 adj
+252 129 def comp(n):
+256 131 {i: [] for i in range(n)})
+263 130 d = (
+265 132 d[0].append("s")
+268 134 {i: set() for i in range(n)})
+276 133 e = (
+278 135 e[1].add(2.5)
+281 136 return d, e
+f 253 282 129 comp
+285 139 def deep(ps):
+289 140 t = {}
+292 141 for a, b, v in ps:
+295 142 t.setdefault(a, {}).setdefault(b, []).append(v)
+299 143 return t
+f 286 300 139 deep
+303 12 print(f(3), f(0))
+319 25 print(group([1, 2, 3]))
+323 35 print(group_c(["a", "bb", "c"]))
+328 46 print(buckets([1, 2, 3], 2))
+333 66 print(graph([("a", "b"), ("a", "c")]), rows(3))
+340 87 print(countdown(3), pair(0), pair(2), table(-1), table(2))
+352 108 print(h([1, 2]), h([]), adj([(1, 2), (1, 3)]))
+363 124 g = G()
+365 125 g.add(1, "x")
+366 126 print(g.edges, g.grid)
+369 146 print(comp(2), deep([(1, "a", 2.0), (1, "b", 3.0)]))
+f 304 376 1 <module>
+380 12 print(f(3), f(0))

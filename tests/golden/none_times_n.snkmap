@@ -1,0 +1,62 @@
+snakehead-sourcemap 1
+file none_times_n.cppm none_times_n.py
+63 5 class Slots[T]:
+80 6 def __init__(self, size: int = 0) -> None:
+85 7 self.items: list[T | None] | None = None if size == 0 else [None] * size
+94 8 self.used = 0
+f 81 95 6 __init__
+98 10 def add(self, x: T) -> None:
+102 11 items = self.items
+103 12 if items is None:
+104 13 items = [None] * 2
+106 14 self.items = items
+107 15 elif self.used == len(items):
+109 16 more: list[T | None] = [None] * (2 * len(items))
+114 17 for i in range(len(items)):
+118 18 more[i] = items[i]
+121 19 self.items = items = more
+126 20 items[self.used] = x
+127 21 self.used += 1
+f 99 128 10 add
+143 24 class Node:
+file none_times_n.impl.cpp none_times_n.py
+24 25 def __init__(self, name: str) -> None:
+26 26 self.name = name
+30 28 def __repr__(self) -> str:
+32 29 return self.name
+36 32 def either(n: int) -> list[str | None] | int:
+40 33 if n < 0:
+41 34 return n
+44 35 return [None] * n
+f 37 47 32 either
+50 60 def tree(depth: int) -> list[Any]:
+54 61 out: list[Any] = [None] * 2
+55 62 if depth > 0:
+56 63 for i in range(2):
+60 64 out[i] = tree(depth - 1)
+65 65 return out
+f 51 66 60 tree
+69 38 ints: Slots[int] = Slots()
+83 39 for k in range(5):
+89 40 ints.add(k * 10)
+93 41 print(ints.items, ints.used)
+96 42 strs: Slots[str] = Slots(1)
+98 43 strs.add("a")
+99 44 strs.add("b")
+101 45 print(strs.items, Slots[str](3).items, Slots[str]().items)
+110 46 nodes: Slots[Node] = Slots()
+112 47 nodes.add(Node("n"))
+113 48 print(nodes.items)
+115 49 maybe: Slots[int | None] = Slots(2)
+118 50 maybe.add(None)
+119 51 maybe.add(4)
+120 52 print(maybe.items)
+122 53 print(either(3), either(0), either(-1))
+131 54 xs: list[float | None] | None = [None] * 2
+134 55 print(xs)
+135 56 ys: list[int | None] | None = [None] * -1
+138 57 print(ys)
+141 68 top = tree(1)
+144 69 print(len(top), top[0] is None, tree(0)[1] is None)
+f 70 153 1 <module>
+157 38 ints: Slots[int] = Slots()

@@ -30,7 +30,6 @@ export namespace snk::dynamic_class_lambdas {
 struct L : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: __eq__ = lambda self
     bool eq_(Any a0);
@@ -65,7 +64,7 @@ struct L : Object {
     // L17: __hash__ = lambda self:
     Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(L* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(L* a, L* b) { return py::py_eq(a, b); }
@@ -74,19 +73,17 @@ inline bool key_equal(L* a, L* b) { return py::py_eq(a, b); }
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L45: def __contains__(self, o):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L49: class Q:
 struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L50: __radd__ = lambda self
     SNK_SMALL Any snk_u_ZuZuradd_Zu(Any a0);
@@ -127,14 +124,13 @@ struct Q : Object {
     // L62: __reversed__ = lambda self:
     SNK_SMALL Any snk_u_ZuZureversed_Zu();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L91: class P:
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L92: def x(self, a):
     virtual Any x(Any a);
@@ -142,7 +138,7 @@ struct P : Object {
     // L95: def y(self):
     SNK_SMALL str y();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L99: class S(P):

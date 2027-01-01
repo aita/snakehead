@@ -82,14 +82,13 @@ void main()
     py::stack<Vec> vec_obj_3;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
-    Any fs = py::dyn::unbound();
             SNK_ROOTS(vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Vec>) vec_obj_2,
-                    (py::stack<Vec>) vec_obj_3, fs, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
+                    (py::stack<Vec>) vec_obj_3, (Int) tmp_1, (Int) tmp_2, (Any) snk_u,
                     (Any) snk_u_1, (Int) grow_1, (Int) grow_2, (Int) grow_3, (Any) held24,
                     (Any) held24_2, (Any) held24_3, (Any) held24_4, (Any) held24_5, (Any) held24_6,
-                    (Any) held24_7, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Int) held26, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Int) held26_2,
-                    (Any) tmp_11, (Any) held26_3, (Any) tmp_12, (Any) held26_4);
+                    (Any) held24_7, (Any) tmp_3, (Any) tmp_4, (list<Any>) fs, (Any) tmp_5,
+                    (Any) tmp_6, (Int) held26, (Any) tmp_7, (Any) tmp_8, (Int) held26_2,
+                    (Any) held26_3, (Any) held26_4);
     Vec* a = py::init_rooted(vec_obj.make(), 0,
             std::variant<Int, str, std::monostate>{std::in_place_index<2>});
             SNK_CHECK_GC(19); SNK_KEEP(vec_obj_1);
@@ -158,27 +157,23 @@ void main()
             ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[3]);
             if (py::raised()) return Any(); return f(a0_, a1_, a2_, a3_); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
-    fs = py::box(list<Any>{tmp_3, tmp_4});  SNK_KEEP(fs); SNK_GC();
+    list<Any> fs{tmp_3, tmp_4};  SNK_KEEP(fs);
     // L26: print(len(fs[0]().items), len(fs[0](4).items), fs[1](), fs[1](7, flag=1))
-    Any tmp_5 = py::dyn::getitem(fs, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
-    Any tmp_6 = py::dyn::call(tmp_5, {});  SNK_KEEP(tmp_6); SNK_CHECK(26);
-    Any tmp_7 = py::dyn::is_exactly<Vec>(tmp_6) ? py::dyn::as_a<Vec>(tmp_6)->items
-            : py::dyn::getattr(site_items_1, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(26);
-    Int held26 = py::dyn::len(tmp_7);  SNK_KEEP(held26); SNK_CHECK(26);
-    Any tmp_8 = py::dyn::getitem(fs, py::box(Int(0)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(26);
-    Any tmp_9 = py::dyn::call(tmp_8, {py::box(Int(4))});  SNK_KEEP(tmp_9); SNK_CHECK_GC(26);
-    Any tmp_10 = py::dyn::is_exactly<Vec>(tmp_9) ? py::dyn::as_a<Vec>(tmp_9)->items
-            : py::dyn::getattr(site_items_2, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(26);
-    Int held26_2 = py::dyn::len(tmp_10);  SNK_KEEP(held26_2); SNK_CHECK(26);
-    Any tmp_11 = py::dyn::getitem(fs, py::box(Int(1)));  SNK_KEEP(tmp_11); SNK_CHECK_GC(26);
-    Any held26_3 = py::dyn::call(tmp_11, {});  SNK_KEEP(held26_3); SNK_CHECK(26);
-    Any tmp_12 = py::dyn::getitem(fs, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(26);
+    Any tmp_5 = py::dyn::call(fs.unchecked(0), {});  SNK_KEEP(tmp_5); SNK_CHECK(26);
+    Any tmp_6 = py::dyn::is_exactly<Vec>(tmp_5) ? py::dyn::as_a<Vec>(tmp_5)->items
+            : py::dyn::getattr(site_items_1, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(26);
+    Int held26 = py::dyn::len(tmp_6);  SNK_KEEP(held26); SNK_CHECK(26);
+    Any tmp_7 = py::dyn::call(fs.unchecked(0), {py::box(Int(4))});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
+    Any tmp_8 = py::dyn::is_exactly<Vec>(tmp_7) ? py::dyn::as_a<Vec>(tmp_7)->items
+            : py::dyn::getattr(site_items_2, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(26);
+    Int held26_2 = py::dyn::len(tmp_8);  SNK_KEEP(held26_2); SNK_CHECK(26);
+    Any held26_3 = py::dyn::call(fs.unchecked(1), {});  SNK_KEEP(held26_3); SNK_CHECK(26);
     Any held26_4 = py::dyn::run(py::dyn::Op(37), "/flag",
-            {tmp_12, py::box(Int(7)), py::box(Int(1))});
+            {fs.unchecked(1), py::box(Int(7)), py::box(Int(1))});
             SNK_KEEP(held26_4);
             SNK_DROP(fs, held24, held24_2, held24_3, held24_4, held24_5, held24_6, held24_7);
-            SNK_DROP(snk_u, snk_u_1, tmp_10, tmp_11, tmp_12, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(26);
+            SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(26);
     py::print_in_turn(held26, held26_2, held26_3, held26_4);
             SNK_DROP(held26_3, held26_4); SNK_CHECK_GC(26);
 }
@@ -232,7 +227,6 @@ void snk_h_start()
 void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Vec, "Vec", "__main__");
@@ -261,8 +255,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"size", 0, true}, {"fill", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 1,
-        snk_dyn_Vec_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
+        snk_dyn_Vec_methods_, 2, nullptr, 0, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         const auto a1_ = (py::dyn::missing(a[1])

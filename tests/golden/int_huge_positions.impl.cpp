@@ -126,7 +126,7 @@ void bounds(Int n)
 }
 
 // L35: def attempt(k: int, n: int) -> None:
-void attempt(Int k, Int n)
+void attempt(std::int64_t k, Int n)
 {
     SNK_DEF("attempt", 35, void);
 
@@ -134,7 +134,7 @@ void attempt(Int k, Int n)
     str t = "é漢字é漢";
     list<Int> xs{1, 2, 3, 1};
     bytes b = py::bytes_literal<"abcab">();
-            SNK_ROOTS(k, n, s, t, xs, b, (bytearray) ba, (Int) tmp_20, (str) tmp_22, (str) tmp_23,
+            SNK_ROOTS(n, s, t, xs, b, (bytearray) ba, (Int) tmp_20, (str) tmp_22, (str) tmp_23,
                     (str) tmp_24, (str) tmp_25);
     bytearray ba = bytearray::of_view(py::bytes_literal<"abcab">());  SNK_KEEP(ba); SNK_GC();
     if (k == 0) {
@@ -334,7 +334,7 @@ void main()
 
     {
         auto&& held = list<Int>{1, -1};
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) sign, (Int) big_2, (str) print_arg2);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) sign, (str) print_arg2);
                 SNK_KEEP(held);
         for (Int sign : held) {  SNK_KEEP(sign); SNK_GC_POLL(144);
             // L145: bounds(big(sign))
@@ -345,8 +345,8 @@ void main()
                 for (; k < k_end_1; k++) {  SNK_GC();
                     SNK_TRY {
                         // L148: attempt(k, big(sign))
-                        Int big_2 = int_huge_positions::big(sign);  SNK_KEEP(big_2); SNK_CHECK(148);
-                        int_huge_positions::attempt(py::small(k), big_2);  SNK_CHECK(148);
+                        Int big_2 = int_huge_positions::big(sign);  SNK_CHECK(148);
+                        int_huge_positions::attempt(k, big_2);  SNK_CHECK(148);
                     } SNK_EXCEPT_OF(Exception, (ValueError, IndexError, OverflowError, MemoryError),
                             e) {
                         // L150: print(k, sign, type(e).__name__, e)

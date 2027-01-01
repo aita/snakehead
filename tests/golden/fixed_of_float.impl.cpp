@@ -93,7 +93,7 @@ std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t>
 }
 
 // L31: def failing(x: float, how: int) -> str:
-str failing(double x, Int how)
+str failing(double x, std::int64_t how)
 {
     SNK_DEF("failing", 31, str);
 
@@ -183,8 +183,8 @@ list<double> values()
                 1000,
             };
             return py::of_rows<list<Int>>(snk_rows_);
-        }();  SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (Int) power); SNK_KEEP(held);
-        for (Int power : held) {  SNK_KEEP(power); SNK_GC_POLL(48);
+        }();  SNK_ROOTS(out_, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (Int power : held) {  SNK_GC_WITH(power); SNK_POLL(48);
             // L49: p = 2.0**power
             double value_1{};
             SNK_REQUIRE(py::to_float(power, value_1), 49);
@@ -241,13 +241,13 @@ void main()
         for (; how < how_end_1; how++) {  SNK_GC();
             // L61: print(failing(math.nan, how), "|", failing(math.inf, how), "|",
             //         failing(-math.inf, how), "|", failing(-3.5, how))
-            str failing_1 = fixed_of_float::failing(::snk::math::nan, py::small(how));
+            str failing_1 = fixed_of_float::failing(::snk::math::nan, how);
                     SNK_KEEP(failing_1); SNK_CHECK(61);
-            str failing_2 = fixed_of_float::failing(::snk::math::inf, py::small(how));
+            str failing_2 = fixed_of_float::failing(::snk::math::inf, how);
                     SNK_KEEP(failing_2); SNK_CHECK(61);
-            str failing_3 = fixed_of_float::failing(-::snk::math::inf, py::small(how));
+            str failing_3 = fixed_of_float::failing(-::snk::math::inf, how);
                     SNK_KEEP(failing_3); SNK_CHECK(61);
-            str failing_4 = fixed_of_float::failing(-3.5, py::small(how));  SNK_CHECK(61);
+            str failing_4 = fixed_of_float::failing(-3.5, how);  SNK_CHECK(61);
             py::print(failing_1, "|", failing_2, "|", failing_3, "|", failing_4);
                     SNK_DROP(failing_1, failing_2, failing_3); SNK_CHECK(61);
         }

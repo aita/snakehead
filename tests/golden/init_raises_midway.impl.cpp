@@ -113,8 +113,7 @@ void main()
 
     list<Part*> seen = list<Part*>::to_fill();
     Part* p = nullptr;
-            SNK_ROOTS(seen, p, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (Part*) p_item_1);
+            SNK_ROOTS(seen, p, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     // L51: for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
     {
         auto&& held = list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
@@ -132,7 +131,7 @@ void main()
             } SNK_END_TRY
         }
     }
-    for (Part* p_item_1 : seen) {  SNK_KEEP(p_item_1); SNK_GC();
+    for (Part* p_item_1 : seen) {  SNK_GC_WITH(p_item_1);
         p = p_item_1;  SNK_KEEP(p); SNK_POLL(57);
         py::print(p->name, p->size, p->parts);  SNK_CHECK(58);
     }

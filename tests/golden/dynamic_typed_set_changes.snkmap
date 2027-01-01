@@ -47,36 +47,36 @@ f 149 246 22 updates
 f 249 253 48 some
 256 44 def raises():
 268 45 s = {1, 2, 3}
-275 46 print(s)
-277 48 def some():
-287 52 for change in (s.intersection_update, s.symmetric_difference_update, s.difference_update):
-297 53 try:
-299 54 change(some())
-l 298 302
-304 56 print(e, s)
-l 303 306
-316 57 for change in (s.intersection_update, s.difference_update, s.symmetric_difference_update):
-324 58 try:
-325 59 change([[1]])
-l 325 327
-328 61 print("TE", s)
-l 328 329
-f 257 332 44 raises
-335 64 def texts():
-345 65 t = {"a", "b", "c", "d"}
-353 66 print(len(t))
-356 67 taken = [t.pop(), t.pop()]
-360 68 print(len(t), sorted(taken + list(t)))
-367 69 t.difference_update(["zz"], taken)
-370 70 t.intersection_update("abcd")
-371 71 t.symmetric_difference_update("ab")
-374 72 print(len(t), all(x in "abcd" for x in t))
-l 378 389
-l 390 396
-f 336 398 64 texts
-401 75 pops()
-406 76 updates()
-407 77 raises()
-408 78 texts()
-f 402 409 1 <module>
-413 75 pops()
+274 46 print(s)
+276 48 def some():
+286 52 for change in (s.intersection_update, s.symmetric_difference_update, s.difference_update):
+296 53 try:
+298 54 change(some())
+l 297 301
+303 56 print(e, s)
+l 302 305
+315 57 for change in (s.intersection_update, s.difference_update, s.symmetric_difference_update):
+323 58 try:
+324 59 change([[1]])
+l 324 326
+327 61 print("TE", s)
+l 327 328
+f 257 331 44 raises
+334 64 def texts():
+344 65 t = {"a", "b", "c", "d"}
+352 66 print(len(t))
+355 67 taken = [t.pop(), t.pop()]
+359 68 print(len(t), sorted(taken + list(t)))
+366 69 t.difference_update(["zz"], taken)
+369 70 t.intersection_update("abcd")
+370 71 t.symmetric_difference_update("ab")
+373 72 print(len(t), all(x in "abcd" for x in t))
+l 377 388
+l 389 395
+f 335 397 64 texts
+400 75 pops()
+405 76 updates()
+406 77 raises()
+407 78 texts()
+f 401 408 1 <module>
+412 75 pops()

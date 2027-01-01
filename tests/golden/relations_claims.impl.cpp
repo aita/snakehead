@@ -27,7 +27,7 @@ using py::IndexError, py::Int, py::list;
 constexpr const char* snk_file_ = "relations_claims.py";
 
 // L77: def __init__(self, size: int) -> None:
-SNK_SMALL void Ring::init_(Int size)
+SNK_SMALL void Ring::init_(std::int64_t size)
 {
     SNK_DEF("__init__", 77, void);
 
@@ -169,7 +169,7 @@ SNK_SMALL Int spread(Int total, Int parts)
 
 // L88: def caught(xs: list[int], i: int) -> int:
 // An index that is not proven still raises, and one after it is.
-Int caught(list<Int> xs, Int i)
+Int caught(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("caught", 88, Int);
 

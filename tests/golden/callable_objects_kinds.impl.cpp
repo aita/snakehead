@@ -271,7 +271,7 @@ void g(std::variant<Dbl*, Prop*> x)
     Int i;
     // L44: for i in x.items():
     //          print(i)
-    Iterator<Int>* value_1 = nullptr;
+    Iterator<Int>* value_1;
             SNK_ROOTS(x, i, (Iterator<Int>*) generator_1, (list<Int>) comp, (Int) i_2,
                     (Iterator<Int>*) generator_2, (Int) sum_of_comp, (Int) elt,
                     (Iterator<Int>*) generator_3);

@@ -1445,6 +1445,13 @@ Any drive(Any coro, Any answers)
             Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(coro)
                     ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(coro)->send(
                     std::visit([](const auto& v) { return py::box(v); }, value))
+                    : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(coro)
+                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(coro)->send(
+                    std::visit([](const auto& v) { return py::box(v); }, value))
+                    : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+                    coro)
+                    ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(coro)->send(
+                    std::visit([](const auto& v) { return py::box(v); }, value))
                     : py::dyn::callmethod(site_send_1, coro,
                     {std::visit([](const auto& v) { return py::box(v); }, value)});  SNK_CHECK(57);
             asked.append(tmp_1);  SNK_CHECK(57);
@@ -1558,7 +1565,13 @@ Any lambda_closure_0::operator()()
             SNK_KEEP(fibonacci_1); SNK_CHECK_GC(100);
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(fibonacci_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(fibonacci_1)->send(py::box(Int(1)))
-            : py::dyn::callmethod(site_send_1, fibonacci_1, {py::box(Int(1))});
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(fibonacci_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(fibonacci_1)->send(
+            py::box(Int(1)))
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            fibonacci_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(fibonacci_1)->send(
+            py::box(Int(1))) : py::dyn::callmethod(site_send_1, fibonacci_1, {py::box(Int(1))});
             SNK_DROP(fibonacci_1); SNK_CHECK(100); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -1572,6 +1585,10 @@ Any lambda_closure_1::operator()()
     Any twice_1 = dynamic_coroutines_driven::twice();  SNK_KEEP(twice_1); SNK_CHECK_GC(101);
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(twice_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(twice_1)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(twice_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(twice_1)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(twice_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(twice_1)->send(Any())
             : py::dyn::callmethod(site_send_1, twice_1, {Any()});
             SNK_DROP(twice_1); SNK_CHECK(101); SNK_GC_WITH(tmp_1);
     return tmp_1;
@@ -1587,7 +1604,12 @@ Any lambda_closure_2::operator()()
             SNK_KEEP(no_awaitable_1); SNK_CHECK_GC(102);
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(no_awaitable_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(no_awaitable_1)->send(Any())
-            : py::dyn::callmethod(site_send_1, no_awaitable_1, {Any()});
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(no_awaitable_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(no_awaitable_1)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            no_awaitable_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(no_awaitable_1)->send(
+            Any()) : py::dyn::callmethod(site_send_1, no_awaitable_1, {Any()});
             SNK_DROP(no_awaitable_1); SNK_CHECK(102); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -1601,7 +1623,16 @@ Any lambda_closure_3::operator()()
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_coroutines_driven::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(dynamic_coroutines_driven::c)->send(
-            Any()) : py::dyn::callmethod(site_send_1, dynamic_coroutines_driven::c, {Any()});
+            Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_coroutines_driven::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_coroutines_driven::c)->send(Any())
+            : py::dyn::callmethod(site_send_1, dynamic_coroutines_driven::c, {Any()});
             SNK_CHECK(103); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -1644,10 +1675,10 @@ void snk_h_top()
                     (Any) named_1, (Any) held66_2, (Any) careful_1, (Any) held79, (Any) tmp_1,
                     (Any) held79_2, (Any) careful_2, (Any) held87, (Any) held87_2, (str) held87_3,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held, (Any) run_item_1, (str) print_arg0,
-                    (Any) outer_1);
-    // L63: print(drive(fibonacci(12), []))
+                    (py::shadow::ErasedWide) held, (str) print_arg0, (Any) outer_1);
+    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK(0);
 
+    // L63: print(drive(fibonacci(12), []))
     Any fibonacci_1 = dynamic_coroutines_driven::fibonacci(12);
             SNK_KEEP(fibonacci_1); SNK_CHECK(63);
     Any drive_1 = dynamic_coroutines_driven::drive(fibonacci_1, py::box(list<Any>::to_fill()));
@@ -1684,12 +1715,27 @@ void snk_h_top()
     Any held79 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_coroutines_driven::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(dynamic_coroutines_driven::c)->send(
-            Any()) : py::dyn::callmethod(site_send_1, dynamic_coroutines_driven::c, {Any()});
+            Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_coroutines_driven::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_coroutines_driven::c)->send(Any())
+            : py::dyn::callmethod(site_send_1, dynamic_coroutines_driven::c, {Any()});
             SNK_KEEP(held79); SNK_CHECK_GC(79);
     Any tmp_1 = py::dyn::method_there(site_throw_1, dynamic_coroutines_driven::c);
             SNK_KEEP(tmp_1); SNK_CHECK(79);
     Any held79_2 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(tmp_1)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(tmp_1)->throw_(
+            py::box(py::exception_with<ValueError>(py::box(str("bad")))))
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(tmp_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(tmp_1)->throw_(
+            py::box(py::exception_with<ValueError>(py::box(str("bad")))))
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(tmp_1)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(tmp_1)->throw_(
             py::box(py::exception_with<ValueError>(py::box(str("bad")))))
             : py::dyn::callmethod(site_throw_2, tmp_1,
             {py::box(py::exception_with<ValueError>(py::box(str("bad"))))});
@@ -1699,6 +1745,14 @@ void snk_h_top()
         static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
                 dynamic_coroutines_driven::c)
                 ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(
+                dynamic_coroutines_driven::c)->send(py::box(str("last")))
+                : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+                dynamic_coroutines_driven::c)
+                ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+                dynamic_coroutines_driven::c)->send(py::box(str("last")))
+                : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+                dynamic_coroutines_driven::c)
+                ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
                 dynamic_coroutines_driven::c)->send(py::box(str("last")))
                 : py::dyn::callmethod(site_send_2, dynamic_coroutines_driven::c,
                 {py::box(str("last"))}));  SNK_CHECK_GC(81);
@@ -1711,11 +1765,28 @@ void snk_h_top()
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_coroutines_driven::c)
             ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(dynamic_coroutines_driven::c)->send(
-            Any()) : py::dyn::callmethod(site_send_3, dynamic_coroutines_driven::c, {Any()}));
+            Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)->send(Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_coroutines_driven::c)
+            ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_coroutines_driven::c)->send(Any())
+            : py::dyn::callmethod(site_send_3, dynamic_coroutines_driven::c, {Any()}));
             SNK_CHECK_GC(85);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(
             dynamic_coroutines_driven::c)
             ? (py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(
+            dynamic_coroutines_driven::c)->close() , Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)
+            ? (py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(
+            dynamic_coroutines_driven::c)->close() , Any())
+            : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
+            dynamic_coroutines_driven::c)
+            ? (py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(
             dynamic_coroutines_driven::c)->close() , Any())
             : py::dyn::callmethod(site_close_1, dynamic_coroutines_driven::c, {}));
             SNK_CHECK_GC(86);
@@ -1785,7 +1856,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7};  SNK_KEEP(held);
 
-        for (Any run_item_1 : held) {  SNK_KEEP(run_item_1); SNK_GC();
+        for (Any run_item_1 : held) {  SNK_GC_WITH(run_item_1);
             dynamic_coroutines_driven::run = run_item_1;  SNK_POLL(99);
 
 

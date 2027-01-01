@@ -30,18 +30,16 @@ str A::name()
 // L38: def kind(a: A) -> str:
 SNK_SMALL str kind(A* a)
 {
-    SNK_DEF("kind", 38, str);  SNK_ROOTS(a);
+    SNK_ROOTS_IN(py::ctx(), a);
 
     if (py::is_of_generic(a, py::type_id("__main__", "Box"))) {
         // L40: return "box " + a.name()
         str name_1 = a->name();
         return "box " + name_1;
     }
-            SNK_GC();
     if (py::is_of_generic(a, py::type_id("__main__", "Num")) || py::is<Other>(a)) {
         return "num or other";
     }
-            SNK_DROP(a); SNK_GC();
     return "plain";
 }
 
@@ -144,13 +142,13 @@ void main()
                     (py::stack<Other>) other_obj, (py::stack<Box<Int>>) box_obj_3,
                     (py::stack<Num<Int>>) num_obj, (py::stack<Num<Int>>) num_obj_1,
                     (py::stack<Num<double>>) num_obj_2, (py::stack<Num<double>>) num_obj_3, things,
-                    comp, (A*) a, (list<bool>) comp_2, (A*) a_2, (Int) snk_u, (Int) snk_u_1,
-                    (str) member_1, (str) snk_u_2, (str) snk_u_3, (str) snk_u_4, (str) three_1,
-                    (str) three_2, (std::variant<Leaf<Int>*, Node<Int>*>) l1,
+                    comp, (list<bool>) comp_2, (A*) a_2, (Int) snk_u, (Int) snk_u_1, (str) member_1,
+                    (str) snk_u_2, (str) snk_u_3, (str) snk_u_4, (str) three_1, (str) three_2,
+                    (std::variant<Leaf<Int>*, Node<Int>*>) l1,
                     (std::variant<Leaf<Int>*, Node<Int>*>) n, (Int) total_1, (Int) total_2,
                     (Int) total_3);
-    for (A* a : things) {  SNK_KEEP(a); SNK_GC_POLL(95);
-        str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
+    for (A* a : things) {  SNK_GC_WITH(a); SNK_POLL(95);
+        str kind_1 = isinstance_generic::kind(a);
         comp.append(kind_1);
     }
     list<bool> comp_2 = list<bool>::with_room(py::room_of(things));  SNK_KEEP(comp_2);

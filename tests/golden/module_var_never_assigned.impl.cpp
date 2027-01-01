@@ -160,8 +160,7 @@ void snk_h_top()
         module_var_never_assigned::after = 3;
         module_var_never_assigned::snk_h_set_after = true;
     }
-    module_var_never_assigned::chosen = 2;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_item_1);
+    module_var_never_assigned::chosen = 2;  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     {
         auto&& held = list<fn<Int()>>{module_var_never_assigned::read_number,
@@ -170,7 +169,7 @@ void snk_h_top()
                 module_var_never_assigned::read_chosen, module_var_never_assigned::add};
                 SNK_KEEP(held);
 
-        for (fn<Int()> f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (fn<Int()> f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             module_var_never_assigned::f = f_item_1;  SNK_POLL(78);
 
 

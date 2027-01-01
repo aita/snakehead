@@ -8,6 +8,7 @@
 // goes back into one of its operands.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -84,9 +85,9 @@ SNK_SMALL str text(Optional<str> s)
 }
 
 // L35: def size(s: str | None) -> int:
-SNK_SMALL Int size(Optional<str> s)
+SNK_SMALL std::int64_t size(Optional<str> s)
 {
-    return py::truthy(s) ? py::len(*s) : Int(-1);
+    return (py::truthy(s) ? py::len(*s) : Int(-1)).value();
 }
 
 // L39: def early(s: str | None, k: int | None) -> int:
@@ -118,8 +119,7 @@ void main()
     SNK_DEF("main", 49, void);
 
     py::stack<Node> node_obj;
-            SNK_ROOTS(node_obj, (list<str>) names_1, (str) text_1, (str) r, (Int) k,
-                    (Optional<str>) last);
+            SNK_ROOTS(node_obj, (list<str>) names_1, (str) text_1, (str) r, (Optional<str>) last);
     Node* n = py::init(node_obj.make(), "a", py::init(py::make<Node>(), "b", nullptr));  SNK_GC();
     // L51: print(names(n), names(None), second(n), second(n.next), second(None))
     list<str> names_1 = optional_truth::names(n);  SNK_KEEP(names_1); SNK_CHECK(51);
@@ -162,14 +162,14 @@ void main()
     py::print(r);  SNK_DROP(r); SNK_CHECK_GC(61);
     Int k = 3;
     k = k != 0 ? k - 1 : k;
-    k = 0 != 0 ? Int(0) : k;  SNK_KEEP(k);
+    k = 0 != 0 ? Int(0) : k;
     py::print(k);  SNK_CHECK_GC(65);
     Optional<str> last = Optional<str>{py::some, "z"};  SNK_KEEP(last);
     // L67: last = last and give(last + "!")
     Optional<str> value_1;
     if (py::truthy(last)) {
         Optional<str> give_1 = optional_truth::give(Optional<str>{py::some, *last + "!"});
-                SNK_CHECK(67); SNK_GC_WITH(give_1);
+                SNK_CHECK(67); SNK_GC_WITH(value_1, give_1);
         value_1 = give_1;
     } else {
         value_1 = last;

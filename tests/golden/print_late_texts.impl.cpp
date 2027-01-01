@@ -22,9 +22,9 @@ using py::BaseException, py::Exception, py::Int, py::KeyError, py::ValueError, p
 constexpr const char* snk_file_ = "print_late_texts.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Loud::init_(Int n)
+SNK_SMALL void Loud::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def __str__(self) -> str:
@@ -73,7 +73,7 @@ void show(Loud* a)
 {
     SNK_DEF("show", 25, void);
 
-    Int n = a->n;  SNK_ROOTS(a, n, (list<Int>) print_arg0);
+    std::int64_t n = a->n;  SNK_ROOTS(a, (list<Int>) print_arg0);
     SNK_TRY {
         py::print("a", n, py::text_of(a));  SNK_CHECK_GC(28);
         // L29: print([n, 2], a)
@@ -91,7 +91,7 @@ void show(Loud* a)
             str _str_1 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(33);
             value_1 = _str_1;
         } else {
-            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(33); SNK_GC_WITH(value_1, tmp_1);
             value_1 = tmp_1;
         }
         str print_text1 = value_1;
@@ -105,7 +105,7 @@ void show(Loud* a)
             str _str_2 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(34);
             value_2 = _str_2;
         } else {
-            str tmp_2 = py::exception_own_str(e);  SNK_CHECK(34); SNK_GC_WITH(tmp_2);
+            str tmp_2 = py::exception_own_str(e);  SNK_CHECK(34); SNK_GC_WITH(value_2, tmp_2);
             value_2 = tmp_2;
         }
         str print_text1_2 = value_2;
@@ -119,7 +119,7 @@ void show(Loud* a)
             str _str_3 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(35);
             value_3 = _str_3;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(35); SNK_GC_WITH(tmp_3);
+            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(35); SNK_GC_WITH(value_3, tmp_3);
             value_3 = tmp_3;
         }
         str print_text1_3 = value_3;
@@ -146,7 +146,7 @@ void own(bool two)
             str _str_1 = py::narrowed_cast<Own, ValueError>(e)->str_();  SNK_CHECK(42);
             value_1 = _str_1;
         } else {
-            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(42); SNK_GC_WITH(value_1, tmp_1);
             value_1 = tmp_1;
         }
         str print_text1 = value_1;
@@ -163,8 +163,8 @@ void snk_h_top()
     py::stack<Loud> loud_obj_1;
     py::stack<Loud> loud_obj_2;
             SNK_ROOTS(loud_obj, (py::stack<Loud>) loud_obj_1, (py::stack<Loud>) loud_obj_2,
-                    (py::shadow::ErasedWide) held, (Loud*) counted54_15, (Int) print_arg0,
-                    (list<str>) comp, (Loud*) one_1);
+                    (py::shadow::ErasedWide) held, (Int) print_arg0, (list<str>) comp,
+                    (Loud*) one_1);
 
     print_late_texts::show(py::init(loud_obj.make(), 1));  SNK_CHECK_GC(45); SNK_KEEP(loud_obj_1);
     print_late_texts::show(py::init(loud_obj_1.make(), -1));  SNK_CHECK_GC(46);
@@ -182,7 +182,7 @@ void snk_h_top()
     std::int64_t count54_15 = 0;
     {
         auto&& held = print_late_texts::kept;  SNK_KEEP(held);
-        for (Loud* counted54_15 : held) {  SNK_KEEP(counted54_15); SNK_GC_POLL(54);
+        for (Loud* counted54_15 : held) {  SNK_GC_WITH(counted54_15); SNK_POLL(54);
             // L54: for at, one in enumerate(kept):
             std::pair<Int, Loud*> values_1 = std::pair<Int, Loud*>{count54_15, counted54_15};
             print_late_texts::at = py::stored_global<Int>(values_1.first);

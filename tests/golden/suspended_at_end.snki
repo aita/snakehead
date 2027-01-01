@@ -11,4 +11,4 @@ def begin_mark() -> None: may raise KeyboardInterrupt, RecursionError; may alloc
 def work() -> int: may raise UnicodeEncodeError, RecursionError, StopIteration, ValueError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, StopIteration, ValueError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, StopIteration, ValueError, KeyboardInterrupt; may allocate
-cpp-interface 7ce132b525e14f9c50ecebb419f993e3
+cpp-interface 21bb03d4ee20032d0aeb7c10ad61c496

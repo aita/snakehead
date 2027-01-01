@@ -18,20 +18,20 @@ class Checked: heap
   field scale: float
   field items: array[float]
   def __init__(n: int) -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, RecursionError; may allocate; escapes n
-  def put(i: int, v: float) -> None: may raise ValueError, KeyError, IndexError, OverflowError; may allocate; escapes i
+  def put(i: int, v: float) -> None: may raise ValueError, KeyError, IndexError, OverflowError; noalloc; escapes i
 def fill(g: Grid) -> Grid: may raise AttributeError, IndexError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes g
 def relax(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None: may raise IndexError, AttributeError, OverflowError, RecursionError, KeyboardInterrupt; may allocate
 def shown(xs: array[float]) -> list[float]: may raise OverflowError, KeyboardInterrupt, RecursionError; may allocate
 def raised(f: Callable[[], None]) -> None: may raise KeyboardInterrupt, ValueError, UnicodeEncodeError, RecursionError; may allocate
 def relaxed(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None: may raise KeyboardInterrupt, ValueError, UnicodeEncodeError, RecursionError, AttributeError, OverflowError; may allocate; escapes omega, g, x0, x1, y0, y1
 def along(xs: array[float], ys: array[float], k: float, n: int) -> None: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
-def carried(xs: array[float], k: float, a: int, b: int) -> None: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
-def beside(xs: array[float], ys: array[float], b: int) -> None: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def carried(xs: array[float], k: float, a: int, b: int) -> None: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
+def beside(xs: array[float], ys: array[float], b: int) -> None: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
 def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None: may raise IndexError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
-def put_two(c: Checked, a: int, b: int) -> None: may raise IndexError, ValueError, KeyError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def put_two(c: Checked, a: int, b: int) -> None: may raise IndexError, ValueError, KeyError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
 def put_all(a: int, b: int) -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, RecursionError, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes a, b
 def deep(n: int, g: Grid) -> int: may raise KeyboardInterrupt, RecursionError, IndexError, AttributeError, OverflowError; may allocate
 def deepest() -> bool: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise AttributeError, IndexError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, NameError, ValueError, TypeError, MemoryError; may allocate
 def $start() -> None: may raise AttributeError, IndexError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, NameError, ValueError, TypeError, MemoryError; may allocate
-cpp-interface baf3df0abf35d6d3824709c3ef90d8e4
+cpp-interface bd516374082345e94656df077bca2bea

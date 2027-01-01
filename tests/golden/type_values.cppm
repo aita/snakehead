@@ -86,10 +86,10 @@ inline bool key_equal(Color a, Color b) { return a == b; }
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int size{};
+    std::int64_t size{};
 
     // L7: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     // L10: def area(self) -> int:
     virtual Int area();
@@ -142,7 +142,7 @@ struct Factory : Object {
     str str_();
 
     // L33: def make(self, n: int) -> Shape:
-    Shape* make(Int n);
+    Shape* make(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -151,7 +151,7 @@ struct Factory : Object {
 SNK_SMALL const py::Descriptor* pick(str name);
 
 // L42: def make(t: type[Shape], n: int) -> Shape:
-Shape* make(const py::Descriptor* t, Int n);
+Shape* make(const py::Descriptor* t, std::int64_t n);
 
 // L46: def main() -> None:
 void main();

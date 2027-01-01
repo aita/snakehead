@@ -322,8 +322,8 @@ void snk_h_top()
     dynamic_except_name_bound::snk_h_set_i = false;
     dynamic_except_name_bound::val = py::stored_global<Any>(py::dyn::unbound());
     dynamic_except_name_bound::snk_h_set_val = false;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_e_21_0_item_1, (Any) tmp_2,
-                    (Any) e_2, (str) held26, (Any) held26_2, (Any) msg_2, (Any) i_1, (Any) i_4);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) tmp_2, (Any) e_2, (str) held26,
+                    (Any) held26_2, (Any) msg_2, (Any) i_1, (Any) i_4);
     // L16: print(f(["1", "2", None]))
 
     Any f_1 = dynamic_except_name_bound::f(
@@ -343,7 +343,7 @@ void snk_h_top()
     } SNK_END_TRY
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(Int(2))};  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_e_21_0_item_1 : held) {  SNK_KEEP(_dyn_e_21_0_item_1); SNK_GC();
+        for (Any _dyn_e_21_0_item_1 : held) {  SNK_GC_WITH(_dyn_e_21_0_item_1);
             dynamic_except_name_bound::_dyn_e_21_0 = _dyn_e_21_0_item_1;  SNK_POLL(21);
             dynamic_except_name_bound::snk_h_set_Zudyn_e_21_0 = true;
             // L21: e

@@ -59,7 +59,7 @@ void snk_h_top()
     Any tmp_2 = py::box(1.5);  SNK_GC_WITH(tmp_1, tmp_2);
             SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (py::shadow::ErasedWide) held, (Any) v_item_1);
+                    (py::shadow::ErasedWide) held);
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(str("abc"));  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
@@ -79,7 +79,7 @@ void snk_h_top()
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10, tmp_12};  SNK_KEEP(held);
 
-        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+        for (Any v_item_1 : held) {  SNK_GC_WITH(v_item_1);
             dyn_slice_texts::v = v_item_1;  SNK_POLL(22);
 
 
@@ -122,15 +122,15 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Plain::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Plain::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
         &py::dyn::clone_object<Plain>};

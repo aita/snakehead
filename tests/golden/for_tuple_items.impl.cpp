@@ -27,20 +27,20 @@ using py::Int, py::Optional, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "for_tuple_items.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void R::init_(Int n)
+SNK_SMALL void R::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L14: def total(a: int, b: int, c: int) -> int:
-Int total(Int a, Int b, Int c)
+Int total(std::int64_t a, std::int64_t b, std::int64_t c)
 {
     SNK_DEF("total", 14, Int);
 
     Int t = 0;
     {
         auto held = list<Int>{a, b, c};
-        for (Int x : held) {  SNK_GC_WITH(a, b, c, t, held, x); SNK_POLL(16);
+        for (Int x : held) {  SNK_GC_WITH(t, held, x); SNK_POLL(16);
             t = py::own::add<1>(t, x);
         }
     }
@@ -51,16 +51,16 @@ Int total(Int a, Int b, Int c)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) s, (R*) r, (py::shadow::ErasedWide) held_2,
-            (R*) o, (py::shadow::ErasedWide) held_3, (Optional<Int>) i,
-            (py::shadow::ErasedWide) held_4, (R*) x, (py::shadow::ErasedWide) held_5);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (R*) r, (py::shadow::ErasedWide) held_2, (R*) o,
+            (py::shadow::ErasedWide) held_3, (Optional<Int>) i, (py::shadow::ErasedWide) held_4,
+            (R*) x, (py::shadow::ErasedWide) held_5);
 
     // L22: print(total(1, 2, 3))
     Int total_1 = for_tuple_items::total(1, 2, 3);  SNK_CHECK(22);
     py::print(total_1);  SNK_CHECK_GC(22);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
-        for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(23);
+        for (str s : held) {  SNK_GC_WITH(s); SNK_POLL(23);
             py::print(s);  SNK_CHECK(24);
         }
     }

@@ -114,8 +114,8 @@ file bisect.cppm ../../stdlib/bisect.py
 file bisect.impl.cpp ../../stdlib/bisect.py
 file heap_figures_threads.cppm heap_figures_threads.py
 0 57 main()
-30 12 class Node:
-52 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+31 12 class Node:
+53 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
 file heap_figures_threads.impl.cpp heap_figures_threads.py
 0 57 main()
 33 13 def __init__(self, n: int) -> None:
@@ -123,35 +123,35 @@ file heap_figures_threads.impl.cpp heap_figures_threads.py
 f 34 38 13 __init__
 41 22 def work(n: int) -> None:
 45 23 mine = [Node(i) for i in range(100)]
-57 24 for f in range(8):
-62 25 for i in range(n):
-76 26 SHARED.append(Node(i))
-89 27 LONG[f] = f
-90 28 LONG.insert(0, f)
-91 29 LONG.pop(0)
-92 30 collect_for(100)
-96 31 h = heap_info()
-99 32 OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <= h.longest_pause_us)
-f 42 114 22 work
-117 35 def late(n: int) -> str:
-122 37 kept = Node(n)
-124 39 return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
-f 118 129 35 late
-131 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-f 132 138 45 <lambda>
-141 42 def main() -> None:
-151 43 LONG.extend([i for i in range(20000)])
-153 44 texts: list[str] = []
-156 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
-185 46 for t in ts:
-187 47 t.start()
-189 48 time.sleep(0.02)
-190 49 for t in ts:
+56 24 for f in range(8):
+61 25 for i in range(n):
+74 26 SHARED.append(Node(i))
+87 27 LONG[f] = f
+88 28 LONG.insert(0, f)
+89 29 LONG.pop(0)
+90 30 collect_for(100)
+94 31 h = heap_info()
+97 32 OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <= h.longest_pause_us)
+f 42 112 22 work
+115 35 def late(n: int) -> str:
+120 37 kept = Node(n)
+122 39 return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
+f 116 127 35 late
+129 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+f 130 136 45 <lambda>
+139 42 def main() -> None:
+148 43 LONG.extend([i for i in range(20000)])
+150 44 texts: list[str] = []
+153 45 ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda: texts.append(late(4))) for _ in range(3)]
+182 46 for t in ts:
+185 47 t.start()
+187 48 time.sleep(0.02)
+189 49 for t in ts:
 192 50 t.join()
 195 51 h = heap_info()
 198 52 print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG), sum(LONG[20:30]))
 218 53 print(texts, h.shared_collections >= 0, h.shared_bytes >= 0, h.longest_pause_us >= h.last_pause_us)
-f 142 220 42 main
+f 140 220 42 main
 223 2 """heap_info() and collect_for() in a program with threads: a long shared list changed while a cycle marks,
 229 17 LONG: list[int] = []
 231 18 SHARED: list[Node] = []

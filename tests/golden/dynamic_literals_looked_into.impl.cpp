@@ -183,9 +183,9 @@ str attempt(Any f, tuple_of<Any> _dyn_args)
 
 str note_closure_0::operator()(str x)
 {
-    SNK_DEF("note", 79, str);  SNK_ROOTS(x);
+    SNK_DEF_LEAF("note", 79, str);  SNK_ROOTS_IN(py::ctx(), x);
 
-    py::dyn::own_list(log);  SNK_CHECK_GC(80);
+    py::dyn::own_list(log);  SNK_CHECK(80);
     log.append(x);
     return x;
 }
@@ -250,19 +250,18 @@ void snk_h_top()
             SNK_ROOTS_GROUPS((tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (py::shadow::ErasedWide) held, (Any) _dyn_f_66_0_item_1,
-                    (Any) held67, (list<Any>) comp, (py::shadow::ErasedWide) held_2, (Any) v,
-                    (Any) held67_2, (list<Any>) comp_2, (py::shadow::ErasedWide) held_3, (Any) v_2,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-                    (py::shadow::ErasedWide) held_4, (Any) _dyn_bad_69_0_item_1,
-                    (Any) _dyn_bad_69_0_1, (list<Any>) comp_3, (Any) tmp_27, (Any) tmp_28,
-                    (Any) tmp_29, (Any) tmp_30, (py::shadow::ErasedWide) held_5, (Any) f_5,
-                    (Any) bad_1, (str) attempt_3, (Any) tmp_31, (str) attempt_4, (Any) tmp_32,
-                    (Any) tmp_33, (str) attempt_5, (Loud*) loud_1, (Loud*) loud_2, (Loud*) loud_3,
-                    (Loud*) loud_4, (py::shadow::ErasedWide) held_6, (Loud*) loud_item_1,
-                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37,
-                    (py::shadow::ErasedWide) held_7, (Any) _dyn_f_73_4_item_1, (Any) tmp_38),
-                    ((Any) tmp_39, (Any) held75, (Any) held75_2, (Any) held75_3));
+                    (Any) tmp_21, (py::shadow::ErasedWide) held, (Any) held67, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held_2, (Any) v, (Any) held67_2, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held_3, (Any) v_2, (Any) tmp_23, (Any) tmp_24,
+                    (Any) tmp_25, (Any) tmp_26, (py::shadow::ErasedWide) held_4,
+                    (Any) _dyn_bad_69_0_item_1, (Any) _dyn_bad_69_0_1, (list<Any>) comp_3,
+                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
+                    (py::shadow::ErasedWide) held_5, (Any) bad_1, (str) attempt_3, (Any) tmp_31,
+                    (str) attempt_4, (Any) tmp_32, (Any) tmp_33, (str) attempt_5, (Loud*) loud_1,
+                    (Loud*) loud_2, (Loud*) loud_3, (Loud*) loud_4, (py::shadow::ErasedWide) held_6,
+                    (Loud*) loud_item_1, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37,
+                    (py::shadow::ErasedWide) held_7, (Any) tmp_38, (Any) tmp_39, (Any) held75,
+                    (Any) held75_2), ((Any) held75_3));
     Any tmp_9 = Any();  SNK_KEEP(tmp_9); SNK_GC();
     Any tmp_10 = py::box(str(""));  SNK_KEEP(tmp_10); SNK_GC();
     Any tmp_11 = py::box(str("for"));  SNK_KEEP(tmp_11); SNK_GC();
@@ -334,7 +333,7 @@ void snk_h_top()
             SNK_KEEP(tmp_21); SNK_CHECK_GC(66);
     {
         auto&& held = list<Any>{tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21};  SNK_KEEP(held);
-        for (Any _dyn_f_66_0_item_1 : held) {  SNK_KEEP(_dyn_f_66_0_item_1); SNK_GC();
+        for (Any _dyn_f_66_0_item_1 : held) {  SNK_GC_WITH(_dyn_f_66_0_item_1);
             dynamic_literals_looked_into::_dyn_f_66_0 = _dyn_f_66_0_item_1;  SNK_POLL(66);
             dynamic_literals_looked_into::snk_h_set_Zudyn_f_66_0 = true;
             Any _dyn_f_66_0_1 = dynamic_literals_looked_into::_dyn_f_66_0;
@@ -435,7 +434,7 @@ void snk_h_top()
                     SNK_KEEP(tmp_30); SNK_DROP(_dyn_bad_69_0_1); SNK_CHECK(70);
             {
                 auto&& held_5 = list<Any>{tmp_27, tmp_28, tmp_29, tmp_30};  SNK_KEEP(held_5);
-                for (Any f_5 : held_5) {  SNK_KEEP(f_5); SNK_GC_POLL(70);
+                for (Any f_5 : held_5) {  SNK_GC_WITH(f_5); SNK_POLL(70);
                     Any bad_1 = dynamic_literals_looked_into::bad;  SNK_KEEP(bad_1);
                     str attempt_3 = dynamic_literals_looked_into::attempt(f_5,
                             tuple_of<Any>{bad_1});
@@ -527,7 +526,7 @@ void snk_h_top()
                      return py::dyn::boxed(f(a[0])); });  SNK_KEEP(tmp_37); SNK_CHECK(73);
             {
                 auto&& held_7 = list<Any>{tmp_34, tmp_35, tmp_36, tmp_37};  SNK_KEEP(held_7);
-                for (Any _dyn_f_73_4_item_1 : held_7) {  SNK_KEEP(_dyn_f_73_4_item_1); SNK_GC();
+                for (Any _dyn_f_73_4_item_1 : held_7) {  SNK_GC_WITH(_dyn_f_73_4_item_1);
                     dynamic_literals_looked_into::_dyn_f_73_4 = _dyn_f_73_4_item_1;  SNK_POLL(73);
                     dynamic_literals_looked_into::snk_h_set_Zudyn_f_73_4 = true;
                     Any _dyn_f_73_4_1 = dynamic_literals_looked_into::_dyn_f_73_4;
@@ -601,7 +600,6 @@ void Loud::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->h);
     py::trace(t, this->equal);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
@@ -609,22 +607,18 @@ const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, f
 const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
         py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
 
-void NoHash::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void NoHash::trace_fields(py::Tracer&) const {}
 
-const py::GcType NoHash::gc_type{sizeof(NoHash), &py::trace_object<NoHash>, nullptr, false, 0,
-        &NoHash::descriptor};
+const py::GcType NoHash::gc_type{sizeof(NoHash), nullptr, nullptr, false, 0, &NoHash::descriptor};
 const py::Descriptor NoHash::descriptor{"NoHash", nullptr, &NoHash::gc_type, "__main__",
         py::type_id("__main__", "NoHash"), py::Kind::Class, 0, py::object_offset_of<NoHash>};
 
-void Broken::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Broken::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Broken, "Broken", "__main__");
+const py::GcType Broken::gc_type{sizeof(Broken), nullptr, nullptr, false, 0, &Broken::descriptor};
+const py::Descriptor Broken::descriptor{"Broken", nullptr, &Broken::gc_type, "__main__",
+        py::type_id("__main__", "Broken"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Broken>};
 
 void note_closure_0::trace_fields(py::Tracer& t) const
 {
@@ -655,8 +649,7 @@ static const py::dyn::Method snk_dyn_Loud_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Loud_init_[] = {{"h", 0, false}, {"equal", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, snk_dyn_Loud_fields_, 2,
-        snk_dyn_Loud_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Loud*>(o)->dyn_attrs_; }, snk_dyn_Loud_init_, 2,
+        snk_dyn_Loud_methods_, 3, nullptr, 0, nullptr, snk_dyn_Loud_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
@@ -671,8 +664,7 @@ static const py::dyn::Method snk_dyn_NoHash_methods_[] = {
          return py::box(static_cast<NoHash*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_NoHash_{&NoHash::descriptor, nullptr, 0,
-        snk_dyn_NoHash_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<NoHash*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_NoHash_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<NoHash>())); }, "NoHash", 0, nullptr, 0,
         &py::dyn::clone_object<NoHash>};
@@ -684,8 +676,7 @@ static const py::dyn::Method snk_dyn_Broken_methods_[] = {
          return py::box(static_cast<Broken*>(o)->hash_()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Broken_{&Broken::descriptor, nullptr, 0,
-        snk_dyn_Broken_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Broken*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Broken_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Broken>())); }, "Broken", 0, nullptr, 0,
         &py::dyn::clone_object<Broken>};

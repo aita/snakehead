@@ -55,7 +55,7 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
 
     Any args = py::box(_dyn_args);  SNK_GC_WITH(t, _dyn_args, args);
     Any value_1;
-    bool quick_1 = false;  SNK_ROOTS(t, args, (Any) value_1, (Int) tmp_1);
+    bool quick_1 = false;  SNK_ROOTS(t, args);
     while (!quick_1) {
         std::int64_t size_1 = 0;
         if (!py::dyn::quick_length(args, size_1))
@@ -96,14 +96,15 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
-        Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(18);
+        Int tmp_1 = py::dyn::len(args);  SNK_CHECK(18);
         Any value_2;
         if (tmp_1 != 1) {
             value_2 = args;
         } else {
-            Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(18); SNK_GC_WITH(tmp_2);
+            Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));
+                    SNK_CHECK(18); SNK_GC_WITH(value_1, value_2, tmp_2);
             value_2 = tmp_2;
         }
         Any tmp_3 = py::dyn::getitem(t, value_2);  SNK_CHECK(18);
@@ -615,15 +616,15 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void P::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void P::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>};
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
         &py::dyn::clone_object<P>};

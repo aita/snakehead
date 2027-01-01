@@ -621,7 +621,7 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
 
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
-                    (py::shadow::ErasedWide) held, (Int) newcount, (py::shadow::ErasedWide) held_2);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
             Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(912);
     K elem = py::unset<K>();  SNK_KEEP(elem);
@@ -633,7 +633,7 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
             std::pair<K, Int> values_1 = item913_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
-            Int newcount = count + other->snk_u_ZuZugetitem_Zu(elem);  SNK_KEEP(newcount);
+            Int newcount = count + other->snk_u_ZuZugetitem_Zu(elem);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);
             }
@@ -664,7 +664,7 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
 
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
-                    (py::shadow::ErasedWide) held, (Int) newcount, (py::shadow::ErasedWide) held_2);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
             Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(924);
     K elem = py::unset<K>();  SNK_KEEP(elem);
@@ -676,7 +676,7 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
             std::pair<K, Int> values_1 = item925_12;
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
-            Int newcount = count - other->snk_u_ZuZugetitem_Zu(elem);  SNK_KEEP(newcount);
+            Int newcount = count - other->snk_u_ZuZugetitem_Zu(elem);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);
             }
@@ -705,7 +705,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
     SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (K) elem, (Int) count,
-            (py::shadow::ErasedWide) held, (Int) newcount, (py::shadow::ErasedWide) held_2);
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
             Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(936);
@@ -719,7 +719,6 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
             elem = values_1.first;  SNK_KEEP(elem);
             count = values_1.second;  SNK_KEEP(count);
             Int newcount = py::max_of<Int>(count, other->snk_u_ZuZugetitem_Zu(elem));
-                    SNK_KEEP(newcount);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);
             }
@@ -748,7 +747,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
 {
     SNK_LIB_FRAME(Counter<K>*);
     SNK_ROOTS_IN(py::ctx(), this, other, (Counter<K>*) result, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (Int) newcount);
+            (py::shadow::ErasedWide) held_2);
 
     Counter<K>* result = py::init_rooted(py::make<Counter<K>>(), nullptr,
             Optional<dict<K, Int>>{py::nothing});  SNK_KEEP(result); SNK_CHECK(948);
@@ -758,7 +757,6 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [elem, count] = held_2;
             Int newcount = py::min_of<Int>(count, other->snk_u_ZuZugetitem_Zu(elem));
-                    SNK_KEEP(newcount);
             if (newcount > 0) {
                 result->snk_u_ZuZusetitem_Zu(elem, newcount);
             }

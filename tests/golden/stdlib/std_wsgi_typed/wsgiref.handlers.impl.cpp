@@ -243,7 +243,7 @@ str BaseHandler::get_scheme()
 // Compute Content-Length or switch to chunked encoding if possible
 void BaseHandler::set_content_length()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Int) tmp_3, (str) tmp_4);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_4);
 
     // L212: if hasattr(self.result, '__len__') and len(self.result) == 1:
     //           self.headers['Content-Length'] = str(self.bytes_sent)
@@ -251,7 +251,7 @@ void BaseHandler::set_content_length()
             {py::load(this->result), py::box(str("__len__"))});  SNK_CHECK(212);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(212);
     if (tmp_2) {
-        Int tmp_3 = py::dyn::len(py::load(this->result));  SNK_KEEP(tmp_3); SNK_CHECK(212);
+        Int tmp_3 = py::dyn::len(py::load(this->result));  SNK_CHECK(212);
         if (tmp_3 == 1) {
             // L213: self.headers['Content-Length'] = str(self.bytes_sent)
             str tmp_4 = py::to_str(py::load(this->bytes_sent));  SNK_KEEP(tmp_4); SNK_CHECK(213);

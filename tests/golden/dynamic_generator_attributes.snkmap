@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_generator_attributes.cppm dynamic_generator_attributes.py
 32 34 class It:
-48 6 def plain():
-72 60 def values():
-96 38 def __next__(self):
-126 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-162 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-210 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-218 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+47 6 def plain():
+71 60 def values():
+95 38 def __next__(self):
+125 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+161 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+209 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+217 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
 file dynamic_generator_attributes.impl.cpp dynamic_generator_attributes.py
 41 7 n = 0
 42 8 while n < 3:
@@ -54,31 +54,29 @@ l 512 520
 f 462 523 14 sends
 526 42 def has(x):
 535 44 [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
-544 43 return (
 545 45 getattr(x, "send", None) is None,
 547 43 return (
 548 45 getattr(x, "send", None) is None,
-549 43 return (
-f 527 550 42 has
-553 52 def bound(x):
-561 53 s = x.send
-566 54 print(next(x), s(3), x.close.__name__)
-571 55 c = x.close
-572 56 c()
-574 57 print(list(x))
-f 554 577 52 bound
-579 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-f 580 584 31 <genexpr>
-586 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-f 587 591 49 <genexpr>
-594 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-622 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
-646 66 bound(values())
-f 595 649 1 <module>
-653 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 752
-753 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 755
-756 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
-g 758
-759 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+f 527 549 42 has
+552 52 def bound(x):
+560 53 s = x.send
+565 54 print(next(x), s(3), x.close.__name__)
+570 55 c = x.close
+571 56 c()
+573 57 print(list(x))
+f 553 576 52 bound
+578 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+f 579 583 31 <genexpr>
+585 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+f 586 590 49 <genexpr>
+593 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+621 49 print(has(plain()), has(iter([1])), has(It()), has(x for x in "a"))
+642 66 bound(values())
+f 594 645 1 <module>
+649 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 748
+749 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 751
+752 31 print(sends(plain()), sends(x for x in [4, 5, 6]))
+g 754
+755 31 print(sends(plain()), sends(x for x in [4, 5, 6]))

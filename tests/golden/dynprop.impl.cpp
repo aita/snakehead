@@ -30,7 +30,7 @@ str shown(Any v)
 {
     SNK_DEF("shown", 8, str);
     SNK_ROOTS(v, (list<Any>) tmp_1, (list<str>) out_, (Any) x, (str) tmp_5, (str) tmp_6,
-            (list<Any>) tmp_7, (str) value_2, (tuple_of<Any>) tmp_8);
+            (tuple_of<Any>) tmp_8);
 
     if (py::any_is_tuple(v)) {
         // L10: out = [f"{len(v)}"]
@@ -67,12 +67,13 @@ str shown(Any v)
         }
         // L17: return " ".join(out) + (" " + str(len(v[1:3])) if len(v) > 1 else "")
         str tmp_6 = str(" ").join(out_);  SNK_KEEP(tmp_6); SNK_DROP(out_); SNK_GC();
-        list<Any> tmp_7 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(17);
+        list<Any> tmp_7 = py::unbox_tuple(v, nullptr);  SNK_CHECK(17); SNK_GC_WITH(tmp_7);
         str value_2;
         if (py::len(tmp_7) > 1) {
-            tuple_of<Any> tmp_8 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_8); SNK_CHECK_GC(17);
+            tuple_of<Any> tmp_8 = py::unbox_tuple(v, nullptr);
+                    SNK_KEEP(tmp_8); SNK_CHECK(17); SNK_GC_WITH(value_2);
             value_2 = py::format(" ", py::len(tmp_8.slice(1, 3)));
-                    SNK_KEEP(value_2); SNK_DROP(tmp_8); SNK_GC();
+                    SNK_DROP(tmp_8); SNK_GC_WITH(value_2);
         } else {
             value_2 = "";
         }

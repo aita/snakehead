@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_cell (../../stdlib/_dyn_cell.py)
+imports 
+def field_value(name: Any, value: Any) -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes name, value
+cpp-interface 11af42889617511596c2fc8e973f1b99

@@ -109,83 +109,83 @@ f 359 429 107 mixed
 683 135 print(text(total))
 f 433 685 118 arithmetic
 688 138 def in_place() -> None:
-700 139 v = Vec(1.0, 1.0)
-703 140 same = v
-704 141 v += Vec(1.0, 0.0)
-708 142 v *= 3.0
-710 143 v -= Vec(0.0, 1.0)
-715 144 print(text(v), text(same))   # another object: `same` keeps the first
-718 145 ship = Ship()
-719 146 for _ in range(4):
-722 147 ship.step(0.5)
-725 148 ship.vel *= 2.0
-731 149 print(text(ship.pos), text(ship.vel))
-734 150 body = Body(Vec(0.0, 0.0))
-739 151 for k in range(3):
-742 152 body.pos += ship.vel * float(k)   # the getter, +, the setter
-754 153 garbage(5)
-758 154 print(text(body.pos), body.sets)
-765 155 path = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-772 156 path[1] += path[0]
-777 157 path[-2] *= 4.0
-785 158 print([text(p) for p in path])
-f 689 792 138 in_place
-795 161 def equality() -> None:
-804 162 a, b, c = Vec(1.0, 2.0), Vec(1.0, 2.0), Vec(9.0, 9.0)
-814 163 print(a == b, a != b, a == c, a != c, a is b, a == a)
-831 164 nan = float("nan")
-832 165 n = Vec(nan, 0.0)
-836 166 print(n == n, n != n)   # __eq__ is asked of an object and itself
-843 167 p = Probe("p")
-845 168 print(p == Vec(3.0, 4.0), Vec(3.0, 4.0) == p, text(p.shifted(a)), text(-p), p.name)
-862 169 body = Body(a)
-865 170 prev = body.pos
-868 171 print(body.pos == prev)
-874 172 body.pos = body.pos + Vec(0.0, 1.0)
-884 173 print(body.pos == prev, "moved" if body.pos != prev else "still")
-895 174 maybe: Vec | None = a if len("a") == 1 else None
-896 175 print(maybe is not None and maybe == b)
-f 796 902 161 equality
-905 178 def numbers() -> None:
-915 179 print(Cell(5, 5) - Cell(1, 2), (Cell(1, 1) + 4).col, hash(Cell(2, 1)), hash(Cell(0, -1)))
-946 180 try:
-948 181 print((Cell(1, 1) + -1).col)
-l 947 955
-956 183 print("ValueError:", e)
-l 956 957
-f 906 958 178 numbers
-961 186 def unpacking() -> None:
-987 187 x, y = Vec(1.5, 2.5)
-1009 188 print(x, y)
-1010 189 body = Body(Vec(3.0, 4.0))
-1016 190 bx, by = body.pos * 2.0
-1040 191 print(bx, by)
-1041 192 x, y = Vec(y, x)
-1063 193 print(x, y)
-1066 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
-1097 195 print(px * py, end=" ")
-1101 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-1135 197 row = Row()
-1136 198 a, b, c = row
-1162 199 print(a.row, b.row, c.row)
-1163 200 first, *rest = row
-1222 201 print(first.col, len(rest))
-1225 202 for n in (2, 5):
-1228 203 row.resize(n)
-1230 204 try:
-1231 205 a, b, c = row
-l 1231 1261
-1262 207 print("ValueError:", e)
-l 1262 1263
-1267 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
-f 962 1374 186 unpacking
-1377 211 def main() -> None:
-1381 212 arithmetic()
-1382 213 in_place()
-1383 214 equality()
-1384 215 numbers()
-1385 216 unpacking()
-1386 217 tracks()
-1387 218 heading()
-1388 219 mixed()
-f 1378 1389 211 main
+699 139 v = Vec(1.0, 1.0)
+702 140 same = v
+703 141 v += Vec(1.0, 0.0)
+707 142 v *= 3.0
+709 143 v -= Vec(0.0, 1.0)
+714 144 print(text(v), text(same))   # another object: `same` keeps the first
+717 145 ship = Ship()
+718 146 for _ in range(4):
+721 147 ship.step(0.5)
+724 148 ship.vel *= 2.0
+730 149 print(text(ship.pos), text(ship.vel))
+733 150 body = Body(Vec(0.0, 0.0))
+738 151 for k in range(3):
+741 152 body.pos += ship.vel * float(k)   # the getter, +, the setter
+753 153 garbage(5)
+757 154 print(text(body.pos), body.sets)
+764 155 path = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
+771 156 path[1] += path[0]
+776 157 path[-2] *= 4.0
+784 158 print([text(p) for p in path])
+f 689 791 138 in_place
+794 161 def equality() -> None:
+803 162 a, b, c = Vec(1.0, 2.0), Vec(1.0, 2.0), Vec(9.0, 9.0)
+813 163 print(a == b, a != b, a == c, a != c, a is b, a == a)
+830 164 nan = float("nan")
+831 165 n = Vec(nan, 0.0)
+835 166 print(n == n, n != n)   # __eq__ is asked of an object and itself
+842 167 p = Probe("p")
+844 168 print(p == Vec(3.0, 4.0), Vec(3.0, 4.0) == p, text(p.shifted(a)), text(-p), p.name)
+861 169 body = Body(a)
+864 170 prev = body.pos
+867 171 print(body.pos == prev)
+873 172 body.pos = body.pos + Vec(0.0, 1.0)
+883 173 print(body.pos == prev, "moved" if body.pos != prev else "still")
+894 174 maybe: Vec | None = a if len("a") == 1 else None
+895 175 print(maybe is not None and maybe == b)
+f 795 901 161 equality
+904 178 def numbers() -> None:
+914 179 print(Cell(5, 5) - Cell(1, 2), (Cell(1, 1) + 4).col, hash(Cell(2, 1)), hash(Cell(0, -1)))
+945 180 try:
+947 181 print((Cell(1, 1) + -1).col)
+l 946 954
+955 183 print("ValueError:", e)
+l 955 956
+f 905 957 178 numbers
+960 186 def unpacking() -> None:
+986 187 x, y = Vec(1.5, 2.5)
+1008 188 print(x, y)
+1009 189 body = Body(Vec(3.0, 4.0))
+1015 190 bx, by = body.pos * 2.0
+1039 191 print(bx, by)
+1040 192 x, y = Vec(y, x)
+1062 193 print(x, y)
+1065 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
+1096 195 print(px * py, end=" ")
+1100 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
+1134 197 row = Row()
+1135 198 a, b, c = row
+1161 199 print(a.row, b.row, c.row)
+1162 200 first, *rest = row
+1221 201 print(first.col, len(rest))
+1224 202 for n in (2, 5):
+1227 203 row.resize(n)
+1229 204 try:
+1230 205 a, b, c = row
+l 1230 1260
+1261 207 print("ValueError:", e)
+l 1261 1262
+1266 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
+f 961 1373 186 unpacking
+1376 211 def main() -> None:
+1380 212 arithmetic()
+1381 213 in_place()
+1382 214 equality()
+1383 215 numbers()
+1384 216 unpacking()
+1385 217 tracks()
+1386 218 heading()
+1387 219 mixed()
+f 1377 1388 211 main

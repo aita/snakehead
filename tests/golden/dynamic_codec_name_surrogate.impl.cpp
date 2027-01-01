@@ -71,8 +71,8 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) f_item_1,
-            (Any) f_1, (Any) f_2, (Any) snk_u, (str) print_arg0);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) f_1,
+            (Any) f_2, (Any) snk_u, (str) print_arg0);
 
     dynamic_codec_name_surrogate::main();  SNK_CHECK(24);
 
@@ -90,7 +90,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3};  SNK_KEEP(held);
 
-        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             dynamic_codec_name_surrogate::f = f_item_1;  SNK_POLL(26);
 
 

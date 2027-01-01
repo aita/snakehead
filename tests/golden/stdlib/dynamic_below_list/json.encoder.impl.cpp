@@ -913,13 +913,12 @@ Any JSONEncoder::_snk_plain(Any o)
 
     Any option = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, option, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_option_145_8, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_option_148_8, (Any) _snk_indent_text_1, (Optional<str>) tmp_6,
-                    (str) tmp_7, (str) tmp_8, (Optional<str>) encode_1);
+                    (py::shadow::ErasedWide) held_2, (Any) _snk_indent_text_1,
+                    (Optional<str>) tmp_6, (str) tmp_7, (str) tmp_8, (Optional<str>) encode_1);
     {
         auto&& held = list<Any>{this->ensure_ascii, this->allow_nan, this->sort_keys};
                 SNK_KEEP(held);
-        for (Any _dyn_option_145_8 : held) {  SNK_KEEP(_dyn_option_145_8);
+        for (Any _dyn_option_145_8 : held) {
             option = _dyn_option_145_8;  SNK_KEEP(option);
             // L146: if option is not True and option is not False:
             //           return None
@@ -934,7 +933,7 @@ Any JSONEncoder::_snk_plain(Any o)
     }
     {
         auto&& held_2 = list<Any>{this->item_separator, this->key_separator};  SNK_KEEP(held_2);
-        for (Any _dyn_option_148_8 : held_2) {  SNK_KEEP(_dyn_option_148_8);
+        for (Any _dyn_option_148_8 : held_2) {
             option = _dyn_option_148_8;  SNK_KEEP(option);
             if (!py::any_is_str(option)) {
                 return Any();

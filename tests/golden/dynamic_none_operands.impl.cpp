@@ -126,12 +126,13 @@ Any _dyn_global(Any name, Any other, Any has_other, Any there)
     Any result = {};
     bool returning = false;  SNK_ROOTS(name, other, has_other, there, result, (Any) tmp_75);
     SNK_TRY {
-        // L86: = globals()[name]
+        // L86: globals()[name]
         bool tmp_1 = py::dyn::eq(name, py::box(str("I")));  SNK_CHECK_GC(86);
         if (tmp_1) {
-            // L86:   f = globals()[name]
+            // L86: f = globals()[name]
             bool tmp_2 = py::dyn::truth(there);  SNK_CHECK(86);
             if (tmp_2) {
+                // L86:   f = globals()[name]
                 result = py::box(true);  SNK_KEEP(result); SNK_GC();
                 returning = true;
                 return;
@@ -797,8 +798,35 @@ SNK_SMALL Any by_object(Any q)
 // L42: def by_unset(q):
 Any by_unset(Any q)
 {
-    SNK_DEF("by_unset", 42, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (!py::dyn::is_exactly<S>(q))
+                break;
+            S* const object_1 = py::dyn::as_a<S>(q);
+            const Any xs_1 = object_1->xs;
+            if (xs_1.is_none()) {
+                break;
+            }
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(xs_1, size_1))
+                break;
+            if (size_1 > 5) {
+                std::int64_t size_2 = 0;
+                if (!py::dyn::quick_length(xs_1, size_2))
+                    break;
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(1, size_2, at_1))
+                    break;
+                const Any item_1 = py::dyn::quick_part(xs_1, at_1);
+                return item_1;
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"by_unset", snk_file_, 42};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     static constinit const py::dyn::Site site_xs_3{"xs"};

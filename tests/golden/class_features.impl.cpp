@@ -79,9 +79,9 @@ bool Bag::eq_(const Bag* other) const
 }
 
 // L28: def __init__(self, a: int, b: str) -> None:
-SNK_SMALL void Key::init_(Int a, str b)
+SNK_SMALL void Key::init_(std::int64_t a, str b)
 {
-    this->a = py::stored<Int>(this, a);
+    this->a = a;
     this->b = py::stored<str>(this, b);
 }
 
@@ -94,7 +94,7 @@ SNK_SMALL bool Key::eq_(Key* other)
 // L37: def __hash__(self) -> int:
 SNK_SMALL Int Key::hash_()
 {
-    return py::own::add<1>(this->a * 31, py::len(this->b));
+    return py::small(this->a * 31 + py::len(this->b).value());
 }
 
 // (the __init__ @dataclass generates)

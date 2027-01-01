@@ -41,41 +41,17 @@ list<Color> reds(list<Color> cs)
 }
 
 // L18: def repeated(c: Literal["a", "b", "c"], n: int) -> str:
-str repeated(str c, Int n)
+str repeated(str c, std::int64_t n)
 {
     SNK_DEF("repeated", 18, str);
 
     if (c == "a") {
         // L20: return "".join([c for _ in range(n)])
         list<str> comp = list<str>::to_fill();
-        Int ZuZu20_23_from_1 = Int(0);
-        Int ZuZu20_23_to_1 = n;
-        std::int64_t ZuZu20_23_a_1 = 0;
-        std::int64_t ZuZu20_23_b_1 = 0;
-        bool ZuZu20_23_cut_1 = false;
-        py::range_bounds(ZuZu20_23_from_1, ZuZu20_23_to_1, 1, ZuZu20_23_a_1, ZuZu20_23_b_1, nullptr,
-                &ZuZu20_23_cut_1);
-        if (ZuZu20_23_cut_1) {
-            py::RangeLoop<true> ZuZu20_23_range_1 =
-                    py::RangeLoop<true>(ZuZu20_23_from_1, ZuZu20_23_to_1, 1);
-                    SNK_GC_WITH(c, n, comp, ZuZu20_23_from_1, ZuZu20_23_to_1, ZuZu20_23_range_1);
-            Int ZuZu20_23_big_1;
-            for (; ZuZu20_23_range_1.next(ZuZu20_23_big_1); ) {
-                        SNK_GC_WITH(c, n, comp, ZuZu20_23_from_1, ZuZu20_23_to_1, ZuZu20_23_range_1,
-                                ZuZu20_23_big_1);
-                        SNK_POLL(20);
+        for (std::int64_t ZuZu20_23 = 0; ZuZu20_23 < n; ) {  SNK_GC_WITH(c, comp); SNK_POLL(20);
+            const std::int64_t ZuZu20_23_end_1 = py::range_block_end(ZuZu20_23, n, 1);
+            for (; ZuZu20_23 < ZuZu20_23_end_1; ZuZu20_23++) {  SNK_GC_WITH(c, comp);
                 comp.append(c);
-            }
-                    SNK_GC_WITH(c, n, comp, ZuZu20_23_from_1, ZuZu20_23_to_1);
-        } else {
-            for (std::int64_t ZuZu20_23 = ZuZu20_23_a_1; ZuZu20_23 < ZuZu20_23_b_1; ) {
-                        SNK_GC_WITH(c, n, comp, ZuZu20_23_from_1, ZuZu20_23_to_1); SNK_POLL(20);
-                const std::int64_t ZuZu20_23_end_1 =
-                        py::range_block_end(ZuZu20_23, ZuZu20_23_b_1, 1);
-                for (; ZuZu20_23 < ZuZu20_23_end_1; ZuZu20_23++) {
-                            SNK_GC_WITH(c, n, comp, ZuZu20_23_from_1, ZuZu20_23_to_1);
-                    comp.append(c);
-                }
             }
         }
                 SNK_ROOTS(comp);
@@ -83,101 +59,28 @@ str repeated(str c, Int n)
     }
     if (c == "b") {
         list<str> comp_2 = list<str>::to_fill();
-        // L22: [c for _ in range(n)]
-        Int ZuZu22_40_from_1 = Int(0);
-        Int ZuZu22_40_to_1 = n;
-        std::int64_t ZuZu22_40_a_1 = 0;
-        std::int64_t ZuZu22_40_b_1 = 0;
-        bool ZuZu22_40_cut_1 = false;
-        py::range_bounds(ZuZu22_40_from_1, ZuZu22_40_to_1, 1, ZuZu22_40_a_1, ZuZu22_40_b_1, nullptr,
-                &ZuZu22_40_cut_1);
-        if (ZuZu22_40_cut_1) {
-            py::RangeLoop<true> ZuZu22_40_range_1 =
-                    py::RangeLoop<true>(ZuZu22_40_from_1, ZuZu22_40_to_1, 1);
-                    SNK_GC_WITH(c, n, comp_2, ZuZu22_40_from_1, ZuZu22_40_to_1, ZuZu22_40_range_1);
-            Int ZuZu22_40_big_1;
-            for (; ZuZu22_40_range_1.next(ZuZu22_40_big_1); ) {
-                        SNK_GC_WITH(c, n, comp_2, ZuZu22_40_from_1, ZuZu22_40_to_1,
-                                ZuZu22_40_range_1, ZuZu22_40_big_1);
-                        SNK_POLL(22);
+        for (std::int64_t ZuZu22_40 = 0; ZuZu22_40 < n; ) {  SNK_GC_WITH(c, comp_2); SNK_POLL(22);
+            const std::int64_t ZuZu22_40_end_1 = py::range_block_end(ZuZu22_40, n, 1);
+            for (; ZuZu22_40 < ZuZu22_40_end_1; ZuZu22_40++) {  SNK_GC_WITH(c, comp_2);
                 comp_2.append(c);
-            }
-                    SNK_GC_WITH(c, n, comp_2, ZuZu22_40_from_1, ZuZu22_40_to_1);
-        } else {
-            for (std::int64_t ZuZu22_40 = ZuZu22_40_a_1; ZuZu22_40 < ZuZu22_40_b_1; ) {
-                        SNK_GC_WITH(c, n, comp_2, ZuZu22_40_from_1, ZuZu22_40_to_1); SNK_POLL(22);
-                const std::int64_t ZuZu22_40_end_1 =
-                        py::range_block_end(ZuZu22_40, ZuZu22_40_b_1, 1);
-                for (; ZuZu22_40 < ZuZu22_40_end_1; ZuZu22_40++) {
-                            SNK_GC_WITH(c, n, comp_2, ZuZu22_40_from_1, ZuZu22_40_to_1);
-                    comp_2.append(c);
-                }
             }
         }
         list<str> both = comp_2;
         both.append("c");
-        set<str> comp_3;
-        // L24: {c for _ in range(n)}
-        Int ZuZu24_39_from_1 = Int(0);
-        Int ZuZu24_39_to_1 = n;
-        std::int64_t ZuZu24_39_a_1 = 0;
-        std::int64_t ZuZu24_39_b_1 = 0;
-        bool ZuZu24_39_cut_1 = false;
-        py::range_bounds(ZuZu24_39_from_1, ZuZu24_39_to_1, 1, ZuZu24_39_a_1, ZuZu24_39_b_1, nullptr,
-                &ZuZu24_39_cut_1);
-                SNK_ROOTS(c, n, both, comp_3, ZuZu24_39_from_1, ZuZu24_39_to_1,
-                        (py::RangeLoop<true>) ZuZu24_39_range_1, (Int) ZuZu24_39_big_1,
-                        (set<str>) some);
-        if (ZuZu24_39_cut_1) {
-            py::RangeLoop<true> ZuZu24_39_range_1 =
-                    py::RangeLoop<true>(ZuZu24_39_from_1, ZuZu24_39_to_1, 1);
-                    SNK_KEEP(ZuZu24_39_range_1); SNK_GC();
-            Int ZuZu24_39_big_1;  SNK_KEEP(ZuZu24_39_big_1);
-            for (; ZuZu24_39_range_1.next(ZuZu24_39_big_1); ) {
-                        SNK_KEEP(ZuZu24_39_big_1); SNK_KEEP_MOVED(ZuZu24_39_range_1);
-                        SNK_GC_POLL(24);
+        set<str> comp_3;  SNK_ROOTS(c, both, comp_3, (set<str>) some);
+        for (std::int64_t ZuZu24_39 = 0; ZuZu24_39 < n; ) {  SNK_GC_POLL(24);
+            const std::int64_t ZuZu24_39_end_1 = py::range_block_end(ZuZu24_39, n, 1);
+            for (; ZuZu24_39 < ZuZu24_39_end_1; ZuZu24_39++) {  SNK_GC();
                 comp_3.add(c);
-            }
-                    SNK_GC();
-        } else {
-            for (std::int64_t ZuZu24_39 = ZuZu24_39_a_1; ZuZu24_39 < ZuZu24_39_b_1; ) {
-                        SNK_GC_POLL(24);
-                const std::int64_t ZuZu24_39_end_1 =
-                        py::range_block_end(ZuZu24_39, ZuZu24_39_b_1, 1);
-                for (; ZuZu24_39 < ZuZu24_39_end_1; ZuZu24_39++) {  SNK_GC();
-                    comp_3.add(c);
-                }
             }
         }
         set<str> some = comp_3;  SNK_KEEP(some); SNK_DROP(comp_3);
         some.add("c");  SNK_GC();
         dict<str, str> comp_4;
-        // L26: {c: c for _ in range(n)}
-        Int ZuZu26_57_from_1 = Int(0);
-        Int ZuZu26_57_to_1 = n;  SNK_DROP(n);
-        std::int64_t ZuZu26_57_a_1 = 0;
-        std::int64_t ZuZu26_57_b_1 = 0;
-        bool ZuZu26_57_cut_1 = false;
-        py::range_bounds(ZuZu26_57_from_1, ZuZu26_57_to_1, 1, ZuZu26_57_a_1, ZuZu26_57_b_1, nullptr,
-                &ZuZu26_57_cut_1);
-        if (ZuZu26_57_cut_1) {
-            py::RangeLoop<true> ZuZu26_57_range_1 =
-                    py::RangeLoop<true>(ZuZu26_57_from_1, ZuZu26_57_to_1, 1);
-                    SNK_GC_WITH(comp_4, ZuZu26_57_range_1);
-            Int ZuZu26_57_big_1;
-            for (; ZuZu26_57_range_1.next(ZuZu26_57_big_1); ) {
-                        SNK_GC_WITH(comp_4, ZuZu26_57_range_1, ZuZu26_57_big_1); SNK_POLL(26);
+        for (std::int64_t ZuZu26_57 = 0; ZuZu26_57 < n; ) {  SNK_GC_WITH(comp_4); SNK_POLL(26);
+            const std::int64_t ZuZu26_57_end_1 = py::range_block_end(ZuZu26_57, n, 1);
+            for (; ZuZu26_57 < ZuZu26_57_end_1; ZuZu26_57++) {  SNK_GC_WITH(comp_4);
                 comp_4.set(c, c);
-            }
-                    SNK_GC_WITH(comp_4);
-        } else {
-            for (std::int64_t ZuZu26_57 = ZuZu26_57_a_1; ZuZu26_57 < ZuZu26_57_b_1; ) {
-                        SNK_GC_WITH(comp_4); SNK_POLL(26);
-                const std::int64_t ZuZu26_57_end_1 =
-                        py::range_block_end(ZuZu26_57, ZuZu26_57_b_1, 1);
-                for (; ZuZu26_57 < ZuZu26_57_end_1; ZuZu26_57++) {  SNK_GC_WITH(comp_4);
-                    comp_4.set(c, c);
-                }
             }
         }
         dict<str, str> by = comp_4;
@@ -201,7 +104,7 @@ void main()
     SNK_DEF("main", 32, void);
 
     list<Color> cs{Color::RED, Color::BLUE, Color::RED};
-            SNK_ROOTS(cs, (set<Color>) comp_4, (Color) c_4, (set<Color>) only, (str) repeated_1,
+            SNK_ROOTS(cs, (set<Color>) comp_4, (set<Color>) only, (str) repeated_1,
                     (str) repeated_2);
     // L34: print(reds(cs))
     list<Color> reds_1 = literal_in_comprehension::reds(cs);  SNK_CHECK(34);
@@ -229,8 +132,8 @@ void main()
     }
     py::print(comp_3);  SNK_CHECK_GC(36);
     set<Color> comp_4;  SNK_KEEP(comp_4);
-    for (Color c_4 : cs) {  SNK_KEEP(c_4); SNK_POLL(37);
-        if (c_4 == Color::RED) {  SNK_GC();
+    for (Color c_4 : cs) {  SNK_POLL(37);
+        if (c_4 == Color::RED) {  SNK_GC_WITH(c_4);
             comp_4.add(c_4);
         }
     }

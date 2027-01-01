@@ -17,7 +17,7 @@ def $value_show(p: P, n: int) -> str: may raise KeyError, ValueError, MemoryErro
 def show(p: P, n: int) -> str: may raise KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes p, n
 def $info_show() -> CacheInfo: may allocate
 def $clear_show() -> None: noalloc
-def _decorated_double(q: Q, k: int) -> int: may raise ValueError, RecursionError; may allocate
+def _decorated_double(q: Q, k: int) -> int: may raise ValueError, RecursionError; noalloc
 def $cached_double($how: int, q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes $how, q, k
 def $value_double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes q, k
 def double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes q, k
@@ -37,4 +37,4 @@ def $info_words() -> CacheInfo: may allocate
 def $clear_words() -> None: noalloc
 def $init() -> None: may raise UnicodeEncodeError, KeyError, ValueError, MemoryError, OverflowError, RecursionError, IndexError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, KeyError, ValueError, MemoryError, OverflowError, RecursionError, IndexError; may allocate
-cpp-interface 394f444141699cdd6d3ebbc8eb1f42ab
+cpp-interface a9c3b3eb4653b049e436f70c17e92f45

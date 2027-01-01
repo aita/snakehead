@@ -26,7 +26,7 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "range_limits.py";
 
 // L13: def forward(start: int, stop: int, step: int) -> list[int]:
-list<Int> forward(Int start, Int stop, Int step)
+list<Int> forward(Int start, Int stop, std::int64_t step)
 {
     SNK_DEF("forward", 13, list<Int>);
 
@@ -62,10 +62,10 @@ list<Int> forward(Int start, Int stop, Int step)
                 SNK_GC_WITH(out_);
     } else {
         Int i_from_4 = start;
-        Int i_to_4 = stop;  SNK_ROOTS(start, stop, step, out_, i, i_from_4, i_to_4);
+        Int i_to_4 = stop;  SNK_ROOTS(start, stop, out_, i, i_from_4, i_to_4);
         py::RangeLoop<false> i_range_4 =
                 py::RangeLoop<false>(i_from_4, i_to_4, (-std::int64_t{9223372036854775807} - 1));
-                SNK_DROP(start, step, stop); SNK_GC_WITH(i_range_4);
+                SNK_DROP(start, stop); SNK_GC_WITH(i_range_4);
         for (; i_range_4.next(i); ) {  SNK_KEEP(i); SNK_GC_WITH(i_range_4); SNK_POLL(25);
             out_.append(i);
         }
@@ -85,7 +85,7 @@ list<Int> backward(Int start, Int stop)
 }
 
 // L34: def backward_by(start: int, stop: int, step: int) -> list[int]:
-list<Int> backward_by(Int start, Int stop, Int step)
+list<Int> backward_by(Int start, Int stop, std::int64_t step)
 {
     SNK_DEF("backward_by", 34, list<Int>);
 
@@ -183,7 +183,7 @@ list<Int> backward_by(Int start, Int stop, Int step)
         Int i_from_7 = start;
         Int i_to_7 = stop;
         Int i_by_4 = py::int_constant<(-std::int64_t{9223372036854775807} - 1)>();
-                SNK_ROOTS(start, stop, step, out_, i_from_7, i_to_7, i_by_4);
+                SNK_ROOTS(start, stop, out_, i_from_7, i_to_7, i_by_4);
         const bool i_past_4 = py::range_past(i_from_7, i_to_7, i_by_4);  SNK_GC();
         if (i_past_4) {
             py::RangeLoop<false> i_range_4 =

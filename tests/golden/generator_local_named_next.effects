@@ -1,0 +1,2 @@
+count: noraise; may allocate: line 4 is a generator, whose call allocates its frame
+main: noraise; may allocate: line 12 creates a generator, which allocates its frame

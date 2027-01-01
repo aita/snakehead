@@ -60,7 +60,6 @@ struct Names : Object {
     static const py::Descriptor descriptor;
     dict<str, Int> names = py::unfilled<dict<str, Int>>();
     set<Int> tags = py::unfilled<set<Int>>();
-    Any dyn_attrs_{};
 
     // L9: def __init__(self, names: dict[str, int], tags: set[int]) -> None:
     SNK_SMALL void init_(dict<str, Int> names, set<Int> tags);

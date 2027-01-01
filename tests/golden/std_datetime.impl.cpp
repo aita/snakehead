@@ -26,9 +26,9 @@ using py::Exception, py::Int, py::Optional, py::OverflowError, py::TypeError, py
 constexpr const char* snk_file_ = "std_datetime.py";
 
 // L8: def __init__(self, minutes: int, name: str) -> None:
-SNK_SMALL void Fixed::init_(Int minutes, str name)
+SNK_SMALL void Fixed::init_(std::int64_t minutes, str name)
 {
-    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this, minutes, name);
+    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this, name);
 
     // L9: self._offset = timedelta(minutes=minutes)
     ::snk::datetime::timedelta* timedelta_1 =
@@ -40,7 +40,7 @@ SNK_SMALL void Fixed::init_(Int minutes, str name)
             std::variant<double, Int>{std::in_place_index<1>, minutes},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_DROP(minutes); SNK_CHECK(9); SNK_GC_WITH(timedelta_1);
+            SNK_CHECK(9); SNK_GC_WITH(timedelta_1);
     this->_offset = timedelta_1;
     this->_label = py::stored<str>(this, name);
 }
@@ -761,9 +761,8 @@ void times()
                     (py::stack<::snk::datetime::snk_h_type_time>) time_obj_6, time_1, time_2,
                     time_3, time_4, time_5, time_6,
                     (list<::snk::datetime::snk_h_type_time*>) values,
-                    (::snk::datetime::snk_h_type_time*) t,
-                    (::snk::datetime::snk_h_type_time*) t_item_1, (str) print_arg0,
-                    (Int) print_arg2, (Int) print_arg3, (Int) print_arg4, (Int) print_arg5,
+                    (::snk::datetime::snk_h_type_time*) t, (str) print_arg0, (Int) print_arg2,
+                    (Int) print_arg3, (Int) print_arg4, (Int) print_arg5,
                     (::snk::datetime::timedelta*) print_arg6, (Optional<str>) print_arg7,
                     (str) print_arg8, (str) print_arg9, (py::shadow::ErasedWide) held, (str) spec,
                     (str) isoformat_1, (::snk::datetime::snk_h_type_time*) print_arg0_2,
@@ -781,7 +780,7 @@ void times()
             time_6,
             time_7};  SNK_KEEP(values); SNK_DROP(time_1, time_2, time_3, time_4, time_5, time_6);
     ::snk::datetime::snk_h_type_time* t;
-    for (::snk::datetime::snk_h_type_time* t_item_1 : values) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::datetime::snk_h_type_time* t_item_1 : values) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(85);
         // L86: print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(),
         //         t.tzname(),
@@ -1268,7 +1267,7 @@ void aware()
     ::snk::datetime::datetime* print_arg1 = a->astimezone(::snk::datetime::UTC);
             SNK_KEEP(print_arg1); SNK_CHECK(133);
     ::snk::datetime::datetime* astimezone_1 = a->astimezone(est);  SNK_CHECK(133);
-    bool print_arg2 = py::same_object(astimezone_1, a);  SNK_CHECK(133);
+    bool print_arg2 = py::same_object(astimezone_1, a);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(133);
     ::snk::datetime::datetime* b = py::init(py::make<::snk::datetime::datetime>(), 2024, 3, 6, 2, 0,

@@ -229,45 +229,45 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Goes::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Goes::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Goes, "Goes", "__main__");
+const py::GcType Goes::gc_type{sizeof(Goes), nullptr, nullptr, false, 0, &Goes::descriptor};
+const py::Descriptor Goes::descriptor{"Goes", nullptr, &Goes::gc_type, "__main__",
+        py::type_id("__main__", "Goes"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Goes>};
 
 void Sized::trace_fields(py::Tracer& t) const
 {
     Goes::trace_fields(t);
 }
 
-const py::GcType Sized::gc_type{sizeof(Sized), &py::trace_object<Sized>, Goes::gc_type.finalize,
-        false, 0, &Sized::descriptor};
+const py::GcType Sized::gc_type{sizeof(Sized), nullptr, Goes::gc_type.finalize, false, 0,
+        &Sized::descriptor};
 const py::Descriptor Sized::descriptor{"Sized", &Goes::descriptor, &Sized::gc_type, "__main__",
         py::type_id("__main__", "Sized"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Sized>, 1, py::ancestors<Goes>};
 
-void No::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void No::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(No, "No", "__main__");
+const py::GcType No::gc_type{sizeof(No), nullptr, nullptr, false, 0, &No::descriptor};
+const py::Descriptor No::descriptor{"No", nullptr, &No::gc_type, "__main__",
+        py::type_id("__main__", "No"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<No>};
 
-void Yes::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Yes::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Yes, "Yes", "__main__");
+const py::GcType Yes::gc_type{sizeof(Yes), nullptr, nullptr, false, 0, &Yes::descriptor};
+const py::Descriptor Yes::descriptor{"Yes", nullptr, &Yes::gc_type, "__main__",
+        py::type_id("__main__", "Yes"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Yes>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
     Yes::trace_fields(t);
 }
 
-const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Yes::gc_type.finalize,
-        false, 0, &Below::descriptor};
+const py::GcType Below::gc_type{sizeof(Below), nullptr, Yes::gc_type.finalize, false, 0,
+        &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Yes::descriptor, &Below::gc_type, "__main__",
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Yes>};
@@ -278,8 +278,7 @@ static const py::dyn::Method snk_dyn_Goes_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Goes_{&Goes::descriptor, nullptr, 0, snk_dyn_Goes_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Goes*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Goes>())); }, "Goes", 0, nullptr, 0,
         &py::dyn::clone_object<Goes>};
@@ -299,8 +298,7 @@ static const py::dyn::Field snk_dyn_No_attrs_[] = {
         &dynamic_protocol_none_member::snk_u_Zudyncls_NoZd_go},
 };
 static const py::dyn::ClassTable snk_dyn_No_{&No::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_No_attrs_, 1, [](Object* o) -> Any* { return &static_cast<No*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_No_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<No>())); }, "No", 0, nullptr, 0,
         &py::dyn::clone_object<No>};
@@ -319,8 +317,7 @@ static const py::dyn::Field snk_dyn_Yes_attrs_[] = {
         &dynamic_protocol_none_member::snk_u_Zudyncls_YesZd_size},
 };
 static const py::dyn::ClassTable snk_dyn_Yes_{&Yes::descriptor, nullptr, 0, snk_dyn_Yes_methods_, 1,
-        snk_dyn_Yes_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Yes*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_Yes_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Yes>())); }, "Yes", 0, nullptr, 0,
         &py::dyn::clone_object<Yes>};

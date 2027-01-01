@@ -200,14 +200,13 @@ void main()
             SNK_ROOTS((py::stack<Shape>) shape_obj, (py::stack<Square>) square_obj,
                     (py::stack<Bare>) bare_obj, (py::stack<Bare>) bare_obj_1,
                     (py::stack<Box<str>>) box_obj, (py::stack<Counted>) counted_obj,
-                    (py::stack<Named>) named_obj, a, (py::shadow::ErasedWide) held, (Expr*) e,
-                    (str) shown_1, (Bare*) b, (Int) print_arg1, (Point*) p, (str) snk_u,
-                    (Int) print_arg1_2);
+                    (py::stack<Named>) named_obj, a, (py::shadow::ErasedWide) held, (str) shown_1,
+                    (Bare*) b, (Int) print_arg1, (Point*) p, (str) snk_u, (Int) print_arg1_2);
     py::print(where_1, where_2);  SNK_CHECK_GC(117);
     {
         auto&& held = list<Expr*>{py::init_fresh(py::make<Bare>(), "b"),
                 py::init(py::make<Own>(), 5), py::make<Expr>(), a};  SNK_KEEP(held);
-        for (Expr* e : held) {  SNK_KEEP(e); SNK_GC_POLL(118);
+        for (Expr* e : held) {  SNK_GC_WITH(e); SNK_POLL(118);
             // L119: print(try_where(e))
             str try_where_1 = class_declared_fields::try_where(e);  SNK_CHECK(119);
             py::print(try_where_1);  SNK_CHECK(119);

@@ -53,11 +53,11 @@ export namespace snk::dict_dunder_calls {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    Int h{};
+    std::int64_t x{};
+    std::int64_t h{};
 
     // L7: def __init__(self, x: int, h: int) -> None:
-    SNK_SMALL void init_(Int x, Int h);
+    SNK_SMALL void init_(std::int64_t x, std::int64_t h);
 
     // L11: def __repr__(self) -> str:
     SNK_SMALL str repr_();
@@ -77,9 +77,9 @@ inline bool key_equal(V* a, V* b) { return py::py_eq(a, b); }
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     SNK_SMALL str repr_();
 
@@ -96,10 +96,10 @@ inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 struct M : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
     std::int64_t act{};
 
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     bool eq_(M* other);
 

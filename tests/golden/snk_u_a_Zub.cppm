@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module snk_u_a_Zub;
@@ -14,14 +15,13 @@ import snakehead;
 namespace snk::snk_u_a_Zub {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::snk_u_a_Zub
 
 export namespace snk::snk_u_a_Zub {
 
 // L1: def twice(x: int) -> int:
-inline SNK_SMALL Int twice(Int x)
+inline SNK_SMALL std::int64_t twice(std::int64_t x)
 {
     return x * 2;
 }

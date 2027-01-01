@@ -370,16 +370,16 @@ Any u(bytes d, str fmt)
 {
     SNK_DEF("u", 60, Any);
 
-    Any r = py::dyn::unbound();  SNK_ROOTS(d, fmt, r);
-    for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_POLL(61);
+    Any r = py::dyn::unbound();  SNK_ROOTS(d, fmt);
+    for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_WITH(r); SNK_POLL(61);
         const std::int64_t _end_1 = py::range_block_end(_, 2, 1);
-        for (; _ < _end_1; _++) {  SNK_GC();
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(r);
             // L61: r = struct.unpack_from(fmt, d); fmt = "<b"
             tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
                     std::variant<bytes, str>{std::in_place_index<1>, fmt},
                     std::variant<bytearray, bytes>{std::in_place_index<1>, d}, py::box(Int(0)));
                     SNK_CHECK(61);
-            r = py::box(unpack_from_1);  SNK_KEEP(r);
+            r = py::box(unpack_from_1);
             fmt = "<b";  SNK_KEEP(fmt);
         }
     }
@@ -407,8 +407,8 @@ void snk_h_top()
             SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1, (Any) use_2, (Any) go_2,
                     (Any) tmp_3, (Any) tr_1, (Any) tmp_4, (Any) tr_2, (Any) g1_1, (Any) g1_2,
                     (T*) t_1, (Any) go_3, (Any) tmp_5, (T*) t_2, (T*) t_3,
-                    (py::shadow::ErasedWide) held, (str) G_item_1, (Any) held51, (Any) held51_2,
-                    (Any) held51_3, (std::tuple<Int>) ov200_h_1, (std::tuple<Int>) ov250_h_1);
+                    (py::shadow::ErasedWide) held, (Any) held51, (Any) held51_2, (Any) held51_3,
+                    (std::tuple<Int>) ov200_h_1, (std::tuple<Int>) ov250_h_1);
     ::snk::struct_::snk_h_init();
     dynamic_struct_unset::snk_u_Zudyndef_fZd_t = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_unset::snk_h_set_Zudyndef_fZd_t = false;
@@ -506,7 +506,7 @@ void snk_h_top()
     dynamic_struct_unset::G = py::stored_global<str>("<h");
     {
         auto&& held = list<str>{"<b", "<i"};  SNK_KEEP(held);
-        for (str G_item_1 : held) {  SNK_KEEP(G_item_1); SNK_GC();
+        for (str G_item_1 : held) {  SNK_GC_WITH(G_item_1);
             dynamic_struct_unset::G = G_item_1;  SNK_POLL(44);
             // L44: print(g2())
             Any g2_1 = dynamic_struct_unset::g2();  SNK_CHECK(44);
@@ -588,12 +588,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void U::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void U::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(U, "U", "__main__");
+const py::GcType U::gc_type{sizeof(U), nullptr, nullptr, false, 0, &U::descriptor};
+const py::Descriptor U::descriptor{"U", nullptr, &U::gc_type, "__main__",
+        py::type_id("__main__", "U"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<U>};
 
 void T::trace_fields(py::Tracer& t) const
 {
@@ -610,7 +610,7 @@ static const py::dyn::Method snk_dyn_U_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->go(); }},
 };
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<U>())); }, "U", 0, nullptr, 0,
         &py::dyn::clone_object<U>};

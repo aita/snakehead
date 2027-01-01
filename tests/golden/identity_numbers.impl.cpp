@@ -23,9 +23,9 @@ using py::Int, py::dict, py::list, py::set;
 constexpr const char* snk_file_ = "identity_numbers.py";
 
 // L5: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def main() -> None:
@@ -37,7 +37,7 @@ void main()
     for (std::int64_t i = 0; i < 60000; ) {  SNK_GC_WITH(comp); SNK_POLL(10);
         const std::int64_t i_end_1 = py::range_block_end(i, 60000, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-            comp.append(py::init(py::make<P>(), py::small(i)));
+            comp.append(py::init(py::make<P>(), i));
         }
     }
     list<P*> ps = comp;
@@ -54,8 +54,8 @@ void main()
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
             list<P*> comp_3 = list<P*>::to_fill();
-            for (P* p_3 : ps) {  SNK_GC_WITH(comp_3, p_3); SNK_POLL(13);
-                if (p_3->n % 3 != py::small(r)) {
+            for (P* p_3 : ps) {  SNK_POLL(13);
+                if (py::mod64(p_3->n, 3) != r) {  SNK_GC_WITH(comp_3, p_3);
                     comp_3.append(p_3);
                 }
             }
@@ -73,7 +73,7 @@ void main()
             for (std::int64_t i_2 = 0; i_2 < 8000; ) {  SNK_GC_WITH(comp_5); SNK_POLL(15);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 8000, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_5);
-                    comp_5.append(py::init(py::make<P>(), py::small(-1 - i_2)));
+                    comp_5.append(py::init(py::make<P>(), -1 - i_2));
                 }
             }
             ps += comp_5;  SNK_KEEP(ps);
@@ -88,7 +88,7 @@ void main()
             for (P* p_5 : ps) {  SNK_KEEP(p_5); SNK_GC_POLL(19);
                 Int item_2{};
                 SNK_REQUIRE(d.item(p_5, item_2), 19);  SNK_KEEP(item_2);
-                if (!(item_2 == p_5->n)) {
+                if (!(item_2 == py::small(p_5->n))) {
                     comp_6 = false;
                     break;
                 }

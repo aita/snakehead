@@ -101,7 +101,7 @@ void divide(list<str> out_, Int n)
 }
 
 // L24: def deep(n: int) -> int:
-Int deep(Int n)
+Int deep(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("deep", 24, Int);
 
@@ -109,30 +109,31 @@ Int deep(Int n)
     Int value_1;
     if (n == 0) {
         value_1 = Int(0);
-    } else {  SNK_ROOTS(n, value_1);
-        Int deep_1 = threads_errors::deep(n - 1);  SNK_DROP(n); SNK_CHECK(25); SNK_GC_WITH(deep_1);
+    } else {  SNK_ROOTS(value_1);
+        Int deep_1 = threads_errors::deep(py::counted_to(n - 1, "deep(n)"));
+                SNK_CHECK(25); SNK_GC_WITH(deep_1);
         value_1 = 1 + deep_1;
     }
     return value_1;
 }
 
 // L28: def endless(n: int) -> int:
-Int endless(Int n)
+std::int64_t endless(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("endless", 28, Int);  SNK_ROOTS(n);
+    SNK_DEF_RECURSIVE("endless", 28, std::int64_t);
 
     // L29: return endless(n + 1) + 1
-    Int endless_1 = threads_errors::endless(n + 1);
-            SNK_DROP(n); SNK_CHECK(29); SNK_GC_WITH(endless_1);
-    return endless_1 + 1;
+    std::int64_t endless_1 = threads_errors::endless(py::counted_to(n + 1, "endless(n)"));
+            SNK_CHECK(29);
+    return py::counted_to(endless_1 + 1, "endless(return)");
 }
 
 // L32: def recurse(out: list[str], gate: Event) -> None:
 void recurse(list<str> out_, ::snk::threading::Event* gate)
 {
-    SNK_DEF("recurse", 32, void);  SNK_ROOTS(out_, gate);
+    SNK_DEF("recurse", 32, void);  SNK_ROOTS(out_);
 
-    gate->wait(Optional<double>{py::nothing});  SNK_DROP(gate); SNK_CHECK_GC(33);
+    gate->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(33);
     // L34: out.append(str(deep(800)))
     Int deep_1 = threads_errors::deep(800);  SNK_CHECK(34);
     str tmp_1 = py::to_str(deep_1);  SNK_CHECK(34); SNK_GC_WITH(tmp_1);
@@ -184,14 +185,11 @@ void main()
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj, out_, comp,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2, (py::shadow::ErasedWide) held, (str) line,
+                    (::snk::threading::Thread*) t, (py::shadow::ErasedWide) held,
                     (::snk::threading::Event*) gate, (list<::snk::threading::Thread*>) comp_2,
-                    (fn<void()>) _call2_2, (::snk::threading::Thread*) t_item_3,
-                    (::snk::threading::Thread*) t_item_4, (::snk::threading::Event*) done,
-                    (fn<void()>) _call1_1, (list<Worker*>) comp_3, (py::shadow::ErasedWide) held_2,
-                    (Int) n, (list<Worker*>) ws, (Worker*) w, (Worker*) w_item_1,
-                    (Worker*) w_item_2, (::snk::threading::Lock*) lock, (fn<void()>) _call1_2,
+                    (fn<void()>) _call2_2, (::snk::threading::Event*) done, (fn<void()>) _call1_1,
+                    (list<Worker*>) comp_3, (py::shadow::ErasedWide) held_2, (Int) n,
+                    (list<Worker*>) ws, (::snk::threading::Lock*) lock, (fn<void()>) _call1_2,
                     (fn<void()>) _call1_3);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(69);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
@@ -207,17 +205,18 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(70);
         t->start();  SNK_CHECK(71);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(72);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(73);
     }
     {
         auto held = py::sorted(out_, false);  SNK_KEEP(held); SNK_GC();
-        for (str line : held) {  SNK_KEEP(line); SNK_GC_POLL(74);
+        for (str line : held) {  SNK_GC_WITH(line);
+            SNK_REQUIRE(SNK_POLLED_WITH(line), 74);
             py::print(line);  SNK_CHECK(75);
         }
     }
@@ -239,12 +238,12 @@ void main()
         }
     }
     ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
-    for (::snk::threading::Thread* t_item_3 : ts) {  SNK_KEEP(t_item_3); SNK_GC();
+    for (::snk::threading::Thread* t_item_3 : ts) {  SNK_GC_WITH(t_item_3);
         t = t_item_3;  SNK_KEEP(t); SNK_POLL(79);
         t->start();  SNK_CHECK(80);
     }
     gate->set();  SNK_DROP(gate); SNK_CHECK(81);
-    for (::snk::threading::Thread* t_item_4 : ts) {  SNK_KEEP(t_item_4); SNK_GC();
+    for (::snk::threading::Thread* t_item_4 : ts) {  SNK_GC_WITH(t_item_4);
         t = t_item_4;  SNK_KEEP(t); SNK_POLL(82);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(83);
     }
@@ -270,16 +269,17 @@ void main()
         }
     }
     list<Worker*> ws = comp_3;  SNK_KEEP(ws); SNK_DROP(comp_3);
-    Worker* w;
-    for (Worker* w_item_1 : ws) {  SNK_KEEP(w_item_1); SNK_GC();
-        w = w_item_1;  SNK_KEEP(w); SNK_POLL(91);
+    Worker* w = nullptr;
+    for (Worker* w_item_1 : ws) {  SNK_GC_WITH(w, w_item_1);
+        w = w_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(w), 91);
         w->start();  SNK_CHECK(92);
     }
-    for (Worker* w_item_2 : ws) {  SNK_KEEP(w_item_2); SNK_GC();
-        w = w_item_2;  SNK_KEEP(w); SNK_POLL(93);
+    for (Worker* w_item_2 : ws) {  SNK_GC_WITH(w, w_item_2);
+        w = w_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(w), 93);
         w->join(Optional<double>{py::nothing});  SNK_CHECK(94);
     }
-            SNK_DROP(w);
     // L95: print([(w.name, w.result) for w in ws])
     list<std::pair<str, Int>> comp_4 = list<std::pair<str, Int>>::with_room(py::room_of(ws));
     py::ListNote ws_own_1 = ws.look();

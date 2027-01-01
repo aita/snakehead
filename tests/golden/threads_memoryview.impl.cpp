@@ -29,8 +29,7 @@ constexpr const char* snk_file_ = "threads_memoryview.py";
 // L5: def fill(v: memoryview, k: int) -> None:
 void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
 {
-    SNK_DEF("fill", 5, void);
-    SNK_ROOTS(v, k, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_DEF("fill", 5, void);  SNK_ROOTS(v, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(6);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
@@ -44,7 +43,6 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -114,12 +112,10 @@ void main()
                     (list<::snk::threading::Thread*>) comp_2,
                     (fn<void(::snk::snakehead_memoryview::memoryview*, Int)>) function,
                     (::snk::snakehead_memoryview::memoryview*) item_1, (fn<void()>) _call2_1,
-                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (list<Int>) out_, (list<::snk::threading::Thread*>) comp_3,
+                    (list<::snk::threading::Thread*>) threads, (list<Int>) out_,
+                    (list<::snk::threading::Thread*>) comp_3,
                     (fn<void(::snk::snakehead_memoryview::memoryview*, list<Int>, Int)>) function_1,
                     (::snk::snakehead_memoryview::memoryview*) item_2, (fn<void()>) _call3_1,
-                    (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
                     (list<bytes>) want, (list<bool>) comp_6,
                     (::snk::snakehead_memoryview::memoryview*) self_1, (bytes) item_4);
     bytearray data = bytearray::of_count(4 * n);
@@ -163,21 +159,24 @@ void main()
         }
     }
     list<::snk::threading::Thread*> threads = comp_2;  SNK_KEEP(threads); SNK_DROP(comp_2);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(24);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 24);
         t->start();  SNK_CHECK(25);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 26);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(27);
     }
-    list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
+    list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC_WITH(t);
     list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
             SNK_KEEP(comp_3);
-    for (std::int64_t k_3 = 0; k_3 < 4; ) {  SNK_GC_POLL(29);
+    for (std::int64_t k_3 = 0; k_3 < 4; ) {  SNK_GC_WITH(t);
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 29);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 4, 1);
-        for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();
+        for (; k_3 < k_end_1_3; k_3++) {  SNK_GC_WITH(t);
             // L29: [threading.Thread(target=total, args=(parts[k], out, k)) for k in range(4)]
             fn<void(::snk::snakehead_memoryview::memoryview*, list<Int>, Int)> function_1 =
                     threads_memoryview::total;  SNK_KEEP(function_1);
@@ -194,15 +193,17 @@ void main()
         }
     }
     threads = comp_3;  SNK_KEEP(threads); SNK_DROP(comp_3);
-    for (::snk::threading::Thread* t_item_3 : threads) {  SNK_KEEP(t_item_3); SNK_GC();
-        t = t_item_3;  SNK_KEEP(t); SNK_POLL(30);
+    for (::snk::threading::Thread* t_item_3 : threads) {  SNK_GC_WITH(t, t_item_3);
+        t = t_item_3;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 30);
         t->start();  SNK_CHECK(31);
     }
-    for (::snk::threading::Thread* t_item_4 : threads) {  SNK_KEEP(t_item_4); SNK_GC();
-        t = t_item_4;  SNK_KEEP(t); SNK_POLL(32);
+    for (::snk::threading::Thread* t_item_4 : threads) {  SNK_GC_WITH(t, t_item_4);
+        t = t_item_4;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 32);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(33);
     }
-            SNK_DROP(t, threads);
+            SNK_DROP(threads);
     list<bytes> comp_4 = list<bytes>::to_fill();
     py::ListNote comp_own_1 = comp_4.look();
     for (std::int64_t k_4 = 0; k_4 < 4; ) {  SNK_GC_WITH(comp_4);

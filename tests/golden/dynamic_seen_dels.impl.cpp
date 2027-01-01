@@ -169,16 +169,15 @@ Any again(Any n)
     //          x = i
     //          del x
     Int i_from_1 = Int(0);
-            SNK_ROOTS(n, out_, x, i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_7, (str) tmp_8);
+            SNK_ROOTS(n, out_, x, i_from_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Any) tmp_7, (str) tmp_8);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_DROP(n); SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(57);
     Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

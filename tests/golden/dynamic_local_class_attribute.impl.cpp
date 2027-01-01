@@ -15,6 +15,7 @@ module;
 module dynamic_local_class_attribute;
 
 import snakehead;
+import _dyn_docs;
 
 namespace snk::dynamic_local_class_attribute {
 
@@ -28,33 +29,40 @@ void written()
 {
     SNK_DEF("written", 6, void);
 
-    static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS((Any) tmp_3);
+    static constinit const py::dyn::Site site_name_1{"name"};
+            SNK_ROOTS((Any) doc_of_1, (Any) tmp_3, (Any) held15, (Any) held15_2);
     // L11: if not Said.__doc__ == "said":
     //          print("no doc")
 
-    bool tmp_1 =
-            py::dyn::eq(
-            dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu,
-            py::box(str("said")));  SNK_CHECK_GC(11);
+    Any doc_of_1 = ::snk::_dyn_docs::doc_of(py::box(&snk_u_writtenZpZflocalsZgZpSaid::descriptor));
+            SNK_KEEP(doc_of_1); SNK_CHECK_GC(11);
+    bool tmp_1 = py::dyn::eq(doc_of_1, py::box(str("said")));  SNK_DROP(doc_of_1); SNK_CHECK_GC(11);
     if (!tmp_1) {
         py::print("no doc");  SNK_GC();
     }
-    bool value_1;
-    bool quick_1 = false;
-    while (!quick_1) {
-        const Any _dyncls_written_locals_Said_name_4 =
+    bool value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
+        if (!dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name)
+            break;
+        const Any _dyncls_written_locals_Said_name_1 =
                 dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name;
-        bool is_7 = false;
-        if (!py::dyn::quick_eq(_dyncls_written_locals_Said_name_4, py::box(str("a")), is_7))
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(_dyncls_written_locals_Said_name_1, py::box(str("a")), is_1))
             break;
-        if (is_7)
+        if (is_1)
             break;
-        value_1 = true;
-        quick_1 = true;
+        value_2 = true;
+        quick_2 = true;
         break;
     }
             SNK_GC();
-    if (!quick_1) {
+    if (!quick_2) {
+        SNK_REQUIRE(
+                py::var_is_set(
+                dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name,
+                py::FaultKind::NameError,
+                "name '_dyncls_written.<locals>.Said$_name' is not defined"), 13);  SNK_GC();
         bool tmp_2 =
                 py::dyn::eq(
                 dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name,
@@ -67,34 +75,52 @@ void written()
             bool tmp_4 = py::dyn::ne(tmp_3, py::box(str("a")));  SNK_DROP(tmp_3); SNK_CHECK_GC(13);
             or_1 = tmp_4;
         }
-        value_1 = or_1;
+        value_2 = or_1;
     }
-    if (value_1) {
+    if (value_2) {
         py::print("no name");  SNK_GC();
     }
     // L15: print(Said.__doc__, Said.name, Said.name == "a")
-    bool tmp_5 =
+    Any held15 = ::snk::_dyn_docs::doc_of(py::box(&snk_u_writtenZpZflocalsZgZpSaid::descriptor));
+            SNK_KEEP(held15); SNK_CHECK_GC(15);
+    SNK_REQUIRE(
+            py::var_is_set(
+            dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name,
+            py::FaultKind::NameError, "name '_dyncls_written.<locals>.Said$_name' is not defined"),
+            15);  SNK_GC();
+    Any held15_2 = dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name;
+            SNK_KEEP(held15_2);
+    SNK_REQUIRE(
+            py::var_is_set(
+            dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name,
+            py::FaultKind::NameError, "name '_dyncls_written.<locals>.Said$_name' is not defined"),
+            15);  SNK_GC();
+    bool held15_3 =
             py::dyn::eq(
             dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name,
             py::box(str("a")));  SNK_CHECK_GC(15);
-    py::print(dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu,
-            dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name, tmp_5);
-            SNK_CHECK_GC(15);
+    py::print(held15, held15_2, held15_3);  SNK_DROP(held15, held15_2); SNK_CHECK_GC(15);
 }
 
 // dynamic_local_class_attribute.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1);
 
-    dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu =
-            py::stored_global<Any>(py::dyn::unbound());
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(3);
     dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name =
             py::stored_global<Any>(py::dyn::unbound());
-    dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu =
-            py::stored_global<Any>(py::box(str("said")));  SNK_GC();
+    dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name = false;
+    // L3: """A class attribute of a class defined inside a function, held in a local of the C++
+    //         while it is compared."""
+    Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("written")), Any(), py::box(str("written.<locals>.Said")),
+            py::box(str("said"))});  SNK_CHECK(3); SNK_GC_WITH(tmp_1);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1); SNK_CHECK(3);
     dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name =
             py::stored_global<Any>(py::box(str("a")));  SNK_GC();
+    dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name = true;
 
     dynamic_local_class_attribute::written();  SNK_CHECK(18);
 }
@@ -119,34 +145,27 @@ void snk_h_init()
     }
 }
 
-// L0: """A class attribute of a class defined inside a function, held in a local of the C++ while
+// L3: """A class attribute of a class defined inside a function, held in a local of the C++ while
 //         it is compared.""" def written():
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_local_class_attribute::snk_h_init();  SNK_CHECK(0);
+    dynamic_local_class_attribute::snk_h_init();  SNK_CHECK(3);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void snk_u_writtenZpZflocalsZgZpSaid::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void snk_u_writtenZpZflocalsZgZpSaid::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(snk_u_writtenZpZflocalsZgZpSaid, "written.<locals>.Said", "__main__");
+const py::GcType snk_u_writtenZpZflocalsZgZpSaid::gc_type{sizeof(snk_u_writtenZpZflocalsZgZpSaid),
+        nullptr, nullptr, false, 0, &snk_u_writtenZpZflocalsZgZpSaid::descriptor};
+const py::Descriptor snk_u_writtenZpZflocalsZgZpSaid::descriptor{"written.<locals>.Said", nullptr,
+        &snk_u_writtenZpZflocalsZgZpSaid::gc_type, "__main__",
+        py::type_id("__main__", "written.<locals>.Said"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_writtenZpZflocalsZgZpSaid>};
 // the names of class written.<locals>.Said for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_[] = {
-    {"__doc__",
-        [](Object* ) -> Any {
-         return dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu;
-        },
-        [](Object* ,
-        const Any& v) {
-         dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_ZuZudoc_Zu},
     {"name",
         [](Object* ) -> Any {
          return dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name; },
@@ -158,9 +177,7 @@ static const py::dyn::Field snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_{
         &snk_u_writtenZpZflocalsZgZpSaid::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<snk_u_writtenZpZflocalsZgZpSaid*>(
-        o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<snk_u_writtenZpZflocalsZgZpSaid>())); },
         "written.<locals>.Said", 0, nullptr, 0,

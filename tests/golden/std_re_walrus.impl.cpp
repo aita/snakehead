@@ -50,19 +50,19 @@ str key(str line)
 list<str> words(str s)
 {
     SNK_DEF("words", 12, list<str>);
-    SNK_ROOTS(s, (::snk::re::Pattern<str>*) p, (Int) at, (list<str>) out_,
-            (::snk::re::Match<str>*) m, (Optional<str>) _getitem_1);
+    SNK_ROOTS(s, (::snk::re::Pattern<str>*) p, (list<str>) out_, (::snk::re::Match<str>*) m,
+            (Optional<str>) _getitem_1);
 
     ::snk::re::Pattern<str>* p = ::snk::re::compile<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\s*(\\w+)"}, 0);
             SNK_KEEP(p); SNK_CHECK_GC(13);
-    Int at = 0;  SNK_KEEP(at);
+    Int at = 0;
     list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     ::snk::re::Match<str>* m;
     // L16: while m := p.match(s, at):
     //          out.append(m[1])
     //          at = m.end()
-    while (true) {  SNK_GC();
+    while (true) {  SNK_GC_WITH(at);
         m = p->match(s, at, std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(16);
         if (!(m != none))
             break;  SNK_POLL(16);
@@ -72,8 +72,7 @@ list<str> words(str s)
                 SNK_KEEP(_getitem_1); SNK_CHECK(17);
         SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 17);
         out_.append(py::not_none(_getitem_1));  SNK_DROP(_getitem_1);
-        at = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});
-                SNK_KEEP(at); SNK_CHECK(18);
+        at = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(18);
     }
     return out_;
 }

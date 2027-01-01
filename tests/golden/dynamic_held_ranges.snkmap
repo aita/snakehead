@@ -4,7 +4,7 @@ file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file dynamic_held_ranges.cppm dynamic_held_ranges.py
 30 26 class I:
-60 50 def inner():
+59 50 def inner():
 file dynamic_held_ranges.impl.cpp dynamic_held_ranges.py
 30 27 def __index__(self): return 3
 36 5 def a(n):

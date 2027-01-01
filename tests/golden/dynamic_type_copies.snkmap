@@ -1,423 +1,488 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-41 38 class CacheInfo:
-64 49 class _lru_cache_wrapper:
+43 41 class CacheInfo:
+66 52 class _lru_cache_wrapper:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-38 39 def __init__(self, hits, misses, maxsize, currsize):
-40 40 self.hits = hits
-41 41 self.misses = misses
-42 42 self.maxsize = maxsize
-43 43 self.currsize = currsize
-47 45 def __repr__(self):
-55 46 return f"CacheInfo(hits={self.hits}, misses={self.misses}, maxsize={self.maxsize}, currsize={self.currsize})"
-70 50 def __init__(self, function, maxsize, typed):
-75 51 self.__wrapped__ = function
-78 52 self.__name__ = function.__name__
-82 53 self._snk_maxsize = maxsize
-83 54 self._snk_typed = typed
-85 55 self._snk_results = {}
-87 56 self._snk_hits = 0
-88 57 self._snk_misses = 0
-92 59 def __call__(self, *args, **kwds):
-104 61 key = args
-119 62 if kwds:
-121 63 key = key + _kwd_mark
-125 64 for item in kwds.items():
-129 65 key = key + item
-139 66 if self._snk_typed:
-142 67 key = key + tuple([type(a) for a in args])
-155 68 if kwds:
-158 69 key = key + tuple([type(v) for v in kwds.values()])
-174 70 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
-210 71 key = key[0]
-213 72 results = self._snk_results
-214 73 result = results.get(key, _missing)
-222 74 if result is not _missing:
-224 75 self._snk_hits += 1
-227 76 if self._snk_maxsize is not None:   # the last used is the last in the dict
-228 77 del results[key]
-229 78 results[key] = result
-231 79 return result
-233 80 self._snk_misses += 1
-238 81 result = self.__wrapped__(*args, **kwds)
-243 82 if self._snk_maxsize is None:
-244 83 results[key] = result
-250 84 elif self._snk_maxsize > 0:
-254 85 if key not in results and len(results) >= self._snk_maxsize:
-261 86 del results[next(iter(results))]
-268 87 results[key] = result
-271 88 return result
-276 90 def cache_info(self):
-297 92 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
-307 94 def cache_clear(self):
-312 96 self._snk_results.clear()
-313 97 self._snk_hits = 0
-314 98 self._snk_misses = 0
-318 100 def cache_parameters(self):
-323 101 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
-335 123 def cache(user_function, /):
-340 125 return _lru_cache_wrapper(user_function, None, False)
-347 0 
-357 15 _missing = object()
-360 18 def reduce(function, iterable, initial=_missing, /):
-364 35 _kwd_mark = (object(),)
-370 0 
-g 436
-g 439
-g 477
-g 480
-g 485
-g 488
-g 491
+40 42 def __init__(self, hits, misses, maxsize, currsize):
+42 43 self.hits = hits
+43 44 self.misses = misses
+44 45 self.maxsize = maxsize
+45 46 self.currsize = currsize
+49 48 def __repr__(self):
+57 49 return f"CacheInfo(hits={self.hits}, misses={self.misses}, maxsize={self.maxsize}, currsize={self.currsize})"
+72 53 def __init__(self, function, maxsize, typed):
+77 54 self.__wrapped__ = function
+80 55 self.__name__ = function.__name__
+84 56 self._snk_maxsize = maxsize
+85 57 self._snk_typed = typed
+87 58 self._snk_results = {}
+89 59 self._snk_hits = 0
+90 60 self._snk_misses = 0
+91 61 _copy_attributes(self, function)
+95 63 def __call__(self, *args, **kwds):
+107 65 key = args
+122 66 if kwds:
+124 67 key = key + _kwd_mark
+128 68 for item in kwds.items():
+132 69 key = key + item
+142 70 if self._snk_typed:
+145 71 key = key + tuple([type(a) for a in args])
+158 72 if kwds:
+161 73 key = key + tuple([type(v) for v in kwds.values()])
+177 74 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
+213 75 key = key[0]
+216 76 results = self._snk_results
+217 77 result = results.get(key, _missing)
+225 78 if result is not _missing:
+227 79 self._snk_hits += 1
+230 80 if self._snk_maxsize is not None:   # the last used is the last in the dict
+231 81 del results[key]
+232 82 results[key] = result
+234 83 return result
+236 84 self._snk_misses += 1
+241 85 result = self.__wrapped__(*args, **kwds)
+246 86 if self._snk_maxsize is None:
+247 87 results[key] = result
+253 88 elif self._snk_maxsize > 0:
+257 89 if key not in results and len(results) >= self._snk_maxsize:
+264 90 del results[next(iter(results))]
+271 91 results[key] = result
+274 92 return result
+279 94 def cache_info(self):
+300 96 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
+310 98 def cache_clear(self):
+315 100 self._snk_results.clear()
+316 101 self._snk_hits = 0
+317 102 self._snk_misses = 0
+321 104 def cache_parameters(self):
+326 105 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
+338 127 def cache(user_function, /):
+343 129 return _lru_cache_wrapper(user_function, None, False)
+354 275 def _copy_attributes(wrapper, wrapped):
+358 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+362 277 theirs = _attributes(wrapped)
+363 278 if theirs is not None:
+367 279 for name in theirs:
+371 280 setattr(wrapper, name, theirs[name])
+375 279 for name in theirs:
+384 15 from _dyn_class_parts import attributes as _attributes
+388 16 from _dyn_docs import doc_of as _doc_of
+389 0 
+395 18 _missing = object()
+398 21 def reduce(function, iterable, initial=_missing, /):
+402 38 _kwd_mark = (object(),)
+405 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+412 15 from _dyn_class_parts import attributes as _attributes
+g 478
+479 15 from _dyn_class_parts import attributes as _attributes
+g 481
+482 15 from _dyn_class_parts import attributes as _attributes
+g 519
+520 15 from _dyn_class_parts import attributes as _attributes
+g 522
+523 15 from _dyn_class_parts import attributes as _attributes
+g 527
+528 15 from _dyn_class_parts import attributes as _attributes
+g 530
+531 15 from _dyn_class_parts import attributes as _attributes
+g 533
+534 15 from _dyn_class_parts import attributes as _attributes
 file traceback.cppm ../../stdlib/traceback.py
-96 78 class FrameSummary:
+96 90 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-70 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-74 104 self.filename = filename
-75 105 self.lineno = lineno
-76 106 self.name = name
-77 109 text: str | None = None
-78 110 if line is not None:
-80 111 text = line.split("\n", 1)[0].strip()
-82 112 elif lineno is not None:
-83 113 text = ""
-85 114 self.line = text
-91 116 def __eq__(self, other: object) -> bool:
-93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-98 123 def __repr__(self) -> str:
-104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+70 104 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+74 116 self.filename = filename
+75 117 self.lineno = lineno
+76 118 self.name = name
+77 121 text: str | None = None
+78 122 if line is not None:
+80 123 text = line.split("\n", 1)[0].strip()
+82 124 elif lineno is not None:
+83 125 text = ""
+85 126 self.line = text
+91 128 def __eq__(self, other: object) -> bool:
+93 133 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+98 135 def __repr__(self) -> str:
+104 136 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
 115 49 def _tb_name(tb: TracebackType, /) -> str:
 122 55 def _tb_filename(tb: TracebackType, /) -> str:
 129 61 def _tb_source(tb: TracebackType, /) -> str:
-151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-155 143 frames: list[FrameSummary] = []
-158 144 while tb is not None:
-161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-168 146 tb = tb.tb_next
-170 147 if limit is not None:
-171 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-174 149 return frames
+151 139 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+155 155 frames: list[FrameSummary] = []
+158 156 while tb is not None:
+161 157 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+168 158 tb = tb.tb_next
+170 159 if limit is not None:
+171 160 frames = frames[:limit] if limit >= 0 else frames[limit:]
+174 161 return frames
 178 45 _RECURSIVE_CUTOFF = 3
-182 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-184 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-190 45 _RECURSIVE_CUTOFF = 3
-g 246
-247 45 _RECURSIVE_CUTOFF = 3
-g 255
-256 45 _RECURSIVE_CUTOFF = 3
-g 260
-261 45 _RECURSIVE_CUTOFF = 3
+182 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+184 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+187 264 _GROUP_WIDTH = 15
+188 265 _GROUP_DEPTH = 10
+193 45 _RECURSIVE_CUTOFF = 3
+g 249
+250 45 _RECURSIVE_CUTOFF = 3
+g 258
+259 45 _RECURSIVE_CUTOFF = 3
+g 263
+264 45 _RECURSIVE_CUTOFF = 3
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
-32 178 def delegate_(it):
+32 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-34 181 for value in it:
-36 182 given = yield value
-45 183 if given is not None:
-46 184 it.send(given)  # (CPython's AttributeError)
-68 202 given = yield value
-91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-112 181 for value in it:
-121 185 return None
-125 186 given = None
-126 187 thrown = None
-127 188 while True:
-128 189 try:
-129 190 if thrown is not None:
-130 191 if not hasattr(it, "throw"):
-142 192 raise thrown
-152 193 value = it.throw(thrown)
-159 194 elif given is None:
-160 195 value = next(it)
-168 197 value = it.send(given)
+34 167 for value in it:
+36 168 given = yield value
+45 169 if given is not None:
+46 170 it.send(given)  # (CPython's AttributeError)
+68 188 given = yield value
+91 165 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 166 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+112 167 for value in it:
+121 171 return None
+125 172 given = None
+126 173 thrown = None
+127 174 while True:
+128 175 try:
+129 176 if thrown is not None:
+130 177 if not hasattr(it, "throw"):
+142 178 raise thrown
+152 179 value = it.throw(thrown)
+159 180 elif given is None:
+160 181 value = next(it)
+168 183 value = it.send(given)
 l 129 176
-178 199 return stop.value
+178 185 return stop.value
 l 177 180
-181 189 try:
-185 200 thrown = None
-188 201 try:
-197 204 if hasattr(it, "close"):
-200 205 it.close()
-203 206 raise
-207 201 try:
-211 208 thrown = e
+181 175 try:
+185 186 thrown = None
+188 187 try:
+197 190 if hasattr(it, "close"):
+200 191 it.close()
+203 192 raise
+207 187 try:
+211 194 thrown = e
 file dynamic_type_copies.cppm dynamic_type_copies.py
-67 25 class Node:
+70 25 class Node:
 83 148 class Box:
 123 131 def yields(x):
-161 17 def poly(x, n=3):
-165 18 t = 0
-168 19 for i in range(n):
-181 20 t = t * 0.5 + x * x - i
-203 21 return t
-f 162 204 17 poly
-206 17 def poly(x, n=3):
-210 18 t = 0
-213 19 for i in range(n):
-226 20 t = t * 0.5 + x * x - i
-244 21 return t
-f 207 245 17 poly
-247 17 def poly(x, n=3):
-251 18 t = 0
-254 19 for i in range(n):
-267 20 t = t * 0.5 + x * x - i
-286 21 return t
-f 248 287 17 poly
-353 126 def inner(y):
+164 17 def poly(x, n=3):
+168 18 t = 0
+171 19 for i in range(n):
+184 20 t = t * 0.5 + x * x - i
+205 21 return t
+f 165 206 17 poly
+208 17 def poly(x, n=3):
+212 18 t = 0
+215 19 for i in range(n):
+228 20 t = t * 0.5 + x * x - i
+246 21 return t
+f 209 247 17 poly
+249 17 def poly(x, n=3):
+253 18 t = 0
+256 19 for i in range(n):
+269 20 t = t * 0.5 + x * x - i
+288 21 return t
+f 250 289 17 poly
+361 126 def inner(y):
 file dynamic_type_copies.impl.cpp dynamic_type_copies.py
 35 26 def __init__(self, v):
-37 27 self.v = v
-41 25 class Node:
-f 42 50 25 __repr__
-53 149 def __init__(self):
-55 150 self.n = 0
-59 152 def put(self, x):
-64 153 self.n += x if isinstance(x, int) else len(x)
-74 154 return self
-f 60 75 152 put
-78 152 def put(self, x):
-80 153 self.n += x if isinstance(x, int) else len(x)
-81 154 return self
-85 152 def put(self, x):
-87 153 self.n += x if isinstance(x, int) else len(x)
-88 154 return self
-92 157 def shown(x):
-97 158 return x + 1 if isinstance(x, int) else x + "+"
-f 93 107 157 shown
-110 157 def shown(x):
-112 158 return x + 1 if isinstance(x, int) else x + "+"
-116 157 def shown(x):
-118 158 return x + 1 if isinstance(x, int) else x + "+"
-134 132 if isinstance(x, int):
-136 133 yield x
-146 135 yield from x
-c 125 162 131 yields
-190 0 
-l 196 204
-l 205 215
-f 191 217 0 _dyn_attr_counted$calls$of
-220 7 def size(x, k):
+39 27 self.v = v
+f 36 40 26 __init__
+43 149 def __init__(self):
+47 150 self.n = 0
+f 44 48 149 __init__
+51 152 def put(self, x):
+55 153 self.n += x if isinstance(x, int) else len(x)
+68 154 return self
+f 52 69 152 put
+72 152 def put(self, x):
+76 153 self.n += x if isinstance(x, int) else len(x)
+80 154 return self
+f 73 81 152 put
+84 152 def put(self, x):
+118 153 self.n += x if isinstance(x, int) else len(x)
+122 154 return self
+f 85 123 152 put
+126 157 def shown(x):
+131 158 return x + 1 if isinstance(x, int) else x + "+"
+f 127 141 157 shown
+144 157 def shown(x):
+146 158 return x + 1 if isinstance(x, int) else x + "+"
+150 157 def shown(x):
+152 158 return x + 1 if isinstance(x, int) else x + "+"
+168 132 if isinstance(x, int):
+170 133 yield x
+180 135 yield from x
+c 159 196 131 yields
+224 0 
+l 230 238
+l 239 249
+f 225 251 0 _dyn_attr_counted$calls$of
+254 7 def size(x, k):
 258 8 t = 0
 264 9 for i in range(k):
-275 11 t += x & i
-286 14 return t
-f 221 287 7 size
-290 7 def size(x, k):
-294 8 t = 0
-300 9 for i in range(k):
-311 13 t += len(x) + i
-322 14 return t
-f 291 323 7 size
-326 30 def kind(x):
-332 31 if x is None:
-333 32 return "nothing"
-336 33 if isinstance(x, bool):
-338 34 return f"bool {x}"
-341 35 if isinstance(x, (int, float)):
-343 36 return f"number {x + 1}"
-348 37 if isinstance(x, Node):
-350 38 return "node " + kind(x.v)
-358 39 return "text " + x.upper()
-f 327 363 30 kind
-366 30 def kind(x):
-370 33 if isinstance(x, bool):
-372 34 return f"bool {x}"
-377 36 return f"number {x + 1}"
-f 367 379 30 kind
-382 30 def kind(x):
-387 37 if isinstance(x, Node):
-389 38 return "node " + kind(x.v)
-396 39 return "text " + x.upper()
-f 383 397 30 kind
-400 30 def kind(x):
-404 33 if isinstance(x, bool):
-405 34 return f"bool {x}"
-408 36 return f"number {x + 1}"
-f 401 409 30 kind
-412 30 def kind(x):
-416 34 return f"bool {x}"
-f 413 417 30 kind
-420 43 def outer(x, n):
-424 44 if n == 0:
-426 45 return kind(x)
-431 46 return outer(x, n - 1) + "."
-f 421 434 43 outer
-437 50 def flat(x):
-441 51 if isinstance(x, list):
-442 52 t = 0
-446 53 for y in x:
-449 54 t += flat(y)
-453 55 return t
-457 56 return x
-f 438 459 50 flat
-462 50 def flat(x):
-466 52 t = 0
-470 53 for y in x:
-473 54 t += flat(y)
-477 55 return t
-f 463 478 50 flat
-481 50 def flat(x):
-483 56 return x
-487 63 def binds(x):
-494 64 if isinstance(x, str):
-496 65 only = x
-500 66 try:
-503 67 return only
-l 502 510
-l 511 513
-514 66 try:
-515 69 return "unbound"
-517 66 try:
-f 488 520 63 binds
-523 63 def binds(x):
-528 65 only = x
-529 66 try:
-530 67 return only
-l 530 531
-532 69 return "unbound"
-l 532 533
-534 66 try:
-f 524 535 63 binds
-538 73 def assigns(x):
-542 74 if isinstance(x, int):
-544 75 x = str(x)
-547 76 return x + "!"
-f 539 548 73 assigns
-551 73 def assigns(x):
-555 74 if isinstance(x, int):
-556 75 x = str(x)
-559 76 return x + "!"
-f 552 560 73 assigns
-563 80 def named(x="none", sep="-"):
-568 82 return sep * x
-f 564 570 80 named
-573 80 def named(x="none", sep="-"):
-575 83 return x + sep
-579 87 def gathers(x, into=[]):
-592 88 if isinstance(x, int):
-593 89 into.append(x)
-596 91 into.append(len(x))
-600 92 return into
-f 580 601 87 gathers
-604 96 def as_value(x):
-606 97 return isinstance(x, int)
-610 100 def counted(x):
-614 101 counted.calls += 1
-619 102 return x if isinstance(x, int) else len(x)
-f 611 620 100 counted
-623 108 def twice(x):
-625 109 return x if isinstance(x, int) else x + x
-630 115 def twice(x):
-635 116 return x if isinstance(x, int) else x * 3
-f 631 643 115 twice
-646 119 @functools.cache
-650 121 print("computed", x)
-652 122 return x + 1 if isinstance(x, int) else x + "1"
-f 647 661 119 cached
-663 126 def inner(y):
-668 127 return x + y if isinstance(x, int) else x + str(y)
-f 664 677 126 inner
-680 125 def closes(x):
-684 126 def inner(y):
-685 128 return inner
-f 681 686 125 closes
-689 141 def adds(x):
-691 143 total += x if isinstance(x, int) else len(x)
-694 144 return total
-698 162 def pair(a, b, *, last=0):
-700 164 return a * b + last
-704 162 def pair(a, b, *, last=0):
-709 165 return f"{a}/{b}/{last}"
-f 705 711 162 pair
-714 162 def pair(a, b, *, last=0):
-719 165 return f"{a}/{b}/{last}"
-f 715 721 162 pair
-724 169 def fails(x):
-729 171 return 1 // x
-f 725 732 169 fails
-735 169 def fails(x):
-740 172 return int(x)
-f 736 742 169 fails
-745 175 def deep(x):
-750 177 return deep(x + 1 - 1)
-f 746 753 175 deep
-756 175 def deep(x):
-761 178 return deep(x)
-f 757 763 175 deep
-766 181 def main():
-771 182 print(size(7, 5), size("abc", 4), size(-1, 3))
-806 183 print(poly(3), poly(0.5), poly(2, 1), poly(True))
-817 184 mixed = [1, "a", 2.5, None, True, Node(3), Node("b")]
-822 185 print([kind(x) for x in mixed])
-829 186 print(kind(1), kind("a"), kind(2.5), kind(None), kind(False), kind(Node("c")))
-845 187 print(outer(1, 2), outer("a", 3), outer(True, 1), [outer(x, 1) for x in mixed])
-859 188 print(flat([1, [2, 3], [[4]]]), flat(5))
-865 189 print(binds("s"), binds(1))
-869 190 print(assigns(1), assigns("a"))
-876 191 print(named(3), named("a"), named(), named(sep="+"), named(2, "ab"), named(x=1))
-888 192 print(gathers(1), gathers("abc"), gathers(5))
-896 193 f = as_value
-g 902
-903 193 f = as_value
-907 194 print(f(1), as_value("a"), f is as_value, f.__name__)
-g 916
-917 194 print(f(1), as_value("a"), f is as_value, f.__name__)
-924 195 print(counted(1), counted("abc"), counted.calls)
-933 196 print(first, twice(4), twice("ab"))
-942 197 print(cached(1), cached("1"), cached(1), cached("1"))
-952 198 print(closes(1)(2), closes("a")(2))
-963 199 print(list(yields(1)), list(yields([1, 2])))
-984 200 print(adds(1), adds("abc"), total)
-989 201 b = Box()
-991 202 print(b.put(1).put("abc").n, Box.shown(1), Box.shown("a"), b.shown(2))
-998 203 print(pair(2, 3), pair("a", 3), pair(2, "b", last=1), pair(b=2, a="c"), pair(2, 3, last=4))
-1007 204 for x in range(2):
-1010 205 try:
-1012 206 print(fails(x) if x else fails(0))
-l 1011 1022
-1025 208 print(type(e).__name__, e, [(s.name, s.lineno) for s in traceback.extract_tb(e.__traceback__)])
-l 1023 1041
-1053 209 try:
-1054 210 fails("x")
-l 1054 1055
-1057 212 print(e, [(s.name, s.lineno) for s in traceback.extract_tb(e.__traceback__)])
-l 1056 1069
-1070 213 try:
-1071 214 deep(1)
-l 1071 1072
-1073 216 print(type(e).__name__)
-l 1073 1074
-1075 217 try:
-1076 218 deep("a")
-l 1076 1077
-1078 220 print(type(e).__name__)
-l 1078 1079
-f 767 1080 181 main
-1083 3 import functools
-1089 4 import traceback
-1090 0 
-1092 60 only = "the module's"
-1094 87 def gathers(x, into=[]):
-1097 105 counted.calls = 0
-1098 109 return x if isinstance(x, int) else x + x
-1103 112 first = twice(4), twice("ab")
-1112 116 return x if isinstance(x, int) else x * 3
-1117 119 @functools.cache
-g 1123
-1124 119 @functools.cache
-1128 138 total = 0
-1130 223 main()
-f 1084 1131 1 <module>
-1135 3 import functools
-g 1205
-1206 3 import functools
-g 1209
-1210 3 import functools
-g 1232
-1233 3 import functools
-g 1235
-1236 3 import functools
-g 1238
-1239 3 import functools
+279 10 if isinstance(x, int):
+281 11 t += x & i
+285 13 t += len(x) + i
+294 10 if isinstance(x, int):
+296 11 t += x & i
+300 13 t += len(x) + i
+306 14 return t
+f 255 307 7 size
+310 7 def size(x, k):
+348 8 t = 0
+354 9 for i in range(k):
+365 11 t += x & i
+376 14 return t
+f 311 377 7 size
+380 7 def size(x, k):
+384 8 t = 0
+390 9 for i in range(k):
+401 13 t += len(x) + i
+412 14 return t
+f 381 413 7 size
+416 30 def kind(x):
+422 31 if x is None:
+423 32 return "nothing"
+426 33 if isinstance(x, bool):
+428 34 return f"bool {x}"
+431 35 if isinstance(x, (int, float)):
+433 36 return f"number {x + 1}"
+438 37 if isinstance(x, Node):
+440 38 return "node " + kind(x.v)
+446 39 return "text " + x.upper()
+f 417 451 30 kind
+454 30 def kind(x):
+458 33 if isinstance(x, bool):
+460 34 return f"bool {x}"
+465 36 return f"number {x + 1}"
+f 455 467 30 kind
+470 30 def kind(x):
+475 37 if isinstance(x, Node):
+477 38 return "node " + kind(x.v)
+483 39 return "text " + x.upper()
+f 471 484 30 kind
+487 30 def kind(x):
+491 33 if isinstance(x, bool):
+492 34 return f"bool {x}"
+495 36 return f"number {x + 1}"
+f 488 496 30 kind
+499 30 def kind(x):
+503 34 return f"bool {x}"
+f 500 504 30 kind
+507 43 def outer(x, n):
+511 44 if n == 0:
+513 45 return kind(x)
+518 46 return outer(x, n - 1) + "."
+f 508 521 43 outer
+524 50 def flat(x):
+528 51 if isinstance(x, list):
+529 52 t = 0
+533 53 for y in x:
+536 54 t += flat(y)
+540 55 return t
+544 56 return x
+f 525 546 50 flat
+549 50 def flat(x):
+553 52 t = 0
+554 53 for y in x:
+556 54 t += flat(y)
+559 55 return t
+f 550 560 50 flat
+563 50 def flat(x):
+565 56 return x
+569 63 def binds(x):
+576 64 if isinstance(x, str):
+578 65 only = x
+582 66 try:
+585 67 return only
+l 584 592
+l 593 595
+596 66 try:
+597 69 return "unbound"
+599 66 try:
+f 570 602 63 binds
+605 63 def binds(x):
+610 65 only = x
+611 66 try:
+612 67 return only
+l 612 613
+614 69 return "unbound"
+l 614 615
+616 66 try:
+f 606 617 63 binds
+620 73 def assigns(x):
+624 74 if isinstance(x, int):
+626 75 x = str(x)
+631 76 return x + "!"
+f 621 633 73 assigns
+636 73 def assigns(x):
+640 74 if isinstance(x, int):
+642 75 x = str(x)
+645 76 return x + "!"
+f 637 646 73 assigns
+649 73 def assigns(x):
+653 74 if isinstance(x, int):
+654 75 x = str(x)
+657 76 return x + "!"
+f 650 658 73 assigns
+661 80 def named(x="none", sep="-"):
+665 81 if isinstance(x, int):
+667 82 return sep * x
+671 83 return x + sep
+f 662 673 80 named
+676 80 def named(x="none", sep="-"):
+681 82 return sep * x
+f 677 683 80 named
+686 80 def named(x="none", sep="-"):
+688 83 return x + sep
+692 87 def gathers(x, into=[]):
+705 88 if isinstance(x, int):
+706 89 into.append(x)
+709 91 into.append(len(x))
+713 92 return into
+f 693 714 87 gathers
+717 96 def as_value(x):
+719 97 return isinstance(x, int)
+723 100 def counted(x):
+727 101 counted.calls += 1
+732 102 return x if isinstance(x, int) else len(x)
+f 724 733 100 counted
+736 108 def twice(x):
+738 109 return x if isinstance(x, int) else x + x
+743 115 def twice(x):
+748 116 return x if isinstance(x, int) else x * 3
+f 744 756 115 twice
+759 119 @functools.cache
+763 121 print("computed", x)
+765 122 return x + 1 if isinstance(x, int) else x + "1"
+f 760 775 119 cached
+777 126 def inner(y):
+782 127 return x + y if isinstance(x, int) else x + str(y)
+f 778 791 126 inner
+794 125 def closes(x):
+798 126 def inner(y):
+799 128 return inner
+f 795 800 125 closes
+803 141 def adds(x):
+805 143 total += x if isinstance(x, int) else len(x)
+808 144 return total
+812 162 def pair(a, b, *, last=0):
+816 163 if isinstance(a, int) and isinstance(b, int):
+818 164 return a * b + last
+825 165 return f"{a}/{b}/{last}"
+f 813 832 162 pair
+835 162 def pair(a, b, *, last=0):
+837 164 return a * b + last
+841 162 def pair(a, b, *, last=0):
+846 165 return f"{a}/{b}/{last}"
+f 842 848 162 pair
+851 162 def pair(a, b, *, last=0):
+856 165 return f"{a}/{b}/{last}"
+f 852 858 162 pair
+861 169 def fails(x):
+865 170 if isinstance(x, int):
+867 171 return 1 // x
+873 172 return int(x)
+f 862 875 169 fails
+878 169 def fails(x):
+883 171 return 1 // x
+f 879 886 169 fails
+889 169 def fails(x):
+894 172 return int(x)
+f 890 896 169 fails
+899 175 def deep(x):
+903 176 if isinstance(x, int):
+905 177 return deep(x + 1 - 1)
+911 178 return deep(x)
+f 900 913 175 deep
+916 175 def deep(x):
+921 177 return deep(x + 1 - 1)
+f 917 924 175 deep
+927 175 def deep(x):
+932 178 return deep(x)
+f 928 934 175 deep
+937 181 def main():
+942 182 print(size(7, 5), size("abc", 4), size(-1, 3))
+978 183 print(poly(3), poly(0.5), poly(2, 1), poly(True))
+990 184 mixed = [1, "a", 2.5, None, True, Node(3), Node("b")]
+1003 185 print([kind(x) for x in mixed])
+1010 186 print(kind(1), kind("a"), kind(2.5), kind(None), kind(False), kind(Node("c")))
+1025 187 print(outer(1, 2), outer("a", 3), outer(True, 1), [outer(x, 1) for x in mixed])
+1039 188 print(flat([1, [2, 3], [[4]]]), flat(5))
+1045 189 print(binds("s"), binds(1))
+1049 190 print(assigns(1), assigns("a"))
+1056 191 print(named(3), named("a"), named(), named(sep="+"), named(2, "ab"), named(x=1))
+1068 192 print(gathers(1), gathers("abc"), gathers(5))
+1076 193 f = as_value
+g 1082
+1083 193 f = as_value
+1087 194 print(f(1), as_value("a"), f is as_value, f.__name__)
+g 1096
+1097 194 print(f(1), as_value("a"), f is as_value, f.__name__)
+1104 195 print(counted(1), counted("abc"), counted.calls)
+1113 196 print(first, twice(4), twice("ab"))
+1122 197 print(cached(1), cached("1"), cached(1), cached("1"))
+1132 198 print(closes(1)(2), closes("a")(2))
+1143 199 print(list(yields(1)), list(yields([1, 2])))
+1164 200 print(adds(1), adds("abc"), total)
+1169 201 b = Box()
+1171 202 print(b.put(1).put("abc").n, Box.shown(1), Box.shown("a"), b.shown(2))
+1178 203 print(pair(2, 3), pair("a", 3), pair(2, "b", last=1), pair(b=2, a="c"), pair(2, 3, last=4))
+1187 204 for x in range(2):
+1190 205 try:
+1192 206 print(fails(x) if x else fails(0))
+l 1191 1202
+1205 208 print(type(e).__name__, e, [(s.name, s.lineno) for s in traceback.extract_tb(e.__traceback__)])
+l 1203 1221
+1234 209 try:
+1235 210 fails("x")
+l 1235 1236
+1238 212 print(e, [(s.name, s.lineno) for s in traceback.extract_tb(e.__traceback__)])
+l 1237 1250
+1251 213 try:
+1252 214 deep(1)
+l 1252 1253
+1254 216 print(type(e).__name__)
+l 1254 1255
+1256 217 try:
+1257 218 deep("a")
+l 1257 1258
+1259 220 print(type(e).__name__)
+l 1259 1260
+f 938 1261 181 main
+1264 3 import functools
+1270 4 import traceback
+1271 0 
+1273 60 only = "the module's"
+1275 87 def gathers(x, into=[]):
+1278 105 counted.calls = 0
+1279 109 return x if isinstance(x, int) else x + x
+1284 112 first = twice(4), twice("ab")
+1293 116 return x if isinstance(x, int) else x * 3
+1298 119 @functools.cache
+g 1304
+1305 119 @functools.cache
+1309 138 total = 0
+1311 223 main()
+f 1265 1312 1 <module>
+1316 3 import functools
+g 1383
+1384 3 import functools
+g 1405
+1406 3 import functools
+g 1408
+1409 3 import functools
+g 1411
+1412 3 import functools

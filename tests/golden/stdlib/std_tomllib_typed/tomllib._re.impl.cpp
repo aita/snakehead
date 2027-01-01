@@ -49,8 +49,10 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
             SNK_ROOTS_IN(py::ctx(), match, year_str, month_str, day_str, hour_str, minute_str,
                     sec_str, micros_str, zulu_time, offset_sign_str, offset_hour_str,
                     offset_minute_str, year, month, day, hour, minute, sec, micros,
-                    (tuple_of<Optional<str>>) groups_1, (Any) tmp_3, (Any) tmp_6, (Any) tmp_15,
-                    (Any) tmp_18, (Int) value_1, (str) tmp_23);
+                    (tuple_of<Optional<str>>) groups_1, (Any) tmp_3, (Any) tmp_6, (Int) tmp_11,
+                    (Int) tmp_13, (Any) tmp_18, (Any) tmp_21, (str) tmp_26,
+                    (::snk::datetime::snk_h_type_tzinfo*) tz, (Int) tmp_32, (Int) tmp_34,
+                    (Int) tmp_36, (Int) tmp_38, (Int) tmp_40, (Int) tmp_42);
     // L60: (
     //          year_str,
     //          month_str,
@@ -102,41 +104,44 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     day = std::get<2>(values_2);  SNK_KEEP(day);
     if (hour_str.is_none()) {
         // L75: return date(year, month, day)
-        Int tmp_10 = py::dyn::to_int(year);  SNK_CHECK(75);
-        Int tmp_11 = py::dyn::to_int(month);  SNK_CHECK(75);
-        Int tmp_12 = py::dyn::to_int(day);  SNK_CHECK(75);
+        Any tmp_10 = py::box(py::dyn::index_value(year));  SNK_CHECK(75);
+        Int tmp_11 = py::dyn::to_int(tmp_10);  SNK_KEEP(tmp_11); SNK_CHECK(75);
+        Any tmp_12 = py::box(py::dyn::index_value(month));  SNK_CHECK(75);
+        Int tmp_13 = py::dyn::to_int(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(75);
+        Any tmp_14 = py::box(py::dyn::index_value(day));  SNK_CHECK(75);
+        Int tmp_15 = py::dyn::to_int(tmp_14);  SNK_CHECK(75);
         ::snk::datetime::snk_h_type_date* date_1 =
-                py::init(py::make<::snk::datetime::snk_h_type_date>(), tmp_10, tmp_11, tmp_12);
+                py::init(py::make<::snk::datetime::snk_h_type_date>(), tmp_11, tmp_13, tmp_15);
                 SNK_CHECK(75);
         return std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>{
                 std::in_place_index<0>, date_1};
     }
     // L76: hour, minute, sec = int(str(hour_str)), int(str(minute_str)), int(str(sec_str))
-    str tmp_13 = py::dyn::as_str(py::dyn::str_text(hour_str));  SNK_CHECK(76);
-    Int tmp_14 = py::parse_int(tmp_13);  SNK_CHECK(76);
-    Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15);
-    str tmp_16 = py::dyn::as_str(py::dyn::str_text(minute_str));  SNK_CHECK(76);
+    str tmp_16 = py::dyn::as_str(py::dyn::str_text(hour_str));  SNK_CHECK(76);
     Int tmp_17 = py::parse_int(tmp_16);  SNK_CHECK(76);
     Any tmp_18 = py::box(tmp_17);  SNK_KEEP(tmp_18);
-    str tmp_19 = py::dyn::as_str(py::dyn::str_text(sec_str));  SNK_CHECK(76);
+    str tmp_19 = py::dyn::as_str(py::dyn::str_text(minute_str));  SNK_CHECK(76);
     Int tmp_20 = py::parse_int(tmp_19);  SNK_CHECK(76);
-    Any tmp_21 = py::box(tmp_20);
-    std::tuple<Any, Any, Any> values_3 = std::tuple<Any, Any, Any>{tmp_15, tmp_18, tmp_21};
-            SNK_DROP(tmp_15, tmp_18);
+    Any tmp_21 = py::box(tmp_20);  SNK_KEEP(tmp_21);
+    str tmp_22 = py::dyn::as_str(py::dyn::str_text(sec_str));  SNK_CHECK(76);
+    Int tmp_23 = py::parse_int(tmp_22);  SNK_CHECK(76);
+    Any tmp_24 = py::box(tmp_23);
+    std::tuple<Any, Any, Any> values_3 = std::tuple<Any, Any, Any>{tmp_18, tmp_21, tmp_24};
+            SNK_DROP(tmp_18, tmp_21);
     hour = std::get<0>(values_3);  SNK_KEEP(hour);
     minute = std::get<1>(values_3);  SNK_KEEP(minute);
     sec = std::get<2>(values_3);  SNK_KEEP(sec);
     // L77: micros = int(str(micros_str).ljust(6, "0")) if micros_str else 0
-    bool tmp_22 = py::dyn::truth(micros_str);  SNK_CHECK(77);
-    Int value_1;  SNK_KEEP(value_1);
-    if (tmp_22) {
-        str tmp_23 = py::dyn::as_str(py::dyn::str_text(micros_str));
-                SNK_KEEP(tmp_23); SNK_CHECK(77);
-        str tmp_24 = tmp_23.ljust(6, "0");  SNK_DROP(tmp_23); SNK_CHECK(77);
-        Int tmp_25 = py::parse_int(tmp_24);  SNK_CHECK(77);
-        value_1 = tmp_25;  SNK_KEEP(value_1);
+    bool tmp_25 = py::dyn::truth(micros_str);  SNK_CHECK(77);
+    Int value_1;
+    if (tmp_25) {
+        str tmp_26 = py::dyn::as_str(py::dyn::str_text(micros_str));
+                SNK_KEEP(tmp_26); SNK_CHECK(77);
+        str tmp_27 = tmp_26.ljust(6, "0");  SNK_DROP(tmp_26); SNK_CHECK(77);
+        Int tmp_28 = py::parse_int(tmp_27);  SNK_CHECK(77);
+        value_1 = tmp_28;
     } else {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     }
     micros = py::box(value_1);  SNK_KEEP(micros);
     ::snk::datetime::snk_h_type_tzinfo* tz;
@@ -148,38 +153,45 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     //          tz = timezone.utc
     //      else:  # local date-time
     //          tz = None
-    bool tmp_26 = py::dyn::truth(offset_sign_str);  SNK_CHECK(78);
-    if (tmp_26) {
+    bool tmp_29 = py::dyn::truth(offset_sign_str);  SNK_CHECK(78);
+    if (tmp_29) {
         // L79: tz: tzinfo | None = cached_tz(
         //          offset_hour_str, offset_minute_str, offset_sign_str
         //      )
         Any cached_tz_1 = _re::cached_tz(offset_hour_str, offset_minute_str, offset_sign_str);
                 SNK_CHECK(79);
         tz = py::dyn::to_object<::snk::datetime::snk_h_type_tzinfo>(cached_tz_1, true);
-                SNK_CHECK(79);
+                SNK_KEEP(tz); SNK_CHECK(79);
     } else {
         // L82: elif zulu_time:
         //          tz = timezone.utc
         //      else:  # local date-time
         //          tz = None
-        bool tmp_27 = py::dyn::truth(zulu_time);  SNK_CHECK(82);
-        if (tmp_27) {
-            tz = ::snk::datetime::snk_h_class_timezoneZd_utc;
+        bool tmp_30 = py::dyn::truth(zulu_time);  SNK_CHECK(82);
+        if (tmp_30) {
+            tz = ::snk::datetime::snk_h_class_timezoneZd_utc;  SNK_KEEP(tz);
         } else {
-            tz = nullptr;
+            tz = nullptr;  SNK_KEEP(tz);
         }
     }
     // L86: return datetime(year, month, day, hour, minute, sec, micros, tzinfo=tz)
-    Int tmp_28 = py::dyn::to_int(year);  SNK_CHECK(86);
-    Int tmp_29 = py::dyn::to_int(month);  SNK_CHECK(86);
-    Int tmp_30 = py::dyn::to_int(day);  SNK_CHECK(86);
-    Int tmp_31 = py::dyn::to_int(hour);  SNK_CHECK(86);
-    Int tmp_32 = py::dyn::to_int(minute);  SNK_CHECK(86);
-    Int tmp_33 = py::dyn::to_int(sec);  SNK_CHECK(86);
-    Int tmp_34 = py::dyn::to_int(micros);  SNK_CHECK(86);
+    Any tmp_31 = py::box(py::dyn::index_value(year));  SNK_CHECK(86);
+    Int tmp_32 = py::dyn::to_int(tmp_31);  SNK_KEEP(tmp_32); SNK_CHECK(86);
+    Any tmp_33 = py::box(py::dyn::index_value(month));  SNK_CHECK(86);
+    Int tmp_34 = py::dyn::to_int(tmp_33);  SNK_KEEP(tmp_34); SNK_CHECK(86);
+    Any tmp_35 = py::box(py::dyn::index_value(day));  SNK_CHECK(86);
+    Int tmp_36 = py::dyn::to_int(tmp_35);  SNK_KEEP(tmp_36); SNK_CHECK(86);
+    Any tmp_37 = py::box(py::dyn::index_value(hour));  SNK_CHECK(86);
+    Int tmp_38 = py::dyn::to_int(tmp_37);  SNK_KEEP(tmp_38); SNK_CHECK(86);
+    Any tmp_39 = py::box(py::dyn::index_value(minute));  SNK_CHECK(86);
+    Int tmp_40 = py::dyn::to_int(tmp_39);  SNK_KEEP(tmp_40); SNK_CHECK(86);
+    Any tmp_41 = py::box(py::dyn::index_value(sec));  SNK_CHECK(86);
+    Int tmp_42 = py::dyn::to_int(tmp_41);  SNK_KEEP(tmp_42); SNK_CHECK(86);
+    Any tmp_43 = py::box(py::dyn::index_value(micros));  SNK_CHECK(86);
+    Int tmp_44 = py::dyn::to_int(tmp_43);  SNK_CHECK(86);
     ::snk::datetime::datetime* datetime_1 =
-            py::init(py::make<::snk::datetime::datetime>(), tmp_28, tmp_29, tmp_30, tmp_31, tmp_32,
-            tmp_33, tmp_34, tz, 0);  SNK_CHECK(86);
+            py::init(py::make<::snk::datetime::datetime>(), tmp_32, tmp_34, tmp_36, tmp_38, tmp_40,
+            tmp_42, tmp_44, tz, 0);  SNK_CHECK(86);
     return std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*>{
             std::in_place_index<1>, datetime_1};
 }
@@ -235,8 +247,8 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
     Any micros_str = py::dyn::unbound();
     Any micros = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), match, hour_str, minute_str, sec_str, micros_str, micros,
-                    (tuple_of<Optional<str>>) groups_1, (Int) value_1, (str) tmp_2, (Int) tmp_6,
-                    (Int) tmp_8);
+                    (tuple_of<Optional<str>>) groups_1, (str) tmp_2, (Int) tmp_6, (Int) tmp_8,
+                    (Int) tmp_10);
     // L103: hour_str, minute_str, sec_str, micros_str = match.groups()
     tuple_of<Optional<str>> groups_1 = match->groups(Optional<str>{py::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(103);
@@ -250,15 +262,15 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
     micros_str = std::get<3>(values_1);  SNK_KEEP(micros_str);
     // L104: micros = int(str(micros_str).ljust(6, "0")) if micros_str else 0
     bool tmp_1 = py::dyn::truth(micros_str);  SNK_CHECK(104);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (tmp_1) {
         str tmp_2 = py::dyn::as_str(py::dyn::str_text(micros_str));
                 SNK_KEEP(tmp_2); SNK_CHECK(104);
         str tmp_3 = tmp_2.ljust(6, "0");  SNK_DROP(tmp_2); SNK_CHECK(104);
         Int tmp_4 = py::parse_int(tmp_3);  SNK_CHECK(104);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+        value_1 = tmp_4;
     } else {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     }
     micros = py::box(value_1);  SNK_KEEP(micros);
     // L105: return time(int(str(hour_str)), int(str(minute_str)), int(str(sec_str)), micros)
@@ -267,10 +279,11 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
     str tmp_7 = py::dyn::as_str(py::dyn::str_text(minute_str));  SNK_CHECK(105);
     Int tmp_8 = py::parse_int(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(105);
     str tmp_9 = py::dyn::as_str(py::dyn::str_text(sec_str));  SNK_CHECK(105);
-    Int tmp_10 = py::parse_int(tmp_9);  SNK_CHECK(105);
-    Int tmp_11 = py::dyn::to_int(micros);  SNK_CHECK(105);
+    Int tmp_10 = py::parse_int(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(105);
+    Any tmp_11 = py::box(py::dyn::index_value(micros));  SNK_CHECK(105);
+    Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_CHECK(105);
     ::snk::datetime::snk_h_type_time* time_1 =
-            py::init(py::make<::snk::datetime::snk_h_type_time>(), tmp_6, tmp_8, tmp_10, tmp_11,
+            py::init(py::make<::snk::datetime::snk_h_type_time>(), tmp_6, tmp_8, tmp_10, tmp_12,
             nullptr, 0);  SNK_CHECK(105);
     return time_1;
 }

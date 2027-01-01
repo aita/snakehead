@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module format_spec_runtime;
@@ -22,7 +23,7 @@ using py::Int;
 export namespace snk::format_spec_runtime {
 
 // L5: def big(k: int) -> int:
-SNK_SMALL Int big(Int k);
+SNK_SMALL Int big(std::int64_t k);
 
 // L9: def main() -> None:
 void main();

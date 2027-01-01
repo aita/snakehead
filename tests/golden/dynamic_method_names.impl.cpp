@@ -69,8 +69,8 @@ void snk_h_top()
                     (Any) tmp_8, (Any) held11_5, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
                     (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22,
-                    (Any) tmp_24, (Any) tmp_25, (py::shadow::ErasedWide) held, (Any) method_item_1,
-                    (str) held13, (Any) held13_2, (Any) tmp_27, (Any) tmp_29);
+                    (Any) tmp_24, (Any) tmp_25, (py::shadow::ErasedWide) held, (str) held13,
+                    (Any) held13_2, (Any) tmp_27, (Any) tmp_29);
     Any tmp_2 = py::dyn::getattr(site_append_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(11);
     Any held11 = py::dyn::getattr(site_qualname_1, tmp_2);  SNK_KEEP(held11); SNK_CHECK(11);
 
@@ -123,7 +123,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_9, tmp_10, tmp_12, tmp_14, tmp_16, tmp_18, tmp_20, tmp_22,
                 tmp_24, tmp_25};  SNK_KEEP(held);
-        for (Any method_item_1 : held) {  SNK_KEEP(method_item_1); SNK_GC();
+        for (Any method_item_1 : held) {  SNK_GC_WITH(method_item_1);
             dynamic_method_names::method = method_item_1;  SNK_POLL(12);
             dynamic_method_names::snk_h_set_method = true;
             // L13: print(cut(method), method.__qualname__)

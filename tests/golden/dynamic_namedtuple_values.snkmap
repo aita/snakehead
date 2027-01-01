@@ -67,14 +67,14 @@ g 421
 file dynamic_namedtuple_values.cppm dynamic_namedtuple_values.py
 27 8 class P(NamedTuple):
 51 14 class Q:
-82 59 tryit(lambda: mk(1)[2])
-90 60 tryit(lambda: mk(1).c)
-98 61 tryit(lambda: mk(1) + [1])
-106 62 tryit(lambda: mk(1) < 3)
-114 63 tryit(lambda: q["a"])
-122 64 tryit(lambda: mq(1, []) < mk(1))
-131 65 tryit(lambda: hash(q))
-139 71 tryit(lambda: isinstance(mk(1), tuple))
+81 59 tryit(lambda: mk(1)[2])
+89 60 tryit(lambda: mk(1).c)
+97 61 tryit(lambda: mk(1) + [1])
+105 62 tryit(lambda: mk(1) < 3)
+113 63 tryit(lambda: q["a"])
+121 64 tryit(lambda: mq(1, []) < mk(1))
+130 65 tryit(lambda: hash(q))
+138 71 tryit(lambda: isinstance(mk(1), tuple))
 file dynamic_namedtuple_values.impl.cpp dynamic_namedtuple_values.py
 35 8 class P(NamedTuple):
 f 36 48 8 __repr__
@@ -176,13 +176,13 @@ f 270 646 41 main
 661 80 main()
 f 650 663 1 <module>
 667 4 from dataclasses import dataclass, field
-g 767
-768 4 from dataclasses import dataclass, field
-g 803
-804 4 from dataclasses import dataclass, field
-g 806
-807 4 from dataclasses import dataclass, field
-g 809
-810 4 from dataclasses import dataclass, field
-g 812
-813 4 from dataclasses import dataclass, field
+g 766
+767 4 from dataclasses import dataclass, field
+g 802
+803 4 from dataclasses import dataclass, field
+g 805
+806 4 from dataclasses import dataclass, field
+g 808
+809 4 from dataclasses import dataclass, field
+g 811
+812 4 from dataclasses import dataclass, field

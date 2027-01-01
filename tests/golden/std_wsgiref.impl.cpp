@@ -5,8 +5,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -33,7 +35,8 @@ namespace snk::std_wsgiref {
 
 namespace py = snakehead;
 using py::Any, py::AssertionError, py::Exception, py::Generator, py::Int, py::Object, py::Optional,
-        py::RuntimeError, py::ValueError, py::bytes, py::fn, py::list, py::str, py::tuple_of;
+        py::RuntimeError, py::ValueError, py::bytes, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "std_wsgiref.py";
 
@@ -700,58 +703,47 @@ void headers()
 {
     SNK_DEF("headers", 103, void);
 
-    static constinit const py::dyn::Site site_get_all_1{"get_all"};
-    static constinit const py::dyn::Site site_keys_1{"keys"};
-    static constinit const py::dyn::Site site_values_1{"values"};
-    static constinit const py::dyn::Site site_items_1{"items"};
-    static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
-    static constinit const py::dyn::Site site_setdefault_2{"setdefault"};
     static constinit const py::dyn::Site site_bytes_1{"__bytes__"};
-    Any h = py::dyn::unbound();
-            SNK_ROOTS(h, (::snk::wsgiref::headers::Headers*) headers_1, (Int) held105,
-                    (Any) held105_2, (Any) held105_3, (Any) held105_4, (Any) held105_6,
-                    (Any) held105_7, (Any) held105_8, (Any) held109, (Any) held109_2,
-                    (str) held109_3, (str) tmp_1, (list<str>) held109_4, (Any) tmp_2,
-                    (Any) held109_5);
-    // L104: h = Headers([("A", "1"), ("b", "2"), ("a", "3")])
-    ::snk::wsgiref::headers::Headers* headers_1 =
+            SNK_ROOTS((::snk::wsgiref::headers::Headers*) h, (Int) tmp_1,
+                    (Optional<str>) _getitem_1, (Optional<str>) _getitem_2, (list<str>) get_all_1,
+                    (list<str>) keys_1, (list<str>) values_1, (list<std::pair<str, str>>) items_1,
+                    (str) held109, (str) held109_2, (str) held109_3, (str) _str_1,
+                    (list<str>) held109_4, (Any) tmp_2, (Any) held109_5);
+    ::snk::wsgiref::headers::Headers* h =
             py::init_rooted(py::make<::snk::wsgiref::headers::Headers>(),
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("A")), py::box(str("1"))}),
             py::box(std::pair<Any, Any>{py::box(str("b")), py::box(str("2"))}),
             py::box(std::pair<Any, Any>{py::box(str("a")), py::box(str("3"))})}));
-            SNK_KEEP(headers_1); SNK_CHECK_GC(104);
-    h = py::box(headers_1);  SNK_KEEP(h); SNK_GC();
+            SNK_KEEP(h); SNK_CHECK_GC(104);
     // L105: print(len(h), h["a"], h["none"], h.get_all("A"), "B" in h, h.keys(), h.values(),
     //         h.items())
-    Int held105 = py::dyn::len(h);  SNK_KEEP(held105); SNK_CHECK(105);
-    Any held105_2 = py::dyn::getitem(h, py::box(str("a")));  SNK_KEEP(held105_2); SNK_CHECK_GC(105);
-    Any held105_3 = py::dyn::getitem(h, py::box(str("none")));
-            SNK_KEEP(held105_3); SNK_CHECK_GC(105);
-    Any held105_4 = py::dyn::callmethod(site_get_all_1, h, {py::box(str("A"))});
-            SNK_KEEP(held105_4); SNK_CHECK_GC(105);
-    bool held105_5 = py::dyn::is_in(py::box(str("B")), h);  SNK_CHECK_GC(105);
-    Any held105_6 = py::dyn::callmethod(site_keys_1, h, {});  SNK_KEEP(held105_6); SNK_CHECK(105);
-    Any held105_7 = py::dyn::callmethod(site_values_1, h, {});  SNK_KEEP(held105_7); SNK_CHECK(105);
-    Any held105_8 = py::dyn::callmethod(site_items_1, h, {});  SNK_KEEP(held105_8); SNK_CHECK(105);
-    py::print_in_turn(held105, held105_2, held105_3, held105_4, held105_5, held105_6, held105_7,
-            held105_8);  SNK_CHECK_GC(105);
-    py::dyn::setitem(h, py::box(str("A")), py::box(str("4")));  SNK_CHECK_GC(106);
-    py::dyn::delitem(h, py::box(str("b")));  SNK_CHECK_GC(107);
-    py::dyn::run(py::dyn::Op(36), "add_header/filename,x_y",
-            {h, py::box(str("Content-Disposition")), py::box(str("attachment")),
-            py::box(str("a \"b\".gif")), Any()});
-            SNK_DROP(headers_1, held105_2, held105_3, held105_4, held105_6, held105_7, held105_8);
+    Int tmp_1 = py::dyn::len(py::box(h));  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
+    Optional<str> _getitem_1 = h->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(_getitem_1); SNK_CHECK(105);
+    Optional<str> _getitem_2 = h->snk_u_ZuZugetitem_Zu("none");
+            SNK_KEEP(_getitem_2); SNK_CHECK(105);
+    list<str> get_all_1 = h->get_all("A");  SNK_KEEP(get_all_1); SNK_CHECK(105);
+    bool _contains_1 = h->snk_u_ZuZucontains_Zu("B");  SNK_CHECK(105);
+    list<str> keys_1 = h->keys();  SNK_KEEP(keys_1); SNK_CHECK(105);
+    list<str> values_1 = h->values();  SNK_KEEP(values_1); SNK_CHECK(105);
+    list<std::pair<str, str>> items_1 = h->items();  SNK_KEEP(items_1); SNK_CHECK(105);
+    py::print(tmp_1, std_wsgiref::union_text_(_getitem_1), std_wsgiref::union_text_(_getitem_2),
+            get_all_1, _contains_1, keys_1, values_1, items_1);
+            SNK_DROP(_getitem_1, _getitem_2, get_all_1, items_1, keys_1, values_1);
+            SNK_CHECK_GC(105);
+    h->snk_u_ZuZusetitem_Zu("A", "4");  SNK_CHECK(106);
+    h->snk_u_ZuZudelitem_Zu("b");  SNK_CHECK(107);
+    h->add_header("Content-Disposition", py::box(str("attachment")),
+            dict<str, Any>{{"filename", py::box(str("a \"b\".gif"))}, {"x_y", Any()}});
             SNK_CHECK_GC(108);
     // L109: print(h.setdefault("C", "5"), h.setdefault("c", "6"), repr(h), str(h).splitlines(),
     //         h.__bytes__()[:7])
-    Any held109 = py::dyn::callmethod(site_setdefault_1, h, {py::box(str("C")), py::box(str("5"))});
-            SNK_KEEP(held109); SNK_CHECK_GC(109);
-    Any held109_2 = py::dyn::callmethod(site_setdefault_2, h,
-            {py::box(str("c")), py::box(str("6"))});  SNK_KEEP(held109_2); SNK_CHECK_GC(109);
-    str held109_3 = py::dyn::as_str(py::dyn::repr_text(h));  SNK_KEEP(held109_3); SNK_CHECK(109);
-    str tmp_1 = py::dyn::as_str(py::dyn::str_text(h));  SNK_KEEP(tmp_1); SNK_CHECK(109);
-    list<str> held109_4 = tmp_1.splitlines();  SNK_KEEP(held109_4); SNK_DROP(tmp_1); SNK_GC();
-    Any tmp_2 = py::dyn::callmethod(site_bytes_1, h, {});  SNK_KEEP(tmp_2); SNK_CHECK(109);
+    str held109 = h->setdefault("C", "5");  SNK_KEEP(held109); SNK_CHECK(109);
+    str held109_2 = h->setdefault("c", "6");  SNK_KEEP(held109_2); SNK_CHECK(109);
+    str held109_3 = str(repr_text(h));  SNK_KEEP(held109_3); SNK_CHECK_GC(109);
+    str _str_1 = h->str_();  SNK_KEEP(_str_1); SNK_CHECK(109);
+    list<str> held109_4 = _str_1.splitlines();  SNK_KEEP(held109_4); SNK_DROP(_str_1); SNK_GC();
+    Any tmp_2 = py::dyn::callmethod(site_bytes_1, py::box(h), {});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(109);
     Any held109_5 = py::dyn::getslice(tmp_2, Any(), py::box(Int(7)), Any());
             SNK_KEEP(held109_5); SNK_DROP(tmp_2); SNK_CHECK_GC(109);
     py::print_in_turn(held109, held109_2, held109_3, held109_4, held109_5);

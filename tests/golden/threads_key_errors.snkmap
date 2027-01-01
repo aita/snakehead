@@ -326,22 +326,22 @@ f 190 237 74 work
 240 90 def main() -> None:
 244 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
 245 92 T[0] = "zero"
-255 93 start = Event()
-257 94 outs: list[list[str]] = [[] for _ in range(4)]
-265 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
-285 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
-305 97 for t in ts:
-307 98 t.start()
-309 99 start.set()
-310 100 for t in ts:
+253 93 start = Event()
+255 94 outs: list[list[str]] = [[] for _ in range(4)]
+263 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
+283 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
+303 97 for t in ts:
+306 98 t.start()
+308 99 start.set()
+309 100 for t in ts:
 312 101 t.join()
 315 102 for line in outs[0]:
-321 103 print(line)
-325 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
-f 241 337 90 main
-340 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
-346 32 D: dict[Key, int] = {}
-348 33 T: dict[int | Pair, str] = {}
-352 107 main()
-f 341 353 1 <module>
-357 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+322 103 print(line)
+326 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
+f 241 338 90 main
+341 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+347 32 D: dict[Key, int] = {}
+349 33 T: dict[int | Pair, str] = {}
+353 107 main()
+f 342 354 1 <module>
+358 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the

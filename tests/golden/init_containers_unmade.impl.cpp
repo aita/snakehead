@@ -25,7 +25,7 @@ using py::AttributeError, py::Int, py::KeyError, py::ValueError, py::dict, py::l
 constexpr const char* snk_file_ = "init_containers_unmade.py";
 
 // L4: def __init__(self, n: int) -> None:
-void A::init_(Int n)
+void A::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 4, void);
 
@@ -33,14 +33,14 @@ void A::init_(Int n)
         // L6: raise ValueError("n")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n"))), 6);
     }
-    this->xs = py::stored<list<Int>>(this, list<Int>{n} * 3);  SNK_GC_WITH(this, n);
+    this->xs = py::stored<list<Int>>(this, list<Int>{n} * 3);  SNK_GC_WITH(this);
     this->d = py::stored<dict<Int, str>>(this, dict<Int, str>{{n, "a"}});
 }
 
 // L14: def __init__(self, n: int) -> None:
-SNK_SMALL void B::init_(Int n)
+SNK_SMALL void B::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this);
 
     // L15: self.xs: list[int] = f(n)
     list<Int> f_1 = init_containers_unmade::f(n);  SNK_CHECK(15); SNK_GC_WITH(f_1);
@@ -49,9 +49,9 @@ SNK_SMALL void B::init_(Int n)
 }
 
 // L18: def __init__(self, n: int) -> None:
-void C::init_(Int n)
+void C::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this);
 
     SNK_TRY {
         B::init_(n);  SNK_CHECK_GC(20);
@@ -80,23 +80,23 @@ void C::show()
 }
 
 // L9: def f(n: int) -> list[int]:
-list<Int> f(Int n)
+list<Int> f(std::int64_t n)
 {
     SNK_DEF("f", 9, list<Int>);
 
     if (n > 1) {
         // L11: raise KeyError(n)
-        SNK_RAISE(py::exception_with<KeyError>(py::box(n)), 11);
+        SNK_RAISE(py::exception_with<KeyError>(py::box(Int(n))), 11);
     }
     return list<Int>{n};
 }
 
 // L29: def make(n: int) -> None:
-void make(Int n)
+void make(std::int64_t n)
 {
     SNK_DEF("make", 29, void);
 
-    py::stack<A> a_obj;  SNK_ROOTS(n, (py::stack<A>) a_obj);
+    py::stack<A> a_obj;  SNK_ROOTS((py::stack<A>) a_obj);
     SNK_TRY {
                 SNK_KEEP(a_obj);
         py::init_rooted(a_obj.make(), n);  SNK_CHECK_GC(31);

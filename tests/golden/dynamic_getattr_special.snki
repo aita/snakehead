@@ -8,11 +8,11 @@ class Slots: heap
   field a: Any
 def got(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes o
 class Point: heap
-  field x: Any
-  field y: Any
-  def __init__(x: Any, y: Any) -> None: noalloc; escapes x, y
-  def moved(by: int) -> Point: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes by
+  field x: int
+  field y: int
+  def __init__(x: int, y: int) -> None: noalloc; escapes x, y
+  def moved(by: int) -> Point: may raise TypeError, RecursionError; may allocate
 class Named(Point): heap
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, Exception, KeyboardInterrupt; may allocate
-cpp-interface 9b9322d1355614ad1439de17b678fe43
+cpp-interface 64aac5adb42495c5f4f6019e914ea580

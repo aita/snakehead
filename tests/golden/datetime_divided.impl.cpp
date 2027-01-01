@@ -27,9 +27,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::datetime::timedelta*) timedelta_1, (::snk::datetime::timedelta*) timedelta_2,
             (::snk::datetime::timedelta*) timedelta_3, (::snk::datetime::timedelta*) timedelta_4,
-            (py::shadow::ErasedWide) held, (::snk::datetime::timedelta*) td_item_1,
-            (list<str>) comp, (py::shadow::ErasedWide) held_2, (::snk::datetime::timedelta*) td_1,
-            (::snk::datetime::timedelta*) _truediv_by_float_1);
+            (py::shadow::ErasedWide) held, (list<str>) comp, (py::shadow::ErasedWide) held_2,
+            (::snk::datetime::timedelta*) td_1, (::snk::datetime::timedelta*) _truediv_by_float_1);
 
     ::snk::datetime::snk_h_init();  SNK_CHECK(2);
 
@@ -80,7 +79,7 @@ void snk_h_top()
         auto&& held = list<::snk::datetime::timedelta*>{timedelta_1, timedelta_2, timedelta_3,
                 timedelta_4};  SNK_KEEP(held);
 
-        for (::snk::datetime::timedelta* td_item_1 : held) {  SNK_KEEP(td_item_1); SNK_GC();
+        for (::snk::datetime::timedelta* td_item_1 : held) {  SNK_GC_WITH(td_item_1);
             datetime_divided::td = td_item_1;  SNK_POLL(4);
 
 

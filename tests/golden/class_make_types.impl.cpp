@@ -400,7 +400,7 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
 }
 
 // L51: def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
-SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, Int scale)
+SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, std::int64_t scale)
 {
     SNK_DEF("__init__", 51, void);
 
@@ -611,14 +611,11 @@ void snk_h_top()
     // L73: kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
     Tag* tag_1 = py::init(py::make<Tag>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 0}, nullptr, 1);
-            SNK_ROOTS(tag_1, (py::shadow::ErasedWide) held, (Tag*) kind_item_1,
-                    (py::shadow::ErasedWide) held_3,
-                    (std::variant<Int, str, std::monostate>) value_item_1, (str) tried_2,
-                    (py::shadow::ErasedWide) held_4, (Tag*) kind_item_2, (Tag*) kind_2,
-                    (Tag*) kind_3, (Bird*) bird_1, (Tag*) held_1, (Tag*) kind_4, (Tag*) kind_5,
-                    (Tag*) held_2, (Tag*) item_3, (Tag*) scaled_1, (str) show_3, (Tag*) item_4,
-                    (Tag*) scaled_2, (Problem*) problem_1, (py::shadow::ErasedWide) held_5,
-                    (Problem*) p_item_1, (Problem*) p_1);
+            SNK_ROOTS(tag_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_3,
+                    (str) tried_2, (py::shadow::ErasedWide) held_4, (Tag*) kind_2, (Tag*) kind_3,
+                    (Bird*) bird_1, (Tag*) held_1, (Tag*) kind_4, (Tag*) kind_5, (Tag*) held_2,
+                    (Tag*) item_3, (Tag*) scaled_1, (str) show_3, (Tag*) item_4, (Tag*) scaled_2,
+                    (Problem*) problem_1, (py::shadow::ErasedWide) held_5, (Problem*) p_1);
     Text* text_1 = py::init_rooted(py::make<Text>(), "t", nullptr, 5);  SNK_CHECK(73);
     Number* number_1 = py::init(py::make<Number>(), Optional<Int>{py::some, 1}, nullptr, 3);
             SNK_CHECK(73);
@@ -631,13 +628,13 @@ void snk_h_top()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "s"}});
     {
         auto&& held = class_make_types::kinds;  SNK_KEEP(held);
-        for (Tag* kind_item_1 : held) {  SNK_KEEP(kind_item_1); SNK_GC();
+        for (Tag* kind_item_1 : held) {  SNK_GC_WITH(kind_item_1);
             class_make_types::kind = kind_item_1;  SNK_POLL(75);
             class_make_types::snk_h_set_kind = true;
             {
                 auto&& held_3 = class_make_types::values;  SNK_KEEP(held_3);
                 for (std::variant<Int, str, std::monostate> value_item_1 : held_3) {
-                            SNK_KEEP(value_item_1); SNK_GC();
+                            SNK_GC_WITH(value_item_1);
                     class_make_types::value = value_item_1;  SNK_POLL(76);
                     class_make_types::snk_h_set_value = true;
                     // L77: print(tried(kind, value))
@@ -662,7 +659,7 @@ void snk_h_top()
     py::print(tried_2, tried_3);  SNK_DROP(tried_2); SNK_CHECK_GC(78);
     {
         auto&& held_4 = class_make_types::kinds.slice(0, 3);  SNK_KEEP(held_4); SNK_GC();
-        for (Tag* kind_item_2 : held_4) {  SNK_KEEP(kind_item_2); SNK_GC();
+        for (Tag* kind_item_2 : held_4) {  SNK_GC_WITH(kind_item_2);
             class_make_types::kind = kind_item_2;  SNK_POLL(79);
             class_make_types::snk_h_set_kind = true;
             // L80: print(kind.held("a" if type(kind) is not Number else 7, Bird()).show())
@@ -704,7 +701,7 @@ void snk_h_top()
             list<Problem*>{problem_1, named_1});  SNK_DROP(problem_1);
     {
         auto&& held_5 = class_make_types::problems;  SNK_KEEP(held_5);
-        for (Problem* p_item_1 : held_5) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (Problem* p_item_1 : held_5) {  SNK_GC_WITH(p_item_1);
             class_make_types::p = p_item_1;  SNK_POLL(84);
             class_make_types::snk_h_set_p = true;
             // L85: print(repr(p.of("x")))

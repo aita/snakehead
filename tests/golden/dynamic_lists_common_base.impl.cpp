@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_lists_common_base;
@@ -174,12 +175,13 @@ SNK_SMALL Any Apart::step(Any n)
 }
 
 // L31: def poke(o, name):
-SNK_SMALL Any poke(Any o, str name)
+SNK_SMALL Any poke(std::variant<Apart*, Item*> o, str name)
 {
     SNK_DEF("poke", 31, Any);  SNK_ROOTS(o, name);
 
     // L32: return getattr(o, name)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(name)});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr",
+            {std::visit([](const auto& v) { return py::box(v); }, o), py::box(name)});
             SNK_DROP(name, o); SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -231,8 +233,8 @@ list<Any> base_first(Int n)
     Item* item_1 = nullptr;
     SNK_REQUIRE(items.item(0, item_1), 42);
             SNK_ROOTS(n, items, item_1, (list<Any>) comp, (Item*) x);
-    dynamic_lists_common_base::poke(py::box(item_1), n != 0 ? str("n") : str("m"));
-            SNK_DROP(item_1, n); SNK_CHECK_GC(42);
+    dynamic_lists_common_base::poke(std::variant<Apart*, Item*>{std::in_place_index<1>, item_1},
+            n != 0 ? str("n") : str("m"));  SNK_DROP(item_1, n); SNK_CHECK_GC(42);
     list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(43);
         // L43: [x.step(1) for x in items]
@@ -251,8 +253,9 @@ list<Any> base_last(Int n)
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC_WITH(n, items);
     items.append(py::init(py::make<Item>(), py::box(n)));  SNK_GC_WITH(n, items);
             SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
-    dynamic_lists_common_base::poke(py::box(items.unchecked(0)), n != 0 ? str("n") : str("m"));
-            SNK_DROP(n); SNK_CHECK_GC(50);
+    dynamic_lists_common_base::poke(
+            std::variant<Apart*, Item*>{std::in_place_index<1>, items.unchecked(0)},
+            n != 0 ? str("n") : str("m"));  SNK_DROP(n); SNK_CHECK_GC(50);
     list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(51);
         // L51: [x.step(1) for x in items]
@@ -271,8 +274,9 @@ list<Any> siblings(Int n)
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC_WITH(n, items);
     items.append(py::init(py::make<Other>(), py::box(n)));  SNK_GC_WITH(n, items);
             SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
-    dynamic_lists_common_base::poke(py::box(items.unchecked(1)), n != 0 ? str("n") : str("m"));
-            SNK_DROP(n); SNK_CHECK_GC(58);
+    dynamic_lists_common_base::poke(
+            std::variant<Apart*, Item*>{std::in_place_index<1>, items.unchecked(1)},
+            n != 0 ? str("n") : str("m"));  SNK_DROP(n); SNK_CHECK_GC(58);
     list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
     for (Item* x : items) {  SNK_KEEP(x); SNK_GC_POLL(59);
         // L59: [x.step(1) for x in items]
@@ -283,46 +287,37 @@ list<Any> siblings(Int n)
 }
 
 // L62: def unrelated(n):
-list<Any> unrelated(Any n)
+list<Any> unrelated(Int n)
 {
     SNK_DEF("unrelated", 62, list<Any>);
 
-    static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    static constinit const py::dyn::Site site_append_3{"append"};
-    static constinit const py::dyn::Site site_append_4{"append"};
-    static constinit const py::dyn::Site site_step_1{"step"};
-    Any items = py::dyn::unbound();
-    items = py::box(list<Any>::to_fill());  SNK_GC_WITH(n, items);
-            SNK_ROOTS(n, items, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) comp, (Any) x,
-                    (py::dyn::Loop) loop_1);
-    // L64: items.append(Special(n))
-    Any tmp_1 = py::dyn::method_there(site_append_1, items);  SNK_KEEP(tmp_1); SNK_CHECK(64);
-    py::dyn::callmethod(site_append_2, tmp_1, {py::box(py::init(py::make<Special>(), n))});
-            SNK_DROP(tmp_1); SNK_CHECK_GC(64);
-    // L65: items.append(Apart(n))
-    Any tmp_2 = py::dyn::method_there(site_append_3, items);  SNK_KEEP(tmp_2); SNK_CHECK(65);
-    py::dyn::callmethod(site_append_4, tmp_2, {py::box(py::init(py::make<Apart>(), n))});
-            SNK_DROP(tmp_2); SNK_CHECK_GC(65);
+    list<std::variant<Apart*, Special*>> items = list<std::variant<Apart*, Special*>>::to_fill();
+    items.append(std::variant<Apart*, Special*>{std::in_place_index<1>,
+            py::init(py::make<Special>(), py::box(n))});  SNK_GC_WITH(n, items);
+    items.append(std::variant<Apart*, Special*>{std::in_place_index<0>,
+            py::init(py::make<Apart>(), py::box(n))});  SNK_GC_WITH(n, items);
+            SNK_ROOTS(n, items, (std::variant<Apart*, Item*>) tmp_1, (list<Any>) comp,
+                    (std::variant<Apart*, Special*>) x);
     // L66: poke(items[1], "n" if n else "m")
-    Any tmp_3 = py::dyn::getitem(items, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(66);
-    bool tmp_4 = py::dyn::truth(n);  SNK_CHECK(66);
-    dynamic_lists_common_base::poke(tmp_3, tmp_4 ? str("n") : str("m"));
-            SNK_DROP(n, tmp_3); SNK_CHECK_GC(66);
-    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    Any x;  SNK_KEEP(x);
-    // L67: [x.step(1) for x in items]
-    py::dyn::Loop loop_1 = py::dyn::loop(items);
-            SNK_KEEP(loop_1); SNK_DROP(items); SNK_CHECK_GC(67);
-    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(67);
+    std::variant<Apart*, Item*> tmp_1 =
+            py::dyn::to_union<std::variant<Apart*, Item*>>(
+            std::visit([](const auto& v) { return py::box(v); }, items.unchecked(1)),
+            "Apart | Item");  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
+    dynamic_lists_common_base::poke(tmp_1, n != 0 ? str("n") : str("m"));
+            SNK_DROP(n, tmp_1); SNK_CHECK_GC(66);
+    list<Any> comp = list<Any>::with_room(py::room_of(items));  SNK_KEEP(comp);
+    for (std::variant<Apart*, Special*> x : items) {  SNK_KEEP(x); SNK_GC_POLL(67);
         // L67: [x.step(1) for x in items]
-        Any tmp_5 = py::dyn::is_exactly_plainly<Apart>(x)
-                ? py::dyn::as_a<Apart>(x)->step(py::box(Int(1))) : py::dyn::is_a_plainly<Item>(x)
-                ? py::dyn::as_a<Item>(x)->step(py::box(Int(1)))
-                : py::dyn::callmethod(site_step_1, x, {py::box(Int(1))});  SNK_CHECK(67);
-        comp.append(tmp_5);  SNK_CHECK(67);
+        Any value_1;
+        if (x.index() == 0) {
+            Any step_1 = (*std::get_if<0>(&x))->step(py::box(Int(1)));  SNK_CHECK(67);
+            value_1 = step_1;
+        } else {
+            Any step_2 = (*std::get_if<1>(&x))->step(py::box(Int(1)));  SNK_CHECK(67);
+            value_1 = step_2;
+        }
+        comp.append(value_1);  SNK_CHECK(67);
     }
-            SNK_DROP(loop_1, x); SNK_CHECK_GC(67);
     return comp;
 }
 
@@ -343,8 +338,7 @@ void snk_h_top()
     list<Any> siblings_1 = dynamic_lists_common_base::siblings(3);  SNK_CHECK(70);
     Any held70_3 = py::box(siblings_1);  SNK_KEEP(held70_3); SNK_GC();
 
-    list<Any> unrelated_1 = dynamic_lists_common_base::unrelated(py::box(Int(4)));
-            SNK_CHECK(70); SNK_GC_WITH(unrelated_1);
+    list<Any> unrelated_1 = dynamic_lists_common_base::unrelated(4);  SNK_CHECK(70);
     Any held70_4 = py::box(unrelated_1);  SNK_KEEP(held70_4); SNK_GC();
 
     py::print_in_turn(held70, held70_2, held70_3, held70_4);
@@ -379,7 +373,6 @@ void snk_h_start()
 void Item::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Item, "Item", "__main__");
@@ -409,7 +402,6 @@ const py::Descriptor Other::descriptor{"Other", &Item::descriptor, &Other::gc_ty
 void Apart::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Apart, "Apart", "__main__");
@@ -429,8 +421,7 @@ static const py::dyn::Method snk_dyn_Item_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Item_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 1,
-        snk_dyn_Item_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        snk_dyn_Item_methods_, 2, nullptr, 0, nullptr, snk_dyn_Item_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a[0]))); },
         "Item.__init__", 0, nullptr, 0, &py::dyn::clone_object<Item>};
@@ -479,9 +470,7 @@ static const py::dyn::Method snk_dyn_Apart_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Apart_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Apart_{&Apart::descriptor, snk_dyn_Apart_fields_, 1,
-        snk_dyn_Apart_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Apart*>(o)->dyn_attrs_; }, snk_dyn_Apart_init_,
-        1,
+        snk_dyn_Apart_methods_, 2, nullptr, 0, nullptr, snk_dyn_Apart_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Apart>(), a[0]))); },
         "Apart.__init__", 0, nullptr, 0, &py::dyn::clone_object<Apart>};

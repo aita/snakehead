@@ -86,6 +86,38 @@ Any f(str p, str s)
     return py::box(std::tuple<Any, Any, Any, Any>{match_1, sub_1, split_1, findall_1});
 }
 
+}  // namespace snk::dynamic_re_any_patterns
+
+namespace snk::dynamic_re_any_patterns {
+
+// L22: R.match
+Any snk_h_called_match_of_Zudyn_re(Any pattern, Any string, Any flags)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), pattern, string, flags);
+
+    // L22: R.match
+    Any tmp_1 = py::box(py::dyn::index_value(flags));  SNK_DROP(flags); SNK_CHECK(22);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(22);
+    Any match_1 = ::snk::_dyn_re::match(pattern, string, tmp_2);  SNK_CHECK(22);
+    return match_1;
+}
+
+// L22: R.search
+Any snk_h_called_search_of_Zudyn_re(Any pattern, Any string, Any flags)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), pattern, string, flags);
+
+    // L22: R.search
+    Any tmp_1 = py::box(py::dyn::index_value(flags));  SNK_DROP(flags); SNK_CHECK(22);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(22);
+    Any search_1 = ::snk::_dyn_re::search(pattern, string, tmp_2);  SNK_CHECK(22);
+    return search_1;
+}
+
+}  // namespace snk::dynamic_re_any_patterns
+
+namespace snk::dynamic_re_any_patterns {
+
 Any lambda_closure_0::operator()(Any m)
 {
     SNK_DEF("<lambda>", 13, Any);
@@ -96,6 +128,17 @@ Any lambda_closure_0::operator()(Any m)
     Any tmp_1 = py::dyn::callmethod(site_group_1, m, {});  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_upper_1, tmp_1, {});  SNK_CHECK(13);
     return tmp_2;
+}
+
+Any lambda_closure_1::operator()(Any shorter_arg0, Any shorter_arg1, Any shorter_arg2)
+{
+    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS(shorter_arg0, shorter_arg1, shorter_arg2);
+
+    // L22: collections.deque
+    Any tmp_1 = py::dyn::call(py::box(&::snk::_dyn_collections::deque::descriptor),
+            {shorter_arg0, shorter_arg1, shorter_arg2});
+            SNK_DROP(shorter_arg0, shorter_arg1, shorter_arg2); SNK_CHECK(22); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 // dynamic_re_any_patterns.py's top, which the initialisation runs.
@@ -207,26 +250,26 @@ void snk_h_top()
     py::print_in_turn(held21, held21_2);  SNK_CHECK_GC(21);
     // L22: fs = [R.match, R.search, collections.deque]
     Any tmp_6 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_re::match>,
-            fn<Any(Any, Any, Int)>>(::snk::_dyn_re::match,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_re_any_patterns::snk_h_called_match_of_Zudyn_re>,
+            fn<Any(Any, Any, Any)>>(dynamic_re_any_patterns::snk_h_called_match_of_Zudyn_re,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"pattern", 0, false}, {"string", 0, false}, {"flags", 0, true}};
             static constexpr py::dyn::FuncInfo info{"match", ps, 3}; return &info; }(),
-            [](const fn<Any(Any, Any, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0)
-            : py::dyn::to_int(a[2])); if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
+            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(0))) : a[2]);
+            if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
     Any tmp_7 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_re::search>,
-            fn<Any(Any, Any, Int)>>(::snk::_dyn_re::search,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_re_any_patterns::snk_h_called_search_of_Zudyn_re>,
+            fn<Any(Any, Any, Any)>>(dynamic_re_any_patterns::snk_h_called_search_of_Zudyn_re,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"pattern", 0, false}, {"string", 0, false}, {"flags", 0, true}};
             static constexpr py::dyn::FuncInfo info{"search", ps, 3}; return &info; }(),
-            [](const fn<Any(Any, Any, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0)
-            : py::dyn::to_int(a[2])); if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
+            [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(0))) : a[2]);
+            if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
             SNK_DROP(compile_1, counter_1, deque_1, f_1, findall_1, finditer_1, loop_1, rx_1);
             SNK_DROP(rx_2, rx_3, search_1, comp, held10_2, held10, held13_2, held13);
             SNK_DROP(held14_2, held14, held21_2, held21, print_arg0, print_arg2, m, tmp_1);
@@ -281,5 +324,7 @@ void snk_h_start()
 // ---- The classes' tables: for the collector and for reflection ----
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_re_any_patterns

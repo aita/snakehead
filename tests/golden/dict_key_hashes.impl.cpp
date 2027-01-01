@@ -31,9 +31,9 @@ SNK_SMALL void Log::init_()
 }
 
 // L16: def __init__(self, n: int) -> None:
-void Key::init_(Int n)
+void Key::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L19: def __eq__(self, other: object) -> bool:
@@ -53,7 +53,7 @@ Int Key::hash_()
         // L26: raise ValueError("hash")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("hash"))), 26);
     }
-    return this->n;
+    return py::small(this->n);
 }
 
 // L30: def counts(what: str) -> None:
@@ -76,7 +76,7 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 20; ) {  SNK_GC_WITH(d, comp); SNK_POLL(38);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 20, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(d, comp);
-            comp.append(py::init(py::make<Key>(), py::small(i_2)));  SNK_CHECK(38);
+            comp.append(py::init(py::make<Key>(), i_2));  SNK_CHECK(38);
         }
     }
     list<Key*> keys = comp;
@@ -156,7 +156,7 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 12, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
-                f.set(py::init(py::make<Key>(), py::small(i)), i);  SNK_CHECK(65);
+                f.set(py::init(py::make<Key>(), i), i);  SNK_CHECK(65);
             } SNK_EXCEPT(ValueError, err) {
                 py::print(i, py::text_of_exception(err));  SNK_CHECK(67);
             } SNK_END_TRY
@@ -167,7 +167,7 @@ void main()
     Int tmp_11 = py::len(f);  SNK_CHECK(69);
     list<Int> comp_2 = list<Int>::to_fill();
     for (Key* q : f) {  SNK_GC_WITH(tmp_11, comp_2, q); SNK_POLL(69);
-        comp_2.append(q->n);
+        comp_2.append(py::small(q->n));
     }
             SNK_DROP(f);
     py::print(tmp_11, comp_2);  SNK_CHECK_GC(69);

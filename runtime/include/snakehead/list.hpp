@@ -209,6 +209,7 @@ template <class T>
 struct ListObject : ContainerObject {
     static constexpr bool made_plainly = true;
     static const GcType gc_type;
+    static constexpr bool made_of_zeros = true;   // (make_larger)
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -1657,7 +1658,7 @@ public:
             return unfilled<list>();
         list out = with_room(static_cast<std::size_t>(count));
         if (count != 0)
-            out.o_->items.assign(static_cast<std::size_t>(count), x);
+            out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }
     // The same into this list, which is empty and which nothing else has yet
@@ -1678,7 +1679,7 @@ public:
         if (count <= 0)
             return list();
         list out = with_room(static_cast<std::size_t>(count));
-        out.o_->items.assign(static_cast<std::size_t>(count), x);
+        out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)

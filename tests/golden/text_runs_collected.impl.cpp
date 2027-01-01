@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -33,11 +34,11 @@ str Shown::format_(str)
 }
 
 // L6: def __init__(self, x: int) -> None:
-SNK_SMALL void Shown::init_(Int x)
+SNK_SMALL void Shown::init_(std::int64_t x)
 {
     SNK_DEF("__init__", 6, void);
 
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
     this->seen = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
@@ -147,10 +148,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Shown*) shown_1, (Named*) named_1, (list<str>) comp, (py::shadow::ErasedWide) held,
-            (Shown*) x, (str) joined_1, (str) value_1, (str) _format_1, (Shown*) item_8,
-            (Shown*) item_9, (str) value_2, (Shown*) item_10, (Shown*) item_11, (str) _str_1,
-            (Shown*) item_12, (str) tmp_1, (str) snk_u, (Three*) arg0, (Shown*) arg1,
-            (str) _format_2);
+            (str) joined_1, (str) value_1, (str) _format_1, (Shown*) item_8, (Shown*) item_9,
+            (str) value_2, (Shown*) item_10, (Shown*) item_11, (str) _str_1, (Shown*) item_12,
+            (str) tmp_1, (str) snk_u, (Shown*) arg1, (str) _format_2);
 
     // L39: xs: list[Shown] = [Shown(1), Named(2), Shown(3)]
 
@@ -163,7 +163,7 @@ void snk_h_top()
     list<str> comp = list<str>::with_room(py::room_of(text_runs_collected::xs));  SNK_KEEP(comp);
     {
         auto&& held = text_runs_collected::xs;  SNK_KEEP(held);
-        for (Shown* x : held) {  SNK_KEEP(x); SNK_GC_POLL(40);
+        for (Shown* x : held) {  SNK_GC_WITH(x); SNK_POLL(40);
             str twice_1 = x->twice();  SNK_CHECK(40);
             comp.append(twice_1);
         }
@@ -218,11 +218,11 @@ void snk_h_top()
     str _str_2 = text_runs_collected::three->str_();  SNK_CHECK(45);
     str snk_u = py::format(_str_1, " ", tmp_1, " ", _str_2);
             SNK_KEEP(snk_u); SNK_DROP(_str_1, tmp_1); SNK_GC();
-    Three* arg0 = text_runs_collected::three;  SNK_KEEP(arg0);
+    Three* arg0 = text_runs_collected::three;
     Shown* item_13 = nullptr;
     SNK_REQUIRE(text_runs_collected::xs.item(0, item_13), 45);
     Shown* arg1 = item_13;  SNK_KEEP(arg1);
-    str _format_2 = arg0->format_("");  SNK_KEEP(_format_2); SNK_DROP(arg0); SNK_CHECK(45);
+    str _format_2 = arg0->format_("");  SNK_KEEP(_format_2); SNK_CHECK(45);
     str tmp_2 = str(repr_text(arg1));  SNK_DROP(arg1); SNK_CHECK(45); SNK_GC_WITH(tmp_2);
     str formatted = py::format(_format_2, " ", tmp_2);  SNK_DROP(_format_2); SNK_GC_WITH(formatted);
     py::print(snk_u, formatted);  SNK_DROP(snk_u); SNK_CHECK_GC(45);

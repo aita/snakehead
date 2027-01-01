@@ -49,16 +49,16 @@ SNK_SMALL void Template::init_(str template_)
 // CPython's ValueError for the invalid placeholder whose (empty) match starts at i.
 void Template::_invalid(Int i)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines, (Int) colno);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines);
 
     list<str> lines = this->template_.slice(0, i).splitlines(true);  SNK_KEEP(lines);
-    Int colno;  SNK_KEEP(colno);
+    Int colno;
     std::int64_t lineno;
     if (py::len(lines) == 0) {
-        colno = 1;  SNK_KEEP(colno);
+        colno = 1;
         lineno = 1;
     } else {
-        colno = i - py::len(str("").join(lines.slice(0, -1)));  SNK_KEEP(colno);
+        colno = i - py::len(str("").join(lines.slice(0, -1)));
         lineno = py::len(lines).value();
     }
             SNK_DROP(i, lines);
@@ -200,7 +200,7 @@ bool Template::is_valid()
     SNK_LIB_FRAME(bool);
 
     Int i = 0;
-    std::int64_t n = py::len(this->template_).value();  SNK_ROOTS_IN(py::ctx(), this, i, (Int) j);
+    std::int64_t n = py::len(this->template_).value();  SNK_ROOTS_IN(py::ctx(), this, (Int) j);
     while (i < py::small(n)) {
         Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
@@ -211,7 +211,7 @@ bool Template::is_valid()
         if (kind == "invalid") {
             return false;
         }
-        i = k;  SNK_KEEP(i);
+        i = k;
     }
     return true;
 }
@@ -224,8 +224,7 @@ list<str> Template::get_identifiers()
 
     list<str> ids = list<str>::to_fill();
     Int i = 0;
-    std::int64_t n = py::len(this->template_).value();
-            SNK_ROOTS_IN(py::ctx(), this, ids, i, (Int) j);
+    std::int64_t n = py::len(this->template_).value();  SNK_ROOTS_IN(py::ctx(), this, ids, (Int) j);
     while (i < py::small(n)) {
         Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
@@ -236,7 +235,7 @@ list<str> Template::get_identifiers()
         if ((kind == "named" || kind == "braced") && !ids.contains(name)) {
             ids.append(name);
         }
-        i = k;  SNK_KEEP(i);
+        i = k;
     }
     return ids;
 }

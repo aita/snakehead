@@ -102,13 +102,12 @@ void Dis_::dis(Int start, Int end)
                     (str) item_2, (str) name, (Int) item_3, (str) tmp_1, (str) tmp_2, (str) item_5,
                     (str) item_7, (Int) skip, (Int) item_9, (Int) lo, (Int) item_10, (Int) hi,
                     (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7,
-                    (str) _hex_code_1, (Int) arg, (Int) j_from_2, (Int) j_to_2,
-                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (Int) tmp_8, (Int) tmp_9,
-                    (Int) item_23, (Int) item_24, (Int) flags, (Int) tmp_11, (str) tmp_12,
-                    (Int) item_25, (Int) tmp_13, (Int) item_26, (str) _count_2, (str) value_11,
-                    (Int) at, (Int) item_27, (Int) prefix_len, (Int) item_28, (str) value_12,
-                    (list<Int>) prefix, (list<str>) comp, (str) text, (list<str>) comp_2,
-                    (str) tmp_15);
+                    (str) _hex_code_1, (Int) arg, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
+                    (Int) tmp_8, (Int) tmp_9, (Int) item_23, (Int) item_24, (Int) flags,
+                    (Int) tmp_11, (str) tmp_12, (Int) item_25, (Int) tmp_13, (Int) item_26,
+                    (str) _count_2, (str) value_11, (Int) at, (Int) item_27, (Int) prefix_len,
+                    (Int) item_28, (str) value_12, (list<Int>) prefix, (list<str>) comp, (str) text,
+                    (list<str>) comp_2, (str) tmp_15);
     list<str> names = ::snk::re::_constants::opnames();  SNK_KEEP(names); SNK_GC();
     this->level += 1;
     Int i = start;  SNK_KEEP(i);
@@ -240,7 +239,6 @@ void Dis_::dis(Int start, Int end)
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
                 py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                        SNK_KEEP(j_from_2, j_to_2);
                 if (j_cut_1) {
                     py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
                             SNK_KEEP(j_range_1);
@@ -577,8 +575,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                         (::snk::re::_parser::Item*) item, (Int) op,
                         (::snk::re::_parser::SubPattern*) sub, (Int) group,
                         (::snk::re::_parser::SubPattern*) get_sub_1, (list<Int>) tails,
-                        (list<::snk::re::_parser::SubPattern*>) get_branches_1,
-                        (::snk::re::_parser::SubPattern*) branch, (str) item_1);
+                        (list<::snk::re::_parser::SubPattern*>) get_branches_1, (str) item_1);
                 SNK_KEEP(held);
         for (::snk::re::_parser::Item* item : held) {  SNK_KEEP(item); SNK_POLL(127);
             Int op = item->op;  SNK_KEEP(op);
@@ -718,7 +715,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                     list<::snk::re::_parser::SubPattern*> get_branches_1 = item->get_branches();
                             SNK_KEEP(get_branches_1); SNK_CHECK(211);
                     for (::snk::re::_parser::SubPattern* branch : get_branches_1) {
-                                SNK_KEEP(branch); SNK_GC_POLL(211);
+                                SNK_GC_WITH(branch); SNK_POLL(211);
                         skip = py::len(code).value();
                         code.append(0);
                         _compiler::_compile(code, branch, flags);  SNK_CHECK(214);
@@ -948,8 +945,8 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     list<::snk::re::_parser::Item*> tail = list<::snk::re::_parser::Item*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), charset, mode, out_, tail, (bytearray) charmap,
                     (::snk::re::_parser::Item*) item, (Int) op, (list<std::pair<Int, Int>>) runs,
-                    (Int) q, (Int) p, (bytes) whole, (dict<bytes, Int>) comps, (list<Int>) mapping,
-                    (bytearray) chunks, (bytes) chunk, (Int) block, (list<Int>) data);
+                    (Int) p, (bytes) whole, (dict<bytes, Int>) comps, (list<Int>) mapping,
+                    (bytearray) chunks, (bytes) chunk, (list<Int>) data);
     bytearray charmap = bytearray::of_count(256);  SNK_KEEP(charmap); SNK_CHECK(336);
     bool hascased = false;
     for (::snk::re::_parser::Item* item : charset) {  SNK_KEEP(item);
@@ -1032,7 +1029,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             SNK_DROP(mode);
 
     list<std::pair<Int, Int>> runs = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(runs);
-    Int q = 0;  SNK_KEEP(q);
+    Int q = 0;
     bool few = true;
     Int p;  SNK_KEEP(p);
     while (true) {
@@ -1044,7 +1041,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             few = false;
             break;
         }
-        q = charmap.find(0, p);  SNK_KEEP(q); SNK_CHECK(406);
+        q = charmap.find(0, p);  SNK_CHECK(406);
         if (q < 0) {
             runs.append(std::pair<Int, Int>{p, py::len(charmap)});
             break;
@@ -1056,7 +1053,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             // L413: for p, q in runs:
             std::pair<Int, Int> values_1 = item413_12;
             p = values_1.first;  SNK_KEEP(p);
-            q = values_1.second;  SNK_KEEP(q);
+            q = values_1.second;
             if (q - p == 1) {
                 out_.append(py::init(py::make<::snk::re::_parser::Item>(),
                         ::snk::re::_constants::LITERAL, p, 0, 0,
@@ -1097,9 +1094,9 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     std::int64_t i;
     for (std::int64_t i = 0; i < 65536; i += 256) {
         bytes chunk = whole.slice(i, i + 256);  SNK_KEEP(chunk);
-        Int block = comps.get(chunk, -1);  SNK_KEEP(block);
+        Int block = comps.get(chunk, -1);
         if (block < 0) {
-            block = py::len(comps);  SNK_KEEP(block);
+            block = py::len(comps);
             comps.set(chunk, block);
             chunks += chunk;  SNK_KEEP(chunks);
         }

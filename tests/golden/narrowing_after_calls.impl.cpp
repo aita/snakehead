@@ -26,7 +26,7 @@ using py::operator*;
 constexpr const char* snk_file_ = "narrowing_after_calls.py";
 
 // L7: def __init__(self, v: int) -> None:
-SNK_SMALL void A::init_(Int v)
+SNK_SMALL void A::init_(std::int64_t v)
 {
     this->v = py::stored<Optional<Int>>(this, Optional<Int>{py::some, v});
     this->u = py::stored<std::variant<Int, str>>(this,
@@ -62,7 +62,7 @@ SNK_SMALL str B::name()
 }
 
 // L26: def only(self) -> int:
-SNK_SMALL Int B::only()
+SNK_SMALL std::int64_t B::only()
 {
     return 5;
 }
@@ -219,10 +219,10 @@ SNK_SMALL str n4(H* h, fn<Int()> f)
     if (py::is<B>(h->a)) {
         // L76: x = h.a.only()
         SNK_REQUIRE((py::narrowed_ok<B, A>(h->a, "field 'a' of 'H'", "only", false)), 76);
-        Int x = py::narrowed_cast<B, A>(h->a)->only();  SNK_ROOTS(h, f, x, (Int) tmp_1);
+        std::int64_t x = py::narrowed_cast<B, A>(h->a)->only();  SNK_ROOTS(h, f);
         f();  SNK_DROP(f); SNK_CHECK_GC(77);
         // L78: return f"{x} {nm(h)}"
-        Int tmp_1 = py::int_text(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+        std::int64_t tmp_1 = x;
         str nm_1 = narrowing_after_calls::nm(h);  SNK_CHECK(78);
         str value_1 = py::format(tmp_1, " ", nm_1);  SNK_CHECK(78); SNK_GC_WITH(value_1);
         return value_1;

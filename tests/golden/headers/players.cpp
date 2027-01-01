@@ -351,7 +351,7 @@ void basics()
 {
     SNK_DEF("basics", 86, void);
     SNK_ROOTS((pads::Pads*) pads, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
-            (str) snk_u, (Int) tmp_6, (list<str>) comp, (py::shadow::ErasedWide) held, (Int) i_2,
+            (str) snk_u, (Int) tmp_6, (list<str>) comp, (py::shadow::ErasedWide) held,
             (str) index_2, (str) index_3, (Int) tmp_7, (pads::Pad*) value_1, (pads::Pad*) p2,
             (Int) snk_u_1, (pads::Pad*) _getitem_2, (Int) snk_u_3, (pads::Pad*) _getitem_3,
             (Int) snk_u_4, (pads::Pad*) _getitem_4, (pads::Pads*) container95_15,
@@ -397,7 +397,7 @@ void basics()
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Int>{0, 2, 3, -1, -3, -4};  SNK_KEEP(held);
-        for (Int i_2 : held) {  SNK_KEEP(i_2); SNK_GC_POLL(89);
+        for (Int i_2 : held) {  SNK_GC_WITH(i_2); SNK_POLL(89);
             str index_1 = players::index(pads, i_2);  SNK_CHECK(89);
             comp.append(index_1);
         }
@@ -737,9 +737,8 @@ void changing()
             (py::RangeLoop<true>) index116_13_range_1, (Int) index116_13_big_1, (pads::Pad*) a,
             (pads::Pads*) container117_17, (Int) index117_17_from_2, (Int) index117_17_to_2,
             (py::RangeLoop<true>) index117_17_range_2, (Int) index117_17_big_2, (pads::Pad*) b,
-            (Int) tmp_4, (Int) tmp_5, (Int) index117_17_from_1, (Int) index117_17_to_1,
-            (py::RangeLoop<true>) index117_17_range_1, (Int) index117_17_big_1, (Int) tmp_6,
-            (Int) tmp_7, (Int) tmp_8, (Int) tmp_9);
+            (Int) index117_17_from_1, (Int) index117_17_to_1,
+            (py::RangeLoop<true>) index117_17_range_1, (Int) index117_17_big_1);
 
     pads::Pads* pads = players::ports(4);  SNK_KEEP(pads); SNK_CHECK(105);
     list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
@@ -931,8 +930,8 @@ void changing()
                             py::host_int(index117_17_big_2));  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_4 = a->id;  SNK_KEEP(tmp_4);
-                    Int tmp_5 = b->id;  SNK_KEEP(tmp_5);
+                    Int tmp_4 = a->id;
+                    Int tmp_5 = b->id;
                     if (tmp_4 > tmp_5 && tmp_5 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }
@@ -985,8 +984,8 @@ void changing()
                             py::host_int(index117_17_big_1));  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_6 = a->id;  SNK_KEEP(tmp_6);
-                    Int tmp_7 = b->id;  SNK_KEEP(tmp_7);
+                    Int tmp_6 = a->id;
+                    Int tmp_7 = b->id;
                     if (tmp_6 > tmp_7 && tmp_7 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }
@@ -1007,8 +1006,8 @@ void changing()
                             index117_17);  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_8 = a->id;  SNK_KEEP(tmp_8);
-                    Int tmp_9 = b->id;  SNK_KEEP(tmp_9);
+                    Int tmp_8 = a->id;
+                    Int tmp_9 = b->id;
                     if (tmp_8 > tmp_9 && tmp_9 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }

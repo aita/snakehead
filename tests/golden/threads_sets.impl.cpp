@@ -432,8 +432,7 @@ void main()
     SNK_DEF("main", 71, void);
     SNK_ROOTS((Shared*) s, (list<Int>) lost, (list<::snk::threading::Thread*>) comp,
             (fn<void()>) _call4_1, (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) ts,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2, (list<Int>) left, (Int) tmp_1, (set<Int>) comp_4,
+            (::snk::threading::Thread*) t, (list<Int>) left, (Int) tmp_1, (set<Int>) comp_4,
             (set<Int>) order, (Shared*) box, (fn<void()>) changes, (fn<void()>) _call0_1);
 
     Shared* s = py::init_rooted(py::make<Shared>());  SNK_KEEP(s); SNK_CHECK(72);
@@ -462,11 +461,11 @@ void main()
     list<::snk::threading::Thread*> ts = comp + list<::snk::threading::Thread*>{
             thread_2};  SNK_KEEP(ts); SNK_DROP(comp); SNK_GC();
     ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(77);
         t->start();  SNK_CHECK(78);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(79);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(80);
     }

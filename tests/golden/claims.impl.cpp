@@ -171,8 +171,8 @@ Int count_safe(dict<str, Int> d, list<str> keys)
 {
     SNK_DEF("count_safe", 90, Int);
 
-    Int found = 0;  SNK_ROOTS(d, keys, found, (str) k);
-    for (str k : keys) {  SNK_KEEP(k); SNK_GC_POLL(92);
+    Int found = 0;  SNK_ROOTS(d, keys, found);
+    for (str k : keys) {  SNK_GC_WITH(k); SNK_POLL(92);
         bool missed = false;
         SNK_TRY {
             // L94: found += d[k]

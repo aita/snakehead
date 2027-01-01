@@ -33,8 +33,8 @@ str all_of(str name)
 {
     SNK_DEF("all_of", 10, str);
     SNK_ROOTS(name, (::snk::hashlib::Hash_*) total, (Int) n, (::snk::hashlib::Hash_*) new_1,
-            (py::shadow::ErasedWide) held, (Int) n_item_1, (::snk::hashlib::Hash_*) h,
-            (bytes) digest_2, (::snk::hashlib::Hash_*) new_2);
+            (py::shadow::ErasedWide) held, (::snk::hashlib::Hash_*) h, (bytes) digest_2,
+            (::snk::hashlib::Hash_*) new_2);
 
     ::snk::hashlib::Hash_* total = ::snk::hashlib::new_(name, py::bytes_literal<"">(), true);
             SNK_KEEP(total); SNK_CHECK(11);
@@ -54,7 +54,7 @@ str all_of(str name)
     }
     {
         auto&& held = list<Int>{511, 512, 513, 1000, 4096, 4999, 5000};  SNK_KEEP(held);
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(14);
             ::snk::hashlib::Hash_* h = ::snk::hashlib::new_(name, py::bytes_literal<"">(), true);
                     SNK_KEEP(h); SNK_CHECK(15);
@@ -109,14 +109,13 @@ str all_of(str name)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) name_item_1, (str) name_1,
-            (::snk::hashlib::Hash_*) sha256_1, (str) hexdigest_1, (::snk::hashlib::Hash_*) sha1_1,
-            (str) hexdigest_2, (::snk::hashlib::Hash_*) sha256_2, (py::shadow::ErasedWide) held_2,
-            (Int) size_item_1, (Int) size_1, (::snk::hashlib::Hash_*) self_1, (Int) size_2,
-            (str) snk_u, (Int) size_3, (::snk::hashlib::Hash_*) self_2, (Int) size_4,
-            (py::shadow::ErasedWide) held_3, (str) name_item_2, (str) name_3, (str) name_4,
-            (::snk::hashlib::Hash_*) h_2, (str) hexdigest_6, (::snk::hashlib::Hash_*) new_2,
-            (str) hexdigest_7);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) name_1, (::snk::hashlib::Hash_*) sha256_1,
+            (str) hexdigest_1, (::snk::hashlib::Hash_*) sha1_1, (str) hexdigest_2,
+            (::snk::hashlib::Hash_*) sha256_2, (py::shadow::ErasedWide) held_2, (Int) size_1,
+            (::snk::hashlib::Hash_*) self_1, (Int) size_2, (str) snk_u, (Int) size_3,
+            (::snk::hashlib::Hash_*) self_2, (Int) size_4, (py::shadow::ErasedWide) held_3,
+            (str) name_3, (str) name_4, (::snk::hashlib::Hash_*) h_2, (str) hexdigest_6,
+            (::snk::hashlib::Hash_*) new_2, (str) hexdigest_7);
 
     ::snk::hashlib::snk_h_init();  SNK_CHECK(5);
 
@@ -154,7 +153,7 @@ void snk_h_top()
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
 
-        for (str name_item_1 : held) {  SNK_KEEP(name_item_1); SNK_GC();
+        for (str name_item_1 : held) {  SNK_GC_WITH(name_item_1);
             std_hashlib_blocks::name = name_item_1;  SNK_POLL(23);
 
 
@@ -184,7 +183,7 @@ void snk_h_top()
             SNK_DROP(hexdigest_1, hexdigest_2); SNK_CHECK_GC(25);
     {
         auto&& held_2 = list<Int>{1, 135, 136, 137, 400};  SNK_KEEP(held_2);
-        for (Int size_item_1 : held_2) {  SNK_KEEP(size_item_1); SNK_GC();
+        for (Int size_item_1 : held_2) {  SNK_GC_WITH(size_item_1);
             std_hashlib_blocks::size = size_item_1;  SNK_POLL(26);
             std_hashlib_blocks::snk_h_set_size = true;
             // L27: print(hashlib.shake_128(DATA[:size]).hexdigest(size)[-40:],
@@ -217,7 +216,7 @@ void snk_h_top()
     std_hashlib_blocks::BIG = py::stored_global<bytes>(value_1);
     {
         auto&& held_3 = list<str>{"sha1", "sha256", "sha384", "sha512"};  SNK_KEEP(held_3);
-        for (str name_item_2 : held_3) {  SNK_KEEP(name_item_2); SNK_GC();
+        for (str name_item_2 : held_3) {  SNK_GC_WITH(name_item_2);
             std_hashlib_blocks::name = name_item_2;  SNK_POLL(30);
             std_hashlib_blocks::snk_h_set_name = true;
             // L31: h = hashlib.new(name)

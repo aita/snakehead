@@ -36,7 +36,7 @@ SNK_SMALL Int _decorated_f(Int x)
 namespace snk::functools_cache_full {
 
 // L6: cache(maxsize=10000) def f(x: int) -> int:
-Int snk_h_cached_f(Int how, Int x)
+Int snk_h_cached_f(std::int64_t how, Int x)
 {
     SNK_LIB_FRAME(Int);
 
@@ -76,22 +76,22 @@ Int snk_h_cached_f(Int how, Int x)
 }
 
 // L6: ache(maxsize=10000) def f(x: int) -> int:
-Int snk_h_value_f(Int x)
+Int snk_h_value_f(std::int64_t x)
 {
     SNK_LIB_FRAME(Int);
 
     // L6: lru_cache(maxsize=10000)
-    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, x);  SNK_CHECK(6);
+    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, py::small(x));  SNK_CHECK(6);
     return cached_f_1;
 }
 
 // L6: che(maxsize=10000) def f(x: int) -> int:
-SNK_SMALL Int f(Int x)
+SNK_SMALL Int f(std::int64_t x)
 {
     SNK_DEF("f", 6, Int);
 
     // L6: lru_cache(maxsize=10000)
-    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, x);  SNK_CHECK(6);
+    Int cached_f_1 = functools_cache_full::snk_h_cached_f(2, py::small(x));  SNK_CHECK(6);
     return cached_f_1;
 }
 
@@ -126,7 +126,7 @@ void queue()
         }
     }
     dict<Int, Int> d = comp;
-    Int k = -1;  SNK_ROOTS(d, k, (Int) k_item_2);
+    Int k = -1;  SNK_ROOTS(d, k);
     while (py::len(d) > 10) {  SNK_GC_POLL(20);
         for (Int k_item_1 : d) {
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(21);
@@ -139,7 +139,7 @@ void queue()
     d.erase(49995);  SNK_CHECK_GC(26);
     d.erase(49990);  SNK_CHECK_GC(27);
     d.popitem();  SNK_CHECK_GC(28);
-    for (Int k_item_2 : d) {  SNK_KEEP(k_item_2); SNK_GC();
+    for (Int k_item_2 : d) {  SNK_GC_WITH(k_item_2);
         k = k_item_2;  SNK_KEEP(k); SNK_POLL(29);
         py::print_with(" ", " ", k);  SNK_CHECK(30);
     }

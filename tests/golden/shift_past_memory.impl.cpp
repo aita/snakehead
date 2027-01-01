@@ -79,10 +79,9 @@ void snk_h_top()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }()), std::int64_t{35184372088832}};
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_3, (Int) k_5);
-                SNK_KEEP(held);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n_3, (Int) k_5); SNK_KEEP(held);
 
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             shift_past_memory::n = n_item_1;  SNK_POLL(19);
 
 

@@ -8,6 +8,7 @@
 // methods, __enter__, properties, operators, fields, parameters, optionals and generators.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module typing_self;
@@ -490,10 +491,10 @@ Iterator<str>* File::lines()
 }
 
 // L99: def write(self, s: str) -> int:
-Int File::write(str s)
+std::int64_t File::write(str s)
 {
     this->log.append(s);
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L138: def main() -> None:
@@ -508,9 +509,8 @@ void main()
     Circle* c = set_scale_1->set_radius(5);
             SNK_ROOTS((py::stack<Tree>) tree_obj, c, (str) show_1, (Int) snk_u, (Int) snk_u_1,
                     (Dot*) d, (str) show_3, (Int) snk_u_2, (Int) snk_u_3, (Dot*) tmp_3,
-                    (Dot*) self_narrowed, (Dot*) found, (Int) snk_u_5, (Dot*) self_narrowed_2,
-                    (Dot*) tmp_4, (Shape*) s, (Shape*) set_scale_3, (str) show_5, (str) show_6,
-                    (Shape*) set_scale_4, (Shape*) a, (list<str>) comp, (Shape*) n,
+                    (Int) snk_u_5, (Dot*) tmp_4, (Shape*) s, (Shape*) set_scale_3, (str) show_5,
+                    (str) show_6, (Shape*) set_scale_4, (Shape*) a, (list<str>) comp, (Shape*) n,
                     (typing_self::Shape_chain*) Shape_chain_1, (list<Shape*>) twins_1, (File*) f,
                     (File*) file_1, (Resource*) self_result_3, (File*) g, (Resource*) h,
                     (File*) file_2, (Resource*) self_result_4, (Resource*) resource_1,
@@ -540,31 +540,30 @@ void main()
     py::print(show_3, snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(show_3); SNK_CHECK_GC(142);
     // L143: found = d.find("x")
     Shape* self_result = d->find("x");
-    Dot* self_narrowed;
+    Dot* self_narrowed = nullptr;
     if (self_result == none) {
         self_narrowed = none;
     } else {
         self_narrowed = py::narrow_object<Dot, Shape>(self_result);
-                SNK_KEEP(self_narrowed); SNK_CHECK_GC(143);
+                SNK_CHECK(143); SNK_GC_WITH(self_narrowed);
     }
-    Dot* found = self_narrowed;  SNK_KEEP(found); SNK_DROP(self_narrowed);
+    Dot* found = self_narrowed;
     if (found != none) {
         // L145: print(found.radius, found.show())
         Int snk_u_5 = found->radius;  SNK_KEEP(snk_u_5);
         str show_4 = found->show();  SNK_CHECK(145);
         py::print(snk_u_5, show_4);  SNK_CHECK_GC(145);
     }
-            SNK_DROP(found);
     // L146: print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
     Shape* self_result_2 = d->find("nope");
-    Dot* self_narrowed_2;
+    Dot* self_narrowed_2 = nullptr;
     if (self_result_2 == none) {
         self_narrowed_2 = none;
     } else {
         self_narrowed_2 = py::narrow_object<Dot, Shape>(self_result_2);
-                SNK_KEEP(self_narrowed_2); SNK_CHECK_GC(146);
+                SNK_CHECK(146); SNK_GC_WITH(self_narrowed_2);
     }
-    bool snk_u_6 = self_narrowed_2 == none;  SNK_DROP(self_narrowed_2);
+    bool snk_u_6 = self_narrowed_2 == none;
     Dot* dot_1 = py::init(py::make<Dot>(), "big");  SNK_CHECK(146);
     Circle* set_scale_2 = dot_1->set_scale(50.0);  SNK_CHECK(146);
     Dot* tmp_4 = py::narrow_object<Dot, Circle>(set_scale_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(146);
@@ -608,7 +607,7 @@ void main()
                 SNK_CHECK(151); SNK_GC_WITH(tmp_6);
         f = tmp_6;  SNK_KEEP(f);
         // L152: print(f.write("hello"))
-        Int write_1 = f->write("hello");
+        std::int64_t write_1 = f->write("hello");
         py::print(write_1);  SNK_CHECK_GC(152);
     } SNK_END_WITH  SNK_PASS();
     py::print(f->log);  SNK_DROP(f); SNK_CHECK_GC(153);

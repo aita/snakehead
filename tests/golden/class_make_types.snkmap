@@ -65,17 +65,17 @@ l 601 602
 603 67 try:
 f 591 604 66 tried
 607 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
-628 74 values: list[int | str | None] = [1, "s"]
-632 75 for kind in kinds:
-637 76 for value in values:
-644 77 print(tried(kind, value))
-653 78 print(tried(kinds[0], None), tried(kinds[2], None))
-663 79 for kind in kinds[:3]:
-669 80 print(kind.held("a" if type(kind) is not Number else 7, Bird()).show())
-679 81 print(kind.held("a" if type(kind) is not Number else 7, None).show())
-690 82 print(kinds[0].scaled(3).show(), kinds[2].scaled(3).show())
-700 83 problems: list[Problem] = [Problem("p"), Named("n")]
-705 84 for p in problems:
-711 85 print(repr(p.of("x")))
-f 608 717 1 <module>
-721 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
+625 74 values: list[int | str | None] = [1, "s"]
+629 75 for kind in kinds:
+634 76 for value in values:
+641 77 print(tried(kind, value))
+650 78 print(tried(kinds[0], None), tried(kinds[2], None))
+660 79 for kind in kinds[:3]:
+666 80 print(kind.held("a" if type(kind) is not Number else 7, Bird()).show())
+676 81 print(kind.held("a" if type(kind) is not Number else 7, None).show())
+687 82 print(kinds[0].scaled(3).show(), kinds[2].scaled(3).show())
+697 83 problems: list[Problem] = [Problem("p"), Named("n")]
+702 84 for p in problems:
+708 85 print(repr(p.of("x")))
+f 608 714 1 <module>
+718 73 kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]

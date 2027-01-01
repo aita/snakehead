@@ -211,6 +211,8 @@ struct DescFlags {
     // == of its objects is `is`: neither the class nor one above it has an __eq__ or an __ne__, written,
     // generated or stored by the program
     static constexpr std::uint16_t identity_eq = 1 << 6;
+    // a value that is made again at each read, so that two objects may be one to `is` (C.m of dynamic code)
+    static constexpr std::uint16_t read_again = 1 << 7;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in
@@ -759,7 +761,14 @@ T* make_larger(std::size_t more)
 #endif
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(heap, p, base);
-    T* o = detail::construct_typed<T>(heap, p);
+    T* o;
+#if !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_POISON_FRAMES)
+    // (the cell is a T made with no arguments as it is: its type, and zeros)
+    if constexpr (requires { requires T::made_of_zeros; })
+        o = reinterpret_cast<T*>(p);
+    else
+#endif
+        o = detail::construct_typed<T>(heap, p);
     if (static_cast<Object*>(o) != base) [[unlikely]]
         object_layout_fatal();
     return o;
@@ -1465,6 +1474,19 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
 // The store of a quick way (compiler/ocaml/src/lower/twin.ml): the value is shaded after it is stored, from its place, so that it is in
 // a register until then. (Nothing is marked between the two.)
 namespace detail {
+// Whether a value may hold a reference: not a number (`int | float`), but a big int
+template <class T>
+SNAKEHEAD_INLINE bool may_refer(const T&) noexcept { return true; }
+SNAKEHEAD_INLINE bool may_refer(const std::variant<double, Int>& v) noexcept
+{
+#if SNAKEHEAD_BIGINT
+    const Int* const n = std::get_if<1>(&v);
+    return n != nullptr && !n->is_small();
+#else
+    (void)v;
+    return false;
+#endif
+}
 template <class T>
 SNAKEHEAD_COLD void shade_place(const T& place)
 {
@@ -1481,7 +1503,7 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
     (void)holder;
     place = v;
     if constexpr (!std::is_arithmetic_v<T>)
-        if (snakehead::gc::marking()) [[unlikely]]
+        if (snakehead::gc::marking() && detail::may_refer(v)) [[unlikely]]
             detail::shade_place<Place>(place);
 #endif
 }
@@ -2388,6 +2410,20 @@ public:
         write_size(n);
     }
 
+    // n elements v of a list just made with room for them (list<T>::with_room), whose place is all 0
+    SNAKEHEAD_INLINE void fill_new(std::size_t n, const T& v)
+    {
+        if constexpr (std::is_trivially_copyable_v<T> && (sizeof(T) == 8 || sizeof(T) == 16)) {
+            std::uint64_t words[sizeof(T) / 8];
+            std::memcpy(words, static_cast<const void*>(&v), sizeof(T));
+            if ((words[0] | words[sizeof(T) / 8 - 1]) == 0) {
+                write_size(n);
+                return;
+            }
+        }
+        assign(n, v);
+    }
+
     // the block, and the elements' pointer into it, which a moving collector's update of
     // buffer_ leaves behind (docs/design/moving_gc.md, 4.2). Called after the elements are
     // traced: a compaction updates the fields before it moves the blocks, so the elements are
@@ -2400,6 +2436,8 @@ public:
             return;
         }
         Object* const before = buffer_;
+        if (before == nullptr)   // (nothing yet, or the elements inside the object: start_inside)
+            return;
         t.edge(buffer_);
         if (buffer_ != before)
             const_cast<HeapVec*>(this)->data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(buffer_) + buffer_header);

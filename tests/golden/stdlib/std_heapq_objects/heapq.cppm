@@ -186,21 +186,19 @@ template <class T> void _siftup(list<T> heap, Int pos)
     SNK_REQUIRE(heap.item(pos, item_1), 305);
     T newitem = item_1;
     Int childpos = py::small(2 * pos.value() + 1);
-            SNK_ROOTS_IN(py::ctx(), heap, pos, startpos, newitem, childpos, (Int) rightpos,
-                    (T) item_2, (T) item_3);
+            SNK_ROOTS_IN(py::ctx(), heap, pos, startpos, newitem, childpos, (Int) rightpos);
     while (childpos < py::small(endpos)) {
         Int rightpos = childpos + 1;  SNK_KEEP(rightpos);
         // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
         //           childpos = rightpos
         if (rightpos < py::small(endpos)) {
             T item_2 = py::unfilled<T>();
-            SNK_REQUIRE(heap.item(childpos, item_2), 309);  SNK_KEEP(item_2);
+            SNK_REQUIRE(heap.item(childpos, item_2), 309);
             T item_3 = py::unfilled<T>();
-            SNK_REQUIRE(heap.item(rightpos, item_3), 309);  SNK_KEEP(item_3);
+            SNK_REQUIRE(heap.item(rightpos, item_3), 309);
             if (!py::param_lt<T>(item_2, item_3)) {
                 childpos = rightpos;
             }
-                    SNK_DROP(item_2, item_3);
         }
         // L311: heap[pos] = heap[childpos]
         T item_4 = py::unfilled<T>();

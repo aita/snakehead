@@ -148,8 +148,8 @@ void dicts()
     SNK_DEF("dicts", 46, void);
 
     dict<str, Int> d1 = dict<str, Int>{{"a", 1}, {"b", 2}};
-            SNK_ROOTS(d1, (Int) tmp_1, (dict<str, Int>) d2, (dict<str, Int>) snk_u, (str) k,
-                    (str) k_item_1, (py::shadow::ErasedWide) held, (std::pair<str, Int>) item60_8);
+            SNK_ROOTS(d1, (Int) tmp_1, (dict<str, Int>) d2, (dict<str, Int>) snk_u,
+                    (py::shadow::ErasedWide) held);
     py::print(features_data_containers::union_text_(d1.get_or_none("a")),
             features_data_containers::union_text_(d1.get_or_none("z")), d1.get("z", 9));
             SNK_CHECK_GC(48);
@@ -166,17 +166,17 @@ void dicts()
     dict<str, Int> snk_u = py::dict_merged(dict<str, Int>(), d1.copy());  SNK_KEEP(snk_u); SNK_GC();
     py::print(py::dict_merged(snk_u, dict<str, Int>{{"e", 5}}));  SNK_DROP(snk_u); SNK_CHECK_GC(56);
     py::print(py::len(d1), d1.contains("b"), !d1.contains("z"));  SNK_GC();
-    str k;  SNK_KEEP(k);
-    for (str k_item_1 : d1) {  SNK_KEEP(k_item_1); SNK_GC();
-        k = k_item_1;  SNK_KEEP(k); SNK_POLL(58);
+    str k;
+    for (str k_item_1 : d1) {  SNK_GC_WITH(k, k_item_1);
+        k = k_item_1;  SNK_POLL(58);
         py::print("key", k);  SNK_CHECK(59);
     }
     {
-        auto&& held = d1.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, Int> item60_8 : held) {  SNK_KEEP(item60_8); SNK_GC_POLL(60);
+        auto&& held = d1.items();  SNK_KEEP(held); SNK_GC_WITH(k);
+        for (std::pair<str, Int> item60_8 : held) {  SNK_GC_WITH(k, item60_8); SNK_POLL(60);
             // L60: for k, v in d1.items():
             std::pair<str, Int> values_1 = item60_8;
-            k = values_1.first;  SNK_KEEP(k);
+            k = values_1.first;
             Int v = values_1.second;
             py::print("item", k, v);  SNK_CHECK(61);
         }
@@ -220,14 +220,14 @@ void unpacking()
     auto held = t3;
     auto& [a, b, c] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (std::pair<Int, Int>) counted85_21, (py::shadow::ErasedWide) held_3);
+                    (py::shadow::ErasedWide) held_3);
             SNK_KEEP(held);
     py::print(a, b, c);  SNK_CHECK_GC(84);
     std::int64_t count85_21 = 0;
     {
         auto&& held_2 = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
                 std::pair<Int, Int>{3, 4}};  SNK_KEEP(held_2);
-        for (std::pair<Int, Int> counted85_21 : held_2) {  SNK_KEEP(counted85_21); SNK_GC_POLL(85);
+        for (std::pair<Int, Int> counted85_21 : held_2) {  SNK_GC_WITH(counted85_21); SNK_POLL(85);
             Int unpacked85 = py::small(count85_21);
             std::pair<Int, Int> unpacked85_2 = counted85_21;
             Int i = unpacked85;
@@ -275,7 +275,7 @@ void comprehensions()
     dict<str, Int> dcomp = comp_4;
     set<Int> comp_5;
             SNK_ROOTS(comp, pairs, dcomp, comp_5, (set<Int>) scomp, (list<list<Int>>) comp_7,
-                    (Int) sum_of_comp, (py::shadow::ErasedWide) held_3, (list<Int>) r);
+                    (Int) sum_of_comp, (py::shadow::ErasedWide) held_3);
     for (std::int64_t x_3 = 0; x_3 < 10; x_3++) {  SNK_GC();
         comp_5.add(py::mod64(x_3, 3));
     }
@@ -301,7 +301,7 @@ void comprehensions()
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     {
         auto&& held_3 = list<list<Int>>{list<Int>{1, 2}, list<Int>{3}};  SNK_KEEP(held_3);
-        for (list<Int> r : held_3) {  SNK_KEEP(r); SNK_GC_POLL(96);
+        for (list<Int> r : held_3) {  SNK_GC_WITH(r); SNK_POLL(96);
             sum_of_comp += py::list_sum(r);  SNK_KEEP(sum_of_comp);
         }
     }

@@ -24,13 +24,13 @@ using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_fall_off.py";
 
 // L26: def __init__(self, v):
-SNK_SMALL void Box::init_(Int v)
+SNK_SMALL void Box::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L29: def get(self, want):
-SNK_SMALL Optional<Int> Box::get(Int want)
+SNK_SMALL Optional<Int> Box::get(std::int64_t want)
 {
     if (want != 0) {
         return Optional<Int>{py::some, this->v};
@@ -39,7 +39,7 @@ SNK_SMALL Optional<Int> Box::get(Int want)
 }
 
 // L5: def sign(x):
-SNK_SMALL Optional<str> sign(Int x)
+SNK_SMALL Optional<str> sign(std::int64_t x)
 {
     if (x > 0) {
         return Optional<str>{py::some, "plus"};
@@ -50,14 +50,14 @@ SNK_SMALL Optional<str> sign(Int x)
 }
 
 // L12: def find(xs, y):
-Optional<Int> find(list<Int> xs, Int y)
+Optional<Int> find(list<Int> xs, std::int64_t y)
 {
     SNK_DEF("find", 12, Optional<Int>);
 
     for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_POLL(13);
         const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
-            if (xs.unchecked(i) == y) {
+            if (xs.unchecked(i) == py::small(y)) {
                 return Optional<Int>{py::some, i};
             }
         }
@@ -95,7 +95,7 @@ Optional<Int> inner_closure_0::operator()(Int m)
 }
 
 // L34: def outer(n):
-list<Optional<Int>> outer(Int n)
+list<Optional<Int>> outer(std::int64_t n)
 {
     SNK_DEF("outer", 34, list<Optional<Int>>);
 

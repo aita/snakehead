@@ -10,6 +10,7 @@
 // (IndexError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module closures;
@@ -97,11 +98,11 @@ struct show_closure_14 {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int step{};
+    std::int64_t step{};
     Int total{};
 
     // L70: def __init__(self, step: int) -> None:
-    SNK_SMALL void init_(Int step);
+    SNK_SMALL void init_(std::int64_t step);
 
     // L74: def adder(self) -> Callable[[int], int]:
     fn<Int(Int)> adder();
@@ -119,18 +120,18 @@ struct Counter : Object {
 SNK_SMALL Int double_(Int x);
 
 // L20: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-list<Int> apply_all(list<fn<Int(Int)>> fs, Int x);
+list<Int> apply_all(list<fn<Int(Int)>> fs, std::int64_t x);
 
 // L28: def add(x: int) -> int:
 struct add_closure_0 {
-    Int n;
+    std::int64_t n;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L27: def make_adder(n: int) -> Callable[[int], int]:
-fn<Int(Int)> make_adder(Int n);
+fn<Int(Int)> make_adder(std::int64_t n);
 
 // L34: lambda v:
 struct lambda_closure_1 {
@@ -156,7 +157,7 @@ struct lambda_closure_2 {
 fn<Int(Int)> compose(fn<Int(Int)> f, fn<Int(Int)> g);
 
 // L41: def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
-Int count_if(list<Item*> items, fn<bool(Item*)> test);
+std::int64_t count_if(list<Item*> items, fn<bool(Item*)> test);
 
 // L53: def inner(j: int) -> str:
 struct inner_closure_3 {

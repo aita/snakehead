@@ -67,13 +67,13 @@ g 424
 g 427
 file dynamic_slice_objects.cppm dynamic_slice_objects.py
 29 3 class Vec:
-57 21 class S:
-69 35 class Grid:
-88 50 class Log:
-110 74 class Text:
-129 90 class Echo:
-171 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
-227 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+56 21 class S:
+67 35 class Grid:
+85 50 class Log:
+106 74 class Text:
+124 90 class Echo:
+165 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
+221 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
 file dynamic_slice_objects.impl.cpp dynamic_slice_objects.py
 g 29
 35 4 def __init__(self, xs): self.xs = list(xs)
@@ -210,37 +210,37 @@ g 1017
 1018 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
 f 453 1055 1 <module>
 1059 3 class Vec:
-g 1170
-1171 3 class Vec:
-g 1173
-1174 3 class Vec:
-g 1176
-1177 3 class Vec:
-g 1179
-1180 3 class Vec:
-g 1182
-1183 3 class Vec:
-g 1197
-1198 3 class Vec:
-g 1214
-1215 3 class Vec:
-g 1217
-1218 3 class Vec:
-g 1220
-1221 3 class Vec:
+g 1166
+1167 3 class Vec:
+g 1169
+1170 3 class Vec:
+g 1172
+1173 3 class Vec:
+g 1175
+1176 3 class Vec:
+g 1178
+1179 3 class Vec:
+g 1192
+1193 3 class Vec:
+g 1209
+1210 3 class Vec:
+g 1212
+1213 3 class Vec:
+g 1215
+1216 3 class Vec:
+g 1237
+1238 3 class Vec:
+g 1240
+1241 3 class Vec:
 g 1243
 1244 3 class Vec:
 g 1246
 1247 3 class Vec:
-g 1249
-1250 3 class Vec:
-g 1252
-1253 3 class Vec:
+g 1264
+1265 3 class Vec:
+g 1268
+1269 3 class Vec:
 g 1271
 1272 3 class Vec:
-g 1275
-1276 3 class Vec:
-g 1278
-1279 3 class Vec:
-g 1295
-1296 3 class Vec:
+g 1287
+1288 3 class Vec:

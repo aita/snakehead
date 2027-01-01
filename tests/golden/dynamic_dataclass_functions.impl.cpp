@@ -203,22 +203,22 @@ void snk_h_top()
                     (Any) y_3, (Any) tmp_11, (Any) tmp_12, (Any) y_4, (Any) tmp_13, (Any) u,
                     (Any) y_5, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
                     (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_o_34_0_item_1, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) y_6, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_28, (py::shadow::ErasedWide) held_2, (Any) _dyn_o_35_0_item_1,
-                    (Any) _dyn_o_35_0_1, (Any) o_2, (Any) held35, (Any) tmp_29, (Any) o_3,
-                    (Any) held35_2, (Any) tmp_30, (Any) o_4, (Any) held35_3, (Any) tmp_31,
-                    (Any) o_5, (Any) held35_4, (Any) tmp_32, (Any) held36, (list<Any>) comp,
-                    (Any) f_2, (Any) fields_1, (py::dyn::Loop) loop_1, (Any) held36_2),
-                    ((list<Any>) comp_2, (Any) f_3, (Any) fields_2, (py::dyn::Loop) loop_2,
-                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) held36_3,
-                    (list<Any>) comp_3, (Any) f_4, (Any) fields_3, (py::dyn::Loop) loop_3,
-                    (Any) tmp_39, (Any) held36_4, (Any) held38, (Any) held38_2, (Any) tmp_41,
-                    (Any) held38_3, (Any) tmp_42, (Any) held38_4, (Any) y_7, (Any) tmp_43, (Any) o,
-                    (Any) held38_5, (Any) y_8, (Any) tmp_44, (Any) o_6, (Any) r_1, (str) held38_6,
-                    (Any) held39, (Any) held39_2, (Any) asdict_1, (str) held39_3, (Any) obj_1,
-                    (Any) held40, (Any) held40_2, (Any) obj_2, (Any) asdict_2, (Any) obj_3));
+                    (Any) tmp_18, (Any) tmp_19, (py::shadow::ErasedWide) held, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) y_6,
+                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (py::shadow::ErasedWide) held_2,
+                    (Any) _dyn_o_35_0_item_1, (Any) _dyn_o_35_0_1, (Any) o_2, (Any) held35,
+                    (Any) tmp_29, (Any) o_3, (Any) held35_2, (Any) tmp_30, (Any) o_4,
+                    (Any) held35_3, (Any) tmp_31, (Any) o_5, (Any) held35_4, (Any) tmp_32,
+                    (Any) held36, (list<Any>) comp, (Any) f_2, (Any) fields_1,
+                    (py::dyn::Loop) loop_1, (Any) held36_2, (list<Any>) comp_2),
+                    ((Any) f_3, (Any) fields_2, (py::dyn::Loop) loop_2, (Any) tmp_34, (Any) tmp_35,
+                    (Any) tmp_36, (Any) tmp_37, (Any) held36_3, (list<Any>) comp_3, (Any) f_4,
+                    (Any) fields_3, (py::dyn::Loop) loop_3, (Any) tmp_39, (Any) held36_4,
+                    (Any) held38, (Any) held38_2, (Any) tmp_41, (Any) held38_3, (Any) tmp_42,
+                    (Any) held38_4, (Any) y_7, (Any) tmp_43, (Any) o, (Any) held38_5, (Any) y_8,
+                    (Any) tmp_44, (Any) o_6, (Any) r_1, (str) held38_6, (Any) held39,
+                    (Any) held39_2, (Any) asdict_1, (str) held39_3, (Any) obj_1, (Any) held40,
+                    (Any) held40_2, (Any) obj_2, (Any) asdict_2, (Any) obj_3));
     ::snk::_dyn_collections::snk_h_init();
     ::snk::copy::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(3);
@@ -292,7 +292,7 @@ void snk_h_top()
     Any tmp_19 = py::box(py::init(py::make<A>(), 1, tmp_17, tmp_18));  SNK_KEEP(tmp_19); SNK_GC();
     {
         auto&& held = list<Any>{tmp_7, tmp_8, tmp_9, tmp_12, tmp_15, tmp_19};  SNK_KEEP(held);
-        for (Any _dyn_o_34_0_item_1 : held) {  SNK_KEEP(_dyn_o_34_0_item_1); SNK_GC();
+        for (Any _dyn_o_34_0_item_1 : held) {  SNK_GC_WITH(_dyn_o_34_0_item_1);
             dynamic_dataclass_functions::_dyn_o_34_0 = _dyn_o_34_0_item_1;  SNK_POLL(34);
             dynamic_dataclass_functions::snk_h_set_Zudyn_o_34_0 = true;
             Any _dyn_o_34_0_1 = dynamic_dataclass_functions::_dyn_o_34_0;

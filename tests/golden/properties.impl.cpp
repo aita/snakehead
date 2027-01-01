@@ -116,12 +116,12 @@ void snk_h_top()
     Rect* rect_1 = py::init_fresh(py::make<Rect>(), 2.0, 3.0);
     Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(46);
     properties::shapes = py::stored_global<list<Rect*>>(list<Rect*>{rect_1, square_1});
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1, (str) label_1,
-                    (Rect*) s_2, (Rect*) print_arg0, (Int) total_1, (Int) total_2,
-                    (Optional<Int>) snk_u, (Int) last_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Rect*) s_1, (str) label_1, (Rect*) s_2,
+                    (Rect*) print_arg0, (Int) total_1, (Int) total_2, (Optional<Int>) snk_u,
+                    (Int) last_1);
     {
         auto&& held = properties::shapes;  SNK_KEEP(held);
-        for (Rect* s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (Rect* s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             properties::s = s_item_1;  SNK_POLL(47);
             properties::snk_h_set_s = true;
             // L48: print(s.label, s.area)

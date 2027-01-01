@@ -192,12 +192,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Two::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Two::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Two, "Two", "__main__");
+const py::GcType Two::gc_type{sizeof(Two), nullptr, nullptr, false, 0, &Two::descriptor};
+const py::Descriptor Two::descriptor{"Two", nullptr, &Two::gc_type, "__main__",
+        py::type_id("__main__", "Two"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Two>};
 // the names of class Two for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Two_methods_[] = {
     {"__index__", nullptr, 0,
@@ -205,7 +205,7 @@ static const py::dyn::Method snk_dyn_Two_methods_[] = {
          return py::box(static_cast<Two*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Two_{&Two::descriptor, nullptr, 0, snk_dyn_Two_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Two*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Two>())); }, "Two", 0, nullptr, 0,
         &py::dyn::clone_object<Two>};

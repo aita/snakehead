@@ -25,15 +25,14 @@ void main()
 {
     SNK_DEF("main", 3, void);
     SNK_ROOTS((bytearray) a, (list<Int>) seen, (Int) x, (py::shadow::ErasedWide) held,
-            (Int) x_item_1, (Int) x_item_2, (bytearray) b, (py::shadow::ErasedWide) held_2,
-            (Int) x_item_3);
+            (bytearray) b, (py::shadow::ErasedWide) held_2);
 
     bytearray a = bytearray::of_view(py::bytes_literal<"abcdef">());  SNK_KEEP(a); SNK_GC();
     list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
     Int x;  SNK_KEEP(x);
     {
         auto&& held = a;  SNK_KEEP(held);
-        for (Int x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Int x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             x = x_item_1;  SNK_KEEP(x); SNK_POLL(6);
             seen.append(x);
             if (py::mod64(x.value(), 2) == 0 && py::len(a) < 12) {
@@ -44,7 +43,7 @@ void main()
         }
     }
     py::print(seen, a);  SNK_DROP(seen); SNK_CHECK_GC(12);
-    for (Int x_item_2 : a) {  SNK_KEEP(x_item_2); SNK_GC();
+    for (Int x_item_2 : a) {  SNK_GC_WITH(x_item_2);
         x = x_item_2;  SNK_KEEP(x); SNK_POLL(13);
         a.clear();
         py::print(x);  SNK_CHECK(15);
@@ -52,7 +51,7 @@ void main()
     bytearray b = bytearray::of_view(py::bytes_literal<"xyz">());  SNK_KEEP(b); SNK_GC();
     {
         auto&& held_2 = b;  SNK_KEEP(held_2);
-        for (Int x_item_3 : held_2) {  SNK_KEEP(x_item_3); SNK_GC();
+        for (Int x_item_3 : held_2) {  SNK_GC_WITH(x_item_3);
             x = x_item_3;  SNK_KEEP(x); SNK_POLL(17);
             b = bytearray::of_view(py::bytes_literal<"other">());  SNK_KEEP(b);
             py::print_with(" ", " ", x);  SNK_CHECK(19);

@@ -24,18 +24,18 @@ f 76 83 26 text
 90 32 return [s == "", s == "a", s == "ab", s == "abc", s == "a\0b", s == "a long literal, of more than thirty-two bytes",
 f 87 94 31 literal
 97 36 words = ["", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc", "a\0b", "a\0c", "é", "è", "日本", "日木",
-115 38 for p in words:
-120 39 for q in words:
-126 40 assert (p == q) == (words.index(p) == words.index(q))
-137 41 assert (same(p) == same(q)) == (same(p) == q) == (not same(p) != q)
-160 42 pairs(p, same(p))
-166 43 print(literal(same(p)), maybe(same(p)), three(p, same(p)), optionals(p, same(p)))
-191 44 pairs("abc", "axc")
-192 45 pairs("ab", "abc")
-195 46 print(maybe(None), three(12, "12"), three(None, "None"), optionals(None, ""), optionals(None, None))
-209 47 d = {same(w): i for i, w in enumerate(words)}
-224 48 print([d[same(w)] for w in words], same("nope") in d)
-236 49 m: str | None = "aaa"
-238 50 print(m == text(3), text(2) != m, text(1) == text(1))
-f 98 245 1 <module>
-249 36 words = ["", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc", "a\0b", "a\0c", "é", "è", "日本", "日木",
+114 38 for p in words:
+119 39 for q in words:
+125 40 assert (p == q) == (words.index(p) == words.index(q))
+136 41 assert (same(p) == same(q)) == (same(p) == q) == (not same(p) != q)
+159 42 pairs(p, same(p))
+165 43 print(literal(same(p)), maybe(same(p)), three(p, same(p)), optionals(p, same(p)))
+190 44 pairs("abc", "axc")
+191 45 pairs("ab", "abc")
+194 46 print(maybe(None), three(12, "12"), three(None, "None"), optionals(None, ""), optionals(None, None))
+208 47 d = {same(w): i for i, w in enumerate(words)}
+223 48 print([d[same(w)] for w in words], same("nope") in d)
+235 49 m: str | None = "aaa"
+237 50 print(m == text(3), text(2) != m, text(1) == text(1))
+f 98 244 1 <module>
+248 36 words = ["", "a", "b", "ab", "aa", "ba", "abc", "axc", "abd", "xbc", "a\0b", "a\0c", "é", "è", "日本", "日木",

@@ -118,11 +118,10 @@ void main()
                     (::snk::csv::DictReader*) named, (dict<str, str>) _next_1,
                     (Iterator<dict<str, str>>*) _snk_iterate_1, (py::shadow::ErasedWide) held_2,
                     (str) bad, (str) sample, (::snk::csv::_core::Dialect*) found,
-                    (py::shadow::ErasedWide) held_3, (str) sample_item_1, (str) snk_u_3,
-                    (str) snk_u_4, (Optional<str>) attribute_value_24, (Int) attribute_value_28,
-                    (list<list<str>>) comp_5, (list<str>) elt_5, (list<str>) tmp_3,
-                    (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_5, (str) print_arg0,
-                    (str) print_arg0_2, (list<str>) pieces, (str) snk_u_7,
+                    (py::shadow::ErasedWide) held_3, (str) snk_u_3, (str) snk_u_4,
+                    (Optional<str>) attribute_value_24, (list<list<str>>) comp_5, (list<str>) elt_5,
+                    (list<str>) tmp_3, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_5,
+                    (str) print_arg0, (str) print_arg0_2, (list<str>) pieces, (str) snk_u_7,
                     (Optional<str>) attribute_value_37, (list<list<str>>) comp_6, (list<str>) elt_6,
                     (list<str>) tmp_5, (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_6);
     ::snk::csv::Reader* r = ::snk::csv::reader(
@@ -368,7 +367,7 @@ void main()
     ::snk::csv::_core::Dialect* found;
     {
         auto&& held_3 = std_csv_sniffer::SAMPLES;  SNK_KEEP(held_3);
-        for (str sample_item_1 : held_3) {  SNK_KEEP(sample_item_1); SNK_GC();
+        for (str sample_item_1 : held_3) {  SNK_GC_WITH(sample_item_1);
             sample = sample_item_1;  SNK_KEEP(sample); SNK_POLL(68);
             SNK_TRY {
                 // L70: found = sniffer.sniff(sample)
@@ -435,15 +434,14 @@ void main()
                     attribute_value_27 = found->snk_h_get0_lineterminator();
                 }
                 bool snk_u_6 = attribute_value_27 == "\r\n";
-                Int attribute_value_28;  SNK_KEEP(attribute_value_28);
+                Int attribute_value_28;
                 if (py::field_is_set(found, &::snk::csv::_core::Dialect::fields_set_, 6)) {
                     SNK_REQUIRE(py::field_set_ok(found, &::snk::csv::_core::Dialect::fields_set_, 6,
                             "quoting"), 72);
                     attribute_value_28 = py::get_field(found, &::snk::csv::_core::Dialect::quoting,
                             &::snk::csv::_core::Dialect::fields_set_, 6, "quoting");
-                            SNK_KEEP(attribute_value_28);
                 } else {
-                    attribute_value_28 = found->snk_h_get0_quoting();  SNK_KEEP(attribute_value_28);
+                    attribute_value_28 = found->snk_h_get0_quoting();
                 }
                 py::print(snk_u_3, snk_u_4, snk_u_5, attribute_value_25, attribute_value_26,
                         snk_u_6, attribute_value_28);  SNK_DROP(snk_u_3, snk_u_4); SNK_CHECK(71);

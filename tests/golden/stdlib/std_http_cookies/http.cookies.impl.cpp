@@ -1570,8 +1570,16 @@ Any _all_of(Any text, Any allowed)
 // L144: def _is_legal_key(text):
 Any _is_legal_key(Any text)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(text, size_1))
+            break;
+        if (size_1 > 0)
+            break;
+        return py::box(size_1 > 0);
+    }
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), text, (Any) boolop);
-
     // L145: return len(text) > 0 and _all_of(text, _LEGAL)
     Int tmp_1 = py::dyn::len(text);  SNK_CHECK(145);
     Any boolop = py::box(tmp_1 > 0);  SNK_KEEP(boolop);
@@ -2158,9 +2166,9 @@ Any _date_end(Any text, Any i)
     Any n = py::dyn::unbound();
     Any rest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), text, i, comma, day, at, n, rest, (Any) tmp_9, (Int) tmp_12,
-                    (py::shadow::ErasedWide) held, (Int) _dyn_n_442_4, (Any) tmp_14, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_18, (Any) tmp_19, (Any) tmp_23, (str) tmp_26,
-                    (Any) tmp_27, (Any) tmp_29);
+                    (py::shadow::ErasedWide) held, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_23, (str) tmp_26, (Any) tmp_27,
+                    (Any) tmp_29);
     comma = py::dyn::callmethod(site_find_1, text, {py::box(str(",")), i});
             SNK_KEEP(comma); SNK_CHECK(435);
     // L436: day = text[i:comma] if comma > 0 else ""
@@ -2221,7 +2229,7 @@ Any _date_end(Any text, Any i)
     }
     {
         auto&& held = list<Int>{11, 10, 9};  SNK_KEEP(held);
-        for (Int _dyn_n_442_4 : held) {  SNK_KEEP(_dyn_n_442_4);
+        for (Int _dyn_n_442_4 : held) {
             n = py::box(_dyn_n_442_4);  SNK_KEEP(n);
             // L443: rest = text[at + n : at + n + 13]
             Any tmp_14 = py::dyn::add(at, n);  SNK_KEEP(tmp_14); SNK_CHECK(443);

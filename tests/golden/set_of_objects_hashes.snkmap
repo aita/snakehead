@@ -25,12 +25,12 @@ f 53 57 22 __hash__
 87 33 known = {k for k in items}
 92 34 fields = {Fields(i % 40000) for i in range(n)}
 100 35 hashed = {Hashed(i % 30000) for i in range(n)}
-109 36 keys = {k: k.n for k in items}
-116 37 print(len(known), len(fields), len(hashed), len(keys))
-121 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-126 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
-f 67 135 29 main
-138 4 import time
-142 42 main()
-f 139 143 1 <module>
-147 4 import time
+108 36 keys = {k: k.n for k in items}
+115 37 print(len(known), len(fields), len(hashed), len(keys))
+120 38 print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
+125 39 print(all(k in known for k in keys), time.perf_counter() - start < 20)
+f 67 134 29 main
+137 4 import time
+141 42 main()
+f 138 142 1 <module>
+146 4 import time

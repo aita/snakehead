@@ -30,20 +30,20 @@ using py::Int, py::KeyError, py::Optional, py::dict, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "threads_cache.py";
 
 // L19: def __init__(self, side: int) -> None:
-SNK_SMALL void Shape::init_(Int side)
+SNK_SMALL void Shape::init_(std::int64_t side)
 {
-    py::store(this, this->side, py::stored<Int>(this, side));
+    py::store(this->side, side);
 }
 
 // L22: @cache def area(self, times: int) -> int:
-SNK_SMALL Int Shape::_cached_threads_cache_5_Shape_area(Int times)
+SNK_SMALL std::int64_t Shape::_cached_threads_cache_5_Shape_area(std::int64_t times)
 {
     py::kept_t<decltype(side)> snk_kept_1 = py::load(this->side);
-    return py::own::mul<1>(snk_kept_1 * snk_kept_1, times);
+    return snk_kept_1 * snk_kept_1 * times;
 }
 
 // L22: cache def area(self, times: int) -> int:
-SNK_SMALL Int Shape::area(Int times)
+SNK_SMALL Int Shape::area(std::int64_t times)
 {
     SNK_DEF("area", 22, Int);
 
@@ -55,13 +55,11 @@ SNK_SMALL Int Shape::area(Int times)
 namespace snk::threads_cache {
 
 // L8: @lru_cache(maxsize=8) def small(n: int) -> str:
-SNK_SMALL str _decorated_small(Int n)
+SNK_SMALL str _decorated_small(std::int64_t n)
 {
     SNK_DEF("small", 8, str);
 
-    // L10: return "value " + str(n)
-    str value_1 = py::format("value ", n);  SNK_CHECK(10); SNK_GC_WITH(value_1);
-    return value_1;
+    return py::format("value ", n);
 }
 
 }  // namespace snk::threads_cache
@@ -69,7 +67,7 @@ SNK_SMALL str _decorated_small(Int n)
 namespace snk::threads_cache {
 
 // L8: cache(maxsize=8) def small(n: int) -> str:
-str snk_h_cached_small(Int how, Int n)
+str snk_h_cached_small(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(str);
 
@@ -77,7 +75,7 @@ str snk_h_cached_small(Int how, Int n)
     bool returning = false;
 
     std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
-    str result_2;  SNK_ROOTS_IN(py::ctx(), n, result, key, (str) result_2);
+    str result_2;  SNK_ROOTS_IN(py::ctx(), result, key, (str) result_2);
 
     if (py::load_global(threads_cache::snk_h_cache_small).contains(key)) {
         bool missed = false;
@@ -107,7 +105,7 @@ str snk_h_cached_small(Int how, Int n)
 
     py::count_lookup(threads_cache::snk_h_misses_small);
 
-    result_2 = threads_cache::_decorated_small(n);  SNK_KEEP(result_2); SNK_DROP(n); SNK_CHECK(8);
+    result_2 = threads_cache::_decorated_small(n);  SNK_KEEP(result_2); SNK_CHECK(8);
 
     py::load_global(threads_cache::snk_h_cache_small).setdefault(key, result_2);  SNK_DROP(key);
 
@@ -119,7 +117,7 @@ str snk_h_cached_small(Int how, Int n)
 }
 
 // L8: ache(maxsize=8) def small(n: int) -> str:
-str snk_h_value_small(Int n)
+str snk_h_value_small(std::int64_t n)
 {
     SNK_LIB_FRAME(str);
 
@@ -129,7 +127,7 @@ str snk_h_value_small(Int n)
 }
 
 // L8: che(maxsize=8) def small(n: int) -> str:
-SNK_SMALL str small(Int n)
+SNK_SMALL str small(std::int64_t n)
 {
     SNK_DEF("small", 8, str);
 
@@ -162,18 +160,18 @@ void snk_h_clear_small()
 namespace snk::threads_cache {
 
 // L13: @cache def every(n: int) -> int:
-Int _decorated_every(Int n)
+Int _decorated_every(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("every", 13, Int);
 
     // L15: return n if n < 2 else every(n - 1) + n
     Int value_1;
     if (n < 2) {
-        value_1 = n;
-    } else {  SNK_ROOTS(n, value_1);
+        value_1 = py::small(n);
+    } else {
         Int cached_every_1 = threads_cache::snk_h_cached_every(2, n - 1);
-                SNK_CHECK(15); SNK_GC_WITH(cached_every_1);
-        value_1 = cached_every_1 + n;
+                SNK_CHECK(15); SNK_GC_WITH(value_1, cached_every_1);
+        value_1 = cached_every_1 + py::small(n);
     }
     return value_1;
 }
@@ -183,14 +181,14 @@ Int _decorated_every(Int n)
 namespace snk::threads_cache {
 
 // L13: e def every(n: int) -> int:
-Int snk_h_cached_every(Int how, Int n)
+Int snk_h_cached_every(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
     Int result = 0;
     bool returning = false;
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, result, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), result, key);
 
     if (py::load_global(threads_cache::snk_h_cache_every).contains(key)) {
         bool missed = false;
@@ -223,7 +221,7 @@ Int snk_h_cached_every(Int how, Int n)
 }
 
 // L13: def every(n: int) -> int:
-Int snk_h_value_every(Int n)
+Int snk_h_value_every(std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
@@ -233,7 +231,7 @@ Int snk_h_value_every(Int n)
 }
 
 // L13: def every(n: int) -> int:
-SNK_SMALL Int every(Int n)
+SNK_SMALL Int every(std::int64_t n)
 {
     SNK_DEF("every", 13, Int);
 
@@ -262,13 +260,13 @@ void snk_h_clear_every()
 }
 
 // L22: e def area(self, times: int) -> int:
-Int snk_h_cached_ShapeZd_area(Int how, Shape* self, Int times)
+Int snk_h_cached_ShapeZd_area(std::int64_t how, Shape* self, std::int64_t times)
 {
     Int result = 0;
     bool returning = false;
 
     std::tuple<Int, Shape*, Int> key = std::tuple<Int, Shape*, Int>{how, self, times};
-            SNK_ROOTS_IN(py::ctx(), self, times, result, key, (Int) item_1);
+            SNK_ROOTS_IN(py::ctx(), self, result, key, (Int) item_1);
 
     if (py::load_global(threads_cache::snk_h_cache_ShapeZd_area).contains(key)) {
         SNK_TRY {
@@ -290,15 +288,15 @@ Int snk_h_cached_ShapeZd_area(Int how, Shape* self, Int times)
 
     py::count_lookup(threads_cache::snk_h_misses_ShapeZd_area);
 
-    Int result_2 = self->_cached_threads_cache_5_Shape_area(times);
+    std::int64_t result_2 = self->_cached_threads_cache_5_Shape_area(times);
 
     py::load_global(threads_cache::snk_h_cache_ShapeZd_area).set(key, result_2);
 
-    return result_2;
+    return py::small(result_2);
 }
 
 // L22: def area(self, times: int) -> int:
-Int snk_h_value_ShapeZd_area(Shape* self, Int times)
+Int snk_h_value_ShapeZd_area(Shape* self, std::int64_t times)
 {
     return threads_cache::snk_h_cached_ShapeZd_area(3, self, times);
 }
@@ -333,7 +331,7 @@ void work(Int seed, list<str> bad)
             std::int64_t n = py::own::mod<1>(py::small(i) * seed, Int(11)).value();
             // L33: if small(n) != "value " + str(n):
             //          bad.append("small")
-            str cached_small_1 = threads_cache::snk_h_cached_small(2, py::small(n));
+            str cached_small_1 = threads_cache::snk_h_cached_small(2, n);
                     SNK_KEEP(cached_small_1); SNK_CHECK(33);
             if (cached_small_1 != py::format("value ", n)) {
                 bad.append("small");
@@ -341,8 +339,7 @@ void work(Int seed, list<str> bad)
                     SNK_DROP(cached_small_1);
             // L35: if every(n * 3) != (n * 3) * (n * 3 + 1) // 2:
             //          bad.append("every")
-            Int cached_every_1 = threads_cache::snk_h_cached_every(2, py::small(n * 3));
-                    SNK_CHECK(35);
+            Int cached_every_1 = threads_cache::snk_h_cached_every(2, n * 3);  SNK_CHECK(35);
             if (cached_every_1 != py::small(py::floordiv64(n * 3 * (n * 3 + 1), 2))) {
                 bad.append("every");
             }
@@ -353,10 +350,9 @@ void work(Int seed, list<str> bad)
             Shape* s = item_1;  SNK_KEEP(s);
             // L38: if s.area(n) != s.side * s.side * n:
             //          bad.append("area")
-            Int cached_ShapeZd_area_1 = threads_cache::snk_h_cached_ShapeZd_area(3, s,
-                    py::small(n));
+            Int cached_ShapeZd_area_1 = threads_cache::snk_h_cached_ShapeZd_area(3, s, n);
             py::kept_t<decltype(s->side)> snk_kept_1 = py::load(s->side);
-            if (cached_ShapeZd_area_1 != py::own::mul<1>(snk_kept_1 * snk_kept_1, py::small(n))) {
+            if (cached_ShapeZd_area_1 != py::small(snk_kept_1 * snk_kept_1 * n)) {
                 bad.append("area");
             }
                     SNK_DROP(s);
@@ -371,13 +367,12 @@ void main()
 
     list<str> bad = list<str>::to_fill();
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
-            SNK_ROOTS(bad, comp, (py::shadow::ErasedWide) held, (Int) k, (fn<void()>) _call2_1,
-                    (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (::snk::functools::CacheInfo*) info);
+            SNK_ROOTS(bad, comp, (py::shadow::ErasedWide) held, (fn<void()>) _call2_1,
+                    (list<::snk::threading::Thread*>) ts, (::snk::functools::CacheInfo*) info);
     {
         auto held = list<Int>{1, 3, 5, 7};  SNK_KEEP(held);
-        for (Int k : held) {  SNK_KEEP(k); SNK_GC_POLL(44);
+        for (Int k : held) {  SNK_GC_WITH(k);
+            SNK_REQUIRE(SNK_POLLED_WITH(k), 44);
             // L44: [Thread(target=work, args=(k, bad)) for k in (1, 3, 5, 7)]
             fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<str>>(threads_cache::work, k,
                     bad);  SNK_KEEP(_call2_1);
@@ -388,16 +383,18 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(45);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 45);
         t->start();  SNK_CHECK(46);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(47);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 47);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(48);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     ::snk::functools::CacheInfo* info = threads_cache::snk_h_info_small();  SNK_KEEP(info);
     py::print(bad, py::load(info->currsize) <= 8, py::load(info->hits) + py::load(info->misses),
             py::load(threads_cache::snk_h_info_every()->currsize));
@@ -443,7 +440,7 @@ void snk_h_top()
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
 
-            comp.append(py::init(py::make<Shape>(), py::small(i)));
+            comp.append(py::init(py::make<Shape>(), i));
         }
     }
 

@@ -60,11 +60,11 @@ Any P::twice(Any n)
 }
 
 // L11: def wide(self, a, b=2):
-SNK_SMALL list<Any> P::wide(Any a, Any b)
+SNK_SMALL Any P::wide(Any a, Any b)
 {
-    SNK_DEF("wide", 11, list<Any>);
+    SNK_DEF("wide", 11, Any);
 
-    return list<Any>{a, b};
+    return py::box(list<Any>{a, b});
 }
 
 // L14: def twice(self, n):
@@ -74,13 +74,13 @@ SNK_SMALL Any Q::twice(Any n)
 }
 
 // L16: def show(o, names):
-void show(P* o, list<str> names)
+void show(Any o, list<str> names)
 {
     SNK_DEF("show", 16, void);  SNK_ROOTS(o, names, (str) n, (Any) held18);
 
     for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(17);
         // L18: print(n, getattr(o, n, None))
-        Any held18 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(o), py::box(n), Any()});
+        Any held18 = py::dyn::run(py::dyn::Op(49), "getattr", {o, py::box(n), Any()});
                 SNK_KEEP(held18); SNK_CHECK(18);
         py::print_in_turn(n, held18);  SNK_DROP(held18); SNK_CHECK(18);
     }
@@ -104,7 +104,7 @@ SNK_SMALL Any call(Any o, Any n, tuple_of<Any> _dyn_a)
 }
 
 // L19: def call(o, n, *a):
-Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a)
+Any snk_h_ov200_call(Any o, str n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
 
@@ -112,7 +112,7 @@ Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a)
     Any a = py::box(_dyn_a);  SNK_GC_WITH(o, n, _dyn_a, a);
             SNK_ROOTS(o, n, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L20: return getattr(o, n)(*a)
-    Any tmp_1 = py::dyn::method_there(site_twice_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    Any tmp_1 = py::dyn::method_there(site_twice_1, o);  SNK_KEEP(tmp_1); SNK_CHECK(20);
     Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(20);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
     Any tmp_4 = py::dyn::run(py::dyn::Op(36), "twice/*", {tmp_1, tmp_2, tmp_3});
@@ -121,20 +121,20 @@ Any snk_h_ov200_call(P* o, str n, tuple_of<Any> _dyn_a)
 }
 
 // L19: def call(o, n, *a):
-Any snk_h_ov250_call(P* o, str n, tuple_of<Int> a)
+Any snk_h_ov250_call(Any o, str n, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("call", 19, Any);
 
     static constinit const py::dyn::Site site_wide_1{"wide"};
-            SNK_ROOTS(o, n, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(o, n, _dyn_a, a);
+            SNK_ROOTS(o, n, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L20: return getattr(o, n)(*a)
-    Any tmp_1 = py::dyn::method_there(site_wide_1, py::box(o));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::box_copy(a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    Any tmp_3 = py::dyn::positional_of(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(20);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(36), "wide/*", {tmp_1, tmp_3, tmp_4});
-            SNK_DROP(a, n, o, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(20); SNK_GC_WITH(tmp_5);
-    return tmp_5;
+    Any tmp_1 = py::dyn::method_there(site_wide_1, o);  SNK_KEEP(tmp_1); SNK_CHECK(20);
+    Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(20);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "wide/*", {tmp_1, tmp_2, tmp_3});
+            SNK_DROP(_dyn_a, a, n, o, tmp_1, tmp_2, tmp_3); SNK_CHECK(20); SNK_GC_WITH(tmp_4);
+    return tmp_4;
 }
 
 // L21: def fib(n):
@@ -146,8 +146,9 @@ Int fib(Int n)
     Int value_2;
     if (n < 2) {
         value_2 = n;
-    } else {  SNK_ROOTS(n, value_2, (Int) fib_1);
-        Int fib_1 = dynamic_computed_names::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(22);
+    } else {  SNK_ROOTS(n, (Int) fib_1);
+        Int fib_1 = dynamic_computed_names::fib(n - 1);
+                SNK_KEEP(fib_1); SNK_CHECK(22); SNK_GC_WITH(value_2);
         Int fib_2 = dynamic_computed_names::fib(n - 2);  SNK_CHECK(22);
         value_2 = fib_1 + fib_2;
     }
@@ -168,19 +169,19 @@ void snk_h_top()
     // L23: p = P(3)
     P* p_1 = py::init_rooted(py::make<P>(), py::box(Int(3)));  SNK_KEEP(p_1); SNK_CHECK_GC(23);
     dynamic_computed_names::p = py::stored_global<P*>(p_1);  SNK_CHECK(23);
-    dynamic_computed_names::show(dynamic_computed_names::p,
-            list<str>{"x", "items", "kind", "none"});  SNK_CHECK(24);
+    dynamic_computed_names::show(py::box(dynamic_computed_names::p),
+            list<str>{"x", "items", "kind", "none"});  SNK_CHECK_GC(24);
     // L25: print(call(p, "twice", 2), call(p, "twice", "ab"), call(p, "wide", 1), call(Q(1),
     //         "twice", None))
-    Any held25 = dynamic_computed_names::snk_h_ov200_call(dynamic_computed_names::p, "twice",
-            tuple_of<Any>{py::box(Int(2))});  SNK_KEEP(held25); SNK_CHECK_GC(25);
-    Any held25_2 = dynamic_computed_names::snk_h_ov200_call(dynamic_computed_names::p, "twice",
-            tuple_of<Any>{py::box(str("ab"))});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    Any held25_3 = dynamic_computed_names::snk_h_ov250_call(dynamic_computed_names::p, "wide",
-            tuple_of<Int>{1});  SNK_KEEP(held25_3); SNK_CHECK(25);
+    Any held25 = dynamic_computed_names::snk_h_ov200_call(py::box(dynamic_computed_names::p),
+            "twice", tuple_of<Any>{py::box(Int(2))});  SNK_KEEP(held25); SNK_CHECK_GC(25);
+    Any held25_2 = dynamic_computed_names::snk_h_ov200_call(py::box(dynamic_computed_names::p),
+            "twice", tuple_of<Any>{py::box(str("ab"))});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
+    Any held25_3 = dynamic_computed_names::snk_h_ov250_call(py::box(dynamic_computed_names::p),
+            "wide", tuple_of<Any>{py::box(Int(1))});  SNK_KEEP(held25_3); SNK_CHECK_GC(25);
     Q* q_1 = py::init_rooted(py::make<Q>(), py::box(Int(1)));  SNK_KEEP(q_1); SNK_CHECK_GC(25);
-    Any held25_4 = dynamic_computed_names::snk_h_ov200_call(q_1, "twice", tuple_of<Any>{Any()});
-            SNK_KEEP(held25_4); SNK_CHECK_GC(25);
+    Any held25_4 = dynamic_computed_names::snk_h_ov200_call(py::box(q_1), "twice",
+            tuple_of<Any>{Any()});  SNK_KEEP(held25_4); SNK_CHECK_GC(25);
     py::print_in_turn(held25, held25_2, held25_3, held25_4);  SNK_CHECK_GC(25);
     // L26: getattr(p, "ite" + "ms").append("s")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr",
@@ -229,7 +230,6 @@ void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->items);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
@@ -262,7 +262,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
     {"wide", snk_dyn_P_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
-        if (py::raised()) return Any(); return py::box(static_cast<P*>(o)->wide(a[0], a1_)); }},
+        if (py::raised()) return Any(); return static_cast<P*>(o)->wide(a[0], a1_); }},
 };
 static const py::dyn::Field snk_dyn_P_attrs_[] = {
     {"kind", [](Object* ) -> Any { return dynamic_computed_names::snk_u_Zudyncls_PZd_kind; },
@@ -272,8 +272,7 @@ static const py::dyn::Field snk_dyn_P_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 3, snk_dyn_P_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        snk_dyn_P_methods_, 3, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0]))); },
         "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};

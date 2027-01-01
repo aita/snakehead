@@ -127,26 +127,25 @@ void main()
     list<Int> comp = list<Int>::to_fill();
     fn<Int(Int)> made1_elt = lambda_closure_0{g};
     list<Int> from2_elt = xs;
-            SNK_ROOTS_GROUPS((xs, g, comp, made1_elt, from2_elt, (Int) now1_elt, (Int) asked1_elt,
-                    (list<Int>) comp_2, (list<Int>) from4_elt, (Int) now3_elt, (Int) asked3_elt,
-                    (list<Int>) comp_3, (list<Int>) from6_elt, (Int) now5_elt,
-                    (dict<Int, Int>) comp_4, (std::pair<Int, Int>) item28_15,
-                    (Iterator<Int>*) tmp_1, (Iterator<std::pair<Int, Int>>*) generator_1,
+            SNK_ROOTS(xs, g, comp, made1_elt, from2_elt, (Int) now1_elt, (Int) asked1_elt,
+                    (list<Int>) comp_2, (list<Int>) from4_elt, (Int) asked3_elt, (list<Int>) comp_3,
+                    (list<Int>) from6_elt, (Int) now5_elt, (dict<Int, Int>) comp_4,
+                    (std::pair<Int, Int>) item28_15, (Iterator<Int>*) tmp_1,
+                    (Iterator<std::pair<Int, Int>>*) generator_1,
                     (list<std::pair<Int, Int>>) comp_5, (std::pair<Int, Int>) elt_4,
                     (Iterator<Int>*) snk_u, (Iterator<Int>*) tmp_2,
                     (Iterator<std::pair<Int, Int>>*) generator_2,
                     (list<std::pair<Int, Int>>) comp_6, (list<Int>) from10_counted30_15,
-                    (Int) now9_counted30_15, (Int) asked9_counted30_15, (Int) sum_of_comp,
-                    (list<Int>) from12_elt, (Int) now11_elt, (Int) asked11_elt, (Int) max_of_comp,
-                    (list<Int>) from14_elt, (Int) now13_elt, (Int) asked13_elt, (list<Int>) comp_7,
-                    (list<Int>) from16_elt, (Int) now15_elt, (Int) asked15_elt, (list<Int>) comp_8,
-                    (list<Int>) from18_x, (Int) now17_x, (Int) asked17_x, (list<Int>) from20_x,
-                    (Int) now19_x, (Int) asked19_x, (Iterator<Int>*) it, (Int) tmp_3, (Int) tmp_4,
-                    (Int) tmp_5, (Iterator<Int>*) unpacked37_4, (list<Int>) comp_9, (Int) elt_9,
+                    (Int) asked9_counted30_15, (Int) sum_of_comp, (list<Int>) from12_elt,
+                    (Int) asked11_elt, (Int) max_of_comp, (list<Int>) from14_elt, (Int) asked13_elt,
+                    (list<Int>) comp_7, (list<Int>) from16_elt, (Int) asked15_elt,
+                    (list<Int>) comp_8, (list<Int>) from18_x, (Int) asked17_x, (list<Int>) from20_x,
+                    (Int) asked19_x, (Iterator<Int>*) it, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
+                    (Iterator<Int>*) unpacked37_4, (list<Int>) comp_9, (Int) elt_9,
                     (Iterator<Int>*) generator_3, (list<Int>) items37_4, (list<Int>) comp_11,
-                    (list<Int>) from22_elt, (Int) now21_elt, (Int) asked21_elt,
-                    (tuple_of<Int>) snk_u_1, (list<str>) comp_12, (fn<str(Int)>) made23_elt,
-                    (list<Int>) from25_elt, (Int) now24_elt), ((Int) asked24_elt));
+                    (list<Int>) from22_elt, (Int) asked21_elt, (tuple_of<Int>) snk_u_1,
+                    (list<str>) comp_12, (fn<str(Int)>) made23_elt, (list<Int>) from25_elt,
+                    (Int) asked24_elt);
     for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
         bool breaking = false;  SNK_POLL(25);
         Int asked1_elt;  SNK_KEEP(asked1_elt);
@@ -165,7 +164,7 @@ void main()
     // L26: print(list(map(stop, xs)))
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     list<Int> from4_elt = xs;  SNK_KEEP(from4_elt);
-    for (Int now3_elt : from4_elt) {  SNK_KEEP(now3_elt); SNK_GC();
+    for (Int now3_elt : from4_elt) {  SNK_GC_WITH(now3_elt);
         bool breaking_1 = false;  SNK_POLL(26);
         Int asked3_elt;  SNK_KEEP(asked3_elt);
         SNK_TRY {
@@ -231,7 +230,7 @@ void main()
     list<std::pair<Int, Int>> comp_6 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_6);
     std::int64_t count30_15 = 0;
     list<Int> from10_counted30_15 = xs;  SNK_KEEP(from10_counted30_15);
-    for (Int now9_counted30_15 : from10_counted30_15) {  SNK_KEEP(now9_counted30_15); SNK_GC();
+    for (Int now9_counted30_15 : from10_counted30_15) {  SNK_GC_WITH(now9_counted30_15);
         bool breaking_3 = false;  SNK_POLL(30);
         Int asked9_counted30_15;  SNK_KEEP(asked9_counted30_15);
         SNK_TRY {
@@ -251,7 +250,7 @@ void main()
     // L31: print(sum(map(stop, xs)), max(map(stop, xs)), sorted(map(stop, xs)))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     list<Int> from12_elt = xs;  SNK_KEEP(from12_elt);
-    for (Int now11_elt : from12_elt) {  SNK_KEEP(now11_elt); SNK_GC();
+    for (Int now11_elt : from12_elt) {  SNK_GC_WITH(now11_elt);
         bool breaking_4 = false;  SNK_POLL(31);
         Int asked11_elt;  SNK_KEEP(asked11_elt);
         SNK_TRY {
@@ -268,7 +267,7 @@ void main()
     Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
     bool seen_of_comp = false;
     list<Int> from14_elt = xs;  SNK_KEEP(from14_elt);
-    for (Int now13_elt : from14_elt) {  SNK_KEEP(now13_elt); SNK_GC();
+    for (Int now13_elt : from14_elt) {  SNK_GC_WITH(now13_elt);
         bool breaking_5 = false;  SNK_POLL(31);
         Int asked13_elt;  SNK_KEEP(asked13_elt);
         SNK_TRY {
@@ -292,7 +291,7 @@ void main()
     }
     list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     list<Int> from16_elt = xs;  SNK_KEEP(from16_elt);
-    for (Int now15_elt : from16_elt) {  SNK_KEEP(now15_elt); SNK_GC();
+    for (Int now15_elt : from16_elt) {  SNK_GC_WITH(now15_elt);
         bool breaking_6 = false;  SNK_POLL(31);
         Int asked15_elt;  SNK_KEEP(asked15_elt);
         SNK_TRY {
@@ -311,7 +310,7 @@ void main()
     // L32: print([x for x in map(stop, xs)])
     list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
     list<Int> from18_x = xs;  SNK_KEEP(from18_x);
-    for (Int now17_x : from18_x) {  SNK_KEEP(now17_x); SNK_GC();
+    for (Int now17_x : from18_x) {  SNK_GC_WITH(now17_x);
         bool breaking_7 = false;  SNK_POLL(32);
         Int asked17_x;  SNK_KEEP(asked17_x);
         SNK_TRY {
@@ -327,7 +326,7 @@ void main()
     }
     py::print(comp_8);  SNK_CHECK_GC(32);
     list<Int> from20_x = xs;  SNK_KEEP(from20_x);
-    for (Int now19_x : from20_x) {  SNK_KEEP(now19_x); SNK_GC();
+    for (Int now19_x : from20_x) {  SNK_GC_WITH(now19_x);
         bool breaking_8 = false;  SNK_POLL(33);
         Int asked19_x;  SNK_KEEP(asked19_x);
         SNK_TRY {
@@ -390,7 +389,7 @@ void main()
     // L43: print(tuple(map(stop, xs)), ",".join(map(str, map(stop, xs))))
     list<Int> comp_11 = list<Int>::to_fill();  SNK_KEEP(comp_11);
     list<Int> from22_elt = xs;  SNK_KEEP(from22_elt);
-    for (Int now21_elt : from22_elt) {  SNK_KEEP(now21_elt); SNK_GC();
+    for (Int now21_elt : from22_elt) {  SNK_GC_WITH(now21_elt);
         bool breaking_9 = false;  SNK_POLL(43);
         Int asked21_elt;  SNK_KEEP(asked21_elt);
         SNK_TRY {
@@ -409,7 +408,7 @@ void main()
     list<str> comp_12 = list<str>::to_fill();  SNK_KEEP(comp_12);
     fn<str(Int)> made23_elt = lambda_closure_1{};  SNK_KEEP(made23_elt);
     list<Int> from25_elt = xs;  SNK_KEEP(from25_elt); SNK_DROP(xs);
-    for (Int now24_elt : from25_elt) {  SNK_KEEP(now24_elt); SNK_GC();
+    for (Int now24_elt : from25_elt) {  SNK_GC_WITH(now24_elt);
         bool breaking_10 = false;  SNK_POLL(43);
         Int asked24_elt;  SNK_KEEP(asked24_elt);
         SNK_TRY {

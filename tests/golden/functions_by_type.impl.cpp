@@ -43,12 +43,12 @@ void Holder::each(fn<void(Int)> f)
 }
 
 // L32: def has(self, n: int) -> bool:
-bool Holder::has(Int n)
+bool Holder::has(std::int64_t n)
 {
-    SNK_DEF("has", 32, bool);  SNK_ROOTS(this, n);
+    SNK_DEF("has", 32, bool);  SNK_ROOTS(this);
 
     // L33: return self.items.some(lambda x: x == n)
-    bool some_1 = this->items->some(lambda_closure_13{n});  SNK_DROP(n); SNK_CHECK_GC(33);
+    bool some_1 = this->items->some(lambda_closure_13{n});  SNK_CHECK_GC(33);
     return some_1;
 }
 
@@ -85,7 +85,7 @@ SNK_SMALL void Louder::each(fn<void(Int)> f)
 // L33: lambda x:
 bool lambda_closure_13::operator()(Int x)
 {
-    return x == n;
+    return x == py::small(n);
 }
 
 // L41: def add(x: int) -> None:
@@ -128,7 +128,7 @@ SNK_SMALL Int pick(bool first, fn<Int(Int)> f, fn<Int(Int)> g)
 }
 
 // L72: def changed(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int changed(fn<Int(Int)> f, Int x)
+SNK_SMALL Int changed(fn<Int(Int)> f, std::int64_t x)
 {
     SNK_DEF("changed", 72, Int);
 
@@ -137,17 +137,17 @@ SNK_SMALL Int changed(fn<Int(Int)> f, Int x)
     }
             SNK_ROOTS(f);
     // L75: return f(x)
-    Int result_1 = f(x);  SNK_DROP(f); SNK_CHECK(75); SNK_GC_WITH(result_1);
+    Int result_1 = f(Int(x));  SNK_DROP(f); SNK_CHECK(75); SNK_GC_WITH(result_1);
     return result_1;
 }
 
 // L78: def defaulted(x: int, f: Callable[[int], int] = double) -> int:
-SNK_SMALL Int defaulted(Int x, fn<Int(Int)> f)
+SNK_SMALL Int defaulted(std::int64_t x, fn<Int(Int)> f)
 {
     SNK_DEF("defaulted", 78, Int);  SNK_ROOTS(f);
 
     // L79: return f(x)
-    Int result_1 = f(x);  SNK_DROP(f); SNK_CHECK(79); SNK_GC_WITH(result_1);
+    Int result_1 = f(Int(x));  SNK_DROP(f); SNK_CHECK(79); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -169,50 +169,28 @@ fn<Int(Int)> inside(fn<Int(Int)> f)
 }
 
 // L86: def down(f: Callable[[int], None], n: int) -> None:
-void down(fn<void(Int)> f, Int n)
+void down(fn<void(Int)> f, std::int64_t n)
 {
     SNK_DEF_RECURSIVE("down", 86, void);
 
-    if (n > 0) {  SNK_ROOTS(f, n);
-        f(n);  SNK_CHECK_GC(88);
+    if (n > 0) {  SNK_ROOTS(f);
+        f(Int(n));  SNK_CHECK_GC(88);
         functions_by_type::down(f, n - 1);  SNK_CHECK(89);
     }
 }
 
 // L92: def texts(f: Callable[[str, list[int]], str], n: int) -> list[str]:
-list<str> texts(fn<str(str, list<Int>)> f, Int n)
+list<str> texts(fn<str(str, list<Int>)> f, std::int64_t n)
 {
     SNK_DEF("texts", 92, list<str>);
 
-    list<str> out_ = list<str>::to_fill();
-    // L94: for i in range(n):
-    //          out.append(f(str(i), [i] * 20))
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(f, n, out_, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(f, out_, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(94);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(f, out_);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(94);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L95: out.append(f(str(i), [i] * 20))
-            str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(95);
-            str result_1 = f(tmp_1, list<Int>{i_big_1} * 20);  SNK_CHECK(95);
+            str result_1 = f(py::to_str(Int(i)), list<Int>{i} * 20);  SNK_CHECK(95);
             out_.append(result_1);
-        }
-                SNK_DROP(f); SNK_GC();
-    } else {  SNK_ROOTS(f, out_);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(94);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L95: out.append(f(str(i), [i] * 20))
-                str result_2 = f(py::to_str(Int(i)), list<Int>{i} * 20);  SNK_CHECK(95);
-                out_.append(result_2);
-            }
         }
     }
     return out_;
@@ -349,7 +327,7 @@ void main()
                     (Int) total_1, (list<Int>) seen, (Int) big, (Int) twice_1, (Int) twice_2,
                     (Int) twice_3, (Int) pick_1, (Int) changed_1, (Int) changed_2,
                     (Int) defaulted_1, (list<str>) joined, (str) prefix, (list<fn<Int(Int)>>) fs,
-                    (list<Int>) comp, (fn<Int(Int)>) f_2);
+                    (list<Int>) comp);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(112);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(113);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -431,7 +409,7 @@ void main()
     list<fn<Int(Int)>> fs{tmp_1, tmp_2, tmp_3};  SNK_KEEP(fs);
     // L138: print([twice(f, -3) for f in fs], make(lambda: big))
     list<Int> comp = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp);
-    for (fn<Int(Int)> f_2 : fs) {  SNK_KEEP(f_2); SNK_GC_POLL(138);
+    for (fn<Int(Int)> f_2 : fs) {  SNK_GC_WITH(f_2); SNK_POLL(138);
         Int twice_5 = functions_by_type::twice(f_2, -3);  SNK_CHECK(138);
         comp.append(twice_5);
     }

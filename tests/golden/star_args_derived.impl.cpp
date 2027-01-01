@@ -9,6 +9,7 @@
 // call's own tuple, so what the function gets is no list[Base] that is a list[Derived] elsewhere.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -36,12 +37,12 @@ str Animal::says()
 }
 
 // L14: def __init__(self, name: str, lives: int) -> None:
-SNK_SMALL void Cat::init_(str name, Int lives)
+SNK_SMALL void Cat::init_(str name, std::int64_t lives)
 {
     SNK_DEF("__init__", 14, void);
 
     Animal::init_(name);
-    this->lives = py::stored<Int>(this, lives);
+    this->lives = lives;
 }
 
 // L18: def says(self) -> str:
@@ -69,9 +70,8 @@ str chorus(tuple_of<Animal*> animals, str end)
     SNK_DEF("chorus", 26, str);
 
     // L27: return ", ".join([a.says() for a in animals]) + end
-    list<str> comp = list<str>::with_room(py::room_of(animals));
-            SNK_ROOTS(animals, end, comp, (Animal*) a);
-    for (Animal* a : animals) {  SNK_KEEP(a); SNK_GC_POLL(27);
+    list<str> comp = list<str>::with_room(py::room_of(animals));  SNK_ROOTS(animals, end, comp);
+    for (Animal* a : animals) {  SNK_GC_WITH(a); SNK_POLL(27);
         str says_1 = a->says();  SNK_CHECK(27);
         comp.append(says_1);
     }

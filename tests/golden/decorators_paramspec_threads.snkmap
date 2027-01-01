@@ -132,9 +132,9 @@ f 112 168 46 wrapper
 f 172 181 54 run
 184 59 def main() -> None:
 188 60 ts = [Thread(target=run) for _ in range(4)]
-206 61 for t in ts:
-208 62 t.start()
-210 63 for t in ts:
+204 61 for t in ts:
+207 62 t.start()
+209 63 for t in ts:
 212 64 t.join()
 215 65 work(5)
 217 66 print(other(1, pair=1, total="x"), done)

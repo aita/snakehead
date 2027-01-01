@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_list_from_itself.cppm dynamic_list_from_itself.py
 27 8 class Widget:
-48 22 class Node:
-62 28 class Leaf(Node):
-70 40 class Counter:
-115 93 seen.add(max(seen) + 2 if seen else 1)
+47 22 class Node:
+60 28 class Leaf(Node):
+68 40 class Counter:
+112 93 seen.add(max(seen) + 2 if seen else 1)
 file dynamic_list_from_itself.impl.cpp dynamic_list_from_itself.py
 33 23 def __init__(self, name, seen):
 35 24 self.name = name
@@ -59,38 +59,38 @@ f 263 307 73 later
 310 82 def flags(n):
 319 83 xs = []
 323 84 for _ in range(n):
-338 85 xs.append(not xs[-1] if xs else True)
-373 86 xs.append(3)
-374 87 return xs
-f 311 375 82 flags
-377 93 seen.add(max(seen) + 2 if seen else 1)
-f 378 385 93 <lambda>
-388 90 def reached(n):
-392 91 seen = set()
-395 92 for _ in range(n):
-411 93 seen.add(max(seen) + 2 if seen else 1)
-447 94 return sorted(seen)
-f 389 448 90 reached
-451 97 def texts(n):
-455 98 out = []
-458 99 for _ in range(n):
-469 100 out.append(out[-1] + "b" if out else "a")
-480 101 return out
-f 452 481 97 texts
-484 104 for w in widgets(4):
-505 105 print(w.number, w.before, [p.number for p in w.parts])
-524 106 for x in nodes(3):
-529 107 print(type(x).__name__, x.name, x.seen)
-538 108 c = Counter()
-540 109 for _ in range(3):
-545 110 c.step()
-549 111 print(c.items, ints(4), numbers(3), halves(3))
-557 112 print(later(3), flags(3), reached(3), texts(3))
-f 485 565 1 <module>
-569 104 for w in widgets(4):
-g 697
-698 104 for w in widgets(4):
-g 733
-734 104 for w in widgets(4):
-g 736
-737 104 for w in widgets(4):
+337 85 xs.append(not xs[-1] if xs else True)
+372 86 xs.append(3)
+373 87 return xs
+f 311 374 82 flags
+376 93 seen.add(max(seen) + 2 if seen else 1)
+f 377 384 93 <lambda>
+387 90 def reached(n):
+391 91 seen = set()
+394 92 for _ in range(n):
+410 93 seen.add(max(seen) + 2 if seen else 1)
+446 94 return sorted(seen)
+f 388 447 90 reached
+450 97 def texts(n):
+454 98 out = []
+457 99 for _ in range(n):
+468 100 out.append(out[-1] + "b" if out else "a")
+479 101 return out
+f 451 480 97 texts
+483 104 for w in widgets(4):
+503 105 print(w.number, w.before, [p.number for p in w.parts])
+522 106 for x in nodes(3):
+527 107 print(type(x).__name__, x.name, x.seen)
+536 108 c = Counter()
+538 109 for _ in range(3):
+543 110 c.step()
+547 111 print(c.items, ints(4), numbers(3), halves(3))
+555 112 print(later(3), flags(3), reached(3), texts(3))
+f 484 563 1 <module>
+567 104 for w in widgets(4):
+g 691
+692 104 for w in widgets(4):
+g 726
+727 104 for w in widgets(4):
+g 729
+730 104 for w in widgets(4):

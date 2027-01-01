@@ -76,8 +76,7 @@ void main()
     SNK_DEF("main", 16, void);
     SNK_ROOTS((::snk::random::Random*) rng, (list<bool>) out_,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
+            (list<::snk::threading::Thread*>) ts);
 
     ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
             Optional<Int>{py::some, 7});  SNK_KEEP(rng); SNK_CHECK(17);
@@ -97,16 +96,18 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(20);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 20);
         t->start();  SNK_CHECK(21);
     }
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(22);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 22);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(23);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L24: print(out, 0.0 <= rng.random() < 1.0)
     bool chain_1 = false;
     double random_1 = rng->random();  SNK_DROP(rng); SNK_CHECK(24);

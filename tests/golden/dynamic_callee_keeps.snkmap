@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_callee_keeps.cppm dynamic_callee_keeps.py
 36 22 class Node:
-59 78 class Holder:
-86 59 def run(x, y=5):
-98 70 def run(*args, **kw):
-109 95 def run(holder, x):
-123 113 def run(x):
-134 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-142 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+58 78 class Holder:
+84 59 def run(x, y=5):
+96 70 def run(*args, **kw):
+107 95 def run(holder, x):
+121 113 def run(x):
+132 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+140 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
 file dynamic_callee_keeps.impl.cpp dynamic_callee_keeps.py
 32 79 def __init__(self):
 34 80 self.f = None
@@ -164,12 +164,12 @@ f 451 798 121 main
 811 163 main()
 f 802 812 1 <module>
 816 0 
-g 907
-g 911
-g 914
-g 917
-g 923
-g 929
+g 905
+g 909
+g 912
+g 915
+g 921
+g 927
+g 947
 g 950
-g 953
-g 957
+g 954

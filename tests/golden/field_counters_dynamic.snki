@@ -1,6 +1,6 @@
 snakehead-interface 1
 module field_counters_dynamic (field_counters_dynamic.py)
-imports copy
+imports _dyn_docs copy
 class Hits: heap
   field seen: int
   field left: int
@@ -8,7 +8,7 @@ class Hits: heap
   field named: int
   def __init__() -> None: noalloc
   def hit() -> None: may allocate
-  def __repr__() -> str: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 class Row: heap dataclass
   field count: int
   dataclass eq repr; init(count: int = 0)
@@ -16,6 +16,6 @@ class Row: heap dataclass
 def read(o: Hits) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate; escapes o
 def poke(o: Hits) -> None: noalloc
 def main() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, BaseException; may allocate
-def $init() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, BaseException; may allocate
-def $start() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, BaseException; may allocate
-cpp-interface 6a2715c9ae70ee075adc00ccd83b63fa
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate
+cpp-interface 8171110e50896c30f4acba1ed5848187

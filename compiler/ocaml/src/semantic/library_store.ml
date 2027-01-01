@@ -103,9 +103,9 @@ type entries = {
   none_params : place list; of_def : (place * Syntax.Read_params.made) list; unhinted : place list; generated : place list;
   passes_on : place list; source_names : ((string * string * int) * string) list; alone : string list;
   attr_places : ((string * string * string) * Syntax.Ast.loc) list; attr_values : ((string * string * string) * Syntax.Ast.expr) list;
-  loops_made : (string * int * int) list }
+  loops_made : (string * int * int) list; own_enums : ((string * string) * (string * string) list) list; flag_enums : (string * string) list; enum_values : ((string * string) * [ `Int | `Float | `Str ]) list; protocol_names : (string * string) list }
 let no_entries = { ignores = []; own = []; words = []; shown_names = []; constant_of = []; of_methods = []; none_params = []; of_def = []; unhinted = []; generated = [];
-                   passes_on = []; source_names = []; alone = []; attr_places = []; attr_values = []; loops_made = [] }
+                   passes_on = []; source_names = []; alone = []; attr_places = []; attr_values = []; loops_made = []; own_enums = []; flag_enums = []; enum_values = []; protocol_names = [] }
 type told = { entries : entries; unordered : (string * string list) list; walrus : bool }
 
 (* A module's file, with what the loader keeps of it (Front.kept) as ['k] and what is known of its bodies (Unchanged) as ['b]. [variants]: []

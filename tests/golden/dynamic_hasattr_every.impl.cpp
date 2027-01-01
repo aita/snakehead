@@ -174,20 +174,20 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Plain::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Plain::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
     Plain::trace_fields(t);
 }
 
-const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Plain::gc_type.finalize,
-        false, 0, &Below::descriptor};
+const py::GcType Below::gc_type{sizeof(Below), nullptr, Plain::gc_type.finalize, false, 0,
+        &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Plain::descriptor, &Below::gc_type, "__main__",
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Plain>};
@@ -212,8 +212,7 @@ static const py::dyn::Method snk_dyn_Plain_methods_[] = {
          return py::box(static_cast<Plain*>(o)->m()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0,
-        snk_dyn_Plain_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Plain_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
         &py::dyn::clone_object<Plain>};

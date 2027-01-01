@@ -243,24 +243,24 @@ l 1195 1202
 1376 431 return rep, readable, recursive
 1381 433 def _snk_put(self, out: list[str], object: Any, context: Any, path: list[Any], maxlevels: Any, level: int) -> int:
 1389 434 """What _snk_safe_repr() gives where no class overrides format(), into the one list that is joined at the end: 1 where it is not
-1409 436 typ = type(object)
-1413 437 if typ is str:
-1415 438 out.append(repr(object))
-1419 439 return 0
-1424 440 if typ is int:
-1426 441 out.append(f"{object:_d}" if self._underscore_numbers else repr(object))
-1439 442 return 0
-1453 443 if typ is dict:
-1459 444 if not object:
-1461 445 out.append("{}")
-1463 446 return 0
-1474 447 elif typ is list or typ is tuple:
-1486 448 if not object:
-1488 449 out.append("[]" if typ is list else "()")
-1493 450 return 0
-1497 452 rep: Any = repr(object)
-1499 453 out.append(rep)
-1503 454 return 0 if rep != '' and not rep.startswith('<') else 1
+1408 436 typ = type(object)
+1412 437 if typ is str:
+1414 438 out.append(repr(object))
+1418 439 return 0
+1423 440 if typ is int:
+1425 441 out.append(f"{object:_d}" if self._underscore_numbers else repr(object))
+1438 442 return 0
+1452 443 if typ is dict:
+1458 444 if not object:
+1460 445 out.append("{}")
+1462 446 return 0
+1473 447 elif typ is list or typ is tuple:
+1485 448 if not object:
+1487 449 out.append("[]" if typ is list else "()")
+1492 450 return 0
+1496 452 rep: Any = repr(object)
+1498 453 out.append(rep)
+1502 454 return 0 if rep != '' and not rep.startswith('<') else 1
 1532 455 objid = id(object)
 1534 456 inside = objid in path or bool(context) and objid in context
 1550 457 if maxlevels and level >= maxlevels:
@@ -307,68 +307,68 @@ g 1702
 1805 500 if self._snk_plain:
 1827 501 out: list[str] = []
 1829 502 flags = self._snk_put(out, object, context, [], maxlevels, level)
-1837 503 return out[0] if len(out) == 1 else "".join(out), flags & 1 == 0, flags & 2 != 0
-1883 504 typ = type(object)
-1889 505 if typ is int:
-1895 506 if self._underscore_numbers:
-1898 507 return f"{object:_d}", True, False
-1904 509 return repr(object), True, False
-1939 511 if typ is dict:
-1944 512 if not object:
-1946 513 return "{}", True, False
-1948 514 objid = id(object)
-1951 515 if maxlevels and level >= maxlevels:
-1956 516 return "{...}", False, objid in context
-1965 517 if objid in context:
-1968 518 return _recursion(object), False, True
-1971 519 context[objid] = 1
-1972 520 readable = True
-1973 521 recursive = False
-1974 522 components: list[str] = []
-1975 523 level += 1
-1980 524 if self._sort_dicts:
-1982 525 items = _snk_sorted_items(object)
-1984 527 items = object.items()
-1996 528 for k, v in items:
-2004 529 krepr, kreadable, krecur = self._snk_item(
-2011 531 vrepr, vreadable, vrecur = self._snk_item(
-2017 533 components.append(f"{krepr}: {vrepr}")
-2023 534 readable = readable and kreadable and vreadable
-2035 535 if krecur or vrecur:
-2042 536 recursive = True
-2046 537 del context[objid]
-2047 538 return "{" + ", ".join(components) + "}", readable, recursive
-2081 540 if typ is list or typ is tuple:
-2100 541 if typ is list:
-2105 542 if not object:
-2107 543 return "[]", True, False
-2110 544 opening, closing = "[", "]"
-2122 545 elif len(object) == 1:
-2125 546 opening, closing = "(", ",)"
-2133 548 if not object:
-2135 549 return "()", True, False
-2138 550 opening, closing = "(", ")"
-2146 551 objid = id(object)
-2149 552 if maxlevels and level >= maxlevels:
-2154 553 return f"{opening}...{closing}", False, objid in context
-2168 554 if objid in context:
-2171 555 return _recursion(object), False, True
-2174 556 context[objid] = 1
-2175 557 readable = True
-2176 558 recursive = False
-2177 559 components: list[str] = []
-2178 560 level += 1
-2188 561 for o in object:
-2193 562 orepr, oreadable, orecur = self._snk_item(
-2199 564 components.append(orepr)
-2203 565 if not oreadable:
-2205 566 readable = False
-2209 567 if orecur:
-2211 568 recursive = True
-2215 569 del context[objid]
-2217 570 return f"{opening}{', '.join(components)}{closing}", readable, recursive
-2230 572 rep = repr(object)
-2232 573 return rep, (rep != '' and not rep.startswith('<')), False
+1839 503 return out[0] if len(out) == 1 else "".join(out), flags & 1 == 0, flags & 2 != 0
+1884 504 typ = type(object)
+1890 505 if typ is int:
+1896 506 if self._underscore_numbers:
+1899 507 return f"{object:_d}", True, False
+1905 509 return repr(object), True, False
+1940 511 if typ is dict:
+1945 512 if not object:
+1947 513 return "{}", True, False
+1949 514 objid = id(object)
+1952 515 if maxlevels and level >= maxlevels:
+1957 516 return "{...}", False, objid in context
+1966 517 if objid in context:
+1969 518 return _recursion(object), False, True
+1972 519 context[objid] = 1
+1973 520 readable = True
+1974 521 recursive = False
+1975 522 components: list[str] = []
+1976 523 level += 1
+1981 524 if self._sort_dicts:
+1983 525 items = _snk_sorted_items(object)
+1985 527 items = object.items()
+1997 528 for k, v in items:
+2005 529 krepr, kreadable, krecur = self._snk_item(
+2012 531 vrepr, vreadable, vrecur = self._snk_item(
+2018 533 components.append(f"{krepr}: {vrepr}")
+2024 534 readable = readable and kreadable and vreadable
+2036 535 if krecur or vrecur:
+2043 536 recursive = True
+2047 537 del context[objid]
+2048 538 return "{" + ", ".join(components) + "}", readable, recursive
+2082 540 if typ is list or typ is tuple:
+2101 541 if typ is list:
+2106 542 if not object:
+2108 543 return "[]", True, False
+2111 544 opening, closing = "[", "]"
+2123 545 elif len(object) == 1:
+2126 546 opening, closing = "(", ",)"
+2134 548 if not object:
+2136 549 return "()", True, False
+2139 550 opening, closing = "(", ")"
+2147 551 objid = id(object)
+2150 552 if maxlevels and level >= maxlevels:
+2155 553 return f"{opening}...{closing}", False, objid in context
+2169 554 if objid in context:
+2172 555 return _recursion(object), False, True
+2175 556 context[objid] = 1
+2176 557 readable = True
+2177 558 recursive = False
+2178 559 components: list[str] = []
+2179 560 level += 1
+2189 561 for o in object:
+2194 562 orepr, oreadable, orecur = self._snk_item(
+2200 564 components.append(orepr)
+2204 565 if not oreadable:
+2206 566 readable = False
+2210 567 if orecur:
+2212 568 recursive = True
+2216 569 del context[objid]
+2218 570 return f"{opening}{', '.join(components)}{closing}", readable, recursive
+2231 572 rep = repr(object)
+2233 573 return rep, (rep != '' and not rep.startswith('<')), False
 2265 66 def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,
 2271 68 """Pretty-print a Python object to a stream [default is sys.stdout]."""
 2278 69 printer = PrettyPrinter(

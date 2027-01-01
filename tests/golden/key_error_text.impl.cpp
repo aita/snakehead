@@ -115,22 +115,22 @@ SNK_SMALL Int spots(dict<Spot*, Int> d)
 }
 
 // L52: def deeper(n: int) -> int:
-Int deeper(Int n)
+Int deeper(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("deeper", 52, Int);
 
     list<Int> comp = list<Int>::to_fill();
-    for (std::int64_t i = 0; i < 20; i++) {  SNK_GC_WITH(n, comp);
-        comp.append(n + py::small(i));
+    for (std::int64_t i = 0; i < 20; i++) {  SNK_GC_WITH(comp);
+        comp.append(py::small(n + i));
     }
     list<Int> xs = comp;
     // L54: return sum(xs) if n == 0 else deeper(n - 1)
     Int value_1;
-    if (n == 0) {  SNK_ROOTS(value_1);
-        value_1 = py::list_sum(xs);  SNK_KEEP(value_1); SNK_GC();
-    } else {  SNK_ROOTS(n, value_1);
-        Int deeper_1 = key_error_text::deeper(n - 1);
-                SNK_DROP(n); SNK_CHECK(54); SNK_GC_WITH(deeper_1);
+    if (n == 0) {
+        value_1 = py::list_sum(xs);  SNK_GC_WITH(value_1);
+    } else {  SNK_ROOTS(comp, xs, value_1);
+        Int deeper_1 = key_error_text::deeper(py::counted_to(n - 1, "deeper(n)"));
+                SNK_DROP(comp, xs); SNK_CHECK(54); SNK_GC_WITH(deeper_1);
         value_1 = deeper_1;
     }
     return value_1;

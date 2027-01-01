@@ -3,8 +3,8 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_total_ordering.cppm dynamic_total_ordering.py
 26 6 class V:
-56 14 class W:
-84 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
+55 14 class W:
+82 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
 file dynamic_total_ordering.impl.cpp dynamic_total_ordering.py
 26 7 def __init__(self, *p): self.p = p
 f 27 32 7 __init__
@@ -35,27 +35,27 @@ l 487 490
 492 18 print(W(1) < W(2), W(2) <= W(2), W(3) > W(3))
 f 413 502 1 <module>
 506 3 from functools import total_ordering
-g 563
-564 3 from functools import total_ordering
-g 567
-568 3 from functools import total_ordering
-g 570
-571 3 from functools import total_ordering
-g 575
-576 3 from functools import total_ordering
-g 578
-579 3 from functools import total_ordering
-g 581
-582 3 from functools import total_ordering
-g 607
-608 3 from functools import total_ordering
+g 561
+562 3 from functools import total_ordering
+g 565
+566 3 from functools import total_ordering
+g 568
+569 3 from functools import total_ordering
+g 573
+574 3 from functools import total_ordering
+g 576
+577 3 from functools import total_ordering
+g 579
+580 3 from functools import total_ordering
+g 604
+605 3 from functools import total_ordering
+g 608
+609 3 from functools import total_ordering
 g 611
 612 3 from functools import total_ordering
-g 614
-615 3 from functools import total_ordering
+g 615
+616 3 from functools import total_ordering
 g 618
 619 3 from functools import total_ordering
 g 621
 622 3 from functools import total_ordering
-g 624
-625 3 from functools import total_ordering

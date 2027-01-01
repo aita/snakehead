@@ -114,14 +114,14 @@ bool count::next(Int& out)
 }
 
 // L17: def grow(xs: list[int]) -> int:
-SNK_SMALL Int grow(list<Int> xs)
+SNK_SMALL std::int64_t grow(list<Int> xs)
 {
     xs.append(99);
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L28: def chain(n: int) -> list[int]:
-list<Int> chain(Int n)
+list<Int> chain(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("chain", 28, list<Int>);
 
@@ -131,25 +131,26 @@ list<Int> chain(Int n)
         value_1 = list<Int>::to_fill();
     } else {
         list<Int> part_display = list<Int>::to_fill();
-        list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(n, part_display, comp);
-        list<Int> chain_1 = list_starred::chain(n - 1);  SNK_CHECK(29); SNK_GC_WITH(chain_1);
+        list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(value_1, part_display, comp);
+        list<Int> chain_1 = list_starred::chain(py::counted_to(n - 1, "chain(n)"));
+                SNK_CHECK(29); SNK_GC_WITH(chain_1);
         for (Int elt : chain_1) {  SNK_GC_WITH(chain_1, elt); SNK_POLL(29);
             comp.append(elt);
         }
         part_display.extend(comp);  SNK_DROP(comp); SNK_GC();
-        part_display.extend(list<Int>{n});  SNK_DROP(n); SNK_GC();
+        part_display.extend(list<Int>{n});  SNK_GC();
         value_1 = part_display;
     }
     return value_1;
 }
 
 // L37: def side(xs: list[int], n: int) -> list[int]:
-SNK_SMALL list<Int> side(list<Int> xs, Int n)
+SNK_SMALL list<Int> side(list<Int> xs, std::int64_t n)
 {
-    SNK_DEF("side", 37, list<Int>);  SNK_ROOTS(xs, n);
+    SNK_DEF("side", 37, list<Int>);  SNK_ROOTS(xs);
 
-    py::print("side", n);  SNK_CHECK_GC(38);
-    xs.append(n);
+    py::print("side", n);  SNK_GC();
+    xs.append(py::small(n));
     return xs;
 }
 
@@ -250,9 +251,9 @@ void parts()
 }
 
 // L55: def many(xs: list[int]) -> int:
-Int many(list<Int> xs)
+std::int64_t many(list<Int> xs)
 {
-    SNK_DEF("many", 55, Int);
+    SNK_DEF("many", 55, std::int64_t);
 
     // L56: return len(
     //          [
@@ -541,7 +542,7 @@ Int many(list<Int> xs)
     part_display.extend(xs);  SNK_GC();
     part_display.extend(xs);  SNK_DROP(xs); SNK_GC();
     part_display.extend(list<Int>{1});  SNK_GC();
-    return py::len(part_display);
+    return py::len(part_display).value();
 }
 
 // L203: def main() -> None:
@@ -549,20 +550,20 @@ void main()
 {
     SNK_DEF("main", 203, void);
     SNK_ROOTS((list<Int>) xs, (list<Int>) part_display, (list<Int>) part_display_2,
-            (list<Int>) part_display_3, (list<Int>) part_display_4, (Int) grow_1,
-            (list<Int>) part_display_5, (list<Int>) part_display_6, (list<Int>) ys,
-            (list<Int>) part_display_7, (list<Int>) part_display_8, (list<str>) part_display_9,
-            (list<str>) comp_3, (list<str>) part_display_10, (list<Int>) part_display_11,
-            (list<Int>) comp_5, (Int) elt_4, (list_starred::count*) count_1, (list<Int>) comp_6,
-            (Int) elt_5, (list_starred::count*) count_2, (list<Int>) chain_1,
-            (list<Int>) part_display_12, (list<std::variant<A*, B*>>) part_display_13,
-            (list<std::variant<A*, B*>>) items, (list<Optional<Int>>) part_display_14,
-            (list<Optional<Int>>) some, (list<list<Int>>) part_display_15,
-            (list<Int>) part_display_16, (list<Int>) part_display_17, (Int) v);
+            (list<Int>) part_display_3, (list<Int>) part_display_4, (list<Int>) part_display_5,
+            (list<Int>) part_display_6, (list<Int>) ys, (list<Int>) part_display_7,
+            (list<Int>) part_display_8, (list<str>) part_display_9, (list<str>) comp_3,
+            (list<str>) part_display_10, (list<Int>) part_display_11, (list<Int>) comp_5,
+            (Int) elt_4, (list_starred::count*) count_1, (list<Int>) comp_6, (Int) elt_5,
+            (list_starred::count*) count_2, (list<Int>) chain_1, (list<Int>) part_display_12,
+            (list<std::variant<A*, B*>>) part_display_13, (list<std::variant<A*, B*>>) items,
+            (list<Optional<Int>>) part_display_14, (list<Optional<Int>>) some,
+            (list<list<Int>>) part_display_15, (list<Int>) part_display_16,
+            (list<Int>) part_display_17);
 
     list_starred::parts();  SNK_CHECK(204);
     // L205: print(many([1, 2]))
-    Int many_1 = list_starred::many(list<Int>{1, 2});  SNK_CHECK(205);
+    std::int64_t many_1 = list_starred::many(list<Int>{1, 2});  SNK_CHECK(205);
     py::print(many_1);  SNK_CHECK_GC(205);
     list<Int> xs{1, 2};  SNK_KEEP(xs);
     // L207: print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
@@ -578,9 +579,9 @@ void main()
     part_display_3.extend(xs);  SNK_GC();
     list<Int> part_display_4 = list<Int>::to_fill();  SNK_KEEP(part_display_4);
     part_display_4.extend(xs);  SNK_GC();
-    Int grow_1 = list_starred::grow(xs);  SNK_KEEP(grow_1);
+    std::int64_t grow_1 = list_starred::grow(xs);
     part_display_4.extend(list<Int>{grow_1});  SNK_GC();
-    Int grow_2 = list_starred::grow(xs);
+    std::int64_t grow_2 = list_starred::grow(xs);
     list<Int> part_display_5{grow_2};  SNK_KEEP(part_display_5);
     part_display_5.extend(xs);  SNK_GC();
     py::print(part_display, part_display_2, part_display_3, part_display_4, part_display_5);
@@ -687,7 +688,7 @@ void main()
     list<Int> part_display_17 = list<Int>::to_fill();  SNK_KEEP(part_display_17);
     part_display_17.extend(xs);  SNK_DROP(xs); SNK_GC();
     part_display_17.extend(list<Int>{1000});  SNK_GC();
-    for (Int v : part_display_17) {  SNK_KEEP(v); SNK_GC_POLL(215);
+    for (Int v : part_display_17) {  SNK_GC_WITH(v); SNK_POLL(215);
         py::print_with(" ", " ", v);  SNK_CHECK(216);
     }
             SNK_DROP(part_display_17);

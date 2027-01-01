@@ -55,7 +55,7 @@ void drop(Int k, bool text)
     if (text) {
         // L17: t = gzip.open(name, "wt") if k == 0 else bz2.open(name, "wt") if k == 1 else
         //         lzma.open(name, "wt")
-        ::snk::io::TextIOWrapper* value_2;
+        ::snk::io::TextIOWrapper* value_2 = nullptr;
         if (k == 0) {
             std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*> open_1 =
                     ::snk::gzip::open(
@@ -64,10 +64,10 @@ void drop(Int k, bool text)
                     Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(17);
             ::snk::io::TextIOWrapper* tmp_1 =
                     py::overload_member<1>(open_1, "open", "TextIOWrapper",
-                    "GzipFile|TextIOWrapper");  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+                    "GzipFile|TextIOWrapper");  SNK_CHECK(17); SNK_GC_WITH(value_2, tmp_1);
             value_2 = tmp_1;
         } else {
-            ::snk::io::TextIOWrapper* value_3;
+            ::snk::io::TextIOWrapper* value_3 = nullptr;
             if (k == 1) {
                 std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*> open_2 =
                         ::snk::bz2::open(
@@ -76,7 +76,8 @@ void drop(Int k, bool text)
                         Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(17);
                 ::snk::io::TextIOWrapper* tmp_2 =
                         py::overload_member<1>(open_2, "open", "TextIOWrapper",
-                        "BZ2File|TextIOWrapper");  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+                        "BZ2File|TextIOWrapper");
+                        SNK_CHECK(17); SNK_GC_WITH(value_2, value_3, tmp_2);
                 value_3 = tmp_2;
             } else {
                 std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> open_3 =
@@ -88,7 +89,8 @@ void drop(Int k, bool text)
                         Optional<str>{py::nothing});  SNK_CHECK(17);
                 ::snk::io::TextIOWrapper* tmp_3 =
                         py::overload_member<1>(open_3, "open", "TextIOWrapper",
-                        "LZMAFile|TextIOWrapper");  SNK_CHECK(17); SNK_GC_WITH(tmp_3);
+                        "LZMAFile|TextIOWrapper");
+                        SNK_CHECK(17); SNK_GC_WITH(value_2, value_3, tmp_3);
                 value_3 = tmp_3;
             }
             value_2 = value_3;
@@ -179,7 +181,7 @@ bytes back(Int k, bool text)
                 std::in_place_index<2>, name}, "rb", 9, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(36);
         ::snk::gzip::GzipFile* tmp_1 = py::overload_member<0>(open_1, "open", "GzipFile",
-                "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+                "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_1); SNK_CHECK(36); SNK_GC_WITH(value_2);
         bytes _snk_then_close_read_1 = tmp_1->_snk_then_close_read(Optional<Int>{py::some, -1});
                 SNK_CHECK(36);
         value_2 = _snk_then_close_read_1;
@@ -192,7 +194,8 @@ bytes back(Int k, bool text)
                     std::in_place_index<2>, name}, "rb", 9, Optional<str>{py::nothing},
                     Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(36);
             ::snk::bz2::BZ2File* tmp_2 = py::overload_member<0>(open_2, "open", "BZ2File",
-                    "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
+                    "BZ2File|TextIOWrapper");
+                    SNK_KEEP(tmp_2); SNK_CHECK(36); SNK_GC_WITH(value_2, value_3);
             bytes _snk_then_close_read_2 = tmp_2->_snk_then_close_read(Optional<Int>{py::some, -1});
                     SNK_CHECK(36);
             value_3 = _snk_then_close_read_2;
@@ -206,7 +209,7 @@ bytes back(Int k, bool text)
                     Optional<str>{py::nothing});  SNK_CHECK(36);
             ::snk::lzma::LZMAFile* tmp_3 =
                     py::overload_member<0>(open_3, "open", "LZMAFile", "LZMAFile|TextIOWrapper");
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(36);
+                    SNK_KEEP(tmp_3); SNK_CHECK(36); SNK_GC_WITH(value_2, value_3);
             bytes _snk_then_close_read_3 = tmp_3->_snk_then_close_read(Optional<Int>{py::some, -1});
                     SNK_CHECK(36);
             value_3 = _snk_then_close_read_3;

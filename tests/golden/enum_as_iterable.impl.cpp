@@ -155,8 +155,8 @@ void snk_h_top()
                     (list<std::pair<Color, str>>) comp_3, (list<Color>) comp_4,
                     (list<Color>) from0_1_elt, (list<std::pair<Level, Color>>) comp_5,
                     (list<Level>) comp_6, (list<Level>) from0_2_elt, (list<Color>) comp_7,
-                    (py::shadow::ErasedWide) held_6, (Color) counted38_12, (list<Color>) comp_8,
-                    (list<Level>) comp_9, (list<Color>) comp_10, (list<Color>) from0_3_item41_4,
+                    (py::shadow::ErasedWide) held_6, (list<Color>) comp_8, (list<Level>) comp_9,
+                    (list<Color>) comp_10, (list<Color>) from0_3_item41_4,
                     (list<Int>) from1_3_item41_4, (Color) c_2, (list<Color>) comp_11,
                     (list<Color>) from4_c, (Color) c_3, (list<Color>) comp_12,
                     (list<Color>) comp_13, (list<std::pair<Int, Level>>) comp_14,
@@ -171,8 +171,8 @@ void snk_h_top()
                     (Level) tmp_5, (list<Level>) comp_30, (Level) tmp_6, (list<Word>) comp_31,
                     (list<Word>) comp_32, (Word) tmp_7, (list<Word>) comp_33, (list<Level>) tmp_9,
                     (list<Color>) comp_34, (Color) tmp_11, (Color) tmp_12, (Optional<Color>) tmp_13,
-                    (Optional<Color>) tmp_14, (list<Color>) comp_35),
-                    ((list<Color>) comp_36, (list<Perm>) comp_37, (list<Perm>) snk_u_12,
+                    (Optional<Color>) tmp_14, (list<Color>) comp_35, (list<Color>) comp_36),
+                    ((list<Perm>) comp_37, (list<Perm>) snk_u_12,
                     (list<std::pair<Perm, str>>) comp_38, (list<Perm>) comp_39,
                     (list<Perm>) from0_10_elt, (list<str>) comp_40, (str) elt_40,
                     (fn<str(Color, Int)>) snk_u_13, (list<Color>) comp_41,
@@ -271,7 +271,7 @@ void snk_h_top()
     std::int64_t count38_12 = 1;
     {
         auto&& held_6 = enum_members_(Color{});  SNK_KEEP(held_6); SNK_GC();
-        for (Color counted38_12 : held_6) {  SNK_KEEP(counted38_12); SNK_GC_POLL(38);
+        for (Color counted38_12 : held_6) {  SNK_GC_WITH(counted38_12); SNK_POLL(38);
             // L38: for i, c in enumerate(Color, 1):
             std::pair<Int, Color> values_1 = std::pair<Int, Color>{count38_12, counted38_12};
             enum_as_iterable::i = py::stored_global<Int>(values_1.first);

@@ -1,0 +1,12 @@
+Item.__init__: noraise; noalloc
+Item.__repr__: noraise; may allocate: line 6 allocates a str
+Room.__init__: noraise; noalloc
+Room.append: may raise TypeError, MemoryError, IndexError; may allocate: line 20 allocates a list
+Room.put: may raise IndexError, TypeError; may allocate: line 31 allocates a list
+Room.move: may raise IndexError, TypeError; may allocate: line 37 allocates a list
+Room.twice: may raise IndexError, TypeError; may allocate: line 43 allocates a list
+Numbers.__init__: may raise MemoryError; may allocate: line 52 allocates a list
+Numbers.add: may raise IndexError; may allocate: line 57 allocates a list
+names: may raise TypeError; may allocate: line 64 allocates a list
+$init: may raise IndexError, NameError, TypeError, MemoryError, AttributeError; may allocate: line 67 allocates a Room object (its field items is a list[Item | None] | None)
+$start: may raise IndexError, NameError, TypeError, MemoryError, AttributeError; may allocate: line 67 calls $init, which allocates a Room object (its field items is a list[Item | None] | None) (line 67)

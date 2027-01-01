@@ -593,8 +593,8 @@ Int snk_h_ov2_maybe(Iterator<Int>* xs)
     } else {
         Int sum_of_comp = 0;
         Int elt;
-        Iterator<Int>* generator_1 = xs;  SNK_ROOTS(value_1, sum_of_comp, elt, generator_1);
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(59);
+        Iterator<Int>* generator_1 = xs;  SNK_ROOTS(sum_of_comp, elt, generator_1);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_WITH(value_1); SNK_POLL(59);
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
         }
                 SNK_CHECK(59);
@@ -636,33 +636,33 @@ str snk_h_ov2_words(Iterator<str>* xs, str sep)
 }
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int count(list<Int> xs, fn<bool(Int)> keep)
+std::int64_t count(list<Int> xs, fn<bool(Int)> keep)
 {
-    SNK_DEF("count", 71, Int);
+    SNK_DEF("count", 71, std::int64_t);
 
     // L72: return sum(1 for x in xs if keep(x))
-    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(72);
+    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(72);
         if (keep(x)) {
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep)
+std::int64_t snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep)
 {
-    SNK_DEF("count", 71, Int);
+    SNK_DEF("count", 71, std::int64_t);
 
     // L72: return sum(1 for x in xs if keep(x))
-    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(72);
+    std::int64_t sum_of_comp = 0;  SNK_ROOTS(xs, keep);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(72);
         if (keep(x)) {
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:

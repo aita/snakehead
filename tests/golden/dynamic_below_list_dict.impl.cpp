@@ -819,7 +819,7 @@ Any lambda_closure_25::operator()()
     // L52: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)]
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) v);
+                    (py::shadow::ErasedWide) held);
     // L52: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)]
     L* l_1 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK(52); SNK_GC_WITH(l_1);
@@ -837,7 +837,7 @@ Any lambda_closure_25::operator()()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
                 py::box(std::pair<Int, Int>{1, 2}), py::box(Int(5))};  SNK_KEEP(held); SNK_GC();
-        for (Any v : held) {  SNK_KEEP(v); SNK_GC_POLL(52);
+        for (Any v : held) {  SNK_GC_WITH(v); SNK_POLL(52);
             // L52: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)]
             Any match_1 = dynamic_below_list_dict::match(v);  SNK_CHECK(52);
             comp.append(match_1);  SNK_CHECK(52);
@@ -1113,7 +1113,7 @@ void snk_h_top()
             SNK_ROOTS((K*) k_1, (D*) d_1, (E*) e_1, (E*) e_2, (Any) _getitem_1, (NoInit*) noinit_1,
                     (Any) shorter_value, (L*) l_1, (L*) xs_1, (L*) xs_2, (L*) xs_3, (L*) xs_4,
                     (L*) l_2, (L*) z_1, (L*) z_2, (Any) _iadd_1, (L*) tmp_1);
-    ::snk::_dyn_bases::snk_h_init();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK(3);
     // L18: k = K([3, 2, 1])
     K* k_1 = py::init_rooted(py::make<K>(),
             py::box(list<Any>{py::box(Int(3)), py::box(Int(2)), py::box(Int(1))}));

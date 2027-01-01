@@ -26,10 +26,10 @@ export namespace snk::released_int_slots {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L7: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L10: def m(self) -> int:
     virtual Int m();
@@ -41,11 +41,11 @@ struct A : Object {
 struct B : A {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int b{};
-    Int b2{};
+    std::int64_t b{};
+    std::int64_t b2{};
 
     // L15: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L20: def m(self) -> int:
     Int m() override;
@@ -57,11 +57,11 @@ struct B : A {
 struct C : B {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int c{};
-    Int c2{};
+    std::int64_t c{};
+    std::int64_t c2{};
 
     // L25: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L30: def m(self) -> int:
     Int m() override;
@@ -73,11 +73,11 @@ struct C : B {
 struct D : C {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int d{};
-    Int d2{};
+    std::int64_t d{};
+    std::int64_t d2{};
 
     // L35: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L40: def m(self) -> int:
     SNK_SMALL Int m() override;
@@ -107,14 +107,14 @@ struct Keep : Object {
 struct Five : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
-    Int b{};
-    Int c{};
-    Int d{};
-    Int e{};
+    std::int64_t a{};
+    std::int64_t b{};
+    std::int64_t c{};
+    std::int64_t d{};
+    std::int64_t e{};
 
     // L75: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -123,10 +123,10 @@ struct Five : Object {
 struct One : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
 
     // L84: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -152,7 +152,7 @@ struct Pages : Object {
 };
 
 // L66: def products(a: int, k: Keep, rounds: int) -> int:
-Int products(Int a, Keep* k, Int rounds);
+Int products(Int a, Keep* k, std::int64_t rounds);
 
 // L112: def paged(a: int, k: Pages) -> int:
 Int paged(Int a, Pages* k);

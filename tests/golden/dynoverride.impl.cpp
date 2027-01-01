@@ -272,16 +272,16 @@ SNK_SMALL Any A::snk_h_own_5_maybe_A(Any x)
     }
     static constexpr py::Function fn_{"maybe", snk_file_, 23};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(x, (Any) value_1);
+    SNK_ENTER();  SNK_ROOTS(x);
     // L24: return int(x * 2) if x > 1 else None
     bool tmp_1 = py::dyn::gt(x, py::box(Int(1)));  SNK_CHECK_GC(24);
     Any value_1;
     if (tmp_1) {
-        Any tmp_2 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
+        Any tmp_2 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(24); SNK_GC_WITH(value_1, tmp_2);
         Int tmp_3 = py::dyn::whole_of(tmp_2);  SNK_CHECK(24);
-        value_1 = py::box(tmp_3);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(tmp_3);  SNK_GC_WITH(value_1);
     } else {
-        value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = Any();  SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -1029,11 +1029,10 @@ void snk_h_start()
 void A::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::Base::trace_fields(t);
-    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, ::snk::bases::Base::gc_type.finalize,
-        false, 0, &A::descriptor};
+const py::GcType A::gc_type{sizeof(A), nullptr, ::snk::bases::Base::gc_type.finalize, false, 0,
+        &A::descriptor};
 const py::Descriptor A::descriptor{"A", &::snk::bases::Base::descriptor, &A::gc_type, "__main__",
         py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<A>, 1, py::ancestors<::snk::bases::Base>};
@@ -1043,8 +1042,7 @@ void B::trace_fields(py::Tracer& t) const
     A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
-        &B::descriptor};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<B>, 2, py::ancestors<::snk::bases::Base, A>};
@@ -1052,11 +1050,10 @@ const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
 void C::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::Base::trace_fields(t);
-    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, ::snk::bases::Base::gc_type.finalize,
-        false, 0, &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), nullptr, ::snk::bases::Base::gc_type.finalize, false, 0,
+        &C::descriptor};
 const py::Descriptor C::descriptor{"C", &::snk::bases::Base::descriptor, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<C>, 1, py::ancestors<::snk::bases::Base>};
@@ -1065,7 +1062,6 @@ void V::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::U::trace_fields(t);
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, ::snk::bases::U::gc_type.finalize,
@@ -1077,11 +1073,10 @@ const py::Descriptor V::descriptor{"V", &::snk::bases::U::descriptor, &V::gc_typ
 void X::trace_fields(py::Tracer& t) const
 {
     ::snk::bases::T::trace_fields(t);
-    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, ::snk::bases::T::gc_type.finalize,
-        false, 0, &X::descriptor};
+const py::GcType X::gc_type{sizeof(X), nullptr, ::snk::bases::T::gc_type.finalize, false, 0,
+        &X::descriptor};
 const py::Descriptor X::descriptor{"X", &::snk::bases::T::descriptor, &X::gc_type, "__main__",
         py::type_id("__main__", "X"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<X>, 1, py::ancestors<::snk::bases::T>};
@@ -1119,8 +1114,7 @@ static const py::dyn::Field snk_dyn_A_attrs_[] = {
         &py::dyn::property_set},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 5,
-        snk_dyn_A_attrs_, 2, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_A_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};
@@ -1158,7 +1152,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
          return static_cast<C*>(o)->snk_h_own_4_name_C(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
         &py::dyn::clone_object<C>};
@@ -1199,8 +1193,7 @@ static const py::dyn::Method snk_dyn_V_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_V_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
-        snk_dyn_V_methods_, 7, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        snk_dyn_V_methods_, 7, nullptr, 0, nullptr, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
         "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
@@ -1219,7 +1212,7 @@ static const py::dyn::Method snk_dyn_X_methods_[] = {
          return static_cast<X*>(o)->snk_h_own_3_off_X(); }},
 };
 static const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, snk_dyn_X_methods_, 3,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
         &py::dyn::clone_object<X>};

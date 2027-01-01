@@ -223,15 +223,14 @@ void main()
                     (py::stack<Property>) property_obj,
                     (py::stack<Calls_of<Callback*>>) calls_of_obj,
                     (py::stack<Sized_of<Property*>>) sized_of_obj, named_of_1, named_of_2,
-                    named_of_3, named_of_4, (list<Named*>) for_all, (Named*) x,
-                    (list<NamedSized*>) both, (Int) total_1, (list<str>) comp, (NamedSized*) b,
-                    (NamedSized*) item_1, (str) stored_1, (str) sound_1, (Int) callback_1,
-                    (Property*) p);
+                    named_of_3, named_of_4, (list<Named*>) for_all, (list<NamedSized*>) both,
+                    (Int) total_1, (list<str>) comp, (NamedSized*) item_1, (str) stored_1,
+                    (str) sound_1, (Int) callback_1, (Property*) p);
     Cat* cat_1 = py::init_rooted(py::make<Cat>());  SNK_CHECK(141);
     list<Named*> for_all{named_of_1, named_of_2, named_of_3, named_of_4,
             py::make<Named_of<Cat*>>(cat_1)};
             SNK_KEEP(for_all); SNK_DROP(named_of_1, named_of_2, named_of_3, named_of_4);
-    for (Named* x : for_all) {  SNK_KEEP(x); SNK_GC_POLL(142);
+    for (Named* x : for_all) {  SNK_GC_WITH(x); SNK_POLL(142);
         protocol_property::show<Named*>(x);  SNK_CHECK(143);
     }
             SNK_DROP(for_all); SNK_KEEP(field_obj);
@@ -244,7 +243,7 @@ void main()
     // L147: print(total(both), [b.name for b in both], stored(both[2]), stored())
     Int total_1 = protocol_property::total(both);  SNK_KEEP(total_1); SNK_CHECK(147);
     list<str> comp = list<str>::with_room(py::room_of(both));  SNK_KEEP(comp);
-    for (NamedSized* b : both) {  SNK_KEEP(b); SNK_GC_POLL(147);
+    for (NamedSized* b : both) {  SNK_GC_WITH(b); SNK_POLL(147);
         str name_1 = NamedSized_name_(b);  SNK_CHECK(147);
         comp.append(name_1);
     }

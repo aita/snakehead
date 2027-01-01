@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file union_methods.cppm union_methods.py
-54 5 class A:
-76 20 class B:
-99 36 class C:
-118 110 class Pair:
+55 5 class A:
+77 20 class B:
+100 36 class C:
+119 110 class Pair:
 file union_methods.impl.cpp union_methods.py
 29 6 def __init__(self) -> None:
 31 7 self.n = 1
@@ -65,30 +65,30 @@ f 276 281 72 text
 284 76 def both(x: str | bytes) -> str:
 290 77 y = x.strip().upper()
 302 78 return y if isinstance(y, str) else y.decode()
-f 285 310 76 both
-313 81 def emptied(x: dict[str, int] | list[int] | set[int]) -> bool:
-318 82 x.clear()
-326 83 return not isinstance(x, list) or not x
-f 314 327 81 emptied
-330 86 def last(x: dict[int, str] | list[str]) -> str:
-335 87 return x.pop(0)
-f 331 344 86 last
-347 90 def one(x: A | B | None) -> int:
-349 91 if x is None:
-350 92 return 0
-352 93 x.n = 3
-361 94 return x.n + x.m(1)
-366 97 print(f(A()), f(B()))
-386 98 make(True).show(noisy(1), noisy(2))
-404 99 print(make(False).m(noisy(3)))
+f 285 311 76 both
+314 81 def emptied(x: dict[str, int] | list[int] | set[int]) -> bool:
+319 82 x.clear()
+327 83 return not isinstance(x, list) or not x
+f 315 328 81 emptied
+331 86 def last(x: dict[int, str] | list[str]) -> str:
+336 87 return x.pop(0)
+f 332 345 86 last
+348 90 def one(x: A | B | None) -> int:
+350 91 if x is None:
+351 92 return 0
+353 93 x.n = 3
+362 94 return x.n + x.m(1)
+367 97 print(f(A()), f(B()))
+385 98 make(True).show(noisy(1), noisy(2))
+403 99 print(make(False).m(noisy(3)))
 415 100 make(True).n = noisy(9)
-424 101 kinds([A(), B(), C(9)])
-431 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
-453 103 top: A | B = make(True)
-455 104 top.n += 5
-463 105 print(top.n, top.kind())
-471 106 print(last({0: "d"}), last(["l", "m"]))
-479 107 print(one(None), one(A()), one(B()))
-489 120 print(Pair(A()).step(), Pair(B()).step())
-f 367 496 1 <module>
-500 97 print(f(A()), f(B()))
+425 101 kinds([A(), B(), C(9)])
+432 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
+454 103 top: A | B = make(True)
+456 104 top.n += 5
+464 105 print(top.n, top.kind())
+472 106 print(last({0: "d"}), last(["l", "m"]))
+480 107 print(one(None), one(A()), one(B()))
+490 120 print(Pair(A()).step(), Pair(B()).step())
+f 368 497 1 <module>
+501 97 print(f(A()), f(B()))

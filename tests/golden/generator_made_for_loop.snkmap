@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file generator_made_for_loop.cppm generator_made_for_loop.py
-28 28 class A:
-38 33 class B(A):
-57 6 def gen(n: int) -> Iterator[int]:
-100 59 def local() -> Iterator[int]:
-143 25 return map(lambda x: x + 1, gen(n))
-156 59 def local() -> Iterator[int]:
+29 28 class A:
+39 33 class B(A):
+58 6 def gen(n: int) -> Iterator[int]:
+101 59 def local() -> Iterator[int]:
+144 25 return map(lambda x: x + 1, gen(n))
+157 59 def local() -> Iterator[int]:
 file generator_made_for_loop.impl.cpp generator_made_for_loop.py
 24 34 def items(self) -> Iterator[int]:
 29 35 return plain(4)

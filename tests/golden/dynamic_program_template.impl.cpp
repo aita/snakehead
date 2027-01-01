@@ -31,15 +31,16 @@ using py::Any, py::Int, py::Object, py::ValueError, py::fn, py::list, py::str, p
 constexpr const char* snk_file_ = "dynamic_program_template.py";
 
 // L6: def __init__(self, src):
-SNK_SMALL void Template::init_(Any src)
+SNK_SMALL void Template::init_(str src)
 {
     SNK_DEF("__init__", 6, void);
 
     static constinit const py::dyn::Site site_TAG_1{"TAG"};
-    static constinit const py::dyn::Site site_split_1{"split"};  SNK_ROOTS(this, src);
+    static constinit const py::dyn::Site site_split_1{"split"};  SNK_ROOTS(this, src, (Any) tmp_1);
     // L6: self.tokens = self.TAG.split(src); self.pos = 0; self.root = self.parse()
-    Any tmp_1 = py::dyn::getattr(site_TAG_1, py::box(this));  SNK_CHECK(6); SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::dyn::callmethod(site_split_1, tmp_1, {src});  SNK_DROP(src); SNK_CHECK(6);
+    Any tmp_1 = py::dyn::getattr(site_TAG_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    Any tmp_2 = py::dyn::callmethod(site_split_1, tmp_1, {py::box(src)});
+            SNK_DROP(src, tmp_1); SNK_CHECK(6); SNK_GC_WITH(tmp_2);
     py::set_field(this, &Template::tokens, &Template::fields_set_, 0) =
             py::stored<Any>(this, tmp_2);
     py::set_field(this, &Template::pos, &Template::fields_set_, 1) = 0;
@@ -49,7 +50,7 @@ SNK_SMALL void Template::init_(Any src)
 }
 
 // L7: def parse(self, *ends):
-Any Template::parse(tuple_of<Any> _dyn_ends)
+Any Template::parse(tuple_of<Any> ends)
 {
     SNK_DEF_RECURSIVE("parse", 7, Any);
 
@@ -64,19 +65,17 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_append_6{"append"};
     static constinit const py::dyn::Site site_append_7{"append"};
-    Any ends = py::box(_dyn_ends);  SNK_GC_WITH(this, _dyn_ends, ends);
     Any out_ = py::dyn::unbound();
     Any w = py::dyn::unbound();
     Any body = py::dyn::unbound();
     Any _ = py::dyn::unbound();
     Any e = py::dyn::unbound();
     Any other = py::dyn::unbound();
-    out_ = py::box(list<Any>::to_fill());
-            SNK_GC_WITH(this, _dyn_ends, ends, out_, w, body, _, e, other);
-            SNK_ROOTS(this, ends, out_, w, body, _, e, other, (Any) snk_u, (Any) t, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_8, (Any) tmp_15, (Any) parse_1, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) parse_2,
-                    (Any) parse_3, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26);
+    out_ = py::box(list<Any>::to_fill());  SNK_GC_WITH(this, ends, out_, w, body, _, e, other);
+            SNK_ROOTS(this, ends, out_, w, body, e, other, (Any) snk_u, (Any) t, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_8, (Any) tmp_12, (Any) tmp_15, (Any) parse_1,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+                    (Any) parse_2, (Any) parse_3, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26);
     // L9: while self.pos < len(self.tokens):
     //         t = self.tokens[self.pos]; self.pos += 1
     //         if t.startswith("{{"): out.append(("expr", t[2:-2].strip()))
@@ -90,7 +89,7 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
     //                 if e == "else": other, _ = self.parse("endif")
     //                 out.append(("if", w[1], body, other))
     //         elif t: out.append(("text", t))
-    while (true) {  SNK_GC();
+    while (true) {  SNK_GC_WITH(_);
         SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 1, "pos"), 9);
         std::int64_t tmp_1 = py::get_field(this, &Template::pos, &Template::fields_set_, 1, "pos");
         SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 0, "tokens"), 9);
@@ -154,8 +153,9 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
                         SNK_CHECK(13);
                 w = py::dyn::callmethod(site_split_1, tmp_11, {});  SNK_KEEP(w); SNK_CHECK(13);
                 // L14: if w[0] in ends: return out, w[0]
-                Any tmp_12 = py::dyn::getitem(w, py::box(Int(0)));  SNK_CHECK(14);
-                bool tmp_13 = py::dyn::is_in(tmp_12, ends);  SNK_CHECK(14);
+                Any tmp_12 = py::dyn::getitem(w, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK(14);
+                bool tmp_13 = py::dyn::is_in(tmp_12, py::box(ends));
+                        SNK_DROP(tmp_12); SNK_CHECK(14);
                 if (tmp_13) {
                     Any tmp_14 = py::dyn::getitem(w, py::box(Int(0)));  SNK_CHECK(14);
                     return py::box(std::pair<Any, Any>{out_, tmp_14});
@@ -191,7 +191,7 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
                     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(parse_1, 2));
                             SNK_DROP(parse_1); SNK_CHECK(16);
                     body = values_1.first;  SNK_KEEP(body);
-                    _ = values_1.second;  SNK_KEEP(_);
+                    _ = values_1.second;
                     Any tmp_17 = py::dyn::method_there(site_append_3, out_);
                             SNK_KEEP(tmp_17); SNK_CHECK(16);
                     Any tmp_18 = py::box(str("for"));  SNK_KEEP(tmp_18);
@@ -248,7 +248,7 @@ Any Template::parse(tuple_of<Any> _dyn_ends)
                                     py::dyn::as_pair(py::dyn::unpacked(parse_3, 2));
                                     SNK_DROP(parse_3); SNK_CHECK(19);
                             other = values_3.first;  SNK_KEEP(other);
-                            _ = values_3.second;  SNK_KEEP(_);
+                            _ = values_3.second;
                         }
                         // L20: out.append(("if", w[1], body, other))
                         Any tmp_24 = py::dyn::method_there(site_append_5, out_);
@@ -374,9 +374,9 @@ Any Template::value(Any e, Any ctx)
 }
 
 // L30: def render(self, ctx, nodes=None):
-Any Template::render(Any ctx, Any nodes)
+str Template::render(Any ctx, Any nodes)
 {
-    SNK_DEF_RECURSIVE("render", 30, Any);
+    SNK_DEF_RECURSIVE("render", 30, str);
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
@@ -388,15 +388,7 @@ Any Template::render(Any ctx, Any nodes)
     static constinit const py::dyn::Site site_join_1{"join"};
     Any res = py::dyn::unbound();
     Any s = py::dyn::unbound();
-    Any v = py::dyn::unbound();
-    Any body = py::dyn::unbound();
-    Any i = py::dyn::unbound();
-    Any x = py::dyn::unbound();
-    Any c = py::dyn::unbound();
-    Any a = py::dyn::unbound();
-    Any b = py::dyn::unbound();
-    res = py::box(list<Any>::to_fill());
-            SNK_GC_WITH(this, ctx, nodes, res, s, v, body, i, x, c, a, b);
+    res = py::box(list<Any>::to_fill());  SNK_GC_WITH(this, ctx, nodes, res, s);
     Any n;
     // L32: for n in self.root if nodes is None else nodes:
     //          match n:
@@ -408,12 +400,12 @@ Any Template::render(Any ctx, Any nodes)
     //              case ("if", c, a, b): res.append(self.render(ctx, a if self.value(c, ctx) else
     //         b))
     Any value_1;
-            SNK_ROOTS(this, ctx, nodes, res, s, v, body, i, x, c, a, b, n, (Any) value_1,
-                    (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_9, (Any) e, (Any) tmp_11,
-                    (Any) value_4, (str) tmp_12, (Any) tmp_16, (Any) seq, (Int) count37_32,
-                    (Any) counted37_32, (Any) value_6, (py::dyn::Loop) loop_2, (Int) _dyn_i_37_20,
-                    (Any) _dyn_x_37_20, (Any) tmp_18, (Any) tmp_19, (Any) snk_u_1, (Any) snk_u,
-                    (Any) tmp_20, (Any) tmp_21, (Int) tmp_25, (Any) tmp_26, (Any) tmp_28);
+            SNK_ROOTS(this, ctx, nodes, res, s, n, (Any) value_1, (py::dyn::Loop) loop_1,
+                    (Any) tmp_4, (Any) tmp_9, (Any) e, (Any) tmp_11, (Any) value_4, (str) tmp_12,
+                    (Any) tmp_16, (Any) v, (Any) seq, (Any) body, (Int) count37_32,
+                    (Any) counted37_32, (Any) value_6, (py::dyn::Loop) loop_2, (Int) i, (Any) x,
+                    (Any) tmp_18, (Any) tmp_19, (Any) snk_u, (Any) tmp_20, (str) render_1,
+                    (Any) tmp_25, (Any) c, (Any) a, (Any) b, (Any) tmp_27, (str) render_2);
     if (nodes.is_none()) {
         SNK_REQUIRE(py::field_set_ok(this, &Template::fields_set_, 2, "root"), 32);
         value_1 = py::get_field(this, &Template::root, &Template::fields_set_, 2, "root");
@@ -505,9 +497,9 @@ Any Template::render(Any ctx, Any nodes)
                     and_3 = tmp_17;
                 }
                 if (and_3) {
-                    v = py::dyn::getitem(n, py::box(Int(1)));  SNK_KEEP(v); SNK_CHECK(36);
+                    Any v = py::dyn::getitem(n, py::box(Int(1)));  SNK_KEEP(v); SNK_CHECK(36);
                     Any seq = py::dyn::getitem(n, py::box(Int(2)));  SNK_KEEP(seq); SNK_CHECK(36);
-                    body = py::dyn::getitem(n, py::box(Int(3)));  SNK_KEEP(body); SNK_CHECK(36);
+                    Any body = py::dyn::getitem(n, py::box(Int(3)));  SNK_KEEP(body); SNK_CHECK(36);
                     Int count37_32 = 0;  SNK_KEEP(count37_32);
                     Any counted37_32;  SNK_KEEP(counted37_32);
                     // L37: for i, x in enumerate(self.value(seq, ctx)):
@@ -516,65 +508,61 @@ Any Template::render(Any ctx, Any nodes)
                     Any value_6 = value(seq, ctx);  SNK_KEEP(value_6); SNK_CHECK(37);
                     py::dyn::Loop loop_2 = py::dyn::loop(value_6);  SNK_KEEP(loop_2); SNK_CHECK(37);
                     while (loop_2.next(counted37_32)) {  SNK_KEEP(counted37_32); SNK_GC_POLL(37);
-                        Int _dyn_i_37_20 = count37_32;  SNK_KEEP(_dyn_i_37_20);
-                        Any _dyn_x_37_20 = counted37_32;  SNK_KEEP(_dyn_x_37_20);
+                        Int i = count37_32;  SNK_KEEP(i);
+                        Any x = counted37_32;  SNK_KEEP(x);
                         count37_32 += 1;  SNK_KEEP(count37_32);
-                        i = py::box(_dyn_i_37_20);  SNK_KEEP(i);
-                        x = _dyn_x_37_20;  SNK_KEEP(x);
                         Any tmp_18 = py::dyn::method_there(site_append_4, res);
                                 SNK_KEEP(tmp_18); SNK_CHECK(37);
                         Any tmp_19 = py::dyn::run(py::dyn::Op(49), "dict*1", {ctx});
                                 SNK_KEEP(tmp_19); SNK_CHECK(37);
-                        Any snk_u_1 = py::box(str("loop"));  SNK_KEEP(snk_u_1);
-                        Any snk_u = py::box(str("index"));  SNK_KEEP(snk_u);
-                        Any tmp_20 = py::dyn::add(i, py::box(Int(1)));
+                        Any snk_u = py::box(str("loop"));  SNK_KEEP(snk_u);
+                        Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict_of",
+                                {py::box(str("index")), py::box(i + 1)});
                                 SNK_KEEP(tmp_20); SNK_CHECK(37);
-                        Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, tmp_20});
-                                SNK_KEEP(tmp_21); SNK_CHECK(37);
-                        Any tmp_22 = py::dyn::run(py::dyn::Op(49), "dict*100",
-                                {tmp_19, v, x, snk_u_1, tmp_21});
-                                SNK_DROP(_dyn_x_37_20, snk_u, snk_u_1, tmp_19, tmp_20, tmp_21);
-                                SNK_CHECK(37);
-                        Any render_1 = render(tmp_22, body);  SNK_CHECK(37);
-                        py::dyn::callmethod(site_append_5, tmp_18, {render_1});
-                                SNK_DROP(tmp_18); SNK_CHECK(37);
+                        Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict*100",
+                                {tmp_19, v, x, snk_u, tmp_20});
+                                SNK_DROP(snk_u, tmp_19, tmp_20, x); SNK_CHECK(37);
+                        str render_1 = render(tmp_21, body);  SNK_KEEP(render_1); SNK_CHECK(37);
+                        py::dyn::callmethod(site_append_5, tmp_18, {py::box(render_1)});
+                                SNK_DROP(render_1, tmp_18); SNK_CHECK(37);
                     }
-                            SNK_DROP(loop_2, seq, counted37_32, value_6); SNK_CHECK(37);
+                            SNK_DROP(body, loop_2, seq, counted37_32, v, value_6); SNK_CHECK(37);
                 } else {
                     // L38: ("if", c, a, b)
                     bool or_4 = py::any_is_list(n);
                     if (!or_4) {
-                        bool tmp_23 = py::dyn::is_tuple_value(n);  SNK_CHECK(38);
-                        or_4 = tmp_23;
+                        bool tmp_22 = py::dyn::is_tuple_value(n);  SNK_CHECK(38);
+                        or_4 = tmp_22;
                     }
                     if (!or_4) {
-                        bool tmp_24 = py::dyn::as_bool(
+                        bool tmp_23 = py::dyn::as_bool(
                                 py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                                 {n, py::box(str("<sequence>"))}));  SNK_CHECK(38);
-                        or_4 = tmp_24;
+                        or_4 = tmp_23;
                     }
                     if (or_4) {
-                        Int tmp_25 = py::dyn::len(n);  SNK_KEEP(tmp_25); SNK_CHECK(38);
-                        if (tmp_25 == 4) {
-                            Any tmp_26 = py::dyn::getitem(n, py::box(Int(0)));
-                                    SNK_KEEP(tmp_26); SNK_CHECK(38);
-                            bool tmp_27 = py::dyn::eq(tmp_26, py::box(str("if")));
-                                    SNK_DROP(tmp_26); SNK_CHECK(38);
-                            if (tmp_27) {
-                                c = py::dyn::getitem(n, py::box(Int(1)));
+                        Int tmp_24 = py::dyn::len(n);  SNK_CHECK(38);
+                        if (tmp_24 == 4) {
+                            Any tmp_25 = py::dyn::getitem(n, py::box(Int(0)));
+                                    SNK_KEEP(tmp_25); SNK_CHECK(38);
+                            bool tmp_26 = py::dyn::eq(tmp_25, py::box(str("if")));
+                                    SNK_DROP(tmp_25); SNK_CHECK(38);
+                            if (tmp_26) {
+                                Any c = py::dyn::getitem(n, py::box(Int(1)));
                                         SNK_KEEP(c); SNK_CHECK(38);
-                                a = py::dyn::getitem(n, py::box(Int(2)));
+                                Any a = py::dyn::getitem(n, py::box(Int(2)));
                                         SNK_KEEP(a); SNK_CHECK(38);
-                                b = py::dyn::getitem(n, py::box(Int(3)));
+                                Any b = py::dyn::getitem(n, py::box(Int(3)));
                                         SNK_KEEP(b); SNK_CHECK(38);
                                 // L38: res.append(self.render(ctx, a if self.value(c, ctx) else b))
-                                Any tmp_28 = py::dyn::method_there(site_append_6, res);
-                                        SNK_KEEP(tmp_28); SNK_CHECK(38);
-                                Any value_8 = value(c, ctx);  SNK_CHECK(38);
-                                bool tmp_29 = py::dyn::truth(value_8);  SNK_CHECK(38);
-                                Any render_2 = render(ctx, tmp_29 ? a : b);  SNK_CHECK(38);
-                                py::dyn::callmethod(site_append_7, tmp_28, {render_2});
-                                        SNK_DROP(tmp_28); SNK_CHECK(38);
+                                Any tmp_27 = py::dyn::method_there(site_append_6, res);
+                                        SNK_KEEP(tmp_27); SNK_CHECK(38);
+                                Any value_8 = value(c, ctx);  SNK_DROP(c); SNK_CHECK(38);
+                                bool tmp_28 = py::dyn::truth(value_8);  SNK_CHECK(38);
+                                str render_2 = render(ctx, tmp_28 ? a : b);
+                                        SNK_KEEP(render_2); SNK_DROP(a, b); SNK_CHECK(38);
+                                py::dyn::callmethod(site_append_7, tmp_27, {py::box(render_2)});
+                                        SNK_DROP(render_2, tmp_27); SNK_CHECK(38);
                             }
                         }
                     }
@@ -582,12 +570,11 @@ Any Template::render(Any ctx, Any nodes)
             }
         }
     }
-            SNK_DROP(a, b, body, c, ctx, i, loop_1, n); SNK_DROP(nodes, s, v, value_1, x);
-            SNK_CHECK_GC(32);
+            SNK_DROP(ctx, loop_1, n, nodes, s, value_1); SNK_CHECK_GC(32);
     // L39: return "".join(res)
-    str tmp_30 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {res}));
-            SNK_DROP(res); SNK_CHECK(39); SNK_GC_WITH(tmp_30);
-    return py::box(tmp_30);
+    str tmp_29 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {res}));
+            SNK_DROP(res); SNK_CHECK(39); SNK_GC_WITH(tmp_29);
+    return tmp_29;
 }
 
 // dynamic_program_template.py's top, which the initialisation runs.
@@ -610,9 +597,7 @@ void snk_h_top()
     // L40: t = Template("Hi {{ name|title }}! {% for u in users %}{{ loop.index }}:{{ u.n|upper
     //         }}{% if u.ok %}+{% else %}-{% endif %} {% endfor %}({{ users|len }})")
     Template* template_1 = py::init_rooted(py::make<Template>(),
-            py::box(
-            str(
-            "Hi {{ name|title }}! {% for u in users %}{{ loop.index }}:{{ u.n|upper }}{% if u.ok %}+{% else %}-{% endif %} {% endfor %}({{ users|len }})")));
+            "Hi {{ name|title }}! {% for u in users %}{{ loop.index }}:{{ u.n|upper }}{% if u.ok %}+{% else %}-{% endif %} {% endfor %}({{ users|len }})");
             SNK_KEEP(template_1); SNK_CHECK_GC(40);
     dynamic_program_template::t = py::stored_global<Template*>(template_1);  SNK_CHECK(40);
     dynamic_program_template::snk_h_set_t = true;
@@ -632,7 +617,7 @@ void snk_h_top()
             SNK_KEEP(tmp_3);
             SNK_DROP(compile_1, snk_u, snk_u_1, snk_u_2, snk_u_3, template_1, tmp_1, tmp_2);
             SNK_CHECK_GC(41);
-    Any render_1 = t_1->render(tmp_3, Any());
+    str render_1 = t_1->render(tmp_3, Any());
             SNK_DROP(t_1, tmp_3); SNK_CHECK(41); SNK_GC_WITH(render_1);
     py::print(render_1);  SNK_CHECK_GC(41);
 }
@@ -672,7 +657,6 @@ void Template::trace_fields(py::Tracer& t) const
     py::trace(t, this->tokens);
     py::trace(t, this->pos);
     py::trace(t, this->root);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Template, "Template", "__main__");
@@ -694,13 +678,14 @@ static const py::dyn::Field snk_dyn_Template_fields_[] = {
         &Template::fields_set_, 2); }},
 };
 static const py::dyn::Param snk_dyn_Template_params0_[] = {{"src", 0, false}};
-static const py::dyn::Param snk_dyn_Template_params1_[] = {{"_dyn_ends", 3, false}};
+static const py::dyn::Param snk_dyn_Template_params1_[] = {{"ends", 3, false}};
 static const py::dyn::Param snk_dyn_Template_params2_[] = {{"e", 0, false}, {"ctx", 0, false}};
 static const py::dyn::Param snk_dyn_Template_params3_[] = {{"ctx", 0, false}, {"nodes", 0, true}};
 static const py::dyn::Method snk_dyn_Template_methods_[] = {
     {"__init__", snk_dyn_Template_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Template*>(o)->init_(a[0]); return Any(); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Template*>(o)->init_(a0_); return Any(); }},
     {"parse", snk_dyn_Template_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
@@ -711,7 +696,8 @@ static const py::dyn::Method snk_dyn_Template_methods_[] = {
     {"render", snk_dyn_Template_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Template*>(o)->render(a[0], a1_); }},
+        if (py::raised()) return Any();
+        return py::box(static_cast<Template*>(o)->render(a[0], a1_)); }},
 };
 static const py::dyn::Field snk_dyn_Template_attrs_[] = {
     {"TAG", [](Object* ) -> Any { return dynamic_program_template::snk_u_Zudyncls_TemplateZd_TAG; },
@@ -721,11 +707,11 @@ static const py::dyn::Field snk_dyn_Template_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Template_init_[] = {{"src", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Template_{&Template::descriptor, snk_dyn_Template_fields_,
-        3, snk_dyn_Template_methods_, 4, snk_dyn_Template_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Template*>(o)->dyn_attrs_; },
+        3, snk_dyn_Template_methods_, 4, snk_dyn_Template_attrs_, 1, nullptr,
         snk_dyn_Template_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Template>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Template>(), a0_))); },
         "Template.__init__", 0, nullptr, 0, &py::dyn::clone_object<Template>};
 static const bool snk_dyn_Template_registered_ = py::dyn::register_class(&snk_dyn_Template_);
 

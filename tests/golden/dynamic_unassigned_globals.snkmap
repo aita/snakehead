@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_unassigned_globals.cppm dynamic_unassigned_globals.py
 25 68 class A:
-77 59 print(n, [n for _ in range(2)], (lambda: n)())
-85 65 print(zz, tried(lambda: zz))
-93 78 try: print(sorted([3, 1], key=lambda x: x * sign))
-101 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
+76 59 print(n, [n for _ in range(2)], (lambda: n)())
+84 65 print(zz, tried(lambda: zz))
+92 78 try: print(sorted([3, 1], key=lambda x: x * sign))
+100 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
 file dynamic_unassigned_globals.impl.cpp dynamic_unassigned_globals.py
 24 69 def go(self): return tag
 f 25 32 69 go

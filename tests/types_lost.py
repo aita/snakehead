@@ -70,7 +70,7 @@ def suites() -> list[tuple[str, Path, list[str]]]:
         return module
     awfy, pyperformance, duum = script("awfy"), script("pyperformance"), script("duum")
     suite = awfy.Suite({})
-    out = [(f"awfy {n}", suite.dynamic_copy(n, "lost"), []) for n in awfy.PROGRAMS]
+    out = [(f"awfy {n}", suite.copy(n, False, awfy.OUT / "source" / "lost" / n), ["--dynamic"]) for n in awfy.PROGRAMS]
     (pyperformance.OUT / "source").mkdir(parents=True, exist_ok=True)
     out += [(f"pyperformance {n}", pyperformance.source(n), ["--dynamic"]) for n in pyperformance.PROGRAMS]
     return [*out, ("duum", duum.program()[0], ["--dynamic"])]

@@ -324,158 +324,158 @@ l 667 668
 908 455 return out
 912 457 def __eq__(self, other: object) -> bool:
 917 459 if self._released or other._released:
-919 460 return self is other
-925 461 return self.tobytes() == other.tobytes() if self._code() == other._code() else self.tolist() == other.tolist()
-942 468 def _same_bytes(self, other: bytes | bytearray) -> bool:
-947 469 if self._released:
-948 470 return False
-950 471 if self._kind != 1:
-954 472 return self.tolist() == memoryview(other).tolist()
-964 473 return self.tobytes() == other if isinstance(other, bytes) else self.tobytes() == other
-977 475 def _same_as_left(self, other: bytes | bytearray) -> bool:
-981 477 if isinstance(other, bytearray) and not self._released:
-983 478 return self.tobytes() == other
-988 479 return self._same_bytes(other)
-993 481 def __hash__(self) -> int:
-998 482 h = self._hash
-999 483 if not self._hashed:
-1000 484 self._check()
-1001 485 if not self._readonly:
-1003 486 raise ValueError("cannot hash writable memoryview object")
-1006 487 if self._width() != 1:
-1009 488 raise ValueError("memoryview: hashing is restricted to formats 'B', 'b' or 'c'")
-1013 489 if self._where == _FOLLOWS:
-1015 490 raise TypeError("unhashable type: 'bytearray'")
-1020 491 h = hash(self.tobytes())
-1022 492 self._hash = h
-1023 493 self._hashed = True
-1025 494 return h
-1029 498 def _byte_count(self) -> int:
-1033 499 self._check()
-1035 500 return self._length() * self._width()
-1041 502 def _window(self, at: int, size: int) -> bytes:
-1045 504 if self._where == _FIXED:
-1046 505 return self._fixed
-1048 506 if self._where == _MAPPED:
-1051 507 return self._mapped(at, size)
-1054 508 first = int(self._start) + at
-1055 509 data = bytes(self._data[first:first + size])
-1056 510 if len(data) != size:
-1058 511 raise IndexError("the buffer became shorter while it was unpacked")
-1061 512 return data
-1065 514 def _window_from(self, at: int) -> int:
-1067 515 return int(self._start) + at if self._where == _FIXED else 0
-1073 517 def _place(self, at: int) -> int:
-1075 519 return int(self._start) + at if self._where == _FOLLOWS else 0
-1081 521 def _packed(self, at: int, data: bytearray) -> None:
-1085 523 if self._where == _MAPPED:
-1088 524 self._fill_from(self._start + i64(at if at >= 0 else at + self._byte_count()), data, len(data))
-1103 526 def _writable(self, size: int) -> bytearray:
-1107 527 if self._readonly:
-1109 528 raise TypeError("argument must be read-write bytes-like object, not memoryview")
-1114 529 return self._data if self._where == _FOLLOWS else bytearray(size)
-1126 531 def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
-1130 533 if self._readonly:
-1133 534 raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
-1139 535 data = bytearray(self._length() * self._width())
-1142 536 n = readinto(data)
-1143 537 self._fill_from(self._start, data, n)
-1144 538 return n
-1149 540 def _fill_from(self, start: i64, data: bytearray, n: int) -> None:
-1153 542 export = self._export
-1154 543 if export is not None:
-1155 544 export._hold()
-1156 545 elif self._where == _MAPPED:   # (released while the bytes were read)
-1158 546 raise ValueError(_RELEASED)
-1161 547 there = _fill_from(self._data, self._where, start, data, i64(n))
-1163 548 if export is not None:
-1164 549 export._let_go()
-1166 550 if not there:
-1168 551 raise ValueError("the buffer became shorter while it was written")
-1174 555 def release(self) -> None:
-1178 556 self._released = True
-1179 557 self._readonly = True
-1180 558 self._stop = i64(0)   # (alone: other threads may be reading, as above. The bytes are let go of with the view)
-1181 559 export = self._export
-1182 560 if export is not None and _last_use(self._live):
-1183 561 export._count(-1)   # (after _stop: close() may come from here on)
-1185 563 self._export = None
-1189 565 def __enter__(self) -> memoryview:
-1193 566 self._check()
-1194 567 return self
-1198 569 def __exit__(self, *args: object) -> None:
-1202 570 self.release()
-1207 575 def obj(self) -> bytes | bytearray | Memory:
-1211 576 self._check()
-1212 577 if self._where == _MAPPED:
-1214 578 return self._shared().memory
-1218 579 return self._data if self._where == _FOLLOWS else self._fixed
-1225 582 def nbytes(self) -> int:
-1230 583 return len(self) * self._width()
-1235 586 def readonly(self) -> bool:
-1239 587 self._check()
-1240 588 return self._readonly
-1244 591 def format(self) -> str:
-1248 592 self._check()
-1249 593 return self._format
-1253 596 def itemsize(self) -> int:
-1257 597 self._check()
-1258 598 return self._width()
-1262 601 def ndim(self) -> int:
-1266 602 self._check()
-1267 603 return 1
-1271 606 def shape(self) -> tuple[int, ...]:
-1276 607 return (len(self),)
-1281 610 def strides(self) -> tuple[int, ...]:
-1285 611 self._check()
-1286 612 return (self._width(),)
-1290 615 def suboffsets(self) -> tuple[int, ...]:
-1294 616 self._check()
-1295 617 return ()
-1299 620 def c_contiguous(self) -> bool:
-1303 621 self._check()
-1304 622 return True
-1308 625 def f_contiguous(self) -> bool:
-1312 626 self._check()
-1313 627 return True
-1317 630 def contiguous(self) -> bool:
-1321 631 self._check()
-1322 632 return True
-1331 44 def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...
-1339 49 def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
-1347 55 def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
-1355 60 def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
-1368 64 def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
-1375 68 def _native_long() -> int: ...
-1381 72 def _native_pointer() -> int: ...
-1388 75 def _size(code: str) -> int:
-1390 77 if code in "Bb":
-1391 78 return 1
-1393 79 if code in "Hh":
-1394 80 return 2
-1396 81 if code in "Ii":
-1397 82 return 4
-1399 83 if code in "Ll":
-1400 84 return _native_long()
-1402 85 return 8 if code in "Qq" else _native_pointer()
-1410 126 def _copied(at: i64, n: i64, /) -> bytes: ...
-1416 130 def _put(at: i64, data: bytes, /) -> None: ...
-1426 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
-1432 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
-1439 149 def _last_use(live: bytearray, /) -> bool: ...
-1449 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
-1451 27 _RELEASED = "operation forbidden on released memoryview object"
-1453 28 _READ_ONLY = "cannot modify read-only memory"
-1455 29 _INDEX = "index out of bounds on dimension 1"
-1457 30 _LARGE = "cannot fit 'int' into an index-sized integer"
-1459 31 _NOT_FOUND = "memoryview.index(x): x not found"
-1462 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
-1466 37 _FIXED = i64(0)
-1467 38 _FOLLOWS = i64(1)
-1468 39 _MAPPED = i64(2)
-1470 88 _INTS = "BbHhIiLlQqNn"
-1472 635 _NOTHING = bytearray()
-1477 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+918 460 return self is other
+923 461 return self.tobytes() == other.tobytes() if self._code() == other._code() else self.tolist() == other.tolist()
+940 468 def _same_bytes(self, other: bytes | bytearray) -> bool:
+945 469 if self._released:
+946 470 return False
+948 471 if self._kind != 1:
+952 472 return self.tolist() == memoryview(other).tolist()
+962 473 return self.tobytes() == other if isinstance(other, bytes) else self.tobytes() == other
+975 475 def _same_as_left(self, other: bytes | bytearray) -> bool:
+979 477 if isinstance(other, bytearray) and not self._released:
+981 478 return self.tobytes() == other
+986 479 return self._same_bytes(other)
+991 481 def __hash__(self) -> int:
+996 482 h = self._hash
+997 483 if not self._hashed:
+998 484 self._check()
+999 485 if not self._readonly:
+1001 486 raise ValueError("cannot hash writable memoryview object")
+1004 487 if self._width() != 1:
+1007 488 raise ValueError("memoryview: hashing is restricted to formats 'B', 'b' or 'c'")
+1011 489 if self._where == _FOLLOWS:
+1013 490 raise TypeError("unhashable type: 'bytearray'")
+1018 491 h = hash(self.tobytes())
+1020 492 self._hash = h
+1021 493 self._hashed = True
+1023 494 return h
+1027 498 def _byte_count(self) -> int:
+1031 499 self._check()
+1033 500 return self._length() * self._width()
+1039 502 def _window(self, at: int, size: int) -> bytes:
+1043 504 if self._where == _FIXED:
+1044 505 return self._fixed
+1046 506 if self._where == _MAPPED:
+1049 507 return self._mapped(at, size)
+1052 508 first = int(self._start) + at
+1053 509 data = bytes(self._data[first:first + size])
+1054 510 if len(data) != size:
+1056 511 raise IndexError("the buffer became shorter while it was unpacked")
+1059 512 return data
+1063 514 def _window_from(self, at: int) -> int:
+1065 515 return int(self._start) + at if self._where == _FIXED else 0
+1071 517 def _place(self, at: int) -> int:
+1073 519 return int(self._start) + at if self._where == _FOLLOWS else 0
+1079 521 def _packed(self, at: int, data: bytearray) -> None:
+1083 523 if self._where == _MAPPED:
+1086 524 self._fill_from(self._start + i64(at if at >= 0 else at + self._byte_count()), data, len(data))
+1101 526 def _writable(self, size: int) -> bytearray:
+1105 527 if self._readonly:
+1107 528 raise TypeError("argument must be read-write bytes-like object, not memoryview")
+1112 529 return self._data if self._where == _FOLLOWS else bytearray(size)
+1124 531 def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
+1128 533 if self._readonly:
+1131 534 raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
+1137 535 data = bytearray(self._length() * self._width())
+1140 536 n = readinto(data)
+1141 537 self._fill_from(self._start, data, n)
+1142 538 return n
+1147 540 def _fill_from(self, start: i64, data: bytearray, n: int) -> None:
+1151 542 export = self._export
+1152 543 if export is not None:
+1153 544 export._hold()
+1154 545 elif self._where == _MAPPED:   # (released while the bytes were read)
+1156 546 raise ValueError(_RELEASED)
+1159 547 there = _fill_from(self._data, self._where, start, data, i64(n))
+1161 548 if export is not None:
+1162 549 export._let_go()
+1164 550 if not there:
+1166 551 raise ValueError("the buffer became shorter while it was written")
+1172 555 def release(self) -> None:
+1176 556 self._released = True
+1177 557 self._readonly = True
+1178 558 self._stop = i64(0)   # (alone: other threads may be reading, as above. The bytes are let go of with the view)
+1179 559 export = self._export
+1180 560 if export is not None and _last_use(self._live):
+1181 561 export._count(-1)   # (after _stop: close() may come from here on)
+1183 563 self._export = None
+1187 565 def __enter__(self) -> memoryview:
+1191 566 self._check()
+1192 567 return self
+1196 569 def __exit__(self, *args: object) -> None:
+1200 570 self.release()
+1205 575 def obj(self) -> bytes | bytearray | Memory:
+1209 576 self._check()
+1210 577 if self._where == _MAPPED:
+1212 578 return self._shared().memory
+1216 579 return self._data if self._where == _FOLLOWS else self._fixed
+1223 582 def nbytes(self) -> int:
+1228 583 return len(self) * self._width()
+1233 586 def readonly(self) -> bool:
+1237 587 self._check()
+1238 588 return self._readonly
+1242 591 def format(self) -> str:
+1246 592 self._check()
+1247 593 return self._format
+1251 596 def itemsize(self) -> int:
+1255 597 self._check()
+1256 598 return self._width()
+1260 601 def ndim(self) -> int:
+1264 602 self._check()
+1265 603 return 1
+1269 606 def shape(self) -> tuple[int, ...]:
+1274 607 return (len(self),)
+1279 610 def strides(self) -> tuple[int, ...]:
+1283 611 self._check()
+1284 612 return (self._width(),)
+1288 615 def suboffsets(self) -> tuple[int, ...]:
+1292 616 self._check()
+1293 617 return ()
+1297 620 def c_contiguous(self) -> bool:
+1301 621 self._check()
+1302 622 return True
+1306 625 def f_contiguous(self) -> bool:
+1310 626 self._check()
+1311 627 return True
+1315 630 def contiguous(self) -> bool:
+1319 631 self._check()
+1320 632 return True
+1329 44 def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...
+1337 49 def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
+1345 55 def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+1353 60 def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+1366 64 def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
+1373 68 def _native_long() -> int: ...
+1379 72 def _native_pointer() -> int: ...
+1386 75 def _size(code: str) -> int:
+1388 77 if code in "Bb":
+1389 78 return 1
+1391 79 if code in "Hh":
+1392 80 return 2
+1394 81 if code in "Ii":
+1395 82 return 4
+1397 83 if code in "Ll":
+1398 84 return _native_long()
+1400 85 return 8 if code in "Qq" else _native_pointer()
+1408 126 def _copied(at: i64, n: i64, /) -> bytes: ...
+1414 130 def _put(at: i64, data: bytes, /) -> None: ...
+1424 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
+1430 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
+1437 149 def _last_use(live: bytearray, /) -> bool: ...
+1447 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+1449 27 _RELEASED = "operation forbidden on released memoryview object"
+1451 28 _READ_ONLY = "cannot modify read-only memory"
+1453 29 _INDEX = "index out of bounds on dimension 1"
+1455 30 _LARGE = "cannot fit 'int' into an index-sized integer"
+1457 31 _NOT_FOUND = "memoryview.index(x): x not found"
+1460 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
+1464 37 _FIXED = i64(0)
+1465 38 _FOLLOWS = i64(1)
+1466 39 _MAPPED = i64(2)
+1468 88 _INTS = "BbHhIiLlQqNn"
+1470 635 _NOTHING = bytearray()
+1475 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
@@ -876,32 +876,32 @@ l 107 111
 112 13 try:
 f 71 114 11 read
 117 23 def written(m: mmap.mmap, n: int) -> None:
-129 24 whole = memoryview(m)
-134 25 threads = [threading.Thread(target=fill, args=(whole[k * n : (k + 1) * n], k + 1)) for k in range(4)]
-159 26 for t in threads:
-161 27 t.start()
-163 28 for t in threads:
-165 29 t.join()
-169 30 print([whole[k * n : (k + 1) * n] == bytes((i * (k + 1)) & 255 for i in range(n)) for k in range(4)])
-f 118 215 23 written
-218 33 def main() -> None:
-226 34 m = mmap.mmap(-1, 20_000)
-229 35 written(m, 5000)
-230 36 m.close()   # (the threads' views are gone with them)
-232 37 print(m.closed)
-234 38 for _ in range(3):
-237 39 z = mmap.mmap(-1, 4096)
-240 40 out = ["", "", ""]
-241 41 readers = [threading.Thread(target=read, args=(z, out, k)) for k in range(3)]
-258 42 for r in readers:
-260 43 r.start()
-262 44 z.close()
-263 45 for r in readers:
-265 46 r.join()
-268 47 print(out, z.closed)
-f 219 272 33 main
-275 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""
-281 2 import mmap
-283 50 main()
-f 276 284 1 <module>
-288 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""
+128 24 whole = memoryview(m)
+133 25 threads = [threading.Thread(target=fill, args=(whole[k * n : (k + 1) * n], k + 1)) for k in range(4)]
+157 26 for t in threads:
+159 27 t.start()
+161 28 for t in threads:
+163 29 t.join()
+167 30 print([whole[k * n : (k + 1) * n] == bytes((i * (k + 1)) & 255 for i in range(n)) for k in range(4)])
+f 118 192 23 written
+195 33 def main() -> None:
+202 34 m = mmap.mmap(-1, 20_000)
+205 35 written(m, 5000)
+206 36 m.close()   # (the threads' views are gone with them)
+208 37 print(m.closed)
+210 38 for _ in range(3):
+213 39 z = mmap.mmap(-1, 4096)
+216 40 out = ["", "", ""]
+217 41 readers = [threading.Thread(target=read, args=(z, out, k)) for k in range(3)]
+234 42 for r in readers:
+236 43 r.start()
+238 44 z.close()
+239 45 for r in readers:
+241 46 r.join()
+244 47 print(out, z.closed)
+f 196 248 33 main
+251 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""
+257 2 import mmap
+259 50 main()
+f 252 260 1 <module>
+264 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""

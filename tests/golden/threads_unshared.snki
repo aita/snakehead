@@ -42,7 +42,7 @@ class Captured: heap
 class Bound: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-  def go() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+  def go() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; noalloc
 class InBox: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
@@ -64,10 +64,10 @@ class RunsArgument: heap
 class Runs(threading.Thread): heap
   field arg: RunsArgument
   def __init__(arg: RunsArgument) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes arg
-  def run() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+  def run() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; noalloc
 def own_work(n: int) -> int: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate; escapes n
 def work(g: Given, h: Holds, b: Base, box: Box[InBox], later: Later, out: list[int]) -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError, RuntimeError, IndexError, KeyError; may allocate
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, KeyError; may allocate
-cpp-interface 7c03050240f2b26abcc531bc280b777d
+cpp-interface eb079a371f02d30fe9a382f9637623c4

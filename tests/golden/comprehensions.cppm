@@ -9,6 +9,7 @@
 // stop at their answer, as CPython does.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -63,7 +64,7 @@ struct Box : Object {
     list<Int> big();
 
     // L41: def count(self, n: int) -> int:
-    Int count(Int n);
+    std::int64_t count(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };

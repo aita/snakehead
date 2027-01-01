@@ -29,7 +29,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Any op{};
     Any args{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self, op, *args):
     SNK_SMALL void init_(Any op, tuple_of<Any> _dyn_args);
@@ -57,9 +56,8 @@ struct Other : Node {
 struct Empty : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L25: class Expr:
@@ -68,7 +66,6 @@ struct Expr : Object {
     static const py::Descriptor descriptor;
     Any op{};
     Any args{};
-    Any dyn_attrs_{};
 
     // L27: def __init__(self, op, *args):
     SNK_SMALL void init_(str op, tuple_of<Any> _dyn_args);

@@ -32,7 +32,6 @@ struct Index : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L71: def __init__(self, n):
     SNK_SMALL void init_(Int n);

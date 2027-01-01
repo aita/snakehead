@@ -1,28 +1,90 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+29 18 def attributes(f: Any, /) -> Any:
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+29 18 def doc_of(x):
+38 19 if isinstance(x, type):
+59 20 name = x.__qualname__
+64 21 for module, doc in _noted.get(name, []):
+74 22 if module == x.__module__:
+77 23 return doc
+84 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+85 24 raise TypeError(
+86 25 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+88 27 own = attributes(x)
+91 28 if own is not None and "__doc__" in own:
+95 29 return own["__doc__"]
+101 30 name = getattr(x, "__qualname__", None)
+103 31 if name is None:
+105 32 return doc_of(type(x))
+112 33 if name.endswith("<lambda>"):
+116 34 return None
+118 35 docs = _noted.get(name)
+120 36 if docs is None:
+122 37 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+128 38 doc = docs[0][1]
+165 39 for other in docs:
+168 40 if other[1] != doc:
+195 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+197 41 raise TypeError(
+198 42 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+204 44 return doc
+208 6 from _dyn_class_parts import attributes
+212 0 
+215 8 _noted = {}
+221 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-48 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
+62 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-37 235 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-42 236 """Update a wrapper function to look like the wrapped function
-47 240 if type(wrapper).__name__ == "function":
-51 241 return _function_wraps(wrapper, wrapped)
-54 242 for attr in ("__name__", "__qualname__"):
-60 243 if hasattr(wrapped, attr):
-65 244 setattr(wrapper, attr, getattr(wrapped, attr))
-74 245 wrapper.__wrapped__ = wrapped
-75 246 return wrapper
-78 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
-90 249 def wraps(wrapped, assigned=None, updated=None):
-95 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
-g 99
-100 251 return lambda wrapper: update_wrapper(wrapper, wrapped)
-105 0 
-115 15 _missing = object()
-118 18 def reduce(function, iterable, initial=_missing, /):
-122 35 _kwd_mark = (object(),)
-128 0 
+39 244 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 245 """Update a wrapper function to look like the wrapped function
+69 249 if (
+71 251 and type(wrapper).__name__ == "function"
+76 249 if (
+77 252 and hasattr(wrapped, "__name__")
+83 249 if (
+84 254 _function_wraps(wrapper, wrapped)
+85 255 if updated is None:
+86 256 return wrapper
+98 258 for attr in _ASSIGNED if assigned is None else assigned:
+109 259 if attr == "__doc__":
+111 260 try:
+113 261 setattr(wrapper, attr, _doc_of(wrapped))
+l 112 117
+l 118 118
+122 264 elif hasattr(wrapped, attr):
+127 265 setattr(wrapper, attr, getattr(wrapped, attr))
+136 266 wrapper.__wrapped__ = wrapped
+144 267 for attr in ("__dict__",) if updated is None else updated:
+153 268 if attr == "__dict__":
+155 269 _copy_attributes(wrapper, wrapped)
+158 271 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+168 267 for attr in ("__dict__",) if updated is None else updated:
+169 272 return wrapper
+177 275 def _copy_attributes(wrapper, wrapped):
+181 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+185 277 theirs = _attributes(wrapped)
+186 278 if theirs is not None:
+190 279 for name in theirs:
+194 280 setattr(wrapper, name, theirs[name])
+198 279 for name in theirs:
+206 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+218 286 def wraps(wrapped, assigned=None, updated=None):
+223 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+g 227
+228 288 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+233 15 from _dyn_class_parts import attributes as _attributes
+237 16 from _dyn_docs import doc_of as _doc_of
+238 0 
+244 18 _missing = object()
+247 21 def reduce(function, iterable, initial=_missing, /):
+251 38 _kwd_mark = (object(),)
+254 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+261 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_functools_wraps.cppm dynamic_functools_wraps.py
 26 13 class M:
 47 5 @functools.wraps(f)
@@ -62,58 +124,58 @@ g 152
 157 22 return w
 f 136 158 17 twice
 161 24 @log
-179 25 def fact(n): return 1 if n < 2 else n * fact(n - 1)
-f 162 193 24 fact
-196 29 def late(x):
-198 30 return x
-202 33 def bare(*a):
-207 34 return a
-f 203 208 33 bare
-210 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-f 211 217 23 <lambda>
-219 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-g 230
-231 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-f 220 234 38 <lambda>
-242 3 import functools
-274 0 
-282 8 @log
-g 288
-289 8 @log
-293 11 print(area.__name__, log(plain).__name__, area(1))
-g 301
+188 25 def fact(n): return 1 if n < 2 else n * fact(n - 1)
+f 162 202 24 fact
+205 29 def late(x):
+207 30 return x
+211 33 def bare(*a):
+216 34 return a
+f 212 217 33 bare
+219 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+f 220 226 23 <lambda>
+228 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 239
+240 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+f 229 243 38 <lambda>
+251 3 import functools
+283 0 
+291 8 @log
+g 297
+298 8 @log
 302 11 print(area.__name__, log(plain).__name__, area(1))
-309 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
-g 315
-316 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
-328 14 @log
-335 16 m = M(); print(m.go.__name__, M.go.__name__, m.go(1)[1])
-348 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-g 352
-353 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
-362 24 @log
-g 368
-369 24 @log
-374 26 print(fact(5), fact.__name__, fact.__wrapped__.__name__)
-385 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 391
-392 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 310
+311 11 print(area.__name__, log(plain).__name__, area(1))
+318 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
+g 324
+325 12 g = log(plain); print(g.__name__, repr(g)[:15], g.__qualname__)
+337 14 @log
+344 16 m = M(); print(m.go.__name__, M.go.__name__, m.go(1)[1])
+357 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+g 361
+362 23 t = twice(lambda x: x + 1); print(t(1), t.__name__)
+371 24 @log
+g 377
+378 24 @log
+383 26 print(fact(5), fact.__name__, fact.__wrapped__.__name__)
+394 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
 g 400
 401 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 410
-411 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 421
-422 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 432
-433 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-g 442
-443 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
-452 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-g 460
+g 409
+410 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 419
+420 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 430
+431 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 441
+442 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
+g 451
+452 37 print(functools.update_wrapper(bare, late) is bare, bare.__name__, bare.__wrapped__ is late, bare(1))
 461 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-g 468
-469 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
-f 243 479 1 <module>
-483 3 import functools
-g 540
-541 3 import functools
+g 469
+470 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+g 477
+478 38 print((lambda: bare)().__name__, functools.wraps(late)(lambda x: x).__name__)
+f 252 488 1 <module>
+492 3 import functools
+g 549
+550 3 import functools

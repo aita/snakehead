@@ -75,10 +75,10 @@ void fill(str path, Int n, str how)
 }
 
 // L13: def look(path: str, size: int, first: int, change: int, step: int) -> str:
-str look(str path, Int size, Int first, Int change, Int step)
+str look(str path, Int size, Int first, Int change, std::int64_t step)
 {
     SNK_DEF("look", 13, str);
-    SNK_ROOTS(path, first, change, step, (list<Int>) out_, (::snk::io::BufferedReader*) tmp_1,
+    SNK_ROOTS(path, first, change, (list<Int>) out_, (::snk::io::BufferedReader*) tmp_1,
             (::snk::io::BufferedReader*) f, (Int) tmp_2);
 
     io_read_left::fill(path, size, "wb");  SNK_CHECK(14);
@@ -146,7 +146,7 @@ str look(str path, Int size, Int first, Int change, Int step)
         // L32: out.append(len(f.read()))
         bytes read_3 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(32);
         out_.append(py::len(read_3));
-    } SNK_END_WITH  SNK_DROP(change, first, path, step); SNK_PASS();
+    } SNK_END_WITH  SNK_DROP(change, first, path); SNK_PASS();
     // L33: return f"{sum(out[:-5])} {out[-5:]}"
     Int tmp_2 = py::int_text(py::list_sum(out_.slice(0, -5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
     str value_1 = py::format(tmp_2, " ",
@@ -163,13 +163,11 @@ void snk_h_top()
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     ::snk::io::snk_h_init();
             SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-                    (str) d_1, (py::shadow::ErasedWide) held, (Int) size_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) first_item_1,
-                    (py::shadow::ErasedWide) held_3, (Int) change_item_1, (Int) size_1,
-                    (Int) first_1, (Int) change_1, (::snk::io::FileIO*) tmp_1,
-                    (::snk::io::FileIO*) g_1, (Int) snk_u, (Int) snk_u_2, (Int) readinto_1,
-                    (::snk::io::BufferedRandom*) tmp_3, (::snk::io::BufferedRandom*) h_1,
-                    (bytes) read_5, (Int) snk_u_3);
+                    (str) d_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (Int) size_1, (Int) first_1, (Int) change_1,
+                    (::snk::io::FileIO*) tmp_1, (::snk::io::FileIO*) g_1, (Int) snk_u,
+                    (Int) snk_u_2, (Int) readinto_1, (::snk::io::BufferedRandom*) tmp_3,
+                    (::snk::io::BufferedRandom*) h_1, (bytes) read_5, (Int) snk_u_3);
 
     ::snk::os::snk_h_init();  SNK_CHECK(4);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(5); SNK_KEEP(temporarydirectory_obj);
@@ -212,17 +210,17 @@ void snk_h_top()
                 "x"}}));
         {
             auto&& held = list<Int>{0, 10, 16384, 60000, 131072, 300000};  SNK_KEEP(held);
-            for (Int size_item_1 : held) {  SNK_KEEP(size_item_1); SNK_GC();
+            for (Int size_item_1 : held) {  SNK_GC_WITH(size_item_1);
                 io_read_left::size = size_item_1;  SNK_POLL(38);
                 io_read_left::snk_h_set_size = true;
                 {
                     auto&& held_2 = list<Int>{0, 1, 4096, 100000};  SNK_KEEP(held_2);
-                    for (Int first_item_1 : held_2) {  SNK_KEEP(first_item_1); SNK_GC();
+                    for (Int first_item_1 : held_2) {  SNK_GC_WITH(first_item_1);
                         io_read_left::first = first_item_1;  SNK_POLL(39);
                         io_read_left::snk_h_set_first = true;
                         {
                             auto&& held_3 = list<Int>{0, 70000};  SNK_KEEP(held_3);
-                            for (Int change_item_1 : held_3) {  SNK_KEEP(change_item_1); SNK_GC();
+                            for (Int change_item_1 : held_3) {  SNK_GC_WITH(change_item_1);
                                 io_read_left::change = change_item_1;  SNK_POLL(40);
                                 io_read_left::snk_h_set_change = true;
                                 // L41: print(size, first, change, look(path, size, first, change,

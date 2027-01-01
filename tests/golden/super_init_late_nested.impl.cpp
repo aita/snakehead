@@ -45,7 +45,7 @@ void Base::show()
 }
 
 // L17: def __init__(self, k: int) -> None:
-SNK_SMALL void Under::init_(Int k)
+SNK_SMALL void Under::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 17, void);
 
@@ -174,7 +174,7 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                Under* u = py::init_rooted(py::make<Under>(), py::small(k));  SNK_CHECK(73);
+                Under* u = py::init_rooted(py::make<Under>(), k);  SNK_CHECK(73);
                 u->show();  SNK_CHECK(74);
             } SNK_EXCEPT(AttributeError, e) {
                 py::print(k, py::text_of_exception(e));  SNK_CHECK(76);

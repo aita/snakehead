@@ -36,7 +36,7 @@ Any Walk::go(Int n, Any seen)
     if (n == 0) {
         value_1 = seen;
     } else {  SNK_ROOTS(this, n);
-        Any go_1 = go(n - 1, seen);  SNK_DROP(n); SNK_CHECK(23); SNK_GC_WITH(go_1);
+        Any go_1 = go(n - 1, seen);  SNK_DROP(n); SNK_CHECK(23); SNK_GC_WITH(value_1, go_1);
         value_1 = go_1;
     }
     return value_1;
@@ -52,7 +52,8 @@ Any Steps::by_name(Int k, Any o)
     if (k > 5) {
         value_1 = py::box(std::pair<Any, Any>{py::box(k), o});  SNK_GC_WITH(value_1);
     } else {  SNK_ROOTS(this, k);
-        Any by_name_1 = by_name(k + 1, Any());  SNK_DROP(k); SNK_CHECK(38); SNK_GC_WITH(by_name_1);
+        Any by_name_1 = by_name(k + 1, Any());
+                SNK_DROP(k); SNK_CHECK(38); SNK_GC_WITH(value_1, by_name_1);
         value_1 = by_name_1;
     }
     return value_1;
@@ -69,7 +70,7 @@ Any Steps::by_place(Int k, Any o)
         value_1 = py::box(std::pair<Any, Any>{py::box(k), o});  SNK_GC_WITH(value_1);
     } else {  SNK_ROOTS(this, k);
         Any by_place_1 = by_place(k + 1, Any());
-                SNK_DROP(k); SNK_CHECK(41); SNK_GC_WITH(by_place_1);
+                SNK_DROP(k); SNK_CHECK(41); SNK_GC_WITH(value_1, by_place_1);
         value_1 = by_place_1;
     }
     return value_1;
@@ -93,8 +94,7 @@ Any through(Int x, Any acc)
 // L11: def grown(xs, acc=()):
 Any grown(Any xs, Any acc)
 {
-    SNK_DEF_RECURSIVE("grown", 11, Any);
-    SNK_ROOTS(xs, acc, (Any) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    SNK_DEF_RECURSIVE("grown", 11, Any);  SNK_ROOTS(xs, acc, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
     // L11: ()
 
@@ -114,7 +114,7 @@ Any grown(Any xs, Any acc)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
         bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(12);
         Any value_2;
@@ -122,12 +122,13 @@ Any grown(Any xs, Any acc)
             value_2 = acc;
         } else {
             Any tmp_3 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-            Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+                    SNK_KEEP(tmp_3); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2);
+            Any tmp_4 = py::dyn::getitem(xs, py::box(Int(0)));
+                    SNK_KEEP(tmp_4); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2);
             Any tmp_5 = py::dyn::mul(tmp_4, py::box(Int(2)));
-                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(12);
+                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2);
             Any tmp_6 = py::dyn::add(acc, py::box(std::tuple<Any>{tmp_5}));
-                    SNK_DROP(tmp_5); SNK_CHECK(12); SNK_GC_WITH(tmp_6);
+                    SNK_DROP(tmp_5); SNK_CHECK(12); SNK_GC_WITH(value_1, value_2, tmp_6);
             Any grown_1 = recursion_defaults::grown(tmp_3, tmp_6);  SNK_CHECK(12);
             value_2 = grown_1;
         }
@@ -234,19 +235,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Walk::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Walk::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Walk, "Walk", "__main__");
+const py::GcType Walk::gc_type{sizeof(Walk), nullptr, nullptr, false, 0, &Walk::descriptor};
+const py::Descriptor Walk::descriptor{"Walk", nullptr, &Walk::gc_type, "__main__",
+        py::type_id("__main__", "Walk"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Walk>};
 
-void Steps::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Steps::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Steps, "Steps", "__main__");
+const py::GcType Steps::gc_type{sizeof(Steps), nullptr, nullptr, false, 0, &Steps::descriptor};
+const py::Descriptor Steps::descriptor{"Steps", nullptr, &Steps::gc_type, "__main__",
+        py::type_id("__main__", "Steps"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Steps>};
 // the names of class Walk for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Walk_params0_[] = {{"n", 0, false}, {"seen", 0, true}};
 static const py::dyn::Method snk_dyn_Walk_methods_[] = {
@@ -257,8 +258,7 @@ static const py::dyn::Method snk_dyn_Walk_methods_[] = {
         if (py::raised()) return Any(); return static_cast<Walk*>(o)->go(a0_, a1_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Walk_{&Walk::descriptor, nullptr, 0, snk_dyn_Walk_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Walk*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Walk>())); }, "Walk", 0, nullptr, 0,
         &py::dyn::clone_object<Walk>};
@@ -279,8 +279,7 @@ static const py::dyn::Method snk_dyn_Steps_methods_[] = {
         if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_place(a0_, a1_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Steps_{&Steps::descriptor, nullptr, 0,
-        snk_dyn_Steps_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Steps*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Steps_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Steps>())); }, "Steps", 0, nullptr, 0,
         &py::dyn::clone_object<Steps>};

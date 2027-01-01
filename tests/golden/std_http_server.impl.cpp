@@ -211,7 +211,7 @@ Any ask(Any c, Any method, Any path, Any body, Any headers)
     static constinit const py::dyn::Site site_read_1{"read"};
     Any r = py::dyn::unbound();
             SNK_ROOTS(c, method, path, body, headers, r, (Any) attribute_of_6, (Any) boolop,
-                    (Any) held53, (Any) data, (Int) tmp_4, (Any) value_1, (Int) tmp_5);
+                    (Any) held53, (Any) data, (Any) value_1, (Int) tmp_5);
     // L51: c.request(method, path, body, headers or {})
     Any attribute_of_6 = py::dyn::method_held(site_request_1, c);
             SNK_KEEP(attribute_of_6); SNK_CHECK(51);
@@ -234,7 +234,7 @@ Any ask(Any c, Any method, Any path, Any body, Any headers)
     py::print_in_turn(method, path, held53);  SNK_DROP(held53); SNK_CHECK_GC(53);
     Any data = py::dyn::callmethod(site_read_1, r, {});  SNK_KEEP(data); SNK_CHECK(54);
     // L55: print("   ", data if len(data) < 900 else (len(data), data[:20]))
-    Int tmp_4 = py::dyn::len(data);  SNK_KEEP(tmp_4); SNK_CHECK(55);
+    Int tmp_4 = py::dyn::len(data);  SNK_CHECK(55);
     Any value_1;
     if (tmp_4 < 900) {
         value_1 = data;  SNK_KEEP(value_1);

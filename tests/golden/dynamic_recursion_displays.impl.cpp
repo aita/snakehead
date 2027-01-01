@@ -125,14 +125,14 @@ list<Any> mixed(Int n, list<Any> out_)
 
     if (n != 0) {
         // L29: out.append(n if n % 2 else str(n))
-        Any value_1;  SNK_ROOTS(n, out_, (Any) value_1);
+        Any value_1;  SNK_ROOTS(n, out_);
         if (static_cast<std::int64_t>(n.low_bits() & 1ULL) != 0) {
-            value_1 = py::box(n);  SNK_KEEP(value_1); SNK_GC();
+            value_1 = py::box(n);  SNK_GC_WITH(value_1);
         } else {
-            str tmp_1 = py::to_str(n);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
-            value_1 = py::box(tmp_1);  SNK_KEEP(value_1); SNK_GC();
+            str tmp_1 = py::to_str(n);  SNK_CHECK(29); SNK_GC_WITH(value_1, tmp_1);
+            value_1 = py::box(tmp_1);  SNK_GC_WITH(value_1);
         }
-        out_.append(value_1);  SNK_DROP(value_1); SNK_CHECK(29);
+        out_.append(value_1);  SNK_CHECK(29);
         dynamic_recursion_displays::mixed(n - 1, out_);  SNK_CHECK(30);
     }
     return out_;

@@ -24,9 +24,9 @@ using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void C::init_(Int n)
+SNK_SMALL void C::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L108: def told(a: int | None) -> str:
@@ -39,7 +39,7 @@ SNK_SMALL str told(Optional<Int> a)
     if (a == none) {
         value_1 = "none";
     } else {  SNK_ROOTS(a);
-        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(109); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::to_str(*a);  SNK_DROP(a); SNK_CHECK(109); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     return value_1;
@@ -61,7 +61,7 @@ void read_back(Optional<Int> n, C* c)
     str told_2 = generic_none_is_none::told(get_1);  SNK_CHECK(142); SNK_KEEP(lazy_obj);
     C* get_2 = py::init(lazy_obj.make(), py::init(py::make<C>(), 3))->get();
             SNK_CHECK(142); SNK_GC_WITH(told_2, get_2);
-    Int snk_u_1 = get_2->n;
+    std::int64_t snk_u_1 = get_2->n;
     py::print(told_1, snk_u, told_2, snk_u_1);  SNK_DROP(told_1); SNK_CHECK_GC(142);
     // L143: print(handed_on(n), handed_on(c))
     str handed_on_1 = generic_none_is_none::handed_on<Optional<Int>>(n);

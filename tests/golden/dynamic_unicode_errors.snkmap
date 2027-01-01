@@ -30,29 +30,31 @@ g 179
 g 182
 183 24 _sys_platform: str = _platform()
 file traceback.cppm ../../stdlib/traceback.py
-95 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
-100 228 return _exception_only(exc)
+97 221 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+102 240 return _exception_only(exc)
 file traceback.impl.cpp ../../stdlib/traceback.py
 55 67 def _type_name(exc: BaseException, /) -> str:
 62 73 def _safe_str(exc: BaseException, /) -> str:
-73 231 def _exception_only(exc: BaseException | None) -> list[str]:
-77 233 if exc is None:
-78 234 return ["NoneType: None\n"]
-82 235 text = _safe_str(exc)
-83 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-86 237 try:
-88 238 notes = exc.__notes__
+73 243 def _exception_only(exc: BaseException | None) -> list[str]:
+77 245 if exc is None:
+78 246 return ["NoneType: None\n"]
+82 247 text = _safe_str(exc)
+83 248 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+86 249 try:
+88 250 notes = exc.__notes__
 l 87 90
-91 240 notes = []
+91 252 notes = []
 l 91 92
-93 241 for note in notes:
-96 242 for part in note.split("\n"):
-98 243 lines.append(part + "\n")
-101 244 return lines
+93 253 for note in notes:
+96 254 for part in note.split("\n"):
+98 255 lines.append(part + "\n")
+101 256 return lines
 109 45 _RECURSIVE_CUTOFF = 3
-113 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-115 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-121 45 _RECURSIVE_CUTOFF = 3
+113 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+115 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+118 264 _GROUP_WIDTH = 15
+119 265 _GROUP_DEPTH = 10
+124 45 _RECURSIVE_CUTOFF = 3
 file dynamic_unicode_errors.cppm dynamic_unicode_errors.py
 38 27 def show(e):
 44 28 print(str(e), repr(e), f"{e}", [str(e)])
@@ -90,31 +92,31 @@ f 62 68 42 <lambda>
 70 43 lambda: b"\xe9\xe9".decode("utf-8"),
 f 71 77 43 <lambda>
 80 4 import sys
-89 5 import traceback
-91 7 for a, b in [
-121 20 UnicodeDecodeError("ascii", b"a\xe9b", a, b, "bad"),
-128 22 UnicodeEncodeError("x", "a\xe9\U0001f600", a, b, "bad"),
-135 19 print(
-139 24 print(UnicodeTranslateError("a\u4e00\n", a, b, "bad"))
-149 32 show(UnicodeDecodeError("utf-8", b"abc", 1, 2, "invalid"))
-153 33 show(UnicodeEncodeError("ascii", "abc", 0, 3, "why"))
-156 34 show(UnicodeTranslateError("abc", 0, 3, "why"))
-159 35 show(OSError(2, "No such file", "a"))
-162 36 show(OSError(99999, "strange"))
-165 37 show(OSError("one"))
-167 38 if sys.platform != "win32":  # (docs/differences.md: a winerror of None)
-168 39 show(OSError(2, "No such file", "a", None, "b"))
-181 40 for f in [
-g 184
-185 40 for f in [
-g 189
-190 40 for f in [
-g 194
-195 40 for f in [
-201 45 try:
-203 46 f()
-l 202 205
-207 48 print(e, type(e).__name__)
-l 206 210
-f 81 213 1 <module>
-217 4 import sys
+88 5 import traceback
+90 7 for a, b in [
+120 20 UnicodeDecodeError("ascii", b"a\xe9b", a, b, "bad"),
+127 22 UnicodeEncodeError("x", "a\xe9\U0001f600", a, b, "bad"),
+134 19 print(
+138 24 print(UnicodeTranslateError("a\u4e00\n", a, b, "bad"))
+148 32 show(UnicodeDecodeError("utf-8", b"abc", 1, 2, "invalid"))
+152 33 show(UnicodeEncodeError("ascii", "abc", 0, 3, "why"))
+155 34 show(UnicodeTranslateError("abc", 0, 3, "why"))
+158 35 show(OSError(2, "No such file", "a"))
+161 36 show(OSError(99999, "strange"))
+164 37 show(OSError("one"))
+166 38 if sys.platform != "win32":  # (docs/differences.md: a winerror of None)
+167 39 show(OSError(2, "No such file", "a", None, "b"))
+180 40 for f in [
+g 183
+184 40 for f in [
+g 188
+189 40 for f in [
+g 193
+194 40 for f in [
+200 45 try:
+202 46 f()
+l 201 204
+206 48 print(e, type(e).__name__)
+l 205 209
+f 81 212 1 <module>
+216 4 import sys

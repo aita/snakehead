@@ -7,6 +7,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_below_list_direct;
@@ -28,7 +29,6 @@ struct Quiet : ::snk::_dyn_bases::ListObject {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L7: def total(self):
     Any total();
 
     void trace_fields(py::Tracer& t) const;
@@ -40,6 +40,9 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Any n{};
     Any dyn_attrs_{};
+
+    // (object.__str__: its __repr__)
+    str str_();
 
     // L15: def __init__(self, n):
     SNK_SMALL void init_(Any n);

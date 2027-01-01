@@ -129,26 +129,26 @@ f 38 95 14 write
 f 99 179 19 read
 182 30 def main():
 186 31 c = Cell()
-194 32 names = ["".join(["", "a"]), "".join(["", "b"])]
-197 33 out = []
-204 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-212 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-224 37 Thread(target=read, args=(c, names, 20000, out)),
-230 38 Thread(target=read, args=(c, names, 20000, out)),
-236 34 ts = [
-237 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-238 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-239 37 Thread(target=read, args=(c, names, 20000, out)),
-240 38 Thread(target=read, args=(c, names, 20000, out)),
-242 40 for t in ts:
+193 32 names = ["".join(["", "a"]), "".join(["", "b"])]
+196 33 out = []
+203 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+211 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+223 37 Thread(target=read, args=(c, names, 20000, out)),
+229 38 Thread(target=read, args=(c, names, 20000, out)),
+235 34 ts = [
+236 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+237 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+238 37 Thread(target=read, args=(c, names, 20000, out)),
+239 38 Thread(target=read, args=(c, names, 20000, out)),
+241 40 for t in ts:
 244 41 t.start()
 246 42 for t in ts:
-248 43 t.join()
-251 44 print(out)
-f 183 252 30 main
-255 3 """Fields of an object set and read by names computed when they run, from several threads."""
-261 47 main()
-f 256 262 1 <module>
-266 3 """Fields of an object set and read by names computed when they run, from several threads."""
-g 302
-303 3 """Fields of an object set and read by names computed when they run, from several threads."""
+249 43 t.join()
+252 44 print(out)
+f 183 253 30 main
+256 3 """Fields of an object set and read by names computed when they run, from several threads."""
+262 47 main()
+f 257 263 1 <module>
+267 3 """Fields of an object set and read by names computed when they run, from several threads."""
+g 303
+304 3 """Fields of an object set and read by names computed when they run, from several threads."""

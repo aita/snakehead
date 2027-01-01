@@ -29,9 +29,9 @@ SNK_SMALL str note(str s)
 }
 
 // L9: def bad() -> int:
-Int bad()
+std::int64_t bad()
 {
-    SNK_DEF_LEAF("bad", 9, Int);
+    SNK_DEF_LEAF("bad", 9, std::int64_t);
 
     int_text_order::log.append("bad");
     // L11: raise KeyError("k")
@@ -39,63 +39,64 @@ Int bad()
 }
 
 // L14: def f(k: int, n: int, z: int) -> str:
-str f(Int k, Int n, Int z)
+str f(Int k, Int n, std::int64_t z)
 {
     SNK_DEF("f", 14, str);
 
     if (k == 0) {
         // L16: return f"{n}{note('b')}"
-        Int tmp_1 = py::int_text(n);  SNK_CHECK(16); SNK_GC_WITH(k, n, z, tmp_1);  SNK_ROOTS(tmp_1);
+        Int tmp_1 = py::int_text(n);  SNK_CHECK(16); SNK_GC_WITH(k, n, tmp_1);  SNK_ROOTS(tmp_1);
         str note_1 = int_text_order::note("b");
-        str value_1 = py::format(tmp_1, note_1);  SNK_CHECK(16); SNK_GC_WITH(value_1);
+        str value_1 = py::format(tmp_1, note_1);  SNK_CHECK(16); SNK_GC_WITH(k, value_1);
         return value_1;
     }
     if (k == 1) {  SNK_ROOTS(n, (str) note_2, (Int) tmp_2);
         // L18: return f"{note('a')}{n + 1}{bad()}"
         str note_2 = int_text_order::note("a");  SNK_KEEP(note_2);
-        Int tmp_2 = py::int_text(n + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        Int bad_1 = int_text_order::bad();  SNK_CHECK(18);
+        Int tmp_2 = py::int_text(n + 1);  SNK_KEEP(tmp_2); SNK_CHECK(18); SNK_GC_WITH(k);
+        std::int64_t bad_1 = int_text_order::bad();  SNK_CHECK(18);
         str value_2 = py::format(note_2, tmp_2, bad_1);
-                SNK_DROP(note_2); SNK_CHECK(18); SNK_GC_WITH(value_2);
+                SNK_DROP(note_2); SNK_CHECK(18); SNK_GC_WITH(k, value_2);
         return value_2;
     }
     if (k == 2) {
         // L20: return f"{n}{1 // z}"
-        Int tmp_3 = py::int_text(n);  SNK_CHECK(20); SNK_GC_WITH(k, n, z, tmp_3);
+        Int tmp_3 = py::int_text(n);  SNK_CHECK(20); SNK_GC_WITH(k, n, tmp_3);
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_1), 20);
-        str value_3 = py::format(tmp_3, floordiv_1);  SNK_CHECK(20); SNK_GC_WITH(value_3);
+        SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_1), 20);
+        str value_3 = py::format(tmp_3, floordiv_1);  SNK_CHECK(20); SNK_GC_WITH(k, value_3);
         return value_3;
     }
     if (k == 3) {  SNK_ROOTS(n, (str) tmp_4);
         // L22: return f"{[n]}{bad()}"
-        str tmp_4 = str(repr_text(list<Int>{n}));  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-        Int bad_2 = int_text_order::bad();  SNK_CHECK(22);
+        str tmp_4 = str(repr_text(list<Int>{n}));  SNK_KEEP(tmp_4); SNK_CHECK(22); SNK_GC_WITH(k);
+        std::int64_t bad_2 = int_text_order::bad();  SNK_CHECK(22);
         str value_4 = py::format(tmp_4, bad_2);
-                SNK_DROP(tmp_4); SNK_CHECK(22); SNK_GC_WITH(value_4);
+                SNK_DROP(tmp_4); SNK_CHECK(22); SNK_GC_WITH(k, value_4);
         return value_4;
     }
     if (k == 4) {
         // L24: return f"{1 // z}{n}"
         Int floordiv_2{};
-        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_2), 24);
-        str value_5 = py::format(floordiv_2, n);  SNK_CHECK(24); SNK_GC_WITH(value_5);
+        SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_2), 24);
+        str value_5 = py::format(floordiv_2, n);  SNK_CHECK(24); SNK_GC_WITH(k, value_5);
         return value_5;
     }
     if (k == 5) {  SNK_ROOTS(n);
         // L26: return "{}{}".format(n, bad())
-        Int arg1 = int_text_order::bad();  SNK_CHECK(26);
-        str value_6 = py::format(n, arg1);  SNK_CHECK(26); SNK_GC_WITH(value_6);
+        std::int64_t bad_3 = int_text_order::bad();  SNK_CHECK(26);
+        std::int64_t arg1 = bad_3;
+        str value_6 = py::format(n, arg1);  SNK_CHECK(26); SNK_GC_WITH(k, value_6);
         str formatted = value_6;
         return formatted;
     }
     if (k == 6) {
         // L28: return f"{n:>5}{bad()}"
-        str tmp_5 = py::format_int(n, ">5");  SNK_CHECK(28); SNK_GC_WITH(k, n, z, tmp_5);
+        str tmp_5 = py::format_int(n, ">5");  SNK_CHECK(28); SNK_GC_WITH(k, n, tmp_5);
                 SNK_ROOTS(tmp_5);
-        Int bad_3 = int_text_order::bad();  SNK_CHECK(28);
-        str value_7 = py::format(tmp_5, bad_3);
-                SNK_DROP(tmp_5); SNK_CHECK(28); SNK_GC_WITH(value_7);
+        std::int64_t bad_4 = int_text_order::bad();  SNK_CHECK(28);
+        str value_7 = py::format(tmp_5, bad_4);
+                SNK_DROP(tmp_5); SNK_CHECK(28); SNK_GC_WITH(k, value_7);
         return value_7;
     }
     if (k == 7) {  SNK_ROOTS(n, (str) tmp_6);
@@ -190,11 +191,11 @@ void snk_h_top()
                 1061030611u, 984371944u, 4192955u, 85637666u, 484544553u, 289900321u, 157745396u,
                 830891550u, 1038431773u, 63903303u, 1062481u, 817282u}};
                 return py::bigint::constant_int(k); }())};
-                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) big_item_1, (Int) k_1, (Int) k_3,
-                        (str) snk_u, (str) tmp_1);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k_1, (Int) k_3, (str) snk_u,
+                        (str) tmp_1);
                 SNK_KEEP(held);
 
-        for (Int big_item_1 : held) {  SNK_KEEP(big_item_1); SNK_GC();
+        for (Int big_item_1 : held) {  SNK_GC_WITH(big_item_1);
             int_text_order::big = big_item_1;  SNK_POLL(34);
 
 

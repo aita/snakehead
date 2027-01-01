@@ -60,43 +60,43 @@ f 160 181 108 listed
 184 115 def main() -> None:
 195 116 a = Add(Num(1, 10), Num(2, 20), 30)
 198 117 print(where(a), where(a.left))
-207 118 for e in [Bare("b"), Own(5), Expr(), a]:
-212 119 print(try_where(e))
-218 120 print(Shape().shown(), Square().shown(), Square.sides)
-223 121 b = Bare("c")
-224 122 d = Bare("d")
-225 123 b.loc = 7
-227 124 print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
-231 125 p = Point(3, 4)
-232 126 print(p.total())
-233 127 try:
-235 128 print(p.name)
-l 234 238
-240 130 print(x)
-l 239 242
-244 131 print(listed(p))
-246 132 p.name = "p"
-249 133 print(p.name, listed(p))
-253 134 b2 = Box("s")
-254 135 print(b2.item, hasattr(b2, "size"))
-255 136 b2.size = len(b2.item)
-258 137 print(b2.size)
-261 138 c = Counted(5, 6)
-262 139 try:
-264 140 c.count += 1
-l 263 266
-268 142 print(x)
-l 267 270
-271 143 c.count = c.total()
-274 144 print(c.count)
-277 145 n = Named()
-278 146 print(n.total(), n.extra)
-279 147 try:
-281 148 raise Failure(4)
-l 280 283
-285 150 print(f, f.code)
-l 284 287
-f 185 288 115 main
-291 87 label = "shape"
-317 115 def main() -> None:
-322 154 main()
+206 118 for e in [Bare("b"), Own(5), Expr(), a]:
+211 119 print(try_where(e))
+217 120 print(Shape().shown(), Square().shown(), Square.sides)
+222 121 b = Bare("c")
+223 122 d = Bare("d")
+224 123 b.loc = 7
+226 124 print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
+230 125 p = Point(3, 4)
+231 126 print(p.total())
+232 127 try:
+234 128 print(p.name)
+l 233 237
+239 130 print(x)
+l 238 241
+243 131 print(listed(p))
+245 132 p.name = "p"
+248 133 print(p.name, listed(p))
+252 134 b2 = Box("s")
+253 135 print(b2.item, hasattr(b2, "size"))
+254 136 b2.size = len(b2.item)
+257 137 print(b2.size)
+260 138 c = Counted(5, 6)
+261 139 try:
+263 140 c.count += 1
+l 262 265
+267 142 print(x)
+l 266 269
+270 143 c.count = c.total()
+273 144 print(c.count)
+276 145 n = Named()
+277 146 print(n.total(), n.extra)
+278 147 try:
+280 148 raise Failure(4)
+l 279 282
+284 150 print(f, f.code)
+l 283 286
+f 185 287 115 main
+290 87 label = "shape"
+316 115 def main() -> None:
+321 154 main()

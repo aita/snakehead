@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_common_paths (dynamic_common_paths.py)
-imports _dyn_bases _dyn_slice functools _dyn_functools itertools _dyn_itertools operator_ _dyn_operator _dyn_builtins
+imports _dyn_bases _dyn_slice _dyn_snakehead_complex functools _dyn_functools itertools _dyn_itertools operator_ _dyn_operator _dyn_builtins
 def shown(f: Any, _dyn_args: tuple[Any, ...]) -> Any: may raise ValueError, RecursionError; may allocate; escapes f, _dyn_args
 def numbers(n: int) -> Iterator[int]: generator; may raise ValueError, KeyboardInterrupt, RecursionError; noalloc; escapes n
 def chains() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate

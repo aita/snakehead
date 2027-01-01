@@ -59,7 +59,7 @@ void snk_h_top()
             (std::tuple<Int, Int, Int, Int>) chunk_2, (list<Any>) comp,
             (py::shadow::ErasedWide) held, (Any) v, (py::shadow::ErasedWide) held_2, (Any) v_item_1,
             (Any) v_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held_3,
-            (Any) x_item_1, (bytes) compress_1);
+            (bytes) compress_1);
 
     ::snk::struct_::snk_h_init();
     ::snk::zlib::snk_h_init();
@@ -116,7 +116,7 @@ void snk_h_top()
     {
         auto&& held_3 = list<Any>{tmp_5, tmp_6, tmp_7, Any()};  SNK_KEEP(held_3); SNK_GC();
 
-        for (Any x_item_1 : held_3) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held_3) {  SNK_GC_WITH(x_item_1);
             dyn_zlib_bytearray::x = x_item_1;  SNK_POLL(39);
 
 
@@ -181,7 +181,6 @@ void Png::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->buf);
     py::trace(t, this->parts);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Png, "Png", "__main__");
@@ -204,8 +203,7 @@ static const py::dyn::Method snk_dyn_Png_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Png_{&Png::descriptor, snk_dyn_Png_fields_, 2,
-        snk_dyn_Png_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Png*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Png_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Png>()))); },
         "Png.__init__", 0, nullptr, 0, &py::dyn::clone_object<Png>};

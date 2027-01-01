@@ -29,19 +29,17 @@ std::pair<str, Int> call(D* o, Int n);
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L8: def go(self, n: Any) -> Any:
     SNK_SMALL std::pair<str, Int> go(Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L12: class D:
 struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L13: def ho(self, n):
     SNK_SMALL std::pair<str, Int> ho(Int n);
@@ -49,7 +47,7 @@ struct D : Object {
     // L16: def last(self, n):
     SNK_SMALL std::pair<str, Int> last(Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any t{};

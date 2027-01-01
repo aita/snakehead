@@ -25,11 +25,11 @@ using py::Int, py::RuntimeError, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "dict_entries_move.py";
 
 // L5: def churn(d: dict[int, int], n: int) -> None:
-void churn(dict<Int, Int> d, Int n)
+void churn(dict<Int, Int> d, std::int64_t n)
 {
     SNK_DEF("churn", 5, void);
 
-    list<Int> seen = list<Int>::to_fill();  SNK_ROOTS(d, n, seen, (Int) k);
+    list<Int> seen = list<Int>::to_fill();  SNK_ROOTS(d, seen, (Int) k);
     SNK_TRY {
         for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(8);
             seen.append(k);
@@ -37,14 +37,14 @@ void churn(dict<Int, Int> d, Int n)
                 break;
             }
             d.erase(k);  SNK_CHECK(12);
-            d.set(k + n, k);
+            d.set(k + py::small(n), k);
         }
                 SNK_CHECK(8);
     } SNK_EXCEPT(RuntimeError, e) {
         // L15: print(e)
         str tmp_1 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(15);
-    } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
+    } SNK_END_TRY
     py::print(seen, d);  SNK_DROP(d, seen); SNK_CHECK_GC(16);
 }
 
@@ -55,7 +55,7 @@ void again(dict<str, Int> d, Int times)
 
     std::int64_t n = 0;
             SNK_ROOTS(d, times, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
     SNK_TRY {
         // L22: for k, v in d.items():
         {
@@ -69,13 +69,12 @@ void again(dict<str, Int> d, Int times)
                 }
                 // L27: for _ in range(times):
                 //          d[k] = d.pop(k) + 1
-                Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-                Int _to_1 = times;  SNK_KEEP(_to_1);
+                Int _from_1 = Int(0);
+                Int _to_1 = times;
                 std::int64_t _a_1 = 0;
                 std::int64_t _b_1 = 0;
                 bool _cut_1 = false;
                 py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                        SNK_KEEP(_from_1, _to_1);
                 if (_cut_1) {
                     py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                             SNK_KEEP(_range_1);
@@ -109,13 +108,13 @@ void again(dict<str, Int> d, Int times)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) size_item_1, (dict<str, Int>) d,
-            (dict<Int, Int>) snk_u, (py::shadow::ErasedWide) held_2, (Int) k_item_1);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (dict<str, Int>) d, (dict<Int, Int>) snk_u,
+            (py::shadow::ErasedWide) held_2);
 
     {
         auto&& held = list<Int>{1, 2, 4, 5, 6, 10, 11};  SNK_KEEP(held);
 
-        for (Int size_item_1 : held) {  SNK_KEEP(size_item_1); SNK_GC();
+        for (Int size_item_1 : held) {  SNK_GC_WITH(size_item_1);
             dict_entries_move::size = size_item_1;  SNK_POLL(34);
 
 
@@ -196,7 +195,7 @@ void snk_h_top()
             dict_entries_move::snk_h_set_Zu = true;
             {
                 auto&& held_2 = dict_entries_move::one;  SNK_KEEP(held_2);
-                for (Int k_item_1 : held_2) {  SNK_KEEP(k_item_1); SNK_GC();
+                for (Int k_item_1 : held_2) {  SNK_GC_WITH(k_item_1);
                     dict_entries_move::k = k_item_1;  SNK_POLL(50);
                     dict_entries_move::snk_h_set_k = true;
                     // L51: a, b = one.popitem()

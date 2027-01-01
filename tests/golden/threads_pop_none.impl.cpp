@@ -27,17 +27,17 @@ using py::operator*;
 constexpr const char* snk_file_ = "threads_pop_none.py";
 
 // L7: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(Int v)
+SNK_SMALL void Node::init_(std::int64_t v)
 {
-    py::store(this, this->v, py::stored<Int>(this, v));
+    py::store(this->v, v);
 }
 
 // L16: def take(start: Event, out: list[int]) -> None:
 void take(::snk::threading::Event* start, list<Int> out_)
 {
-    SNK_DEF("take", 16, void);  SNK_ROOTS(start, out_, (Int) s);
+    SNK_DEF("take", 16, void);  SNK_ROOTS(out_, (Int) s);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(17);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(17);
     std::int64_t got = 0;
     Int s = 0;  SNK_KEEP(s);
     for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
@@ -62,18 +62,15 @@ void main()
 {
     SNK_DEF("main", 34, void);
     SNK_ROOTS((::snk::threading::Event*) start, (list<list<Int>>) outs,
-            (list<::snk::threading::Thread*>) comp_2, (list<Int>) out_Zu40_9, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (Int) sum_of_comp, (list<Int>) out_Zu47_12, (Int) sum_of_comp_2,
-            (list<Int>) out_Zu48_12);
+            (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_1,
+            (list<::snk::threading::Thread*>) ts, (Int) sum_of_comp, (Int) sum_of_comp_2);
 
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(35);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             py::load_global(threads_pop_none::NUMBERS).set(i, 2 * i);
             py::load_global(threads_pop_none::NODES).set(py::format("k", i),
-                    py::init(py::make<Node>(), py::small(i)));
+                    py::init(py::make<Node>(), i));
         }
     }
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
@@ -86,7 +83,8 @@ void main()
     list<list<Int>> outs = comp;  SNK_KEEP(outs);
     list<::snk::threading::Thread*> comp_2 =
             list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_2);
-    for (list<Int> out_Zu40_9 : outs) {  SNK_KEEP(out_Zu40_9); SNK_GC_POLL(40);
+    for (list<Int> out_Zu40_9 : outs) {  SNK_GC_WITH(out_Zu40_9);
+        SNK_REQUIRE(SNK_POLLED_WITH(out_Zu40_9), 40);
         // L40: [Thread(target=take, args=(start, out)) for out in outs]
         fn<void()> _call2_1 = ::snk::threading::_call2<::snk::threading::Event*, list<Int>>(
                 threads_pop_none::take, start, out_Zu40_9);  SNK_KEEP(_call2_1);
@@ -96,17 +94,19 @@ void main()
         comp_2.append(thread_1);
     }
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(41);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t, t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 41);
         t->start();  SNK_CHECK(42);
     }
     start->set();  SNK_DROP(start); SNK_CHECK(43);
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(44);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t, t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 44);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(45);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     // L46: print(
     //          sum([out[0] for out in outs]),
     //          sum([out[1] for out in outs]),
@@ -117,7 +117,7 @@ void main()
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     py::ListNote outs_own_1 = outs.look();
     for (list<Int> out_Zu47_12 : outs.each_asked(outs_own_1)) {
-                SNK_KEEP(out_Zu47_12); SNK_POLL(47);
+        SNK_REQUIRE(SNK_POLLED_WITH(out_Zu47_12), 47);
         Int item_1{};
         SNK_REQUIRE(out_Zu47_12.item(0, item_1), 47);
         sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -125,7 +125,7 @@ void main()
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     py::ListNote outs_own_2 = outs.look();
     for (list<Int> out_Zu48_12 : outs.each_asked(outs_own_2)) {
-                SNK_KEEP(out_Zu48_12); SNK_POLL(48);
+        SNK_REQUIRE(SNK_POLLED_WITH(out_Zu48_12), 48);
         Int item_2{};
         SNK_REQUIRE(out_Zu48_12.item(1, item_2), 48);
         sum_of_comp_2 += item_2;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);

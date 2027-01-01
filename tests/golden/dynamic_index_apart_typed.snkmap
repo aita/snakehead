@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_index_apart_typed.cppm dynamic_index_apart_typed.py
 28 8 class Flat(object):
-53 26 class Rows(Flat):
-81 49 class Below(Rows):
-92 56 class Early:
+52 26 class Rows(Flat):
+80 49 class Below(Rows):
+91 56 class Early:
 file dynamic_index_apart_typed.impl.cpp dynamic_index_apart_typed.py
 26 9 def __init__(self, w, h):
 30 10 self.width = w
@@ -111,25 +111,25 @@ l 524 528
 l 529 532
 f 437 533 1 <module>
 537 102 r = Rows(3, 2)
-g 636
-637 102 r = Rows(3, 2)
-g 640
-641 102 r = Rows(3, 2)
-g 647
-648 102 r = Rows(3, 2)
-g 654
-655 102 r = Rows(3, 2)
-g 686
-687 102 r = Rows(3, 2)
-g 690
-691 102 r = Rows(3, 2)
-g 697
-698 102 r = Rows(3, 2)
-g 704
-705 102 r = Rows(3, 2)
-g 719
-720 102 r = Rows(3, 2)
+g 634
+635 102 r = Rows(3, 2)
+g 638
+639 102 r = Rows(3, 2)
+g 645
+646 102 r = Rows(3, 2)
+g 652
+653 102 r = Rows(3, 2)
+g 683
+684 102 r = Rows(3, 2)
+g 687
+688 102 r = Rows(3, 2)
+g 694
+695 102 r = Rows(3, 2)
+g 701
+702 102 r = Rows(3, 2)
+g 716
+717 102 r = Rows(3, 2)
+g 737
+738 102 r = Rows(3, 2)
 g 740
 741 102 r = Rows(3, 2)
-g 743
-744 102 r = Rows(3, 2)

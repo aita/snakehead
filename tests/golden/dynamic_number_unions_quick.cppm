@@ -59,7 +59,6 @@ struct Vec : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, x, y):
     SNK_SMALL void init_(std::variant<double, Int> x, std::variant<double, Int> y);
@@ -94,7 +93,6 @@ struct Ball : Object {
     static const py::Descriptor descriptor;
     py::member<Vec> at{};
     std::variant<double, Int> r{};
-    Any dyn_attrs_{};
 
     // L29: def __init__(self, at, r):
     SNK_SMALL void init_(Vec* at, std::variant<double, Int> r);
@@ -110,7 +108,6 @@ struct Wall : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<Vec> n{};
-    Any dyn_attrs_{};
 
     // L43: def __init__(self, n):
     SNK_SMALL void init_(Vec* n);
@@ -127,7 +124,6 @@ struct Scene : Object {
     static const py::Descriptor descriptor;
     list<std::pair<std::variant<Ball*, Wall*>, str>> things =
             py::unfilled<list<std::pair<std::variant<Ball*, Wall*>, str>>>();
-    Any dyn_attrs_{};
 
     // L54: def __init__(self):
     void init_();
@@ -142,7 +138,7 @@ struct Scene : Object {
 SNK_SMALL std::pair<str, str> shown(Vec* v);
 
 // L69: def attempt(f):
-Any attempt(fn<Any()> f);
+Any attempt(fn<std::variant<Vec*, double>()> f);
 
 // L76: def weights(n):
 std::pair<list<std::variant<double, Int>>, list<str>> weights(Int n);
@@ -153,7 +149,7 @@ std::variant<double, Int> total(Any xs);
 // L94: lambda:
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
-    Any operator()();
+    std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -161,7 +157,7 @@ struct lambda_closure_0 {
 // L94: lambda:
 struct lambda_closure_1 {
     static constexpr bool made_anew = true;
-    Any operator()();
+    std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -169,7 +165,7 @@ struct lambda_closure_1 {
 // L94: lambda:
 struct lambda_closure_2 {
     static constexpr bool made_anew = true;
-    Any operator()();
+    std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -177,7 +173,7 @@ struct lambda_closure_2 {
 // L94: lambda:
 struct lambda_closure_3 {
     static constexpr bool made_anew = true;
-    Any operator()();
+    std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;
 };
@@ -185,7 +181,7 @@ struct lambda_closure_3 {
 // L94: lambda:
 struct lambda_closure_4 {
     Int big;
-    Any operator()();
+    std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -193,7 +189,7 @@ struct lambda_closure_4 {
 // L94: lambda:
 struct lambda_closure_5 {
     Int big;
-    Any operator()();
+    std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };

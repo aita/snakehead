@@ -69,12 +69,11 @@ struct R : Exception {
 struct Ob : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L45: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L55: class MyOs(OSError):
@@ -124,7 +123,7 @@ template <> inline void show<OSError*>(OSError* e)
         str _str_1 = py::narrowed_cast<MyOs2, OSError>(e)->str_();  SNK_CHECK(5);
         value_1 = _str_1;
     } else {
-        str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     str print_arg4 = value_1;  SNK_KEEP(print_arg4);
@@ -134,7 +133,7 @@ template <> inline void show<OSError*>(OSError* e)
         str _str_2 = py::narrowed_cast<MyOs2, OSError>(e)->str_();  SNK_CHECK(5);
         value_2 = _str_2;
     } else {
-        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_2);
+        str tmp_2 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(value_2, tmp_2);
         value_2 = tmp_2;
     }
     str print_arg6 = py::format(value_2);  SNK_KEEP(print_arg6); SNK_GC();
@@ -149,7 +148,7 @@ template <> inline void show<OSError*>(OSError* e)
         str _str_3 = py::narrowed_cast<MyOs2, OSError>(e)->str_();  SNK_CHECK(5);
         value_3 = _str_3;
     } else {
-        str tmp_3 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_3);
+        str tmp_3 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(value_3, tmp_3);
         value_3 = tmp_3;
     }
             SNK_DROP(e);
@@ -348,7 +347,7 @@ template <> inline void show<Exception*>(Exception* e)
         SNK_REQUIRE((py::narrowed_ok<R, Exception>(e, nullptr)), 5);
         value_1 = py::narrowed_cast<R, Exception>(e)->repr_();
     } else {
-        str tmp_1 = py::exception_own_repr(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
+        str tmp_1 = py::exception_own_repr(e);  SNK_CHECK(5); SNK_GC_WITH(value_1, tmp_1);
         value_1 = tmp_1;
     }
     str print_arg2 = value_1;  SNK_KEEP(print_arg2);
@@ -363,7 +362,8 @@ template <> inline void show<Exception*>(Exception* e)
             str _str_1 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
             value_4 = _str_1;
         } else {
-            str tmp_2 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_2);
+            str tmp_2 = py::exception_own_str(e);
+                    SNK_CHECK(5); SNK_GC_WITH(value_3, value_4, tmp_2);
             value_4 = tmp_2;
         }
         value_3 = value_4;
@@ -380,7 +380,8 @@ template <> inline void show<Exception*>(Exception* e)
             str _str_2 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
             value_7 = _str_2;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_3);
+            str tmp_3 = py::exception_own_str(e);
+                    SNK_CHECK(5); SNK_GC_WITH(value_6, value_7, tmp_3);
             value_7 = tmp_3;
         }
         value_6 = value_7;
@@ -402,7 +403,8 @@ template <> inline void show<Exception*>(Exception* e)
             str _str_3 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
             value_10 = _str_3;
         } else {
-            str tmp_4 = py::exception_own_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_4);
+            str tmp_4 = py::exception_own_str(e);
+                    SNK_CHECK(5); SNK_GC_WITH(value_9, value_10, tmp_4);
             value_10 = tmp_4;
         }
         value_9 = value_10;

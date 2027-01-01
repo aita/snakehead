@@ -73,6 +73,9 @@ struct Vec : Object {
     // (the __eq__ @dataclass generates)
     bool eq_(const Vec* snk_h_other) const;
 
+    // L9: NamedTuple
+    SNK_SMALL Any _make(Any iterable);
+
     void trace_fields(py::Tracer& t) const;
 };
 inline std::pair<double, Int> as_tuple_(const Vec* o) { return {o->x, o->y}; }

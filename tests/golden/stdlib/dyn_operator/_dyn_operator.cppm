@@ -278,10 +278,10 @@ inline SNK_SMALL Any xor_(Any a, Any b)
 // Same as a ** b.
 inline SNK_SMALL Any pow(Any a, Any b)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a, b);
+    SNK_LIB_FRAME(Any);
 
     // L101: return a ** b
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), a, b);  SNK_CHECK(101);
+    Any tmp_1 = py::dyn::power(a, b);  SNK_CHECK(101);
     return tmp_1;
 }
 

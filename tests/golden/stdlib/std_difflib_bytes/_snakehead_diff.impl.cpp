@@ -450,13 +450,13 @@ Places* text_places(str b, bool autojunk)
     list<Int> places = list<Int>::to_fill();
     list<Int> count = list<Int>::to_fill();
             SNK_ROOTS_IN(py::ctx(), b, numbers, names, places, count, (py::shadow::ErasedWide) held,
-                    (str) c, (Int) x, (list<bool>) sought, (list<bool>) value_2);
+                    (str) c, (list<bool>) sought, (list<bool>) value_2);
     {
         auto&& held = b.each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
-            Int x = numbers.get(c, -1);  SNK_KEEP(x);
+            Int x = numbers.get(c, -1);
             if (x < 0) {
-                x = py::len(names);  SNK_KEEP(x);
+                x = py::len(names);
                 numbers.set(c, x);
                 names.append(c);
                 count.append(0);

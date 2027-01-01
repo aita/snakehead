@@ -131,27 +131,26 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<1>, "a"});
     dynamic_hint_fits::v = py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) w_item_1, (Any) w_1, (Int) tmp_1,
-                    (Int) tmp_2, (Int) add_1, (py::shadow::ErasedWide) held_2, (P*) o_item_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) snk_u_1, (Any) tmp_5, (Any) held98,
-                    (Any) held98_2, (Any) tmp_6, (Any) held98_3, (Any) held98_4, (Any) held98_5);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_1, (Int) tmp_2, (Int) add_1,
+                    (py::shadow::ErasedWide) held_2, (Any) tmp_3, (Any) tmp_4, (Any) snk_u,
+                    (Any) snk_u_1, (Any) tmp_5, (Any) held98, (Any) held98_2, (Any) tmp_6,
+                    (Any) held98_3, (Any) held98_4, (Any) held98_5);
     py::print(dynamic_hint_fits::f(*std::get_if<0>(&dynamic_hint_fits::v)));  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("b")), Any(), py::box(Int(2))};
                 SNK_KEEP(held); SNK_GC();
-        for (Any w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (Any w_item_1 : held) {  SNK_GC_WITH(w_item_1);
             dynamic_hint_fits::w = w_item_1;  SNK_POLL(41);
             dynamic_hint_fits::snk_h_set_w = true;
             // L42: if isinstance(w, int):
             //          print(f(w))
-            Any w_1 = dynamic_hint_fits::w;  SNK_KEEP(w_1);
+            Any w_1 = dynamic_hint_fits::w;
             if (py::any_is_int(w_1)) {
                 // L43: print(f(w))
                 Any w_2 = dynamic_hint_fits::w;
                 Int tmp_1 = py::unbox_int(w_2, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(43);
                 py::print(dynamic_hint_fits::f(tmp_1));  SNK_CHECK(43);
             }
-                    SNK_DROP(w_1);
         }
     }
 
@@ -177,7 +176,7 @@ void snk_h_top()
     {
         auto&& held_2 = list<P*>{py::init(py::make<P>(), 1), py::init(py::make<Near>(), 2)};
                 SNK_KEEP(held_2);
-        for (P* o_item_1 : held_2) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (P* o_item_1 : held_2) {  SNK_GC_WITH(o_item_1);
             dynamic_hint_fits::o = o_item_1;  SNK_POLL(59);
             dynamic_hint_fits::snk_h_set_o = true;
             // L60: print(o.add(3))

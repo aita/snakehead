@@ -89,9 +89,9 @@ SNK_SMALL Int d(Int n)
 }
 
 // L19: def bad() -> int:
-Int bad()
+std::int64_t bad()
 {
-    SNK_DEF_LEAF("bad", 19, Int);
+    SNK_DEF_LEAF("bad", 19, std::int64_t);
 
     next_default_order::LOG.append("bad");
     // L21: raise ValueError("bad")
@@ -106,8 +106,7 @@ Int lambda_closure_0::operator()(Int x)
 // L24: def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
 void mx(list<Int> xs, list<double> fs, list<str> ss)
 {
-    SNK_DEF("mx", 24, void);
-    SNK_ROOTS(xs, fs, ss, (Int) max_of_comp, (Int) max_of_comp_2, (str) print_arg1);
+    SNK_DEF("mx", 24, void);  SNK_ROOTS(xs, fs, ss, (Int) max_of_comp_2, (str) print_arg1);
 
     for (std::int64_t k = 0; k < 8; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 8, 1);
@@ -136,21 +135,21 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                     py::print(tmp_6);  SNK_CHECK(31);
                 } else if (k == 5) {
                     // L32: print(max([x for x in xs if x > 100]))
-                    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
+                    Int max_of_comp = 0;
                     bool seen_of_comp = false;
                     for (Int x : xs) {  SNK_POLL(32);
                         if (x > 100) {
                             if (!seen_of_comp) {
-                                max_of_comp = x;  SNK_KEEP(max_of_comp);
+                                max_of_comp = x;
                                 seen_of_comp = true;
                             } else if (max_of_comp < x) {
-                                max_of_comp = x;  SNK_KEEP(max_of_comp);
+                                max_of_comp = x;
                             }
                         }
                     }
                     if (!seen_of_comp) {
                         Int tmp_7 = py::list_max(list<Int>::to_fill());  SNK_CHECK(32);
-                        max_of_comp = tmp_7;  SNK_KEEP(max_of_comp);
+                        max_of_comp = tmp_7;
                     }
                     py::print(max_of_comp);  SNK_CHECK(32);
                 } else if (k == 6) {
@@ -202,7 +201,7 @@ void main()
     SNK_TRY {
         // L44: print(next(gen(1), bad()))
         Iterator<Int>* snk_u = py::make<next_default_order::gen>(1);  SNK_KEEP(snk_u);
-        Int bad_1 = next_default_order::bad();  SNK_CHECK(44);
+        std::int64_t bad_1 = next_default_order::bad();  SNK_CHECK(44);
         Int tmp_3 = py::next_or(snk_u, bad_1);  SNK_DROP(snk_u); SNK_CHECK(44); SNK_GC_WITH(tmp_3);
         py::print(tmp_3);  SNK_CHECK_GC(44);
     } SNK_EXCEPT(ValueError, e) {

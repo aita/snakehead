@@ -30,7 +30,6 @@ inline constexpr const char* snk_file_ = "dynamic_bytes_objects.py";
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def __radd__(self, o):
     SNK_SMALL std::pair<str, Any> snk_u_ZuZuradd_Zu(Any o);
@@ -47,7 +46,7 @@ struct R : Object {
     // L18: def __gt__(self, o):
     SNK_SMALL bool snk_u_ZuZugt_Zu(Any o);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L22: class Ix:
@@ -55,7 +54,6 @@ struct Ix : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L23: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -72,7 +70,6 @@ struct Sh : Object {
     static const py::Descriptor descriptor;
     Any b{};
     Int n{};
-    Any dyn_attrs_{};
 
     // L31: def __init__(self, b, n):
     SNK_SMALL void init_(Any b, Int n);

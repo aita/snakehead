@@ -31,8 +31,6 @@ SNK_SMALL void Unit::init_(str name)
 // L10: def place(self, w: world.World) -> None:
 SNK_SMALL void Unit::place(::snk::cyclepkg::world::World* w)
 {
-    SNK_ROOTS_IN(py::ctx(), w);
-
     w->add(this);
 }
 

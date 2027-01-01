@@ -22,26 +22,26 @@ c 81 118 36 count
 f 146 161 21 total
 164 29 def nested(n: int) -> Leaf | Sum:
 168 30 e: Leaf | Sum = Leaf(0)
-171 31 for i in range(n):
-182 32 e = Sum(e, Leaf(i))
-195 33 return e
-f 165 196 29 nested
-199 42 def deep() -> None:
-206 43 e = nested(1050)
-208 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
-220 45 print(len(repr(e)))
-224 46 print(sum(count(1050)))
-f 200 233 42 deep
-236 49 def main() -> None:
-240 50 try:
-242 51 print(total(nested(1050)))
-l 241 245
-246 53 print("past the default")
-l 246 247
-248 54 sys.setrecursionlimit(10000)
-249 55 try:
-250 56 deep()
-l 250 251
-252 58 print("past what this target holds")
-l 252 253
-f 237 254 49 main
+169 31 for i in range(n):
+172 32 e = Sum(e, Leaf(i))
+176 33 return e
+f 165 177 29 nested
+180 42 def deep() -> None:
+187 43 e = nested(1050)
+189 44 print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
+201 45 print(len(repr(e)))
+205 46 print(sum(count(1050)))
+f 181 214 42 deep
+217 49 def main() -> None:
+221 50 try:
+223 51 print(total(nested(1050)))
+l 222 226
+227 53 print("past the default")
+l 227 228
+229 54 sys.setrecursionlimit(10000)
+230 55 try:
+231 56 deep()
+l 231 232
+233 58 print("past what this target holds")
+l 233 234
+f 218 235 49 main

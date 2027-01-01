@@ -1,169 +1,535 @@
 snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+63 66 def exp(x: float, /) -> float:
+116 181 def pow(x: float, y: float, /) -> float:
+129 190 def sin(x: float, /) -> float:
+142 196 def cos(x: float, /) -> float:
+157 235 def atan2(y: float, x: float, /) -> float:
+177 399 def floor(x: int | float, /) -> int:
+181 404 if isinstance(x, int):
+182 405 return x
+185 406 return _floor(x)
+194 444 def copysign(x: float, y: float, /) -> float:
+201 558 def isinf(x: float, /) -> bool:
+208 564 def isfinite(x: float, /) -> bool:
+file math.impl.cpp ../../stdlib/math.py
+50 87 def _log(x: float, /) -> float: ...
+62 90 def _ln(x: int | float) -> float:
+66 93 if isinstance(x, int):
+68 94 return _log_int(x, 0)
+72 95 return _log(x)
+77 99 def _log2(x: float, /) -> float: ...
+87 103 def _log10(x: float, /) -> float: ...
+98 106 def _log_by(x: float, which: int) -> float:
+103 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+124 111 def _log_int(x: int, which: int) -> float:
+128 114 if x <= 0:
+130 115 raise ValueError("expected a positive input")
+132 116 e = _bit_length(x)
+133 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+135 118 return _log_by(float(x), which)
+140 119 m = x >> (e - 64)
+141 120 if m << (e - 64) != x:
+142 121 m |= 1   # (what is cut off, for the rounding of float(m))
+145 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+167 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+171 144 if base is None:
+173 145 return _ln(x)
+177 146 return _ln(x) / _ln(base)
+189 380 def _floor(x: float, /) -> int: ...
+204 727 def _bit_length(n: int) -> int:
+206 729 return n.bit_length()
+214 46 inf: Final = float("inf")
+222 47 nan: Final = float("nan")
+225 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+230 46 inf: Final = float("inf")
+file snakehead_complex.cppm ../../stdlib/snakehead_complex.py
+70 63 class complex:
+136 23 def c_hypot(x: float, y: float, /) -> float:
+file snakehead_complex.impl.cpp ../../stdlib/snakehead_complex.py
+44 67 def __repr__(self) -> str:
+49 68 if self.real == 0.0 and math.copysign(1.0, self.real) == 1.0:
+51 69 return _shown(self.imag, False) + "j"
+55 70 return "(" + _shown(self.real, False) + _shown(self.imag, True) + "j)"
+61 72 def __eq__(self, other: object) -> bool:
+63 74 return self.real == other.real and self.imag == other.imag
+67 81 def __hash__(self) -> int:
+69 82 real, imag = hash(self.real), hash(self.imag)
+71 83 if imag == 0:
+72 84 return real
+74 85 h = (real + 1000003 * imag) & 0xFFFFFFFFFFFFFFFF
+75 86 if h >= 1 << 63:
+79 87 h -= 1 << 64
+84 88 return -2 if h == -1 else h
+88 90 def __bool__(self) -> bool:
+90 91 return self.real != 0.0 or self.imag != 0.0
+94 93 def __neg__(self) -> complex:
+96 94 return complex(-self.real, -self.imag)
+100 96 def __pos__(self) -> complex:
+102 97 return self
+106 99 def __abs__(self) -> float:
+110 100 if math.isinf(self.real) or math.isinf(self.imag):
+111 101 return _INF
+113 102 r = c_hypot(self.real, self.imag)
+114 103 if math.isinf(r):
+116 104 raise OverflowError("absolute value too large")
+118 105 return r
+122 107 def __format__(self, spec: str) -> str:
+128 108 return _formatted(self, spec)
+134 110 def __complex__(self) -> complex:
+136 111 return self
+140 113 def conjugate(self) -> complex:
+142 114 return complex(self.real, -self.imag)
+146 116 def __add__(self, other: complex | float | int) -> complex:
+151 117 if isinstance(other, complex):
+152 118 return complex(self.real + other.real, self.imag + other.imag)
+156 119 return complex(self.real + _float(other), self.imag)
+163 121 def __radd__(self, other: float | int) -> complex:
+168 122 return complex(self.real + _float(other), self.imag)
+174 124 def __sub__(self, other: complex | float | int) -> complex:
+179 125 if isinstance(other, complex):
+180 126 return complex(self.real - other.real, self.imag - other.imag)
+184 127 return complex(self.real - _float(other), self.imag)
+191 129 def __rsub__(self, other: float | int) -> complex:
+196 130 return complex(_float(other) - self.real, -self.imag)
+201 132 def __mul__(self, other: complex | float | int) -> complex:
+206 133 if isinstance(other, complex):
+207 134 return _prod(self, other)
+210 135 return complex(self.real * _float(other), self.imag * _float(other))
+220 137 def __rmul__(self, other: float | int) -> complex:
+225 138 return complex(self.real * _float(other), self.imag * _float(other))
+233 140 def __truediv__(self, other: complex | float | int) -> complex:
+238 141 if isinstance(other, complex):
+240 142 return quot(self, other)
+244 143 return complex(self.real / _float(other), self.imag / _float(other))
+258 145 def __rtruediv__(self, other: float | int) -> complex:
+263 146 return _real_quot(_float(other), self)
+269 148 def __pow__(self, other: complex | float | int) -> complex:
+275 149 return _pow(self, other if isinstance(other, complex) else complex(_float(other), 0.0))
+290 151 def __rpow__(self, other: float | int) -> complex:
+295 152 return _pow(complex(_float(other), 0.0), self)
+303 72 def __eq__(self, other: object) -> bool:
+307 73 if isinstance(other, complex):
+309 74 return self.real == other.real and self.imag == other.imag
+319 75 if isinstance(other, float):
+321 76 return self.real == other and self.imag == 0.0
+325 77 if isinstance(other, int):
+327 78 return self.imag == 0.0 and self.real == other
+334 77 if isinstance(other, int):
+336 78 return self.imag == 0.0 and self.real == other
+344 79 return NotImplemented
+349 28 def snk_real_complex(x: float) -> complex:
+351 30 return complex(x, 0.0)
+359 43 def _boxed(x: float) -> float:
+361 44 return math.copysign(1.0 if math.isinf(x) else 0.0, x)
+365 47 def _no_nan(x: float) -> float:
+367 48 return math.copysign(0.0, x) if x != x else x
+371 51 def _float(x: float | int) -> float:
+376 52 return x if isinstance(x, float) else float(x)
+388 55 def _shown(x: float, sign: bool) -> str:
+392 56 s = repr(x)
+393 57 if s.endswith(".0"):
+394 58 s = s[:-2]
+397 59 return "+" + s if sign and s[0] != "-" else s
+407 155 def _prod(z: complex, w: complex) -> complex:
+409 156 a, b, c, d = z.real, z.imag, w.real, w.imag
+413 157 ac, bd, ad, bc = a * c, b * d, a * d, b * c
+417 158 real, imag = ac - bd, ad + bc
+419 159 if real != real and imag != imag:
+420 160 again = False
+421 161 if math.isinf(a) or math.isinf(b):
+423 162 a, b, c, d = _boxed(a), _boxed(b), _no_nan(c), _no_nan(d)
+431 163 again = True
+433 164 if math.isinf(c) or math.isinf(d):
+435 165 c, d, a, b = _boxed(c), _boxed(d), _no_nan(a), _no_nan(b)
+443 166 again = True
+445 167 if not again and (math.isinf(ac) or math.isinf(bd) or math.isinf(ad) or math.isinf(bc)):
+448 168 a, b, c, d = _no_nan(a), _no_nan(b), _no_nan(c), _no_nan(d)
+456 169 again = True
+458 170 if again:
+460 171 real, imag = _INF * (a * c - b * d), _INF * (a * d + b * c)
+467 172 return complex(real, imag)
+475 175 def quot(a: complex, b: complex) -> complex:
+479 176 abs_real, abs_imag = abs(b.real), abs(b.imag)
+485 177 if abs_real >= abs_imag:
+486 178 if abs_real == 0.0:
+488 179 raise ZeroDivisionError("division by zero")
+491 180 ratio = b.imag / b.real
+494 181 denom = b.real + b.imag * ratio
+496 182 real, imag = (a.real + a.imag * ratio) / denom, (a.imag - a.real * ratio) / denom
+503 183 elif abs_imag >= abs_real:
+505 184 ratio = b.real / b.imag
+508 185 denom = b.real * ratio + b.imag
+510 186 real, imag = (a.real * ratio + a.imag) / denom, (a.imag * ratio - a.real) / denom
+518 188 real = imag = _NAN
+522 189 if real != real and imag != imag:
+525 190 if (math.isinf(a.real) or math.isinf(a.imag)) and math.isfinite(b.real) and math.isfinite(b.imag):
+528 191 x, y = _boxed(a.real), _boxed(a.imag)
+534 192 real, imag = _INF * (x * b.real + y * b.imag), _INF * (y * b.real - x * b.imag)
+539 193 elif (math.isinf(abs_real) or math.isinf(abs_imag)) and math.isfinite(a.real) and math.isfinite(a.imag):
+542 194 x, y = _boxed(b.real), _boxed(b.imag)
+548 195 real, imag = 0.0 * (a.real * x + a.imag * y), 0.0 * (a.imag * x - a.real * y)
+555 196 return complex(real, imag)
+563 199 def _real_quot(a: float, b: complex) -> complex:
+567 200 abs_real, abs_imag = abs(b.real), abs(b.imag)
+573 201 if abs_real >= abs_imag:
+574 202 if abs_real == 0.0:
+576 203 raise ZeroDivisionError("division by zero")
+579 204 ratio = b.imag / b.real
+582 205 denom = b.real + b.imag * ratio
+584 206 real, imag = a / denom, (-a * ratio) / denom
+591 207 elif abs_imag >= abs_real:
+593 208 ratio = b.real / b.imag
+596 209 denom = b.real * ratio + b.imag
+598 210 real, imag = (a * ratio) / denom, -a / denom
+606 212 real = imag = _NAN
+611 213 if real != real and imag != imag and math.isfinite(a) and (math.isinf(abs_real) or math.isinf(abs_imag)):
+614 214 real, imag = 0.0 * (a * _boxed(b.real)), 0.0 * (-a * _boxed(b.imag))
+620 215 return complex(real, imag)
+625 218 def _raised(x: float, y: float) -> float:
+630 220 try:
+632 221 return math.pow(x, y)
+l 631 634
+635 223 return _INF
+l 635 636
+637 220 try:
+641 226 def _pow(a: complex, b: complex) -> complex:
+677 227 if b.imag == 0.0 and b.real == math.floor(b.real) and abs(b.real) <= 100.0 if math.isfinite(b.real) else False:
+695 228 n = int(b.real)
+696 229 r = _whole_pow(a, abs(n))
+697 230 if n <= 0:
+698 231 if r.real == 0.0 and r.imag == 0.0:
+700 232 raise ZeroDivisionError("zero to a negative or complex power")
+704 233 r = quot(complex(1.0, 0.0), r)
+707 234 elif b.real == 0.0 and b.imag == 0.0:
+708 235 return complex(1.0, 0.0)
+709 236 elif a.real == 0.0 and a.imag == 0.0:
+710 237 if b.imag != 0.0 or b.real < 0.0:
+712 238 raise ZeroDivisionError("zero to a negative or complex power")
+715 239 return complex(0.0, 0.0)
+717 241 size = c_hypot(a.real, a.imag)
+718 242 length = _raised(size, b.real)
+719 243 at = math.atan2(a.imag, a.real)
+720 244 phase = at * b.real
+721 245 if b.imag != 0.0:
+722 246 try:
+724 247 length *= math.exp(-at * b.imag)
+l 723 726
+727 249 length *= _INF
+l 727 728
+730 250 phase += b.imag * math.log(size)
+736 251 if math.isinf(phase):
+739 252 raise ZeroDivisionError("zero to a negative or complex power")   # (what C's cos() says of it, as CPython reads it)
+743 254 r = complex(length * math.cos(phase), length * math.sin(phase))
+749 255 if math.isinf(r.real) or math.isinf(r.imag):
+751 256 raise OverflowError("complex exponentiation")
+753 257 return r
+757 260 def _whole_pow(x: complex, n: int) -> complex:
+759 261 r, p, mask = complex(1.0, 0.0), x, 1
+762 262 while n >= mask:
+763 263 if n & mask:
+764 264 r = _prod(r, p)
+766 265 mask <<= 1
+767 266 p = _prod(p, p)
+769 267 return r
+774 353 def _formatted(z: complex, spec: str) -> str:
+779 355 if spec == "":
+781 356 return repr(z)
+784 357 i, fill, align = 0, " ", ">"
+787 358 filled = len(spec) > 1 and spec[1] in "<>=^"
+788 359 if filled:
+790 360 fill, align, i = spec[0], spec[1], 2
+801 361 elif spec[0] in "<>=^":
+805 362 align, i = spec[0], 1
+810 363 n = len(spec)
+811 364 sign = ""
+812 365 if i < n and spec[i] in "+- ":
+813 366 sign = spec[i]
+814 367 i += 1
+816 368 flags = ""
+818 369 if i < n and spec[i] == "z":
+819 370 flags = "z"
+821 371 i += 1
+823 372 if i < n and spec[i] == "#":
+824 373 flags += "#"
+826 374 i += 1
+828 375 if i < n and spec[i] == "0" and not filled:
+829 376 fill = "0"
+830 377 i += 1
+832 378 j = i
+835 379 while j < n and "0" <= spec[j] <= "9":
+843 380 j += 1
+846 381 width = int(spec[i:j]) if j > i else 0
+855 382 rest = spec[j:]
+860 383 kind = rest[-1] if rest and (rest[-1].isalpha() or rest[-1] == "%") else ""
+862 384 plain = rest[:-1] if kind else rest
+871 385 if kind and kind not in "eEfFgGn" or kind == "n" and plain[:1] != "" and plain[0] in ",_":
+886 386 format(1.0, plain + "f")   # (what is wrong before the type)
+889 387 for sep in ",_":
+892 388 if plain[:1] == sep and kind not in "d%" and not (sep == "_" and kind in "boxX"):
+895 389 raise ValueError(f"Cannot specify '{sep}' with '{kind}'.")
+902 390 raise ValueError(f"Unknown format code '{kind}' for object of type 'complex'")
+907 391 format(1.0, plain + "f")
+909 392 if fill == "0":
+911 393 raise ValueError("Zero padding is not allowed in complex format specifier")
+914 394 if align == "=":
+916 395 raise ValueError("'=' alignment flag is not allowed in complex format specifier")
+920 396 skip = kind == "" and z.real == 0.0 and math.copysign(1.0, z.real) == 1.0
+921 397 parens = kind == "" and not skip
+922 398 body = rest
+923 399 if kind == "" and "." in rest:
+924 400 body = rest + "g"
+928 401 imag = format(z.imag, (sign if skip else "+") + flags + body)
+932 402 real = "" if skip else format(z.real, sign + flags + body)
+941 403 if kind == "" and "." not in rest:
+943 404 real, imag = _no_zero(real, "#" in flags), _no_zero(imag, "#" in flags)
+950 405 text = real + imag + "j"
+951 406 if parens:
+952 407 text = "(" + text + ")"
+956 408 space = width - len(text)
+957 409 if space <= 0:
+958 410 return text
+960 411 left = 0 if align == "<" else space if align == ">" else space // 2
+963 412 return fill * left + text + fill * (space - left)
+970 415 def _no_zero(s: str, point: bool) -> str:
+972 416 return s[:-1 if point else -2] if s.endswith(".0") else s
+980 12 import math
+987 18 _INF: Final = float("inf")
+990 19 _NAN: Final = float("nan")
+996 12 import math
+g 1044
+1045 12 import math
+g 1047
+1048 12 import math
+g 1054
+1055 12 import math
+g 1057
+1058 12 import math
+g 1060
+1061 12 import math
+g 1063
+1064 12 import math
+g 1066
+1067 12 import math
+g 1069
+1070 12 import math
+g 1073
+1074 12 import math
+g 1076
+1077 12 import math
+g 1079
+1080 12 import math
+g 1084
+1085 12 import math
+g 1089
+1090 12 import math
+g 1094
+1095 12 import math
+g 1099
+1100 12 import math
+g 1104
+1105 12 import math
+g 1109
+1110 12 import math
+g 1114
+1115 12 import math
+g 1119
+1120 12 import math
+g 1124
+1125 12 import math
+file _dyn_snakehead_complex.cppm ../../stdlib/_dyn_snakehead_complex.py
+file _dyn_snakehead_complex.impl.cpp ../../stdlib/_dyn_snakehead_complex.py
+25 8 import snakehead_complex
+31 11 _complex_zero(complex(0.0, 0.0))
+38 8 import snakehead_complex
 file dynamic_types_kept.cppm dynamic_types_kept.py
 72 40 class Box:
-127 105 def in_turn(items):
-185 16 def smaller(a, b):
-190 17 return min(a, b)
-f 186 193 16 smaller
-195 16 def smaller(a, b):
-199 17 return min(a, b)
-f 196 200 16 smaller
-202 16 def smaller(a, b):
-221 17 return min(a, b)
-f 203 224 16 smaller
-226 16 def smaller(a, b):
-245 17 return min(a, b)
-f 227 248 16 smaller
-250 16 def smaller(a, b):
-255 17 return min(a, b)
-f 251 257 16 smaller
-259 16 def smaller(a, b):
-278 17 return min(a, b)
-f 260 281 16 smaller
-283 16 def smaller(a, b):
-299 17 return min(a, b)
-f 284 301 16 smaller
-303 16 def smaller(a, b):
-319 17 return min(a, b)
-f 304 322 16 smaller
-324 16 def smaller(a, b):
-329 17 return min(a, b)
-f 325 332 16 smaller
-334 16 def smaller(a, b):
-353 17 return min(a, b)
-f 335 356 16 smaller
-358 16 def smaller(a, b):
-374 17 return min(a, b)
-f 359 377 16 smaller
-379 16 def smaller(a, b):
-383 17 return min(a, b)
-f 380 384 16 smaller
-386 16 def smaller(a, b):
-390 17 return min(a, b)
-f 387 391 16 smaller
-393 16 def smaller(a, b):
-398 17 return min(a, b)
-f 394 401 16 smaller
-403 16 def smaller(a, b):
-408 17 return min(a, b)
-f 404 410 16 smaller
-412 16 def smaller(a, b):
-417 17 return min(a, b)
-f 413 420 16 smaller
+169 105 def in_turn(items):
+227 16 def smaller(a, b):
+232 17 return min(a, b)
+f 228 235 16 smaller
+237 16 def smaller(a, b):
+241 17 return min(a, b)
+f 238 242 16 smaller
+244 16 def smaller(a, b):
+263 17 return min(a, b)
+f 245 266 16 smaller
+268 16 def smaller(a, b):
+287 17 return min(a, b)
+f 269 290 16 smaller
+292 16 def smaller(a, b):
+297 17 return min(a, b)
+f 293 299 16 smaller
+301 16 def smaller(a, b):
+320 17 return min(a, b)
+f 302 323 16 smaller
+325 16 def smaller(a, b):
+341 17 return min(a, b)
+f 326 343 16 smaller
+345 16 def smaller(a, b):
+361 17 return min(a, b)
+f 346 364 16 smaller
+366 16 def smaller(a, b):
+371 17 return min(a, b)
+f 367 374 16 smaller
+376 16 def smaller(a, b):
+395 17 return min(a, b)
+f 377 398 16 smaller
+400 16 def smaller(a, b):
+416 17 return min(a, b)
+f 401 419 16 smaller
+421 16 def smaller(a, b):
+425 17 return min(a, b)
+f 422 426 16 smaller
+428 16 def smaller(a, b):
+432 17 return min(a, b)
+f 429 433 16 smaller
+435 16 def smaller(a, b):
+440 17 return min(a, b)
+f 436 443 16 smaller
+445 16 def smaller(a, b):
+450 17 return min(a, b)
+f 446 452 16 smaller
+454 16 def smaller(a, b):
+459 17 return min(a, b)
+f 455 462 16 smaller
 file dynamic_types_kept.impl.cpp dynamic_types_kept.py
-35 41 def __init__(self, w=COUNT, h=RATE):
-39 42 self.w = w
-40 43 self.h = h
-41 44 self.cells = [i * w for i in range(3)]
-f 36 50 41 __init__
-66 106 order = list(range(len(items)))
-89 107 left = order[:]
-100 108 while len(left) > 1:
-105 109 order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
-118 110 left = left[1:]
-121 111 yield tuple(items[i] for i in order)
-l 124 150
-l 151 159
-c 56 171 105 in_turn
-198 12 def clamp(low, x, high):
-202 13 return max(low, min(x, high))
-f 199 203 12 clamp
-206 12 def clamp(low, x, high):
-210 13 return max(low, min(x, high))
-f 207 211 12 clamp
-214 20 def total(row):
-218 21 n = 0
-222 22 for v in row:
-225 23 n = n + v
-230 24 return n
-f 215 231 20 total
-234 27 def scaled(x, by=RATE, times=COUNT):
-239 28 return x * by * times
-f 235 244 27 scaled
-247 27 def scaled(x, by=RATE, times=COUNT):
-249 28 return x * by * times
-253 27 def scaled(x, by=RATE, times=COUNT):
-258 28 return x * by * times
-f 254 263 27 scaled
-266 31 def same(t=PAIR):
-268 32 return t
-272 35 def grown(xs=SHARED):
-276 36 xs.append(len(xs) + 1)
-278 37 return xs
-f 273 279 35 grown
-282 0 
-297 6 COUNT = 3
-298 7 RATE = 1.5
-299 8 PAIR = (1, 2)
-301 9 SHARED = [1]
-303 27 def scaled(x, by=RATE, times=COUNT):
-319 31 def same(t=PAIR):
-321 35 def grown(xs=SHARED):
-323 41 def __init__(self, w=COUNT, h=RATE):
-329 47 COUNT = 10
-330 48 mixed = 1
-332 49 mixed = "text"
-367 50 print(mixed)
-370 53 print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
-378 54 print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b", "a"), smaller(1, 1.0), smaller(1.0, 1))
-395 55 print(max(2, 1), max(True, False), min([3, 1, 2]), max([True, False]), max(1, 2, 3), min(2.5, 1.5), max("x", "ab"))
-407 56 print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5), sum(x > 1 for x in [1, 2, 3]))
-429 57 print(round(2.5), round(2.567, 1), round(7), divmod(7, 2), divmod(7.5, 2), pow(2, 3), pow(2, -1), pow(2.0, 2))
-441 58 print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0, 1]), all([]), str(True), chr(97), ord("a"), hex(255))
-468 59 print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)), bytes(PAIR))
-480 62 squares = [i * i for i in range(3)]
-488 63 halves = [i / 2 for i in range(3)]
-495 64 print(squares, halves, [i > 0 for i in range(2)])
-503 65 squares.append(1.5)
-505 66 halves.append(1)
-506 67 squares.append(True)
-509 68 print(squares, halves, sum(squares), max(squares))
-516 69 grid = [[x * y for x in range(3)] for y in range(2)]
-528 70 for row in grid:
-533 71 for i in range(3):
-537 72 row[i] += i
-549 73 print(grid)
-550 74 names = [n for n in ("a", "b")]
-558 75 also = names
-559 76 also.append("c")
-561 77 print(names, also is names)
-565 78 held = [names, 1]
-569 79 held[0].append("d")
-571 80 print(names, held)
-574 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
-593 84 for v in PAIR:
-601 85 print(v, end=" ")
-604 84 for v in PAIR:
-605 86 for v in (1, 2.5, True, None, "s"):
-616 87 print(v, end=" ")
-620 88 odd = (1, "one", 1.0)
-624 89 for v in odd:
-634 90 print(v, end=" ")
-637 91 print()
-639 92 print([*PAIR, 3])
-643 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-668 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
-l 673 683
-l 684 690
-l 707 716
-l 717 723
-728 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
-738 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
-753 35 def grown(xs=SHARED):
-756 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-759 35 def grown(xs=SHARED):
-762 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-765 35 def grown(xs=SHARED):
-768 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-774 100 b = Box()
-780 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
-803 114 for one in in_turn((3, "b", 2.5)):
-813 115 print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in range(3))), len({one[i] for i in range(2)}))
-l 817 826
-l 827 833
-l 838 848
-l 849 855
-867 114 for one in in_turn((3, "b", 2.5)):
-f 283 868 1 <module>
-872 0 
-g 971
+36 41 def __init__(self, w=COUNT, h=RATE):
+40 42 self.w = w
+41 43 self.h = h
+42 44 self.cells = [i * w for i in range(3)]
+f 37 47 41 __init__
+50 41 def __init__(self, w=COUNT, h=RATE):
+54 42 self.w = w
+56 43 self.h = h
+59 44 self.cells = [i * w for i in range(3)]
+f 51 64 41 __init__
+67 41 def __init__(self, w=COUNT, h=RATE):
+71 42 self.w = w
+72 43 self.h = h
+73 44 self.cells = [i * w for i in range(3)]
+f 68 78 41 __init__
+81 41 def __init__(self, w=COUNT, h=RATE):
+85 42 self.w = w
+86 43 self.h = h
+87 44 self.cells = [i * w for i in range(3)]
+f 82 92 41 __init__
+107 106 order = list(range(len(items)))
+130 107 left = order[:]
+141 108 while len(left) > 1:
+146 109 order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
+159 110 left = left[1:]
+162 111 yield tuple(items[i] for i in order)
+l 165 191
+l 192 200
+c 98 212 105 in_turn
+239 12 def clamp(low, x, high):
+243 13 return max(low, min(x, high))
+f 240 244 12 clamp
+247 12 def clamp(low, x, high):
+251 13 return max(low, min(x, high))
+f 248 252 12 clamp
+255 20 def total(row):
+259 21 n = 0
+263 22 for v in row:
+266 23 n = n + v
+271 24 return n
+f 256 272 20 total
+275 27 def scaled(x, by=RATE, times=COUNT):
+280 28 return x * by * times
+f 276 285 27 scaled
+288 27 def scaled(x, by=RATE, times=COUNT):
+290 28 return x * by * times
+294 27 def scaled(x, by=RATE, times=COUNT):
+299 28 return x * by * times
+f 295 304 27 scaled
+307 31 def same(t=PAIR):
+309 32 return t
+313 35 def grown(xs=SHARED):
+317 36 xs.append(len(xs) + 1)
+319 37 return xs
+f 314 320 35 grown
+323 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+366 0 
+372 6 COUNT = 3
+373 7 RATE = 1.5
+374 8 PAIR = (1, 2)
+376 9 SHARED = [1]
+378 27 def scaled(x, by=RATE, times=COUNT):
+390 31 def same(t=PAIR):
+392 35 def grown(xs=SHARED):
+394 41 def __init__(self, w=COUNT, h=RATE):
+403 47 COUNT = 10
+404 48 mixed = 1
+406 49 mixed = "text"
+408 50 print(mixed)
+411 53 print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
+419 54 print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b", "a"), smaller(1, 1.0), smaller(1.0, 1))
+436 55 print(max(2, 1), max(True, False), min([3, 1, 2]), max([True, False]), max(1, 2, 3), min(2.5, 1.5), max("x", "ab"))
+448 56 print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5), sum(x > 1 for x in [1, 2, 3]))
+470 57 print(round(2.5), round(2.567, 1), round(7), divmod(7, 2), divmod(7.5, 2), pow(2, 3), pow(2, -1), pow(2.0, 2))
+482 58 print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0, 1]), all([]), str(True), chr(97), ord("a"), hex(255))
+509 59 print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)), bytes(PAIR))
+521 62 squares = [i * i for i in range(3)]
+529 63 halves = [i / 2 for i in range(3)]
+536 64 print(squares, halves, [i > 0 for i in range(2)])
+544 65 squares.append(1.5)
+546 66 halves.append(1)
+547 67 squares.append(True)
+550 68 print(squares, halves, sum(squares), max(squares))
+557 69 grid = [[x * y for x in range(3)] for y in range(2)]
+569 70 for row in grid:
+574 71 for i in range(3):
+578 72 row[i] += i
+590 73 print(grid)
+591 74 names = [n for n in ("a", "b")]
+599 75 also = names
+600 76 also.append("c")
+602 77 print(names, also is names)
+606 78 held = [names, 1]
+610 79 held[0].append("d")
+613 80 print(names, held)
+618 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
+637 84 for v in PAIR:
+645 85 print(v, end=" ")
+648 84 for v in PAIR:
+649 86 for v in (1, 2.5, True, None, "s"):
+660 87 print(v, end=" ")
+664 88 odd = (1, "one", 1.0)
+668 89 for v in odd:
+678 90 print(v, end=" ")
+681 91 print()
+683 92 print([*PAIR, 3])
+687 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
+712 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
+l 717 727
+l 728 734
+l 751 760
+l 761 767
+772 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
+780 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
+795 35 def grown(xs=SHARED):
+798 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+801 35 def grown(xs=SHARED):
+804 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+807 35 def grown(xs=SHARED):
+810 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+816 100 b = Box()
+821 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
+837 114 for one in in_turn((3, "b", 2.5)):
+847 115 print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in range(3))), len({one[i] for i in range(2)}))
+l 851 860
+l 861 867
+l 872 882
+l 883 889
+901 114 for one in in_turn((3, "b", 2.5)):
+f 324 902 1 <module>
+906 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+g 1041
+1042 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+g 1082
+1083 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+g 1132
+1133 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list
+g 1172
+1173 2 """Names without hints that have a type beside ones that have none: built-ins of values of one type, list

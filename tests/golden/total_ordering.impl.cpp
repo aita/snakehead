@@ -435,11 +435,7 @@ SNK_SMALL bool Inherits::snk_u_ZuZuge_Zu(Half* other)
 // L109: def __eq__(self, other: object) -> bool:
 bool Raises::eq_(Raises* other)
 {
-    SNK_DEF_RECURSIVE("__eq__", 109, bool);
-
-    // L110: return self is other
-    bool tmp_1 = py::same_object(this, other);  SNK_CHECK(110);
-    return tmp_1;
+    return py::same_object(this, other);
 }
 
 // L112: def __lt__(self, other: "Raises") -> bool:
@@ -458,12 +454,7 @@ SNK_SMALL bool Raises::snk_u_ZuZule_Zu(Raises* other)
 
     // L107: total_ordering
     bool _lt_1 = snk_u_ZuZult_Zu(other);  SNK_CHECK(107);
-    bool or_1 = _lt_1;
-    if (!or_1) {
-        bool eq_1 = this->eq_(other);  SNK_CHECK(107);
-        or_1 = eq_1;
-    }
-    return or_1;
+    return _lt_1 || this->eq_(other);
 }
 
 // L107: total_ordering class Raises:
@@ -473,12 +464,7 @@ SNK_SMALL bool Raises::snk_u_ZuZugt_Zu(Raises* other)
 
     // L107: total_ordering
     bool _lt_1 = snk_u_ZuZult_Zu(other);  SNK_CHECK(107);
-    bool and_1 = !_lt_1;
-    if (and_1) {
-        bool ne_1 = !this->eq_(other);  SNK_CHECK(107);
-        and_1 = ne_1;
-    }
-    return and_1;
+    return !_lt_1 && !this->eq_(other);
 }
 
 // L107: total_ordering class Raises:
@@ -598,7 +584,7 @@ void snk_h_top()
     py::stack<Pre> pre_obj_1;
     py::stack<Raises> raises_obj;
     py::stack<Raises> raises_obj_1;
-            SNK_ROOTS_GROUPS(((py::stack<ByLt>) bylt_obj, (py::stack<ByLt>) bylt_obj_1,
+            SNK_ROOTS((py::stack<ByLt>) bylt_obj, (py::stack<ByLt>) bylt_obj_1,
                     (py::stack<ByLt>) bylt_obj_2, (py::stack<ByLt>) bylt_obj_3,
                     (py::stack<ByLt>) bylt_obj_4, (py::stack<ByLt>) bylt_obj_5,
                     (py::stack<ByLt>) bylt_obj_6, (py::stack<ByLt>) bylt_obj_7,
@@ -625,17 +611,16 @@ void snk_h_top()
                     (py::stack<Pre>) pre_obj, (py::stack<Version>) version_obj,
                     (py::stack<Version>) version_obj_1, (py::stack<Pre>) pre_obj_1,
                     (py::stack<Raises>) raises_obj, (py::stack<Raises>) raises_obj_1,
-                    (py::shadow::ErasedWide) held, (std::pair<Int, Int>) item124_4,
-                    (Version*) print_arg0, (Version*) print_arg1, (list<Version*>) print_arg2,
-                    (Int) print_arg0_2, (fn<Version*(Version*, Version*)>) step1_reduced,
-                    (list<Version*>) from1_reduced, (Version*) total1_reduced,
-                    (Version*) now1_reduced), ((Version*) print_arg1_2));
+                    (py::shadow::ErasedWide) held, (Version*) print_arg0, (Version*) print_arg1,
+                    (list<Version*>) print_arg2, (Int) print_arg0_2,
+                    (fn<Version*(Version*, Version*)>) step1_reduced,
+                    (list<Version*>) from1_reduced, (Version*) print_arg1_2);
 
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
                 std::pair<Int, Int>{2, 2}, std::pair<Int, Int>{3, 2}};  SNK_KEEP(held);
 
-        for (std::pair<Int, Int> item124_4 : held) {  SNK_KEEP(item124_4); SNK_GC_POLL(124);
+        for (std::pair<Int, Int> item124_4 : held) {  SNK_GC_WITH(item124_4); SNK_POLL(124);
 
 
             // L124: for i, j in [(1, 2), (2, 2), (3, 2)]:
@@ -863,27 +848,27 @@ void snk_h_top()
     Int print_arg0_2 = largest_1->n;  SNK_KEEP(print_arg0_2);
     fn<Version*(Version*, Version*)> step1_reduced = lambda_closure_2{};  SNK_KEEP(step1_reduced);
     list<Version*> from1_reduced = total_ordering::vs;  SNK_KEEP(from1_reduced);
-    Version* value_2;
+    Version* value_2 = nullptr;
     if (py::len(from1_reduced) == 0) {
         Version* reduce_1 = ::snk::functools::reduce<Version*>(step1_reduced,
                 py::iter_list(list<Version*>::to_fill()), tuple_of<Version*>());
-                SNK_CHECK(149); SNK_GC_WITH(reduce_1);
+                SNK_CHECK(149); SNK_GC_WITH(value_2, reduce_1);
         value_2 = reduce_1;
     } else {
         value_2 = from1_reduced.unchecked(0);
     }
-    Version* total1_reduced = value_2;  SNK_KEEP(total1_reduced);
+    Version* total1_reduced = value_2;
     bool first1_reduced = true;
-    for (Version* now1_reduced : from1_reduced) {  SNK_KEEP(now1_reduced); SNK_POLL(149);
+    for (Version* now1_reduced : from1_reduced) {  SNK_POLL(149);
         if (first1_reduced) {
             first1_reduced = false;
-        } else {  SNK_GC();
+        } else {  SNK_GC_WITH(total1_reduced, now1_reduced);
             Version* result_1 = step1_reduced(total1_reduced, now1_reduced);  SNK_CHECK(149);
-            total1_reduced = result_1;  SNK_KEEP(total1_reduced);
+            total1_reduced = result_1;
         }
     }
             SNK_DROP(from1_reduced, step1_reduced);
-    Version* print_arg1_2 = total1_reduced;  SNK_KEEP(print_arg1_2); SNK_DROP(total1_reduced);
+    Version* print_arg1_2 = total1_reduced;  SNK_KEEP(print_arg1_2);
     py::print(print_arg0_2, py::text_of(print_arg1_2));  SNK_DROP(print_arg1_2); SNK_CHECK_GC(149);
     SNK_TRY {
                 SNK_KEEP(raises_obj);

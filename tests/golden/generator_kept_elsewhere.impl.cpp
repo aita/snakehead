@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -268,9 +269,9 @@ list<Int> rest(K* k)
         list<Int> comp = list<Int>::to_fill();
         Int elt;  SNK_ROOTS(k, comp, elt, (Iterator<Int>*) generator_1);
         SNK_REQUIRE(py::not_none_ok(k->kept, "field 'kept' of 'K'", "Iterator[int]"), 20);
-                SNK_GC();
+                SNK_GC_WITH(value_1);
         Iterator<Int>* generator_1 = py::not_none(k->kept);  SNK_KEEP(generator_1); SNK_DROP(k);
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(20);
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_WITH(value_1); SNK_POLL(20);
             comp.append(elt);
         }
                 SNK_CHECK(20);
@@ -303,19 +304,19 @@ list<Int> by_break()
 }
 
 // L31: def leave(k: K) -> int:
-Int leave(K* k)
+std::int64_t leave(K* k)
 {
-    SNK_DEF("leave", 31, Int);
+    SNK_DEF("leave", 31, std::int64_t);
 
-    Int x;  SNK_ROOTS(k, x, (Iterator<Int>*) generator_1);
+    Int x;  SNK_ROOTS(x, (Iterator<Int>*) generator_1);
     // L32: for x in k.keeper():
     //          if x == 8:
     //              return x
-    Iterator<Int>* keeper_1 = k->keeper();  SNK_DROP(k); SNK_CHECK(32);
+    Iterator<Int>* keeper_1 = k->keeper();  SNK_CHECK(32);
     Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(32);
         if (x == 8) {
-            return x;
+            return x.value();
         }
     }
             SNK_CHECK(32);
@@ -738,13 +739,11 @@ void snk_h_top()
                 std::pair<str, fn<list<Int>()>>{"unpack", generator_kept_elsewhere::by_unpack},
                 std::pair<str, fn<list<Int>()>>{"yield from",
                 generator_kept_elsewhere::by_yield_from}};
-                SNK_ROOTS((py::shadow::ErasedWide) held,
-                        (std::pair<str, fn<list<Int>()>>) item163_4, (str) name_1,
-                        (fn<list<Int>()>) f_1);
+                SNK_ROOTS((py::shadow::ErasedWide) held, (str) name_1, (fn<list<Int>()>) f_1);
                 SNK_KEEP(held);
 
         for (std::pair<str, fn<list<Int>()>> item163_4 : held) {
-                    SNK_KEEP(item163_4); SNK_GC_POLL(163);
+                    SNK_GC_WITH(item163_4); SNK_POLL(163);
 
 
             // L163: for name, f in [("break", by_break), ("return", by_return), ("exception",

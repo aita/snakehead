@@ -44,6 +44,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 FIGURES = HERE / "figures.json"
 PLAIN = ("lcg", "entities", "tiles", "churn", "pool")
 FORMS = ("threads", "global", "started", "held", "alive")
@@ -146,6 +148,7 @@ def main() -> int:
     ap.add_argument("--time", action="store_true", help="time the frames too")
     ap.add_argument("-j", type=int, default=2)
     args = ap.parse_args()
+    originals.check("bench/host_frames/")
     if unknown := set(args.loads) - set(LOADS):
         ap.error(f"no load is named {', '.join(sorted(unknown))}")
     loads = args.loads or list(PLAIN if args.release_tree else LOADS)

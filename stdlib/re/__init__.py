@@ -226,14 +226,13 @@ class Match[AnyStr: (str, bytes)]:
         self._end: i64 = st.ptr
         # The groups' first and last places in turn, _count of them: those up to the last that took
         # part. Two groups' are here, more in a list, which most matches need not make.
-        marks = st.marks
         n = st.lastmark + 1
         self._count: i64 = n
-        self._mark0: i64 = marks[0] if n > 0 else i64(-1)
-        self._mark1: i64 = marks[1] if n > 1 else i64(-1)
-        self._mark2: i64 = marks[2] if n > 2 else i64(-1)
-        self._mark3: i64 = marks[3] if n > 3 else i64(-1)
-        self._marks: list[i64] = marks[:int(n)] if n > 4 else re._nothing
+        self._mark0: i64 = st.mark(0) if n > 0 else i64(-1)
+        self._mark1: i64 = st.mark(1) if n > 1 else i64(-1)
+        self._mark2: i64 = st.mark(2) if n > 2 else i64(-1)
+        self._mark3: i64 = st.mark(3) if n > 3 else i64(-1)
+        self._marks: list[i64] = [st.mark(k) for k in range(int(n))] if n > 4 else re._nothing
 
     def _index(self, group: int | str) -> int:
         if isinstance(group, str):
@@ -500,7 +499,7 @@ class Pattern[AnyStr: (str, bytes)]:
             out.append(_cut(string, last - st.begin, st.start - st.begin))
             # add groups (if any)
             for i in range(self.groups):
-                if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+                if 2 * i < st.lastmark and st.mark(2 * i) >= 0 and st.mark(2 * i + 1) >= 0:
                     out.append(_marked(string, st, i))
                 else:
                     out.append(None)
@@ -635,8 +634,8 @@ def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
 
 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
     # the group's text, empty where it took no part
-    if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-        return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+    if 2 * i < st.lastmark and st.mark(2 * i) >= 0 and st.mark(2 * i + 1) >= 0:
+        return _cut(string, st.mark(2 * i) - st.begin, st.mark(2 * i + 1) - st.begin)
     return string[:0]
 
 

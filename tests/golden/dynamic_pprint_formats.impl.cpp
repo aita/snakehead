@@ -112,10 +112,9 @@ void snk_h_top()
                     (::snk::pprint::PrettyPrinter*) prettyprinter_2,
                     (::snk::pprint::PrettyPrinter*) prettyprinter_3,
                     (::snk::pprint::PrettyPrinter*) prettyprinter_4, (Loud*) loud_1, (Loud*) loud_2,
-                    (Other*) other_1, (py::shadow::ErasedWide) held,
-                    (::snk::pprint::PrettyPrinter*) p_item_1, (str) pformat_1, (str) pformat_2,
-                    (Any) tmp_14, (str) saferepr_1, (Any) tmp_15, (str) pformat_3, (Any) tmp_16,
-                    (str) pformat_4, (::snk::pprint::PrettyPrinter*) prettyprinter_5,
+                    (Other*) other_1, (py::shadow::ErasedWide) held, (str) pformat_1,
+                    (str) pformat_2, (Any) tmp_14, (str) saferepr_1, (Any) tmp_15, (str) pformat_3,
+                    (Any) tmp_16, (str) pformat_4, (::snk::pprint::PrettyPrinter*) prettyprinter_5,
                     (::snk::pprint::PrettyPrinter*) self_1, (Any) object, (Any) tmp_17,
                     (Any) _safe_repr_1, (Any) tmp_18, (Any) snk_u_8, (Any) tmp_22, (Any) tmp_24,
                     (std::tuple<Any, Any, Any>) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
@@ -125,10 +124,10 @@ void snk_h_top()
                     (std::tuple<Any, Any, Any>) tmp_37, (Any) tmp_38,
                     (std::tuple<Any, Any, Any>) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
                     (std::tuple<Any, Any, Any>) tmp_43, (py::shadow::ErasedWide) held_2,
-                    (std::tuple<Any, Any, Any>) item37_4),
-                    ((str) snk_u_9, (str) snk_u_10, (str) tmp_46, (str) snk_u_11, (str) tmp_47,
-                    (str) value_1, (::snk::pprint::PrettyPrinter*) prettyprinter_6, (str) pformat_5,
-                    (Any) tmp_48, (str) held47, (Any) object_1, (Any) tmp_49, (Any) held47_3));
+                    (str) snk_u_9, (str) snk_u_10),
+                    ((str) tmp_46, (str) snk_u_11, (str) tmp_47, (str) value_1,
+                    (::snk::pprint::PrettyPrinter*) prettyprinter_6, (str) pformat_5, (Any) tmp_48,
+                    (str) held47, (Any) object_1, (Any) tmp_49, (Any) held47_3));
 
     ::snk::pprint::snk_h_init();
     dynamic_pprint_formats::loop = py::stored_global<Any>(py::dyn::unbound());
@@ -207,7 +206,7 @@ void snk_h_top()
     {
         auto&& held = list<::snk::pprint::PrettyPrinter*>{prettyprinter_1, prettyprinter_2,
                 prettyprinter_3, prettyprinter_4, loud_1, loud_2, other_1};  SNK_KEEP(held);
-        for (::snk::pprint::PrettyPrinter* p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (::snk::pprint::PrettyPrinter* p_item_1 : held) {  SNK_GC_WITH(p_item_1);
             dynamic_pprint_formats::p = p_item_1;  SNK_POLL(23);
             // L24: print(p.pformat(data), p.pformat([10**6] * 12), p.isreadable(data),
             //         p.isrecursive(loop), p.isreadable(loop))
@@ -366,7 +365,7 @@ void snk_h_top()
         auto&& held_2 = list<std::tuple<Any, Any, Any>>{tmp_25, tmp_29, tmp_31, tmp_33, tmp_37,
                 tmp_39, tmp_43};  SNK_KEEP(held_2);
 
-        for (std::tuple<Any, Any, Any> item37_4 : held_2) {  SNK_KEEP(item37_4); SNK_GC_POLL(37);
+        for (std::tuple<Any, Any, Any> item37_4 : held_2) {  SNK_GC_WITH(item37_4); SNK_POLL(37);
 
 
             // L37: for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None),

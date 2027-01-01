@@ -118,15 +118,15 @@ void main()
                     (Iterator<Int>*) generator_2, (Iterator<str>*) tail, (list<str>) comp_3,
                     (str) x_3, (Iterator<str>*) generator_3, (Iterator<str>*) cyc,
                     (list<str>) comp_4, (list<str>) comp_5, (str) from1_x, (list<Int>) comp_6,
-                    (Int) never2_x, (::snk::itertools::repeat<Int>*) repeat_1, (Int) total4_x,
-                    (Int) total6_x, (list<double>) comp_10,
-                    (::snk::itertools::accumulate<double>*) accumulate_1, (list<str>) comp_11,
-                    (str) x_10, (::snk::itertools::accumulate<str>*) accumulate_2, (Int) total11_x,
-                    (list<std::pair<str, str>>) comp_13, (str) old13_p, (Int) old14_p,
-                    (list<tuple_of<Int>>) comp_15, (tuple_of<Int>) b,
-                    (Iterator<tuple_of<Int>>*) generator_4, (list<Int>) comp_17, (Int) x_13,
-                    (fn<bool(Int)>) predicate, (::snk::itertools::dropwhile<Int>*) dropwhile_1,
-                    (list<Int>) comp_18, (Int) x_14, (fn<bool(Int)>) predicate_1,
+                    (Int) never2_x, (::snk::itertools::repeat<Int>*) repeat_1,
+                    (list<double>) comp_10, (::snk::itertools::accumulate<double>*) accumulate_1,
+                    (list<str>) comp_11, (str) x_10,
+                    (::snk::itertools::accumulate<str>*) accumulate_2,
+                    (list<std::pair<str, str>>) comp_13, (list<tuple_of<Int>>) comp_15,
+                    (tuple_of<Int>) b, (Iterator<tuple_of<Int>>*) generator_4, (list<Int>) comp_17,
+                    (Int) x_13, (fn<bool(Int)>) predicate,
+                    (::snk::itertools::dropwhile<Int>*) dropwhile_1, (list<Int>) comp_18,
+                    (Int) x_14, (fn<bool(Int)>) predicate_1,
                     (::snk::itertools::filterfalse<Int>*) filterfalse_1, (list<str>) comp_19,
                     (str) x_15, (::snk::itertools::compress<str>*) compress_1,
                     (list<tuple_of<Int>>) comp_20, (tuple_of<Int>) p_3,
@@ -136,13 +136,13 @@ void main()
                     (Iterator<tuple_of<str>>*) generator_7, (list<tuple_of<Int>>) comp_23,
                     (tuple_of<Int>) p_6, (Iterator<tuple_of<Int>>*) generator_8,
                     (list<tuple_of<str>>) comp_24, (tuple_of<str>) p_7,
-                    (Iterator<tuple_of<str>>*) generator_9),
-                    ((list<tuple_of<Int>>) comp_25, (tuple_of<Int>) p_8,
-                    (Iterator<tuple_of<Int>>*) generator_10, (list<tuple_of<str>>) comp_26,
-                    (tuple_of<str>) p_9, (Iterator<tuple_of<str>>*) generator_11,
-                    (tuple_of<Iterator<Int>*>) ts, (Int) tmp_5, (Int) tmp_6, (list<Int>) comp_27,
-                    (Int) x_16, (Iterator<Int>*) generator_12, (Int) tmp_7, (list<Int>) comp_28,
-                    (Int) x_17, (Iterator<Int>*) generator_13, (list<Int>) none,
+                    (Iterator<tuple_of<str>>*) generator_9, (list<tuple_of<Int>>) comp_25,
+                    (tuple_of<Int>) p_8, (Iterator<tuple_of<Int>>*) generator_10,
+                    (list<tuple_of<str>>) comp_26, (tuple_of<str>) p_9),
+                    ((Iterator<tuple_of<str>>*) generator_11, (tuple_of<Iterator<Int>*>) ts,
+                    (Int) tmp_5, (Int) tmp_6, (list<Int>) comp_27, (Int) x_16,
+                    (Iterator<Int>*) generator_12, (Int) tmp_7, (list<Int>) comp_28, (Int) x_17,
+                    (Iterator<Int>*) generator_13, (list<Int>) none,
                     (list<std::pair<str, list<str>>>) comp_29,
                     (std::pair<str, Iterator<str>*>) item47_35,
                     (Iterator<std::pair<str, Iterator<str>*>>*) generator_14,
@@ -171,14 +171,13 @@ void main()
                     (list<Int>) comp_39, (Int) x_23, (Iterator<Int>*) generator_24,
                     (Iterator<std::pair<str, Iterator<str>*>>*) held,
                     (std::pair<str, Iterator<str>*>) ka, (str) snk_u_2,
-                    (std::pair<str, Iterator<str>*>) kb, (str) snk_u_3),
-                    ((list<str>) comp_40, (str) x_24, (Iterator<str>*) generator_25, (str) tmp_10,
-                    (list<str>) comp_41, (str) x_25, (Iterator<str>*) generator_26,
-                    (list<str>) comp_42, (str) x_26, (Iterator<str>*) generator_27,
-                    (std::pair<str, Iterator<str>*>) kc, (str) snk_u_4, (list<str>) comp_43,
-                    (str) x_27, (Iterator<str>*) generator_28, (list<str>) comp_44, (str) x_28,
-                    (Iterator<str>*) generator_29, (list<str>) comp_45,
-                    (std::pair<str, Iterator<str>*>) item62_64,
+                    (std::pair<str, Iterator<str>*>) kb, (str) snk_u_3, (list<str>) comp_40,
+                    (str) x_24, (Iterator<str>*) generator_25, (str) tmp_10, (list<str>) comp_41),
+                    ((str) x_25, (Iterator<str>*) generator_26, (list<str>) comp_42, (str) x_26,
+                    (Iterator<str>*) generator_27, (std::pair<str, Iterator<str>*>) kc,
+                    (str) snk_u_4, (list<str>) comp_43, (str) x_27, (Iterator<str>*) generator_28,
+                    (list<str>) comp_44, (str) x_28, (Iterator<str>*) generator_29,
+                    (list<str>) comp_45, (std::pair<str, Iterator<str>*>) item62_64,
                     (Iterator<std::pair<str, Iterator<str>*>>*) generator_30,
                     (list<std::pair<double, list<double>>>) comp_46,
                     (std::pair<double, Iterator<double>*>) item65_35,
@@ -319,28 +318,29 @@ void main()
     // L28: print([x for x in accumulate([1, 2, 3, 4])], [x for x in accumulate([3, 1, 4], larger)])
     list<Int> comp_8 = list<Int>::to_fill();
     list<Int> from5_x{1, 2, 3, 4};
-    Int total4_x = 0;  SNK_KEEP(total4_x);
+    Int total4_x = 0;
     bool first4_x = true;
-    for (Int now4_x : from5_x) {  SNK_GC_WITH(comp_8, from5_x, now4_x); SNK_POLL(28);
+    for (Int now4_x : from5_x) {  SNK_GC_WITH(comp_8, from5_x, total4_x, now4_x); SNK_POLL(28);
         if (first4_x) {
             first4_x = false;
-            total4_x = now4_x;  SNK_KEEP(total4_x);
+            total4_x = now4_x;
         } else {
-            total4_x = total4_x + now4_x;  SNK_KEEP(total4_x);
+            total4_x = total4_x + now4_x;
         }
         Int x_7 = total4_x;
         comp_8.append(x_7);
     }
     list<Int> comp_9 = list<Int>::to_fill();
     list<Int> from7_x{3, 1, 4};
-    Int total6_x = 0;  SNK_KEEP(total6_x);
+    Int total6_x = 0;
     bool first6_x = true;
-    for (Int now6_x : from7_x) {  SNK_GC_WITH(comp_8, comp_9, from7_x, now6_x); SNK_POLL(28);
+    for (Int now6_x : from7_x) {
+                SNK_GC_WITH(comp_8, comp_9, from7_x, total6_x, now6_x); SNK_POLL(28);
         if (first6_x) {
             first6_x = false;
-            total6_x = now6_x;  SNK_KEEP(total6_x);
+            total6_x = now6_x;
         } else {
-            total6_x = std_itertools::larger(total6_x, now6_x);  SNK_KEEP(total6_x);
+            total6_x = std_itertools::larger(total6_x, now6_x);
         }
         Int x_8 = total6_x;
         comp_9.append(x_8);
@@ -378,14 +378,15 @@ void main()
     // L30: print([x for x in accumulate([1, 2, 3], lambda a, b: a * b)])
     list<Int> comp_12 = list<Int>::to_fill();
     list<Int> from12_x{1, 2, 3};
-    Int total11_x = 0;  SNK_KEEP(total11_x);
+    Int total11_x = 0;
     bool first11_x = true;
-    for (Int now11_x : from12_x) {  SNK_GC_WITH(comp_12, from12_x, now11_x); SNK_POLL(30);
+    for (Int now11_x : from12_x) {
+                SNK_GC_WITH(comp_12, from12_x, total11_x, now11_x); SNK_POLL(30);
         if (first11_x) {
             first11_x = false;
-            total11_x = now11_x;  SNK_KEEP(total11_x);
+            total11_x = now11_x;
         } else {
-            total11_x = total11_x * now11_x;  SNK_KEEP(total11_x);
+            total11_x = total11_x * now11_x;
         }
         Int x_11 = total11_x;
         comp_12.append(x_11);
@@ -395,29 +396,28 @@ void main()
     list<std::pair<str, str>> comp_13 = list<std::pair<str, str>>::to_fill();  SNK_KEEP(comp_13);
     list<str> from13_p = str("abcd").chars();  SNK_GC_WITH(from13_p);
     bool first13_p = true;
-    str old13_p = "";  SNK_KEEP(old13_p);
+    str old13_p = "";
     for (str now13_p : from13_p) {  SNK_POLL(31);
         if (first13_p) {
             first13_p = false;
-            old13_p = now13_p;  SNK_KEEP(old13_p);
-        } else {  SNK_GC_WITH(from13_p, now13_p);
+            old13_p = now13_p;
+        } else {  SNK_GC_WITH(from13_p, old13_p, now13_p);
             std::pair<str, str> p = std::pair<str, str>{old13_p, now13_p};
-            old13_p = now13_p;  SNK_KEEP(old13_p);
+            old13_p = now13_p;
             comp_13.append(p);
         }
     }
-            SNK_DROP(old13_p);
     list<std::pair<Int, Int>> comp_14 = list<std::pair<Int, Int>>::to_fill();
     list<Int> from14_p{1};
     bool first14_p = true;
-    Int old14_p = 0;  SNK_KEEP(old14_p);
+    Int old14_p = 0;
     for (Int now14_p : from14_p) {  SNK_POLL(31);
         if (first14_p) {
             first14_p = false;
-            old14_p = now14_p;  SNK_KEEP(old14_p);
-        } else {  SNK_GC_WITH(comp_14, from14_p, now14_p);
+            old14_p = now14_p;
+        } else {  SNK_GC_WITH(comp_14, from14_p, old14_p, now14_p);
             std::pair<Int, Int> p_2 = std::pair<Int, Int>{old14_p, now14_p};
-            old14_p = now14_p;  SNK_KEEP(old14_p);
+            old14_p = now14_p;
             comp_14.append(p_2);
         }
     }
@@ -952,7 +952,7 @@ SNK_SMALL Int larger(Int a, Int b)
 }
 
 // L76: def range_list(n: int) -> list[int]:
-list<Int> range_list(Int n)
+list<Int> range_list(std::int64_t n)
 {
     SNK_DEF("range_list", 76, list<Int>);
 

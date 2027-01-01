@@ -34,18 +34,16 @@ SNK_SMALL void Repo::init_(str name)
 }
 
 // L12: @cache def load(self, k: int) -> str:
-SNK_SMALL str Repo::_cached_identity_keys_4_Repo_load(Int k)
+SNK_SMALL str Repo::_cached_identity_keys_4_Repo_load(std::int64_t k)
 {
     SNK_DEF("load", 12, str);
 
     this->loads = py::counted(this->loads, 1, "Repo.loads");  SNK_ROOTS(this);
-    // L15: return self.name + str(k)
-    str value_1 = py::format(this->name, k);  SNK_CHECK(15); SNK_GC_WITH(value_1);
-    return value_1;
+    return py::format(this->name, k);
 }
 
 // L12: cache def load(self, k: int) -> str:
-SNK_SMALL str Repo::load(Int k)
+SNK_SMALL str Repo::load(std::int64_t k)
 {
     SNK_DEF("load", 12, str);
 
@@ -84,12 +82,12 @@ SNK_SMALL Int Repo::forget()
 }
 
 // L12: e def load(self, k: int) -> str:
-str snk_h_cached_RepoZd_load(Int how, Repo* self, Int k)
+str snk_h_cached_RepoZd_load(std::int64_t how, Repo* self, std::int64_t k)
 {
     SNK_LIB_FRAME(str);
 
     std::tuple<Int, Repo*, Int> key = std::tuple<Int, Repo*, Int>{how, self, k};
-            SNK_ROOTS_IN(py::ctx(), self, k, key);
+            SNK_ROOTS_IN(py::ctx(), self, key);
 
     if (identity_keys::snk_h_cache_RepoZd_load.contains(key)) {
         identity_keys::snk_h_hits_RepoZd_load += 1;
@@ -114,7 +112,7 @@ str snk_h_cached_RepoZd_load(Int how, Repo* self, Int k)
 }
 
 // L12: def load(self, k: int) -> str:
-str snk_h_value_RepoZd_load(Repo* self, Int k)
+str snk_h_value_RepoZd_load(Repo* self, std::int64_t k)
 {
     SNK_LIB_FRAME(str);
 
@@ -142,7 +140,7 @@ void snk_h_clear_RepoZd_load()
 }
 
 // L17: e def note(self) -> "None":
-void snk_h_cached_RepoZd_note(Int how, Repo* self)
+void snk_h_cached_RepoZd_note(std::int64_t how, Repo* self)
 {
     SNK_LIB_FRAME(void);
 
@@ -208,10 +206,10 @@ void main()
                     (str) cached_RepoZd_load_1, (str) cached_RepoZd_load_2,
                     (str) cached_RepoZd_load_3, (str) cached_RepoZd_load_4,
                     (str) cached_RepoZd_load_5, (::snk::functools::CacheInfo*) snk_u_2,
-                    (Int) snk_u_3, (dict<Node*, Int>) seen, (list<Node*>) nodes,
-                    (Node*) counted52_39, (Int) i_2, (Int) item_1, (set<Node*>) s, (Int) snk_u_4,
-                    (Node*) item_6, (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs,
-                    (Int) snk_u_6, (dict<Box<Int>*, str>) boxes, (Box<Int>*) x, (Box<Int>*) y);
+                    (Int) snk_u_3, (dict<Node*, Int>) seen, (list<Node*>) nodes, (Int) i_2,
+                    (Int) item_1, (set<Node*>) s, (Int) snk_u_4, (Node*) item_6,
+                    (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
+                    (dict<Box<Int>*, str>) boxes, (Box<Int>*) x, (Box<Int>*) y);
     // L44: print(
     //          a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
     //      )
@@ -263,7 +261,7 @@ void main()
     // L52: print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
     bool comp_2 = true;
     std::int64_t count52_39 = 0;
-    for (Node* counted52_39 : nodes) {  SNK_KEEP(counted52_39); SNK_GC_POLL(52);
+    for (Node* counted52_39 : nodes) {  SNK_GC_WITH(counted52_39); SNK_POLL(52);
         Int i_2 = py::small(count52_39);  SNK_KEEP(i_2);
         Node* n_2 = counted52_39;
         count52_39 += 1;

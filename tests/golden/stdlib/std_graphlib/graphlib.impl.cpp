@@ -245,7 +245,7 @@ void TopologicalSorter::_snk_add(Any node, tuple_of<Any> predecessors)
     SNK_LIB_FRAME(void);
 
     Any pred = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, node, predecessors, pred, (Int) number, (Int) before,
+            SNK_ROOTS_IN(py::ctx(), this, node, predecessors, (Int) number, (Int) before,
                     (list<Int>) own115);
     Int number = _snk_number(node);  SNK_KEEP(number); SNK_CHECK(109);
     // L110: self._snk_npredecessors[number] += len(predecessors)
@@ -255,7 +255,7 @@ void TopologicalSorter::_snk_add(Any node, tuple_of<Any> predecessors)
     SNK_REQUIRE(target_1.put(number, item_1 + py::len(predecessors)), 110);
 
     for (Any _dyn_pred_113_8 : predecessors) {
-        pred = _dyn_pred_113_8;  SNK_KEEP(pred);
+        pred = _dyn_pred_113_8;
         Int before = _snk_number(pred);  SNK_KEEP(before); SNK_CHECK(114);
         // L115: self._snk_successors[before].append(number)
         list<Int> item_2 = py::unfilled<list<Int>>();
@@ -391,8 +391,24 @@ bool TopologicalSorter::is_active()
 // L187: def __bool__(self) -> bool:
 bool TopologicalSorter::snk_u_ZuZubool_Zu()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Optional<list<Any>> _ready_nodes_1 = this->_ready_nodes;
+        if (_ready_nodes_1 == none) {
+            break;
+        }
+        std::int64_t _nfinished_1 = 0;
+        if (!py::quick_int(this->_nfinished, _nfinished_1))
+            break;
+        std::int64_t _npassedout_1 = 0;
+        if (!py::quick_int(this->_npassedout, _npassedout_1))
+            break;
+        if (_nfinished_1 < _npassedout_1) {
+            return true;
+        }
+        break;
+    }
     SNK_LIB_FRAME(bool);
-
     // L188: return self.is_active()
     bool is_active_1 = is_active();  SNK_CHECK(188);
     return is_active_1;
@@ -507,7 +523,7 @@ Optional<list<Any>> TopologicalSorter::_find_cycle()
 
     std::int64_t first = 0;
     Int at = 0;
-    Int i = 0;  SNK_ROOTS_IN(py::ctx(), this, node, place, taken, stack, reached, at, i);
+    Int i = 0;  SNK_ROOTS_IN(py::ctx(), this, node, place, taken, stack, reached, at);
     while (first < count) {
         at = py::small(first);  SNK_KEEP(at);
         first += 1;
@@ -543,7 +559,7 @@ Optional<list<Any>> TopologicalSorter::_find_cycle()
                 // L273: i = taken[at]
                 Int item_2{};
                 SNK_REQUIRE(taken.item(at, item_2), 273);
-                i = item_2;  SNK_KEEP(i);
+                i = item_2;
                 // L274: if i < len(self._snk_successors[at]):
                 //           taken[at] = i + 1
                 //           node = self._snk_given[at][i]

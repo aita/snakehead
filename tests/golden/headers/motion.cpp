@@ -695,8 +695,7 @@ void in_place()
                     (str) text_4, (vectors::Body*) body, (vectors::Vec*) aug_item152_8,
                     (vectors::Vec*) _mul_1, (vectors::Vec*) pos_1, (str) text_5, (Int) sets_1,
                     (vectors::Vec*) vec_1, (vectors::Vec*) vec_2, (list<vectors::Vec*>) path,
-                    (vectors::Vec*) aug_item156_4, (vectors::Vec*) aug_item157_4, (list<str>) comp,
-                    (vectors::Vec*) p);
+                    (vectors::Vec*) aug_item156_4, (vectors::Vec*) aug_item157_4, (list<str>) comp);
     vectors::Vec* v = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 1.0, 1.0);
             SNK_KEEP(v); SNK_GC();
@@ -783,7 +782,7 @@ void in_place()
     path.set(-2, aug_item157_4);  SNK_DROP(aug_item157_4);
     // L158: print([text(p) for p in path])
     list<str> comp = list<str>::with_room(py::room_of(path));  SNK_KEEP(comp);
-    for (vectors::Vec* p : path) {  SNK_KEEP(p); SNK_GC_POLL(158);
+    for (vectors::Vec* p : path) {  SNK_GC_WITH(p); SNK_POLL(158);
         str text_6 = motion::text(p);  SNK_CHECK(158);
         comp.append(text_6);
     }

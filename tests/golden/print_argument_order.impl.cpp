@@ -10,6 +10,7 @@
 // (checked by hand). The one-argument form and sep=/end= keep their usual output.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module print_argument_order;
@@ -19,14 +20,14 @@ import snakehead;
 namespace snk::print_argument_order {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "print_argument_order.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def __str__(self) -> str:
@@ -39,9 +40,9 @@ SNK_SMALL str P::str_()
 }
 
 // L15: def g() -> int:
-SNK_SMALL Int g()
+SNK_SMALL std::int64_t g()
 {
-    SNK_DEF("g", 15, Int);
+    SNK_DEF("g", 15, std::int64_t);
 
     py::print("g");
     return 1;
@@ -59,8 +60,7 @@ void main()
     py::stack<P> p_obj_4;
     py::stack<P> p_obj_5;
             SNK_ROOTS(p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2, (py::stack<P>) p_obj_3,
-                    (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5, (Int) print_arg1,
-                    (Int) print_arg1_2, (Int) print_arg1_3, (Int) print_arg1_4);
+                    (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5);
     P* q = py::init(p_obj.make(), 7);  SNK_GC();
     py::print();  SNK_GC();
     py::print("one");  SNK_GC(); SNK_KEEP(p_obj_1);
@@ -69,20 +69,23 @@ void main()
     py::print(_str_1);  SNK_CHECK_GC(24); SNK_KEEP(p_obj_2);
     // L25: print(P(1), g())
     P* print_arg0 = py::init(p_obj_2.make(), 1);  SNK_GC();
-    Int print_arg1 = print_argument_order::g();  SNK_KEEP(print_arg1); SNK_CHECK(25);
+    std::int64_t g_1 = print_argument_order::g();  SNK_CHECK(25);
+    std::int64_t print_arg1 = g_1;
     py::print(py::text_of(print_arg0), print_arg1);  SNK_CHECK_GC(25); SNK_KEEP(p_obj_3);
     // L26: print(P(2), q.n)
     P* print_arg0_2 = py::init(p_obj_3.make(), 2);  SNK_GC();
-    Int print_arg1_2 = q->n;  SNK_KEEP(print_arg1_2);
+    std::int64_t print_arg1_2 = q->n;
     py::print(py::text_of(print_arg0_2), print_arg1_2);  SNK_CHECK_GC(26); SNK_KEEP(p_obj_4);
     // L27: print(P(3), g(), sep="-")
     P* print_arg0_3 = py::init(p_obj_4.make(), 3);  SNK_GC();
-    Int print_arg1_3 = print_argument_order::g();  SNK_KEEP(print_arg1_3); SNK_CHECK(27);
+    std::int64_t g_2 = print_argument_order::g();  SNK_CHECK(27);
+    std::int64_t print_arg1_3 = g_2;
     py::print_with("-", "\n", py::text_of(print_arg0_3), print_arg1_3);
             SNK_CHECK_GC(27); SNK_KEEP(p_obj_5);
     // L28: print(P(4), g(), end="!")
     P* print_arg0_4 = py::init(p_obj_5.make(), 4);  SNK_GC();
-    Int print_arg1_4 = print_argument_order::g();  SNK_KEEP(print_arg1_4); SNK_CHECK(28);
+    std::int64_t g_3 = print_argument_order::g();  SNK_CHECK(28);
+    std::int64_t print_arg1_4 = g_3;
     py::print_with(" ", "!", py::text_of(print_arg0_4), print_arg1_4);  SNK_CHECK_GC(28);
     py::print();  SNK_GC();
 }
