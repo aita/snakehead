@@ -1878,8 +1878,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
         C.s (C.ExprS (C.Call (C.Id "SNK_ROOTS", C.Id (if context <> "" then context else if enter then "depth_.context()" else "snakehead::ctx()")
                                                 :: List.map (fun (k, t) -> C.Index (C.Id t, C.Id (string_of_int k))) types))) in
       let whole () =
-      (* (no slot, no frame: a program that uses a C library comes here for each of its functions) *)
-      let head = if Hashtbl.length !current = 0 then [] else roots () :: List.map (fun (p, _) -> store p) params in
+      let head = roots () :: List.map (fun (p, _) -> store p) params in
       if m <> Live then head @ blk ~later:false body
       else begin
         (* "live": the frame is pushed before the first statement of the body in which a
