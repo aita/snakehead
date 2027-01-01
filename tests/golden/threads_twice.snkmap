@@ -418,97 +418,97 @@ f 183 337 76 extremes
 340 95 def collected(nums: list[int], floats: list[float], rounds: int) -> int:
 344 96 bad = 0
 360 97 for _ in range(rounds):
-378 98 for n in sorted(set(nums) | set(frozenset(nums))):
-385 99 if not 1 <= n <= 100:
-386 100 bad += 1
-391 101 for n in reversed(nums):
-404 102 if not 1 <= n <= 100:
-405 103 bad += 1
-408 104 for a, b in zip(nums, iter(nums)):
-437 105 if not (1 <= a <= 100 and 1 <= b <= 100):
-438 106 bad += 1
-442 107 s = sum(floats, 0.0) + math.fsum(floats)
-447 108 if s < 0 or s != int(s):
-453 109 bad += 1
-457 110 if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
-468 111 bad += 1
-483 98 for n in sorted(set(nums) | set(frozenset(nums))):
-491 99 if not 1 <= n <= 100:
-492 100 bad += 1
-497 101 for n in reversed(nums):
-510 102 if not 1 <= n <= 100:
-511 103 bad += 1
-514 104 for a, b in zip(nums, iter(nums)):
-544 105 if not (1 <= a <= 100 and 1 <= b <= 100):
-545 106 bad += 1
-549 107 s = sum(floats, 0.0) + math.fsum(floats)
-554 108 if s < 0 or s != int(s):
-560 109 bad += 1
-564 110 if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
-575 111 bad += 1
-581 112 return bad
-f 341 582 95 collected
-585 115 def grow(box: Box, n: int) -> None:
-591 116 for _ in range(n):
-604 117 box.raw += b"ab"
-611 116 for _ in range(n):
-615 117 box.raw += b"ab"
-f 586 621 115 grow
-624 120 def grow_global(n: int) -> None:
-630 122 for _ in range(n):
-643 123 RAW += b"abc"
-f 625 659 120 grow_global
-662 126 def take_out(xs: list[Key], n: int) -> None:
-668 127 for _ in range(n):
-680 128 xs.remove(Key(1))
-f 663 691 126 take_out
-693 145 readers = [Thread(target=lambda: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
-f 694 716 145 <lambda>
-719 131 def main() -> None:
-734 132 changer = Thread(target=change, args=(BOX,))
-740 133 changer.start()
-741 134 BOX.began.wait()
-745 135 print(joined(BOX.words, 150), extremes(BOX.nums, 150), collected(BOX.nums, BOX.floats, 100))
-752 136 BOX.stop = True
-753 137 changer.join()
-755 139 for n in range(3):
-759 140 d: dict[Key, Value] = {Key(0): Value([0]), Key(3): Value([3])}
-763 141 SHARES.append(d)
-764 142 v = d.setdefault(Key(6), Value([6]))
-766 143 v.xs.append(n)
-768 144 d.setdefault(Key(6), Value([7])).xs.append(n)
-775 145 readers = [Thread(target=lambda: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
-782 146 for t in readers:
-784 147 t.start()
-786 148 for t in readers:
-788 149 t.join()
-792 150 print(len(HELD), [len(held) for held in HELD])
-805 152 alias = BOX.raw
-806 153 top = RAW
-809 154 ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] + [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
-837 155 for t in ts:
-839 156 t.start()
-841 157 for t in ts:
-843 158 t.join()
-845 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
-849 161 keys = [Key(1) for _ in range(300)]
-863 162 HELD.append({k: Value([]) for k in keys[:1]})
-870 163 shared: list[list[Key]] = [keys]
-871 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
-887 165 for t in ts:
-889 166 t.start()
-891 167 for t in ts:
-893 168 t.join()
-897 169 print(len(keys))
-f 720 899 131 main
-902 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-907 5 import math
-910 38 BOX = Box()
-912 39 RAW = bytearray()
-913 40 LOCK = threading.Lock()
-916 41 SHARES: list[dict[Key, Value]] = []
-918 42 HELD: list[dict[Key, Value]] = []
-f 903 920 1 <module>
-924 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-941 131 def main() -> None:
-946 173 main()
+380 98 for n in sorted(set(nums) | set(frozenset(nums))):
+387 99 if not 1 <= n <= 100:
+388 100 bad += 1
+396 101 for n in reversed(nums):
+398 102 if not 1 <= n <= 100:
+399 103 bad += 1
+407 104 for a, b in zip(nums, iter(nums)):
+412 105 if not (1 <= a <= 100 and 1 <= b <= 100):
+413 106 bad += 1
+418 107 s = sum(floats, 0.0) + math.fsum(floats)
+423 108 if s < 0 or s != int(s):
+429 109 bad += 1
+433 110 if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
+444 111 bad += 1
+460 98 for n in sorted(set(nums) | set(frozenset(nums))):
+468 99 if not 1 <= n <= 100:
+469 100 bad += 1
+477 101 for n in reversed(nums):
+479 102 if not 1 <= n <= 100:
+480 103 bad += 1
+488 104 for a, b in zip(nums, iter(nums)):
+494 105 if not (1 <= a <= 100 and 1 <= b <= 100):
+495 106 bad += 1
+500 107 s = sum(floats, 0.0) + math.fsum(floats)
+505 108 if s < 0 or s != int(s):
+511 109 bad += 1
+515 110 if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
+526 111 bad += 1
+532 112 return bad
+f 341 533 95 collected
+536 115 def grow(box: Box, n: int) -> None:
+542 116 for _ in range(n):
+555 117 box.raw += b"ab"
+562 116 for _ in range(n):
+566 117 box.raw += b"ab"
+f 537 572 115 grow
+575 120 def grow_global(n: int) -> None:
+581 122 for _ in range(n):
+594 123 RAW += b"abc"
+f 576 610 120 grow_global
+613 126 def take_out(xs: list[Key], n: int) -> None:
+619 127 for _ in range(n):
+631 128 xs.remove(Key(1))
+f 614 642 126 take_out
+644 145 readers = [Thread(target=lambda: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
+f 645 667 145 <lambda>
+670 131 def main() -> None:
+685 132 changer = Thread(target=change, args=(BOX,))
+691 133 changer.start()
+692 134 BOX.began.wait()
+696 135 print(joined(BOX.words, 150), extremes(BOX.nums, 150), collected(BOX.nums, BOX.floats, 100))
+703 136 BOX.stop = True
+704 137 changer.join()
+706 139 for n in range(3):
+710 140 d: dict[Key, Value] = {Key(0): Value([0]), Key(3): Value([3])}
+714 141 SHARES.append(d)
+715 142 v = d.setdefault(Key(6), Value([6]))
+717 143 v.xs.append(n)
+719 144 d.setdefault(Key(6), Value([7])).xs.append(n)
+726 145 readers = [Thread(target=lambda: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
+733 146 for t in readers:
+735 147 t.start()
+737 148 for t in readers:
+739 149 t.join()
+743 150 print(len(HELD), [len(held) for held in HELD])
+756 152 alias = BOX.raw
+757 153 top = RAW
+760 154 ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] + [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
+788 155 for t in ts:
+790 156 t.start()
+792 157 for t in ts:
+794 158 t.join()
+796 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
+800 161 keys = [Key(1) for _ in range(300)]
+814 162 HELD.append({k: Value([]) for k in keys[:1]})
+821 163 shared: list[list[Key]] = [keys]
+822 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
+838 165 for t in ts:
+840 166 t.start()
+842 167 for t in ts:
+844 168 t.join()
+848 169 print(len(keys))
+f 671 850 131 main
+853 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+858 5 import math
+861 38 BOX = Box()
+863 39 RAW = bytearray()
+864 40 LOCK = threading.Lock()
+867 41 SHARES: list[dict[Key, Value]] = []
+869 42 HELD: list[dict[Key, Value]] = []
+f 854 871 1 <module>
+875 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+892 131 def main() -> None:
+897 173 main()

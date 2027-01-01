@@ -27,8 +27,8 @@ import threading;
 namespace snk::threads_twice {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::ValueError, py::bytearray, py::dict, py::fn, py::list, py::set,
-        py::str;
+using py::Int, py::Iterator, py::Optional, py::ValueError, py::bytearray, py::dict, py::fn,
+        py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_twice.py";
 
@@ -368,7 +368,9 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 SNK_GC_WITH(nums, floats, rounds, bad, _from_1, _to_1, _range_1);
         Int _big_1;
                 SNK_ROOTS(nums, floats, bad, _range_1, _big_1, (Int) n, (set<Int>) tmp_1,
-                        (set<Int>) tmp_2, (Int) item_4);
+                        (set<Int>) tmp_2, (Iterator<Int>*) generator_3,
+                        (std::pair<Int, Int>) item104_12,
+                        (Iterator<std::pair<Int, Int>>*) generator_4, (Int) item_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(97);
             Int n;  SNK_KEEP(n);
@@ -388,56 +390,30 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 }
             }
                     SNK_DROP(tmp_1, tmp_2);
-            list<Int> from1_n = nums;
-            std::int64_t n1_n = py::len(from1_n).value();
-            py::ListNote from1_n_own_2 = from1_n.look();
-            for (std::int64_t k1_n = 0; k1_n < n1_n; k1_n++) {
-                SNK_REQUIRE(SNK_POLLED_WITH(from1_n), 101);
-                std::int64_t i1_n = n1_n - 1 - k1_n;
-                if (py::small(i1_n) >= from1_n.size_asked(from1_n_own_2)) {
-                    break;
-                }
-                // L101: reversed(nums)
-                Int item_1{};
-                SNK_REQUIRE(from1_n.item_asked(from1_n_own_2, i1_n, item_1), 101);
-                n = item_1;  SNK_KEEP(n);
-                if (!(1 <= n && n <= 100)) {  SNK_GC_WITH(from1_n);
+            // L101: for n in reversed(nums):
+            //           if not 1 <= n <= 100:
+            //               bad += 1
+            Iterator<Int>* generator_3 = py::reversed_list(nums);  SNK_KEEP(generator_3);
+            while (generator_3->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(101);
+                if (!(1 <= n && n <= 100)) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
             }
-            list<Int> from0_2_item104_12 = nums;
-            list<Int> from1_2_item104_12 = nums;
-            py::ListNote from0_2_item104_12_own_2 = from0_2_item104_12.look();
-            py::ListNote from1_2_item104_12_own_2 = from1_2_item104_12.look();
-            for (std::int64_t k2_item104_12 = 0; k2_item104_12 < std::int64_t{1152921504606846975};
-                    k2_item104_12++) {  SNK_GC_WITH(from0_2_item104_12, from1_2_item104_12);
-                SNK_REQUIRE(SNK_POLLED_WITH(from0_2_item104_12, from1_2_item104_12), 104);
-                if (py::small(k2_item104_12) >=
-                        from0_2_item104_12.size_asked(from0_2_item104_12_own_2)) {
-                    break;
-                }
-                // L104: zip(nums, iter(nums))
-                Int item_2{};
-                SNK_REQUIRE(from0_2_item104_12.item_asked(from0_2_item104_12_own_2, k2_item104_12,
-                        item_2), 104);
-                Int now0_2_item104_12 = item_2;
-                if (py::small(k2_item104_12) >=
-                        from1_2_item104_12.size_asked(from1_2_item104_12_own_2)) {
-                    break;
-                }
-                // L104: zip(nums, iter(nums))
-                Int item_3{};
-                SNK_REQUIRE(from1_2_item104_12.item_asked(from1_2_item104_12_own_2, k2_item104_12,
-                        item_3), 104);
-                Int now1_2_item104_12 = item_3;
-                std::pair<Int, Int> item104_12 =
-                        std::pair<Int, Int>{now0_2_item104_12, now1_2_item104_12};
+                    SNK_KEEP(n); SNK_DROP(generator_3); SNK_CHECK(101);
+            std::pair<Int, Int> item104_12;  SNK_KEEP(item104_12);
+            // L104: for a, b in zip(nums, iter(nums)):
+            //           if not (1 <= a <= 100 and 1 <= b <= 100):
+            //               bad += 1
+            Iterator<std::pair<Int, Int>>* generator_4 =
+                    py::zip_iter(py::iter_list(nums), py::iter_list(nums));  SNK_KEEP(generator_4);
+            while (generator_4->next(item104_12)) {  SNK_KEEP(item104_12); SNK_GC_POLL(104);
                 auto held_2 = item104_12;
                 auto& [a, b] = held_2;
                 if (!(1 <= a && a <= 100 && (1 <= b && b <= 100))) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
             }
+                    SNK_DROP(generator_4, item104_12); SNK_CHECK(104);
             // L107: s = sum(floats, 0.0) + math.fsum(floats)
             double tmp_3 = py::list_fsum(floats, 0.0);
             double fsum_1 = ::snk::math::fsum(py::iter_list(floats));  SNK_CHECK(107);
@@ -456,10 +432,10 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
             //           bad += 1
             if (py::len(py::sorted(nums, false)) != 0) {
                 bool chain_1 = false;
-                Int item_4{};
-                SNK_REQUIRE(py::sorted(nums + list<Int>{1}, false).item(0, item_4), 110);
-                        SNK_KEEP(item_4);
-                Int tmp_5 = item_4;
+                Int item_1{};
+                SNK_REQUIRE(py::sorted(nums + list<Int>{1}, false).item(0, item_1), 110);
+                        SNK_KEEP(item_1);
+                Int tmp_5 = item_1;
                 chain_1 = 1 <= tmp_5;
                 if (chain_1) {
                     chain_1 = tmp_5 <= 100;
@@ -471,8 +447,9 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
         }
                 SNK_DROP(floats, nums); SNK_GC();
     } else {
-                SNK_ROOTS(nums, floats, bad, (Int) n, (set<Int>) tmp_6, (set<Int>) tmp_7,
-                        (Int) item_8);
+                SNK_ROOTS(nums, floats, bad, (Int) n, (std::pair<Int, Int>) item104_12,
+                        (set<Int>) tmp_6, (set<Int>) tmp_7, (Iterator<Int>*) generator_1,
+                        (Iterator<std::pair<Int, Int>>*) generator_2, (Int) item_2);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(97);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -494,57 +471,31 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                     }
                 }
                         SNK_DROP(tmp_6, tmp_7);
-                list<Int> from1_n = nums;
-                std::int64_t n1_n = py::len(from1_n).value();
-                py::ListNote from1_n_own_1 = from1_n.look();
-                for (std::int64_t k1_n = 0; k1_n < n1_n; k1_n++) {
-                    SNK_REQUIRE(SNK_POLLED_WITH(from1_n), 101);
-                    std::int64_t i1_n = n1_n - 1 - k1_n;
-                    if (py::small(i1_n) >= from1_n.size_asked(from1_n_own_1)) {
-                        break;
-                    }
-                    // L101: reversed(nums)
-                    Int item_5{};
-                    SNK_REQUIRE(from1_n.item_asked(from1_n_own_1, i1_n, item_5), 101);
-                    n = item_5;  SNK_KEEP(n);
-                    if (!(1 <= n && n <= 100)) {  SNK_GC_WITH(from1_n);
+                // L101: for n in reversed(nums):
+                //           if not 1 <= n <= 100:
+                //               bad += 1
+                Iterator<Int>* generator_1 = py::reversed_list(nums);  SNK_KEEP(generator_1);
+                while (generator_1->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(101);
+                    if (!(1 <= n && n <= 100)) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
                 }
-                list<Int> from0_2_item104_12 = nums;
-                list<Int> from1_2_item104_12 = nums;
-                py::ListNote from0_2_item104_12_own_1 = from0_2_item104_12.look();
-                py::ListNote from1_2_item104_12_own_1 = from1_2_item104_12.look();
-                for (std::int64_t k2_item104_12 = 0;
-                        k2_item104_12 < std::int64_t{1152921504606846975}; k2_item104_12++) {
-                            SNK_GC_WITH(from0_2_item104_12, from1_2_item104_12);
-                    SNK_REQUIRE(SNK_POLLED_WITH(from0_2_item104_12, from1_2_item104_12), 104);
-                    if (py::small(k2_item104_12) >=
-                            from0_2_item104_12.size_asked(from0_2_item104_12_own_1)) {
-                        break;
-                    }
-                    // L104: zip(nums, iter(nums))
-                    Int item_6{};
-                    SNK_REQUIRE(from0_2_item104_12.item_asked(from0_2_item104_12_own_1,
-                            k2_item104_12, item_6), 104);
-                    Int now0_2_item104_12 = item_6;
-                    if (py::small(k2_item104_12) >=
-                            from1_2_item104_12.size_asked(from1_2_item104_12_own_1)) {
-                        break;
-                    }
-                    // L104: zip(nums, iter(nums))
-                    Int item_7{};
-                    SNK_REQUIRE(from1_2_item104_12.item_asked(from1_2_item104_12_own_1,
-                            k2_item104_12, item_7), 104);
-                    Int now1_2_item104_12 = item_7;
-                    std::pair<Int, Int> item104_12 =
-                            std::pair<Int, Int>{now0_2_item104_12, now1_2_item104_12};
+                        SNK_KEEP(n); SNK_DROP(generator_1); SNK_CHECK(101);
+                std::pair<Int, Int> item104_12;  SNK_KEEP(item104_12);
+                // L104: for a, b in zip(nums, iter(nums)):
+                //           if not (1 <= a <= 100 and 1 <= b <= 100):
+                //               bad += 1
+                Iterator<std::pair<Int, Int>>* generator_2 =
+                        py::zip_iter(py::iter_list(nums), py::iter_list(nums));
+                        SNK_KEEP(generator_2);
+                while (generator_2->next(item104_12)) {  SNK_KEEP(item104_12); SNK_GC_POLL(104);
                     auto held_4 = item104_12;
                     auto& [a, b] = held_4;
                     if (!(1 <= a && a <= 100 && (1 <= b && b <= 100))) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
                 }
+                        SNK_DROP(generator_2, item104_12); SNK_CHECK(104);
                 // L107: s = sum(floats, 0.0) + math.fsum(floats)
                 double tmp_8 = py::list_fsum(floats, 0.0);
                 double fsum_2 = ::snk::math::fsum(py::iter_list(floats));  SNK_CHECK(107);
@@ -563,10 +514,10 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
                 //           bad += 1
                 if (py::len(py::sorted(nums, false)) != 0) {
                     bool chain_2 = false;
-                    Int item_8{};
-                    SNK_REQUIRE(py::sorted(nums + list<Int>{1}, false).item(0, item_8), 110);
-                            SNK_KEEP(item_8);
-                    Int tmp_10 = item_8;
+                    Int item_2{};
+                    SNK_REQUIRE(py::sorted(nums + list<Int>{1}, false).item(0, item_2), 110);
+                            SNK_KEEP(item_2);
+                    Int tmp_10 = item_2;
                     chain_2 = 1 <= tmp_10;
                     if (chain_2) {
                         chain_2 = tmp_10 <= 100;
