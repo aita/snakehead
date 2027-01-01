@@ -198,14 +198,19 @@ def files(snakehead: Path, tmp: Path) -> list[str]:
 
 
 def numbered_otherwise(snakehead: Path, cmd: list[str], cache: Path) -> bool:
-    """Whether the two differ in the numbers of variables alone, and the C++ is the same. The class of a C type is made once for a program, in whichever run of the
-    inference comes to it first, and its __eq__ has a parameter with a number of that moment (Cdata_check)."""
+    """Whether the two differ in the numbers of variables and statements alone, and the C++ is the same. The class of a C type is made once for a program, in whichever run of the
+    inference comes to it first, and its __eq__ has a parameter with a number of that moment (Cdata_check). A program
+    loaded again for a Protocol (Front.load_program) numbers the statements of what it makes after those of the first load."""
     docs, cpp = [], []
     for mode in ("", "0"):
         env = {**os.environ, "SNAKEHEAD_CACHE_DIR": str(cache), "SNAKEHEAD_LIBRARY_STORE": mode}
         doc = json.loads(subprocess.run([str(snakehead), *cmd], capture_output=True, cwd=ROOT, env=env, timeout=TIMEOUT, check=True).stdout)
-        for v in doc["variables"]:
-            del v["id"]
+        parts = [doc]
+        while parts:
+            part = parts.pop()
+            if isinstance(part, dict):
+                part.pop("id", None)
+            parts += [x for x in (part.values() if isinstance(part, dict) else part) if isinstance(x, (dict, list))]
         docs.append(doc)
         with tempfile.TemporaryDirectory() as out:
             subprocess.run([str(snakehead), "emit", "cpp", *cmd[2:], "-o", out], capture_output=True, cwd=ROOT, env=env, timeout=TIMEOUT, check=True)
