@@ -111,10 +111,14 @@ let tell_end pid (fd : file_descr) =
       write ()) ())
 (* a command of the shell's, with the ends of the pipes to it: what it writes, and what it reads *)
 let open_shell command : int * file_descr * file_descr = asked (fun () ->
+    (* (Windows: cmd.exe takes the rest of its command line as it is, where create_process would quote it once more) *)
+    if Sys.win32 then
+      let from, into = Unix.open_process command in
+      (Unix.process_pid (from, into), Unix.descr_of_in_channel from, Unix.descr_of_out_channel into)
+    else
     let out_r, out_w = Unix.pipe ~cloexec:true () in
     let in_r, in_w = Unix.pipe ~cloexec:true () in
-    let shell, args = if Sys.win32 then ("cmd.exe", [| "cmd.exe"; "/c"; command |]) else ("/bin/sh", [| "/bin/sh"; "-c"; command |]) in
-    let pid = Unix.create_process shell args in_r out_w Unix.stderr in
+    let pid = Unix.create_process "/bin/sh" [| "/bin/sh"; "-c"; command |] in_r out_w Unix.stderr in
     Unix.close in_r; Unix.close out_w;
     (pid, out_r, in_w))
 (* 30 bits that no other process has *)
