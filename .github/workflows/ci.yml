@@ -189,7 +189,7 @@ jobs:
       - name: The compiler, translated
         if: contains(needs.plan.outputs.self_host, format('"{0}"', env.SYSTEM))
         shell: bash
-        run: ${DUNE%dune}$(command -v python3 || command -v python) tools/self_host.py --translate   # (in opam's environment where DUNE has it)
+        run: ${DUNE%dune}${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/self_host.py --translate   # (in opam's environment where DUNE has it)
       - if: contains(needs.plan.outputs.self_host, format('"{0}"', env.SYSTEM))
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
