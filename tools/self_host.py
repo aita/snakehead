@@ -87,6 +87,7 @@ def main() -> None:
     p.add_argument("--cc", default="clang", help="clang, gcc, or either with =PATH")
     p.add_argument("--size", choices=("normal", "small"), default="normal")
     p.add_argument("--lto", action="store_true", help="link-time optimisation (clang): it needs more memory")
+    p.add_argument("--int", dest="int_size", choices=("big", "64"), default="big", help="what an int of the translated Python is: 64, faster, is enough for OCaml's")
     p.add_argument("--no-vm", action="store_true", help="without the register VM in the executable: run, test and repl build one apart")
     p.add_argument("--translate", action="store_true", help="only the Python")
     p.add_argument("--translated", type=Path, nargs="?", const=ROOT / "build" / "self-host" / "python", metavar="DIR", help="build what --translate wrote, into DIR")
@@ -114,7 +115,7 @@ def main() -> None:
     if o.translate or o.check:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
-    compiled = ["--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", "-j", str(o.jobs)]
+    compiled = ["--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", f"--int={o.int_size}", "-j", str(o.jobs)]
     if not o.no_vm:
         step("the VM", lambda: with_vm(o.cc, program.parent, out / "vm"))
     step("build", lambda: run([OCAML, "build", program, *compiled, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
