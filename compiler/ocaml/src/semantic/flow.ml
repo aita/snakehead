@@ -147,6 +147,7 @@ type state = {
   left : (int, unit) Hashtbl.t;   (** the classes of which an object has gone where it is not followed *)
   lib_reads : (string, unit) Hashtbl.t; lib_stores : (string, unit) Hashtbl.t;   (** the attributes that the standard modules' code names, of what may be an object given to it *)
   mutable deep_copies : bool;   (** copy.deepcopy is called *)
+  mutable copied : bool;   (** a function of copy is given something of the program's: it reads and stores every field of what it copies *)
   copies_plainly : bool;   (** no class of the program says how it is copied: copy.copy and copy.deepcopy give what they are given *)
   mixed : (int, unit) Hashtbl.t;   (** the classes of which an object is in a place that holds anything, and none is known to have left *)
   mutable strangers : bool;   (** a comparison or __contains__ of the program's runs: it holds, as anything, objects that have not left *)
@@ -427,6 +428,9 @@ and leave_atom = function
     end
   | Obj (c, _) ->
     let s = s () in
+    if !why && not (Hashtbl.mem s.left c) then
+      prerr_endline (Printf.sprintf "flow: an object of %s has left (at %s)" (cls_of c).cdef.cname
+                       (if s.cur < 0 then "-" else Printf.sprintf "%s:%d, in %s" (Filename.basename (fn_of s.cur).u.path) !at_line (fn_of s.cur).name));
     if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); met c; if (cls_of c).below_list then leave_atom (as_list (Obj (c, 0))); lib_uses c; operated c; if s.any_called then made_by_any c)
   | Meth (a, _) -> leave_atom a
   | Int | Float | Bool | Str | Bytes | Barr | Arr _ | None_ | Range | Exc _ | Not_impl | Std _ -> ()
@@ -473,7 +477,7 @@ and open_fn ~self id =
   (* (one of a standard module, or in C++: its body is not looked at, and what it is given has left) *)
   if f.ext then begin
     f.opened <- true;
-    if f.u.std && f.u.py = "copy" && f.name = "deepcopy" then (s ()).deep_copies <- true
+    if f.u.std && f.u.py = "copy" then ((s ()).copied <- true; if f.name = "deepcopy" then (s ()).deep_copies <- true)
   end
   else if not f.opened || self then begin
     let first = not f.opened in
@@ -1591,7 +1595,7 @@ and store v n x =
    the tuples that meet in a call `f( *args)`, only those that fit are followed *)
 and call_fn ?way id (pos : v list) (kw : (string * v) list) ~star =
   let f = fn_of id in
-  if f.ext && f.u.std && f.u.py = "copy" && f.name = "deepcopy" then (s ()).deep_copies <- true;
+  if f.ext && f.u.std && f.u.py = "copy" then ((s ()).copied <- true; if f.name = "deepcopy" then (s ()).deep_copies <- true);
   let copyable = function Top -> false | Of x -> S.for_all (function Bound _ | Bound_cls _ | Iter _ -> false | _ -> true) x in
   match pos with
   (* (a copy holds what the thing itself holds: the same place) *)
@@ -3487,11 +3491,6 @@ let reached_top (u : unit_in) = List.filter (fun (x : A.stmt) -> match x.s with
 
 let exprs_in f (b : A.stmt list) = every_stmt (fun x -> List.iter (every_expr f) (exprs_of x)) b
 
-(* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
-   namespace, which is its own unless the program gives it one (below), copy for what it copies (call_fn), dataclasses' functions
-   for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
-let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
-
 (* Whether the program gives argparse an object to write the values to, or may: a second argument of parse_args, an action
    that it calls itself. What is not one of the plain uses counts as that *)
 let gives_namespace (u : unit_in) =
@@ -3521,7 +3520,7 @@ let names_computed (units : unit_in list) =
   let parser_ = List.exists (fun (u : unit_in) -> u.std && u.py = "argparse") units in
   try
     List.iter (fun (u : unit_in) ->
-        if u.std && List.mem u.py own_names then ()
+        if u.std && List.mem u.py Types.own_names then ()
         else begin
           if parser_ && not u.std && gives_namespace u then raise Unreached.Open;
           (* (snakehead.reflect finds methods and fields by names that may be computed) *)
@@ -3600,7 +3599,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
   why := Sys.getenv_opt "SNAKEHEAD_FLOW_WHY" <> None;
   Hashtbl.reset rebound_of; Hashtbl.reset fixed_params; Hashtbl.reset lone_of; find_derived units;
   let lib_reads, lib_stores = lib_names units in
-  let s = { deep_copies = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
+  let s = { deep_copies = false; copied = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             made_as = Hashtbl.create 8; site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
@@ -4209,6 +4208,18 @@ let solve_once (units : unit_in list) =
     Option.iter (fill full_at_place) !full_state;
     any_named := Option.map any_names !full_state;
     solved := true
+
+(* Whether getattr() or setattr() of a name that is computed may be given an object of the class [name] of the module at [path]
+   in one of the standard modules [Types.own_names] (Anys.computed_reaches): one that the program gives to code that is not followed *)
+let by_computed_name path name =
+  match !full_state with
+  | Some s when !solved && not s.copied ->
+    let gone (k : cls) = k.opaque || k.outside || k.enum || k.any_makes || Hashtbl.mem s.left k.cid || Hashtbl.mem s.strange k.cid in
+    let all = List.init s.ncls (fun i -> s.classes.(i)) in
+    let named = List.filter (fun k -> k.cu.path = path && k.cdef.cname = name) all in
+    named = [] || List.exists (fun (k : cls) -> gone k && List.exists (fun (n : cls) -> n.cid = k.cid || List.mem n.cid k.mro) named) all
+  | _ -> true
+let () = Anys.computed_reaches := by_computed_name
 
 (* The places of the expressions of the functions that nothing reaches: what an expression there gives is read as whatever
    type is wanted, with the test that such a read has *)

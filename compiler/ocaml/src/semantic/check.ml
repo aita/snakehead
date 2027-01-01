@@ -1715,6 +1715,14 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     let last = mk_stmt (Assign (res, x)) loc in
     mk (Comp (pre @ [ last ], res)) x.ty loc
   | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str, list and tuple[T, ...] slices are)" (ty_name v.ty)
+  | TDict ((TStr | TInt) as k, t), _
+    when mixed_now () && !into_hinted <> Hinted && not (Stdmods.in_std_module ())
+         && (match v.e with Call (Builtin { bk = DictLit; _ }, _, _) -> false | _ -> true)   (* (a display: dynamic code's own) *)
+         && (let x = check_expr fs ~expected:k i in x.ty = TAny && not (!proved !cur_mod x.loc k)) ->
+    let (d, first), (key, second) = held_part fs loc "looked_in" i.loc v, held_part fs loc "looked_up" i.loc (check_expr fs ~expected:k i) in
+    let found = mk (Index (check_expr fs d, equal_key fs i.loc d key k)) t loc in
+    let res, last = hold_none fs loc "found" i.loc found in
+    mk (Comp ([ first; second; last ], res)) t loc
   | TDict (k, t), _ ->
     let i' = expect_read i.loc ~target:k (check_expr fs ~expected:k i) in
     (* d[m] with a u64 read as an int: looked up by its value where it is lowered (Lexpr.u64_key) *)
@@ -1765,6 +1773,25 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
 (* An index: a bool is the int it is, ("no", "yes")[ok] *)
+(* A value in a hidden local of its own, and its name *)
+and held_part fs loc what (at : A.loc) (x : expr) =
+  let n = Hidden.part what at in
+  let var = new_var n x.ty in
+  Hashtbl.replace fs.vars n var;
+  (a_name n at, mk_stmt (Assign (var, x)) loc)
+
+(* The key of the dict [d], of type [k], that is equal to the Any [key]: itself, where it is one of that type. Else what a dict of the
+   same keys that holds them as Anys has for it, which is asked as any other of dynamic code: 1 for 1.0, the str for an object that says
+   it is equal to it; or the KeyError, the TypeError of what has no hash *)
+and equal_key fs loc (d : A.expr) (key : A.expr) k =
+  let x = check_expr fs key in
+  (* (the keys, each beside itself: two lists would be two comprehensions at one place) *)
+  let n = a_name (Hidden.part "key" loc) loc in
+  let pairs = to_any loc (check_expr fs ~expected:TAny
+    (A.mk (A.Comp (`List, [ A.mk (A.Tuple [ n; n ]) loc ], [ { A.target = n; iter = d; ifs = [] } ])) loc)) in
+  let table = dyn "builtin:dict" TAny loc [ pairs ] in
+  mk (IfExp (call_builtin (AnyIs k) TBool loc [ x ], dyn_to loc ~target:k x, dyn_to loc ~target:k (dyn "getitem" TAny loc [ table; x ]))) k loc
+
 and check_index fs (i : A.expr) =
   let x = check_expr fs i in
   if x.ty = TBool then check_expr fs (a_call (own_builtin fs "int") [ i ] i.loc) else x
@@ -1820,11 +1847,7 @@ and view_bounds lo hi st loc =
 (* [v], a list, a str, a tuple or bytes, and the slice object [i]: the statements that hold them (in this order) and the
    slice's bounds for its length, and v[a:b:c] of those *)
 and sliced_by fs loc (v : expr) (i : A.expr) =
-  let hold what (x : expr) =
-    let n = Hidden.part what i.loc in
-    let var = new_var n x.ty in
-    Hashtbl.replace fs.vars n var;
-    (a_name n i.loc, mk_stmt (Assign (var, x)) loc) in
+  let hold what x = held_part fs loc what i.loc x in
   let whole, first = hold "sliced" v in
   let by, second = hold "slice" (check_expr fs i) in
   let bounds, third = hold "slice_bounds" (check_expr fs (A.mk (A.Call (A.mk (A.Attribute (by, "_snk_bounds")) i.loc, [ a_call (own_builtin fs "len") [ whole ] i.loc ], [])) i.loc)) in
@@ -9426,7 +9449,7 @@ and whose (b : expr) attr : cls list =
     | Some _, Some c when Dynamic.known_alone () -> Anys.may_be_set (Syntax.Nested.own_name c.cname)
     | Some _, None when Dynamic.known_alone () -> !stored_to_by_names !cur_mod b.loc
     | _ -> Dynamic.any_name_stored () || !Whose.by_dict in
-  if by_a_name || !Dynamic.late_names || Hashtbl.mem Anys.reached Anys.Any_set
+  if by_a_name || !Dynamic.late_names || Hashtbl.mem Anys.reached Anys.Any_set || Hashtbl.mem Anys.reached Anys.Given_set
      || (match above with None -> Whose.is_built_in attr | Some c -> String.starts_with ~prefix:"__" attr || subclass c Exceptions.base_exc) then []
   else
     let names = Hashtbl.find_all Whose.definers attr in

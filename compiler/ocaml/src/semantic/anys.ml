@@ -27,6 +27,7 @@ let names : (key, unit) Hashtbl.t = Hashtbl.create 64
 type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string
            | Any_read | Any_set   (* getattr(), setattr() of a name computed when the program runs *)
            | Read_known | Set_known   (* ... of an object whose class the flow of types knows: named_known *)
+           | Given_read | Given_set   (* ... in a standard module whose use of them the flow of types knows (Flow.own_names): of what it is given *)
 
 (* The classes, by their own names in the source, of which an attribute may be read, or stored, by such a name (Flow.any_names, with those
    above them): vars(o) and o.__dict__ do both. None where that is not known: of any. Lifetime: a load (Dynamic.know_names) *)
@@ -60,6 +61,9 @@ type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
+(* Whether the getattr() and setattr() of Given_read and Given_set may be given an object of the class, by its module's path and its name
+   (Flow.by_computed_name) *)
+let computed_reaches : (string -> string -> bool) ref = ref (fun _ _ -> true)
 let new_ : reach list ref = ref []   (* (those of the questions under way) *)
 let reach r = if not (Hashtbl.mem reached r) then (Hashtbl.replace reached r (); new_ := r :: !new_)
 
@@ -672,6 +676,9 @@ let everything path = Hashtbl.replace whole path ()
    the flow of types has them (Flow.holders): one of them is made an Any where a typed one would be copied to become an Any *)
 let holders : (string -> A.loc -> key list) ref = ref (fun _ _ -> [])
 
+(* Gives a name in the statement at a place of a file the hint back that was dropped (Dropped_hints.back_at): tried before more names than the error's are Anys *)
+let hint_back : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
+
 (* ... of all the program's modules taken with exceptions: what they share must be the same in each *)
 let all_of_them for_ =
   if why then prerr_endline ("every name an Any, for: " ^ for_);
@@ -820,7 +827,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
     List.exists (fun ks -> add (clean ks)) steps
     (* (a step may be of an Any and of names with the solver's hint: they lose it, or the error comes again in every load) *)
     || (!flow_first && !asked = None && (hints_too := true; Fun.protect ~finally:(fun () -> hints_too := false) (fun () -> List.exists (fun ks -> add (clean ks)) steps)))
-    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
+    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || !hint_back file l || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
 
 (* The names that an error is about, the nearest first: what widen would add for it, step after step, with none
    added; then what the calls of its statement take and give, the parameters and results of the functions,
@@ -983,6 +990,7 @@ let close () =
          | Value n -> add (given (List.filter (fun fn -> fn.f.fname = n || (fn.f.fname = "__init__" && fn.cls = Some n)) all))
          | Any_read -> add (given (List.filter (fun fn -> fn.cls <> None) all))
          | Read_known -> add (given (List.filter (fun fn -> match fn.cls with Some c -> may_be_read (Syntax.Nested.own_name c) | None -> false) all))
-         | Any_set | Set_known -> false (* (Front.dynamic_copies names the fields) *))
+         | Given_read -> add (given (List.filter (fun fn -> match fn.cls with Some c -> !computed_reaches fn.path c | None -> false) all))
+         | Any_set | Set_known | Given_set -> false (* (Front.dynamic_copies names the fields) *))
         || acc) reached false
   end
