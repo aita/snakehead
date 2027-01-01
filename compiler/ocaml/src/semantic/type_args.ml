@@ -29,11 +29,11 @@ let here n : key = match List.find_opt (fun (p : A.type_param) -> p.tname = n) C
 let boxed : (key * (string * A.loc)) list ref = ref []
 let unwrapped : (key * (string * A.loc)) list ref = ref []
 let note_use uses loc n = let k = here n in if not (List.mem_assoc k !uses) then uses := (k, (!Syntax.Diag.file, loc)) :: !uses
-let given : (key * ty, key option) Hashtbl.t = Hashtbl.create 32
+let given : (key, ty * key option) Hashtbl.t = Hashtbl.create 32
 let give md (ps : A.type_param list) tys =
   List.iter2 (fun p t ->
       let of_ = match t with TVar n -> Some (here n) | TOptional (TVar n) | TUnion [ TVar n; TNone ] -> Some (here n) | _ -> None in
-      if not (List.mem of_ (Hashtbl.find_all given (key md p, t))) then Hashtbl.add given (key md p, t) of_) ps tys
+      if not (List.exists (fun (t', of') -> of' = of_ && equal_ty t' t) (Hashtbl.find_all given (key md p))) then Hashtbl.add given (key md p) (t, of_)) ps tys
 (* ... through the parameters that stand for it in turn (`_Node[K, V]` in a `_RedBlackTree[K, V]`) *)
 let stands_for (k : key) =
   let same (m, n, l) (m', n', l') = n = n' && (l = None || l' = None || m = m' && l = l') in
@@ -41,7 +41,7 @@ let stands_for (k : key) =
     | [] -> []
     | k :: rest when List.mem k seen -> go seen rest
     | k :: rest ->
-      let tys, next = Hashtbl.fold (fun (k', t) of_ (tys, next) -> if not (same k k') then (tys, next) else
+      let tys, next = Hashtbl.fold (fun k' (t, of_) (tys, next) -> if not (same k k') then (tys, next) else
                                        ((match t with TVar _ -> tys | _ -> t :: tys), Option.to_list of_ @ next)) given ([], []) in
       tys @ go (k :: seen) (next @ rest) in
   go [] [ k ]
