@@ -24,7 +24,7 @@ def _float(seconds: float | int) -> float: may raise OverflowError; noalloc; esc
 class TimeoutExpired(SubprocessError): heap
   field cmd: list[str] | str
   field timeout: float
-  field _seconds: float | int
+  field _given_timeout: float | int
   field output: bytes | str | None
   field stderr: bytes | str | None
   def __init__(cmd: list[str] | str, timeout: float | int, output: bytes | str | None, stderr: bytes | str | None) -> None: may raise OverflowError; may allocate; escapes cmd, timeout, output, stderr
@@ -130,4 +130,4 @@ def _run_str(process: Popen[str], input: str | None, timeout: float | int | None
 def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: float | int | None, check: bool) -> CompletedProcess[bytes]: may raise AttributeError, ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, io.UnsupportedOperation, subprocess.TimeoutExpired, subprocess.CalledProcessError; may allocate; escapes process, input, timeout
 def call(args: PathLike | list[str] | str, bufsize: int, executable: PathLike | str | None, stdin: IOBase | int | None, stdout: IOBase | int | None, stderr: IOBase | int | None, preexec_fn: int | None, close_fds: bool, shell: bool, cwd: PathLike | str | None, env: dict[str, str] | None, universal_newlines: bool | None, startupinfo: int | None, creationflags: int, restore_signals: bool, start_new_session: bool, pass_fds: list[int] | None, timeout: float | int | None, text: bool | None, encoding: str | None, errors: str | None, user: int | None, group: int | None, extra_groups: int | None, umask: int, pipesize: int, process_group: int | None) -> int: may raise ValueError, subprocess.SubprocessError, TypeError, Exception, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, BaseException, AttributeError, OSError, io.UnsupportedOperation, subprocess.TimeoutExpired; may allocate; escapes args, bufsize, executable, stdin, stdout, stderr, cwd, universal_newlines, pass_fds, timeout, text, umask, process_group
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface a5f6612154fcb832637d228c40ac65ce
+cpp-interface 5c54618ea4934122b559841387b3c8be

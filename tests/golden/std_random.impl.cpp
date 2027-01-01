@@ -400,11 +400,16 @@ void own(Int seed)
     double normalvariate_1 = r->normalvariate(0.0, 1.0);  SNK_CHECK(62);
     double expovariate_1 = r->expovariate(2.0);  SNK_CHECK(62);
     double betavariate_1 = r->betavariate(1.0, 1.0);  SNK_CHECK(63);
-    double triangular_1 = r->triangular(1.0, 2.0, Optional<double>{py::nothing});  SNK_CHECK(63);
+    std::variant<double, Int> triangular_1 =
+            r->triangular(std::variant<double, Int>{std::in_place_index<0>, 1.0},
+            std::variant<double, Int>{std::in_place_index<0>, 2.0},
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(63);
+    double tmp_1 = py::overload_member<0>(triangular_1, "Random.triangular", "float", "float|int");
+            SNK_CHECK_GC(63);
     str floats_2 = std_random::floats(
             list<double>{uniform_1, gauss_1, gauss_2, normalvariate_1, expovariate_1,
             betavariate_1,
-            triangular_1});  SNK_CHECK(62);
+            tmp_1});  SNK_CHECK(62);
     py::print(floats_2);  SNK_CHECK_GC(62);
     double total = 0.0;
     for (std::int64_t _ = 0; _ < 3000; ) {  SNK_GC_POLL(65);

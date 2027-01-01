@@ -68,29 +68,10 @@ def last_line(text: str) -> str:
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
-    "dyn_typed_dict_changes",   # a dict[str, int] that typed code takes from dynamic code: a TypeError (docs/design/typed-tables.md)
-    "dyn_typed_none",   # what VM_LINES has
 }
 
-# The lines that the VM prints otherwise than the C++ path does (corpus_test.KNOWN_STDOUT), by the VM's: a value of another type in a
-# dict[str, int | None] or a dict[str, str | None] is an error when typed code reads it, and a dict with tuples or typed dicts in it is no
-# dynamic code's yet
+# The lines that the VM prints otherwise than the C++ path does (corpus_test.KNOWN_STDOUT), by the VM's (none now)
 VM_LINES: dict[str, dict[str, str]] = {
-    "dyn_typed_none": {
-        "many refused": "many ((1, 2), {'k': (1, 2)})",
-        "key (1, 2)": "key refused",
-        "t refused": "t ((None, 2), 'none', (None, 2))",
-        "t animal refused": "t animal (2, 't')",
-        "i wrong x": "i wrong refused",
-        "i wrong update None": "i wrong update refused",
-        "i wrong update kw None": "i wrong update kw refused",
-        "i wrong ior None": "i wrong ior refused",
-        "i wrong setdefault x": "i wrong setdefault refused",
-        "i float 1.5": "i float refused",
-        "s wrong 1": "s wrong refused",
-        "di refused": "di ({'k': 6}, 7)",
-        "text refused": "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)",
-    },
 }
 
 

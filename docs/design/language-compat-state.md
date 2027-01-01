@@ -11,7 +11,7 @@ packages of PyPI and what stops each. This note is for whoever goes on.
 |---|---|---|
 | 0: the modes by name | built: `mode=` in the comment, `[build]`, `[[overrides]]` and `--mode`, which wins where ([options.md](../options.md#the-language-mode)); an installed package is `python` by itself; `dynamic` and `repl --typed` are gone | |
 | 1: hints say nothing in `python` | in every program without a host ([no-hints.md](../no-hints.md), "Hints in dynamic code"), with typed code in it too (`Semantic.Border`); private names of other modules; `Final` and `@final`; a fixed width as a hint is an error | a program with typed code that does not compile without the hints is compiled with them (generic classes, decorators, class attributes, overridden methods of dynamic modules that typed code uses); hosts, `modules` in `[exports]` and the prompt |
-| 2: the border | what typed code gets of a dynamic module is tested by its hint | an int where a `float` is wanted and a bool where an `int` is are still converted there; the library's hints; `configparser.getfloat`'s fallback and `TimeoutExpired.timeout` make an int a float until then (`tests/infer_compat`) |
+| 2: the border | what typed code gets of a dynamic module is tested by its hint | an int where a `float` is wanted and a bool where an `int` is are still converted there. The library's own `float` hints change nothing that a program prints (`tests/modules/std_numbers`). Where the last way is taken (every name an Any), `subprocess.run([...], timeout=1)` has no overload for its `list[Any]` |
 | 3 to 5 | nothing | the VM's images and the prompt, `snakehead` mode's own rules, the rest |
 
 SPEC.md 3.2 has the two modes as decided, and what of them is built.
@@ -43,6 +43,9 @@ the others at most 1.4 times, most the same. Not measured: the public benchmarks
    run together could share one.
 4. `print(x, file=o)` writes the text and its end in one `o.write()`, CPython in two.
 5. The small stops of the packages, then the survey again (`tests/cpython_survey.py`), with its row in language-gaps.md.
+
+6. `tests/cases/dyn_typed_*.py` were about dynamic code that gives typed code a value its hint does not have. Of dynamic code alone, they
+   check now that the value stays. What the hints refuse wants programs of two modules.
 
 ## Tools
 

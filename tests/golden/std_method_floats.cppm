@@ -9,6 +9,7 @@
 //         their functions' are.
 module;
 
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 

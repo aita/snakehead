@@ -6,9 +6,13 @@ import colorsys
 import configparser
 import fractions
 import math
+import queue
 import random
+import socket
 import statistics
 import subprocess
+import threading
+import time
 import unicodedata
 
 VALUES = [0, 1, True, 2, 0.5, 10**20, -3]
@@ -142,9 +146,59 @@ def others():
         print(show(e.timeout), e)
 
 
+def waits():
+    """Every timeout as an int, a bool and a float; a wrong one is refused with CPython's words"""
+    lock, held = threading.Lock(), threading.RLock()
+    lock.acquire()
+    for v in (0, False, 0.0, 0.01):
+        attempt("Lock", lambda t: lock.acquire(timeout=t), v)
+        attempt("RLock", lambda t: held.acquire(timeout=t), v)
+        attempt("Event", threading.Event().wait, v)
+        condition = threading.Condition()
+        with condition:
+            attempt("Condition", condition.wait, v)
+            attempt("wait_for", lambda t: condition.wait_for(lambda: False, t), v)
+        thread = threading.Thread(target=time.sleep, args=(v,))
+        thread.start()
+        attempt("sleep", time.sleep, v)
+        thread.join(5)
+        attempt("join", thread.join, v)
+        for q in (queue.Queue(1), queue.LifoQueue(1), queue.SimpleQueue()):
+            try:
+                q.get(timeout=v)
+            except queue.Empty:
+                print("Empty", v)
+            q.put(v, timeout=v)
+            print(show(q.get(True, 1)))
+        full = queue.Queue(1)
+        full.put(1)
+        try:
+            full.put(2, True, v)
+        except queue.Full:
+            print("Full", v)
+        a, b = socket.socketpair()
+        with a, b:
+            a.settimeout(v)
+            print(show(a.gettimeout()), a.timeout, a.getblocking())
+            try:
+                a.recv(1)
+            except (BlockingIOError, TimeoutError) as e:
+                print(type(e).__name__)
+            b.sendall(b"x")
+            a.settimeout(5)
+            print(a.recv(1))
+    attempt("Lock", lambda t: lock.acquire(timeout=t), -2)
+    attempt("Lock", lambda t: lock.acquire(False, t), 1)
+    attempt("sleep", time.sleep, -1)
+    socket.setdefaulttimeout(3)
+    print(show(socket.getdefaulttimeout()))
+    socket.setdefaulttimeout(None)
+
+
 one_number()
 two_numbers()
 colours()
 randoms()
 statistic()
 others()
+waits()

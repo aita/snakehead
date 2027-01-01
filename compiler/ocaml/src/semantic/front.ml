@@ -4626,7 +4626,8 @@ let load_as_hinted ?(project : Project.t = Project.empty) source : program =
 (* ... and without the hints of its modules, where all of them are in python mode and nothing but they calls them (Syntax.Plain_hints) *)
 let load_program ?(project : Project.t = Project.empty) source : program =
   let alone = Syntax.Plain_hints.allowed && not (Project.has_host project) && project.register = Project.Reg_none && !loaded = None
-              && not !Dynamic.late_names && !Dynamic.forced = [] && not !making_units in
+              && not !Dynamic.late_names && !Dynamic.forced = [] && not !making_units
+              && Filename.basename source <> "<standard>.py" (* (the library's modules for a program that loads: what it writes itself has the hints it needs) *) in
   if not alone then load_as_hinted ~project source
   else
     let warnings = !Syntax.Diag.warnings in

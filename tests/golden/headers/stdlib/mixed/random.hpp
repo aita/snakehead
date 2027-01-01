@@ -74,10 +74,11 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Iterator, py::Object, py::Optional, py::bytes, py::list, py::none;
 
 Int _range_length(Int start, Int stop, Int step);
+double _float(std::variant<double, Int> x);
 
 inline constexpr double RECIP_BPF_ = 1.0 / 9007199254740992.0;
 
-// L103: class Random:
+// L107: class Random:
 // Random number generator base class used by bound module functions.
 struct Random : Object {
     static const py::GcType gc_type;
@@ -135,8 +136,13 @@ struct Random : Object {
 
     SNK_SMALL double uniform(double a, double b);
 
-    double triangular(double low = 0.0, double high = 1.0,
-            Optional<double> mode = Optional<double>{py::nothing});
+    std::variant<double, Int> triangular(
+            std::variant<double, Int> low = std::variant<double, Int>{std::in_place_index<0>, 0.0},
+            std::variant<double, Int> high = std::variant<double, Int>{std::in_place_index<0>, 1.0},
+            std::variant<double, Int, std::monostate> mode =
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
+
+    double _triangular(double low, double high, Optional<double> mode);
 
     double normalvariate(double mu = 0.0, double sigma = 1.0);
 
@@ -161,22 +167,22 @@ struct Random : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L607: class _Shared(Random):
+// L621: class _Shared(Random):
 // The module's own generator: the runtime's (which seeds itself when first used).
 struct Shared_ : Random {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L610: def _start(self, x: int | None) -> None:
+    // L624: def _start(self, x: int | None) -> None:
     SNK_SMALL void _start(Optional<Int> x) override;
 
-    // L613: def seed(self, a: int | None = None) -> None:
+    // L627: def seed(self, a: int | None = None) -> None:
     SNK_SMALL void seed(Optional<Int> a = Optional<Int>{py::nothing}) override;
 
-    // L617: def _next(self) -> u32:
+    // L631: def _next(self) -> u32:
     SNK_SMALL std::uint32_t _next() override;
 
-    // L620: def random(self) -> float:
+    // L634: def random(self) -> float:
     SNK_SMALL double random() override;
 
     void trace_fields(py::Tracer& t) const;
@@ -186,46 +192,46 @@ inline bool FIXED_{};
 inline Int INT_BITS_{};
 inline Shared_* _inst{};
 
-// L363: def choice[T](self, seq: list[T]) -> T:
+// L367: def choice[T](self, seq: list[T]) -> T:
 // Choose a random element from a non-empty sequence.
 template <class T> T Random::choice(list<T> seq)
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), this, seq);
 
-    // L365: return seq[self._index_below(len(seq))]
-    Int _index_below_1 = _index_below(py::len(seq));  SNK_CHECK(365);
+    // L369: return seq[self._index_below(len(seq))]
+    Int _index_below_1 = _index_below(py::len(seq));  SNK_CHECK(369);
     T item_1 = py::unfilled<T>();
-    SNK_REQUIRE(seq.item(_index_below_1, item_1), 365);
+    SNK_REQUIRE(seq.item(_index_below_1, item_1), 369);
     return item_1;
 }
 
-// L367: def shuffle[T](self, x: list[T]) -> None:
+// L371: def shuffle[T](self, x: list[T]) -> None:
 // Shuffle list x in place, and return None.
 template <class T> void Random::shuffle(list<T> x)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x, (py::shadow::ErasedWide) held);
 
     for (std::int64_t i = py::len(x).value() - 1; i > 0; i--) {
-        Int j = _randbelow(py::small(i + 1));  SNK_CHECK(371);
-        // L372: x[i], x[j] = x[j], x[i]
+        Int j = _randbelow(py::small(i + 1));  SNK_CHECK(375);
+        // L376: x[i], x[j] = x[j], x[i]
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(x.item(j, item_1), 372);
+        SNK_REQUIRE(x.item(j, item_1), 376);
         T item_2 = py::unfilled<T>();
-        SNK_REQUIRE(x.item(i, item_2), 372);
+        SNK_REQUIRE(x.item(i, item_2), 376);
         auto held = std::pair<T, T>{item_1, item_2};  SNK_KEEP(held);
-        auto& [unpacked372, unpacked372_2] = held;
-        x.set_unchecked(i, unpacked372);
-        x.set(j, unpacked372_2);
+        auto& [unpacked376, unpacked376_2] = held;
+        x.set_unchecked(i, unpacked376);
+        x.set(j, unpacked376_2);
     }
 }
 
-// L374: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+// L378: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
 // Chooses k unique random elements from a population sequence.
 template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
 {
     SNK_LIB_FRAME(list<T>);
 
-    // L376: pool = list(population)
+    // L380: pool = list(population)
     list<T> comp = list<T>::to_fill();
     T elt = py::unset<T>();
     Iterator<T>* generator_1 = population;
@@ -234,21 +240,21 @@ template <class T> list<T> Random::sample(Iterator<T>* population, Int k)
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_DROP(generator_1, elt); SNK_CHECK(376);
+            SNK_DROP(generator_1, elt); SNK_CHECK(380);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
     list<T> comp_2 = list<T>::to_fill();  SNK_KEEP(comp_2);
-    // L377: [pool[j] for j in self._sample_indices(len(pool), k)]
-    list<Int> _sample_indices_1 = _sample_indices(py::len(pool), k);  SNK_CHECK(377);
+    // L381: [pool[j] for j in self._sample_indices(len(pool), k)]
+    list<Int> _sample_indices_1 = _sample_indices(py::len(pool), k);  SNK_CHECK(381);
     for (Int j : _sample_indices_1) {
-        // L377: [pool[j] for j in self._sample_indices(len(pool), k)]
+        // L381: [pool[j] for j in self._sample_indices(len(pool), k)]
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(pool.item(j, item_1), 377);
+        SNK_REQUIRE(pool.item(j, item_1), 381);
         comp_2.append(item_1);
     }
     return comp_2;
 }
 
-// L379: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+// L383: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
 //         cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
 // Return a k sized list of population elements chosen with replacement.
 template <class T> list<T> Random::choices(list<T> population, Iterator<double>* weights,
@@ -256,7 +262,7 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
 {
     SNK_LIB_FRAME(list<T>);
 
-    // L382: w = None if weights is None else list(weights)
+    // L386: w = None if weights is None else list(weights)
     Optional<list<double>> value_1 = py::unset<Optional<list<double>>>();
             SNK_ROOTS_IN(py::ctx(), this, population, cum_weights, k, (list<double>) comp,
                     (Iterator<double>*) generator_1, (Optional<list<double>>) w,
@@ -271,11 +277,11 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
         while (generator_1->next(elt)) {
             comp.append(elt);
         }
-                SNK_DROP(generator_1); SNK_CHECK(382);
+                SNK_DROP(generator_1); SNK_CHECK(386);
         value_1 = Optional<list<double>>{py::some, comp};  SNK_DROP(comp);
     }
     Optional<list<double>> w = value_1;  SNK_KEEP(w);
-    // L383: c = None if cum_weights is None else list(cum_weights)
+    // L387: c = None if cum_weights is None else list(cum_weights)
     Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();
     if (cum_weights == none) {
         value_2 = Optional<list<double>>{py::nothing};
@@ -286,18 +292,18 @@ template <class T> list<T> Random::choices(list<T> population, Iterator<double>*
         while (generator_2->next(elt_2)) {
             comp_2.append(elt_2);
         }
-                SNK_DROP(generator_2); SNK_CHECK(383);
+                SNK_DROP(generator_2); SNK_CHECK(387);
         value_2 = Optional<list<double>>{py::some, comp_2};  SNK_DROP(comp_2);
     }
             SNK_DROP(cum_weights);
     Optional<list<double>> c = value_2;  SNK_KEEP(c);
     list<T> comp_3 = list<T>::to_fill();  SNK_KEEP(comp_3);
-    // L384: [population[j] for j in self._weighted(len(population), w, c, k)]
-    list<Int> _weighted_1 = _weighted(py::len(population), w, c, k);  SNK_CHECK(384);
+    // L388: [population[j] for j in self._weighted(len(population), w, c, k)]
+    list<Int> _weighted_1 = _weighted(py::len(population), w, c, k);  SNK_CHECK(388);
     for (Int j : _weighted_1) {
-        // L384: [population[j] for j in self._weighted(len(population), w, c, k)]
+        // L388: [population[j] for j in self._weighted(len(population), w, c, k)]
         T item_1 = py::unfilled<T>();
-        SNK_REQUIRE(population.item(j, item_1), 384);
+        SNK_REQUIRE(population.item(j, item_1), 388);
         comp_3.append(item_1);
     }
     return comp_3;
@@ -320,7 +326,10 @@ SNK_SMALL Int _entropy();
 // L96: def _range_length(start: int, stop: int, step: int) -> int:
 Int _range_length(Int start, Int stop, Int step);
 
-// L626: def seed(a: int | None = None) -> None:
+// L103: def _float(x: int | float) -> float:
+SNK_SMALL double _float(std::variant<double, Int> x);
+
+// L640: def seed(a: int | None = None) -> None:
 // Initialize internal state from a seed.
 SNK_SMALL void seed(Optional<Int> a = Optional<Int>{py::nothing});
 

@@ -28,9 +28,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `isinstance(x, bool)` first (SPEC.md 8.1 item 38).
 - A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,
   `int | None`: a parameter, a field, a result) becomes the int `1` or `0`, and prints as one,
-  where CPython keeps `True` or `False`. The VM keeps the bool in a union. Where the union has
-  `float` and no `int` (`float | str`), a bool is a `TypeError`. An int there stays an int if the
-  union has `int`, and is converted if it has only `float`.
+  where CPython keeps `True` or `False`. The VM keeps the bool in a union. An int there
+  stays an int if the union has `int`. Where the union has `float` and no `int` (`float | None`, `float | str`),
+  an int and a bool are converted to a float, as for `float` alone.
 
 - Tests of a field that leave no other type (`if isinstance(self.v, int): return ...`, then `if isinstance(self.v, str):
   return ...`) and end a function raise `AssertionError` where a call between them changed the field, so that none holds.
@@ -316,7 +316,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   each (`list_iterator`, `dict_keyiterator`); those of `enumerate`, `zip`, `map`, `filter` and a range have CPython's names. The repr of a
   generator has its function's name on the VM, not on the C++ path.
 - `generator.close()` gives what the generator returned in dynamic code (Python 3.13), and None in typed code.
-- `subprocess.TimeoutExpired.timeout` is a float; the text has the number as it was given.
+- `subprocess.TimeoutExpired.timeout` is a float in snakehead mode; the text, and python mode, have the number as it was given.
 - On the VM, an iterator built-in that takes from another (`map(f, map(g, xs))`) is over where the inner one's function
   raised StopIteration; in CPython a later `next()` asks it again. (The inner one itself goes on, as CPython's.)
 - A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a

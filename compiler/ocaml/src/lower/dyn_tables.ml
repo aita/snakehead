@@ -180,7 +180,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let marked = match Semantic.Unset.order_index c f.fname with
           | Some i when written = None && pickled c && not c.value -> Printf.sprintf "%s->fields_order_.mark(%d); " cast i
           | _ -> "" in
-        field_entry ?has ?written ~marked ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) f.fname f.fty (cast ^ "->" ^ n)) c.fields in
+        field_entry ?has ?written ~marked ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) (Semantic.Stdmods.name_in_dynamic_code c f.fname) f.fty (cast ^ "->" ^ n)) c.fields in
     let attrs = List.filter_map (fun (v : var) ->
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->

@@ -554,7 +554,7 @@ struct TimeoutExpired : SubprocessError {
     static const py::Descriptor descriptor;
     SNK_FIELD(std::variant<list<str>, str>) cmd{};
     double timeout{};
-    SNK_FIELD(std::variant<double, Int>) _seconds{};
+    SNK_FIELD(std::variant<double, Int>) _given_timeout{};
     SNK_FIELD(std::variant<bytes, str, std::monostate>) output{};
     SNK_FIELD(std::variant<bytes, str, std::monostate>) stderr_{};
 

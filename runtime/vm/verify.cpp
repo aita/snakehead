@@ -719,6 +719,12 @@ struct Verifier {
         default: return any(s_bytes);
         }
     }
+    // the constant [kc] - 1 (0: the word 0) as a value of type [t]: a bool is the int 0 or 1 there
+    bool constant_fits(std::uint32_t kc, std::uint32_t t) const
+    {
+        const Val v = kc == 0 ? Val{V_ZERO, 0, 0} : constant(kc - 1);
+        return fits(v, t) || (of(t).tag == T_BOOL && v.k == V_INT && (v.x == 1 || v.x == 2));
+    }
     static Val integer(std::int64_t v)
     {
         return {V_INT, 0, v >= 0 ? (v < std::int64_t{1} << 31 ? v + 1 : 0) : (v > -(std::int64_t{1} << 31) ? v : 0)};
@@ -1085,11 +1091,11 @@ struct Verifier {
                 const auto& [k, kc] = raw.defaults[j];
                 const std::uint32_t kt = raw.default_types[j].second;   // (the constant's, for a field that holds an Any)
                 if (k >= c.types.size() || c.fields[k].starts_with("<") || (kt != nothing && of(c.types[k]).tag != T_ANY)
-                    || !fits(kc == 0 ? Val{V_ZERO, 0, 0} : constant(kc - 1), kt == nothing ? c.types[k] : type_at(kt)))
+                    || !constant_fits(kc, kt == nothing ? c.types[k] : type_at(kt)))
                     refuse(name + ": a field's default of another type");
             }
             for (const auto& [kc, kt] : raw.member_values)
-                if (kt == nothing ? kc != 0 && kc - 1 >= consts.size() : !fits(kc == 0 ? Val{V_ZERO, 0, 0} : constant(kc - 1), type_at(kt)))
+                if (kt == nothing ? kc != 0 && kc - 1 >= consts.size() : !constant_fits(kc, type_at(kt)))
                     refuse(name + ": a class attribute of another type");
             for (const std::string_view v : raw.vtable) {
                 const auto f = fn_named.find(v);

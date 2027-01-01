@@ -2251,9 +2251,9 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
         return true;
     }
 #endif
-    if (!has_float || has_int || any_kind(w) != A_INT)
+    if (!has_float || has_int || (any_kind(w) != A_INT && any_kind(w) != A_BOOL))
         return false;
-    *out = box_float(to_float(any_Int(w)));
+    *out = box_float(any_kind(w) == A_BOOL ? (w.u == anyw::true_ ? 1.0 : 0.0) : to_float(any_Int(w)));
     return true;
 }
 

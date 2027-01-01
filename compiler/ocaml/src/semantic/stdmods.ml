@@ -73,6 +73,20 @@ let is_engine m = List.mem m engines && is_std_module m
 (* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
 let in_std_module () = is_std_module !Hir.cur_mod
 
+(* A field of a class of the library that typed code reads as a float, and dynamic code as it was given (an int stays one, as in CPython):
+   the class has both, x and _given_x. The name by which dynamic code finds the field [name] of [c] *)
+let given_prefix = "_given_"
+let given_as (c : Hir.cls) name = if is_std_module c.cmod && Hir.find_field c (given_prefix ^ name) <> None then given_prefix ^ name else name
+let name_in_dynamic_code (c : Hir.cls) name =
+  let has n = List.exists (fun (f : Hir.field) -> f.fname = n) c.fields in
+  if not (is_std_module c.cmod) then name
+  else if String.starts_with ~prefix:given_prefix name then
+    let n = String.length given_prefix in
+    let rest = String.sub name n (String.length name - n) in
+    if has rest then rest else name
+  else if has (given_prefix ^ name) then "_snk_typed_" ^ name
+  else name
+
 (* -- functions of the runtime's --------------------------------------------------------- *)
 
 (* A standard module's function whose body is C++ of the runtime's (math through libm,

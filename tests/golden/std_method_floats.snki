@@ -5,4 +5,4 @@ class R(random.Random): heap
   def twice() -> float: may raise IndexError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError, RuntimeError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 6d213448403e4db7556d6cd32810b497
+cpp-interface d50d5787d72124838e6e117c4262b6a0

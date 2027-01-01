@@ -4924,7 +4924,7 @@ let rec member_const (x : expr) =
 let class_fields (c : cls) =
   let rec typed_fields (x : cls) =
     (match base_of x with Some bx when not bx.cbuiltin && bx.chost = None -> typed_fields bx | _ -> [])
-    @ in_instance x (fun () -> List.map (fun (f : field) -> (f.fname, type_index f.floc (resolve f.fty))) (generic_of x).fields) in
+    @ in_instance x (fun () -> List.map (fun (f : field) -> (Semantic.Stdmods.name_in_dynamic_code (generic_of x) f.fname, type_index f.floc (resolve f.fty))) (generic_of x).fields) in
   let fields = typed_fields c
                @ (if carries_attrs c then [ ("<attrs>", type_index c.cloc TAny) ] else [])
                @ (if tracked c then [ ("<order>", type_index c.cloc (TList TInt)) ] else [])

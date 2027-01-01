@@ -9,6 +9,7 @@
 //         their functions' are.
 module;
 
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -44,11 +45,11 @@ void snk_h_top()
     SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
             (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
             (py::stack<::snk::collections::Counter<str>>) counter_obj, (py::stack<R>) r_obj,
-            (::snk::random::Random*) random_1, (list<Int>) choices_1,
-            (::snk::datetime::timedelta*) print_arg0, (::snk::datetime::timedelta*) timedelta_1,
-            (::snk::datetime::timedelta*) print_arg1, (list<str>) comp, (str) elt,
-            (::snk::collections::Counter<str>*) counter_1, (Iterator<str>*) generator_1,
-            (list<str>) print_arg2, (R*) r_1);
+            (::snk::random::Random*) random_1, (std::variant<double, Int>) triangular_1,
+            (list<Int>) choices_1, (::snk::datetime::timedelta*) print_arg0,
+            (::snk::datetime::timedelta*) timedelta_1, (::snk::datetime::timedelta*) print_arg1,
+            (list<str>) comp, (str) elt, (::snk::collections::Counter<str>*) counter_1,
+            (Iterator<str>*) generator_1, (list<str>) print_arg2, (R*) r_1);
 
     py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
     py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
@@ -62,8 +63,7 @@ void snk_h_top()
     ::snk::random::Random* random_1 =
             py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, 1});
             SNK_KEEP(random_1); SNK_CHECK_GC(14);
-    std_method_floats::r = py::stored_global<::snk::random::Random*>(random_1);
-            SNK_DROP(random_1); SNK_CHECK(14);
+    std_method_floats::r = py::stored_global<::snk::random::Random*>(random_1);  SNK_CHECK(14);
     // L15: print(
     //          r.uniform(1, 10),
     //          r.gauss(0, 1),
@@ -72,15 +72,22 @@ void snk_h_top()
     //      )
     double uniform_1 = std_method_floats::r->uniform(1.0, 10.0);  SNK_CHECK(16);
     double gauss_1 = std_method_floats::r->gauss(0.0, 1.0);  SNK_CHECK(17);
-    double triangular_1 = std_method_floats::r->triangular(0.0, 10.0,
-            Optional<double>{py::some, 5.0});  SNK_CHECK(18);
+    std::variant<double, Int> triangular_1 =
+            std_method_floats::r->triangular(std::variant<double, Int>{std::in_place_index<0>, 0.0},
+            std::variant<double, Int>{std::in_place_index<0>, 10.0},
+            std::visit([](const auto& x) {
+             return std::variant<double, Int, std::monostate>{
+            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, Optional<double>{py::some, 5.0}));
+            SNK_KEEP(triangular_1); SNK_DROP(random_1); SNK_CHECK_GC(18);
+    double tmp_1 = py::overload_member<0>(triangular_1, "Random.triangular", "float", "float|int");
+            SNK_DROP(triangular_1); SNK_CHECK_GC(18);
     list<Int> choices_1 = std_method_floats::r->choices<Int>(list<Int>{1, 2},
             py::iter_list(py::list_as_floats(list<Int>{1, 3})), nullptr, 2);
             SNK_KEEP(choices_1); SNK_CHECK_GC(19);
     py::print(
             py::line_arg(uniform_1),
             py::line_arg(gauss_1),
-            py::line_arg(triangular_1),
+            py::line_arg(tmp_1),
             py::line_arg(choices_1));  SNK_DROP(choices_1); SNK_CHECK_GC(15);
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     ::snk::datetime::timedelta* print_arg0 =

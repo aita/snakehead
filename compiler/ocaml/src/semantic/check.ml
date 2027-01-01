@@ -3232,6 +3232,7 @@ and field_access fs loc (b : expr) attr =
     (* (dynamic code: a class whose __init__ is being checked, further down the calls it makes, has the fields that it was
        given so far) *)
     if not (mixed_now () && Hashtbl.mem mctx.in_progress (generic_of c).cname && find_field c attr <> None) then ensure_fields fs.menv c ~reader:fs;
+    let attr = if dialect_of !cur_mod = Syntax.Dialect.Python || dynamic_now () then Stdmods.given_as c attr else attr in
     match find_field c attr with
     | Some _ when (method_over_field c attr || (asks_getattr c && not (set_by_init c attr))) && unboxable b.ty = None -> dyn ("getattr:" ^ attr) TAny loc [ b ]
     | Some f when has_class_value c attr -> instance_attribute fs loc b c f
