@@ -39,6 +39,7 @@ inline constexpr char reflect_pool_[] =
 
 export namespace snk::_dyn_classes {
 
+Any order_of(Any cls);
 void annotate(Any format);
 
 // L14: class Facts:
@@ -268,6 +269,7 @@ inline constexpr py::TypeTable ClassDict_table_{reflect_pool_, ClassDict_members
 inline Any OBJECT{};
 inline Any facts{};
 inline Any order{};
+inline Any _of_modules{};
 
 // L33: def noted(cls, bases, names, line, attributes):
 SNK_SMALL void noted(Any cls, Any bases, Any names, Any line, Any attributes);
@@ -291,13 +293,16 @@ Any order_of(Any cls);
 // L183: def annotate(format):
 void annotate(Any format);
 
-// L259: def names_in(cls):
+// L262: def names_in(cls):
 Any names_in(Any cls);
 
-// L270: def any_dict(x):
+// L273: def any_dict(x):
 Any any_dict(Any x);
 
-// L288: def any_dir(x):
+// L295: def module_dir(m):
+Any module_dir(Any m);
+
+// L305: def any_dir(x):
 Any any_dir(Any x);
 
 // The module variables that hold references: roots of the collector.
@@ -306,6 +311,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, OBJECT);
     py::trace(tracer, facts);
     py::trace(tracer, order);
+    py::trace(tracer, _of_modules);
 }
 
 // ../../stdlib/_dyn_classes.py's top, which the initialisation runs.

@@ -21,6 +21,7 @@ shvm is built first (runtime/vm/build.py --ship, into build/vm-kinds) unless --s
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import struct
@@ -225,7 +226,7 @@ class Test:
         self.refused("a library in one file with the VM", plain, ["--lib", "--vm", "--standalone"], "snakehead: error: --standalone: a library is loaded by a program, and is no program itself")
         self.refused("two files built to one", plain, ["--vm", "--standalone", "--pack=file,app", "-o", "one"], "snakehead: error: --pack=app needs name in [application] of snakehead.toml")
 
-        self.refused("gc with a VM that is given", plain, ['--config=build.gc="incremental"', "--vm", "--standalone", f'--config=vm.path="{self.shvm}"'],
+        self.refused("gc with a VM that is given", plain, ['--config=build.gc="incremental"', "--vm", "--standalone", f'--config=vm.path={json.dumps(str(self.shvm))}'],
                      f"snakehead: error: gc = \"incremental\": the VM is given, {self.shvm}, and has the collector that it was built with (runtime/vm/build.py --gc incremental builds one)")
 
     def collectors(self, tmp: Path) -> None:
@@ -326,16 +327,16 @@ class Test:
             else:
                 print(f"ok   a bundle {what}", flush=True)
         image = placed("attached", data)
-        self.refused("a bundle as the VM", src, ["--vm", "--standalone", f'--config=vm.path="{image}"'],
+        self.refused("a bundle as the VM", src, ["--vm", "--standalone", f'--config=vm.path={json.dumps(str(image))}'],
                      f"snakehead: error: {image}: a program is attached to it already: a bundle is made from shvm itself")
-        self.refused("another program as the VM", src, ["--vm", "--standalone", f'--config=vm.path="{sys.executable}"'],
+        self.refused("another program as the VM", src, ["--vm", "--standalone", f'--config=vm.path={json.dumps(str(sys.executable))}'],
                      f"snakehead: error: {sys.executable}: not a shvm that a program can be attached to (runtime/vm/build.py --ship makes one)")
         slot = data.find(b"SHVM-SLOT-")
         old = bytearray(self.shvm.read_bytes())
         (version,) = struct.unpack_from("<I", old, slot + 20)
         struct.pack_into("<I", old, slot + 20, version - 1)
         image = placed("older", bytes(old))
-        self.refused("a shvm of another image version", src, ["--vm", "--standalone", f'--config=vm.path="{image}"'],
+        self.refused("a shvm of another image version", src, ["--vm", "--standalone", f'--config=vm.path={json.dumps(str(image))}'],
                      f"snakehead: error: {image}: it runs images of version {version - 1}, and this Snakehead makes version {version}")
 
     def macos(self, tmp: Path) -> None:
@@ -358,7 +359,7 @@ class Test:
             if r.returncode != 0:
                 self.fail(f"the executable for macOS: {r.stderr[-1000:]}")
                 return
-        b = self.build(there / "app.py", there / "out", "--vm", "--standalone", f'--config=vm.path="{there / "vm"}"')
+        b = self.build(there / "app.py", there / "out", "--vm", "--standalone", f'--config=vm.path={json.dumps(str(there / "vm"))}')
         app = there / "out" / "bundle-macos-aarch64" / "app"
         if b.returncode != 0 or not app.is_file():
             self.fail(f"a bundle for macOS: exit status {b.returncode}, {b.stderr[-1000:]}")

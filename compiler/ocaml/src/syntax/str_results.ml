@@ -81,8 +81,14 @@ let returned (f : A.funcdef) =
 
 let last (e : A.expr) = match e.desc with A.Name n | A.Attribute (_, n) -> n | _ -> ""
 
-let module_ (m : A.module_) : A.module_ =
-  let was = active () in
+(* What [e] is the text of, where that may be an object of a class below str: for the flow of types, which reads the program as it is written *)
+let text_of (e : A.expr) = match one_field e, e.desc with
+  | Some (Field (x, _, _) | Percent (_, x)), _ when not (never_below x) -> Some x
+  | None, A.Call ({ desc = A.Name n; _ }, x :: _, []) when List.mem_assoc n calls && not (plain x) -> Some x
+  | _ -> None
+
+(* The classes below str of a module, and whether a method of it may give an object of one *)
+let note (m : A.module_) =
   let rec note (s : A.stmt) =
     (match s.s with
      | A.ClassDef c ->
@@ -92,7 +98,11 @@ let module_ (m : A.module_) : A.module_ =
      | A.FunctionDef f -> List.iter note f.body
      | _ -> ());
     List.iter (List.iter note) (W.blocks s) in
-  List.iter note m.body;
+  List.iter note m.body
+
+let module_ (m : A.module_) : A.module_ =
+  let was = active () in
+  note m;
   if active () && not was then Several_bases.found := true;
   if not (active ()) then m
   else begin

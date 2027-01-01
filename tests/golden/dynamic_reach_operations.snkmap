@@ -344,12 +344,12 @@ g 837
 g 840
 841 9 from _dyn_class_parts import attributes
 file _dyn_classes.cppm ../../stdlib/_dyn_classes.py
-45 14 class Facts:
-88 137 class StaticMethod:
-117 148 class ClassMethod:
-144 156 class Slot:
-177 166 class ObjectMethod:
-207 189 class ClassDict:
+46 14 class Facts:
+89 137 class StaticMethod:
+118 148 class ClassMethod:
+145 156 class Slot:
+178 166 class ObjectMethod:
+208 189 class ClassDict:
 file _dyn_classes.impl.cpp ../../stdlib/_dyn_classes.py
 38 15 def __init__(self, bases, names, line, attributes):
 40 16 self.bases = bases
@@ -385,197 +385,213 @@ file _dyn_classes.impl.cpp ../../stdlib/_dyn_classes.py
 258 194 self._snk_names = facts[cls].names
 265 196 def __getitem__(self, name):
 274 197 kind = self._snk_names.get(name) if isinstance(name, str) else None
-288 198 if kind is None:
-290 199 raise KeyError(name)
-292 200 cls = self._snk_cls
-295 201 if kind == "none":
-297 202 return None
-301 203 if kind.startswith("="):  # (the docstring)
-306 204 return kind[1:]
-311 205 if kind == "static":
-314 206 return StaticMethod(getattr(cls, name))
-319 207 if kind == "class":
-322 208 return ClassMethod(getattr(cls, name))
-327 209 if kind == "property":
-329 210 return Slot("<property object>")
-333 211 if kind == "slot":
-336 212 return Slot(f"<attribute {name!r} of {cls.__name__!r} objects>")
-347 213 if name == "__firstlineno__":
-350 214 return facts[cls].line
-357 215 if name == "__static_attributes__":
-360 216 return facts[cls].attributes
-367 217 if name == "__annotate_func__":
-370 218 return annotate
-g 376
-377 218 return annotate
-384 219 if kind == "facts":
-389 221 f"{name} of a class's __dict__ is not supported by Snakehead yet"
-390 220 raise TypeError(
-391 221 f"{name} of a class's __dict__ is not supported by Snakehead yet"
-395 223 return getattr(cls, name)
-400 225 def get(self, name, default=None):
-414 226 return self[name] if name in self else default
-426 228 def __contains__(self, name):
-438 229 return name in self._snk_names
-443 231 def __iter__(self):
-448 232 return iter(list(self._snk_names))
-454 234 def __len__(self):
-466 235 return len(self._snk_names)
-471 237 def keys(self):
-477 238 return self._snk_names.keys()
-484 240 def values(self):
-488 241 return [self[name] for name in self._snk_names]
-502 243 def items(self):
-506 244 return [(name, self[name]) for name in self._snk_names]
-520 246 def copy(self):
-527 247 return dict(self.items())
-536 249 def __repr__(self):
-544 250 return f"mappingproxy({self.copy()!r})"
-552 252 def __setitem__(self, name, value):
-557 253 raise TypeError("'mappingproxy' object does not support item assignment")
-562 255 def __delitem__(self, name):
-567 256 raise TypeError("'mappingproxy' object does not support item deletion")
-572 33 def noted(cls, bases, names, line, attributes):
-580 34 if cls not in facts:
-582 35 order.append(cls)
-584 36 facts[cls] = Facts(bases, names, line, attributes)
-590 39 def given(cls, name):
-599 41 if isinstance(cls, type) and cls in facts and isinstance(name, str):
-606 42 facts[cls].names.setdefault(name, "value")
-617 45 def refuse(what, cls):
-626 47 f"{what} of the class {cls.__name__} is not supported by Snakehead yet"
-633 46 raise TypeError(
-634 47 f"{what} of the class {cls.__name__} is not supported by Snakehead yet"
-639 51 def bases_of(cls):
-650 52 known = facts.get(cls)
-659 53 if known is not None:
-667 54 for base in known.bases:
-672 55 if isinstance(base, str):
-677 57 f"the bases of the class {cls.__name__} are not supported by Snakehead yet: {base} is no value here"
-683 56 raise TypeError(
-685 57 f"the bases of the class {cls.__name__} are not supported by Snakehead yet: {base} is no value here"
-691 59 return known.bases if known.bases else (object,)
-707 60 base, names = about(cls)
-717 62 if (
-718 64 and not issubclass(cls, BaseException)
-723 65 and cls.__name__ not in ("Enum", "Flag")
-740 67 refuse("the bases", cls)
-745 68 return () if base is None else (base,)
-749 98 def merged(lists):
-754 99 """C3: the first head that stands in no tail, again and again (a class statement without such an order is refused before)."""
-757 100 out = []
-758 101 lists = [l for l in lists if l]
-786 102 while lists:
-790 103 for l in lists:
-803 104 head = l[0]
-806 105 if not any(head in other[1:] for other in lists):
-l 809 822
-l 823 829
-831 106 break
-836 103 for l in lists:
-840 108 raise TypeError(
-846 111 out.append(head)
-847 112 lists = [rest for rest in [l[1:] if l[0] is head else l for l in lists] if rest]
-875 113 return out
-879 116 def order_of(cls):
-883 117 bases = bases_of(cls)
-888 118 return [cls] + merged([order_of(b) for b in bases] + [list(bases)])
-906 183 def annotate(format):
-913 184 raise TypeError(
-919 259 def names_in(cls):
-926 260 """The names that the class itself gives."""
-928 261 known = facts.get(cls)
-930 262 if known is not None:
-932 263 return list(known.names)
-938 264 names = about(cls)[1]
-940 265 if names is None:
-941 266 refuse("the names", cls)
-945 267 return names.split()
-950 270 def any_dict(x):
-958 271 if not isinstance(x, type):
-963 272 return object_dict(x)
-977 273 if x is object:
-990 274 return {
-992 281 for name in OBJECT.split()
-994 274 return {
-995 281 for name in OBJECT.split()
-996 274 return {
-997 276 if name == "__class__"
-998 274 return {
-1000 276 if name == "__class__"
-1005 279 if name == "__doc__"
-1013 274 return {
-1020 283 if x not in facts:
-1022 284 refuse("the __dict__", x)
-1025 285 return ClassDict(x)
-1030 288 def any_dir(x):
-1039 289 names = set()
-1049 290 of = x if isinstance(x, type) else type(x)
-1065 291 for cls in order_of(of):
-1071 292 if of is not x and cls in facts and "__dir__" in facts[cls].names:
-1083 293 return sorted(cls.__dir__(x))
-1092 294 names.update(names_in(cls))
-1102 295 if x is not of and of in facts and "__dict__" in names:
-1109 296 names.update(object_dict(x))
-1118 297 given = attributes(x)  # (a function's own)
-1119 298 if given is not None:
-1120 299 names.update(given)
-1123 300 return sorted(names)
-1128 10 from _dyn_class_parts import about, attributes
-1132 11 from _dyn_vars import object_dict
-1133 0 
-1137 25 OBJECT = (
-1142 29 facts = {}
-1144 30 order = []
-1149 10 from _dyn_class_parts import about, attributes
-g 1280
-1281 10 from _dyn_class_parts import about, attributes
-g 1304
-1305 10 from _dyn_class_parts import about, attributes
-g 1307
-1308 10 from _dyn_class_parts import about, attributes
-g 1312
-1313 10 from _dyn_class_parts import about, attributes
-g 1334
-1335 10 from _dyn_class_parts import about, attributes
-g 1337
-1338 10 from _dyn_class_parts import about, attributes
-g 1357
-1358 10 from _dyn_class_parts import about, attributes
-g 1360
-1361 10 from _dyn_class_parts import about, attributes
-g 1381
-1382 10 from _dyn_class_parts import about, attributes
-g 1384
-1385 10 from _dyn_class_parts import about, attributes
-g 1389
-1390 10 from _dyn_class_parts import about, attributes
-g 1420
-1421 10 from _dyn_class_parts import about, attributes
-g 1423
-1424 10 from _dyn_class_parts import about, attributes
-g 1426
-1427 10 from _dyn_class_parts import about, attributes
-g 1430
-1431 10 from _dyn_class_parts import about, attributes
-g 1433
-1434 10 from _dyn_class_parts import about, attributes
+290 198 if kind is None:
+292 199 raise KeyError(name)
+294 200 cls = self._snk_cls
+297 201 if kind == "none":
+299 202 return None
+303 203 if kind.startswith("="):  # (the docstring)
+308 204 return kind[1:]
+313 205 if kind == "static":
+316 206 return StaticMethod(getattr(cls, name))
+321 207 if kind == "class":
+324 208 return ClassMethod(getattr(cls, name))
+328 209 held = getattr(cls, "_snk_descr_" + name, None)
+334 210 if held is not None and not any(getattr(c, "_snk_descr_" + name, None) is held for c in order_of(cls)[1:]):
+l 338 356
+l 357 363
+365 211 return held  # (a descriptor: _dyn_descriptors.py)
+370 212 if kind == "property":
+372 213 return Slot("<property object>")
+376 214 if kind == "slot":
+379 215 return Slot(f"<attribute {name!r} of {cls.__name__!r} objects>")
+390 216 if name == "__firstlineno__":
+393 217 return facts[cls].line
+400 218 if name == "__static_attributes__":
+403 219 return facts[cls].attributes
+410 220 if name == "__annotate_func__":
+413 221 return annotate
+g 419
+420 221 return annotate
+427 222 if kind == "facts":
+432 224 f"{name} of a class's __dict__ is not supported by Snakehead yet"
+433 223 raise TypeError(
+434 224 f"{name} of a class's __dict__ is not supported by Snakehead yet"
+438 226 return getattr(cls, name)
+443 228 def get(self, name, default=None):
+457 229 return self[name] if name in self else default
+469 231 def __contains__(self, name):
+481 232 return name in self._snk_names
+486 234 def __iter__(self):
+491 235 return iter(list(self._snk_names))
+497 237 def __len__(self):
+509 238 return len(self._snk_names)
+514 240 def keys(self):
+520 241 return self._snk_names.keys()
+527 243 def values(self):
+531 244 return [self[name] for name in self._snk_names]
+545 246 def items(self):
+549 247 return [(name, self[name]) for name in self._snk_names]
+563 249 def copy(self):
+570 250 return dict(self.items())
+579 252 def __repr__(self):
+587 253 return f"mappingproxy({self.copy()!r})"
+595 255 def __setitem__(self, name, value):
+600 256 raise TypeError("'mappingproxy' object does not support item assignment")
+605 258 def __delitem__(self, name):
+610 259 raise TypeError("'mappingproxy' object does not support item deletion")
+615 33 def noted(cls, bases, names, line, attributes):
+623 34 if cls not in facts:
+625 35 order.append(cls)
+627 36 facts[cls] = Facts(bases, names, line, attributes)
+633 39 def given(cls, name):
+642 41 if isinstance(cls, type) and cls in facts and isinstance(name, str):
+649 42 facts[cls].names.setdefault(name, "value")
+660 45 def refuse(what, cls):
+669 47 f"{what} of the class {cls.__name__} is not supported by Snakehead yet"
+676 46 raise TypeError(
+677 47 f"{what} of the class {cls.__name__} is not supported by Snakehead yet"
+682 51 def bases_of(cls):
+693 52 known = facts.get(cls)
+702 53 if known is not None:
+710 54 for base in known.bases:
+715 55 if isinstance(base, str):
+720 57 f"the bases of the class {cls.__name__} are not supported by Snakehead yet: {base} is no value here"
+726 56 raise TypeError(
+728 57 f"the bases of the class {cls.__name__} are not supported by Snakehead yet: {base} is no value here"
+734 59 return known.bases if known.bases else (object,)
+750 60 base, names = about(cls)
+760 62 if (
+761 64 and not issubclass(cls, BaseException)
+766 65 and cls.__name__ not in ("Enum", "Flag")
+783 67 refuse("the bases", cls)
+788 68 return () if base is None else (base,)
+792 98 def merged(lists):
+797 99 """C3: the first head that stands in no tail, again and again (a class statement without such an order is refused before)."""
+800 100 out = []
+801 101 lists = [l for l in lists if l]
+829 102 while lists:
+833 103 for l in lists:
+846 104 head = l[0]
+849 105 if not any(head in other[1:] for other in lists):
+l 852 865
+l 866 872
+874 106 break
+879 103 for l in lists:
+883 108 raise TypeError(
+889 111 out.append(head)
+890 112 lists = [rest for rest in [l[1:] if l[0] is head else l for l in lists] if rest]
+918 113 return out
+922 116 def order_of(cls):
+926 117 bases = bases_of(cls)
+931 118 return [cls] + merged([order_of(b) for b in bases] + [list(bases)])
+949 183 def annotate(format):
+956 184 raise TypeError(
+962 262 def names_in(cls):
+969 263 """The names that the class itself gives."""
+971 264 known = facts.get(cls)
+973 265 if known is not None:
+975 266 return list(known.names)
+981 267 names = about(cls)[1]
+983 268 if names is None:
+984 269 refuse("the names", cls)
+988 270 return names.split()
+993 273 def any_dict(x):
+1001 274 if not isinstance(x, type):
+1006 275 return object_dict(x)
+1020 276 if x is object:
+1033 277 return {
+1035 284 for name in OBJECT.split()
+1037 277 return {
+1038 284 for name in OBJECT.split()
+1039 277 return {
+1040 279 if name == "__class__"
+1041 277 return {
+1043 279 if name == "__class__"
+1048 282 if name == "__doc__"
+1056 277 return {
+1063 286 if x not in facts:
+1065 287 refuse("the __dict__", x)
+1068 288 return ClassDict(x)
+1073 295 def module_dir(m):
+1081 296 """dir(m) of a module that importlib gave"""
+1085 297 given = getattr(m, "_snk_names", None)
+1086 298 if given is None:
+1089 299 raise TypeError("dir() of a module that the program itself imports is not supported by Snakehead yet")
+1096 300 names = {n for n in given.split() if not n.startswith("_snk_")}
+1110 301 names.update(_of_modules)
+1112 302 return sorted(names)
+1117 305 def any_dir(x):
+1126 306 if type(x).__name__ == "module":
+1140 307 return module_dir(x)
+1143 308 names = set()
+1145 309 of = x if isinstance(x, type) else type(x)
+1161 310 for cls in order_of(of):
+1167 311 if of is not x and cls in facts and "__dir__" in facts[cls].names:
+1179 312 return sorted(cls.__dir__(x))
+1188 313 names.update(names_in(cls))
+1198 314 if x is not of and of in facts and "__dict__" in names:
+1205 315 names.update(object_dict(x))
+1214 316 given = attributes(x)  # (a function's own)
+1215 317 if given is not None:
+1216 318 names.update(given)
+1219 319 return sorted(names)
+1224 10 from _dyn_class_parts import about, attributes
+1228 11 from _dyn_vars import object_dict
+1229 0 
+1234 25 OBJECT = (
+1239 29 facts = {}
+1241 30 order = []
+1243 292 _of_modules = ["__builtins__", "__cached__", "__doc__", "__file__", "__loader__", "__name__", "__package__", "__spec__"]
+1251 10 from _dyn_class_parts import about, attributes
+g 1382
+1383 10 from _dyn_class_parts import about, attributes
+g 1406
+1407 10 from _dyn_class_parts import about, attributes
+g 1409
+1410 10 from _dyn_class_parts import about, attributes
+g 1414
+1415 10 from _dyn_class_parts import about, attributes
 g 1436
 1437 10 from _dyn_class_parts import about, attributes
 g 1439
 1440 10 from _dyn_class_parts import about, attributes
-g 1442
-1443 10 from _dyn_class_parts import about, attributes
-g 1445
-1446 10 from _dyn_class_parts import about, attributes
-g 1448
-1449 10 from _dyn_class_parts import about, attributes
-g 1451
-1452 10 from _dyn_class_parts import about, attributes
-g 1454
-1455 10 from _dyn_class_parts import about, attributes
-g 1457
-1458 10 from _dyn_class_parts import about, attributes
+g 1459
+1460 10 from _dyn_class_parts import about, attributes
+g 1462
+1463 10 from _dyn_class_parts import about, attributes
+g 1483
+1484 10 from _dyn_class_parts import about, attributes
+g 1486
+1487 10 from _dyn_class_parts import about, attributes
+g 1491
+1492 10 from _dyn_class_parts import about, attributes
+g 1522
+1523 10 from _dyn_class_parts import about, attributes
+g 1525
+1526 10 from _dyn_class_parts import about, attributes
+g 1528
+1529 10 from _dyn_class_parts import about, attributes
+g 1532
+1533 10 from _dyn_class_parts import about, attributes
+g 1535
+1536 10 from _dyn_class_parts import about, attributes
+g 1538
+1539 10 from _dyn_class_parts import about, attributes
+g 1541
+1542 10 from _dyn_class_parts import about, attributes
+g 1544
+1545 10 from _dyn_class_parts import about, attributes
+g 1547
+1548 10 from _dyn_class_parts import about, attributes
+g 1550
+1551 10 from _dyn_class_parts import about, attributes
+g 1553
+1554 10 from _dyn_class_parts import about, attributes
+g 1556
+1557 10 from _dyn_class_parts import about, attributes
+g 1559
+1560 10 from _dyn_class_parts import about, attributes
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 31 39 def getattr_(obj, name, /, *default):
 38 40 return getattr(obj, name, *default)

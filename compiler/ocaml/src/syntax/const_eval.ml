@@ -20,7 +20,7 @@ module W = Ast_walk
 
 let rec each f (e : A.expr) = f e; List.iter (each f) (W.children e)
 
-(* Where a statement stands: in a function with what hides a name of the module's, and the parameters that keep their values *)
+(* Where a statement is; of a function, what hides a name of the module's, and the parameters that keep their values *)
 type where = At_top | In_function of (string -> bool) * string list | In_class
 
 let module_ (m : A.module_) : A.module_ =
@@ -104,7 +104,7 @@ let module_ (m : A.module_) : A.module_ =
       | _ -> expr where e; List.iter (exprs where) (W.children e) in
     let all_args (a : A.arguments) = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg) in
     let rec stmt around where (s : A.stmt) : A.stmt list = match s.s with
-      | A.Expr ({ desc = A.Call ({ desc = A.Name "exec"; _ }, [ t ], []); _ } as e) when not (bound "exec") && (match where with In_class -> false | _ -> true) ->
+      | A.Expr ({ desc = A.Call ({ desc = A.Name "exec"; _ }, [ t ], []); _ } as e) when not (bound "exec") && (match where with In_class -> false | At_top | In_function _ -> true) ->
         let hides = match where with In_function (hides, _) -> hides | _ -> (fun _ -> false) in
         let fits (x : A.stmt) = match where, x.s with
           | At_top, _ -> true
@@ -141,7 +141,7 @@ let module_ (m : A.module_) : A.module_ =
         [ { s with s = A.FunctionDef { f with body } } ]
       | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = List.concat_map (stmt around In_class) c.cbody } } ]
       | _ ->
-        if (match where with In_class -> false | _ -> true) then List.iter (exprs where) (W.own_exprs s);
+        if (match where with In_class -> false | At_top | In_function _ -> true) then List.iter (exprs where) (W.own_exprs s);
         [ W.map_blocks (List.concat_map (stmt around where)) s ] in
     let body = List.concat_map (stmt (fun _ -> false) At_top) m.body in
     if Hashtbl.length found = 0 then { A.body }
