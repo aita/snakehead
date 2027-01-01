@@ -134,46 +134,46 @@ let constrained_fields (c : A.classdef) =
         sets f.body
       | _ -> false) c.cbody
 
-(* An object of a generic class of the program's, made with nothing: `s = Stack()`. [m]: the module it is in, whose own classes are
-   known for what they are *)
-let makes_empty (program : A.module_ list) =
-  let classes ok (m : A.module_) = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when ok c -> Some c.cname | _ -> None) m.body in
-  let is_generic (c : A.classdef) = c.ctype_params <> [] in
-  let generic = List.concat_map (classes is_generic) program in
-  fun (m : A.module_) ->
-    let plain = List.filter (fun n -> List.mem n generic) (classes (fun c -> not (is_generic c)) m) in
-    fun (v : A.expr) -> match v.desc with
-      | A.Call ({ desc = A.Name (n, _); _ }, [], []) when List.mem n plain -> false
-      | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) generic | None -> false)
-      | _ -> false
+(* The classes of a program that are generic, by their names, and those of one module that are not though another's of the name is *)
+type classes = { generic : string list; plain : string list }
+let classes_where ok (m : A.module_) = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when ok c -> Some c.cname | _ -> None) m.body
+let generic_in (program : A.module_ list) = List.concat_map (classes_where (fun (c : A.classdef) -> c.ctype_params <> [])) program
+let classes_of ~generic (m : A.module_) =
+  { generic; plain = List.filter (fun n -> List.mem n generic) (classes_where (fun (c : A.classdef) -> c.ctype_params = []) m) }
+
+(* An object of a generic class of the program's, made with nothing: `s = Stack()` *)
+let makes_empty (k : classes) (v : A.expr) = match v.desc with
+  | A.Call ({ desc = A.Name (n, _); _ }, [], []) when List.mem n k.plain -> false
+  | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) k.generic | None -> false)
+  | _ -> false
 
 (* What leaves out a hint the checker needs: a def without one for a parameter or its result, or an empty container (or an object of a
    generic class made with nothing, [makes_empty]; a lambda) bound to a name or a field *)
-let rec def_has_gap ~makes_empty ~is_method (f : A.funcdef) =
-  f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || List.exists (has_gap ~makes_empty) f.body
-and has_gap ~makes_empty (s : A.stmt) =
+let rec def_has_gap (k : classes) ~is_method (f : A.funcdef) =
+  f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || List.exists (fun s -> has_gap k s) f.body
+and has_gap (k : classes) (s : A.stmt) =
   match s.s with
-  | A.FunctionDef f -> def_has_gap ~makes_empty ~is_method:false f
+  | A.FunctionDef f -> def_has_gap k ~is_method:false f
   | A.ClassDef c ->
-    List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> def_has_gap ~makes_empty ~is_method:true f | _ -> false) c.cbody
+    List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> def_has_gap k ~is_method:true f | _ -> false) c.cbody
     || List.exists (fun (m : A.stmt) -> match m.s with A.AnnAssign (_, ann, None, _) -> Late_attributes.is_mark ann | _ -> false) c.cbody
     || constrained_fields c
-  | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when B.empty_holder v || makes_empty v -> true
+  | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when B.empty_holder v || makes_empty k v -> true
   | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
   | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
-  | _ -> List.exists (List.exists (has_gap ~makes_empty)) (W.blocks s)
+  | _ -> List.exists (List.exists (fun s -> has_gap k s)) (W.blocks s)
 
 (* Whether any module leaves one out. Where none does, no inference run happens and the program is checked exactly as written. *)
 let has_gaps (units : unit_in list) =
-  let makes_empty = makes_empty (List.map (fun (u : unit_in) -> u.ast) units) in
-  List.exists (fun (u : unit_in) -> List.exists (has_gap ~makes_empty:(makes_empty u.ast)) u.ast.body) units
+  let generic = generic_in (List.map (fun (u : unit_in) -> u.ast) units) in
+  List.exists (fun (u : unit_in) -> let k = classes_of ~generic u.ast in List.exists (fun s -> has_gap k s) u.ast.body) units
 
 (* What the inference is for in the module [m] of typed code (Unchanged.gaps). [names]: the defs without a hint of the modules that it
    imports. A name that is given such a def's value, or a class derived from one whose __init__ has no hint, is counted as one; None: a gap
    whose readers are not known by a name (a field's, an operator's method) *)
 let gaps_in (program : A.module_ list) (m : A.module_) names : Unchanged.gaps option =
-  let makes_empty = makes_empty program m in
-  let empty v = B.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.A.desc with A.Lambda _ -> true | _ -> false) in
+  let classes = classes_of ~generic:(generic_in program) m in
+  let empty v = B.empty_or_none v || W.displays_lambda v || makes_empty classes v || (match v.A.desc with A.Lambda _ -> true | _ -> false) in
   let known = Hashtbl.create 16 and unnamed = ref (Unchanged.declares_gaps ~defs:false ~constrained:constrained_fields ~empty m) in
   (* (the loader writes a use of another module's as one name, "m.f"; a private member has a mark) *)
   let plain n = Syntax.Own_member.unmarked (match String.rindex_opt n '.' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n) in
@@ -230,18 +230,18 @@ let gaps_in (program : A.module_ list) (m : A.module_) names : Unchanged.gaps op
     let uses s = Hashtbl.length known > 0 && uses s in
     let rec within ~is_method (b : A.stmt list) =
       List.concat_map (fun (s : A.stmt) -> match s.s with
-          | A.FunctionDef f -> if unhinted ~is_method f || List.exists (has_gap ~makes_empty) f.body || List.exists uses f.body then [ s.sloc ] else []
+          | A.FunctionDef f -> if unhinted ~is_method f || List.exists (fun s -> has_gap classes s) f.body || List.exists uses f.body then [ s.sloc ] else []
           | A.ClassDef c -> within ~is_method:true c.cbody
-          | _ -> List.concat_map (within ~is_method) (W.blocks s)) b in
+          | _ -> List.concat_map (fun b -> within ~is_method b) (W.blocks s)) b in
     let within = within ~is_method:false m.body in
     Some { Unchanged.within; names = List.sort compare (Hashtbl.fold (fun n () l -> n :: l) known []) }
   end
 
 (* Whether what the module [m] of the [program] declares waits for no record (Unchanged) *)
 let is_settled (program : A.module_ list) (m : A.module_) =
-  let makes_empty = makes_empty program m in
+  let classes = classes_of ~generic:(generic_in program) m in
   not (Unchanged.declares_gaps ~constrained:constrained_fields
-         ~empty:(fun v -> B.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.desc with A.Lambda _ -> true | _ -> false)) m)
+         ~empty:(fun v -> B.empty_or_none v || W.displays_lambda v || makes_empty classes v || (match v.desc with A.Lambda _ -> true | _ -> false)) m)
 
 (* -- the functions of the program ---------------------------------------------------------- *)
 

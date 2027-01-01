@@ -4108,6 +4108,8 @@ and load_program_once ~first ~again ~project source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* (what only the loading asks again) *)
+  Syntax.Parse.last := None; module_scope := ([], Hashtbl.create 1);
   !on_loaded ();
   (* (before anything is told of the names whose value is not there yet) *)
   if !Syntax.Several_bases.found && Hashtbl.fold (fun _ (u : unit_) n -> if Stdmods.in_dir u.path then n else n + 1) st.units 0 > 1 then raise Syntax.Several_bases.Load_again;

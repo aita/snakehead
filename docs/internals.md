@@ -347,6 +347,7 @@ python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on
 python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
 python tests/check_again_test.py [--verify] [--shard K/N] [NAME ...]  # the bodies that inference's runs leave out, and the trees kept from load to load, change nothing: every program of the tests, as it is, without
                                                     # hints and as dynamic code, gives the same HIR and messages with every body checked in every run (8 minutes on 4 cores)
+python tests/numbers_test.py [--shard K/N] [NAME ...]  # each program's C++ is the same whatever number its variables and statements begin from: an edit moves those of all later modules (4 minutes on 4 cores)
 python tests/given_out_test.py                      # APP.exports: what a program gives the modules that it loads, and `build --lib --vm --against` it; the image is the same with it
 python tests/check_cache_test.py [--shard K/N] [NAME ...]  # `check` says the same without the cache, with an empty one and from it, for every program of the tests; and after each of a row
                                                     # of edits, one for each kind of question that a check puts to the file system

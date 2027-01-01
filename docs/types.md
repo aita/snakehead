@@ -1118,12 +1118,18 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `tests/reuse_test.py` compares the two over `tests/infer` (with annotate and the record), the
   hint-stripped corpus and `tests/cases`, and generated programs.
 - **Bodies left out of a run**. What a run makes of a function whose types are written is thrown away: the check that counts comes after
-  the last run. So a body is checked in one run and in none after it, of this load of the program or of a later one, where its module and
-  those it imports leave no hint out and are no dynamic modules, and where that check left nothing behind but numbers: no warning,
-  no record read, no instance of a generic class (`Check.checked_once`, `Unchanged`). In practice those are the standard library's.
-  The check of the start's order (`Check.check_init_order`) follows calls into such a body, and has it checked then; in typed code a run
-  leaves the order to the check that counts, and is done once more with it where it ends in an error, as an error of the order may come first
-  (`Unchanged.leaves_order`). The check that counts leaves nothing out. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
+  the last run, and leaves nothing out. So a run checks only what it is for (`Unchanged`, `Infer.gaps_in`):
+  - In typed code, a body that has a gap of its own (a name given an empty container or a lambda, say), and one that uses a def without a hint. Such a
+    def is known by its name, in its module and those that import it, directly or not; a class whose `__init__` has no hint by its own name and those of the
+    fields that it sets. Where a gap has no such name (an operator's method, a field given `None` or an empty container, a module variable), all bodies of its
+    module and of those that import it are checked.
+  - A body that was checked in a run before and left nothing behind but numbers: no warning, no record read, no instance of a generic class
+    (`Check.checked_once`). In practice those are the standard library's. This goes for modules whose hints are all written, which import only such modules.
+  - The check of the start's order (`Check.check_init_order`) follows calls into a body left out, and has it checked then; in typed code a run
+    leaves the order to the check that counts.
+
+  A run that ends in an error is done once more with all of it, and so is the inference where the check that counts finds one, so that the error is the one
+  that checking everything gives first. `SNAKEHEAD_CHECK_AGAIN=1` checks every body in every run, and `tests/check_again_test.py` compares the two, by the whole
   checked program (`snakehead emit hir`); `=verify` checks them too and tells of one that was not as before.
 - **Trees kept from load to load**. A program of dynamic code is loaded several times. A standard module that is no part of an
   import cycle, and imports only such modules, is rewritten once: the next load takes its tree and the names it binds (`Front.kept`), where the

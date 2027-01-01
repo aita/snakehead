@@ -149,6 +149,7 @@ JOBS = [
             "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         # (a part of them: the rest every night)
         py("tests/check_again_test.py", "--shard", "1/20"),
+        py("tests/numbers_test.py", "--shard", "1/20"),
         py("tests/check_cache_test.py", "--shard", "1/20"),
         py("tests/shared_library_test.py", "--fraction", "10"),
         py("tests/given_out_test.py"),
@@ -167,6 +168,7 @@ JOBS = [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/check_again_test.py", sharded=True),
+        py("tests/numbers_test.py", sharded=True),
         py("tests/check_cache_test.py", sharded=True),
         py("tests/shared_library_test.py", sharded=True),
         py("tests/library_store_test.py", "--parts", "state,programs", sharded=True),

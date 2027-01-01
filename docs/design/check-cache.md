@@ -332,6 +332,32 @@ in two processes is there for that, and it is why step 1 has no file: a fault is
 
 **With the compiler's move to Python**: steps 1 and 2 touch what is translated. Step 0 is free of it. SC 12.3 asks which compiler gets this first; as `python_of_ocaml` now translates the OCaml (`hir-check.md`, stage 5), what is made in OCaml arrives in Python by itself, so: OCaml, and within what the translator takes.
 
+### Before the units: what was quadratic (2026-12-31, `claude/05-incremental`)
+
+Asked for by the owner as the first part of the units (「先行する」): an edit of one module of a large program, the compiler itself as Python (292 modules, 377,000
+lines), took as long as a build of all of it. Before anything was kept in files the time was measured, and most of it was not work that a
+unit would have saved but searches whose cost grows with the square of the program. They are mended, which shortens every build, a first one too, and
+the compiler in Python as well. `snakehead emit cpp`, 4 cores, seconds, **measured**:
+
+| | before | after |
+|---|---|---|
+| parsing, imports | 17 | 7 to 8 |
+| inference | 25 | 2 to 3 |
+| the check that counts | 23 | 9 |
+| analyses | 58 | 24 |
+| rewrites, and the analyses again | 59 | 25 |
+| lowering and printing (by processes) | 45 | 16 to 20 |
+| all | 234 | 88 |
+
+- **What it was**: sets of exception classes joined by searching lists, 10 million edges in the call graph (a value of a large tree of classes runs hundreds of
+  methods), a function value's type compared with every other at each round, the order of initialisation followed through the whole program for each statement
+  of the entry module, and one def without a hint that had every body of 280 modules checked again in each run of the inference.
+- **C++ must not depend on a variable's number.** The numbers go through the whole program, so an edit moves those of all later modules. Two orders of
+  declarations were a hash table's by these numbers: modules that nobody touched were compiled again by clang. `tests/numbers_test.py` writes each program's C++ from two
+  beginnings (`SNAKEHEAD_NUMBERS_FROM`). Anything that is to be kept of a module needs this.
+- **What is left for the units**, of those 88 s, where one body of a late module was edited (*est.*): parsing and the check of the other modules, 15; the analyses, 45, which need the
+  summaries of section 13's last list; the C++ of modules for which no fact changed, 12 to 15. No hot spot is left in any of them: the profile is flat.
+
 ## 11. Decided
 
 By the owner, 2026-12-30, as passed on by the session that coordinates the work: 「OK。」 to the question whether to go as recommended here, with step 0 in 0.5.

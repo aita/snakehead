@@ -2584,7 +2584,7 @@ let raises_and_fails (p : program) =
           let key = Types.shape 3 t in
           match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all value_readers key) with
           | Some (_, l) -> if (match !l with j :: _ -> j <> i | [] -> true) then l := i :: !l
-          | None -> Hashtbl.add value_readers key (t, ref [ i ])) values) reads;
+          | None -> let l : int list ref = ref [] in l := [ i ]; Hashtbl.add value_readers key (t, l)) values) reads;
   Hashtbl.reset polling_loops;
   List.iter (fun (f : func) -> if counts_func f then mark_polling_loops f.body) funcs;
   List.iter (fun (me : meth) -> if counts_meth me then mark_polling_loops me.mbody) meths;
