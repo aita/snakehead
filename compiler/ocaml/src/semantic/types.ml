@@ -1668,7 +1668,10 @@ let note_reach op (args : expr list) =
     match (after "getattr:", after "setattr:", after "callmethod:") with
     | Some n, _, _ -> note (Read n)
     | _, Some n, _ -> note (Set n)
-    | _, _, Some n -> note (Called n)
+    | _, _, Some n ->
+      note (Called n);
+      (* (what the built-ins getattr() and setattr() do) *)
+      (match n with "__getattribute__" -> note Any_read | "__setattr__" | "__delattr__" -> note Any_set | _ -> ())
     | _ -> (
       match (op, args) with
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
