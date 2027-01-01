@@ -166,9 +166,45 @@ let has_gaps (units : unit_in list) =
   let _, body = gaps (List.map (fun (u : unit_in) -> u.ast) units) in
   List.exists (fun (u : unit_in) -> body u.ast.body) units
 
+(* Whether the name [n], as the loader writes it, has one of [names] in it: another module's is "m.x", or "m.x#2" *)
+let named names =
+  let known = Hashtbl.create 16 in
+  List.iter (fun n -> Hashtbl.replace known n ()) names;
+  fun n -> Hashtbl.mem known n || ((String.contains n '.' || String.contains n '#')
+                                   && List.exists (Hashtbl.mem known) (List.concat_map (String.split_on_char '#') (String.split_on_char '.' n)))
+
+(* Every expression and statement of the module, its functions' and classes' too: [look] and [see] *)
+let rec each_of look see (s : A.stmt) =
+  see s;
+  List.iter look (W.own_exprs s); List.iter (List.iter (each_of look see)) (W.blocks s);
+  match s.s with
+  | A.FunctionDef f -> List.iter (each_of look see) f.body
+  | A.ClassDef c -> List.iter (each_of look see) c.cbody
+  | _ -> ()
+
+(* Whether what waits for a record, by [is], is anywhere but where it is named: a function of them as a value, which a body may call without
+   its name, or any of them given another name or returned *)
+let goes_on functions is (m : A.module_) =
+  let is_function = named (List.of_seq (Hashtbl.to_seq_keys functions)) in
+  let all = ref 0 and called = ref 0 and other = ref false in
+  let name (e : A.expr) = match e.desc with A.Name (n, _) | A.Attribute (_, n) -> Some n | _ -> None in
+  let look e = ignore (W.exists_expr (fun (e : A.expr) ->
+      (match e.desc with A.Name (n, _) | A.Attribute (_, n) when is_function n -> incr all | _ -> ());
+      (match e.desc with A.Call (func, _, _) when Option.fold ~none:false ~some:is_function (name func) -> incr called | _ -> ());
+      false) e) in
+  let see (s : A.stmt) = match s.s with
+    | A.Assign (ts, v) ->
+      List.iter (fun t -> if Option.fold ~none:false ~some:is_function (name t) then decr all) ts;
+      if Option.fold ~none:false ~some:is (name v) then other := true
+    | A.AnnAssign (_, _, Some v, _) | A.Return (Some v) -> if Option.fold ~none:false ~some:is (name v) then other := true
+    | _ -> () in
+  List.iter (each_of look see) m.body;
+  !other || !all <> !called
+
 (* The names of the functions and variables of the modules' tops that wait for a record (Unchanged). None: a class has such a field or method,
-   which a body may come to without naming it. *)
-let waiting (program : A.module_ list) : string list option =
+   which a body may come to without naming it. [imported]: the names that the modules' imports give, each with the name it has in its own module. *)
+let waiting ~(imported : (string * string) list) (program : A.module_ list) : string list option =
+  let functions = Hashtbl.create 16 in
   let makes_empty = makes_empty program in
   let empty v = B.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.A.desc with A.Lambda _ -> true | _ -> false) in
   let gap (s : A.stmt) = Unchanged.declares_gaps ~constrained:constrained_fields ~empty { A.body = [ s ] } in
@@ -176,8 +212,10 @@ let waiting (program : A.module_ list) : string list option =
   let one (m : A.module_) =
     let rec names acc (b : A.stmt list) = List.fold_left (fun acc (s : A.stmt) -> match s.s with
         | A.FunctionDef f ->
-          if f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:false f) then f.fname :: acc else acc
+          if f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:false f) then (Hashtbl.replace functions f.fname (); f.fname :: acc) else acc
         | A.Assign (ts, v) when empty v ->
+          if W.displays_lambda v || (match v.desc with A.Lambda _ -> true | _ -> false) then
+            List.iter (fun (t : A.expr) -> match t.desc with A.Name (n, _) -> Hashtbl.replace functions n () | _ -> ()) ts;
           List.fold_left (fun acc (t : A.expr) -> match t.desc with A.Name (n, _) -> n :: acc | _ -> raise Exit) acc ts
         | A.ClassDef c when gap s ->
           (* (one made in a function, whose objects are of its base's type outside it: that function names it) *)
@@ -190,18 +228,18 @@ let waiting (program : A.module_ list) : string list option =
   | exception Exit -> None
   | [] -> Some []
   | found ->
-    (* ... and by the names that an import gives them *)
-    let given (m : A.module_) = List.concat_map (fun (s : A.stmt) -> match s.s with
-        | A.ImportFrom (_, names, _) -> List.filter_map (fun (a : S.alias) -> if List.mem a.aname found then a.asname else None) names
-        | _ -> []) m.body in
-    Some (List.sort_uniq compare (found @ List.concat_map given program))
+    (* ... and by the names that an import gives them, or an import of such a name *)
+    let rec given found =
+      let more = List.filter_map (fun (local, n) -> if List.mem n found && not (List.mem local found) then Some local else None) imported in
+      if more = [] then found else given (List.sort_uniq compare (more @ found)) in
+    let found = given (List.sort_uniq compare found) in
+    if List.exists (goes_on functions (named found)) program then None else Some found
 
 (* The places of the functions of the module's top and of its classes' methods in which there is no gap, and none of the names [waiting] (Unchanged) *)
 let complete (program : A.module_ list) (m : A.module_) waiting =
   let fn, _ = gaps program in
-  let known = Hashtbl.create 16 in
-  List.iter (fun n -> Hashtbl.replace known n ()) waiting;
-  let waits = W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name (n, _) | A.Attribute (_, n) -> Hashtbl.mem known n | _ -> false) in
+  let is = named waiting in
+  let waits = W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name (n, _) | A.Attribute (_, n) -> is n | _ -> false) in
   let rec names (s : A.stmt) = List.exists waits (W.stmt_exprs s) || List.exists (List.exists names) (W.blocks s) || (match s.s with
       | A.FunctionDef f -> List.exists names f.body
       | A.ClassDef c -> List.exists names c.cbody

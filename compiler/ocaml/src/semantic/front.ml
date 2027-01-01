@@ -4280,7 +4280,10 @@ and load_program_once ~first ~again ~project source : program =
     let checked : (string, module_) Hashtbl.t = Hashtbl.create 8 in
     (* (what a run of the inference need not check again: Unchanged) *)
     let program = lazy (List.map (fun (u : unit_) -> u.h1) st.order) in
-    let waiting = lazy (Infer.waiting (Lazy.force program)) in
+    let waiting = lazy (
+      let imported = List.concat_map (fun (u : unit_) ->
+          Hashtbl.fold (fun local (t, _) acc -> match t with Def (_, n) when n <> local -> (local, n) :: acc | _ -> acc) u.names []) st.order in
+      Infer.waiting ~imported (Lazy.force program)) in
     Unchanged.start_check ();
     Init_facts.start_check ();
     let state = [ Hashtbl.length Types.mixed_mods > 0; Hashtbl.length Types.dynamic_mods > 0; Hashtbl.length Types.marked_mods > 0; !Types.identity_asked;
