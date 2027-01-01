@@ -723,9 +723,11 @@ JH(h_attr)
         FieldEntry* e = (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c);
         if (e == nullptr)
             e = &own;
-        if (dyn_attr_fast(op, pair, name, e, &R[opA(ins)])) {
+        if (bool ran = false; dyn_attr_fast(op, pair, name, e, &R[opA(ins)], &ran)) {
             if (raised())
                 return 1;
+            if (ran)
+                return 0;
             const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
             const auto learn = [&](Cell* to, std::uint64_t place) {   // (the result may lie over the object)
                 noted_first(ip, pair[0]);

@@ -2758,6 +2758,7 @@ struct Answer {
     const char* name;
     Answer* next;
     bool of_tuple = false;      // the class is a NamedTuple
+    bool puts = false;          // a property with a setter, which a store runs (field->put)
 };
 extern const Answer no_answer;   // of a type that no value has
 extern const Descriptor no_type;   // such a type (None's is null)

@@ -779,7 +779,7 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         if (e == nullptr)
             e = &own;
         Word pair[2] = {x[0], x[1]};
-        known = dyn_attr_fast(op, pair, const_name(im, w >> 8), e, &v);
+        known = dyn_attr_fast(op, pair, const_name(im, w >> 8), e, &v, nullptr, false);   // (a property: the baseline's)
         const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
         // (its place, and what it holds: 0 an Any's word, 1 an int, 2 a bool, 3 a float)
         if (known && !raised() && e->c == c && e->i >= 0 && c->set_slot < 0 && (cls >> 48) == 0 && c->image != nullptr
@@ -1437,7 +1437,11 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
             const auto what = static_cast<int>(w & 0xff), in = static_cast<int>(DOp::IAdd);
             v = dyn_binary(static_cast<DOp>(what >= in ? what - in : what), two[0], two[1], what >= in, 1);
         } else {
-            v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), pair ? two : R + opB(ins), pair ? 2 : opC(ins));
+            const auto op = static_cast<DOp>(w & 0xff);
+            Word* const x = pair ? two : R + opB(ins);
+            const VClass* const c = op == DOp::GetAttr || op == DOp::SetAttr ? script_class(x[0]) : nullptr;   // (a property's function: h_attr)
+            if (c == nullptr || !dyn_attr_fast(op, x, const_name(im, w >> 8), (ins & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c), &v))
+                v = dyn_exec(op, const_name(im, w >> 8), x, pair ? 2 : opC(ins));
         }
         nframes--;
         }
