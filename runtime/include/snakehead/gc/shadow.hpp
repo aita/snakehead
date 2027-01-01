@@ -354,8 +354,10 @@ inline constexpr std::size_t cleared_slots = 192;
 template <class... Ts>
 constexpr std::size_t slot_bytes() noexcept
 {
+    // (an array, not a list: whoever imports the module has no <initializer_list>, which MSVC wants there)
+    const std::size_t each[] = {0, (std::is_empty_v<Slot<Ts>> ? std::size_t{0} : sizeof(Slot<Ts>))...};
     std::size_t sum = 0;
-    for (const std::size_t n : {std::size_t{0}, (std::is_empty_v<Slot<Ts>> ? std::size_t{0} : sizeof(Slot<Ts>))...})
+    for (const std::size_t n : each)
         sum += n;
     return sum;
 }

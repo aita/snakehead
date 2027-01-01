@@ -1471,6 +1471,11 @@ def print_times(took: dict[str, float]) -> None:
             print(f"time: {options_named()}: {program} {seconds:.1f}{' first' if program == first else ''}")
 
 
+def ends(text: str, most: int = 2000) -> str:
+    """The beginning and the end of a long text: a linker that crashes says why first, and then pages of addresses"""
+    return text if len(text) <= 2 * most else f"{text[:most]}\n[...]\n{text[-most:]}"
+
+
 def in_parts(n: int) -> int:
     """This run as [n] parts at once, each a process with a build directory of its own; what each says is printed when it has ended."""
     parts = [subprocess.Popen([sys.executable, __file__, *sys.argv[1:], "--shard", f"{k}/{n}"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -1481,11 +1486,6 @@ def in_parts(n: int) -> int:
     failed = [k for k, p in enumerate(parts, 1) if p.returncode != 0]
     print(f"{n} parts at once: " + (f"**differences found** in {', '.join(f'{k}/{n}' for k in failed)}." if failed else "all equal."))
     return 1 if failed else 0
-
-
-def ends(text: str, most: int = 2000) -> str:
-    """The beginning and the end of a long text: a linker that crashes says why first, and then pages of addresses"""
-    return text if len(text) <= 2 * most else f"{text[:most]}\n[...]\n{text[-most:]}"
 
 
 def main() -> int:

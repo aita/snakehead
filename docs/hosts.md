@@ -829,7 +829,12 @@ implemented and tested.
 - **No `__del__`** (SPEC.md 5.2 A6): a class defining it is rejected.
 - **`snakehead stubgen`** generates the stub from a header or a module interface unit, read by
   `clang++ -Xclang -ast-dump=json`, as a `.snkstub` file directs (one Python module per file;
-  several may share a directory):
+  several may share a directory). clang is needed for this alone: a program built with MSVC or GCC has its stubs from
+  `--cc clang` too, and Xcode's clang will do. A module interface is read as plain C++, with `SNAKEHEAD_NO_MODULES`
+  defined and the runtime's header in place of `import snakehead;`, so that no clang has to build C++ modules;
+  only one that imports another module of yours is read as a module, with what `clang_args=` says of where that one is
+  (`-fmodule-file=...`). That takes the runtime's own module, which clang 20 does not build with MSVC's headers and
+  Xcode's clang cannot read, so stubgen is not expected to read such an interface on Windows or macOS (not tried):
 
   ```python
   # host.snkstub

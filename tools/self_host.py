@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -64,7 +65,6 @@ def translate(out: Path) -> None:
     run([BUILT / "tools" / "python_of_ocaml" / "src" / "main.exe", *given, "--copy", parser, *places, "--runtime", runtime / "ocaml_rt.py", "-o", out, "all"])
     for file in (runtime / "snakehead.py", runtime / "snakehead.toml", *(runtime / "host").glob("snk_os.*")):
         shutil.copy(file, out)
-    # (it reads the runtime as a C++ module, which neither clang 20 with MSVC's headers nor Xcode's clang does: so the CI translates on Linux)
     run([OCAML, "stubgen", "snk_os.snkstub"], cwd=out, quiet=True)
     shutil.rmtree(out / "build", ignore_errors=True)   # (what it compiled for that)
 
@@ -74,7 +74,9 @@ def with_vm(cc: str, python: Path, out: Path) -> None:
     a namespace of its own"""
     kind, _, path = cc.partition("=")
     cxx = path or os.environ.get("CXX") or {"gcc": "g++"}.get(kind, "clang++")
-    run([sys.executable, ROOT / "runtime" / "vm" / "build.py", "--embed", "--cxx", cxx, "-o", out], quiet=True)
+    # (MIR's JIT, which a run asks for by SNAKEHEAD_VM_MIR: docs/design/mir-vm.md. Of the VMs that a release has, this one alone)
+    mir = ["--mir", OCAML] if sys.platform == "linux" and platform.machine() == "x86_64" else []
+    run([sys.executable, ROOT / "runtime" / "vm" / "build.py", "--embed", "--cxx", cxx, *mir, "-o", out], quiet=True)
     library = next(f for f in (out / "libshvm.a", out / "shvm.lib") if f.exists())   # (not by a pattern: shvm.lock is there too)
     # (in [host], the file's last table)
     text = (TOOL / "runtime" / "snakehead.toml").read_text(encoding="utf-8")
@@ -115,7 +117,8 @@ def main() -> None:
     if o.translate or o.check:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
-    compiled = ["--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", f"--int={o.int_size}", "-j", str(o.jobs)]
+    # (the seed of its hashes is fixed: SNAKEHEAD_HASH_SEED, a wrong one too, is for the program that it runs, whose VM reads it)
+    compiled = ["--hash-seed=0", "--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", f"--int={o.int_size}", "-j", str(o.jobs)]
     if not o.no_vm:
         step("the VM", lambda: with_vm(o.cc, program.parent, out / "vm"))
     step("build", lambda: run([OCAML, "build", program, *compiled, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))

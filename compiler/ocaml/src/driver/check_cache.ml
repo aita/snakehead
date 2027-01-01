@@ -54,6 +54,12 @@ let again () =
       Some said.code
     | _ | exception (Sys_error _ | Failure _ | Invalid_argument _ | J.Error _) -> None
 
+(* What was written into a file, with the lines' ends that a program gives: on Windows the translated compiler's streams write "\r\n" there
+   too, which would be made "\r\r\n" where it is said again *)
+let lines text =
+  if not Sys.win32 then text
+  else String.concat "\n" (List.map (fun l -> if String.ends_with ~suffix:"\r" l then String.sub l 0 (String.length l - 1) else l) (String.split_on_char '\n' text))
+
 (* The end of a check that is kept: its exit code. None yet: one that ended otherwise is not *)
 let ended : int option ref = ref None
 
@@ -76,7 +82,7 @@ let start ~prune =
           flush stdout; flush stderr;
           Unix.dup2 was_out Unix.stdout; Unix.dup2 was_err Unix.stderr;
           let text path = let s = try In_channel.with_open_bin path In_channel.input_all with Sys_error _ -> "" in (try Sys.remove path with Sys_error _ -> ()); s in
-          let out = text out and err = text err in
+          let out = lines (text out) and err = lines (text err) in
           prerr_string err; flush stderr;
           set_binary_mode_out stdout true;
           print_string out; flush stdout;

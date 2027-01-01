@@ -216,12 +216,12 @@ let gc_source runtime =
   Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" file))
 
 (* What the runtime's files hold, by their names in it: read once in a process ([newest]: runtime_mtime, which a later build of the
-   same process may find changed) *)
-let runtime_digests : (string, string) Hashtbl.t = Hashtbl.create 2
+   same process may find changed). The time is a text: the translated compiler has no key of a table with a float in it *)
+let runtime_digests : (string * string, string) Hashtbl.t = Hashtbl.create 2
 
 let runtime_digest ~newest runtime =
-  let asked = Printf.sprintf "%.6f %s" newest runtime in
-  match Hashtbl.find_opt runtime_digests asked with
+  let known = (runtime, Printf.sprintf "%.6f" newest) in
+  match Hashtbl.find_opt runtime_digests known with
   | Some d -> d
   | None ->
     let rec files below =
@@ -232,7 +232,7 @@ let runtime_digest ~newest runtime =
           else [ rel ^ " " ^ Digest.to_hex (Digest.file (Filename.concat runtime rel)) ])
         (List.sort compare (Array.to_list (Sys.readdir (Filename.concat runtime below)))) in
     let d = Summary.digest (String.concat "\n" (files "")) in
-    Hashtbl.replace runtime_digests asked d;
+    Hashtbl.replace runtime_digests known d;
     d
 
 (* Commands as a key holds them: what this compiler tells the C++ compiler, whichever compiler it is *)
@@ -624,7 +624,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
        #include \"snakehead/class/class.hpp\"\n" in
     let pch = Filename.concat dir "snakehead-pch.pch" in
     let key = Summary.digest (String.concat "\n"
-        [ "pch 3"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
+        [ "pch 4"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
           "contents " ^ runtime_digest ~newest runtime; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble;
           "commands " ^ commands_digest [ Toolchain.pch_steps ~shown:true t ~include_dir:(Filename.concat runtime "include") ~extra_includes:[]
@@ -725,20 +725,21 @@ let program_pch (t : Toolchain.t) ~runtime ~defines ~dir ~program ~base ~base_ma
     end
   | _ -> None
 
-(* snakehead stubgen: each .snkstub's stub, generated with clang (module interfaces
-   importing `snakehead` read the runtime module built for that clang), with the project's
-   include directories ([include_dirs]: the headers its C++ is compiled with). *)
+(* snakehead stubgen: each .snkstub's stub, generated with clang, with the project's include directories ([include_dirs]: the
+   headers its C++ is compiled with). A source is read without C++ modules, as not every clang has them; one that
+   imports a module beside `snakehead` is read with the runtime's module, built for that clang. *)
 let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (specs : Semantic.Project.stubspec list) =
   let clang = match t.kind with Toolchain.Clang c -> c | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> failwith "stubgen needs clang (--cc clang)" in
   let runtime = find_runtime ?runtime () in
-  let dir = Filename.concat build_dir (Toolchain.dir_name t) in
-  Toolchain.mkdir_p dir;
-  (* the lock is held to the end: clang reads the runtime's module (snakehead.pcm) below, which a
-     build with the other profile's flags may be writing again *)
-  Toolchain.with_lock dir @@ fun () ->
-  (let _, _, jobs, publish = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs; publish ());
-  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include" ]
-              @ List.map (fun d -> "-I" ^ d) include_dirs in
+  let with_modules read =
+    let dir = Filename.concat build_dir (Toolchain.dir_name t) in
+    Toolchain.mkdir_p dir;
+    (* the lock is held to the end: clang reads the runtime's module (snakehead.pcm), which a build with the other
+       profile's flags may be writing again *)
+    Toolchain.with_lock dir (fun () ->
+        (let _, _, jobs, publish = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs; publish ());
+        read [ "-fprebuilt-module-path=" ^ dir ]) in
+  let extra = ("-I" ^ Filename.concat runtime "include") :: List.map (fun d -> "-I" ^ d) include_dirs in
   (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
   let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
   let one ~check file text stale =
@@ -750,8 +751,9 @@ let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (s
       print_endline file;
       stale
     end in
+  Stubgen.with_runtime_pch ~clang ~extra_args:extra @@ fun pch ->
   List.fold_left (fun stale (spec : Semantic.Project.stubspec) ->
-      let text, trace = Stubgen.generate spec ~clang ~extra_args:extra in
+      let text, trace = Stubgen.generate spec ~clang ~extra_args:extra ~pch ~with_modules in
       let stale = one ~check spec.output text stale in
       match (spec.trace_output, trace) with
       | Some f, Some t -> one ~check f t stale

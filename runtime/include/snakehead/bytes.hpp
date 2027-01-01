@@ -503,11 +503,8 @@ class bytearray : public ByteMethods<bytearray> {
 public:
     inline bytearray() : o_(make<ByteArrayObject>()) {}
     // a handle on an object (null: a module variable not assigned yet, as list::of_object)
-    inline static constexpr bytearray of_object(ByteArrayObject* o)
-    {
-        bytearray b(o, 0);
-        return b;
-    }
+    // (not by a local: MSVC finds the constructor private where it evaluates this as a constant)
+    inline static constexpr bytearray of_object(ByteArrayObject* o) { return bytearray(o, 0); }
     inline explicit bytearray(std::string_view raw) : o_(make<ByteArrayObject>())
     {
         const auto* p = reinterpret_cast<const std::uint8_t*>(raw.data());
@@ -1025,7 +1022,7 @@ inline Int len(const bytearray& b) { return b.size(); }
 // its header
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
-inline bool operator==(const A& a, const B& b) { return a.view() == b.view(); }   // (their lengths first)
+inline bool operator==(const A& a, const B& b) { return a.view().size() == b.view().size() && a.view().compare(b.view()) == 0; }
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 inline bool operator!=(const A& a, const B& b) { return !(a == b); }

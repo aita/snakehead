@@ -161,6 +161,30 @@ def carried(exe: Path, out: Path) -> list[str]:
     return failed
 
 
+def has_own_vm(exe: Path, out: Path) -> bool:
+    """Whether the compiler has the VM in itself, as a release's has (tools/self_host.py)."""
+    program = out / "own.py"
+    program.write_text("print(1)\n")
+    subprocess.run([str(exe), "build", "--vm", str(program), "-o", str(out / "own.shbc")], check=True, capture_output=True)
+    r = subprocess.run([str(exe), "--as-vm", str(out / "own.shbc")], capture_output=True, text=True)
+    return (r.returncode, r.stdout) == (0, "1\n")
+
+
+def without(exe: Path, out: Path) -> list[str]:
+    """Such a compiler's VM has a runtime of other names, for which there is no library: no image calls one, whatever is asked for, and the programs
+    that are there for the library print CPython's output."""
+    failed = []
+    for p in sorted((ROOT / "tests" / "std_so").glob("*.py")):
+        image = out / (p.stem + ".shbc")
+        env = {**os.environ, "SNAKEHEAD_VM_STD": "image", "PYTHONPATH": str(ROOT / "cpython-compat")}
+        subprocess.run([str(exe), "build", "--vm", str(p), "-o", str(image)], env=env, check=True, capture_output=True)
+        ran = subprocess.run([str(exe), "run", str(p), "--build-dir", str(out / p.stem)], env=env, capture_output=True, text=True)
+        cpython = subprocess.run([sys.executable, str(p)], env=env, capture_output=True, text=True)
+        if MARK in image.read_bytes() or (ran.returncode, ran.stdout) != (cpython.returncode, cpython.stdout):
+            failed.append(f"{p.stem}, without the library: {ran}")
+    return failed
+
+
 def interrupted(exe: Path, out: Path) -> list[str]:
     program = out / "forever.py"
     program.write_text(FOREVER)
@@ -193,6 +217,10 @@ def main() -> int:
     chosen = a.shard.of([p for p in programs() if not a.names or any(n in p[0] for n in a.names)])
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
+        if has_own_vm(exe, out):
+            failed = without(exe, out) + interrupted(exe, out)
+            print("\n".join([*(f"FAIL {f}" for f in failed), f"std_so_test: this compiler has the VM in itself and takes the modules' bytecode, {len(failed)} failed"]))
+            return 1 if failed else 0
         failed = [] if a.names or a.shard.k != 1 else other_sources(exe, out) + carried(exe, out) + interrupted(exe, out)
         for f in failed:
             print("FAIL", f)

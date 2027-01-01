@@ -403,6 +403,8 @@ JOBS = [
         py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
         py("tests/vm_test.py", "--repl"),
     ]),
+    # (the C++ of hosts read by the image's clang with MSVC's headers, without C++ modules)
+    Job("stubgen-windows", TURN[0], MSVC, [py("tests/stubgen_test.py", "--hosts")]),
     Job("modules-msvc", NIGHT, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),
         py("tests/ffi_test.py", "--cc", "msvc", "--modules"),
@@ -431,9 +433,11 @@ JOBS = [
         # (SNAKEHEAD_SHVM_JIT: no JIT is an error, not a note; not for vm_test, which builds VMs that have none)
         py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
         py("tests/vm_test.py", SNAKEHEAD_VM_JIT="1"),
+        py("tests/stubgen_test.py", "--hosts"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
     ], 2),
+    Job("stubgen-macos", BY_HAND, APPLE, [py("tests/stubgen_test.py", "--hosts")]),   # (of `macos`, for a change of stubgen)
     # Windows with the image's clang: a release links by lld-link's ThinLTO, which no other job does
     Job("clang-windows", NIGHT, MSVC, [py("tests/release_link_test.py")]),
     # WebAssembly: Emscripten, run by node
