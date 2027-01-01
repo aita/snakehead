@@ -67,10 +67,17 @@ def checked(value, name):
         )
 
 
-def checked_store(obj, name, value):
-    """What setattr(obj, name, value) is to store: the same, where obj is a class"""
+def given(value, name):
+    """The value that cls.name = value stores"""
+    checked(value, name)
+    return value
+
+
+def given_store(obj, value, name):
+    """The value that setattr(obj, name, value) stores"""
     if isinstance(obj, type):
         checked(value, name)
+    return value
 
 
 def of_class(d, cls):

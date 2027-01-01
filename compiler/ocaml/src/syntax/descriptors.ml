@@ -297,6 +297,18 @@ let module_ (m : A.module_) : A.module_ =
       { s with s = A.ClassDef { c with cbody } } :: List.rev !after in
     (* whether C.x = v is from the body of C, a class in a function: __set_name__ is for those alone *)
     let of_body c (s : A.stmt) = in_function c && (match Hashtbl.find_opt classes c with Some (at : A.loc) -> s.sloc.line >= at.line && s.sloc.line <= at.end_line | None -> false) in
+    (* cls, type(x) and x.__class__; what does nothing when it is read again; a value that is no descriptor by its text *)
+    let of_a_class (o : A.expr) = match o.desc with
+      | A.Name "cls" | A.Call ({ desc = A.Name "type"; _ }, [ _ ], []) | A.Attribute (_, "__class__") -> true | _ -> false in
+    let rec quiet (e : A.expr) = match e.desc with
+      | A.Name _ | A.Constant _ -> true
+      | A.Attribute (o, _) | A.Call ({ desc = A.Name "type"; _ }, [ o ], []) -> quiet o
+      | _ -> false in
+    let rec told (v : A.expr) = match v.desc with
+      | A.Constant _ | A.JoinedStr _ | A.Lambda _ | A.List _ | A.Dict _ | A.Set _ | A.Tuple _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ | A.Compare _ -> true
+      | A.UnaryOp (_, a) -> told a
+      | A.BinOp (a, _, b) -> told a || told b
+      | _ -> false in
     let rec stmt (s : A.stmt) : A.stmt list = match s.s with
       | A.Assign ([ ({ desc = A.Attribute (({ desc = A.Name c; _ } as o), x); _ } as t) ], ({ desc = A.Call (f, _, _); _ } as v)) when has f <> [] && Hashtbl.mem classes c ->
         let ks = has f in
@@ -326,13 +338,9 @@ let module_ (m : A.module_) : A.module_ =
         when Hashtbl.mem classes c && (Hashtbl.mem params_or_values n || Hashtbl.mem functions n || (Hashtbl.mem defined n && match s.s with A.Assign (_, { desc = A.Subscript _; _ }) -> true | _ -> false)) && not (String.starts_with ~prefix:"_snk_" x) ->
         let at = { t.loc with col = t.loc.end_col + 1 } in
         [ s; { s with s = A.Expr (call at "checked" [ { t with loc = at }; A.mk (A.Constant (A.Str x)) at ]) } ]
-      (* cls.x = v, setattr(o, n, v) *)
-      | A.Assign ([ { desc = A.Attribute ({ desc = A.Name "cls" | A.Call ({ desc = A.Name "type"; _ }, [ _ ], []); _ }, x); _ } ], ({ desc = A.Name n; _ } as v)) when Hashtbl.mem params_or_values n ->
-        let at = { v.loc with col = v.loc.end_col + 1 } in
-        [ { s with s = A.Expr (call at "checked" [ { v with loc = at }; A.mk (A.Constant (A.Str x)) at ]) }; s ]
-      | A.Expr { desc = A.Call ({ desc = A.Name "setattr"; _ }, ([ { desc = A.Name _; _ }; { desc = A.Name _ | A.Constant _; _ }; { desc = A.Name _; _ } ] as args), []); loc } when not (Hashtbl.mem defined "setattr") ->
-        let at = { loc with A.col = loc.end_col + 1 } in
-        [ { s with s = A.Expr (call at "checked_store" (List.map (fun (a : A.expr) -> { a with loc = at }) args)) }; s ]
+      (* cls.x = f() is cls.x = given(f(), "x") *)
+      | A.Assign ([ ({ desc = A.Attribute (o, x); _ } as t) ], v) when of_a_class o && not (told v) ->
+        [ { s with s = A.Assign ([ t ], call { v.loc with col = v.loc.end_col + 1 } "given" [ v; A.mk (A.Constant (A.Str x)) v.loc ]) } ]
       | A.ClassDef c -> class_ s { c with cbody = List.concat_map stmt c.cbody }
       | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = List.concat_map stmt f.body } } ]
       | _ -> [ W.map_blocks (List.concat_map stmt) s ] in
@@ -348,6 +356,11 @@ let module_ (m : A.module_) : A.module_ =
     List.iter scan m.body;
     let body = List.concat_map stmt m.body in
     let expr (e : A.expr) = match e.desc with
+      (* setattr(o, n, v) is setattr(o, n, given_store(o, v, n)), o and n read twice where that does nothing *)
+      | A.Call (({ desc = A.Name "setattr"; _ } as f), [ o; n; v ], []) when not (Hashtbl.mem defined "setattr") && quiet o && quiet n && not (told v) ->
+        let at = { e.loc with A.col = e.loc.end_col + 1 } in
+        let again (e : A.expr) = { e with A.loc = at } in
+        { e with desc = A.Call (f, [ o; n; call at "given_store" [ again o; v; again n ] ], []) }
       | A.Call (({ desc = A.Attribute (({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ } as o), n); _ } as f), args, kws) when List.mem_assoc n methods ->
         { e with desc = A.Call ({ f with desc = A.Attribute (o, List.assoc n methods) }, args, kws) }
       | A.Call ({ desc = A.Attribute (o, "__get__"); _ }, args, []) when args <> [] -> call e.loc "bind" (o :: args)

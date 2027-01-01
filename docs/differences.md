@@ -247,7 +247,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   method (`@Lazy`): by its own name or another (`Int = Typed`), or through a function that returns an object of it made in the function. One in a class under a
   decorator, and a name that the body gives another value too, are compile-time errors, and so is one that the body makes in an `if` without an `else` for the
   name, a loop, a `with` or a `try`. One that comes by any other way (`x = table["typed"]`, `C.x = v`, `setattr(C, name, v)`) is a TypeError where the class
-  gets it, which says so.
+  gets it, which says so; but one that a standard module's function gives, or that a module gives a class which neither defines nor imports a descriptor's
+  class, is a plain value of the class, with no word said.
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,
