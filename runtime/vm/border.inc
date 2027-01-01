@@ -1247,7 +1247,7 @@ Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
     if (handing) [[unlikely]]
         for (std::uint32_t i = 0; i < n; i++)
             if (levels[i] > 0)
-                snakehead::dyn::hand_list(a[i].object(), levels[i], ctx().depth_left);
+                snakehead::dyn::hand_list(a[i].object(), levels[i], ctx().level);
     const Any r = eval_of(op, name, a, n);
     if (raised())
         return Word();
