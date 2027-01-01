@@ -257,12 +257,11 @@ void main()
 // eq_changes_container.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((World*) world_1);
+    SNK_DEF("<module>", 1, void);
 
     // L11: W = World()
-
-    World* world_1 = py::init_rooted(py::make<World>());  SNK_KEEP(world_1); SNK_CHECK_GC(11);
-    eq_changes_container::W = py::stored_global<World*>(world_1);  SNK_DROP(world_1); SNK_CHECK(11);
+    World* world_1 = py::init_rooted(py::make<World>());  SNK_CHECK(11); SNK_GC_WITH(world_1);
+    eq_changes_container::W = py::stored_global<World*>(world_1);  SNK_CHECK(11);
 
     eq_changes_container::main();  SNK_CHECK(85);
 }

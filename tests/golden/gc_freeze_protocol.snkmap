@@ -7,11 +7,11 @@ file gc.impl.cpp ../../stdlib/gc.py
 59 57 def collect(generation: int = 2) -> None:
 63 59 if generation < 0 or generation > 2:
 65 60 raise ValueError("invalid generation")
-68 61 _collect()
-75 64 def freeze() -> None:
-79 67 _freeze()
-84 70 def unfreeze() -> None:
-86 72 _unfreeze()
+67 61 _collect()
+74 64 def freeze() -> None:
+78 67 _freeze()
+83 70 def unfreeze() -> None:
+85 72 _unfreeze()
 file gc_freeze_protocol.cppm gc_freeze_protocol.py
 82 14 class Bag:
 98 23 class Rope:

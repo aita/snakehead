@@ -306,4 +306,4 @@ file many_locals.impl.cpp many_locals.py
 431 306 return big[::50]
 f 25 435 4 many
 438 309 print(many(3))
-f 439 446 1 <module>
+f 439 445 1 <module>

@@ -210,7 +210,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::io::snk_h_init();  SNK_ROOTS((::snk::io::BufferedWriter*) tmp_1);
+    ::snk::io::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK_GC(4);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -225,9 +225,8 @@ void snk_h_top()
     ::snk::io::BufferedWriter* tmp_1 =
             py::overload_member<2>(open_1, "open", "BufferedWriter",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    io_unclosed::kept = py::stored_global<::snk::io::BufferedWriter*>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(8);
+            SNK_CHECK(8); SNK_GC_WITH(tmp_1);
+    io_unclosed::kept = py::stored_global<::snk::io::BufferedWriter*>(tmp_1);  SNK_CHECK(8);
 
     io_unclosed::main();  SNK_CHECK(51);
 }

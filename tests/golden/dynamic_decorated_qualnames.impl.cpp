@@ -82,9 +82,9 @@ SNK_SMALL Any _decorated_area(Any w, Any h)
     }
     static constexpr py::Function fn_{"area", snk_file_, 10};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L12: return w * h
-    Any tmp_1 = py::dyn::mul(w, h);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    Any tmp_1 = py::dyn::mul(w, h);  SNK_CHECK(12); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -187,9 +187,9 @@ SNK_SMALL Any _decorated_size(Any w, Any h)
     }
     static constexpr py::Function fn_{"size", snk_file_, 29};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L30: return w * h
-    Any tmp_1 = py::dyn::mul(w, h);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    Any tmp_1 = py::dyn::mul(w, h);  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

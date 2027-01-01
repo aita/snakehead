@@ -458,56 +458,56 @@ file dynamic_lent_typed_pairs.impl.cpp dynamic_lent_typed_pairs.py
 46 29 return 0
 f 35 47 27 __missing__
 50 26 class Loud(dict):
-65 7 def count(words: list[list[bytes]]):
-71 8 stats = Counter()
-74 9 for piece in words:
-78 10 for pair in zip(piece[:-1], piece[1:]):
-82 11 stats[pair] += 1
-90 12 return stats
-f 66 91 7 count
-94 15 def spread(xs: list[int], ys: list[str]):
-104 16 d = defaultdict(int)
-109 17 for pair in zip(xs, ys):
-123 18 d[pair] += 2
-130 19 for pair in zip(xs[1:3], ys[-2:]):
-144 20 d[pair] += 10
-151 21 for pair in zip(xs[5:], ys):
-165 22 d[pair] += 100
-173 23 return dict(d)
-f 95 179 15 spread
-182 35 def changed(xs: list[int]):
-188 36 d = Loud()
-190 37 for pair in zip(xs, xs[1:]):
-204 38 d[pair] += 1
-212 39 if len(d) > 6:
-215 40 break
-219 41 return list(d.items())
-f 183 223 35 changed
-226 44 def plain(xs: list[int]):
-232 45 d = {}
-235 46 try:
-236 47 for pair in zip(xs, xs):
-251 48 d[pair] += 1
-l 236 259
-261 50 return repr(e)
-l 260 264
-265 46 try:
-f 227 268 44 plain
-270 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
-f 271 279 55 <lambda>
-f 282 291 55 <lambda>
-294 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
-305 4 from collections import Counter, defaultdict
-307 32 lists: list[list[int]] = [[1, 2, 3]]
-310 53 words = [[bytes([b]) for b in w.encode()] for w in ("hello", "yellow", "", "a", "lol")]
-337 54 stats = count(words)
-344 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
-g 354
-355 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
-361 56 print(spread([1, 2, 3, 1], ["a", "b", "c", "a"]))
-365 57 print(changed(lists[0]), lists)
-371 58 print(plain([4, 5]))
-f 295 374 1 <module>
-378 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
-g 427
-428 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
+64 7 def count(words: list[list[bytes]]):
+70 8 stats = Counter()
+73 9 for piece in words:
+77 10 for pair in zip(piece[:-1], piece[1:]):
+81 11 stats[pair] += 1
+89 12 return stats
+f 65 90 7 count
+93 15 def spread(xs: list[int], ys: list[str]):
+103 16 d = defaultdict(int)
+108 17 for pair in zip(xs, ys):
+122 18 d[pair] += 2
+129 19 for pair in zip(xs[1:3], ys[-2:]):
+143 20 d[pair] += 10
+150 21 for pair in zip(xs[5:], ys):
+164 22 d[pair] += 100
+172 23 return dict(d)
+f 94 178 15 spread
+181 35 def changed(xs: list[int]):
+187 36 d = Loud()
+189 37 for pair in zip(xs, xs[1:]):
+203 38 d[pair] += 1
+211 39 if len(d) > 6:
+214 40 break
+218 41 return list(d.items())
+f 182 222 35 changed
+225 44 def plain(xs: list[int]):
+231 45 d = {}
+234 46 try:
+235 47 for pair in zip(xs, xs):
+250 48 d[pair] += 1
+l 235 258
+260 50 return repr(e)
+l 259 263
+264 46 try:
+f 226 267 44 plain
+269 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
+f 270 278 55 <lambda>
+f 281 290 55 <lambda>
+293 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
+304 4 from collections import Counter, defaultdict
+306 32 lists: list[list[int]] = [[1, 2, 3]]
+309 53 words = [[bytes([b]) for b in w.encode()] for w in ("hello", "yellow", "", "a", "lol")]
+336 54 stats = count(words)
+343 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
+g 353
+354 55 print(sorted(stats.items()), max(stats, key=lambda p: (stats[p], p)))
+360 56 print(spread([1, 2, 3, 1], ["a", "b", "c", "a"]))
+364 57 print(changed(lists[0]), lists)
+370 58 print(plain([4, 5]))
+f 294 373 1 <module>
+377 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""
+g 426
+427 3 """Pairs of lists whose items have a type, counted (Simplify.lent_pairs): the loop lends one pair, which a dict that keeps it copies."""

@@ -7,7 +7,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_object_index;
@@ -38,14 +41,16 @@ SNK_SMALL Int At::snk_u_ZuZuindex_Zu()
 }
 
 // L14: def attempt(f):
-void attempt(fn<Any()> f)
+void attempt(fn<std::variant<Int, str>()> f)
 {
-    SNK_DEF("attempt", 14, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
+    SNK_DEF("attempt", 14, void);
+    SNK_ROOTS(f, (std::variant<Int, str>) result_1, (str) print_arg0);
 
     SNK_TRY {
         // L16: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(16);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(16);
+        std::variant<Int, str> result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(16);
+        py::print(dynamic_object_index::union_text_(result_1));
+                SNK_DROP(result_1); SNK_CHECK_GC(16);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError), e) {
         // L18: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -59,20 +64,24 @@ SNK_SMALL Any pick(Any x)
     return x;
 }
 
-Any lambda_closure_0::operator()()
+std::variant<Int, str> lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 33, std::variant<Int, str>);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<Int, str>) tmp_3);
 
     // L33: xs[At(7)]
     Any tmp_1 = py::dyn::box_list(xs, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(py::init(py::make<At>(), 7)));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
-    return tmp_2;
+    std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2, "int | str");
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(33);
+    return tmp_3;
 }
 
-Any lambda_closure_1::operator()()
+std::variant<Int, str> lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 34, Any);  SNK_ROOTS((Any) part_index, (Int) value_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 34, std::variant<Int, str>);
+    SNK_ROOTS((Any) part_index, (Int) value_1, (Any) tmp_2);
 
     // L34: xs[pick("a")]
     Any part_index = dynamic_object_index::pick(py::box(str("a")));  SNK_KEEP(part_index); SNK_GC();
@@ -90,12 +99,12 @@ Any lambda_closure_1::operator()()
     Int part_index_result = value_1;
     Int item_1{};
     SNK_REQUIRE(xs.item(part_index_result, item_1), 34);
-    return py::box(item_1);
+    return std::variant<Int, str>{std::in_place_index<0>, item_1};
 }
 
-Any lambda_closure_2::operator()()
+std::variant<Int, str> lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 35, Any);
+    SNK_DEF("<lambda>", 35, std::variant<Int, str>);
     SNK_ROOTS((Any) part_index, (Int) value_1, (Any) tmp_2, (Int) part_index_result, (str) item_1);
 
     // L35: "abc"[pick(1.5)]
@@ -114,12 +123,12 @@ Any lambda_closure_2::operator()()
     Int part_index_result = value_1;  SNK_KEEP(part_index_result);
     str item_1{};
     SNK_REQUIRE(str("abc").item(part_index_result, item_1), 35);  SNK_KEEP(item_1); SNK_GC();
-    return py::box(item_1);
+    return std::variant<Int, str>{std::in_place_index<1>, item_1};
 }
 
-Any lambda_closure_3::operator()()
+std::variant<Int, str> lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 36, Any);
+    SNK_DEF("<lambda>", 36, std::variant<Int, str>);
 
     // L36: [1, 2][pick(None)]
     list<Int> tmp_1 = list<Int>{1, 2};
@@ -138,8 +147,8 @@ Any lambda_closure_3::operator()()
             SNK_DROP(part_index); SNK_GC();
     Int part_index_result = value_1;
     Int item_1{};
-    SNK_REQUIRE(tmp_1.item(part_index_result, item_1), 36);  SNK_DROP(tmp_1);
-    return py::box(item_1);
+    SNK_REQUIRE(tmp_1.item(part_index_result, item_1), 36);
+    return std::variant<Int, str>{std::in_place_index<0>, item_1};
 }
 
 // L25: def main() -> None:
@@ -337,7 +346,6 @@ void snk_h_start()
 void At::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(At, "At", "__main__");
@@ -374,8 +382,7 @@ static const py::dyn::Method snk_dyn_At_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_At_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_At_{&At::descriptor, snk_dyn_At_fields_, 1,
-        snk_dyn_At_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<At*>(o)->dyn_attrs_; }, snk_dyn_At_init_, 1,
+        snk_dyn_At_methods_, 2, nullptr, 0, nullptr, snk_dyn_At_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<At>(), a0_))); },

@@ -143,7 +143,7 @@ struct Num;
 struct lambda_closure_0 {
     Num* self_;
     Int k;
-    Any operator()();
+    Int operator()();
     void trace_fields(py::Tracer& t) const;
 };
 
@@ -151,7 +151,7 @@ struct lambda_closure_0 {
 struct Num : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    fn<Any()> cb{};
+    fn<Int()> cb{};
     Int v{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set

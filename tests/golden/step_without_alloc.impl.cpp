@@ -55,19 +55,19 @@ SNK_SMALL Int Op::operator+(Int x)
 {
     SNK_DEF("__add__", 33, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L34: return step(x)
-    Int step_1 = step_without_alloc::step(x);  SNK_KEEP(step_1); SNK_CHECK_GC(34);
+    Int step_1 = step_without_alloc::step(x);  SNK_CHECK(34); SNK_GC_WITH(step_1);
     return step_1;
 }
 
 // L36: def __neg__(self) -> int:
 SNK_SMALL Int Op::snk_u_ZuZuneg_Zu()
 {
-    SNK_DEF("__neg__", 36, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__neg__", 36, Int);
 
     // L37: return step(1)
-    Int step_1 = step_without_alloc::step(1);  SNK_KEEP(step_1); SNK_CHECK_GC(37);
+    Int step_1 = step_without_alloc::step(1);  SNK_CHECK(37); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -76,9 +76,9 @@ SNK_SMALL bool Op::eq_(Op* x)
 {
     SNK_DEF("__eq__", 39, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L40: return step(2) == 2
-    Int step_1 = step_without_alloc::step(2);  SNK_KEEP(step_1); SNK_CHECK_GC(40);
+    Int step_1 = step_without_alloc::step(2);  SNK_CHECK(40); SNK_GC_WITH(step_1);
     return step_1 == 2;
 }
 
@@ -87,9 +87,9 @@ SNK_SMALL Int Op::hash_()
 {
     SNK_DEF("__hash__", 42, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L43: return step(3)
-    Int step_1 = step_without_alloc::step(3);  SNK_KEEP(step_1); SNK_CHECK_GC(43);
+    Int step_1 = step_without_alloc::step(3);  SNK_CHECK(43); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -98,39 +98,39 @@ SNK_SMALL bool Op::snk_u_ZuZult_Zu(Op* x)
 {
     SNK_DEF("__lt__", 45, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L46: return step(4) == 4
-    Int step_1 = step_without_alloc::step(4);  SNK_KEEP(step_1); SNK_CHECK_GC(46);
+    Int step_1 = step_without_alloc::step(4);  SNK_CHECK(46); SNK_GC_WITH(step_1);
     return step_1 == 4;
 }
 
 // L48: def __len__(self) -> int:
 SNK_SMALL Int Op::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 48, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__len__", 48, Int);
 
     // L49: return step(5)
-    Int step_1 = step_without_alloc::step(5);  SNK_KEEP(step_1); SNK_CHECK_GC(49);
+    Int step_1 = step_without_alloc::step(5);  SNK_CHECK(49); SNK_GC_WITH(step_1);
     return step_1;
 }
 
 // L51: def __contains__(self, x: int) -> bool:
 SNK_SMALL bool Op::snk_u_ZuZucontains_Zu(Int x)
 {
-    SNK_DEF("__contains__", 51, bool);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__contains__", 51, bool);
 
     // L52: return step(6) == 6
-    Int step_1 = step_without_alloc::step(6);  SNK_KEEP(step_1); SNK_CHECK_GC(52);
+    Int step_1 = step_without_alloc::step(6);  SNK_CHECK(52); SNK_GC_WITH(step_1);
     return step_1 == 6;
 }
 
 // L54: def __getitem__(self, x: int) -> int:
 SNK_SMALL Int Op::snk_u_ZuZugetitem_Zu(Int x)
 {
-    SNK_DEF("__getitem__", 54, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("__getitem__", 54, Int);
 
     // L55: return step(x)
-    Int step_1 = step_without_alloc::step(x);  SNK_KEEP(step_1); SNK_CHECK_GC(55);
+    Int step_1 = step_without_alloc::step(x);  SNK_CHECK(55); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -155,10 +155,10 @@ SNK_SMALL str Op::str_()
 // L65: def prop(self) -> int:
 SNK_SMALL Int Op::prop()
 {
-    SNK_DEF("prop", 65, Int);  SNK_ROOTS((Int) step_1);
+    SNK_DEF("prop", 65, Int);
 
     // L66: return step(8)
-    Int step_1 = step_without_alloc::step(8);  SNK_KEEP(step_1); SNK_CHECK_GC(66);
+    Int step_1 = step_without_alloc::step(8);  SNK_CHECK(66); SNK_GC_WITH(step_1);
     return step_1;
 }
 
@@ -177,9 +177,9 @@ SNK_SMALL Int Enters::enter_()
 {
     SNK_DEF("__enter__", 75, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Int) step_1);
+    py::Unrooted unrooted_;
     // L76: return step(9)
-    Int step_1 = step_without_alloc::step(9);  SNK_KEEP(step_1); SNK_CHECK_GC(76);
+    Int step_1 = step_without_alloc::step(9);  SNK_CHECK(76); SNK_GC_WITH(step_1);
     return step_1;
 }
 

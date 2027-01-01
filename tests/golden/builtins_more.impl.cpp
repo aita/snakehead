@@ -177,10 +177,10 @@ SNK_SMALL bool is_even(Int x)
 
 str lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 65, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 65, str);
 
     // L65: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -536,10 +536,10 @@ SNK_SMALL void classes()
 
 str lambda_closure_1::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 132, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 132, str);
 
     // L132: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(132); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -560,10 +560,10 @@ Int lambda_closure_4::operator()(Int key)
 
 str lambda_closure_5::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 135, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 135, str);
 
     // L135: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(135);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(135); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1196,7 +1196,7 @@ void main()
 {
     SNK_DEF("main", 188, void);
 
-    builtins_more::rounding();  SNK_CHECK(189);  SNK_ROOTS((Int) tmp_1);
+    builtins_more::rounding();  SNK_CHECK(189);
     builtins_more::arithmetic();  SNK_CHECK_GC(190);
     builtins_more::text();  SNK_CHECK(191);
     builtins_more::hashing();  SNK_CHECK(192);
@@ -1205,7 +1205,7 @@ void main()
     builtins_more::generator_values();  SNK_CHECK(195);
     builtins_more::frozensets();  SNK_CHECK(196);
     // L197: print(pow(4, -1, 8))
-    Int tmp_1 = py::pow_mod(4, -1, 8);  SNK_KEEP(tmp_1); SNK_CHECK_GC(197);
+    Int tmp_1 = py::pow_mod(4, -1, 8);  SNK_CHECK(197); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(197);
 }
 

@@ -271,9 +271,9 @@ SNK_SMALL Any item(Any a, Any k)
     }
     static constexpr py::Function fn_{"item", snk_file_, 68};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L69: return a[k]
-    Any tmp_1 = py::dyn::getitem(a, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
+    Any tmp_1 = py::dyn::getitem(a, k);  SNK_CHECK(69); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -313,9 +313,9 @@ SNK_SMALL Any absolute(Any x)
     }
     static constexpr py::Function fn_{"absolute", snk_file_, 113};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L114: return abs(x)
-    Any tmp_1 = py::dyn::absolute(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

@@ -35,14 +35,13 @@ Int Tree::size()
     SNK_DEF_RECURSIVE("size", 11, Int);
 
     Int n = 1;
-    Tree* left = this->left;  SNK_ROOTS(this, n, left, (Int) size_1, (Tree*) right, (Int) size_2);
+    Tree* left = this->left;  SNK_ROOTS(this, n, (Int) size_1, (Int) size_2);
     if (left != none) {
         // L15: n += left.size()
         Int size_1 = left->size();  SNK_KEEP(size_1); SNK_CHECK_GC(15);
         n = py::own::add<1>(n, size_1);  SNK_KEEP(n);
     }
-            SNK_DROP(left);
-    Tree* right = this->right;  SNK_KEEP(right);
+    Tree* right = this->right;
     if (right != none) {
         // L18: n += right.size()
         Int size_2 = right->size();  SNK_KEEP(size_2); SNK_CHECK_GC(18);

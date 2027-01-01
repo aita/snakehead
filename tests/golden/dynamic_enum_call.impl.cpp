@@ -129,17 +129,17 @@ void snk_h_top()
                     (Any) _add_18, (Tag*) tmp_46, (Any) tmp_47, (Int) tmp_48, (Any) print_arg0,
                     (Int) print_arg1, (Colour*) _dyncls_Colour_GREEN_1, (Colour*) print_arg2,
                     (Any) print_arg3, (Any) tmp_49, (Any) print_arg4,
-                    (Colour*) _dyncls_Colour_RED_1, (Any) tmp_50, (Any) tmp_51, (Any) held32,
-                    (Size*) _dyncls_Size_large_1, (Any) tmp_52, (Any) held32_2,
-                    (Size*) _dyncls_Size_large_2, (Any) tmp_53, (Size*) _dyncls_Size_small_1,
-                    (Any) tmp_54, (Any) held32_3, (Any) held33, (Word*) _dyncls_Word_Yes_1,
-                    (Any) tmp_55, (Any) held33_3, (Any) print_arg0_2),
-                    ((Pair*) _dyncls_Pair_c_1, (Pair*) print_arg1_2, (Any) print_arg2_2,
-                    (Pair*) _dyncls_Pair_c_2, (Pair*) _dyncls_Pair_a_1, (Any) held35,
-                    (Any) held35_2, (Any) held35_3, (Animal*) _dyncls_Animal_bee_1, (str) held36,
-                    (Any) held36_2, (Colour*) _dyncls_Colour_RED_2, (dict<Colour*, Int>) tmp_56,
+                    (Colour*) _dyncls_Colour_RED_1, (Any) tmp_50, (Any) held32,
+                    (Size*) _dyncls_Size_large_1, (Any) tmp_51, (Any) held32_2,
+                    (Size*) _dyncls_Size_large_2, (Any) tmp_52, (Size*) _dyncls_Size_small_1,
+                    (Any) tmp_53, (Any) held32_3, (Any) held33, (Word*) _dyncls_Word_Yes_1,
+                    (Any) tmp_54, (Any) held33_3, (Any) print_arg0_2, (Pair*) _dyncls_Pair_c_1),
+                    ((Pair*) print_arg1_2, (Any) print_arg2_2, (Pair*) _dyncls_Pair_c_2,
+                    (Pair*) _dyncls_Pair_a_1, (Any) held35, (Any) held35_2, (Any) held35_3,
+                    (Animal*) _dyncls_Animal_bee_1, (str) held36, (Any) held36_2,
+                    (Colour*) _dyncls_Colour_RED_2, (dict<Colour*, Int>) tmp_55,
                     (Colour*) _dyncls_Colour_RED_3, (Int) item_1, (Int) held36_3, (Any) held37,
-                    (Any) held37_2, (Any) tmp_57, (Any) held37_3, (str) tmp_58));
+                    (Any) held37_2, (Any) tmp_56, (Any) held37_3, (str) tmp_57));
     Colour* self_1 = py::class_object<Colour>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_Colour_members_1 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Colour_members_1);
@@ -492,10 +492,9 @@ void snk_h_top()
     Any print_arg4 = py::dyn::getattr(site_value_1, tmp_49);  SNK_KEEP(print_arg4); SNK_CHECK(31);
     Colour* _dyncls_Colour_RED_1 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED;
             SNK_KEEP(_dyncls_Colour_RED_1);
-    Any tmp_50 = py::box(_dyncls_Colour_RED_1);  SNK_KEEP(tmp_50); SNK_CHECK_GC(31);
-    Any tmp_51 = py::dyn::call(py::box(&Colour::descriptor), {py::box(Int(1))});
-            SNK_KEEP(tmp_51); SNK_CHECK_GC(31);
-    bool print_arg5 = py::any_is(tmp_50, tmp_51);  SNK_GC();
+    Any tmp_50 = py::dyn::call(py::box(&Colour::descriptor), {py::box(Int(1))});
+            SNK_KEEP(tmp_50); SNK_CHECK_GC(31);
+    bool print_arg5 = py::same_object(_dyncls_Colour_RED_1, tmp_50);
     py::print_in_turn(print_arg0, print_arg1, py::text_of(print_arg2), print_arg3, print_arg4,
             print_arg5);  SNK_CHECK_GC(31);
     // L32: print(list(Size), Size.large + 1, sorted([Size.large, Size.small]))
@@ -503,15 +502,15 @@ void snk_h_top()
             SNK_KEEP(held32); SNK_CHECK_GC(32);
     Size* _dyncls_Size_large_1 = dynamic_enum_call::snk_u_Zudyncls_SizeZd_large;
             SNK_KEEP(_dyncls_Size_large_1);
-    Any tmp_52 = py::box(_dyncls_Size_large_1);  SNK_KEEP(tmp_52); SNK_CHECK_GC(32);
-    Any held32_2 = py::dyn::add(tmp_52, py::box(Int(1)));  SNK_KEEP(held32_2); SNK_CHECK_GC(32);
+    Any tmp_51 = py::box(_dyncls_Size_large_1);  SNK_KEEP(tmp_51); SNK_CHECK_GC(32);
+    Any held32_2 = py::dyn::add(tmp_51, py::box(Int(1)));  SNK_KEEP(held32_2); SNK_CHECK_GC(32);
     Size* _dyncls_Size_large_2 = dynamic_enum_call::snk_u_Zudyncls_SizeZd_large;
             SNK_KEEP(_dyncls_Size_large_2);
-    Any tmp_53 = py::box(_dyncls_Size_large_2);  SNK_KEEP(tmp_53); SNK_CHECK_GC(32);
+    Any tmp_52 = py::box(_dyncls_Size_large_2);  SNK_KEEP(tmp_52); SNK_CHECK_GC(32);
     Size* _dyncls_Size_small_1 = dynamic_enum_call::snk_u_Zudyncls_SizeZd_small;
             SNK_KEEP(_dyncls_Size_small_1);
-    Any tmp_54 = py::box(_dyncls_Size_small_1);  SNK_KEEP(tmp_54); SNK_CHECK_GC(32);
-    Any held32_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_53, tmp_54})});
+    Any tmp_53 = py::box(_dyncls_Size_small_1);  SNK_KEEP(tmp_53); SNK_CHECK_GC(32);
+    Any held32_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_52, tmp_53})});
             SNK_KEEP(held32_3); SNK_CHECK_GC(32);
     py::print_in_turn(held32, held32_2, held32_3);  SNK_CHECK_GC(32);
     // L33: print(list(Word), Word.Yes == "yes", Word("no"))
@@ -519,8 +518,8 @@ void snk_h_top()
             SNK_KEEP(held33); SNK_CHECK_GC(33);
     Word* _dyncls_Word_Yes_1 = dynamic_enum_call::snk_u_Zudyncls_WordZd_Yes;
             SNK_KEEP(_dyncls_Word_Yes_1);
-    Any tmp_55 = py::box(_dyncls_Word_Yes_1);  SNK_KEEP(tmp_55); SNK_CHECK_GC(33);
-    bool held33_2 = py::dyn::eq(tmp_55, py::box(str("yes")));  SNK_CHECK_GC(33);
+    Any tmp_54 = py::box(_dyncls_Word_Yes_1);  SNK_KEEP(tmp_54); SNK_CHECK_GC(33);
+    bool held33_2 = py::dyn::eq(tmp_54, py::box(str("yes")));  SNK_CHECK_GC(33);
     Any held33_3 = py::dyn::call(py::box(&Word::descriptor), {py::box(str("no"))});
             SNK_KEEP(held33_3); SNK_CHECK_GC(33);
     py::print_in_turn(held33, held33_2, held33_3);  SNK_CHECK_GC(33);
@@ -536,7 +535,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Pair_c_2);
     Pair* _dyncls_Pair_a_1 = dynamic_enum_call::snk_u_Zudyncls_PairZd_a;
             SNK_KEEP(_dyncls_Pair_a_1);
-    bool print_arg3_2 = py::same_object(_dyncls_Pair_c_2, _dyncls_Pair_a_1);  SNK_CHECK(34);
+    bool print_arg3_2 = py::same_object(_dyncls_Pair_c_2, _dyncls_Pair_a_1);
     py::print_in_turn(print_arg0_2, py::text_of(print_arg1_2), print_arg2_2, print_arg3_2);
             SNK_CHECK_GC(34);
     // L35: print(list(Mapped), Mapped((1, 2)), list(Named), Colour.__name__)
@@ -556,12 +555,12 @@ void snk_h_top()
             SNK_KEEP(held36_2); SNK_CHECK_GC(36);
     Colour* _dyncls_Colour_RED_2 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED;
             SNK_KEEP(_dyncls_Colour_RED_2);
-    dict<Colour*, Int> tmp_56 = dict<Colour*, Int>{{_dyncls_Colour_RED_2, 1}};
-            SNK_KEEP(tmp_56); SNK_CHECK(36);
+    dict<Colour*, Int> tmp_55 = dict<Colour*, Int>{{_dyncls_Colour_RED_2, 1}};
+            SNK_KEEP(tmp_55); SNK_CHECK(36);
     Colour* _dyncls_Colour_RED_3 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED;
             SNK_KEEP(_dyncls_Colour_RED_3);
     Int item_1{};
-    SNK_REQUIRE(tmp_56.item(_dyncls_Colour_RED_3, item_1), 36);  SNK_KEEP(item_1); SNK_GC();
+    SNK_REQUIRE(tmp_55.item(_dyncls_Colour_RED_3, item_1), 36);  SNK_KEEP(item_1); SNK_GC();
     Int held36_3 = item_1;  SNK_KEEP(held36_3);
     py::print_in_turn(held36, held36_2, true, held36_3);  SNK_CHECK_GC(36);
     // L37: print(list(Tag), Tag.First, Tag.THIRD.value)
@@ -601,21 +600,21 @@ void snk_h_top()
             SNK_DROP(tmp_32, tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39);
             SNK_DROP(tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46);
             SNK_DROP(tmp_47, tmp_49, tmp_5, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54);
-            SNK_DROP(tmp_55, tmp_56, tmp_6, tmp_7, tmp_8, tmp_9, word_1, word_2); SNK_CHECK_GC(37);
+            SNK_DROP(tmp_55, tmp_6, tmp_7, tmp_8, tmp_9, word_1, word_2); SNK_CHECK_GC(37);
     Tag* _dyncls_Tag_First_1 = dynamic_enum_call::snk_u_Zudyncls_TagZd_First;
     Any held37_2 = py::box(_dyncls_Tag_First_1);  SNK_KEEP(held37_2); SNK_CHECK_GC(37);
     Tag* _dyncls_Tag_THIRD_1 = dynamic_enum_call::snk_u_Zudyncls_TagZd_THIRD;
-    Any tmp_57 = py::box(_dyncls_Tag_THIRD_1);  SNK_KEEP(tmp_57); SNK_CHECK_GC(37);
-    Any held37_3 = py::dyn::getattr(site_value_2, tmp_57);
-            SNK_KEEP(held37_3); SNK_DROP(tmp_57); SNK_CHECK(37);
+    Any tmp_56 = py::box(_dyncls_Tag_THIRD_1);  SNK_KEEP(tmp_56); SNK_CHECK_GC(37);
+    Any held37_3 = py::dyn::getattr(site_value_2, tmp_56);
+            SNK_KEEP(held37_3); SNK_DROP(tmp_56); SNK_CHECK(37);
     py::print_in_turn(held37, held37_2, held37_3);
             SNK_DROP(held37_2, held37_3, held37); SNK_CHECK_GC(37);
     SNK_TRY {
         py::dyn::call(py::box(&Colour::descriptor), {py::box(Int(9))});  SNK_CHECK_GC(39);
     } SNK_EXCEPT(ValueError, e) {
         // L41: print(e)
-        str tmp_58 = py::exception_str(e);  SNK_KEEP(tmp_58); SNK_CHECK_GC(41);
-        py::print(tmp_58);  SNK_DROP(tmp_58); SNK_CHECK_GC(41);
+        str tmp_57 = py::exception_str(e);  SNK_KEEP(tmp_57); SNK_CHECK_GC(41);
+        py::print(tmp_57);  SNK_DROP(tmp_57); SNK_CHECK_GC(41);
     } SNK_END_TRY
 }
 

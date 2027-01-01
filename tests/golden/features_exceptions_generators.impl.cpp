@@ -609,7 +609,7 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* tag(str name)
 // L46: def risky(n: int) -> int:
 Int risky(Int n)
 {
-    SNK_DEF("risky", 46, Int);  SNK_ROOTS((NotFound*) notfound_1);
+    SNK_DEF("risky", 46, Int);
 
     if (n < 0) {
         // L48: raise ValueError("negative")
@@ -618,7 +618,7 @@ Int risky(Int n)
     if (n == 0) {
         // L50: raise NotFound("zero")
         NotFound* notfound_1 = py::init_rooted(py::make<NotFound>(), "zero");
-                SNK_KEEP(notfound_1); SNK_CHECK_GC(50);
+                SNK_CHECK(50); SNK_GC_WITH(notfound_1);
         SNK_RAISE(notfound_1, 50);
     }
     return py::floordiv(Int(100), n);

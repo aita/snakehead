@@ -182,109 +182,109 @@ SNK_SMALL str removed(str path)
 
 str lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 66, str);  SNK_ROOTS((str) copyfile_1);
+    SNK_DEF("<lambda>", 66, str);
 
     // L66: shutil.copyfile(a, a)
     str copyfile_1 = ::snk::shutil::copyfile(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, a},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, a}, true);
-            SNK_KEEP(copyfile_1); SNK_CHECK_GC(66);
+            SNK_CHECK(66); SNK_GC_WITH(copyfile_1);
     return copyfile_1;
 }
 
 str lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 67, str);  SNK_ROOTS((str) copyfile_1);
+    SNK_DEF("<lambda>", 67, str);
 
     // L67: shutil.copyfile(ROOT + "/none", ROOT + "/x")
     str copyfile_1 = ::snk::shutil::copyfile(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/none"},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/x"}, true);  SNK_KEEP(copyfile_1); SNK_CHECK_GC(67);
+            std_shutil::ROOT + "/x"}, true);  SNK_CHECK(67); SNK_GC_WITH(copyfile_1);
     return copyfile_1;
 }
 
 str lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 68, str);  SNK_ROOTS((str) copyfile_1);
+    SNK_DEF("<lambda>", 68, str);
 
     // L68: shutil.copyfile(a, ROOT + "/none/x")
     str copyfile_1 = ::snk::shutil::copyfile(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, a},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/none/x"}, true);  SNK_KEEP(copyfile_1); SNK_CHECK_GC(68);
+            std_shutil::ROOT + "/none/x"}, true);  SNK_CHECK(68); SNK_GC_WITH(copyfile_1);
     return copyfile_1;
 }
 
 str lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 85, str);  SNK_ROOTS((str) copytree_1);
+    SNK_DEF("<lambda>", 85, str);
 
     // L85: shutil.copytree(src, ROOT + "/dst")
     str copytree_1 = ::snk::shutil::copytree(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/dst"}, false, nullptr, nullptr, false, false);
-            SNK_KEEP(copytree_1); SNK_CHECK_GC(85);
+            SNK_CHECK(85); SNK_GC_WITH(copytree_1);
     return copytree_1;
 }
 
 str lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 96, str);  SNK_ROOTS((str) copytree_1);
+    SNK_DEF("<lambda>", 96, str);
 
     // L96: shutil.copytree(src, ROOT + "/links2")
     str copytree_1 = ::snk::shutil::copytree(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/links2"}, false, nullptr, nullptr, false, false);
-            SNK_KEEP(copytree_1); SNK_CHECK_GC(96);
+            SNK_CHECK(96); SNK_GC_WITH(copytree_1);
     return copytree_1;
 }
 
 str lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 103, str);  SNK_ROOTS((str) removed_1);
+    SNK_DEF("<lambda>", 103, str);
 
     // L103: removed(a)
-    str removed_1 = std_shutil::removed(a);  SNK_KEEP(removed_1); SNK_CHECK_GC(103);
+    str removed_1 = std_shutil::removed(a);  SNK_CHECK(103); SNK_GC_WITH(removed_1);
     return removed_1;
 }
 
 str lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 111, str);  SNK_ROOTS((str) move_1);
+    SNK_DEF("<lambda>", 111, str);
 
     // L111: shutil.move(ROOT + "/moved.txt", ROOT + "/dir")
     str move_1 = ::snk::shutil::move(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/moved.txt"},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/dir"}, nullptr);  SNK_KEEP(move_1); SNK_CHECK_GC(111);
+            std_shutil::ROOT + "/dir"}, nullptr);  SNK_CHECK(111); SNK_GC_WITH(move_1);
     return move_1;
 }
 
 str lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 113, str);  SNK_ROOTS((str) move_1);
+    SNK_DEF("<lambda>", 113, str);
 
     // L113: shutil.move(ROOT + "/dir", ROOT + "/dir/some")
     str move_1 = ::snk::shutil::move(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             std_shutil::ROOT + "/dir"},
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            std_shutil::ROOT + "/dir/some"}, nullptr);  SNK_KEEP(move_1); SNK_CHECK_GC(113);
+            std_shutil::ROOT + "/dir/some"}, nullptr);  SNK_CHECK(113); SNK_GC_WITH(move_1);
     return move_1;
 }
 
 str lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 123, str);  SNK_ROOTS((str) removed_1);
+    SNK_DEF("<lambda>", 123, str);
 
     // L123: removed(ROOT + "/stuck")
     str removed_1 = std_shutil::removed(std_shutil::ROOT + "/stuck");
-            SNK_KEEP(removed_1); SNK_CHECK_GC(123);
+            SNK_CHECK(123); SNK_GC_WITH(removed_1);
     return removed_1;
 }
 
@@ -300,11 +300,11 @@ void lambda_closure_9::operator()(fn<void(str)> function, str path, BaseExceptio
 
 str lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 134, str);  SNK_ROOTS((str) removed_1);
+    SNK_DEF("<lambda>", 134, str);
 
     // L134: removed(ROOT + "/none")
     str removed_1 = std_shutil::removed(std_shutil::ROOT + "/none");
-            SNK_KEEP(removed_1); SNK_CHECK_GC(134);
+            SNK_CHECK(134); SNK_GC_WITH(removed_1);
     return removed_1;
 }
 

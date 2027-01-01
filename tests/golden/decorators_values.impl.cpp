@@ -24,11 +24,11 @@ using py::Int, py::dict, py::fn, py::str;
 
 Int wrapper_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 11, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("wrapper", 11, Int);
 
     // L12: return f(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(12);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(12);
+    Int result_1 = f(x);  SNK_CHECK(12); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_CHECK(12); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -164,11 +164,11 @@ namespace snk::decorators_values {
 // L61: @log def s(x: int) -> str:
 SNK_SMALL str _decorated_s(Int x)
 {
-    SNK_DEF("s", 61, str);  SNK_ROOTS((str) tmp_1, (str) value_1);
+    SNK_DEF("s", 61, str);
 
     // L63: return str(x) * 2
-    str tmp_1 = py::to_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
-    str value_1 = tmp_1 * 2;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(63);
+    str tmp_1 = py::to_str(x);  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
+    str value_1 = tmp_1 * 2;  SNK_CHECK(63); SNK_GC_WITH(value_1);
     return value_1;
 }
 

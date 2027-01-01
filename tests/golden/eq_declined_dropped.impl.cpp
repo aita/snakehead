@@ -59,9 +59,7 @@ bool Asking::eq_(Draft* other)
     // L24: self.ask(other)
     Any tmp_1 = py::box(other);  SNK_CHECK(24);
     ask(tmp_1);  SNK_CHECK(24);
-    // L25: return self is not other
-    bool tmp_2 = py::same_object(this, other);  SNK_CHECK(25);
-    return !tmp_2;
+    return !py::same_object(this, other);
 }
 
 // L27: def ask(self, other: object) -> None:

@@ -196,28 +196,28 @@ void tried(str what)
 
 bool lambda_closure_5::operator()(Grows* left, Grows* right)
 {
-    SNK_DEF("<lambda>", 67, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 67, bool);
 
     // L67: heapq.heappush(held, Grows(n, how))
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(67);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(67);
     return _lt_1;
 }
 
 bool lambda_closure_6::operator()(Grows* left, Grows* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 74, bool);
 
     // L74: heapq.heappop(held)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(74);
     return _lt_1;
 }
 
 bool lambda_closure_7::operator()(Grows* left, Grows* right)
 {
-    SNK_DEF("<lambda>", 80, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 80, bool);
 
     // L80: heapq.heappushpop(held, Grows(n))
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(80);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(80);
     return _lt_1;
 }
 

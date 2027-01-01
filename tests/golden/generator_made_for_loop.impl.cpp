@@ -23,11 +23,11 @@ constexpr const char* snk_file_ = "generator_made_for_loop.py";
 // L34: def items(self) -> Iterator[int]:
 SNK_SMALL Iterator<Int>* B::items()
 {
-    SNK_DEF("items", 34, Iterator<Int>*);  SNK_ROOTS((Iterator<Int>*) plain_1);
+    SNK_DEF("items", 34, Iterator<Int>*);
 
     // L35: return plain(4)
     Iterator<Int>* plain_1 = generator_made_for_loop::plain(4);
-            SNK_KEEP(plain_1); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(plain_1);
     return plain_1;
 }
 

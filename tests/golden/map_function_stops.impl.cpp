@@ -100,19 +100,19 @@ SNK_SMALL bool keep(Int x)
 
 Int lambda_closure_0::operator()(Int _)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 25, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF_RECURSIVE("<lambda>", 25, Int);
 
     // L25: next(g)
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 str lambda_closure_1::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 43, str);
 
     // L43: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

@@ -902,9 +902,7 @@ bool memoryview::eq_(memoryview* other)
 
     py::Unrooted unrooted_;
     if (this->_released || other->_released) {
-        // L460: return self is other
-        bool tmp_1 = py::same_object(this, other);  SNK_CHECK(460);
-        return tmp_1;
+        return py::same_object(this, other);
     }
             SNK_ROOTS(this, other, (str) _code_1, (bytes) tobytes_1, (list<Int>) tolist_1);
     // L461: return self.tobytes() == other.tobytes() if self._code() == other._code() else

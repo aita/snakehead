@@ -35,17 +35,17 @@ l 177 180
 211 208 thrown = e
 file dynamic_generators_from.cppm dynamic_generators_from.py
 32 43 class Node:
-47 67 class Tree:
-67 4 def g(n):
-91 9 def h():
-118 21 def count(n):
-147 27 def outer():
-174 34 def walk(tree):
-204 54 def words(s):
-234 81 def down(n):
-259 87 def digits(n):
-285 48 def __iter__(self):
-324 73 def walk(self):
+46 67 class Tree:
+65 4 def g(n):
+89 9 def h():
+116 21 def count(n):
+145 27 def outer():
+172 34 def walk(tree):
+202 54 def words(s):
+232 81 def down(n):
+257 87 def digits(n):
+283 48 def __iter__(self):
+322 73 def walk(self):
 file dynamic_generators_from.impl.cpp dynamic_generators_from.py
 41 5 yield n
 51 6 yield n + 1
@@ -123,7 +123,7 @@ f 850 861 14 total
 947 95 print(list(down(3)), list(digits(1203)))
 f 865 964 1 <module>
 968 0 
-g 1146
-g 1150
-g 1179
-g 1187
+g 1144
+g 1148
+g 1176
+g 1184

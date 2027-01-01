@@ -65,21 +65,21 @@ str shown(fn<str()> work)
 
 str lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((Int) write_1, (str) tmp_1);
+    SNK_DEF("<lambda>", 43, str);
 
     // L43: str(f.write(b"x"))
-    Int write_1 = f->write(py::bytes_literal<"x">());  SNK_KEEP(write_1); SNK_CHECK_GC(43);
-    str tmp_1 = py::to_str(write_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    Int write_1 = f->write(py::bytes_literal<"x">());  SNK_CHECK(43); SNK_GC_WITH(write_1);
+    str tmp_1 = py::to_str(write_1);  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 str lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 43, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
+    SNK_DEF("<lambda>", 43, str);
 
     // L43: str(f.seek(0, 5))
-    Int seek_1 = f->seek(0, 5);  SNK_KEEP(seek_1); SNK_CHECK_GC(43);
-    str tmp_1 = py::to_str(seek_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    Int seek_1 = f->seek(0, 5);  SNK_CHECK(43); SNK_GC_WITH(seek_1);
+    str tmp_1 = py::to_str(seek_1);  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -103,11 +103,11 @@ str lambda_closure_3::operator()()
 
 str lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 46, str);  SNK_ROOTS((Int) tell_1, (str) tmp_1);
+    SNK_DEF("<lambda>", 46, str);
 
     // L46: str(f.tell())
-    Int tell_1 = f->tell();  SNK_KEEP(tell_1); SNK_CHECK_GC(46);
-    str tmp_1 = py::to_str(tell_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+    Int tell_1 = f->tell();  SNK_CHECK(46); SNK_GC_WITH(tell_1);
+    str tmp_1 = py::to_str(tell_1);  SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -472,21 +472,21 @@ str lambda_closure_16::operator()()
 
 str lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
+    SNK_DEF("<lambda>", 83, str);
 
     // L83: str(g.seek(3))
-    Int seek_1 = g->value->seek(3, 0);  SNK_KEEP(seek_1); SNK_CHECK_GC(83);
-    str tmp_1 = py::to_str(seek_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Int seek_1 = g->value->seek(3, 0);  SNK_CHECK(83); SNK_GC_WITH(seek_1);
+    str tmp_1 = py::to_str(seek_1);  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 str lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 83, str);  SNK_ROOTS((Int) seek_1, (str) tmp_1);
+    SNK_DEF("<lambda>", 83, str);
 
     // L83: str(g.seek(0, 2))
-    Int seek_1 = g->value->seek(0, 2);  SNK_KEEP(seek_1); SNK_CHECK_GC(83);
-    str tmp_1 = py::to_str(seek_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    Int seek_1 = g->value->seek(0, 2);  SNK_CHECK(83); SNK_GC_WITH(seek_1);
+    str tmp_1 = py::to_str(seek_1);  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -501,11 +501,11 @@ str lambda_closure_19::operator()()
 
 str lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 86, str);  SNK_ROOTS((Int) write_1, (str) tmp_1);
+    SNK_DEF("<lambda>", 86, str);
 
     // L86: str(back.write(b"x"))
-    Int write_1 = back->write(py::bytes_literal<"x">());  SNK_KEEP(write_1); SNK_CHECK_GC(86);
-    str tmp_1 = py::to_str(write_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
+    Int write_1 = back->write(py::bytes_literal<"x">());  SNK_CHECK(86); SNK_GC_WITH(write_1);
+    str tmp_1 = py::to_str(write_1);  SNK_CHECK(86); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

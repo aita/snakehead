@@ -109,8 +109,6 @@ str Labelled::show()
 // L73: def __init__(self) -> None:
 SNK_SMALL void Root::init_()
 {
-    SNK_DEF("__init__", 73, void);
-
     this->tag = py::stored<str>(this, "");
     // L75: self.tag = self.kind()
     str kind_1 = kind();
@@ -135,7 +133,7 @@ SNK_SMALL void Tip::init_(str k)
     SNK_DEF("__init__", 87, void);
 
     this->k = py::stored<str>(this, k);
-    Root::init_();  SNK_CHECK(89);
+    Root::init_();
 }
 
 // L93: def __init__(self) -> None:
@@ -185,8 +183,8 @@ void main()
             (Shown*) shown_2, (str) snk_u_3, (Shown*) shown_3, (Shown2*) shown2_1, (str) snk_u_5,
             (Shown2*) shown2_2, (str) snk_u_6, (Shown2*) shown2_3, (str) snk_u_8, (str) snk_u_9,
             (GBox<Int>*) gbox_1, (str) snk_u_10, (GBox<str>*) gbox_2, (str) snk_u_11,
-            (Labelled*) labelled_1, (Tip*) t, (str) snk_u_13, (str) snk_u_14, (Mid*) mid_1,
-            (str) snk_u_15, (Root*) root_1, (EqA*) eqa_1, (EqB*) eqb_1);
+            (Labelled*) labelled_1, (Tip*) t, (str) snk_u_13, (str) snk_u_14, (str) snk_u_15,
+            (str) snk_u_16, (EqA*) eqa_1, (EqB*) eqb_1);
 
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
     py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
@@ -245,12 +243,10 @@ void main()
     // L112: print(t.tag, t.k, Mid().tag, Root().tag)
     str snk_u_13 = t->tag;  SNK_KEEP(snk_u_13);
     str snk_u_14 = t->k;  SNK_KEEP(snk_u_14); SNK_DROP(t);
-    Mid* mid_1 = py::init(mid_obj.make());  SNK_KEEP(mid_1); SNK_CHECK_GC(112);
-    str snk_u_15 = mid_1->tag;  SNK_KEEP(snk_u_15); SNK_DROP(mid_1);
-    Root* root_1 = py::init(root_obj.make());  SNK_KEEP(root_1); SNK_CHECK_GC(112);
-    str snk_u_16 = root_1->tag;  SNK_DROP(root_1);
+    str snk_u_15 = py::init(mid_obj.make())->tag;  SNK_KEEP(snk_u_15); SNK_GC();
+    str snk_u_16 = py::init(root_obj.make())->tag;  SNK_KEEP(snk_u_16); SNK_GC();
     py::print(snk_u_13, snk_u_14, snk_u_15, snk_u_16);
-            SNK_DROP(snk_u_13, snk_u_14, snk_u_15); SNK_CHECK_GC(112);
+            SNK_DROP(snk_u_13, snk_u_14, snk_u_15, snk_u_16); SNK_CHECK_GC(112);
     // L113: print(EqA().same, EqB().same)
     EqA* eqa_1 = py::init(eqa_obj.make());  SNK_KEEP(eqa_1); SNK_CHECK_GC(113);
     bool snk_u_17 = eqa_1->same;  SNK_DROP(eqa_1);

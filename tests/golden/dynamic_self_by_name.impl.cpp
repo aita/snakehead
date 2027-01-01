@@ -123,65 +123,65 @@ void says(Any f, dict<str, Any> _dyn_kw)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: f(self=23)
     SNK_REQUIRE(py::var_is_set(dynamic_self_by_name::snk_h_set_f, py::FaultKind::NameError,
             "name 'f' is not defined"), 57);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/self", {dynamic_self_by_name::f, py::box(Int(23))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+            SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: a.func(self=23)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "func/self",
-            {dynamic_self_by_name::a, py::box(Int(23))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+            {dynamic_self_by_name::a, py::box(Int(23))});  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: a(self=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/self", {dynamic_self_by_name::a, py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+            SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: f(self=23)
     SNK_REQUIRE(py::var_is_set(dynamic_self_by_name::snk_h_set_f, py::FaultKind::NameError,
             "name 'f' is not defined"), 57);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/self", {dynamic_self_by_name::f, py::box(Int(23))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+            SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: a.func(self=23)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "func/self",
-            {dynamic_self_by_name::a, py::box(Int(23))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+            {dynamic_self_by_name::a, py::box(Int(23))});  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: a(self=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/self", {dynamic_self_by_name::a, py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+            SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -349,17 +349,16 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->kw);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(B, "B", "__main__");
@@ -367,7 +366,6 @@ SNK_CLASS_TABLES(B, "B", "__main__");
 void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->kw);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
@@ -418,7 +416,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
         return static_cast<A*>(o)->snk_u_ZuZucall_Zu(a0_); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 6,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>, false, &py::dyn::class_itself<A>};
@@ -436,8 +434,7 @@ static const py::dyn::Method snk_dyn_B_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_B_init_[] = {{"_dyn_kw", 4, true}};
 static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 1,
-        snk_dyn_B_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, snk_dyn_B_init_, 1,
+        snk_dyn_B_methods_, 1, nullptr, 0, nullptr, snk_dyn_B_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_dict(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B>(), a0_))); },
@@ -456,8 +453,7 @@ static const py::dyn::Method snk_dyn_C_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_C_init_[] = {{"_dyn_kw", 4, false}};
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
-        snk_dyn_C_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        snk_dyn_C_methods_, 1, nullptr, 0, nullptr, snk_dyn_C_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_dict(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },

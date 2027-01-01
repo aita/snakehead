@@ -628,20 +628,20 @@ g 1216
 1895 0 
 file dynamic_sort_calls.cppm dynamic_sort_calls.py
 32 8 class Rng:
-51 22 class Version:
-70 35 class Dev(Version):
-84 60 class Job:
-102 82 class Grows:
-116 136 class C:
-157 73 heapq.heappush(jobs, Job("new", 1))
-164 77 heapq.heappop(jobs)
-171 96 heapq.heappush(held, Grows(1))
-178 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-185 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-192 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-199 149 sorted([C(77), C(995), C(3)])
-207 157 ws.sort(reverse=True)
-214 159 ws.sort(key=lambda w: w.n % 10)
+50 22 class Version:
+68 35 class Dev(Version):
+82 60 class Job:
+99 82 class Grows:
+112 136 class C:
+152 73 heapq.heappush(jobs, Job("new", 1))
+159 77 heapq.heappop(jobs)
+166 96 heapq.heappush(held, Grows(1))
+173 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+180 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
+187 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+194 149 sorted([C(77), C(995), C(3)])
+202 157 ws.sort(reverse=True)
+209 159 ws.sort(key=lambda w: w.n % 10)
 file dynamic_sort_calls.impl.cpp dynamic_sort_calls.py
 35 11 def __init__(self, seed):
 37 12 self.n = seed
@@ -799,17 +799,17 @@ l 848 851
 883 160 print([w.n for w in ws][:10], count)
 f 422 893 1 <module>
 897 0 
-g 1008
-g 1012
-g 1016
-g 1043
-g 1047
-g 1050
-g 1068
-g 1071
-g 1093
-g 1098
-g 1121
-g 1125
-g 1147
-g 1151
+g 1003
+g 1007
+g 1011
+g 1037
+g 1041
+g 1044
+g 1060
+g 1063
+g 1085
+g 1090
+g 1112
+g 1116
+g 1137
+g 1141

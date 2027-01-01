@@ -154,10 +154,10 @@ SNK_SMALL Int defaulted(Int x, fn<Int(Int)> f)
 
 Int lambda_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 83, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 83, Int);
 
     // L83: f(x) + 1
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(83);
+    Int result_1 = f(x);  SNK_CHECK(83); SNK_GC_WITH(result_1);
     return result_1 + 1;
 }
 

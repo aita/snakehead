@@ -68,10 +68,10 @@ SNK_SMALL str Shown::repr_()
 {
     SNK_DEF("__repr__", 192, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
+    py::Unrooted unrooted_;
     // L193: return "shown " + str(inner(3))
     str value_1 = py::format("shown ", recursion_leaf::inner(3));
-            SNK_KEEP(value_1); SNK_CHECK_GC(193);
+            SNK_CHECK(193); SNK_GC_WITH(value_1);
     return value_1;
 }
 

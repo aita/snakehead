@@ -184,7 +184,7 @@ SNK_SMALL void Slot::clear()
 // L116: def read(self, how: int) -> None:
 void Slot::read(Int how)
 {
-    SNK_DEF("read", 116, void);  SNK_ROOTS(this, how, (Vec) unit_1, (str) tmp_1);
+    SNK_DEF("read", 116, void);  SNK_ROOTS(this, how, (str) tmp_1);
 
     SNK_TRY {
         if (this->at != none && this->tag != none) {
@@ -192,10 +192,9 @@ void Slot::read(Int how)
             SNK_REQUIRE(py::not_none_attr_ok(this->at, "x"), 119);
             double snk_u = py::not_none(this->at).x;
             SNK_REQUIRE(py::not_none_attr_ok(this->at, "unit"), 119);
-            Vec unit_1 = py::not_none(this->at).unit();  SNK_KEEP(unit_1); SNK_CHECK(119);
+            Vec unit_1 = py::not_none(this->at).unit();  SNK_CHECK(119);
             SNK_REQUIRE(py::not_none_attr_ok(this->tag, "n"), 119);
-            py::print(snk_u, unit_1, py::not_none(this->tag).n);
-                    SNK_DROP(unit_1); SNK_CHECK_GC(119);
+            py::print(snk_u, unit_1, py::not_none(this->tag).n);  SNK_CHECK_GC(119);
             clear();
             if (how == 0) {
                 // L122: print(self.at.x)

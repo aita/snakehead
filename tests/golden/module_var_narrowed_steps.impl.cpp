@@ -332,17 +332,17 @@ SNK_SMALL Int put()
 // L46: def resumed() -> int:
 SNK_SMALL Int resumed()
 {
-    SNK_DEF("resumed", 46, Int);  SNK_ROOTS((Int) first, (Int) tmp_1, (Int) tmp_2);
+    SNK_DEF("resumed", 46, Int);
 
     if (module_var_narrowed_steps::value.index() == 0) {
         Int first = py::next_or_stop(py::make<module_var_narrowed_steps::steps>());
-                SNK_KEEP(first); SNK_CHECK_GC(49);
+                SNK_CHECK(49); SNK_GC_WITH(first);
         // L50: return first + put() + value
         Int put_1 = module_var_narrowed_steps::put();
-        Int tmp_1 = first + put_1;  SNK_KEEP(tmp_1);
+        Int tmp_1 = first + put_1;
         SNK_REQUIRE(py::holds_member<0>(module_var_narrowed_steps::value, nullptr, "int",
                 "int|str"), 50);
-        Int tmp_2 = *std::get_if<0>(&module_var_narrowed_steps::value);  SNK_KEEP(tmp_2); SNK_GC();
+        Int tmp_2 = *std::get_if<0>(&module_var_narrowed_steps::value);  SNK_GC_WITH(tmp_1, tmp_2);
         return py::own::add<1>(tmp_1, tmp_2);
     }
     return 0;
@@ -391,10 +391,10 @@ void attempt(fn<Int()> f)
 
 Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 78, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 78, Int);
 
     // L78: next(g)
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(78); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

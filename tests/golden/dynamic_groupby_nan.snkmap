@@ -101,49 +101,49 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 68 158 def _grouper(g, id):
 113 169 def groupby(iterable, key=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-34 133 def __init__(self, it, key):
-36 134 self.it = it
-37 135 self.key = key
-38 136 self.value = None
-39 137 self.fresh = False   # value is an element that no group handed out
-40 138 self.now = _missing
-41 139 self.target = _missing
-42 141 self.same = False
-43 142 self.id = 0
-47 144 def advance(self):
-51 145 value = next(self.it, _missing)
-56 146 if value is _missing:
-58 147 return False
-60 148 self.value = value
-61 149 self.fresh = True
-63 150 self.now = value if self.key is None else self.key(value)
-72 151 self.same = False
-73 152 return True
-77 154 def in_group(self):
-83 155 return self.same or self.now in (self.target,)   # (one object equals itself, and a nan one of its bits)
-111 160 while g.id == id:
-119 161 if not g.fresh and not g.advance():
-132 162 return
-138 163 if not g.in_group():
-143 164 return
-147 165 g.fresh = False
-152 166 yield g.value
-198 170 """make an iterator that returns consecutive keys and groups from the iterable
-200 179 g = _Groups(iter(iterable), key)
-202 180 while True:
-204 181 g.id += 1
-217 183 while g.now is _missing or (g.target is not _missing and g.in_group()):
-241 184 if not g.advance():
-247 185 return
-253 186 g.target = g.now
-259 187 g.same = True
-264 188 yield (g.target, _grouper(g, g.id))
-301 0 
-308 17 _missing = object()
-314 0 
-g 413
-g 416
-g 419
+35 133 def __init__(self, it, key):
+37 134 self.it = it
+38 135 self.key = key
+39 136 self.value = None
+40 137 self.fresh = False   # value is an element that no group handed out
+41 138 self.now = _missing
+42 139 self.target = _missing
+43 141 self.same = False
+44 142 self.id = 0
+48 144 def advance(self):
+52 145 value = next(self.it, _missing)
+57 146 if value is _missing:
+59 147 return False
+61 148 self.value = value
+62 149 self.fresh = True
+64 150 self.now = value if self.key is None else self.key(value)
+73 151 self.same = False
+74 152 return True
+78 154 def in_group(self):
+94 155 return self.same or self.now in (self.target,)   # (one object equals itself, and a nan one of its bits)
+122 160 while g.id == id:
+130 161 if not g.fresh and not g.advance():
+143 162 return
+149 163 if not g.in_group():
+154 164 return
+158 165 g.fresh = False
+163 166 yield g.value
+209 170 """make an iterator that returns consecutive keys and groups from the iterable
+211 179 g = _Groups(iter(iterable), key)
+213 180 while True:
+215 181 g.id += 1
+228 183 while g.now is _missing or (g.target is not _missing and g.in_group()):
+252 184 if not g.advance():
+258 185 return
+264 186 g.target = g.now
+270 187 g.same = True
+275 188 yield (g.target, _grouper(g, g.id))
+312 0 
+319 17 _missing = object()
+325 0 
+g 424
+g 427
+g 430
 file dynamic_groupby_nan.cppm dynamic_groupby_nan.py
 27 7 class Never:
 60 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))

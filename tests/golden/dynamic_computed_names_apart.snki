@@ -15,7 +15,7 @@ class Node: heap
   field value: int
   field kids: list[Node]
   def __init__(value: int) -> None: may raise RecursionError; may allocate; escapes value
-  def add(kid: Node) -> Node: may raise TypeError, RecursionError; may allocate; escapes self, kid
+  def add(kid: Node) -> Node: may raise TypeError; may allocate; escapes self, kid
   def weigh(scale: Scale) -> int: virtual; may raise RecursionError, KeyboardInterrupt; may allocate; overridden in dynamic_computed_names_apart.Leaf
 class Leaf(Node): heap
   def weigh(scale: Scale) -> int: may allocate
@@ -30,6 +30,6 @@ class Command: heap
   def do_first(n: Any) -> Any: may raise RecursionError; may allocate; escapes n
   def do_second(n: Any) -> Any: may raise RecursionError; may allocate; escapes n
 def flags(p: Point, names: list[str]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes p
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException, Exception; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException, Exception; may allocate
 cpp-interface 2c4bbfe14e4b5512f7cea50351dc10ac

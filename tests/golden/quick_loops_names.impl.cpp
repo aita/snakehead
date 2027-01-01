@@ -244,14 +244,12 @@ void summed(py::array<double> xs, double last_1_at, double last_at_1, double las
 // quick_loops_names.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::array<double>) tmp_1, (Held*) held_1);
+    SNK_DEF("<module>", 1, void);
 
     // L30: xs = array("d", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
-
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(
-            list<double>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0});  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-    quick_loops_names::xs = py::stored_global<py::array<double>>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(30);
+            list<double>{1.0, 2.0, 3.0, 4.0, 5.0, 6.0});  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
+    quick_loops_names::xs = py::stored_global<py::array<double>>(tmp_1);  SNK_CHECK(30);
     quick_loops_names::scaled(quick_loops_names::xs, 0.5, 0.25, 6);  SNK_CHECK(31);
     py::print(py::array_tolist(quick_loops_names::xs));  SNK_GC();
     quick_loops_names::moved(quick_loops_names::xs, 4, 3, 6);  SNK_CHECK(33);
@@ -259,8 +257,8 @@ void snk_h_top()
     quick_loops_names::summed(quick_loops_names::xs, 0.5, 0.25, 0.125, 6);  SNK_CHECK(35);
     py::print(py::array_tolist(quick_loops_names::xs));  SNK_GC();
     // L37: h = Held()
-    Held* held_1 = py::init_rooted(py::make<Held>());  SNK_KEEP(held_1); SNK_CHECK_GC(37);
-    quick_loops_names::h = py::stored_global<Held*>(held_1);  SNK_DROP(held_1); SNK_CHECK(37);
+    Held* held_1 = py::init_rooted(py::make<Held>());  SNK_CHECK(37); SNK_GC_WITH(held_1);
+    quick_loops_names::h = py::stored_global<Held*>(held_1);  SNK_CHECK(37);
     quick_loops_names::h->add(0.5, 3.0);  SNK_CHECK(38);
     py::print(py::array_tolist(quick_loops_names::h->data));  SNK_GC();
 }

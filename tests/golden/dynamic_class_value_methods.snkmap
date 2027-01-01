@@ -43,8 +43,8 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 512 253 return values
 file dynamic_class_value_methods.cppm dynamic_class_value_methods.py
 27 3 class Shape:
-55 27 class Square(Shape):
-69 32 class Cube(Square):
+54 27 class Square(Shape):
+68 32 class Cube(Square):
 file dynamic_class_value_methods.impl.cpp dynamic_class_value_methods.py
 27 7 def __init__(self, size):
 29 8 self.size = size
@@ -90,11 +90,11 @@ l 364 368
 l 369 372
 f 215 373 1 <module>
 377 0 
-g 447
-g 451
-g 455
-g 460
-g 464
-g 492
-g 509
-g 514
+g 446
+g 450
+g 454
+g 459
+g 463
+g 490
+g 507
+g 512

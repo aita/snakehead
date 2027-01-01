@@ -108,62 +108,62 @@ f 281 307 64 __init__
 320 74 self.count = 0
 f 311 321 72 reset
 324 102 self.cb = lambda: self.v + k
-f 325 334 102 <lambda>
-337 51 def peek(o):
-342 52 try:
-344 53 return o.last
-l 343 347
-349 55 return str(e)
-l 348 351
-352 52 try:
-f 338 353 51 peek
-356 0 
-378 41 w = Store("main")
-383 42 t = Sheets(w)
-388 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-405 44 try:
-406 45 Sheets(w, True)
-l 406 407
-409 47 print(e)
-l 408 411
-413 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-418 59 all = []
-422 94 s = Sub(3)
-425 95 print(s.extra, s.count, s.items)
-436 96 Reg(1)
-438 97 print(len(Reg.all), Reg.all[0] is s)
-446 113 print(Num(4).cb())
-453 127 print(C(True).late, C(False).end)
-462 128 try:
-464 129 print(C(False).late)
-l 463 468
-470 131 print(e)
-l 469 472
-475 153 print(A(1).x, A(2).done)
-483 154 try:
-484 155 B()
-l 484 485
-487 157 print(e)
-l 486 489
-f 357 490 1 <module>
-494 0 
-g 633
-g 637
-g 641
-g 693
-g 699
-g 703
-g 741
-g 744
-g 748
-g 783
-g 787
-g 790
-g 819
-g 823
-g 852
-g 856
-g 889
-g 893
-g 913
-g 916
+f 325 336 102 <lambda>
+339 51 def peek(o):
+344 52 try:
+346 53 return o.last
+l 345 349
+351 55 return str(e)
+l 350 353
+354 52 try:
+f 340 355 51 peek
+358 0 
+380 41 w = Store("main")
+385 42 t = Sheets(w)
+390 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
+407 44 try:
+408 45 Sheets(w, True)
+l 408 409
+411 47 print(e)
+l 410 413
+415 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+420 59 all = []
+424 94 s = Sub(3)
+427 95 print(s.extra, s.count, s.items)
+438 96 Reg(1)
+440 97 print(len(Reg.all), Reg.all[0] is s)
+448 113 print(Num(4).cb())
+455 127 print(C(True).late, C(False).end)
+464 128 try:
+466 129 print(C(False).late)
+l 465 470
+472 131 print(e)
+l 471 474
+477 153 print(A(1).x, A(2).done)
+485 154 try:
+486 155 B()
+l 486 487
+489 157 print(e)
+l 488 491
+f 359 492 1 <module>
+496 0 
+g 635
+g 639
+g 643
+g 695
+g 701
+g 705
+g 743
+g 746
+g 750
+g 785
+g 789
+g 792
+g 821
+g 825
+g 854
+g 858
+g 891
+g 895
+g 915
+g 918

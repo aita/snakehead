@@ -76,6 +76,6 @@ l 237 240
 242 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
 f 199 255 71 main
 258 11 W = World()
-267 85 main()
-f 259 268 1 <module>
-272 11 W = World()
+266 85 main()
+f 259 267 1 <module>
+271 11 W = World()

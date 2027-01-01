@@ -95,7 +95,6 @@ struct Job : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L48: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -114,7 +113,6 @@ struct Maybe : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L59: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -130,7 +128,6 @@ struct Countdown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int n);
 
@@ -143,12 +140,11 @@ struct Countdown : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L111: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Base* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Base* a, Base* b) { return py::py_eq(a, b); }

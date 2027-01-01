@@ -95,10 +95,10 @@ bool K::eq_(Any other)
 // L8: def mixed(text: str, total: int) -> int:
 SNK_SMALL Int mixed(str text, Int total)
 {
-    SNK_DEF("mixed", 8, Int);  SNK_ROOTS((str) value_1);
+    SNK_DEF("mixed", 8, Int);
 
     // L9: return hash(f"{total} {text}")   # (of a seed that the tests set)
-    str value_1 = py::format(total, " ", text);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
+    str value_1 = py::format(total, " ", text);  SNK_CHECK(9); SNK_GC_WITH(value_1);
     return py::hash_str(value_1);
 }
 
@@ -360,7 +360,6 @@ void snk_h_start()
 void K::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
@@ -388,8 +387,7 @@ static const py::dyn::Method snk_dyn_K_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
 static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
-        snk_dyn_K_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
+        snk_dyn_K_methods_, 4, nullptr, 0, nullptr, snk_dyn_K_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a[0]))); },
         "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};

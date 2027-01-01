@@ -206,8 +206,8 @@ SNK_SMALL list<Node*> by_method(Base* b)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(b, xs);
-    b->wait();  SNK_DROP(b); SNK_CHECK_GC(104);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
+    b->wait();  SNK_CHECK_GC(104);
     return xs;
 }
 
@@ -219,9 +219,9 @@ SNK_SMALL list<Node*> by_property(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     // L111: return xs if s.done else EMPTY
-    bool done_1 = s->done();  SNK_DROP(s); SNK_CHECK_GC(111);
+    bool done_1 = s->done();  SNK_CHECK_GC(111);
     return done_1 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -233,8 +233,8 @@ list<Node*> by_index(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs, (Int) n);
-    Int n = s->snk_u_ZuZugetitem_Zu(3);  SNK_KEEP(n); SNK_DROP(s); SNK_CHECK_GC(117);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs, (Int) n);
+    Int n = s->snk_u_ZuZugetitem_Zu(3);  SNK_KEEP(n); SNK_CHECK_GC(117);
     return n == 3 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -246,9 +246,9 @@ SNK_SMALL list<Node*> by_truth(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     // L124: return xs if s else EMPTY
-    bool _bool_1 = s->snk_u_ZuZubool_Zu();  SNK_DROP(s); SNK_CHECK_GC(124);
+    bool _bool_1 = s->snk_u_ZuZubool_Zu();  SNK_CHECK_GC(124);
     return _bool_1 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -260,9 +260,9 @@ list<Node*> by_contains(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
     // L130: return xs if 5 in s else EMPTY
-    bool _contains_1 = s->snk_u_ZuZucontains_Zu(5);  SNK_DROP(s); SNK_CHECK_GC(130);
+    bool _contains_1 = s->snk_u_ZuZucontains_Zu(5);  SNK_CHECK_GC(130);
     return _contains_1 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -274,8 +274,8 @@ SNK_SMALL list<Node*> by_join(::snk::threading::Thread* t)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(t, xs);
-    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK_GC(136);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
+    t->join(Optional<double>{py::nothing});  SNK_CHECK_GC(136);
     return xs;
 }
 

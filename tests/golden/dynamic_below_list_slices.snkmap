@@ -266,7 +266,7 @@ file dynamic_below_list_slices.cppm dynamic_below_list_slices.py
 30 6 class Stack(list):
 41 11 class Loud(list):
 52 17 class At:
-69 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+68 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
 file dynamic_below_list_slices.impl.cpp dynamic_below_list_slices.py
 30 7 def top(self):
 35 8 return self[-1]

@@ -41,10 +41,10 @@ Int Node::size(Int n)
 // L12: def text(self, n: int) -> str:
 str Node::text(Int n)
 {
-    SNK_DEF("text", 12, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("text", 12, str);
 
     // L13: return f"node {n}"
-    str value_1 = py::format("node ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    str value_1 = py::format("node ", n);  SNK_CHECK(13); SNK_GC_WITH(value_1);
     return value_1;
 }
 

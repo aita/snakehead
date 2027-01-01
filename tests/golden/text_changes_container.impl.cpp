@@ -127,46 +127,46 @@ Int Item::key()
 
 Int lambda_closure_0::operator()(Item* x)
 {
-    SNK_DEF("<lambda>", 69, Int);  SNK_ROOTS(x, (Int) key_1);
+    SNK_DEF("<lambda>", 69, Int);
 
     // L69: x.key()
-    Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(69);
+    Int key_1 = x->key();  SNK_CHECK(69); SNK_GC_WITH(key_1);
     return key_1;
 }
 
 Int lambda_closure_1::operator()(Item* x)
 {
-    SNK_DEF("<lambda>", 71, Int);  SNK_ROOTS(x, (Int) key_1);
+    SNK_DEF("<lambda>", 71, Int);
 
     // L71: x.key()
-    Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(71);
+    Int key_1 = x->key();  SNK_CHECK(71); SNK_GC_WITH(key_1);
     return key_1;
 }
 
 Int lambda_closure_2::operator()(Item* x)
 {
-    SNK_DEF("<lambda>", 73, Int);  SNK_ROOTS(x, (Int) key_1);
+    SNK_DEF("<lambda>", 73, Int);
 
     // L73: x.key()
-    Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(73);
+    Int key_1 = x->key();  SNK_CHECK(73); SNK_GC_WITH(key_1);
     return key_1;
 }
 
 bool lambda_closure_3::operator()(Item* x)
 {
-    SNK_DEF("<lambda>", 75, bool);  SNK_ROOTS(x, (Int) key_1);
+    SNK_DEF("<lambda>", 75, bool);
 
     // L75: x.key() < 0
-    Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(75);
+    Int key_1 = x->key();  SNK_CHECK(75); SNK_GC_WITH(key_1);
     return key_1 < 0;
 }
 
 Int lambda_closure_4::operator()(Item* x)
 {
-    SNK_DEF("<lambda>", 79, Int);  SNK_ROOTS(x, (Int) key_1);
+    SNK_DEF("<lambda>", 79, Int);
 
     // L79: x.key()
-    Int key_1 = x->key();  SNK_KEEP(key_1); SNK_DROP(x); SNK_CHECK_GC(79);
+    Int key_1 = x->key();  SNK_CHECK(79); SNK_GC_WITH(key_1);
     return key_1;
 }
 
@@ -476,13 +476,11 @@ void main()
 // text_changes_container.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((World*) world_1);
+    SNK_DEF("<module>", 1, void);
 
     // L31: W = World()
-
-    World* world_1 = py::init_rooted(py::make<World>());  SNK_KEEP(world_1); SNK_CHECK_GC(31);
-    text_changes_container::W = py::stored_global<World*>(world_1);
-            SNK_DROP(world_1); SNK_CHECK(31);
+    World* world_1 = py::init_rooted(py::make<World>());  SNK_CHECK(31); SNK_GC_WITH(world_1);
+    text_changes_container::W = py::stored_global<World*>(world_1);  SNK_CHECK(31);
 
     text_changes_container::main();  SNK_CHECK(117);
 }

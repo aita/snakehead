@@ -123,11 +123,10 @@ void main()
 // bytearray_alias_grow.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((bytearray) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
     // L5: BUFFER = bytearray(2)
-
-    bytearray tmp_1 = bytearray::of_count(2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    bytearray tmp_1 = bytearray::of_count(2);  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     bytearray_alias_grow::BUFFER = py::stored_global<bytearray>(tmp_1);  SNK_CHECK(5);
 }
 

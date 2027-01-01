@@ -884,9 +884,9 @@ Int shares_a_dict(dict<Int, Int> own, ::snk::threading::Event* go)
 // L215: def take_out(go: Event) -> None:
 void take_out(::snk::threading::Event* go)
 {
-    SNK_DEF("take_out", 215, void);  SNK_ROOTS(go, (dict<Int, Int>) d);
+    SNK_DEF("take_out", 215, void);  SNK_ROOTS((dict<Int, Int>) d);
 
-    go->wait(Optional<double>{py::nothing});  SNK_DROP(go); SNK_CHECK_GC(216);
+    go->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(216);
     dict<Int, Int> d = py::load(py::load_global(threads_asked::SHARED)->table);  SNK_KEEP(d);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(218);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
@@ -920,9 +920,9 @@ Int shares_and_grows(list<Int> own, ::snk::threading::Event* go)
 // L232: def grow(go: Event) -> None:
 void grow(::snk::threading::Event* go)
 {
-    SNK_DEF("grow", 232, void);  SNK_ROOTS(go, (list<Int>) xs);
+    SNK_DEF("grow", 232, void);  SNK_ROOTS((list<Int>) xs);
 
-    go->wait(Optional<double>{py::nothing});  SNK_DROP(go); SNK_CHECK_GC(233);
+    go->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(233);
     list<Int> xs = py::load(py::load_global(threads_asked::SHARED)->xs);  SNK_KEEP(xs);
     py::ListNote xs_own_1 = xs.look();
     for (std::int64_t _ = 0; _ < 1500; _++) {  SNK_GC();
@@ -933,9 +933,9 @@ void grow(::snk::threading::Event* go)
 // L239: def drain_when(go: Event) -> None:
 void drain_when(::snk::threading::Event* go)
 {
-    SNK_DEF("drain_when", 239, void);  SNK_ROOTS(go, (list<Int>) xs);
+    SNK_DEF("drain_when", 239, void);  SNK_ROOTS((list<Int>) xs);
 
-    go->wait(Optional<double>{py::nothing});  SNK_DROP(go); SNK_CHECK_GC(240);
+    go->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(240);
     list<Int> xs = py::load(py::load_global(threads_asked::SHARED)->xs);  SNK_KEEP(xs);
     py::ListNote xs_own_1 = xs.look();
     while (xs.size_asked(xs_own_1) > 0) {  SNK_GC_POLL(242);

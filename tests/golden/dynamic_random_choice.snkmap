@@ -666,7 +666,7 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 500 11 import math
 file dynamic_random_choice.cppm dynamic_random_choice.py
 29 26 class Tens:
-56 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
+55 42 for f in (random.choice, lambda xs: random.Random(1).choice(xs)):
 file dynamic_random_choice.impl.cpp dynamic_random_choice.py
 32 27 def __len__(self):
 34 28 return 3

@@ -68,11 +68,11 @@ SNK_SMALL bool Q::eq_(Q* o)
 // L23: def twice(self) -> int:
 SNK_SMALL Int Q::twice()
 {
-    SNK_DEF("twice", 23, Int);  SNK_ROOTS((Int) cached_double_1);
+    SNK_DEF("twice", 23, Int);
 
     // L24: return double(self, self.k)
     Int cached_double_1 = functools_cache_objects::snk_h_cached_double(3, this, this->k);
-            SNK_KEEP(cached_double_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(cached_double_1);
     return cached_double_1;
 }
 
@@ -139,12 +139,11 @@ str snk_h_value_show(P* p, Int n)
 // L27: ols.cache def show(p: P, n: int = 1) -> str:
 SNK_SMALL str show(P* p, Int n)
 {
-    SNK_DEF("show", 27, str);  SNK_ROOTS((str) cached_show_1);
+    SNK_DEF("show", 27, str);
 
     // L27: functools.cache
-
     str cached_show_1 = functools_cache_objects::snk_h_cached_show(3, p, n);
-            SNK_KEEP(cached_show_1); SNK_CHECK_GC(27);
+            SNK_CHECK(27); SNK_GC_WITH(cached_show_1);
     return cached_show_1;
 }
 
@@ -241,12 +240,11 @@ Int snk_h_value_double(Q* q, Int k)
 // L33: ols.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
 SNK_SMALL Int double_(Q* q, Int k)
 {
-    SNK_DEF("double", 33, Int);  SNK_ROOTS((Int) cached_double_1);
+    SNK_DEF("double", 33, Int);
 
     // L33: functools.lru_cache(maxsize=3, typed=False)
-
     Int cached_double_1 = functools_cache_objects::snk_h_cached_double(3, q, k);
-            SNK_KEEP(cached_double_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(cached_double_1);
     return cached_double_1;
 }
 
@@ -332,12 +330,11 @@ list<Int> snk_h_value_edges(Int n)
 // L39: ols.cache def edges(n: int) -> list[int]:
 SNK_SMALL list<Int> edges(Int n)
 {
-    SNK_DEF("edges", 39, list<Int>);  SNK_ROOTS((list<Int>) cached_edges_1);
+    SNK_DEF("edges", 39, list<Int>);
 
     // L39: functools.cache
-
     list<Int> cached_edges_1 = functools_cache_objects::snk_h_cached_edges(2, n);
-            SNK_KEEP(cached_edges_1); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(cached_edges_1);
     return cached_edges_1;
 }
 
@@ -420,12 +417,11 @@ Int snk_h_value_words(std::pair<str, Int> xs, frozenset<Int> fs)
 // L44: ols.cache def words(xs: tuple[str, int], fs: frozenset[int]) -> int:
 SNK_SMALL Int words(std::pair<str, Int> xs, frozenset<Int> fs)
 {
-    SNK_DEF("words", 44, Int);  SNK_ROOTS((Int) cached_words_1);
+    SNK_DEF("words", 44, Int);
 
     // L44: functools.cache
-
     Int cached_words_1 = functools_cache_objects::snk_h_cached_words(3, xs, fs);
-            SNK_KEEP(cached_words_1); SNK_CHECK_GC(44);
+            SNK_CHECK(44); SNK_GC_WITH(cached_words_1);
     return cached_words_1;
 }
 

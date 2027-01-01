@@ -166,10 +166,10 @@ SNK_SMALL Money* Debt::snk_u_ZuZuabs_Zu()
 // L66: def total(m: Money) -> int:
 SNK_SMALL Int total(Money* m)
 {
-    SNK_DEF("total", 66, Int);  SNK_ROOTS(m, (Money*) _abs_1);
+    SNK_DEF("total", 66, Int);
 
     // L67: return abs(m).cents
-    Money* _abs_1 = m->snk_u_ZuZuabs_Zu();  SNK_KEEP(_abs_1); SNK_DROP(m); SNK_CHECK_GC(67);
+    Money* _abs_1 = m->snk_u_ZuZuabs_Zu();  SNK_CHECK(67); SNK_GC_WITH(_abs_1);
     return _abs_1->cents;
 }
 

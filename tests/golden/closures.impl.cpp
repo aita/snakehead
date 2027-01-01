@@ -99,10 +99,10 @@ void bump_closure_12::operator()(Int x)
 // L88: lambda:
 str lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 88, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("<lambda>", 88, str);
 
     // L88: prefix + name + "=" + str(self.total)
-    str value_1 = py::format(prefix, name, "=", self_->total);  SNK_KEEP(value_1); SNK_CHECK_GC(88);
+    str value_1 = py::format(prefix, name, "=", self_->total);  SNK_CHECK(88); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -167,11 +167,11 @@ fn<double(double)> make_scaler(double k)
 
 Int lambda_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 38, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("<lambda>", 38, Int);
 
     // L38: g(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(38);
-    Int result_2 = g(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(38);
+    Int result_1 = f(x);  SNK_CHECK(38); SNK_GC_WITH(result_1);
+    Int result_2 = g(result_1);  SNK_CHECK(38); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -199,10 +199,10 @@ Int count_if(list<Item*> items, fn<bool(Item*)> test)
 
 str inner_closure_3::operator()(Int j)
 {
-    SNK_DEF("inner", 53, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("inner", 53, str);
 
     // L54: return prefix + sep + str(j)
-    str value_1 = py::format(prefix, sep, j);  SNK_KEEP(value_1); SNK_CHECK_GC(54);
+    str value_1 = py::format(prefix, sep, j);  SNK_CHECK(54); SNK_GC_WITH(value_1);
     return value_1;
 }
 

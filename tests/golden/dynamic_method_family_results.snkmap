@@ -9,8 +9,8 @@ file dynamic_method_family_results.cppm dynamic_method_family_results.py
 72 17 class Square(Shape):
 90 28 class Circle(Shape):
 108 54 class Node:
-123 62 class Text(Node):
-137 70 class Other(Node):
+122 62 class Text(Node):
+136 70 class Other(Node):
 file dynamic_method_family_results.impl.cpp dynamic_method_family_results.py
 33 10 def area(self): ...
 f 34 39 10 area
@@ -76,9 +76,9 @@ g 488
 489 8 class Shape(ABC):
 g 491
 492 8 class Shape(ABC):
-g 506
-507 8 class Shape(ABC):
-g 509
-510 8 class Shape(ABC):
-g 523
-524 8 class Shape(ABC):
+g 505
+506 8 class Shape(ABC):
+g 508
+509 8 class Shape(ABC):
+g 522
+523 8 class Shape(ABC):

@@ -1518,16 +1518,15 @@ SNK_SMALL Any tells(Int n)
 // L39: async def calls():
 SNK_SMALL Any calls()
 {
-    SNK_DEF("calls", 39, Any);  SNK_ROOTS((Any) gen);
+    SNK_DEF("calls", 39, Any);
 
     // L39: async def calls():
     //          out = [await plain(1, 2), await plain(b=1, a=2), await given(1), await given(1, 2,
     //         3, key=4)]
     //          out += [await later(9), await later(9, 1), await plain(*[3, 4])]
     //          return out
-
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_calls>());
-            SNK_KEEP(gen); SNK_GC();
+            SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("calls"))));
 }
@@ -1568,16 +1567,15 @@ SNK_SMALL Any parameter(Any tells)
 // L58: async def looped():
 SNK_SMALL Any looped()
 {
-    SNK_DEF("looped", 58, Any);  SNK_ROOTS((Any) gen);
+    SNK_DEF("looped", 58, Any);
 
     // L58: async def looped():
     //          out = []
     //          for i in range(3):
     //              out.append(await tells(i))
     //          return out
-
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_looped>());
-            SNK_KEEP(gen); SNK_GC();
+            SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("looped"))));
 }
@@ -1604,16 +1602,15 @@ SNK_SMALL Any raises(Int n)
 // L74: async def thrown():
 SNK_SMALL Any thrown()
 {
-    SNK_DEF("thrown", 74, Any);  SNK_ROOTS((Any) gen);
+    SNK_DEF("thrown", 74, Any);
 
     // L74: async def thrown():
     //          try:
     //              return await ask("a")
     //          except KeyError as e:
     //              return "caught", e.args, await ask("b")
-
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_thrown>());
-            SNK_KEEP(gen); SNK_GC();
+            SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("thrown"))));
 }

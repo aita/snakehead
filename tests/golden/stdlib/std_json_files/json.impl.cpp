@@ -422,8 +422,6 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), (json::encoder::JSONEncoder*) jsonencoder_1,
-            (json::decoder::JSONDecoder*) jsondecoder_1);
 
     json::decoder::snk_h_init();  SNK_CHECK(112);
     json::encoder::snk_h_init();
@@ -442,13 +440,12 @@ void snk_h_top()
     // L123: _default_encoder = JSONEncoder()
     json::encoder::JSONEncoder* jsonencoder_1 =
             py::init_rooted(py::make<json::encoder::JSONEncoder>(), false, true, true, true, false,
-            Any(), Any(), Any());  SNK_KEEP(jsonencoder_1); SNK_CHECK(123);
+            Any(), Any(), Any());  SNK_CHECK(123);
     json::_default_encoder = py::stored_global<Any>(py::box(jsonencoder_1));
-            SNK_DROP(jsonencoder_1);
     // L124: _default_decoder = JSONDecoder()
     json::decoder::JSONDecoder* jsondecoder_1 =
             py::init_rooted(py::make<json::decoder::JSONDecoder>(), Any(), Any(), Any(), Any(),
-            true, Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(124);
+            true, Any());  SNK_CHECK(124);
     json::_default_decoder = py::stored_global<Any>(py::box(jsondecoder_1));
 }
 

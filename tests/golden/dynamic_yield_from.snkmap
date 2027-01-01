@@ -35,16 +35,16 @@ l 177 180
 211 208 thrown = e
 file dynamic_yield_from.cppm dynamic_yield_from.py
 34 42 class It:
-52 56 class It2(It):
-81 6 def gen():
-131 19 def outer(g):
-161 25 def drop(g):
-190 87 def flat(x):
-229 95 def two(x):
-261 101 def three(x):
-288 109 def catches(x):
-331 116 def bad():
-354 49 def __next__(self):
+51 56 class It2(It):
+80 6 def gen():
+130 19 def outer(g):
+160 25 def drop(g):
+189 87 def flat(x):
+228 95 def two(x):
+260 101 def three(x):
+287 109 def catches(x):
+330 116 def bad():
+353 49 def __next__(self):
 file dynamic_yield_from.impl.cpp dynamic_yield_from.py
 32 57 def send(self, v):
 36 58 return ["sent", v]
@@ -155,10 +155,10 @@ g 1132
 1303 124 print(list(catches(bad())))
 f 1079 1309 1 <module>
 1313 0 
-g 1511
-g 1514
-g 1517
-g 1520
-g 1535
-g 1538
-g 1541
+g 1510
+g 1513
+g 1516
+g 1519
+g 1533
+g 1536
+g 1539

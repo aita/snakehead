@@ -410,7 +410,6 @@ void snk_h_start()
 void Money::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Money, "Money", "__main__");
@@ -474,9 +473,8 @@ static const py::dyn::Method snk_dyn_Money_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Money_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Money_{&Money::descriptor, snk_dyn_Money_fields_, 1,
-        snk_dyn_Money_methods_, 5, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Money*>(o)->dyn_attrs_; }, snk_dyn_Money_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_Money_methods_, 5, nullptr, 0, nullptr, snk_dyn_Money_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Money>(), a0_))); },
         "Money.__init__", 0, nullptr, 0, &py::dyn::clone_object<Money>};

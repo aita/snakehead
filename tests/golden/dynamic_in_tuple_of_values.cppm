@@ -29,7 +29,6 @@ export namespace snk::dynamic_in_tuple_of_values {
 struct Never : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
@@ -37,7 +36,7 @@ struct Never : Object {
     // L10: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 inline std::uint64_t hash_key(Never* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Never* a, Never* b) { return py::py_eq(a, b); }
@@ -48,7 +47,6 @@ struct H : Object {
     static const py::Descriptor descriptor;
     std::variant<Never*, double, Int, str> a{};
     std::variant<Never*, double, str> b{};
-    Any dyn_attrs_{};
 
     // L15: def __init__(self, a, b):
     SNK_SMALL void init_(std::variant<Never*, double, Int, str> a,

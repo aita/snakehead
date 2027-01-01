@@ -124,10 +124,10 @@ SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(Int i)
 // L21: def s(x: int) -> str:
 SNK_SMALL str s(Int x)
 {
-    SNK_DEF("s", 21, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("s", 21, str);
 
     // L22: return "<" + str(x) + ">"
-    str value_1 = py::format("<", x, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(22);
+    str value_1 = py::format("<", x, ">");  SNK_CHECK(22); SNK_GC_WITH(value_1);
     return value_1;
 }
 

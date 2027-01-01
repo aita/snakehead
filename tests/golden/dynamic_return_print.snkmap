@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file dynamic_return_print.cppm dynamic_return_print.py
 30 5 class S:
-48 11 class T:
-73 19 def g(k):
-82 20 x = print("g", k, T())
-86 21 if k: return print("g", k, T())
-94 22 return x, [print(k, k)], x is None
-f 74 98 19 g
-100 19 def g(k):
-109 20 x = print("g", k, T())
-115 21 if k: return print("g", k, T())
-124 22 return x, [print(k, k)], x is None
-f 101 128 19 g
+47 11 class T:
+71 19 def g(k):
+80 20 x = print("g", k, T())
+84 21 if k: return print("g", k, T())
+92 22 return x, [print(k, k)], x is None
+f 72 96 19 g
+98 19 def g(k):
+107 20 x = print("g", k, T())
+113 21 if k: return print("g", k, T())
+122 22 return x, [print(k, k)], x is None
+f 99 126 19 g
 file dynamic_return_print.impl.cpp dynamic_return_print.py
 24 6 def __setitem__(self, k, v): return print("s", k)
 f 25 30 6 __setitem__
@@ -22,18 +22,18 @@ f 43 50 8 say
 53 12 def __str__(self): return "T!"
 59 13 def __repr__(self): return "T?"
 65 16 def f(k): return print("f", k)
-f 66 76 16 f
-79 0 
-92 25 s = S()
-93 26 for k in [1, "a", T(), [T(), 2]]:
-105 27 s[k] = k
-109 28 del s[k]
-112 29 print(s.say(k), f(k), s.__setitem__(k, k))
-128 30 print(g(1), g(T()), g(0))
-f 80 133 1 <module>
-137 0 
-g 184
-g 187
-g 190
-g 202
-g 205
+f 66 75 16 f
+78 0 
+91 25 s = S()
+92 26 for k in [1, "a", T(), [T(), 2]]:
+104 27 s[k] = k
+108 28 del s[k]
+111 29 print(s.say(k), f(k), s.__setitem__(k, k))
+127 30 print(g(1), g(T()), g(0))
+f 79 132 1 <module>
+136 0 
+g 183
+g 186
+g 189
+g 201
+g 204

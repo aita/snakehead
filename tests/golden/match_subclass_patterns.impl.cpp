@@ -130,23 +130,25 @@ SNK_SMALL str q(std::variant<P*, str> v)
 {
     SNK_DEF("q", 50, str);
 
-    Int x;  SNK_ROOTS(v, x, (P*) value_1, (P*) value_2, (Int) y, (str) value_3, (str) value_4);
+    Int x;
     if (v.index() == 0 && py::is<Q>(*std::get_if<0>(&v))) {
         // L52: x
-        P* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
-        SNK_REQUIRE((py::narrowed_ok<Q, P>(value_1, nullptr, "x", false)), 52);  SNK_GC();
-        x = py::narrowed_cast<Q, P>(value_1)->x;  SNK_KEEP(x); SNK_DROP(value_1);
+        P* value_1 = *std::get_if<0>(&v);
+        SNK_REQUIRE((py::narrowed_ok<Q, P>(value_1, nullptr, "x", false)), 52);
+                SNK_GC_WITH(v, x, value_1);
+        x = py::narrowed_cast<Q, P>(value_1)->x;
         // L52: y
-        P* value_2 = *std::get_if<0>(&v);  SNK_KEEP(value_2);
-        SNK_REQUIRE((py::narrowed_ok<Q, P>(value_2, nullptr, "y", false)), 52);  SNK_GC();
-        Int y = py::narrowed_cast<Q, P>(value_2)->y;  SNK_KEEP(y); SNK_DROP(value_2);
+        P* value_2 = *std::get_if<0>(&v);
+        SNK_REQUIRE((py::narrowed_ok<Q, P>(value_2, nullptr, "y", false)), 52);
+                SNK_GC_WITH(x, value_2);
+        Int y = py::narrowed_cast<Q, P>(value_2)->y;
         // L53: return f"Q{x},{y}"
-        str value_3 = py::format("Q", x, ",", y);  SNK_KEEP(value_3); SNK_CHECK_GC(53);
+        str value_3 = py::format("Q", x, ",", y);  SNK_CHECK(53); SNK_GC_WITH(value_3);
         return value_3;
     } else if (v.index() == 0) {
-        x = (*std::get_if<0>(&v))->x;  SNK_KEEP(x); SNK_GC();
+        x = (*std::get_if<0>(&v))->x;  SNK_GC_WITH(x);
         // L55: return f"P{x}"
-        str value_4 = py::format("P", x);  SNK_KEEP(value_4); SNK_CHECK_GC(55);
+        str value_4 = py::format("P", x);  SNK_CHECK(55); SNK_GC_WITH(value_4);
         return value_4;
     } else {
         return *std::get_if<1>(&v);
@@ -160,25 +162,24 @@ str m4(std::variant<K*, Int> v)
 
     bool matched = false;
     bool matched_alt = false;
-    Int part_capture_p;  SNK_ROOTS(v, part_capture_p, (str) value_1);
+    Int part_capture_p;
     if (v.index() == 0 && (*std::get_if<0>(&v))->q == "s") {
-        part_capture_p = (*std::get_if<0>(&v))->p;  SNK_KEEP(part_capture_p); SNK_GC();
+        part_capture_p = (*std::get_if<0>(&v))->p;  SNK_GC_WITH(v, part_capture_p);
         matched_alt = true;
     }
-            SNK_GC();
+            SNK_GC_WITH(v, part_capture_p);
     if (!matched_alt) {
         if (v.index() == 0 && (*std::get_if<0>(&v))->q == "t") {
-            part_capture_p = (*std::get_if<0>(&v))->p;  SNK_KEEP(part_capture_p); SNK_GC();
+            part_capture_p = (*std::get_if<0>(&v))->p;  SNK_GC_WITH(part_capture_p);
             matched_alt = true;
         }
-                SNK_GC();
+                SNK_GC_WITH(part_capture_p);
     }
-            SNK_DROP(v);
     if (matched_alt) {
         Int p = part_capture_p;
         matched = true;
         // L71: return f"K{p}"
-        str value_1 = py::format("K", p);  SNK_KEEP(value_1); SNK_CHECK_GC(71);
+        str value_1 = py::format("K", p);  SNK_CHECK(71); SNK_GC_WITH(value_1);
         return value_1;
     }
     if (!matched) {

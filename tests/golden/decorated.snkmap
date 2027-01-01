@@ -13,9 +13,9 @@ f 35 43 7 twice
 50 16 @twice
 52 18 return x + 1
 60 4 log: list[str] = []
-68 16 @twice
-f 61 71 1 <module>
-75 4 log: list[str] = []
+67 16 @twice
+f 61 70 1 <module>
+74 4 log: list[str] = []
 file classreg.cppm classreg.py
 30 6 def register[T](cls: type[T]) -> type[T]:
 34 7 names.append(cls.__name__)

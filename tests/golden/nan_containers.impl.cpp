@@ -197,12 +197,11 @@ Int snk_h_value_pair(double x, Int n)
 // L28: def pair(x: float, n: int) -> int:
 SNK_SMALL Int pair(double x, Int n)
 {
-    SNK_DEF("pair", 28, Int);  SNK_ROOTS((Int) cached_pair_1);
+    SNK_DEF("pair", 28, Int);
 
     // L28: cache
-
     Int cached_pair_1 = nan_containers::snk_h_cached_pair(3, x, n);
-            SNK_KEEP(cached_pair_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(cached_pair_1);
     return cached_pair_1;
 }
 

@@ -132,21 +132,20 @@ str matcher(Int v)
         w = py::small(v.value() + 10);
         and_1 = w > 5;
     }
-            SNK_ROOTS((str) value_1, (str) value_2, (str) value_3);
     if (and_1) {
         // L74: return f"one {w}"
-        str value_1 = py::format("one ", w);  SNK_KEEP(value_1); SNK_CHECK_GC(74);
+        str value_1 = py::format("one ", w);  SNK_CHECK(74); SNK_GC_WITH(value_1);
         return value_1;
     } else {
         // L75: _
         w = v;
         if (w > 3) {
             // L76: return f"big {w}"
-            str value_2 = py::format("big ", w);  SNK_KEEP(value_2); SNK_CHECK_GC(76);
+            str value_2 = py::format("big ", w);  SNK_CHECK(76); SNK_GC_WITH(value_2);
             return value_2;
         } else {
             // L78: return f"small {w}"
-            str value_3 = py::format("small ", w);  SNK_KEEP(value_3); SNK_CHECK_GC(78);
+            str value_3 = py::format("small ", w);  SNK_CHECK(78); SNK_GC_WITH(value_3);
             return value_3;
         }
     }

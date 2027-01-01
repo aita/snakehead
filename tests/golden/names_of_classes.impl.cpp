@@ -77,10 +77,10 @@ Int snk_h_type_A::go()
 // L46: def make(self) -> "A":
 SNK_SMALL snk_h_type_A* snk_h_type_A::make()
 {
-    SNK_DEF("make", 46, snk_h_type_A*);  SNK_ROOTS((snk_h_type_A*) a_1);
+    SNK_DEF("make", 46, snk_h_type_A*);
 
     // L47: return A()
-    snk_h_type_A* a_1 = py::init_rooted(py::make<snk_h_type_A>());  SNK_KEEP(a_1); SNK_CHECK_GC(47);
+    snk_h_type_A* a_1 = py::init_rooted(py::make<snk_h_type_A>());  SNK_CHECK(47); SNK_GC_WITH(a_1);
     return a_1;
 }
 
@@ -176,9 +176,9 @@ SNK_SMALL Int g()
 {
     SNK_DEF("g", 78, Int);
 
-    std::int64_t B = 3;  SNK_ROOTS((snk_h_type_B*) make_1);
+    std::int64_t B = 3;
     // L80: xs = [make()]
-    snk_h_type_B* make_1 = names_of_classes::make();  SNK_KEEP(make_1); SNK_CHECK_GC(80);
+    snk_h_type_B* make_1 = names_of_classes::make();  SNK_CHECK(80); SNK_GC_WITH(make_1);
     list<snk_h_type_B*> xs{make_1};
     snk_h_type_B* y = xs.unchecked(0);
     return py::small(y->v + B);

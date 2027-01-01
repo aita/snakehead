@@ -66,10 +66,10 @@ Tally* tally(str name, Int n)
 // L17: def label(name: str, n: int) -> str:
 SNK_SMALL str label(str name, Int n)
 {
-    SNK_DEF("label", 17, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("label", 17, str);
 
     // L18: return f"{name}:{n}"
-    str value_1 = py::format(name, ":", n);  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    str value_1 = py::format(name, ":", n);  SNK_CHECK(18); SNK_GC_WITH(value_1);
     return value_1;
 }
 

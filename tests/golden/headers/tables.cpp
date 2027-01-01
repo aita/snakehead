@@ -27,15 +27,15 @@ void Walker::init_()
 // L33: def where(self) -> str:
 str Walker::where()
 {
-    SNK_DEF("where", 33, str);  SNK_ROOTS(this, (Int) tmp_1, (Int) tmp_2, (str) value_1);
+    SNK_DEF("where", 33, str);
 
     // L34: return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-    Int tmp_1 = py::int_text(this->at.x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    Int tmp_2 = py::int_text(this->at.y);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+    Int tmp_1 = py::int_text(this->at.x);  SNK_CHECK(34); SNK_GC_WITH(this, tmp_1);
+    Int tmp_2 = py::int_text(this->at.y);  SNK_CHECK(34); SNK_GC_WITH(this, tmp_1, tmp_2);
     str item_1{};
     SNK_REQUIRE(tables::NAMES.item(0, item_1), 34);
     str value_1 = py::format(tmp_1, ",", tmp_2, " ", item_1, " ", tables::SCALE);
-            SNK_KEEP(value_1); SNK_CHECK_GC(34);
+            SNK_CHECK(34); SNK_GC_WITH(this, value_1);
     return value_1;
 }
 
@@ -97,7 +97,6 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((dict<str, Int>) comp, (py::shadow::ErasedWide) held, (str) n);
 
     ::snk::registry::snk_h_init();  SNK_CHECK_GC(9);
     ::snk::rules::snk_h_init();  SNK_CHECK(11);
@@ -106,14 +105,14 @@ void snk_h_top()
     tables::NAMES = py::stored_global<list<str>>(list<str>{"a", "b"});
     tables::SIZES = py::stored_global<std::pair<Int, Int>>(std::pair<Int, Int>{3, 4});
     tables::SCALE = 2.5;
-    dict<str, Int> comp;  SNK_KEEP(comp);
+    dict<str, Int> comp;
     {
-        auto&& held = tables::NAMES;  SNK_KEEP(held);
-        for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(24);
+        auto held = tables::NAMES;
+        for (str n : held) {  SNK_GC_WITH(comp, held, n); SNK_POLL(24);
             comp.set(n, py::len(n).value() * 2);
         }
     }
-    tables::LOOKUP = py::stored_global<dict<str, Int>>(comp);  SNK_DROP(comp);
+    tables::LOOKUP = py::stored_global<dict<str, Int>>(comp);
     tables::_hidden = py::stored_global<list<Int>>(list<Int>{10});
     // L26: START = log("tables")
     Int log_1 = ::snk::registry::log("tables");

@@ -4062,85 +4062,85 @@ l 544 545
 805 383 offset += self._written
 806 384 elif whence != 0:
 808 385 raise ValueError("Seek from end not supported")
-811 386 if offset < self._written:
-813 387 raise OSError("Negative seek in write mode")
-815 388 while self._written < offset:
-817 389 self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
-821 390 return self._written
-825 179 class GzipFile(CompressedFile):
-836 33 def _number(data: bytes) -> int:
-841 35 return int.from_bytes(data, "little")
-868 403 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
-875 422 text = check_text(mode, encoding, errors, newline, "'")
-879 423 kind = mode.replace("t", "")
-881 424 if isinstance(filename, _BinaryBase):
-882 425 file = GzipFile(None, kind, compresslevel, filename)
-888 427 file = GzipFile(filename, kind, compresslevel)
-897 428 if text:
-899 429 return as_text(file, encoding, errors, newline)
-905 430 return file
-909 17 import io
-914 18 import os
-915 19 import struct
-916 21 import zlib
-917 22 from errno import EBADF
-919 26 from _gzip import BadGzipFile, compress, decompress
-920 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
-925 17 import io
-g 1001
-1002 17 import io
-g 1004
-1005 17 import io
-g 1009
-1010 17 import io
-g 1012
-1013 17 import io
-g 1015
-1016 17 import io
-g 1018
-1019 17 import io
-g 1047
-1048 17 import io
-g 1051
-1052 17 import io
-g 1054
-1055 17 import io
-g 1058
-1059 17 import io
-g 1087
-1088 17 import io
-g 1106
-1107 17 import io
-g 1109
-1110 17 import io
-g 1112
-1113 17 import io
-g 1116
-1117 17 import io
-g 1119
-1120 17 import io
-g 1123
-1124 17 import io
-g 1127
-1128 17 import io
-g 1133
-1134 17 import io
-g 1139
-1140 17 import io
-g 1143
-1144 17 import io
-g 1148
-1149 17 import io
-g 1151
-1152 17 import io
-g 1154
-1155 17 import io
-g 1157
-1158 17 import io
-g 1160
-1161 17 import io
-g 1163
-1164 17 import io
+810 386 if offset < self._written:
+812 387 raise OSError("Negative seek in write mode")
+814 388 while self._written < offset:
+816 389 self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
+820 390 return self._written
+824 179 class GzipFile(CompressedFile):
+835 33 def _number(data: bytes) -> int:
+840 35 return int.from_bytes(data, "little")
+867 403 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
+874 422 text = check_text(mode, encoding, errors, newline, "'")
+878 423 kind = mode.replace("t", "")
+880 424 if isinstance(filename, _BinaryBase):
+881 425 file = GzipFile(None, kind, compresslevel, filename)
+887 427 file = GzipFile(filename, kind, compresslevel)
+896 428 if text:
+898 429 return as_text(file, encoding, errors, newline)
+904 430 return file
+908 17 import io
+913 18 import os
+914 19 import struct
+915 21 import zlib
+916 22 from errno import EBADF
+918 26 from _gzip import BadGzipFile, compress, decompress
+919 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
+924 17 import io
+g 1000
+1001 17 import io
+g 1003
+1004 17 import io
+g 1008
+1009 17 import io
+g 1011
+1012 17 import io
+g 1014
+1015 17 import io
+g 1017
+1018 17 import io
+g 1046
+1047 17 import io
+g 1050
+1051 17 import io
+g 1053
+1054 17 import io
+g 1057
+1058 17 import io
+g 1086
+1087 17 import io
+g 1105
+1106 17 import io
+g 1108
+1109 17 import io
+g 1111
+1112 17 import io
+g 1115
+1116 17 import io
+g 1118
+1119 17 import io
+g 1122
+1123 17 import io
+g 1126
+1127 17 import io
+g 1132
+1133 17 import io
+g 1138
+1139 17 import io
+g 1142
+1143 17 import io
+g 1147
+1148 17 import io
+g 1150
+1151 17 import io
+g 1153
+1154 17 import io
+g 1156
+1157 17 import io
+g 1159
+1160 17 import io
+g 1162
+1163 17 import io
 file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
 123 213 class LZMACompressor:

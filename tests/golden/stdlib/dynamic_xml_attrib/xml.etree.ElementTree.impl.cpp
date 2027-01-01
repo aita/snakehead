@@ -2659,42 +2659,103 @@ Any Element::snk_u_ZuZucopy_Zu()
 // L240: def __len__(self):
 Int Element::snk_u_ZuZulen_Zu()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Optional<list<Any>> _snk_children_1 = this->_snk_children;
+        if (_snk_children_1 == none) {
+            return Int(0);
+        }
+        if (_snk_children_1 == none)
+            break;
+        const std::int64_t size_1 = py::dyn::quick_size(*_snk_children_1);
+        return Int(size_1);
+    }
     return _snk_count();
 }
 
 // L243: def __getitem__(self, index):
 Any Element::snk_u_ZuZugetitem_Zu(Any index)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, index, (Any) part_chained_0, (Any) children);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<::snk::_dyn_slice::slice>(index)) {
+            const Optional<list<Any>> _snk_children_1 = this->_snk_children;
+            if (_snk_children_1 == none)
+                break;
+            if (_snk_children_1 == none)
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(index, n_1))
+                break;
+            std::int64_t at_1 = 0;
+            if (!py::quick_index(n_1, py::dyn::quick_size(*_snk_children_1), at_1))
+                break;
+            const Any item_1 = py::dyn::quick_item(*_snk_children_1, at_1);
+            return item_1;
+        }
+        const Optional<list<Any>> _snk_children_2 = this->_snk_children;
+        if (_snk_children_2 == none) {
+            std::int64_t n_2 = 0;
+            if (!py::quick_sub(0, 0, n_2))
+                break;
+            bool is_1 = false;
+            if (!py::dyn::quick_le(py::box(Int(n_2)), index, is_1))
+                break;
+            if (is_1) {
+                bool is_2 = false;
+                if (!py::dyn::quick_lt(index, py::box(Int(0)), is_2))
+                    break;
+                if (is_2)
+                    break;
+                break;
+            }
+            break;
+        }
+        if (_snk_children_2 == none)
+            break;
+        const std::int64_t size_1 = py::dyn::quick_size(*_snk_children_2);
+        std::int64_t n_3 = 0;
+        if (!py::quick_sub(0, size_1, n_3))
+            break;
+        bool is_3 = false;
+        if (!py::dyn::quick_le(py::box(Int(n_3)), index, is_3))
+            break;
+        if (is_3) {
+            if (_snk_children_2 == none)
+                break;
+            const std::int64_t size_2 = py::dyn::quick_size(*_snk_children_2);
+            bool is_4 = false;
+            if (!py::dyn::quick_lt(index, py::box(Int(size_2)), is_4))
+                break;
+            if (is_4) {
+                if (_snk_children_2 == none)
+                    break;
+                std::int64_t n_4 = 0;
+                if (!py::dyn::quick_small(index, n_4))
+                    break;
+                std::int64_t at_2 = 0;
+                if (!py::quick_index(n_4, py::dyn::quick_size(*_snk_children_2), at_2))
+                    break;
+                const Any item_2 = py::dyn::quick_item(*_snk_children_2, at_2);
+                return item_2;
+            }
+            break;
+        }
+        break;
+    }
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, index, (Any) children);
     // L244: if not isinstance(index, slice) and not -self._snk_count() <= index <
     //         self._snk_count():
     //           raise IndexError("child index out of range")
     if (!py::any_is_object<::snk::_dyn_slice::slice>(index)) {
-        Any part_chained_0 = py::box(-_snk_count());  SNK_KEEP(part_chained_0);
-        bool value_1;
-        bool quick_1 = false;
-        while (!quick_1) {
-            bool is_1 = false;
-            if (!py::dyn::quick_le(part_chained_0, index, is_1))
-                break;
-            if (is_1)
-                break;
-            value_1 = false;
-            quick_1 = true;
-            break;
+        Any part_chained_0 = py::box(-_snk_count());
+        bool tmp_1 = py::dyn::le(part_chained_0, index);  SNK_CHECK(244);
+        bool and_1 = tmp_1;
+        if (and_1) {
+            bool tmp_2 = py::dyn::lt(index, py::box(_snk_count()));  SNK_CHECK(244);
+            and_1 = tmp_2;
         }
-        if (!quick_1) {
-            bool tmp_1 = py::dyn::le(part_chained_0, index);  SNK_CHECK(244);
-            bool and_1 = tmp_1;
-            if (and_1) {
-                bool tmp_2 = py::dyn::lt(index, py::box(_snk_count()));  SNK_CHECK(244);
-                and_1 = tmp_2;
-            }
-            value_1 = and_1;
-        }
-                SNK_DROP(part_chained_0);
-        bool part_chained_0_result = value_1;
+        bool part_chained_0_result = and_1;
         if (!part_chained_0_result) {
             // L245: raise IndexError("child index out of range")
             SNK_RAISE(py::exception_with<IndexError>(py::box(str("child index out of range"))),
@@ -2755,8 +2816,36 @@ void Element::snk_u_ZuZusetitem_Zu(Any index, Any element)
             bool is_1 = false;
             if (!py::dyn::quick_le(part_chained_0, index, is_1))
                 break;
-            if (is_1)
+            if (is_1) {
+                const Optional<list<Any>> _snk_children_1 = this->_snk_children;
+                if (_snk_children_1 == none) {
+                    bool is_2 = false;
+                    if (!py::dyn::quick_lt(index, py::box(Int(0)), is_2))
+                        break;
+                    if (is_2) {
+                        value_1 = true;
+                        quick_1 = true;
+                        break;
+                    }
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                if (_snk_children_1 == none)
+                    break;
+                const std::int64_t size_1 = py::dyn::quick_size(*_snk_children_1);
+                bool is_3 = false;
+                if (!py::dyn::quick_lt(index, py::box(Int(size_1)), is_3))
+                    break;
+                if (is_3) {
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = false;
+                quick_1 = true;
                 break;
+            }
             value_1 = false;
             quick_1 = true;
             break;
@@ -2798,11 +2887,39 @@ void Element::snk_u_ZuZudelitem_Zu(Any index)
         bool value_1;
         bool quick_1 = false;
         while (!quick_1) {
-            bool is_1 = false;
-            if (!py::dyn::quick_le(part_chained_0, index, is_1))
+            bool is_13 = false;
+            if (!py::dyn::quick_le(part_chained_0, index, is_13))
                 break;
-            if (is_1)
+            if (is_13) {
+                const Optional<list<Any>> _snk_children_7 = this->_snk_children;
+                if (_snk_children_7 == none) {
+                    bool is_14 = false;
+                    if (!py::dyn::quick_lt(index, py::box(Int(0)), is_14))
+                        break;
+                    if (is_14) {
+                        value_1 = true;
+                        quick_1 = true;
+                        break;
+                    }
+                    value_1 = false;
+                    quick_1 = true;
+                    break;
+                }
+                if (_snk_children_7 == none)
+                    break;
+                const std::int64_t size_7 = py::dyn::quick_size(*_snk_children_7);
+                bool is_15 = false;
+                if (!py::dyn::quick_lt(index, py::box(Int(size_7)), is_15))
+                    break;
+                if (is_15) {
+                    value_1 = true;
+                    quick_1 = true;
+                    break;
+                }
+                value_1 = false;
+                quick_1 = true;
                 break;
+            }
             value_1 = false;
             quick_1 = true;
             break;

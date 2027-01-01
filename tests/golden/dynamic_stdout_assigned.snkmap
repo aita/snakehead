@@ -1689,7 +1689,7 @@ file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
 47 0 
 file dynamic_stdout_assigned.cppm dynamic_stdout_assigned.py
 28 33 class Tee:
-57 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
+56 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
 file dynamic_stdout_assigned.impl.cpp dynamic_stdout_assigned.py
 29 34 def __init__(self): self.n = 0
 35 35 def __enter__(self): self.old = sys.stdout; self.buf = io.StringIO(); sys.stdout = self.buf; return self
@@ -1734,9 +1734,9 @@ l 243 247
 249 38 print(t.buf.getvalue(), end="")
 f 110 253 1 <module>
 257 3 import sys, io
-g 320
-321 3 import sys, io
-g 323
-324 3 import sys, io
-g 326
-327 3 import sys, io
+g 319
+320 3 import sys, io
+g 322
+323 3 import sys, io
+g 325
+326 3 import sys, io

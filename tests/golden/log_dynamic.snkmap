@@ -206,7 +206,7 @@ g 1106
 1107 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic.cppm log_dynamic.py
 32 8 class P:
-48 16 class Out:
+47 16 class Out:
 file log_dynamic.impl.cpp log_dynamic.py
 33 9 def __init__(self, x):
 35 10 self.x = x
@@ -274,9 +274,9 @@ f 254 395 34 main
 404 57 main()
 f 399 405 1 <module>
 409 5 from snakehead import log
-g 458
-459 5 from snakehead import log
-g 462
-463 5 from snakehead import log
-g 478
-479 5 from snakehead import log
+g 457
+458 5 from snakehead import log
+g 461
+462 5 from snakehead import log
+g 476
+477 5 from snakehead import log

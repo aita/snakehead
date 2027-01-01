@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::dynamic_canvas {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
+using py::Int, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_canvas.py";
 
@@ -203,9 +203,7 @@ void main()
             (Int) snk_u_1, (Int) snk_u_2, (Int) item_1);
 
     py::stack<Canvas> canvas_obj;  SNK_KEEP(canvas_obj);
-    Canvas* c = py::init_rooted(canvas_obj.make(),
-            dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w,
-            dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h);  SNK_KEEP(c); SNK_CHECK_GC(80);
+    Canvas* c = py::init_rooted(canvas_obj.make(), 64, 40);  SNK_KEEP(c); SNK_CHECK_GC(80);
     // L81: tex = bytes((i * 7) & 255 for i in range(256))
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 256; i++) {  SNK_GC();
@@ -224,7 +222,7 @@ void main()
     std::int64_t x_b_1 = 0;
     bool x_cut_1 = false;
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-    {
+    if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
                 SNK_KEEP(x_range_1); SNK_GC();
         Int x_big_1;  SNK_KEEP(x_big_1);
@@ -247,6 +245,24 @@ void main()
             SNK_REQUIRE(c->depth.put(x_big_1, dist), 87);
         }
                 SNK_GC();
+    } else {
+        for (std::int64_t x = x_a_1; x < x_b_1; ) {  SNK_GC_POLL(83);
+            const std::int64_t x_end_1 = py::range_block_end(x, x_b_1, 1);
+            for (; x < x_end_1; x++) {  SNK_GC();
+                double dist = 1.0 + static_cast<double>(x) / 16.0;
+                // L85: half = 20.0 / dist
+                double div_3{};
+                SNK_REQUIRE(py::div(20.0, dist, div_3), 85);
+                double half = div_3;
+                // L86: c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
+                double div_4{};
+                SNK_REQUIRE(py::div(1.0, dist, div_4), 86);
+                c->column(x, 20.0 - half, 20.0 + half, tex,
+                        py::small(static_cast<std::int64_t>(static_cast<std::uint64_t>(x) & 15ULL)),
+                        div_4);  SNK_CHECK(86);
+                SNK_REQUIRE(c->depth.put(x, dist), 87);
+            }
+        }
     }
             SNK_DROP(tex);
     c->rect(-2, 30, 10, 60, std::tuple<Int, Int, Int>{9, 8, 7});  SNK_CHECK(88);
@@ -275,10 +291,6 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<0>, 0});
     dynamic_canvas::label = py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<1>, "canvas"});
-    dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w =
-            py::stored_global<Int>(dynamic_canvas::W);
-    dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h =
-            py::stored_global<Int>(dynamic_canvas::H);
 
     dynamic_canvas::main();  SNK_CHECK_GC(93);
 }
@@ -319,99 +331,8 @@ void Canvas::trace_fields(py::Tracer& t) const
     py::trace(t, this->h);
     py::trace(t, this->buf);
     py::trace(t, this->depth);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Canvas, "Canvas", "__main__");
-// the names of class Canvas for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Canvas_fields_[] = {
-    {"w", [](Object* o) -> Any { return py::box(static_cast<Canvas*>(o)->w); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Canvas*>(o)->w = py::stored<Int>(o, x); }, true},
-    {"h", [](Object* o) -> Any { return py::box(static_cast<Canvas*>(o)->h); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Canvas*>(o)->h = py::stored<Int>(o, x); }, true},
-    {"buf", [](Object* o) -> Any { return py::box(static_cast<Canvas*>(o)->buf); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
-        if (py::raised()) return; static_cast<Canvas*>(o)->buf = py::stored<bytearray>(o, x); }},
-    {"depth",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Canvas*>(o)->depth,
-        "list[float]"); }, [](Object* o,
-        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
-        if (py::raised()) return; static_cast<Canvas*>(o)->depth = py::stored<list<double>>(o, x);
-        }, false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Canvas*>(o)->depth, set, fill); }},
-};
-static const py::dyn::Param snk_dyn_Canvas_params0_[] = {{"w", 0, true}, {"h", 0, true}};
-static const py::dyn::Param snk_dyn_Canvas_params1_[] = {{"rgb", 0, false}};
-static const py::dyn::Param snk_dyn_Canvas_params2_[] =
-        {{"x", 0, false}, {"top", 0, false}, {"bottom", 0, false}, {"tex", 0, false},
-        {"u", 0, false}, {"shade", 0, false}};
-static const py::dyn::Param snk_dyn_Canvas_params3_[] =
-        {{"x0", 0, false}, {"y0", 0, false}, {"x1", 0, false}, {"y1", 0, false}, {"rgb", 0, false}};
-static const py::dyn::Param snk_dyn_Canvas_params4_[] =
-        {{"x", 0, false}, {"y", 0, false}, {"rgb", 0, false}, {"a", 0, false}};
-static const py::dyn::Method snk_dyn_Canvas_methods_[] = {
-    {"__init__", snk_dyn_Canvas_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Int>(dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w)
-        : py::dyn::to_int(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1])
-        ? static_cast<Int>(dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h)
-        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
-        static_cast<Canvas*>(o)->init_(a0_, a1_); return Any(); }},
-    {"clear", snk_dyn_Canvas_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = [](const Any& t) {
-         return std::tuple<Int, Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
-        py::dyn::to_int(py::dyn::item(t, 1)), py::dyn::to_int(py::dyn::item(t, 2))};
-        }(py::dyn::tuple_sized(a[0], 3, "tuple[int, int, int]")); if (py::raised()) return Any();
-        static_cast<Canvas*>(o)->clear(a0_); return Any(); }},
-    {"column", snk_dyn_Canvas_params2_, 6,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
-        const auto a2_ = py::dyn::to_float(a[2]); const auto a3_ = py::dyn::to_bytes(a[3]);
-        const auto a4_ = py::dyn::to_int(a[4]); const auto a5_ = py::dyn::to_float(a[5]);
-        if (py::raised()) return Any();
-        static_cast<Canvas*>(o)->column(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
-    {"rect", snk_dyn_Canvas_params3_, 5,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        const auto a2_ = py::dyn::to_int(a[2]); const auto a3_ = py::dyn::to_int(a[3]);
-        const auto a4_ = [](const Any& t) {
-         return std::tuple<Int, Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
-        py::dyn::to_int(py::dyn::item(t, 1)), py::dyn::to_int(py::dyn::item(t, 2))};
-        }(py::dyn::tuple_sized(a[4], 3, "tuple[int, int, int]")); if (py::raised()) return Any();
-        static_cast<Canvas*>(o)->rect(a0_, a1_, a2_, a3_, a4_); return Any(); }},
-    {"blend", snk_dyn_Canvas_params4_, 4,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
-        const auto a2_ = [](const Any& t) {
-         return std::tuple<Int, Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
-        py::dyn::to_int(py::dyn::item(t, 1)), py::dyn::to_int(py::dyn::item(t, 2))};
-        }(py::dyn::tuple_sized(a[2], 3, "tuple[int, int, int]"));
-        const auto a3_ = py::dyn::to_float(a[3]); if (py::raised()) return Any();
-        static_cast<Canvas*>(o)->blend(a0_, a1_, a2_, a3_); return Any(); }},
-    {"total", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Canvas*>(o)->total()); }},
-};
-static const py::dyn::Param snk_dyn_Canvas_init_[] = {{"w", 0, true}, {"h", 0, true}};
-static const py::dyn::ClassTable snk_dyn_Canvas_{&Canvas::descriptor, snk_dyn_Canvas_fields_, 4,
-        snk_dyn_Canvas_methods_, 6, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Canvas*>(o)->dyn_attrs_; },
-        snk_dyn_Canvas_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Int>(dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w)
-        : py::dyn::to_int(a[0])); const auto a1_ =
-        (py::dyn::missing(a[1])
-        ? static_cast<Int>(dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h)
-        : py::dyn::to_int(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Canvas>(), a0_, a1_)));
-        }, "Canvas.__init__", 0, nullptr, 0, &py::dyn::clone_object<Canvas>};
-static const bool snk_dyn_Canvas_registered_ = py::dyn::register_class(&snk_dyn_Canvas_);
 
 }  // namespace snk::dynamic_canvas

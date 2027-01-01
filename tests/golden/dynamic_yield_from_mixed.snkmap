@@ -35,9 +35,9 @@ l 177 180
 211 208 thrown = e
 file dynamic_yield_from_mixed.cppm dynamic_yield_from_mixed.py
 29 14 class W:
-52 6 def gen():
-88 20 def __iter__(self):
-117 23 def run(self):
+51 6 def gen():
+87 20 def __iter__(self):
+116 23 def run(self):
 file dynamic_yield_from_mixed.impl.cpp dynamic_yield_from_mixed.py
 35 8 x = yield 1
 46 9 x = yield x + 1
@@ -73,6 +73,6 @@ l 374 381
 l 382 383
 f 324 384 1 <module>
 388 0 
-g 480
-g 483
-g 486
+g 479
+g 482
+g 485

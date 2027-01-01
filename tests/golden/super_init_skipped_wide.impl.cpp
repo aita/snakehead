@@ -421,7 +421,6 @@ SNK_SMALL str describe(Wide* w)
         SNK_REQUIRE(py::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 250);
         and_1 = py::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0;
     }
-            SNK_ROOTS((str) value_1);
     if (and_1) {
         return "zero";
     } else if (py::field_is_set(w, &Wide::fields_set_, 129)) {
@@ -429,7 +428,7 @@ SNK_SMALL str describe(Wide* w)
         SNK_REQUIRE(py::field_set_ok(w, &Wide::fields_set_, 129, "f129"), 252);
         Int n = py::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129");
         // L253: return f"f129={n}"
-        str value_1 = py::format("f129=", n);  SNK_KEEP(value_1); SNK_CHECK_GC(253);
+        str value_1 = py::format("f129=", n);  SNK_CHECK(253); SNK_GC_WITH(value_1);
         return value_1;
     } else {
         return "no f129";

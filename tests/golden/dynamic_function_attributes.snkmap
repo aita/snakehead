@@ -12,8 +12,8 @@ file math.impl.cpp ../../stdlib/math.py
 96 46 inf: Final = float("inf")
 file dynamic_function_attributes.cppm dynamic_function_attributes.py
 31 61 class Has:
-40 85 class counted:
-104 46 def start(at):
+39 85 class counted:
+102 46 def start(at):
 file dynamic_function_attributes.impl.cpp dynamic_function_attributes.py
 29 0 
 l 36 44

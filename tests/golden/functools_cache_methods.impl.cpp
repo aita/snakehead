@@ -65,11 +65,11 @@ SNK_SMALL Int Grid::ways(Int x, Int y) const
 {
     SNK_DEF("ways", 13, Int);
 
-    const Grid self = *this;  SNK_ROOTS((Int) cached_GridZd_ways_1);
-    // L13: cache
+    const Grid self = *this;
 
+    // L13: cache
     Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, self, x, y);
-            SNK_KEEP(cached_GridZd_ways_1); SNK_CHECK_GC(13);
+            SNK_CHECK(13); SNK_GC_WITH(cached_GridZd_ways_1);
     return cached_GridZd_ways_1;
 }
 
@@ -92,11 +92,11 @@ SNK_SMALL str Grid::name(str p, Int n) const
 {
     SNK_DEF("name", 21, str);
 
-    const Grid self = *this;  SNK_ROOTS((str) cached_GridZd_name_1);
-    // L21: lru_cache(maxsize=2)
+    const Grid self = *this;
 
+    // L21: lru_cache(maxsize=2)
     str cached_GridZd_name_1 = functools_cache_methods::snk_h_cached_GridZd_name(4, self, p, n);
-            SNK_KEEP(cached_GridZd_name_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(cached_GridZd_name_1);
     return cached_GridZd_name_1;
 }
 
@@ -147,12 +147,11 @@ SNK_SMALL Int Node::_cached_functools_cache_methods_4_Node_total(Int n)
 // L42: cache def total(self, n: int) -> int:
 SNK_SMALL Int Node::total(Int n)
 {
-    SNK_DEF("total", 42, Int);  SNK_ROOTS((Int) cached_NodeZd_total_1);
+    SNK_DEF("total", 42, Int);
 
     // L42: cache
-
     Int cached_NodeZd_total_1 = functools_cache_methods::snk_h_cached_NodeZd_total(3, this, n);
-            SNK_KEEP(cached_NodeZd_total_1); SNK_CHECK_GC(42);
+            SNK_CHECK(42); SNK_GC_WITH(cached_NodeZd_total_1);
     return cached_NodeZd_total_1;
 }
 

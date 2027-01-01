@@ -546,16 +546,16 @@ file dynamic_ways_at_once.cppm dynamic_ways_at_once.py
 58 43 class Stack(list):
 69 48 class Counting(list):
 80 169 class Holder(object):
-91 193 class Item(object):
-117 160 def inner(n):
-148 174 def outer():
-208 32 attempt(lambda: c.plot(0, 1, *colour))
-215 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-222 35 attempt(lambda: c.with_default(1, *(2,)))
-229 36 attempt(lambda: c.with_default(1, *(2, 3)))
-236 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-243 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-250 119 attempt(lambda: ["b", 1, "a"].sort())
+90 193 class Item(object):
+115 160 def inner(n):
+146 174 def outer():
+206 32 attempt(lambda: c.plot(0, 1, *colour))
+213 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+220 35 attempt(lambda: c.with_default(1, *(2,)))
+227 36 attempt(lambda: c.with_default(1, *(2, 3)))
+234 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+241 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+248 119 attempt(lambda: ["b", 1, "a"].sort())
 file dynamic_ways_at_once.impl.cpp dynamic_ways_at_once.py
 38 16 def __init__(self):
 42 17 self.seen = []
@@ -755,19 +755,19 @@ g 1070
 1186 201 print(one is one, one is two, one == one, one == two, t is t, None is None, one is None, t is not None)
 f 878 1197 1 <module>
 1201 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1340
-1341 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1343
-1344 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1346
-1347 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1350
-1351 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1366
-1367 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1381
-1382 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1396
-1397 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1415
-1416 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1339
+1340 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1342
+1343 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1345
+1346 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1349
+1350 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1365
+1366 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1380
+1381 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1395
+1396 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1413
+1414 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over

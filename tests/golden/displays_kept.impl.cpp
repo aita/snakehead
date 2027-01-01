@@ -207,12 +207,6 @@ list<list<Int>> make_lists(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<dict<Int, Int>>) comp, (Int) sum_of_comp, (list<dict<str, Int>>) ds_1,
-            (dict<str, Int>) d, (Int) sum_of_comp_2, (list<dict<str, Int>>) ds_2,
-            (Int) sum_of_comp_3, (list<dict<Int, Int>>) big_1, (dict<Int, Int>) d_3,
-            (list<list<Int>>) comp_2, (Int) sum_of_comp_4, (list<list<Int>>) ls_1, (list<Int>) x,
-            (Int) sum_of_comp_5, (list<list<Int>>) ls_2, (Int) sum_of_comp_6,
-            (list<list<Int>>) more_1, (list<Int>) x_3);
 
     for (std::int64_t r_i_1 = 0; r_i_1 < 40; ) {  SNK_GC_POLL(23);
 
@@ -225,43 +219,43 @@ void snk_h_top()
             list<dict<str, Int>> make_1 = displays_kept::make(150);  SNK_CHECK(24);
             displays_kept::ds = py::stored_global<list<dict<str, Int>>>(make_1);  SNK_CHECK(24);
             displays_kept::snk_h_set_ds = true;
-            list<dict<Int, Int>> comp = list<dict<Int, Int>>::to_fill();  SNK_KEEP(comp);
-            for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
+            list<dict<Int, Int>> comp = list<dict<Int, Int>>::to_fill();
+            for (std::int64_t i = 0; i < 50; i++) {  SNK_GC_WITH(comp);
                 // L25: [{1: i, 2: i, 3: i, 4: i, 5: i, 6: i, 7: r} for i in range(50)]
                 Int r_1 = displays_kept::r;
                 comp.append(dict<Int, Int>{{1, i}, {2, i}, {3, i}, {4, i}, {5, i}, {6, i},
                         {7, r_1}});
             }
-            displays_kept::big = py::stored_global<list<dict<Int, Int>>>(comp);  SNK_DROP(comp);
+            displays_kept::big = py::stored_global<list<dict<Int, Int>>>(comp);
             displays_kept::snk_h_set_big = true;
             // L26: print(sum(d["a"] + d["b"] for d in ds), sum(len(d) for d in ds), sum(d[6] + d[7]
             //         for d in big))
-            Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-            list<dict<str, Int>> ds_1 = displays_kept::ds;  SNK_KEEP(ds_1);
-            for (dict<str, Int> d : ds_1) {  SNK_KEEP(d); SNK_GC_POLL(26);
+            Int sum_of_comp = 0;
+            list<dict<str, Int>> ds_1 = displays_kept::ds;
+            for (dict<str, Int> d : ds_1) {  SNK_GC_WITH(sum_of_comp, ds_1, d); SNK_POLL(26);
                 Int item_1{};
                 SNK_REQUIRE(d.item("a", item_1), 26);
                 Int item_2{};
                 SNK_REQUIRE(d.item("b", item_2), 26);
-                sum_of_comp += item_1 + item_2;  SNK_KEEP(sum_of_comp);
+                sum_of_comp += item_1 + item_2;
             }
-                    SNK_DROP(ds_1);
-            Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-            list<dict<str, Int>> ds_2 = displays_kept::ds;  SNK_KEEP(ds_2);
+            Int sum_of_comp_2 = 0;
+            list<dict<str, Int>> ds_2 = displays_kept::ds;
             for (dict<str, Int> d_2 : ds_2) {  SNK_POLL(26);
-                sum_of_comp_2 += py::len(d_2);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
+                sum_of_comp_2 += py::len(d_2);
+                        SNK_GC_BIG_WITH(sum_of_comp_2, sum_of_comp, sum_of_comp_2, ds_2);
             }
-                    SNK_DROP(ds_2);
-            Int sum_of_comp_3 = 0;  SNK_KEEP(sum_of_comp_3);
-            list<dict<Int, Int>> big_1 = displays_kept::big;  SNK_KEEP(big_1);
-            for (dict<Int, Int> d_3 : big_1) {  SNK_KEEP(d_3); SNK_GC_POLL(26);
+            Int sum_of_comp_3 = 0;
+            list<dict<Int, Int>> big_1 = displays_kept::big;
+            for (dict<Int, Int> d_3 : big_1) {
+                        SNK_GC_WITH(sum_of_comp, sum_of_comp_2, sum_of_comp_3, big_1, d_3);
+                        SNK_POLL(26);
                 Int item_3{};
                 SNK_REQUIRE(d_3.item(6, item_3), 26);
                 Int item_4{};
                 SNK_REQUIRE(d_3.item(7, item_4), 26);
-                sum_of_comp_3 += item_3 + item_4;  SNK_KEEP(sum_of_comp_3);
+                sum_of_comp_3 += item_3 + item_4;
             }
-                    SNK_DROP(big_1);
             py::print(sum_of_comp, sum_of_comp_2, sum_of_comp_3);  SNK_CHECK(26);
         }
     }
@@ -277,42 +271,42 @@ void snk_h_top()
             list<list<Int>> make_lists_1 = displays_kept::make_lists(150);  SNK_CHECK(29);
             displays_kept::ls = py::stored_global<list<list<Int>>>(make_lists_1);  SNK_CHECK(29);
             displays_kept::snk_h_set_ls = true;
-            list<list<Int>> comp_2 = list<list<Int>>::to_fill();  SNK_KEEP(comp_2);
-            for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC();
+            list<list<Int>> comp_2 = list<list<Int>>::to_fill();
+            for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC_WITH(comp_2);
                 // L30: [[i, i, i, i, i, i, r] for i in range(50)]
                 Int r_2 = displays_kept::r;
                 comp_2.append(list<Int>{i_2, i_2, i_2, i_2, i_2, i_2, r_2});
             }
-            displays_kept::more = py::stored_global<list<list<Int>>>(comp_2);  SNK_DROP(comp_2);
+            displays_kept::more = py::stored_global<list<list<Int>>>(comp_2);
             displays_kept::snk_h_set_more = true;
             // L31: print(sum(x[0] + x[1] for x in ls), sum(len(x) for x in ls), sum(x[5] + x[6] for
             //         x in more))
-            Int sum_of_comp_4 = 0;  SNK_KEEP(sum_of_comp_4);
-            list<list<Int>> ls_1 = displays_kept::ls;  SNK_KEEP(ls_1);
-            for (list<Int> x : ls_1) {  SNK_KEEP(x); SNK_GC_POLL(31);
+            Int sum_of_comp_4 = 0;
+            list<list<Int>> ls_1 = displays_kept::ls;
+            for (list<Int> x : ls_1) {  SNK_GC_WITH(sum_of_comp_4, ls_1, x); SNK_POLL(31);
                 Int item_5{};
                 SNK_REQUIRE(x.item(0, item_5), 31);
                 Int item_6{};
                 SNK_REQUIRE(x.item(1, item_6), 31);
-                sum_of_comp_4 += item_5 + item_6;  SNK_KEEP(sum_of_comp_4);
+                sum_of_comp_4 += item_5 + item_6;
             }
-                    SNK_DROP(ls_1);
-            Int sum_of_comp_5 = 0;  SNK_KEEP(sum_of_comp_5);
-            list<list<Int>> ls_2 = displays_kept::ls;  SNK_KEEP(ls_2);
+            Int sum_of_comp_5 = 0;
+            list<list<Int>> ls_2 = displays_kept::ls;
             for (list<Int> x_2 : ls_2) {  SNK_POLL(31);
-                sum_of_comp_5 += py::len(x_2);  SNK_KEEP(sum_of_comp_5); SNK_GC_BIG(sum_of_comp_5);
+                sum_of_comp_5 += py::len(x_2);
+                        SNK_GC_BIG_WITH(sum_of_comp_5, sum_of_comp_4, sum_of_comp_5, ls_2);
             }
-                    SNK_DROP(ls_2);
-            Int sum_of_comp_6 = 0;  SNK_KEEP(sum_of_comp_6);
-            list<list<Int>> more_1 = displays_kept::more;  SNK_KEEP(more_1);
-            for (list<Int> x_3 : more_1) {  SNK_KEEP(x_3); SNK_GC_POLL(31);
+            Int sum_of_comp_6 = 0;
+            list<list<Int>> more_1 = displays_kept::more;
+            for (list<Int> x_3 : more_1) {
+                        SNK_GC_WITH(sum_of_comp_4, sum_of_comp_5, sum_of_comp_6, more_1, x_3);
+                        SNK_POLL(31);
                 Int item_7{};
                 SNK_REQUIRE(x_3.item(5, item_7), 31);
                 Int item_8{};
                 SNK_REQUIRE(x_3.item(6, item_8), 31);
-                sum_of_comp_6 += item_7 + item_8;  SNK_KEEP(sum_of_comp_6);
+                sum_of_comp_6 += item_7 + item_8;
             }
-                    SNK_DROP(more_1);
             py::print(sum_of_comp_4, sum_of_comp_5, sum_of_comp_6);  SNK_CHECK(31);
         }
     }

@@ -370,11 +370,11 @@ namespace snk::decorators_wrappers {
 // L71: @timed def clash(args: list[int], names: str, k: int = 1, g: int = 2, f: int = 3) -> str:
 SNK_SMALL str _decorated_clash(list<Int> args, str names, Int k, Int g, Int f)
 {
-    SNK_DEF("clash", 71, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("clash", 71, str);
 
     // L73: return f"{args} {names} {k} {g} {f}"
     str value_1 = py::format(args, " ", names, " ", k, " ", g, " ", f);
-            SNK_KEEP(value_1); SNK_CHECK_GC(73);
+            SNK_CHECK(73); SNK_GC_WITH(value_1);
     return value_1;
 }
 

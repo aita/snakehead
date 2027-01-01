@@ -17,9 +17,36 @@ import snakehead;
 namespace snk::dynamic_methods_give_family {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::ValueError, py::dict, py::list, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Object, py::ValueError, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_methods_give_family.py";
+
+// L4: def __init__(self):
+SNK_SMALL void snk_u_ValueZd901::init_()
+{
+    SNK_DEF("__init__", 4, void);
+
+    this->up = py::stored<Any>(this, Any());
+}
+
+// L7: def as_object(self):
+void snk_u_ValueZd901::as_object()
+{
+    SNK_DEF_LEAF("as_object", 7, void);
+
+    // L8: raise ValueError("no object")
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 8);
+}
+
+// L10: def other(self):
+void snk_u_ValueZd901::other()
+{
+    SNK_DEF_LEAF("other", 10, void);
+
+    // L11: return Record({})
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 11);
+}
 
 // L15: def __init__(self, text):
 SNK_SMALL void Text::init_(str text)
@@ -28,7 +55,7 @@ SNK_SMALL void Text::init_(str text)
     if (py::quick_room(2)) {
         while (true) {
             py::quick_store<Any>(this, this->up, Any());
-            py::quick_store<str>(this, this->text, text);
+            py::quick_store<Any>(this, this->text, py::box(text));
             return;
         }
     }
@@ -36,47 +63,40 @@ SNK_SMALL void Text::init_(str text)
     SNK_FRAME(void);
     SNK_ENTER();
     Value::init_();  SNK_CHECK(16);
-    this->text = py::stored<str>(this, text);
+    this->text = py::stored<Any>(this, py::box(text));
 }
 
 // L21: def __init__(self, items):
-SNK_SMALL void Record::init_(Any items)
+SNK_SMALL void snk_u_RecordZd901::init_(dict<str, Record*> items)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2)) {
-        while (true) {
-            py::quick_store<Any>(this, this->up, Any());
-            py::quick_store<Any>(this, this->items, items);
-            return;
-        }
-    }
-    static constexpr py::Function fn_{"__init__", snk_file_, 21};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    Value::init_();  SNK_CHECK(22);
-    this->items = py::stored<Any>(this, items);
+    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, items, (Any) tmp_1);
+
+    snk_u_ValueZd901::init_();  SNK_CHECK_GC(22);
+    // L23: self.items = items
+    Any tmp_1 = py::dyn::boxed(items);  SNK_KEEP(tmp_1); SNK_DROP(items); SNK_CHECK_GC(23);
+    this->items = py::stored<Any>(this, tmp_1);
 }
 
 // L25: def as_object(self):
-SNK_SMALL Record* Record::as_object()
+SNK_SMALL void snk_u_RecordZd901::as_object()
 {
-    return this;
+    SNK_DEF_LEAF("as_object", 25, void);
+
+    // L26: return self
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 26);
 }
 
 // L28: def other(self):
-SNK_SMALL Record* Record::other()
+SNK_SMALL void snk_u_RecordZd901::other()
 {
-    SNK_DEF("other", 28, Record*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_LEAF("other", 28, void);
 
     // L29: return Record({"other": self})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("other")), py::box(this)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-    Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(29);
-    return record_1;
+    SNK_RAISE(py::exception_with<NotImplementedError>(), 29);
 }
 
 // L31: def names(self):
-SNK_SMALL Any Record::names()
+SNK_SMALL Any snk_u_RecordZd901::names()
 {
     SNK_DEF("names", 31, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
@@ -104,14 +124,61 @@ Record* Value::as_object()
 }
 
 // L10: def other(self):
-Record* Value::other()
+Any Value::other()
 {
-    SNK_DEF("other", 10, Record*);
+    SNK_DEF("other", 10, Any);
 
     // L11: return Record({})
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(11);
     Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(11);
-    return record_1;
+    return py::box(record_1);
+}
+
+// L21: def __init__(self, items):
+void Record::init_(Any items)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            py::quick_store<Any>(this, this->up, Any());
+            py::quick_store<Any>(this, this->items, items);
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    Value::init_();  SNK_CHECK(22);
+    this->items = py::stored<Any>(this, items);
+}
+
+// L25: def as_object(self):
+Record* Record::as_object()
+{
+    return this;
+}
+
+// L28: def other(self):
+Any Record::other()
+{
+    SNK_DEF("other", 28, Any);  SNK_ROOTS(this, (snk_u_RecordZd901*) record901_1);
+
+    // L29: return Record({"other": self})
+    snk_u_RecordZd901* record901_1 =
+            py::init_rooted(py::make<snk_u_RecordZd901>(), dict<str, Record*>{{"other", this}});
+            SNK_KEEP(record901_1); SNK_CHECK_GC(29);
+    return py::box(record901_1);
+}
+
+// L31: def names(self):
+Any Record::names()
+{
+    SNK_DEF("names", 31, Any);  SNK_ROOTS(this, (Any) tmp_1);
+
+    // L32: return sorted(self.items)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->items});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+    return tmp_1;
 }
 
 // L35: def show(kept, k):
@@ -120,19 +187,23 @@ void show(dict<str, std::variant<Value*, Int>> kept, str k)
     SNK_DEF("show", 35, void);
 
     static constinit const py::dyn::Site site_as_object_1{"as_object"};
+    static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_other_1{"other"};
+    static constinit const py::dyn::Site site_names_2{"names"};
             SNK_ROOTS(kept, k, (std::variant<Value*, Int, std::monostate>) o, (Any) tmp_1,
-                    (Record*) tmp_2, (Any) tmp_3, (Record*) tmp_4);
+                    (Any) tmp_3);
     std::variant<Value*, Int, std::monostate> o = kept.get_or_none(k);  SNK_KEEP(o); SNK_GC();
     SNK_TRY {
         // L38: print(o.as_object().names())
         Any tmp_1 = py::dyn::callmethod(site_as_object_1,
                 std::visit([](const auto& v) { return py::box(v); }, o), {});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        Record* tmp_2 = py::dyn::to_object<Record>(tmp_1, false);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
-        Any names_1 = tmp_2->names();  SNK_DROP(tmp_2); SNK_CHECK(38);
-        py::print(names_1);  SNK_CHECK_GC(38);
+        Any tmp_2 = py::dyn::is_exactly_plainly<Record>(tmp_1)
+                ? py::dyn::as_a<Record>(tmp_1)->names()
+                : py::dyn::is_exactly_plainly<snk_u_RecordZd901>(tmp_1)
+                ? py::dyn::as_a<snk_u_RecordZd901>(tmp_1)->names()
+                : py::dyn::callmethod(site_names_1, tmp_1, {});  SNK_DROP(tmp_1); SNK_CHECK(38);
+        py::print(tmp_2);  SNK_CHECK_GC(38);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(40);
     } SNK_END_TRY
@@ -140,10 +211,11 @@ void show(dict<str, std::variant<Value*, Int>> kept, str k)
     Any tmp_3 = py::dyn::callmethod(site_other_1,
             std::visit([](const auto& v) { return py::box(v); }, o), {});
             SNK_KEEP(tmp_3); SNK_DROP(k, kept, o); SNK_CHECK_GC(41);
-    Record* tmp_4 = py::dyn::to_object<Record>(tmp_3, false);
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(41);
-    Any names_2 = tmp_4->names();  SNK_DROP(tmp_4); SNK_CHECK(41);
-    py::print(names_2);  SNK_CHECK_GC(41);
+    Any tmp_4 = py::dyn::is_exactly_plainly<Record>(tmp_3) ? py::dyn::as_a<Record>(tmp_3)->names()
+            : py::dyn::is_exactly_plainly<snk_u_RecordZd901>(tmp_3)
+            ? py::dyn::as_a<snk_u_RecordZd901>(tmp_3)->names()
+            : py::dyn::callmethod(site_names_2, tmp_3, {});  SNK_DROP(tmp_3); SNK_CHECK(41);
+    py::print(tmp_4);  SNK_CHECK_GC(41);
 }
 
 // dynamic_methods_give_family.py's top, which the initialisation runs.
@@ -213,10 +285,20 @@ void snk_h_start()
 void Value::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->up);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Value, "Value", "__main__");
+
+void snk_u_ValueZd901::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->up);
+}
+
+const py::GcType snk_u_ValueZd901::gc_type{sizeof(snk_u_ValueZd901),
+        &py::trace_object<snk_u_ValueZd901>, nullptr, false, 0, &snk_u_ValueZd901::descriptor};
+const py::Descriptor snk_u_ValueZd901::descriptor{"Value", nullptr, &snk_u_ValueZd901::gc_type,
+        "__main__", py::type_id("__main__", "Value$901"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_ValueZd901>};
 
 void Text::trace_fields(py::Tracer& t) const
 {
@@ -241,6 +323,20 @@ const py::GcType Record::gc_type{sizeof(Record), &py::trace_object<Record>, Valu
 const py::Descriptor Record::descriptor{"Record", &Value::descriptor, &Record::gc_type, "__main__",
         py::type_id("__main__", "Record"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Record>, 1, py::ancestors<Value>};
+
+void snk_u_RecordZd901::trace_fields(py::Tracer& t) const
+{
+    snk_u_ValueZd901::trace_fields(t);
+    py::trace(t, this->items);
+}
+
+const py::GcType snk_u_RecordZd901::gc_type{sizeof(snk_u_RecordZd901),
+        &py::trace_object<snk_u_RecordZd901>, snk_u_ValueZd901::gc_type.finalize, false, 0,
+        &snk_u_RecordZd901::descriptor};
+const py::Descriptor snk_u_RecordZd901::descriptor{"Record", &snk_u_ValueZd901::descriptor,
+        &snk_u_RecordZd901::gc_type, "__main__", py::type_id("__main__", "Record$901"),
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_RecordZd901>, 1,
+        py::ancestors<snk_u_ValueZd901>};
 // the names of class Value for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Value_fields_[] = {
     py::dyn::any_field("up", [](Object* o) -> Any* { return &static_cast<Value*>(o)->up; }),
@@ -254,20 +350,41 @@ static const py::dyn::Method snk_dyn_Value_methods_[] = {
          return py::box(static_cast<Value*>(o)->Value::as_object()); }},
     {"other", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Value*>(o)->Value::other()); }},
+         return static_cast<Value*>(o)->Value::other(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Value_{&Value::descriptor, snk_dyn_Value_fields_, 1,
-        snk_dyn_Value_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Value*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Value_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Value>()))); },
         "Value.__init__", 0, nullptr, 0, &py::dyn::clone_object<Value>};
 static const bool snk_dyn_Value_registered_ = py::dyn::register_class(&snk_dyn_Value_);
+// the names of class Value$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_ValueZd901_fields_[] = {
+    py::dyn::any_field("up", [](Object* o) -> Any* { return &static_cast<snk_u_ValueZd901*>(o)->up;
+        }),
+};
+static const py::dyn::Method snk_dyn_snk_u_ValueZd901_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_ValueZd901*>(o)->init_(); return Any(); }},
+    {"as_object", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_ValueZd901*>(o)->snk_u_ValueZd901::as_object(); return Any(); }},
+    {"other", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_ValueZd901*>(o)->snk_u_ValueZd901::other(); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_snk_u_ValueZd901_{&snk_u_ValueZd901::descriptor,
+        snk_dyn_snk_u_ValueZd901_fields_, 1, snk_dyn_snk_u_ValueZd901_methods_, 3, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<snk_u_ValueZd901>())));
+        }, "Value.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_u_ValueZd901>};
+static const bool snk_dyn_snk_u_ValueZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_ValueZd901_);
 // the names of class Text for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Text_fields_[] = {
-    {"text", [](Object* o) -> Any { return py::box(static_cast<Text*>(o)->text); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Text*>(o)->text = py::stored<str>(o, x); }, true},
+    py::dyn::any_field("text", [](Object* o) -> Any* { return &static_cast<Text*>(o)->text; }),
 };
 static const py::dyn::Param snk_dyn_Text_params0_[] = {{"text", 0, false}};
 static const py::dyn::Method snk_dyn_Text_methods_[] = {
@@ -298,7 +415,7 @@ static const py::dyn::Method snk_dyn_Record_methods_[] = {
          return py::box(static_cast<Record*>(o)->as_object()); }},
     {"other", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Record*>(o)->other()); }},
+         return static_cast<Record*>(o)->other(); }},
     {"names", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Record*>(o)->names(); }},
@@ -310,5 +427,43 @@ static const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Re
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Record>(), a[0]))); },
         "Record.__init__", 0, nullptr, 0, &py::dyn::clone_object<Record>};
 static const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_Record_);
+// the names of class Record$901 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_snk_u_RecordZd901_fields_[] = {
+    py::dyn::any_field("items",
+        [](Object* o) -> Any* { return &static_cast<snk_u_RecordZd901*>(o)->items; }),
+};
+static const py::dyn::Param snk_dyn_snk_u_RecordZd901_params0_[] = {{"items", 0, false}};
+static const py::dyn::Method snk_dyn_snk_u_RecordZd901_methods_[] = {
+    {"__init__", snk_dyn_snk_u_RecordZd901_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, Record*>(a[0], "dict[str, Record]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Record* { return py::dyn::to_object<Record>(x, false); });
+        if (py::raised()) return Any(); static_cast<snk_u_RecordZd901*>(o)->init_(a0_);
+        return Any(); }},
+    {"as_object", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_RecordZd901*>(o)->as_object(); return Any(); }},
+    {"other", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_RecordZd901*>(o)->other(); return Any(); }},
+    {"names", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<snk_u_RecordZd901*>(o)->names(); }},
+};
+static const py::dyn::Param snk_dyn_snk_u_RecordZd901_init_[] = {{"items", 0, false}};
+static const py::dyn::ClassTable snk_dyn_snk_u_RecordZd901_{&snk_u_RecordZd901::descriptor,
+        snk_dyn_snk_u_RecordZd901_fields_, 1, snk_dyn_snk_u_RecordZd901_methods_, 4, nullptr, 0,
+        nullptr, snk_dyn_snk_u_RecordZd901_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_dict_by<str, Record*>(a[0], "dict[str, Record]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Record* { return py::dyn::to_object<Record>(x, false); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_RecordZd901>(), a0_))); }, "Record.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_RecordZd901>};
+static const bool snk_dyn_snk_u_RecordZd901_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_RecordZd901_);
 
 }  // namespace snk::dynamic_methods_give_family

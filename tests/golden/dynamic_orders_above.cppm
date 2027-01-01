@@ -86,7 +86,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int x);

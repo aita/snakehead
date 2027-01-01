@@ -12,4 +12,4 @@ def closed(n: int) -> int: may raise TypeError, AttributeError, ValueError, Inde
 def later(n: int) -> list[tuple[int, int]]: may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnboundLocalError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnboundLocalError, BaseException; may allocate
-cpp-interface f8340de6803d0f4b8494c48e780c7285
+cpp-interface e6fe42c0b267a301e06593f5365420e5

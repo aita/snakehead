@@ -107,10 +107,10 @@ Int Loud::bump(Int by)
 // L39: def name(self, by: int) -> str:
 SNK_SMALL str Loud::name(Int by)
 {
-    SNK_DEF("name", 39, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("name", 39, str);
 
     // L40: return "loud" + str(by)
-    str value_1 = py::format("loud", by);  SNK_KEEP(value_1); SNK_CHECK_GC(40);
+    str value_1 = py::format("loud", by);  SNK_CHECK(40); SNK_GC_WITH(value_1);
     return value_1;
 }
 

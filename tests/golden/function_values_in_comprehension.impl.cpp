@@ -29,10 +29,10 @@ SNK_SMALL void Task::init_(fn<Int()> work)
 // L20: def run(self) -> int:
 SNK_SMALL Int Task::run()
 {
-    SNK_DEF("run", 20, Int);  SNK_ROOTS((Int) result_2);
+    SNK_DEF("run", 20, Int);
 
     // L21: return self.work()
-    Int result_2 = this->work();  SNK_KEEP(result_2); SNK_CHECK_GC(21);
+    Int result_2 = this->work();  SNK_CHECK(21); SNK_GC_WITH(result_2);
     return result_2;
 }
 

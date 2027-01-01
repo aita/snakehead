@@ -44,9 +44,9 @@ SNK_SMALL Int Box::size()
 // L24: def make(n: int) -> list[Node | None]:
 list<Node*> make(Int n)
 {
-    SNK_DEF("make", 24, list<Node*>);  SNK_ROOTS((list<Node*>) comp);
+    SNK_DEF("make", 24, list<Node*>);
 
-    list<Node*> comp = list<Node*>::same(n, none);  SNK_KEEP(comp); SNK_GC();
+    list<Node*> comp = list<Node*>::same(n, none);  SNK_GC_WITH(comp);
     return comp;
 }
 

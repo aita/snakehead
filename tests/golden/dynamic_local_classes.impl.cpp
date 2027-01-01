@@ -232,14 +232,14 @@ Any Outer::make(Any xs)
 // L93: def points():
 Any Outer::points()
 {
-    SNK_DEF("points", 93, Any);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("points", 93, Any);
 
     auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
             py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>::to_fill(),
             3), py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2,
-            list<Any>::to_fill(), 3)};  SNK_KEEP(held); SNK_GC();
+            list<Any>::to_fill(), 3)};  SNK_GC_WITH(held);
     auto& [p, q] = held;
-    p->tags.append(py::box(str("p")));  SNK_CHECK_GC(101);
+    p->tags.append(py::box(str("p")));  SNK_CHECK(101); SNK_GC_WITH(held);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
 }
 

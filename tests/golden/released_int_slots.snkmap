@@ -5,7 +5,7 @@ file gc.impl.cpp ../../stdlib/gc.py
 45 57 def collect(generation: int = 2) -> None:
 49 59 if generation < 0 or generation > 2:
 51 60 raise ValueError("invalid generation")
-54 61 _collect()
+53 61 _collect()
 file released_int_slots.cppm released_int_slots.py
 0 130 main()
 26 6 class A:

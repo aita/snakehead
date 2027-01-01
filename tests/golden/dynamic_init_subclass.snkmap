@@ -43,16 +43,16 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 512 253 return values
 file dynamic_init_subclass.cppm dynamic_init_subclass.py
 27 4 class Runner:
-40 9 class RA(Runner): pass
-48 10 class RB(Runner):
-59 12 class RC(RB): pass
-67 16 class Shape:
-79 20 class Sq(Shape):
-94 24 class Ci(Shape):
-109 33 class Tagged:
-120 41 class T1(Tagged, tag="one"):
-128 45 class T2(Tagged):
-140 51 class T3(T2, tag="three"):
+39 9 class RA(Runner): pass
+47 10 class RB(Runner):
+58 12 class RC(RB): pass
+66 16 class Shape:
+77 20 class Sq(Shape):
+92 24 class Ci(Shape):
+107 33 class Tagged:
+117 41 class T1(Tagged, tag="one"):
+125 45 class T2(Tagged):
+137 51 class T3(T2, tag="three"):
 file dynamic_init_subclass.impl.cpp dynamic_init_subclass.py
 27 11 def run(self): return "b!"
 f 28 32 11 run
@@ -101,13 +101,13 @@ f 243 255 28 make
 346 55 print(Tagged.tags)
 f 259 347 1 <module>
 351 0 
-g 493
-g 498
-g 518
-g 536
-g 560
-g 563
-g 587
-g 590
-g 611
-g 647
+g 491
+g 496
+g 515
+g 533
+g 556
+g 559
+g 583
+g 586
+g 607
+g 642

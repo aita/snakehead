@@ -20,7 +20,7 @@ class Square(Shape): heap
   def $own_7___add___Square(k: int) -> Square: virtual; may raise RecursionError; may allocate; overridden in override_wider.Mosaic
   def label(sep: str) -> str: virtual; may raise ValueError, RecursionError; may allocate; overridden in override_wider.Tile
   def $own_5_label_Square(sep: str, end: str) -> str: virtual; may raise ValueError, RecursionError; may allocate; overridden in override_wider.Tile
-  def find(k: int) -> int | str | None: may raise RecursionError; may allocate
+  def find(k: int) -> int | str | None: may allocate
   def $own_4_find_Square(k: int) -> int: virtual; may allocate; overridden in override_wider.Tile
   def note(x: Square) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
   def $own_4_note_Square(x: Shape, loud: bool) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate

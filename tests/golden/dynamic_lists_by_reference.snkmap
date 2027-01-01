@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_lists_by_reference.cppm dynamic_lists_by_reference.py
 31 7 class C:
-50 15 class T:
-67 123 class Q:
-107 72 l.sort(key=lambda v: -v)
-114 70 def srt(l):
-121 77 def walk(l):
-128 87 def back(l):
-136 103 def clear(l):
+49 15 class T:
+65 123 class Q:
+104 72 l.sort(key=lambda v: -v)
+111 70 def srt(l):
+118 77 def walk(l):
+125 87 def back(l):
+133 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
 g 30
 36 8 def __init__(self, n):
@@ -158,8 +158,8 @@ f 404 432 119 ints
 473 138 print(p, n, q.items)
 f 436 476 1 <module>
 480 0 
-g 556
-g 560
-g 616
-g 634
-g 638
+g 553
+g 557
+g 612
+g 629
+g 633

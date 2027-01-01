@@ -18,38 +18,37 @@ file frames.impl.cpp frames.py
 60 32 v.x *= k
 61 33 v.y *= k
 65 36 def total_area(s: Shape) -> float:
-69 37 return s.area()
-f 66 70 36 total_area
-74 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
-77 42 d = Vec(bx - ax, by - ay)
-78 43 return d.length2()
-82 46 def depth(n: int) -> int:
-88 47 v = Vec(float(n), 1.0)
-91 48 if n == 0:
-93 49 return int(v.x)
-97 50 return depth(n - 1) + int(v.y)
-f 83 100 46 depth
-103 53 def main() -> None:
-115 54 acc = 0.0
-116 55 for i in range(5):
-119 56 v = Vec(float(i), 2.0)
-120 57 scale(v, 0.5)
-121 58 acc += v.length2()
-124 59 print(acc)
-125 60 a = Vec(1.0, 1.0)
-126 61 b = a
-127 62 scale(b, 3.0)
-128 63 print(a.x, b.y)
-129 64 shapes = 0.0
-130 65 for k in range(3):
-133 66 s: Shape = Shape(float(k))
-134 67 if k % 2 == 0:
-135 68 s = Circle(float(k))
-138 69 shapes += total_area(s)
-141 70 print(k, s.area())
-146 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-149 72 xs = [1, 2, 3]
-150 73 w = Vec(7.0, 8.0)
-151 74 print(w.x, w.length2())
-153 75 print(xs[int(w.y)])
-f 104 157 53 main
+67 37 return s.area()
+72 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
+75 42 d = Vec(bx - ax, by - ay)
+76 43 return d.length2()
+80 46 def depth(n: int) -> int:
+86 47 v = Vec(float(n), 1.0)
+89 48 if n == 0:
+91 49 return int(v.x)
+95 50 return depth(n - 1) + int(v.y)
+f 81 98 46 depth
+101 53 def main() -> None:
+113 54 acc = 0.0
+114 55 for i in range(5):
+117 56 v = Vec(float(i), 2.0)
+118 57 scale(v, 0.5)
+119 58 acc += v.length2()
+122 59 print(acc)
+123 60 a = Vec(1.0, 1.0)
+124 61 b = a
+125 62 scale(b, 3.0)
+126 63 print(a.x, b.y)
+127 64 shapes = 0.0
+128 65 for k in range(3):
+131 66 s: Shape = Shape(float(k))
+132 67 if k % 2 == 0:
+133 68 s = Circle(float(k))
+136 69 shapes += total_area(s)
+139 70 print(k, s.area())
+144 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
+147 72 xs = [1, 2, 3]
+148 73 w = Vec(7.0, 8.0)
+149 74 print(w.x, w.length2())
+151 75 print(xs[int(w.y)])
+f 102 155 53 main

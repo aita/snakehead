@@ -9343,8 +9343,118 @@ void Reader_::load_long_binput()
 // L1469: def find_class(self, module, name):
 Any Reader_::find_class(Any module_, Any name)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any proto_1 = this->proto;
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(proto_1, py::box(Int(3)), is_1))
+            break;
+        if (is_1) {
+            const Any fix_imports_1 = this->fix_imports;
+            bool is_2 = false;
+            if (!py::dyn::quick_truth(fix_imports_1, is_2))
+                break;
+            if (is_2)
+                break;
+            bool is_3 = false;
+            if (!py::dyn::quick_eq(module_, py::box(str("builtins")), is_3))
+                break;
+            if (is_3) {
+                if (!pickle::snk_h_set_Zutypes)
+                    break;
+                const Any _types_1 = pickle::_types;
+                bool in_1 = false;
+                if (!py::dyn::quick_contains(name, _types_1, in_1))
+                    break;
+                if (in_1) {
+                    std::int64_t n_1 = 0;
+                    if (!py::dyn::quick_small(name, n_1))
+                        break;
+                    std::int64_t size_1 = 0;
+                    if (!py::dyn::quick_length(_types_1, size_1))
+                        break;
+                    std::int64_t at_1 = 0;
+                    if (!py::quick_index(n_1, size_1, at_1))
+                        break;
+                    const Any item_1 = py::dyn::quick_part(_types_1, at_1);
+                    return item_1;
+                }
+                break;
+            }
+            bool is_7 = false;
+            if (!py::dyn::quick_eq(module_, py::box(str("_codecs")), is_7))
+                break;
+            if (is_7) {
+                bool is_8 = false;
+                if (!py::dyn::quick_eq(name, py::box(str("encode")), is_8))
+                    break;
+                if (is_8)
+                    break;
+                break;
+            }
+            bool is_9 = false;
+            if (!py::dyn::quick_eq(module_, py::box(str("copyreg")), is_9))
+                break;
+            if (is_9) {
+                bool is_10 = false;
+                if (!py::dyn::quick_eq(name, py::box(str("_reconstructor")), is_10))
+                    break;
+                if (is_10)
+                    break;
+                break;
+            }
+            break;
+        }
+        bool is_11 = false;
+        if (!py::dyn::quick_eq(module_, py::box(str("builtins")), is_11))
+            break;
+        if (is_11) {
+            if (!pickle::snk_h_set_Zutypes)
+                break;
+            const Any _types_2 = pickle::_types;
+            bool in_2 = false;
+            if (!py::dyn::quick_contains(name, _types_2, in_2))
+                break;
+            if (in_2) {
+                std::int64_t n_2 = 0;
+                if (!py::dyn::quick_small(name, n_2))
+                    break;
+                std::int64_t size_2 = 0;
+                if (!py::dyn::quick_length(_types_2, size_2))
+                    break;
+                std::int64_t at_2 = 0;
+                if (!py::quick_index(n_2, size_2, at_2))
+                    break;
+                const Any item_2 = py::dyn::quick_part(_types_2, at_2);
+                return item_2;
+            }
+            break;
+        }
+        bool is_15 = false;
+        if (!py::dyn::quick_eq(module_, py::box(str("_codecs")), is_15))
+            break;
+        if (is_15) {
+            bool is_16 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("encode")), is_16))
+                break;
+            if (is_16)
+                break;
+            break;
+        }
+        bool is_17 = false;
+        if (!py::dyn::quick_eq(module_, py::box(str("copyreg")), is_17))
+            break;
+        if (is_17) {
+            bool is_18 = false;
+            if (!py::dyn::quick_eq(name, py::box(str("_reconstructor")), is_18))
+                break;
+            if (is_18)
+                break;
+            break;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     static constinit const py::dyn::Site site_split_1{"split"};
             SNK_ROOTS_IN(py::ctx(), this, module_, name, (std::pair<str, str>) new_name_1,
                     (Any) _find_1, (str) tmp_27, (str) tmp_28, (str) tmp_29, (str) tmp_30,
@@ -11811,9 +11921,9 @@ Any _escape_decode(Any s)
                                 bool and_2 = i_3 < end_3;
                                 if (and_2) {
                                     bool chain_1 = false;
-                                    Int item_1{};
-                                    SNK_REQUIRE(py::Octets(s).item(i_3, item_1), 1720);
-                                    Int tmp_14 = item_1;
+                                    Int item_4{};
+                                    SNK_REQUIRE(py::Octets(s).item(i_3, item_4), 1720);
+                                    Int tmp_14 = item_4;
                                     chain_1 = 48 <= tmp_14;
                                     if (chain_1) {
                                         chain_1 = tmp_14 <= 55;
@@ -11827,9 +11937,9 @@ Any _escape_decode(Any s)
                                     break;
                                 }
                                 // L1721: k = k * 8 + s[i] - 0x30
-                                Int item_2{};
-                                SNK_REQUIRE(py::Octets(s).item(i_3, item_2), 1721);
-                                k_3 = k_3 * 8 + item_2.value() - 48;
+                                Int item_5{};
+                                SNK_REQUIRE(py::Octets(s).item(i_3, item_5), 1721);
+                                k_3 = k_3 * 8 + item_5.value() - 48;
                                 i_3 += 1;
                             }
                             i_2 = py::small(i_3);  SNK_KEEP(i_2);
@@ -11898,18 +12008,18 @@ Any _escape_decode(Any s)
                                 if (!py::dyn::quick_float(k, real_6))
                                     break;
                                 const double real_7 = real_6 * static_cast<double>(8);
-                                std::int64_t n_2 = 0;
-                                if (!py::dyn::quick_small(i, n_2))
+                                std::int64_t n_5 = 0;
+                                if (!py::dyn::quick_small(i, n_5))
                                     break;
-                                std::int64_t size_2 = 0;
-                                if (!py::dyn::quick_length(s, size_2))
+                                std::int64_t size_5 = 0;
+                                if (!py::dyn::quick_length(s, size_5))
                                     break;
-                                std::int64_t at_2 = 0;
-                                if (!py::quick_index(n_2, size_2, at_2))
+                                std::int64_t at_5 = 0;
+                                if (!py::quick_index(n_5, size_5, at_5))
                                     break;
-                                const Any item_4 = py::dyn::quick_part(s, at_2);
+                                const Any item_7 = py::dyn::quick_part(s, at_5);
                                 double real_8 = 0.0;
-                                if (!py::dyn::quick_real(item_4, real_8))
+                                if (!py::dyn::quick_real(item_7, real_8))
                                     break;
                                 const double real_9 = real_7 + real_8;
                                 const double real_10 = real_9 - static_cast<double>(48);
@@ -11921,18 +12031,18 @@ Any _escape_decode(Any s)
                                 Any sum_1 = {};
                                 if (!py::dyn::quick_mul(k, py::box(Int(8)), sum_1))
                                     break;
-                                std::int64_t n_3 = 0;
-                                if (!py::dyn::quick_small(i, n_3))
+                                std::int64_t n_6 = 0;
+                                if (!py::dyn::quick_small(i, n_6))
                                     break;
-                                std::int64_t size_3 = 0;
-                                if (!py::dyn::quick_length(s, size_3))
+                                std::int64_t size_6 = 0;
+                                if (!py::dyn::quick_length(s, size_6))
                                     break;
-                                std::int64_t at_3 = 0;
-                                if (!py::quick_index(n_3, size_3, at_3))
+                                std::int64_t at_6 = 0;
+                                if (!py::quick_index(n_6, size_6, at_6))
                                     break;
-                                const Any item_5 = py::dyn::quick_part(s, at_3);
+                                const Any item_8 = py::dyn::quick_part(s, at_6);
                                 Any sum_2 = {};
-                                if (!py::dyn::quick_add(sum_1, item_5, sum_2))
+                                if (!py::dyn::quick_add(sum_1, item_8, sum_2))
                                     break;
                                 Any sum_3 = {};
                                 if (!py::dyn::quick_sub(sum_2, py::box(Int(48)), sum_3))
@@ -11985,10 +12095,10 @@ Any _escape_decode(Any s)
                         bool value_6;
                         bool quick_9 = false;
                         while (!quick_9) {
-                            std::int64_t size_4 = 0;
-                            if (!py::dyn::quick_length(digits, size_4))
+                            std::int64_t size_7 = 0;
+                            if (!py::dyn::quick_length(digits, size_7))
                                 break;
-                            if (size_4 < 2) {
+                            if (size_7 < 2) {
                                 value_6 = true;
                                 quick_9 = true;
                                 break;

@@ -697,15 +697,14 @@ bool IPv6Address::is_site_local()
 // iana-ipv6-special-registry.
 bool IPv6Address::is_private()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(497);
+    IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(497);
     if (mapped != none) {
         // L499: return mapped.is_private
         bool is_private_1 = mapped->is_private();  SNK_CHECK(499);
         return is_private_1;
     }
-            SNK_DROP(mapped);
     // L500: return _inside(self._ip, _V6_PRIVATE, 128) and not _inside(self._ip, _V6_EXCEPTIONS,
     //         128)
     bool _inside_1 = ipaddress::_inside(this->_ip, ipaddress::V6_PRIVATE_, 128);  SNK_CHECK(500);
@@ -721,15 +720,14 @@ bool IPv6Address::is_private()
 // L503: def is_global(self) -> bool:
 bool IPv6Address::is_global()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(504);
+    IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(504);
     if (mapped != none) {
         // L506: return mapped.is_global
         bool is_global_1 = mapped->is_global();  SNK_CHECK(506);
         return is_global_1;
     }
-            SNK_DROP(mapped);
     // L507: return not self.is_private
     bool is_private_1 = is_private();  SNK_CHECK(507);
     return !is_private_1;

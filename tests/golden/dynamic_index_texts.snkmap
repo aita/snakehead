@@ -95,28 +95,28 @@ l 580 581
 662 123 ids.append(name)
 667 124 return ids
 675 12 def _is_start(c):
-683 13 return c == "_" or c.isascii() and c.isalpha()
-700 16 def _is_id(c):
-708 17 return c == "_" or c.isascii() and c.isalnum()
-729 0 
-740 20 _nothing = {}
-743 84 def substitute(self, mapping=_nothing, /, **kws):
-746 97 def safe_substitute(self, mapping=_nothing, /, **kws):
-752 0 
-g 869
-g 872
-g 875
-g 878
-g 881
+692 13 return c == "_" or c.isascii() and c.isalpha()
+709 16 def _is_id(c):
+726 17 return c == "_" or c.isascii() and c.isalnum()
+747 0 
+758 20 _nothing = {}
+761 84 def substitute(self, mapping=_nothing, /, **kws):
+764 97 def safe_substitute(self, mapping=_nothing, /, **kws):
+770 0 
 g 887
+g 890
 g 893
 g 896
+g 899
+g 905
+g 911
+g 914
 file dynamic_index_texts.cppm dynamic_index_texts.py
 26 8 class Key:
-38 13 class Counted:
-54 22 class Named(Key):
-65 27 class Later:
-77 32 class Shown:
+37 13 class Counted:
+52 22 class Named(Key):
+63 27 class Later:
+74 32 class Shown:
 file dynamic_index_texts.impl.cpp dynamic_index_texts.py
 26 9 def __getitem__(self, i):
 28 10 return i
@@ -165,17 +165,17 @@ f 125 135 40 put
 214 58 print(k[6] + 1, made(k))
 f 139 219 1 <module>
 223 5 import string
-g 297
-298 5 import string
-g 314
-315 5 import string
-g 317
-318 5 import string
-g 330
-331 5 import string
-g 343
-344 5 import string
+g 296
+297 5 import string
+g 313
+314 5 import string
+g 316
+317 5 import string
+g 328
+329 5 import string
+g 341
+342 5 import string
+g 354
+355 5 import string
 g 357
 358 5 import string
-g 360
-361 5 import string

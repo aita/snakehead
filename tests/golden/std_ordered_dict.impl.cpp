@@ -180,7 +180,7 @@ void main()
             (Int) pop_2, (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (Int) snk_u_2,
             (Int) setdefault_1, (Int) setdefault_2, (::snk::collections::OrderedDict<str, Int>*) c,
             (dict<str, Int>) _as_dict_2, (dict<str, Int>) snk_u_4, (dict<str, Int>) _as_dict_3,
-            (dict<str, Int>) tmp_2, (dict<str, Int>) _as_dict_4, (dict<str, Int>) tmp_3,
+            (dict<str, Int>) tmp_1, (dict<str, Int>) _as_dict_4, (dict<str, Int>) tmp_2,
             (std::pair<str, Int>) item73_8, (Int) v, (Iterator<std::pair<str, Int>>*) generator_1,
             (Iterator<Int>*) generator_2, (list<std::pair<str, Int>>) comp,
             (std::pair<str, Int>) elt, (Iterator<std::pair<str, Int>>*) generator_3,
@@ -237,8 +237,7 @@ void main()
     // L68: print(c == o, c != o, c is o)
     bool eq_1 = c->eq_(o);  SNK_KEEP(o); SNK_CHECK(68);
     bool ne_1 = !c->eq_(o);  SNK_KEEP(o); SNK_CHECK(68);
-    bool tmp_1 = py::same_object(c, o);  SNK_CHECK(68);
-    py::print(eq_1, ne_1, tmp_1);  SNK_GC();
+    py::print(eq_1, ne_1, py::same_object(c, o));  SNK_GC();
     c->move_to_end("a", true);  SNK_CHECK(69);
     // L70: print(c == o, c == {"a": 2, "y": 5, "w": 9}, dict(c), dict(c) == dict(o))
     bool eq_2 = c->eq_(o);  SNK_KEEP(o); SNK_CHECK(70);
@@ -247,10 +246,10 @@ void main()
     dict<str, Int> _as_dict_2 = c->_as_dict();  SNK_KEEP(_as_dict_2); SNK_CHECK(70);
     dict<str, Int> snk_u_4 = _as_dict_2.copy();  SNK_KEEP(snk_u_4); SNK_DROP(_as_dict_2); SNK_GC();
     dict<str, Int> _as_dict_3 = c->_as_dict();  SNK_KEEP(_as_dict_3); SNK_CHECK(70);
-    dict<str, Int> tmp_2 = _as_dict_3.copy();  SNK_KEEP(tmp_2); SNK_DROP(_as_dict_3); SNK_GC();
+    dict<str, Int> tmp_1 = _as_dict_3.copy();  SNK_KEEP(tmp_1); SNK_DROP(_as_dict_3); SNK_GC();
     dict<str, Int> _as_dict_4 = o->_as_dict();  SNK_KEEP(_as_dict_4); SNK_CHECK(70);
-    dict<str, Int> tmp_3 = _as_dict_4.copy();  SNK_KEEP(tmp_3); SNK_DROP(_as_dict_4); SNK_GC();
-    bool snk_u_5 = py::py_eq(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_GC();
+    dict<str, Int> tmp_2 = _as_dict_4.copy();  SNK_KEEP(tmp_2); SNK_DROP(_as_dict_4); SNK_GC();
+    bool snk_u_5 = py::py_eq(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
     py::print(eq_2, snk_u_3, snk_u_4, snk_u_5);  SNK_DROP(snk_u_4); SNK_CHECK_GC(70);
     c->clear();
     std_ordered_dict::show(c);  SNK_CHECK(72);

@@ -99,9 +99,9 @@ l 611 612
 631 118 print(g)
 f 256 632 75 main
 635 5 total = 0
-644 53 print(next((x for x in items()), total), total)
-670 54 box = Box()
-673 55 print(next((x for x in box.changing), total), total)
-687 121 main()
-f 636 688 1 <module>
-692 5 total = 0
+642 53 print(next((x for x in items()), total), total)
+666 54 box = Box()
+669 55 print(next((x for x in box.changing), total), total)
+682 121 main()
+f 636 683 1 <module>
+687 5 total = 0

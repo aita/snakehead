@@ -770,40 +770,40 @@ void show(tuple_of<Any> xs)
 
 bool lambda_closure_0::operator()(Num* left, Num* right)
 {
-    SNK_DEF("<lambda>", 67, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, bool);
 
     // L67: sorted([Num(3), Num(1), Num(2)])
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::box(right);  SNK_CHECK(67); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(67);
     return _lt_1;
 }
 
 bool lambda_closure_1::operator()(Num* left, Num* right)
 {
-    SNK_DEF("<lambda>", 67, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, bool);
 
     // L67: sorted([Num(3), Num(1), Num(2)])
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::box(right);  SNK_CHECK(67); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(67);
     return _lt_1;
 }
 
 bool lambda_closure_2::operator()(Num* left, Num* right)
 {
-    SNK_DEF("<lambda>", 67, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, bool);
 
     // L67: sorted([Num(3), Num(1), Num(2)])
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::box(right);  SNK_CHECK(67); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(67);
     return _lt_1;
 }
 
 bool lambda_closure_3::operator()(Num* left, Num* right)
 {
-    SNK_DEF("<lambda>", 67, bool);  SNK_ROOTS(left, (Any) tmp_1);
+    SNK_DEF("<lambda>", 67, bool);
 
     // L67: sorted([Num(3), Num(1), Num(2)])
-    Any tmp_1 = py::box(right);  SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::box(right);  SNK_CHECK(67); SNK_GC_WITH(left, tmp_1);
     bool _lt_1 = left->snk_u_ZuZult_Zu(tmp_1);  SNK_CHECK(67);
     return _lt_1;
 }

@@ -190,11 +190,11 @@ Int use_global(Int k)
 
 Int step_closure_0::operator()()
 {
-    SNK_DEF("step", 41, Int);  SNK_ROOTS((Node*) make_1);
+    SNK_DEF("step", 41, Int);
 
     // L43: if (seen := make(k)) is None:
     //          return 0
-    Node* make_1 = assignment_expr_shared::make(k->value);  SNK_KEEP(make_1); SNK_CHECK_GC(43);
+    Node* make_1 = assignment_expr_shared::make(k->value);  SNK_CHECK(43); SNK_GC_WITH(make_1);
     seen->value = py::stored<Node*>(seen, make_1);  SNK_CHECK(43);
     Node* bound_value43 = seen->value;
     if (bound_value43 == none) {

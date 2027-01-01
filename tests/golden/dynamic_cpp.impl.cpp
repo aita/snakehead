@@ -60,10 +60,10 @@ str snk_h_ov200_describe(str v)
 // L11: def describe(v):
 str snk_h_ov250_describe(Int v)
 {
-    SNK_DEF("describe", 11, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("describe", 11, str);
 
     // L16: return "value " + str(v)
-    str value_1 = py::format("value ", v);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    str value_1 = py::format("value ", v);  SNK_CHECK(16); SNK_GC_WITH(value_1);
     return value_1;
 }
 

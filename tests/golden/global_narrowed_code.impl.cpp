@@ -126,11 +126,10 @@ SNK_SMALL Int text()
     SNK_DEF("text", 36, Int);
 
     global_narrowed_code::cur = py::stored_global<N*>(py::init(py::make<N>(), 6));
-            SNK_ROOTS((str) s);
     if (global_narrowed_code::cur != none) {
         // L40: s = f"{cur}"
         str _format_1 = global_narrowed_code::cur->format_("");
-        str s = py::format(_format_1);  SNK_KEEP(s); SNK_GC();
+        str s = py::format(_format_1);  SNK_GC_WITH(s);
         // L41: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_code::cur, "k"), 41);
         return py::not_none(global_narrowed_code::cur)->k + py::len(s);

@@ -97,10 +97,10 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> lam(Int n)
 
 Int inner_closure_6::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("inner", 32, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("inner", 32, Int);
 
     // L33: return f(x) + n + sum([n for n in range(4)])
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(33);
+    Int result_1 = f(x);  SNK_CHECK(33); SNK_GC_WITH(result_1);
     Int tmp_1 = result_1 + n;
     std::int64_t sum_of_comp = 0;
     for (std::int64_t n_2 = 0; n_2 < 4; n_2++) {
@@ -239,15 +239,15 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> opt(Optional<str> pre)
 
 Int inner_closure_15::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("inner", 83, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("inner", 83, Int);
 
     if (n == 0) {
         // L85: return -f(x)
-        Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(85);
+        Int result_1 = f(x);  SNK_CHECK(85); SNK_GC_WITH(result_1);
         return -result_1;
     }
     // L86: return f(x) // n + int(scale)
-    Int result_2 = f(x);  SNK_KEEP(result_2); SNK_CHECK_GC(86);
+    Int result_2 = f(x);  SNK_CHECK(86); SNK_GC_WITH(result_2);
     Int floordiv_1{};
     SNK_REQUIRE(py::floordiv(result_2, n, floordiv_1), 86);
     Int tmp_1 = py::to_int(scale);  SNK_CHECK(86);

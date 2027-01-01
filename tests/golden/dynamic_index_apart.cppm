@@ -59,7 +59,6 @@ struct Flat : Object {
     Int height{};
     Any data{};
     Any names{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L9: def __init__(self, w, h):
@@ -101,7 +100,6 @@ struct Early : Object {
     static const py::Descriptor descriptor;
     list<str> log = py::unfilled<list<str>>();
     Any cells{};
-    Any dyn_attrs_{};
 
     // L49: def __init__(self):
     SNK_SMALL void init_();
@@ -128,12 +126,11 @@ struct Below : Early {
 struct Gone : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L81: def __getitem__(self, i):
     Int snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L89: class Unsure:
@@ -141,12 +138,11 @@ struct Gone : Object {
 struct Unsure : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L92: def __getitem__(self, i):
     SNK_SMALL Int snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L98: class Named:
@@ -155,7 +151,6 @@ struct Named : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     dict<Int, str> held = py::unfilled<dict<Int, str>>();
-    Any dyn_attrs_{};
 
     // L101: def __init__(self):
     SNK_SMALL void init_();

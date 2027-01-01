@@ -1806,8 +1806,18 @@ Any Groups_::advance()
 // L154: def in_group(self):
 Any Groups_::in_group()
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any same_1 = this->same;
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(same_1, is_1))
+            break;
+        if (is_1) {
+            return same_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L155: return self.same or self.now in (self.target,)   # (one object equals itself, and a nan
     //         one of its bits)
     Any boolop = this->same;  SNK_ROOTS_IN(py::ctx(), this, boolop);

@@ -100,7 +100,8 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
     static constinit const py::dyn::Site site_throw_1{"throw"};
     static constinit const py::dyn::Site site_close_2{"close"};
     Any result = {};
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, typ, value, traceback, result);
+    bool returning = false;
+            SNK_ROOTS_IN(py::ctx(), this, typ, value, traceback, result, (BaseException*) snk_u);
     if (typ.is_none()) {
         SNK_TRY {
             py::dyn::run(py::dyn::Op(42), "", {this->gen});  SNK_CHECK(37);
@@ -120,10 +121,10 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
     SNK_TRY {
         py::dyn::callmethod(site_throw_1, this->gen, {value});  SNK_CHECK(45);
     } SNK_EXCEPT(StopIteration, exc) {
-        result = py::box(!py::any_is(py::box(exc), value));  SNK_KEEP(result);
+        result = py::box(!py::same_object(exc, value));  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(RuntimeError, exc) {
-        if (py::any_is(py::box(exc), value)) {
+        if (py::same_object(exc, value)) {
             result = py::box(false);  SNK_KEEP(result);
             returning = true;
             return;
@@ -131,17 +132,19 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
         // L58: if isinstance(value, StopIteration) and exc.__cause__ is value:
         //          return False
         if (py::any_is_object<StopIteration>(value)) {
-            bool tmp_1 = py::dyn::is_same(py::box(py::exception_cause(exc)), value);  SNK_CHECK(58);
-            if (tmp_1) {
+            BaseException* snk_u = py::exception_cause(exc);  SNK_KEEP(snk_u);
+            StopIteration* tmp_1 = py::unbox_object<StopIteration>(value, nullptr);  SNK_CHECK(58);
+            if (py::same_object(snk_u, tmp_1)) {
                 result = py::box(false);  SNK_KEEP(result);
                 returning = true;
                 return;
             }
+                    SNK_DROP(snk_u);
         }
         // L60: raise
         py::raise(exc);  SNK_PASS();
     } SNK_EXCEPT(BaseException, exc) {
-        if (!py::any_is(py::box(exc), value)) {
+        if (!py::same_object(exc, value)) {
             // L66: raise
             py::raise(exc);  SNK_PASS();
         }

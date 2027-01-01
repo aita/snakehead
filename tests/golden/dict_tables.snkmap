@@ -821,53 +821,53 @@ f 351 357 121 text
 f 361 368 125 long_text
 371 129 def wide_text(i: int) -> str:
 376 130 return "\u00e9\u4e2d" * (i % 30) + str(i)
-f 372 380 129 wide_text
-383 133 def whole(i: int) -> int:
-385 134 return i * 7919 - 5000
-389 137 def huge(i: int) -> int:
-391 138 return (i - 10) << (40 + i % 40)
-395 141 def low_bits(i: int) -> int:
-397 142 return i << 44
-401 145 def real(i: int) -> float:
-406 146 return i / 8 - 3.0
-f 402 409 145 real
-412 149 def pair(i: int) -> tuple[int, int]:
-414 150 return (i % 7 - 3, i // 7)
-418 153 def mixed(i: int) -> tuple[str, int, bool]:
-422 154 return ("n" + str(i % 5), (i // 5) << (i % 60), i % 2 == 0)
-f 419 424 153 mixed
-427 157 def nested(i: int) -> tuple[tuple[int, str], float]:
-433 158 return ((i % 4, long_text(i % 9)), i / 4)
-f 428 439 157 nested
-442 161 def main() -> None:
-450 162 for seed, span in ((1, 12), (2, 90), (3, 700)):
-455 163 steps = 1500
-456 164 drive("int", whole, seed, steps, span)
-458 165 drive("huge", huge, seed, steps, span)
-460 166 drive("low bits", low_bits, seed, steps, span)
-462 167 drive("float", real, seed, steps, span)
-464 168 drive("str", text, seed, steps, span)
-466 169 drive("long str", long_text, seed, steps, span)
-468 170 drive("wide str", wide_text, seed, steps, span)
-470 171 drive("pair", pair, seed, steps, span)
-472 172 drive("mixed", mixed, seed, steps, span)
-474 173 drive("nested", nested, seed, steps, span)
-478 174 changed("int", whole)
-479 175 changed("str", long_text)
-480 176 changed("pair", pair)
-481 177 zeros: dict[float, str] = {0.0: "zero"}
-482 178 zeros[-0.0] = "minus"
-484 179 print(zeros, zeros[0.0], len(zeros))
-487 180 trues: dict[bool, int] = {True: 1, False: 0}
-489 181 print(trues[1 > 0], trues)
-492 182 grown: dict[int, int] = {}
-494 183 for i in range(50000):
-497 184 grown[i * 65536] = i
-501 185 print(sum(grown[i * 65536] for i in range(50000)), 3 in grown, len(grown))
-511 186 for i in range(0, 50000, 2):
-514 187 del grown[i * 65536]
-517 188 small = grown.copy()
-519 189 print(len(small), list(small)[0], sum(small.values()))
-f 443 524 161 main
-527 192 main()
-f 528 532 1 <module>
+f 372 379 129 wide_text
+382 133 def whole(i: int) -> int:
+384 134 return i * 7919 - 5000
+388 137 def huge(i: int) -> int:
+390 138 return (i - 10) << (40 + i % 40)
+394 141 def low_bits(i: int) -> int:
+396 142 return i << 44
+400 145 def real(i: int) -> float:
+405 146 return i / 8 - 3.0
+f 401 408 145 real
+411 149 def pair(i: int) -> tuple[int, int]:
+413 150 return (i % 7 - 3, i // 7)
+417 153 def mixed(i: int) -> tuple[str, int, bool]:
+421 154 return ("n" + str(i % 5), (i // 5) << (i % 60), i % 2 == 0)
+f 418 423 153 mixed
+426 157 def nested(i: int) -> tuple[tuple[int, str], float]:
+432 158 return ((i % 4, long_text(i % 9)), i / 4)
+f 427 438 157 nested
+441 161 def main() -> None:
+449 162 for seed, span in ((1, 12), (2, 90), (3, 700)):
+454 163 steps = 1500
+455 164 drive("int", whole, seed, steps, span)
+457 165 drive("huge", huge, seed, steps, span)
+459 166 drive("low bits", low_bits, seed, steps, span)
+461 167 drive("float", real, seed, steps, span)
+463 168 drive("str", text, seed, steps, span)
+465 169 drive("long str", long_text, seed, steps, span)
+467 170 drive("wide str", wide_text, seed, steps, span)
+469 171 drive("pair", pair, seed, steps, span)
+471 172 drive("mixed", mixed, seed, steps, span)
+473 173 drive("nested", nested, seed, steps, span)
+477 174 changed("int", whole)
+478 175 changed("str", long_text)
+479 176 changed("pair", pair)
+480 177 zeros: dict[float, str] = {0.0: "zero"}
+481 178 zeros[-0.0] = "minus"
+483 179 print(zeros, zeros[0.0], len(zeros))
+486 180 trues: dict[bool, int] = {True: 1, False: 0}
+488 181 print(trues[1 > 0], trues)
+491 182 grown: dict[int, int] = {}
+493 183 for i in range(50000):
+496 184 grown[i * 65536] = i
+500 185 print(sum(grown[i * 65536] for i in range(50000)), 3 in grown, len(grown))
+510 186 for i in range(0, 50000, 2):
+513 187 del grown[i * 65536]
+516 188 small = grown.copy()
+518 189 print(len(small), list(small)[0], sum(small.values()))
+f 442 523 161 main
+526 192 main()
+f 527 531 1 <module>

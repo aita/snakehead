@@ -198,49 +198,49 @@ f 1492 1502 31 replaced
 1505 35 async def tells(n):
 f 1506 1516 35 tells
 1519 39 async def calls():
-f 1520 1533 39 calls
-1536 45 async def order(log):
-f 1537 1552 45 order
-1555 54 async def parameter(tells):
-f 1556 1566 54 parameter
-1569 58 async def looped():
-f 1570 1583 58 looped
-1586 65 async def raises(n):
-f 1587 1602 65 raises
-1605 74 async def thrown():
-f 1606 1619 74 thrown
-1622 81 def drive(coro, answers=()):
-1642 82 asked, value, answers = [], None, list(answers)
-1651 83 while True:
-1652 84 try:
-1654 85 asked.append(coro.send(value))
-l 1653 1661
-1662 87 return e.value, asked
-l 1662 1664
-1666 89 return type(e).__name__, str(e)
-l 1665 1671
-1672 84 try:
-1674 90 value = answers.pop(0)
-1678 83 while True:
-f 1623 1679 81 drive
-1682 0 
-1700 81 def drive(coro, answers=()):
-1704 93 print(drive(calls()))
-1709 94 print(drive(order([]), ["sent"]))
-1715 95 print(drive(parameter(replaced)))
-g 1721
-1722 95 print(drive(parameter(replaced)))
-1729 96 print(drive(looped()))
-1734 97 print(drive(raises(2)))
-1739 98 c = thrown()
-1742 99 print(c.send(None), c.throw(KeyError("k")))
-1757 100 print(c.close())
-1764 101 c = thrown()
-1767 102 print(c.send(None))
-1773 103 c.close()
-1779 104 kept = plain(1, 2)
-1782 105 print(type(kept).__name__, drive(kept))
-f 1683 1791 1 <module>
-1795 0 
-g 2068
-g 2072
+f 1520 1532 39 calls
+1535 45 async def order(log):
+f 1536 1551 45 order
+1554 54 async def parameter(tells):
+f 1555 1565 54 parameter
+1568 58 async def looped():
+f 1569 1581 58 looped
+1584 65 async def raises(n):
+f 1585 1600 65 raises
+1603 74 async def thrown():
+f 1604 1616 74 thrown
+1619 81 def drive(coro, answers=()):
+1639 82 asked, value, answers = [], None, list(answers)
+1648 83 while True:
+1649 84 try:
+1651 85 asked.append(coro.send(value))
+l 1650 1658
+1659 87 return e.value, asked
+l 1659 1661
+1663 89 return type(e).__name__, str(e)
+l 1662 1668
+1669 84 try:
+1671 90 value = answers.pop(0)
+1675 83 while True:
+f 1620 1676 81 drive
+1679 0 
+1697 81 def drive(coro, answers=()):
+1701 93 print(drive(calls()))
+1706 94 print(drive(order([]), ["sent"]))
+1712 95 print(drive(parameter(replaced)))
+g 1718
+1719 95 print(drive(parameter(replaced)))
+1726 96 print(drive(looped()))
+1731 97 print(drive(raises(2)))
+1736 98 c = thrown()
+1739 99 print(c.send(None), c.throw(KeyError("k")))
+1754 100 print(c.close())
+1761 101 c = thrown()
+1764 102 print(c.send(None))
+1770 103 c.close()
+1776 104 kept = plain(1, 2)
+1779 105 print(type(kept).__name__, drive(kept))
+f 1680 1788 1 <module>
+1792 0 
+g 2065
+g 2069

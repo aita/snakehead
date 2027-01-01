@@ -788,11 +788,11 @@ bool deepest()
 
 void lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 157, void);  SNK_ROOTS((py::array<double>) tmp_1);
+    SNK_DEF("<lambda>", 157, void);
 
     // L157: along(xs, array("d", [1.0, 1.0]), 2.0, 4)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.0, 1.0});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(157);
+            SNK_CHECK(157); SNK_GC_WITH(tmp_1);
     quick_loops::along(quick_loops::xs, tmp_1, 2.0, 4);  SNK_CHECK(157);
 }
 

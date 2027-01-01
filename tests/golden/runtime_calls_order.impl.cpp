@@ -158,10 +158,10 @@ SNK_SMALL Int size(list<str> xs)
 // L56: def ints(a: int, b: int, c: int) -> str:
 SNK_SMALL str ints(Int a, Int b, Int c)
 {
-    SNK_DEF("ints", 56, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("ints", 56, str);
 
     // L57: return f"{a} {b} {c}"
-    str value_1 = py::format(a, " ", b, " ", c);  SNK_KEEP(value_1); SNK_CHECK_GC(57);
+    str value_1 = py::format(a, " ", b, " ", c);  SNK_CHECK(57); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -176,10 +176,10 @@ SNK_SMALL str strs(str a, str b, str c)
 // L64: def bools(a: bool, b: int, c: bool, d: int) -> str:
 SNK_SMALL str bools(bool a, Int b, bool c, Int d)
 {
-    SNK_DEF("bools", 64, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("bools", 64, str);
 
     // L65: return f"{a} {b} {c} {d}"
-    str value_1 = py::format(a, " ", b, " ", c, " ", d);  SNK_KEEP(value_1); SNK_CHECK_GC(65);
+    str value_1 = py::format(a, " ", b, " ", c, " ", d);  SNK_CHECK(65); SNK_GC_WITH(value_1);
     return value_1;
 }
 

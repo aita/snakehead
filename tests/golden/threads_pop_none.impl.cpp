@@ -35,9 +35,9 @@ SNK_SMALL void Node::init_(Int v)
 // L16: def take(start: Event, out: list[int]) -> None:
 void take(::snk::threading::Event* start, list<Int> out_)
 {
-    SNK_DEF("take", 16, void);  SNK_ROOTS(start, out_, (Int) s, (Optional<Int>) n);
+    SNK_DEF("take", 16, void);  SNK_ROOTS(out_, (Int) s, (Optional<Int>) n);
 
-    start->wait(Optional<double>{py::nothing});  SNK_DROP(start); SNK_CHECK_GC(17);
+    start->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(17);
     std::int64_t got = 0;
     Int s = 0;  SNK_KEEP(s);
     for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();

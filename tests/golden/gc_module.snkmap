@@ -13,7 +13,7 @@ file gc.impl.cpp ../../stdlib/gc.py
 78 57 def collect(generation: int = 2) -> None:
 82 59 if generation < 0 or generation > 2:
 84 60 raise ValueError("invalid generation")
-87 61 _collect()
+86 61 _collect()
 file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
 32 15 class HeapInfo:
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py

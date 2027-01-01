@@ -132,9 +132,9 @@ Int endless(Int n)
 // L32: def recurse(out: list[str], gate: Event) -> None:
 void recurse(list<str> out_, ::snk::threading::Event* gate)
 {
-    SNK_DEF("recurse", 32, void);  SNK_ROOTS(out_, gate, (str) tmp_1);
+    SNK_DEF("recurse", 32, void);  SNK_ROOTS(out_, (str) tmp_1);
 
-    gate->wait(Optional<double>{py::nothing});  SNK_DROP(gate); SNK_CHECK_GC(33);
+    gate->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(33);
     // L34: out.append(str(deep(800)))
     Int deep_1 = threads_errors::deep(800);  SNK_CHECK(34);
     str tmp_1 = py::to_str(deep_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);

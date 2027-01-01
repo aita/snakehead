@@ -154,8 +154,6 @@ SNK_SMALL str pattern(HasArea* s)
 // L83: def same(a: HasArea, b: Square) -> bool:
 SNK_SMALL bool same(HasArea* a, Square* b)
 {
-    SNK_DEF("same", 83, bool);
-
     return py::is<Square>(py::proto_object(a)) &&
             py::same_object(static_cast<Square*>(py::proto_object(a)), b);
 }
@@ -273,12 +271,12 @@ void main()
     Int again_1 = protocol_isinstance::again<Square*>(sq);  SNK_KEEP(again_1); SNK_CHECK(103);
     Int again_2 = protocol_isinstance::again<Dot*>(py::init(py::make<Dot>()));
             SNK_KEEP(again_2); SNK_CHECK(103);
-    bool same_1 = protocol_isinstance::same(hasarea_of_obj_6.make(sq), sq);  SNK_CHECK_GC(103);
+    bool snk_u_1 = protocol_isinstance::same(hasarea_of_obj_6.make(sq), sq);  SNK_GC();
     Square* square_2 = py::init_rooted(py::make<Square>(), 4);
             SNK_KEEP(square_2); SNK_CHECK_GC(103);
-    bool same_2 = protocol_isinstance::same(hasarea_of_obj_7.make(square_2), sq);
+    py::print(again_1, again_2, snk_u_1,
+            protocol_isinstance::same(hasarea_of_obj_7.make(square_2), sq));
             SNK_DROP(square_2); SNK_CHECK_GC(103);
-    py::print(again_1, again_2, same_1, same_2);  SNK_CHECK_GC(103);
     // L104: print(both(sq), both(Dot()), both(Tile(2)))
     str both_1 = protocol_isinstance::both(hasarea_of_obj_8.make(sq));
             SNK_KEEP(both_1); SNK_CHECK_GC(104);

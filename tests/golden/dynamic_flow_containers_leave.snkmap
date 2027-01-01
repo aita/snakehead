@@ -133,17 +133,17 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 75 61 return a - b
 file dynamic_flow_containers_leave.cppm dynamic_flow_containers_leave.py
 26 11 class V:
-42 19 class S:
-58 27 class N:
-74 35 class R:
-93 46 class T:
-109 54 class D:
-125 62 class L:
-141 70 class A:
-157 78 class Box:
-170 112 class Kept:
-186 120 class Dropper:
-198 125 class Own(Exception):
+41 19 class S:
+56 27 class N:
+71 35 class R:
+89 46 class T:
+104 54 class D:
+119 62 class L:
+134 70 class A:
+149 78 class Box:
+161 112 class Kept:
+176 120 class Dropper:
+187 125 class Own(Exception):
 file dynamic_flow_containers_leave.impl.cpp dynamic_flow_containers_leave.py
 34 12 def __init__(self, x):
 36 13 self.x = x
@@ -255,24 +255,24 @@ l 616 619
 l 620 631
 f 378 632 1 <module>
 636 0 
-g 770
-g 773
-g 792
-g 795
-g 814
-g 817
-g 837
-g 840
-g 843
-g 864
-g 867
-g 888
-g 891
-g 910
-g 913
-g 932
+g 761
+g 764
+g 782
+g 785
+g 803
+g 806
+g 825
+g 828
+g 831
+g 850
+g 853
+g 872
+g 875
+g 893
+g 896
+g 914
+g 917
 g 935
-g 955
-g 974
-g 977
-g 992
+g 953
+g 956
+g 970

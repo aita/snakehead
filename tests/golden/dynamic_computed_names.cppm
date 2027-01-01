@@ -27,7 +27,6 @@ struct P : Object {
     static const py::Descriptor descriptor;
     Any x{};
     Any items{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, x):
     SNK_SMALL void init_(Any x);

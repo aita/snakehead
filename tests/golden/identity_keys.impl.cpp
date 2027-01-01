@@ -47,12 +47,11 @@ SNK_SMALL str Repo::_cached_identity_keys_4_Repo_load(Int k)
 // L12: cache def load(self, k: int) -> str:
 SNK_SMALL str Repo::load(Int k)
 {
-    SNK_DEF("load", 12, str);  SNK_ROOTS((str) cached_RepoZd_load_1);
+    SNK_DEF("load", 12, str);
 
     // L12: cache
-
     str cached_RepoZd_load_1 = identity_keys::snk_h_cached_RepoZd_load(3, this, k);
-            SNK_KEEP(cached_RepoZd_load_1); SNK_CHECK_GC(12);
+            SNK_CHECK(12); SNK_GC_WITH(cached_RepoZd_load_1);
     return cached_RepoZd_load_1;
 }
 

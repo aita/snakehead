@@ -144,11 +144,11 @@ Int churn()
 
 Node* step_closure_0::operator()()
 {
-    SNK_DEF("step", 45, Node*);  SNK_ROOTS((Node*) node_1);
+    SNK_DEF("step", 45, Node*);
 
     // L47: held = Node(held.n + 1)
     Node* node_1 = py::init_rooted(py::make<Node>(), held->value->n + 1, nullptr);
-            SNK_KEEP(node_1); SNK_CHECK_GC(47);
+            SNK_CHECK(47); SNK_GC_WITH(node_1);
     held->value = py::stored<Node*>(held, node_1);  SNK_CHECK(47);
     return held->value;
 }

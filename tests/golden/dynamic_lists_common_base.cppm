@@ -27,7 +27,6 @@ struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // L6: def __init__(self, n):
     SNK_SMALL void init_(Any n);
@@ -65,7 +64,6 @@ struct Apart : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // L24: def __init__(self, n):
     SNK_SMALL void init_(Any n);

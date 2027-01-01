@@ -527,11 +527,11 @@ Int lambda_closure_1::operator()(C* a0, Int a1)
 
 str lambda_closure_2::operator()(C* a0)
 {
-    SNK_DEF("<lambda>", 63, str);  SNK_ROOTS(a0, (str) _decorated_decorators_methods_1_C_name_1);
+    SNK_DEF("<lambda>", 63, str);
 
     // L63: note("ab")
     str _decorated_decorators_methods_1_C_name_1 = a0->_decorated_decorators_methods_1_C_name();
-            SNK_KEEP(_decorated_decorators_methods_1_C_name_1); SNK_DROP(a0); SNK_CHECK_GC(63);
+            SNK_CHECK(63); SNK_GC_WITH(_decorated_decorators_methods_1_C_name_1);
     return _decorated_decorators_methods_1_C_name_1;
 }
 

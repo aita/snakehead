@@ -27,6 +27,6 @@ f 30 71 8 grow
 117 26 print(grow(BUFFER), len(BUFFER), BUFFER)
 f 75 121 17 main
 124 5 BUFFER = bytearray(2)
-f 125 132 1 <module>
-155 17 def main() -> None:
-160 30 main()
+f 125 131 1 <module>
+154 17 def main() -> None:
+159 30 main()

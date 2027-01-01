@@ -562,9 +562,9 @@ void rebound()
 // L85: def by_steps(stop: int) -> list[int]:
 list<Int> by_steps(Int stop)
 {
-    SNK_DEF("by_steps", 85, list<Int>);  SNK_ROOTS((list<Int>) comp);
+    SNK_DEF("by_steps", 85, list<Int>);
 
-    list<Int> comp = py::range_list(stop - 9, stop, 4);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp = py::range_list(stop - 9, stop, 4);  SNK_GC_WITH(comp);
     return comp;
 }
 

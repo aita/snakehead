@@ -28,7 +28,6 @@ export namespace snk::dynamic_made_without_fields {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L8: def make(cls):
     SNK_SMALL Shape* make();
@@ -42,7 +41,7 @@ struct Shape : Object {
     // L8: def make(cls):
     virtual Shape* snk_h_new_0_Shape_0();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L18: class Square(Shape):

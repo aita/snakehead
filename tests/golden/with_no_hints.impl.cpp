@@ -62,11 +62,11 @@ bool Swallow::exit_(BaseException* value)
 {
     SNK_DEF("__exit__", 19, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) print_text1);
+    py::Unrooted unrooted_;
     // L20: print("swallows", value)
     py::print_with(" ", " ", "swallows");  SNK_GC();
-    str print_text1 = py::exception_str_or_none(value);  SNK_KEEP(print_text1); SNK_CHECK_GC(20);
-    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(20);
+    str print_text1 = py::exception_str_or_none(value);  SNK_CHECK(20); SNK_GC_WITH(print_text1);
+    py::print(print_text1);  SNK_CHECK_GC(20);
     return true;
 }
 

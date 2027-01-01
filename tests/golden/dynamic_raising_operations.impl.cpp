@@ -1144,8 +1144,21 @@ Any a2(Any x)
 // L29: def a3(x, y):
 Any a3(Any x, Any y)
 {
-    SNK_DEF("a3", 29, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return y;
+            }
+            return x;
+        }
+    }
+    static constexpr py::Function fn_{"a3", snk_file_, 29};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L29: return x and y
     Any boolop = x;  SNK_ROOTS(y, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(29);
@@ -1158,8 +1171,21 @@ Any a3(Any x, Any y)
 // L30: def a4(x, y):
 Any a4(Any x, Any y)
 {
-    SNK_DEF("a4", 30, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_truth(x, is_1))
+                break;
+            if (is_1) {
+                return x;
+            }
+            return y;
+        }
+    }
+    static constexpr py::Function fn_{"a4", snk_file_, 30};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     // L30: return x or y
     Any boolop = x;  SNK_ROOTS(y, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(30);
@@ -1316,9 +1342,9 @@ void b1(Any x)
     }
     static constexpr py::Function fn_{"b1", snk_file_, 39};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS((Int) tmp_1);
+    SNK_ENTER();
     // L40: if len(x) == 0: raise KeyError("wrong")
-    Int tmp_1 = py::dyn::len(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    Int tmp_1 = py::dyn::len(x);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     if (tmp_1 == 0) {
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 40);
     }
@@ -1441,8 +1467,22 @@ void b9(Any x)
 // L57: def c1(x):
 Any c1(Any x)
 {
-    SNK_DEF("c1", 57, Any);  SNK_ROOTS((Any) boolop);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            double real_1 = 0.0;
+            if (!py::dyn::quick_float(x, real_1))
+                break;
+            const double real_2 = -real_1;
+            if (real_2 != 0.0) {
+                return py::box(real_2);
+            }
+            return py::box(Int(1));
+        }
+    }
+    static constexpr py::Function fn_{"c1", snk_file_, 57};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS((Any) boolop);
     // L57: return -x or 1
     Any boolop = py::dyn::neg(x);  SNK_KEEP(boolop); SNK_CHECK_GC(57);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(57);
@@ -1467,10 +1507,10 @@ SNK_SMALL Any c2(Any x)
 // L59: def c3(x):
 SNK_SMALL Any c3(Any x)
 {
-    SNK_DEF("c3", 59, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("c3", 59, Any);
 
     // L59: return max(x, B())
-    Any tmp_1 = py::box(py::make<B>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
+    Any tmp_1 = py::box(py::make<B>());  SNK_CHECK(59); SNK_GC_WITH(x, tmp_1);
     Any tmp_2 = py::dyn::greater(x, tmp_1);  SNK_CHECK(59);
     return tmp_2;
 }

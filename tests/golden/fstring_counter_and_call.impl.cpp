@@ -23,10 +23,10 @@ constexpr const char* snk_file_ = "fstring_counter_and_call.py";
 // L5: def one(n: int) -> str:
 SNK_SMALL str one(Int n)
 {
-    SNK_DEF("one", 5, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("one", 5, str);
 
     // L6: return f"{n}"
-    str value_1 = py::format(n);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
+    str value_1 = py::format(n);  SNK_CHECK(6); SNK_GC_WITH(value_1);
     return value_1;
 }
 

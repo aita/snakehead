@@ -68,7 +68,6 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<Int, str> v{};
-    Any dyn_attrs_{};
 
     // L26: def __init__(self, v):
     SNK_SMALL void init_(std::variant<Int, str> v);
@@ -84,7 +83,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L149: def __init__(self):
     SNK_SMALL void init_();

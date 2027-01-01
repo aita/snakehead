@@ -163,10 +163,10 @@ template <> inline str encoded<str>(str like, str s)
 
 template <> inline bytes encoded<bytes>(bytes like, str s)
 {
-    SNK_DEF("encoded", 37, bytes);  SNK_ROOTS((bytes) tmp_1);
+    SNK_DEF("encoded", 37, bytes);
 
     // L39: return s.encode("latin-1")
-    bytes tmp_1 = py::encode_latin1(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bytes tmp_1 = py::encode_latin1(s);  SNK_CHECK(39); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

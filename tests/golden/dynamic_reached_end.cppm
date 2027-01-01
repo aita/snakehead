@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_reached_end {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Int, py::Object, py::Optional, py::list, py::str;
 
 }  // namespace snk::dynamic_reached_end
 
@@ -68,7 +68,6 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Int key{};
     py::member<Node> next{};
-    Any dyn_attrs_{};
 
     // L26: def __init__(self, key, next):
     SNK_SMALL void init_(Int key, Node* next);
@@ -87,7 +86,6 @@ struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str text{};
-    Any dyn_attrs_{};
 
     // L39: def __init__(self, text):
     SNK_SMALL void init_(str text);

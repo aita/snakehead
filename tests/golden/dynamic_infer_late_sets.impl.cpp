@@ -662,7 +662,6 @@ void lambda_closure_16::trace_fields(py::Tracer& t) const
 void KeysA::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(KeysA, "KeysA", "__main__");
@@ -670,7 +669,6 @@ SNK_CLASS_TABLES(KeysA, "KeysA", "__main__");
 void LateA::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->s);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(LateA, "LateA", "__main__");
@@ -678,7 +676,6 @@ SNK_CLASS_TABLES(LateA, "LateA", "__main__");
 void PowerA::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(PowerA, "PowerA", "__main__");
@@ -768,9 +765,8 @@ static const py::dyn::Method snk_dyn_KeysA_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_KeysA_init_[] = {{"w", 0, false}};
 static const py::dyn::ClassTable snk_dyn_KeysA_{&KeysA::descriptor, snk_dyn_KeysA_fields_, 1,
-        snk_dyn_KeysA_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<KeysA*>(o)->dyn_attrs_; }, snk_dyn_KeysA_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        snk_dyn_KeysA_methods_, 3, nullptr, 0, nullptr, snk_dyn_KeysA_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<KeysA>(), a0_))); },
         "KeysA.__init__", 0, nullptr, 0, &py::dyn::clone_object<KeysA>};
@@ -796,8 +792,7 @@ static const py::dyn::Method snk_dyn_LateA_methods_[] = {
         return py::box(static_cast<LateA*>(o)->put(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_LateA_{&LateA::descriptor, snk_dyn_LateA_fields_, 1,
-        snk_dyn_LateA_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<LateA*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_LateA_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<LateA>()))); },
         "LateA.__init__", 0, nullptr, 0, &py::dyn::clone_object<LateA>};
@@ -820,8 +815,7 @@ static const py::dyn::Method snk_dyn_PowerA_methods_[] = {
         return py::dyn::boxed(static_cast<PowerA*>(o)->up(a0_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_PowerA_{&PowerA::descriptor, snk_dyn_PowerA_fields_, 1,
-        snk_dyn_PowerA_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<PowerA*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_PowerA_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<PowerA>()))); },
         "PowerA.__init__", 0, nullptr, 0, &py::dyn::clone_object<PowerA>};

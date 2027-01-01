@@ -180,8 +180,8 @@ template <class T> T Bag<T>::top()
 
     // L83: return max(self.xs)
     list<T> snk_u = this->xs;
-    fn<bool(T, T)> snk_u_1 = lambda_closure_7<T>{};  SNK_ROOTS((T) tmp_1);
-    T tmp_1 = py::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
+    fn<bool(T, T)> snk_u_1 = lambda_closure_7<T>{};
+    T tmp_1 = py::list_max_less(snk_u, snk_u_1);  SNK_CHECK(83); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -228,8 +228,8 @@ template <class T> T SubBag<T>::low()
 
     // L88: return min(self.xs)
     list<T> snk_u = this->xs;
-    fn<bool(T, T)> snk_u_1 = lambda_closure_8<T>{};  SNK_ROOTS((T) tmp_1);
-    T tmp_1 = py::list_min_less(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
+    fn<bool(T, T)> snk_u_1 = lambda_closure_8<T>{};
+    T tmp_1 = py::list_min_less(snk_u, snk_u_1);  SNK_CHECK(88); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -318,10 +318,10 @@ template <class T> T middle(list<T> xs)
 // L47: def outer[T: Ordered](xs: list[T]) -> T:
 template <class T> SNK_SMALL T outer(list<T> xs)
 {
-    SNK_DEF("outer", 47, T);  SNK_ROOTS((T) middle_1);
+    SNK_DEF("outer", 47, T);
 
     // L48: return middle(xs)
-    T middle_1 = ordered_sorting::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(48);
+    T middle_1 = ordered_sorting::middle<T>(xs);  SNK_CHECK(48); SNK_GC_WITH(middle_1);
     return middle_1;
 }
 
@@ -401,8 +401,8 @@ template <class T> T larger(T a, T b)
 
     // L56: return max(a, b)
     list<T> snk_u = list<T>{a, b};
-    fn<bool(T, T)> snk_u_1 = lambda_closure_3<T>{};  SNK_ROOTS((T) tmp_1);
-    T tmp_1 = py::list_max_less(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    fn<bool(T, T)> snk_u_1 = lambda_closure_3<T>{};
+    T tmp_1 = py::list_max_less(snk_u, snk_u_1);  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -428,11 +428,11 @@ template <class T> void lambda_closure_4<T>::trace_fields(py::Tracer&) const {}
 // L59: def least[T: Ordered](xs: list[T], other: T) -> T:
 template <class T> T least(list<T> xs, T other)
 {
-    SNK_DEF("least", 59, T);  SNK_ROOTS((T) tmp_1);
+    SNK_DEF("least", 59, T);
 
     // L60: return min(xs, default=other)
     T tmp_1 = py::list_min_less(xs, lambda_closure_4<T>{}, other);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

@@ -31,42 +31,42 @@ f 71 98 30 n
 f 102 126 38 m
 129 50 def q(v: P | str) -> str:
 134 52 case Q(x, y):
-144 53 return f"Q{x},{y}"
-146 54 case P(x):
-149 55 return f"P{x}"
-152 57 return v
-f 130 154 50 q
-157 68 def m4(v: K | int) -> str:
-161 69 match v:
-162 70 case K(p, "s") | K(p, "t"):
-181 71 return f"K{p}"
-184 70 case K(p, "s") | K(p, "t"):
-185 73 return "o"
-187 69 match v:
-f 158 188 68 m4
-191 77 def m5(x: int | str) -> int:
-193 79 case int():
-194 80 return 1
-195 81 case "a":
-196 82 return 0
-198 83 case s:
-199 84 return len(s)
-204 87 def k(x: int | str | None) -> str:
-208 89 case None:
-209 90 return "none"
-210 91 case str():
-211 92 return "str"
-212 93 case 0:
-213 94 return "zero"
-214 95 case 1 | 2:
-215 96 return "small"
-217 97 case n:
-219 98 return str(n * 10)
-f 205 222 87 k
-225 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
-266 61 print(q(Q(1, 2)), q(P(5)), q("s"))
-276 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
-289 101 print(m5(1), m5("a"), m5("hello"))
-294 102 print(k(None), k("q"), k(0), k(2), k(7))
-f 226 309 1 <module>
-313 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+146 53 return f"Q{x},{y}"
+148 54 case P(x):
+151 55 return f"P{x}"
+154 57 return v
+f 130 156 50 q
+159 68 def m4(v: K | int) -> str:
+163 69 match v:
+164 70 case K(p, "s") | K(p, "t"):
+182 71 return f"K{p}"
+185 70 case K(p, "s") | K(p, "t"):
+186 73 return "o"
+188 69 match v:
+f 160 189 68 m4
+192 77 def m5(x: int | str) -> int:
+194 79 case int():
+195 80 return 1
+196 81 case "a":
+197 82 return 0
+199 83 case s:
+200 84 return len(s)
+205 87 def k(x: int | str | None) -> str:
+209 89 case None:
+210 90 return "none"
+211 91 case str():
+212 92 return "str"
+213 93 case 0:
+214 94 return "zero"
+215 95 case 1 | 2:
+216 96 return "small"
+218 97 case n:
+220 98 return str(n * 10)
+f 206 223 87 k
+226 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))
+267 61 print(q(Q(1, 2)), q(P(5)), q("s"))
+277 74 print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
+290 101 print(m5(1), m5("a"), m5("hello"))
+295 102 print(k(None), k("q"), k(0), k(2), k(7))
+f 227 310 1 <module>
+314 60 print(n(B(1)), n(1), n(A()), m(B(2)), m(B(3)), m(A()), m(4))

@@ -504,10 +504,10 @@ void main()
     SNK_DEF("main", 138, void);
     SNK_ROOTS((py::stack<Tree>) tree_obj, (Circle*) c, (str) show_1, (Int) snk_u, (Int) snk_u_1,
             (Shape*) make_1, (Dot*) tmp_1, (Dot*) d, (str) show_3, (Int) snk_u_2, (Dot*) tmp_2,
-            (Int) snk_u_3, (Dot*) tmp_3, (str) snk_u_4, (Dot*) self_narrowed, (Dot*) found,
-            (Int) snk_u_5, (Dot*) self_narrowed_2, (Dot*) tmp_4, (Dot*) tmp_5, (Shape*) s,
-            (Shape*) set_scale_3, (str) show_5, (str) show_6, (Shape*) make_2, (Shape*) set_scale_4,
-            (Shape*) a, (list<str>) comp, (Shape*) n, (typing_self::Shape_chain*) Shape_chain_1,
+            (Int) snk_u_3, (Dot*) tmp_3, (str) snk_u_4, (Dot*) self_narrowed, (Int) snk_u_5,
+            (Dot*) self_narrowed_2, (Dot*) tmp_4, (Dot*) tmp_5, (Shape*) s, (Shape*) set_scale_3,
+            (str) show_5, (str) show_6, (Shape*) make_2, (Shape*) set_scale_4, (Shape*) a,
+            (list<str>) comp, (Shape*) n, (typing_self::Shape_chain*) Shape_chain_1,
             (list<Shape*>) twins_1, (File*) f, (File*) file_1, (Resource*) self_result_3,
             (File*) tmp_6, (File*) g, (Resource*) h, (File*) file_2, (Resource*) self_result_4,
             (File*) tmp_7, (Resource*) resource_1, (Resource*) h_1, (list<str>) snk_u_8,
@@ -552,14 +552,13 @@ void main()
         self_narrowed = py::narrow_object<Dot, Shape>(self_result);
                 SNK_KEEP(self_narrowed); SNK_CHECK_GC(143);
     }
-    Dot* found = self_narrowed;  SNK_KEEP(found); SNK_DROP(self_narrowed);
+    Dot* found = self_narrowed;  SNK_DROP(self_narrowed);
     if (found != none) {
         // L145: print(found.radius, found.show())
         Int snk_u_5 = found->radius;  SNK_KEEP(snk_u_5);
         str show_4 = found->show();  SNK_CHECK(145);
         py::print(snk_u_5, show_4);  SNK_CHECK_GC(145);
     }
-            SNK_DROP(found);
     // L146: print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
     Shape* self_result_2 = d->find("nope");
     Dot* self_narrowed_2;

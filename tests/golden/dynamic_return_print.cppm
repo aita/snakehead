@@ -30,7 +30,6 @@ inline constexpr const char* snk_file_ = "dynamic_return_print.py";
 struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L6: def __setitem__(self, k, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any k, Any v);
@@ -41,14 +40,13 @@ struct S : Object {
     // L8: def say(self, k):
     Any say(Any k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L11: class T:
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L12: def __str__(self):
     SNK_SMALL str str_();
@@ -56,7 +54,7 @@ struct T : Object {
     // L13: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any s{};

@@ -228,22 +228,22 @@ l 580 581
 662 123 ids.append(name)
 667 124 return ids
 675 12 def _is_start(c):
-683 13 return c == "_" or c.isascii() and c.isalpha()
-700 16 def _is_id(c):
-708 17 return c == "_" or c.isascii() and c.isalnum()
-729 0 
-740 20 _nothing = {}
-743 84 def substitute(self, mapping=_nothing, /, **kws):
-746 97 def safe_substitute(self, mapping=_nothing, /, **kws):
-752 0 
-g 869
-g 872
-g 875
-g 878
-g 881
+692 13 return c == "_" or c.isascii() and c.isalpha()
+709 16 def _is_id(c):
+726 17 return c == "_" or c.isascii() and c.isalnum()
+747 0 
+758 20 _nothing = {}
+761 84 def substitute(self, mapping=_nothing, /, **kws):
+764 97 def safe_substitute(self, mapping=_nothing, /, **kws):
+770 0 
 g 887
+g 890
 g 893
 g 896
+g 899
+g 905
+g 911
+g 914
 file dynamic_star_calls.cppm dynamic_star_calls.py
 34 18 class C:
 64 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))

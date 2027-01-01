@@ -2,12 +2,12 @@ snakehead-sourcemap 1
 file dynamic_method_qualnames.cppm dynamic_method_qualnames.py
 27 6 def h(): pass
 33 4 class B:
-54 16 class D:
-66 24 class L:
-78 21 class In:
-90 20 class A:
-113 15 def inner():
-123 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+53 16 class D:
+64 24 class L:
+75 21 class In:
+86 20 class A:
+108 15 def inner():
+118 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
 file dynamic_method_qualnames.impl.cpp dynamic_method_qualnames.py
 23 5 def g(self):
 27 6 def h(): pass
@@ -64,11 +64,11 @@ l 295 297
 301 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
 f 148 317 1 <module>
 321 0 
-g 403
-g 406
-g 409
-g 412
-g 431
-g 449
-g 465
-g 478
+g 411
+g 414
+g 417
+g 420
+g 437
+g 454
+g 468
+g 480

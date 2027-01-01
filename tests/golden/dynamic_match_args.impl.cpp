@@ -1094,7 +1094,6 @@ void Node::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->op);
     py::trace(t, this->args);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
@@ -1121,18 +1120,17 @@ const py::Descriptor Other::descriptor{"Other", &Node::descriptor, &Other::gc_ty
         py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Other>, 1, py::ancestors<Node>};
 
-void Empty::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Empty::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Empty, "Empty", "__main__");
+const py::GcType Empty::gc_type{sizeof(Empty), nullptr, nullptr, false, 0, &Empty::descriptor};
+const py::Descriptor Empty::descriptor{"Empty", nullptr, &Empty::gc_type, "__main__",
+        py::type_id("__main__", "Empty"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Empty>};
 
 void Expr::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->op);
     py::trace(t, this->args);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Expr, "Expr", "__main__");
@@ -1157,8 +1155,7 @@ static const py::dyn::Field snk_dyn_Node_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Node_init_[] = {{"op", 0, false}, {"_dyn_args", 3, false}};
 static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
-        snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 2,
+        snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1, nullptr, snk_dyn_Node_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0], a1_))); },
@@ -1200,8 +1197,7 @@ static const py::dyn::Field snk_dyn_Empty_attrs_[] = {
         &dynamic_match_args::snk_u_Zudyncls_EmptyZd_ZuZumatch_args_Zu},
 };
 static const py::dyn::ClassTable snk_dyn_Empty_{&Empty::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Empty_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Empty*>(o)->dyn_attrs_;
-        }, nullptr, 0,
+        snk_dyn_Empty_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Empty>())); }, "Empty", 0, nullptr, 0,
         &py::dyn::clone_object<Empty>};
@@ -1227,8 +1223,7 @@ static const py::dyn::Field snk_dyn_Expr_attrs_[] = {
 };
 static const py::dyn::Param snk_dyn_Expr_init_[] = {{"op", 0, false}, {"_dyn_args", 3, false}};
 static const py::dyn::ClassTable snk_dyn_Expr_{&Expr::descriptor, snk_dyn_Expr_fields_, 2,
-        snk_dyn_Expr_methods_, 1, snk_dyn_Expr_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Expr*>(o)->dyn_attrs_; }, snk_dyn_Expr_init_, 2,
+        snk_dyn_Expr_methods_, 1, snk_dyn_Expr_attrs_, 1, nullptr, snk_dyn_Expr_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Expr>(), a0_, a1_))); },

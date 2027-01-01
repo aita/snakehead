@@ -422,14 +422,14 @@ SNK_SMALL Int Unsure::snk_u_ZuZugetitem_Zu(Any i)
 
     // L93: if isinstance(i, tuple):
     //          return len(i)
-    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(93);  SNK_ROOTS((Int) tmp_2, (Int) tmp_3);
+    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(93);
     if (tmp_1) {
         // L94: return len(i)
-        Int tmp_2 = py::dyn::len(i);  SNK_KEEP(tmp_2); SNK_CHECK_GC(94);
+        Int tmp_2 = py::dyn::len(i);  SNK_CHECK(94); SNK_GC_WITH(tmp_2);
         return tmp_2;
     }
     // L95: return i
-    Int tmp_3 = py::unbox_int(i, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(95);
+    Int tmp_3 = py::unbox_int(i, nullptr);  SNK_CHECK(95); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -864,9 +864,9 @@ Int change(Rows* m)
 // L167: def either(u, flag):
 SNK_SMALL Int either(Unsure* u, bool flag)
 {
-    SNK_DEF("either", 167, Int);  SNK_ROOTS(u, (Any) k);
+    SNK_DEF("either", 167, Int);
 
-    Any k = flag ? py::box(std::pair<Int, Int>{1, 2}) : py::box(Int(5));  SNK_KEEP(k); SNK_GC();
+    Any k = flag ? py::box(std::pair<Int, Int>{1, 2}) : py::box(Int(5));  SNK_GC_WITH(u, k);
     // L169: return u[k]
     Int _getitem_1 = u->snk_u_ZuZugetitem_Zu(k);  SNK_CHECK(169);
     return _getitem_1;
@@ -1257,7 +1257,6 @@ void Flat::trace_fields(py::Tracer& t) const
     py::trace(t, this->height);
     py::trace(t, this->data);
     py::trace(t, this->names);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Flat, "Flat", "__main__");
@@ -1277,7 +1276,6 @@ void Early::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->log);
     py::trace(t, this->cells);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Early, "Early", "__main__");
@@ -1293,24 +1291,23 @@ const py::Descriptor Below::descriptor{"Below", &Early::descriptor, &Below::gc_t
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Early>};
 
-void Gone::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Gone::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Gone, "Gone", "__main__");
+const py::GcType Gone::gc_type{sizeof(Gone), nullptr, nullptr, false, 0, &Gone::descriptor};
+const py::Descriptor Gone::descriptor{"Gone", nullptr, &Gone::gc_type, "__main__",
+        py::type_id("__main__", "Gone"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Gone>};
 
-void Unsure::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Unsure::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Unsure, "Unsure", "__main__");
+const py::GcType Unsure::gc_type{sizeof(Unsure), nullptr, nullptr, false, 0, &Unsure::descriptor};
+const py::Descriptor Unsure::descriptor{"Unsure", nullptr, &Unsure::gc_type, "__main__",
+        py::type_id("__main__", "Unsure"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Unsure>};
 
 void Named::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->held);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Named, "Named", "__main__");
@@ -1370,8 +1367,7 @@ static const py::dyn::Method snk_dyn_Flat_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Flat_init_[] = {{"w", 0, false}, {"h", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Flat_{&Flat::descriptor, snk_dyn_Flat_fields_, 4,
-        snk_dyn_Flat_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Flat*>(o)->dyn_attrs_; }, snk_dyn_Flat_init_, 2,
+        snk_dyn_Flat_methods_, 4, nullptr, 0, nullptr, snk_dyn_Flat_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Flat>(), a0_, a1_))); },
@@ -1428,8 +1424,7 @@ static const py::dyn::Method snk_dyn_Early_methods_[] = {
          static_cast<Early*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Early_{&Early::descriptor, snk_dyn_Early_fields_, 2,
-        snk_dyn_Early_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Early*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Early_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Early>()))); },
         "Early.__init__", 0, nullptr, 0, &py::dyn::clone_object<Early>};
@@ -1449,8 +1444,7 @@ static const py::dyn::Method snk_dyn_Gone_methods_[] = {
          return py::box(static_cast<Gone*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Gone_{&Gone::descriptor, nullptr, 0, snk_dyn_Gone_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Gone*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Gone>())); }, "Gone", 0, nullptr, 0,
         &py::dyn::clone_object<Gone>};
@@ -1463,8 +1457,7 @@ static const py::dyn::Method snk_dyn_Unsure_methods_[] = {
          return py::box(static_cast<Unsure*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Unsure_{&Unsure::descriptor, nullptr, 0,
-        snk_dyn_Unsure_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Unsure*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Unsure_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Unsure>())); }, "Unsure", 0, nullptr, 0,
         &py::dyn::clone_object<Unsure>};
@@ -1500,8 +1493,7 @@ static const py::dyn::Method snk_dyn_Named_methods_[] = {
         static_cast<Named*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_); return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, snk_dyn_Named_fields_, 1,
-        snk_dyn_Named_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Named*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Named_methods_, 3, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Named>()))); },
         "Named.__init__", 0, nullptr, 0, &py::dyn::clone_object<Named>};

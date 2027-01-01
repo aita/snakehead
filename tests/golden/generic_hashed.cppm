@@ -266,10 +266,10 @@ template <class T> SNK_SMALL Int inner(T x, T y)
 // L42: def outer[U](a: U, b: U) -> int:
 template <class U> SNK_SMALL Int outer(U a, U b)
 {
-    SNK_DEF("outer", 42, Int);  SNK_ROOTS((Int) inner_1);
+    SNK_DEF("outer", 42, Int);
 
     // L43: return inner(a, b)
-    Int inner_1 = generic_hashed::inner<U>(a, b);  SNK_KEEP(inner_1); SNK_CHECK_GC(43);
+    Int inner_1 = generic_hashed::inner<U>(a, b);  SNK_CHECK(43); SNK_GC_WITH(inner_1);
     return inner_1;
 }
 

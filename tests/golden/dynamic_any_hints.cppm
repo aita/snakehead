@@ -56,7 +56,6 @@ struct Vec : Object {
     Any x{};
     std::variant<double, Int> y{};
     Any tag{};
-    Any dyn_attrs_{};
 
     // L12: def __init__(self, x: Any, y: Any = 0) -> None:
     SNK_SMALL void init_(Any x, std::variant<double, Int> y =

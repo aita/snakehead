@@ -30,7 +30,6 @@ struct Q : Object {
     static const py::Descriptor descriptor;
     list<std::pair<std::variant<Int, str>, std::variant<Int, str>>> items =
             py::unfilled<list<std::pair<std::variant<Int, str>, std::variant<Int, str>>>>();
-    Any dyn_attrs_{};
 
     // L60: def __init__(self, a):
     void init_(Int a);

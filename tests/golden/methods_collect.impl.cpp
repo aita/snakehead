@@ -736,10 +736,10 @@ Int churn(Int n)
 // L158: def first(a: Num, b: Num) -> bool:
 SNK_SMALL bool first(Num* a, Num* b)
 {
-    SNK_DEF("first", 158, bool);  SNK_ROOTS(a);
+    SNK_DEF("first", 158, bool);
 
     // L159: return a > b
-    bool _gt_1 = a->snk_u_ZuZugt_Zu(b);  SNK_DROP(a); SNK_CHECK_GC(159);
+    bool _gt_1 = a->snk_u_ZuZugt_Zu(b);  SNK_CHECK_GC(159);
     return _gt_1;
 }
 
@@ -756,30 +756,30 @@ SNK_SMALL bool differ(Num* a, Num* b)
 // L166: def same(a: Num, b: Num) -> bool:
 SNK_SMALL bool same(Num* a, Num* b)
 {
-    SNK_DEF("same", 166, bool);  SNK_ROOTS(a);
+    SNK_DEF("same", 166, bool);
 
     // L167: return a == b
-    bool eq_1 = a->eq_(b);  SNK_DROP(a); SNK_CHECK_GC(167);
+    bool eq_1 = a->eq_(b);  SNK_CHECK_GC(167);
     return eq_1;
 }
 
 // L194: def true(a: Num) -> bool:
 SNK_SMALL bool true_(Num* a)
 {
-    SNK_DEF("true", 194, bool);  SNK_ROOTS(a);
+    SNK_DEF("true", 194, bool);
 
     // L195: return bool(a)
-    bool _bool_1 = a->snk_u_ZuZubool_Zu();  SNK_DROP(a); SNK_CHECK_GC(195);
+    bool _bool_1 = a->snk_u_ZuZubool_Zu();  SNK_CHECK_GC(195);
     return _bool_1;
 }
 
 // L198: def negated(a: Num) -> bool:
 SNK_SMALL bool negated(Num* a)
 {
-    SNK_DEF("negated", 198, bool);  SNK_ROOTS(a);
+    SNK_DEF("negated", 198, bool);
 
     // L199: return not a
-    bool _bool_1 = a->snk_u_ZuZubool_Zu();  SNK_DROP(a); SNK_CHECK_GC(199);
+    bool _bool_1 = a->snk_u_ZuZubool_Zu();  SNK_CHECK_GC(199);
     return !_bool_1;
 }
 
@@ -796,41 +796,41 @@ SNK_SMALL Num* one(Num* a, Num* b)
 // L206: def size(b: "Box") -> int:
 SNK_SMALL Int size(Box* b)
 {
-    SNK_DEF("size", 206, Int);  SNK_ROOTS(b, (Int) _len_1, (Int) tmp_1);
+    SNK_DEF("size", 206, Int);
 
     // L207: return len(b)
-    Int _len_1 = b->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_DROP(b); SNK_CHECK_GC(207);
-    Int tmp_1 = py::len_result(_len_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(207);
+    Int _len_1 = b->snk_u_ZuZulen_Zu();  SNK_CHECK(207); SNK_GC_WITH(_len_1);
+    Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(207); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L210: def holds(b: "Box", x: Num) -> bool:
 SNK_SMALL bool holds(Box* b, Num* x)
 {
-    SNK_DEF("holds", 210, bool);  SNK_ROOTS(b);
+    SNK_DEF("holds", 210, bool);
 
     // L211: return x in b
-    bool _contains_1 = b->snk_u_ZuZucontains_Zu(x);  SNK_DROP(b); SNK_CHECK_GC(211);
+    bool _contains_1 = b->snk_u_ZuZucontains_Zu(x);  SNK_CHECK_GC(211);
     return _contains_1;
 }
 
 // L214: def seen() -> Seen:
 SNK_SMALL Seen* seen()
 {
-    SNK_DEF("seen", 214, Seen*);  SNK_ROOTS((Seen*) seen_1);
+    SNK_DEF("seen", 214, Seen*);
 
     // L215: return Seen("abc")
-    Seen* seen_1 = py::init_rooted(py::make<Seen>(), "abc");  SNK_KEEP(seen_1); SNK_CHECK_GC(215);
+    Seen* seen_1 = py::init_rooted(py::make<Seen>(), "abc");  SNK_CHECK(215); SNK_GC_WITH(seen_1);
     return seen_1;
 }
 
 // L218: def hashed(a: Num) -> int:
 SNK_SMALL Int hashed(Num* a)
 {
-    SNK_DEF("hashed", 218, Int);  SNK_ROOTS(a, (Int) _hash_1);
+    SNK_DEF("hashed", 218, Int);
 
     // L219: return hash(a)
-    Int _hash_1 = a->hash_();  SNK_KEEP(_hash_1); SNK_DROP(a); SNK_CHECK_GC(219);
+    Int _hash_1 = a->hash_();  SNK_CHECK(219); SNK_GC_WITH(_hash_1);
     return py::hash_result(_hash_1);
 }
 
@@ -867,20 +867,20 @@ SNK_SMALL bool equal_lists(list<Num*> xs, list<Num*> ys)
 // L234: def text(a: Num) -> str:
 SNK_SMALL str text(Num* a)
 {
-    SNK_DEF("text", 234, str);  SNK_ROOTS(a, (str) _str_1);
+    SNK_DEF("text", 234, str);
 
     // L235: return str(a)
-    str _str_1 = a->str_();  SNK_KEEP(_str_1); SNK_DROP(a); SNK_CHECK_GC(235);
+    str _str_1 = a->str_();  SNK_CHECK(235); SNK_GC_WITH(_str_1);
     return _str_1;
 }
 
 // L238: def called(a: Num) -> int:
 SNK_SMALL Int called(Num* a)
 {
-    SNK_DEF("called", 238, Int);  SNK_ROOTS(a, (Int) _call_1);
+    SNK_DEF("called", 238, Int);
 
     // L239: return a(2)
-    Int _call_1 = a->snk_u_ZuZucall_Zu(2);  SNK_KEEP(_call_1); SNK_DROP(a); SNK_CHECK_GC(239);
+    Int _call_1 = a->snk_u_ZuZucall_Zu(2);  SNK_CHECK(239); SNK_GC_WITH(_call_1);
     return _call_1;
 }
 
@@ -1190,10 +1190,10 @@ Int loud_with(Loud* a)
 // L482: def loud_made() -> Told:
 SNK_SMALL Told* loud_made()
 {
-    SNK_DEF("loud_made", 482, Told*);  SNK_ROOTS((Told*) told_1);
+    SNK_DEF("loud_made", 482, Told*);
 
     // L483: return Told(1)
-    Told* told_1 = py::init_rooted(py::make<Told>(), 1);  SNK_KEEP(told_1); SNK_CHECK_GC(483);
+    Told* told_1 = py::init_rooted(py::make<Told>(), 1);  SNK_CHECK(483); SNK_GC_WITH(told_1);
     return told_1;
 }
 
@@ -1333,28 +1333,28 @@ void loud()
 
 bool lambda_closure_3::operator()(Num* left, Num* right)
 {
-    SNK_DEF("<lambda>", 511, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 511, bool);
 
     // L511: sorted(xs)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(511);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(511);
     return _lt_1;
 }
 
 bool lambda_closure_4::operator()(Num* left, Num* right)
 {
-    SNK_DEF("<lambda>", 511, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 511, bool);
 
     // L511: max(xs)
-    bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(511);
+    bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_CHECK_GC(511);
     return _gt_1;
 }
 
 bool lambda_closure_5::operator()(Num* left, Num* right)
 {
-    SNK_DEF("<lambda>", 511, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 511, bool);
 
     // L511: min(xs)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(511);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(511);
     return _lt_1;
 }
 

@@ -30,7 +30,6 @@ inline constexpr const char* snk_file_ = "dynamic_unbound_instances.py";
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L24: def pick(self, x, bind):
     Any pick(Any x, Any bind);
@@ -41,7 +40,7 @@ struct Box : Object {
     // L24: def pick(self, x, bind):
     Any snk_h_ov250_pick(str x, bool bind);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L5: def maybe(x, bind):

@@ -595,7 +595,7 @@ file dynamic_enum_reflected.cppm dynamic_enum_reflected.py
 27 9 class SE(StrEnum):
 35 13 class IE(IntEnum):
 43 17 class Own:
-75 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
+74 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
 file dynamic_enum_reflected.impl.cpp dynamic_enum_reflected.py
 30 18 def __init__(self, x):
 32 19 self.x = x
@@ -640,9 +640,9 @@ l 352 354
 l 345 355
 f 121 358 1 <module>
 362 4 import functools
-g 479
-480 4 import functools
-g 482
-483 4 import functools
-g 485
-486 4 import functools
+g 478
+479 4 import functools
+g 481
+482 4 import functools
+g 484
+485 4 import functools

@@ -229,8 +229,7 @@ void main()
                     (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_5, (Int) taken_items47_10,
                     (Int) sum_of_comp_2, (Int) elt_8, (Iterator<Int>*) generator_4,
                     (list<std::pair<Int, Int>>) comp_3, (std::pair<Int, Int>) elt_9,
-                    (Bag*) part_source, (Int) part_source_2,
-                    (Iterator<std::pair<Int, Int>>*) part_sources,
+                    (Int) part_source_2, (Iterator<std::pair<Int, Int>>*) part_sources,
                     (Iterator<std::pair<Int, Int>>*) generator_5,
                     (list<std::pair<Int, Int>>) comp_4, (std::pair<Int, Int>) elt_10,
                     (Iterator<std::pair<Int, Int>>*) generator_6, (list<Int>) comp_5, (Int) elt_11,
@@ -238,12 +237,12 @@ void main()
                     (list<Int>) taken_items49_10, (list<Int>) comp_6, (Int) elt_12,
                     (Iterator<Int>*) generator_7, (list<Int>) comp_7, (Int) elt_13,
                     (Iterator<Int>*) generator_8, (fn<Int(Int)>) snk_u_3,
-                    (Iterator<Int>*) taken51_14, (Int) arg1_of_comp_10),
-                    ((Int) max_of_comp_4, (Int) elt_14, (Iterator<Int>*) generator_9,
-                    (Int) arg1_of_comp_11, (Int) max_of_comp_5, (Int) elt_15,
-                    (Iterator<Int>*) generator_10, (Int) arg1_of_comp_12, (Int) max_of_comp_6,
-                    (Int) elt_16, (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_7,
-                    (Int) taken_items53_10, (Int) sum_of_comp_3, (Int) x_2,
+                    (Iterator<Int>*) taken51_14, (Int) arg1_of_comp_10, (Int) max_of_comp_4),
+                    ((Int) elt_14, (Iterator<Int>*) generator_9, (Int) arg1_of_comp_11,
+                    (Int) max_of_comp_5, (Int) elt_15, (Iterator<Int>*) generator_10,
+                    (Int) arg1_of_comp_12, (Int) max_of_comp_6, (Int) elt_16,
+                    (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_7, (Int) taken_items53_10,
+                    (Int) sum_of_comp_3, (Int) x_2,
                     (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_8, (Int) y,
                     (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_9, (Int) sum_of_comp_4,
                     (Int) x_3, (taken_after_arguments::Bag_ZuZuiter_Zu*) Bag_iter_10, (Int) y_2,
@@ -404,10 +403,9 @@ void main()
     // L48: print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
     list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_3);
     std::pair<Int, Int> elt_9;  SNK_KEEP(elt_9);
-    Bag* part_source = b;  SNK_KEEP(part_source);
+    Bag* part_source = b;
     Int part_source_2 = taken_after_arguments::tr(10, 1);  SNK_KEEP(part_source_2); SNK_CHECK(48);
-    Iterator<Int>* _iter_1 = part_source->snk_u_ZuZuiter_Zu();
-            SNK_DROP(part_source); SNK_CHECK(48);
+    Iterator<Int>* _iter_1 = part_source->snk_u_ZuZuiter_Zu();  SNK_CHECK(48);
     Iterator<std::pair<Int, Int>>* part_sources = py::enumerate_iter(_iter_1, part_source_2);
             SNK_KEEP(part_sources); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_5 = part_sources;

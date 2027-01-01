@@ -337,40 +337,44 @@ std::variant<C*, Int, str> snk_h_ov250_pick(C* o, str name)
 }
 
 // L49: def conv(v, how):
-SNK_SMALL Any conv(Any v, Any how)
+SNK_SMALL Any conv(Int v, Any how)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
+            std::int64_t v_1 = 0;
+            if (!py::quick_int(v, v_1))
+                break;
             bool is_1 = false;
             if (!py::dyn::quick_eq(how, py::box(str("int")), is_1))
                 break;
-            if (is_1)
-                break;
+            if (is_1) {
+                return py::box(Int(v_1));
+            }
             bool is_2 = false;
             if (!py::dyn::quick_truth(how, is_2))
                 break;
             if (is_2)
                 break;
-            return v;
+            return py::box(Int(v_1));
         }
     }
     static constexpr py::Function fn_{"conv", snk_file_, 49};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(v, how);
+    SNK_ENTER();  SNK_ROOTS(v, how, (Any) tmp_3);
     // L50: if how == "int": return int(v)
     bool tmp_1 = py::dyn::eq(how, py::box(str("int")));  SNK_CHECK_GC(50);
     if (tmp_1) {
-        Int tmp_2 = py::dyn::whole_of(v);  SNK_CHECK(50);
-        return py::box(tmp_2);
+        return py::box(v);
     }
     // L51: if how: return how(v)
-    bool tmp_3 = py::dyn::truth(how);  SNK_CHECK(51);
-    if (tmp_3) {
-        Any tmp_4 = py::dyn::call(how, {v});  SNK_CHECK(51);
-        return tmp_4;
+    bool tmp_2 = py::dyn::truth(how);  SNK_CHECK(51);
+    if (tmp_2) {
+        Any tmp_3 = py::dyn::call(how, {py::box(v)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(51);
+        return tmp_3;
     }
-    return v;
+            SNK_DROP(how);
+    return py::box(v);
 }
 
 // L53: def rd(d, f, how=None):
@@ -379,7 +383,7 @@ Any rd(Any d, Any f, Any how)
     SNK_DEF("rd", 53, Any);
     SNK_ROOTS(d, f, how, (std::variant<bytes, str>) tmp_1, (Any) tmp_2,
             (std::variant<bytearray, bytes>) tmp_3, (tuple_of<Any>) unpack_1,
-            (py::shadow::ErasedWide) held);
+            (py::shadow::ErasedWide) held, (Int) tmp_4);
 
     // L54: a, = struct.unpack(f, d)
     std::variant<bytes, str> tmp_1 = py::dyn::to_union<std::variant<bytes, str>>(f, "bytes | str");
@@ -397,7 +401,8 @@ Any rd(Any d, Any f, Any how)
             SNK_KEEP(held); SNK_DROP(d, f, tmp_1, tmp_2, tmp_3, unpack_1); SNK_GC();
     auto& [a] = held;  SNK_CHECK(54);
     // L55: return conv(a, how)
-    Any conv_1 = dynamic_constant_branches::conv(a, how);  SNK_CHECK(55);
+    Int tmp_4 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(55);
+    Any conv_1 = dynamic_constant_branches::conv(tmp_4, how);  SNK_CHECK(55);
     return conv_1;
 }
 
@@ -412,10 +417,9 @@ Any snk_h_ov200_rd(bytes d, str f, Any how)
     std::tuple<Int> part_struct_struct =
             std::tuple<Int>{py::structs::read_int(part_struct_buffer, part_struct_at, 1, true)};
     auto held = part_struct_struct;
-    auto& [a] = held;  SNK_ROOTS(how, (py::shadow::ErasedWide) held, (Any) conv_1); SNK_KEEP(held);
+    auto& [a] = held;  SNK_ROOTS((py::shadow::ErasedWide) held, (Any) conv_1); SNK_KEEP(held);
     // L55: return conv(a, how)
-    Any conv_1 = dynamic_constant_branches::conv(py::box(a), how);
-            SNK_KEEP(conv_1); SNK_DROP(how); SNK_CHECK_GC(55);
+    Any conv_1 = dynamic_constant_branches::conv(a, how);  SNK_KEEP(conv_1); SNK_CHECK_GC(55);
     return conv_1;
 }
 
@@ -566,17 +570,16 @@ void snk_h_start()
 void P::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
 
-void C::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void C::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(C, "C", "__main__");
+const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const py::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -590,8 +593,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
-        snk_dyn_P_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_P_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>()))); },
         "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
@@ -608,8 +610,7 @@ static const py::dyn::Field snk_dyn_C_attrs_[] = {
         &dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy},
 };
 static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_C_attrs_, 2, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_C_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
         &py::dyn::clone_object<C>};

@@ -112,7 +112,7 @@ inline bool snk_h_set_b{};
 Options* put(list<str> names);
 
 // L42: def first(xs):
-SNK_SMALL std::variant<Int, str, std::monostate> first(Any xs);
+SNK_SMALL std::variant<Int, str> first(Any xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

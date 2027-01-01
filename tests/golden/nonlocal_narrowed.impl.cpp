@@ -214,11 +214,11 @@ void loop_before_def_subclass()
 
 void clear_closure_5::operator()()
 {
-    SNK_DEF("clear", 116, void);  SNK_ROOTS((AppError*) apperror_1);
+    SNK_DEF("clear", 116, void);
 
     // L118: e = AppError(2)
     AppError* apperror_1 = py::init_rooted(py::make<AppError>(), 2);
-            SNK_KEEP(apperror_1); SNK_CHECK_GC(118);
+            SNK_CHECK(118); SNK_GC_WITH(apperror_1);
     e->value = py::stored<AppError*>(e, apperror_1);  SNK_CHECK(118);
 }
 
@@ -266,11 +266,11 @@ void handler_before_def()
 
 void clear_closure_6::operator()()
 {
-    SNK_DEF("clear", 140, void);  SNK_ROOTS((AppError*) apperror_1);
+    SNK_DEF("clear", 140, void);
 
     // L142: e = AppError(4)
     AppError* apperror_1 = py::init_rooted(py::make<AppError>(), 4);
-            SNK_KEEP(apperror_1); SNK_CHECK_GC(142);
+            SNK_CHECK(142); SNK_GC_WITH(apperror_1);
     e->value = py::stored<AppError*>(e, apperror_1);  SNK_CHECK(142);
 }
 

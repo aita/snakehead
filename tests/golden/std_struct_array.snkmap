@@ -397,6 +397,6 @@ l 418 421
 f 30 537 9 main
 540 3 import struct
 547 6 HEADER = struct.Struct("<4sHI")
-554 48 main()
-f 541 555 1 <module>
-559 3 import struct
+553 48 main()
+f 541 554 1 <module>
+558 3 import struct

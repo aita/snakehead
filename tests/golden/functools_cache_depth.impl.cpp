@@ -86,12 +86,11 @@ Int snk_h_value_deep(Int n)
 // L7: def deep(n: int) -> int:
 SNK_SMALL Int deep(Int n)
 {
-    SNK_DEF("deep", 7, Int);  SNK_ROOTS((Int) cached_deep_1);
+    SNK_DEF("deep", 7, Int);
 
     // L7: cache
-
     Int cached_deep_1 = functools_cache_depth::snk_h_cached_deep(2, n);
-            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(7);
+            SNK_CHECK(7); SNK_GC_WITH(cached_deep_1);
     return cached_deep_1;
 }
 

@@ -125,8 +125,8 @@ list<Int> A::lam()
 
     // L51: return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
     list<Int> snk_u = list<Int>{3, 20, 1};
-    fn<Int(Int)> snk_u_1 = lambda_closure_0{};  SNK_ROOTS((list<Int>) tmp_1);
-    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    fn<Int(Int)> snk_u_1 = lambda_closure_0{};
+    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

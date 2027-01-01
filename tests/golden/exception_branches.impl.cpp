@@ -73,10 +73,10 @@ SNK_SMALL bool Manager::exit_(BaseException* value)
 {
     SNK_DEF("__exit__", 329, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
+    py::Unrooted unrooted_;
     // L330: print("exit", repr(value))
-    str tmp_1 = py::exception_repr_or_none(value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(330);
-    py::print("exit", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(330);
+    str tmp_1 = py::exception_repr_or_none(value);  SNK_CHECK(330); SNK_GC_WITH(tmp_1);
+    py::print("exit", tmp_1);  SNK_CHECK_GC(330);
     return false;
 }
 

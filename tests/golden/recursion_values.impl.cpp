@@ -49,11 +49,11 @@ SNK_SMALL Int Square::area()
 // L42: def area(self) -> int:
 SNK_SMALL Int Circle::area()
 {
-    SNK_DEF("area", 42, Int);  SNK_ROOTS((Int) apply_int_1);
+    SNK_DEF("area", 42, Int);
 
     // L43: return apply_int(callback, 3)
     Int apply_int_1 = recursion_values::apply_int(recursion_values::callback, 3);
-            SNK_KEEP(apply_int_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(apply_int_1);
     return apply_int_1;
 }
 

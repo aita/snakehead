@@ -31,11 +31,11 @@ constexpr const char* snk_file_ = "dynamic_below_list.py";
 // L5: class D(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((D*) d_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L5: class D(dict): pass
     D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(d_1); SNK_CHECK_GC(5);
+            SNK_CHECK(5); SNK_GC_WITH(d_1);
     return d_1;
 }
 

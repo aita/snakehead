@@ -390,9 +390,9 @@ SNK_SMALL Any _decorated_g(Any x, Any y)
     }
     static constexpr py::Function fn_{"g", snk_file_, 26};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L29: return x + y
-    Any tmp_1 = py::dyn::add(x, y);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    Any tmp_1 = py::dyn::add(x, y);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

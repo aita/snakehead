@@ -560,10 +560,10 @@ file dynamic_flow_proofs.cppm dynamic_flow_proofs.py
 33 9 class IE(IntEnum):
 41 13 class SE(StrEnum):
 49 17 class Box:
-62 22 class Other:
-75 27 class N:
-92 33 class Sink:
-112 45 class Asked:
+61 22 class Other:
+73 27 class N:
+89 33 class Sink:
+108 45 class Asked:
 file dynamic_flow_proofs.impl.cpp dynamic_flow_proofs.py
 32 18 def __init__(self, v):
 34 19 self.v = v
@@ -695,19 +695,19 @@ f 481 570 154 through_an_else
 678 167 show(none.v)
 f 574 680 1 <module>
 684 6 from enum import IntEnum, StrEnum
-g 824
-825 6 from enum import IntEnum, StrEnum
-g 846
-847 6 from enum import IntEnum, StrEnum
-g 874
-875 6 from enum import IntEnum, StrEnum
-g 878
-879 6 from enum import IntEnum, StrEnum
-g 899
-900 6 from enum import IntEnum, StrEnum
-g 902
-903 6 from enum import IntEnum, StrEnum
-g 906
-907 6 from enum import IntEnum, StrEnum
-g 922
-923 6 from enum import IntEnum, StrEnum
+g 819
+820 6 from enum import IntEnum, StrEnum
+g 840
+841 6 from enum import IntEnum, StrEnum
+g 866
+867 6 from enum import IntEnum, StrEnum
+g 870
+871 6 from enum import IntEnum, StrEnum
+g 890
+891 6 from enum import IntEnum, StrEnum
+g 893
+894 6 from enum import IntEnum, StrEnum
+g 897
+898 6 from enum import IntEnum, StrEnum
+g 912
+913 6 from enum import IntEnum, StrEnum

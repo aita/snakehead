@@ -1,19 +1,19 @@
 snakehead-sourcemap 1
 file dynamic_reached_end.cppm dynamic_reached_end.py
 66 25 class Node:
-86 38 class Reader:
-113 11 def first(xs, want):
-117 12 for i, x in enumerate(xs):
-121 13 if x == want:
-122 14 return i
-125 12 for i, x in enumerate(xs):
-f 114 126 11 first
-128 11 def first(xs, want):
-132 12 for i, x in enumerate(xs):
-136 13 if x == want:
-137 14 return i
-140 12 for i, x in enumerate(xs):
-f 129 141 11 first
+85 38 class Reader:
+111 11 def first(xs, want):
+115 12 for i, x in enumerate(xs):
+119 13 if x == want:
+120 14 return i
+123 12 for i, x in enumerate(xs):
+f 112 124 11 first
+126 11 def first(xs, want):
+130 12 for i, x in enumerate(xs):
+134 13 if x == want:
+135 14 return i
+138 12 for i, x in enumerate(xs):
+f 127 139 11 first
 file dynamic_reached_end.impl.cpp dynamic_reached_end.py
 30 26 def __init__(self, key, next):
 32 27 self.key = key
@@ -78,15 +78,15 @@ l 201 208
 l 209 212
 f 140 213 1 <module>
 217 59 print(name(2), name(0), name(1) is None)
-g 275
-276 59 print(name(2), name(0), name(1) is None)
-g 280
-281 59 print(name(2), name(0), name(1) is None)
-g 284
-285 59 print(name(2), name(0), name(1) is None)
-g 305
-306 59 print(name(2), name(0), name(1) is None)
+g 273
+274 59 print(name(2), name(0), name(1) is None)
+g 278
+279 59 print(name(2), name(0), name(1) is None)
+g 282
+283 59 print(name(2), name(0), name(1) is None)
+g 302
+303 59 print(name(2), name(0), name(1) is None)
+g 306
+307 59 print(name(2), name(0), name(1) is None)
 g 309
 310 59 print(name(2), name(0), name(1) is None)
-g 312
-313 59 print(name(2), name(0), name(1) is None)

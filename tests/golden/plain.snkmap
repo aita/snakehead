@@ -43,13 +43,13 @@ file plain.impl.cpp plain.py
 0 14 main()
 28 7 def main() -> None:
 33 8 print(shapes_a.describe(shapes_a.make_square(3)))
-39 9 print(shapes_a.describe(shapes_a.make_square(2)))
-43 10 print(shapes_a.total_area())
-f 29 45 7 main
-48 4 import shapes_a
-f 49 53 1 <module>
-71 7 def main() -> None:
-76 14 main()
+38 9 print(shapes_a.describe(shapes_a.make_square(2)))
+42 10 print(shapes_a.total_area())
+f 29 44 7 main
+47 4 import shapes_a
+f 48 52 1 <module>
+70 7 def main() -> None:
+75 14 main()
 file shapes_b.cycle_.cppm shapes_b.py
 79 9 class Square(Shape):
 file shapes_b.cycle_.cppm shapes_a.py

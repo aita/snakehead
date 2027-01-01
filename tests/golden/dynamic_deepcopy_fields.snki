@@ -4,7 +4,19 @@ imports copy
 class K: heap
   field a: Any
   def __init__(a: Any) -> None: noalloc; escapes a
+class K$901: heap
+  field a: Any
+  def __init__(a: Any) -> None: noalloc; escapes a
 class T: heap
+  field ints: Any
+  field lists: Any
+  field objects: Any
+  field inner: Any
+  field pair: Any
+  field some: Any
+  field plain: Any
+  def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+class T$901: heap
   field ints: Any
   field lists: Any
   field objects: Any
@@ -16,4 +28,4 @@ class T: heap
 def main(how: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate; escapes how
 def $init() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 427ffc341359127316ef377b300cd3aa
+cpp-interface 0dfe89bd59a44b104e6483306b992dc2

@@ -351,28 +351,28 @@ bool lambda_closure_8::operator()(V* left, V* right)
 
 bool lambda_closure_9::operator()(Loud* left, Loud* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 74, bool);
 
     // L74: sorted(loud)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(74);
     return _lt_1;
 }
 
 bool lambda_closure_10::operator()(Loud* left, Loud* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 74, bool);
 
     // L74: min(loud)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(74);
     return _lt_1;
 }
 
 bool lambda_closure_11::operator()(Loud* left, Loud* right)
 {
-    SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(right);
+    SNK_DEF("<lambda>", 74, bool);
 
     // L74: max(loud)
-    bool _lt_1 = right->snk_u_ZuZult_Zu(left);  SNK_DROP(right); SNK_CHECK_GC(74);
+    bool _lt_1 = right->snk_u_ZuZult_Zu(left);  SNK_CHECK_GC(74);
     return _lt_1;
 }
 

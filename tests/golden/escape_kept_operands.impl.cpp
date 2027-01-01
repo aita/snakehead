@@ -103,12 +103,11 @@ Int churn(Int n)
 {
     SNK_DEF("churn", 7, Int);
 
-    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(n, comp);
-    for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
+    list<Int> comp = list<Int>::to_fill();
+    for (std::int64_t i = 0; i < 20; i++) {  SNK_GC_WITH(n, comp);
         comp.append(n + py::small(i));
     }
-            SNK_DROP(n);
-    list<Int> xs = comp;  SNK_DROP(comp);
+    list<Int> xs = comp;
     return py::list_sum(xs);
 }
 
@@ -133,10 +132,10 @@ SNK_SMALL bool ne()
 // L59: def hsh() -> int:
 SNK_SMALL Int hsh()
 {
-    SNK_DEF("hsh", 59, Int);  SNK_ROOTS((Int) _hash_1);
+    SNK_DEF("hsh", 59, Int);
 
     // L60: return hash(Base(7))
-    Int _hash_1 = py::init(py::make<Base>(), 7)->hash_();  SNK_KEEP(_hash_1); SNK_GC();
+    Int _hash_1 = py::init(py::make<Base>(), 7)->hash_();  SNK_GC_WITH(_hash_1);
     return py::hash_result(_hash_1);
 }
 
@@ -149,11 +148,11 @@ SNK_SMALL bool lt()
 // L67: def fmt() -> str:
 SNK_SMALL str fmt()
 {
-    SNK_DEF("fmt", 67, str);  SNK_ROOTS((str) _format_1);
+    SNK_DEF("fmt", 67, str);
 
     // L68: return f"{Base(10)}"
     str _format_1 = py::init(py::make<Base>(), 10)->format_("");
-            SNK_KEEP(_format_1); SNK_CHECK_GC(68);
+            SNK_CHECK(68); SNK_GC_WITH(_format_1);
     return py::format(_format_1);
 }
 
@@ -162,9 +161,9 @@ SNK_SMALL str fmt2()
 {
     SNK_DEF("fmt2", 71, str);
 
-    Base* b = py::init(py::make<Base>(), 11);  SNK_ROOTS(b, (str) _str_1);
+    Base* b = py::init(py::make<Base>(), 11);
     // L73: return "%s" % b
-    str _str_1 = b->str_();  SNK_KEEP(_str_1); SNK_DROP(b); SNK_CHECK_GC(73);
+    str _str_1 = b->str_();  SNK_CHECK(73); SNK_GC_WITH(_str_1);
     return py::format(_str_1);
 }
 
@@ -173,9 +172,9 @@ SNK_SMALL str derived_str()
 {
     SNK_DEF("derived_str", 76, str);
 
-    Base* b = py::init(py::make<Derived>(), 12);  SNK_ROOTS(b, (str) _str_1);
+    Base* b = py::init(py::make<Derived>(), 12);
     // L78: return str(b)
-    str _str_1 = b->str_();  SNK_KEEP(_str_1); SNK_DROP(b); SNK_CHECK_GC(78);
+    str _str_1 = b->str_();  SNK_CHECK(78); SNK_GC_WITH(_str_1);
     return _str_1;
 }
 
@@ -184,10 +183,10 @@ SNK_SMALL void derived_print()
 {
     SNK_DEF("derived_print", 81, void);
 
-    Base* b = py::init(py::make<Derived>(), 13);  SNK_ROOTS(b, (str) _str_1);
+    Base* b = py::init(py::make<Derived>(), 13);
     // L83: print(b)
-    str _str_1 = b->str_();  SNK_KEEP(_str_1); SNK_DROP(b); SNK_CHECK_GC(83);
-    py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(83);
+    str _str_1 = b->str_();  SNK_CHECK(83); SNK_GC_WITH(_str_1);
+    py::print(_str_1);  SNK_CHECK_GC(83);
 }
 
 // L86: def derived_name() -> str:
@@ -195,7 +194,7 @@ SNK_SMALL str derived_name()
 {
     SNK_DEF("derived_name", 86, str);
 
-    Base* b = py::init(py::make<Derived>(), 14);  SNK_ROOTS(b);
+    Base* b = py::init(py::make<Derived>(), 14);
     return b->name();
 }
 
@@ -204,9 +203,9 @@ SNK_SMALL str optional_str(Int k)
 {
     SNK_DEF("optional_str", 91, str);
 
-    Derived* b = k > 0 ? py::init(py::make<Derived>(), 15) : nullptr;  SNK_ROOTS((str) tmp_1);
+    Derived* b = k > 0 ? py::init(py::make<Derived>(), 15) : nullptr;
     // L93: return str(b)
-    str tmp_1 = py::to_str(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
+    str tmp_1 = py::to_str(b);  SNK_CHECK(93); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

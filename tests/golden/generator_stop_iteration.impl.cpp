@@ -247,7 +247,7 @@ bool kept::snk_h_step(Int& out)
     SNK_PART_OF("kept", 40);
 
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Int) tmp_1);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -257,7 +257,7 @@ bool kept::snk_h_step(Int& out)
             SNK_TRY {
                 {
                     // L44: v = next(it)
-                    Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1);
+                    Int tmp_1 = py::next_or_stop(it);
                     if (py::raised()) {
                         py::tb_here(&fn_, 44);
                         return;
@@ -315,7 +315,7 @@ bool counting::snk_h_step(Int& out)
     SNK_PART_OF("counting", 51);
 
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Int) step_1);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -324,7 +324,7 @@ bool counting::snk_h_step(Int& out)
             SNK_TRY {
                 {
                     // L54: v = c.step()
-                    Int step_1 = c->step();  SNK_KEEP(step_1);
+                    Int step_1 = c->step();
                     if (py::raised()) {
                         py::tb_here(&fn_, 54);
                         return;
@@ -376,10 +376,10 @@ bool counting::next(Int& out)
 // L20: def helper(it: Iterator[int]) -> int:
 Int helper(Iterator<Int>* it)
 {
-    SNK_DEF_RECURSIVE("helper", 20, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF_RECURSIVE("helper", 20, Int);
 
     // L21: return next(it)
-    Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Int tmp_1 = py::next_or_stop(it);  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

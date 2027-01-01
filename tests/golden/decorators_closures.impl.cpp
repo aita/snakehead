@@ -23,10 +23,10 @@ constexpr const char* snk_file_ = "decorators_closures.py";
 
 Int inner_closure_0::operator()(Int y)
 {
-    SNK_DEF_RECURSIVE("inner", 32, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("inner", 32, Int);
 
     // L33: return f(y) * n
-    Int result_1 = f(y);  SNK_KEEP(result_1); SNK_CHECK_GC(33);
+    Int result_1 = f(y);  SNK_CHECK(33); SNK_GC_WITH(result_1);
     return result_1 * n;
 }
 
@@ -69,10 +69,10 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> scaled(Int n)
 
 Int lambda_closure_4::operator()(Int q)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 45, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 45, Int);
 
     // L45: f(q)
-    Int result_1 = f(q);  SNK_KEEP(result_1); SNK_CHECK_GC(45);
+    Int result_1 = f(q);  SNK_CHECK(45); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -152,11 +152,11 @@ namespace snk::decorators_closures {
 
 str lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 8, str);  SNK_ROOTS((str) _decorated_two_1);
+    SNK_DEF("<lambda>", 8, str);
 
     // L8: fn(*args, **kwargs)
     str _decorated_two_1 = decorators_closures::_decorated_two(s, k);
-            SNK_KEEP(_decorated_two_1); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(_decorated_two_1);
     return _decorated_two_1;
 }
 

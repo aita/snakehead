@@ -525,44 +525,42 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 50, Any);  SNK_ROOTS((Int) put_1);
+    SNK_DEF("<lambda>", 50, Any);
 
     // L50: put(v, at, 1)
-    Int put_1 = struct_memoryview::put(v, at->value, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(50);
+    Int put_1 = struct_memoryview::put(v, at->value, 1);  SNK_CHECK(50); SNK_GC_WITH(put_1);
     return py::box(put_1);
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Int) put_two_1);
+    SNK_DEF("<lambda>", 51, Any);
 
     // L51: put_two(v, 9, 300)
-    Int put_two_1 = struct_memoryview::put_two(v, 9, 300);  SNK_KEEP(put_two_1); SNK_CHECK_GC(51);
+    Int put_two_1 = struct_memoryview::put_two(v, 9, 300);  SNK_CHECK(51); SNK_GC_WITH(put_two_1);
     return py::box(put_two_1);
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) _part_1);
+    SNK_DEF("<lambda>", 53, Any);
 
     // L53: put(v[8:], 0, 2**32)
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             v->_part(Optional<Int>{py::some, 8}, Optional<Int>{py::nothing});
-            SNK_KEEP(_part_1); SNK_CHECK_GC(53);
-    Int put_1 = struct_memoryview::put(_part_1, 0, std::int64_t{4294967296});
-            SNK_DROP(_part_1); SNK_CHECK(53);
+            SNK_CHECK(53); SNK_GC_WITH(_part_1);
+    Int put_1 = struct_memoryview::put(_part_1, 0, std::int64_t{4294967296});  SNK_CHECK(53);
     return py::box(put_1);
 }
 
 Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
-    SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) toreadonly_1);
 
     // L54: put(v.toreadonly(), 0, 1)
     ::snk::snakehead_memoryview::memoryview* toreadonly_1 = v->toreadonly();
-            SNK_KEEP(toreadonly_1); SNK_CHECK_GC(54);
-    Int put_1 = struct_memoryview::put(toreadonly_1, 0, 1);  SNK_DROP(toreadonly_1); SNK_CHECK(54);
+            SNK_CHECK(54); SNK_GC_WITH(toreadonly_1);
+    Int put_1 = struct_memoryview::put(toreadonly_1, 0, 1);  SNK_CHECK(54);
     return py::box(put_1);
 }
 
@@ -614,10 +612,10 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Int) put_1);
+    SNK_DEF("<lambda>", 59, Any);
 
     // L59: put(v, 0, 1)
-    Int put_1 = struct_memoryview::put(v, 0, 1);  SNK_KEEP(put_1); SNK_CHECK_GC(59);
+    Int put_1 = struct_memoryview::put(v, 0, 1);  SNK_CHECK(59); SNK_GC_WITH(put_1);
     return py::box(put_1);
 }
 
@@ -894,7 +892,7 @@ void main()
 // struct_memoryview.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((::snk::struct_::Struct*) struct_1);
+    SNK_DEF("<module>", 1, void);
 
     ::snk::snakehead_memoryview::snk_h_init();  SNK_GC();
     ::snk::struct_::snk_h_init();
@@ -903,9 +901,8 @@ void snk_h_top()
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "<IH"});
-            SNK_KEEP(struct_1); SNK_CHECK_GC(5);
-    struct_memoryview::PAIR = py::stored_global<::snk::struct_::Struct*>(struct_1);
-            SNK_DROP(struct_1); SNK_CHECK(5);
+            SNK_CHECK(5); SNK_GC_WITH(struct_1);
+    struct_memoryview::PAIR = py::stored_global<::snk::struct_::Struct*>(struct_1);  SNK_CHECK(5);
 
     struct_memoryview::main();  SNK_CHECK(72);
 }

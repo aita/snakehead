@@ -52,12 +52,11 @@ Int Grid::_cached_infer_cached_4_Grid_paths(Int r, Int c)
 // L21: cache def paths(self, r, c):
 SNK_SMALL Int Grid::paths(Int r, Int c)
 {
-    SNK_DEF("paths", 21, Int);  SNK_ROOTS((Int) cached_GridZd_paths_1);
+    SNK_DEF("paths", 21, Int);
 
     // L21: cache
-
     Int cached_GridZd_paths_1 = infer_cached::snk_h_cached_GridZd_paths(4, this, r, c);
-            SNK_KEEP(cached_GridZd_paths_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(cached_GridZd_paths_1);
     return cached_GridZd_paths_1;
 }
 
@@ -127,12 +126,11 @@ Int snk_h_value_fib(Int n)
 // L6: def fib(n):
 SNK_SMALL Int fib(Int n)
 {
-    SNK_DEF("fib", 6, Int);  SNK_ROOTS((Int) cached_fib_1);
+    SNK_DEF("fib", 6, Int);
 
     // L6: cache
-
     Int cached_fib_1 = infer_cached::snk_h_cached_fib(2, n);
-            SNK_KEEP(cached_fib_1); SNK_CHECK_GC(6);
+            SNK_CHECK(6); SNK_GC_WITH(cached_fib_1);
     return cached_fib_1;
 }
 
@@ -219,12 +217,11 @@ str snk_h_value_join(str a, str b)
 // L11: che(maxsize=2) def join(a, b="x"):
 SNK_SMALL str join(str a, str b)
 {
-    SNK_DEF("join", 11, str);  SNK_ROOTS((str) cached_join_1);
+    SNK_DEF("join", 11, str);
 
     // L11: lru_cache(maxsize=2)
-
     str cached_join_1 = infer_cached::snk_h_cached_join(3, a, b);
-            SNK_KEEP(cached_join_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(cached_join_1);
     return cached_join_1;
 }
 

@@ -374,10 +374,10 @@ void plain()
             SNK_KEEP(aug_item141_4); SNK_CHECK_GC(141);
     k.set("x", aug_item141_4);  SNK_DROP(aug_item141_4); SNK_CHECK(141);
     // L142: print(d, m[0] is d, k["x"] is d)
-    bool print_arg1 = py::same_object(m.unchecked(0), d);  SNK_DROP(m); SNK_CHECK(142);
+    bool print_arg1 = py::same_object(m.unchecked(0), d);  SNK_DROP(m);
     ::snk::collections::deque<Int>* item_4 = nullptr;
     SNK_REQUIRE(k.item("x", item_4), 142);  SNK_DROP(k);
-    bool print_arg2 = py::same_object(item_4, d);  SNK_CHECK(142);
+    bool print_arg2 = py::same_object(item_4, d);
     py::print(py::text_of(d), print_arg1, print_arg2);  SNK_DROP(d); SNK_CHECK_GC(142);
 }
 
@@ -489,13 +489,12 @@ void snk_h_top()
 
     special_methods_aug::i = 0;
     special_methods_aug::g = py::stored_global<Bag*>(py::init(py::make<Bag>(), list<Int>{1}));
-            SNK_ROOTS((::snk::collections::deque<Int>*) deque_1);
     // L68: q: deque[int] | None = deque([1])
     ::snk::collections::deque<Int>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(list<Int>{1}),
-            Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(68);
+            Optional<Int>{py::nothing});  SNK_CHECK(68); SNK_GC_WITH(deque_1);
     special_methods_aug::q = py::stored_global<::snk::collections::deque<Int>*>(deque_1);
-            SNK_DROP(deque_1); SNK_CHECK(68);
+            SNK_CHECK(68);
 
     special_methods_aug::main();  SNK_CHECK(165);
 }

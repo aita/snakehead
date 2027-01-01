@@ -64,8 +64,6 @@ SNK_SMALL void scale(Vec* v, double k)
 // L36: def total_area(s: Shape) -> float:
 SNK_SMALL double total_area(Shape* s)
 {
-    SNK_DEF("total_area", 36, double);
-
     return s->area();
 }
 
@@ -135,7 +133,7 @@ void main()
                 s = py::init(circle_obj.make(), static_cast<double>(k));
             }
             // L69: shapes += total_area(s)
-            double total_area_1 = frames::total_area(s);  SNK_CHECK(69);
+            double total_area_1 = frames::total_area(s);
             shapes += total_area_1;
             // L70: print(k, s.area())
             double area_1 = s->area();

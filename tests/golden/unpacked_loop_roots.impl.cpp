@@ -700,11 +700,10 @@ Int comprehended(Int rounds)
 std::tuple<str, str, str, str, str, str, str, str, str, str> many()
 {
     SNK_DEF("many", 93, std::tuple<str, str, str, str, str, str, str, str, str, str>);
-    SNK_ROOTS((Int) waste_1, (str) a);
 
     // L94: a = str(waste(3))
-    Int waste_1 = unpacked_loop_roots::waste(3);  SNK_KEEP(waste_1); SNK_CHECK_GC(94);
-    str a = py::to_str(waste_1);  SNK_KEEP(a); SNK_CHECK_GC(94);
+    Int waste_1 = unpacked_loop_roots::waste(3);  SNK_CHECK(94); SNK_GC_WITH(waste_1);
+    str a = py::to_str(waste_1);  SNK_CHECK(94); SNK_GC_WITH(a);
     return {a, a + str("b") * 9, a + str("c") * 9, a + str("d") * 9, a + str("e") * 9,
             a + str("f") * 9, a + "g", a + "h", a + "i", a + "j"};
 }
@@ -930,12 +929,12 @@ Int generated(Int rounds)
 // L132: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 132, void);  SNK_ROOTS((std::pair<Int, Int>) items_1);
+    SNK_DEF("main", 132, void);
 
     // L133: print(items(60))
     std::pair<Int, Int> items_1 = unpacked_loop_roots::items(60);
-            SNK_KEEP(items_1); SNK_CHECK_GC(133);
-    py::print(items_1);  SNK_DROP(items_1); SNK_CHECK_GC(133);
+            SNK_CHECK(133); SNK_GC_WITH(items_1);
+    py::print(items_1);  SNK_CHECK_GC(133);
     // L134: print(pairs(30))
     Int pairs_1 = unpacked_loop_roots::pairs(30);  SNK_CHECK(134);
     py::print(pairs_1);  SNK_CHECK_GC(134);

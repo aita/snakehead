@@ -532,7 +532,8 @@ std::pair<list<bool>, bool> has(Any x)
     //          [hasattr(x, n) for n in ("send", "throw", "close", "__next__", "zz")],
     //          getattr(x, "send", None) is None,
     //      )
-    list<bool> comp;  SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (str) n, (Any) tmp_3);
+    list<bool> comp = list<bool>::to_fill();
+            SNK_ROOTS(x, comp, (py::shadow::ErasedWide) held, (str) n, (Any) tmp_3);
     {
         auto&& held = list<str>{"send", "throw", "close", "__next__", "zz"};  SNK_KEEP(held);
         for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(44);
@@ -672,12 +673,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void It::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void It::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(It, "It", "__main__");
+const py::GcType It::gc_type{sizeof(It), nullptr, nullptr, false, 0, &It::descriptor};
+const py::Descriptor It::descriptor{"It", nullptr, &It::gc_type, "__main__",
+        py::type_id("__main__", "It"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<It>};
 
 void plain::trace_fields(py::Tracer& t) const
 {
@@ -758,7 +759,7 @@ static const py::dyn::Method snk_dyn_It_methods_[] = {
          return py::dyn::from_iterator(static_cast<It*>(o)->_snk_iterate()); }},
 };
 static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, nullptr, 0, snk_dyn_It_methods_, 3,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<It>())); }, "It", 0, nullptr, 0,
         &py::dyn::clone_object<It>};

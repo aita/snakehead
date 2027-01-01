@@ -142,7 +142,7 @@ SNK_SMALL Int four(Int n)
 // L51: def down(n: int, t: Table) -> float:
 double down(Int n, Table* t)
 {
-    SNK_DEF_RECURSIVE("down", 51, double);  SNK_ROOTS(n, t);
+    SNK_DEF_RECURSIVE("down", 51, double);  SNK_ROOTS(n);
 
     if (n == 0) {
         // L53: return t.add(1, 1, 0.5)
@@ -150,7 +150,7 @@ double down(Int n, Table* t)
         return add_1;
     }
     // L54: return down(n - 1, t) + four(n) - n
-    double down_1 = small_functions_depth::down(n - 1, t);  SNK_DROP(t); SNK_CHECK_GC(54);
+    double down_1 = small_functions_depth::down(n - 1, t);  SNK_CHECK_GC(54);
     double value_1{};
     SNK_REQUIRE(py::to_float(small_functions_depth::four(n), value_1), 54);
     double value_2{};

@@ -120,15 +120,16 @@ SNK_SMALL void Later::show()
 // L33: def first(v: Say | int) -> str:
 SNK_SMALL str first(std::variant<Say*, Int> v)
 {
-    SNK_DEF("first", 33, str);  SNK_ROOTS(v, (Say*) value_1, (str) value_2);
+    SNK_DEF("first", 33, str);
 
     if (v.index() == 0 && py::field_is_set(*std::get_if<0>(&v), &Say::fields_set_, 0)) {
         // L35: m
-        Say* value_1 = *std::get_if<0>(&v);  SNK_KEEP(value_1);
-        SNK_REQUIRE(py::field_set_ok(value_1, &Say::fields_set_, 0, "n"), 35);  SNK_GC();
-        Int m = py::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");  SNK_DROP(value_1);
+        Say* value_1 = *std::get_if<0>(&v);
+        SNK_REQUIRE(py::field_set_ok(value_1, &Say::fields_set_, 0, "n"), 35);
+                SNK_GC_WITH(value_1);
+        Int m = py::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");
         // L36: return "say " + str(m)
-        str value_2 = py::format("say ", m);  SNK_KEEP(value_2); SNK_CHECK_GC(36);
+        str value_2 = py::format("say ", m);  SNK_CHECK(36); SNK_GC_WITH(value_2);
         return value_2;
     } else if (v.index() == 1) {
         return "int";
@@ -140,7 +141,7 @@ SNK_SMALL str first(std::variant<Say*, Int> v)
 // L43: def last(v: Say | None) -> str:
 SNK_SMALL str last(Say* v)
 {
-    SNK_DEF("last", 43, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("last", 43, str);
 
     if (v == none) {
         return "none";
@@ -149,7 +150,7 @@ SNK_SMALL str last(Say* v)
         SNK_REQUIRE(py::field_set_ok(v, &Say::fields_set_, 0, "n"), 47);
         Int m = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
         // L48: return "say " + str(m)
-        str value_1 = py::format("say ", m);  SNK_KEEP(value_1); SNK_CHECK_GC(48);
+        str value_1 = py::format("say ", m);  SNK_CHECK(48); SNK_GC_WITH(value_1);
         return value_1;
     }
     return "no case matched";
@@ -166,7 +167,6 @@ SNK_SMALL str again(Say* v)
         SNK_REQUIRE(py::field_set_ok(v, &Say::fields_set_, 0, "n"), 54);
         and_1 = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n") == 0;
     }
-            SNK_ROOTS((str) value_1);
     if (and_1) {
         return "zero";
     } else if (py::field_is_set(v, &Say::fields_set_, 0)) {
@@ -174,7 +174,7 @@ SNK_SMALL str again(Say* v)
         SNK_REQUIRE(py::field_set_ok(v, &Say::fields_set_, 0, "n"), 56);
         Int m = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
         // L57: return "say " + str(m)
-        str value_1 = py::format("say ", m);  SNK_KEEP(value_1); SNK_CHECK_GC(57);
+        str value_1 = py::format("say ", m);  SNK_CHECK(57); SNK_GC_WITH(value_1);
         return value_1;
     } else {
         return "a Say all the same";

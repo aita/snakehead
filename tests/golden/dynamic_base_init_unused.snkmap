@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file dynamic_base_init_unused.cppm dynamic_base_init_unused.py
 28 7 class Grid(object):
-56 30 class Rows(Grid):
-74 57 class Shape(object):
-92 66 class Half(Shape):
-103 71 class Early(Shape):
-119 84 class Some(Shape):
+55 30 class Rows(Grid):
+73 57 class Shape(object):
+90 66 class Half(Shape):
+101 71 class Early(Shape):
+117 84 class Some(Shape):
 file dynamic_base_init_unused.impl.cpp dynamic_base_init_unused.py
 26 8 def __init__(self, w, h):
 30 9 self.w = w
@@ -86,31 +86,31 @@ l 401 408
 l 409 410
 f 316 413 1 <module>
 417 46 g = Grid(3, 2)
-g 537
-538 46 g = Grid(3, 2)
-g 541
-542 46 g = Grid(3, 2)
-g 545
-546 46 g = Grid(3, 2)
-g 548
-549 46 g = Grid(3, 2)
-g 556
-557 46 g = Grid(3, 2)
-g 587
-588 46 g = Grid(3, 2)
-g 591
-592 46 g = Grid(3, 2)
-g 595
-596 46 g = Grid(3, 2)
-g 624
-625 46 g = Grid(3, 2)
-g 628
-629 46 g = Grid(3, 2)
-g 644
-645 46 g = Grid(3, 2)
+g 535
+536 46 g = Grid(3, 2)
+g 539
+540 46 g = Grid(3, 2)
+g 543
+544 46 g = Grid(3, 2)
+g 546
+547 46 g = Grid(3, 2)
+g 554
+555 46 g = Grid(3, 2)
+g 584
+585 46 g = Grid(3, 2)
+g 588
+589 46 g = Grid(3, 2)
+g 592
+593 46 g = Grid(3, 2)
+g 621
+622 46 g = Grid(3, 2)
+g 625
+626 46 g = Grid(3, 2)
+g 640
+641 46 g = Grid(3, 2)
+g 664
+665 46 g = Grid(3, 2)
 g 668
 669 46 g = Grid(3, 2)
-g 672
-673 46 g = Grid(3, 2)
-g 687
-688 46 g = Grid(3, 2)
+g 683
+684 46 g = Grid(3, 2)

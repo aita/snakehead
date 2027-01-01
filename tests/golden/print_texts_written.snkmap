@@ -1450,7 +1450,7 @@ g 6581
 6582 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file print_texts_written.cppm print_texts_written.py
 27 7 class R:
-49 18 class T(R):
+48 18 class T(R):
 file print_texts_written.impl.cpp print_texts_written.py
 g 27
 g 33
@@ -1492,9 +1492,9 @@ f 78 140 24 go
 158 47 print("m", xs, xs[0], xs[1])
 f 144 165 1 <module>
 169 4 import sys
-g 224
-225 4 import sys
-g 228
-229 4 import sys
-g 243
-244 4 import sys
+g 223
+224 4 import sys
+g 227
+228 4 import sys
+g 241
+242 4 import sys

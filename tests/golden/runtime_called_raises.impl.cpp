@@ -172,10 +172,10 @@ SNK_SMALL bool has(list<K*> ks, K* k)
 // L70: def text(ks: list[K]) -> str:
 SNK_SMALL str text(list<K*> ks)
 {
-    SNK_DEF("text", 70, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("text", 70, str);
 
     // L71: return f"<{ks}>"
-    str value_1 = py::format("<", ks, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(71);
+    str value_1 = py::format("<", ks, ">");  SNK_CHECK(71); SNK_GC_WITH(value_1);
     return value_1;
 }
 

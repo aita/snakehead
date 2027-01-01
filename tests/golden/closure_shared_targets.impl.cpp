@@ -105,10 +105,10 @@ str lambda_closure_2::operator()()
 
 str lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 25, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("<lambda>", 25, str);
 
     // L25: f"{name}={n}"
-    str value_1 = py::format(name->value, "=", n->value);  SNK_KEEP(value_1); SNK_CHECK_GC(25);
+    str value_1 = py::format(name->value, "=", n->value);  SNK_CHECK(25); SNK_GC_WITH(value_1);
     return value_1;
 }
 

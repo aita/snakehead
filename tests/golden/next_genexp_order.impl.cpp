@@ -637,25 +637,22 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     next_genexp_order::total = 0;
-            SNK_ROOTS((list<Int>) part_iterable, (Int) part_default, (list<Int>) comp, (Int) x,
-                    (Box*) box_1, (Int) part_default_2, (list<Int>) comp_2, (Int) x_2);
+
     // L53: print(next((x for x in items()), total), total)
-
     list<Int> part_iterable = next_genexp_order::items();
-            SNK_KEEP(part_iterable); SNK_CHECK_GC(53);
+            SNK_CHECK(53); SNK_GC_WITH(part_iterable);
 
-    Int part_default = next_genexp_order::total;  SNK_KEEP(part_default);
+    Int part_default = next_genexp_order::total;
 
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();
 
-    for (Int x : part_iterable) {  SNK_KEEP(x); SNK_GC_POLL(53);
+    for (Int x : part_iterable) {  SNK_GC_WITH(part_iterable, part_default, comp, x); SNK_POLL(53);
 
 
         comp.append(x);
 
         break;
     }
-            SNK_DROP(part_iterable);
 
     Int part_next = part_default;
 
@@ -663,17 +660,16 @@ void snk_h_top()
 
         part_next = part_found;
     }
-            SNK_DROP(comp);
 
     py::print(part_next, next_genexp_order::total);  SNK_CHECK_GC(53);
     // L54: box = Box()
-    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(54);
-    next_genexp_order::box = py::stored_global<Box*>(box_1);  SNK_DROP(box_1); SNK_CHECK(54);
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_CHECK(54); SNK_GC_WITH(box_1);
+    next_genexp_order::box = py::stored_global<Box*>(box_1);  SNK_CHECK(54);
     // L55: print(next((x for x in box.changing), total), total)
     list<Int> part_iterable_2 = next_genexp_order::box->changing();  SNK_CHECK(55);
-    Int part_default_2 = next_genexp_order::total;  SNK_KEEP(part_default_2);
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-    for (Int x_2 : part_iterable_2) {  SNK_KEEP(x_2); SNK_GC_POLL(55);
+    Int part_default_2 = next_genexp_order::total;
+    list<Int> comp_2 = list<Int>::to_fill();
+    for (Int x_2 : part_iterable_2) {  SNK_GC_WITH(part_default_2, comp_2, x_2); SNK_POLL(55);
         comp_2.append(x_2);
         break;
     }
@@ -681,7 +677,6 @@ void snk_h_top()
     for (Int part_found_2 : comp_2) {  SNK_POLL(55);
         part_next_2 = part_found_2;
     }
-            SNK_DROP(comp_2);
     py::print(part_next_2, next_genexp_order::total);  SNK_CHECK_GC(55);
 
     next_genexp_order::main();  SNK_CHECK(121);

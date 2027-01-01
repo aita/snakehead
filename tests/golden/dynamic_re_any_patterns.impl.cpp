@@ -92,9 +92,9 @@ Any lambda_closure_0::operator()(Any m)
     SNK_DEF("<lambda>", 13, Any);
 
     static constinit const py::dyn::Site site_group_1{"group"};
-    static constinit const py::dyn::Site site_upper_1{"upper"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_upper_1{"upper"};
     // L13: m.group().upper()
-    Any tmp_1 = py::dyn::callmethod(site_group_1, m, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    Any tmp_1 = py::dyn::callmethod(site_group_1, m, {});  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_upper_1, tmp_1, {});  SNK_CHECK(13);
     return tmp_2;
 }

@@ -108,7 +108,6 @@ struct Circle : Shape {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L55: def value(self):
     virtual Optional<str> value();
@@ -116,7 +115,7 @@ struct Node : Object {
     // L58: def put(self, v):
     SNK_SMALL double put(double v);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L62: class Text(Node):

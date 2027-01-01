@@ -1193,15 +1193,17 @@ Int socket::recv_into(Any buffer, Int nbytes, Int flags)
     SNK_LIB_FRAME(Int);
 
     static constinit const py::dyn::Site site_recv_1{"recv"};
+    static constinit const py::dyn::Site site_recv_2{"recv"};
     Any data = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, buffer, nbytes, flags, data, (Any) attribute_of_4,
                     (Any) _room_in_1, (Any) snk_u, (Any) snk_u_1);
     // L1206: data = self.recv(_room_in(buffer, nbytes, "recv_into"), flags)
-    Any attribute_of_4 = py::dyn::getattr(site_recv_1, py::box(this));
+    Any attribute_of_4 = py::dyn::method_kept(site_recv_1, py::box(this));
             SNK_KEEP(attribute_of_4); SNK_CHECK(1206);
     Any _room_in_1 = ::snk::socket::_room_in(buffer, py::box(nbytes), py::box(str("recv_into")));
             SNK_KEEP(_room_in_1); SNK_DROP(nbytes); SNK_CHECK(1206);
-    Any attribute_value_4 = py::dyn::call(attribute_of_4, {_room_in_1, py::box(flags)});
+    Any attribute_value_4 = py::dyn::call_kept(site_recv_2, attribute_of_4,
+            {_room_in_1, py::box(flags)});
             SNK_DROP(_room_in_1, flags, attribute_of_4); SNK_CHECK(1206);
     data = attribute_value_4;  SNK_KEEP(data);
     // L1207: buffer[: len(data)] = data
@@ -1221,6 +1223,7 @@ std::pair<bytes, Any> socket::recvfrom(Int bufsize, Int flags)
     SNK_LIB_FRAME(std::pair<bytes, Any>);
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
+    static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
     Any seconds = py::dyn::unbound();
     Any until = py::dyn::unbound();
     Any reply = py::dyn::unbound();
@@ -1260,11 +1263,11 @@ std::pair<bytes, Any> socket::recvfrom(Int bufsize, Int flags)
             Any snk_u_1 = py::box(Int(4));  SNK_KEEP(snk_u_1);
             Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
                     SNK_DROP(tmp_5); SNK_CHECK(1223);
-            Any attribute_of_8 = py::dyn::method_held(site_from_bytes_1, tmp_6);
+            Any attribute_of_8 = py::dyn::method_kept(site_from_bytes_1, tmp_6);
                     SNK_KEEP(attribute_of_8); SNK_CHECK(1223);
             Any tmp_7 = py::dyn::getslice(data, Any(), py::box(Int(4)), Any());
                     SNK_KEEP(tmp_7); SNK_CHECK(1223);
-            Any attribute_value_8 = py::dyn::call(attribute_of_8,
+            Any attribute_value_8 = py::dyn::call_kept(site_from_bytes_2, attribute_of_8,
                     {tmp_7, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
                     SNK_DROP(attribute_of_8, tmp_7); SNK_CHECK(1223);
             n = py::dyn::add(snk_u_1, attribute_value_8);
@@ -1293,18 +1296,20 @@ std::pair<Int, Any> socket::recvfrom_into(Any buffer, Int nbytes, Int flags)
     SNK_LIB_FRAME(std::pair<Int, Any>);
 
     static constinit const py::dyn::Site site_recvfrom_1{"recvfrom"};
+    static constinit const py::dyn::Site site_recvfrom_2{"recvfrom"};
     Any data = py::dyn::unbound();
     Any address = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, buffer, nbytes, flags, data, address,
                     (Any) attribute_of_5, (Any) _room_in_1, (Any) attribute_value_5, (Any) snk_u,
                     (Any) snk_u_1);
     // L1231: data, address = self.recvfrom(_room_in(buffer, nbytes, "recvfrom_into"), flags)
-    Any attribute_of_5 = py::dyn::getattr(site_recvfrom_1, py::box(this));
+    Any attribute_of_5 = py::dyn::method_kept(site_recvfrom_1, py::box(this));
             SNK_KEEP(attribute_of_5); SNK_CHECK(1231);
     Any _room_in_1 = ::snk::socket::_room_in(buffer, py::box(nbytes),
             py::box(str("recvfrom_into")));
             SNK_KEEP(_room_in_1); SNK_DROP(nbytes); SNK_CHECK(1231);
-    Any attribute_value_5 = py::dyn::call(attribute_of_5, {_room_in_1, py::box(flags)});
+    Any attribute_value_5 = py::dyn::call_kept(site_recvfrom_2, attribute_of_5,
+            {_room_in_1, py::box(flags)});
             SNK_KEEP(attribute_value_5); SNK_DROP(_room_in_1, flags, attribute_of_5);
             SNK_CHECK(1231);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(attribute_value_5, 2));
@@ -1648,7 +1653,9 @@ Int socket::sendfile(Any file, Int offset, Optional<Int> count)
     static constinit const py::dyn::Site site_mode_1{"mode"};
     static constinit const py::dyn::Site site_seek_1{"seek"};
     static constinit const py::dyn::Site site_read_1{"read"};
+    static constinit const py::dyn::Site site_read_2{"read"};
     static constinit const py::dyn::Site site_send_1{"send"};
+    static constinit const py::dyn::Site site_send_2{"send"};
     static constinit const py::dyn::Site site_seek_2{"seek"};
     Int result = 0;
     Any total = py::dyn::unbound();
@@ -1720,7 +1727,7 @@ Int socket::sendfile(Any file, Int offset, Optional<Int> count)
             if (!or_1)
                 break;
             // L1346: data = file.read(65536 if count is None else min(count - total, 65536))
-            Any attribute_of_7 = py::dyn::method_held(site_read_1, file);
+            Any attribute_of_7 = py::dyn::method_kept(site_read_1, file);
                     SNK_KEEP(attribute_of_7); SNK_CHECK(1346);
             Any value_3;
             if (count == none) {
@@ -1731,7 +1738,7 @@ Int socket::sendfile(Any file, Int offset, Optional<Int> count)
                         SNK_DROP(tmp_4); SNK_CHECK(1346);
                 value_3 = tmp_5;
             }
-            Any attribute_value_7 = py::dyn::call(attribute_of_7, {value_3});
+            Any attribute_value_7 = py::dyn::call_kept(site_read_2, attribute_of_7, {value_3});
                     SNK_DROP(attribute_of_7); SNK_CHECK(1346);
             data = attribute_value_7;  SNK_KEEP(data);
             // L1347: if not data:
@@ -1751,7 +1758,7 @@ Int socket::sendfile(Any file, Int offset, Optional<Int> count)
                 if (!tmp_8)
                     break;
                 // L1351: sent = self.send(data[at:] if at else data)
-                Any attribute_of_9 = py::dyn::getattr(site_send_1, py::box(this));
+                Any attribute_of_9 = py::dyn::method_kept(site_send_1, py::box(this));
                         SNK_KEEP(attribute_of_9); SNK_CHECK(1351);
                 bool tmp_9 = py::dyn::truth(at);  SNK_CHECK(1351);
                 Any value_4;
@@ -1761,7 +1768,7 @@ Int socket::sendfile(Any file, Int offset, Optional<Int> count)
                 } else {
                     value_4 = data;
                 }
-                Any attribute_value_9 = py::dyn::call(attribute_of_9, {value_4});
+                Any attribute_value_9 = py::dyn::call_kept(site_send_2, attribute_of_9, {value_4});
                         SNK_DROP(attribute_of_9); SNK_CHECK(1351);
                 sent = attribute_value_9;  SNK_KEEP(sent);
                 // L1352: at += sent
@@ -3140,6 +3147,7 @@ std::tuple<bytes, list<Int>, Int, Any> recv_fds(socket* sock, Int bufsize, Int m
     SNK_LIB_FRAME(std::tuple<bytes, list<Int>, Int, Any>);
 
     static constinit const py::dyn::Site site_recvmsg_1{"recvmsg"};
+    static constinit const py::dyn::Site site_recvmsg_2{"recvmsg"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
     Any fds = py::dyn::unbound();
@@ -3151,22 +3159,20 @@ std::tuple<bytes, list<Int>, Int, Any> recv_fds(socket* sock, Int bufsize, Int m
     Any data = py::dyn::unbound();
     Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), sock, bufsize, maxfds, flags, fds, msg, ancdata, addr, level,
-                    kind, data, i, (Any) attribute_of_12, (Any) snk_u, (Int) CMSG_LEN_1,
-                    (Any) snk_u_1, (Any) attribute_value_12,
-                    (std::tuple<Any, Any, Any, Any>) values_1, (Any) unpacked1511, (Any) item1512_8,
-                    (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held,
-                    (Int) _dyn_i_1514_12_from_1, (Int) tmp_3, (Int) _dyn_i_1514_12_to_1,
-                    (py::RangeLoop<true>) _dyn_i_1514_12_range_1, (Int) _dyn_i_1514_12_big_1,
-                    (Any) attribute_of_20, (Any) tmp_4, (Any) attribute_of_21, (Any) tmp_5,
-                    (Any) tmp_6, (bytes) tmp_7);
+                    kind, data, i, (Any) attribute_of_12, (Int) CMSG_LEN_1,
+                    (Any) attribute_value_12, (std::tuple<Any, Any, Any, Any>) values_1,
+                    (Any) unpacked1511, (Any) item1512_8, (py::dyn::Loop) loop_1,
+                    (std::tuple<Any, Any, Any>) held, (Int) _dyn_i_1514_12_from_1, (Int) tmp_3,
+                    (Int) _dyn_i_1514_12_to_1, (py::RangeLoop<true>) _dyn_i_1514_12_range_1,
+                    (Int) _dyn_i_1514_12_big_1, (Any) attribute_of_20, (Any) tmp_4,
+                    (Any) attribute_of_21, (Any) tmp_5, (Any) tmp_6, (bytes) tmp_7);
     fds = py::box(list<Any>::to_fill());  SNK_KEEP(fds);
     // L1511: msg, ancdata, flags, addr = sock.recvmsg(bufsize, CMSG_LEN(maxfds * 4))
-    Any attribute_of_12 = py::dyn::getattr(site_recvmsg_1, py::box(sock));
+    Any attribute_of_12 = py::dyn::method_kept(site_recvmsg_1, py::box(sock));
             SNK_KEEP(attribute_of_12); SNK_CHECK(1511);
-    Any snk_u = py::box(bufsize);  SNK_KEEP(snk_u);
     Int CMSG_LEN_1 = ::snk::socket::CMSG_LEN_(maxfds * 4);  SNK_KEEP(CMSG_LEN_1); SNK_CHECK(1511);
-    Any snk_u_1 = py::box(CMSG_LEN_1);  SNK_KEEP(snk_u_1);
-    Any attribute_value_12 = py::dyn::call(attribute_of_12, {snk_u, snk_u_1});
+    Any attribute_value_12 = py::dyn::call_kept(site_recvmsg_2, attribute_of_12,
+            {py::box(bufsize), py::box(CMSG_LEN_1)});
             SNK_KEEP(attribute_value_12); SNK_CHECK(1511);
     std::tuple<Any, Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any, Any>{py::dyn::item(t, 0),
@@ -3415,6 +3421,8 @@ std::pair<socket*, socket*> socketpair(Any family, Any type_, Int proto)
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
     static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
+    static constinit const py::dyn::Site site_from_bytes_3{"from_bytes"};
+    static constinit const py::dyn::Site site_from_bytes_4{"from_bytes"};
     Any reply = py::dyn::unbound();
     Any both = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), family, type_, proto, reply, both, (Any) _pair_over_tcp_1,
@@ -3454,11 +3462,11 @@ std::pair<socket*, socket*> socketpair(Any family, Any type_, Int proto)
     //                socket(family, type, proto, int.from_bytes(both[8:], sys.byteorder)))
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_6); SNK_CHECK(1577);
-    Any attribute_of_5 = py::dyn::method_held(site_from_bytes_1, tmp_6);
+    Any attribute_of_5 = py::dyn::method_kept(site_from_bytes_1, tmp_6);
             SNK_KEEP(attribute_of_5); SNK_CHECK(1577);
     Any tmp_7 = py::dyn::getslice(both, Any(), py::box(Int(8)), Any());
             SNK_KEEP(tmp_7); SNK_CHECK(1577);
-    Any attribute_value_5 = py::dyn::call(attribute_of_5,
+    Any attribute_value_5 = py::dyn::call_kept(site_from_bytes_2, attribute_of_5,
             {tmp_7, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
             SNK_KEEP(attribute_value_5); SNK_CHECK(1577);
     Optional<Int> tmp_8 = py::dyn::to_union<Optional<Int>>(attribute_value_5, "int | None");
@@ -3468,11 +3476,11 @@ std::pair<socket*, socket*> socketpair(Any family, Any type_, Int proto)
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_DROP(_system_family_1, attribute_of_5, attribute_value_5, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_8); SNK_CHECK(1578);
-    Any attribute_of_7 = py::dyn::method_held(site_from_bytes_2, tmp_9);
+    Any attribute_of_7 = py::dyn::method_kept(site_from_bytes_3, tmp_9);
             SNK_KEEP(attribute_of_7); SNK_CHECK(1578);
     Any tmp_10 = py::dyn::getslice(both, py::box(Int(8)), Any(), Any());
             SNK_KEEP(tmp_10); SNK_CHECK(1578);
-    Any attribute_value_7 = py::dyn::call(attribute_of_7,
+    Any attribute_value_7 = py::dyn::call_kept(site_from_bytes_4, attribute_of_7,
             {tmp_10, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
             SNK_DROP(attribute_of_7, tmp_10); SNK_CHECK(1578);
     Optional<Int> tmp_11 = py::dyn::to_union<Optional<Int>>(attribute_value_7, "int | None");
@@ -3703,6 +3711,7 @@ Any _swapped(Any x, Any size)
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
             SNK_ROOTS_IN(py::ctx(), x, size, (Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (str) tmp_6,
                     (Any) attribute_of_2, (Any) tmp_8);
     // L1660: if x < 0:
@@ -3729,11 +3738,11 @@ Any _swapped(Any x, Any size)
     // L1664: return int.from_bytes(x.to_bytes(size, "big"), sys.byteorder)
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_DROP(tmp_2, tmp_3); SNK_CHECK(1664);
-    Any attribute_of_2 = py::dyn::method_held(site_from_bytes_1, tmp_7);
+    Any attribute_of_2 = py::dyn::method_kept(site_from_bytes_1, tmp_7);
             SNK_KEEP(attribute_of_2); SNK_CHECK(1664);
     Any tmp_8 = py::dyn::callmethod(site_to_bytes_1, x, {size, py::box(str("big"))});
             SNK_KEEP(tmp_8); SNK_CHECK(1664);
-    Any attribute_value_2 = py::dyn::call(attribute_of_2,
+    Any attribute_value_2 = py::dyn::call_kept(site_from_bytes_2, attribute_of_2,
             {tmp_8, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
             SNK_CHECK(1664);
     return attribute_value_2;
@@ -3907,8 +3916,10 @@ list<std::pair<Int, str>> if_nameindex()
     SNK_LIB_FRAME(list<std::pair<Int, str>>);
 
     static constinit const py::dyn::Site site_index_1{"index"};
+    static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
+    static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
     static constinit const py::dyn::Site site_decode_1{"decode"};
     Any reply = py::dyn::unbound();
     Any data = py::dyn::unbound();
@@ -3916,7 +3927,7 @@ list<std::pair<Int, str>> if_nameindex()
     Any at = py::dyn::unbound();
     Any end = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), reply, data, out_, at, end, (Int) tmp_1, (bytes) tmp_2,
-                    (Int) tmp_3, (Any) attribute_of_5, (Any) snk_u, (Any) tmp_5,
+                    (Int) tmp_3, (Any) attribute_of_5, (bytes) snk_u, (Any) tmp_5,
                     (Any) attribute_value_5, (Any) attribute_of_7, (Any) attribute_of_8,
                     (Any) tmp_7, (Any) tmp_8, (Any) attribute_value_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11);
@@ -3940,12 +3951,12 @@ list<std::pair<Int, str>> if_nameindex()
         if (!tmp_4)
             break;
         // L1738: end = data.index(b"\0", at + 4)
-        Any attribute_of_5 = py::dyn::method_held(site_index_1, data);
+        Any attribute_of_5 = py::dyn::method_kept(site_index_1, data);
                 SNK_KEEP(attribute_of_5); SNK_CHECK(1738);
-        Any snk_u = py::box(py::bytes_literal<"\000">());  SNK_KEEP(snk_u);
+        bytes snk_u = py::bytes_literal<"\000">();  SNK_KEEP(snk_u);
         Any tmp_5 = py::dyn::add(at, py::box(Int(4)));  SNK_KEEP(tmp_5); SNK_CHECK(1738);
-        Any attribute_value_5 = py::dyn::call(attribute_of_5, {snk_u, tmp_5});
-                SNK_KEEP(attribute_value_5); SNK_CHECK(1738);
+        Any attribute_value_5 = py::dyn::call_kept(site_index_2, attribute_of_5,
+                {py::box(snk_u), tmp_5});  SNK_KEEP(attribute_value_5); SNK_CHECK(1738);
         end = attribute_value_5;  SNK_KEEP(end);
         // L1739: out.append((int.from_bytes(data[at : at + 4], sys.byteorder), data[at + 4 :
         //         end].decode("utf-8", "surrogateescape")))
@@ -3955,12 +3966,12 @@ list<std::pair<Int, str>> if_nameindex()
         //         end].decode("utf-8", "surrogateescape")))
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
                 SNK_DROP(attribute_of_5, attribute_value_5, snk_u, tmp_5); SNK_CHECK(1739);
-        Any attribute_of_8 = py::dyn::method_held(site_from_bytes_1, tmp_6);
+        Any attribute_of_8 = py::dyn::method_kept(site_from_bytes_1, tmp_6);
                 SNK_KEEP(attribute_of_8); SNK_CHECK(1739);
         Any tmp_7 = py::dyn::add(at, py::box(Int(4)));  SNK_KEEP(tmp_7); SNK_CHECK(1739);
         Any tmp_8 = py::dyn::getslice(data, at, tmp_7, Any());
                 SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(1739);
-        Any attribute_value_8 = py::dyn::call(attribute_of_8,
+        Any attribute_value_8 = py::dyn::call_kept(site_from_bytes_2, attribute_of_8,
                 {tmp_8, py::box(py::load_global(::snk::snakehead_sys::_sys_byteorder))});
                 SNK_KEEP(attribute_value_8); SNK_DROP(attribute_of_8, tmp_8); SNK_CHECK(1739);
         Any tmp_9 = py::dyn::add(at, py::box(Int(4)));  SNK_KEEP(tmp_9); SNK_CHECK(1739);

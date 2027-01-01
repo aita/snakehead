@@ -31,7 +31,6 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) v{};
     list<Any> items = py::unfilled<list<Any>>();
-    Any dyn_attrs_{};
 
     // L10: def __init__(self, v):
     SNK_SMALL void init_(Any v);

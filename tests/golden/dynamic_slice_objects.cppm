@@ -30,7 +30,6 @@ struct Vec : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any xs{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -57,12 +56,11 @@ struct Vec : Object {
 struct S : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L22: def __getitem__(self, k):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L35: class Grid:
@@ -70,7 +68,6 @@ struct Grid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any d{};
-    Any dyn_attrs_{};
 
     // L36: def __init__(self):
     SNK_SMALL void init_();
@@ -89,7 +86,6 @@ struct Log : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any log{};
-    Any dyn_attrs_{};
 
     // L51: def __init__(self):
     SNK_SMALL void init_();
@@ -111,7 +107,6 @@ struct Text : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any s{};
-    Any dyn_attrs_{};
 
     // L75: def __init__(self, s):
     SNK_SMALL void init_(str s);
@@ -129,12 +124,11 @@ struct Text : Object {
 struct Echo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L91: def __getitem__(self, i):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any s{};

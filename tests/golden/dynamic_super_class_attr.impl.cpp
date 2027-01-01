@@ -47,7 +47,7 @@ Any lambda_closure_0::operator()(Any self)
 // L3: def make():
 Any make()
 {
-    SNK_DEF("make", 3, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("make", 3, Any);
 
     // L4: return lambda self: "other"
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
@@ -55,7 +55,7 @@ Any make()
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
             static constexpr py::dyn::FuncInfo info{"make.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+            });  SNK_CHECK(4); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -67,19 +67,17 @@ void snk_h_top()
     static constinit const py::dyn::Site site_run_1{"run"};
     dynamic_super_class_attr::other = py::stored_global<Any>(py::dyn::unbound());
     dynamic_super_class_attr::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) make_1, (Any) tmp_1);
-    // L7: other = make()
 
-    Any make_1 = dynamic_super_class_attr::make();  SNK_KEEP(make_1); SNK_CHECK_GC(7);
-    dynamic_super_class_attr::other = py::stored_global<Any>(make_1);
-            SNK_DROP(make_1); SNK_CHECK(7);
+    // L7: other = make()
+    Any make_1 = dynamic_super_class_attr::make();  SNK_CHECK(7); SNK_GC_WITH(make_1);
+    dynamic_super_class_attr::other = py::stored_global<Any>(make_1);  SNK_CHECK(7);
     dynamic_super_class_attr::snk_u_Zudyncls_BZd_run =
             py::stored_global<Any>(dynamic_super_class_attr::other);
 
     // L24: print(C().run())
     Any tmp_1 = py::dyn::callmethod(site_run_1, py::box(py::make<C>()), {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(24);
 }
 
 // The module's initialisation (dynamic_super_class_attr.py's top): it runs once, at the first
@@ -112,20 +110,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer& t) const
 {
     A::trace_fields(t);
 }
 
-const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
-        &B::descriptor};
+const py::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<B>, 1, py::ancestors<A>};
@@ -135,8 +132,7 @@ void C::trace_fields(py::Tracer& t) const
     B::trace_fields(t);
 }
 
-const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
-        &C::descriptor};
+const py::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
         py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<C>, 2, py::ancestors<A, B>};
@@ -150,7 +146,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
          return py::box(static_cast<A*>(o)->A::run()); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
         &py::dyn::clone_object<A>};

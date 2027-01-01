@@ -29,13 +29,30 @@ struct Value : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any up{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_();
 
     virtual Record* as_object();
 
-    virtual Record* other();
+    virtual Any other();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L3: class Value:
+struct snk_u_ValueZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any up{};
+
+    // L4: def __init__(self):
+    SNK_SMALL void init_();
+
+    // L7: def as_object(self):
+    virtual void as_object();
+
+    // L10: def other(self):
+    virtual void other();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,7 +61,7 @@ struct Value : Object {
 struct Text : Value {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str text{};
+    Any text{};
 
     // L15: def __init__(self, text):
     SNK_SMALL void init_(str text);
@@ -58,14 +75,31 @@ struct Record : Value {
     static const py::Descriptor descriptor;
     Any items{};
 
-    // L21: def __init__(self, items):
     SNK_SMALL void init_(Any items);
 
-    // L25: def as_object(self):
     SNK_SMALL Record* as_object() override;
 
+    SNK_SMALL Any other() override;
+
+    SNK_SMALL Any names();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L20: class Record(Value):
+struct snk_u_RecordZd901 : snk_u_ValueZd901 {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any items{};
+
+    // L21: def __init__(self, items):
+    SNK_SMALL void init_(dict<str, Record*> items);
+
+    // L25: def as_object(self):
+    SNK_SMALL void as_object() override;
+
     // L28: def other(self):
-    SNK_SMALL Record* other() override;
+    SNK_SMALL void other() override;
 
     // L31: def names(self):
     SNK_SMALL Any names();

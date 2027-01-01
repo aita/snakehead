@@ -44,25 +44,25 @@ f 95 100 92 __init__
 f 104 118 96 show
 121 33 def first(v: Say | int) -> str:
 125 35 case Say(n=m):
-131 36 return "say " + str(m)
-133 37 case int():
-134 38 return "int"
-136 40 return "a Say without n"
-f 122 138 33 first
-141 43 def last(v: Say | None) -> str:
-145 45 case None:
-146 46 return "none"
-147 47 case Say(n=m):
-152 48 return "say " + str(m)
-155 49 return "no case matched"
-f 142 156 43 last
-159 52 def again(v: Say) -> str:
-164 54 case Say(n=0):
+132 36 return "say " + str(m)
+134 37 case int():
+135 38 return "int"
+137 40 return "a Say without n"
+f 122 139 33 first
+142 43 def last(v: Say | None) -> str:
+146 45 case None:
+147 46 return "none"
+148 47 case Say(n=m):
+153 48 return "say " + str(m)
+156 49 return "no case matched"
+f 143 157 43 last
+160 52 def again(v: Say) -> str:
+165 54 case Say(n=0):
 171 55 return "zero"
 172 56 case Say(n=m):
 177 57 return "say " + str(m)
 180 59 return "a Say all the same"
-f 160 182 52 again
+f 161 182 52 again
 185 62 def of_any(v: Any) -> str:
 189 63 match v:
 190 64 case Say(n=m):

@@ -55,9 +55,9 @@ f 249 468 40 main
 473 64 return x / 2
 477 67 main()
 f 478 482 1 <module>
-g 535
-536 67 main()
-g 539
-540 67 main()
-g 543
-544 67 main()
+g 534
+535 67 main()
+g 538
+539 67 main()
+g 542
+543 67 main()

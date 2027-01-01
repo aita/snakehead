@@ -521,11 +521,6 @@ void indirect()
 void main()
 {
     SNK_DEF("main", 124, void);
-    SNK_ROOTS(
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             io_in_scope::ROOT}, 511, true);  SNK_CHECK_GC(125);
@@ -538,12 +533,12 @@ void main()
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, io_in_scope::ROOT + "/param.txt"}, "w", -1,
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
-            true);  SNK_KEEP(open_1); SNK_CHECK_GC(129);
+            true);  SNK_CHECK(129); SNK_GC_WITH(open_1);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(129);
-    io_in_scope::parameter(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(129);
+            SNK_CHECK(129); SNK_GC_WITH(tmp_1);
+    io_in_scope::parameter(tmp_1);  SNK_CHECK(129);
     io_in_scope::held();  SNK_CHECK(130);
     io_in_scope::indirect();  SNK_CHECK(131);
 }

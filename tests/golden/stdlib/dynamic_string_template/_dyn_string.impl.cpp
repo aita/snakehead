@@ -674,8 +674,17 @@ namespace snk::_dyn_string {
 // L12: def _is_start(c):
 Any _is_start(Any c)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(c, py::box(str("_")), is_1))
+            break;
+        if (is_1) {
+            return py::box(is_1);
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     static constinit const py::dyn::Site site_isascii_1{"isascii"};
     static constinit const py::dyn::Site site_isalpha_1{"isalpha"};
             SNK_ROOTS_IN(py::ctx(), c, (Any) boolop, (Any) boolop_2);
@@ -699,8 +708,17 @@ Any _is_start(Any c)
 // L16: def _is_id(c):
 Any _is_id(Any c)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(c, py::box(str("_")), is_1))
+            break;
+        if (is_1) {
+            return py::box(is_1);
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     static constinit const py::dyn::Site site_isascii_1{"isascii"};
     static constinit const py::dyn::Site site_isalnum_1{"isalnum"};
             SNK_ROOTS_IN(py::ctx(), c, (Any) boolop, (Any) boolop_2);

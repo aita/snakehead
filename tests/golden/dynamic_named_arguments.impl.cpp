@@ -57,52 +57,52 @@ Any attempt(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: pow(2, base=3)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/base", {py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: pow(exp=3)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/exp", {py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: pow(2, 3, power=4)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow/power",
             {py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: round(ndigits=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round/ndigits", {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 24, Any);
 
     // L24: round(1, number=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round/number", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -146,12 +146,12 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: pow(1, 2, 3, 4)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -322,12 +322,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Whole::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Whole::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Whole, "Whole", "__main__");
+const py::GcType Whole::gc_type{sizeof(Whole), nullptr, nullptr, false, 0, &Whole::descriptor};
+const py::Descriptor Whole::descriptor{"Whole", nullptr, &Whole::gc_type, "__main__",
+        py::type_id("__main__", "Whole"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Whole>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
@@ -362,8 +362,7 @@ static const py::dyn::Method snk_dyn_Whole_methods_[] = {
         return py::box(static_cast<Whole*>(o)->snk_u_ZuZupow_Zu(a[0], a1_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Whole_{&Whole::descriptor, nullptr, 0,
-        snk_dyn_Whole_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Whole*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Whole_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Whole>())); }, "Whole", 0, nullptr, 0,
         &py::dyn::clone_object<Whole>};

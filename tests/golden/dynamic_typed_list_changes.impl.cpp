@@ -645,17 +645,16 @@ void T::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
     py::trace(t, this->fs);
     py::trace(t, this->ps);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");
 
-void I::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void I::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(I, "I", "__main__");
+const py::GcType I::gc_type{sizeof(I), nullptr, nullptr, false, 0, &I::descriptor};
+const py::Descriptor I::descriptor{"I", nullptr, &I::gc_type, "__main__",
+        py::type_id("__main__", "I"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<I>};
 
 void _genexpr_47_20000012_gen::trace_fields(py::Tracer& t) const
 {
@@ -736,8 +735,7 @@ static const py::dyn::Method snk_dyn_T_methods_[] = {
         return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 3,
-        snk_dyn_T_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_T_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>()))); },
         "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
@@ -749,7 +747,7 @@ static const py::dyn::Method snk_dyn_I_methods_[] = {
          return py::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<I>())); }, "I", 0, nullptr, 0,
         &py::dyn::clone_object<I>};

@@ -29,19 +29,19 @@ constexpr const char* snk_file_ = "dynamic_collections_types.py";
 
 Any lambda_closure_0::operator()(Any k)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: c[k]
-    Any _getitem_1 = c->snk_u_ZuZugetitem_Zu(k);  SNK_KEEP(_getitem_1); SNK_CHECK_GC(16);
+    Any _getitem_1 = c->snk_u_ZuZugetitem_Zu(k);  SNK_CHECK(16); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 
 Any lambda_closure_1::operator()(Any k)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) _getitem_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: c[k]
-    Any _getitem_1 = c->snk_u_ZuZugetitem_Zu(k);  SNK_KEEP(_getitem_1); SNK_CHECK_GC(16);
+    Any _getitem_1 = c->snk_u_ZuZugetitem_Zu(k);  SNK_CHECK(16); SNK_GC_WITH(_getitem_1);
     return _getitem_1;
 }
 

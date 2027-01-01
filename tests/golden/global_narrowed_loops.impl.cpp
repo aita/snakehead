@@ -227,17 +227,16 @@ Int h(Int w)
     SNK_DEF("h", 124, Int);
 
     global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
-            SNK_ROOTS((Loud*) x, (Int) t);
-    Loud* x = py::init_rooted(py::make<Loud>());  SNK_KEEP(x); SNK_CHECK_GC(127);
-    Int t = 0;  SNK_KEEP(t);
+    Loud* x = py::init_rooted(py::make<Loud>());  SNK_CHECK(127); SNK_GC_WITH(x);
+    Int t = 0;
     if (global_narrowed_loops::cur != none) {
-        for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(130);
+        for (std::int64_t i = 0; i < 2; ) {  SNK_GC_WITH(x, t); SNK_POLL(130);
             const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(x, t);
                 // L131: t += cur.n
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 131);
-                t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);  SNK_KEEP(t);
-                x = x->snk_u_ZuZuiadd_Zu(py::small(i));  SNK_KEEP(x);
+                t = py::own::add<1>(t, py::not_none(global_narrowed_loops::cur)->n);
+                x = x->snk_u_ZuZuiadd_Zu(py::small(i));
             }
         }
     }

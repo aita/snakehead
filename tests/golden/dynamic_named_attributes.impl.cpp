@@ -116,9 +116,9 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_x_1{"x"};
     // L47: getattr(o, "x")
-    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -126,9 +126,9 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);
 
-    static constinit const py::dyn::Site site_kind_1{"kind"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_kind_1{"kind"};
     // L48: getattr(o, "kind")
-    Any tmp_1 = py::dyn::getattr(site_kind_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+    Any tmp_1 = py::dyn::getattr(site_kind_1, o);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -136,9 +136,9 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 49, Any);
 
-    static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_m_1{"m"};
     // L49: getattr(o, "m")()
-    Any tmp_1 = py::dyn::getattr(site_m_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+    Any tmp_1 = py::dyn::getattr(site_m_1, o);  SNK_CHECK(49); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::call(tmp_1, {});  SNK_CHECK(49);
     return tmp_2;
 }
@@ -147,9 +147,9 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
-    static constinit const py::dyn::Site site_twice_1{"twice"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_twice_1{"twice"};
     // L50: getattr(o, "twice")
-    Any tmp_1 = py::dyn::getattr(site_twice_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+    Any tmp_1 = py::dyn::getattr(site_twice_1, o);  SNK_CHECK(50); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -157,9 +157,9 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 51, Any);
 
-    static constinit const py::dyn::Site site_none_1{"none"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_none_1{"none"};
     // L51: getattr(o, "none")
-    Any tmp_1 = py::dyn::getattr(site_none_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    Any tmp_1 = py::dyn::getattr(site_none_1, o);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -167,9 +167,9 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
-    static constinit const py::dyn::Site site_gone_1{"gone"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_gone_1{"gone"};
     // L52: getattr(o, "gone")
-    Any tmp_1 = py::dyn::getattr(site_gone_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+    Any tmp_1 = py::dyn::getattr(site_gone_1, o);  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -177,10 +177,10 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 53, Any);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_x_1{"x"};
     // L53: setattr(o, "x", 8)
     Any tmp_1 = py::dyn::setattr_value(site_x_1, o, py::box(Int(8)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+            SNK_CHECK(53); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -188,9 +188,9 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_x_1{"x"};
     // L54: getattr(o, "x")
-    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
+    Any tmp_1 = py::dyn::getattr(site_x_1, o);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -264,13 +264,13 @@ Any look(Any o)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 78, Any);  SNK_ROOTS((Any) object_dict_1);
+    SNK_DEF("<lambda>", 78, Any);
 
     // L78: vars(i)
     SNK_REQUIRE(py::var_is_set(dynamic_named_attributes::snk_h_set_i, py::FaultKind::NameError,
             "name 'i' is not defined"), 78);  SNK_GC();
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(dynamic_named_attributes::i));
-            SNK_KEEP(object_dict_1); SNK_CHECK_GC(78);
+            SNK_CHECK(78); SNK_GC_WITH(object_dict_1);
     return object_dict_1;
 }
 

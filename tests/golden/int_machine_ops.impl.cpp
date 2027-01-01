@@ -338,17 +338,17 @@ str updates(Int n)
 // L124: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 124, void);  SNK_ROOTS((Int) floors_1, (Int) hashing_1);
+    SNK_DEF("main", 124, void);
 
     // L125: print(floors())
-    Int floors_1 = int_machine_ops::floors();  SNK_KEEP(floors_1); SNK_CHECK_GC(125);
+    Int floors_1 = int_machine_ops::floors();  SNK_CHECK(125); SNK_GC_WITH(floors_1);
     py::print(floors_1);  SNK_CHECK_GC(125);
     // L126: print(by_constant())
     Int by_constant_1 = int_machine_ops::by_constant();  SNK_CHECK(126);
     py::print(by_constant_1);  SNK_CHECK_GC(126);
     // L127: print(hashing("the quick brown fox jumps over the lazy dog" * 3))
     Int hashing_1 = int_machine_ops::hashing(str("the quick brown fox jumps over the lazy dog") *
-            3);  SNK_KEEP(hashing_1); SNK_CHECK_GC(127);
+            3);  SNK_CHECK(127); SNK_GC_WITH(hashing_1);
     py::print(hashing_1);  SNK_CHECK_GC(127);
     // L128: print(shifts())
     Int shifts_1 = int_machine_ops::shifts();  SNK_CHECK(128);

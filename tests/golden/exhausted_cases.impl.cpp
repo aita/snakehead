@@ -59,12 +59,12 @@ SNK_SMALL str Holder::text()
 {
     SNK_DEF("text", 170, str);
 
-    std::variant<Circle*, Rect*> subject = this->held;  SNK_ROOTS(subject);
+    std::variant<Circle*, Rect*> subject = this->held;
     if (subject.index() == 0) {
         double r = (*std::get_if<0>(&subject))->r;  SNK_GC();
         return py::format("c", r);
     } else {
-        double w = (*std::get_if<1>(&subject))->w;  SNK_GC();
+        double w = (*std::get_if<1>(&subject))->w;  SNK_GC_WITH(subject);
         double h = (*std::get_if<1>(&subject))->h;  SNK_GC();
         return py::format("r", w, h);
     }
@@ -112,14 +112,14 @@ str nested(std::variant<Circle*, Rect*, std::monostate> s)
 {
     SNK_DEF("nested", 55, str);
 
-    bool matched = false;  SNK_ROOTS(s);
+    bool matched = false;
     if (s.index() == 1 && (*std::get_if<1>(&s))->w == 1.0) {
         double h = (*std::get_if<1>(&s))->h;  SNK_GC();
         return py::format("narrow ", h);
     } else {
         double w;
         if (s.index() == 1) {
-            w = (*std::get_if<1>(&s))->w;  SNK_GC();
+            w = (*std::get_if<1>(&s))->w;  SNK_GC_WITH(s);
             if (w > 100) {
                 matched = true;
                 return "wide";
@@ -141,7 +141,7 @@ str nested(std::variant<Circle*, Rect*, std::monostate> s)
             }
         }
     }
-            SNK_DROP(s); SNK_GC();
+            SNK_GC();
     py::unreachable();  SNK_GC();
 }
 
@@ -149,26 +149,23 @@ str nested(std::variant<Circle*, Rect*, std::monostate> s)
 SNK_SMALL str values(std::variant<Dot, Pair*, Int, str> v)
 {
     SNK_DEF("values", 71, str);
-    SNK_ROOTS(v, (Int) x, (Int) y, (str) value_1, (Int) a, (str) b, (str) value_2, (Int) n,
-            (str) value_3);
 
     if (v.index() == 0) {
-        Int x = (*std::get_if<0>(&v)).x;  SNK_KEEP(x); SNK_GC();
-        Int y = (*std::get_if<0>(&v)).y;  SNK_KEEP(y); SNK_GC();
+        Int x = (*std::get_if<0>(&v)).x;  SNK_GC_WITH(v, x);
+        Int y = (*std::get_if<0>(&v)).y;  SNK_GC_WITH(x, y);
         // L74: return f"dot {x} {y}"
-        str value_1 = py::format("dot ", x, " ", y);  SNK_KEEP(value_1); SNK_CHECK_GC(74);
+        str value_1 = py::format("dot ", x, " ", y);  SNK_CHECK(74); SNK_GC_WITH(value_1);
         return value_1;
     } else if (v.index() == 1) {
-        Int a = (*std::get_if<1>(&v))->a;  SNK_KEEP(a); SNK_GC();
-        str b = (*std::get_if<1>(&v))->b;  SNK_KEEP(b); SNK_GC();
+        Int a = (*std::get_if<1>(&v))->a;  SNK_GC_WITH(v, a);
+        str b = (*std::get_if<1>(&v))->b;  SNK_GC_WITH(a, b);
         // L76: return f"pair {a} {b}"
-        str value_2 = py::format("pair ", a, " ", b);
-                SNK_KEEP(value_2); SNK_DROP(b); SNK_CHECK_GC(76);
+        str value_2 = py::format("pair ", a, " ", b);  SNK_CHECK(76); SNK_GC_WITH(value_2);
         return value_2;
     } else if (v.index() == 2) {
-        Int n = *std::get_if<2>(&v);  SNK_KEEP(n); SNK_GC();
+        Int n = *std::get_if<2>(&v);  SNK_GC_WITH(n);
         // L78: return f"int {n}"
-        str value_3 = py::format("int ", n);  SNK_KEEP(value_3); SNK_CHECK_GC(78);
+        str value_3 = py::format("int ", n);  SNK_CHECK(78); SNK_GC_WITH(value_3);
         return value_3;
     } else {
         return "str " + *std::get_if<3>(&v);

@@ -588,18 +588,18 @@ f 28 34 17 shout
 457 27 THIRD = auto()
 475 30 print(list(Thing), len(Thing))
 481 31 print(list(Colour), len(Colour), Colour.GREEN, Colour(3), Colour["RED"].value, Colour.RED is Colour(1))
-502 32 print(list(Size), Size.large + 1, sorted([Size.large, Size.small]))
-518 33 print(list(Word), Word.Yes == "yes", Word("no"))
-528 34 print(list(Pair), Pair.c, Pair("two"), Pair.c is Pair.a)
-543 35 print(list(Mapped), Mapped((1, 2)), list(Named), Colour.__name__)
-552 36 print(Animal.bee.shout(), list(Animal), isinstance(Animal.ant, Loud), {Colour.RED: 1}[Colour.RED])
-568 37 print(list(Tag), Tag.First, Tag.THIRD.value)
-613 38 try:
-614 39 Colour(9)
-l 614 615
-617 41 print(e)
-l 616 619
-f 38 620 1 <module>
-624 4 import enum
-g 935
-936 4 import enum
+501 32 print(list(Size), Size.large + 1, sorted([Size.large, Size.small]))
+517 33 print(list(Word), Word.Yes == "yes", Word("no"))
+527 34 print(list(Pair), Pair.c, Pair("two"), Pair.c is Pair.a)
+542 35 print(list(Mapped), Mapped((1, 2)), list(Named), Colour.__name__)
+551 36 print(Animal.bee.shout(), list(Animal), isinstance(Animal.ant, Loud), {Colour.RED: 1}[Colour.RED])
+567 37 print(list(Tag), Tag.First, Tag.THIRD.value)
+612 38 try:
+613 39 Colour(9)
+l 613 614
+616 41 print(e)
+l 615 618
+f 38 619 1 <module>
+623 4 import enum
+g 934
+935 4 import enum

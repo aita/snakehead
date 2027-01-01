@@ -218,16 +218,16 @@ void comp_nested()
 
     list<Int> _comp_17_12{10, 20, 30, 40};
     std::int64_t n = py::len(_comp_17_12).value();
-    std::int64_t k = 1;  SNK_ROOTS(_comp_17_12, (list<Int>) comp);
+    std::int64_t k = 1;
     if (k > 0) {
-        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-        for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(17);
+        list<Int> comp = list<Int>::to_fill();
+        for (std::int64_t j = 0; j < n; ) {  SNK_GC_WITH(_comp_17_12, comp); SNK_POLL(17);
             const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
-            for (; j < j_end_1; j++) {  SNK_GC();
+            for (; j < j_end_1; j++) {  SNK_GC_WITH(_comp_17_12, comp);
                 comp.append(_comp_17_12.unchecked(j));
             }
         }
-        list<Int> r = comp;  SNK_DROP(comp);
+        list<Int> r = comp;
         py::print(r);  SNK_CHECK_GC(18);
     }
 }
@@ -239,15 +239,15 @@ void comp_same_block()
 
     list<Int> _comp_24_8{10, 20, 30, 40};
     std::int64_t n = py::len(_comp_24_8).value();
-    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(_comp_24_8, comp);
-    for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(24);
+    list<Int> comp = list<Int>::to_fill();
+    for (std::int64_t j = 0; j < n; ) {  SNK_GC_WITH(_comp_24_8, comp); SNK_POLL(24);
         const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
-        for (; j < j_end_1; j++) {  SNK_GC();
+        for (; j < j_end_1; j++) {  SNK_GC_WITH(_comp_24_8, comp);
             comp.append(_comp_24_8.unchecked(j));
         }
     }
-    list<Int> r = comp;  SNK_DROP(comp);
-    py::print(r, _comp_24_8);  SNK_DROP(_comp_24_8); SNK_CHECK_GC(25);
+    list<Int> r = comp;
+    py::print(r, _comp_24_8);  SNK_CHECK_GC(25);
 }
 
 // L28: def comp_variable() -> None:
@@ -257,12 +257,11 @@ void comp_variable()
 
     std::int64_t j_32_8 = 7;
     list<Int> xs{1, 2, 3};
-    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_ROOTS(xs, comp, (Int) j);
-    for (Int j : xs) {  SNK_KEEP(j); SNK_GC_POLL(32);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
+    for (Int j : xs) {  SNK_GC_WITH(xs, comp, j); SNK_POLL(32);
         comp.append(j * py::small(j_32_8));
     }
-            SNK_DROP(xs);
-    list<Int> r = comp;  SNK_DROP(comp);
+    list<Int> r = comp;
     py::print(r, j_32_8);  SNK_CHECK_GC(33);
 }
 
@@ -273,18 +272,15 @@ void unpacked_item()
 
     str _item37_8 = "mine";
     Int total = 0;
-            SNK_ROOTS(_item37_8, total, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
     // L40: for a, b in [(1, 2), (3, 4)]:
     {
-        auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
-                std::pair<Int, Int>{3, 4}};  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{3, 4}};
+        for (auto held_2 : held) {  SNK_GC_WITH(_item37_8, total, held, held_2);
             auto& [a, b] = held_2;  SNK_POLL(40);
-            total += a * b;  SNK_KEEP(total);
+            total += a * b;
         }
     }
-    py::print(total, _item37_8);  SNK_DROP(_item37_8); SNK_CHECK_GC(42);
+    py::print(total, _item37_8);  SNK_CHECK_GC(42);
 }
 
 // L45: def formatted() -> None:

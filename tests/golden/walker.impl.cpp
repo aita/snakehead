@@ -42,10 +42,9 @@ Int walk(Node* node, Int depth)
     if (depth > 3) {
         return depth;
     }
-            SNK_ROOTS(node, depth, (Int) visit_1);
+            SNK_ROOTS(depth, (Int) visit_1);
     // L21: return node.visit(depth + 1)
-    Int visit_1 = node->visit(depth + 1);
-            SNK_KEEP(visit_1); SNK_DROP(depth, node); SNK_CHECK_GC(21);
+    Int visit_1 = node->visit(depth + 1);  SNK_KEEP(visit_1); SNK_DROP(depth); SNK_CHECK_GC(21);
     return visit_1;
 }
 

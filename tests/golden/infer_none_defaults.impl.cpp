@@ -79,18 +79,17 @@ Int fib(Int n, Optional<dict<Int, Int>> memo)
 // infer_none_defaults.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) fib_1, (Tree*) tree_1);
+    SNK_DEF("<module>", 1, void);
 
     // L14: print(fib(20))
-
     Int fib_1 = infer_none_defaults::fib(20, Optional<dict<Int, Int>>{py::nothing});
-            SNK_KEEP(fib_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(fib_1);
     py::print(fib_1);  SNK_CHECK_GC(14);
 
     // L27: t = Tree()
     Tree* tree_1 = py::init_rooted(py::make<Tree>(), Optional<list<str>>{py::nothing},
-            Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(tree_1); SNK_CHECK_GC(27);
-    infer_none_defaults::t = py::stored_global<Tree*>(tree_1);  SNK_DROP(tree_1); SNK_CHECK(27);
+            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(27); SNK_GC_WITH(tree_1);
+    infer_none_defaults::t = py::stored_global<Tree*>(tree_1);  SNK_CHECK(27);
     infer_none_defaults::t->add("a");  SNK_CHECK(28);
     py::print(infer_none_defaults::t->kids, infer_none_defaults::t->meta);  SNK_CHECK_GC(29);
 }

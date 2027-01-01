@@ -175,8 +175,7 @@ void look(list<str> bad)
 
     static constinit const py::dyn::Site site_get_1{"get"};
             SNK_ROOTS(bad, (set<str>) both, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
-                    (Int) who, (Any) snk_u, (str) value_1, (Any) pair, (Any) tmp_4, (Int) item_1,
-                    (Any) tmp_7);
+                    (Int) who, (Any) snk_u, (str) value_1, (Any) pair, (Any) tmp_4, (Any) tmp_7);
     for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(51);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -226,7 +225,7 @@ void look(list<str> bad)
                     // L62: if v[0] != who:
                     //          bad.append("table")
                     Int item_1{};
-                    SNK_REQUIRE(v.item(0, item_1), 62);  SNK_KEEP(item_1);
+                    SNK_REQUIRE(v.item(0, item_1), 62);
                     if (item_1 != who) {
                         py::dyn::own_list(bad);  SNK_CHECK(63);
                         bad.append("table");

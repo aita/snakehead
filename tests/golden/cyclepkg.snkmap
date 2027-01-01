@@ -5,9 +5,9 @@ file cyclepkg.units.impl.cpp cyclepkg/units.py
 26 7 def __init__(self, name: str) -> None:
 28 8 self.name = name
 32 10 def place(self, w: world.World) -> None:
-36 11 w.add(self)
-40 3 from . import world
-f 41 45 1 <module>
+34 11 w.add(self)
+38 3 from . import world
+f 39 43 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py
 25 7 def __init__(self) -> None:
 29 8 self.units: list[Unit] = []

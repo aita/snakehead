@@ -19,8 +19,8 @@ f 40 45 22 add
 74 11 return memo[n]
 f 49 77 5 fib
 80 14 print(fib(20))
-91 27 t = Tree()
-94 28 t.add("a")
-95 29 print(t.kids, t.meta)
-f 81 96 1 <module>
-100 14 print(fib(20))
+90 27 t = Tree()
+93 28 t.add("a")
+94 29 print(t.kids, t.meta)
+f 81 95 1 <module>
+99 14 print(fib(20))

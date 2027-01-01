@@ -23,10 +23,10 @@ constexpr const char* snk_file_ = "decorplaces.py";
 
 Int wrapped_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapped", 7, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("wrapped", 7, Int);
 
     // L8: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(8);
+    Int result_1 = f(x);  SNK_CHECK(8); SNK_GC_WITH(result_1);
     return result_1;
 }
 

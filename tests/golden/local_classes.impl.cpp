@@ -97,12 +97,12 @@ SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::snk_u_Zucached_local_classes_23
 // L36: cache def of(self, x: int) -> int:
 SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::of(Int x)
 {
-    SNK_DEF("of", 36, Int);  SNK_ROOTS((Int) cached_squaresZpZflocalsZgZpSquareZd_of_1);
+    SNK_DEF("of", 36, Int);
 
     // L36: cache
     Int cached_squaresZpZflocalsZgZpSquareZd_of_1 =
             local_classes::snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(3, this, x);
-            SNK_KEEP(cached_squaresZpZflocalsZgZpSquareZd_of_1); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(cached_squaresZpZflocalsZgZpSquareZd_of_1);
     return cached_squaresZpZflocalsZgZpSquareZd_of_1;
 }
 

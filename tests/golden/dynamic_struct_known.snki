@@ -1,11 +1,11 @@
 snakehead-interface 1
 module dynamic_struct_known (dynamic_struct_known.py)
 imports struct_
-def local(d: bytes) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d
-def choice(d: bytes, big: bool) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d
+def local(d: bytes) -> int: may raise UnicodeEncodeError, struct.error, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d
+def choice(d: bytes, big: bool) -> tuple[int, int]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, RecursionError; may allocate; escapes d
 def mixed(d: bytes, big: bool) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, RecursionError; may allocate; escapes d
 def named(d: bytes) -> int: may raise ValueError, struct.error, RecursionError; may allocate
-def counts(d: bytes, n: int) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes d, n
+def counts(d: bytes, n: int) -> tuple[int, tuple[int, ...]]: may raise UnicodeEncodeError, struct.error, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes d, n
 def again(d: bytes, k: int) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, ValueError, RecursionError; may allocate; escapes d
 class R: heap
   def go(d: bytes) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError; may allocate; escapes self, d
@@ -29,6 +29,6 @@ class H: heap
   def $ov200_named(name: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error; may allocate; escapes self
 class K(H): heap
   def f2(d: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError; may allocate; escapes self, d
-def $init() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface e26c8f9cd68433dedbda25cc56bd61a6
+def $init() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, struct.error, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate
+cpp-interface 67039000b80bb1c682913293202a480b

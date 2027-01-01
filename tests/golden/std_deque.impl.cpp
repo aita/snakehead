@@ -292,7 +292,7 @@ void main()
             (::snk::collections::deque<P*>*) ps, (Int) print_arg2_2, (Int) print_arg3_2,
             (::snk::collections::deque<P*>*) deque_2, (::snk::collections::deque<Int>*) deque_3,
             (::snk::collections::deque<Int>*) deque_4,
-            (Iterator<::snk::collections::deque<Int>*>*) tmp_2,
+            (Iterator<::snk::collections::deque<Int>*>*) tmp_1,
             (::snk::collections::deque<::snk::collections::deque<Int>*>*) n,
             (::snk::collections::deque<Int>*) deque_5, (::snk::collections::deque<double>*) fs,
             (::snk::collections::deque<double>*) from1_elt, (Int) state1_elt, (list<double>) comp_2,
@@ -300,7 +300,7 @@ void main()
             (list<double>) print_arg3_3, (list<str>) comp_3,
             (::snk::collections::deque<double>*) from5_elt, (Int) state5_elt,
             (list<str>) print_arg4, (::snk::collections::deque<str>*) from6_counted180_16,
-            (Int) state6_counted180_16, (Iterator<Int>*) it, (Int) tmp_3, (Int) tmp_4, (str) tmp_5);
+            (Int) state6_counted180_16, (Iterator<Int>*) it, (Int) tmp_2, (Int) tmp_3, (str) tmp_4);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -377,8 +377,7 @@ void main()
     // L151: print(c == d, c != d, c is d)
     bool eq_1 = c->eq_(d);  SNK_KEEP(d); SNK_CHECK(151);
     bool ne_1 = !c->eq_(d);  SNK_KEEP(d); SNK_CHECK(151);
-    bool tmp_1 = py::same_object(c, d);  SNK_CHECK(151);
-    py::print(eq_1, ne_1, tmp_1);  SNK_GC();
+    py::print(eq_1, ne_1, py::same_object(c, d));  SNK_GC();
     c->append(1);  SNK_CHECK(152);
     // L153: print(c == d, c != d)
     bool eq_2 = c->eq_(d);  SNK_KEEP(d); SNK_CHECK(153);
@@ -451,12 +450,12 @@ void main()
     ::snk::collections::deque<Int>* deque_4 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(list<Int>{2}),
             Optional<Int>{py::nothing});  SNK_KEEP(deque_4); SNK_CHECK_GC(176);
-    Iterator<::snk::collections::deque<Int>*>* tmp_2 =
+    Iterator<::snk::collections::deque<Int>*>* tmp_1 =
             py::iter_list(list<::snk::collections::deque<Int>*>{deque_3, deque_4});
-            SNK_KEEP(tmp_2); SNK_DROP(deque_3, deque_4); SNK_CHECK_GC(176);
+            SNK_KEEP(tmp_1); SNK_DROP(deque_3, deque_4); SNK_CHECK_GC(176);
     ::snk::collections::deque<::snk::collections::deque<Int>*>* n =
-            py::init_rooted(deque_obj_4.make(), tmp_2, Optional<Int>{py::nothing});
-            SNK_KEEP(n); SNK_DROP(tmp_2); SNK_CHECK_GC(176);
+            py::init_rooted(deque_obj_4.make(), tmp_1, Optional<Int>{py::nothing});
+            SNK_KEEP(n); SNK_DROP(tmp_1); SNK_CHECK_GC(176);
     // L177: print(n, deque([2]) in n)
     ::snk::collections::deque<Int>* deque_5 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), py::iter_list(list<Int>{2}),
@@ -622,16 +621,16 @@ void main()
             SNK_DROP(from6_counted180_16);
     Iterator<Int>* it = d->snk_u_ZuZuiter_Zu();  SNK_KEEP(it);
     // L183: print(next(it), next(it))
+    Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_CHECK_GC(183);
     Int tmp_3 = py::next_or_stop(it);  SNK_KEEP(tmp_3); SNK_CHECK_GC(183);
-    Int tmp_4 = py::next_or_stop(it);  SNK_KEEP(tmp_4); SNK_CHECK_GC(183);
-    py::print(tmp_3, tmp_4);  SNK_CHECK_GC(183);
+    py::print(tmp_2, tmp_3);  SNK_CHECK_GC(183);
     d->pop();  SNK_DROP(d); SNK_CHECK(184);
     SNK_TRY {
         py::next_or_stop(it);  SNK_CHECK_GC(186);
     } SNK_EXCEPT(RuntimeError, e) {
         // L188: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(188);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(188);
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(188);
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(188);
     } SNK_END_GUARD  SNK_DROP(it); SNK_PASS();
     for (std::int64_t how = 0; how < 11; ) {  SNK_GC_POLL(189);
         const std::int64_t how_end_1 = py::range_block_end(how, 11, 1);

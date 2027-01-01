@@ -45,10 +45,10 @@ bool Log::exit_(BaseException* e)
 
     py::Unrooted unrooted_;
     // L15: print("exit", self.name, e)
-    str print_arg1 = this->name;  SNK_ROOTS((str) print_text2);
+    str print_arg1 = this->name;
     py::print_with(" ", " ", "exit", print_arg1);  SNK_CHECK_GC(15);
-    str print_text2 = py::exception_str_or_none(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(15);
-    py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(15);
+    str print_text2 = py::exception_str_or_none(e);  SNK_CHECK(15); SNK_GC_WITH(print_text2);
+    py::print(print_text2);  SNK_CHECK_GC(15);
     return false;
 }
 

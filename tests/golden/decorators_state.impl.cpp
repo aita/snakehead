@@ -44,9 +44,9 @@ Int wrapper_closure_1::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("wrapper", 22, Int);
 
-    calls->value += 1;  SNK_ROOTS((Int) result_1);
+    calls->value += 1;
     // L25: return f(x) * 100 + calls
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(25);
+    Int result_1 = f(x);  SNK_CHECK(25); SNK_GC_WITH(result_1);
     return py::own::add<1>(result_1 * 100, calls->value);
 }
 
@@ -85,10 +85,10 @@ namespace snk::decorators_state {
 
 Int wrapper_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 43, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("wrapper", 43, Int);
 
     // L44: return f(x) * k
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
+    Int result_1 = f(x);  SNK_CHECK(44); SNK_GC_WITH(result_1);
     return result_1 * k;
 }
 

@@ -174,12 +174,12 @@ SNK_SMALL Int size(Int n)
 // L33: def kind() -> str:
 SNK_SMALL str kind()
 {
-    SNK_DEF("kind", 33, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("kind", 33, str);
 
     if (module_var_narrowed::value.index() == 0) {
         // L35: return f"int {value + 1}"
         str value_1 = py::format("int ", *std::get_if<0>(&module_var_narrowed::value) + 1);
-                SNK_KEEP(value_1); SNK_CHECK_GC(35);
+                SNK_CHECK(35); SNK_GC_WITH(value_1);
         return value_1;
     }
     return "str " + *std::get_if<1>(&module_var_narrowed::value);

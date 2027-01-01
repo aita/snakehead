@@ -40,4 +40,4 @@ def calls_back() -> None: may raise UnicodeEncodeError, TypeError, AttributeErro
 def through_an_else(k: int) -> Any: may raise KeyboardInterrupt, RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
-cpp-interface 98bdbaea3d1a9cf5eb3a46a00e4b2cc9
+cpp-interface 50e82ed0532a8eefa88f907eba683ab3

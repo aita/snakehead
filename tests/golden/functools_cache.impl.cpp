@@ -87,12 +87,11 @@ Int snk_h_value_fib(Int n)
 // L7: def fib(n: int) -> int:
 SNK_SMALL Int fib(Int n)
 {
-    SNK_DEF("fib", 7, Int);  SNK_ROOTS((Int) cached_fib_1);
+    SNK_DEF("fib", 7, Int);
 
     // L7: cache
-
     Int cached_fib_1 = functools_cache::snk_h_cached_fib(2, n);
-            SNK_KEEP(cached_fib_1); SNK_CHECK_GC(7);
+            SNK_CHECK(7); SNK_GC_WITH(cached_fib_1);
     return cached_fib_1;
 }
 
@@ -184,12 +183,11 @@ str snk_h_value_small(Int x, str y, double z)
 // L12: che(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 SNK_SMALL str small(Int x, str y, double z)
 {
-    SNK_DEF("small", 12, str);  SNK_ROOTS((str) cached_small_1);
+    SNK_DEF("small", 12, str);
 
     // L12: lru_cache(maxsize=2)
-
     str cached_small_1 = functools_cache::snk_h_cached_small(4, x, y, z);
-            SNK_KEEP(cached_small_1); SNK_CHECK_GC(12);
+            SNK_CHECK(12); SNK_GC_WITH(cached_small_1);
     return cached_small_1;
 }
 

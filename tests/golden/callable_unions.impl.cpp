@@ -143,19 +143,19 @@ str lambda_closure_0::operator()(Int i)
 
 str lambda_closure_1::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 53, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 53, str);
 
     // L53: str
-    str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+    str tmp_1 = py::to_str(shorter_arg0);  SNK_CHECK(53); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 str lambda_closure_2::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 58, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 58, str);
 
     // L58: str
-    str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
+    str tmp_1 = py::to_str(shorter_arg0);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

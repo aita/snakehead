@@ -176,7 +176,7 @@ SNK_SMALL str evaluated_once(Int n)
 {
     SNK_DEF("evaluated_once", 72, str);
 
-    Int subject = match_flow::next_value(n);  SNK_CHECK(73);  SNK_ROOTS((str) value_1);
+    Int subject = match_flow::next_value(n);  SNK_CHECK(73);
     if (subject == 10) {
         return "ten";
     } else if (subject == 20) {
@@ -184,7 +184,7 @@ SNK_SMALL str evaluated_once(Int n)
     } else {
         Int other = subject;
         // L79: return f"other {other}"
-        str value_1 = py::format("other ", other);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+        str value_1 = py::format("other ", other);  SNK_CHECK(79); SNK_GC_WITH(value_1);
         return value_1;
     }
 }

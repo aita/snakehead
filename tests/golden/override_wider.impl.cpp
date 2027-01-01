@@ -118,8 +118,6 @@ str Square::snk_h_own_5_label_Square(str sep, str end)
 // L46: def find(self, k: int) -> int:
 SNK_SMALL std::variant<Int, str, std::monostate> Square::find(Int k)
 {
-    SNK_LIB_DEF(std::variant<Int, str, std::monostate>);
-
     // L46: def find(self, k: int) -> int:
     //          return k * 10
     Int own_4_find_Square_1 = snk_h_own_4_find_Square(k);
@@ -143,12 +141,11 @@ SNK_SMALL void Square::note(Square* x)
 // L49: def note(self, x: Shape, loud: bool = False) -> None:
 SNK_SMALL void Square::snk_h_own_4_note_Square(Shape* x, bool loud)
 {
-    SNK_DEF("note", 49, void);  SNK_ROOTS(x, (str) dflt_label_1);
+    SNK_DEF("note", 49, void);
 
     // L50: print("square notes", x.label(), loud)
-    str dflt_label_1 = x->snk_h_dflt_label(1, "-");
-            SNK_KEEP(dflt_label_1); SNK_DROP(x); SNK_CHECK_GC(50);
-    py::print("square notes", dflt_label_1, loud);  SNK_DROP(dflt_label_1); SNK_CHECK_GC(50);
+    str dflt_label_1 = x->snk_h_dflt_label(1, "-");  SNK_CHECK(50); SNK_GC_WITH(dflt_label_1);
+    py::print("square notes", dflt_label_1, loud);  SNK_CHECK_GC(50);
 }
 
 // L52: def side(self) -> int:
@@ -400,7 +397,7 @@ void through_shape(Shape* s)
     SNK_ROOTS(s, (py::stack<Square>) square_obj, (Shape*) g, (str) dflt_label_1, (Shape*) _add_1,
             (str) dflt_label_2, (str) dflt_label_3, (str) label_1,
             (std::variant<Int, str, std::monostate>) find_1,
-            (std::variant<Int, str, std::monostate>) find_2, (Shape*) p);
+            (std::variant<Int, str, std::monostate>) find_2);
 
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
     Shape* g = s->grown(1);  SNK_KEEP(g); SNK_CHECK_GC(77);
@@ -412,13 +409,13 @@ void through_shape(Shape* s)
             SNK_KEEP(dflt_label_2); SNK_DROP(_add_1); SNK_CHECK(78);
     str dflt_label_3 = s->snk_h_dflt_label(1, "-");  SNK_KEEP(dflt_label_3); SNK_CHECK(78);
     str label_1 = s->label(":");  SNK_KEEP(label_1); SNK_CHECK(78);
-    std::variant<Int, str, std::monostate> find_1 = s->find(2);  SNK_KEEP(find_1); SNK_CHECK(78);
-    std::variant<Int, str, std::monostate> find_2 = s->find(0);  SNK_KEEP(find_2); SNK_CHECK(78);
+    std::variant<Int, str, std::monostate> find_1 = s->find(2);  SNK_KEEP(find_1);
+    std::variant<Int, str, std::monostate> find_2 = s->find(0);  SNK_KEEP(find_2);
     py::print(dflt_label_1, dflt_label_2, dflt_label_3, label_1,
             override_wider::union_text_(find_1), override_wider::union_text_(find_2));
             SNK_DROP(find_1, find_2, label_1, dflt_label_1, dflt_label_2, dflt_label_3);
             SNK_CHECK_GC(78);
-    Shape* p = s->parent();  SNK_KEEP(p); SNK_CHECK(79);
+    Shape* p = s->parent();  SNK_CHECK(79);
     // L80: print("none" if p is None else p.label())
     str value_1;
     if (p == none) {
@@ -427,7 +424,6 @@ void through_shape(Shape* s)
         str dflt_label_4 = p->snk_h_dflt_label(1, "-");  SNK_CHECK(80);
         value_1 = dflt_label_4;
     }
-            SNK_DROP(p);
     py::print(value_1);  SNK_CHECK_GC(80);
     s->note(py::init(square_obj.make(), 9));  SNK_DROP(s); SNK_CHECK_GC(81);
 }

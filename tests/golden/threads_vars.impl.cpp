@@ -275,10 +275,10 @@ SNK_SMALL void direct()
 void objects(Base* b, dict<Key*, Int> d, Key* k)
 {
     SNK_DEF("objects", 142, void);
-    SNK_ROOTS(b, d, k, (str) act_1, (Int) tmp_1, (str) tmp_2, (str) _format_1);
+    SNK_ROOTS(d, k, (str) act_1, (Int) tmp_1, (str) tmp_2, (str) _format_1);
 
     // L143: say(b.act())
-    str act_1 = b->act();  SNK_KEEP(act_1); SNK_DROP(b); SNK_CHECK_GC(143);
+    str act_1 = b->act();  SNK_KEEP(act_1); SNK_CHECK_GC(143);
     threads_vars::say(act_1);  SNK_DROP(act_1); SNK_CHECK(143);
     d.set(py::init(py::make<Key>(), 2), 5);  SNK_CHECK(144);
     // L145: say(str(d.get(k, 0)))

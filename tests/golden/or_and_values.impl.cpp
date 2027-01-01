@@ -68,11 +68,11 @@ SNK_SMALL C* node(C* c)
     SNK_DEF("node", 35, C*);
 
     // L36: return c or C(99)
-    C* value_1;  SNK_ROOTS((C*) c_1);
+    C* value_1;
     if (c != none && c != none) {
         value_1 = c;
     } else {
-        C* c_1 = py::init_rooted(py::make<C>(), 99, nullptr);  SNK_KEEP(c_1); SNK_CHECK_GC(36);
+        C* c_1 = py::init_rooted(py::make<C>(), 99, nullptr);  SNK_CHECK(36); SNK_GC_WITH(c_1);
         value_1 = c_1;
     }
     return value_1;

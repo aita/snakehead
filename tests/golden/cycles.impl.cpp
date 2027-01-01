@@ -30,10 +30,10 @@ constexpr const char* snk_file_ = "cycles.py";
 // L15: def visit(self, depth: int) -> int:
 Int Deep::visit(Int depth)
 {
-    SNK_DEF_RECURSIVE("visit", 15, Int);  SNK_ROOTS((Int) walk_1);
+    SNK_DEF_RECURSIVE("visit", 15, Int);
 
     // L16: return walk(self, depth)
-    Int walk_1 = ::snk::walker::walk(this, depth);  SNK_KEEP(walk_1); SNK_CHECK_GC(16);
+    Int walk_1 = ::snk::walker::walk(this, depth);  SNK_CHECK(16); SNK_GC_WITH(walk_1);
     return walk_1;
 }
 
@@ -86,11 +86,11 @@ Int Chain::length()
 
     Chain* nxt = this->next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
-    Int value_1;  SNK_ROOTS(nxt, (Int) length_1);
+    Int value_1;
     if (nxt == none) {
         value_1 = Int(1);
     } else {
-        Int length_1 = nxt->length();  SNK_KEEP(length_1); SNK_CHECK_GC(62);
+        Int length_1 = nxt->length();  SNK_CHECK(62); SNK_GC_WITH(length_1);
         value_1 = 1 + length_1;
     }
     return value_1;

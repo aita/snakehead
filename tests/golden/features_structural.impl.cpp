@@ -168,11 +168,11 @@ SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x)
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
 SNK_SMALL Optional<str> find(Int k, bool missing_ok)
 {
-    SNK_DEF("find", 80, Optional<str>);  SNK_ROOTS((str) value_1);
+    SNK_DEF("find", 80, Optional<str>);
 
     if (k > 0) {
         // L82: return "v" + str(k)
-        str value_1 = py::format("v", k);  SNK_KEEP(value_1); SNK_CHECK_GC(82);
+        str value_1 = py::format("v", k);  SNK_CHECK(82); SNK_GC_WITH(value_1);
         return Optional<str>{py::some, value_1};
     }
     if (missing_ok) {

@@ -25,8 +25,7 @@ import snakehead;
 namespace snk::dynamic_idle_methods {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str, py::tuple_of;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -66,10 +65,9 @@ struct Flat : Object {
     Any width{};
     Any height{};
     py::array<double> data{};
-    Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    void init_(Any w, Any h, Any data = Any());
+    SNK_SMALL void init_(Int w, Int h, Any data = Any());
 
     Int _idx(Int x, Int y);
 
@@ -119,7 +117,6 @@ struct Late : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t a{};
-    Any dyn_attrs_{};
 
     // L131: def __init__(self):
     SNK_SMALL void init_();
@@ -134,11 +131,40 @@ struct Late : Object {
 struct Maker : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<list<Int>, str, std::monostate> x{};
-    Any dyn_attrs_{};
+    Any x{};
 
     // L140: def __init__(self, x=None):
-    SNK_SMALL void init_(Optional<Int> x = Optional<Int>{py::nothing});
+    SNK_SMALL void init_(Any x = Any());
+
+    // L147: def fill(self, x):
+    SNK_SMALL void fill(Any x);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L139: class Maker:
+struct snk_u_MakerZd901 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any x{};
+
+    // L140: def __init__(self, x=None):
+    SNK_SMALL void init_(Int x);
+
+    // L147: def fill(self, x):
+    SNK_SMALL void fill(Int x);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L139: class Maker:
+struct snk_u_MakerZd902 : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any x{};
+
+    // L140: def __init__(self, x=None):
+    SNK_SMALL void init_(Any x = Any());
 
     // L147: def fill(self, x):
     SNK_SMALL void fill(Int x);
@@ -152,7 +178,7 @@ inline bool snk_h_set_key{};
 inline str _dyn_key_157_0{};
 inline bool snk_h_set_Zudyn_key_157_0{};
 inline Late* late{};
-inline Maker* m{};
+inline snk_u_MakerZd902* m{};
 inline bool snk_h_set_m{};
 inline Any func{};
 inline bool snk_h_set_func{};
@@ -219,7 +245,7 @@ SNK_SMALL Any once(str name, Any func, tuple_of<Any> _dyn_args);
 std::variant<double, str> named(Any name);
 
 // L151: def by_text(o, n):
-SNK_SMALL Any by_text(Maker* o, Int n);
+SNK_SMALL Any by_text(snk_u_MakerZd902* o, Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

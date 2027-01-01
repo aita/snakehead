@@ -107,7 +107,7 @@ void main()
     // L53: print(o.find(1) is None)
     Node* find_1 = o->find(1);  SNK_CHECK(53);
             SNK_ROOTS(o, find_1, (py::shadow::ErasedWide) held, (Int) v, (Node*) found, (Int) snk_u,
-                    (Node*) find_2, (Int) snk_u_1, (Node*) last_1);
+                    (Node*) find_2, (Node*) last_1);
     py::print(find_1 == none);  SNK_DROP(find_1); SNK_GC();
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
@@ -131,7 +131,7 @@ void main()
     if (flow_none_joins::latest != none) {
         // L61: print(latest.value, latest.last().value)
         SNK_REQUIRE(py::not_none_attr_ok(flow_none_joins::latest, "value"), 61);
-        Int snk_u_1 = py::not_none(flow_none_joins::latest)->value;  SNK_KEEP(snk_u_1);
+        Int snk_u_1 = py::not_none(flow_none_joins::latest)->value;
         Node* last_1 = flow_none_joins::latest->last();  SNK_KEEP(last_1); SNK_CHECK(61);
         SNK_REQUIRE(py::not_none_attr_ok(last_1, "value"), 61);
         py::print(snk_u_1, py::not_none(last_1)->value);  SNK_DROP(last_1); SNK_CHECK_GC(61);

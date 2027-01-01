@@ -6,7 +6,7 @@ class A: heap
   def __init__(x: int) -> None: noalloc; escapes x
   def make(x: int) -> A: may raise RecursionError; may allocate; escapes x
   def own(x: int) -> Self: may raise RecursionError; may allocate; escapes x
-  def count() -> int: may raise RecursionError; noalloc
+  def count() -> int: noalloc
   def copy() -> Self: virtual; may raise RecursionError; may allocate; overridden in class_level_final.Low
   def $new_0_A_1($maker_arg0: int) -> A: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in class_level_final.Last, class_level_final.Mid
   def $get0_names() -> list[str]: virtual; noalloc; overridden in class_level_final.Last
@@ -21,8 +21,8 @@ class Low(Mid): heap
   def low() -> Self: may raise RecursionError; may allocate
   def $new_0_A_1($maker_arg0: int) -> A: may raise RecursionError; may allocate; escapes $maker_arg0
 class Shape(abc.ABC): heap
-  def unit() -> Self: may raise TypeError, RecursionError; may allocate
-  def another() -> Self: may raise TypeError, RecursionError; may allocate
+  def unit() -> Self: may raise TypeError; may allocate
+  def another() -> Self: may raise TypeError; may allocate
   def sides() -> int: virtual; may raise NotImplementedError; noalloc; overridden in class_level_final.Square
   def $new_1_Shape_0() -> Shape: virtual; may raise TypeError; noalloc; overridden in class_level_final.Square
 class Square(Shape): heap

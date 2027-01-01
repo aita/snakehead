@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_declined_by_name.cppm dynamic_declined_by_name.py
 53 7 class A:
-77 25 class T:
-94 55 class M:
+76 25 class T:
+92 55 class M:
 file dynamic_declined_by_name.impl.cpp dynamic_declined_by_name.py
 28 8 def __init__(self, n):
 30 9 self.n = n
@@ -93,14 +93,14 @@ f 311 318 104 taken
 429 110 print(f(3), f(M(1)))
 f 322 439 1 <module>
 443 0 
-g 511
-g 515
-g 518
-g 521
-g 538
-g 541
-g 563
-g 567
-g 570
-g 574
-g 577
+g 506
+g 510
+g 513
+g 516
+g 532
+g 535
+g 557
+g 561
+g 564
+g 568
+g 571

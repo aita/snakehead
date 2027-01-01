@@ -179,11 +179,11 @@ Any lambda_closure_7::operator()(Any self)
 
 Any lambda_closure_8::operator()(Any self)
 {
-    SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 51, Any);
 
     // L51: iter([])
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>::to_fill()));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -203,40 +203,40 @@ Any lambda_closure_10::operator()(Any self, Any x)
 
 Any lambda_closure_11::operator()()
 {
-    SNK_DEF("<lambda>", 56, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 56, Any);
 
     // L56: len(H())
-    Int tmp_1 = py::dyn::len(py::box(py::make<H>()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    Int tmp_1 = py::dyn::len(py::box(py::make<H>()));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 56, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 56, Any);
 
     // L56: H()[0]
     Any tmp_1 = py::dyn::getitem(py::box(py::make<H>()), py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+            SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_13::operator()()
 {
-    SNK_DEF("<lambda>", 56, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 56, Any);
 
     // L56: list(H())
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::box(py::make<H>())});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+            SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 56, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 56, Any);
 
     // L56: H() + 1
     Any tmp_1 = py::dyn::add(py::box(py::make<H>()), py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+            SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

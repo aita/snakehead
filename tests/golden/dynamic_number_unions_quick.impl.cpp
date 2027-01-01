@@ -311,9 +311,9 @@ SNK_SMALL double Vec::size()
     }
     static constexpr py::Function fn_{"size", snk_file_, 21};
     SNK_FRAME(double);
-    SNK_ENTER();  SNK_ROOTS((std::variant<double, Int>) dot_1);
+    SNK_ENTER();
     // L22: return math.sqrt(self.dot(self))
-    std::variant<double, Int> dot_1 = dot(this);  SNK_KEEP(dot_1); SNK_CHECK_GC(22);
+    std::variant<double, Int> dot_1 = dot(this);  SNK_CHECK(22); SNK_GC_WITH(dot_1);
     double tmp_1 = py::num::to_float(dot_1);  SNK_CHECK(22);
     double tmp_2 = py::math::sqrt(tmp_1);  SNK_CHECK(22);
     return tmp_2;
@@ -681,8 +681,8 @@ Optional<double> Wall::hit(Vec* o, Vec* d)
     }
     static constexpr py::Function fn_{"hit", snk_file_, 46};
     SNK_FRAME(Optional<double>);
-    SNK_ENTER();  SNK_ROOTS(this, d, (std::variant<double, Int>) v);
-    std::variant<double, Int> v = d->dot(this->n);  SNK_KEEP(v); SNK_DROP(d); SNK_CHECK_GC(47);
+    SNK_ENTER();  SNK_ROOTS(this, (std::variant<double, Int>) v);
+    std::variant<double, Int> v = d->dot(this->n);  SNK_KEEP(v); SNK_CHECK_GC(47);
     // L48: if v:
     //          return 1 / -v
     bool tmp_1 = py::num::truth(v);  SNK_CHECK(48);
@@ -1310,16 +1310,18 @@ SNK_SMALL std::pair<str, str> shown(Vec* v)
 }
 
 // L69: def attempt(f):
-Any attempt(fn<Any()> f)
+Any attempt(fn<std::variant<Vec*, double>()> f)
 {
     SNK_DEF("attempt", 69, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) result_1, (Any) tmp_1, (str) tmp_2);
+    bool returning = false;
+            SNK_ROOTS(f, result, (std::variant<Vec*, double>) result_1, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L71: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(71);
-        result = result_1;  SNK_KEEP(result); SNK_DROP(result_1);
+        std::variant<Vec*, double> result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(71);
+        result = std::visit([](const auto& v) { return py::box(v); }, result_1);
+                SNK_KEEP(result); SNK_DROP(result_1); SNK_GC();
         returning = true;
     } SNK_EXCEPT_OF(Exception, (ZeroDivisionError, OverflowError, TypeError), e) {
         returning = false;
@@ -1419,70 +1421,70 @@ std::variant<double, Int> total(Any xs)
     return s;
 }
 
-Any lambda_closure_0::operator()()
+std::variant<Vec*, double> lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Vec*) unit_1);
+    SNK_DEF("<lambda>", 94, std::variant<Vec*, double>);
 
     // L94: Vec(0, 0).unit()
     Vec* unit_1 = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0})->unit();
-            SNK_KEEP(unit_1); SNK_CHECK_GC(94);
-    return py::box(unit_1);
+            SNK_CHECK(94); SNK_GC_WITH(unit_1);
+    return std::variant<Vec*, double>{std::in_place_index<0>, unit_1};
 }
 
-Any lambda_closure_1::operator()()
+std::variant<Vec*, double> lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Vec*) unit_1);
+    SNK_DEF("<lambda>", 94, std::variant<Vec*, double>);
 
     // L94: Vec(0, 0).unit()
     Vec* unit_1 = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0})->unit();
-            SNK_KEEP(unit_1); SNK_CHECK_GC(94);
-    return py::box(unit_1);
+            SNK_CHECK(94); SNK_GC_WITH(unit_1);
+    return std::variant<Vec*, double>{std::in_place_index<0>, unit_1};
 }
 
-Any lambda_closure_2::operator()()
+std::variant<Vec*, double> lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Vec*) unit_1);
+    SNK_DEF("<lambda>", 94, std::variant<Vec*, double>);
 
     // L94: Vec(0, 0).unit()
     Vec* unit_1 = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0})->unit();
-            SNK_KEEP(unit_1); SNK_CHECK_GC(94);
-    return py::box(unit_1);
+            SNK_CHECK(94); SNK_GC_WITH(unit_1);
+    return std::variant<Vec*, double>{std::in_place_index<0>, unit_1};
 }
 
-Any lambda_closure_3::operator()()
+std::variant<Vec*, double> lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Vec*) unit_1);
+    SNK_DEF("<lambda>", 94, std::variant<Vec*, double>);
 
     // L94: Vec(0, 0).unit()
     Vec* unit_1 = py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0})->unit();
-            SNK_KEEP(unit_1); SNK_CHECK_GC(94);
-    return py::box(unit_1);
+            SNK_CHECK(94); SNK_GC_WITH(unit_1);
+    return std::variant<Vec*, double>{std::in_place_index<0>, unit_1};
 }
 
-Any lambda_closure_4::operator()()
+std::variant<Vec*, double> lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);
+    SNK_DEF("<lambda>", 94, std::variant<Vec*, double>);
 
     // L94: Vec(1e200, big).size()
     double size_1 = py::init(py::make<Vec>(),
             std::variant<double, Int>{std::in_place_index<0>, 1e200},
             std::variant<double, Int>{std::in_place_index<1>, big})->size();  SNK_CHECK_GC(94);
-    return py::box(size_1);
+    return std::variant<Vec*, double>{std::in_place_index<1>, size_1};
 }
 
-Any lambda_closure_5::operator()()
+std::variant<Vec*, double> lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);
+    SNK_DEF("<lambda>", 94, std::variant<Vec*, double>);
 
     // L94: Vec(1e200, big).size()
     double size_1 = py::init(py::make<Vec>(),
             std::variant<double, Int>{std::in_place_index<0>, 1e200},
             std::variant<double, Int>{std::in_place_index<1>, big})->size();  SNK_CHECK_GC(94);
-    return py::box(size_1);
+    return std::variant<Vec*, double>{std::in_place_index<1>, size_1};
 }
 
 // L90: def main():
@@ -1641,7 +1643,6 @@ void Vec::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Vec, "Vec", "__main__");
@@ -1650,7 +1651,6 @@ void Ball::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->at);
     py::trace(t, this->r);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Ball, "Ball", "__main__");
@@ -1658,7 +1658,6 @@ SNK_CLASS_TABLES(Ball, "Ball", "__main__");
 void Wall::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Wall, "Wall", "__main__");
@@ -1666,7 +1665,6 @@ SNK_CLASS_TABLES(Wall, "Wall", "__main__");
 void Scene::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->things);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Scene, "Scene", "__main__");
@@ -1730,8 +1728,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2,
-        snk_dyn_Vec_methods_, 6, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
+        snk_dyn_Vec_methods_, 6, nullptr, 0, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
@@ -1765,8 +1762,7 @@ static const py::dyn::Method snk_dyn_Ball_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Ball_init_[] = {{"at", 0, false}, {"r", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Ball_{&Ball::descriptor, snk_dyn_Ball_fields_, 2,
-        snk_dyn_Ball_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Ball*>(o)->dyn_attrs_; }, snk_dyn_Ball_init_, 2,
+        snk_dyn_Ball_methods_, 2, nullptr, 0, nullptr, snk_dyn_Ball_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false);
         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
@@ -1795,8 +1791,7 @@ static const py::dyn::Method snk_dyn_Wall_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Wall_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Wall_{&Wall::descriptor, snk_dyn_Wall_fields_, 1,
-        snk_dyn_Wall_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Wall*>(o)->dyn_attrs_; }, snk_dyn_Wall_init_, 1,
+        snk_dyn_Wall_methods_, 2, nullptr, 0, nullptr, snk_dyn_Wall_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Wall>(), a0_))); },
@@ -1834,8 +1829,7 @@ static const py::dyn::Method snk_dyn_Scene_methods_[] = {
         return py::box(static_cast<Scene*>(o)->clear(a0_, a1_)); }},
 };
 static const py::dyn::ClassTable snk_dyn_Scene_{&Scene::descriptor, snk_dyn_Scene_fields_, 1,
-        snk_dyn_Scene_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Scene*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Scene_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Scene>()))); },
         "Scene.__init__", 0, nullptr, 0, &py::dyn::clone_object<Scene>};

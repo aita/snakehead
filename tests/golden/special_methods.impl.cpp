@@ -267,10 +267,10 @@ str maybe(Bag* b)
 
 str lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 101, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 101, str);
 
     // L101: str
-    str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
+    str tmp_1 = py::to_str(key);  SNK_CHECK(101); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

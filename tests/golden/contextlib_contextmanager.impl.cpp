@@ -1569,7 +1569,6 @@ Generator<Int, py::NoneType, py::NoneType>* _contextmanager_plain_closure_0::ope
 ::snk::contextlib::GeneratorContextManager_<Int>* plain_closure_1::operator()()
 {
     SNK_DEF("plain", 110, ::snk::contextlib::GeneratorContextManager_<Int>*);
-    SNK_ROOTS((Generator<Int, py::NoneType, py::NoneType>*) result_1);
 
     // L110: def plain() -> Iterator[int]:
     //           print("plain enter")
@@ -1578,7 +1577,7 @@ Generator<Int, py::NoneType, py::NoneType>* _contextmanager_plain_closure_0::ope
     //           finally:
     //               print("plain exit")
     Generator<Int, py::NoneType, py::NoneType>* result_1 = _contextmanager_plain();
-            SNK_KEEP(result_1); SNK_CHECK_GC(110);
+            SNK_CHECK(110); SNK_GC_WITH(result_1);
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<Int>>(), result_1);
 }
 
@@ -1592,7 +1591,6 @@ Generator<str, py::NoneType, py::NoneType>* _contextmanager_captured_closure_2::
 ::snk::contextlib::GeneratorContextManager_<str>* captured_closure_3::operator()(Int n)
 {
     SNK_DEF("captured", 118, ::snk::contextlib::GeneratorContextManager_<str>*);
-    SNK_ROOTS((Generator<str, py::NoneType, py::NoneType>*) result_1);
 
     // L118: def captured(n: int) -> Iterator[str]:
     //           try:
@@ -1600,7 +1598,7 @@ Generator<str, py::NoneType, py::NoneType>* _contextmanager_captured_closure_2::
     //           except KeyError as e:
     //               print(prefix, "caught", repr(e))
     Generator<str, py::NoneType, py::NoneType>* result_1 = _contextmanager_captured(n);
-            SNK_KEEP(result_1); SNK_CHECK_GC(118);
+            SNK_CHECK(118); SNK_GC_WITH(result_1);
     return py::init(py::make<::snk::contextlib::GeneratorContextManager_<str>>(), result_1);
 }
 

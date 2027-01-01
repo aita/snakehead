@@ -130,12 +130,14 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void snk_u_writtenZpZflocalsZgZpSaid::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void snk_u_writtenZpZflocalsZgZpSaid::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(snk_u_writtenZpZflocalsZgZpSaid, "written.<locals>.Said", "__main__");
+const py::GcType snk_u_writtenZpZflocalsZgZpSaid::gc_type{sizeof(snk_u_writtenZpZflocalsZgZpSaid),
+        nullptr, nullptr, false, 0, &snk_u_writtenZpZflocalsZgZpSaid::descriptor};
+const py::Descriptor snk_u_writtenZpZflocalsZgZpSaid::descriptor{"written.<locals>.Said", nullptr,
+        &snk_u_writtenZpZflocalsZgZpSaid::gc_type, "__main__",
+        py::type_id("__main__", "written.<locals>.Said"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_writtenZpZflocalsZgZpSaid>};
 // the names of class written.<locals>.Said for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_[] = {
     {"__doc__",
@@ -158,9 +160,7 @@ static const py::dyn::Field snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_[] = {
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_{
         &snk_u_writtenZpZflocalsZgZpSaid::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<snk_u_writtenZpZflocalsZgZpSaid*>(
-        o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_snk_u_writtenZpZflocalsZgZpSaid_attrs_, 2, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<snk_u_writtenZpZflocalsZgZpSaid>())); },
         "written.<locals>.Said", 0, nullptr, 0,

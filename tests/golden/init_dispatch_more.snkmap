@@ -60,33 +60,32 @@ f 94 101 55 __init__
 104 59 def show(self) -> str:
 106 60 return "labelled"
 110 73 def __init__(self) -> None:
-114 74 self.tag = ""
-116 75 self.tag = self.kind()
-f 111 118 73 __init__
-121 77 def kind(self) -> str:
-123 78 return "root"
-127 82 def kind(self) -> str:
-129 83 return "mid"
-133 87 def __init__(self, k: str) -> None:
-137 88 self.k = k
-138 89 super().__init__()
-f 134 139 87 __init__
-142 93 def __init__(self) -> None:
-146 94 self.same = False
-147 95 self.same = self == self
-f 143 149 93 __init__
-152 97 def __eq__(self, other: object) -> bool:
-154 98 return isinstance(other, EqA)
-158 102 def __eq__(self, other: object) -> bool:
-160 103 return False
-164 14 f: Callable[[int], int] = lambda k: self.step() * k
-f 165 171 14 <lambda>
-174 106 def main() -> None:
-208 107 print(BigLam(2).out, Lam(2).out)
-215 108 print(Shown().r, Shown().f, Shown().s)
-223 109 print(Shown2().r, Shown2().f, Shown2().s)
-232 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-244 111 t = Tip("t")
-246 112 print(t.tag, t.k, Mid().tag, Root().tag)
-255 113 print(EqA().same, EqB().same)
-f 175 260 106 main
+112 74 self.tag = ""
+114 75 self.tag = self.kind()
+119 77 def kind(self) -> str:
+121 78 return "root"
+125 82 def kind(self) -> str:
+127 83 return "mid"
+131 87 def __init__(self, k: str) -> None:
+135 88 self.k = k
+136 89 super().__init__()
+f 132 137 87 __init__
+140 93 def __init__(self) -> None:
+144 94 self.same = False
+145 95 self.same = self == self
+f 141 147 93 __init__
+150 97 def __eq__(self, other: object) -> bool:
+152 98 return isinstance(other, EqA)
+156 102 def __eq__(self, other: object) -> bool:
+158 103 return False
+162 14 f: Callable[[int], int] = lambda k: self.step() * k
+f 163 169 14 <lambda>
+172 106 def main() -> None:
+206 107 print(BigLam(2).out, Lam(2).out)
+213 108 print(Shown().r, Shown().f, Shown().s)
+221 109 print(Shown2().r, Shown2().f, Shown2().s)
+230 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+242 111 t = Tip("t")
+244 112 print(t.tag, t.k, Mid().tag, Root().tag)
+251 113 print(EqA().same, EqB().same)
+f 173 256 106 main

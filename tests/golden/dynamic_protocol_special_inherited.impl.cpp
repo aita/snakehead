@@ -161,26 +161,28 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void SupportsInt::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void SupportsInt::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(SupportsInt, "SupportsInt", "__main__");
+const py::GcType SupportsInt::gc_type{sizeof(SupportsInt), nullptr, nullptr, false, 0,
+        &SupportsInt::descriptor};
+const py::Descriptor SupportsInt::descriptor{"SupportsInt", nullptr, &SupportsInt::gc_type,
+        "__main__", py::type_id("__main__", "SupportsInt"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<SupportsInt>};
 
-void SupportsIntAndX::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void SupportsIntAndX::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(SupportsIntAndX, "SupportsIntAndX", "__main__");
+const py::GcType SupportsIntAndX::gc_type{sizeof(SupportsIntAndX), nullptr, nullptr, false, 0,
+        &SupportsIntAndX::descriptor};
+const py::Descriptor SupportsIntAndX::descriptor{"SupportsIntAndX", nullptr,
+        &SupportsIntAndX::gc_type, "__main__", py::type_id("__main__", "SupportsIntAndX"),
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<SupportsIntAndX>};
 
-void Sized::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Sized::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Sized, "Sized", "__main__");
+const py::GcType Sized::gc_type{sizeof(Sized), nullptr, nullptr, false, 0, &Sized::descriptor};
+const py::Descriptor Sized::descriptor{"Sized", nullptr, &Sized::gc_type, "__main__",
+        py::type_id("__main__", "Sized"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sized>};
 
 void ByBoth::trace_fields(py::Tracer& t) const
 {
@@ -210,37 +212,35 @@ void ByInt::trace_fields(py::Tracer& t) const
     SupportsInt::trace_fields(t);
 }
 
-const py::GcType ByInt::gc_type{sizeof(ByInt), &py::trace_object<ByInt>,
-        SupportsInt::gc_type.finalize, false, 0, &ByInt::descriptor};
+const py::GcType ByInt::gc_type{sizeof(ByInt), nullptr, SupportsInt::gc_type.finalize, false, 0,
+        &ByInt::descriptor};
 const py::Descriptor ByInt::descriptor{"ByInt", &SupportsInt::descriptor, &ByInt::gc_type,
         "__main__", py::type_id("__main__", "ByInt"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<ByInt>, 1, py::ancestors<SupportsInt>};
 
-void Own::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Own::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Own, "Own", "__main__");
+const py::GcType Own::gc_type{sizeof(Own), nullptr, nullptr, false, 0, &Own::descriptor};
+const py::Descriptor Own::descriptor{"Own", nullptr, &Own::gc_type, "__main__",
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>};
 
-void Empty::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Empty::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Empty, "Empty", "__main__");
+const py::GcType Empty::gc_type{sizeof(Empty), nullptr, nullptr, false, 0, &Empty::descriptor};
+const py::Descriptor Empty::descriptor{"Empty", nullptr, &Empty::gc_type, "__main__",
+        py::type_id("__main__", "Empty"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Empty>};
 // the names of class SupportsInt for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_SupportsInt_{&SupportsInt::descriptor, nullptr, 0, nullptr,
-        0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<SupportsInt*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        0, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<SupportsInt>())); }, "SupportsInt", 0,
         nullptr, 0, &py::dyn::clone_object<SupportsInt>};
 static const bool snk_dyn_SupportsInt_registered_ = py::dyn::register_class(&snk_dyn_SupportsInt_);
 // the names of class SupportsIntAndX for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_SupportsIntAndX_{&SupportsIntAndX::descriptor, nullptr, 0,
-        nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<SupportsIntAndX*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<SupportsIntAndX>())); },
         "SupportsIntAndX", 0, nullptr, 0, &py::dyn::clone_object<SupportsIntAndX>};
@@ -248,7 +248,7 @@ static const bool snk_dyn_SupportsIntAndX_registered_ =
         py::dyn::register_class(&snk_dyn_SupportsIntAndX_);
 // the names of class Sized for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Sized_{&Sized::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Sized*>(o)->dyn_attrs_; }, nullptr, 0,
+        0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Sized>())); }, "Sized", 0, nullptr, 0,
         &py::dyn::clone_object<Sized>};
@@ -289,14 +289,14 @@ static const py::dyn::Method snk_dyn_Own_methods_[] = {
          return py::box(static_cast<Own*>(o)->snk_u_ZuZuint_Zu()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
         &py::dyn::clone_object<Own>};
 static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 // the names of class Empty for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Empty_{&Empty::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Empty*>(o)->dyn_attrs_; }, nullptr, 0,
+        0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Empty>())); }, "Empty", 0, nullptr, 0,
         &py::dyn::clone_object<Empty>};

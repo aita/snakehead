@@ -593,9 +593,9 @@ f 72 86 7 mix
 108 9 k = D(["x"]); print(k.r.choice(k.xs))
 f 90 114 1 <module>
 118 3 import random
-g 167
-168 3 import random
-g 170
-171 3 import random
-g 173
-174 3 import random
+g 166
+167 3 import random
+g 169
+170 3 import random
+g 172
+173 3 import random

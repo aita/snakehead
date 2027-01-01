@@ -309,40 +309,40 @@ f 174 181 72 flags
 183 83 setattr(options, "desc" + "ribe", lambda: "stored")
 f 184 188 83 <lambda>
 191 0 
-223 77 options = Options()
-226 78 print(options.describe())
-231 79 for key, value in [("jobs", 4), ("ti" + "tle", None), ("ex" + "tra", 2.5)]:
-245 80 setattr(options, key, value)
-253 81 print(options.describe(), options.extra)
-262 82 print(options.apply({"jobs": "many"}).describe(), Options().describe())
-284 83 setattr(options, "desc" + "ribe", lambda: "stored")
-g 289
-290 83 setattr(options, "desc" + "ribe", lambda: "stored")
-293 84 print(options.describe(), Options().describe())
-305 86 p = Point()
-311 87 flags(p, ["x", "la" + "ter"])
-315 88 print(p, p.later, sorted(vars(p)))
-326 89 q = Point(3, 4)
-331 90 q.__dict__["y" * 1] = "text"
-337 91 print(q.x, q.y)
-344 93 tree = Node(1).add(Leaf(2)).add(Node(3).add(Leaf(4)))
-357 94 scale = Scale()
-361 95 print(tree.weigh(scale), scale.seen, hasattr(tree, "val" + "ue"), hasattr(scale, "val" + "ue"))
-376 97 for which in ["first", "second", "third"]:
-385 98 f = getattr(Command("c"), "do_" + which, None)
-394 99 print(f(1) if f is not None else "none")
-f 192 407 1 <module>
-411 0 
-g 531
-g 534
-g 537
-g 594
-g 598
-g 602
-g 619
-g 641
-g 644
-g 648
-g 668
-g 671
-g 674
+222 77 options = Options()
+225 78 print(options.describe())
+230 79 for key, value in [("jobs", 4), ("ti" + "tle", None), ("ex" + "tra", 2.5)]:
+244 80 setattr(options, key, value)
+252 81 print(options.describe(), options.extra)
+261 82 print(options.apply({"jobs": "many"}).describe(), Options().describe())
+283 83 setattr(options, "desc" + "ribe", lambda: "stored")
+g 288
+289 83 setattr(options, "desc" + "ribe", lambda: "stored")
+292 84 print(options.describe(), Options().describe())
+304 86 p = Point()
+310 87 flags(p, ["x", "la" + "ter"])
+314 88 print(p, p.later, sorted(vars(p)))
+325 89 q = Point(3, 4)
+330 90 q.__dict__["y" * 1] = "text"
+336 91 print(q.x, q.y)
+343 93 tree = Node(1).add(Leaf(2)).add(Node(3).add(Leaf(4)))
+356 94 scale = Scale()
+360 95 print(tree.weigh(scale), scale.seen, hasattr(tree, "val" + "ue"), hasattr(scale, "val" + "ue"))
+375 97 for which in ["first", "second", "third"]:
+384 98 f = getattr(Command("c"), "do_" + which, None)
+393 99 print(f(1) if f is not None else "none")
+f 192 406 1 <module>
+410 0 
+g 530
+g 533
+g 536
+g 593
+g 597
+g 601
+g 618
+g 640
+g 643
+g 647
+g 667
+g 670
+g 673

@@ -163,10 +163,10 @@ Int run(Int steps)
 // L36: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 36, void);  SNK_ROOTS((Int) run_1);
+    SNK_DEF("main", 36, void);
 
     // L37: print(run(7))
-    Int run_1 = unpacked_in_loops::run(7);  SNK_KEEP(run_1); SNK_CHECK_GC(37);
+    Int run_1 = unpacked_in_loops::run(7);  SNK_CHECK(37); SNK_GC_WITH(run_1);
     py::print(run_1);  SNK_CHECK_GC(37);
     // L38: print(run(40))
     Int run_2 = unpacked_in_loops::run(40);  SNK_CHECK(38);

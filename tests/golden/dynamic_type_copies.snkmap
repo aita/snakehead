@@ -145,27 +145,27 @@ l 177 180
 211 208 thrown = e
 file dynamic_type_copies.cppm dynamic_type_copies.py
 67 25 class Node:
-83 148 class Box:
-123 131 def yields(x):
-161 17 def poly(x, n=3):
-165 18 t = 0
-168 19 for i in range(n):
-182 20 t = t * 0.5 + x * x - i
-204 21 return t
-f 162 205 17 poly
-207 17 def poly(x, n=3):
-211 18 t = 0
-214 19 for i in range(n):
-228 20 t = t * 0.5 + x * x - i
-246 21 return t
-f 208 247 17 poly
-249 17 def poly(x, n=3):
-253 18 t = 0
-256 19 for i in range(n):
-270 20 t = t * 0.5 + x * x - i
-289 21 return t
-f 250 290 17 poly
-356 126 def inner(y):
+82 148 class Box:
+121 131 def yields(x):
+159 17 def poly(x, n=3):
+163 18 t = 0
+166 19 for i in range(n):
+180 20 t = t * 0.5 + x * x - i
+202 21 return t
+f 160 203 17 poly
+205 17 def poly(x, n=3):
+209 18 t = 0
+212 19 for i in range(n):
+226 20 t = t * 0.5 + x * x - i
+244 21 return t
+f 206 245 17 poly
+247 17 def poly(x, n=3):
+251 18 t = 0
+254 19 for i in range(n):
+268 20 t = t * 0.5 + x * x - i
+287 21 return t
+f 248 288 17 poly
+354 126 def inner(y):
 file dynamic_type_copies.impl.cpp dynamic_type_copies.py
 35 26 def __init__(self, v):
 37 27 self.v = v
@@ -411,13 +411,13 @@ g 1130
 1137 223 main()
 f 1091 1138 1 <module>
 1142 3 import functools
-g 1212
-1213 3 import functools
-g 1216
-1217 3 import functools
+g 1210
+1211 3 import functools
+g 1214
+1215 3 import functools
+g 1236
+1237 3 import functools
 g 1239
 1240 3 import functools
 g 1242
 1243 3 import functools
-g 1245
-1246 3 import functools

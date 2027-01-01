@@ -15,4 +15,4 @@ class U(T): heap
   def many(k: int) -> Any: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface e2fcb1e4d6326b0a24d40b163458068e
+cpp-interface a9c1d0e2eb4bc78aaf79fc2b635c7f41

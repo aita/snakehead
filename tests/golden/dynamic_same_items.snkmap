@@ -43,7 +43,7 @@ l 388 389
 393 49 print(loose(True)[0])
 f 298 397 1 <module>
 401 25 print(typed(3))
-g 457
-458 25 print(typed(3))
-g 461
-462 25 print(typed(3))
+g 456
+457 25 print(typed(3))
+g 460
+461 25 print(typed(3))

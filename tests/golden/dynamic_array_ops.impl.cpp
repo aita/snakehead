@@ -770,13 +770,13 @@ Any lambda_closure_19::operator()()
 
 Any lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Any) A_1);
+    SNK_DEF("<lambda>", 92, Any);
 
     // L92: A(o)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_o, py::FaultKind::NameError,
             "name 'o' is not defined"), 92);  SNK_GC();
     Any A_1 = dynamic_array_ops::A(dynamic_array_ops::o, tuple_of<Any>());
-            SNK_KEEP(A_1); SNK_CHECK_GC(92);
+            SNK_CHECK(92); SNK_GC_WITH(A_1);
     return A_1;
 }
 
@@ -795,13 +795,13 @@ Any lambda_closure_21::operator()()
 
 Any lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 94, Any);
 
     // L94: hash(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 94);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
+            SNK_CHECK(94); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -971,13 +971,13 @@ Any snk_u_gZd2_closure_34::operator()()
 
 Any lambda_closure_35::operator()()
 {
-    SNK_DEF("<lambda>", 152, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 152, Any);
 
     // L152: a.append(x=1)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 152);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "append/x", {dynamic_array_ops::a, py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
+            SNK_CHECK(152); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -985,10 +985,10 @@ Any lambda_closure_36::operator()()
 {
     SNK_DEF("<lambda>", 153, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) A_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L153: A("i").pop()
     Any A_1 = dynamic_array_ops::A(py::box(str("i")), tuple_of<Any>());
-            SNK_KEEP(A_1); SNK_CHECK_GC(153);
+            SNK_CHECK(153); SNK_GC_WITH(A_1);
     Any tmp_1 = py::dyn::callmethod(site_pop_1, A_1, {});  SNK_CHECK(153);
     return tmp_1;
 }
@@ -1038,25 +1038,25 @@ Any lambda_closure_39::operator()()
 
 Any lambda_closure_40::operator()()
 {
-    SNK_DEF("<lambda>", 166, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 166, Any);
 
     // L166: bytes(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 166);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(166);
+            SNK_CHECK(166); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_41::operator()()
 {
-    SNK_DEF("<lambda>", 167, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 167, Any);
 
     // L167: bytearray(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 167);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytearray", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(167);
+            SNK_CHECK(167); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1077,49 +1077,49 @@ Any lambda_closure_42::operator()()
 
 Any lambda_closure_43::operator()()
 {
-    SNK_DEF("<lambda>", 169, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 169, Any);
 
     // L169: sum(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 169);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(169);
+            SNK_CHECK(169); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_44::operator()()
 {
-    SNK_DEF("<lambda>", 170, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 170, Any);
 
     // L170: max(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 170);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(170);
+            SNK_CHECK(170); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_45::operator()()
 {
-    SNK_DEF("<lambda>", 171, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 171, Any);
 
     // L171: sorted(a, reverse=True)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 171);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
-            {dynamic_array_ops::a, py::box(true)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(171);
+            {dynamic_array_ops::a, py::box(true)});  SNK_CHECK(171); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_46::operator()()
 {
-    SNK_DEF("<lambda>", 172, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 172, Any);
 
     // L172: list(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 172);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(172);
+            SNK_CHECK(172); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1139,13 +1139,13 @@ Any lambda_closure_47::operator()()
 
 Any lambda_closure_48::operator()()
 {
-    SNK_DEF("<lambda>", 174, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 174, Any);
 
     // L174: [*a]
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 174);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(174);
+            SNK_CHECK(174); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1162,7 +1162,7 @@ Any lambda_closure_49::operator()()
 
 Any lambda_closure_50::operator()()
 {
-    SNK_DEF("<lambda>", 176, Any);  SNK_ROOTS((Any) deepcopy_1);
+    SNK_DEF("<lambda>", 176, Any);
 
     // L176: copy.deepcopy([a, a])
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
@@ -1171,7 +1171,7 @@ Any lambda_closure_50::operator()()
             "name 'a' is not defined"), 176);  SNK_GC(); SNK_GC();
     Any deepcopy_1 = ::snk::copy::deepcopy(
             py::box(list<Any>{dynamic_array_ops::a, dynamic_array_ops::a}), Any());
-            SNK_KEEP(deepcopy_1); SNK_CHECK_GC(176);
+            SNK_CHECK(176); SNK_GC_WITH(deepcopy_1);
     return deepcopy_1;
 }
 
@@ -1188,25 +1188,25 @@ Any lambda_closure_51::operator()()
 
 Any lambda_closure_52::operator()()
 {
-    SNK_DEF("<lambda>", 178, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 178, Any);
 
     // L178: hasattr(a, "__iadd__")
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 178);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_array_ops::a, py::box(str("__iadd__"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(178);
+            {dynamic_array_ops::a, py::box(str("__iadd__"))});  SNK_CHECK(178); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_53::operator()()
 {
-    SNK_DEF("<lambda>", 179, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 179, Any);
 
     // L179: next(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 179);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(179);
+            SNK_CHECK(179); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1259,13 +1259,13 @@ Any lambda_closure_57::operator()()
 
 Any lambda_closure_58::operator()()
 {
-    SNK_DEF("<lambda>", 184, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 184, Any);
 
     // L184: round(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 184);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "round", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(184);
+            SNK_CHECK(184); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1370,13 +1370,13 @@ Any lambda_closure_65::operator()()
 
 Any lambda_closure_66::operator()()
 {
-    SNK_DEF("<lambda>", 191, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 191, Any);
 
     // L191: {a: 1}
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 191);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {dynamic_array_ops::a, py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(191);
+            SNK_CHECK(191); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1465,13 +1465,13 @@ Any lambda_closure_68::operator()()
 
 Any lambda_closure_69::operator()()
 {
-    SNK_DEF("<lambda>", 262, Any);  SNK_ROOTS((str) dumps_1);
+    SNK_DEF("<lambda>", 262, Any);
 
     // L262: json.dumps(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 262);  SNK_GC();
     str dumps_1 = ::snk::json::dumps(dynamic_array_ops::a, false, true, true, true, Any(), Any(),
-            Any(), Any(), false, dict<str, Any>());  SNK_KEEP(dumps_1); SNK_CHECK_GC(262);
+            Any(), Any(), false, dict<str, Any>());  SNK_CHECK(262); SNK_GC_WITH(dumps_1);
     return py::box(dumps_1);
 }
 

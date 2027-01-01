@@ -43,16 +43,12 @@ SNK_SMALL list<Int> grown(list<Int> xs, Int n)
 // L18: def pick(xs: list[int] | None, ys: list[int]) -> bool:
 SNK_SMALL bool pick(Optional<list<Int>> xs, list<Int> ys)
 {
-    SNK_DEF("pick", 18, bool);
-
     return xs != none && py::same_object(*xs, ys);
 }
 
 // L22: def named(box: Box, d: dict[str, int]) -> bool:
 SNK_SMALL bool named(Box* box, dict<str, Int> d)
 {
-    SNK_DEF("named", 22, bool);
-
     Optional<dict<str, Int>> names = box->names;
     return names != none && py::same_object(*names, d);
 }
@@ -94,21 +90,15 @@ void main()
     }
     py::print(comp, py::same_object(rows.unchecked(0), rows.unchecked(2)),
             py::same_object(rows.unchecked(0), rows.unchecked(1)));  SNK_DROP(rows, comp); SNK_GC();
-    // L37: print(pick(None, a), pick(a, a), pick(b, a))
-    bool pick_1 = identity_containers::pick(Optional<list<Int>>{py::nothing}, a);  SNK_CHECK(37);
-    bool pick_2 = identity_containers::pick(Optional<list<Int>>{py::some, a}, a);  SNK_CHECK(37);
-    bool pick_3 = identity_containers::pick(Optional<list<Int>>{py::some, b}, a);  SNK_CHECK(37);
-    py::print(pick_1, pick_2, pick_3);  SNK_GC();
+    py::print(identity_containers::pick(Optional<list<Int>>{py::nothing}, a),
+            identity_containers::pick(Optional<list<Int>>{py::some, a}, a),
+            identity_containers::pick(Optional<list<Int>>{py::some, b}, a));  SNK_GC();
     dict<str, Int> d = dict<str, Int>{{"x", 1}};  SNK_KEEP(d);
-    // L39: print(named(box, d))
-    bool named_1 = identity_containers::named(box, d);  SNK_CHECK(39);
-    py::print(named_1);  SNK_GC();
+    py::print(identity_containers::named(box, d));  SNK_GC();
     box->names = py::stored<Optional<dict<str, Int>>>(box, Optional<dict<str, Int>>{py::some, d});
-    // L41: print(named(box, d), named(box, dict(d)), d is dict(d), d is not d.copy())
-    bool named_2 = identity_containers::named(box, d);  SNK_CHECK(41);
-    bool named_3 = identity_containers::named(box, d.copy());  SNK_DROP(box); SNK_CHECK_GC(41);
-    py::print(named_2, named_3, py::same_object(d, d.copy()), !py::same_object(d, d.copy()));
-            SNK_DROP(d); SNK_GC();
+    py::print(identity_containers::named(box, d), identity_containers::named(box, d.copy()),
+            py::same_object(d, d.copy()), !py::same_object(d, d.copy()));
+            SNK_DROP(box, d); SNK_GC();
     set<Int> s = set<Int>{1, 2};  SNK_KEEP(s);
     set<Int> t = s;  SNK_KEEP(t);
     t |= set<Int>{3};  SNK_KEEP(t); SNK_GC();

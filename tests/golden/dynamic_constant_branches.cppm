@@ -30,7 +30,6 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t v{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self):
     SNK_SMALL void init_();
@@ -42,9 +41,8 @@ struct P : Object {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_CZd_x{};
@@ -95,7 +93,7 @@ std::variant<C*, Int, str> snk_h_ov200_pick(C* o, str name);
 std::variant<C*, Int, str> snk_h_ov250_pick(C* o, str name);
 
 // L49: def conv(v, how):
-SNK_SMALL Any conv(Any v, Any how);
+SNK_SMALL Any conv(Int v, Any how);
 
 // L53: def rd(d, f, how=None):
 Any rd(Any d, Any f, Any how = Any());

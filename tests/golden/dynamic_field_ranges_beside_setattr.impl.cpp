@@ -146,16 +146,15 @@ Options* put(list<str> names)
 }
 
 // L42: def first(xs):
-SNK_SMALL std::variant<Int, str, std::monostate> first(Any xs)
+SNK_SMALL std::variant<Int, str> first(Any xs)
 {
-    SNK_DEF("first", 42, std::variant<Int, str, std::monostate>);
-    SNK_ROOTS(xs, (Any) tmp_1, (std::variant<Int, str, std::monostate>) tmp_2);
+    SNK_DEF("first", 42, std::variant<Int, str>);
+    SNK_ROOTS(xs, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
 
     // L43: return xs[0]
     Any tmp_1 = py::dyn::getitem(xs, py::box(Int(0)));
             SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(43);
-    std::variant<Int, str, std::monostate> tmp_2 =
-            py::dyn::to_union<std::variant<Int, str, std::monostate>>(tmp_1, "int | str | None");
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
     return tmp_2;
 }
@@ -166,19 +165,18 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_raise_level_1{"raise_level"};
-            SNK_ROOTS((py::stack<Options>) options_obj,
-                    (std::variant<Int, str, std::monostate>) first_1,
-                    (std::variant<Int, str, std::monostate>) first_2, (Options*) put_1,
-                    (Options*) o_1, (Any) snk_u_1, (Options*) o_2, (Base*) base_1, (Base*) b_1,
-                    (Any) snk_u_2, (Options*) options_1);
+            SNK_ROOTS((py::stack<Options>) options_obj, (std::variant<Int, str>) first_1,
+                    (std::variant<Int, str>) first_2, (Options*) put_1, (Options*) o_1,
+                    (Any) snk_u_1, (Options*) o_2, (Base*) base_1, (Base*) b_1, (Any) snk_u_2,
+                    (Options*) options_1);
     py::stack<Options> options_obj;  SNK_KEEP(options_obj);
 
     // L46: print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
-    std::variant<Int, str, std::monostate> first_1 =
+    std::variant<Int, str> first_1 =
             dynamic_field_ranges_beside_setattr::first(
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), Any()}));
             SNK_KEEP(first_1); SNK_CHECK_GC(46);
-    std::variant<Int, str, std::monostate> first_2 =
+    std::variant<Int, str> first_2 =
             dynamic_field_ranges_beside_setattr::first(py::box(str("text")));
             SNK_KEEP(first_2); SNK_CHECK_GC(46);
     py::print(dynamic_field_ranges_beside_setattr::union_text_(first_1),

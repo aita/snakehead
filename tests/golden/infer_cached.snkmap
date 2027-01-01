@@ -14,26 +14,26 @@ file infer_cached.impl.cpp infer_cached.py
 45 25 return self.paths(r - 1, c) + self.paths(r, c - 1)
 f 37 50 21 paths
 53 21 @cache
-f 54 62 21 paths
-69 6 @cache
-74 8 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 70 84 6 fib
-91 6 @cache
-f 129 137 6 fib
-162 11 @lru_cache(maxsize=2)
-166 13 print("made", a, b)
-167 14 return a + b
-f 163 168 11 join
-175 11 @lru_cache(maxsize=2)
-f 221 229 11 join
-250 21 @cache
-310 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
-316 6 @cache
-323 11 @lru_cache(maxsize=2)
-331 21 @cache
-340 28 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
-355 29 print(Grid(3).paths(3, 4))
-358 30 print(fib.cache_info(), join.cache_info().hits)
-360 31 fib.cache_clear()
-f 311 361 1 <module>
-365 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
+f 54 61 21 paths
+68 6 @cache
+73 8 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 69 83 6 fib
+90 6 @cache
+f 128 135 6 fib
+160 11 @lru_cache(maxsize=2)
+164 13 print("made", a, b)
+165 14 return a + b
+f 161 166 11 join
+173 11 @lru_cache(maxsize=2)
+f 219 226 11 join
+247 21 @cache
+307 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
+313 6 @cache
+320 11 @lru_cache(maxsize=2)
+328 21 @cache
+337 28 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
+352 29 print(Grid(3).paths(3, 4))
+355 30 print(fib.cache_info(), join.cache_info().hits)
+357 31 fib.cache_clear()
+f 308 358 1 <module>
+362 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""

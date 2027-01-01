@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_canvas {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
+using py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -60,10 +60,9 @@ struct Canvas : Object {
     Int h{};
     bytearray buf{};
     list<double> depth = py::unfilled<list<double>>();
-    Any dyn_attrs_{};
 
     // L12: def __init__(self, w=W, h=H):
-    SNK_SMALL void init_(Int w, Int h);
+    SNK_SMALL void init_(Int w = 64, Int h = 40);
 
     // L18: def clear(self, rgb):
     void clear(std::tuple<Int, Int, Int> rgb);
@@ -86,8 +85,6 @@ struct Canvas : Object {
 inline Int W{};
 inline Int H{};
 inline std::variant<Int, str> label{};
-inline Int snk_h_default_CanvasZd_ZuZuinit_ZuZd_w{};
-inline Int snk_h_default_CanvasZd_ZuZuinit_ZuZd_h{};
 
 // L79: def main():
 void main();
@@ -98,8 +95,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, W);
     py::trace(tracer, H);
     py::trace(tracer, label);
-    py::trace(tracer, snk_h_default_CanvasZd_ZuZuinit_ZuZd_w);
-    py::trace(tracer, snk_h_default_CanvasZd_ZuZuinit_ZuZd_h);
 }
 
 // dynamic_canvas.py's top, which the initialisation runs.

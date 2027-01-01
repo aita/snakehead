@@ -318,17 +318,16 @@ void snk_h_start()
 void Bag::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Bag, "Bag", "__main__");
 
-void Row::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Row::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Row, "Row", "__main__");
+const py::GcType Row::gc_type{sizeof(Row), nullptr, nullptr, false, 0, &Row::descriptor};
+const py::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
+        py::type_id("__main__", "Row"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Row>};
 
 void bad::trace_fields(py::Tracer& t) const
 {
@@ -363,8 +362,7 @@ static const py::dyn::Method snk_dyn_Bag_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Bag_init_[] = {{"xs", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
-        snk_dyn_Bag_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, snk_dyn_Bag_init_, 1,
+        snk_dyn_Bag_methods_, 2, nullptr, 0, nullptr, snk_dyn_Bag_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
@@ -380,7 +378,7 @@ static const py::dyn::Method snk_dyn_Row_methods_[] = {
          return static_cast<Row*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, nullptr, 0, snk_dyn_Row_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Row>())); }, "Row", 0, nullptr, 0,
         &py::dyn::clone_object<Row>};

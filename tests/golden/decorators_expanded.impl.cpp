@@ -27,11 +27,11 @@ constexpr const char* snk_file_ = "decorators_expanded.py";
 
 Int wrapper_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 14, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("wrapper", 14, Int);
 
     // L15: return f(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(15);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(15);
+    Int result_1 = f(x);  SNK_CHECK(15); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_CHECK(15); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -49,11 +49,10 @@ fn<Int(Int)> twice(fn<Int(Int)> f)
 Int inner_closure_1::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("inner", 22, Int);
-    SNK_ROOTS((Int) result_1, (Int) total, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     // L23: total = f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(23);
-    Int total = result_1;  SNK_KEEP(total);
+    Int result_1 = f(x);  SNK_CHECK(23); SNK_GC_WITH(result_1);
+    Int total = result_1;
     // L24: for _ in range(m):
     //          total += n
     Int _from_1 = Int(0);
@@ -64,18 +63,17 @@ Int inner_closure_1::operator()(Int x)
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(24);
-            total += n;  SNK_KEEP(total);
+                SNK_GC_WITH(total, _range_1);
+        Int _big_1;
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(total, _range_1, _big_1); SNK_POLL(24);
+            total += n;
         }
-                SNK_GC();
+                SNK_GC_WITH(total);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(24);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(total); SNK_POLL(24);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
-                total += n;  SNK_KEEP(total); SNK_GC_BIG(total);
+                total += n;  SNK_GC_BIG_WITH(total, total);
             }
         }
     }
@@ -174,11 +172,11 @@ namespace snk::decorators_expanded {
 // L59: twice @add(10, m=2) def dec(x: int) -> int:
 SNK_SMALL Int dec(Int x)
 {
-    SNK_DEF("wrapper", 59, Int);  SNK_ROOTS((Int) _decorated_dec_2_1);
+    SNK_DEF("wrapper", 59, Int);
 
     // L15: return f(f(x))
     Int _decorated_dec_2_1 = decorators_expanded::snk_u_Zudecorated_decZd_2(x);
-            SNK_KEEP(_decorated_dec_2_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(_decorated_dec_2_1);
     Int _decorated_dec_2_2 = decorators_expanded::snk_u_Zudecorated_decZd_2(_decorated_dec_2_1);
             SNK_CHECK(15);
     return _decorated_dec_2_2;
@@ -305,11 +303,11 @@ namespace snk::decorators_expanded {
 // L81: twice def down(n: int) -> int:
 Int down(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 81, Int);  SNK_ROOTS((Int) _decorated_down_1);
+    SNK_DEF_RECURSIVE("wrapper", 81, Int);
 
     // L15: return f(f(x))
     Int _decorated_down_1 = decorators_expanded::_decorated_down(x);
-            SNK_KEEP(_decorated_down_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(_decorated_down_1);
     Int _decorated_down_2 = decorators_expanded::_decorated_down(_decorated_down_1);  SNK_CHECK(15);
     return _decorated_down_2;
 }

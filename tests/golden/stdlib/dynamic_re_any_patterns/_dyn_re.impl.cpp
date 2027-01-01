@@ -1019,14 +1019,24 @@ Any Pattern::groupindex()
 // L261: def _snk_of_str(self, string, m: re.Match[str] | None):
 Any Pattern::_snk_of_str(Any string, ::snk::re::Match<str>* m)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::shadow::step_due()) {
+        while (true) {
+            if (m == nullptr) {
+                return Any();
+            }
+            return py::box(
+                    py::quick_made<Match, &Match::re, &Match::string, &Match::_snk_s,
+                    &Match::_snk_b>(py::box(this), string, m, nullptr));
+        }
+    }
     SNK_LIB_FRAME(Any);
-
     // L262: return None if m is None else Match(self, string, m, None)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), string, m, (Any) tmp_1);
+    Any value_1;
     if (m == none) {
         value_1 = Any();
     } else {
-        Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(262);
+        Any tmp_1 = py::box(this);  SNK_CHECK(262);
         value_1 = py::box(py::init(py::make<Match>(), tmp_1, string, m, nullptr));
     }
     return value_1;
@@ -1035,14 +1045,24 @@ Any Pattern::_snk_of_str(Any string, ::snk::re::Match<str>* m)
 // L264: def _snk_of_bytes(self, string, m: re.Match[bytes] | None):
 Any Pattern::_snk_of_bytes(Any string, ::snk::re::Match<bytes>* m)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (!py::shadow::step_due()) {
+        while (true) {
+            if (m == nullptr) {
+                return Any();
+            }
+            return py::box(
+                    py::quick_made<Match, &Match::re, &Match::string, &Match::_snk_s,
+                    &Match::_snk_b>(py::box(this), string, nullptr, m));
+        }
+    }
     SNK_LIB_FRAME(Any);
-
     // L265: return None if m is None else Match(self, string, None, m)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), string, m, (Any) tmp_1);
+    Any value_1;
     if (m == none) {
         value_1 = Any();
     } else {
-        Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(265);
+        Any tmp_1 = py::box(this);  SNK_CHECK(265);
         value_1 = py::box(py::init(py::make<Match>(), tmp_1, string, nullptr, m));
     }
     return value_1;
@@ -1536,8 +1556,8 @@ bool Pattern::eq_(Any other)
     SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS(this, other, (Pattern*) tmp_2, (Any) flags_1, (Pattern*) tmp_4, (Any) tmp_6,
-                    (Pattern*) tmp_7, (Any) pattern_3, (Pattern*) tmp_10);
+            SNK_ROOTS(this, other, (Pattern*) tmp_2, (Any) flags_1, (Pattern*) tmp_3, (Any) tmp_5,
+                    (Pattern*) tmp_6, (Any) pattern_3, (Pattern*) tmp_9);
     if (!py::any_is_object<Pattern>(other)) {
         // L344: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -1548,34 +1568,34 @@ bool Pattern::eq_(Any other)
     // L345: if self is other:
     //           return True
     Pattern* tmp_2 = py::unbox_object<Pattern>(other, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(345);
-    bool tmp_3 = py::same_object(this, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(345);
-    if (tmp_3) {
+    if (py::same_object(this, tmp_2)) {
         return true;
     }
+            SNK_DROP(tmp_2);
     // L347: return self.flags == other.flags and type(self.pattern) is type(other.pattern) and
     //         self.pattern == other.pattern
     Any flags_1 = flags();  SNK_KEEP(flags_1); SNK_CHECK(347);
-    Pattern* tmp_4 = py::unbox_object<Pattern>(other, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(347);
-    Any flags_2 = tmp_4->flags();  SNK_DROP(tmp_4); SNK_CHECK(347);
-    bool tmp_5 = py::dyn::eq(flags_1, flags_2);  SNK_DROP(flags_1); SNK_CHECK(347);
-    bool and_1 = tmp_5;
+    Pattern* tmp_3 = py::unbox_object<Pattern>(other, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(347);
+    Any flags_2 = tmp_3->flags();  SNK_DROP(tmp_3); SNK_CHECK(347);
+    bool tmp_4 = py::dyn::eq(flags_1, flags_2);  SNK_DROP(flags_1); SNK_CHECK(347);
+    bool and_1 = tmp_4;
     if (and_1) {
         Any pattern_1 = pattern();  SNK_CHECK(347);
-        Any tmp_6 = py::dyn::type_of(pattern_1);  SNK_KEEP(tmp_6); SNK_CHECK(347);
-        Pattern* tmp_7 = py::unbox_object<Pattern>(other, nullptr);
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(347);
-        Any pattern_2 = tmp_7->pattern();  SNK_DROP(tmp_7); SNK_CHECK(347);
-        Any tmp_8 = py::dyn::type_of(pattern_2);  SNK_CHECK(347);
-        bool tmp_9 = py::dyn::is_same(tmp_6, tmp_8);  SNK_DROP(tmp_6); SNK_CHECK_GC(347);
-        and_1 = tmp_9;
+        Any tmp_5 = py::dyn::type_of(pattern_1);  SNK_KEEP(tmp_5); SNK_CHECK(347);
+        Pattern* tmp_6 = py::unbox_object<Pattern>(other, nullptr);
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(347);
+        Any pattern_2 = tmp_6->pattern();  SNK_DROP(tmp_6); SNK_CHECK(347);
+        Any tmp_7 = py::dyn::type_of(pattern_2);  SNK_CHECK(347);
+        bool tmp_8 = py::dyn::is_same(tmp_5, tmp_7);  SNK_DROP(tmp_5); SNK_CHECK_GC(347);
+        and_1 = tmp_8;
     }
     if (and_1) {
         Any pattern_3 = pattern();  SNK_KEEP(pattern_3); SNK_CHECK(347);
-        Pattern* tmp_10 = py::unbox_object<Pattern>(other, nullptr);
-                SNK_KEEP(tmp_10); SNK_CHECK_GC(347);
-        Any pattern_4 = tmp_10->pattern();  SNK_DROP(tmp_10); SNK_CHECK(347);
-        bool tmp_11 = py::dyn::eq(pattern_3, pattern_4);  SNK_CHECK(347);
-        and_1 = tmp_11;
+        Pattern* tmp_9 = py::unbox_object<Pattern>(other, nullptr);
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(347);
+        Any pattern_4 = tmp_9->pattern();  SNK_DROP(tmp_9); SNK_CHECK(347);
+        bool tmp_10 = py::dyn::eq(pattern_3, pattern_4);  SNK_CHECK(347);
+        and_1 = tmp_10;
     }
     return and_1;
 }

@@ -129,16 +129,16 @@ void Node::init_(Int value)
 {
     SNK_DEF("__init__", 29, void);
 
-    this->value = py::stored<Int>(this, value);  SNK_ROOTS(this);
-    this->kids = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
+    this->value = py::stored<Int>(this, value);
+    this->kids = py::stored<list<Node*>>(this, list<Node*>::to_fill());
 }
 
 // L33: def add(self, kid):
 Node* Node::add(Node* kid)
 {
-    SNK_DEF("add", 33, Node*);  SNK_ROOTS(this, kid);
+    SNK_DEF_LEAF("add", 33, Node*);  SNK_ROOTS_IN(py::ctx(), this, kid);
 
-    py::dyn::own_list(this->kids);  SNK_CHECK_GC(34);
+    py::dyn::own_list(this->kids);  SNK_CHECK(34);
     this->kids.append(kid);
     return this;
 }
@@ -146,10 +146,10 @@ Node* Node::add(Node* kid)
 // L37: def weigh(self, scale):
 Int Node::weigh(Scale* scale)
 {
-    SNK_DEF_RECURSIVE("weigh", 37, Int);  SNK_ROOTS(scale, (Int) of_node_1);
+    SNK_DEF_RECURSIVE("weigh", 37, Int);
 
     // L38: return scale.of_node(self)
-    Int of_node_1 = scale->of_node(this);  SNK_KEEP(of_node_1); SNK_DROP(scale); SNK_CHECK_GC(38);
+    Int of_node_1 = scale->of_node(this);  SNK_CHECK(38); SNK_GC_WITH(of_node_1);
     return of_node_1;
 }
 
@@ -215,8 +215,7 @@ void snk_h_top()
                     (Node*) add_2, (Node*) add_3, (Node*) tree_1, (Scale*) scale_1, (Int) held95,
                     (Scale*) scale_2, (Int) held95_2, (Node*) tree_2, (Any) held95_3,
                     (Scale*) scale_3, (Any) held95_4, (py::shadow::ErasedWide) held_2,
-                    (str) which_item_1, (Any) snk_u_4, (str) which_1, (Any) f_1, (Any) value_2,
-                    (Any) f_2);
+                    (str) which_item_1, (Any) snk_u_4, (str) which_1, (Any) f_1, (Any) f_2);
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
 
     // L77: options = Options()
@@ -392,16 +391,16 @@ void snk_h_top()
             dynamic_computed_names_apart::snk_h_set_f = true;
             // L99: print(f(1) if f is not None else "none")
             Any f_1 = dynamic_computed_names_apart::f;  SNK_KEEP(f_1);
-            Any value_2;  SNK_KEEP(value_2);
+            Any value_2;
             if (!f_1.is_none()) {
                 Any f_2 = dynamic_computed_names_apart::f;  SNK_KEEP(f_2);
                 Any tmp_5 = py::dyn::call(f_2, {py::box(Int(1))});  SNK_DROP(f_2); SNK_CHECK(99);
-                value_2 = tmp_5;  SNK_KEEP(value_2);
+                value_2 = tmp_5;
             } else {
-                value_2 = py::box(str("none"));  SNK_KEEP(value_2);
+                value_2 = py::box(str("none"));
             }
                     SNK_DROP(f_1);
-            py::print(value_2);  SNK_DROP(value_2); SNK_CHECK(99);
+            py::print(value_2);  SNK_CHECK(99);
         }
     }
 }

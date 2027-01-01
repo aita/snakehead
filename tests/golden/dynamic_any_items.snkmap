@@ -51,9 +51,9 @@ f 105 114 37 total
 192 63 print(t, sum(t))
 f 124 201 1 <module>
 205 48 b = Bag()
-g 252
-253 48 b = Bag()
-g 255
-256 48 b = Bag()
-g 258
-259 48 b = Bag()
+g 251
+252 48 b = Bag()
+g 254
+255 48 b = Bag()
+g 257
+258 48 b = Bag()

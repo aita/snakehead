@@ -815,7 +815,7 @@ SNK_SMALL str HTTPMethod::repr_()
 // L278: 
 SNK_SMALL Any HTTPMethod::description()
 {
-    SNK_DEF("description", 278, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("description", 278, Any);
 
     // L261:
     //
@@ -836,10 +836,9 @@ SNK_SMALL Any HTTPMethod::description()
     //
     //
     //
-
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(261);
+    Any tmp_1 = py::box(this);  SNK_CHECK(261); SNK_GC_WITH(tmp_1);
     ::snk::http::HTTPMethod _own_HTTPMethod_1 = _dyn_enums_http::_own_HTTPMethod(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(261);
+            SNK_CHECK(261);
     str HTTPMethod_description_1 = ::snk::http::HTTPMethod_description(_own_HTTPMethod_1);
             SNK_CHECK(261);
     return py::box(HTTPMethod_description_1);

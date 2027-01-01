@@ -91,11 +91,11 @@ SNK_SMALL State next_state(State s)
 // L104: def describe(s: State, m: Mode = Mode.SAFE) -> str:
 SNK_SMALL str describe(State s, Mode m)
 {
-    SNK_DEF("describe", 104, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("describe", 104, str);
 
     // L105: return f"{s.name}={s.value} in {m.value} mode"
     str value_1 = py::format(str(enum_name_(s)), "=", enum_value_(s), " in ", enum_value_(m),
-            " mode");  SNK_KEEP(value_1); SNK_CHECK_GC(105);
+            " mode");  SNK_CHECK(105); SNK_GC_WITH(value_1);
     return value_1;
 }
 

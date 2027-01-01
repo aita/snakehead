@@ -54,7 +54,6 @@ struct Log : Object {
     static const py::Descriptor descriptor;
     str name{};
     Any parts{};
-    Any dyn_attrs_{};
 
     // L24: def __init__(self, name, *parts):
     SNK_SMALL void init_(str name, tuple_of<Any> _dyn_parts);

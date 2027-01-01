@@ -50,7 +50,6 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    Any dyn_attrs_{};
 
     // L18: def __init__(self, v):
     SNK_SMALL void init_(Any v);
@@ -63,7 +62,6 @@ struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<Int, str, std::monostate> v{};
-    Any dyn_attrs_{};
 
     // L23: def __init__(self, v):
     SNK_SMALL void init_(std::variant<Int, str, std::monostate> v);
@@ -77,7 +75,6 @@ struct N : Object {
     static const py::Descriptor descriptor;
     Int v{};
     py::member<N> nx{};
-    Any dyn_attrs_{};
 
     // L28: def __init__(self, v, nx):
     SNK_SMALL void init_(Int v, N* nx);
@@ -94,7 +91,6 @@ struct Sink : Object {
     static const py::Descriptor descriptor;
     Any text{};
     Any flushed{};
-    Any dyn_attrs_{};
 
     // L34: def __init__(self):
     SNK_SMALL void init_();
@@ -113,7 +109,6 @@ struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any times{};
-    Any dyn_attrs_{};
 
     // L46: def __init__(self):
     SNK_SMALL void init_();

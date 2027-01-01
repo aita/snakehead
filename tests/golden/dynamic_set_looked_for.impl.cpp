@@ -118,13 +118,12 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 15, Any);
 
     // L15: {1: 2}[{1}]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Any tmp_2 = py::dyn::literal_item(tmp_1, 1, 2);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::literal_item(tmp_1, 1, 2);  SNK_CHECK(15); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -342,13 +341,9 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Same::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Same::trace_fields(py::Tracer&) const {}
 
-const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
-        &Same::descriptor};
+const py::GcType Same::gc_type{sizeof(Same), nullptr, nullptr, false, 0, &Same::descriptor};
 const py::Descriptor Same::descriptor{"Same", nullptr, &Same::gc_type, "__main__",
         py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>};
 
@@ -371,8 +366,7 @@ static const py::dyn::Method snk_dyn_Same_methods_[] = {
          return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, nullptr, 0, snk_dyn_Same_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Same>())); }, "Same", 0, nullptr, 0,
         &py::dyn::clone_object<Same>};

@@ -240,11 +240,11 @@ void byte_seqs(Int n)
 // L114: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 114, void);  SNK_ROOTS((Int) small_repeats_1);
+    SNK_DEF("main", 114, void);
 
     // L115: print(small_repeats())
     Int small_repeats_1 = memory_sizes::small_repeats();
-            SNK_KEEP(small_repeats_1); SNK_CHECK_GC(115);
+            SNK_CHECK(115); SNK_GC_WITH(small_repeats_1);
     py::print(small_repeats_1);  SNK_CHECK_GC(115);
     std::int64_t n = std::int64_t{1000000000000000000};
     memory_sizes::lists(py::small(n));  SNK_CHECK(117);

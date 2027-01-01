@@ -1918,12 +1918,11 @@ template <class T> Iterator<T>* deque<T>::_iter_of(deque<T>* other)
     SNK_LIB_FRAME(Iterator<T>*);
 
     // L172: return iter(self._items()) if other is self else iter(other)
-    bool tmp_1 = py::same_object(other, this);  SNK_CHECK(172);
     Iterator<T>* value_1;  SNK_ROOTS_IN(py::ctx(), this, other);
-    if (tmp_1) {
+    if (py::same_object(other, this)) {
         list<T> _items_1 = _items();  SNK_CHECK(172);
-        Iterator<T>* tmp_2 = py::iter_list(_items_1);  SNK_CHECK(172);
-        value_1 = tmp_2;
+        Iterator<T>* tmp_1 = py::iter_list(_items_1);  SNK_CHECK(172);
+        value_1 = tmp_1;
     } else {
         Iterator<T>* _iter_1 = other->snk_u_ZuZuiter_Zu();
         value_1 = _iter_1;
@@ -2999,12 +2998,8 @@ template <class K, class V> void OrderedDict<K, V>::move_to_end(K key, bool last
     Link_<K>* item_1 = nullptr;  SNK_ROOTS_IN(py::ctx(), this, item_1);
     SNK_REQUIRE(this->_map.item(key, item_1), 720);  SNK_KEEP(item_1);
     Link_<K>* link = item_1;
-    // L721: if link is (self._last if last else self._first):
-    //           return
-    bool tmp_1 = py::same_object(link,
-            last ? static_cast<Link_<K>*>(this->_last) : static_cast<Link_<K>*>(this->_first));
-            SNK_CHECK(721);
-    if (tmp_1) {
+    if (py::same_object(link, last ? static_cast<Link_<K>*>(this->_last)
+            : static_cast<Link_<K>*>(this->_first))) {
         return;
     }
     _unlink(link);

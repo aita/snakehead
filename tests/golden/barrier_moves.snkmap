@@ -147,7 +147,7 @@ f 264 454 61 move_items
 513 107 return total + sum([node.next.value for node in nodes if node.next is not None])
 f 465 522 94 move_from_closure
 525 110 print(move_fields(chain(40), 1500))
-536 111 print(move_items(1500))
-539 112 print(move_from_closure(400))
-f 526 541 1 <module>
-545 110 print(move_fields(chain(40), 1500))
+534 111 print(move_items(1500))
+537 112 print(move_from_closure(400))
+f 526 539 1 <module>
+543 110 print(move_fields(chain(40), 1500))

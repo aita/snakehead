@@ -141,13 +141,13 @@ f 402 453 146 main
 470 79 @register
 474 85 @once
 477 91 @history(2)
-493 97 @count
-495 96 @history(limit=1, label="names")
-512 102 @count
-514 125 @count
-515 130 @once
-518 134 @twice_at_most
-519 141 @count
-521 161 main()
-f 462 522 1 <module>
-526 5 from functools import wraps
+492 97 @count
+494 96 @history(limit=1, label="names")
+510 102 @count
+512 125 @count
+513 130 @once
+516 134 @twice_at_most
+517 141 @count
+519 161 main()
+f 462 520 1 <module>
+524 5 from functools import wraps

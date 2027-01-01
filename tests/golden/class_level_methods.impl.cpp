@@ -188,10 +188,10 @@ SNK_SMALL void Reading::init_(double degrees, str label, Int scale)
 // L48: def names(n: int, sep: str = ",") -> str:
 SNK_SMALL str Reading::names(Int n, str sep)
 {
-    SNK_DEF("names", 48, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("names", 48, str);
 
     // L49: return "R" + sep + str(n)
-    str value_1 = py::format("R", sep, n);  SNK_KEEP(value_1); SNK_CHECK_GC(49);
+    str value_1 = py::format("R", sep, n);  SNK_CHECK(49); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -724,21 +724,21 @@ void attempt(fn<Temperature*()> make)
 
 Temperature* lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 197, Temperature*);  SNK_ROOTS((Temperature*) from_fahrenheit_1);
+    SNK_DEF("<lambda>", 197, Temperature*);
 
     // L197: Strict.from_fahrenheit(1.0)
     Temperature* from_fahrenheit_1 = py::class_object<Strict>()->from_fahrenheit(1.0);
-            SNK_KEEP(from_fahrenheit_1); SNK_CHECK_GC(197);
+            SNK_CHECK(197); SNK_GC_WITH(from_fahrenheit_1);
     return from_fahrenheit_1;
 }
 
 Temperature* lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 198, Temperature*);  SNK_ROOTS((Temperature*) from_fahrenheit_1);
+    SNK_DEF("<lambda>", 198, Temperature*);
 
     // L198: NoKeyword.from_fahrenheit(1.0)
     Temperature* from_fahrenheit_1 = py::class_object<NoKeyword>()->from_fahrenheit(1.0);
-            SNK_KEEP(from_fahrenheit_1); SNK_CHECK_GC(198);
+            SNK_CHECK(198); SNK_GC_WITH(from_fahrenheit_1);
     return from_fahrenheit_1;
 }
 

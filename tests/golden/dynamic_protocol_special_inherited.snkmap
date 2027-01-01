@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file dynamic_protocol_special_inherited.cppm dynamic_protocol_special_inherited.py
 30 8 class SupportsInt(Protocol):
-39 13 class SupportsIntAndX(Protocol):
-48 20 class Sized(Protocol):
-57 24 class ByBoth(SupportsIntAndX):
-69 29 class Below(ByBoth):
-77 33 class ByInt(SupportsInt):
-85 37 class Own:
-97 42 class Empty:
+38 13 class SupportsIntAndX(Protocol):
+46 20 class Sized(Protocol):
+54 24 class ByBoth(SupportsIntAndX):
+66 29 class Below(ByBoth):
+74 33 class ByInt(SupportsInt):
+82 37 class Own:
+93 42 class Empty:
 file dynamic_protocol_special_inherited.impl.cpp dynamic_protocol_special_inherited.py
 28 25 def __init__(self):
 30 26 self.x = 42

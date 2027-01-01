@@ -61,12 +61,12 @@ SNK_SMALL Any D::snk_u_ZuZugetitem_Zu(Any k)
 // L9: class D(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((D*) d_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L9: class D(dict):
     //         def __getitem__(self, k): return "own " + str(super().__getitem__(k))
     D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(d_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(d_1);
     return d_1;
 }
 
@@ -84,12 +84,12 @@ SNK_SMALL Any E::snk_u_ZuZumissing_Zu(Any k)
 // L11: class E(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* E::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((E*) e_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L11: class E(dict):
     //          def __missing__(self, k): self[k] = v = [k]; return v
     E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(e_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(e_1);
     return e_1;
 }
 

@@ -41,9 +41,9 @@ SNK_SMALL str Button::click()
 {
     SNK_DEF("click", 84, str);
 
-    this->clicks = py::counted(this->clicks, 1, "Button.clicks");  SNK_ROOTS((str) result_1);
+    this->clicks = py::counted(this->clicks, 1, "Button.clicks");
     // L86: return self.on_click()
-    str result_1 = this->on_click();  SNK_KEEP(result_1); SNK_CHECK_GC(86);
+    str result_1 = this->on_click();  SNK_CHECK(86); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -82,11 +82,11 @@ SNK_SMALL Int Savings::deposit(Int n)
 // L82: lambda:
 str lambda_closure_12::operator()()
 {
-    SNK_DEF("<lambda>", 82, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("<lambda>", 82, str);
 
     // L82: self.label + " clicked " + str(self.clicks)
     str value_1 = py::format(self_->label, " clicked ", self_->clicks);
-            SNK_KEEP(value_1); SNK_CHECK_GC(82);
+            SNK_CHECK(82); SNK_GC_WITH(value_1);
     return value_1;
 }
 

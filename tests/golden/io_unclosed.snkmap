@@ -2185,6 +2185,6 @@ f 129 206 28 main
 216 6 os.makedirs("build", exist_ok=True)
 218 7 path = "build/io_unclosed.tmp"
 220 8 kept = open(path, "wb")
-232 51 main()
-f 210 233 1 <module>
-237 1 """Files left open: written at the program's end, however they are held."""
+231 51 main()
+f 210 232 1 <module>
+236 1 """Files left open: written at the program's end, however they are held."""

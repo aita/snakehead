@@ -170,13 +170,10 @@ void Logger::log(tuple_of<Part*> parts, Int level)
     str snk_u = this->prefix;
     tuple_of<str> snk_u_1 = this->tags;
     list<str> comp = list<str>::with_room(py::room_of(parts));
-            SNK_ROOTS(parts, level, snk_u, snk_u_1, comp, (Part*) p);
-    for (Part* p : parts) {  SNK_KEEP(p); SNK_GC_POLL(74);
+    for (Part* p : parts) {  SNK_GC_WITH(parts, level, snk_u, snk_u_1, comp, p); SNK_POLL(74);
         comp.append(p->text);
     }
-            SNK_DROP(parts);
-    py::print(snk_u, snk_u_1, level, comp);
-            SNK_DROP(level, comp, snk_u, snk_u_1); SNK_CHECK_GC(74);
+    py::print(snk_u, snk_u_1, level, comp);  SNK_CHECK_GC(74);
 }
 
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
@@ -331,10 +328,10 @@ SNK_SMALL str point(Int x, Int y, Int z)
 // L102: def head_tail(first: int, *others: int) -> str:
 SNK_SMALL str head_tail(Int first, tuple_of<Int> others)
 {
-    SNK_DEF("head_tail", 102, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("head_tail", 102, str);
 
     // L103: return f"{first} then {others}"
-    str value_1 = py::format(first, " then ", others);  SNK_KEEP(value_1); SNK_CHECK_GC(103);
+    str value_1 = py::format(first, " then ", others);  SNK_CHECK(103); SNK_GC_WITH(value_1);
     return value_1;
 }
 

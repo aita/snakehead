@@ -148,11 +148,11 @@ fn<Int(Int)> make_adder(Int n)
 
 Int lambda_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 57, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("<lambda>", 57, Int);
 
     // L57: f(g(x))
-    Int result_1 = g(x);  SNK_KEEP(result_1); SNK_CHECK_GC(57);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(57);
+    Int result_1 = g(x);  SNK_CHECK(57); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_CHECK(57); SNK_GC_WITH(result_2);
     return result_2;
 }
 

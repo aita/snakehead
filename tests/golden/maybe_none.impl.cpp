@@ -123,11 +123,11 @@ SNK_SMALL Optional<str> text(Int x)
     SNK_DEF("text", 24, Optional<str>);
 
     // L25: return None if x < 0 else "text" + str(x)
-    Optional<str> value_1;  SNK_ROOTS((str) value_2);
+    Optional<str> value_1;
     if (x < 0) {
         value_1 = Optional<str>{py::nothing};
     } else {
-        str value_2 = py::format("text", x);  SNK_KEEP(value_2); SNK_CHECK_GC(25);
+        str value_2 = py::format("text", x);  SNK_CHECK(25); SNK_GC_WITH(value_2);
         value_1 = Optional<str>{py::some, value_2};
     }
     return value_1;
@@ -147,11 +147,11 @@ SNK_SMALL Node* node(Int x)
     SNK_DEF("node", 32, Node*);
 
     // L33: return None if x < 0 else Node("n" + str(x))
-    Node* value_1;  SNK_ROOTS((str) value_2);
+    Node* value_1;
     if (x < 0) {
         value_1 = nullptr;
     } else {
-        str value_2 = py::format("n", x);  SNK_KEEP(value_2); SNK_CHECK_GC(33);
+        str value_2 = py::format("n", x);  SNK_CHECK(33); SNK_GC_WITH(value_2);
         value_1 = py::init(py::make<Node>(), value_2);
     }
     return value_1;

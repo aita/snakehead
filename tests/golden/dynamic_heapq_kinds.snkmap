@@ -868,34 +868,34 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 152 129 print(last, end="")
 file dynamic_heapq_kinds.cppm dynamic_heapq_kinds.py
 33 11 class P:
-83 56 lambda n: n,
-90 57 str,
-97 58 lambda n: n / 3,
-104 59 lambda n: n if n % 2 else n / 2,
-111 60 lambda n: (n % 3, str(n)),
-118 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-125 62 lambda n: (n,) * (n % 4),
-132 63 lambda n: [n % 5, n],
-139 64 lambda n: n + 2**70 if n % 3 else n,
-146 65 lambda n: n % 2 == 0,
-153 66 lambda n: "é" + chr(200 + n * 300),
-160 67 lambda n: bytes([n, 3]),
-167 68 P,
-174 69 lambda n: (n % 2, P(n)),
-181 56 lambda n: n,
-188 58 lambda n: n / 3,
-195 59 lambda n: n if n % 2 else n / 2,
-202 60 lambda n: (n % 3, str(n)),
-209 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-216 62 lambda n: (n,) * (n % 4),
-223 63 lambda n: [n % 5, n],
-230 64 lambda n: n + 2**70 if n % 3 else n,
-237 65 lambda n: n % 2 == 0,
-244 66 lambda n: "é" + chr(200 + n * 300),
-251 67 lambda n: bytes([n, 3]),
-258 69 lambda n: (n % 2, P(n)),
-265 88 last.act = lambda: h.pop() if len(h) == 11 else None
-272 94 other = P(0, lambda: h.__setitem__(2, 9))
+82 56 lambda n: n,
+89 57 str,
+96 58 lambda n: n / 3,
+103 59 lambda n: n if n % 2 else n / 2,
+110 60 lambda n: (n % 3, str(n)),
+117 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+124 62 lambda n: (n,) * (n % 4),
+131 63 lambda n: [n % 5, n],
+138 64 lambda n: n + 2**70 if n % 3 else n,
+145 65 lambda n: n % 2 == 0,
+152 66 lambda n: "é" + chr(200 + n * 300),
+159 67 lambda n: bytes([n, 3]),
+166 68 P,
+173 69 lambda n: (n % 2, P(n)),
+180 56 lambda n: n,
+187 58 lambda n: n / 3,
+194 59 lambda n: n if n % 2 else n / 2,
+201 60 lambda n: (n % 3, str(n)),
+208 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+215 62 lambda n: (n,) * (n % 4),
+222 63 lambda n: [n % 5, n],
+229 64 lambda n: n + 2**70 if n % 3 else n,
+236 65 lambda n: n % 2 == 0,
+243 66 lambda n: "é" + chr(200 + n * 300),
+250 67 lambda n: bytes([n, 3]),
+257 69 lambda n: (n % 2, P(n)),
+264 88 last.act = lambda: h.pop() if len(h) == 11 else None
+271 94 other = P(0, lambda: h.__setitem__(2, 9))
 file dynamic_heapq_kinds.impl.cpp dynamic_heapq_kinds.py
 34 12 def __init__(self, n, act=None):
 36 13 self.n = n
@@ -1058,6 +1058,6 @@ l 872 876
 l 877 883
 f 541 884 1 <module>
 888 0 
-g 991
-g 995
-g 998
+g 990
+g 994
+g 997

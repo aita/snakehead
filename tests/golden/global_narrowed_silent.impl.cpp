@@ -39,10 +39,10 @@ SNK_SMALL void N::init_(Int n)
 // L18: def set_cur() -> None:
 SNK_SMALL void set_cur()
 {
-    SNK_DEF("set_cur", 18, void);  SNK_ROOTS((N*) n_1);
+    SNK_DEF("set_cur", 18, void);
 
     // L20: cur = N(3)
-    N* n_1 = py::init_rooted(py::make<N>(), 3);  SNK_KEEP(n_1); SNK_CHECK_GC(20);
+    N* n_1 = py::init_rooted(py::make<N>(), 3);  SNK_CHECK(20); SNK_GC_WITH(n_1);
     global_narrowed_silent::cur = py::stored_global<N*>(n_1);  SNK_CHECK(20);
 }
 

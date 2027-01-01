@@ -25,10 +25,10 @@ constexpr const char* snk_file_ = "set_operators_sizes.py";
 // L6: def mixed(text: str, total: int) -> int:
 SNK_SMALL Int mixed(str text, Int total)
 {
-    SNK_DEF("mixed", 6, Int);  SNK_ROOTS((str) value_1);
+    SNK_DEF("mixed", 6, Int);
 
     // L7: return hash(f"{total} {text}")   # (of a seed that the tests set)
-    str value_1 = py::format(total, " ", text);  SNK_KEEP(value_1); SNK_CHECK_GC(7);
+    str value_1 = py::format(total, " ", text);  SNK_CHECK(7); SNK_GC_WITH(value_1);
     return py::hash_str(value_1);
 }
 

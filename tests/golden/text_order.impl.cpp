@@ -136,12 +136,12 @@ str Shown::text()
 
     // L20: return f"{self} {self.n} {self.n + 1} {self}"
     str _format_1 = format_("");  SNK_CHECK(20);
-            SNK_ROOTS(this, _format_1, (Int) tmp_1, (Int) tmp_2, (str) value_1);
-    Int tmp_1 = py::int_text(this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Int tmp_2 = py::int_text(this->n + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Int tmp_1 = py::int_text(this->n);  SNK_CHECK(20); SNK_GC_WITH(this, _format_1, tmp_1);
+    Int tmp_2 = py::int_text(this->n + 1);
+            SNK_CHECK(20); SNK_GC_WITH(this, _format_1, tmp_1, tmp_2);
     str _format_2 = format_("");  SNK_CHECK(20);
     str value_1 = py::format(_format_1, " ", tmp_1, " ", tmp_2, " ", _format_2);
-            SNK_KEEP(value_1); SNK_DROP(_format_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(this, value_1);
     return value_1;
 }
 

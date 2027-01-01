@@ -23,7 +23,7 @@ import struct_;
 namespace snk::dynamic_struct_known {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_struct_known
 
@@ -33,12 +33,11 @@ export namespace snk::dynamic_struct_known {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L49: def go(self, d):
     Any go(bytes d);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L68: class Reader:
@@ -48,7 +47,6 @@ struct Reader : Object {
     py::member<::snk::struct_::Struct> s{};
     py::member<::snk::struct_::Struct> two{};
     Int at{};
-    Any dyn_attrs_{};
 
     // L71: def __init__(self, big):
     SNK_SMALL void init_(bool big);
@@ -69,7 +67,6 @@ struct Reader : Object {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     Any f(Any d);
 
@@ -89,7 +86,7 @@ struct H : Object {
 
     SNK_SMALL Any snk_h_ov200_named(Any name);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L118: class K(H):
@@ -121,10 +118,10 @@ inline fn<Any(Any, Any)> n{};
 inline bool snk_h_set_n{};
 
 // L11: def local(d):
-SNK_SMALL Any local(bytes d);
+SNK_SMALL Int local(bytes d);
 
 // L17: def choice(d, big):
-Any choice(bytes d, bool big);
+SNK_SMALL std::pair<Int, Int> choice(bytes d, bool big);
 
 // L23: def mixed(d, big):
 SNK_SMALL Any mixed(bytes d, bool big);
@@ -133,7 +130,7 @@ SNK_SMALL Any mixed(bytes d, bool big);
 Int named(bytes d);
 
 // L31: def counts(d, n):
-Any counts(bytes d, Int n);
+std::pair<Int, tuple_of<Int>> counts(bytes d, Int n);
 
 // L39: def again(d, k):
 SNK_SMALL Any again(bytes d, Int k);

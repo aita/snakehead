@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -61,7 +62,7 @@ struct Task : Object {
     SNK_SMALL void init_(Int n);
 
     // L8: def total(self):
-    SNK_SMALL Int total();
+    SNK_SMALL std::variant<double, Int> total();
 
     // L11: def twice(self):
     std::variant<double, Int> twice();
@@ -85,7 +86,7 @@ struct Chosen : Object {
     SNK_SMALL str quick();
 
     // L39: def go(self):
-    SNK_SMALL Any go();
+    SNK_SMALL str go();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -141,7 +142,7 @@ struct Sized : Object {
 struct Lengthy;
 
 // L83: lambda:
-struct lambda_closure_12 {
+struct lambda_closure_14 {
     Any operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -155,7 +156,7 @@ struct Lengthy : Sized {
     SNK_SMALL Int size();
 
     // L82: def reset(self):
-    Any reset();
+    Lengthy* reset();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -212,7 +213,7 @@ struct A : Object {
 struct snk_u_BZprun : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
     Any dyn_attrs_{};
 
     // L133: def __init__(self):
@@ -262,7 +263,7 @@ struct Base : Object {
 struct K2;
 
 // L143: lambda:
-struct lambda_closure_11 {
+struct lambda_closure_13 {
     Any operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -311,7 +312,7 @@ inline Kinds* k{};
 inline Kept* p{};
 
 // L16: lambda:
-struct lambda_closure_10 {
+struct lambda_closure_12 {
     Int v;
     Any operator()();
 
@@ -319,16 +320,16 @@ struct lambda_closure_10 {
 };
 
 // L15: def patch(t, v):
-void patch(Any t, Int v);
+void patch(Task* t, Int v);
 
 // L112: def put(o, name, v):
-SNK_SMALL void put(Any o, Any name, Any v);
+SNK_SMALL void put(Kept* o, str name, Int v);
 
 // L135: def other(self):
 SNK_SMALL Any other(Any self);
 
 // L138: def go(x):
-SNK_SMALL Any go(Any x);
+SNK_SMALL Any go(A* x);
 
 // L22: lambda:
 struct lambda_closure_0 {
@@ -372,7 +373,7 @@ struct lambda_closure_5 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L155: lambda:
+// L145: lambda:
 struct lambda_closure_6 {
     Any operator()();
 
@@ -395,6 +396,20 @@ struct lambda_closure_8 {
 
 // L155: lambda:
 struct lambda_closure_9 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L155: lambda:
+struct lambda_closure_10 {
+    Any operator()();
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L155: lambda:
+struct lambda_closure_11 {
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

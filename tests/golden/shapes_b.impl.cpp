@@ -36,11 +36,11 @@ SNK_SMALL Int Square::area()
 // L17: def label(s: Shape) -> str:
 SNK_SMALL str label(::snk::shapes_a::Shape* s)
 {
-    SNK_DEF("label", 17, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("label", 17, str);
 
     // L18: return "shape #" + str(shapes_a.count)
     str value_1 = py::format("shape #", ::snk::shapes_a::count);
-            SNK_KEEP(value_1); SNK_CHECK_GC(18);
+            SNK_CHECK(18); SNK_GC_WITH(value_1);
     return value_1;
 }
 

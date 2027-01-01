@@ -2665,7 +2665,7 @@ file gc.impl.cpp ../../stdlib/gc.py
 45 57 def collect(generation: int = 2) -> None:
 49 59 if generation < 0 or generation > 2:
 51 60 raise ValueError("invalid generation")
-54 61 _collect()
+53 61 _collect()
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -3758,85 +3758,85 @@ l 542 543
 803 383 offset += self._written
 804 384 elif whence != 0:
 806 385 raise ValueError("Seek from end not supported")
-809 386 if offset < self._written:
-811 387 raise OSError("Negative seek in write mode")
-813 388 while self._written < offset:
-815 389 self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
-819 390 return self._written
-823 179 class GzipFile(CompressedFile):
-834 33 def _number(data: bytes) -> int:
-839 35 return int.from_bytes(data, "little")
-866 403 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
-873 422 text = check_text(mode, encoding, errors, newline, "'")
-877 423 kind = mode.replace("t", "")
-879 424 if isinstance(filename, _BinaryBase):
-880 425 file = GzipFile(None, kind, compresslevel, filename)
-886 427 file = GzipFile(filename, kind, compresslevel)
-895 428 if text:
-897 429 return as_text(file, encoding, errors, newline)
-903 430 return file
-907 17 import io
-912 18 import os
-913 19 import struct
-914 21 import zlib
-915 22 from errno import EBADF
-917 26 from _gzip import BadGzipFile, compress, decompress
-918 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
-923 17 import io
-g 999
-1000 17 import io
-g 1002
-1003 17 import io
-g 1007
-1008 17 import io
-g 1010
-1011 17 import io
-g 1013
-1014 17 import io
-g 1016
-1017 17 import io
-g 1045
-1046 17 import io
-g 1049
-1050 17 import io
-g 1052
-1053 17 import io
-g 1056
-1057 17 import io
-g 1085
-1086 17 import io
-g 1104
-1105 17 import io
-g 1107
-1108 17 import io
-g 1110
-1111 17 import io
-g 1114
-1115 17 import io
-g 1117
-1118 17 import io
-g 1121
-1122 17 import io
-g 1125
-1126 17 import io
-g 1131
-1132 17 import io
-g 1137
-1138 17 import io
-g 1141
-1142 17 import io
-g 1146
-1147 17 import io
-g 1149
-1150 17 import io
-g 1152
-1153 17 import io
-g 1155
-1156 17 import io
-g 1158
-1159 17 import io
-g 1161
-1162 17 import io
+808 386 if offset < self._written:
+810 387 raise OSError("Negative seek in write mode")
+812 388 while self._written < offset:
+814 389 self.write(b"\0" * min(offset - self._written, GzipFile._ENOUGH))
+818 390 return self._written
+822 179 class GzipFile(CompressedFile):
+833 33 def _number(data: bytes) -> int:
+838 35 return int.from_bytes(data, "little")
+865 403 def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9, encoding: str | None = None,
+872 422 text = check_text(mode, encoding, errors, newline, "'")
+876 423 kind = mode.replace("t", "")
+878 424 if isinstance(filename, _BinaryBase):
+879 425 file = GzipFile(None, kind, compresslevel, filename)
+885 427 file = GzipFile(filename, kind, compresslevel)
+894 428 if text:
+896 429 return as_text(file, encoding, errors, newline)
+902 430 return file
+906 17 import io
+911 18 import os
+912 19 import struct
+913 21 import zlib
+914 22 from errno import EBADF
+916 26 from _gzip import BadGzipFile, compress, decompress
+917 27 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
+922 17 import io
+g 998
+999 17 import io
+g 1001
+1002 17 import io
+g 1006
+1007 17 import io
+g 1009
+1010 17 import io
+g 1012
+1013 17 import io
+g 1015
+1016 17 import io
+g 1044
+1045 17 import io
+g 1048
+1049 17 import io
+g 1051
+1052 17 import io
+g 1055
+1056 17 import io
+g 1084
+1085 17 import io
+g 1103
+1104 17 import io
+g 1106
+1107 17 import io
+g 1109
+1110 17 import io
+g 1113
+1114 17 import io
+g 1116
+1117 17 import io
+g 1120
+1121 17 import io
+g 1124
+1125 17 import io
+g 1130
+1131 17 import io
+g 1136
+1137 17 import io
+g 1140
+1141 17 import io
+g 1145
+1146 17 import io
+g 1148
+1149 17 import io
+g 1151
+1152 17 import io
+g 1154
+1155 17 import io
+g 1157
+1158 17 import io
+g 1160
+1161 17 import io
 file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
 123 213 class LZMACompressor:

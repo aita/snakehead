@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_slices_raise.cppm dynamic_slices_raise.py
 30 11 class Bad:
-42 16 class Bad2:
-70 6 def g():
-93 23 def __next__(self):
+41 16 class Bad2:
+68 6 def g():
+91 23 def __next__(self):
 file dynamic_slices_raise.impl.cpp dynamic_slices_raise.py
 27 12 def __iter__(self):
 32 13 raise KeyError("it")
@@ -61,8 +61,8 @@ g 345
 358 55 tries(f, [1, 2, 3, 4], v())
 f 274 367 1 <module>
 371 0 
-g 434
-g 449
-g 452
-g 455
-g 458
+g 433
+g 448
+g 451
+g 454
+g 457

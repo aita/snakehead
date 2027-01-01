@@ -524,13 +524,11 @@ Int move_from_closure(Int rounds)
 // barrier_moves.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Node*>) chain_1);
+    SNK_DEF("<module>", 1, void);
 
     // L110: print(move_fields(chain(40), 1500))
-
-    list<Node*> chain_1 = barrier_moves::chain(40);  SNK_KEEP(chain_1); SNK_CHECK_GC(110);
-    Int move_fields_1 = barrier_moves::move_fields(chain_1, 1500);
-            SNK_DROP(chain_1); SNK_CHECK(110);
+    list<Node*> chain_1 = barrier_moves::chain(40);  SNK_CHECK(110); SNK_GC_WITH(chain_1);
+    Int move_fields_1 = barrier_moves::move_fields(chain_1, 1500);  SNK_CHECK(110);
     py::print(move_fields_1);  SNK_CHECK_GC(110);
     // L111: print(move_items(1500))
     Int move_items_1 = barrier_moves::move_items(1500);  SNK_CHECK(111);

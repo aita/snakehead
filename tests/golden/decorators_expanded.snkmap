@@ -14,80 +14,80 @@ f 29 36 14 wrapper
 46 17 return wrapper
 f 41 47 10 twice
 49 22 def inner(x: int) -> int:
-55 23 total = f(x)
-59 24 for _ in range(m):
-71 25 total += n
-82 26 return total
-f 50 83 22 inner
-85 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-89 22 def inner(x: int) -> int:
-91 28 return inner
-f 86 92 21 deco
-95 20 def add(n: int, m: int = 1) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-99 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-101 30 return deco
-f 96 102 20 add
-109 54 @twice
-111 56 return x + 1
-119 54 @twice
-123 15 return f(f(x))
-f 120 124 54 wrapper
-131 59 @twice
-133 62 return x - 1
-137 60 @add(10, m=2)
-141 23 total = f(x)
-144 24 for _ in range(m):
-155 25 total += n
-167 26 return total
-f 138 168 60 inner
-175 59 @twice
-180 15 return f(f(x))
-f 176 185 59 wrapper
-192 65 @log
-197 67 return f"{w * h + sum(more)}{unit}"
-f 193 200 65 area
-207 65 @log
-211 36 print("call", f.__name__)
-212 37 r: R = f(*args, **kwargs)
-214 38 print("done")
-215 39 return r
-f 208 216 65 wrapper
-223 70 @log
-225 73 return "hi " + name
-229 71 @shout("!")
-233 47 return f(*args, **kwargs).upper() + mark
-f 230 235 71 wrapper
-242 70 @log
-246 36 print("call", f.__name__)
-247 37 r: R = f(*args, **kwargs)
-249 38 print("done")
-250 39 return r
-f 243 251 70 wrapper
-258 76 @log
-262 78 print("nothing")
-f 259 263 76 nothing
-270 76 @log
-274 36 print("call", f.__name__)
-275 37 r: R = f(*args, **kwargs)
-277 38 print("done")
-f 271 279 76 wrapper
-286 81 @twice
-291 83 return 0 if n <= 0 else down(n - 1)
-f 287 299 81 down
-306 81 @twice
-311 15 return f(f(x))
-f 307 315 81 wrapper
-318 86 def main() -> None:
-323 87 print(inc(1), dec(5), down(3))
-331 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
-339 89 print(greet("bob"), greet(name="al"))
-342 90 nothing()
-343 91 g = inc
-345 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-f 319 362 86 main
-365 5 import functools
-369 60 @add(10, m=2)
-371 71 @shout("!")
-373 95 main()
-f 366 374 1 <module>
-378 5 import functools
+54 23 total = f(x)
+58 24 for _ in range(m):
+69 25 total += n
+80 26 return total
+f 50 81 22 inner
+83 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+87 22 def inner(x: int) -> int:
+89 28 return inner
+f 84 90 21 deco
+93 20 def add(n: int, m: int = 1) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+97 21 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+99 30 return deco
+f 94 100 20 add
+107 54 @twice
+109 56 return x + 1
+117 54 @twice
+121 15 return f(f(x))
+f 118 122 54 wrapper
+129 59 @twice
+131 62 return x - 1
+135 60 @add(10, m=2)
+139 23 total = f(x)
+142 24 for _ in range(m):
+153 25 total += n
+165 26 return total
+f 136 166 60 inner
+173 59 @twice
+178 15 return f(f(x))
+f 174 183 59 wrapper
+190 65 @log
+195 67 return f"{w * h + sum(more)}{unit}"
+f 191 198 65 area
+205 65 @log
+209 36 print("call", f.__name__)
+210 37 r: R = f(*args, **kwargs)
+212 38 print("done")
+213 39 return r
+f 206 214 65 wrapper
+221 70 @log
+223 73 return "hi " + name
+227 71 @shout("!")
+231 47 return f(*args, **kwargs).upper() + mark
+f 228 233 71 wrapper
+240 70 @log
+244 36 print("call", f.__name__)
+245 37 r: R = f(*args, **kwargs)
+247 38 print("done")
+248 39 return r
+f 241 249 70 wrapper
+256 76 @log
+260 78 print("nothing")
+f 257 261 76 nothing
+268 76 @log
+272 36 print("call", f.__name__)
+273 37 r: R = f(*args, **kwargs)
+275 38 print("done")
+f 269 277 76 wrapper
+284 81 @twice
+289 83 return 0 if n <= 0 else down(n - 1)
+f 285 297 81 down
+304 81 @twice
+309 15 return f(f(x))
+f 305 313 81 wrapper
+316 86 def main() -> None:
+321 87 print(inc(1), dec(5), down(3))
+329 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
+337 89 print(greet("bob"), greet(name="al"))
+340 90 nothing()
+341 91 g = inc
+343 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
+f 317 360 86 main
+363 5 import functools
+367 60 @add(10, m=2)
+369 71 @shout("!")
+371 95 main()
+f 364 372 1 <module>
+376 5 import functools

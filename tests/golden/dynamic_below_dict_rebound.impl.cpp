@@ -165,7 +165,7 @@ void D::f(Any os)
 // L8: class D(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((D*) d_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L8: class D(dict):
     //         def __init__(self, *a):
@@ -180,8 +180,7 @@ SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
     //         def l(self, os): return [dict.get(self, "a") for self in os], dict.get(self, "n")
     //         def f(self, os):
     //             for self in os: print(dict.get(self, "a"), dict.__len__(self))
-
-    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>());  SNK_KEEP(d_1); SNK_CHECK_GC(8);
+    D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>());  SNK_CHECK(8); SNK_GC_WITH(d_1);
     return d_1;
 }
 
@@ -197,13 +196,12 @@ SNK_SMALL Int Zero::snk_u_ZuZulen_Zu()
 // L24: class Zero(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* Zero::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((Zero*) zero_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L24: class Zero(dict):
     //          def __len__(self): print("len"); return 0
-
     Zero* zero_1 = py::init_rooted(py::make<Zero>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(zero_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(zero_1);
     return zero_1;
 }
 
@@ -216,12 +214,12 @@ SNK_SMALL Int One::snk_u_ZuZulen_Zu()
 // L26: class One(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* One::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((One*) one_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L26: class One(dict):
     //          def __len__(self): return 1
     One* one_1 = py::init_rooted(py::make<One>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(one_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(one_1);
     return one_1;
 }
 

@@ -33,7 +33,6 @@ struct Rng : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, seed):
     SNK_SMALL void init_(Int seed);
@@ -52,7 +51,6 @@ struct Version : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L23: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -86,7 +84,6 @@ struct Job : Object {
     static const py::Descriptor descriptor;
     str name{};
     Any pri{};
-    Any dyn_attrs_{};
 
     // L61: def __init__(self, name, pri):
     SNK_SMALL void init_(str name, Optional<Int> pri);
@@ -103,7 +100,6 @@ struct Grows : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int n);
 
@@ -117,7 +113,6 @@ struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int n);
 

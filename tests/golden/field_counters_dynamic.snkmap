@@ -231,34 +231,34 @@ f 86 116 30 read
 144 41 h = Hits()
 145 42 for _ in range(3):
 148 43 h.hit()
-151 44 read(h)
-152 45 poke(h)
-153 46 h.hit()
-154 47 print(h.seen, h.poked, h.named)
-156 48 a: Hits = copy.copy(h)
-159 49 b: Hits = copy.deepcopy(h)
-162 50 a.hit()
-163 51 b.seen = 2**40
-164 52 b.hit()
-165 53 print(h.seen, a.seen, b.seen, a.left, b.left, a.poked, b.named)
-166 54 r = Row(2**62 - 1)
-168 55 r.add()
-169 56 r.add()
-171 57 print(r, Row() == r)
-173 58 boxes = [h.seen, h.left, h]
-175 59 boxes[0] += 1
-180 60 boxes[2].hit()
-186 61 print(boxes[:2], h.seen)
-f 135 187 40 main
-190 4 import copy
-196 64 main()
-f 191 197 1 <module>
-201 4 import copy
-g 266
-267 4 import copy
-g 269
-270 4 import copy
-g 272
-273 4 import copy
-g 290
-291 4 import copy
+186 44 read(h)
+187 45 poke(h)
+188 46 h.hit()
+189 47 print(h.seen, h.poked, h.named)
+191 48 a: Hits = copy.copy(h)
+194 49 b: Hits = copy.deepcopy(h)
+197 50 a.hit()
+198 51 b.seen = 2**40
+199 52 b.hit()
+200 53 print(h.seen, a.seen, b.seen, a.left, b.left, a.poked, b.named)
+201 54 r = Row(2**62 - 1)
+203 55 r.add()
+204 56 r.add()
+206 57 print(r, Row() == r)
+208 58 boxes = [h.seen, h.left, h]
+210 59 boxes[0] += 1
+215 60 boxes[2].hit()
+221 61 print(boxes[:2], h.seen)
+f 135 222 40 main
+225 4 import copy
+231 64 main()
+f 226 232 1 <module>
+236 4 import copy
+g 301
+302 4 import copy
+g 304
+305 4 import copy
+g 307
+308 4 import copy
+g 325
+326 4 import copy

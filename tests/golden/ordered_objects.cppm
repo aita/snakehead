@@ -329,11 +329,11 @@ template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 // L88: def smallest[T: Ordered](xs: list[T]) -> T:
 template <class T> T smallest(list<T> xs)
 {
-    SNK_DEF("smallest", 88, T);  SNK_ROOTS((T) largest_by_1);
+    SNK_DEF("smallest", 88, T);
 
     // L89: return largest_by(xs, lambda a, b: a > b)
     T largest_by_1 = ordered_objects::largest_by<T>(xs, lambda_closure_0<T>{});
-            SNK_KEEP(largest_by_1); SNK_CHECK_GC(89);
+            SNK_CHECK(89); SNK_GC_WITH(largest_by_1);
     return largest_by_1;
 }
 

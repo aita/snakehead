@@ -110,7 +110,7 @@ Int Node::total()
     } else {
         attribute_value_0 = class_attribute_narrowed::snk_h_class_NodeZd_next;
     }
-            SNK_ROOTS((Int) tmp_1, (Node*) attribute_value_1, (Int) total_1);
+            SNK_ROOTS((Int) tmp_1, (Int) total_1);
     if (attribute_value_0 != none) {
         // L26: return self.v + self.next.total()
         Int tmp_1 = this->v;  SNK_KEEP(tmp_1);
@@ -118,14 +118,12 @@ Int Node::total()
         if (py::field_is_set(this, &Node::fields_set_, 0)) {
             SNK_REQUIRE(py::field_set_ok(this, &Node::fields_set_, 0, "next"), 26);
             attribute_value_1 = py::get_field(this, &Node::next, &Node::fields_set_, 0, "next");
-                    SNK_KEEP(attribute_value_1);
         } else {
             attribute_value_1 = class_attribute_narrowed::snk_h_class_NodeZd_next;
-                    SNK_KEEP(attribute_value_1);
         }
         SNK_REQUIRE(py::not_none_attr_ok(attribute_value_1, "total"), 26);
         Int total_1 = py::not_none(attribute_value_1)->total();
-                SNK_KEEP(total_1); SNK_DROP(attribute_value_1); SNK_CHECK_GC(26);
+                SNK_KEEP(total_1); SNK_CHECK_GC(26);
         return tmp_1 + total_1;
     }
     return this->v;

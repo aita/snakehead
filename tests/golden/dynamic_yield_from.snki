@@ -23,4 +23,4 @@ def bad() -> Iterator[int]: generator; may raise ValueError, RecursionError; may
 def It__snk_iterate(self: It) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
 def $init() -> None: may raise BaseException, NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise BaseException, NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 68db3c81e2782eb14c246807a8a7e15d
+cpp-interface 38bc080161905ea88b476d357997794f

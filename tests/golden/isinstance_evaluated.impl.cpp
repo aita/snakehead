@@ -40,12 +40,11 @@ SNK_SMALL Node* made(Int n)
 // isinstance_evaluated.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Node*) made_1);
+    SNK_DEF("<module>", 1, void);
 
     // L18: print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
-
-    Node* made_1 = isinstance_evaluated::made(1);  SNK_KEEP(made_1); SNK_CHECK_GC(18);
-    bool snk_u = made_1 != none;  SNK_DROP(made_1);
+    Node* made_1 = isinstance_evaluated::made(1);  SNK_CHECK(18); SNK_GC_WITH(made_1);
+    bool snk_u = made_1 != none;
     Node* made_2 = isinstance_evaluated::made(2);  SNK_CHECK(18);
     bool snk_u_1 = py::is<Leaf>(made_2);
     Node* made_3 = isinstance_evaluated::made(1);  SNK_CHECK(18);

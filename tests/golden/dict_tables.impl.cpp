@@ -349,33 +349,32 @@ void store_closure_11::operator()(std::pair<std::pair<Int, str>, double> k, Int 
 // L121: def text(i: int) -> str:
 SNK_SMALL str text(Int i)
 {
-    SNK_DEF("text", 121, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("text", 121, str);
 
     // L122: return "k" + str(i)
-    str value_1 = py::format("k", i);  SNK_KEEP(value_1); SNK_CHECK_GC(122);
+    str value_1 = py::format("k", i);  SNK_CHECK(122); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L125: def long_text(i: int) -> str:
 SNK_SMALL str long_text(Int i)
 {
-    SNK_DEF("long_text", 125, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("long_text", 125, str);
 
     // L126: return "/usr/share/a/common/start/of/many/names/" + str(i)
     str value_1 = py::format("/usr/share/a/common/start/of/many/names/", i);
-            SNK_KEEP(value_1); SNK_CHECK_GC(126);
+            SNK_CHECK(126); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L129: def wide_text(i: int) -> str:
 SNK_SMALL str wide_text(Int i)
 {
-    SNK_DEF("wide_text", 129, str);  SNK_ROOTS(i, (str) value_1, (str) value_2);
+    SNK_DEF("wide_text", 129, str);
 
     // L130: return "\u00e9\u4e2d" * (i % 30) + str(i)
-    str value_1 = str("é中") * (i % 30);  SNK_KEEP(value_1); SNK_CHECK_GC(130);
-    str value_2 = py::format(value_1, i);
-            SNK_KEEP(value_2); SNK_DROP(i, value_1); SNK_CHECK_GC(130);
+    str value_1 = str("é中") * (i % 30);  SNK_CHECK(130); SNK_GC_WITH(i, value_1);
+    str value_2 = py::format(value_1, i);  SNK_CHECK(130); SNK_GC_WITH(value_2);
     return value_2;
 }
 

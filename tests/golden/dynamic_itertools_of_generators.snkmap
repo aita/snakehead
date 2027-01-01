@@ -789,97 +789,97 @@ g 1643
 1802 151 self.same = False
 1803 152 return True
 1807 154 def in_group(self):
-1813 155 return self.same or self.now in (self.target,)   # (one object equals itself, and a nan one of its bits)
-1824 258 def __init__(self, it):
-1826 259 self.it = it
-1827 260 self.values = []
-1828 261 self.done = False
-1829 262 self.running = False
-1833 264 def fill(self, i: int) -> bool:
-1838 265 if i < len(self.values):
-1843 266 return True
-1847 267 if self.done:
-1849 268 return False
-1853 269 if self.running:
-1856 270 raise RuntimeError("cannot re-enter the tee iterator")
-1859 271 self.running = True
-1860 272 try:
-1862 273 value = next(self.it, _missing)
-l 1861 1865
-1866 275 self.running = False
-l 1866 1867
-1871 276 if value is _missing:
-1873 277 self.done = True
-1874 278 return False
-1876 279 self.values.append(value)
-1877 280 return True
-1881 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
-1891 26 def _chain(iterables: Any, /) -> Any: ...
-1901 30 def _zip_longest(iterables: Any, fillvalue: Any, /) -> Any: ...
-1912 33 def _size(x) -> int:
-1919 35 if not isinstance(x, int):
-1922 36 if not hasattr(x, "__index__"):
-1926 37 return -1
-1928 38 try:
-1930 39 x = x.__index__()
-l 1929 1932
-1933 41 return -1
-l 1933 1935
-1936 38 try:
-1939 42 n: int = x
-1940 43 return n if -sys.maxsize <= n <= sys.maxsize else -1
-1949 191 def islice(iterable, /, *args):
-1958 192 """islice(iterable, stop) --> islice object
-1964 202 count = len(args)
-1968 203 if count < 1:
-1971 204 raise TypeError("islice expected at least 2 arguments, got 1")
-1976 205 if count > 3:
-1979 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-1985 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
-2029 208 last = args[0] if count == 1 else args[1]
-2073 209 stop = -1 if last is None else _size(last)
-2084 210 if stop == -1 and last is not None:
-2088 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-2094 212 if first < 0 or stop < -1:
-2132 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-2137 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
-2183 215 if step < 1:
-2186 216 raise ValueError("Step for islice() must be a positive integer or None.")
-2191 217 return _islice(iter(iterable), first, stop, step)
-2203 241 def starmap(function, iterable, /):
-2208 243 return _starmap(function, iterable) or _starred(function, iterable)
-2218 311 def tee(iterable, n=2, /):
-2223 312 """Returns a tuple of n independent iterators."""
-2229 313 if not isinstance(n, int):
-2233 314 if not hasattr(n, "__index__"):
-2239 315 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
-2246 316 n = n.__index__()
-2250 317 if n < 0:
-2253 318 raise ValueError("n must be >= 0")
-2257 319 if n == 0:
-2259 320 return ()
-2262 321 first = _tee(iterable)
-2265 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
-2300 325 def zip_longest(*iterables, fillvalue=None):
-2309 329 return _zip_longest(iterables, fillvalue) or _longest([iter(it) for it in iterables], fillvalue)
-2328 398 def pairwise(iterable, /):
-2333 400 return _pairs(iter(iterable))
-2338 0 
-2345 17 _missing = object()
-2351 0 
-g 2759
-g 2763
-g 2766
+1823 155 return self.same or self.now in (self.target,)   # (one object equals itself, and a nan one of its bits)
+1834 258 def __init__(self, it):
+1836 259 self.it = it
+1837 260 self.values = []
+1838 261 self.done = False
+1839 262 self.running = False
+1843 264 def fill(self, i: int) -> bool:
+1848 265 if i < len(self.values):
+1853 266 return True
+1857 267 if self.done:
+1859 268 return False
+1863 269 if self.running:
+1866 270 raise RuntimeError("cannot re-enter the tee iterator")
+1869 271 self.running = True
+1870 272 try:
+1872 273 value = next(self.it, _missing)
+l 1871 1875
+1876 275 self.running = False
+l 1876 1877
+1881 276 if value is _missing:
+1883 277 self.done = True
+1884 278 return False
+1886 279 self.values.append(value)
+1887 280 return True
+1891 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
+1901 26 def _chain(iterables: Any, /) -> Any: ...
+1911 30 def _zip_longest(iterables: Any, fillvalue: Any, /) -> Any: ...
+1922 33 def _size(x) -> int:
+1929 35 if not isinstance(x, int):
+1932 36 if not hasattr(x, "__index__"):
+1936 37 return -1
+1938 38 try:
+1940 39 x = x.__index__()
+l 1939 1942
+1943 41 return -1
+l 1943 1945
+1946 38 try:
+1949 42 n: int = x
+1950 43 return n if -sys.maxsize <= n <= sys.maxsize else -1
+1959 191 def islice(iterable, /, *args):
+1968 192 """islice(iterable, stop) --> islice object
+1974 202 count = len(args)
+1978 203 if count < 1:
+1981 204 raise TypeError("islice expected at least 2 arguments, got 1")
+1986 205 if count > 3:
+1989 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+1995 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
+2039 208 last = args[0] if count == 1 else args[1]
+2083 209 stop = -1 if last is None else _size(last)
+2094 210 if stop == -1 and last is not None:
+2098 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+2104 212 if first < 0 or stop < -1:
+2142 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+2147 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
+2193 215 if step < 1:
+2196 216 raise ValueError("Step for islice() must be a positive integer or None.")
+2201 217 return _islice(iter(iterable), first, stop, step)
+2213 241 def starmap(function, iterable, /):
+2218 243 return _starmap(function, iterable) or _starred(function, iterable)
+2228 311 def tee(iterable, n=2, /):
+2233 312 """Returns a tuple of n independent iterators."""
+2239 313 if not isinstance(n, int):
+2243 314 if not hasattr(n, "__index__"):
+2249 315 raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an integer")
+2256 316 n = n.__index__()
+2260 317 if n < 0:
+2263 318 raise ValueError("n must be >= 0")
+2267 319 if n == 0:
+2269 320 return ()
+2272 321 first = _tee(iterable)
+2275 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
+2310 325 def zip_longest(*iterables, fillvalue=None):
+2319 329 return _zip_longest(iterables, fillvalue) or _longest([iter(it) for it in iterables], fillvalue)
+2338 398 def pairwise(iterable, /):
+2343 400 return _pairs(iter(iterable))
+2348 0 
+2355 17 _missing = object()
+2361 0 
 g 2769
-g 2797
-g 2800
-g 2803
-g 2828
-g 2831
-g 2854
-g 2857
-g 2860
-g 2863
+g 2773
+g 2776
+g 2779
+g 2807
+g 2810
+g 2813
+g 2838
+g 2841
+g 2864
+g 2867
+g 2870
+g 2873
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py

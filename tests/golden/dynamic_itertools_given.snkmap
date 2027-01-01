@@ -83,9 +83,9 @@ l 444 446
 736 0 
 file dynamic_itertools_given.cppm dynamic_itertools_given.py
 26 5 class Bag:
-42 13 class Row:
-58 45 def bad():
-86 52 for x in itertools.takewhile(lambda x: True, g):
+41 13 class Row:
+56 45 def bad():
+84 52 for x in itertools.takewhile(lambda x: True, g):
 file dynamic_itertools_given.impl.cpp dynamic_itertools_given.py
 28 6 def __init__(self, xs):
 30 7 self.xs = xs
@@ -139,9 +139,9 @@ f 210 239 50 raising
 283 59 raising(bad() if len("a") else None)
 f 243 286 1 <module>
 290 2 import itertools
-g 356
-357 2 import itertools
-g 361
-362 2 import itertools
-g 379
-380 2 import itertools
+g 355
+356 2 import itertools
+g 360
+361 2 import itertools
+g 377
+378 2 import itertools

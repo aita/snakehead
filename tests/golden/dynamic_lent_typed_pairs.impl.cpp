@@ -49,15 +49,14 @@ Any Loud::snk_u_ZuZumissing_Zu(Any key)
 // L26: class Loud(dict):
 ::snk::_dyn_bases::DictObject* Loud::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((Loud*) loud_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L26: class Loud(dict):
     //          def __missing__(self, key):
     //              lists[0].append(len(self))
     //              return 0
-
     Loud* loud_1 = py::init_rooted(py::make<Loud>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(loud_1); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(loud_1);
     return loud_1;
 }
 

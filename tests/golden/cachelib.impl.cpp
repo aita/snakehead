@@ -51,11 +51,11 @@ SNK_SMALL Int Shape::area(Int k) const
 {
     SNK_DEF("area", 27, Int);
 
-    const Shape self = *this;  SNK_ROOTS((Int) cached_ShapeZd_area_1);
-    // L27: cache
+    const Shape self = *this;
 
+    // L27: cache
     Int cached_ShapeZd_area_1 = cachelib::snk_h_cached_ShapeZd_area(3, self, k);
-            SNK_KEEP(cached_ShapeZd_area_1); SNK_CHECK_GC(27);
+            SNK_CHECK(27); SNK_GC_WITH(cached_ShapeZd_area_1);
     return cached_ShapeZd_area_1;
 }
 
@@ -117,12 +117,11 @@ Int snk_h_value_square(Int x, str name)
 // L7: def square(x: int, name: str = "n") -> int:
 SNK_SMALL Int square(Int x, str name)
 {
-    SNK_DEF("square", 7, Int);  SNK_ROOTS((Int) cached_square_1);
+    SNK_DEF("square", 7, Int);
 
     // L7: cache
-
     Int cached_square_1 = cachelib::snk_h_cached_square(3, x, name);
-            SNK_KEEP(cached_square_1); SNK_CHECK_GC(7);
+            SNK_CHECK(7); SNK_GC_WITH(cached_square_1);
     return cached_square_1;
 }
 
@@ -214,12 +213,11 @@ namespace snk::cachelib {
 // L13: che(maxsize=1) def _private(x: int) -> int:
 SNK_SMALL Int _private(Int x)
 {
-    SNK_DEF("_private", 13, Int);  SNK_ROOTS((Int) cached_Zuprivate_1);
+    SNK_DEF("_private", 13, Int);
 
     // L13: lru_cache(maxsize=1)
-
     Int cached_Zuprivate_1 = cachelib::snk_h_cached_Zuprivate(2, x);
-            SNK_KEEP(cached_Zuprivate_1); SNK_CHECK_GC(13);
+            SNK_CHECK(13); SNK_GC_WITH(cached_Zuprivate_1);
     return cached_Zuprivate_1;
 }
 
