@@ -799,10 +799,12 @@ and fstring_text ctx text tok_off fvs =
       let vend = match span v with Some (_, b) -> b | None -> off_end v.loc in
       let rest = String.sub !src.Src.text vend (off + String.length f - vend) in
       let rest = let k = ref 0 in while !k < String.length rest && rest.[!k] = ' ' do incr k done; String.sub rest !k (String.length rest - !k) in
-      let d = expr fctx v in
-      let s = flat_string d in
-      let s = if String.length s > 0 && s.[0] = '{' then " " ^ s else s in
-      "{" ^ s ^ rest
+      (* (f"{x = }" prints its text: it stays as it is) *)
+      if String.length rest > 0 && rest.[0] = '=' then f else
+      let s = flat_string (expr fctx v) in
+      (* (a space before a brace, which would else read as {{; and, as ruff has it, one before the field's } too. The expression's place is
+         that in its own parentheses, which are kept: ({1}) has the spaces, ({1}).pop() has not) *)
+      if !src.Src.text.[off_start v.loc] = '{' then "{ " ^ s ^ (if rest = "}" then " }" else rest) else "{" ^ s ^ rest
     | _ -> f
   in
   let render q = List.map (function `Field x -> `F (field_text q x) | `Lit s -> `L s) pieces in
@@ -828,7 +830,11 @@ and fstring_of_tree parts =
         String.iter (fun c -> if c = '{' || c = '}' then Buffer.add_char b c; Buffer.add_char b c) s
       | FormattedValue (v, conv, _) ->
         Buffer.add_char b '{';
-        Buffer.add_string b (flat_string (expr { nl = Ex_none; fq = Some '"' } v));
+        let s = flat_string (expr { nl = Ex_none; fq = Some '"' } v) in
+        let apart = String.starts_with ~prefix:"{" s in
+        if apart then Buffer.add_char b ' ';
+        Buffer.add_string b s;
+        if apart && conv <= 0 then Buffer.add_char b ' ';
         if conv > 0 then (Buffer.add_char b '!'; Buffer.add_char b (Char.chr conv));
         Buffer.add_char b '}'
       | _ -> ()) parts;
