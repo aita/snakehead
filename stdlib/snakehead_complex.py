@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from snakehead.pragma import cpp
+from snakehead.types import i64, u64
 
 _INF: Final = float("inf")
 _NAN: Final = float("nan")
@@ -82,10 +83,8 @@ class complex:
         real, imag = hash(self.real), hash(self.imag)
         if imag == 0:
             return real
-        h = (real + 1000003 * imag) & 0xFFFFFFFFFFFFFFFF
-        if h >= 1 << 63:
-            h -= 1 << 64
-        return -2 if h == -1 else h
+        h = i64(u64(i64(real)) + u64(1000003) * u64(i64(imag)))   # (CPython's, which wraps; an int may be of 64 bits)
+        return -2 if h == -1 else int(h)
 
     def __bool__(self) -> bool:
         return self.real != 0.0 or self.imag != 0.0
