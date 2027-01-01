@@ -143,6 +143,7 @@ All rows but "what it is" and the last are **[Decided]** (lines 2 to 4 and 6 to 
 - **In the module**: the comment `# snakehead: mode=python` (or `mode=snakehead`) among its first lines. It is the place of record: a file read alone says what language it is in.
 - **For files that say nothing**: `mode = "python"` in an `[[overrides]]` of the project file (`snakehead.toml`), for the modules its `module` names, then `mode` in `[build]`, then `--mode` of `check`, `build`, `run`, `vm`, `vm --module`,
   `test` and `prebuild`, then the default, **`snakehead`**. None of these can contradict a file.
+  `--config build.mode=` stands for the `mode` of `[build]`, and has its place in this order.
 - **The REPL**: `repl --mode=...`, and **`python`** where nothing is said: the prompt is where names are bound again by hand. What is typed is a module of that mode; `repl --typed` is `--mode=snakehead`.
   **[Decided]** A source that the REPL imports directly and that says no mode in its text is taken in the REPL's mode (the project file, where it names the module, comes first, as above).
 - A library that was built beforehand, the standard library among them, has the mode of each of its modules in what is kept of it. An image of the VM says its mode.
