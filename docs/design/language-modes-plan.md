@@ -61,7 +61,7 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 **担当** (2027-01-01、中央の判断): 段階 0 から 3 と 5 の実装と、SPEC.md 3.2 と利用者向けの文書 (`options.md`、`no-hints.md`、`types.md`) は `claude/05-language-stages`。計画と、SPEC.md のほかの節は、この文書の担当。
 
-**作業量** (2027-01-01、始める前の見積もり)。済んだ分は `claude/05-language-compat` (`9ca2bd17ec`、`claude/05-next` にはまだ入っていない) の `docs/design/language-compat-state.md` による。**行数はどれも推測**で、コードを数えて当てはめただけ。テストの行は含まない。
+**作業量** (2027-01-01、始める前の見積もり)。今どこまで済んだかは `claude/05-language-stages` の `docs/design/language-compat-state.md` にあり、下の表は始める前のもの。済んだ分は `claude/05-language-compat` (`9ca2bd17ec`、`claude/05-next` にはまだ入っていない) の `docs/design/language-compat-state.md` による。**行数はどれも推測**で、コードを数えて当てはめただけ。テストの行は含まない。
 
 | 段階 | 済み | 残り | 残りの行 (推測) | 直すテスト | 危険 |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 | **合計** | | | **7,250 から 14,600**。0.5 の分は 5,250 から 10,600 | | テストは別に 2,000 から 4,000 行 (推測) |
 
 - OCaml の側で作る行数。Python の置き換え版は変換し直すので手では書かないが、段階ごとに変換と確認が要る。
-- **未決: 0.5 で、`python` から `snakehead` の `float` の場所に int の変数が来たとき** (bool を `int` の場所に渡すときも同じ)。決まっている規則は `TypeError` (`types-and-options.md` 8 節) だが、S1 を 0.6 に送ったので、`snakehead` の中では 0.5 の間は黙って変換される。**[提案] (a) 0.5 は境界でも今のまま変換し、0.6 で S1 と一緒に `TypeError` にする** (実装の担当の案)。(b) 0.5 から境界だけ `TypeError`。(a) なら中と境界の規則がそろい、変わるのは 0.6 の一度だけ。弱点は、0.5 の間、CPython の `7` が `7.0` になる所が黙って残ること。決まるまでは今の動き。
+- **[決定] `python` から `snakehead` の `float` の場所に int の値が来たとき、0.5 は今のまま `float` に変換し、0.6 で段階 4 の S1 と一緒に `TypeError` にする** (bool を `int` の場所に渡すときも同じ。オーナー、2027-01-01、中央の中継: (a))。`types-and-options.md` 8 節の `TypeError` は 0.6 から。int リテラルの変換 (B8) は 0.6 でも残る。弱点は、0.5 の間、CPython の `7` が `7.0` になる所が黙って残ること。利用者向けの文書に書く。
 - いちばん大きい不確かさは、段階 1 の「混ざるプログラム」と B6。どちらも始めに小さな試作をして、見積もりを直す。
 
 - 残る 5 本 (`attribute_deleted`、`class_in_function`、`function_rebound`、`queues_of_two_kinds`、`power_of_negative_float`) は A1 の「別の作業」。

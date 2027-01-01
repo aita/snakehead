@@ -213,6 +213,8 @@ check.**
 | the same, compiled as `snakehead` with what the program gives out before it (`app.exports`, check-cache.md, 8) | known to the **plug-in's** build | a misfit fails that build. **[Decided]** for 0.5 that is all: the errors are found, the calls stay as they are. Later (section 13): the image carries the digest of each name it uses, and a name that differs is an `ImportError` |
 | a host | the C++ types of the glue | a misfit fails the C++ build |
 
+- **[Decided]** (2027-01-01) **Until 0.6 an int that comes to a `float`, and a bool that comes to an `int`, are converted at this border**, as inside `snakehead` code, whose own rule (section 6) is for 0.6.
+  From 0.6 on both are misfits; an integer literal still takes the type of its place.
 - **Into a `python` module** nothing is ever tested, from wherever.
 - **A call from `snakehead` code into a `python` module**: the result has the type of the callee's hint and is tested as it comes back, since nothing inside that module held it to the hint; without a hint it
   is an `Any`, which `snakehead` code narrows.
