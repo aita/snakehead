@@ -3912,6 +3912,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     let reported = Untyped.warn ~left_out p in
     Hint_conflicts.check p;
     Unchecked.warn ~reported p;
+    Wider_hints.told := true;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if kept && Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.report ();
@@ -4656,7 +4657,8 @@ let load_program ?(project : Project.t = Project.empty) source : program =
           let q = go ~passed:true less in
           (* (it is so anyway) *)
           if passed || unfit () = None then q else (ignore p; from_start (); Syntax.Diag.warnings := said; at level)
-        | exception (Syntax.Diag.Error (l, m) as e) when Wider_hints.any () ->
+        (* (a report that counts as an error is of a program that passed) *)
+        | exception (Syntax.Diag.Error (l, m) as e) when Wider_hints.any () && not !Wider_hints.told ->
           let file = !Syntax.Diag.file in
           tell (Printf.sprintf "%s:%d: %s" !Syntax.Diag.file l.line m);
           from_start (); go ~refused:(Option.value refused ~default:(file, e)) ~passed less in

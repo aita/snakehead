@@ -24,7 +24,8 @@ let level = ref All
 let added = ref 0
 let written = ref false   (* whether a None is written where a hint says another type: the other defaults of the kind are looked for at once *)
 let note_written () = if not (!written || off || !level = Off) then (written := true; asked := true)
-let reset () = Hashtbl.reset known; Hashtbl.reset modules; written := false; asked := false; added := 0
+let told = ref false   (* whether the program passed, and what is warned of is being told *)
+let reset () = told := false; Hashtbl.reset known; Hashtbl.reset modules; written := false; asked := false; added := 0
 let any () = Hashtbl.length known > 0
 let in_module md = Hashtbl.fold (fun (m, _) _ n -> if m = md then n + 1 else n) known 0
 
