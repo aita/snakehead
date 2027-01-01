@@ -676,20 +676,20 @@ file math.impl.cpp ../../stdlib/math.py
 394 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 88 107 class Random:
-181 621 class _Shared(Random):
-210 367 def choice[T](self, seq: list[T]) -> T:
-215 369 return seq[self._index_below(len(seq))]
-223 371 def shuffle[T](self, x: list[T]) -> None:
-227 373 for i in range(len(x) - 1, 0, -1):
-228 375 j = self._randbelow(i + 1)
-230 376 x[i], x[j] = x[j], x[i]
-243 378 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-248 380 pool = list(population)
-258 381 return [pool[j] for j in self._sample_indices(len(pool), k)]
-273 383 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-279 386 w = None if weights is None else list(weights)
-298 387 c = None if cum_weights is None else list(cum_weights)
-313 388 return [population[j] for j in self._weighted(len(population), w, c, k)]
+183 621 class _Shared(Random):
+212 367 def choice[T](self, seq: list[T]) -> T:
+217 369 return seq[self._index_below(len(seq))]
+225 371 def shuffle[T](self, x: list[T]) -> None:
+229 373 for i in range(len(x) - 1, 0, -1):
+230 375 j = self._randbelow(i + 1)
+232 376 x[i], x[j] = x[j], x[i]
+245 378 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+250 380 pool = list(population)
+260 381 return [pool[j] for j in self._sample_indices(len(pool), k)]
+275 383 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+281 386 w = None if weights is None else list(weights)
+300 387 c = None if cum_weights is None else list(cum_weights)
+315 388 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
 82 624 def _start(self, x: int | None) -> None:
 85 627 def seed(self, a: int | None = None) -> None:

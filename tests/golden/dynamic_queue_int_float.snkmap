@@ -506,8 +506,8 @@ file queue.impl.cpp ../../stdlib/queue.py
 36 15 import threading
 file _dyn_queue.cppm ../../stdlib/_dyn_queue.py
 38 15 class Queue:
-143 299 class LifoQueue(Queue):
-155 306 class SimpleQueue:
+145 299 class LifoQueue(Queue):
+157 306 class SimpleQueue:
 file _dyn_queue.impl.cpp ../../stdlib/_dyn_queue.py
 34 21 def __init__(self, maxsize=0):
 38 22 self.maxsize = maxsize

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# snakehead: dynamic
+# snakehead: mode=python
 """What a type alias stands for is a hint: Callable in it is typing's, beside one that is read as a value."""
 from collections.abc import Callable, Sequence
 
