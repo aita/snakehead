@@ -38,7 +38,10 @@ def large_stack() -> None:
     """The compilers call themselves as deep as a program is nested, and this one's is large"""
     import resource
     _, most = resource.getrlimit(resource.RLIMIT_STACK)
-    resource.setrlimit(resource.RLIMIT_STACK, (STACK if most == resource.RLIM_INFINITY else min(STACK, most), most))
+    try:
+        resource.setrlimit(resource.RLIMIT_STACK, (STACK if most == resource.RLIM_INFINITY else min(STACK, most), most))
+    except (ValueError, OSError):   # (macOS allows 64 MB at most. OCaml's own stack does not go by it)
+        pass
 
 
 def run(command: list[str | Path], *, cwd: Path = ROOT, more: dict[str, str] | None = None, quiet: bool = False) -> None:
