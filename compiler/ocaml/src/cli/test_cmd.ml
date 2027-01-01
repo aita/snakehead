@@ -6,7 +6,7 @@ module Tests = Driver.Tests
 (* A file compiled to a module that is loaded, into the directory [out]; whether it compiled (what does not is said on stderr) *)
 let compile_module ?(quiet = false) ~(project : Semantic.Project.t) ~out (h : Tests.file) =
   Driver.Toolchain.mkdir_p out;
-  let options = (match project.pfile with Some p -> [ "--project"; p ] | None -> []) @ List.concat_map (fun (text, _) -> [ "--config"; text ]) !Semantic.Project.config in
+  let options = (match project.pfile with Some p -> [ "--manifest-path"; p ] | None -> []) @ List.concat_map (fun (text, _) -> [ "--config"; text ]) !Semantic.Project.config in
   let null = Unix.openfile (if Sys.win32 then "NUL" else "/dev/null") [ Unix.O_WRONLY ] 0 in
   let argv = Array.of_list ([ Sys.executable_name; "build"; "--lib"; "--vm"; "-X"; "for-tests"; h.path; "-o"; Filename.concat out (h.name ^ ".shbc") ] @ options) in
   let pid = Unix.create_process argv.(0) argv Unix.stdin null (if quiet then null else Unix.stderr) in
@@ -62,7 +62,7 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
       let where = match if f.whole <> None then f.whole else if f.hooks = Some "pytest_plugins" then Some "pytest_plugins: plugins are not supported by Snakehead's pytest yet" else broken with
         | Some why -> Error why
         | None when (not each) && List.mem_assoc f.name !seen ->
-          Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or give --each-file)" (List.assoc f.name !seen))
+          Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or write each-file = true in [test] of snakehead.toml)" (List.assoc f.name !seen))
         | None when f.syntax <> None -> Error ""
         | None -> Option.to_result ~none:"it does not compile as a module that is loaded" (compile ~project:t.project ~dir f helpers) in
       seen := (f.name, f.path) :: !seen;

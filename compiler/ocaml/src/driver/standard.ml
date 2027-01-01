@@ -41,7 +41,7 @@ let path = lazy (
         if not (Sys.file_exists file) then begin
           prerr_endline "note: compiling the standard library for the modules that programs load, once";
           let made = file ^ ".new" in
-          let argv = [| Sys.executable_name; "build"; "--lib"; "--vm"; name; "-o"; made; "--int"; (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits) |] in
+          let argv = [| Sys.executable_name; "build"; "--lib"; "--vm"; name; "-o"; made; "--config"; "build.int=" ^ (if !Syntax.Int_mode.bigint then "\"big\"" else string_of_int !Syntax.Int_mode.bits) |] in
           let pid = Unix.create_process Sys.executable_name argv Unix.stdin Unix.stderr Unix.stderr in
           match Unix.waitpid [] pid with
           | _, Unix.WEXITED 0 -> Sys.rename made file

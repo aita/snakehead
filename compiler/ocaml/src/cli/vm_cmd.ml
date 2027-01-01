@@ -39,18 +39,18 @@ let default_gc ?runtime () =
   | Some l -> let n = String.length prefix in String.sub l n (String.index_from l n '"' - n)
   | None -> failwith (file ^ " does not say DEFAULT_GC")
 
-(* [project] with the collector that --gc names ([gc]) or gc in [build], among its vm_options; the default one is no option, so that
-   its shvm is the one that is built already. A shvm that is given (SNAKEHEAD_SHVM, --shvm) has the one it was built with. *)
-let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
+(* [project] with the collector that the comment or --config names ([gc]) or the project file, among its vm_options; the default one is no option, so that
+   its shvm is the one that is built already. A shvm that is given (SNAKEHEAD_SHVM, path in [vm]) has the one it was built with. *)
+let with_gc ?runtime ~gc (project : Semantic.Project.t) =
   match (match gc with Some _ -> gc | None -> project.gc) with
   | None | Some "default" -> project
   | Some g ->
-    (match (match given with Some _ -> given | None -> Sys.getenv_opt "SNAKEHEAD_SHVM"), gc with
-     | Some p, Some _ -> failwith (Printf.sprintf "--gc %s: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)
+    (match Sys.getenv_opt "SNAKEHEAD_SHVM", gc with
+     | Some p, Some _ -> failwith (Printf.sprintf "gc = %S: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)
      | _ -> ());
     (match project.vm_profile with
      | Some (("mcu" | "mcu-fast") as p) when g = "incremental" ->
-       failwith (Printf.sprintf "--gc incremental: the VM's profile is %s, a board's, which has the mini collector: the incremental one needs more memory than a board has" p)
+       failwith (Printf.sprintf "gc = \"incremental\": the VM's profile is %s, a board's, which has the mini collector: the incremental one needs more memory than a board has" p)
      | _ -> ());
     { project with vm_options = (if g = (match project.vm_profile with Some ("mcu" | "mcu-fast") -> "mini" | _ -> default_gc ?runtime ()) then project.vm_options else project.vm_options @ [ "gc=" ^ g ]) }
 
@@ -136,7 +136,7 @@ let shvm_of_release root ~opts ~libs =
     | [] -> true
     | needed ->
       let there = Driver.Bundle.libraries exe in
-      (* (it has them linked in: not what --c-libs=system asks for, but for one that is kept in the repository) *)
+      (* (it has them linked in: not what c-libs = "system" asks for, but for one that is kept in the repository) *)
       List.for_all (fun (l : Driver.Native.t) -> List.mem l.name there && (libs <> Driver.Native.System || Driver.Native.in_repository l)) needed in
   if opts = [] && released root && Sys.file_exists exe && has () then Some exe else None
 
@@ -171,13 +171,13 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
         | key -> (out ^ "-loading", "--loading" :: key @ opts) in
     make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
-(* The shvm a bundle is made of: --shvm, SNAKEHEAD_SHVM, or one built to be shipped (build.py --ship) and
+(* The shvm a bundle is made of: SNAKEHEAD_SHVM (path in [vm]), or one built to be shipped (build.py --ship) and
    kept in the user's cache, for each runtime, the project's VM options and the C libraries that the
    program just loaded needs. *)
-let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
-  match given, Sys.getenv_opt "SNAKEHEAD_SHVM" with
-  | Some p, _ | None, Some p -> p
-  | None, None ->
+let shvm_to_ship ?runtime ?(loading = false) ~libs ~project () =
+  match Sys.getenv_opt "SNAKEHEAD_SHVM" with
+  | Some p -> p
+  | None ->
     let root = runtime_root ?runtime () in
     match shvm_of_release root ~opts:(vm_option_args project) ~libs with
     | Some exe -> exe

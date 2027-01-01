@@ -257,12 +257,17 @@ type t = {
   profiles : (string * profile) list;  (** [profile.NAME] *)
   profile : string option;  (** profile in [build] or [bin.NAME] *)
   built : string * profile;  (** the profile of this build, with all that it inherits (choose_profile) *)
+  checked : bool;  (** whether debug-checks = true is written in the profile, or in one that it inherits *)
+  interrupt_checks : bool;  (** interrupt-checks = false in [build]: under a host, a running script cannot be interrupted *)
+  each_file : bool;  (** each-file = true in [test]: a process for each test file *)
+  go_on : bool;  (** continue-on-collection-errors = true in [test] *)
+  vm_path : string option;  (** path in [vm]: the shvm to use *)
   release : bool;  (** whether that one optimises *)
-  small : bool;  (** ... for size before speed (--size overrides it) *)
+  small : bool;  (** ... for size before speed *)
   int_size : Syntax.Int_mode.size option;
       (** int = "big" | "native" | 64 | 32 in [build] *)
   hash_seed : int option;
-      (** hash-seed in [build]: the seed of the hashes of strs and bytes, a constant of a program compiled to C++ (--hash-seed) *)
+      (** hash-seed in [build]: the seed of the hashes of strs and bytes, a constant of a program compiled to C++ *)
   host_threads : bool;
       (** threads = true in [host] (--host-threads): threads of the host's run the program's code,
           so what is proven of an object holds only of one no other thread can reach (Relations) *)
@@ -278,7 +283,7 @@ type t = {
   refuse : string list;
       (** refuse in [load]: standard modules that the modules which the program loads while it runs may not import *)
   open_exports : dynamic;
-      (** open = true in [exports], or a list of modules' Python names, and --open-exports: of those that register= names, the ones
+      (** open = true in [exports], or a list of modules' Python names,: of those that register= names, the ones
           whose containers a module loaded while the program runs may put anything in, whatever their hints say (Syntax.Open_containers) *)
   load_native : bool option;
       (** native = false in [load]: the program loads no modules that are compiled to C++ (Driver.Loadable), which nothing can check. None: it
@@ -299,9 +304,9 @@ type t = {
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: build-files in [ffi] *)
   libs : string option;
       (** where the C libraries of standard modules come from (Driver.Native): c-libs = "auto" |
-          "system" | "static" | "source" in [build]; --c-libs overrides it *)
-  gc : string option;  (** the collector, of the VM and of a program compiled to C++: gc = "mini" in [build]; --gc overrides it *)
-  racy : bool;  (** threads = "racy" in [build]: no locks in a program that imports threading; --threads overrides it *)
+          "system" | "static" | "source" in [build] *)
+  gc : string option;  (** the collector, of the VM and of a program compiled to C++: gc = "mini" in [build] *)
+  racy : bool;  (** threads = "racy" in [build]: no locks in a program that imports threading *)
   files : bool option;
       (** files = true | false in [build]: whether the program has open() and the modules of the operating
           system ([has_files]) *)
@@ -314,7 +319,7 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; profiles = []; profile = None; built = ("dev", { no_profile with level = Some Plain; debug = Some true; checks = Some true }); checked = false; interrupt_checks = true; each_file = false; go_on = false; vm_path = None; release = false; static_cxx = false; small = false; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -464,6 +469,7 @@ let build_keys dir (p : t ref) =
     plain "c-libs" (fun key v -> { !p with libs = Some (one_of Syntax.Options.(choices (Option.get (find "c-libs"))) key v) });
     plain "cxx-modules" (fun key v -> { !p with modules = t_bool key v });
     plain "static-cxx" (fun key v -> { !p with static_cxx = t_bool key v });
+    ("interrupt-checks", fun key v -> p := { !p with interrupt_checks = t_bool key v });
     ("opt", fun key v ->
         let opt = match v.d with
           | T.Bool true -> Opt_all | T.Bool false -> Opt_none | T.Array _ -> Opt_only (t_strs key v)
@@ -522,13 +528,14 @@ let choose_profile (p : t) name =
   let debug = Option.value q.debug ~default:true in
   (* (the checks of a dev build are read by its lines) *)
   let checks = Option.value q.checks ~default:(dev && debug) in
-  { p with built = (name, { q with level = Some level; debug = Some debug; checks = Some checks }); release = level <> Plain; small = level = Size }
+  { p with built = (name, { q with level = Some level; debug = Some debug; checks = Some checks }); checked = q.checks = Some true; release = level <> Plain; small = level = Size }
 
-let vm_keys (p : t ref) =
+let vm_keys dir (p : t ref) =
   let add name value =
     p := { !p with vm_options = List.filter (fun o -> not (String.starts_with ~prefix:(name ^ "=") o)) !p.vm_options @ [ name ^ "=" ^ value ] } in
   let on name = (name, fun key v -> add (String.map (fun c -> if c = '-' then '_' else c) name) (if t_bool key v then "on" else "off")) in
-  [ ("preset", fun key v -> p := { !p with vm_profile = Some (one_of [ "desktop"; "mcu"; "mcu-fast" ] key v) });
+  [ ("path", fun key v -> p := { !p with vm_path = Some (resolve dir (t_str key v)) });
+    ("preset", fun key v -> p := { !p with vm_profile = Some (one_of [ "desktop"; "mcu"; "mcu-fast" ] key v) });
     ("image", fun key v -> add "image" (one_of [ "ram"; "flash" ] key v)); on "quicken"; on "caches"; on "hot-sram";
     ("dispatch", fun key v -> add "dispatch" (one_of [ "goto"; "switch" ] key v)) ]
 
@@ -684,6 +691,9 @@ let tables dir (p : t ref) =
   [
     table "build" (fun () -> build_keys dir p);
     table "run" (fun () -> [ ("native", fun key v -> p := { !p with run_native = t_bool key v }) ]);
+    table "test" (fun () -> [
+          ("each-file", (fun key v -> p := { !p with each_file = t_bool key v }));
+          ("continue-on-collection-errors", (fun key v -> p := { !p with go_on = t_bool key v })) ]);
     ("profile", (fun key v -> p := { !p with profiles = profiles_of !p (t_table key v) }));
     table "exports" (fun () -> [
           ("modules", (fun key v ->
@@ -704,7 +714,7 @@ let tables dir (p : t ref) =
          | _ -> error v.loc "%s is written [[%s]], once for each group of modules" key key));
     table "host" (fun () -> host_keys dir p);
     table "ffi" (fun () -> ffi_keys dir p);
-    table "vm" (fun () -> vm_keys p);
+    table "vm" (fun () -> vm_keys dir p);
     ("application", (fun key v ->
          let package = package_version dir in
          let was = Option.value !p.application ~default:no_application in
@@ -809,6 +819,11 @@ let add_config text =
   let given = (with_config empty).given in
   config := before @ [ (text, t) ];
   given
+
+(* The VM to use: of --config, of the environment, of the project file *)
+let shvm (p : t) = match (with_config empty).vm_path, Sys.getenv_opt "SNAKEHEAD_SHVM" with
+  | (Some _ as said), _ | None, (Some _ as said) -> said
+  | None, None -> p.vm_path
 
 (* What the project file says of the program [source]: with [bin], or where one [bin.NAME] alone has it as its path, that table's too *)
 let load ?project ?bin source =
