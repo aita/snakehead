@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_narrower_override.cppm dynamic_narrower_override.py
-25 4 class Task:
-47 19 class A(Task):
-58 26 class B(Task):
+26 4 class Task:
+48 19 class A(Task):
+59 26 class B(Task):
 file dynamic_narrower_override.impl.cpp dynamic_narrower_override.py
 24 5 def __init__(self, n):
 26 6 self.n = n
@@ -11,35 +11,23 @@ file dynamic_narrower_override.impl.cpp dynamic_narrower_override.py
 36 10 raise NotImplementedError
 f 32 37 9 fn
 40 12 def run(self):
-66 13 return self.fn(self.n)
-f 41 68 12 run
-71 15 def me(self):
-73 16 return self
-77 20 def fn(self, p):
-90 21 if p == 1:
-91 22 return self.me()
-93 23 return self.link
-97 27 def fn(self, p):
-119 28 return self.me()
-123 31 ts = [A(1), B(2), A(3)]
-130 32 ts[0].link = ts[1]
-131 33 t = ts[0]
-133 34 n = 0
-134 35 while t is not None and n < 5:
-137 36 t = t.run()
-139 37 n += 1
-143 38 print(n, t is None, [x.run() is x for x in ts])
-f 124 153 1 <module>
-157 31 ts = [A(1), B(2), A(3)]
-g 227
-228 31 ts = [A(1), B(2), A(3)]
-g 231
-232 31 ts = [A(1), B(2), A(3)]
-g 235
-236 31 ts = [A(1), B(2), A(3)]
-g 238
-239 31 ts = [A(1), B(2), A(3)]
-g 253
-254 31 ts = [A(1), B(2), A(3)]
-g 269
-270 31 ts = [A(1), B(2), A(3)]
+45 13 return self.fn(self.n)
+f 41 47 12 run
+50 15 def me(self):
+52 16 return self
+56 20 def fn(self, p):
+58 21 if p == 1:
+59 22 return self.me()
+61 23 return self.link
+65 27 def fn(self, p):
+73 28 return self.me()
+77 31 ts = [A(1), B(2), A(3)]
+84 32 ts[0].link = ts[1]
+85 33 t = ts[0]
+87 34 n = 0
+88 35 while t is not None and n < 5:
+91 36 t = t.run()
+93 37 n += 1
+97 38 print(n, t is None, [x.run() is x for x in ts])
+f 78 107 1 <module>
+111 31 ts = [A(1), B(2), A(3)]

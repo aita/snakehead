@@ -533,7 +533,7 @@ let fn_raises : (ty * cls list) list ref = ref []
 (* Whether the program loads modules while it runs (importlib.import_module): a function value may then be a module's,
    and an operation on an Any may run a module's code, which raises whatever it likes (docs/design/vm-in-programs.md, 3).
    Set by Front. Lifetime: one program. *)
-let loads = ref false
+let loads = Types.loads
 (* Whether objects of classes that this compilation does not see come here: of the modules it loads, or, in one of those, of the program *)
 let is_loaded : (unit -> bool) ref = ref (fun () -> false)   (* (Front.loaded) *)
 let meets_others () = !loads || !is_loaded ()
@@ -1337,7 +1337,7 @@ let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
   match a.ty with
   | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
     dunders_raises (cmp_dunders op) a
-  | TVar _ when Types.ordered_classes () <> [] -> dunders_raises (compare_dunders op a) a
+  | TVar _ when Types.param_methods ~order:(op <> Eq && op <> NotEq) () -> dunders_raises (compare_dunders op a) a
   | _ -> []
 
 let note_held_texts (bodies : stmt list list) =

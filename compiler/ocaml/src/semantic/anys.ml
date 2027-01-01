@@ -1073,6 +1073,12 @@ let in_run ~again file (l : A.loc) msg =
     end
   end
 
+(* What is told of the functions that a value may come to unseen, for their hints that say no None (Flow: Wider_hints) *)
+let given_unseen : (string -> A.loc -> A.funcdef -> unit) ref = ref (fun _ _ _ -> ())
+(* ... and of the fields of a name that such code sets. (Not where the name is computed as the program runs: each field of each class would
+   have a None to test, for one that seldom comes.) *)
+let set_unseen : (string -> unit) ref = ref ignore
+
 (* What the last run reached unseen (docs/design/dynamic-speed.md, 3): the parameters and fields any
    value may be given that way are Anys. Whether any was not. *)
 let close () =
@@ -1082,6 +1088,7 @@ let close () =
     (* (in a try of the flow of types: what dynamic code may call gives its result to dynamic code, which takes a
        built-in type, a class or None as it is, and no other) *)
     let given fns =
+      List.iter (fun fn -> !given_unseen fn.path fn.sloc fn.f) fns;
       if !upgrading || !flow_first then flow_blamed := List.filter (fun k -> !flow_live k && not (!flow_plain k)) (List.concat_map result fns) @ !flow_blamed;
       List.concat_map params fns in
     (* (in an order of their own: what a standard module reaches changes nothing in that of the rest) *)

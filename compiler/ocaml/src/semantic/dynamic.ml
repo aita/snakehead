@@ -2592,6 +2592,14 @@ let erase_hints ~vars (stmts : A.stmt list) : A.stmt list =
   let expr (e : A.expr) = match e.desc with
     | A.Subscript (({ desc = A.Name n; _ } as c), _) when Hashtbl.mem generics n -> { c with loc = e.loc }
     | _ -> e in
+  (* (a hint that a None is written for says nothing, as in a program: Wider_hints. Here it is left out at once, since what earlier lines
+     defined keeps its code) *)
+  let none (v : A.expr option) = match v with Some { desc = A.Constant A.None_; _ } -> true | _ -> false in
+  let given v (h : A.expr option) = match h with Some h when none v && not (Wider_hints.says_none h) -> None | h -> h in
+  let rec returns_none (s : A.stmt) = match s.s with
+    | A.Return (None | Some { desc = A.Constant A.None_; _ }) -> true
+    | A.FunctionDef _ | A.ClassDef _ -> false
+    | _ -> List.exists (List.exists returns_none) (Ast_walk.blocks s) in
   let rec stmt ~cls tvars (s : A.stmt) : A.stmt list =
     let hint = kept_hint ~vars tvars in
     let block ?(cls = cls) ?(tvars = tvars) b = match List.concat_map (stmt ~cls tvars) b with [] when b <> [] -> [ { s with s = A.Pass } ] | b -> b in
@@ -2610,10 +2618,18 @@ let erase_hints ~vars (stmts : A.stmt list) : A.stmt list =
       let hint = kept_hint ~vars tvars in
       let arg (a : A.arg) = { a with annotation = Option.bind a.annotation hint } in
       let a = f.fargs in
+      let a =
+        let first ps = List.length ps - List.length a.defaults in
+        let own k (x : A.arg) = let i = k - first (a.posonlyargs @ a.args) in
+          if i < 0 then x else { x with A.annotation = given (Some (List.nth a.defaults i)) x.annotation } in
+        let n = List.length a.posonlyargs in
+        { a with posonlyargs = List.mapi own a.posonlyargs; args = List.mapi (fun i x -> own (n + i) x) a.args;
+                 kwonlyargs = List.map2 (fun (x : A.arg) d -> { x with A.annotation = given d x.annotation }) a.kwonlyargs a.kw_defaults } in
       let returns = match f.returns with
         (* (what a generator gives is typed as it is written: nothing is copied) *)
         | Some ({ desc = A.Subscript ({ desc = A.Name ("Iterator" | "Generator"); _ }, r); _ } as g)
           when (match r.desc with A.Tuple rs -> List.for_all (fun r -> hint r <> None) rs | _ -> hint r <> None) -> Some g
+        | Some h when not (Wider_hints.says_none h) && List.exists returns_none f.body -> None
         | r -> Option.bind r hint in
       [ { s with s = A.FunctionDef { f with type_params = []; returns; body = block ~cls:`No ~tvars f.body;
                                             fargs = { a with posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; vararg = Option.map arg a.vararg;
@@ -2630,9 +2646,9 @@ let erase_hints ~vars (stmts : A.stmt list) : A.stmt list =
       | A.Subscript ({ desc = A.Name "ClassVar"; _ }, _) | A.Name "ClassVar" -> (match v with Some v -> [ { s with s = A.Assign ([ t ], v) } ] | None -> [])
       | A.Subscript (({ desc = A.Name "InitVar"; _ } as i), x) ->
         [ { s with s = A.AnnAssign (t, { a with desc = A.Subscript (i, Option.value (hint x) ~default:(any_ann a.loc)) }, v, simple) } ]
-      | _ -> [ { s with s = A.AnnAssign (t, Option.value (hint a) ~default:(any_ann a.loc), v, simple) } ])
+      | _ -> [ { s with s = A.AnnAssign (t, Option.value (given v (hint a)) ~default:(any_ann a.loc), v, simple) } ])
     | A.AnnAssign (t, a, v, simple) -> (
-      match (v, if cls = `Plain then None else hint a) with
+      match (v, if cls = `Plain then None else given v (hint a)) with
       | None, _ -> []   (* (a hint alone binds nothing) *)
       | Some v, None -> [ { s with s = A.Assign ([ t ], v) } ]
       | Some _, Some a -> [ { s with s = A.AnnAssign (t, a, v, simple) } ])

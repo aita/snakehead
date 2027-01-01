@@ -24,6 +24,7 @@ dyn_init_calls_method
 dyn_operator
 dyn_typed_dict_reads
 dyn_typed_dict_taken
+dyn_typed_none_sets
 dyn_typed_sets
 dyn_vars_order_by_path
 dyn_zlib_bytearray
@@ -92,6 +93,9 @@ dynamic_groupindex
 dynamic_hasattr_iterators
 dynamic_heapq_kinds
 dynamic_held_ranges
+dynamic_hints_functions
+dynamic_hints_param_flow
+dynamic_hints_params
 dynamic_hook_in_function
 dynamic_idle_methods
 dynamic_ids
@@ -129,6 +133,16 @@ dynamic_nested_class_names
 dynamic_nested_generators
 dynamic_next_genexp
 dynamic_none
+dynamic_none_classes
+dynamic_none_hints
+dynamic_none_kinds
+dynamic_none_params
+dynamic_none_places
+dynamic_none_returned
+dynamic_none_set
+dynamic_none_used
+dynamic_none_uses
+dynamic_none_written
 dynamic_not_iterable
 dynamic_number_unions_quick
 dynamic_object_dict_kinds
@@ -159,6 +173,7 @@ dynamic_recursive_of_two_types
 dynamic_redirect_output
 dynamic_replaced_methods_of_base
 dynamic_return_print
+dynamic_set_changed_by_eq
 dynamic_set_small_table
 dynamic_shadowed_builtins
 dynamic_short_ways

@@ -39,10 +39,13 @@ No conflict was found that passes without a test: 1 to 4 all end in `expected in
 
 ### A conflict that the compiler can see is an error
 
-**[Decided]** by the owner: what conflicts with a hint is an error, always and in 0.4 if the work is small. It was: **built for 0.4** (2026-12-27, `semantic/hint_conflicts.ml`, branch `claude/04-hint-conflicts`), about 200 lines, with the solver's sets as they are. The rule for dynamic code:
+**[Decided]** by the owner: what conflicts with a hint is an error, always and in 0.4 if the work is small (but for None in dynamic code: below). It was: **built for 0.4** (2026-12-27, `semantic/hint_conflicts.ml`, branch `claude/04-hint-conflicts`), about 200 lines, with the solver's sets as they are. The rule for dynamic code:
 
 - **A compile error where no type that the value can have fits the hint.** What it can have is what the checker knows, or the solver's set for that expression when it is closed (flow-types.md, 10, has it by place). That takes in 1 to 4, and 5 where the name holds only bools. The error names the hint and where the value comes from.
 - **A test when it runs where some type fits and some does not**, or the set is open (`v = 1`, later `v = "a"`; `json.loads()`): a `TypeError`, as now.
+- **None is let through**, **[Decided]** by the owner on 2027-01-01, for dynamic code alone: where it is one of several things that the value can be, where nothing is known of the value, and where it
+  is written (`def f(p: P = None)`, `self.p: P = None`, `f(None)`, `return None`, a name that is never anything else). The hint is read as `T | None` in the next load of the program (`semantic/wider_hints.ml`), and the use raises what CPython raises. Of a value
+  that is None or a str where an int is expected the str is still the error. Typed code is as it was, and so is a function of dynamic code that can reach its end without returning the value that its hint says. In a program that loads modules while it runs, an item of a container whose hint gives the items a type without None is taken to be of that type unless the program is seen to put a None there: one that a loaded module put there is a `TypeError` where the item comes to a hint.
 - 6 stays a conversion, with the warning where all types are ints. 7 becomes an error, as mypy has it. 8: an unedited hint is the compiler's own guess; if it is to bind too, `annotate` writes no record.
 - The error must not come from a name having been *made* an `Any`: the set decides, not the order of loads.
 

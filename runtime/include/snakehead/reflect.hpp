@@ -247,9 +247,10 @@ Status setattr_status(Object* o, const str& name, const Any& v, bool convert);
 // value as an int); with `optional`, None is an answer.
 Status get_status(const Object* o, const str& name, Want want, bool optional, Any* out);
 Status vars_status(const Object* o, dict<str, Any>* out);
-// ... each given to `put`, with `to`
+// ... each given to `put`, with `to`. `read`: of a field of a type that reflection does not read, whose place among the others is known
 using VarsPut = void (*)(void* to, const str& name, const Any& value);
-Status vars_into(const Object* o, VarsPut put, void* to);
+using VarsRead = bool (*)(const Object* o, std::string_view name, Any* out);
+Status vars_into(const Object* o, VarsPut put, void* to, VarsRead read = nullptr);
 // reflect.get_list/get_dict (step 2): the list or dict object of an annotated field declared as
 // exactly the container `type` (its FieldType's cls), or `T | None` of it. `want` names that type
 // for the error ("list[int]").

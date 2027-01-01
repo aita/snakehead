@@ -7,7 +7,10 @@
 module;
 
 #include <cmath>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_singledispatch;
@@ -18,7 +21,31 @@ import _dyn_functools;
 namespace snk::dynamic_singledispatch {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::str;
+using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::Optional, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_singledispatch
 
@@ -124,7 +151,7 @@ SNK_SMALL Any _decorated_show(Any x, Any sep = py::box(str(",")));
 SNK_SMALL Any snk_u_Zudecorated_Zu(Any x, Any sep = py::box(str(",")));
 
 // L11: @show.register def _(x: str, sep=","):
-SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x, Any sep = py::box(str(",")));
+SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(Optional<str> x, Any sep = py::box(str(",")));
 
 // L15: (show(i) for i in x) class A:
 struct _genexpr_15_50_closure_1 {

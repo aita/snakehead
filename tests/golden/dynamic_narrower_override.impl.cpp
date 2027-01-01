@@ -16,14 +16,14 @@ import snakehead;
 namespace snk::dynamic_narrower_override {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NotImplementedError, py::Object, py::list, py::none;
+using py::Int, py::NotImplementedError, py::list, py::none;
 
 constexpr const char* snk_file_ = "dynamic_narrower_override.py";
 
 // L5: def __init__(self, n):
-SNK_SMALL void Task::init_(Int n)
+SNK_SMALL void Task::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->link = nullptr;
 }
 
@@ -39,31 +39,10 @@ Task* Task::fn(Int p)
 // L12: def run(self):
 SNK_SMALL Task* Task::run()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        std::int64_t n_1 = 0;
-        if (!py::quick_int(this->n, n_1))
-            break;
-        const py::Descriptor* type_1 = py::type_of(this);
-        if (type_1 == &Task::descriptor) {
-            break;
-        }
-        if (type_1 == &A::descriptor) {
-            if (n_1 == 1) {
-                return static_cast<A*>(this);
-            }
-            Task* const link_1 = static_cast<A*>(this)->link;
-            return link_1;
-        }
-        if (type_1 == &B::descriptor) {
-            return static_cast<B*>(this);
-        }
-        break;
-    }
-    static constexpr py::Function fn_{"run", snk_file_, 12};
-    SNK_FRAME(Task*);
+    SNK_DEF_LEAF("run", 12, Task*);
+
     // L13: return self.fn(self.n)
-    Task* fn_1 = fn(this->n);  SNK_CHECK(13);
+    Task* fn_1 = fn(py::small(this->n));  SNK_CHECK(13);
     return fn_1;
 }
 
@@ -76,17 +55,6 @@ SNK_SMALL Task* Task::me()
 // L20: def fn(self, p):
 SNK_SMALL Task* A::fn(Int p)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        std::int64_t p_1 = 0;
-        if (!py::quick_int(p, p_1))
-            break;
-        if (p_1 == 1) {
-            return this;
-        }
-        Task* const link_1 = this->link;
-        return link_1;
-    }
     if (p == 1) {
         return me();
     }
@@ -96,26 +64,12 @@ SNK_SMALL Task* A::fn(Int p)
 // L27: def fn(self, p):
 SNK_SMALL Task* B::fn(Int p)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        std::int64_t p_1 = 0;
-        if (!py::quick_int(p, p_1))
-            break;
-        return this;
-    }
     return snk_h_own_2_fn_B(p);
 }
 
 // L27: def fn(self, p):
 SNK_SMALL Task* B::snk_h_own_2_fn_B(Int p)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        std::int64_t p_1 = 0;
-        if (!py::quick_int(p, p_1))
-            break;
-        return this;
-    }
     return me();
 }
 
@@ -211,72 +165,5 @@ const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, Task::gc_type.final
 const py::Descriptor B::descriptor{"B", &Task::descriptor, &B::gc_type, "__main__",
         py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<B>, 1, py::ancestors<Task>};
-// the names of class Task for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Task_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<Task*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Task*>(o)->n = py::stored<Int>(o, x); }, true},
-    {"link", [](Object* o) -> Any { return py::box(static_cast<Task*>(static_cast<Task*>(o)->link));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Task>(v, true);
-        if (py::raised()) return; static_cast<Task*>(o)->link = x; }},
-};
-static const py::dyn::Param snk_dyn_Task_params0_[] = {{"n", 0, false}};
-static const py::dyn::Param snk_dyn_Task_params1_[] = {{"p", 0, false}};
-static const py::dyn::Method snk_dyn_Task_methods_[] = {
-    {"__init__", snk_dyn_Task_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Task*>(o)->init_(a0_); return Any(); }},
-    {"fn", snk_dyn_Task_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Task*>(o)->Task::fn(a0_)); }},
-    {"run", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Task*>(o)->run()); }},
-    {"me", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Task*>(o)->me()); }},
-};
-static const py::dyn::Param snk_dyn_Task_init_[] = {{"n", 0, false}};
-static const py::dyn::ClassTable snk_dyn_Task_{&Task::descriptor, snk_dyn_Task_fields_, 2,
-        snk_dyn_Task_methods_, 4, nullptr, 0, nullptr, snk_dyn_Task_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Task>(), a0_))); },
-        "Task.__init__", 0, nullptr, 0, &py::dyn::clone_object<Task>};
-static const bool snk_dyn_Task_registered_ = py::dyn::register_class(&snk_dyn_Task_);
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_A_params0_[] = {{"p", 0, false}};
-static const py::dyn::Method snk_dyn_A_methods_[] = {
-    {"fn", snk_dyn_A_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<A*>(o)->fn(a0_)); }},
-};
-static const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
-static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
-        nullptr, 0, nullptr, snk_dyn_A_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },
-        "Task.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
-static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_B_params0_[] = {{"p", 0, false}};
-static const py::dyn::Method snk_dyn_B_methods_[] = {
-    {"fn", snk_dyn_B_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<B*>(o)->snk_h_own_2_fn_B(a0_)); }},
-};
-static const py::dyn::Param snk_dyn_B_init_[] = {{"n", 0, false}};
-static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
-        nullptr, 0, nullptr, snk_dyn_B_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<B>(), a0_))); },
-        "Task.__init__", 0, nullptr, 0, &py::dyn::clone_object<B>};
-static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
 
 }  // namespace snk::dynamic_narrower_override

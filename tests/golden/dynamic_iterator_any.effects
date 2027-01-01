@@ -10,10 +10,10 @@ first_or: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, In
 two: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 87 resumes a generator, which may do anything
 Up.__init__: noraise; noalloc
 Up.__iter__: noraise; noalloc
-Up.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 runs a dynamic operation, which may do anything
+Up.__next__: may raise StopIteration; may allocate: line 102 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Up._snk_iterate: noraise; may allocate: line 99 creates a generator, which allocates its frame
 bad: may raise ZeroDivisionError; may allocate: line 106 is a generator, whose call allocates its frame
-Up__snk_iterate: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 99 is a generator, whose call allocates its frame
+Up__snk_iterate: noraise; may allocate: line 99 is a generator, whose call allocates its frame
 _genexpr_23_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 is a generator, whose call allocates its frame
 _genexpr_24_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame
 _genexpr_24_33_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame

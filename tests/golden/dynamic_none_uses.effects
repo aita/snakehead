@@ -1,0 +1,65 @@
+num: noraise; noalloc
+tried: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 13 calls a function value, which may do anything
+f: may raise TypeError; may allocate: line 19 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
+s: may raise AttributeError; may allocate: line 23 allocates a str
+ix: may raise IndexError, TypeError; noalloc
+it: may raise TypeError; may allocate: line 33 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+lst: noraise; may allocate: line 38 allocates a list
+cmp: may raise TypeError; noalloc
+cond: noraise; noalloc
+fmt: noraise; may allocate: line 50 allocates a str
+word: noraise; noalloc
+fl: noraise; noalloc
+cat: may raise TypeError; may allocate: line 62 allocates a str
+neg: may raise TypeError; may allocate: line 66 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
+rng: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 runs a dynamic operation, which may do anything
+call: may raise TypeError, BaseException; may allocate: line 74 calls a function value, which may do anything
+mk: noraise; may allocate: line 78 makes a function value, which allocates
+$init: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 81 allocates a list
+$start: may raise BaseException, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 81 calls $init, which allocates a list (line 81)
+lambda (line 82): may raise NameError, TypeError; may allocate: line 82 calls f, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 19)
+lambda (line 82): may raise NameError, TypeError; may allocate: line 82 calls f, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 19)
+lambda (line 82): may raise NameError, TypeError; may allocate: line 82 calls f, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 19)
+lambda (line 83): may raise NameError, TypeError; may allocate: line 83 calls f, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 19)
+lambda (line 83): may raise NameError, TypeError; may allocate: line 83 calls f, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 19)
+lambda (line 83): may raise NameError, TypeError; may allocate: line 83 calls f, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 19)
+lambda (line 84): may raise NameError, AttributeError; may allocate: line 84 calls s, which allocates a str (line 23)
+lambda (line 84): may raise NameError, AttributeError; may allocate: line 84 calls s, which allocates a str (line 23)
+lambda (line 84): may raise NameError, AttributeError; may allocate: line 84 calls s, which allocates a str (line 23)
+lambda (line 85): may raise NameError, IndexError, TypeError; may allocate: line 85 calls lst, which allocates a list (line 38)
+lambda (line 85): may raise NameError, IndexError, TypeError; may allocate: line 85 calls lst, which allocates a list (line 38)
+lambda (line 85): may raise NameError, IndexError, TypeError; may allocate: line 85 calls lst, which allocates a list (line 38)
+lambda (line 86): may raise NameError, IndexError, TypeError; may allocate: line 86 allocates a list
+lambda (line 86): may raise NameError, IndexError, TypeError; may allocate: line 86 allocates a list
+lambda (line 86): may raise NameError, IndexError, TypeError; may allocate: line 86 allocates a list
+lambda (line 87): may raise NameError, TypeError; may allocate: line 87 calls lst, which allocates a list (line 38)
+lambda (line 87): may raise NameError, TypeError; may allocate: line 87 calls lst, which allocates a list (line 38)
+lambda (line 87): may raise NameError, TypeError; may allocate: line 87 calls lst, which allocates a list (line 38)
+lambda (line 88): may raise NameError, TypeError; noalloc
+lambda (line 88): may raise NameError, TypeError; noalloc
+lambda (line 88): may raise NameError, TypeError; noalloc
+lambda (line 89): may raise NameError, TypeError; noalloc
+lambda (line 89): may raise NameError, TypeError; noalloc
+lambda (line 89): may raise NameError, TypeError; noalloc
+lambda (line 90): may raise NameError; noalloc
+lambda (line 90): may raise NameError; noalloc
+lambda (line 90): may raise NameError; noalloc
+lambda (line 91): may raise NameError; may allocate: line 91 calls fmt, which allocates a str (line 50)
+lambda (line 91): may raise NameError; may allocate: line 91 calls fmt, which allocates a str (line 50)
+lambda (line 91): may raise NameError; may allocate: line 91 calls fmt, which allocates a str (line 50)
+lambda (line 92): may raise NameError, TypeError; may allocate: line 92 calls cat, which allocates a str (line 62)
+lambda (line 92): may raise NameError, TypeError; may allocate: line 92 calls cat, which allocates a str (line 62)
+lambda (line 92): may raise NameError, TypeError; may allocate: line 92 calls cat, which allocates a str (line 62)
+lambda (line 93): may raise NameError, TypeError; may allocate: line 93 calls cat, which allocates a str (line 62)
+lambda (line 93): may raise NameError, TypeError; may allocate: line 93 calls cat, which allocates a str (line 62)
+lambda (line 93): may raise NameError, TypeError; may allocate: line 93 calls cat, which allocates a str (line 62)
+lambda (line 94): may raise NameError, TypeError; may allocate: line 94 calls neg, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 66)
+lambda (line 94): may raise NameError, TypeError; may allocate: line 94 calls neg, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 66)
+lambda (line 94): may raise NameError, TypeError; may allocate: line 94 calls neg, which makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates (line 66)
+lambda (line 95): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 95 calls rng, which runs a dynamic operation, which may do anything (line 70)
+lambda (line 95): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 95 calls rng, which runs a dynamic operation, which may do anything (line 70)
+lambda (line 95): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 95 calls rng, which runs a dynamic operation, which may do anything (line 70)
+lambda (line 96): may raise NameError, TypeError, BaseException; may allocate: line 96 calls mk, which makes a function value, which allocates (line 78)
+lambda (line 96): may raise NameError, TypeError, BaseException; may allocate: line 96 calls mk, which makes a function value, which allocates (line 78)
+lambda (line 96): may raise NameError, TypeError, BaseException; may allocate: line 96 calls mk, which makes a function value, which allocates (line 78)
+lambda (line 78): noraise; noalloc

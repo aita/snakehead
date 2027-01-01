@@ -1,0 +1,15 @@
+Cell.__init__: noraise; noalloc
+Cell.get: noraise; noalloc
+Cell.swap: noraise; noalloc
+Left.__init__: noraise; noalloc
+Left.rank: noraise; may allocate: line 26 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Right.__init__: noraise; noalloc
+Right.rank: noraise; noalloc
+Loose.rank: noraise; noalloc
+Best.__init__: noraise; noalloc
+Best.offer: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 47 runs a dynamic operation, which may do anything
+fill: noraise; may allocate: line 61 allocates a Left object (it escapes: stored in a module variable at line 61)
+is_nothing: noraise; noalloc
+is_later: noraise; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 72 allocates a Cell object (it escapes: stored in a module variable at line 72)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 calls $init, which allocates a Cell object (it escapes: stored in a module variable at line 72) (line 72)
