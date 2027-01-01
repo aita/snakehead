@@ -8,6 +8,9 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_flow_namespace_by_name;
@@ -32,15 +35,20 @@ SNK_SMALL void NS::init_()
 }
 
 // L7: def show(x):
-SNK_SMALL void show(Any x)
+void show(std::variant<Int, str> x)
 {
-    SNK_DEF("show", 7, void);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("show", 7, void);
 
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+            SNK_ROOTS(x, (str) held8, (Any) tmp_1, (Any) held8_2);
     // L8: print(repr(x), type(x).__name__)
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(8);
+    str held8 = str(dynamic_flow_namespace_by_name::union_repr_(x));
+            SNK_KEEP(held8); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::type_of(std::visit([](const auto& v) { return py::box(v); }, x));
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(8);
+    Any held8_2 = py::dyn::getattr(site_name_1, tmp_1);
+            SNK_KEEP(held8_2); SNK_DROP(tmp_1); SNK_CHECK(8);
+    py::print_in_turn(held8, held8_2);  SNK_DROP(held8, held8_2); SNK_CHECK_GC(8);
 }
 
 // L17: def parser():
@@ -64,7 +72,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_parse_args_1{"parse_args"};
-            SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3);
+            SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3,
+                    (std::variant<Int, str>) tmp_4);
     ::snk::argparse::snk_h_init();  SNK_CHECK_GC(4);
 
     // L23: ns = NS()
@@ -81,7 +90,10 @@ void snk_h_top()
     Any tmp_3 = py::dyn::call(tmp_1, {snk_u_1, py::box(dynamic_flow_namespace_by_name::ns)});
             SNK_KEEP(tmp_3); SNK_DROP(snk_u_1, tmp_1); SNK_CHECK_GC(24);
     py::dyn::handed_over(tmp_3);  SNK_DROP(tmp_3); SNK_GC();
-    dynamic_flow_namespace_by_name::show(dynamic_flow_namespace_by_name::ns->n);  SNK_CHECK(25);
+    // L25: show(ns.n)
+    std::variant<Int, str> tmp_4 = py::dyn::to_union<std::variant<Int, str>>(
+            dynamic_flow_namespace_by_name::ns->n, "int | str");  SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
+    dynamic_flow_namespace_by_name::show(tmp_4);  SNK_CHECK(25);
 }
 
 // The module's initialisation (dynamic_flow_namespace_by_name.py's top): it runs once, at the first

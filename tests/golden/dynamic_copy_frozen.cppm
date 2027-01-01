@@ -37,9 +37,6 @@ struct P : Object {
     void init_(Int x, list<Int> ys, Any any, str z = "z");
 
     // L9: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
-    // L9: NamedTuple
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;

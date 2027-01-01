@@ -202,46 +202,43 @@ g 574
 1313 0 
 file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 27 9 class P(NamedTuple):
-52 17 class F:
-66 23 class Box:
+49 17 class F:
+63 23 class Box:
 file dynamic_copy_frozen.impl.cpp dynamic_copy_frozen.py
 35 9 class P(NamedTuple):
-f 36 49 9 _make
-f 53 68 9 __repr__
-79 24 def __init__(self, v):
-81 25 self.v = v
-82 26 self.w = v
-86 29 def main():
-103 30 held = [1]
-113 31 p = P(1, [2, 3], held)
-115 32 a, b = copy.copy(p), copy.deepcopy(p)
-120 33 held.append(4)
-121 34 print(p, a, b)
-124 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
-137 36 f = F(p, p, {"k": 1})
-141 37 c, g = copy.copy(f), copy.deepcopy(f)
-146 38 held.append(5)
-148 39 print(f, c, g)
-151 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
-165 41 e = copy.deepcopy(Box(p))
-168 42 print(e.v, e.v is e.w, e.v is p)
-180 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
-193 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
-205 45 try:
-206 46 setattr(o, n, 1)
-l 206 207
-209 48 print(type(err).__name__, err)
-l 208 212
-f 87 215 29 main
+f 36 51 9 __repr__
+62 24 def __init__(self, v):
+64 25 self.v = v
+65 26 self.w = v
+69 29 def main():
+86 30 held = [1]
+96 31 p = P(1, [2, 3], held)
+98 32 a, b = copy.copy(p), copy.deepcopy(p)
+103 33 held.append(4)
+104 34 print(p, a, b)
+107 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
+120 36 f = F(p, p, {"k": 1})
+124 37 c, g = copy.copy(f), copy.deepcopy(f)
+129 38 held.append(5)
+131 39 print(f, c, g)
+134 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
+148 41 e = copy.deepcopy(Box(p))
+151 42 print(e.v, e.v is e.w, e.v is p)
+163 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
+176 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
+188 45 try:
+189 46 setattr(o, n, 1)
+l 189 190
+192 48 print(type(err).__name__, err)
+l 191 195
+f 70 198 29 main
+201 4 import copy
+206 0 
+208 9 class P(NamedTuple):
+213 51 main()
+f 202 214 1 <module>
 218 4 import copy
-223 0 
-225 9 class P(NamedTuple):
-230 51 main()
-f 219 231 1 <module>
-235 4 import copy
-g 318
-319 4 import copy
-g 321
-322 4 import copy
-g 385
-386 4 import copy
+g 300
+301 4 import copy
+g 364
+365 4 import copy
