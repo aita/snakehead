@@ -646,11 +646,11 @@ rule type_param =
         ++ n
         ++ " = ..., PEP 696) is not supported yet: write the type where the class is named")
 
-// `with (a, b):` is one of a tuple only where more follows it
+// `with (a, b):` is one of a tuple only where more follows it; `with ():` is one of the empty tuple
 rule with_items =
   | items=separated_nonempty_list(",", with_item) ->
       match items with
-      | [Withitem { context_expr: e @ Tuple(xs), optional_vars: None }] if same_start(loc_of(e), $loc) ->
+      | [Withitem { context_expr: e @ Tuple(xs @ [_, ..]), optional_vars: None }] if same_start(loc_of(e), $loc) ->
           [Withitem { context_expr: x, optional_vars: None } | x <- xs]
       | _ -> items
   | "(" items=as_items ")" -> items
