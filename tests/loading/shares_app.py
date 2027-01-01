@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Lists of dynamic code with hints that say their items, which a loaded module is given, keeps and changes, or gives itself: neither side has a copy
 (tests/loading_test.py; plugins/shares.py, shares_api.py)."""
+import copy
 import heapq
 import importlib
 import random
@@ -260,6 +261,79 @@ def others(m: Any) -> None:
     print(grid)
 
 
+def anything(x: Any) -> Any:
+    return x
+
+
+class Lists:
+    def __init__(self) -> None:
+        self.ints: list[int] = [1, 2]
+        self.floats: list[float] = [0.5, 1.5]
+        self.strs: list[str] = ["a", "b"]
+        self.flags: list[bool] = [True]
+        self.more: list[int] = [3, 1, 2]
+        self.kept: list[int] = [7]
+
+    def sums(self) -> Any:
+        t: Any = 0
+        for x in self.ints:
+            t += x
+        u = 0.0
+        for i in range(len(self.floats)):
+            u += self.floats[i]
+        n = 0
+        for s in self.strs:
+            if s == "a":
+                n += 1
+        return t, u, n
+
+
+def misfits(m: Any) -> None:
+    """Values that the hint of a list does not say: CPython looks at no hint."""
+    o = Lists()
+    print(o.sums())
+    for name, x in [("ints", 1.5), ("ints", True), ("floats", 2), ("strs", 3), ("flags", 0), ("flags", "z")]:
+        xs = getattr(o, name)
+        m.hold(xs)
+        m.push(x)
+        xs.append(x)
+        print(name, xs, getattr(o, name) is xs, m.same(xs, getattr(o, name)))
+        m.drop()
+    print(o.sums(), o.ints[-1], o.floats[2], len(o.flags))
+    o.strs.sort(key=str)
+    o.ints.sort(reverse=True)
+    print(o.strs, o.ints, o.ints.index(True), o.ints == anything([2, 1.5, 1.5, 1, 1, 1]))
+    for change in range(6):
+        p = Lists()
+        m.hold(p.ints)
+        was = id(p.ints) == id(p.ints)
+        if change == 0:
+            p.ints[0] = anything(2.5)
+        elif change == 1:
+            p.ints[1:] = anything(["x", "y"])
+        elif change == 2:
+            p.ints += anything((4, None))
+        elif change == 3:
+            p.ints.insert(0, anything("first"))
+        elif change == 4:
+            p.ints.extend(anything(iter("ab")))
+        else:
+            p.ints *= 2
+        m.push(8)
+        print(change, p.ints, was)
+        m.drop()
+    it = iter(o.more)
+    print(next(it))
+    o.more.append(anything("end"))
+    print(list(it))
+    m.hold(o.kept)
+    random.shuffle(o.kept)
+    m.push("k")
+    heapq.heapify(o.more[:3])
+    print(o.kept, copy.copy(o.kept), o.kept[::-1], o.kept + [1], 7 in o.kept, anything("k") in o.kept)
+    m.drop()
+
+
 def typed(m: Any) -> None:
     """A list with a hint that typed code keeps, and the module too."""
     xs: list[int] = [3]
@@ -286,7 +360,7 @@ def main() -> None:
     fs: list[Callable[[Any], None]] = [var_in_dict, any_var, any_dict, inner, inner_kept, attr, module_gives, callback, appends, dict_of_module]
     for f in fs:
         f(m)
-    for f in (own, marked, hooks, others, typed):
+    for f in (own, marked, hooks, others, misfits, typed):
         f(m)
     print(shares_api.store.xs)
 

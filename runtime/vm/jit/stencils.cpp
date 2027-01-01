@@ -42,7 +42,7 @@ extern W* J_regs_used;
 extern const void* J_native_image;
 extern void* const* J_raised_here;   // (the pending exception of the thread that runs: compiled code is of no one thread)
 void J_native(W* a, u32 n, W* r);
-extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[], J_dyniter_type[];
+extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[], J_dyniter_type[], J_typed_ref_type[];
 extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
@@ -55,6 +55,9 @@ u64 J_convert(W* base, const Target* to);
 u64 J_new(void* cls);
 u64 J_arith(W* R, F* fr);
 u64 J_holds(W* R, u32 ins);
+// an item appended to a typed list that an Any holds by reference, and one taken from the end of it or of a list of Anys; 0: nothing is done
+u64 J_typed_append(const W* x);
+u64 J_any_pop(u64 x);
 u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
 u64 J_suspend(W* R, F* fr);
 extern std::int32_t J_COUNT;  // a count of the record's (runtime/vm/record.inc)
@@ -1214,13 +1217,19 @@ STENCIL(DINT)
     REG(A).i = t;
     NEXT;
 }
-// len(x) of a list of Anys
+// len(x) of a list of Anys, or of a typed one by reference (J_OFS from the object)
 STENCIL(DLEN)
 {
     const u64 b = REG(B).u;
-    if (unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != NEAR(J_list_word_type)))
+    if (unlikely(!is_ref(b)))
         SLOW;
-    t = static_cast<i64>(reinterpret_cast<const L*>(b)->size) * 2;
+    const L* l = reinterpret_cast<const L*>(b);
+    if (unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type))) {
+        if (reinterpret_cast<u64>(l->type) != NEAR(J_typed_ref_type))
+            SLOW;
+        l = *reinterpret_cast<const L* const*>(b + HS(OFS));
+    }
+    t = static_cast<i64>(l->size) * 2;
     REG(A).i = t;
     NEXT;
 }
@@ -1354,6 +1363,96 @@ STENCIL(DSETITEM)
     REG(A).i = 0;
     NEXT;
 }
+// ... of a typed list by reference: their second stencils, in the cold code
+AI bool is_typed_ref(u64 b) { return is_ref(b) && *reinterpret_cast<const u64*>(b) == NEAR(J_typed_ref_type); }
+// (J_N2 to the TypedRef; a big int, a str stored, and a list with another type than its own: the next stencil's)
+AI const L* typed_list(u64 b, u32* plain)
+{
+    const TypedRef* const r = reinterpret_cast<const TypedRef*>(b + HS(N2));
+    const L* const l = static_cast<const L*>(r->of);
+    *plain = r->plain;
+    return likely(l->type == r->type) ? l : nullptr;
+}
+AI bool place_in(const L* l, u64 i, i64* at)
+{
+    if (unlikely(!is_int48(i)))
+        return false;
+    i64 k = payload(i);
+    if (unlikely(k < 0))
+        k += static_cast<i64>(l->size);
+    *at = k;
+    return likely(static_cast<u64>(k) < static_cast<u64>(l->size));
+}
+// (an item as an Any's word; 0: the next stencil's)
+AI u64 typed_item(const L* l, i64 at, u32 plain)
+{
+    const W x = static_cast<const W*>(l->data)[at];
+    if (plain >= plain_str)
+        return x.u;
+    if (plain == plain_int) {
+        i64 h;
+        return likely((x.i & 1) == 0 && !__builtin_mul_overflow(x.i, i64{1} << 15, &h)) ? int_word(h) : 0;
+    }
+    return plain == plain_float ? float_word(x.f) : 0;
+}
+STENCIL(TYPED_GET)
+{
+    const u64 b = REG(B).u;
+    if (!is_typed_ref(b))
+        SLOW;
+    i64 at;
+    u32 plain;
+    const L* const l = typed_list(b, &plain);
+    if (unlikely(l == nullptr || !place_in(l, REG(C).u, &at)))
+        SLOW;
+    const u64 v = typed_item(l, at, plain);
+    if (unlikely(v == 0))
+        SLOW;
+    t = static_cast<i64>(v);
+    REG(A).i = t;
+    NEXT;
+}
+// RESUME_FOR's: a step over such a list
+STENCIL(RESUME_TYPED)
+{
+    Walk* const w = reinterpret_cast<Walk*>(REG(B).u);
+    if (w->type != reinterpret_cast<const void*>(NEAR(J_dyniter_type)) || w->kind != walks_sequence || w->back || !is_typed_ref(w->src.u))
+        SLOW;
+    const i64 at = w->index;
+    u32 plain;
+    const L* const l = typed_list(w->src.u, &plain);
+    if (unlikely(l == nullptr || static_cast<u64>(at) >= static_cast<u64>(l->size)))
+        SLOW;
+    const u64 v = typed_item(l, at, plain);
+    if (unlikely(v == 0))
+        SLOW;
+    w->index = at + 1;
+    t = static_cast<i64>(v);
+    REG(A).i = t;
+    reinterpret_cast<W*>(reinterpret_cast<char*>(R) + H(A) + 8)->i = 0;
+    NEXT;
+}
+STENCIL(TYPED_SET)
+{
+    const W* const x = &REG(B);
+    if (!is_typed_ref(x[0].u))
+        SLOW;
+    i64 at;
+    u32 plain;
+    const L* const l = typed_list(x[0].u, &plain);
+    if (unlikely(l == nullptr || !place_in(l, x[1].u, &at)))
+        SLOW;
+    W* const to = static_cast<W*>(l->data) + at;
+    if (plain == plain_int && likely(is_int48(x[2].u)))
+        to->i = payload(x[2].u) * 2;
+    else if (plain == plain_float && likely(is_float(x[2].u)))
+        to->f = as_double(x[2].u);
+    else
+        SLOW;
+    t = 0;
+    REG(A).i = 0;
+    NEXT;
+}
 // xs.append(v) of a list of Anys with room (a window: the list, the value)
 STENCIL(DAPPEND)
 {
@@ -1362,13 +1461,35 @@ STENCIL(DAPPEND)
         SLOW;
     L* const l = static_cast<L*>(x[0].p);
     const std::size_t n = l->size;
-    if (unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type) || n == l->capacity))
+    if (unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type))) {
+        if (reinterpret_cast<u64>(l->type) != NEAR(J_typed_ref_type) || J_typed_append(x) == 0)
+            SLOW;
+        t = 0;
+        REG(A).i = 0;
+        FORGET_F();
+        NEXT;
+    }
+    if (unlikely(n == l->capacity))
         SLOW;
     BARRIER;
     static_cast<u64*>(l->data)[n] = x[1].u;
     l->size = n + 1;
     t = 0;
     REG(A).i = 0;
+    NEXT;
+}
+// xs.pop() of a list of Anys or of a typed one by reference (an item that is None is the general way's)
+STENCIL(DPOP)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b) || (*reinterpret_cast<const u64*>(b) != NEAR(J_list_word_type) && *reinterpret_cast<const u64*>(b) != NEAR(J_typed_ref_type))))
+        SLOW;
+    const u64 v = J_any_pop(b);
+    if (unlikely(v == 0))
+        SLOW;
+    t = static_cast<i64>(v);
+    REG(A).i = t;
+    FORGET_F();
     NEXT;
 }
 // s.add(v) of a set and d.get(k) of a dict (its type J_P), by the VM's function; a class's own is FILL's

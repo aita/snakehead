@@ -671,40 +671,60 @@ bool can_go(Word w)
 // done with that one goes through this table, whose `of` is the VM's object
 FieldListW* typed_behind(Object* of) { return static_cast<FieldListW*>(of); }
 bool typed_fits(const Any&) { return true; }   // (any item goes on, and the VM looks at it: item_for)
+// (one that is a list of Anys by now, loosen: as any other that the program is given)
+bool loosened(const Object* of) { return !is_typed_ref(of); }
 const snakehead::ListKind typed_kind{
     &FieldListW::descriptor,   // (no list of the program's: typed code of its own that takes one has a copy)
-    [](Object* of) { return static_cast<std::size_t>(list_size(typed_behind(of)->of)); },
+    [](Object* of) {
+        const Entered entered;
+        return static_cast<std::size_t>(loosened(of) ? snakehead::dyn::len(over(wp(of))).value() : list_size(typed_behind(of)->of));
+    },
     [](Object* of, std::size_t i, Any& out) {
+        const Entered entered;
+        if (loosened(of)) {
+            const Any xs = over(wp(of));
+            if (i >= static_cast<std::size_t>(snakehead::dyn::len(xs).value()))
+                return false;
+            out = snakehead::dyn::getitem(xs, snakehead::box(Int(static_cast<std::int64_t>(i))));
+            return true;
+        }
         if (i >= static_cast<std::size_t>(list_size(typed_behind(of)->of)))
             return false;
-        const Entered entered;
         const Word x = typed_ref_item(of, static_cast<std::int64_t>(i));
         out = raised() ? Any() : over(x);
         return true;
     },
     [](Object* of, snakehead::Bound lo, snakehead::Bound hi, Int step) {
         const Entered entered;
+        if (loosened(of))
+            return snakehead::box(snakehead::unbox_list(over(wp(of))).slice(lo, hi, step));
         const FieldListW* const f = typed_behind(of);
         Object* const part = visit_list(f->of, [&](auto l) -> Object* { return l.slice(lo, hi, step).object(); });
         return raised() ? Any() : over(wp(any_list_of(box_field(wp(part), f->im, f->t).p)));
     },
     [](Object* of, snakehead::Bound lo, snakehead::Bound hi, Int step) {
         const Entered entered;
+        if (loosened(of))
+            return snakehead::unbox_list(over(wp(of))).erase_slice(lo, hi, step);
         erase_typed(wp(of), lo, hi, step);
     },
     &typed_fits,
     [](Object* of, std::size_t i, const Any& x) {
         const Entered entered;
-        if (const Word made = item_for(typed_behind(of), back(x)); !raised())
-            list_set_checked(typed_behind(of)->of, Int(static_cast<std::int64_t>(i)), made);
+        if (loosened(of))
+            return snakehead::unbox_list(over(wp(of))).set(Int(static_cast<std::int64_t>(i)), x);
+        put_item(wp(of), static_cast<std::int64_t>(i), back(x));
     },
     [](Object* of, const Any& x) {
         const Entered entered;
-        if (const Word made = item_for(typed_behind(of), back(x)); !raised())
-            list_append(typed_behind(of)->of, made);
+        if (loosened(of))
+            return snakehead::unbox_list(over(wp(of))).append(x);
+        put_item(wp(of), -1, back(x));
     },
     [](Object* of, snakehead::Bound lo, snakehead::Bound hi, Int step, const list<Any>& xs) {
         const Entered entered;
+        if (loosened(of))
+            return snakehead::unbox_list(over(wp(of))).set_slice(lo, hi, step, xs);
         list<Word> items;
         for (const Any& x : xs)
             items.append(back(x));

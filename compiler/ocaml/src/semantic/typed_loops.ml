@@ -308,6 +308,14 @@ let with_lists fn (loop : A.stmt) =
       | A.For (t, _, _, _) -> target t
       | _ -> ()) all;
   let sure = match loop.s with A.For (_, it, _, _) -> [ it ] | A.While (c, _, _) -> [ c ] | _ -> [] in
+  (* (and the statements that a loop which runs begins with, up to one that may not run to its end) *)
+  let sure = sure @ match loop.s with
+    | A.For (_, { desc = A.Call ({ desc = A.Name "range"; _ }, [ { desc = A.Constant (A.Int n); _ } ], []); _ }, body, _) when String.length n > 0 && n <> "0" && n.[0] <> '-' ->
+      let rec first = function
+        | ({ A.s = A.Assign _ | A.AugAssign _ | A.Expr _; _ } as s) :: rest -> List.filter (fun (e : A.expr) -> not (W.exists_expr (fun x -> match x.desc with A.IfExp _ | A.BoolOp _ -> true | _ -> false) e)) (W.own_exprs s) @ first rest
+        | _ -> [] in
+      first body
+    | _ -> [] in
   let in_sure e = List.exists (W.exists_expr (fun x -> x == e)) sure in
   let free r = not (Hashtbl.mem bound r) in
   let rename (e : A.expr) = match e.desc with
@@ -444,7 +452,7 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
         if List.for_all (fun a -> kind a = Some Int) args then List.iter (fun n -> want n Int) bound_by_for) range_args;
     (match (target, iter.desc) with
      | Some { desc = A.Name n; _ }, A.Name g when env g = Some Bytes -> want n Int
-     | Some { desc = A.Name n; _ }, A.Name g -> (match env g with Some (Items (Int | Float | Bool as k)) -> want n k | _ -> ())
+     | Some { desc = A.Name n; _ }, A.Name g -> (match env g with Some (Items k) when k <> Text || not (Hashtbl.mem live n || Hashtbl.mem sets n) -> want n k | _ -> ())
      | _ -> ());
     List.iter (fun (n, v) -> Option.iter (fun v -> match (kind v, env n) with
         | Some (Int | Float | Bool as k), _ -> if not (literal v) then want n k
@@ -506,13 +514,20 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
   settle verify;
   (* (with a list: what the loop does runs no code of the program, which could set its name anew, and stores what the hint says) *)
   if Hashtbl.length lists > 0 then begin
+    let kind (e : A.expr) =
+      let text (x : A.expr) = match x.desc with A.Constant (A.Str _) -> true | _ -> kind x = Some Text in
+      match e.desc with
+      | A.Constant (A.Str _) -> Some Text
+      | A.Compare (a, ops, cs) when List.for_all text (a :: cs) && List.for_all (function A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE -> true | _ -> false) ops -> Some Bool
+      | A.Subscript ({ desc = A.Name g; _ }, i) when env g = Some (Items Text) && kind i = Some Int -> Some Text
+      | _ -> kind e in
     let has e = match kind e with Some (Int | Float | Bool) -> true | _ -> false in
     let rec value (e : A.expr) = match e.desc with
       | A.Name _ | A.Constant _ -> ()
       | A.Attribute (o, _) -> value o
       | A.BinOp (a, _, b) -> if not (has a && has b) then raise Not_here; value a; value b
       | A.UnaryOp (_, a) -> if not (has a) then raise Not_here; value a
-      | A.Compare (a, _, cs) -> if not (List.for_all has (a :: cs)) then raise Not_here; List.iter value (a :: cs)
+      | A.Compare (a, _, cs) -> if not (has e) then raise Not_here; List.iter value (a :: cs)
       | A.BoolOp (_, xs) -> if not (List.for_all has xs) then raise Not_here; List.iter value xs
       | A.IfExp (c, a, b) -> if not (has c) then raise Not_here; List.iter value [ c; a; b ]
       | A.Subscript (({ desc = A.Name g; _ }), i) when (match env g with Some (Items _ | Bytes | Buffer) -> true | _ -> false) && kind i = Some Int -> value i
@@ -599,7 +614,7 @@ let copy fn ~sure ~nested (loop : A.stmt) : A.stmt option =
     let first k = A.mk (A.Constant (match k with Int -> A.Int "0" | Float -> A.Float (0.0, "0.0") | _ -> A.Bool false)) (at loop.sloc) in
     let kind_at n = Option.get (env n) in
     let starts = List.filter_map (fun n ->
-        if not (renamed n) then None
+        if not (renamed n) || (Hashtbl.length lists > 0 && List.mem n bound_by_for && not (coming n || Hashtbl.mem sets n)) then None   (* (the loop gives it its type) *)
         else Some { A.s = A.AnnAssign (name (own n), hint (kind_at n), Some (if coming n then outer n else first (kind_at n)), true); sloc = at loop.sloc }) typed in
     let tests = List.filter_map (fun n ->
         if not (coming n) then None

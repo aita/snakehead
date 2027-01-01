@@ -742,8 +742,11 @@ struct FieldListW final : ListObject<Word> {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Object* of = nullptr;
-    const Image* im = nullptr;   // ... whose type t the list is of
+    const GcType* own = nullptr;   // (the three: TypedRef, jit/abi.hpp) ... its type while no mark is on it
+    enum Plain : std::uint32_t { Other, Ints, Floats, Strs, Objects } plain = Other;   // (strs and objects: an Any's as they are)
     std::uint32_t t = 0;
+    const Image* im = nullptr;   // ... whose type t the list is of
+    bool loose = false;   // no typed code holds the list: a value of another type makes it a list of Anys (loosen)
     void trace_fields(Tracer& t) const
     {
         ListObject<Word>::trace_fields(t);

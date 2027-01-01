@@ -847,7 +847,7 @@ and check_display fs ?expected (e : A.expr) : expr =
     let x = check_expr fs a in
     (match x.ty with
      | TAny -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::dyn::holds_list")) TBool loc [ x; mk (Int (Int64.of_string k)) TInt loc ]
-     | TList t -> mk (Bool (List.nth_opt [ TInt; TFloat; TBool; TStr ] (int_of_string k - 1) = Some t)) TBool loc
+     | TList t -> mk (Bool (match List.nth_opt [ TInt; TFloat; TBool; TStr ] (int_of_string k - 1) with Some u -> equal_ty t u | None -> false)) TBool loc
      | _ -> mk (Bool false) TBool loc)
   | A.Call ({ desc = A.Name (n, _); _ }, [ a; { desc = A.Constant (A.Int k); _ } ], []) when n = Typed_loops.typed_list ->
     call_rt (runtime ~fails:true ~allocates:(Some "allocates a list") (CFunc "snakehead::dyn::typed_list_of")) TAny loc [ to_any loc (check_expr fs a); mk (Int (Int64.of_string k)) TInt loc ]

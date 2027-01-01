@@ -328,6 +328,11 @@ Word box_dynamic(Word v, const Image* im, std::uint32_t t)
 
 bool is_field_list(Word w) { return any_kind(w) == A_OBJ && w.p != nullptr && w.p->type == &FieldListW::gc_type; }
 
+#if defined(SNAKEHEAD_THREADS)   // (a list's items are read and changed under its lock: the general way)
+constexpr bool items_locked = true;
+#else
+constexpr bool items_locked = false;
+#endif
 // v of type t boxed: a typed list by reference, an Any that reads and changes the list itself
 Word box_field(Word v, const Image* im, std::uint32_t t)
 {
@@ -351,10 +356,21 @@ Word box_field(Word v, const Image* im, std::uint32_t t)
     out->of = v.p;
     out->im = im;
     out->t = t;
+    const TypeTag e = im->types[d.a].tag;
+    const FieldListW::Plain p = e == T_INT ? FieldListW::Ints : e == T_FLOAT ? FieldListW::Floats : e == T_STR ? FieldListW::Strs
+        : e == T_CLASS && !typed_inside(im, d.a, false) ? FieldListW::Objects : FieldListW::Other;
+    out->own = p == FieldListW::Ints ? &ListObject<Int>::gc_type : p == FieldListW::Floats ? &ListObject<double>::gc_type : &ListObject<Object*>::gc_type;
+    out->plain = items_locked ? FieldListW::Other : p;
     return wp(out);
 }
 
 bool is_typed_ref(const Object* o) { return o->type == &FieldListW::gc_type; }
+// What `is` and id() tell a typed list by: the list, or, where no typed code can have that, the one object that refers to it
+const Object* identity_of_list(const Object* o)
+{
+    const auto* const f = static_cast<const FieldListW*>(o);
+    return f->loose ? f : snakehead::dyn::list_behind(f->of);
+}
 Object* typed_ref_of(Object* o) { return static_cast<FieldListW*>(o)->of; }
 // Item i of a typed list held by an Any, as an Any
 Word typed_ref_item(Object* o, std::int64_t i)
@@ -407,11 +423,37 @@ Word typed_list_word(Word x, Int items)
         (void)dyn_to(v, im, im->types[t].a, &v);
         list_append(l, v);
     }
-    return box_field(wp(l), im, t);
+    const Word made = box_field(wp(l), im, t);
+    static_cast<FieldListW*>(made.p)->loose = true;
+    return made;
 }
-// x as an item of the typed list f, or the TypeError
-Word item_for(const FieldListW* f, Word x)
+// Whether x is just what the items of the typed list f are (no int for a float, no bool for an int)
+bool just_item(const FieldListW* f, Word x)
 {
+    switch (f->im->types[f->im->types[f->t].a].tag) {
+    case T_INT: return any_kind(x) == A_INT;
+    case T_FLOAT: return any_kind(x) == A_FLOAT;
+    case T_BOOL: return any_kind(x) == A_BOOL;
+    case T_STR: return any_kind(x) == A_OBJ && x.p != nullptr && x.p->type == &StrObject::gc_type;
+    default: return false;
+    }
+}
+// A typed list that no typed code holds (FieldListW::loose) as a list of Anys from now on: the same object, for all that have it
+void loosen(FieldListW* f)
+{
+    const std::int64_t n = list_size(f);
+    list<Word> items;
+    for (std::int64_t i = 0; i < n; i++)
+        items.append(typed_ref_item(f, i));
+    f->of = nullptr;
+    snakehead::gc::replace_type(f->type, &ListObject<Word>::gc_type);
+    list_at<Word>(f).set_slice(nullptr, nullptr, Int(1), items);
+}
+// x as an item of the typed list f, or the TypeError. (f may be a list of Anys after it, and x is its item: put_item)
+Word item_for(FieldListW* f, Word x)
+{
+    if (f->loose && !just_item(f, x))
+        return loosen(f), x;
     const std::uint32_t e = f->im->types[f->t].a;
     if (!snakehead::dyn::changing_typed(f->of))
         return Word();
@@ -423,10 +465,32 @@ Word item_for(const FieldListW* f, Word x)
     lend_word(x, f->im, e, out, Given::Keep);
     return out;
 }
+// v[i] = x of a typed list, i within it, or v.append(x) (i: -1)
+void put_item(Word v, std::int64_t i, Word x)
+{
+    if (is_typed_ref(v.p)) {
+        x = item_for(static_cast<FieldListW*>(v.p), x);
+        if (raised())
+            return;
+        if (is_typed_ref(v.p)) {
+            Object* const of = static_cast<FieldListW*>(v.p)->of;
+            return i < 0 ? list_append(of, x) : list_set_checked(of, Int(i), x);
+        }
+    }
+    return i < 0 ? list_at<Word>(v.p).append(x) : list_at<Word>(v.p).set(Int(i), x);
+}
 // xs (Anys) in place of a slice of the typed list v
 void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, const list<Word>& xs)
 {
-    const auto* typed = static_cast<const FieldListW*>(v.p);
+    if (is_typed_ref(v.p) && static_cast<FieldListW*>(v.p)->loose)
+        for (const Word x : xs)
+            if (!just_item(static_cast<FieldListW*>(v.p), x)) {
+                loosen(static_cast<FieldListW*>(v.p));
+                break;
+            }
+    if (!is_typed_ref(v.p))   // (a list of Anys by now)
+        return list_at<Word>(v.p).set_slice(lo, hi, step, xs);
+    auto* typed = static_cast<FieldListW*>(v.p);
     if (!snakehead::dyn::changing_typed(typed->of))
         return;
     list<Word> back;   // (typed words, kept by the items they are of)
@@ -446,6 +510,8 @@ void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, co
 }
 void erase_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step)
 {
+    if (!is_typed_ref(v.p))
+        return list_at<Word>(v.p).erase_slice(lo, hi, step);
     if (!snakehead::dyn::changing_typed(static_cast<const FieldListW*>(v.p)->of))
         return;
     visit_list(static_cast<const FieldListW*>(v.p)->of, [&](auto l) { l.erase_slice(lo, hi, step); });
@@ -2388,7 +2454,10 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
                 *out = wp(f->of);
                 return true;
             }
-            *out = w = wp(any_list_of(w.p));
+            if (f->loose && !only_read)
+                loosen(static_cast<FieldListW*>(w.p));
+            else
+                *out = w = wp(any_list_of(w.p));
         }
         if (plain_type(w.p) == want || (want == &ListObject<Word>::gc_type && is_any_list(w.p)))
             return true;
@@ -2521,6 +2590,8 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
         const std::string type = type_text(im, t);
         const TypeTag e = im->types[d.a].tag;
         if (is_field_list(w)) {
+            if (static_cast<const FieldListW*>(w.p)->of == out.p)   // (typed code holds it from now on)
+                static_cast<FieldListW*>(w.p)->loose = false;
             if (static_cast<const FieldListW*>(w.p)->of == out.p && (how == Given::Back || how == Given::Refuse))
                 (void)snakehead::dyn::changing_typed(out.p);
             if (static_cast<const FieldListW*>(w.p)->of != out.p && how != Given::Read && how != Given::Hold)
@@ -3719,7 +3790,7 @@ bool same_watched(Word a, Word b)
         return defer_truth(DOp::Is, {a, b});
 #endif
     const auto list = [](Word w) -> const Object* {
-        return is_field_list(w) ? snakehead::dyn::list_behind(static_cast<FieldListW*>(w.p)->of) : is_list_object(w.p) ? w.p : nullptr;
+        return is_field_list(w) ? identity_of_list(w.p) : is_list_object(w.p) ? w.p : nullptr;
     };
     if (const Object* const x = list(a); x != nullptr)
         return x == list(b);
@@ -4205,16 +4276,12 @@ void dyn_setitem(Word v, Word key, Word x)
         std::int64_t i = raised() ? 0 : position_of(key);
         if (raised())
             return;
-        const auto* f = static_cast<const FieldListW*>(v.p);
         const std::int64_t n = list_size(v.p);
         if (i < 0)
             i += n;
         if (i < 0 || i >= n)
             return throw_text<IndexError>("list assignment index out of range");
-        const Word made = item_for(f, x);
-        if (!raised())
-            list_set_checked(f->of, Int(i), made);
-        return;
+        return put_item(v, i, x);
     }
     if (is_array_w(v))
         return snakehead::dyn::array_setitem(to_any(v), to_any(key), to_any(x), array_host);
@@ -4499,6 +4566,8 @@ std::int64_t dyn_len(Word v)
             return as_str(v).size().value();
         if (is_a_dict(v.p))
             return static_cast<VDictA*>(v.p)->table.used;
+        if (is_typed_ref(v.p))
+            return list_size(v.p);
     }
     if (Word members; enum_members(v, &members))
         return list_size(enum_list(members).p);
@@ -5472,6 +5541,95 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
 
 // x[i] of a list or a tuple by an int of 48 bits within its bounds, and of a dict by such an int or a str, done
 // in the loop; false for the general path (dyn_getitem: a negative index past the start, a big int, an error)
+// What is done most with a typed list that an Any holds by reference, of ints, floats, strs or objects: an item read or stored, one appended,
+// and taken from its end. False: nothing is done, and the general way does it or says what is wrong. (A list with a mark of its own is not one
+// here: changing_typed)
+template <class T>
+inline bool index_in(Object* of, Word key, std::int64_t* at)
+{
+    const auto n = static_cast<std::int64_t>(static_cast<ListObject<T>*>(of)->items.size());
+    std::int64_t i = static_cast<std::int64_t>(key.u << 16) >> 16;
+    if (i < 0)
+        i += n;
+    *at = i;
+    return i >= 0 && i < n;
+}
+SNAKEHEAD_VM_HOT bool typed_ref_get(const FieldListW* f, Word key, Word* out)
+{
+    if (f->of->type != f->own)
+        return false;
+    std::int64_t i;
+    if (!anyw::is_int48(key))
+        return false;
+    if (f->plain == FieldListW::Ints) {
+        if (!index_in<Int>(f->of, key, &i))
+            return false;
+        *out = box_int(Int(static_cast<ListObject<Int>*>(f->of)->items[static_cast<std::size_t>(i)]));
+        return true;
+    }
+    if (f->plain == FieldListW::Floats) {
+        if (!index_in<double>(f->of, key, &i))
+            return false;
+        *out = box_float(static_cast<ListObject<double>*>(f->of)->items[static_cast<std::size_t>(i)]);
+        return true;
+    }
+    if (f->plain == FieldListW::Other || !index_in<Object*>(f->of, key, &i))
+        return false;
+    *out = wp(static_cast<ListObject<Object*>*>(f->of)->items[static_cast<std::size_t>(i)]);
+    return true;
+}
+SNAKEHEAD_VM_HOT bool typed_ref_set(const FieldListW* f, Word key, Word v)
+{
+    if (f->of->type != f->own)
+        return false;
+    std::int64_t i;
+    if (!anyw::is_int48(key))
+        return false;
+    if (f->plain == FieldListW::Ints && anyw::is_int48(v)) {
+        if (!index_in<Int>(f->of, key, &i))
+            return false;
+        list_at<Int>(f->of).set(Int(i), any_Int(v));
+        return true;
+    }
+    if (f->plain == FieldListW::Floats && anyw::is_float(v)) {
+        if (!index_in<double>(f->of, key, &i))
+            return false;
+        list_at<double>(f->of).set(Int(i), any_float(v));
+        return true;
+    }
+    if (f->plain != FieldListW::Strs || v.u == anyw::none || !is_plain_str(v) || !index_in<Object*>(f->of, key, &i))
+        return false;
+    list_at<Object*>(f->of).set(Int(i), v.p);
+    return true;
+}
+SNAKEHEAD_VM_HOT bool typed_ref_append(const FieldListW* f, Word v)
+{
+    if (f->of->type != f->own)
+        return false;
+    if (f->plain == FieldListW::Ints && anyw::is_int48(v))
+        list_at<Int>(f->of).append(any_Int(v));
+    else if (f->plain == FieldListW::Floats && anyw::is_float(v))
+        list_at<double>(f->of).append(any_float(v));
+    else if (f->plain == FieldListW::Strs && v.u != anyw::none && is_plain_str(v))
+        list_at<Object*>(f->of).append(v.p);
+    else
+        return false;
+    return true;
+}
+SNAKEHEAD_VM_HOT bool typed_ref_pop(const FieldListW* f, Word* out)
+{
+    if (f->of->type != f->own)
+        return false;
+    if (f->plain == FieldListW::Ints && static_cast<ListObject<Int>*>(f->of)->items.size() != 0)
+        *out = box_int(list_at<Int>(f->of).pop());
+    else if (f->plain == FieldListW::Floats && static_cast<ListObject<double>*>(f->of)->items.size() != 0)
+        *out = box_float(list_at<double>(f->of).pop());
+    else if (f->plain != FieldListW::Other && static_cast<ListObject<Object*>*>(f->of)->items.size() != 0)
+        *out = wp(list_at<Object*>(f->of).pop());
+    else
+        return false;
+    return true;
+}
 SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
 {
     if (any_kind(x[0]) != A_OBJ)
@@ -5487,6 +5645,8 @@ SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
     }
     if (!anyw::is_int48(x[1]))
         return false;
+    if (o->type == &FieldListW::gc_type && typed_ref_get(static_cast<const FieldListW*>(o), x[1], out))
+        return true;
     std::int64_t i = static_cast<std::int64_t>(x[1].u << 16) >> 16;
     if (o->type == &ListObject<Word>::gc_type) {   // (a list of Anys, the common case)
         const auto& items = static_cast<ListObject<Word>*>(o)->items;
@@ -5562,6 +5722,8 @@ SNAKEHEAD_VM_HOT bool dyn_setitem_fast(const Word* x)
     if (any_kind(x[0]) != A_OBJ)
         return false;
     if (x[0].p->type != &ListObject<Word>::gc_type) {
+        if (x[0].p->type == &FieldListW::gc_type)
+            return typed_ref_set(static_cast<const FieldListW*>(x[0].p), x[1], x[2]);
         if (x[0].p->type != &VDictA::gc_type)
             return false;
         auto& table = static_cast<VDictA*>(x[0].p)->table;
@@ -6411,6 +6573,12 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
                 l.insert(any_Int(args[1]), args[2]);
                 return wp(nullptr);
             }
+        } else if (v.p->type == &FieldListW::gc_type) {
+            const auto* const f = static_cast<const FieldListW*>(v.p);
+            if (n == 2 && name == "append" && typed_ref_append(f, args[1]))
+                return wp(nullptr);
+            if (Word out; n == 1 && name == "pop" && typed_ref_pop(f, &out))
+                return out;
         } else if (is_a_dict(v.p) && (n == 2 || n == 3) && name == "get") {
             const auto& table = static_cast<VDictA*>(v.p)->table;
             if (const Place p = place_of(table, args[1]); p.at != AnyTable::ask)
@@ -6460,9 +6628,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
     }
     if (is_field_list(v)) {
         if (name == "append" && n == 2 && kws.empty()) {
-            const auto* f = static_cast<const FieldListW*>(v.p);
-            if (const Word made = item_for(f, args[1]); !raised())
-                list_append(f->of, made);
+            put_item(v, -1, args[1]);
             return wp(nullptr);
         }
         const std::int64_t size = list_size(v.p);
@@ -6471,13 +6637,11 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return wp(nullptr);
         }
         if (name == "extend" && n == 2 && kws.empty() && (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr)) {
-            const auto* f = static_cast<const FieldListW*>(v.p);
             auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);   // each value appended as it comes
             if (raised() || !left_fits(it))
                 return Word();
             for (Word x; !raised() && dyn_step(it, &x);)
-                if (const Word made = item_for(f, x); !raised())
-                    list_append(f->of, made);
+                put_item(v, -1, x);
             return wp(nullptr);
         }
         if (name == "insert" && n == 3 && kws.empty() && any_kind(args[1]) == A_INT) {
@@ -7255,6 +7419,11 @@ bool dyn_step(DynIter* it, Word* out)
     case DI_SEQ:
         if (it->index < 0)   // (it ended: a list appended to stays ended)
             return false;
+        if (it->src.p->type == &FieldListW::gc_type)
+            if (Word at; (at.u = anyw::int_tag | (static_cast<std::uint64_t>(it->index) & anyw::payload), typed_ref_get(static_cast<const FieldListW*>(it->src.p), at, out))) {
+                it->index += it->back ? -1 : 1;
+                return true;
+            }
         if (is_array(it->src.p)) {   // (read as it is now)
             snakehead::Any x;
             if (!snakehead::dyn::array_read(to_any(it->src), it->index, x)) {
@@ -8607,7 +8776,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (!only({}) || !arity(1, 1))
             return Word();
         if (any_kind(x[0]) == A_OBJ && !is_typebox(x[0]))
-            return box_int(snakehead::id_number(is_field_list(x[0]) ? snakehead::dyn::list_behind(static_cast<FieldListW*>(x[0].p)->of) : x[0].p).value());
+            return box_int(snakehead::id_number(is_field_list(x[0]) ? identity_of_list(x[0].p) : x[0].p).value());
         // a value that is no object: a number of its own, by its hash and its type
         std::int64_t h = 0;
         const char* bad = nullptr;

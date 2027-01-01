@@ -749,10 +749,14 @@ void lend_all(const Any& a, const T& typed, Given how);
 template <bool OrNone, class T>
 T given_item(const Any& x)
 {
-    T v{};
-    (void)item_as<OrNone>(x, v);
-    lend_all(x, v, Given::Keep);
-    return v;
+    if constexpr (std::is_same_v<T, Any>) {
+        return x;
+    } else {
+        T v{};
+        (void)item_as<OrNone>(x, v);
+        lend_all(x, v, Given::Keep);
+        return v;
+    }
 }
 template <bool OrNone, class T>
 struct ListOf {
@@ -772,10 +776,17 @@ struct ListOf {
             out.append(boxed(x));
         return box(out);
     }
-    static bool fits(const Any& x)
+    static bool item_as_one(const Any& x)
     {
         T v{};
         return item_as<OrNone>(x, v);
+    }
+    static bool fits(const Any& x)
+    {
+        if constexpr (std::is_same_v<T, Any>)   // (a list of Anys that was a typed one: loosen)
+            return true;
+        else
+            return item_as_one(x);
     }
     static void set(Object* of, std::size_t i, const Any& x)
     {
@@ -801,13 +812,41 @@ template <bool OrNone, class T>
 constexpr ListKind kind_of_list()
 {
     using L = ListOf<OrNone, T>;
-    if constexpr (ItemOfAny<T>)
+    if constexpr (ItemOfAny<T> || std::is_same_v<T, Any>)
         return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice};
     else
         return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr};
 }
 template <bool OrNone, class T>
 inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
+// What is done most with a typed list that an Any holds by reference, at the place, where it is one of ints, floats or strs, has no mark
+// (is_copy) and no other thread reaches it; else false or null: the list's ListKind does it, or says what is wrong.
+template <class T>
+SNAKEHEAD_INLINE ListObject<T>* plain_list(const FieldList* f)
+{
+    return f->kind == &list_kind<false, T> && f->of->type == &ListObject<T>::gc_type && !snakehead::detail::shared_now(f->of) ? static_cast<ListObject<T>*>(f->of) : nullptr;
+}
+SNAKEHEAD_INLINE bool plain_length(const FieldList* f, std::int64_t& n)
+{
+    if (const auto* const ints = plain_list<Int>(f))
+        n = static_cast<std::int64_t>(ints->items.size());
+    else if (const auto* const floats = plain_list<double>(f))
+        n = static_cast<std::int64_t>(floats->items.size());
+    else if (const auto* const strs = plain_list<str>(f))
+        n = static_cast<std::int64_t>(strs->items.size());
+    else
+        return false;
+    return true;
+}
+// (item i of one whose length was asked, i within it)
+SNAKEHEAD_INLINE Any plain_part(const FieldList* f, std::int64_t i)
+{
+    if (f->kind == &list_kind<false, Int>)
+        return Any::of_int(static_cast<const ListObject<Int>*>(f->of)->items.begin()[i]);
+    if (f->kind == &list_kind<false, double>)
+        return Any::of_float(static_cast<const ListObject<double>*>(f->of)->items.begin()[i]);
+    return Any::of_object(&StrObject::descriptor, static_cast<const ListObject<str>*>(f->of)->items.begin()[i].object());
+}
 // ... a typed list that typed code holds too: the list itself (OrNone: its items may be None), its
 // type as it is written
 template <bool OrNone, class T>
@@ -1329,6 +1368,9 @@ Any hand(Any x, Int levels);
 // by reference, of ints, floats, bools or strs (1 to 4); and x, a list that nothing else has, as such a one where each of its items is just that
 bool holds_list(Any x, Int items);
 Any typed_list_of(Any x, Int items);
+// A typed list of typed_list_of's that no typed code holds (FieldList::loose; any other stays as it is) as a list of Anys from now on, for all
+// that have it: where a value of another type goes in, and where typed code takes it as a list of another type
+void loosen(const Any& a);
 Any handed_over(Any r);
 // (of both engines, whose levels of calls are numbers of their own)
 void hand_list(const Object* list, int levels, std::int64_t at);
@@ -1371,6 +1413,7 @@ struct Lending<list<T>> {
         if (typed.object() == nullptr || !any_is_list(a))   // (None)
             return;
         if (typed_list<T>(a) == typed.object()) {   // the list itself
+            static_cast<FieldList*>(a.object())->loose = false;   // (typed code holds it from now on)
             if (how == Given::Back || how == Given::Refuse)
                 (void)changing_typed(typed.object());
             return;
@@ -1430,9 +1473,18 @@ struct Lending<std::variant<Ts...>> {
     }
 };
 // a converted by f, and lent
+template <class T>
+void loosen_for(const Any& a, std::type_identity<list<T>>)
+{
+    if (a.type() == &FieldList::descriptor && typed_list<T>(a) == nullptr) [[unlikely]]
+        loosen(a);
+}
+inline void loosen_for(const Any&, ...) {}
 template <Given How, class F>
 auto given(const Any& a, F&& f)
 {
+    if constexpr (How != Given::Read && How != Given::Hold)
+        loosen_for(a, std::type_identity<std::remove_cvref_t<decltype(f(a))>>{});
     const auto typed = f(a);
     lend_all(a, typed, How);
     return typed;
@@ -2538,15 +2590,20 @@ SNAKEHEAD_INLINE bool quick_square(const Any& a, Any& out)
     out = Any::of_float(r);
     return quick_finite(r);
 }
-// the items of a list or a tuple of dynamic code
+// the items of a list or a tuple of dynamic code, or of a typed list by reference
 SNAKEHEAD_INLINE bool quick_length(const Any& a, std::int64_t& n)
 {
     if (a.type() != &tuple_type && (a.type() != &ListObject<Any>::descriptor || is_lent(a.object_unchecked()) || watching_lists)) [[unlikely]]
-        return false;
+        return a.type() == &FieldList::descriptor && !watching_lists && plain_length(static_cast<const FieldList*>(a.object_unchecked()), n);
     n = static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
     return true;
 }
-SNAKEHEAD_INLINE const Any& quick_part(const Any& a, std::int64_t i) { return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i]; }
+SNAKEHEAD_INLINE Any quick_part(const Any& a, std::int64_t i)
+{
+    if (a.type() == &FieldList::descriptor) [[unlikely]]
+        return plain_part(static_cast<const FieldList*>(a.object_unchecked()), i);
+    return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i];
+}
 // a small int in a list or a tuple of ints, strs and Nones
 bool quick_contains(const Any& x, const Any& c, bool& out);
 // == of two values that are no objects of the program's: 0, 1, or -1 where it can not say. (By value, and with no place for the
@@ -3290,8 +3347,11 @@ inline Any setattr_value(const Site& s, Any o, Any v)   // setattr(o, name, v), 
 }
 inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
+bool setitem_plain(Any a, Any key, Any v);   // of a typed list by reference (plain_list); false: setitem_other
 inline void setitem(Any a, Any key, Any v)
 {
+    if (a.type() == &FieldList::descriptor && setitem_plain(a, key, v)) [[unlikely]]
+        return;
     if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
         if (Any* const p = item_of<true>(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
             *p = v;
@@ -3386,6 +3446,12 @@ public:
                 return true;
             }
         }
+        else if (of_ == Of::typed) {
+            if (const Any v = typed_next(); !v.is_none()) [[likely]] {
+                out = v;
+                return true;
+            }
+        }
         Any one;   // (`out` in a register, not a place that step() is given)
         if (!step(one))
             return false;
@@ -3399,13 +3465,14 @@ public:
     }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs, items };
+    enum class Of : std::uint8_t { nothing, sequence, typed, set, range, iterator, pairs, items };
     friend Loop loop_apart(Any v);
     friend Loop loop(Any v);
     friend Loop loop_other(Any v);
     template <class A, class B>
     friend Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to);
     bool step(Any& out);
+    Any typed_next();   // of a list of ints, floats or strs, by its value; None: step() asks
     Any pair_;                // (loop_apart) the pair of a dict's items, one for all steps
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)

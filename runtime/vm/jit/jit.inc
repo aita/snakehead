@@ -26,6 +26,8 @@ static_assert(sizeof(F) == sizeof(Frame) && offsetof(F, fn) == offsetof(Frame, f
               && offsetof(F, jret) == offsetof(Frame, jret) && offsetof(F, mode) == offsetof(F, ret) + 2);
 static_assert(M_NEXT == 0 && sizeof(W) == sizeof(Word));
 static_assert(offsetof(TupleHead, n) == offsetof(VObj, nfields));
+static_assert(offsetof(FieldListW, own) == offsetof(FieldListW, of) + offsetof(TypedRef, type) && offsetof(FieldListW, plain) == offsetof(FieldListW, of) + offsetof(TypedRef, plain)
+              && FieldListW::Ints == plain_int && FieldListW::Floats == plain_float && FieldListW::Strs == plain_str && FieldListW::Objects == plain_object);
 static_assert(offsetof(Walk, src) == offsetof(DynIter, src) && offsetof(Walk, index) == offsetof(DynIter, index) && offsetof(Walk, kind) == offsetof(DynIter, kind)
               && offsetof(Walk, back) == offsetof(DynIter, back) && walks_sequence == DI_SEQ);
 static_assert(sizeof(BytesObject) == bytes_head && offsetof(BytesObject, size) == 8);
@@ -1401,6 +1403,19 @@ std::uint64_t h_arith(Word* R, Frame* fr)
     R[opA(ins)] = v;
     return 0;
 }
+// DAPPEND's and DPOP's (stencils.cpp)
+std::uint64_t h_typed_append(const Word* x) { return typed_ref_append(static_cast<const FieldListW*>(x[0].p), x[1]); }
+std::uint64_t h_any_pop(std::uint64_t x)
+{
+    Word b, out;
+    b.u = x;
+    if (is_typed_ref(b.p))
+        return typed_ref_pop(static_cast<const FieldListW*>(b.p), &out) ? out.u : 0;
+    const auto& items = static_cast<ListObject<Word>*>(b.p)->items;
+    if (items_locked || items.size() == 0 || items[items.size() - 1].u == 0)
+        return 0;
+    return list_at<Word>(b.p).pop().u;
+}
 // COMPARE_JUMP's: whether the comparison holds
 std::uint64_t h_holds(Word* R, std::uint32_t ins)
 {
@@ -2061,7 +2076,11 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     DB(case DOp::Ge:, DGE)
     case DOp::Neg: by_dyn(emit(ST_DNEG, pc)); wrote_t(a); return true;
     case DOp::Int: by_dyn(emit(ST_DINT, pc)); wrote_t(a); return true;
-    case DOp::Len: by_dyn(emit(ST_DLEN, pc)); wrote_t(a); return true;
+    case DOp::Len:
+        by_dyn(emit(ST_DLEN, pc));
+        pieces.back().v[H_OFS] = offsetof(FieldListW, of);
+        wrote_t(a);
+        return true;
     case DOp::Truth:
         by_dyn(emit(ST_DTRUTH, pc));
         wrote_t(a);
@@ -2079,6 +2098,8 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         emit(now.in_t(b) ? ST_DGETITEM_TM : now.in_t(c) ? ST_DGETITEM_MT : ST_DGETITEM_MM, pc).v[H_C] = reg(c);
         pieces.back().v[H_OFS] = align8(sizeof(VTuple));   // (tuple_class's field_offset, which the first tuple sets)
         by_dyn(pieces.back());
+        pieces.back().more = ST_TYPED_GET;
+        pieces.back().v[H_N2] = offsetof(FieldListW, of);
         wrote_t(a);
         return true;
     case DOp::SetItem:
@@ -2087,6 +2108,8 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
             return true;
         }
         by_dyn(emit(ST_DSETITEM, pc));   // (a store while the collector marks too)
+        pieces.back().more = ST_TYPED_SET;
+        pieces.back().v[H_N2] = offsetof(FieldListW, of);
         wrote_t(a);
         return true;
     case DOp::GetAttr:
@@ -2110,7 +2133,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         const std::string_view name = const_name(im, w >> 8);
         // (append: of a list of Anys with room; the rest is FILL's, a class's own append too)
         const bool add = name == "add" && opC(ins) == 2, got = name == "get" && (opC(ins) == 2 || opC(ins) == 3);
-        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : add || got ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
+        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : name == "pop" && opC(ins) == 1 ? ST_DPOP : add || got ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
         if (add) {
             pieces.back().v[H_P] = reinterpret_cast<std::uint64_t>(&set_class.gctype);
             pieces.back().v[H_helper] = reinterpret_cast<std::uint64_t>(&h_set_add);
@@ -2375,10 +2398,14 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case RESUME:
-        if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY)
-            emit(ST_RESUME_FOR, pc).slow = ST_RESUME;
-        else
+        if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY) {
+            Piece& p = emit(ST_RESUME_FOR, pc);
+            p.more = ST_RESUME_TYPED;
+            p.v[H_N2] = offsetof(FieldListW, of);
+            p.slow = ST_RESUME;
+        } else {
             emit(ST_RESUME, pc);
+        }
         now = Cached{};
         forget_from(a);
         now.set_t(a);
@@ -2745,6 +2772,9 @@ bool Compiler::run(FnCode* out)
 #endif
         case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
         case H_arith: v = reinterpret_cast<std::uint64_t>(&h_arith); break;
+        case H_typed_ref_type: v = reinterpret_cast<std::uint64_t>(&FieldListW::gc_type); break;
+        case H_typed_append: v = reinterpret_cast<std::uint64_t>(&h_typed_append); break;
+        case H_any_pop: v = reinterpret_cast<std::uint64_t>(&h_any_pop); break;
         case H_holds: v = reinterpret_cast<std::uint64_t>(&h_holds); break;
         case H_resume: v = reinterpret_cast<std::uint64_t>(&h_resume); break;
         case H_suspend: v = reinterpret_cast<std::uint64_t>(&h_suspend); break;
