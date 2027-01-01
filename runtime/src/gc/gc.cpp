@@ -3348,10 +3348,6 @@ Status collect_whole(Heap &h, Records &r) noexcept
     Status st = Status::ok;
     while (g.phase != Phase::idle && st == Status::ok)
         st = cycle_slice(h, r, t);
-#if defined(SNAKEHEAD_GC_MOVING)
-    if (st == Status::ok && g.moving)
-        move_young(h, r);
-#endif
     if (st == Status::ok)
         begin_cycle(h, r, true);
     while (g.phase != Phase::idle && st == Status::ok)
