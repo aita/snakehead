@@ -76,7 +76,7 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_DICT, Q_DICT_STRS, Q_SET_ADD, THROWN = range(QUICK, QUICK + 31)
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_DICT, Q_DICT_STRS, Q_SET_ADD, THROWN = range(QUICK, QUICK + 30)
 NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_SET_ADD]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
@@ -119,7 +119,6 @@ MOST_ASKED = 2  # classes that isinstance() compares with by itself
 MOST_SEEN = 28  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 MOST_FIELDS, MOST_ITEMS = 14, 14  # of an object or a list that the code makes itself
-PAGE_HEADER, PAGE_BITS = 0x630, 0x28  # of a page of the collector's: how long its header is, and where in it the bits of its cells are (gc.hpp)
 FEW = 8  # so often a unit is begun again without an instruction that turned out not to be taken
 
 
@@ -1150,7 +1149,7 @@ class Unit(Front):
         ways.append(on)
         slow.append(left)
         source, index, stop, step, kind, of = m.enter(made, [T_I64] * 6, 6)
-        self.may_make(64, slow)
+        self.may_make(slow)
         p = self.cell(self.need(ITERATOR_ROOM, 0), 64, slow)
         self.put_made([of, source, zero, index, stop, step, kind, zero], p, 0)
         ways.append(m.go(-1, [self.core("word of", [p])]))
@@ -2007,7 +2006,7 @@ class Unit(Front):
                     first, more = self.b.branch(self.core("none of", [self.core("load word in size", [self.offset(xs, 24)]), self.b.number(T_I64, 0)]), -1, none, -1, none)
                     rest = [more]
                     self.b.enter([first], none, 0)
-                    self.may_make(48, rest)
+                    self.may_make(rest)
                     self.new_items(xs, [self.core("bits of", [x]) if op == LAPPENDF else self.core("word of", [x]) if self.mir(self.item_type(op, LAPPENDI)) == self.k.ref else x], rest, 4)
                     ways.append(self.b.go(-1, []))
                     self.b.enter([e for e in rest if e >= 0], none, 0)
@@ -2467,52 +2466,31 @@ class Unit(Front):
     # ---- new objects
 
     def cell(self, room: int, size: int, slow: list[int]) -> int:
-        """A cell of `size` bytes, a multiple of 16, as the collector's allocate() takes one (gc.hpp): from the free ones, or the next of the
-        page. `slow` gets the ways where there is none. Whoever asks has asked `may_make`, and writes all of it."""
+        """A cell of `size` bytes, a multiple of 8, as the collector's allocate() takes one (gc.hpp, take_cell): the next of the run that its
+        size's class is in. `slow` gets the way where the run is at its end. Whoever asks has asked `may_make`, and writes all of it."""
         m = self.b
         no: list[int] = []
-        free = self.core("load word", [self.offset(room, 16)])
-        some, none = m.branch(self.core("is set", [free, m.number(T_I64, 0)]), -1, no, -1, no)
-        m.enter([some], no, 0)
-        p = self.core("load ptr", [self.offset(room, 16)])
-        self.core("store word in heap", [self.core("load word", [p]), self.offset(room, 16)])
-        ways = [m.go(-1, [p])]
-        m.enter([none], no, 0)
         p = self.core("load ptr", [room])
-        end = self.core("word of", [self.offset(p, size)])
-        far, on = m.branch(self.core("above", [end, self.core("load word", [self.offset(room, 8)])]), -1, no, -1, no)
-        slow.append(far)
+        on, ends = m.branch(self.core("is set", [self.core("word of", [p]), self.core("load word", [self.offset(room, 8)])]), -1, no, -1, no)
+        slow.append(ends)
         m.enter([on], no, 0)
-        self.core("store word in heap", [end, room])
-        ways.append(m.go(-1, [p]))
-        p = m.enter(ways, [T_PTR], 1)[0]
-        # its bit in the page (by a multiplication: cell_index())
-        within = self.core("and", [self.core("word of", [p]), m.number(T_I64, 0xFFFF)])
-        page = self.core("ptradd", [p, self.core("sub", [m.number(T_I64, 0), within])])
-        far_in = self.core("add", [within, m.number(T_I64, -PAGE_HEADER)])
-        i = self.core("lshr", [self.core("mul", [far_in, m.number(T_I64, ((1 << 32) + size - 1) // size)]), m.number(T_I64, 32)])
-        at = self.offset(self.core("ptradd", [page, self.core("shl", [self.core("lshr", [i, m.number(T_I64, 6)]), m.number(T_I64, 3)])]), PAGE_BITS)
-        bit = self.core("shl", [m.number(T_I64, 1), self.core("and", [i, m.number(T_I64, 63)])])
-        self.core("store word in heap", [self.core("either", [self.core("load word", [at]), bit]), at])
-        # (while the collector sweeps, a cell of a page that it did not come to yet has to be marked)
-        sweeps, on = m.branch(self.core("load byte", [self.offset(self.place(MARKING), 1)]), -1, no, -1, no)
-        m.enter([sweeps], no, 0)
-        self.runtime(f"!vm {Q_TAKEN}", [self.core("word of", [p])], [T_I64], [], ["writes(vm)"])
-        m.enter([m.go(-1, no), on], no, 0)
+        self.core("store word in heap", [self.core("word of", [self.offset(p, size)]), room])
         return p
 
-    def may_make(self, size: int, slow: list[int]) -> None:
-        """Counts so many bytes; `slow` gets the ways where the collector marks or wants a step: there the VM makes the objects."""
+    def may_make(self, slow: list[int]) -> None:
+        """`slow` gets the ways where the collector marks or a step of its is due: there the VM makes the objects. (The bytes were counted with the run.)"""
         m = self.b
         no: list[int] = []
         far, on = m.branch(self.core("load byte", [self.place(MARKING)]), -1, no, -1, no)
         slow.append(far)
         m.enter([on], no, 0)
-        n = self.core("add", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, size)])
-        far, on = m.branch(self.core("not below", [n, m.number(T_I64, 0)]), -1, no, -1, no)
+        far, on = m.branch(self.core("not below", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, 0)]), -1, no, -1, no)
         slow.append(far)
         m.enter([on], no, 0)
-        self.core("store word in heap", [n, self.place(TO_STEP)])
+
+    def class_of(self, size: int) -> int:
+        """The place of what the collector has for cells of so many bytes (gc.hpp, class_of)."""
+        return self.need(MADE_CLASS, size // 8 - 1)
 
     def need(self, which: int, n: int) -> int:
         return self.place(MADE + (which << 40) + n)
@@ -2524,9 +2502,9 @@ class Unit(Front):
     def new_items(self, p: int, words: list[int], slow: list[int], least: int = 0) -> None:
         """Into the list at p, which is empty: its block with these, each of 8 bytes, and room for `least` of them."""
         zero = self.b.number(T_I64, 0)
-        size = (16 + 8 * max(least, len(words)) + 15) // 16 * 16
+        size = 16 + 8 * max(least, len(words))
         room = (size - 16) // 8
-        q = self.cell(self.need(MADE_CLASS, size // 16 - 1), size, slow)
+        q = self.cell(self.class_of(size), size, slow)
         self.put_made([self.core("word of", [self.need(MADE_BLOCK, 0)]), zero, *words, *[zero] * (room - len(words))], q, 0)
         n = self.b.number(T_I64, len(words))
         for at, x in [(8, self.core("word of", [self.offset(q, 16)])), (16, n), (24, self.b.number(T_I64, room))]:
@@ -2556,8 +2534,8 @@ class Unit(Front):
             if cls is None or self.header != 16 or len(cls.fields) > MOST_FIELDS:
                 return False
             fields = len(cls.fields)
-            size = (self.header + 8 * fields + 15) // 16 * 16
-            self.may_make(self.header + 8 * fields, slow)
+            size = self.header + 8 * fields
+            self.may_make(slow)
             p = self.cell(self.need(MADE_ROOM, n + (fields << 20)), size, slow)
             self.put_made([self.core("word of", [self.need(MADE_TYPE, n)]), m.number(T_I64, fields), *[zero] * (size // 8 - 2)], p, 0)
         else:
@@ -2565,12 +2543,12 @@ class Unit(Front):
             if kind not in [0, 1, 2, 4] or c > MOST_ITEMS:
                 return False
             words = self.item_words([b + i for i in range(c)], kind)
-            self.may_make(40 + (16 + 8 * c if c else 0), slow)
-            p = self.cell(self.need(MADE_CLASS, 2), 48, slow)
+            self.may_make(slow)
+            p = self.cell(self.class_of(40), 40, slow)
             self.put_made([self.core("word of", [self.need(MADE_LIST, kind)])], p, 0)
             for at in [8, 16, 24]:
                 self.core("store word in size", [zero, self.offset(p, at)])
-            self.put_made([zero, zero], p, 32)
+            self.put_made([zero], p, 32)
             if c:
                 self.new_items(p, words, slow)
         done = [m.go(-1, [p])]
@@ -2605,9 +2583,9 @@ class Unit(Front):
         if op != NEWTUP:
             head += [m.number(T_I64, n), zero, zero, zero, zero]  # (wraps, attrs, typed; not loose)
         start = 8 * len(head)
-        size = (start + 8 * n + 15) // 16 * 16
-        self.may_make(start + 8 * n, slow)
-        p = self.cell(self.need(MADE_CLASS, size // 16 - 1), size, slow)
+        size = start + 8 * n
+        self.may_make(slow)
+        p = self.cell(self.class_of(size), size, slow)
         self.put_made(head + [zero] * (size // 8 - len(head)), p, 0)
         for i in range(n):
             if self.get(b + i) != K_NONE:
@@ -2773,7 +2751,7 @@ class Unit(Front):
         no: list[int] = []
         count = m.num[n] // 2
         words = self.item_words([a + 1], kind) * count
-        self.may_make(16 + 8 * count, slow)
+        self.may_make(slow)
         self.new_items(self.read(a, self.k.ref), words, slow)
         done = [m.go(-1, no)]
         m.enter([e for e in slow if e >= 0], no, 0)
