@@ -50,7 +50,7 @@ def programs() -> list[Program]:
 
 def shvm_of(exe: Path, image: bytes) -> Path:
     """The VM that has the C libraries that the image calls: the one that `snakehead run` builds."""
-    libraries = sorted({m[1].decode() for m in re.finditer(rb"\b(zlib|sqlite3|bz2|lzma|zstd|hashlib):\w", image)})
+    libraries = sorted({m[1].decode() for m in re.finditer(rb"\b(zlib|sqlite3|bz2|lzma|zstd|hashlib|socket|ssl):\w", image)})
     if not libraries:
         return ROOT / "build" / "vm" / "shvm"
     from native_vm import shvm_with
