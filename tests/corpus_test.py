@@ -133,6 +133,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # fault (docs/design/value-classes.md); a build falls back to objects
 os.environ.setdefault("SNAKEHEAD_VALUE_CLASSES", "check")
 BUILD = ROOT / "build" / "corpus"
+DISK_KEPT = 10 << 30   # with less left on the disk, an executable that did as CPython goes at once (a later run links it again)
 
 # (name, the file CPython runs, the file Snakehead builds, arguments). A file under a
 # directory with a snakehead.toml is built as that project says (host APIs, main).
@@ -1760,6 +1761,8 @@ def main() -> int:
                 rows.append(f"| {program} | {label} | SANITIZER REPORT | | | |")
                 continue
             ok = ok and all(same)
+            if all(same) and shutil.disk_usage(BUILD).free < DISK_KEPT:   # (all of them take tens of gigabytes: a full disk would fail every later program)
+                Path(exe).unlink(missing_ok=True)
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
                            else "known difference (SPEC.md 8.1 item 3)" if wasm_known
