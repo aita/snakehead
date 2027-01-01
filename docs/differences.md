@@ -696,7 +696,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   statements say (`syntax/class_facts.ml`, `stdlib/_dyn_classes.py`). A base that is no value here (`ABC`, `Generic`, `Protocol`, `NamedTuple`, `IntEnum`), a class of typed code or of the
   standard library is an error that says so, but for exceptions, `Enum` and `Flag`. A class's `__dict__` has a `staticmethod`'s, a `classmethod`'s and a
   `property`'s entry as an object of its own kind, which `isinstance()` does not take for one; a value that dataclass() put there (`__dataclass_fields__`) is an error to read, and a name given
-  with `setattr(type(self), ...)` is not in it. `__subclasses__()` of a built-in type is an error. `dir()` of a module and without an argument is not supported.
+  with `setattr(type(self), ...)` is not in it. `__subclasses__()` of a built-in type is an error. `dir(m)` of a module
+  that `importlib` gives has its functions, classes and variables, and of what it imports the names that `m.name` can be read by (`Any` and some standard
+  modules are not among them, as `hasattr(m, "math")` says too). `dir()` of a module that the program itself imports is a TypeError, and `dir()` without an
+  argument is not supported.
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`) and set by a name written out (`globals()["x"] = v`): a module, `__name__` and the like are a
 - A static or a class method as a value of dynamic code is one of the object or the class it was read from: `P(1).named == P.named` is False,
   `repr(P(1).named)` names the object, and `Q.each == P.each` of a method that `Q` inherits is False, where CPython's are True and name the class.

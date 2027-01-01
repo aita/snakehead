@@ -46,6 +46,7 @@ def attributes() -> None:
     print(hello.extra, hasattr(hello, "nothing"), getattr(hello, "nothing", 5), type(hello).__name__)
     c = hello.Greeter("x")
     print(c.greet(), c, isinstance(c, hello.Greeter), type(c).__name__)
+    print([n for n in dir(hello) if n not in ("annotations", "Any", "api", "sys")])
     pack = importlib.import_module("pack")
     print(pack.inner.helper(1), importlib.import_module(".inner", "pack") is pack.inner)
     try:

@@ -288,7 +288,23 @@ def any_dict(x):
     return ClassDict(x)
 
 
+# what CPython gives every module that it loads
+_of_modules = ["__builtins__", "__cached__", "__doc__", "__file__", "__loader__", "__name__", "__package__", "__spec__"]
+
+
+def module_dir(m):
+    """dir(m) of a module that importlib gave"""
+    given = getattr(m, "_snk_names", None)
+    if given is None:
+        raise TypeError("dir() of a module that the program itself imports is not supported by Snakehead yet")
+    names = {n for n in given.split() if not n.startswith("_snk_")}
+    names.update(_of_modules)
+    return sorted(names)
+
+
 def any_dir(x):
+    if type(x).__name__ == "module":
+        return module_dir(x)
     names = set()
     of = x if isinstance(x, type) else type(x)
     for cls in order_of(of):

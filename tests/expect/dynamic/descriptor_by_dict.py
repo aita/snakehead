@@ -4,7 +4,7 @@
 
 
 class Typed:
-    def __get__(self, obj, cls=None):
+    def __get__(self, obj: object, cls: type | None = None) -> int:
         return 1
 
 
