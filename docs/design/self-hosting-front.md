@@ -91,7 +91,8 @@ larger bound (every second of the 174 programs that take the OCaml more than 0.3
 | 512 MiB | 1.33 | 1.31 | 982 MB |
 | 1024 MiB | 1.30 | 1.29 | 1437 MB |
 
-(Decided, 2027-01-01: no program of these is to take a gigabyte.) Where the rest of the time goes: [checker-speed.md](checker-speed.md).
+(Decided, 2027-01-01: no program of these is to take a gigabyte.) All 2,954 of them, with what it has: at most 585 MiB for `check`, 756 for
+`emit cpp`; the median 57 and 63. Where the rest of the time goes: [checker-speed.md](checker-speed.md).
 
 With the files of the standard modules there (the 493 programs that every sixth of those is, the OCaml without the files being 1):
 
