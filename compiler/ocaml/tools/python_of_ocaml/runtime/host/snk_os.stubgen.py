@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """What the translated compiler asks of the system (snk_os.hpp) as the stub snk_os.pyi."""
 from snakehead.stubs import stubgen
 
