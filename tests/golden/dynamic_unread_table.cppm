@@ -95,7 +95,7 @@ inline Any ALSO{};
 std::variant<double, Int> total(Int n, const py::Descriptor* make);
 
 // L30: def names(n):
-SNK_SMALL Any names(Any n);
+SNK_SMALL str names(Any n);
 
 // L34: def twice(x):
 SNK_SMALL Any twice(Any x);

@@ -46,30 +46,30 @@ struct Reader : Object {
 struct Up : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int n);
 
     SNK_SMALL Up* snk_u_ZuZuiter_Zu();
 
-    SNK_SMALL Any snk_u_ZuZunext_Zu();
+    SNK_SMALL Int snk_u_ZuZunext_Zu();
 
-    SNK_SMALL Iterator<Any>* _snk_iterate();
+    SNK_SMALL Iterator<Int>* _snk_iterate();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any a{};
-inline Any b{};
 inline Any u{};
-inline Any k{};
+inline Iterator<Int>* a{};
 inline Iterator<Int>* g{};
 inline Reader* r{};
-inline Any x{};
+inline Iterator<Int>* b{};
+inline Int x{};
 inline bool snk_h_set_x{};
 inline Iterator<str>* c{};
 inline list<Any> xs = list<Any>::of_object(nullptr);
+inline Any k{};
 
 // L18: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -144,26 +144,26 @@ struct bad final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L99: ef __next__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Up_Zusnk_iterate final : Generator<Any, py::NoneType, py::NoneType> {
+struct Up_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Up* self = nullptr;
-    Any _snk_value;
+    Int _snk_value;
     bool returning = false;
 
     explicit Up_Zusnk_iterate(Up* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1580,15 +1580,15 @@ struct _genexpr_125_16_closure_32 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, a);
-    py::trace(tracer, b);
     py::trace(tracer, u);
-    py::trace(tracer, k);
+    py::trace(tracer, a);
     py::trace(tracer, g);
     py::trace(tracer, r);
+    py::trace(tracer, b);
     py::trace(tracer, x);
     py::trace(tracer, c);
     py::trace(tracer, xs);
+    py::trace(tracer, k);
 }
 
 // dynamic_iterator_any.py's top, which the initialisation runs.

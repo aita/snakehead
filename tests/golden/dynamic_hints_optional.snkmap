@@ -1,0 +1,102 @@
+snakehead-sourcemap 1
+file dynamic_hints_optional.cppm dynamic_hints_optional.py
+63 7 class P:
+75 39 class Vector[T]:
+96 40 def __init__(self, size: int = 0):
+101 41 self.items: list[T | None] | None = None if size == 0 else [None] * size
+111 42 self.pairs: list[int | None] = [None] * size * 2
+f 97 115 40 __init__
+118 44 def at(self, i: int) -> T | None:
+123 45 return self.items[i]
+f 119 127 44 at
+130 47 def put(self, i: int, x: T) -> None:
+134 48 if self.items is None:
+136 49 self.items = [None] * max(i + 1, 4)
+142 50 self.items[i] = x
+f 131 145 47 put
+160 60 class Node:
+176 85 class GNode[K]:
+193 86 def __init__(self, v: K) -> None:
+195 87 self.v = v
+196 88 self.left: GNode[K] | None = None
+200 90 def succ(self) -> "GNode[K] | None":
+202 91 return self.left
+218 94 class Walk[K]:
+230 95 def go(self, z: GNode[K], c: bool) -> K | None:
+233 96 if c:
+234 97 y = z
+236 99 y = z.succ()
+238 100 if y is None:
+239 101 return None
+241 102 return y.v
+253 112 class Link[K, V]:
+269 113 def __init__(self, key: K, value: V) -> None:
+271 114 self.key = key
+272 115 self.value = value
+273 116 self.left: Link[K, V] | None = None
+274 117 self.parent: Link[K, V] | None = None
+292 120 class Tree[K, V]:
+311 121 def __init__(self) -> None:
+313 122 self.root: Link[K, V] | None = None
+317 124 def rotate(self, x: Link[K, V]):
+319 125 return x.key
+323 127 def go(self, k: K, v: V) -> K:
+327 128 n = Link(k, v)
+328 129 n.left = Link(k, v)
+330 130 n.left.parent = n
+333 131 x = n.left
+336 132 return self.rotate(x.parent)
+f 324 338 127 go
+file dynamic_hints_optional.impl.cpp dynamic_hints_optional.py
+25 8 def __init__(self, n: int):
+27 9 self.n = n
+31 61 def __init__(self, v: int) -> None:
+33 62 self.v = v
+34 63 self.left: Node | None = None
+38 65 def succ(self) -> "Node | None":
+40 66 return self.left
+44 12 def pick(i: int) -> P | None:
+48 13 return P(i) if i > 0 else None
+f 45 49 12 pick
+52 16 def show(p: P) -> int:
+54 17 return p.n
+58 20 def num(i: int) -> int | None:
+60 21 return i if i > 0 else None
+64 24 def inc(i: int) -> int:
+66 25 return i + 1
+70 69 def go(z: Node, c: bool) -> int:
+73 70 if c:
+74 71 y = z
+76 73 y = z.succ()
+78 74 if y is None:
+79 75 return -1
+81 76 return y.v
+85 28 print(show(pick(3)), inc(num(2)))
+102 29 try:
+104 30 print(show(pick(0)))
+l 103 108
+109 32 print("raised")
+l 109 110
+111 33 try:
+113 34 print(inc(num(0)))
+l 112 117
+118 36 print("raised")
+l 118 119
+122 53 v: Vector[int] = Vector(3)
+126 54 v.put(2, 7)
+128 55 w: Vector[str] = Vector()
+132 56 w.put(1, "x")
+134 57 print(v.items, v.at(1), v.at(2), v.pairs, w.items, w.pairs)
+143 79 n = Node(1)
+144 80 print(go(n, True), go(n, False))
+146 81 n.left = Node(5)
+147 82 print(go(n, True), go(n, False))
+150 105 m = GNode(1)
+151 106 walk: Walk[int] = Walk()
+152 107 print(walk.go(m, True), walk.go(m, False))
+157 108 m.left = GNode(5)
+158 109 print(walk.go(m, True), walk.go(m, False))
+164 135 t: Tree[int, str] = Tree()
+167 136 print(t.go(3, "a"))
+f 86 169 1 <module>
+173 28 print(show(pick(3)), inc(num(2)))

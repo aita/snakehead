@@ -1,0 +1,20 @@
+P.__init__: noraise; noalloc
+pick: noraise; may allocate: line 13 allocates a P object (it escapes: returned at line 13)
+show: noraise; noalloc
+num: noraise; noalloc
+inc: noraise; may allocate: line 25 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Vector.__init__: may raise MemoryError; may allocate: line 41 allocates a list
+Vector.at: may raise IndexError, TypeError; noalloc
+Vector.put: may raise MemoryError, IndexError, TypeError; may allocate: line 49 allocates a list
+Node.__init__: noraise; noalloc
+Node.succ: noraise; noalloc
+go: noraise; noalloc
+GNode.__init__: noraise; noalloc
+GNode.succ: noraise; noalloc
+Walk.go: noraise; noalloc
+Link.__init__: noraise; noalloc
+Tree.__init__: noraise; noalloc
+Tree.rotate: noraise; noalloc
+Tree.go: may raise AttributeError, TypeError; may allocate: line 128 allocates a Link object (its field key is a K)
+$init: may raise TypeError, MemoryError, IndexError, AttributeError; may allocate: line 28 calls pick, which allocates a P object (it escapes: returned at line 13) (line 13)
+$start: may raise TypeError, MemoryError, IndexError, AttributeError; may allocate: line 28 calls $init, which calls pick, which allocates a P object (it escapes: returned at line 13) (line 13)

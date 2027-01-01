@@ -217,10 +217,10 @@ std::variant<double, Int> total(Int n, const py::Descriptor* make)
 }
 
 // L30: def names(n):
-SNK_SMALL Any names(Any n)
+SNK_SMALL str names(Any n)
 {
-    SNK_DEF("names", 30, Any);
-    SNK_ROOTS(n, (py::stack<Named>) named_obj, (Named*) named_1, (Any) _getitem_1);
+    SNK_DEF("names", 30, str);
+    SNK_ROOTS(n, (py::stack<Named>) named_obj, (Named*) named_1, (Any) _getitem_1, (str) tmp_1);
 
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     // L31: return Named(n, n)["a"]
@@ -228,7 +228,9 @@ SNK_SMALL Any names(Any n)
             SNK_KEEP(named_1); SNK_DROP(n); SNK_CHECK_GC(31);
     Any _getitem_1 = named_1->snk_u_ZuZugetitem_Zu(py::box(str("a")));
             SNK_KEEP(_getitem_1); SNK_DROP(named_1); SNK_CHECK_GC(31);
-    return _getitem_1;
+    str tmp_1 = py::unbox_str(_getitem_1, nullptr);
+            SNK_KEEP(tmp_1); SNK_DROP(_getitem_1); SNK_CHECK_GC(31);
+    return tmp_1;
 }
 
 // L34: def twice(x):
@@ -341,12 +343,12 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unread_table::names>,
-            fn<Any(Any)>>(dynamic_unread_table::names,
+            fn<str(Any)>>(dynamic_unread_table::names,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"names", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
+            [](const fn<str(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0])); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
     dynamic_unread_table::READ = py::stored_global<Any>(py::box(std::pair<Any, Any>{tmp_1, tmp_2}));
             SNK_DROP(tmp_1, tmp_2); SNK_GC();
 }
