@@ -1157,31 +1157,31 @@ file math.impl.cpp ../../stdlib/math.py
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 file dynamic_module_value_and_name.cppm dynamic_module_value_and_name.py
-27 8 class K:
+28 8 class K:
 file dynamic_module_value_and_name.impl.cpp dynamic_module_value_and_name.py
-28 4 import json
-35 10000001 
-g 41
-42 10000001 
-45 4 import json
-f 29 70 4 _snk_module_math
-f 74 89 4 _snk_module_json
-92 12 def f(x): return x
-98 15 def names(x): return x.__module__
-f 99 105 15 names
-112 10000001 
-129 4 import json
-143 5 import math
-145 4 import json
-152 18 for m in (math, json): print(m.__name__)
-g 159
-160 18 for m in (math, json): print(m.__name__)
+30 4 import json
+37 10000001 
+g 43
+44 10000001 
+47 4 import json
+f 31 77 4 _snk_module_math
+f 81 101 4 _snk_module_json
+104 12 def f(x): return x
+110 15 def names(x): return x.__module__
+f 111 117 15 names
+124 10000001 
+141 4 import json
+155 5 import math
+157 4 import json
+164 18 for m in (math, json): print(m.__name__)
 g 171
 172 18 for m in (math, json): print(m.__name__)
-193 19 print(names(K), names(f), names(K()), getattr(math, "sqrt")(9))
-g 201
-202 19 print(names(K), names(f), names(K()), getattr(math, "sqrt")(9))
+g 183
+184 18 for m in (math, json): print(m.__name__)
+205 19 print(names(K), names(f), names(K()), getattr(math, "sqrt")(9))
 g 213
 214 19 print(names(K), names(f), names(K()), getattr(math, "sqrt")(9))
-f 130 226 1 <module>
-230 4 import json
+g 225
+226 19 print(names(K), names(f), names(K()), getattr(math, "sqrt")(9))
+f 142 238 1 <module>
+242 4 import json

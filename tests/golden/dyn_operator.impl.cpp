@@ -7,6 +7,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_operator;
@@ -22,8 +23,8 @@ import operator_;
 namespace snk::dyn_operator {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::IndexError, py::Int, py::Object, py::TypeError, py::ValueError,
-        py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::IndexError, py::Int, py::Object, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_operator.py";
 
@@ -391,11 +392,12 @@ void snk_h_top()
                     (Any) held68_2, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) iterable,
                     (Any) held68_3, (Any) tmp_33, (Any) tmp_34, (Any) snk_u_10, (Any) tmp_35,
                     (Any) tmp_36, (Any) tmp_37, (py::shadow::ErasedWide) held_2, (Any) h_item_1,
-                    (Any) tmp_40, (Any) reduce_1, (Int) tmp_41, (Int) held75, (Any) tmp_42,
-                    (Any) held75_2, (Any) tmp_43, (Any) held78, (list<Any>) comp, (Any) tmp_44,
-                    (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (py::shadow::ErasedWide) held_3,
-                    (Any) f_3, (Any) tmp_48, (Any) tmp_49, (Any) held78_2, (Any) snk_u_11,
-                    (Any) tmp_50, (Any) held78_3), ((Any) tmp_51, (Any) held78_4));
+                    (Any) tmp_40, (Any) reduce_1, (Optional<Int>) tmp_41, (Int) held75,
+                    (Any) tmp_42, (Any) held75_2, (Any) tmp_43, (Any) held78, (list<Any>) comp,
+                    (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47,
+                    (py::shadow::ErasedWide) held_3, (Any) f_3, (Any) tmp_48, (Any) tmp_49,
+                    (Any) held78_2, (Any) snk_u_11, (Any) tmp_50, (Any) held78_3),
+                    ((Any) tmp_51, (Any) held78_4));
     ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(3);
     dyn_operator::xs = py::stored_global<Any>(py::dyn::unbound());
@@ -851,10 +853,13 @@ void snk_h_top()
     Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_40,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
             py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK_GC(74);
-    Int tmp_41 = py::dyn::to_int(reduce_1);  SNK_KEEP(tmp_41); SNK_CHECK(74);
-    dyn_operator::total = py::stored_global<Int>(tmp_41);  SNK_CHECK(74);
+    Optional<Int> tmp_41 = py::dyn::to_union<Optional<Int>>(reduce_1, "int | None");
+            SNK_KEEP(tmp_41); SNK_CHECK_GC(74);
+    dyn_operator::total = py::stored_global<Optional<Int>>(tmp_41);  SNK_CHECK(74);
     // L75: print(total + 1, reduce(add, [], None))
-    Int held75 = dyn_operator::total + 1;  SNK_KEEP(held75);
+    SNK_REQUIRE(py::not_none_or(dyn_operator::total,
+            "unsupported operand type(s) for +: 'NoneType' and 'int'"), 75);  SNK_GC();
+    Int held75 = py::not_none(dyn_operator::total) + 1;  SNK_KEEP(held75);
     Any tmp_42 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::add>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::add,
@@ -985,8 +990,8 @@ void snk_h_top()
             SNK_DROP(snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11);
             SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_2, tmp_24, tmp_25, tmp_26);
             SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33);
-            SNK_DROP(tmp_34, tmp_35, tmp_4, tmp_40, tmp_42, tmp_43, tmp_5, tmp_50);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(78);
+            SNK_DROP(tmp_34, tmp_35, tmp_4, tmp_40, tmp_41, tmp_42, tmp_43, tmp_5);
+            SNK_DROP(tmp_50, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(78);
     Any held78_4 = ::snk::_dyn_functools::reduce(tmp_51,
             py::box(list<Any>{py::box(str("a")), py::box(str("c"))}), py::box(str("b")));
             SNK_KEEP(held78_4); SNK_DROP(tmp_51); SNK_CHECK_GC(78);

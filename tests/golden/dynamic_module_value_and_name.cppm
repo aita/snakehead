@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_module_value_and_name;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_module_value_and_name {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Object, py::Optional, py::str;
 
 Any snk_h_called_sqrt_of_math(Any x);
 
@@ -36,10 +37,10 @@ inline Any m{};
 inline bool snk_h_set_m{};
 
 // L4: import json import math class K:
-Any _snk_module_math(str n);
+Any _snk_module_math(Optional<str> n);
 
 // L4: import json import math class K:
-Any _snk_module_json(str n);
+Any _snk_module_json(Optional<str> n);
 
 // L12: def f(x):
 SNK_SMALL Any f(Any x);

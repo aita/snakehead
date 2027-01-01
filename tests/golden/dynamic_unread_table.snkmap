@@ -28,40 +28,40 @@ l 209 212
 f 149 217 25 total
 220 30 def names(n):
 227 31 return Named(n, n)["a"]
-f 221 232 30 names
-235 34 def twice(x):
-257 35 return x * 2
-f 236 259 34 twice
-262 46 def read(k, x):
-267 47 return READ[k](x)
-f 263 272 46 read
-275 46 def read(k, x):
-280 47 return READ[k](x)
-f 276 285 46 read
-288 46 def read(k, x):
-293 47 return READ[k](x)
-f 289 299 46 read
-302 50 def main():
-309 51 print(total(4, Grid))
-313 52 print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
-f 303 321 50 main
-324 0 
-331 38 BENCHMARKS = {
-332 42 ALSO = [twice, -1, ("x", names)]
-334 43 READ = (twice, names)
-g 340
-341 43 READ = (twice, names)
-g 348
-349 43 READ = (twice, names)
-f 325 352 1 <module>
-356 0 
-375 50 def main():
-380 56 main()
-g 429
-430 56 main()
-g 433
-434 56 main()
-g 455
-456 56 main()
-g 458
-459 56 main()
+f 221 234 30 names
+237 34 def twice(x):
+259 35 return x * 2
+f 238 261 34 twice
+264 46 def read(k, x):
+269 47 return READ[k](x)
+f 265 274 46 read
+277 46 def read(k, x):
+282 47 return READ[k](x)
+f 278 287 46 read
+290 46 def read(k, x):
+295 47 return READ[k](x)
+f 291 301 46 read
+304 50 def main():
+311 51 print(total(4, Grid))
+315 52 print(read(0, 3), read(0, "ab"), read(1, 2), read(0, [1.5]))
+f 305 323 50 main
+326 0 
+333 38 BENCHMARKS = {
+334 42 ALSO = [twice, -1, ("x", names)]
+336 43 READ = (twice, names)
+g 342
+343 43 READ = (twice, names)
+g 350
+351 43 READ = (twice, names)
+f 327 354 1 <module>
+358 0 
+377 50 def main():
+382 56 main()
+g 431
+432 56 main()
+g 435
+436 56 main()
+g 457
+458 56 main()
+g 460
+461 56 main()

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_module_value_and_name;
@@ -20,12 +21,13 @@ import math;
 namespace snk::dynamic_module_value_and_name {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::Object, py::Optional, py::TypeError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_module_value_and_name.py";
 
 // L4: import json import math class K:
-Any _snk_module_math(str n)
+Any _snk_module_math(Optional<str> n)
 {
     SNK_DEF("_snk_module_math", 4, Any);
 
@@ -60,17 +62,22 @@ Any _snk_module_math(str n)
             n == "_log_int" || n == "_modf_fraction" || n == "_modf_integer" || n == "_nextafter" ||
             n == "_nextafter_steps" || n == "_trunc" || n == "_vector_norm") {
         // L4: import json
+        SNK_REQUIRE(py::not_none_or(n, "can only concatenate str (not \"NoneType\") to str"), 4);
+                SNK_GC();
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("a module that is a value does not give the name ", n,
-                ": it is private, a module, or nowhere written in the program"))), 4);
+                py::box(py::format("a module that is a value does not give the name ",
+                py::not_none(n), ": it is private, a module, or nowhere written in the program"))),
+                4);
     }
     // L4: import json
+    SNK_REQUIRE(py::not_none_or(n, "can only concatenate str (not \"NoneType\") to str"), 4);
+            SNK_GC();
     SNK_RAISE(py::exception_with<AttributeError>(
-            py::box(py::format("module 'math' has no attribute '", n, "'"))), 4);
+            py::box(py::format("module 'math' has no attribute '", py::not_none(n), "'"))), 4);
 }
 
 // L4: import json import math class K:
-Any _snk_module_json(str n)
+Any _snk_module_json(Optional<str> n)
 {
     SNK_DEF("_snk_module_json", 4, Any);  SNK_ROOTS(n);
 
@@ -79,13 +86,18 @@ Any _snk_module_json(str n)
             n == "JSONDecoder" || n == "JSONEncoder" || n == "__all__" || n == "__author__" ||
             n == "__version__" || n == "_default_decoder" || n == "_default_encoder") {
         // L4: import json
+        SNK_REQUIRE(py::not_none_or(n, "can only concatenate str (not \"NoneType\") to str"), 4);
+                SNK_GC();
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("a module that is a value does not give the name ", n,
-                ": it is private, a module, or nowhere written in the program"))), 4);
+                py::box(py::format("a module that is a value does not give the name ",
+                py::not_none(n), ": it is private, a module, or nowhere written in the program"))),
+                4);
     }
     // L4: import json
+    SNK_REQUIRE(py::not_none_or(n, "can only concatenate str (not \"NoneType\") to str"), 4);
+            SNK_GC();
     SNK_RAISE(py::exception_with<AttributeError>(
-            py::box(py::format("module 'json' has no attribute '", n, "'"))), 4);
+            py::box(py::format("module 'json' has no attribute '", py::not_none(n), "'"))), 4);
 }
 
 // L12: def f(x):
@@ -152,25 +164,25 @@ void snk_h_top()
     Any name = py::box(str("math"));  SNK_KEEP(name); SNK_GC();
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_module_value_and_name::_snk_module_math>,
-            fn<Any(str)>>(dynamic_module_value_and_name::_snk_module_math,
+            fn<Any(Optional<str>)>>(dynamic_module_value_and_name::_snk_module_math,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_snk_module_math", ps, 1}; return &info; }(),
-            [](const fn<Any(str)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any(); return f(a0_);
-            });  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
+            [](const fn<Any(Optional<str>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
+            if (py::raised()) return Any(); return f(a0_); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
     Any module_of_1 = ::snk::_dyn_modules::module_of(name, tmp_2, py::box(false));
             SNK_KEEP(module_of_1); SNK_CHECK_GC(18);
     Any name_1 = py::box(str("json"));  SNK_KEEP(name_1); SNK_GC();
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_module_value_and_name::_snk_module_json>,
-            fn<Any(str)>>(dynamic_module_value_and_name::_snk_module_json,
+            fn<Any(Optional<str>)>>(dynamic_module_value_and_name::_snk_module_json,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_snk_module_json", ps, 1}; return &info; }(),
-            [](const fn<Any(str)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any(); return f(a0_);
-            });  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+            [](const fn<Any(Optional<str>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
+            if (py::raised()) return Any(); return f(a0_); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
     Any module_of_2 = ::snk::_dyn_modules::module_of(name_1, tmp_3, py::box(false));
             SNK_KEEP(module_of_2); SNK_CHECK_GC(18);
     {
@@ -206,13 +218,13 @@ void snk_h_top()
     Any name_2 = py::box(str("math"));  SNK_KEEP(name_2); SNK_GC();
     Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_module_value_and_name::_snk_module_math>,
-            fn<Any(str)>>(dynamic_module_value_and_name::_snk_module_math,
+            fn<Any(Optional<str>)>>(dynamic_module_value_and_name::_snk_module_math,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"_snk_module_math", ps, 1}; return &info; }(),
-            [](const fn<Any(str)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any(); return f(a0_);
-            });
+            [](const fn<Any(Optional<str>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_union<Optional<str>>(a[0], "str | None");
+            if (py::raised()) return Any(); return f(a0_); });
             SNK_KEEP(tmp_6); SNK_DROP(module_1, name, name_1, tmp_1, tmp_2, tmp_3, tmp_5);
             SNK_CHECK_GC(19);
     Any module_of_3 = ::snk::_dyn_modules::module_of(name_2, tmp_6, py::box(false));

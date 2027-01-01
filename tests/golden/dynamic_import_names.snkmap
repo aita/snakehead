@@ -780,93 +780,93 @@ g 348
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py
-27 9 class In:
-41 7 class Out:
-51 13 class In:
-64 26 class V:
-92 31 class S(str, enum.Enum):
-109 34 class N(int, enum.Enum):
+28 9 class In:
+42 7 class Out:
+52 13 class In:
+65 26 class V:
+93 31 class S(str, enum.Enum):
+110 34 class N(int, enum.Enum):
 file dynamic_import_names.impl.cpp dynamic_import_names.py
-40 27 def __init__(self, v): self.v = v
-46 28 def __eq__(self, o): return self.v == o.v
-f 47 73 28 __eq__
-76 29 def __lt__(self, o): return self.v < o.v
-f 77 103 29 __lt__
-106 26 class V:
-f 107 148 26 __gt__
-f 152 197 26 __le__
-f 201 236 26 __ge__
-239 33 def up(self): return self.value.upper()
-f 240 250 33 up
-253 31 class S(str, enum.Enum):
-f 254 277 31 __str__
-f 281 296 31 __format__
-299 34 class N(int, enum.Enum):
-f 300 322 34 __str__
-f 326 340 34 __format__
-343 9 class In:
-347 10 xs: list = field(default_factory=lambda: [1])
-f 344 348 9 <lambda>
-351 13 class In:
-355 14 xs: list = field(default_factory=lambda: [2])
-f 352 356 13 <lambda>
-359 16 @sd
-363 17 def show(x): return "any"
-f 360 364 16 show
-367 18 @show.register
-371 19 def _(x: int): return "int"
-f 368 372 18 _
-375 20 @ft.singledispatch
-379 21 def show2(x): return "any"
-f 376 380 20 show2
-383 22 @show2.register
-387 23 def _(x: str): return "str"
-f 384 388 22 _
-391 3 import enum
-398 0 
-420 5 from functools import singledispatch as sd, total_ordering as to
-421 11 n: int = 0
-424 15 print(Out.In(), In(), Out.In(n=3))
-438 16 @sd
-g 444
-445 16 @sd
-451 18 @show.register
-g 461
-462 18 @show.register
-467 20 @ft.singledispatch
-g 473
-474 20 @ft.singledispatch
-480 22 @show2.register
-g 490
-491 22 @show2.register
-500 24 print(show(1), show("a"), show2("a"), show2(1))
-511 30 print(V(1) >= V(1), V(2) > V(1))
-521 31 class S(str, enum.Enum):
-526 32 A = "a"
-540 34 class N(int, enum.Enum):
-545 35 ONE = 1
-558 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 392 580 1 <module>
-584 3 import enum
-g 753
-754 3 import enum
-g 757
-758 3 import enum
-g 760
-761 3 import enum
-g 763
-764 3 import enum
-g 766
-767 3 import enum
-g 769
-770 3 import enum
-g 785
-786 3 import enum
-g 787
-788 3 import enum
-g 790
-791 3 import enum
-g 818
-819 3 import enum
-g 821
-822 3 import enum
+41 27 def __init__(self, v): self.v = v
+47 28 def __eq__(self, o): return self.v == o.v
+f 48 74 28 __eq__
+77 29 def __lt__(self, o): return self.v < o.v
+f 78 104 29 __lt__
+107 26 class V:
+f 108 149 26 __gt__
+f 153 198 26 __le__
+f 202 237 26 __ge__
+240 33 def up(self): return self.value.upper()
+f 241 251 33 up
+254 31 class S(str, enum.Enum):
+f 255 278 31 __str__
+f 282 297 31 __format__
+300 34 class N(int, enum.Enum):
+f 301 323 34 __str__
+f 327 341 34 __format__
+344 9 class In:
+348 10 xs: list = field(default_factory=lambda: [1])
+f 345 349 9 <lambda>
+352 13 class In:
+356 14 xs: list = field(default_factory=lambda: [2])
+f 353 357 13 <lambda>
+360 16 @sd
+364 17 def show(x): return "any"
+f 361 365 16 show
+368 18 @show.register
+372 19 def _(x: int): return "int"
+f 369 373 18 _
+376 20 @ft.singledispatch
+380 21 def show2(x): return "any"
+f 377 381 20 show2
+384 22 @show2.register
+388 23 def _(x: str): return "str"
+f 385 389 22 _
+392 3 import enum
+399 0 
+421 5 from functools import singledispatch as sd, total_ordering as to
+422 11 n: int = 0
+425 15 print(Out.In(), In(), Out.In(n=3))
+439 16 @sd
+g 445
+446 16 @sd
+452 18 @show.register
+g 462
+463 18 @show.register
+468 20 @ft.singledispatch
+g 474
+475 20 @ft.singledispatch
+481 22 @show2.register
+g 491
+492 22 @show2.register
+501 24 print(show(1), show("a"), show2("a"), show2(1))
+512 30 print(V(1) >= V(1), V(2) > V(1))
+522 31 class S(str, enum.Enum):
+527 32 A = "a"
+541 34 class N(int, enum.Enum):
+546 35 ONE = 1
+559 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 393 581 1 <module>
+585 3 import enum
+g 754
+755 3 import enum
+g 758
+759 3 import enum
+g 761
+762 3 import enum
+g 764
+765 3 import enum
+g 767
+768 3 import enum
+g 770
+771 3 import enum
+g 786
+787 3 import enum
+g 788
+789 3 import enum
+g 791
+792 3 import enum
+g 819
+820 3 import enum
+g 822
+823 3 import enum

@@ -1,22 +1,22 @@
 snakehead-interface 1
 module dyn_callable_given (dyn_callable_given.py)
 imports _dyn_builtins
-def twice(f: Callable[[int], int], x: int) -> int: may raise BaseException, RecursionError; may allocate; escapes x
+def twice(f: Callable[[int], int] | None, x: int) -> int: may raise TypeError, BaseException, RecursionError; may allocate; escapes x
 def join(f: Callable[[str, float], str], xs: list[str]) -> str: may raise BaseException, KeyboardInterrupt, RecursionError; may allocate
 def each(f: Callable[[int], None], n: int) -> None: may raise BaseException, RecursionError; may allocate; escapes n
 def maybe(f: Callable[[list[int]], int] | None) -> int: may raise BaseException, RecursionError; may allocate
-def inc(n: int) -> int: may allocate
+def inc(n: int | None) -> int: may raise TypeError; may allocate
 def add(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n
 def total(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes xs
 def text(n: Any) -> Any: may raise RecursionError; noalloc
 def fails(n: Any) -> None: may raise KeyError, RecursionError; noalloc; escapes n
 class A: heap
-  def m(n: int) -> int: may allocate
+  def m(n: int | None) -> int: may raise TypeError; may allocate
 class Adder: heap
   field k: int
   def __init__(k: int) -> None: noalloc; escapes k
   def __call__(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n
   def by(n: Any, m: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes n, m
-def $init() -> None: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise BaseException, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface c4d1726f53b77285a55c3be2b78fb4c1
+def $init() -> None: may raise BaseException, TypeError, RecursionError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise BaseException, TypeError, RecursionError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 815dc4d101c6847b71c3a7890c73c098
