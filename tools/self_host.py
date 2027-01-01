@@ -78,8 +78,6 @@ def main() -> None:
     p.add_argument("--check", action="store_true", help="the Python, and Snakehead's check of it")
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     o = p.parse_args()
-    if o.translated is None and os.environ.get("SNAKEHEAD_TRANSLATED"):   # (the CI's machines that have no OCaml)
-        o.translated = Path(os.environ["SNAKEHEAD_TRANSLATED"])
     out: Path = o.out.resolve()
     seconds: dict[str, float] = {}
 

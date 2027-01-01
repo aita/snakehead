@@ -67,12 +67,17 @@ def sets(tmp: Path) -> None:
     nights = [first(plan(tmp, "0.4", "", f"night-{k}")) for k in (1, 2, 3)]
     week = {j.name for j in ci.JOBS if j.set == ci.WEEK}
     expect(first(push) - part | nights[0] | nights[1] | nights[2] == every - week and week <= every, "the pushes and three nights have every job but the week's, and the full set those too")
-    expect(week == {"boards", "dist-linux", "dist-arm64", "dist-windows", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
+    expect(week == {"boards", "self-host", "dist-linux", "dist-arm64", "dist-windows", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
     expect(plan(tmp, "0.4", "", "night-1")["carry"] == push["carry"] == "true" and full["carry"] == "false", "nights and pushes carry results, the full set does not")
     expect(names(plan(tmp, "0.4", "", "night-1")["arm"]) == {"arm64", "corpus-arm64"} and names(release["later"]) >= {"arm64", "corpus-arm64"}, "arm64 Linux is of the nights and of a release")
     mac = plan(tmp, "0.4", "", "macos")
     expect("macos" not in every and names(mac["mac"]) == {"macos"} and mac["systems"] == '["macos-15"]', "macOS is in no set, and runs where it is asked for")
     expect("dist-macos" not in every and {f"dist-{s}" for s in ("linux", "arm64", "windows", "macos")} <= set(ci.FETCHES), "a release's archives are never carried, and macOS's is made by hand")
+    both = plan(tmp, "0.4", "x\n\nCI-Jobs: release by-self-host")
+    expect(both["compiler"] == "self-host" and both["test"] == release["test"] and both["later"] == release["later"] and push["compiler"] == "ocaml", "a release by the self-hosted compiler has the same jobs")
+    expect({e["os"] for e in json.loads(both["self_host"])["include"]} == {"ubuntu-24.04", "ubuntu-24.04-arm"} and push["self_host"] == "", "which is built where its tests run, and not on a push")
+    expect(release["self_host"] != "" and json.loads(plan(tmp, "work", "x\n\nCI-Jobs: dist-macos")["self_host"])["include"][0]["os"] == "macos-15", "and for a release's files")
+    expect(release["whole"] == ("true" if not ci.RELEASE_BY_SELF_HOST or release["compiler"] == "self-host" else "false") and both["whole"] == "true", "what may be tagged")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
@@ -371,7 +376,12 @@ def carried(tmp: Path) -> None:
                 **{job: {"result": result, "outputs": {"carried": looked, **{s: "some" if s in left.split() else "" for s in ci.STAGES}} if job == "compiler" else {}}
                    for job, result in run.items()}}
 
+    def self_host(how: str, run: dict[str, dict[str, object]]) -> dict[str, dict[str, object]]:
+        run["plan"]["outputs"]["self_host"] = "some"   # type: ignore[index]
+        return {**run, "self-host": {"result": how, "outputs": {}}}
+
     for what, run, green in [
+            ("a self-hosted compiler", self_host("success", needs("test", "s-s--")), True), ("one that was not built", self_host("failure", needs("test", "s-s--")), False),
             ("a push", needs("test windows", "ssss-"), True), ("one that fails", needs("test windows", "ssfs-"), False), ("one that fails on Windows", needs("test windows", "sssf-"), False),
             ("one stopped", needs("test windows", "sscs-"), False), ("tests that did not run", needs("test windows", "ss-s-"), False), ("Linux alone", needs("test", "s-s--"), True),
             ("no compiler", needs("test windows", "fs-s-"), False), ("no compiler on Windows", needs("test windows", "sfs--"), False),
