@@ -124,6 +124,7 @@ debug = "none"
 | `separate-methods` | `true`: a release without link-time optimisation compiles each method once | | `false` |
 
 - What a profile does not say is as in the one that it inherits. `test` inherits `release` unless you write another.
+- `emit cpp`, which has no profile of its own, writes the code of a small program when `[profile.release]` has `opt-level = "s"`.
 - `check --report=options` prints the profile and what it has otherwise than `dev` or `release`.
 
 ### For once

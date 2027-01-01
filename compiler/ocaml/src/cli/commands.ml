@@ -116,9 +116,9 @@ let options = [
      relations  each proof about an index, a divisor or a shift\n\
      types      the types that inference found\n\
      options    each option that is not the default, and where it is from");
-  ("profile", "--profile NAME", "how it is optimised: dev (the default), release, test, or [profile.NAME] of the\nproject file");
-  ("release", "--release", "--profile release, optimised: for what is shipped, and wherever time is measured");
-  ("dev", "--dev", "--profile dev, not optimised, quick to build: the default, but for test --native");
+  ("profile", "--profile NAME", "how it is optimised: dev (the default), release, test, or a\n[profile.NAME] of the project file");
+  ("release", "--release", "--profile release, optimised: for what is shipped, and for measuring time");
+  ("dev", "--dev", "--profile dev, quick to build: the default, but for test --native");
   ("size", "--size=small|normal", "small: a release for size before speed");
   ("cpu", "--cpu NAME", "a release that uses all instructions of this processor (x86-64-v3, native);\nbaseline: any of the target's, the default");
   ("pgo", "--pgo", "a release optimised by a run of the program with the arguments after --");

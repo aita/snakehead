@@ -829,6 +829,8 @@ let of_program cmd o =
       | None, _ when cmd = "test" -> "test"
       | None, Some name when not o.pgo || (Semantic.Project.choose_profile project name).release -> name
       | None, _ -> if o.pgo then "release" else "dev") in
+  (* (what emit writes is for a build of the user's own, whose size is that of a release: a board's) *)
+  let project = if cmd = "cpp" && project.profile = None then { project with small = (Semantic.Project.choose_profile project "release").small } else project in
   if o.pgo && not project.release then failwith (Printf.sprintf "--pgo measures an optimised build, and the profile %s does not optimise" (fst project.built));
   let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
   let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
