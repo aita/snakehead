@@ -914,7 +914,7 @@ Any snk_h_called_htons_of_socket(Any x)
     // L185: socket.htons
     Any tmp_1 = py::box(py::dyn::index_value(x));  SNK_CHECK(185);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(185);
-    Int htons_1 = ::snk::socket::htons(tmp_2);  SNK_CHECK(185);
+    Int htons_1 = ::snk::socket::htons_(tmp_2);  SNK_CHECK(185);
     return py::box(htons_1);
 }
 
@@ -1083,8 +1083,8 @@ void snk_h_top()
             SNK_DROP(inet_aton_1, inet_ntoa_1, inet_pton_1); SNK_CHECK_GC(218);
     // L219: print(socket.htons(1), socket.ntohl(1), socket.getdefaulttimeout(), socket.has_ipv6,
     //         socket.timeout is TimeoutError, socket.error is OSError)
-    Int htons_1 = ::snk::socket::htons(1);  SNK_KEEP(htons_1); SNK_CHECK(219);
-    Int ntohl_1 = ::snk::socket::ntohl(1);  SNK_KEEP(ntohl_1); SNK_CHECK(219);
+    Int htons_1 = ::snk::socket::htons_(1);  SNK_KEEP(htons_1); SNK_CHECK(219);
+    Int ntohl_1 = ::snk::socket::ntohl_(1);  SNK_KEEP(ntohl_1); SNK_CHECK(219);
     py::print(htons_1, ntohl_1, std_socket::union_text_(::snk::socket::getdefaulttimeout()),
             py::load_global(::snk::socket::has_ipv6),
             py::any_is(py::load_global(::snk::socket::timeout), py::box(&TimeoutError::descriptor)),
