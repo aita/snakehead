@@ -6,4 +6,4 @@ files = true
 [host]
 runner = "snk_os::run"
 sources = ["snk_os.cpp"]
-stubs = ["snk_os.snkstub"]
+stubs = ["snk_os.stubgen.py"]

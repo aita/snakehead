@@ -84,7 +84,7 @@ What differs:
 
 ## 4. Size and speed
 
-| | GBA | `--size=small` | and `--int 32` | PlayStation | `--size=small` |
+| | GBA | `opt-level = "s"` | and `int = 32` | PlayStation | `opt-level = "s"` |
 |---|---|---|---|---|---|
 | `print("hi")`, code and constants, KB | 43 | 43 | 42 | 66 | 66 |
 | a game's loop: sprites, lists, ints, no `print` | 67 | 65 | 54 | | |
@@ -95,7 +95,7 @@ What differs:
 | stack used by `bench/ops.py` | 1.9 | 1.8 | 1.3 | | 1.3 |
 | C heap used by `bench/ops.py` | 0.3 | 0.3 | 0.3 | | 0.3 |
 
-The runtime is compiled for size (`-Os`) and the program for speed (`-O2`); `--size=small`, or
+The runtime is compiled for size (`-Os`) and the program for speed (`-O2`); `opt-level = "s"`, or
 `opt-level = "s"` in `[profile.release]` of the project file, compiles the program for size as well. On the GBA that saves 2 to 4 KB,
 and the shooter works 10% of a frame instead of 9.
 
@@ -137,7 +137,7 @@ optimisation leaves no map by file.
 - **The source map's reader, 15 KB,** and libstdc++, 4 KB: section 8.
 - **The unwinder, 5 KB:** newlib's `setjmp` names one of its routines, and nothing calls it
   (`bare/syscalls.c`).
-- **Big integers** (`--int 32` or `64`), 18 KB of `bench/ops.py` and 32 KB on the
+- **Big integers** (`int = 32` or `64`), 18 KB of `bench/ops.py` and 32 KB on the
   PlayStation. Section 6 has what that does for speed.
 
 The speeds are of builds without link-time optimisation, which puts the called function of a row into its
@@ -227,12 +227,12 @@ smaller and the shooter's work 8% of a frame instead of 9%, which is what precis
 
 ## 6. An int of 32 bits
 
-`--int 32` (here also `--int native`; [int-size.md](int-size.md)) makes `int` 32 bits that wrap. The
+`int = 32` (here also `int = "native"`; [int-size.md](int-size.md)) makes `int` 32 bits that wrap. The
 measurements' program with each size, in microseconds as in section 4:
 
 | | GBA: `big` | `64` | `32` | PlayStation: `big` | `64` | `32` |
 |---|---|---|---|---|---|---|
-| code and constants (`--size=small`), KB | 78 | 60 | 59 | 127 | 98 | 95 |
+| code and constants (`opt-level = "s"`), KB | 78 | 60 | 59 | 127 | 98 | 95 |
 | an iteration with an int `^` | 9.7 | 4.7 | 4.0 | 2.3 | 0.9 | 0.8 |
 | two list reads and an int `*` | 12.4 | 11.3 | 4.1 | 1.0 | 2.8 | 1.6 |
 | list read and `// 7` | 69.4 | 63.1 | 21.7 | 6.6 | 11.8 | 2.4 |
@@ -244,7 +244,7 @@ measurements' program with each size, in microseconds as in section 4:
 | `dict[str, int]` read | 142 | 101 | 101 | 33.0 | 23.5 | 22.2 |
 
 **In a game,** `shooter.py` with an arena of 64 KiB works 7% of a frame
-instead of 11, and its code is 58 KB instead of 79 (`--size=small`). The loop's own cost is taken off every row but its
+instead of 11, and its code is 58 KB instead of 79 (`opt-level = "s"`). The loop's own cost is taken off every row but its
 own, so what the loop gains comes on top; the PlayStation's rows of a few microseconds also move with where the code falls in its 4 KiB cache.
 
 **What it costs** is what wraps: a 16.16 product, a linear congruential random number. Those are
@@ -275,7 +275,7 @@ fraction) all pass 2**30, and each would then be a heap object.
 
 **A tagged word does not pay.** It halves `+` and saves RAM in lists, but multiplication hardly gains, and a
 program that multiplies would allocate where it does not today. `i32` in a hot loop, or
-`--int 32` for the whole program, is 19 times faster than `Int` at `+` on the GBA and 50 times at `*`.
+`int = 32` for the whole program, is 19 times faster than `Int` at `+` on the GBA and 50 times at `*`.
 
 ## 7. What the runtime needs
 
@@ -289,7 +289,7 @@ and no `longjmp`.
 What came out of this in the shared runtime:
 
 - A `list[i32]` had no text of its items where `int32_t` is a `long`, which is every 32-bit newlib
-  target (`str.hpp`), and `--int=native` did not compile there (`int.hpp`).
+  target (`str.hpp`), and `int = "native"` did not compile there (`int.hpp`).
 - With `SNAKEHEAD_MCU` the mini collector keeps the count that a safe point tests. Before, each
   iteration of a loop called the collector to learn that nothing was due: 21.8 µs an iteration on the
   GBA against 10.1. When it collects is unchanged.

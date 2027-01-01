@@ -1245,7 +1245,7 @@ class Analysis:
             return Counted(None, f"the sum its counts give leaves {self.ranges.wide} bits")
         if not self.ranges.wrapping(r).full():
             bits = self.ranges.ints.bits
-            return Counted(None, f"the sum its counts give may leave {bits} bits, where an int wraps (--int {bits})")
+            return Counted(None, f"the sum its counts give may leave {bits} bits, where an int wraps (int = {bits})")
         return Counted(r, "")
 
     def one_way(self, ds: list[Def]) -> Range | None:

@@ -1102,11 +1102,11 @@ and literal loc (c : A.constant) =
       | Some b -> mk (BigInt b) TInt loc
       | None -> error loc "invalid integer literal")
     | _ when Syntax.Int_mode.narrow () && Stdmods.is_std_module !cur_mod ->
-      error loc "the standard module %s needs ints past 32 bits: it is not for a program built with --int 32"
+      error loc "the standard module %s needs ints past 32 bits: it is not for a program built with int = 32"
         (if Log_calls.is_log_module !cur_mod then "snakehead.log" else !cur_mod)
     | _ when Syntax.Int_mode.narrow () ->
-      error loc "integer literal beyond 32 bits (int has 32 bits: --int 32); in a fixed width, u32(...) or i64(...), it may stand"
-    | _ -> error loc "integer literal beyond 64 bits (int has 64 bits: --int 64)")
+      error loc "integer literal beyond 32 bits (int has 32 bits: int = 32); in a fixed width, u32(...) or i64(...), it may stand"
+    | _ -> error loc "integer literal beyond 64 bits (int has 64 bits: int = 64)")
   | A.Float (f, text) -> mk (Float (f, text)) TFloat loc
   | A.Str s -> mk (Str s) TStr loc
   | A.Bytes s -> mk (Bytes s) TBytes loc
@@ -8824,7 +8824,7 @@ and call_global fs ?expected loc n args kws =
     | None -> overload_call fs loc fn args kws)
   | Some (GFunc fn) -> (
     if Syntax.Int_mode.narrow () && fn.fmod = "time" && String.ends_with ~suffix:"_ns" fn.name && Stdmods.is_std_module "time" then
-      error loc "time.%s() passes 32 bits within seconds, and int has 32 bits (--int 32): use time.%s()" fn.name
+      error loc "time.%s() passes 32 bits within seconds, and int has 32 bits (int = 32): use time.%s()" fn.name
         (String.sub fn.name 0 (String.length fn.name - 3));
     traceback_call loc fn args kws;
     if gc_function "disable" fn then collections_held loc;

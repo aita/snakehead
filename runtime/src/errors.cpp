@@ -1857,7 +1857,7 @@ void raise_slice_size(std::int64_t given, std::int64_t positions)
 
 void detail::int_too_small()
 {
-    fatal(Fatal::value, "a value past the int's size (--int) was read as an int");
+    fatal(Fatal::value, "a value past the int's size (int in [build]) was read as an int");
 }
 
 void detail::request_refused(std::uint64_t cpython_bytes)

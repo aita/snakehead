@@ -65,7 +65,7 @@ def translate(out: Path) -> None:
     run([BUILT / "tools" / "python_of_ocaml" / "src" / "main.exe", *given, "--copy", parser, *places, "--runtime", runtime / "ocaml_rt.py", "-o", out, "all"])
     for file in (runtime / "snakehead.py", runtime / "snakehead.toml", *(runtime / "host").glob("snk_os.*")):
         shutil.copy(file, out)
-    run([OCAML, "stubgen", "snk_os.snkstub"], cwd=out, quiet=True)
+    run([OCAML, "stubgen", "snk_os.stubgen.py"], cwd=out, quiet=True)
     shutil.rmtree(out / "build", ignore_errors=True)   # (what it compiled for that)
 
 
@@ -113,12 +113,13 @@ def main() -> None:
         step("the OCaml compiler", lambda: run(["dune", "build", "./compiler/ocaml/src/cli/main.exe", "./compiler/ocaml/tools"]))
         step("translate", lambda: translate(program.parent))
     if o.check:
-        step("check", lambda: run([OCAML, "check", "--cpython-may-diff-warnings=off", "-X", "no-ast-compare", program]))
+        step("check", lambda: run([OCAML, "check", '--config=lints.cpython-may-diff="off"', "-X", "no-ast-compare", program]))
     if o.translate or o.check:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
     # (the seed of its hashes is fixed: SNAKEHEAD_HASH_SEED, a wrong one too, is for the program that it runs, whose VM reads it)
-    compiled = ["--hash-seed=0", "--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", f"--int={o.int_size}", "-j", str(o.jobs)]
+    compiled = ["--config=build.hash-seed=0", "--cc", o.cc, "--release", '--config=profile.release.debug="none"', "--config=profile.release.separate-methods=true",
+                f"--config=profile.release.opt-level={3 if o.size == 'normal' else repr('s')}", f"--config=build.int={o.int_size if str(o.int_size).isdigit() else repr(o.int_size)}", "-j", str(o.jobs)]
     if not o.no_vm:
         step("the VM", lambda: with_vm(o.cc, program.parent, out / "vm"))
     step("build", lambda: run([OCAML, "build", program, *compiled, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))

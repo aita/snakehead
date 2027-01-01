@@ -1368,7 +1368,7 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
         extra_env = program_env(py_file)
         for cc in toolchains:
             out = BUILD / (cc.replace("=", "-").replace("/", "-") + f"-wrapping{bits}" + part.suffix)
-            b = run([str(snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), "-X", "assert-ranges", "--int", bits])
+            b = run([str(snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), "-X", "assert-ranges", f"--config=build.int={bits}"])
             if b.returncode != 0:
                 # an int literal past 64 bits, a claim only ints of any size can keep, a host that is a module
                 known = program in MODULE_HOSTS or "error: " in b.stderr and "generated C++" not in b.stderr
@@ -1580,8 +1580,8 @@ def main() -> int:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
     if args.assert_wrapping:
         return wrapping(args.snakehead, toolchains, args.shard, args.int or "64")
-    form = ((["--cxx-modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["-X", "assert-ranges"] if args.assert_ranges else [])
-            + (["--int=native"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
+    form = ((["--config=build.cxx-modules=true"] if args.modules else []) + (["--release"] if args.release else []) + (["--config=profile.release.debug-checks=true"] if args.debug_checks else []) + (["-X", "assert-ranges"] if args.assert_ranges else [])
+            + (['--config=build.int="native"'] if args.no_bigint else []) + ([f"--config=build.int={args.int}"] if args.int else []) + (['--config=build.threads="racy"'] if args.racy else []) + (["-X", "threads-always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"] if args.stress else [])
@@ -1617,7 +1617,7 @@ def main() -> int:
     for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.toml")) if clang_tested and args.shard.k == 1 else []:
         if args.programs and not any((ROOT / p[2]).is_relative_to(project.parent) for p in programs):
             continue   # (--programs: the projects of the programs it names)
-        r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
+        r = run([str(args.snakehead), "stubgen", "--check", "--manifest-path", str(project)])
         if r.returncode != 0:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
@@ -1694,7 +1694,7 @@ def main() -> int:
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), *form,
-                   *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
+                   *(["--release"] if release and not args.release else []), *(["--config=profile.release.debug-checks=true"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
             if grows and cc_env is not None:
                 cc_env = {**cc_env, "SNAKEHEAD_CLANG_FLAGS": cc_env["SNAKEHEAD_CLANG_FLAGS"].replace("-DSNAKEHEAD_GC_MINI_NO_GROW", "")}

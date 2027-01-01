@@ -19,7 +19,7 @@ the driver, and about ten small places in the runtime. **No Snakehead program ha
 **The library first.** The whole app is that library in a project we write, plus a screen, and Snakehead has no toolkit for one. A library is useful
 without it: rules, parsers, simulations, a game's scripts. Kotlin and Swift do what the system is best reached with.
 
-- **The interface is C**, written by the compiler for what the project file names (`--library`, `build(library=True, export=["app.score"])`): a function for each, a start
+- **The interface is C**, written by the compiler for what the project file names (`build --lib=c`; `[lib]` with `type = ["c"]` and `export = ["app.score"]` in `snakehead.toml`): a function for each, a start
   function that runs the modules' tops, and a status with the exception's type and text in place of an exception. Numbers, `bool`,
   `str` and `bytes` (pointer and size) first; objects as handles later. Swift reads the header as it is. For Kotlin the compiler writes the JNI functions and a class from the same list. What exists
   to build on is C++ and by name, `modules` in `[exports]` ([hosts.md](../hosts.md)).
@@ -62,7 +62,7 @@ which gives the compiler, flags, linker, lowest version and C libraries. This is
 | **`subprocess`** | runs from adb (**run**). An app may not `execve` files of its own directory ([Android 10](https://developer.android.com/about/versions/10/behavior-changes-10)), and new system calls may be fatal there | none | `ImportError`, as on Windows |
 | **`ffi.dlopen`** | works | `OSError` already | none |
 | **Suspension** | the process is frozen | about 5 seconds after leaving (SDL's page), then frozen | none for the collector: all threads stop together and go on. Waits with a timeout may end at once after it |
-| **C libraries** | none of `--c-libs=system` but zlib | the simulator's zlib differs from CPython's in one line of `std_zlib` (**run**) | `--c-libs=source` the default |
+| **C libraries** | none of `c-libs = "system"` but zlib | the simulator's zlib differs from CPython's in one line of `std_zlib` (**run**) | `c-libs = "source"` the default |
 
 ## 3. The VM
 
@@ -104,7 +104,7 @@ These runners are free for a public repository, five Macs at once ([GitHub](http
 
 ## 6. Size and start
 
-**Run**, release without debug information, arm64: `print("hello")` as an Android library 309 KB (134 packed), with `--size=small` 266 (118); aobench 407 (186). As an iOS executable 470 (174) and 533 (210).
+**Run**, release without debug information, arm64: `print("hello")` as an Android library 309 KB (134 packed), with `opt-level = "s"` 266 (118); aobench 407 (186). As an iOS executable 470 (174) and 533 (210).
 With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello takes 2.3 ms on desktop Linux from start to end; on a phone *est.* 5 to 15 ms, beside the 200 and more of any app.
 
 ## 7. Steps
@@ -115,7 +115,7 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 |---|---|---|---|---|
 | 1 | **arm64 Linux in the CI**, nightly | 50 | 0.5, or any time | arm64 Linux supported; the ground for the JIT |
 | 2 | **The runtime's places**: zeroed pages on Darwin, the random source, `copy_file_range`, workers' stacks, `.snkmap`'s path; macOS in the weekly CI | 200 | 0.5 | macOS supported |
-| 3 | **A target in the driver**; `--library`: exports, C header, status, sinks, directories, `-fPIC` | 1,200 | 0.5 or 0.6 | a C library from Python on every desktop too |
+| 3 | **A target in the driver**; `build --lib=c`: exports, C header, status, sinks, directories, `-fPIC` | 1,200 | 0.5 or 0.6 | a C library from Python on every desktop too |
 | 4 | **Android**: the NDK, JNI and the Kotlin class, the AAR, a test app in the emulator | 700 | 0.6 | the first phone |
 | 5 | **iOS**: Xcode's clang, the XCFramework, a Swift test | 500 | 0.6 | the second |
 | 6 | Memory warnings, `symbolize` for both, sizes in the CI | 300 | 0.6 | what a shipped app needs |

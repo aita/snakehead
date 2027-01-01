@@ -1,5 +1,5 @@
 // A host API as a header with classes (hand-written host code): the VM's host-class test
-// (tests/vm_test.py). `snakehead stubgen` (gauge.snkstub) describes it as gauge.pyi and
+// (tests/vm_test.py). `snakehead stubgen` (gauge.stubgen.py) describes it as gauge.pyi and
 // defines its classes' collector types and descriptors in gauge_trace.cpp; gauge.py is its
 // CPython twin.
 #pragma once
@@ -37,7 +37,7 @@ struct Dial : snakehead::Object {
         return text_;
     }
 
-    // properties (gauge.snkstub): limit is also written, through set_limit
+    // properties (gauge.stubgen.py): limit is also written, through set_limit
     double limit() const noexcept { return limit_; }
     void set_limit(double v) noexcept
     {
