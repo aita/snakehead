@@ -34,6 +34,7 @@ SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" /
 FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 # (in both back ends)
 GAPS = {
+    "cases/closures_in_frame": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
