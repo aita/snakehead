@@ -1570,7 +1570,9 @@ public:
             return modified;
         };
         keys.reserve(items.size());
-        for (auto& x : items) {
+        // (by number: a collection under the key function may move the block, where the collector moves)
+        for (std::size_t at = 0, n_items = items.size(); at < n_items; ++at) {
+            const auto x = items[at];
             if constexpr (requires(Tracer& t, const K& k) { trace(t, k); })
                 keys.push_back(stored(scratch, key(Slot::get(x))));
             else
