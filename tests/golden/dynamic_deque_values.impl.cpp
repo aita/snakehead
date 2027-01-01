@@ -694,7 +694,7 @@ void snk_h_top()
             SNK_KEEP(held23_2); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L27: h = Hist(2)
-    Hist* hist_1 = py::init_rooted(py::make<Hist>(), 2);  SNK_KEEP(hist_1); SNK_CHECK_GC(27);
+    Hist* hist_1 = py::init_rooted(py::make<Hist>(), 2);  SNK_KEEP(hist_1); SNK_CHECK(27);
     dynamic_deque_values::h = py::stored_global<Hist*>(hist_1);  SNK_CHECK(27);
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; ) {  SNK_GC_POLL(28);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 4, 1);

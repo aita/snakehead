@@ -131,6 +131,7 @@ struct Point_3;
 
 // L36: int
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(str snk_h_key);
     void trace_fields(py::Tracer&) const;
 };

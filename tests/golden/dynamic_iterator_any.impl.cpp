@@ -25,9 +25,7 @@ constexpr const char* snk_file_ = "dynamic_iterator_any.py";
 // L41: def __init__(self, lines: Iterator[Any]) -> None:
 SNK_SMALL void Reader::init_(Iterator<Any>* lines)
 {
-    SNK_DEF("__init__", 41, void);  SNK_ROOTS(this, lines);
-
-    this->lines = py::stored<Any>(this, py::dyn::from_iterator(lines));  SNK_DROP(lines); SNK_GC();
+    this->lines = py::stored<Iterator<Any>*>(this, lines);
 }
 
 // L44: def line(self) -> Any:
@@ -36,8 +34,7 @@ SNK_SMALL Any Reader::line()
     SNK_DEF("line", 44, Any);  SNK_ROOTS(this);
 
     // L45: return next(self.lines, "end")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->lines, py::box(str("end"))});
-            SNK_CHECK(45); SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::next_or(this->lines, py::box(str("end")));  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -3982,17 +3979,17 @@ void snk_h_top()
                     (fn<Iterator<Any>*(Any)>) _genexpr_55_11, (Any) tmp_47,
                     (Iterator<Any>*) result_11, (Iterator<Any>*) part_settled_walk_11,
                     (Iterator<Any>*) part_settled_iter_11, (Iterator<Any>*) part_settled_result_11,
-                    (Reader*) reader_1, (Any) held56, (Int) held56_2, (Any) held56_3,
-                    (Any) held56_4, (Any) held56_5, (Any) part_settled_12, (Any) tmp_48,
-                    (Iterator<Any>*) value_1, (fn<Iterator<Any>*(Any)>) _genexpr_57_11,
-                    (Iterator<Any>*) part_settled_iter_12, (Iterator<Any>*) part_settled_result_12,
-                    (Int) some_1, (Int) some_2, (Any) tmp_52, (py::dyn::Loop) loop_1, (Any) x_1,
-                    (Any) held60, (Any) part_settled_13, (Any) tmp_53,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_60_19, (Any) held60_2, (Any) value_2,
-                    (Any) part_settled_14, (Any) tmp_57),
-                    ((fn<Iterator<Any>*(Any)>) _genexpr_61_12, (Any) tmp_62, (Any) part_settled_15,
-                    (Any) tmp_63, (fn<Iterator<Any>*(Any)>) _genexpr_63_10, (Any) part_settled_16,
-                    (Any) tmp_67, (fn<Iterator<Any>*(Any)>) _genexpr_73_16, (Any) tmp_70,
+                    (Any) held56, (Int) held56_2, (Any) held56_3, (Any) held56_4, (Any) held56_5,
+                    (Any) part_settled_12, (Any) tmp_48, (Iterator<Any>*) value_1,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_57_11, (Iterator<Any>*) part_settled_iter_12,
+                    (Iterator<Any>*) part_settled_result_12, (Int) some_1, (Int) some_2,
+                    (Any) tmp_52, (py::dyn::Loop) loop_1, (Any) x_1, (Any) held60,
+                    (Any) part_settled_13, (Any) tmp_53, (fn<Iterator<Any>*(Any)>) _genexpr_60_19,
+                    (Any) held60_2, (Any) value_2, (Any) part_settled_14, (Any) tmp_57,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_61_12),
+                    ((Any) tmp_62, (Any) part_settled_15, (Any) tmp_63,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_63_10, (Any) part_settled_16, (Any) tmp_67,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_73_16, (Any) tmp_70,
                     (Iterator<Any>*) result_16, (Iterator<Any>*) part_settled_walk_16,
                     (Iterator<Any>*) part_settled_iter_16, (Iterator<Any>*) part_settled_result_16,
                     (Any) held73, (str) held73_2, (Any) part_settled5, (Any) tmp_71,
@@ -4014,8 +4011,8 @@ void snk_h_top()
                     (Iterator<Any>*) value_4, (fn<Iterator<Any>*(Any)>) _genexpr_113_21,
                     (Iterator<Any>*) part_settled_iter_21, (Iterator<Any>*) part_settled_result_20,
                     (Int) two_2, (Any) tmp_91, (Any) part_settled_21, (Any) tmp_92,
-                    (Iterator<Any>*) value_5), ((fn<Iterator<Any>*(Any)>) _genexpr_113_36,
-                    (Iterator<Any>*) part_settled_iter_22, (Iterator<Any>*) part_settled_result_21,
+                    (Iterator<Any>*) value_5, (fn<Iterator<Any>*(Any)>) _genexpr_113_36),
+                    ((Iterator<Any>*) part_settled_iter_22, (Iterator<Any>*) part_settled_result_21,
                     (Int) two_3, (Any) part_settled_22, (Any) tmp_96,
                     (fn<Iterator<Any>*(Any)>) _genexpr_115_15, (Any) tmp_99,
                     (Iterator<Any>*) result_23, (Iterator<Any>*) part_settled_walk_23,
@@ -4280,9 +4277,8 @@ void snk_h_top()
     Iterator<Any>* part_settled_walk_11 = result_11;  SNK_KEEP(part_settled_walk_11);
     Iterator<Any>* part_settled_iter_11 = part_settled_walk_11;  SNK_KEEP(part_settled_iter_11);
     Iterator<Any>* part_settled_result_11 = part_settled_iter_11;  SNK_KEEP(part_settled_result_11);
-    Reader* reader_1 = py::init_rooted(py::make<Reader>(), part_settled_result_11);
-            SNK_KEEP(reader_1); SNK_CHECK(55);
-    dynamic_iterator_any::r = py::stored_global<Reader*>(reader_1);  SNK_CHECK(55);
+    dynamic_iterator_any::r = py::stored_global<Reader*>(
+            py::init(py::make<Reader>(), part_settled_result_11));
     // L56: print(r.line(), next(g), r.line(), r.line(), r.line())
     Any held56 = dynamic_iterator_any::r->line();  SNK_KEEP(held56); SNK_CHECK(56);
     Int held56_2 = py::next_or_stop(dynamic_iterator_any::g);  SNK_KEEP(held56_2); SNK_CHECK_GC(56);
@@ -4828,12 +4824,12 @@ void snk_h_top()
             SNK_DROP(_genexpr_23_12, _genexpr_24_12, _genexpr_24_33, _genexpr_24_52);
             SNK_DROP(_genexpr_26_12, _genexpr_26_22, _genexpr_29_10, _genexpr_30_10);
             SNK_DROP(_genexpr_31_10, _genexpr_32_10, _genexpr_55_11, _genexpr_73_16);
-            SNK_DROP(_genexpr_73_40, first_1, first_or_1, first_or_2, loop_1, reader_1, result_1);
-            SNK_DROP(result_10, result_11, result_16, result_17, result_18, result_2, result_20);
-            SNK_DROP(result_23, result_25, result_3, result_4, result_5, result_6, result_7);
-            SNK_DROP(result_8, result_9, comp, comp_2, held112_2, held112_4, held112_5, held112);
-            SNK_DROP(held24_2, held24_3, held26_2, held26_3, held26, held29, held30, held31);
-            SNK_DROP(held32, held56_3, held56_4, held56_5, held56, held73_2, held73_3, held73);
+            SNK_DROP(_genexpr_73_40, first_1, first_or_1, first_or_2, loop_1, result_1, result_10);
+            SNK_DROP(result_11, result_16, result_17, result_18, result_2, result_20, result_23);
+            SNK_DROP(result_25, result_3, result_4, result_5, result_6, result_7, result_8);
+            SNK_DROP(result_9, comp, comp_2, held112_2, held112_4, held112_5, held112, held24_2);
+            SNK_DROP(held24_3, held26_2, held26_3, held26, held29, held30, held31, held32);
+            SNK_DROP(held56_3, held56_4, held56_5, held56, held73_2, held73_3, held73);
             SNK_DROP(part_settled5, part_settled5_result, part_settled_17, part_settled_18);
             SNK_DROP(part_settled_19, part_settled_20, part_settled_21, part_settled_22);
             SNK_DROP(part_settled_24, part_settled, part_settled_2, part_settled_3, part_settled_4);
@@ -5589,7 +5585,9 @@ void _genexpr_125_16_closure_32::trace_fields(py::Tracer&) const {}
 
 // the names of class Reader for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Reader_fields_[] = {
-    py::dyn::any_field("lines", [](Object* o) -> Any* { return &static_cast<Reader*>(o)->lines; }),
+    {"lines",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lines' of a 'Reader'"), Any(); }, nullptr},
 };
 static const py::dyn::Param snk_dyn_Reader_params0_[] = {{"lines", 0, false}};
 static const py::dyn::Method snk_dyn_Reader_methods_[] = {

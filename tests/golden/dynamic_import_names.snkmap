@@ -780,12 +780,12 @@ g 346
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py
-27 9 class In:
+28 9 class In:
 41 7 class Out:
-51 13 class In:
-64 26 class V:
-92 31 class S(str, enum.Enum):
-109 34 class N(int, enum.Enum):
+50 13 class In:
+62 26 class V:
+89 31 class S(str, enum.Enum):
+106 34 class N(int, enum.Enum):
 file dynamic_import_names.impl.cpp dynamic_import_names.py
 40 27 def __init__(self, v): self.v = v
 46 28 def __eq__(self, o): return self.v == o.v
@@ -823,50 +823,50 @@ f 375 379 20 show2
 386 23 def _(x: str): return "str"
 f 383 387 22 _
 390 3 import enum
-397 0 
-417 5 from functools import singledispatch as sd, total_ordering as to
-418 11 n: int = 0
-421 15 print(Out.In(), In(), Out.In(n=3))
-435 16 @sd
-g 441
-442 16 @sd
-448 18 @show.register
-g 458
-459 18 @show.register
-464 20 @ft.singledispatch
-g 470
-471 20 @ft.singledispatch
-477 22 @show2.register
-g 487
-488 22 @show2.register
-496 24 print(show(1), show("a"), show2("a"), show2(1))
-507 30 print(V(1) >= V(1), V(2) > V(1))
-517 31 class S(str, enum.Enum):
-522 32 A = "a"
-535 34 class N(int, enum.Enum):
-540 35 ONE = 1
-552 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
-f 391 574 1 <module>
-578 3 import enum
-g 747
-748 3 import enum
-g 751
-752 3 import enum
-g 754
-755 3 import enum
-g 757
-758 3 import enum
-g 760
-761 3 import enum
-g 763
-764 3 import enum
-g 779
-780 3 import enum
-g 781
-782 3 import enum
-g 784
-785 3 import enum
-g 812
-813 3 import enum
-g 815
-816 3 import enum
+395 0 
+412 5 from functools import singledispatch as sd, total_ordering as to
+413 11 n: int = 0
+416 15 print(Out.In(), In(), Out.In(n=3))
+430 16 @sd
+g 436
+437 16 @sd
+444 18 @show.register
+g 454
+455 18 @show.register
+460 20 @ft.singledispatch
+g 466
+467 20 @ft.singledispatch
+474 22 @show2.register
+g 484
+485 22 @show2.register
+493 24 print(show(1), show("a"), show2("a"), show2(1))
+504 30 print(V(1) >= V(1), V(2) > V(1))
+518 31 class S(str, enum.Enum):
+523 32 A = "a"
+536 34 class N(int, enum.Enum):
+541 35 ONE = 1
+553 36 print(S.A.up(), S.A == "a", N.ONE + 1, str(S.A), f"{N.ONE}")
+f 391 575 1 <module>
+579 3 import enum
+g 740
+741 3 import enum
+g 743
+744 3 import enum
+g 746
+747 3 import enum
+g 749
+750 3 import enum
+g 752
+753 3 import enum
+g 755
+756 3 import enum
+g 769
+770 3 import enum
+g 771
+772 3 import enum
+g 774
+775 3 import enum
+g 802
+803 3 import enum
+g 805
+806 3 import enum

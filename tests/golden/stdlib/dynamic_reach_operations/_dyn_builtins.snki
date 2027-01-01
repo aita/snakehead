@@ -3,4 +3,4 @@ module _dyn_builtins (../../stdlib/_dyn_builtins.py)
 imports 
 def getattr_(obj: Any, name: Any, _dyn_default: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj, name, _dyn_default
 def setattr_(obj: Any, name: Any, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj, name, value
-cpp-interface 634ce6edc6579015afeeb53c6a10d5ba
+cpp-interface 2d0f692f0433380354d015fbf34600ac

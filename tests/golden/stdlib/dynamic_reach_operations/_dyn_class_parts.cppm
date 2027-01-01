@@ -26,11 +26,17 @@ export namespace snk::_dyn_class_parts {
 // L13: def about(cls: Any, /) -> Any:
 // [the base of the type cls or None, the names of its attributes in a str: None for a class that is
 //         no built-in type]
-SNK_SMALL Any about(Any cls);
+inline SNK_SMALL Any about(Any cls)
+{
+    return py::dyn::about_type(cls);
+}
 
 // L18: def attributes(f: Any, /) -> Any:
 // The dict of the attributes that the program gave the function f, f's own. None: f is no function
 //         of the program's
-SNK_SMALL Any attributes(Any f);
+inline SNK_SMALL Any attributes(Any f)
+{
+    return py::dyn::function_attributes(f);
+}
 
 }  // namespace snk::_dyn_class_parts

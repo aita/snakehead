@@ -7,7 +7,6 @@ class P: heap dataclass frozen
   field any: Any
   field z: str
   dataclass eq repr; init(x: int, ys: list[int], any: Any, z: str = "z")
-  def _make(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes iterable
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
 class F: heap dataclass frozen
   field p: P
@@ -15,10 +14,10 @@ class F: heap dataclass frozen
   field d: Any
   dataclass eq hash repr; init(p: P, q: P, d: Any)
 class Box: heap
-  field v: Any
-  field w: Any
-  def __init__(v: Any) -> None: noalloc; escapes v
+  field v: P
+  field w: P
+  def __init__(v: P) -> None: noalloc; escapes v
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 642578b666f8725c434f5a8cb399e300
+cpp-interface 86ff2bc32d1eeaa9e476df3422a2819e

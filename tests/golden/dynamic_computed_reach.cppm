@@ -361,6 +361,7 @@ Any tries(Any f, tuple_of<Any> _dyn_a);
 
 // L116: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -368,6 +369,7 @@ struct lambda_closure_0 {
 
 // L132: lambda a, n:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any a, Any n);
 
     void trace_fields(py::Tracer&) const;

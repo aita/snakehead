@@ -28,12 +28,12 @@ Any a(Any s)
     SNK_DEF("a", 3, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any q = py::dyn::unbound();  SNK_ROOTS(s, q, (Any) tmp_1);
+    Any q = py::dyn::unbound();
     q =
             py::box(list<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(list<Any>{py::box(Int(3))})});  SNK_KEEP(q); SNK_GC();
+            py::box(list<Any>{py::box(Int(3))})});  SNK_GC_WITH(s, q);  SNK_ROOTS(s, q);
     // L5: q[0].append(s)
-    Any tmp_1 = py::dyn::getitem(q, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    Any tmp_1 = py::dyn::getitem(q, py::box(Int(0)));  SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     py::dyn::callmethod(site_append_1, tmp_1, {s});  SNK_CHECK(5);
     return q;
 }
@@ -44,15 +44,15 @@ Any b(Any s)
     SNK_DEF("b", 7, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any q = py::dyn::unbound();  SNK_ROOTS(s, q, (std::pair<Any, Any>) values_1, (Any) tmp_1);
+    Any q = py::dyn::unbound();
     // L8: n, q = 1, [[1, 2], [3]]
     std::pair<Any, Any> values_1 = std::pair<Any, Any>{py::box(Int(1)),
             py::box(list<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
-            py::box(list<Any>{py::box(Int(3))})})};  SNK_KEEP(values_1); SNK_GC();
+            py::box(list<Any>{py::box(Int(3))})})};  SNK_GC_WITH(s, values_1);
     Any n = values_1.first;
-    q = values_1.second;  SNK_KEEP(q); SNK_DROP(values_1);
+    q = values_1.second;  SNK_ROOTS(s, q);
     // L9: q[0].append(s)
-    Any tmp_1 = py::dyn::getitem(q, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::getitem(q, py::box(Int(0)));  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     py::dyn::callmethod(site_append_1, tmp_1, {s});  SNK_CHECK(9);
     return q;
 }
@@ -65,10 +65,9 @@ Any c(Any s)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any q = py::dyn::unbound();
-            SNK_ROOTS(s, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (std::pair<Any, Any>) values_1,
-                    (Any) tmp_4, (Any) tmp_5);
     // L12: n, q = 1, ([1, 2], [(1, 2)])
-    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(s, q, tmp_1);
+            SNK_ROOTS(s, (Any) q, tmp_1, (Any) tmp_2, (Any) tmp_3);
     Any tmp_2 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     Any tmp_3 =
             py::box(std::pair<Any, Any>{tmp_2,
@@ -76,14 +75,14 @@ Any c(Any s)
             SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
     std::pair<Any, Any> values_1 = py::dyn::as_pair(
             py::dyn::unpacked(py::box(std::pair<Any, Any>{tmp_1, tmp_3}), 2));
-            SNK_KEEP(values_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(12);
+            SNK_DROP(tmp_1, tmp_3); SNK_CHECK(12); SNK_GC_WITH(values_1);
     Any n = values_1.first;
-    q = values_1.second;  SNK_KEEP(q); SNK_DROP(values_1);
+    q = values_1.second;  SNK_KEEP(q);
     // L13: q[0].append(s)
-    Any tmp_4 = py::dyn::getitem(q, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
-    py::dyn::callmethod(site_append_1, tmp_4, {s});  SNK_DROP(tmp_4); SNK_CHECK(13);
+    Any tmp_4 = py::dyn::getitem(q, py::box(Int(0)));  SNK_CHECK(13); SNK_GC_WITH(tmp_4);
+    py::dyn::callmethod(site_append_1, tmp_4, {s});  SNK_CHECK(13);
     // L14: q[1].append(s)
-    Any tmp_5 = py::dyn::getitem(q, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
+    Any tmp_5 = py::dyn::getitem(q, py::box(Int(1)));  SNK_CHECK(14); SNK_GC_WITH(tmp_5);
     py::dyn::callmethod(site_append_2, tmp_5, {s});  SNK_CHECK(14);
     return q;
 }
@@ -94,18 +93,18 @@ Any d(Any s)
     SNK_DEF("d", 16, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any q = py::dyn::unbound();  SNK_ROOTS(s, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any q = py::dyn::unbound();
     // L17: n, q = 1, {"a": [1]}
-    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(s, q, tmp_1);  SNK_ROOTS(s, q, tmp_1);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(list<Any>{py::box(Int(1))})});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-    std::pair<Any, Any> values_1 = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_DROP(tmp_1, tmp_2);
+            SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+    std::pair<Any, Any> values_1 = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_DROP(tmp_1);
     Any n = values_1.first;
     q = values_1.second;  SNK_KEEP(q);
     // L18: q["a"].append(s)
-    Any tmp_3 = py::dyn::getitem(q, py::box(str("a")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-    py::dyn::callmethod(site_append_1, tmp_3, {s});  SNK_DROP(tmp_3); SNK_CHECK(18);
+    Any tmp_3 = py::dyn::getitem(q, py::box(str("a")));  SNK_CHECK(18); SNK_GC_WITH(tmp_3);
+    py::dyn::callmethod(site_append_1, tmp_3, {s});  SNK_CHECK(18);
     py::dyn::setitem(q, py::box(str("b")), s);  SNK_DROP(s); SNK_CHECK_GC(19);
     return q;
 }
@@ -118,26 +117,24 @@ Any e(Any s)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
     Any q = py::dyn::unbound();
-            SNK_ROOTS(s, q, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) value_1, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_12);
+            SNK_ROOTS(s, q, (Any) tmp_1, (Any) tmp_3, (Any) tmp_6, (Any) tmp_9);
     // L22: q = {"a": [(1, 2)]}, {1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")),
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
-    q = py::box(std::pair<Any, Any>{tmp_1, tmp_2});  SNK_KEEP(q); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+            SNK_CHECK(22); SNK_GC_WITH(tmp_2);
+    q = py::box(std::pair<Any, Any>{tmp_1, tmp_2});  SNK_KEEP(q); SNK_DROP(tmp_1); SNK_GC();
     // L23: q[0]["a"].append(s)
     Any tmp_3 = py::dyn::getitem(q, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
     Any tmp_4 = py::dyn::getitem(tmp_3, py::box(str("a")));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(23);
-    py::dyn::callmethod(site_append_1, tmp_4, {s});  SNK_DROP(tmp_4); SNK_CHECK(23);
+            SNK_DROP(tmp_3); SNK_CHECK(23); SNK_GC_WITH(tmp_4);
+    py::dyn::callmethod(site_append_1, tmp_4, {s});  SNK_CHECK(23);
     // L24: q[1].add(s)
-    Any tmp_5 = py::dyn::getitem(q, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(24);
-    py::dyn::callmethod(site_add_1, tmp_5, {s});  SNK_DROP(tmp_5); SNK_CHECK(24);
-    Any value_1;  SNK_KEEP(value_1);
+    Any tmp_5 = py::dyn::getitem(q, py::box(Int(1)));  SNK_CHECK(24); SNK_GC_WITH(tmp_5);
+    py::dyn::callmethod(site_add_1, tmp_5, {s});  SNK_CHECK(24);
+    Any value_1;
     bool quick_1 = false;
     if (!py::shadow::step_due()) {
         while (!quick_1) {
@@ -174,17 +171,17 @@ Any e(Any s)
             break;
         }
     }
-            SNK_KEEP(value_1); SNK_GC();
+            SNK_GC_WITH(value_1);
     if (!quick_1) {
         Any tmp_6 = py::dyn::getitem(q, py::box(Int(0)));  SNK_KEEP(tmp_6); SNK_CHECK_GC(25);
-        Any tmp_7 = py::dyn::getitem(q, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(25);
-        Int tmp_8 = py::dyn::len(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(25);
+        Any tmp_7 = py::dyn::getitem(q, py::box(Int(1)));  SNK_CHECK(25); SNK_GC_WITH(tmp_7);
+        Int tmp_8 = py::dyn::len(tmp_7);  SNK_CHECK(25);
         Any tmp_9 = py::box(tmp_8);  SNK_KEEP(tmp_9); SNK_GC();
-        Any tmp_10 = py::dyn::getitem(q, py::box(Int(1)));  SNK_KEEP(tmp_10); SNK_CHECK_GC(25);
-        bool tmp_11 = py::dyn::is_in(s, tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(25);
-        Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
+        Any tmp_10 = py::dyn::getitem(q, py::box(Int(1)));  SNK_CHECK(25); SNK_GC_WITH(tmp_10);
+        bool tmp_11 = py::dyn::is_in(s, tmp_10);  SNK_CHECK(25);
+        Any tmp_12 = py::box(tmp_11);  SNK_GC_WITH(tmp_12);
         value_1 = py::box(std::tuple<Any, Any, Any>{tmp_6, tmp_9, tmp_12});
-                SNK_KEEP(value_1); SNK_DROP(tmp_12, tmp_6, tmp_9); SNK_GC();
+                SNK_DROP(tmp_6, tmp_9); SNK_GC_WITH(value_1);
     }
     return value_1;
 }
@@ -196,15 +193,15 @@ SNK_SMALL Any f(Any s)
 
     static constinit const py::dyn::Site site_append_1{"append"};
     Any q = py::dyn::unbound();
-            SNK_ROOTS(s, q, (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_1);
     // L27: n, q = 1, [1, 2]
-    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(s, q, tmp_1);
+            SNK_ROOTS(s, (Any) q, tmp_1, (Any) tmp_2);
     Any tmp_2 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(
             py::dyn::unpacked(py::box(std::pair<Any, Any>{tmp_1, tmp_2}), 2));
-            SNK_KEEP(values_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(27);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(27); SNK_GC_WITH(values_1);
     Any n = values_1.first;
-    q = values_1.second;  SNK_KEEP(q); SNK_DROP(values_1);
+    q = values_1.second;  SNK_KEEP(q);
     py::dyn::callmethod(site_append_1, q, {s});  SNK_CHECK(28);
     return q;
 }
@@ -215,18 +212,17 @@ Any g(Any s)
     SNK_DEF("g", 30, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2, (list<Any>) q, (Any) tmp_3);
     // L31: q = [1, {"a": [(1, 2)]}]
-    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(s, tmp_1);  SNK_ROOTS(s, tmp_1, (list<Any>) q);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")),
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})})});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    list<Any> q{tmp_1, tmp_2};  SNK_KEEP(q); SNK_DROP(tmp_1, tmp_2);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_2);
+    list<Any> q{tmp_1, tmp_2};  SNK_KEEP(q); SNK_DROP(tmp_1);
     // L32: q[1]["a"].append(s)
     Any tmp_3 = py::dyn::getitem(q.unchecked(1), py::box(str("a")));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
-    py::dyn::callmethod(site_append_1, tmp_3, {s});  SNK_DROP(s, tmp_3); SNK_CHECK(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_3);
+    py::dyn::callmethod(site_append_1, tmp_3, {s});  SNK_CHECK(32);
     return py::box(q);
 }
 
@@ -239,8 +235,6 @@ Any h(Any s)
     static constinit const py::dyn::Site site_append_2{"append"};
     Any n = py::dyn::unbound();
     Any q = py::dyn::unbound();
-            SNK_ROOTS(s, n, q, (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3);
     // L35: n, q = (1, [(1, 2)]), [([1], 2)]
     std::pair<Any, Any> values_1 = std::pair<Any, Any>{
             py::box(std::pair<Any, Any>{py::box(Int(1)),
@@ -248,17 +242,17 @@ Any h(Any s)
             py::box(
             list<Any>{
             py::box(std::pair<Any, Any>{py::box(list<Any>{py::box(Int(1))}), py::box(Int(2))})})};
-            SNK_KEEP(values_1); SNK_GC();
-    n = values_1.first;  SNK_KEEP(n);
-    q = values_1.second;  SNK_KEEP(q); SNK_DROP(values_1);
+            SNK_GC_WITH(s, values_1);
+    n = values_1.first;
+    q = values_1.second;  SNK_ROOTS(s, n, q, (Any) tmp_2);
     // L36: n[1].append(s)
-    Any tmp_1 = py::dyn::getitem(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    py::dyn::callmethod(site_append_1, tmp_1, {s});  SNK_DROP(tmp_1); SNK_CHECK(36);
+    Any tmp_1 = py::dyn::getitem(n, py::box(Int(1)));  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
+    py::dyn::callmethod(site_append_1, tmp_1, {s});  SNK_CHECK(36);
     // L37: q[0][0].append(s)
     Any tmp_2 = py::dyn::getitem(q, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
     Any tmp_3 = py::dyn::getitem(tmp_2, py::box(Int(0)));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(37);
-    py::dyn::callmethod(site_append_2, tmp_3, {s});  SNK_DROP(s, tmp_3); SNK_CHECK(37);
+            SNK_DROP(tmp_2); SNK_CHECK(37); SNK_GC_WITH(tmp_3);
+    py::dyn::callmethod(site_append_2, tmp_3, {s});  SNK_CHECK(37);
     return py::box(std::pair<Any, Any>{n, q});
 }
 
@@ -268,7 +262,7 @@ Any i(Any s)
     SNK_DEF("i", 39, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any n = py::dyn::unbound();  SNK_ROOTS(s, n, (Any) tmp_2);
+    Any n = py::dyn::unbound();  SNK_ROOTS(s, (Any) n);
     // L40: n = (1, [(1, 2)]) if s else (2, [(3, 4)])
     bool tmp_1 = py::dyn::truth(s);  SNK_CHECK_GC(40);
     n =
@@ -278,7 +272,7 @@ Any i(Any s)
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})})});
             SNK_KEEP(n); SNK_GC();
     // L41: n[1].append(s)
-    Any tmp_2 = py::dyn::getitem(n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(41);
+    Any tmp_2 = py::dyn::getitem(n, py::box(Int(1)));  SNK_CHECK(41); SNK_GC_WITH(tmp_2);
     py::dyn::callmethod(site_append_1, tmp_2, {s});  SNK_CHECK(41);
     return n;
 }
@@ -291,8 +285,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (py::shadow::ErasedWide) held,
-                    (Any) w_item_1, (py::shadow::ErasedWide) held_2, (Any) v_item_1,
-                    (Any) print_arg0);
+                    (py::shadow::ErasedWide) held_2, (Any) print_arg0);
     // L43: for w in (a, b, c, d, e, f, g, h, i):
     //          for v in ("s", 2.5, (1, 2, 3)):
     //              try:
@@ -374,13 +367,13 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9};
                 SNK_KEEP(held);
-        for (Any w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (Any w_item_1 : held) {  SNK_GC_WITH(w_item_1);
             dynamic_tuple_of_lists::w = w_item_1;  SNK_POLL(43);
             dynamic_tuple_of_lists::snk_h_set_w = true;
             {
                 auto&& held_2 = list<Any>{py::box(str("s")), py::box(2.5),
                         py::box(std::tuple<Int, Int, Int>{1, 2, 3})};  SNK_KEEP(held_2);
-                for (Any v_item_1 : held_2) {  SNK_KEEP(v_item_1); SNK_GC();
+                for (Any v_item_1 : held_2) {  SNK_GC_WITH(v_item_1);
                     dynamic_tuple_of_lists::v = v_item_1;  SNK_POLL(44);
                     dynamic_tuple_of_lists::snk_h_set_v = true;
                     SNK_TRY {

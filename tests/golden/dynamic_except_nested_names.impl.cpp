@@ -31,13 +31,13 @@ void two()
     SNK_DEF("two", 3, void);
 
     Any e = py::dyn::unbound();
+    e = py::box(Int(1));  SNK_GC_WITH(e);
             SNK_ROOTS(e,
                     (
                     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                     ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_1,
-                    (::snk::io::TextIOWrapper*) f, (KeyError*) snk_u, (str) tmp_8);
-    e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
+                    (::snk::io::TextIOWrapper*) f, (KeyError*) snk_u);
     // L5: with open("/dev/null") as f:
     //         while True:
     //             try:
@@ -116,8 +116,8 @@ void two()
         py::print(tmp_7);  SNK_CHECK_GC(20);
     } SNK_EXCEPT(UnboundLocalError, z) {
         // L22: print(z)
-        str tmp_8 = py::exception_own_str(z);  SNK_KEEP(tmp_8); SNK_CHECK_GC(22);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(22);
+        str tmp_8 = py::exception_own_str(z);  SNK_CHECK(22); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(22);
     } SNK_END_TRY
 }
 
@@ -126,8 +126,8 @@ void nested(Int k)
 {
     SNK_DEF("nested", 25, void);
 
-    Any e = py::dyn::unbound();  SNK_ROOTS(k, e, (Any) tmp_2, (str) tmp_4, (str) tmp_6);
-    e = py::box(k);  SNK_KEEP(e); SNK_GC();
+    Any e = py::dyn::unbound();
+    e = py::box(k);  SNK_GC_WITH(k, e);  SNK_ROOTS(k, e, (Any) tmp_2);
     SNK_TRY {
         // L28: raise ValueError("outer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("outer"))), 28);
@@ -157,8 +157,8 @@ void nested(Int k)
                 py::print("after", tmp_3);  SNK_CHECK_GC(35);
             } SNK_EXCEPT(NameError, z) {
                 // L37: print(z)
-                str tmp_4 = py::exception_own_str(z);  SNK_KEEP(tmp_4); SNK_CHECK_GC(37);
-                py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(37);
+                str tmp_4 = py::exception_own_str(z);  SNK_CHECK(37); SNK_GC_WITH(tmp_4);
+                py::print(tmp_4);  SNK_CHECK_GC(37);
             } SNK_END_TRY
         } SNK_FINALLY {
             e = py::dyn::unbound();  SNK_KEEP(e);
@@ -170,8 +170,8 @@ void nested(Int k)
         py::print(tmp_5);  SNK_CHECK_GC(39);
     } SNK_EXCEPT(UnboundLocalError, z) {
         // L41: print(z)
-        str tmp_6 = py::exception_own_str(z);  SNK_KEEP(tmp_6); SNK_CHECK_GC(41);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(41);
+        str tmp_6 = py::exception_own_str(z);  SNK_CHECK(41); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(41);
     } SNK_END_TRY
 }
 
@@ -227,7 +227,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-    dynamic_except_nested_names::two();  SNK_CHECK_GC(23);
+    dynamic_except_nested_names::two();  SNK_CHECK(23);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_except_nested_names::nested(0);  SNK_CHECK(42);
     dynamic_except_nested_names::nested(1);  SNK_CHECK(43);

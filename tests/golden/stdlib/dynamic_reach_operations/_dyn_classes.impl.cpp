@@ -55,12 +55,12 @@ SNK_SMALL Any StaticMethod::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str,
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_func_1{"__func__"};
-            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, (Any) args, (Any) kwds, (Any) tmp_1,
+
+    Any args = py::box(_dyn_args);
+
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1,
                     (Any) tmp_2);
-
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L142: return self.__func__(*args, **kwds)
     Any tmp_1 = py::dyn::method_there(site_func_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(142);
     Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(142);
@@ -123,11 +123,11 @@ SNK_SMALL void ObjectMethod::init_(Any name)
 // L172: def __call__(self, *args, **kwds):
 void ObjectMethod::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, _dyn_kwds, (str) tmp_1);
+    SNK_LIB_FRAME(void);
 
     Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_DROP(_dyn_kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1);
     // L173: raise TypeError(
     //           f"object.__dict__[{self.__name__!r}] called is not supported by Snakehead yet"
     //       )
@@ -275,9 +275,9 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
     Any cls = py::dyn::unbound();
     // L197: kind = self._snk_names.get(name) if isinstance(name, str) else None
     Any value_1;
-            SNK_ROOTS_IN(py::ctx(), this, name, kind, cls, value_1, (Any) tmp_3, (Any) tmp_7,
-                    (Any) tmp_9, (str) tmp_12, (Any) tmp_13, (str) tmp_14, (Any) tmp_16,
-                    (Any) tmp_19, (str) tmp_24);
+            SNK_ROOTS_IN(py::ctx(), this, name, (Any) kind, (Any) cls, (Any) value_1, (Any) tmp_3,
+                    (str) tmp_12, (Any) tmp_13, (str) tmp_14, (Any) tmp_16, (Any) tmp_19,
+                    (str) tmp_24);
     if (py::any_is_str(name)) {
         Any tmp_1 = py::dyn::callmethod(site_get_1, this->_snk_names, {name});  SNK_CHECK(197);
         value_1 = tmp_1;  SNK_KEEP(value_1);
@@ -311,8 +311,7 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
     bool tmp_6 = py::dyn::eq(kind, py::box(str("static")));  SNK_CHECK(205);
     if (tmp_6) {
         // L206: return StaticMethod(getattr(cls, name))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});
-                SNK_KEEP(tmp_7); SNK_CHECK(206);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});  SNK_CHECK(206);
         return py::box(py::init(py::make<StaticMethod>(), tmp_7));
     }
     // L207: if kind == "class":
@@ -320,8 +319,7 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
     bool tmp_8 = py::dyn::eq(kind, py::box(str("class")));  SNK_CHECK(207);
     if (tmp_8) {
         // L208: return ClassMethod(getattr(cls, name))
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});
-                SNK_KEEP(tmp_9); SNK_CHECK(208);
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr", {cls, name});  SNK_CHECK(208);
         return py::box(py::init(py::make<ClassMethod>(), tmp_9));
     }
     // L209: if kind == "property":
@@ -351,7 +349,7 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
         // L214: return facts[cls].line
         Any tmp_16 = py::dyn::getitem(_dyn_classes::facts, cls);  SNK_KEEP(tmp_16); SNK_CHECK(214);
         Any tmp_17 = py::dyn::is_exactly<Facts>(tmp_16) ? py::dyn::as_a<Facts>(tmp_16)->line
-                : py::dyn::getattr(site_line_1, tmp_16);  SNK_DROP(tmp_16); SNK_CHECK(214);
+                : py::dyn::getattr(site_line_1, tmp_16);  SNK_CHECK(214);
         return tmp_17;
     }
     // L215: if name == "__static_attributes__":
@@ -361,7 +359,7 @@ Any ClassDict::snk_u_ZuZugetitem_Zu(Any name)
         // L216: return facts[cls].attributes
         Any tmp_19 = py::dyn::getitem(_dyn_classes::facts, cls);  SNK_KEEP(tmp_19); SNK_CHECK(216);
         Any tmp_20 = py::dyn::is_exactly<Facts>(tmp_19) ? py::dyn::as_a<Facts>(tmp_19)->attributes
-                : py::dyn::getattr(site_attributes_1, tmp_19);  SNK_DROP(tmp_19); SNK_CHECK(216);
+                : py::dyn::getattr(site_attributes_1, tmp_19);  SNK_CHECK(216);
         return tmp_20;
     }
     // L217: if name == "__annotate_func__":
@@ -496,7 +494,7 @@ Any ClassDict::values()
         Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_CHECK(241);
         comp.append(_getitem_1);  SNK_CHECK(241);
     }
-            SNK_DROP(loop_1, name); SNK_CHECK(241);
+            SNK_CHECK(241);
     return py::box(comp);
 }
 
@@ -506,16 +504,15 @@ Any ClassDict::items()
     SNK_LIB_FRAME(Any);
 
     list<Any> comp = list<Any>::to_fill();
-    Any name;  SNK_ROOTS_IN(py::ctx(), this, comp, name, (py::dyn::Loop) loop_1, (Any) _getitem_1);
+    Any name;  SNK_ROOTS_IN(py::ctx(), this, comp, name, (py::dyn::Loop) loop_1);
     // L244: [(name, self[name]) for name in self._snk_names]
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_names);  SNK_KEEP(loop_1); SNK_CHECK(244);
     while (loop_1.next(name)) {  SNK_KEEP(name);
         // L244: [(name, self[name]) for name in self._snk_names]
-        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_KEEP(_getitem_1); SNK_CHECK(244);
-        comp.append(py::box(std::pair<Any, Any>{name, _getitem_1}));
-                SNK_DROP(_getitem_1); SNK_CHECK(244);
+        Any _getitem_1 = snk_u_ZuZugetitem_Zu(name);  SNK_CHECK(244);
+        comp.append(py::box(std::pair<Any, Any>{name, _getitem_1}));  SNK_CHECK(244);
     }
-            SNK_DROP(loop_1, name); SNK_CHECK(244);
+            SNK_CHECK(244);
     return py::box(comp);
 }
 
@@ -653,9 +650,9 @@ Any bases_of(Any cls)
     Any known = py::dyn::unbound();
     Any base = py::dyn::unbound();
     Any names = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), cls, known, base, names, (Any) _dyn_base_54_8, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1, (Any) tmp_2, (str) tmp_3, (str) tmp_4, (Any) tmp_5,
-                    (Any) value_1, (Any) tmp_8, (std::pair<Any, Any>) values_1, (Any) tmp_10,
+            SNK_ROOTS_IN(py::ctx(), cls, (Any) known, base, names, (Any) _dyn_base_54_8,
+                    (Any) tmp_1, (py::dyn::Loop) loop_1, (Any) tmp_2, (str) tmp_3, (str) tmp_4,
+                    (Any) tmp_5, (Any) value_1, (std::pair<Any, Any>) values_1, (Any) tmp_10,
                     (Any) tmp_12);
     known = py::dyn::callmethod(site_get_1, _dyn_classes::facts, {cls});
             SNK_KEEP(known); SNK_CHECK(52);
@@ -698,13 +695,12 @@ Any bases_of(Any cls)
         if (tmp_6) {
             Any tmp_7 = py::dyn::is_exactly<Facts>(known) ? py::dyn::as_a<Facts>(known)->bases
                     : py::dyn::getattr(site_bases_3, known);  SNK_CHECK(59);
-            value_1 = tmp_7;  SNK_KEEP(value_1);
+            value_1 = tmp_7;
         } else {
             Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("object"))});
-                    SNK_KEEP(tmp_8); SNK_CHECK(59);
-            value_1 = py::box(std::tuple<Any>{tmp_8});  SNK_KEEP(value_1); SNK_DROP(tmp_8);
+                    SNK_CHECK(59);
+            value_1 = py::box(std::tuple<Any>{tmp_8});
         }
-                SNK_DROP(_dyn_base_54_8, loop_1, tmp_1, tmp_5);
         return value_1;
     }
     // L60: base, names = about(cls)
@@ -758,13 +754,13 @@ Any merged(Any lists)
     Any out_ = py::dyn::unbound();
     Any l = py::dyn::unbound();
     Any head = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), lists, out_, l, head, (list<Any>) comp, (Any) l_2,
+    out_ = py::box(list<Any>::to_fill());
+    list<Any> comp = list<Any>::to_fill();
+    Any l_2;
+            SNK_ROOTS_IN(py::ctx(), (decltype(lists)) lists, out_, l, head, comp, l_2,
                     (py::dyn::Loop) loop_1, (Any) _dyn_l_103_8, (py::dyn::Loop) loop_2, (Any) other,
                     (py::dyn::Loop) loop_3, (list<Any>) comp_3, (list<Any>) comp_4, (Any) l_3,
                     (py::dyn::Loop) loop_4, (Any) rest);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
-    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    Any l_2;  SNK_KEEP(l_2);
     // L101: [l for l in lists if l]
     py::dyn::Loop loop_1 = py::dyn::loop(lists);  SNK_KEEP(loop_1); SNK_CHECK(101);
     while (loop_1.next(l_2)) {  SNK_KEEP(l_2);
@@ -885,8 +881,8 @@ Any order_of(Any cls)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     Any bases = py::dyn::unbound();
-            SNK_ROOTS(cls, bases, (Any) snk_u, (list<Any>) comp, (Any) b, (py::dyn::Loop) loop_1,
-                    (Any) tmp_1, (Any) merged_1);
+            SNK_ROOTS(cls, (Any) bases, (Any) snk_u, (list<Any>) comp, (Any) b,
+                    (py::dyn::Loop) loop_1, (Any) tmp_1);
     bases = _dyn_classes::bases_of(cls);  SNK_KEEP(bases); SNK_CHECK_GC(117);
     // L118: return [cls] + merged([order_of(b) for b in bases] + [list(bases)])
     Any snk_u = py::box(list<Any>{cls});  SNK_KEEP(snk_u); SNK_GC();
@@ -901,7 +897,7 @@ Any order_of(Any cls)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {bases});
             SNK_KEEP(tmp_1); SNK_DROP(bases, cls, loop_1, b); SNK_CHECK_GC(118);
     Any merged_1 = _dyn_classes::merged(py::box(comp + list<Any>{tmp_1}));
-            SNK_KEEP(merged_1); SNK_DROP(comp, tmp_1); SNK_CHECK_GC(118);
+            SNK_DROP(comp, tmp_1); SNK_CHECK(118); SNK_GC_WITH(merged_1);
     Any tmp_2 = py::dyn::add(snk_u, merged_1);  SNK_CHECK(118);
     return tmp_2;
 }
@@ -928,15 +924,14 @@ Any names_in(Any cls)
     static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_split_1{"split"};
     Any known = py::dyn::unbound();
-    Any names = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), cls, known, names, (Any) tmp_1);
+    Any names = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), cls, (Any) known, names, (Any) tmp_1);
     known = py::dyn::callmethod(site_get_1, _dyn_classes::facts, {cls});
             SNK_KEEP(known); SNK_CHECK(261);
     if (!known.is_none()) {
         // L263: return list(known.names)
         Any tmp_1 = py::dyn::is_exactly<Facts>(known) ? py::dyn::as_a<Facts>(known)->names
                 : py::dyn::getattr(site_names_1, known);  SNK_KEEP(tmp_1); SNK_CHECK(263);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-                SNK_DROP(tmp_1); SNK_CHECK(263);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_CHECK(263);
         return tmp_2;
     }
             SNK_DROP(known);
@@ -1017,7 +1012,7 @@ Any any_dict(Any x)
             }
             py::dyn::include_item(comp, name, value_1);  SNK_CHECK(274);
         }
-                SNK_DROP(loop_1, name); SNK_CHECK(274);
+                SNK_CHECK(274);
         return comp;
     }
     // L283: if x not in facts:
@@ -1027,8 +1022,7 @@ Any any_dict(Any x)
         _dyn_classes::refuse(py::box(str("the __dict__")), x);  SNK_CHECK(284);
     }
     // L285: return ClassDict(x)
-    ClassDict* classdict_1 = py::init_rooted(py::make<ClassDict>(), x);
-            SNK_DROP(x); SNK_CHECK(285);
+    ClassDict* classdict_1 = py::init_rooted(py::make<ClassDict>(), x);  SNK_CHECK(285);
     return py::box(classdict_1);
 }
 
@@ -1046,15 +1040,16 @@ Any any_dir(Any x)
     Any of = py::dyn::unbound();
     Any cls = py::dyn::unbound();
     Any given = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, names, of, cls, given, (Any) value_1, (Any) _dyn_cls_291_4,
-                    (Any) order_of_1, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_8, (Any) attribute_of_6, (Any) attribute_of_8);
+            SNK_ROOTS_IN(py::ctx(), x, (Any) names, of, cls, given, (Any) value_1,
+                    (Any) _dyn_cls_291_4, (Any) order_of_1, (py::dyn::Loop) loop_1, (Any) snk_u,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Any) attribute_of_6,
+                    (Any) attribute_of_8);
     names = py::dyn::empty_set();  SNK_KEEP(names); SNK_CHECK(289);
     // L290: of = x if isinstance(x, type) else type(x)
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
             {x, py::box(str("type"))}));  SNK_CHECK(290);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1) {
         value_1 = x;  SNK_KEEP(value_1);
     } else {
@@ -1087,8 +1082,7 @@ Any any_dir(Any x)
                     // L293: return sorted(cls.__dir__(x))
                     Any tmp_8 = py::dyn::callmethod(site_dir_1, cls, {x});
                             SNK_KEEP(tmp_8); SNK_CHECK(293);
-                    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
-                            SNK_DROP(tmp_8); SNK_CHECK(293);
+                    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});  SNK_CHECK(293);
                     return tmp_9;
                 }
                         SNK_DROP(snk_u, tmp_5, tmp_6);

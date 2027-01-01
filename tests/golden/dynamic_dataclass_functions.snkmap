@@ -1754,55 +1754,52 @@ file dynamic_dataclass_functions.cppm dynamic_dataclass_functions.py
 82 20 class Q:
 96 23 class C(A): pass
 104 24 P = collections.namedtuple("P", "u v")
-130 25 class Plain:
+127 25 class Plain:
 file dynamic_dataclass_functions.impl.cpp dynamic_dataclass_functions.py
 71 24 P = collections.namedtuple("P", "u v")
-f 72 84 24 _make
-f 88 97 24 __repr__
-100 26 def __init__(self): self.v = 1
-106 27 def dump(o): return asdict(o), astuple(o), [f.name for f in fields(o)], is_dataclass(o)
-f 107 132 27 dump
-135 28 def e(g, *a, **k):
-144 29 try: return g(*a, **k)
-l 145 150
-153 30 except TypeError as x: return str(x)
-l 151 156
-157 29 try: return g(*a, **k)
-f 136 160 28 e
-163 37 def r(o, **k): return replace(o, **k)
-g 176
-177 37 def r(o, **k): return replace(o, **k)
-f 164 184 37 r
-187 3 import dataclasses, collections, copy, json
-225 4 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass
-226 0 
-232 24 P = collections.namedtuple("P", "u v")
-236 31 l = [1, {"k": A(2)}]
-245 32 b = B(A(1, "q"), l)
-252 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
-263 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
-308 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 340
-341 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+f 72 81 24 __repr__
+84 26 def __init__(self): self.v = 1
+90 27 def dump(o): return asdict(o), astuple(o), [f.name for f in fields(o)], is_dataclass(o)
+f 91 116 27 dump
+119 28 def e(g, *a, **k):
+128 29 try: return g(*a, **k)
+l 129 134
+137 30 except TypeError as x: return str(x)
+l 135 140
+141 29 try: return g(*a, **k)
+f 120 144 28 e
+147 37 def r(o, **k): return replace(o, **k)
+g 160
+161 37 def r(o, **k): return replace(o, **k)
+f 148 168 37 r
+171 3 import dataclasses, collections, copy, json
+209 4 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass
+210 0 
+216 24 P = collections.namedtuple("P", "u v")
+220 31 l = [1, {"k": A(2)}]
+229 32 b = B(A(1, "q"), l)
+236 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
+247 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
+292 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 324
+325 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 339
+340 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
 g 355
 356 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 371
-372 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-385 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-g 391
-392 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-455 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 466
-467 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 478
-479 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-507 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
-524 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
-f 188 543 1 <module>
-547 3 import dataclasses, collections, copy, json
-g 777
-778 3 import dataclasses, collections, copy, json
-g 780
-781 3 import dataclasses, collections, copy, json
-g 808
-809 3 import dataclasses, collections, copy, json
+369 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+g 375
+376 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+439 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 450
+451 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 462
+463 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+491 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
+508 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
+f 172 527 1 <module>
+531 3 import dataclasses, collections, copy, json
+g 760
+761 3 import dataclasses, collections, copy, json
+g 788
+789 3 import dataclasses, collections, copy, json

@@ -84,6 +84,7 @@ str tries(fn<Any()> f);
 
 // L46: lambda locals:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any locals);
 
     void trace_fields(py::Tracer&) const;
@@ -94,6 +95,7 @@ std::tuple<list<double>, list<Int>, Int> walk(list<Point*> dirs);
 
 // L59: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -101,6 +103,7 @@ struct lambda_closure_0 {
 
 // L59: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

@@ -59,8 +59,7 @@ SNK_SMALL std::variant<Int, str, std::monostate> Board::do_name(Any arg)
 std::variant<Int, str, std::monostate> run(Board* board, str command, std::variant<Int, str> arg)
 {
     SNK_DEF("run", 18, std::variant<Int, str, std::monostate>);
-    SNK_ROOTS(board, command, arg, (Any) f, (Any) tmp_1,
-            (std::variant<Int, str, std::monostate>) tmp_2);
+    SNK_ROOTS(board, command, arg, (Any) f);
 
     Any f = py::dyn::run(py::dyn::Op(49), "getattr",
             {py::box(board), py::box("do_" + command), Any()});  SNK_KEEP(f); SNK_CHECK_GC(19);
@@ -70,10 +69,10 @@ std::variant<Int, str, std::monostate> run(Board* board, str command, std::varia
             SNK_GC();
     // L22: return f(arg)
     Any tmp_1 = py::dyn::call(f, {std::visit([](const auto& v) { return py::box(v); }, arg)});
-            SNK_KEEP(tmp_1); SNK_DROP(arg, board, command, f); SNK_CHECK_GC(22);
+            SNK_DROP(arg, board, command, f); SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     std::variant<Int, str, std::monostate> tmp_2 =
             py::dyn::to_union<std::variant<Int, str, std::monostate>>(tmp_1, "int | str | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 

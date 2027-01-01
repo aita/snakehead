@@ -20,9 +20,9 @@ f 96 103 17 <lambda>
 132 18 xs = [1, "a", Num(3)]
 135 19 for x in xs:
 142 20 print(type(x)("7") if not isinstance(x, Num) else type(x)("7").n)
-f 107 172 1 <module>
-176 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-g 227
-228 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
-g 230
-231 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+f 107 171 1 <module>
+175 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+g 226
+227 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
+g 229
+230 17 print([q.n for q in sorted([Num(3), Num(1), Num(2)])])
