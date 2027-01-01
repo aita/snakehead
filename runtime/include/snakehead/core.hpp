@@ -1324,6 +1324,13 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
 #endif
 }
 
+// ... of an object that a field holds
+template <class T, class H, class Place>
+SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)
+{
+    quick_store<T>(holder.get(), place, v);
+}
+
 // (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
 // which stores into the field)
 template <class T, class H>
@@ -2206,13 +2213,18 @@ public:
         write_size(n);
     }
 
-    // n elements v of a list just made with room for them (list<T>::with_room), whose place is all 0
+    // n elements v of a list just made with room for them (list<T>::with_room): their place in its own cell is all 0, a block of
+    // their own what its memory was before
     SNAKEHEAD_INLINE void fill_new(std::size_t n, const T& v)
     {
         if constexpr (std::is_trivially_copyable_v<T> && (sizeof(T) == 8 || sizeof(T) == 16)) {
             std::uint64_t words[sizeof(T) / 8];
             std::memcpy(words, static_cast<const void*>(&v), sizeof(T));
             if ((words[0] | words[sizeof(T) / 8 - 1]) == 0) {
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+                if (buffer_ != nullptr)
+                    std::memset(static_cast<void*>(data_), 0, n * sizeof(T));
+#endif
                 write_size(n);
                 return;
             }

@@ -220,6 +220,13 @@ let module_ (m : A.module_) : A.module_ =
      | _ -> ());
     List.iter (List.iter note) (W.blocks s) in
   List.iter note m.body;
+  (* (nor is one in the type of `tuple[int, ...]()`) *)
+  List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) ->
+      (match e.desc with
+       | A.Call ({ desc = A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple xs; _ }); _ }, _, _) when not (own "tuple") ->
+         List.iter (fun (x : A.expr) -> if x.desc = A.Constant A.Ellipsis then Hashtbl.replace stubs x.loc ()) xs
+       | _ -> ());
+      e) s)) m.body;
   let type_free = lazy (not (own "type") && not (Hashtbl.mem (W.inner_names ~functions:true m.body) "type")) in
   let value (e : A.expr) = match e.desc with
     | A.Call (({ desc = A.Attribute (x, "__class__"); _ } as g), xs, kws) when Lazy.force type_free ->
