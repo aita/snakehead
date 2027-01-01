@@ -82,7 +82,7 @@ class Allocation:
             self.cold[b] = True
             self.often[b] = 0
         for b in rest:
-            if not self.cold[b] and self.often[b] > 1 and any([self.asks(i) for i in self.f.insts[b]]):
+            if not self.cold[b] and self.often[b] > 1 and (b in self.f.seldom or any([self.asks(i) for i in self.f.insts[b]])):
                 self.often[b] //= 8
         rest = [b for b in rest if not self.cold[b]]
         # an exit comes right behind the last block that goes there, so that what it reads does not live through the loop

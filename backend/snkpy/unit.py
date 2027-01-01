@@ -69,8 +69,8 @@ FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFG
 for number in [CALL, CALLV, CALLF, RET, RET0, ABSI]:
     ALLOWED[number] = True
 ALLOWED[RESUME] = ALLOWED[GEN] = ALLOWED[YIELD] = ALLOWED[APPEND] = ALLOWED[SHARE] = True
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS = range(30)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records", "vm.notes"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS, NOTES = range(31)
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
@@ -3038,17 +3038,21 @@ class Unit(Front):
             if pc not in self.recorded and len(self.recorded) < MOST_SEEN:
                 self.recorded.append(pc)
             if pc in self.recorded:
-                self.core("store any in vm", [x, self.place(SEEN + self.recorded.index(pc))])
-                # (left once enough was met here, for code that records nothing; a number is worth it much sooner)
+                # (the VM ends the noting at the places where what was met is of no use, and the code stays: mir.inc, mir_useful)
                 m = self.b
                 no: list[int] = []
+                notes, goes_on = m.branch(self.core("load byte", [self.offset(self.place(NOTES), self.recorded.index(pc))]), -1, no, -1, no)
+                m.enter([notes], no, 0)
+                m.seldom[m.here] = True
+                self.core("store any in vm", [x, self.place(SEEN + self.recorded.index(pc))])
+                # (left once enough was met here, for code that records nothing; a number is worth it much sooner)
                 way = self.fails()
                 number = self.core("above", [x, m.number(T_I64, 0xFFFFFFFFFFFF)])
                 by = self.core("select", [number, m.number(T_I64, -64), m.number(T_I64, -1 if self.settles else 0)])
                 left = self.core("add", [self.core("load word", [self.place(FAILS)]), by])
                 self.core("store word in vm", [left, self.place(FAILS)])
                 on, _ = m.branch(self.core("not below", [left, m.number(T_I64, 0)]), -1, no, way.block, no)
-                m.enter([on], no, 0)
+                m.enter([on, goes_on], no, 0)
         return x
 
     def stored(self, r: int, t: int) -> int:

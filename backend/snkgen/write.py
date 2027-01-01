@@ -124,10 +124,10 @@ class Writer:
             p = f.params[i]
             moves.add(self.place[p], where[i] if where[i] >= 0 else where[i] - above, self.shapes.floats[f.type[p]])
         self.moves(moves)
-        # (what is seldom done and goes on, the collector's: behind the rest, before the exits)
+        # (what is seldom done and goes on, the collector's and what is noted of Anys: behind the rest, before the exits)
         cold, rules = self.a.cold, self.target.rules
         usual = [b for b in self.a.order if not cold[b]]
-        seldom = [b for b in usual if any([self.s.rule[n] >= 0 and rules[self.s.rule[n]].calls == LEAVES for n in f.insts[b]])]
+        seldom = [b for b in usual if b in f.seldom or any([self.s.rule[n] >= 0 and rules[self.s.rule[n]].calls == LEAVES for n in f.insts[b]])]
         order = [b for b in usual if b not in seldom] + seldom + [b for b in self.a.order if cold[b]]
         for b in order:
             self.labels[b] = rows.label()

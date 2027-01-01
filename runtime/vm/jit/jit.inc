@@ -97,6 +97,8 @@ struct MirLoop : Loop {
     std::uint32_t at = 0, size = 0;   // the code's place in the cache
     std::int64_t seen[28] = {};       // Anys' words that the code met, at the pcs `recorded`
     std::unordered_map<std::int64_t, std::unique_ptr<Cell>> cells;   // by pc, of the code at hand: the types an UNBOX met
+    unsigned char* notes = nullptr;   // whether the code records, by the places of `seen` (mir.inc, mir_notes)
+    std::int64_t unit = 0, anys = 0;  // where the function's unit begins in the code, and the one for Anys (0: none)
     std::vector<std::int64_t> recorded, known;   // (`known`: a pc and the word that was met there, of the codes before)
 };
 struct FnCode {

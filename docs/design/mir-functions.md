@@ -439,3 +439,21 @@ the best that any record could do. "Today's record": of that only what P0 notes,
 **[Proposed]**, by what it is worth for its cost: 1. no new unit where nothing useful was learnt (up to 10% of the compiler's time; no record needed); 2. the baseline notes what fields, items, globals and calls give, one word each, and the first unit reads that: most of the 39%; 3. P0's sample as it is: not for this.
 
 **Not measured**: a record that was made by another input, which may be wrong; what noting costs the baseline; larger programs.
+
+## 22. No new unit where nothing was learnt (2027-01-01, on `claude/05-mir-objects`)
+
+Proposal 1 of section 21, built. What a unit met is of use if there is a number among it, or if an `UNBOX` met objects of one type alone (`mir.inc`, `mir_useful`). Else the same code goes on, and the places that met something record no more: each has a byte near the code that it asks before it records (`vm.notes`).
+What records lies behind the rest of the code (`Flat.seldom`), so a place costs two or three instructions from then on.
+
+The 20 programs without hints (`are-we-fast-yet` and the edited `pyperformance`), one run each, 1,000 rounds before a unit is made, answers waited for:
+
+| | before | now |
+|---|---:|---:|
+| units made | 417 | 392 |
+| of these again | 151 | 126 |
+| compiling, ms | 1,908 | 1,821 |
+| code, MB | 7.5 | 7.2 |
+
+- **5% less compiling, and not the 10% that were the most to hope for.** `Json` gains most: 16 units again before, 3 now, and a third less compiling. Others that learn nothing at one place learn something at another soon after.
+- The first ten rounds and the fastest ones are within 8% of before, either way, which is the noise (one VM, by turns, 9 and 6 runs: `,anew` makes units again as before, to compare).
+- **The noting has to end by place, not for the whole unit.** With one byte for all of it `CD` took 820 ms for its first ten rounds where it had 680: a place that the code reaches only later never learnt of its numbers.
