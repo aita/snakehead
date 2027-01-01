@@ -231,7 +231,7 @@ def builds(snakehead: Path, tmp: Path) -> list[str]:
         wrong.append("build: the program differs")
     # the form on the command line stands for all that the comment says of it; run does not ask the comment
     r = run(snakehead, "build", "program.py", "--vm", cwd=tmp / "build_comment")
-    if r.stdout.split() != ["build/bytecode/program.shbc"]:
+    if r.stdout.replace("\\", "/").split() != ["build/bytecode/program.shbc"]:
         wrong.append(f"build --vm: {r.stdout!r} {r.stderr[-800:]}")
     r = run(snakehead, "run", "program.py", cwd=tmp / "build_comment")
     if r.stdout != f"hi {2**70}\n":

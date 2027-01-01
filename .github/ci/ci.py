@@ -93,7 +93,7 @@ WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ARM64 = Tools(ARM, ("llvm", "pip"))
-APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
+APPLE = Tools(MAC, ("pip", "stencils"))            # Xcode's clang, and Homebrew's LLVM for the JIT's stencils, which Xcode's refuses
 DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
@@ -138,7 +138,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
-    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "pedantic_test", "source_options_test", "project_file_test", "toml_test", "cycles_test",
+    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "pedantic_test", "source_options_test", "project_file_test", "cycles_test",
     "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test", "readability_test")]
 
 JOBS = [
@@ -169,7 +169,7 @@ JOBS = [
         py("tests/check_again_test.py", sharded=True),
         py("tests/check_cache_test.py", sharded=True),
         py("tests/shared_library_test.py", sharded=True),
-        py("tests/library_store_test.py", "--parts", "state,programs", sharded=True),
+        py("tests/library_store_test.py", "--parts", "programs", sharded=True),
         py("tests/relations_again_test.py", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
@@ -191,7 +191,7 @@ JOBS = [
     # (a machine of its own: it takes every processor)
     Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed"), py("tests/cpython_lib_test.py", SNAKEHEAD_VM_STD="image")]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
+    Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/toml_test.py"), py("tests/library_store_test.py", "--parts", "state"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
                                    # (with analyses_test's program: what CPython stores in fields is in the ranges found)
                                    py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")], 2),
@@ -405,7 +405,7 @@ JOBS = [
     Job("arm64", NIGHT, ARM64, [
         py("tests/runtime_test.py"),
         py("runtime/tests/gc/build.py"),
-        py("tests/vm_jit_test.py"),
+        py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
         py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
         py("tests/loading_test.py", "--compiled", "--fuzz", "300", "--corpus", "12", SNAKEHEAD_VM_JIT="1"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
@@ -415,8 +415,9 @@ JOBS = [
     # macOS: in no set, as GitHub does not always give a Mac, for which a release would wait. night.sh starts it on Sundays, a run of its own
     Job("macos", BY_HAND, APPLE, [
         py("runtime/tests/gc/build.py"),
-        py("tests/vm_jit_test.py"),
-        py("tests/vm_test.py"),
+        # (SNAKEHEAD_SHVM_JIT: no JIT is an error, not a note; not for vm_test, which builds VMs that have none)
+        py("tests/vm_jit_test.py", SNAKEHEAD_SHVM_JIT="1"),
+        py("tests/vm_test.py", SNAKEHEAD_VM_JIT="1"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
     ], 2),

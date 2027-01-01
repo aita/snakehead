@@ -27,6 +27,7 @@ import concurrent.futures
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -90,7 +91,20 @@ def check(snakehead: str, source: str) -> list[str]:
         for command in (["emit", "cpp", "--cxx-modules=off"], ["emit", "cpp", "--cxx-modules"], ["build", "--vm", "-X", "host-glue"]):
             dirs = [Path(tmp, " ".join(command) + side) for side in (" source", " json")]
             results = []
-            for d, program_ in zip(dirs, ([source], ["-X", "from-hir", path])):
+            of, its_hir = source, path
+            if command[0] == "build" and re.search(r"\b__file__\b", Path(source).read_text(encoding="utf-8")):
+                # an image is built to be moved and finds __file__ when it runs, which the HIR of emit, a program
+                # in its source tree, has as this machine's path: compared with a text in its place
+                copy = Path(tmp, "without_file")
+                shutil.copytree(Path(source).parent, copy, ignore=shutil.ignore_patterns("__pycache__", "build"))
+                moved = copy / Path(source).name
+                moved.write_text(re.sub(r"\b__file__\b", '"file.py"', moved.read_text(encoding="utf-8")), encoding="utf-8")
+                of, its_hir = str(moved), os.path.join(tmp, "without_file.json")
+                code, out, err = run(snakehead, "emit", "hir", of, "-o", its_hir)
+                if code != 0:
+                    failures.append(f"{source}: snakehead emit hir failed without __file__: {err.decode()}")
+                    continue
+            for d, program_ in zip(dirs, ([of], ["-X", "from-hir", its_hir])):
                 d.mkdir()
                 results.append(run(snakehead, *command, *program_, "-o", str(d if command[0] == "emit" else d / "p.shbc")))
             what = f"{source}: {' '.join(command)}"

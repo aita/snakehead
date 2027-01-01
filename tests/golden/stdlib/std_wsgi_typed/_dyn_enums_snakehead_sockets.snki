@@ -4,4 +4,4 @@ imports _enum snakehead_sockets
 class AddressFamily(_enum.IntEnum): heap
 class SocketKind(_enum.IntEnum): heap
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, http.client.HTTPException, http.client.NotConnected, http.client.InvalidURL, http.client.UnknownProtocol, http.client.UnknownTransferEncoding, http.client.UnimplementedFileMode, http.client.IncompleteRead, http.client.ImproperConnectionState, http.client.CannotSendRequest, http.client.CannotSendHeader, http.client.ResponseNotReady, http.client.BadStatusLine, http.client.LineTooLong, http.client.RemoteDisconnected, http.cookies.CookieError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError; may allocate
-cpp-interface 1eecfe24db6d3e365bf0c7240e0c48d1
+cpp-interface 339d2f6c1f7e023d83cd0a7bb3240c30

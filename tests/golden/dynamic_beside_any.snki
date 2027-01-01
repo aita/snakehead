@@ -34,4 +34,4 @@ def given(xs: list[int]) -> None: may raise TypeError, AttributeError, ValueErro
 def Countdown___iter__(self: Countdown) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
-cpp-interface aa829e196ce25d37e2bb296aa7e4a3e3
+cpp-interface 2d017cb66a94488fdc1603943e337e5f

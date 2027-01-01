@@ -791,110 +791,110 @@ f 172 180 71 show
 183 75 def one(b):
 185 76 return b
 189 79 def member():
-207 80 return SE.A
-f 190 212 79 member
-215 83 def words():
-217 84 return "w"
-221 87 def numbers():
-249 88 show(an_int(Box(sum([], start=IE.A)).v))
-261 89 show(an_int(Box(sum([], True)).v))
-266 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
-272 91 show(an_int(Box(sum([1, 2], 0.5)).v))
-278 92 show(a_float(Box(round(3.7, None)).v))
-282 93 show(a_float(Box(round(3.7, ndigits=None)).v))
-286 94 show(a_float(Box(round(3.7, 1)).v))
-290 95 show(an_int(Box(round(3.7)).v))
-293 96 show(an_int(Box(one(True) & one(True)).v))
-297 97 show(an_int(Box(one(True) ^ one(True)).v))
-301 98 show(an_int(Box(one(True) | one(False)).v))
-305 99 show(an_int(Box(one(True) + one(True)).v))
-309 100 flag = True
-310 101 flag &= one(True)
-312 102 show(an_int(Box(flag).v))
-315 103 show(an_int(Box(max([], default=2.5)).v))
-321 104 show(an_int(Box(min(True, 3)).v))
-326 105 show(an_int(Box({1: 2}.get(5, "none")).v))
-f 222 330 87 numbers
-333 108 def iterators():
-350 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-g 355
-356 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
-364 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-g 369
-370 110 show(an_int(Box(next(iter(words, 5), 7)).v))
-378 111 show(an_int(Box(next(iter([]), 1.5)).v))
-385 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
-395 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
-409 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
-f 334 427 108 iterators
-430 117 def used(x):
-432 118 return x is None
-436 121 def walrus():
-440 122 x = N(1, N(0, None))
-458 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
-462 124 show(a_node(x))
-465 125 show(type(a_node(x)).__name__)
-468 126 y = N(1, None)
-471 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
-475 128 show(a_node(y))
-f 437 478 121 walrus
-481 131 def calls_back():
-492 132 s = Sink()
-493 133 print("a", 1, file=s, end="", flush=True)
-495 134 show(an_int(Box(s.text).v))
-497 135 show(an_int(Box(s.flushed).v))
-499 136 a = Asked()
-501 137 show(hasattr(a, "p"))
-504 138 show(a_str(Box(a.times).v))
-f 482 506 131 calls_back
-509 154 def through_an_else(k):
-563 155 while True:
-564 156 for _ in range(k):
-580 157 if k > 1:
-581 158 break
-587 157 if k > 1:
-588 158 break
-593 156 for _ in range(k):
-594 160 break
-596 161 return "a"
-598 155 while True:
-f 510 599 154 through_an_else
-602 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-612 0 
-624 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-644 9 class IE(IntEnum):
-650 10 A = 1
-663 13 class SE(StrEnum):
-669 14 A = "x"
-680 141 others = [Other(1), Other("s"), Other(None)]
-688 142 print([o.v for o in others])
-698 143 show(an_int(1))
-699 144 show(a_float(1.5))
-700 145 show(a_str("s"))
-702 146 show(a_node(N(3, None)).v)
-707 147 numbers()
-708 148 iterators()
-709 149 walrus()
-710 150 calls_back()
-713 164 show(a_str(Box(through_an_else(2)).v))
-719 165 none = Box(through_an_else(1))
-724 166 show(none.v is None)
-727 167 show(none.v)
-f 603 729 1 <module>
-733 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 872
-873 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 893
-894 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 919
-920 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 923
-924 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+194 80 return SE.A
+f 190 199 79 member
+202 83 def words():
+204 84 return "w"
+208 87 def numbers():
+236 88 show(an_int(Box(sum([], start=IE.A)).v))
+249 89 show(an_int(Box(sum([], True)).v))
+254 90 show(an_int(Box(sum([1, 2], start=0.5)).v))
+260 91 show(an_int(Box(sum([1, 2], 0.5)).v))
+266 92 show(a_float(Box(round(3.7, None)).v))
+270 93 show(a_float(Box(round(3.7, ndigits=None)).v))
+274 94 show(a_float(Box(round(3.7, 1)).v))
+278 95 show(an_int(Box(round(3.7)).v))
+281 96 show(an_int(Box(one(True) & one(True)).v))
+285 97 show(an_int(Box(one(True) ^ one(True)).v))
+289 98 show(an_int(Box(one(True) | one(False)).v))
+293 99 show(an_int(Box(one(True) + one(True)).v))
+297 100 flag = True
+298 101 flag &= one(True)
+300 102 show(an_int(Box(flag).v))
+303 103 show(an_int(Box(max([], default=2.5)).v))
+310 104 show(an_int(Box(min(True, 3)).v))
+315 105 show(an_int(Box({1: 2}.get(5, "none")).v))
+f 209 319 87 numbers
+322 108 def iterators():
+339 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+g 344
+345 109 show(a_str(Box(next(iter(member, "z"), "b")).v))
+353 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+g 358
+359 110 show(an_int(Box(next(iter(words, 5), 7)).v))
+367 111 show(an_int(Box(next(iter([]), 1.5)).v))
+374 112 show(an_int(Box(next(iter([IE.A]), 7)).v))
+385 113 show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
+400 114 show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
+f 323 419 108 iterators
+422 117 def used(x):
+424 118 return x is None
+428 121 def walrus():
+432 122 x = N(1, N(0, None))
+450 123 if x is not None and ((x := x.nx) is None or x.v) and used(x):
+454 124 show(a_node(x))
+457 125 show(type(a_node(x)).__name__)
+460 126 y = N(1, None)
+463 127 if y is not None and ((y := y.nx) is None or y.v) and used(y):
+467 128 show(a_node(y))
+f 429 470 121 walrus
+473 131 def calls_back():
+484 132 s = Sink()
+485 133 print("a", 1, file=s, end="", flush=True)
+487 134 show(an_int(Box(s.text).v))
+489 135 show(an_int(Box(s.flushed).v))
+491 136 a = Asked()
+493 137 show(hasattr(a, "p"))
+496 138 show(a_str(Box(a.times).v))
+f 474 498 131 calls_back
+501 154 def through_an_else(k):
+555 155 while True:
+556 156 for _ in range(k):
+572 157 if k > 1:
+573 158 break
+579 157 if k > 1:
+580 158 break
+585 156 for _ in range(k):
+586 160 break
+588 161 return "a"
+590 155 while True:
+f 502 591 154 through_an_else
+594 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+605 0 
+613 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+633 9 class IE(IntEnum):
+639 10 A = 1
+654 13 class SE(StrEnum):
+660 14 A = "x"
+673 141 others = [Other(1), Other("s"), Other(None)]
+681 142 print([o.v for o in others])
+691 143 show(an_int(1))
+692 144 show(a_float(1.5))
+693 145 show(a_str("s"))
+695 146 show(a_node(N(3, None)).v)
+700 147 numbers()
+701 148 iterators()
+702 149 walrus()
+703 150 calls_back()
+706 164 show(a_str(Box(through_an_else(2)).v))
+712 165 none = Box(through_an_else(1))
+717 166 show(none.v is None)
+720 167 show(none.v)
+f 595 722 1 <module>
+726 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 865
+866 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 886
+887 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 912
+913 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 916
+917 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 936
+937 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 939
+940 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
 g 943
 944 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 946
-947 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 950
-951 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
-g 965
-966 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the
+g 958
+959 3 """What built-ins and operators give is of the type of what they are given: a start, a default, a sentinel's callable, the

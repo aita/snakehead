@@ -749,7 +749,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Pair_c_2);
     Pair* _dyncls_Pair_a_1 = dynamic_enum_call::snk_u_Zudyncls_PairZd_a;
             SNK_KEEP(_dyncls_Pair_a_1);
-    bool print_arg3 = py::same_object(_dyncls_Pair_c_2, _dyncls_Pair_a_1);  SNK_CHECK(34);
+    bool print_arg3 = py::same_object(_dyncls_Pair_c_2, _dyncls_Pair_a_1);
     py::print_in_turn(print_arg0, py::text_of(print_arg1), print_arg2, print_arg3);
             SNK_CHECK_GC(34);
     // L35: print(list(Mapped), Mapped((1, 2)), list(Named), Colour.__name__)

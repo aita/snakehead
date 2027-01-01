@@ -19,31 +19,31 @@ namespace snk::dict_tables {
 namespace py = snakehead;
 using py::Int, py::dict, py::list, py::str;
 
-// L8: def __init__(self, seed: int) -> None:
+// L10: def __init__(self, seed: int) -> None:
 SNK_SMALL void Random::init_(Int seed)
 {
     this->x = py::stored<Int>(this, seed);
 }
 
-// L11: def below(self, n: int) -> int:
+// L13: def below(self, n: int) -> int:
 SNK_SMALL Int Random::below(Int n)
 {
-    SNK_DEF_LEAF("below", 11, Int);
+    SNK_DEF_LEAF("below", 13, Int);
 
     this->x =
             py::small(static_cast<std::int64_t>(this->x.low_bits() * 1103515245ULL +
             12345ULL & 2147483647ULL));
-    // L13: return (self.x >> 8) % n
+    // L15: return (self.x >> 8) % n
     Int mod_1{};
-    SNK_REQUIRE(py::mod(py::small(py::rshift64(this->x.value(), 8)), n, mod_1), 13);
+    SNK_REQUIRE(py::mod(py::small(py::rshift64(this->x.value(), 8)), n, mod_1), 15);
     return mod_1;
 }
 
 Int place_closure_0::operator()(Int k)
 {
-    SNK_DEF("place", 21, Int);
+    SNK_DEF("place", 23, Int);
 
-    // L22: for i in range(len(held)):
+    // L24: for i in range(len(held)):
     //          if held[i][0] == k:
     //              return i
     Int i_from_1 = Int(0);
@@ -55,13 +55,13 @@ Int place_closure_0::operator()(Int k)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(24);
             if (std::get<0>(held.unchecked(i_big_1.value())) == k) {
                 return i_big_1;
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(24);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (std::get<0>(held.unchecked(i)) == k) {
@@ -75,26 +75,26 @@ Int place_closure_0::operator()(Int k)
 
 void store_closure_1::operator()(Int k, Int v)
 {
-    SNK_DEF("store", 27, void);  SNK_ROOTS(k, v, (Int) result_1);
+    SNK_DEF("store", 29, void);  SNK_ROOTS(k, v, (Int) result_1);
 
-    // L28: at = place(k)
-    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(28);
+    // L30: at = place(k)
+    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(30);
     Int at = result_1;
     if (at < 0) {
         held.append(std::pair<Int, Int>{k, v});
     } else {
-        // L32: held[at] = (held[at][0], v)
+        // L34: held[at] = (held[at][0], v)
         Int item_1{};
-        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 32);
+        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 34);
         held.set_unchecked(at.value(), std::pair<Int, Int>{item_1, v});
     }
 }
 
 Int place_closure_2::operator()(double k)
 {
-    SNK_DEF("place", 21, Int);
+    SNK_DEF("place", 23, Int);
 
-    // L22: for i in range(len(held)):
+    // L24: for i in range(len(held)):
     //          if held[i][0] == k:
     //              return i
     Int i_from_1 = Int(0);
@@ -106,13 +106,13 @@ Int place_closure_2::operator()(double k)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(24);
             if (std::get<0>(held.unchecked(i_big_1.value())) == k) {
                 return i_big_1;
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(24);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (std::get<0>(held.unchecked(i)) == k) {
@@ -126,26 +126,26 @@ Int place_closure_2::operator()(double k)
 
 void store_closure_3::operator()(double k, Int v)
 {
-    SNK_DEF("store", 27, void);  SNK_ROOTS(v, (Int) result_1);
+    SNK_DEF("store", 29, void);  SNK_ROOTS(v, (Int) result_1);
 
-    // L28: at = place(k)
-    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(28);
+    // L30: at = place(k)
+    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(30);
     Int at = result_1;
     if (at < 0) {
         held.append(std::pair<double, Int>{k, v});
     } else {
-        // L32: held[at] = (held[at][0], v)
+        // L34: held[at] = (held[at][0], v)
         double item_1{};
-        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 32);
+        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 34);
         held.set_unchecked(at.value(), std::pair<double, Int>{item_1, v});
     }
 }
 
 Int place_closure_4::operator()(str k)
 {
-    SNK_DEF("place", 21, Int);
+    SNK_DEF("place", 23, Int);
 
-    // L22: for i in range(len(held)):
+    // L24: for i in range(len(held)):
     //          if held[i][0] == k:
     //              return i
     Int i_from_1 = Int(0);
@@ -157,13 +157,13 @@ Int place_closure_4::operator()(str k)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(24);
             if (std::get<0>(held.unchecked(i_big_1.value())) == k) {
                 return i_big_1;
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(24);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (std::get<0>(held.unchecked(i)) == k) {
@@ -177,26 +177,26 @@ Int place_closure_4::operator()(str k)
 
 void store_closure_5::operator()(str k, Int v)
 {
-    SNK_DEF("store", 27, void);  SNK_ROOTS(k, v, (Int) result_1);
+    SNK_DEF("store", 29, void);  SNK_ROOTS(k, v, (Int) result_1);
 
-    // L28: at = place(k)
-    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(28);
+    // L30: at = place(k)
+    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(30);
     Int at = result_1;
     if (at < 0) {
         held.append(std::pair<str, Int>{k, v});
     } else {
-        // L32: held[at] = (held[at][0], v)
+        // L34: held[at] = (held[at][0], v)
         str item_1{};
-        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 32);
+        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 34);
         held.set_unchecked(at.value(), std::pair<str, Int>{item_1, v});
     }
 }
 
 Int place_closure_6::operator()(std::pair<Int, Int> k)
 {
-    SNK_DEF("place", 21, Int);
+    SNK_DEF("place", 23, Int);
 
-    // L22: for i in range(len(held)):
+    // L24: for i in range(len(held)):
     //          if held[i][0] == k:
     //              return i
     Int i_from_1 = Int(0);
@@ -208,13 +208,13 @@ Int place_closure_6::operator()(std::pair<Int, Int> k)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(24);
             if (py::py_eq(std::get<0>(held.unchecked(i_big_1.value())), k)) {
                 return i_big_1;
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(24);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
@@ -228,26 +228,26 @@ Int place_closure_6::operator()(std::pair<Int, Int> k)
 
 void store_closure_7::operator()(std::pair<Int, Int> k, Int v)
 {
-    SNK_DEF("store", 27, void);  SNK_ROOTS(k, v, (Int) result_1);
+    SNK_DEF("store", 29, void);  SNK_ROOTS(k, v, (Int) result_1);
 
-    // L28: at = place(k)
-    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(28);
+    // L30: at = place(k)
+    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(30);
     Int at = result_1;
     if (at < 0) {
         held.append(std::pair<std::pair<Int, Int>, Int>{k, v});
     } else {
-        // L32: held[at] = (held[at][0], v)
+        // L34: held[at] = (held[at][0], v)
         std::pair<Int, Int> item_1{};
-        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 32);
+        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 34);
         held.set_unchecked(at.value(), std::pair<std::pair<Int, Int>, Int>{item_1, v});
     }
 }
 
 Int place_closure_8::operator()(std::tuple<str, Int, bool> k)
 {
-    SNK_DEF("place", 21, Int);
+    SNK_DEF("place", 23, Int);
 
-    // L22: for i in range(len(held)):
+    // L24: for i in range(len(held)):
     //          if held[i][0] == k:
     //              return i
     Int i_from_1 = Int(0);
@@ -259,13 +259,13 @@ Int place_closure_8::operator()(std::tuple<str, Int, bool> k)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(24);
             if (py::py_eq(std::get<0>(held.unchecked(i_big_1.value())), k)) {
                 return i_big_1;
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(24);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
@@ -279,26 +279,26 @@ Int place_closure_8::operator()(std::tuple<str, Int, bool> k)
 
 void store_closure_9::operator()(std::tuple<str, Int, bool> k, Int v)
 {
-    SNK_DEF("store", 27, void);  SNK_ROOTS(k, v, (Int) result_1);
+    SNK_DEF("store", 29, void);  SNK_ROOTS(k, v, (Int) result_1);
 
-    // L28: at = place(k)
-    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(28);
+    // L30: at = place(k)
+    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(30);
     Int at = result_1;
     if (at < 0) {
         held.append(std::pair<std::tuple<str, Int, bool>, Int>{k, v});
     } else {
-        // L32: held[at] = (held[at][0], v)
+        // L34: held[at] = (held[at][0], v)
         std::tuple<str, Int, bool> item_1{};
-        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 32);
+        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 34);
         held.set_unchecked(at.value(), std::pair<std::tuple<str, Int, bool>, Int>{item_1, v});
     }
 }
 
 Int place_closure_10::operator()(std::pair<std::pair<Int, str>, double> k)
 {
-    SNK_DEF("place", 21, Int);
+    SNK_DEF("place", 23, Int);
 
-    // L22: for i in range(len(held)):
+    // L24: for i in range(len(held)):
     //          if held[i][0] == k:
     //              return i
     Int i_from_1 = Int(0);
@@ -310,13 +310,13 @@ Int place_closure_10::operator()(std::pair<std::pair<Int, str>, double> k)
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(24);
             if (py::py_eq(std::get<0>(held.unchecked(i_big_1.value())), k)) {
                 return i_big_1;
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(24);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
@@ -330,196 +330,219 @@ Int place_closure_10::operator()(std::pair<std::pair<Int, str>, double> k)
 
 void store_closure_11::operator()(std::pair<std::pair<Int, str>, double> k, Int v)
 {
-    SNK_DEF("store", 27, void);  SNK_ROOTS(k, v, (Int) result_1);
+    SNK_DEF("store", 29, void);  SNK_ROOTS(k, v, (Int) result_1);
 
-    // L28: at = place(k)
-    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(28);
+    // L30: at = place(k)
+    Int result_1 = place(k);  SNK_KEEP(result_1); SNK_CHECK_GC(30);
     Int at = result_1;
     if (at < 0) {
         held.append(std::pair<std::pair<std::pair<Int, str>, double>, Int>{k, v});
     } else {
-        // L32: held[at] = (held[at][0], v)
+        // L34: held[at] = (held[at][0], v)
         std::pair<std::pair<Int, str>, double> item_1{};
-        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 32);
+        SNK_REQUIRE(py::item_part<0>(held, at, item_1), 34);
         held.set_unchecked(at.value(),
                 std::pair<std::pair<std::pair<Int, str>, double>, Int>{item_1, v});
     }
 }
 
-// L121: def text(i: int) -> str:
+// L123: def text(i: int) -> str:
 SNK_SMALL str text(Int i)
 {
-    SNK_DEF("text", 121, str);
+    SNK_DEF("text", 123, str);
 
-    // L122: return "k" + str(i)
-    str value_1 = py::format("k", i);  SNK_CHECK(122); SNK_GC_WITH(value_1);
+    // L124: return "k" + str(i)
+    str value_1 = py::format("k", i);  SNK_CHECK(124); SNK_GC_WITH(value_1);
     return value_1;
 }
 
-// L125: def long_text(i: int) -> str:
+// L127: def long_text(i: int) -> str:
 SNK_SMALL str long_text(Int i)
 {
-    SNK_DEF("long_text", 125, str);
+    SNK_DEF("long_text", 127, str);
 
-    // L126: return "/usr/share/a/common/start/of/many/names/" + str(i)
+    // L128: return "/usr/share/a/common/start/of/many/names/" + str(i)
     str value_1 = py::format("/usr/share/a/common/start/of/many/names/", i);
-            SNK_CHECK(126); SNK_GC_WITH(value_1);
+            SNK_CHECK(128); SNK_GC_WITH(value_1);
     return value_1;
 }
 
-// L129: def wide_text(i: int) -> str:
+// L131: def wide_text(i: int) -> str:
 SNK_SMALL str wide_text(Int i)
 {
-    SNK_DEF("wide_text", 129, str);
+    SNK_DEF("wide_text", 131, str);
 
-    // L130: return "\u00e9\u4e2d" * (i % 30) + str(i)
-    str value_1 = str("é中") * (i % 30);  SNK_CHECK(130); SNK_GC_WITH(i, value_1);
-    str value_2 = py::format(value_1, i);  SNK_CHECK(130); SNK_GC_WITH(value_2);
+    // L132: return "\u00e9\u4e2d" * (i % 30) + str(i)
+    str value_1 = str("é中") * (i % 30);  SNK_CHECK(132); SNK_GC_WITH(i, value_1);
+    str value_2 = py::format(value_1, i);  SNK_CHECK(132); SNK_GC_WITH(value_2);
     return value_2;
 }
 
-// L133: def whole(i: int) -> int:
+// L135: def whole(i: int) -> int:
 SNK_SMALL Int whole(Int i)
 {
     return py::own::sub<1>(i * 7919, Int(5000));
 }
 
-// L137: def huge(i: int) -> int:
+// L139: def huge(i: int) -> int:
 SNK_SMALL Int huge(Int i)
 {
     return py::lshift(i - 10, py::small(40 + (i % 40).value()));
 }
 
-// L141: def low_bits(i: int) -> int:
+// L143: def low_bits(i: int) -> int:
 SNK_SMALL Int low_bits(Int i)
 {
     return py::lshift(i, Int(44));
 }
 
-// L145: def real(i: int) -> float:
+// L147: def real(i: int) -> float:
 SNK_SMALL double real(Int i)
 {
-    SNK_DEF_LEAF("real", 145, double);
+    SNK_DEF_LEAF("real", 147, double);
 
-    // L146: return i / 8 - 3.0
+    // L148: return i / 8 - 3.0
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(i, 8, truediv_1), 146);
+    SNK_REQUIRE(py::truediv(i, 8, truediv_1), 148);
     return truediv_1 - 3.0;
 }
 
-// L149: def pair(i: int) -> tuple[int, int]:
+// L151: def pair(i: int) -> tuple[int, int]:
 SNK_SMALL std::pair<Int, Int> pair(Int i)
 {
     return {(i % 7).value() - 3, py::floordiv(i, Int(7))};
 }
 
-// L153: def mixed(i: int) -> tuple[str, int, bool]:
+// L155: def mixed(i: int) -> tuple[str, int, bool]:
 SNK_SMALL std::tuple<str, Int, bool> mixed(Int i)
 {
-    SNK_DEF("mixed", 153, std::tuple<str, Int, bool>);  SNK_ROOTS(i);
+    SNK_DEF("mixed", 155, std::tuple<str, Int, bool>);  SNK_ROOTS(i);
 
     return {py::format("n", i % 5), py::lshift(py::floordiv(i, Int(5)), i % 60),
             static_cast<std::int64_t>(i.low_bits() & 1ULL) == 0};
 }
 
-// L157: def nested(i: int) -> tuple[tuple[int, str], float]:
+// L159: def nested(i: int) -> tuple[tuple[int, str], float]:
 SNK_SMALL std::pair<std::pair<Int, str>, double> nested(Int i)
 {
-    SNK_DEF("nested", 157, std::pair<std::pair<Int, str>, double>);
+    SNK_DEF("nested", 159, std::pair<std::pair<Int, str>, double>);
     SNK_ROOTS(i, (str) long_text_1);
 
-    // L158: return ((i % 4, long_text(i % 9)), i / 4)
-    str long_text_1 = dict_tables::long_text(i % 9);  SNK_KEEP(long_text_1); SNK_CHECK_GC(158);
+    // L160: return ((i % 4, long_text(i % 9)), i / 4)
+    str long_text_1 = dict_tables::long_text(i % 9);  SNK_KEEP(long_text_1); SNK_CHECK_GC(160);
     std::pair<Int, str> tmp_1 = std::pair<Int, str>{static_cast<std::int64_t>(i.low_bits() & 3ULL),
             long_text_1};
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(i, 4, truediv_1), 158);
+    SNK_REQUIRE(py::truediv(i, 4, truediv_1), 160);
     return {tmp_1, truediv_1};
 }
 
-// L161: def main() -> None:
+// L163: def numbers(seed: int, steps: int, span: int) -> None:
+SNK_SMALL void numbers(Int seed, std::int64_t steps, Int span)
+{
+    SNK_DEF("numbers", 163, void);  SNK_ROOTS(seed, span);
+
+    dict_tables::drive<Int>("int", dict_tables::whole, seed, py::small(steps), span);
+            SNK_CHECK_GC(164);
+    dict_tables::drive<Int>("huge", dict_tables::huge, seed, py::small(steps), span);
+            SNK_CHECK(165);
+    dict_tables::drive<Int>("low bits", dict_tables::low_bits, seed, py::small(steps), span);
+            SNK_CHECK(166);
+    dict_tables::drive<double>("float", dict_tables::real, seed, py::small(steps), span);
+            SNK_CHECK(167);
+}
+
+// L170: def texts(seed: int, steps: int, span: int) -> None:
+void texts(Int seed, std::int64_t steps, Int span)
+{
+    SNK_DEF("texts", 170, void);  SNK_ROOTS(seed, span);
+
+    dict_tables::drive<str>("str", dict_tables::text, seed, py::small(steps), span);
+            SNK_CHECK_GC(171);
+    dict_tables::drive<str>("long str", dict_tables::long_text, seed, py::small(steps), span);
+            SNK_CHECK(172);
+    dict_tables::drive<str>("wide str", dict_tables::wide_text, seed, py::small(steps), span);
+            SNK_CHECK(173);
+    dict_tables::drive<std::pair<Int, Int>>("pair", dict_tables::pair, seed, py::small(steps),
+            span);  SNK_CHECK(174);
+    dict_tables::drive<std::tuple<str, Int, bool>>("mixed", dict_tables::mixed, seed,
+            py::small(steps), span);  SNK_CHECK(175);
+    dict_tables::drive<std::pair<std::pair<Int, str>, double>>("nested", dict_tables::nested, seed,
+            py::small(steps), span);  SNK_CHECK(176);
+}
+
+// L179: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 161, void);
+    SNK_DEF("main", 179, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
             (dict<double, str>) zeros, (str) item_1, (dict<Int, Int>) grown, (Int) sum_of_comp,
             (dict<Int, Int>) small, (Int) snk_u, (Int) item_4);
 
-    // L162: for seed, span in ((1, 12), (2, 90), (3, 700)):
+    if (py::len(py::sys::argv) > 1) {
+        if (py::sys::argv.unchecked(1) == "numbers") {
+            dict_tables::numbers(3, 1500, 700);  SNK_CHECK_GC(182);
+        } else {
+            dict_tables::texts(3, 1500, 700);  SNK_CHECK_GC(184);
+        }
+        return;
+    }
+    // L186: for seed, span in ((1, 12), (2, 90)):
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 12},
-                std::pair<Int, Int>{2, 90}, std::pair<Int, Int>{3, 700}};  SNK_KEEP(held);
+                std::pair<Int, Int>{2, 90}};  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
-            auto& [seed, span] = held_2;  SNK_POLL(162);
-            std::int64_t steps = 1500;
-            dict_tables::drive<Int>("int", dict_tables::whole, seed, py::small(steps), span);
-                    SNK_CHECK(164);
-            dict_tables::drive<Int>("huge", dict_tables::huge, seed, py::small(steps), span);
-                    SNK_CHECK(165);
-            dict_tables::drive<Int>("low bits", dict_tables::low_bits, seed, py::small(steps),
-                    span);  SNK_CHECK(166);
-            dict_tables::drive<double>("float", dict_tables::real, seed, py::small(steps), span);
-                    SNK_CHECK(167);
-            dict_tables::drive<str>("str", dict_tables::text, seed, py::small(steps), span);
-                    SNK_CHECK(168);
-            dict_tables::drive<str>("long str", dict_tables::long_text, seed, py::small(steps),
-                    span);  SNK_CHECK(169);
-            dict_tables::drive<str>("wide str", dict_tables::wide_text, seed, py::small(steps),
-                    span);  SNK_CHECK(170);
-            dict_tables::drive<std::pair<Int, Int>>("pair", dict_tables::pair, seed,
-                    py::small(steps), span);  SNK_CHECK(171);
-            dict_tables::drive<std::tuple<str, Int, bool>>("mixed", dict_tables::mixed, seed,
-                    py::small(steps), span);  SNK_CHECK(172);
-            dict_tables::drive<std::pair<std::pair<Int, str>, double>>("nested",
-                    dict_tables::nested, seed, py::small(steps), span);  SNK_CHECK(173);
+            auto& [seed, span] = held_2;  SNK_POLL(186);
+            dict_tables::numbers(seed, 1500, span);  SNK_CHECK(187);
+            dict_tables::texts(seed, 1500, span);  SNK_CHECK(188);
         }
     }
-    dict_tables::changed<Int>("int", dict_tables::whole);  SNK_CHECK_GC(174);
-    dict_tables::changed<str>("str", dict_tables::long_text);  SNK_CHECK(175);
-    dict_tables::changed<std::pair<Int, Int>>("pair", dict_tables::pair);  SNK_CHECK(176);
+    dict_tables::changed<Int>("int", dict_tables::whole);  SNK_CHECK_GC(189);
+    dict_tables::changed<str>("str", dict_tables::long_text);  SNK_CHECK(190);
+    dict_tables::changed<std::pair<Int, Int>>("pair", dict_tables::pair);  SNK_CHECK(191);
     dict<double, str> zeros = dict<double, str>{{0.0, "zero"}};  SNK_KEEP(zeros);
     zeros.set(-0.0, "minus");
-    // L179: print(zeros, zeros[0.0], len(zeros))
+    // L194: print(zeros, zeros[0.0], len(zeros))
     str item_1{};
-    SNK_REQUIRE(zeros.item(0.0, item_1), 179);  SNK_KEEP(item_1);
-    py::print(zeros, item_1, py::len(zeros));  SNK_DROP(item_1, zeros); SNK_CHECK_GC(179);
+    SNK_REQUIRE(zeros.item(0.0, item_1), 194);  SNK_KEEP(item_1);
+    py::print(zeros, item_1, py::len(zeros));  SNK_DROP(item_1, zeros); SNK_CHECK_GC(194);
     dict<bool, Int> trues = dict<bool, Int>{{true, 1}, {false, 0}};
-    // L181: print(trues[1 > 0], trues)
+    // L196: print(trues[1 > 0], trues)
     Int item_2{};
-    SNK_REQUIRE(trues.item(1 > 0, item_2), 181);
-    py::print(item_2, trues);  SNK_CHECK_GC(181);
+    SNK_REQUIRE(trues.item(1 > 0, item_2), 196);
+    py::print(item_2, trues);  SNK_CHECK_GC(196);
     dict<Int, Int> grown;  SNK_KEEP(grown);
     std::int64_t i;
-    for (std::int64_t i = 0; i < 50000; ) {  SNK_GC_POLL(183);
+    for (std::int64_t i = 0; i < 50000; ) {  SNK_GC_POLL(198);
         const std::int64_t i_end_1 = py::range_block_end(i, 50000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             grown.set(i * 65536, i);
         }
     }
-    // L185: print(sum(grown[i * 65536] for i in range(50000)), 3 in grown, len(grown))
+    // L200: print(sum(grown[i * 65536] for i in range(50000)), 3 in grown, len(grown))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (std::int64_t i_2 = 0; i_2 < 50000; ) {  SNK_GC_POLL(185);
+    for (std::int64_t i_2 = 0; i_2 < 50000; ) {  SNK_GC_POLL(200);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 50000, 1);
         for (; i_2 < i_end_1_2; i_2++) {
             Int item_3{};
-            SNK_REQUIRE(grown.item(i_2 * 65536, item_3), 185);
+            SNK_REQUIRE(grown.item(i_2 * 65536, item_3), 200);
             sum_of_comp += item_3;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
-    py::print(sum_of_comp, grown.contains(3), py::len(grown));  SNK_CHECK_GC(185);
-    for (std::int64_t i = 0; i < 50000; ) {  SNK_GC_POLL(186);
+    py::print(sum_of_comp, grown.contains(3), py::len(grown));  SNK_CHECK_GC(200);
+    for (std::int64_t i = 0; i < 50000; ) {  SNK_GC_POLL(201);
         const std::int64_t i_end_2 = py::range_block_end(i, 50000, 2);
         for (; i < i_end_2; i += 2) {  SNK_GC();
-            grown.erase(i * 65536);  SNK_CHECK(187);
+            grown.erase(i * 65536);  SNK_CHECK(202);
         }
     }
     dict<Int, Int> small = grown.copy();  SNK_KEEP(small); SNK_DROP(grown); SNK_GC();
-    // L189: print(len(small), list(small)[0], sum(small.values()))
+    // L204: print(len(small), list(small)[0], sum(small.values()))
     Int snk_u = py::len(small);  SNK_KEEP(snk_u);
     Int item_4{};
-    SNK_REQUIRE(small.keys_view().list().item(0, item_4), 189);  SNK_KEEP(item_4); SNK_GC();
+    SNK_REQUIRE(small.keys_view().list().item(0, item_4), 204);  SNK_KEEP(item_4); SNK_GC();
     py::print(snk_u, item_4, py::list_sum(small.values_view().list()));
-            SNK_DROP(small); SNK_CHECK_GC(189);
+            SNK_DROP(small); SNK_CHECK_GC(204);
 }
 
 // dict_tables.py's top, which the initialisation runs.
@@ -527,7 +550,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_tables::main();  SNK_CHECK_GC(192);
+    dict_tables::main();  SNK_CHECK_GC(207);
 }
 
 // The module's initialisation (dict_tables.py's top): it runs once, at the first import of the
@@ -545,12 +568,12 @@ void snk_h_init()
     }
 }
 
-// L192: main()
+// L207: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dict_tables::snk_h_init();  SNK_CHECK(192);
+    dict_tables::snk_h_init();  SNK_CHECK(207);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

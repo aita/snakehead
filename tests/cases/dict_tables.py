@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Dicts of each kind of key through random operations, beside a list of pairs that says what they hold: the order, the errors and
 # what a change under a loop does. The keys' tables (dict.hpp: the index's tags, the hashes an entry keeps, copies by blocks).
+#   dict_tables.py [numbers | texts]: the many keys alone, of numbers or of the others; without a word, all but these
+import sys
 from typing import Callable
 
 
@@ -158,19 +160,32 @@ def nested(i: int) -> tuple[tuple[int, str], float]:
     return ((i % 4, long_text(i % 9)), i / 4)
 
 
+def numbers(seed: int, steps: int, span: int) -> None:
+    drive("int", whole, seed, steps, span)
+    drive("huge", huge, seed, steps, span)
+    drive("low bits", low_bits, seed, steps, span)
+    drive("float", real, seed, steps, span)
+
+
+def texts(seed: int, steps: int, span: int) -> None:
+    drive("str", text, seed, steps, span)
+    drive("long str", long_text, seed, steps, span)
+    drive("wide str", wide_text, seed, steps, span)
+    drive("pair", pair, seed, steps, span)
+    drive("mixed", mixed, seed, steps, span)
+    drive("nested", nested, seed, steps, span)
+
+
 def main() -> None:
-    for seed, span in ((1, 12), (2, 90), (3, 700)):
-        steps = 1500
-        drive("int", whole, seed, steps, span)
-        drive("huge", huge, seed, steps, span)
-        drive("low bits", low_bits, seed, steps, span)
-        drive("float", real, seed, steps, span)
-        drive("str", text, seed, steps, span)
-        drive("long str", long_text, seed, steps, span)
-        drive("wide str", wide_text, seed, steps, span)
-        drive("pair", pair, seed, steps, span)
-        drive("mixed", mixed, seed, steps, span)
-        drive("nested", nested, seed, steps, span)
+    if len(sys.argv) > 1:
+        if sys.argv[1] == "numbers":
+            numbers(3, 1500, 700)
+        else:
+            texts(3, 1500, 700)
+        return
+    for seed, span in ((1, 12), (2, 90)):
+        numbers(seed, 1500, span)
+        texts(seed, 1500, span)
     changed("int", whole)
     changed("str", long_text)
     changed("pair", pair)

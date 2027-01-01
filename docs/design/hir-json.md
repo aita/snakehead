@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/ocaml/src/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 18**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 19**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead emit hir app.py -o app.hir.json            # the checked and analysed program
@@ -74,6 +74,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 16: `dynamic_to` and a parameter have `lent`.
 - Version 17: a parameter's `lent` may be `bytes`.
 - Version 18: a module has `mode`.
+- Version 19: a class has `only_its_attributes`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
 
@@ -85,7 +86,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `17` |
+| `version` | `19` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
@@ -219,6 +220,7 @@ module, assigned by its `init`.
 | `class_values` | [{`name`, `variable`}] | what its body binds to more than a number: the module's variable or constant that holds it, by name |
 | `final_names` | [str] | the names of its body that are `Final` |
 | `object_values` | [str] | its fields that its body binds too: an object that has none reads the class's |
+| `only_its_attributes` | bool | of a class of dynamic code: no object of it gets an attribute that the class does not have, so it needs no place for others |
 
 ### `fields`
 
@@ -518,7 +520,7 @@ version.
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
    `init`, `rebound`, `flag`, `traceback_name`, `exceptions_pass`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
-   `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
+   `only_its_attributes`, `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.
 10. **The lowering reads the source text**: for comments, and `Decls.guard_call_line` parses it again for the

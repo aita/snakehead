@@ -188,21 +188,8 @@ SNK_SMALL bool one(bool b)
 // L79: def member():
 SNK_SMALL SE* member()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            if (!dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A)
-                break;
-            const Any _dyncls_SE_A_1 = dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A;
-            if (!py::dyn::is_a<SE>(_dyncls_SE_A_1))
-                break;
-            SE* const object_1 = py::dyn::as_a<SE>(_dyncls_SE_A_1);
-            return object_1;
-        }
-    }
-    static constexpr py::Function fn_{"member", snk_file_, 79};
-    SNK_FRAME(SE*);
-    SNK_ENTER();
+    SNK_DEF("member", 79, SE*);
+
     // L80: return SE.A
     SNK_REQUIRE(py::var_is_set(dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 80);

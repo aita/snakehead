@@ -330,10 +330,9 @@ void colours()
     Any total = py::dyn::unbound();
             SNK_ROOTS(total, (Colour*) c, (Any) tmp_1, (list<Any>) tmp_2, (Any) member40_13,
                     (Any) tmp_3, (str) print_arg2, (Any) value_2, (Any) value_3, (Any) tmp_4,
-                    (Int) print_arg4, (Any) tmp_5, (Any) tmp_6, (dict<Colour*, Int>) tmp_7,
-                    (Int) item_1, (Int) print_arg6, (list<Any>) comp, (Any) tmp_8,
-                    (list<Any>) tmp_9, (Any) member44_28, (Any) held44, (Any) held44_2,
-                    (Any) tmp_10, (Any) held44_3);
+                    (Int) print_arg4, (Any) tmp_5, (dict<Colour*, Int>) tmp_6, (Int) item_1,
+                    (Int) print_arg6, (list<Any>) comp, (Any) tmp_7, (list<Any>) tmp_8,
+                    (Any) member44_28, (Any) held44, (Any) held44_2, (Any) tmp_9, (Any) held44_3);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     Colour* c;
     // L40: for c in Colour:
@@ -392,33 +391,31 @@ void colours()
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_ColourZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined"), 43);
             SNK_GC(); SNK_GC();
-    Any tmp_6 = py::box(dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED);
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
-    bool print_arg5 = py::any_is(tmp_5, tmp_6);  SNK_GC();
+    bool print_arg5 = py::same_object(tmp_5, dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_ColourZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined"), 43);  SNK_GC();
-    dict<Colour*, Int> tmp_7 = dict<Colour*, Int>{
-            {dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, 5}};  SNK_KEEP(tmp_7); SNK_CHECK(43);
+    dict<Colour*, Int> tmp_6 = dict<Colour*, Int>{
+            {dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, 5}};  SNK_KEEP(tmp_6); SNK_CHECK(43);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_ColourZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined"), 43);  SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_7.item(dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, item_1), 43);
+    SNK_REQUIRE(tmp_6.item(dynamic_beside_any::snk_u_Zudyncls_ColourZd_RED, item_1), 43);
             SNK_KEEP(item_1); SNK_GC();
     Int print_arg6 = item_1;  SNK_KEEP(print_arg6);
     py::print_in_turn(total, py::text_of(c), print_arg2, value_2, print_arg4, print_arg5,
             print_arg6);  SNK_CHECK_GC(43);
     // L44: print([m.value for m in Mixed], Pair.A.value, Pair.A.x + Pair.A.y)
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Mixed::descriptor)});
-            SNK_KEEP(tmp_8); SNK_DROP(c, print_arg2, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(total, value_2); SNK_CHECK_GC(44);
-    list<Any> tmp_9 = py::dyn::to_list(tmp_8);  SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(44);
-    for (Any member44_28 : tmp_9) {  SNK_KEEP(member44_28); SNK_GC_POLL(44);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&Mixed::descriptor)});
+            SNK_KEEP(tmp_7); SNK_DROP(c, print_arg2, tmp_1, tmp_2, tmp_3, tmp_5, tmp_6, total);
+            SNK_DROP(value_2); SNK_CHECK_GC(44);
+    list<Any> tmp_8 = py::dyn::to_list(tmp_7);  SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(44);
+    for (Any member44_28 : tmp_8) {  SNK_KEEP(member44_28); SNK_GC_POLL(44);
         Mixed* m = py::dyn::to_object<Mixed>(member44_28, false);  SNK_CHECK(44);
         Any value_4 = m->value();  SNK_CHECK(44);
         comp.append(value_4);  SNK_CHECK(44);
     }
-            SNK_DROP(tmp_9);
+            SNK_DROP(tmp_8);
     Any held44 = py::box(comp);  SNK_KEEP(held44); SNK_DROP(comp); SNK_GC();
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_PairZd_A,
             py::FaultKind::NameError, "name '_dyncls_Pair$_A' is not defined"), 44);  SNK_GC();
@@ -426,14 +423,13 @@ void colours()
             SNK_KEEP(held44_2); SNK_CHECK(44);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_PairZd_A,
             py::FaultKind::NameError, "name '_dyncls_Pair$_A' is not defined"), 44);  SNK_GC();
-    Any tmp_10 = py::dyn::getattr(site_x_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
-            SNK_KEEP(tmp_10); SNK_CHECK(44);
+    Any tmp_9 = py::dyn::getattr(site_x_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
+            SNK_KEEP(tmp_9); SNK_CHECK(44);
     SNK_REQUIRE(py::var_is_set(dynamic_beside_any::snk_h_set_Zudyncls_PairZd_A,
             py::FaultKind::NameError, "name '_dyncls_Pair$_A' is not defined"), 44);  SNK_GC();
-    Any tmp_11 = py::dyn::getattr(site_y_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
+    Any tmp_10 = py::dyn::getattr(site_y_1, dynamic_beside_any::snk_u_Zudyncls_PairZd_A);
             SNK_CHECK(44);
-    Any held44_3 = py::dyn::add(tmp_10, tmp_11);
-            SNK_KEEP(held44_3); SNK_DROP(tmp_10); SNK_CHECK(44);
+    Any held44_3 = py::dyn::add(tmp_9, tmp_10);  SNK_KEEP(held44_3); SNK_DROP(tmp_9); SNK_CHECK(44);
     py::print_in_turn(held44, held44_2, held44_3);
             SNK_DROP(held44, held44_2, held44_3); SNK_CHECK_GC(44);
 }

@@ -1065,13 +1065,14 @@ and take_kept st (u : unit_) (k : kept) =
   end
   else begin
     Syntax.Diag.file := u.display;
+    Hashtbl.replace Types.dialects u.cname (if k.dyn = None then Syntax.Dialect.default else Syntax.Dialect.Python);
     Dynamic.note_bases ~dynamic:(k.dyn <> None) k.noted.body;
     Whose.note k.noted.body;
     (match k.dyn with
      | None -> Class_consts.note_assignments ~standard:true k.constants
      | Some trees ->
        Anys.everything u.path;
-       Hashtbl.replace Types.dynamic_mods u.cname (); Hashtbl.replace Types.dialects u.cname Syntax.Dialect.Python;
+       Hashtbl.replace Types.dynamic_mods u.cname ();
        Dynamic.own_kinds := [ "Enum" ];
        Dynamic.tell_again ~path:u.path trees);
     Class_consts.tell k.told;

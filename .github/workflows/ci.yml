@@ -217,6 +217,8 @@ jobs:
             _build/default/compiler/ocaml/tests/checker_parts/parts.exe
             _build/default/compiler/ocaml/tests/analyses/analyses.exe
             _build/default/compiler/ocaml/tests/crossings/crossings.exe
+            _build/default/compiler/ocaml/tests/program_state/program_state.exe
+            _build/default/compiler/ocaml/tests/toml/toml_dump.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -355,6 +357,12 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/clang++" --version
           g++ --version
+      # (not on the PATH: runtime/vm/build.py looks for it there)
+      - name: LLVM 18 for the JIT's stencils (macOS)
+        if: contains(matrix.tools, 'stencils')
+        run: |
+          [ -x /opt/homebrew/opt/llvm@18/bin/clang++ ] || brew install llvm@18
+          /opt/homebrew/opt/llvm@18/bin/clang++ --version
       - name: gdb
         if: contains(matrix.tools, 'gdb')
         run: command -v gdb || { sudo apt-get update; sudo apt-get install -y gdb; }

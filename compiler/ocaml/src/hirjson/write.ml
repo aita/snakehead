@@ -267,7 +267,8 @@ and cls_row w
            ("is_self", bool cself); ("self_type", opt (cls w) selfty);
            ("class_values", list (fun (n, v) -> obj [ ("name", str n); ("variable", str v) ]) moved); ("final_names", list str finals);
            ("object_values", list str (List.filter_map (fun (f : field) ->
-                if Hashtbl.mem instance_attributes (cmod, cname, f.fname) then Some f.fname else None) fields)) ]
+                if Hashtbl.mem instance_attributes (cmod, cname, f.fname) then Some f.fname else None) fields));
+           ("only_its_attributes", bool (Hashtbl.mem Semantic.Extras.without (cmod, cname))) ]
 
 and field w f : json = entry w w.fields field_row f
 

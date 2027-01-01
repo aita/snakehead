@@ -14,6 +14,11 @@ open Hir
 (* Lifetime: one program *)
 let without : (string * string, unit) Hashtbl.t = Hashtbl.create 16
 
+(* What the HIR of a program said, where it was read from one (Hirjson.Read): the solver did not run then *)
+let read : (string * string, unit) Hashtbl.t option ref = ref None
+let start_read () = Hashtbl.reset without; read := Some (Hashtbl.create 16)
+let read_one c = Hashtbl.replace without c (); Option.iter (fun t -> Hashtbl.replace t c ()) !read
+
 let has part s =
   let n = String.length part in
   let rec go i = i + n <= String.length s && (String.sub s i n = part || go (i + 1)) in go 0
@@ -24,6 +29,7 @@ let rec chain (c : cls) = c :: (match c.base with Some b -> chain (generic_of b)
 
 let program (p : program) =
   Hashtbl.reset without;
+  match !read with Some t -> Hashtbl.iter (Hashtbl.replace without) t | None ->
   if !Flow.solved && Hashtbl.length Types.dynamic_mods > 0 then begin
     let open_ = ref false in
     let opens what = if !Dynamic.why && not !open_ then prerr_endline (Printf.sprintf "extras: every class may get attributes, by %s of %s" what !cur_mod); open_ := true in

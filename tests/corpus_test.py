@@ -370,6 +370,8 @@ PROGRAMS += [
      "tests/modules/std_decimal_large/std_decimal_large.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
+    ("dict_tables_numbers", "tests/cases/dict_tables.py", "tests/cases/dict_tables.py", ["numbers"]),
+    ("dict_tables_texts", "tests/cases/dict_tables.py", "tests/cases/dict_tables.py", ["texts"]),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
      "tests/modules/std_statistics_normal/std_statistics_normal.py", []),
     ("std_datetime_sums", "tests/modules/std_datetime_sums/std_datetime_sums.py", "tests/modules/std_datetime_sums/std_datetime_sums.py", []),
@@ -1277,7 +1279,7 @@ MINI_ARENA_NEEDS = {
 # that what they print is still compared
 MINI_GROW = {
     "bytes_literals", "compressed_unclosed", "dataclass_key_object_field", "default_text_raises",
-    "dict_changed_in_eq", "dict_tables", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
+    "dict_changed_in_eq", "dict_tables", "dict_tables_numbers", "dict_tables_texts", "dyn_compressed_files", "dynamic_exit", "dynamic_set_changed_by_eq",
     "exception_text_deep", "functools_cache_full", "identity_numbers", "int_huge_positions", "io_binary", "io_held",
     "io_in_scope", "io_large", "io_memoryview", "io_mixed", "io_pieces", "io_text", "io_unclosed", "io_unnamed",
     "log_file", "log_inject", "log_limits", "os_pread", "recursion_limit_deep", "set_of_objects_hashes",
