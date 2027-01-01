@@ -18795,7 +18795,7 @@ let check_init_order ?(cyclic = false) ~own_code ~read_later ~(defs_at : (string
   (* ... those of each type, the last first, with their place among all; the types have a number each, as there are many values of few types *)
   let made_values = ref 0 in
   let taken_types : (int, ty * int) Hashtbl.t = Hashtbl.create 64 and type_count = ref 0 in
-  let taken : (int, ty * taken_value list ref) Hashtbl.t = Hashtbl.create 64 in
+  let taken : (int, ty * sketch * taken_value list ref) Hashtbl.t = Hashtbl.create 64 in
   let take_value (t : ty) f ran =
     let key = Types.shape 3 t in
     let n = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all taken_types key) with
@@ -18803,9 +18803,9 @@ let check_init_order ?(cyclic = false) ~own_code ~read_later ~(defs_at : (string
       | None ->
         let n = !type_count in
         incr type_count;
-        Hashtbl.add taken_types key (t, n); Hashtbl.replace taken n (t, ref []);
+        Hashtbl.add taken_types key (t, n); Hashtbl.replace taken n (t, sketch t, ref []);
         n in
-    let _, l = Hashtbl.find taken n in
+    let _, _, l = Hashtbl.find taken n in
     incr made_values;
     l := { at = !made_values; value = f; ran } :: !l in
   (* ... those of each function; and those that a call of a type may run, the last first: of how many types and values they are looked for *)
@@ -18816,8 +18816,9 @@ let check_init_order ?(cyclic = false) ~own_code ~read_later ~(defs_at : (string
     let c = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all matching key) with
       | Some (_, c) -> c
       | None -> let c = { types = 0; like = []; values = 0; runs = [] } in Hashtbl.add matching key (t, c); c in
+    let s = sketch t in
     while c.types < !type_count do
-      (let t', l = Hashtbl.find taken c.types in if ty_match t t' then c.like <- l :: c.like);
+      (let t', s', l = Hashtbl.find taken c.types in if may_match s s' && ty_match t t' then c.like <- l :: c.like);
       c.types <- c.types + 1
     done;
     if c.values < !made_values then begin

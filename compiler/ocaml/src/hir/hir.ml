@@ -1212,6 +1212,21 @@ let rec ty_match a b =
   | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)
   | _ -> equal_ty a b
 
+(* What tells most function types apart before ty_match looks at them: how many parameters, and of what kind the result and the first are
+   (0: a kind that may match another). One type is asked of the thousands that a large program's function values have. *)
+type sketch = { arity : int; result : int; first : int }   (* arity -1: no function type *)
+let sketch (t : ty) =
+  let kind = function
+    | TInt -> 1 | TFloat -> 2 | TBool -> 3 | TStr -> 4 | TBytes -> 5 | TNone -> 6 | TList _ -> 7 | TDict _ -> 8
+    | TClass c -> 16 + Hashtbl.hash (generic_of c).cname
+    | _ -> 0 in
+  match t with
+  | TFunc (ps, r) -> { arity = List.length ps; result = kind r; first = (match ps with p :: _ -> kind p | [] -> 0) }
+  | _ -> { arity = -1; result = 0; first = 0 }
+let may_match a b =
+  let kinds x y = x = 0 || y = 0 || x = y in
+  a.arity < 0 || b.arity < 0 || (a.arity = b.arity && kinds a.result b.result && kinds a.first b.first)
+
 let rec field_and_owner c name =
   let c = generic_of c in
   match List.find_opt (fun f -> f.fname = name) c.fields with

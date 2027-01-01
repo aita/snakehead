@@ -549,7 +549,7 @@ let note_raise_tables () =
 let kept_value_raises : ((ty * cls list) list * (int, ty * cls list) Hashtbl.t) ref = ref ([], Hashtbl.create 1)
 (* While the fixed point of raises_and_fails runs: the types of function values that the program makes, each with a number, those of
    [fn_raises] by their numbers, and of a type that was asked for whether it matches each *)
-let fn_types : ty array ref = ref [||]
+let fn_types : (ty * sketch) array ref = ref [||]
 let fn_numbers : ((ty * cls list) list * int list) ref = ref ([], [])
 let fn_matches : (int, ty * bool array) Hashtbl.t = Hashtbl.create 64
 (* (of each of [fn_types]) *)
@@ -557,7 +557,7 @@ let matches_of (t : ty) =
   let key = Types.shape 3 t in
   match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all fn_matches key) with
   | Some (_, m) -> m
-  | None -> let m = Array.map (fun t' -> ty_match t t') !fn_types in Hashtbl.add fn_matches key (t, m); m
+  | None -> let s = sketch t in let m = Array.map (fun (t', s') -> may_match s s' && ty_match t t') !fn_types in Hashtbl.add fn_matches key (t, m); m
 let raises_of_matching (t : ty) =
   if !fn_raises = [] || fst !fn_numbers != !fn_raises then
     List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
@@ -2488,7 +2488,7 @@ let raises_and_fails (p : program) =
         let key = Types.shape 3 t in
         match List.find_opt (fun (t', _) -> equal_ty t t') (Hashtbl.find_all known key) with
         | Some (_, i) -> (i, n)
-        | None -> let i = !count in incr count; types := t :: !types; Hashtbl.add known key (t, i); (i, n)) (List.rev !value_calls) in
+        | None -> let i = !count in incr count; types := (t, sketch t) :: !types; Hashtbl.add known key (t, i); (i, n)) (List.rev !value_calls) in
     (called, Array.of_list (List.rev !types))) in
   let called = lazy (fst (Lazy.force numbered)) and called_types = lazy (snd (Lazy.force numbered)) in
   let calls = Callgraph.build ~reach:true roots (fun _ n ->
@@ -2520,7 +2520,8 @@ let raises_and_fails (p : program) =
             if Ffi.called_by_c f.fmod f.name then Some (Callgraph.F f) else None) funcs
       | S k ->
         let t = Hashtbl.find value_types k in
-        let same = Array.map (fun t' -> ty_match t t') (Lazy.force called_types) in
+        let s = sketch t in
+        let same = Array.map (fun (t', s') -> may_match s s' && ty_match t t') (Lazy.force called_types) in
         List.filter_map (fun (i, n) -> if same.(i) then Some n else None) (Lazy.force called)) in
   (* a module's initialisation runs once (snk_h_done is set before its top runs): the call an
      import's marker makes is no recursion, though the modules of an import cycle call
@@ -2549,8 +2550,8 @@ let raises_and_fails (p : program) =
         | Some (_, n) -> n
         | None -> let n = !types in incr types; Hashtbl.add site_types key (t, n); n in
       (n, t, rs)) !value_sites in
-  fn_types := Array.make !types TNone;
-  Hashtbl.iter (fun _ (t, n) -> !fn_types.(n) <- t) site_types;
+  fn_types := Array.make !types (TNone, sketch TNone);
+  Hashtbl.iter (fun _ (t, n) -> !fn_types.(n) <- (t, sketch t)) site_types;
   let update_values () =
     (* the last one met first; each type once *)
     let met : (int * ty * cls list) option array = Array.make !types None and count = ref 0 in
