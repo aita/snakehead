@@ -878,6 +878,8 @@ let library_files () =
     Semantic.Library_store.compiler := Compiler_digest.value;
     Driver.Library_units.write (Semantic.Library_store.options_of_text options) root name;
     exit 0
+  | "library-units" :: _ when not !Semantic.Library_store.reads ->
+    prerr_endline "snakehead library-units: this compiler, which is compiled by itself, makes no files of the standard modules: each program's check reads the modules"; exit 1
   | "library-units" :: ([] | [ "-o"; _ ] as rest) ->
     Semantic.Library_store.compiler := Compiler_digest.value;
     if Sys.win32 then Syntax.Implicit_import.target := Some "Windows";
