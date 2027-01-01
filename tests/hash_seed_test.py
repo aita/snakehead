@@ -9,7 +9,7 @@ C++ and the register VM under SNAKEHEAD_HASH_SEED, against CPython under PYTHONH
 - A bad value ends the program at its first hash of a str, with CPython's words and status, and not before it.
 - Hashes of numbers, None and tuples of them are the same under every seed.
 - Threads that hash first at the same moment agree.
-- `--hash-seed N` and hash-seed in [build] make the seed a constant, and the variable is not read.
+- hash-seed in [build] makes the seed a constant, and the variable is not read.
 
 On Windows without the child processes, which Snakehead does not start there yet.
 """
@@ -141,10 +141,10 @@ def main() -> int:
         # the seed as a constant: the variable, a bad one too, says nothing
         for exe, seed in ((one, "1"), (project, "42"), (zero, "0")):
             want = run([sys.executable, str(source)], seed, "PYTHONHASHSEED").stdout
-            fails += [f"--hash-seed {seed}, {VARIABLE}={v!r}: {r.stdout}{r.stderr}" for v in (None, "7", "x") if (r := run(exe, v)).stdout != want or r.returncode != 0]
-        for bad in ("random", "-1", "4294967296", ""):
+            fails += [f"hash-seed {seed}, {VARIABLE}={v!r}: {r.stdout}{r.stderr}" for v in (None, "7", "x") if (r := run(exe, v)).stdout != want or r.returncode != 0]
+        for bad in ('"random"', "-1", "4294967296", '""'):
             r = subprocess.run([snakehead, "build", str(source), f"--config=build.hash-seed={bad}"], capture_output=True, text=True, cwd=tmp)
-            if r.returncode != 2 or "--hash-seed takes a number, 0 to 4294967295" not in r.stderr:
+            if r.returncode != 2 or "hash-seed in [build] takes a number, 0 to 4294967295" not in r.stderr:
                 fails.append(f"--config=build.hash-seed={bad}: exit status {r.returncode}, {r.stderr}")
         fails += [f"threads: {r.stdout!r} {r.stderr}" for _ in range(20) if (r := run(threads, None)).stdout != "1 True True\n"]
         for exe in children:
