@@ -208,12 +208,12 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
       (m, out, imports)) p.modules in
   (* (twice where callers keep the arguments, an experiment: the first time for what each function needs kept, Lowering.Shadow.solve) *)
-  Lowering.Borrowed.start ~func_variants:Lowering.Lexpr.func_variants ~meth_variants:Lowering.Lexpr.meth_variants p
+  Lowering.Borrowed.start ~tabled:(fun c -> Lowering.Dyn_tables.(dynamic c || reached c)) ~func_variants:Lowering.Lexpr.func_variants ~meth_variants:Lowering.Lexpr.meth_variants p
     ~whole:(not (Semantic.Project.has_host project || loadable || project.register <> Reg_none || project.entry <> None || project.main <> None || project.runner <> None)
             && not (List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules));
   if !Lowering.Shadow.lending then begin
     Lowering.Shadow.recording := true;
-    Lowering.Shadow.all_facts := [];
+    Lowering.Shadow.all_facts := []; Lowering.Shadow.sites := [];
     Fun.protect ~finally:(fun () -> Lowering.Shadow.recording := false) (fun () -> ignore (lower_all ()));
     Lowering.Shadow.solve ()
   end;

@@ -423,10 +423,15 @@ let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.ex
    The lowering puts a mark on each argument of such a call (Lexpr): the callee, the parameter's place and the C++ type. *)
 type lender = { callee : string; place : int; ctype : string; func : bool (* a function value: converted before it is kept *);
                 on_this : bool (* the mark is on the name of a method of `this` *) }
-type policy = Never | Always | Frameless  (* ... only where the callee then has no frame at all *)
+type policy =
+  | Never
+  | Always
+  | Frameless  (* only where the callee then has no frame at all *)
+  | Free  (* only where no caller needs a slot for it that it would not have anyway *)
 let policy = lazy (match Sys.getenv_opt "SNAKEHEAD_CALLER_ROOTS" with
     | Some ("1" | "on" | "frameless") -> Frameless
     | Some "always" -> Always
+    | Some "free" -> Free
     | _ -> Never)
 let lending = ref false      (* this program is compiled so (start_lending) *)
 let recording = ref false    (* the first lowering *)
@@ -450,12 +455,16 @@ let lent_suffix key = if !lending && not !recording && Hashtbl.mem relying key t
    callee's that would give it a slot of its own, and whether it has one anyway. *)
 type facts = { key : string; needs : int list; passes : (int * (string * int)) list; would : (string * int) list; framed : bool }
 let all_facts : facts list ref = ref []
+(* The arguments that a caller has no slot for of its own accord, by the parameter they are given for: at a cost, unless it is a
+   parameter of the caller's own (given here) that is lent to it in turn *)
+let sites : ((string * int) * (string * int) option) list ref = ref []
 let note_facts f = all_facts := f :: !all_facts
 
 let solve () =
   let facts = Array.of_list !all_facts in
   let framed = Array.map (fun f -> f.framed) facts in
   let frameless = Lazy.force policy = Frameless in
+  let dear = Hashtbl.create 64 in   (* (Free: those some caller would pay for) *)
   let again = ref true in
   while !again do
     again := false;
@@ -465,10 +474,14 @@ let solve () =
       more := false;
       Array.iteri (fun n f ->
           if not (frameless && framed.(n)) then
-            let add i = if not (Hashtbl.mem relied (f.key, i)) then (Hashtbl.replace relied (f.key, i) (); more := true) in
+            let add i = if not (Hashtbl.mem relied (f.key, i) || Hashtbl.mem dear (f.key, i)) then (Hashtbl.replace relied (f.key, i) (); more := true) in
             List.iter add f.needs;
             List.iter (fun (i, g) -> if Hashtbl.mem relied g then add i) f.passes) facts
     done;
+    if Lazy.force policy = Free then
+      List.iter (fun (g, own) ->
+          if Hashtbl.mem relied g && not (Hashtbl.mem dear g) && not (match own with Some p -> Hashtbl.mem relied p | None -> false) then
+            (Hashtbl.replace dear g (); again := true)) !sites;
     if frameless then
       Array.iteri (fun n f -> if not framed.(n) && List.exists (Hashtbl.mem relied) f.would then (framed.(n) <- true; again := true)) facts
   done;
@@ -1259,6 +1272,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ?ke
     (* the arguments that a callee relies on: a local is kept by its slot, and a parameter lent to this function by its caller; anything
        else (a field, an element, a new value) gets a slot for the call *)
     let would = ref [] in
+    let given = ref [] in   (* (the locals among the arguments) *)
     let body = if not !lending then body else begin
         let hidden = Hashtbl.create 4 in
         let ids = Hashtbl.create 4 in   (* (the C++ type, and which of its slots: one for each argument of a statement) *)
@@ -1276,8 +1290,11 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ?ke
             match bare a with
             | C.Id _ when l.on_this ->
               if not (Hashtbl.mem slots "this") then failwith ("caller roots: a call on `this` where no slot can be: " ^ l.callee);
+              if !recording then given := ("this", (l.callee, 0)) :: !given;
               None
-            | C.Id s when Hashtbl.mem slots s && not (Hashtbl.mem hidden s) -> None
+            | C.Id s when Hashtbl.mem slots s && not (Hashtbl.mem hidden s) ->
+              if !recording then given := (s, (l.callee, l.place)) :: !given;
+              None
             | e when constant e -> Some a
             | _ ->
               would := (l.callee, l.place) :: !would;
@@ -1382,6 +1399,11 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ?ke
             if not (lent name) && (all || keeps name t || Hashtbl.mem need name || Hashtbl.mem stacks name || is_held name || is_as name || is_arg name || List.mem name always) then (Hashtbl.replace kept name (!n', t); incr n')) names;
         (kept, !n')
       end in
+    if !recording then begin
+      List.iter (fun g -> sites := (g, None) :: !sites) !would;
+      List.iter (fun (v, g) -> if not (Hashtbl.mem slots v) then
+                    sites := (g, match key, place v with Some k, Some i -> Some (k, i) | _ -> None) :: !sites) !given
+    end;
     (* what the function says of itself, in the first lowering *)
     let say ~framed = match key with
       | Some key when !recording && context = "" ->

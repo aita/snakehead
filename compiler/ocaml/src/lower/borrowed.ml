@@ -17,7 +17,8 @@ let key_of = function
 let is_closed callee = !Shadow.lending && (match key_of callee with Some k -> Hashtbl.mem closed k | None -> false)
 let suffix callee = if !Shadow.lending then match key_of callee with Some k -> Shadow.lent_suffix k | None -> "" else ""
 
-let start ~whole ~(func_variants : func -> func list) ~(meth_variants : meth -> meth list) (p : program) =
+(* [tabled]: dynamic code finds the class's methods in a table (Dyn_tables), its subclasses' among them *)
+let start ~whole ~(tabled : cls -> bool) ~(func_variants : func -> func list) ~(meth_variants : meth -> meth list) (p : program) =
   Hashtbl.reset closed;
   Shadow.lending := false;
   if Lazy.force Shadow.policy <> Shadow.Never && Lazy.force Shadow.mode = Shadow.Live && whole && (not !program_reflects) && not (Semantic.Ffi.program_uses ()) then begin
@@ -52,7 +53,8 @@ let start ~whole ~(func_variants : func -> func list) ~(meth_variants : meth -> 
                   block me.mbody;
                   List.iter (fun (q : param) -> Option.iter expr q.pdefault) me.msig.params;
                   let above = match c.base with Some b -> find_method b me.mname <> None | None -> false in
-                  if mine c.cmod && c.chost = None && me.mhost = None && me.mmono = [] && (not me.mvirtual) && me.moverrides = [] && (not above) && not c.value
+                  let rec in_table (c : cls) = tabled c || List.exists (fun k -> in_table (generic_of k)) c.subclasses in
+                  if (not (in_table c)) && mine c.cmod && c.chost = None && me.mhost = None && me.mmono = [] && (not me.mvirtual) && me.moverrides = [] && (not above) && not c.value
                      && not (is_property me) && not (static_member me) && not (String.starts_with ~prefix:"__" me.mname) && meth_variants me = []
                      && not (Hashtbl.mem of_protocol me.mname) && not (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod)
                      && c.ckind = CKPlain && not (List.exists (fun (a, b) -> a == me || b == me) !bridges) then
