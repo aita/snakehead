@@ -38,27 +38,37 @@ COMMANDS = {
 # What takes no program
 PLAIN = [["--version"], ["--help"], [], ["nonsense"], ["check"], ["check", "no_such_file.py"], ["fmt", "no_such_file.py"], ["build", "--cc", "none", "x.py"]]
 
+# What starts processes of its own, and what it gives its input: what these print and how they end is compared, and no files. (A cache of their own)
+STARTING = [(["run", "tests/cases/locals.py"], ""), (["run", "--native", "--build-dir", "@/out", "tests/modules/zoo/zoo.py"], ""),
+            (["test", "--build-dir", "@/out", "tests/pytested/app.py", "tests/pytested/tests"], ""),
+            (["repl"], "def f(n):\n    return n * 2\n\nf(4)\nimport json\njson.dumps([1])\n1 / 0\n")]
+PREBUILD = (["prebuild", "-o", "@"], "")   # (minutes: --prebuild)
+
 
 def limits() -> None:
     _, most = resource.getrlimit(resource.RLIMIT_STACK)
     resource.setrlimit(resource.RLIMIT_STACK, (1 << 30 if most == resource.RLIM_INFINITY else min(1 << 30, most), most))
 
 
-def answer(compiler: list[str], command: list[str], timeout: float) -> tuple[dict[str, str], float]:
+def answer(compiler: list[str], command: list[str], timeout: float, typed: str | None = None) -> tuple[dict[str, str], float]:
     """Each output and file of the command, by its digest (the outputs' as they are), and its seconds"""
     with tempfile.TemporaryDirectory(prefix="self_host_") as made:
         env = {**os.environ, "SNAKEHEAD_STDLIB": str(ROOT / "stdlib")}
+        if typed is not None:
+            env |= {"XDG_CACHE_HOME": str(Path(made, "cache"))}
         start = time.monotonic()
         try:
-            r = subprocess.run([*compiler, *(c.replace("@", made) for c in command)], cwd=ROOT, env=env, capture_output=True, timeout=timeout, preexec_fn=limits, check=False)
+            r = subprocess.run([*compiler, *(c.replace("@", made) for c in command)], cwd=ROOT, env=env, capture_output=True, input=(typed or "").encode(), timeout=timeout, preexec_fn=limits, check=False)
         except subprocess.TimeoutExpired:
             return {"status": "no answer in time"}, timeout
         seconds = time.monotonic() - start
         found = {"status": str(r.returncode)}
         for name, text in (("output", r.stdout), ("errors", r.stderr)):
             found[name] = text.replace(made.encode(), b"@").replace(os.fsencode(compiler[-1]), b"snakehead").decode("utf-8", "replace")
+        # (the self-hosted compiler has the VM in itself)
+        found["errors"] = "".join(line for line in found["errors"].splitlines(keepends=True) if not line.startswith("note: building the register VM"))
         for f in sorted(Path(made).rglob("*")):
-            if f.is_file():
+            if f.is_file() and typed is None:
                 found[str(f.relative_to(made))] = hashlib.sha256(f.read_bytes().replace(made.encode(), b"@")).hexdigest()
         return found, seconds
 
@@ -69,6 +79,7 @@ def main() -> int:
     p.add_argument("--commands", nargs="+", choices=sorted(COMMANDS), default=list(COMMANDS))
     p.add_argument("--timeout", type=float, default=120)
     p.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
+    p.add_argument("--prebuild", action="store_true", help="snakehead prebuild too, which compiles the standard library's C++ for some minutes")
     p.add_argument("programs", nargs="*", help="names of tests/cases and tests/rejects (all)")
     shard.add_option(p)
     o = p.parse_args()
@@ -78,14 +89,18 @@ def main() -> int:
     ours = [sys.executable, str(exe)] if exe.suffix == ".py" else [str(exe)]
     files = sorted([*(ROOT / "tests" / "cases").glob("*.py"), *(ROOT / "tests" / "rejects").glob("*.py")])
     files = [f for f in o.shard.of(files) if not o.programs or f.stem in o.programs]
-    asked = [[*COMMANDS[c], str(f.relative_to(ROOT))] for f in files for c in o.commands] + ([] if o.programs else PLAIN)
+    asked: list[tuple[list[str], str | None]] = [([*COMMANDS[c], str(f.relative_to(ROOT))], None) for f in files for c in o.commands]
+    if not o.programs:
+        asked += [(c, None) for c in PLAIN] + (STARTING if o.shard.k == 1 else []) + ([PREBUILD] if o.prebuild else [])
     different = 0
     spent = [0.0, 0.0]
     width = shutil.get_terminal_size().columns
 
-    def one(command: list[str]) -> tuple[list[str], dict[str, str], dict[str, str], float, float]:
-        a, ta = answer([str(OCAML)], command, o.timeout)
-        b, tb = answer(ours, command, o.timeout)
+    def one(what: tuple[list[str], str | None]) -> tuple[list[str], dict[str, str], dict[str, str], float, float]:
+        command, typed = what
+        most = o.timeout if typed is None else 1800
+        a, ta = answer([str(OCAML)], command, most, typed)
+        b, tb = answer(ours, command, most, typed)
         return command, a, b, ta, tb
 
     with ThreadPoolExecutor(o.jobs) as pool:
