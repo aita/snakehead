@@ -31,6 +31,7 @@ from snkbe.ir import (
     Zero,
 )
 from snkbe.layout import Array, Layout, Layouts, Leaf, MirError, Named, round_up
+from snkbe.expand import ERASE, EXPAND
 from snkbe.lower import lowering
 from snkbe.passes import Pass, run_passes
 from snkbe.reducible import REDUCIBLE
@@ -64,7 +65,7 @@ class Output:
 
 
 def passes() -> list[Pass]:
-    return [lowering(native), REDUCIBLE, SPLIT_SWITCH]
+    return [EXPAND, ERASE, lowering(native), REDUCIBLE, SPLIT_SWITCH]
 
 
 def addresses_taken(m: Module) -> list[str]:

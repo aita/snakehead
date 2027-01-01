@@ -1,6 +1,5 @@
-; wrong: write the constant's type
-fn $f() -> i32 {
-@entry:
-    %x = add 1, 2
-    ret %x
+// wrong: write the constant's type
+fn f() -> i32 {
+    x = add(1, 2);
+    return x;
 }

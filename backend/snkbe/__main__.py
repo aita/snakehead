@@ -2,7 +2,7 @@
 """The command line tool, outside Snakehead's subset (files, argparse):
 
     python -m snkbe check FILE            verify, and print the module
-    python -m snkbe run FILE F [ARG...]   call $F on the interpreter
+    python -m snkbe run FILE F [ARG...]   call F on the interpreter
     python -m snkbe wasm FILE -o OUT      write a WebAssembly module
     python -m snkbe c FILE -o OUT         write C
 
@@ -17,6 +17,7 @@ from pathlib import Path
 
 from snkbe.cgen import write_c
 from snkbe.cgen import native as c_native
+from snkbe.expand import ERASE, EXPAND
 from snkbe.ext import full_table
 from snkbe.interp import Interpreter, scalar_text
 from snkbe.ir import Module
@@ -35,7 +36,7 @@ from snkbe.wasm.module import passes, write_wasm
 def run(module: Module, table: Table, name: str, words: list[str]) -> None:
     fn = module.function(name)
     if fn is None or len(words) != len(fn.params):
-        raise MirError(f"no function ${name} of {len(words)} parameters")
+        raise MirError(f"no function {name} of {len(words)} parameters")
     args: list[Scalar] = []
     for i in range(len(words)):
         args.append(float(words[i]) if is_float(fn.params[i].type) else int(words[i], 0))
@@ -66,7 +67,7 @@ def main() -> None:
                 if name == opts.print_after:
                     print(show_module(m, table), end="")
 
-            chosen = [lowering(c_native)] if opts.command == "c" else passes()
+            chosen = [EXPAND, ERASE, lowering(c_native)] if opts.command == "c" else passes()
             run_passes(module, table, chosen, True, after)
         if opts.command == "check":
             print(show_module(module, table), end="")

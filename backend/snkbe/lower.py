@@ -29,7 +29,7 @@ def lowering(native: Callable[[Inst], bool]) -> Pass:
                         b.insts[i] = to_call(module, table, b.insts[i])
             k += 1
 
-    return Pass("lower", run, [], ["legal"])
+    return Pass("lower", run, ["no-ops", "core-types"], ["legal"])
 
 
 def to_call(module: Module, table: Table, inst: Inst) -> Inst:

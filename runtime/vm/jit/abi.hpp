@@ -103,6 +103,12 @@ struct CallCell {
     const Target* target[ways];    // a method's, never null (a target of no class at first)
 };
 
+// A loop's head, where the trial of MIR's JIT is on (mir.inc): its count and its code. Data, as a cell is.
+struct Loop {
+    std::int64_t left;       // the rounds left before the compiler is asked; negative: ask, or run `code`
+    const void* code;        // its own code (null: none)
+    std::int64_t fails;      // how often that code may still leave by a guard
+};
 // Where a page of the heap has its cells and which of them are taken (gc.hpp, PageHeader)
 constexpr std::size_t gc_page_header = 1584, gc_page_alloc = 40;
 
@@ -112,6 +118,8 @@ enum Boxes : std::uint8_t { box_int_ = 1, box_bool_, box_float_, box_same, box_a
 // What compiled code answers when it leaves (in rax): the pc to go on from by the interpreter, or
 // with `raised_bit` the pc of an instruction that left an exception pending.
 constexpr std::uint64_t raised_bit = std::uint64_t{1} << 32;
+// ... and what the code of a whole function answers that came to its end: the result is in its register 0
+constexpr std::uint64_t unit_done = std::uint64_t{1} << 34;
 
 using Code = std::uint64_t (*)(W* R, F* fr, std::int64_t t, double f);
 

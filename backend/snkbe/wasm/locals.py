@@ -22,7 +22,7 @@ from snkbe.table import Effect, Table
 from snkbe.wasm.encode import value_type
 
 # instructions written with their operands repeated: they take them from locals and constants
-REPEATS = ["add.ovf", "sub.ovf", "mul.ovf", "add.ovfu", "sub.ovfu", "mul.ovfu"]
+REPEATS = ["add_ovf", "sub_ovf", "mul_ovf", "add_ovfu", "sub_ovfu", "mul_ovfu"]
 # how deep computed-in-place operands nest, which bounds the writer's recursion
 DEEPEST = 60
 
