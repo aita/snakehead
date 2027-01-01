@@ -7,7 +7,9 @@
 //
 // [None] * n, [0] * n and [0.0] * n of a length for which the elements have a block of their own: a
 //         block whose memory
-// was another list's, beside one that is still in use, is cleared.
+// was another list's, beside one that is still in use, is cleared. (Few objects, and no loop over
+//         the items: a build that
+// collects at every step of a loop marks all that is kept each time.)
 module;
 
 #include <cstdint>
@@ -24,113 +26,75 @@ using py::Int, py::list, py::none;
 
 constexpr const char* snk_file_ = "zeros_of_used_memory.py";
 
-// L6: def __init__(self, value: int) -> None:
-SNK_SMALL void Node::init_(std::int64_t value)
+// L7: def __init__(self, value: int) -> None:
+SNK_SMALL void Node::init_(Int value)
 {
-    this->value = value;
+    this->value = py::stored<Int>(this, value);
 }
 
-// L10: def main() -> None:
+// L11: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 10, void);
+    SNK_DEF("main", 11, void);
 
     Int wrong = 0;
     Int total = 0;
     list<list<Node*>> kept = list<list<Node*>>::to_fill();
-            SNK_ROOTS(wrong, total, kept, (py::shadow::ErasedWide) held, (Int) n);
-    for (std::int64_t turn = 0; turn < 16; ) {  SNK_GC_POLL(14);
-        const std::int64_t turn_end_1 = py::range_block_end(turn, 16, 1);
+            SNK_ROOTS(wrong, total, kept, (py::shadow::ErasedWide) held, (Int) n,
+                    (list<Node*>) empty, (list<Int>) counts, (list<double>) parts,
+                    (list<Node*>) again);
+    for (std::int64_t turn = 0; turn < 48; ) {  SNK_GC_POLL(15);
+        const std::int64_t turn_end_1 = py::range_block_end(turn, 48, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             {
                 auto&& held = list<Int>{70, 100, 200};  SNK_KEEP(held);
-                for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(15);
+                for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(16);
                     std::int64_t k;
-                    for (std::int64_t k = 0; k < 60; ) {  SNK_GC_POLL(16);
+                    for (std::int64_t k = 0; k < 60; ) {  SNK_GC_POLL(17);
                         const std::int64_t k_end_1 = py::range_block_end(k, 60, 1);
                         for (; k < k_end_1; k++) {  SNK_GC();
-                            list<Node*> comp = list<Node*>::to_fill();
-                            // L17: [Node(k + j) for j in range(n)]
-                            Int j_from_1 = Int(0);
-                            Int j_to_1 = n;
-                            std::int64_t j_a_1 = 0;
-                            std::int64_t j_b_1 = 0;
-                            bool j_cut_1 = false;
-                            py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                            if (j_cut_1) {
-                                py::RangeLoop<true> j_range_1 =
-                                        py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                                Int j_big_1;
-                                for (; j_range_1.next(j_big_1); ) {
-                                            SNK_GC_WITH(comp, j_range_1, j_big_1); SNK_POLL(17);
-                                    comp.append(py::init(py::make<Node>(), k + j_big_1.value()));
-                                }
-                            } else {
-                                for (std::int64_t j = j_a_1; j < j_b_1; ) {
-                                            SNK_GC_WITH(comp); SNK_POLL(17);
-                                    const std::int64_t j_end_1 = py::range_block_end(j, j_b_1, 1);
-                                    for (; j < j_end_1; j++) {  SNK_GC_WITH(comp);
-                                        comp.append(py::init(py::make<Node>(), k + j));
-                                    }
-                                }
-                            }
-                            list<Node*> nodes = comp;
-                            // L18: total += nodes[-1].value
+                            // L18: nodes = [Node(k + n - 1)] * n
+                            list<Node*> value_1 = list<Node*>{
+                                    py::init(py::make<Node>(),
+                                    py::own::sub<1>(py::small(k) + n, Int(1)))} * n;  SNK_CHECK(18);
+                            list<Node*> nodes = value_1;
+                            // L19: total += nodes[-1].value
                             Node* item_1 = nullptr;
-                            SNK_REQUIRE(nodes.item(-1, item_1), 18);
+                            SNK_REQUIRE(nodes.item(-1, item_1), 19);
                             total += item_1->value;  SNK_KEEP(total);
                             if (py::mod64(k, 5) == 0) {
                                 kept.append(nodes);
                             }
                         }
                     }
-                    for (std::int64_t k = 0; k < 20; ) {  SNK_GC_POLL(21);
+                    for (std::int64_t k = 0; k < 20; ) {  SNK_GC_POLL(22);
                         const std::int64_t k_end_2 = py::range_block_end(k, 20, 1);
                         for (; k < k_end_2; k++) {  SNK_GC();
-                            // L22: empty: list[Node | None] = [None] * n
-                            list<Node*> value_1 = list<Node*>::filled(n, nullptr);  SNK_CHECK(22);
-                            list<Node*> empty = value_1;
-                            Node* x;
-                            for (Node* x_item_1 : empty) {
-                                x = x_item_1;  SNK_POLL(23);
-                                if (x != none) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, empty);
-                                }
-                            }
-                            // L26: counts = [0] * n
-                            list<Int> value_2 = list<Int>::filled(n, 0);  SNK_CHECK(26);
-                            list<Int> counts = value_2;
-                            for (Int c : counts) {  SNK_POLL(27);
-                                if (c != 0) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, counts);
-                                }
-                            }
-                            // L30: parts = [0.0] * n
-                            list<double> value_3 = list<double>::filled(n, 0.0);  SNK_CHECK(30);
-                            list<double> parts = value_3;
-                            for (double p : parts) {  SNK_POLL(31);
-                                if (p != 0.0) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, parts);
-                                }
-                            }
-                            list<Node*> comp_2 = list<Node*>::same(n, none);
-                            list<Node*> again = comp_2;
-                            for (Node* x_item_2 : again) {
-                                x = x_item_2;  SNK_POLL(35);
-                                if (x != none) {
-                                    wrong += 1;  SNK_KEEP(wrong); SNK_GC_BIG_WITH(wrong, again);
-                                }
-                            }
+                            // L23: empty: list[Node | None] = [None] * n
+                            list<Node*> value_2 = list<Node*>::filled(n, nullptr);  SNK_CHECK(23);
+                            list<Node*> empty = value_2;  SNK_KEEP(empty);
+                            wrong += n - empty.count(nullptr);  SNK_KEEP(wrong); SNK_DROP(empty);
+                            // L25: counts = [0] * n
+                            list<Int> value_3 = list<Int>::filled(n, 0);  SNK_CHECK(25);
+                            list<Int> counts = value_3;  SNK_KEEP(counts);
+                            wrong += n - counts.count(0);  SNK_KEEP(wrong); SNK_DROP(counts);
+                            // L27: parts = [0.0] * n
+                            list<double> value_4 = list<double>::filled(n, 0.0);  SNK_CHECK(27);
+                            list<double> parts = value_4;  SNK_KEEP(parts);
+                            wrong += n - parts.count(0.0);  SNK_KEEP(wrong); SNK_DROP(parts);
+                            list<Node*> comp = list<Node*>::same(n, none);
+                            list<Node*> again = comp;  SNK_KEEP(again);
+                            wrong += n - again.count(nullptr);  SNK_KEEP(wrong); SNK_DROP(again);
                         }
                     }
                 }
             }
             if (py::mod64(turn, 4) == 3) {
-                kept = kept.slice(nullptr, nullptr, 3);  SNK_KEEP(kept); SNK_CHECK(39);
+                kept = kept.slice(nullptr, nullptr, 3);  SNK_KEEP(kept); SNK_CHECK(32);
             }
         }
     }
-    py::print(total, wrong, py::len(kept));  SNK_DROP(kept); SNK_CHECK_GC(40);
+    py::print(total, wrong, py::len(kept));  SNK_DROP(kept); SNK_CHECK_GC(33);
 }
 
 // zeros_of_used_memory.py's top, which the initialisation runs.
@@ -138,7 +102,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    zeros_of_used_memory::main();  SNK_CHECK(43);
+    zeros_of_used_memory::main();  SNK_CHECK(36);
 }
 
 // The module's initialisation (zeros_of_used_memory.py's top): it runs once, at the first import of
@@ -156,12 +120,12 @@ void snk_h_init()
     }
 }
 
-// L43: main()
+// L36: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    zeros_of_used_memory::snk_h_init();  SNK_CHECK(43);
+    zeros_of_used_memory::snk_h_init();  SNK_CHECK(36);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
