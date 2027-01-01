@@ -358,6 +358,14 @@ let resolve_aliases (aliases : (string * string) list) (t : string) =
     if !changed && depth < 8 then go (depth + 1) (Buffer.contents b) else Buffer.contents b in
   if aliases = [] then t else go 0 t
 
+(* What `export` is read as where a module interface is read as plain C++ ([plain_cpp]): a linkage specification of
+   a linkage specification, which changes no declaration, and which nobody writes. *)
+let export_macro = "#define export extern \"C++\" extern \"C++\""
+
+let is_export_mark j =
+  let cxx x = str_field x "kind" = "LinkageSpecDecl" && str_field x "language" = "C++" in
+  cxx j && not (bool_field j "hasBraces") && (match inner j with [ x ] -> cxx x | _ -> false)
+
 let collect (root : Json.t) ~(module_mode : bool) ~(namespace : string option) : decl list =
   let out = ref [] in
   let aliases = ref [] in
@@ -368,7 +376,7 @@ let collect (root : Json.t) ~(module_mode : bool) ~(namespace : string option) :
       match kind with
       | "NamespaceDecl" -> List.iter (walk (path @ [ str_field j "name" ]) exported) (inner j)
       | "ExportDecl" -> List.iter (walk path true) (inner j)
-      | "LinkageSpecDecl" -> List.iter (walk path exported) (inner j)
+      | "LinkageSpecDecl" -> List.iter (walk path (exported || is_export_mark j)) (inner j)
       | "TypeAliasDecl" | "TypedefDecl" when path <> [] ->
         aliases := (path, str_field j "name", qual_type j) :: !aliases
       | "FunctionDecl" | "CXXRecordDecl" | "VarDecl" ->
@@ -991,24 +999,171 @@ let with_annotations (json : Json.t) ~texts ~src : Json.t =
     fill json
   end
 
+(* -- a module interface as plain C++ -------------------------------------------------- *)
+
+(* [text] without C++20 modules, for a clang that reads none (Xcode's) or cannot build the runtime's (clang 20 with
+   MSVC's headers): its module declarations left out, `import snakehead;` as the runtime's header, and a header unit as its
+   header; and whether it imports the runtime. None where it imports another module, which only the module itself can
+   tell. Lines keep their numbers. Such a directive is the first thing on its line (C++20 [cpp.pre]), so the rest is
+   copied, past comments and literals. *)
+let plain_cpp (text : string) : (string * bool) option =
+  let n = String.length text in
+  let b = Buffer.create (n + 256) in
+  let other = ref false and runtime = ref false in
+  let at i = if i < n then text.[i] else '\000' in
+  let is_word c = match c with 'A' .. 'Z' | 'a' .. 'z' | '0' .. '9' | '_' -> true | _ -> false in
+  let is_space c = c = ' ' || c = '\t' || c = '\r' || c = '\n' in
+  let is_digit c = c >= '0' && c <= '9' in
+  let rec word_end i = if i < n && is_word text.[i] then word_end (i + 1) else i in
+  let word i = String.sub text i (word_end i - i) in
+  (* the end of a line, past the lines that a backslash goes on to *)
+  let rec line_end i =
+    if i >= n then n
+    else if text.[i] = '\n' && not (at (i - 1) = '\\' || (at (i - 1) = '\r' && i > 1 && at (i - 2) = '\\')) then i
+    else line_end (i + 1) in
+  let rec find_from sub i =
+    if i + String.length sub > n then n
+    else if String.sub text i (String.length sub) = sub then i + String.length sub
+    else find_from sub (i + 1) in
+  let rec skip i =
+    if i < n && is_space text.[i] then skip (i + 1)
+    else if at i = '/' && at (i + 1) = '/' then skip (line_end i)
+    else if at i = '/' && at (i + 1) = '*' then skip (find_from "*/" (i + 2))
+    else i in
+  let rec literal_end quote i =
+    if i >= n || text.[i] = '\n' then i
+    else if text.[i] = '\\' then literal_end quote (i + 2)
+    else if text.[i] = quote then i + 1
+    else literal_end quote (i + 1) in
+  let rec number_end i =
+    if i < n && (is_word text.[i] || text.[i] = '.') then number_end (i + 1)
+    else if at i = '\'' && is_word (at (i + 1)) then number_end (i + 1)
+    else i in
+  (* the directive at [i]: what stands for it, and its end, after the `;` *)
+  let directive i =
+    let i = if word i = "export" then skip (word_end i) else i in
+    let keyword = word i in
+    let j = skip (word_end i) in
+    let close k said = let k = skip k in
+      if at k = '[' || at k = ';' then Some (said, min n (find_from ";" k)) else None in
+    let rec name_end k = if is_word (at k) || at k = '.' || at k = ':' then name_end (k + 1) else k in
+    let named = is_word (at j) || (at j = ':' && at (j + 1) <> ':') in
+    if keyword = "module" && at j = ';' then Some ("", j + 1)
+    else if keyword = "module" && named then begin
+      let k = skip (name_end j) in
+      close (if at k = ':' then name_end (skip (k + 1)) else k) ""
+    end
+    else if keyword = "import" && (at j = '<' || at j = '"') then begin
+      let k = find_from (if at j = '<' then ">" else "\"") (j + 1) in
+      close k ("#include " ^ String.sub text j (k - j))
+    end
+    else if keyword = "import" && named then begin
+      let k = name_end j in
+      match close k "#include \"snakehead/snakehead.hpp\"" with
+      | Some _ as d -> if String.sub text j (k - j) = "snakehead" then runtime := true else other := true; d
+      | None -> None
+    end
+    else None in
+  let copy i j = Buffer.add_string b (String.sub text i (min n j - i)) in
+  (* [first]: nothing but blanks and comments yet on the line *)
+  let rec go first i =
+    if i < n then begin
+      let c = text.[i] in
+      let on first j = copy i j; go first (min n j) in
+      if c = '\n' then on true (i + 1)
+      else if is_space c then on first (i + 1)
+      else if c = '/' && at (i + 1) = '/' then on first (line_end i)
+      else if c = '/' && at (i + 1) = '*' then on first (find_from "*/" (i + 2))
+      else if c = '#' && first then begin
+        (* (a path, or the words of an #error, hold no literals) *)
+        let rec blanks k = if at k = ' ' || at k = '\t' then blanks (k + 1) else k in
+        let k = blanks (i + 1) in
+        match word k with
+        | "include" | "include_next" ->
+          let p = blanks (word_end k) in
+          on false (if at p = '<' then literal_end '>' (p + 1) else p)
+        | "error" | "warning" -> on false (line_end i)
+        | _ -> on false (i + 1)
+      end
+      else if c = '"' || c = '\'' then on false (literal_end c (i + 1))
+      else if is_digit c then on false (number_end i)
+      else if is_word c then begin
+        let w = word i in
+        let e = word_end i in
+        if at e = '"' && List.mem w [ "R"; "LR"; "uR"; "UR"; "u8R" ] then begin
+          let paren = find_from "(" e in
+          on false (find_from (")" ^ String.sub text (e + 1) (max 0 (paren - e - 2)) ^ "\"") paren)
+        end
+        else match if first && List.mem w [ "module"; "import"; "export" ] then directive i else None with
+          | Some (said, j) ->
+            Buffer.add_string b said;
+            String.iter (fun c -> if c = '\n' then Buffer.add_char b c) (String.sub text i (j - i));
+            go (said = "") j
+          | None -> on false e
+      end
+      else on false (i + 1)
+    end in
+  go true 0;
+  if !other then None else Some (Buffer.contents b, !runtime)
+
 (* -- running clang ------------------------------------------------------------------ *)
 
-let generate (spec : P.stubspec) ~clang ~extra_args : string * string option =
+(* The options of a source read as plain C++. SNAKEHEAD_NO_MODULES: one that includes the runtime's header or imports it, by
+   this macro, is to include it. _ALLOW_KEYWORD_MACROS: MSVC's library refuses a macro named as a keyword ([export_macro]). *)
+let plain_options = [ "-DSNAKEHEAD_NO_MODULES"; "-D_ALLOW_KEYWORD_MACROS"; "-Wno-pragma-once-outside-header" ]
+
+let run_clang ~clang ?(out = Unix.stdout) args ~what =
+  let pid = Unix.create_process clang (Array.of_list (clang :: args)) Unix.stdin out Unix.stderr in
+  match Unix.waitpid [] pid with
+  | _, Unix.WEXITED 0 -> ()
+  | _ -> failwith ("clang could not read " ^ what)
+
+let with_temp suffix f =
+  let tmp = Filename.temp_file "snakehead-stubgen" suffix in
+  Fun.protect ~finally:(fun () -> Sys.remove tmp) (fun () -> f tmp)
+
+(* [f] with the runtime's header precompiled for a .snkstub's clang_args, made when first asked for: clang's dumps leave
+   out what comes from it, as they do what a module holds (written out, the runtime is 800 MB of JSON). *)
+let with_runtime_pch ~clang ~extra_args (f : (string list -> string) -> 'a) : 'a =
+  let made = ref [] in
+  let pch clang_args = match List.assoc_opt clang_args !made with
+    | Some (_, pch) -> pch
+    | None ->
+      let src = Filename.temp_file "snakehead-stubgen" ".hpp" in
+      let pch = src ^ ".pch" in
+      made := (clang_args, (src, pch)) :: !made;
+      Toolchain.write_file src "#include \"snakehead/snakehead.hpp\"\n";
+      run_clang ~clang (Toolchain.clang_flags @ plain_options @ extra_args @ clang_args @ [ "-x"; "c++-header"; src; "-o"; pch ]) ~what:"the runtime's header";
+      pch in
+  Fun.protect ~finally:(fun () -> List.iter (fun (_, (src, pch)) -> List.iter (fun f -> if Sys.file_exists f then Sys.remove f) [ src; pch ]) !made)
+    (fun () -> f pch)
+
+(* [pch]: [with_runtime_pch]'s. [with_modules]: runs what it is given with the options by which clang finds the runtime's module, which it
+   has made first; asked only for a source that imports a module other than `snakehead`. *)
+let generate (spec : P.stubspec) ~clang ~extra_args ~(pch : string list -> string) ~(with_modules : (string list -> Json.t) -> Json.t) : string * string option =
   let src = match (spec.header, spec.module_interface) with Some h, _ -> h | _, Some m -> m | _ -> assert false in
-  let lang = match spec.header with Some _ -> [ "-x"; "c++"; "-Wno-pragma-once-outside-header" ] | None -> [] in
-  (* clang's dump of the source ([kind]: the option), read by [f] from its file *)
-  let dump kind f =
-    let args = Toolchain.clang_flags @ [ "-fsyntax-only"; "-fno-color-diagnostics"; "-Xclang"; kind ] @ lang @ extra_args @ spec.clang_args @ [ src ] in
-    let tmp = Filename.temp_file "snakehead-ast" ".txt" in
-    Fun.protect ~finally:(fun () -> Sys.remove tmp) (fun () ->
+  (* clang's dump of [file] ([kind]: the option), read by [f] from its file *)
+  let dump file options kind f =
+    let args = Toolchain.clang_flags @ [ "-fsyntax-only"; "-fno-color-diagnostics"; "-Xclang"; kind ] @ options @ extra_args @ spec.clang_args @ [ file ] in
+    with_temp ".txt" (fun tmp ->
         let fd = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o644 in
-        let pid = Unix.create_process clang (Array.of_list (clang :: args)) Unix.stdin fd Unix.stderr in
-        let _, status = Unix.waitpid [] pid in
-        Unix.close fd;
-        (match status with Unix.WEXITED 0 -> () | _ -> failwith ("clang could not read " ^ src));
+        Fun.protect ~finally:(fun () -> Unix.close fd) (fun () -> run_clang ~clang ~out:fd args ~what:src);
         f tmp) in
-  let json = dump "-ast-dump=json" (fun f -> Json.of_string (Syntax.Parse.read_file f)) in
-  let json = with_annotations json ~texts:(fun () -> dump "-ast-dump" annotation_texts) ~src in
+  let read file options =
+    let json = dump file options "-ast-dump=json" (fun f -> Json.of_string (Syntax.Parse.read_file f)) in
+    with_annotations json ~texts:(fun () -> dump file options "-ast-dump" annotation_texts) ~src in
+  let text = Syntax.Parse.read_file src in
+  let cxx = [ "-x"; "c++" ] in
+  let json = match plain_cpp text with
+    | None -> with_modules (fun options -> read src ((if spec.header <> None then "-Wno-pragma-once-outside-header" :: cxx else []) @ options))
+    | Some (plain, _) when spec.header <> None && plain = text -> read src (plain_options @ cxx)
+    | Some (plain, runtime) ->
+      with_temp ".cpp" (fun tmp ->
+          (* (errors name the source, and its own directory is where its includes are) *)
+          let name = String.concat "\\\\" (String.split_on_char '\\' src) in
+          Toolchain.write_file tmp (Printf.sprintf "%s\n#line 1 \"%s\"\n%s" export_macro name plain);
+          read tmp (plain_options @ [ "-Wno-keyword-macro"; "-Wno-duplicate-decl-specifier"; "-iquote"; Filename.dirname src ]
+                    @ (if runtime then [ "-include-pch"; pch spec.clang_args ] else []) @ cxx)) in
   let decls = collect json ~module_mode:(spec.module_interface <> None) ~namespace:spec.namespace in
   if spec.header <> None && spec.namespace = None then failwith (spec.spfile ^ ": a header needs namespace=");
   render spec decls

@@ -393,6 +393,8 @@ JOBS = [
         py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
         py("tests/vm_test.py", "--repl"),
     ]),
+    # (the C++ of hosts read by the image's clang with MSVC's headers, without C++ modules)
+    Job("stubgen-windows", TURN[0], MSVC, [py("tests/stubgen_test.py", "--hosts")]),
     Job("modules-msvc", NIGHT, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),
         py("tests/ffi_test.py", "--cc", "msvc", "--modules"),
@@ -420,9 +422,11 @@ JOBS = [
         py("runtime/tests/gc/build.py"),
         py("tests/vm_jit_test.py"),
         py("tests/vm_test.py"),
+        py("tests/stubgen_test.py", "--hosts"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
         py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
     ], 2),
+    Job("stubgen-macos", BY_HAND, APPLE, [py("tests/stubgen_test.py", "--hosts")]),   # (of `macos`, for a change of stubgen)
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", NIGHT, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
