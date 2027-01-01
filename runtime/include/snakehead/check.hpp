@@ -44,6 +44,15 @@
 #else
 #define SNK_SMALL
 #endif
+// fma = true in [build]: from the one to the other x * y + z may be computed with one rounding (docs/options.md). GCC has no pragma for it,
+// and the driver refuses it there
+#if defined(__clang__)
+#define SNK_FMA_ON _Pragma("STDC FP_CONTRACT ON")
+#define SNK_FMA_OFF _Pragma("STDC FP_CONTRACT OFF")
+#elif defined(_MSC_VER)
+#define SNK_FMA_ON __pragma(fp_contract(on))
+#define SNK_FMA_OFF __pragma(fp_contract(off))
+#endif
 // A field of several words in a class whose objects threads may share (snakehead::field_align): its type
 #define SNK_FIELD(...) alignas(snakehead::field_align<__VA_ARGS__>) __VA_ARGS__
 

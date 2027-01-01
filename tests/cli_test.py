@@ -196,6 +196,50 @@ def cpu(snakehead: Path) -> int:
     return 0
 
 
+def fma(snakehead: Path) -> int:
+    """fma = true in [build]: a product and a sum of one expression are rounded once in the program's own modules, in a method of a header
+    too, and not in the standard ones; the C++ and its lines are else as without it. The VM rounds twice, and GCC is refused."""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "point.py").write_text("class P:\n    def __init__(self, a: float) -> None:\n        self.a = a\n\n"
+                                    "    def f(self, b: float, c: float) -> float:\n        return self.a * b + c\n")
+        (t / "app.py").write_text("import statistics\nimport sys\nfrom point import P\n\n\ndef f(a: float, b: float, c: float) -> float:\n    return a * b + c\n\n\n"
+                                  "def g(a: float, b: float, c: float) -> float:\n    d = a * b\n    return d + c\n\n\n"
+                                  "x = len(sys.argv) / 10\nprint(f(x, 10.0, -1.0) != 0, P(x).f(10.0, -1.0) != 0, g(x, 10.0, -1.0) != 0)\n"   # (not constants: clang folds those)
+                                  "print(statistics.fmean([0.1, 0.2, 0.7]), statistics.correlation([1.0, 2.0, 4.0], [0.1, 0.3, 0.2]))\n")
+
+        def run(*argv: str) -> subprocess.CompletedProcess[str]:
+            return subprocess.run([str(snakehead), *argv], capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        for form in ("false", "true"):
+            for on in ("false", "true"):
+                r = run("emit", "cpp", "app.py", "-q", f"--config=build.cxx-modules={form}", f"--config=build.fma={on}", "-o", f"{form}-{on}")
+                if r.returncode != 0:
+                    print(f"FAIL fma: emit cpp: {r.stderr}")
+                    return 1
+            for plain in (t / f"{form}-false").iterdir():
+                with_it = (t / f"{form}-true" / plain.name).read_text()
+                own = plain.name.split(".")[0] in ("app", "point") and plain.suffix in (".hpp", ".cpp", ".cppm") and plain.name != "app_main.cpp"
+                if with_it.replace("  SNK_FMA_ON", "").replace("SNK_FMA_OFF\n", "") != plain.read_text() or own != ("SNK_FMA_ON" in with_it):
+                    print(f"FAIL fma: {form}, {plain.name}")
+                    return 1
+        refused = run("build", "app.py", "--cc", "gcc", "--config=build.fma=true")
+        if refused.returncode != 1 or "GCC has no such switch" not in refused.stderr:
+            print(f"FAIL fma with gcc: exit {refused.returncode}, {refused.stderr!r}")
+            return 1
+        has = platform.machine() in ("arm64", "aarch64") or Path("/proc/cpuinfo").exists() and " fma " in Path("/proc/cpuinfo").read_text()
+        if not shutil.which("clang++") or not has:
+            return 0
+        cpu = ["--config=profile.release.cpu='native'", "--release"]
+        want = subprocess.run([sys.executable, "app.py"], capture_output=True, text=True, cwd=t).stdout
+        for what, argv, out in (("the VM", ["run", "app.py"], want), ("without it", ["run", "--native", "app.py", *cpu], want),
+                                ("with it", ["run", "--native", "app.py", *cpu], want.replace("False False", "True True", 1))):
+            r = run(*argv, *([] if what == "without it" else ["--config=build.fma=true"]))
+            if r.stdout != out:
+                print(f"FAIL fma, {what}: {r.stdout!r}, not {out!r}; {r.stderr[-1500:]}")
+                return 1
+    return 0
+
+
 def pgo(snakehead: Path) -> int:
     """build --pgo: a run with the arguments, whose output is not the command's, and a build of its own; none from a run that fails."""
     if not shutil.which("clang++"):
@@ -749,7 +793,7 @@ def main() -> int:
     failed += no_debug_link(args.snakehead) + long_link(args.snakehead)
     failed += release_debug_lines(args.snakehead)
     failed += small(args.snakehead)
-    failed += cpu(args.snakehead)
+    failed += cpu(args.snakehead) + fma(args.snakehead)
     failed += pgo(args.snakehead)
     return 1 if failed else 0
 

@@ -905,6 +905,9 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
     failwith "interrupt-checks = false in [build] is of a program under a host (main or runner in [host] of snakehead.toml): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+  (match t.kind with
+   | Toolchain.Gcc _ when project.fma -> failwith "fma = true in [build]: GCC has no such switch for the program's own modules alone: compile with clang or MSVC"
+   | _ -> ());
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && Toolchain.modules_supported t in
@@ -953,7 +956,9 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true) in
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
-             [ "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
+             [ (* (a setting of --config is in no file that is looked at) *)
+               "config " ^ String.concat " " (List.map fst !Semantic.Project.config);
+               "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
                "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
                "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
                "host_enters " ^ string_of_bool (Semantic.Project.enters project);
