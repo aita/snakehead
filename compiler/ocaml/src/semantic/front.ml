@@ -229,6 +229,7 @@ let made (u : unit_) = List.mem_assoc u.pyname !made_modules
 
 (* The file of a module: in the first directory of the search path that has it. For an
    unshadowable name the standard modules' directory comes first. *)
+let found_files : (string * string list, (string * bool) option) Hashtbl.t = Hashtbl.create 64   (* (asked at every use of a module). Lifetime: one load *)
 let find_file st pyname =
   match Hashtbl.find_opt Enum_twins.made pyname, List.assoc_opt pyname !made_modules with
   | Some (path, _), _ | None, Some path -> Some (path, false)
@@ -238,7 +239,9 @@ let find_file st pyname =
   let dirs = match Lazy.force Stdmods.dir with
     | Some d when List.mem first unshadowable -> d :: dirs
     | _ -> dirs in
-  find_in dirs pyname
+  match Hashtbl.find_opt found_files (pyname, dirs) with
+  | Some f -> f
+  | None -> let f = find_in dirs pyname in Hashtbl.replace found_files (pyname, dirs) f; f
 
 (* A directory of modules without __init__.py: a namespace package, which defines nothing. *)
 let is_namespace st pyname =
@@ -324,7 +327,17 @@ type entry = { bind : bind; since : A.loc option; top : bool }
 
 type env = (string * entry) list
 
-let lookup (env : env) n = List.assoc_opt n env
+(* The names of the module being loaded, which every scope of it ends with: a large one's are looked up in a table *)
+let module_scope : (env * (string, entry) Hashtbl.t) ref = ref ([], Hashtbl.create 1)
+let index_scope (env : env) =
+  let table = Hashtbl.create 64 in
+  List.iter (fun (n, e) -> if not (Hashtbl.mem table n) then Hashtbl.replace table n e) env;
+  module_scope := (env, table)
+
+let rec lookup (env : env) n =
+  match env with
+  | [] -> None
+  | (k, e) :: rest -> if env == fst !module_scope then Hashtbl.find_opt (snd !module_scope) n else if String.equal k n then Some e else lookup rest n
 
 let module_of env n = match lookup env n with Some { bind = BMod m; _ } -> Some m | _ -> None
 
@@ -1547,6 +1560,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
      two scopes (W.def_time); the main guard, `if __name__ == "__main__": main()`, stays as
      written (its __name__ too); a guard with any other body keeps its test as written, for
      W.main_block, and has its body rewritten *)
+  index_scope env;
   u.ast <- { body = List.concat_map (fun (s : A.stmt) ->
       if W.is_main_guard s <> None then [ s ]
       else if W.main_block s <> None then
@@ -2516,7 +2530,11 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
        List.iter (List.iter look) (W.blocks s);
        match s.s with A.FunctionDef f -> List.iter look f.body | A.ClassDef c -> List.iter look c.cbody | _ -> () in
      List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) then List.iter look u.ast.body) st.order);
-  fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
+  let by_module = Hashtbl.create 64 in
+  Hashtbl.iter (fun (m, n) () -> Hashtbl.replace by_module m (n :: Option.value (Hashtbl.find_opt by_module m) ~default:[])) seen;
+  let sorted = Hashtbl.create 64 in
+  Hashtbl.iter (fun m names -> Hashtbl.replace sorted m (List.sort compare names)) by_module;
+  fun (u : unit_) -> Option.value (Hashtbl.find_opt sorted u.pyname) ~default:[]
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
 
@@ -4061,6 +4079,7 @@ and load_program_once ~first ~again ~project source : program =
         else Project.ffi_library_for project ~system key in
       Option.map (Option.map (fun path -> { Ffi.key; path; beside = Ffi.is_file path })) entry);
   all_classes := [];
+  Hashtbl.reset found_files;
   attr_checks := [];
   Check.reflect_checks := [];
   H1.Walk.var_cache := [];
@@ -4224,7 +4243,7 @@ and load_program_once ~first ~again ~project source : program =
       Context.pctx.instances <- []; Hashtbl.reset Types.instance_table; Hashtbl.reset Types.read_only; Hashtbl.reset Syntax.Typing_forms.declared_twice; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
-      Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
+      Hashtbl.reset Context.match_narrowings; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; ne_defaults := []; attr_checks := []; Check.reflect_checks := []; Check.field_defaults := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;

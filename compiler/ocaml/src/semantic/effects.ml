@@ -324,21 +324,17 @@ let script_recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 let is_script_recursive_func (f : func) = Hashtbl.mem script_recursive (func_key f)
 let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key m)
 
-(* [a], and what [b] has beside it. (Most calls join two long sets of about one order, a program's of many exceptions:
-   each class is looked for first where the one before it was found.) *)
-let union a b =
-  if a == b then a else
-    let rec after c = function [] -> None | x :: rest -> if x == c then Some rest else after c rest in
-    let rec more at found = function
-      | [] -> found
-      | c :: rest ->
-        match at with
-        | x :: next when x == c -> more next found rest
-        | _ ->
-          match after c a with
-          | Some next -> more next found rest
-          | None -> more at (if List.memq c found then found else c :: found) rest in
-    match more a [] b with [] -> a | found -> a @ List.rev found
+(* [a], and what [b] has beside it, in [b]'s order. (Sets of a large program's exceptions are joined at every expression: the classes of [a]
+   are marked, each join with a number of its own, and no list is searched.) *)
+let union (a : cls list) (b : cls list) =
+  if a == b || b = [] then a
+  else if a = [] && (match b with [ _ ] -> true | _ -> false) then b
+  else begin
+    let mark = new_mark () in
+    List.iter (fun (c : cls) -> c.cmark <- mark) a;
+    let more = List.filter (fun (c : cls) -> c.cmark <> mark && (c.cmark <- mark; true)) b in
+    if more = [] then a else if a = [] then more else a @ more
+  end
 
 (* Answers about a class that do not change within a computation ([keeping], raises_and_fails), which asks them of every
    expression at each round: by the class and a name. *)
@@ -404,9 +400,17 @@ let is_recursive_generated (c : cls) name =
 (* What the runtime runs for [name] on an object of [c], for the recursion test: the method
    (runtime_dunder), or the one the dataclass generates, its own or a subclass's (the object may
    be of a dataclass derived from [c], whose generated method overrides). *)
-let runtime_runs (c : cls) name =
+let runtime_runs_of (c : cls) name =
   let rec generated (c : cls) = generated_node c name @ List.concat_map generated (generic_of c).subclasses in
   runtime_dunder c name @ generated c
+(* ... kept by the class and the name while raises_and_fails runs, which asks it of every expression: no class changes meanwhile *)
+let kept_runs : (string * string, cls * Callgraph.node list) Hashtbl.t option ref = ref None
+let runtime_runs (c : cls) name = match !kept_runs with
+  | None -> runtime_runs_of c name
+  | Some table ->
+    match List.find_opt (fun (d, _) -> d == c) (Hashtbl.find_all table (c.cname, name)) with
+    | Some (_, l) -> l
+    | None -> let l = runtime_runs_of c name in Hashtbl.add table (c.cname, name) (c, l); l
 
 (* The classes of the keys and elements a value of type [t] hashes when it is compared: a dict's
    keys, a set's elements (== of two dicts looks each key up in the other). *)
@@ -534,6 +538,21 @@ let note_raise_tables () =
 (* (asked of every call of a function value, again at each round, and a large program makes values of a thousand function types:
    what it found is kept by the type while [fn_raises] is the same list) *)
 let kept_value_raises : ((ty * cls list) list * (int, ty * cls list) Hashtbl.t) ref = ref ([], Hashtbl.create 1)
+(* While the fixed point of raises_and_fails runs: the types of function values that the program makes, each with a number, those of
+   [fn_raises] by their numbers, and of a type that was asked for whether it matches each *)
+let fn_types : ty array ref = ref [||]
+let fn_numbers : ((ty * cls list) list * int list) ref = ref ([], [])
+let fn_matches : (int, ty * bool array) Hashtbl.t = Hashtbl.create 64
+let raises_of_matching (t : ty) =
+  if !fn_raises = [] || fst !fn_numbers != !fn_raises then
+    List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
+  else begin
+    let key = Types.shape 3 t in
+    let matches = match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all fn_matches key) with
+      | Some (_, m) -> m
+      | None -> let m = Array.map (fun t' -> ty_match t t') !fn_types in Hashtbl.add fn_matches key (t, m); m in
+    List.fold_left2 (fun acc (_, rs) n -> if matches.(n) then union acc rs else acc) [] !fn_raises (snd !fn_numbers)
+  end
 let value_raises (t : ty) =
   note_raise_tables ();
   if fst !kept_value_raises != !fn_raises then kept_value_raises := (!fn_raises, Hashtbl.create 64);
@@ -541,7 +560,7 @@ let value_raises (t : ty) =
   let found = match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all kept key) with
     | Some (_, r) -> r
     | None ->
-      let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises in
+      let r = raises_of_matching t in
       Hashtbl.add kept key (t, r); r in
   (* (one that dynamic code gave may be any callable, and what it gives back has to be of the type) *)
   let given = Hashtbl.length Types.dynamic_mods > 0 in
@@ -2342,6 +2361,8 @@ let reads_of body =
    them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
 let raises_and_fails (p : program) =
+  kept_runs := Some (Hashtbl.create 256);
+  Fun.protect ~finally:(fun () -> kept_runs := None) @@ fun () ->
   converting := true;
   find_leaves p;
   let funcs = program_funcs p and meths = program_meths p in
@@ -2390,11 +2411,12 @@ let raises_and_fails (p : program) =
   (* functions on a cycle of the call graph count their depth (4.3): a callee is what a call
      runs, the host's not among them but what the host may call back; one Tarjan pass over the
      graph of all of them, with a node for each callee that is not one function (calls_of) *)
-  let value_types = Hashtbl.create 8 and next_value = ref first_value in
+  let value_types = Hashtbl.create 8 and by_shape = Hashtbl.create 64 and next_value = ref first_value in
   let value (t : ty) =
-    match Hashtbl.fold (fun k t' found -> if found = None && equal_ty t t' then Some k else found) value_types None with
-    | Some k -> Callgraph.S k
-    | None -> let k = !next_value in incr next_value; Hashtbl.replace value_types k t; S k in
+    let key = Types.shape 3 t in
+    match List.find_opt (fun (t', _) -> equal_ty t t') (Hashtbl.find_all by_shape key) with
+    | Some (_, k) -> Callgraph.S k
+    | None -> let k = !next_value in incr next_value; Hashtbl.replace value_types k t; Hashtbl.add by_shape key (t, k); S k in
   let iterator_values () = List.map value (List.rev !iterator_fns) in
   (* the locals that only ever hold one nested function (its def, assigned once): a call of one
      runs that function (calls_of) *)
@@ -2415,6 +2437,16 @@ let raises_and_fails (p : program) =
   Closure_frames.find_lending p;
   (* (a function value the host has may come back as an argument of a function's, from no call of the program's) *)
   let lends (v : var) = !host_fns = [] && Hashtbl.mem Closure_frames.lending v.vid && not (v.boxed || Hashtbl.mem assigns v.vid) in
+  (* (their types: few beside the values, a number each) *)
+  let numbered = lazy (
+    let known = Hashtbl.create 64 and types = ref [] and count = ref 0 in
+    let called = List.map (fun ((t : ty), n) ->
+        let key = Types.shape 3 t in
+        match List.find_opt (fun (t', _) -> equal_ty t t') (Hashtbl.find_all known key) with
+        | Some (_, i) -> (i, n)
+        | None -> let i = !count in incr count; types := t :: !types; Hashtbl.add known key (t, i); (i, n)) (List.rev !value_calls) in
+    (called, Array.of_list (List.rev !types))) in
+  let called = lazy (fst (Lazy.force numbered)) and called_types = lazy (snd (Lazy.force numbered)) in
   let calls = Callgraph.build ~reach:true roots (fun _ n ->
       match n with
       | V m -> M m :: List.map (fun o -> Callgraph.V o) m.moverrides   (* each override, and theirs *)
@@ -2441,7 +2473,8 @@ let raises_and_fails (p : program) =
             if Ffi.called_by_c f.fmod f.name then Some (Callgraph.F f) else None) funcs
       | S k ->
         let t = Hashtbl.find value_types k in
-        List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in
+        let same = Array.map (fun t' -> ty_match t t') (Lazy.force called_types) in
+        List.filter_map (fun (i, n) -> if same.(i) then Some n else None) (Lazy.force called)) in
   (* a module's initialisation runs once (snk_h_done is set before its top runs): the call an
      import's marker makes is no recursion, though the modules of an import cycle call
      each other's *)
@@ -2461,20 +2494,29 @@ let raises_and_fails (p : program) =
   for i = 0 to calls.roots - 1 do
     if scyc.(i) then Hashtbl.replace script_recursive (Callgraph.key_string calls.nodes.(i)) ()
   done;
+  (* (the types of the values are few beside the values, and the same at each round: a number each) *)
+  let site_types = Hashtbl.create 64 and types = ref 0 in
+  let numbered = List.map (fun ((t : ty), rs) ->
+      let key = Types.shape 3 t in
+      let n = match List.find_opt (fun (t', _) -> equal_ty t t') (Hashtbl.find_all site_types key) with
+        | Some (_, n) -> n
+        | None -> let n = !types in incr types; Hashtbl.add site_types key (t, n); n in
+      (n, t, rs)) !value_sites in
+  fn_types := Array.make !types TNone;
+  Hashtbl.iter (fun _ (t, n) -> !fn_types.(n) <- t) site_types;
   let update_values () =
     (* the last one met first; each type once *)
-    let met = Hashtbl.create 64 and count = ref 0 in
-    List.iter (fun (t, rs) ->
+    let met : (int * ty * cls list) option array = Array.make !types None and count = ref 0 in
+    List.iter (fun (n, t, rs) ->
         match rs () with
         | [] -> ()
         | rs ->
           incr count;
-          let key = Types.shape 3 t in
-          match List.find_opt (fun e -> let _, t', _ = !e in equal_ty t t') (Hashtbl.find_all met key) with
-          | Some e -> let _, _, old = !e in e := (!count, t, union old rs)
-          | None -> Hashtbl.add met key (ref (!count, t, rs))) !value_sites;
-    fn_raises := List.map (fun (_, t, rs) -> (t, rs))
-        (List.sort (fun (a, _, _) (b, _, _) -> Int.compare b a) (Hashtbl.fold (fun _ e acc -> !e :: acc) met [])) in
+          met.(n) <- Some (match met.(n) with Some (_, t', old) -> (!count, t', union old rs) | None -> (!count, t, rs))) numbered;
+    let all = List.sort (fun (a, _, _, _) (b, _, _, _) -> Int.compare b a)
+        (List.concat (List.mapi (fun n m -> match m with Some (c, t, rs) -> [ (c, n, t, rs) ] | None -> []) (Array.to_list met))) in
+    fn_raises := List.map (fun (_, _, t, rs) -> (t, rs)) all;
+    List.map (fun (_, n, _, _) -> n) all in
   (* A fixed point over the raise sets and fail flags, the program's generators' raise set
      and the function values' (any_generator_raises, fn_raises). It gives what rounds over
      every function, in the order of [roots], would (Callgraph.Worklist): each round first
@@ -2515,9 +2557,10 @@ let raises_and_fails (p : program) =
       if jr_changed then job_raises := jr;
       let gr_changed = gr_changed || jr_changed in
       let before = !fn_raises in
-      update_values ();
+      let numbers = update_values () in
       let fn_changed = not (same_fn_raises before !fn_raises) in
       if not fn_changed then fn_raises := before;   (* (what value_raises keeps is of the list) *)
+      if fn_changed then fn_numbers := (!fn_raises, numbers);
       (* the next round's generators' set reads the function values' *)
       if fn_changed then shared_stale := true;
       if List.map (fun (_, rs) -> List.length rs) !fn_raises <> List.map (fun (_, rs) -> List.length rs) before then
@@ -2545,7 +2588,7 @@ let raises_and_fails (p : program) =
       let r = if polls_at_entry_meth me then union r [ Exceptions.keyboard_interrupt ] else r in
       if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; changed i)
     | V _ | S _ -> () in
-  fn_raises := [];
+  fn_raises := []; fn_numbers := ([], []); Hashtbl.reset fn_matches;
   any_generator_raises := [];
   job_raises := [];
   Bodies.reset ranges_cache;

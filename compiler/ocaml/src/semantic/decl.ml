@@ -1162,7 +1162,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
      a NamedTuple hashes as its tuple instead (Structural.nt_decls) *)
   cls.dhash <- cls.dataclass && cls.ckind = CKPlain && (List.memq cls !dc_unsafe_hash || (cls.deq && cls.frozen));
   (* the instances made of it already (a class above it derives from `Box[Item[int]]`) *)
-  List.iter (fun (i : cls) ->
+  if cls.tparams <> [] then List.iter (fun (i : cls) ->
       if (match i.origin with Some g -> g == cls | None -> false) then begin
         i.base <- instance_base cls i.targs;
         i.dataclass <- cls.dataclass; i.frozen <- cls.frozen; i.deq <- cls.deq; i.dorder <- cls.dorder; i.drepr <- cls.drepr;

@@ -49,7 +49,7 @@ let builtin_class name base =
     printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None; cself = false; selfty = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; moved = []; finals = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false;
-    ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false }
+    ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false; cmark = 0 }
 
 (* A function record, before its body is checked. *)
 let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(captures = []) ?captures_self ?(body = []) ?fcname ~fmod ~name ~fsig
@@ -456,7 +456,8 @@ let mctx = { closures = []; method_closures = []; in_progress = Hashtbl.create 8
 (* The narrowing of a match statement's subject where no case before has matched (`if not
    matched:`, a test the checker made, found by identity): the members the earlier cases took
    in full are gone, as mypy narrows it. *)
-let match_narrowing : (H1.Tree.expr * (int * ty) list) list ref = ref []
+let match_narrowings : (H1.Tree.loc, H1.Tree.expr * (int * ty) list) Hashtbl.t = Hashtbl.create 64   (* (by the test's place) *)
+let match_narrowing (test : H1.Tree.expr) n = Hashtbl.add match_narrowings test.loc (test, n)
 
 (* The C functions of the generated modules each module imports (snakehead.ffi): host functions
    of the importing module, by its C++ name, the generated module's and the function's

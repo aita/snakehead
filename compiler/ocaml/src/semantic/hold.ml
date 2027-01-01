@@ -407,14 +407,14 @@ let program (p : program) =
   let body ?me b =
     let b = if holds then body b else b in
     if declines then declining me b else b in
-  let seen = ref [] in   (* a function may be found in two of the lists *)
+  let seen = Hashtbl.create 64 in   (* a function may be found in two of the lists *)
   any_stores := None;
   if !any_spread || !any_text then Levels.compute p;
   if holds || declines then
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
-        let func (f : func) = if not (List.memq f !seen) then begin
-          seen := f :: !seen;
+        let func (f : func) = if not (List.memq f (Hashtbl.find_all seen (f.fmod, f.floc_))) then begin
+          Hashtbl.add seen (f.fmod, f.floc_) f;
           if f.mono = [] then f.body <- body f.body
           else begin
             List.iter (fun (_, (g : func)) -> g.body <- body g.body) f.mono;

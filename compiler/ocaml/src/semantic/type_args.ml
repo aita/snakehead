@@ -12,8 +12,10 @@ open Hir
 (* The program's classes given as type arguments, or inside one (Box[P], first(ps)). *)
 let classes : cls list ref = ref []
 
+let by_name : (string, cls) Hashtbl.t = Hashtbl.create 64   (* the same *)
+
 let note (tys : ty list) =
-  let add c = if not (List.memq c !classes) then classes := c :: !classes in
+  let add (c : cls) = if not (List.memq c (Hashtbl.find_all by_name c.cname)) then (Hashtbl.add by_name c.cname c; classes := c :: !classes) in
   List.iter (fun t -> List.iter add (classes_in_ty [] t)) tys
 
 (* Whether some generic code compares values of a type parameter by their __eq__. *)
@@ -43,4 +45,4 @@ let printed : (string * A.loc * cls) list ref = ref []
 let print loc (c : cls) = printed := (!cur_mod, loc, c) :: !printed
 
 let reset () =
-  classes := []; compared := false; in_repr := None; showing := []; printed := []
+  classes := []; Hashtbl.reset by_name; compared := false; in_repr := None; showing := []; printed := []

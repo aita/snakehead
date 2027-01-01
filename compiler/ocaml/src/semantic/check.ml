@@ -12627,14 +12627,14 @@ and set_counters (a : int array) =
 
 (* What an instance must leave as it found it to be recorded: the state an entry does not replay. *)
 and reuse_mark () =
-  ( (pctx.instances, mctx.closures, mctx.method_closures, mctx.lifted, !attr_checks, !match_narrowing, !Implicit.swallowed),
+  ( (pctx.instances, mctx.closures, mctx.method_closures, mctx.lifted, !attr_checks, !Implicit.swallowed),
     [| List.length !Closed_world.checks; List.length !Type_args.classes; List.length !Type_args.showing; List.length !Type_args.printed;
        Bool.to_int !Type_args.compared; !Implicit.impure; !Implicit.unresolved; Hashtbl.length Implicit.fvalues; Hashtbl.length Implicit.wanted;
        Hashtbl.length nt_order_used; Hashtbl.length erased; Hashtbl.length overloads; Hashtbl.length protocol_tvars;
-       Bool.to_int !program_reflects |] )
+       Bool.to_int !program_reflects; Hashtbl.length match_narrowings |] )
 
-and same_mark ((a1, a2, a3, a4, a5, a6, a7), x) ((b1, b2, b3, b4, b5, b6, b7), y) =
-  a1 == b1 && a2 == b2 && a3 == b3 && a4 == b4 && a5 == b5 && a6 == b6 && a7 == b7 && x = y
+and same_mark ((a1, a2, a3, a4, a5, a6), x) ((b1, b2, b3, b4, b5, b6), y) =
+  a1 == b1 && a2 == b2 && a3 == b3 && a4 == b4 && a5 == b5 && a6 == b6 && x = y
 
 (* A type of an earlier run in this run's classes (each run declares them again); None where
    it names something not found again by name (a generic class's instance, a host class, a
@@ -14431,7 +14431,7 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let c = check_cond fs test in
   prove fs (surely_read test) test;
   let then_n, else_n = narrowings fs c in
-  let then_n = match List.find_opt (fun (e, _) -> e == test) !match_narrowing with Some (_, n) -> with_subjects fs n @ then_n | None -> then_n in
+  let then_n = match List.find_opt (fun (e, _) -> e == test) (Hashtbl.find_all match_narrowings test.loc) with Some (_, n) -> with_subjects fs n @ then_n | None -> then_n in
   let saved = fs.narrowed in
   fs.narrowed <- then_n @ saved;
   (* the else branch does not run after the body: it starts from the count of code run before
@@ -15657,9 +15657,9 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
        | Some id, (TUnion _ | TOptional _) ->
          let ts = match ty with TUnion ts -> ts | TOptional t -> [ t; TNone ] | _ -> [] in
          (match List.filter (fun m -> List.mem (ty_name m) left) ts with
-          | [ m ] when m <> TNone -> match_narrowing := (test, [ (id, m) ]) :: !match_narrowing
+          | [ m ] when m <> TNone -> match_narrowing test [ (id, m) ]
           | ms when List.length ms > 1 && List.length ms < List.length ts ->
-            match_narrowing := (test, [ (id, TUnion ms) ]) :: !match_narrowing
+            match_narrowing test [ (id, TUnion ms) ]
           | _ -> ())
        | _ -> ())
      | _ -> ());
@@ -16091,7 +16091,7 @@ and check_match_ fs loc (subject : A.expr) (cases : A.match_case list) =
           else begin
             let cond = A.mk (A.UnaryOp (A.Not, a_name matched l)) l in
             (match exclusion (earlier @ [ c ]) with
-             | Some n -> match_narrowing := (cond, n) :: !match_narrowing
+             | Some n -> match_narrowing cond n
              | None -> ());
             flag_read := true;
             [ a_if cond after [] l ]

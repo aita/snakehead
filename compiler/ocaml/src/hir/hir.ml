@@ -168,6 +168,7 @@ and cls = {
           __repr__, where it has no __format__: object.__format__, which is str(self) for an
           empty spec. In no method list; written once called ([dfmt_used]) *)
   mutable dfmt_used : bool;
+  mutable cmark : int;  (** the number of the last walk that met it ([new_mark]) *)
 }
 
 (* What a class statement declares besides a plain class or dataclass (COMPILER.md, "Structural
@@ -1192,6 +1193,11 @@ let rec find_method c name =
 let static_member (m : meth) =
   is_static_method m && not m.mvirtual
   && match Option.bind m.mcls.base (fun b -> plain_method b m.mname) with Some bm -> not bm.mvirtual | None -> true
+
+(* A walk over classes that is to meet each once marks them with a number of its own (cls.cmark), and searches no list of those it met.
+   Between [new_mark] and the walk's end no other may begin. *)
+let marks = ref 0
+let new_mark () = incr marks; !marks
 
 (* Whether a value of type [a] may be one of type [b], as a call of a function value sees it
    (Effects, Check.check_init_order): type parameters match any type. *)

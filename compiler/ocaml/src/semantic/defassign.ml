@@ -18,7 +18,10 @@ module S = Set.Make (Int)
    unreachable (after return, raise, break...). *)
 type state = (S.t * (int * bool) list) list
 
-let normalise (st : state) : state =
+let normalise (st : state) : state = match st with
+  | [] | [ _ ] -> st
+  | [ (s, []); (s', []) ] -> [ (S.inter s s', []) ]
+  | _ ->
   let keys = List.sort_uniq compare (List.map snd st) in
   List.map (fun k ->
       let sets = List.filter_map (fun (s, k') -> if k' = k then Some s else None) st in

@@ -20,7 +20,7 @@ let cls =
     host_export = false; cmod = "m"; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None; cself = false; selfty = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; moved = []; finals = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false; ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None;
-    dfmt_used = false }
+    dfmt_used = false; cmark = 0 }
 
 let field = { fname = "x"; fty = TInt; fdefault = None; floc = loc; fopts = plain_fopts () }
 let signature = { params = []; ret = TNone }
