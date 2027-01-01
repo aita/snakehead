@@ -116,9 +116,9 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 | 1 | **arm64 Linux in the CI**, nightly | 50 | 0.5, or any time | arm64 Linux supported; the ground for the JIT |
 | 2 | **The runtime's places**: zeroed pages on Darwin, the random source, `copy_file_range`, workers' stacks, `.snkmap`'s path; macOS in the weekly CI | 200 | 0.5 | macOS supported |
 | 3 | **A target in the driver**; `--kind=library`: exports, C header, status, sinks, directories, `-fPIC` | 1,200 | 0.5 or 0.6 | a C library from Python on every desktop too |
-| 4 | **Android**: the NDK, JNI and the Kotlin class, the AAR, a test app in the emulator | 700 | 0.6 | the first phone |
-| 5 | **iOS**: Xcode's clang, the XCFramework, a Swift test | 500 | 0.6 | the second |
-| 6 | Memory warnings, `symbolize` for both, sizes in the CI | 300 | 0.6 | what a shipped app needs |
+| 4 | **Android**: the NDK, JNI and the Kotlin class, the AAR, a test app in the emulator | 700 | 0.7 | the first phone |
+| 5 | **iOS**: Xcode's clang, the XCFramework, a Swift test | 500 | 0.7 | the second |
+| 6 | Memory warnings, `symbolize` for both, sizes in the CI | 300 | 0.7 | what a shipped app needs |
 | 7 | The VM and loaded images in a library | 200 | after 6 | mods |
 | 8 | **Whole apps**: the two projects, SDL3, data files | 800 | later | Python alone |
 
@@ -128,7 +128,7 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 
 1. **[Decided]** (2026-12-26) The library before the whole app, with a C interface that the compiler writes (section 1).
 2. **[Decided]** (2026-12-26) Android before iOS; API 29 and iOS 16 the lowest.
-3. **[Decided]** (2026-12-26) Prepared in 0.5 (steps 1 and 2), supported in 0.6 (steps 4 to 6); step 3 comes between them, in 0.5 if there is room.
+3. **[Decided]** (2026-12-26) Prepared in 0.5 (steps 1 and 2), supported in 0.7 (steps 4 to 6; 2027-01-01, before that 0.6); step 3 comes between them.
 4. **[Open]** Whether macOS becomes a supported system with step 2.
 5. **[Open]** Which devices there are to test on (an Android phone, an iPhone, a Mac, an Apple developer account). Until there is one, iOS is "simulator only".
 
