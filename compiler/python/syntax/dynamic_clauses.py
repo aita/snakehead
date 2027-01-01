@@ -428,7 +428,8 @@ class ExceptNames:
                 inner = ExceptNames(False, [a.name for a in f.args.all_args()], f.body)
                 return with_body(s, f, inner.block(f.body))
             case ClassDef(name, bases, keywords, body, decorators, type_params):
-                around, self.inside = self.inside, []
+                around = self.inside
+                self.inside = []
                 own = self.block(body)
                 self.inside = around
                 return Stmt(ClassDef(name, bases, keywords, own, decorators, type_params), s.loc)
