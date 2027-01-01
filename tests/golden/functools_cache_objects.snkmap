@@ -24,43 +24,43 @@ f 70 77 23 twice
 90 30 return p.y * n
 f 85 92 27 show
 99 27 @functools.cache
-f 141 149 27 show
-174 33 @functools.lru_cache(maxsize=3, typed=False)
-178 35 print("double", q.k)
-179 36 return q.k + k
-f 175 180 33 double
-187 33 @functools.lru_cache(maxsize=3, typed=False)
-f 243 251 33 double
-282 39 @functools.cache
-286 41 return [n]
-f 283 287 39 edges
-294 39 @functools.cache
-f 334 342 39 edges
-367 44 @functools.cache
-371 46 print("words")
-372 47 return len(xs[0]) + xs[1] + len(fs)
-f 368 373 44 words
-380 44 @functools.cache
-f 422 430 44 words
-451 1 """Cached functions whose arguments are objects, or that a method calls."""
-458 27 @functools.cache
-466 33 @functools.lru_cache(maxsize=3, typed=False)
-474 39 @functools.cache
-482 44 @functools.cache
-496 51 show(P(1, "a")),
-498 52 show(P(1, "a")),
-500 53 show(P(1, "a"), 2),
-502 54 show(n=2, p=P(1, "a")),
-504 55 show(p=P(1, "a"), n=2),
-507 50 print(
-508 51 show(P(1, "a")),
-509 52 show(P(1, "a")),
-510 53 show(P(1, "a"), 2),
-511 54 show(n=2, p=P(1, "a")),
-512 55 show(p=P(1, "a"), n=2),
-516 57 print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
-524 58 edges(1).append(5)
-527 59 print(edges(1), edges(2))
-532 60 print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
-f 452 537 1 <module>
-541 1 """Cached functions whose arguments are objects, or that a method calls."""
+f 141 148 27 show
+173 33 @functools.lru_cache(maxsize=3, typed=False)
+177 35 print("double", q.k)
+178 36 return q.k + k
+f 174 179 33 double
+186 33 @functools.lru_cache(maxsize=3, typed=False)
+f 242 249 33 double
+280 39 @functools.cache
+284 41 return [n]
+f 281 285 39 edges
+292 39 @functools.cache
+f 332 339 39 edges
+364 44 @functools.cache
+368 46 print("words")
+369 47 return len(xs[0]) + xs[1] + len(fs)
+f 365 370 44 words
+377 44 @functools.cache
+f 419 426 44 words
+447 1 """Cached functions whose arguments are objects, or that a method calls."""
+454 27 @functools.cache
+462 33 @functools.lru_cache(maxsize=3, typed=False)
+470 39 @functools.cache
+478 44 @functools.cache
+492 51 show(P(1, "a")),
+494 52 show(P(1, "a")),
+496 53 show(P(1, "a"), 2),
+498 54 show(n=2, p=P(1, "a")),
+500 55 show(p=P(1, "a"), n=2),
+503 50 print(
+504 51 show(P(1, "a")),
+505 52 show(P(1, "a")),
+506 53 show(P(1, "a"), 2),
+507 54 show(n=2, p=P(1, "a")),
+508 55 show(p=P(1, "a"), n=2),
+512 57 print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
+520 58 edges(1).append(5)
+523 59 print(edges(1), edges(2))
+528 60 print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
+f 448 533 1 <module>
+537 1 """Cached functions whose arguments are objects, or that a method calls."""

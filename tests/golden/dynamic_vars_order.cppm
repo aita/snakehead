@@ -272,7 +272,7 @@ struct E : Exception {
     Any dyn_attrs_{};
 
     // L46: def __init__(self, code):
-    SNK_SMALL void init_(Int code);
+    SNK_SMALL void init_(Any code);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -355,14 +355,14 @@ inline constexpr py::TypeTable More_table_{reflect_pool_, More_members_, More_by
 #endif
 
 inline Any snk_u_Zudyncls_LazyZd_x{};
-inline Any m{};
-inline bool snk_h_set_m{};
 inline Any o{};
 inline bool snk_h_set_o{};
 inline Int k{};
 inline bool snk_h_set_k{};
 inline D2* d{};
 inline bool snk_h_set_d{};
+inline More* m{};
+inline bool snk_h_set_m{};
 
 // L23: def show(o):
 void show(Any o);
@@ -374,10 +374,10 @@ Any names(Any o);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_LazyZd_x);
-    py::trace(tracer, m);
     py::trace(tracer, o);
     py::trace(tracer, k);
     py::trace(tracer, d);
+    py::trace(tracer, m);
 }
 
 // dynamic_vars_order.py's top, which the initialisation runs.

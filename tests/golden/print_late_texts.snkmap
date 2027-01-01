@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file print_late_texts.cppm print_late_texts.py
-26 5 class Loud:
-41 16 class Own(ValueError):
+27 5 class Loud:
+42 16 class Own(ValueError):
 file print_late_texts.impl.cpp print_late_texts.py
 25 6 def __init__(self, n: int) -> None:
 27 7 self.n = n
@@ -20,35 +20,35 @@ f 32 44 9 __str__
 f 48 70 17 __str__
 73 25 def show(a: Loud) -> None:
 77 26 n = a.n
-78 27 try:
-79 28 print("a", n, a)
-81 29 print([n, 2], a)
-83 30 print("a", a, "b")
-84 31 print("e", a, file=sys.stderr)
-l 79 85
-87 33 print("caught", e)
-101 34 print("caught", e, file=sys.stderr)
-115 35 print("caught", e, sep="-")
-l 86 128
-f 74 129 25 show
-132 38 def own(two: bool) -> None:
-136 39 try:
-138 40 raise Own(1, 2) if two else Own(1)
-l 137 140
-142 42 print("v", e)
-l 141 155
-f 133 156 38 own
-159 45 show(Loud(1))
-171 46 show(Loud(-1))
-172 47 own(False)
-173 48 try:
-174 49 own(True)
-l 174 175
-176 51 print("key", k)
-l 176 177
-179 52 print("s", Loud(3))
-181 53 kept = [Loud(5), Loud(6)]
-183 54 for at, one in enumerate(kept):
-195 55 print(at, [str(i) for i in range(3)], one)
-f 160 208 1 <module>
-212 45 show(Loud(1))
+79 27 try:
+80 28 print("a", n, a)
+82 29 print([n, 2], a)
+84 30 print("a", a, "b")
+85 31 print("e", a, file=sys.stderr)
+l 80 86
+88 33 print("caught", e)
+102 34 print("caught", e, file=sys.stderr)
+116 35 print("caught", e, sep="-")
+l 87 129
+f 74 130 25 show
+133 38 def own(two: bool) -> None:
+137 39 try:
+139 40 raise Own(1, 2) if two else Own(1)
+l 138 141
+143 42 print("v", e)
+l 142 156
+f 134 157 38 own
+160 45 show(Loud(1))
+172 46 show(Loud(-1))
+173 47 own(False)
+174 48 try:
+175 49 own(True)
+l 175 176
+177 51 print("key", k)
+l 177 178
+180 52 print("s", Loud(3))
+182 53 kept = [Loud(5), Loud(6)]
+184 54 for at, one in enumerate(kept):
+196 55 print(at, [str(i) for i in range(3)], one)
+f 161 209 1 <module>
+213 45 show(Loud(1))

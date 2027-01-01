@@ -32,7 +32,6 @@ struct D : Object {
     static const py::Descriptor descriptor;
     Any xs{};
     py::member<::snk::random::Random> r{};
-    Any dyn_attrs_{};
 
     // L5: def __init__(self, xs):
     SNK_SMALL void init_(Any xs);

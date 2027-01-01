@@ -11,7 +11,7 @@ _index: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 _bound: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 72 calls _index, which runs a dynamic operation, which may do anything (line 64)
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
 [dynamic_idle_methods.py]
-Flat.__init__: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 allocates a list
+Flat.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, NotImplementedError; may allocate: line 12 allocates a list
 Flat._idx: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
 Flat.__getitem__: may raise IndexError, AttributeError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 calls Flat._idx, which runs a dynamic operation, which may do anything (line 17)
 Flat.__setitem__: may raise IndexError, OverflowError, AttributeError, TypeError, ValueError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 calls Flat._idx, which runs a dynamic operation, which may do anything (line 17)
@@ -33,8 +33,12 @@ once: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Zer
 named: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 124 runs a dynamic operation, which may do anything
 Late.__init__: noraise; noalloc
 Late.fill: may raise NotImplementedError; noalloc
-Maker.__init__: noraise; may allocate: line 145 calls Maker.fill, which allocates a list (line 148)
-Maker.fill: noraise; may allocate: line 148 allocates a list
+Maker.__init__: may raise NotImplementedError; noalloc
+Maker.fill: may raise NotImplementedError; noalloc
+Maker$901.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 145 calls Maker$901.fill, which allocates a list (line 148)
+Maker$901.fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 148 allocates a list
+Maker$902.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 145 calls Maker$902.fill, which allocates a list (line 148)
+Maker$902.fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 148 allocates a list
 by_text: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 152 runs a dynamic operation, which may do anything
 Flat_indexes: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 is a generator, whose call allocates its frame
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate: line 3 calls $init, which runs a dynamic operation, which may do anything (line 8)

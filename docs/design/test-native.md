@@ -13,7 +13,7 @@ compiled alone, and the program is a compiled one that holds the VM.
 
 - **The runner** (`compiler/ocaml/src/driver/tests.ml`) is one more module, written by the compiler and in no file: it imports the program's modules and loads the module that
   runs the tests ([test-pytest.md](test-pytest.md)), whose names the compiler has read from the files. Without `--native` the same runner is compiled to bytecode.
-- **What the VM may call** is what `build(register=True)` exports: the public names of all the program's modules. The type of a function without hints comes from its
+- **What the VM may call** is what `modules = true` in `[exports]` exports: the public names of all the program's modules. The type of a function without hints comes from its
   callers, so the program's first file is always in it, and its main guard becomes a function that the runner has a call of and never makes.
 - **A private name** that a test file has, as a name of an import, an attribute or a text, is taken as a public one (`Context.kept_for_tests`). One that none has is exported with the
   reason why it cannot be used. The names are those of all the test files that are found, whichever are run, so that the build stays the same.

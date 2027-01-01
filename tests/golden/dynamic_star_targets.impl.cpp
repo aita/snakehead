@@ -65,9 +65,9 @@ SNK_SMALL Any words(Any loops, Any text)
     }
     static constexpr py::Function fn_{"words", snk_file_, 16};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) tmp_1);
+    SNK_ENTER();
     // L17: return text * loops
-    Any tmp_1 = py::dyn::mul(text, loops);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_1 = py::dyn::mul(text, loops);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -514,7 +514,6 @@ void Pair::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
     py::trace(t, this->b);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Pair, "Pair", "__main__");
@@ -538,8 +537,7 @@ static const py::dyn::Method snk_dyn_Pair_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Pair_init_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_fields_, 2,
-        snk_dyn_Pair_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Pair*>(o)->dyn_attrs_; }, snk_dyn_Pair_init_, 2,
+        snk_dyn_Pair_methods_, 1, nullptr, 0, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
         }, "Pair.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pair>};

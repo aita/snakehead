@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Sets and dicts made on the cells that dropped lists filled: a new table's unused places are empty all the same."""
+"""Sets and dicts made on the cells that dropped lists filled: a new table's unused places are empty all the same, and a
+list of zeros holds zeros."""
 
 import gc
 
@@ -32,11 +33,27 @@ def zeros(n: int) -> int:
     return sum(sum([b for b in bytearray(k)]) for k in range(n))
 
 
+def zero_lists(n: int) -> tuple[int, float, int]:
+    ints = 0
+    floats = 0.0
+    nones = 0
+    for i in range(n):
+        size = 60 + i % 180
+        junk = [7 + i + k for k in range(size)]
+        ints += sum([0] * size) + len(junk)
+        floats += sum([0.0] * size, 0.0)
+        none: list[str | None] = [None] * size
+        nones += sum([1 for x in none if x is None])
+    return ints, floats, nones
+
+
 def main() -> None:
     for _ in range(3):
         print(fill(3000))
         gc.collect()
         print(tables(300), zeros(300))
+        print(zero_lists(600))
+        gc.collect()
 
 
 main()

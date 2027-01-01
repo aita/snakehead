@@ -409,7 +409,7 @@ export namespace snk::enum_features {
 
 Color Color_parse(str s);
 Color Color_first();
-Int Color_count();
+std::int64_t Color_count();
 bool Color_warm(Color self);
 str Color_mix(Color self, Color other);
 str Suit_str_(Suit self);
@@ -427,7 +427,7 @@ SNK_SMALL Color Color_parse(str s);
 Color Color_first();
 
 // L39: def count(cls) -> int:
-SNK_SMALL Int Color_count();
+SNK_SMALL std::int64_t Color_count();
 
 // L43: def warm(self) -> bool:
 SNK_SMALL bool Color_warm(Color self);

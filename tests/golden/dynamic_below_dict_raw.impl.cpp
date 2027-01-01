@@ -36,12 +36,12 @@ SNK_SMALL Any D::snk_u_ZuZugetitem_Zu(Any k)
 // L4: class D(dict):
 ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((D*) d_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L4: class D(dict):
     //         def __getitem__(self, k): return "own"
     D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(d_1); SNK_CHECK_GC(4);
+            SNK_CHECK(4); SNK_GC_WITH(d_1);
     return d_1;
 }
 
@@ -64,13 +64,13 @@ SNK_SMALL Any Ks::keys()
 // L6: class Ks(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* Ks::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((Ks*) ks_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L6: class Ks(dict):
     //         def __getitem__(self, k): return "own"
     //         def keys(self): return ["q"]
     Ks* ks_1 = py::init_rooted(py::make<Ks>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(ks_1); SNK_CHECK_GC(6);
+            SNK_CHECK(6); SNK_GC_WITH(ks_1);
     return ks_1;
 }
 
@@ -85,24 +85,24 @@ SNK_SMALL Any G::get(Any k, Any default_)
 // L9: class G(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* G::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((G*) g_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L9: class G(dict):
     //         def get(self, k, default=None): return "got"
     G* g_1 = py::init_rooted(py::make<G>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(g_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(g_1);
     return g_1;
 }
 
 // L22: class Low(D):
 SNK_SMALL ::snk::_dyn_bases::DictObject* Low::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((Low*) low_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L22: class Low(D):
     //          pass
     Low* low_1 = py::init_rooted(py::make<Low>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(low_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(low_1);
     return low_1;
 }
 
@@ -185,7 +185,7 @@ void snk_h_top()
                     (Any) tmp_15, (tuple_of<Any>) _dyn_args, (D*) d_9, (Any) tmp_16, (Any) held24_2,
                     (Any) tmp_17, (tuple_of<Any>) _dyn_args_1, (D*) d_10, (Any) held24_3);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_bases::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_below_dict_raw::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_dict_raw::snk_h_set_d = false;
     dynamic_below_dict_raw::e = py::stored_global<Any>(py::dyn::unbound());

@@ -113,6 +113,6 @@ f 508 522 124 asks
 559 132 print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
 f 526 570 1 <module>
 574 0 
-g 625
-g 628
-g 631
+g 624
+g 627
+g 630

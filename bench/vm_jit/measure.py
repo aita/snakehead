@@ -22,6 +22,8 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 LANGS = ROOT / "tools" / "bench_drafts" / "langs" / "snakehead"
 PROGRAMS = [(HERE / "typed.py", ["1"]), (HERE / "exits.py", ["1"]), (HERE / "excs.py", ["1"]), (HERE / "mixed.py", ["1"]), (HERE / "dyn.py", ["1"]), (HERE / "ops.py", ["1"]), (LANGS / "nbody.py", ["100000"]),
             (LANGS / "bintrees.py", ["13"]), (ROOT / "tests" / "corpus" / "aobench.py", ["48", "1"])]
@@ -39,6 +41,7 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("-o", "--out", type=pathlib.Path, default=ROOT / "build" / "vm_jit")
     a = ap.parse_args()
+    originals.check("bench/vm_jit/", "tools/bench_drafts/langs/", "tests/corpus/")
     a.out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat"))
     rows: dict[str, dict[str, list[float]]] = {}

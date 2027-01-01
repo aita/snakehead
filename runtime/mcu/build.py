@@ -233,7 +233,7 @@ def main() -> int:
                     "integers' code; native: the board's, 32 bits (64 on posix); default: the project file's, else big")
     ap.add_argument("--size", choices=["small", "normal"], default=None,
                     help="small: the program optimised for size too, as the runtime is (-Os), and not for speed (-O2); "
-                    "default: the project file's build(size=...), else normal")
+                    "default: the project file's opt-level in [profile.release], else normal")
     ap.add_argument("--no-bigint", action="store_true", help="--int native")
     ap.add_argument("--libstdcxx", action=argparse.BooleanOptionalAction, default=None,
                     help="a board without FreeRTOS: link libstdc++. Without it, the default there, bare/libstdcxx.cpp gives "

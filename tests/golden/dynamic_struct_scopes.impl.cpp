@@ -195,11 +195,11 @@ list<Any> i()
 
 Any lambda_closure_0::operator()(Any F)
 {
-    SNK_DEF("<lambda>", 18, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("<lambda>", 18, Any);
 
     // L18: rd(D, F)
     Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, F);
-            SNK_KEEP(rd_1); SNK_CHECK_GC(18);
+            SNK_CHECK(18); SNK_GC_WITH(rd_1);
     return rd_1;
 }
 
@@ -247,11 +247,11 @@ Any j()
 
 Any inner_closure_1::operator()()
 {
-    SNK_DEF("inner", 20, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("inner", 20, Any);
 
     // L20: return rd(D, F)
     Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, py::box(F));
-            SNK_KEEP(rd_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(rd_1);
     return rd_1;
 }
 

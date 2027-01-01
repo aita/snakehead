@@ -114,12 +114,11 @@ Any attempt(Any f, tuple_of<Any> _dyn_a)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 94, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 94, Any);
 
     // L94: 1 + "a"
-
     Any tmp_1 = py::dyn::add(py::box(Int(1)), py::box(str("a")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
+            SNK_CHECK(94); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

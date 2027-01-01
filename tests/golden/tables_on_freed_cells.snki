@@ -4,7 +4,8 @@ imports gc
 def fill(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def tables(n: int) -> tuple[int, int, int]: may raise ValueError, KeyboardInterrupt, Exception, RecursionError; may allocate
 def zeros(n: int) -> int: may raise OverflowError, ValueError, MemoryError, KeyboardInterrupt, RecursionError; may allocate
+def zero_lists(n: int) -> tuple[int, float, int]: may raise KeyboardInterrupt, MemoryError, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, Exception, OverflowError, MemoryError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, Exception, OverflowError, MemoryError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, Exception, OverflowError, MemoryError; may allocate
-cpp-interface 7732e6c9679a1d274ebddc7d53afb840
+cpp-interface 32312b59f4fdbc644a365bd728d54f77

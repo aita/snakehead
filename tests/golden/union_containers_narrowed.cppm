@@ -87,7 +87,7 @@ SNK_SMALL Int by_class(std::variant<B*, dict<A*, Int>, Int> d);
 SNK_SMALL bool two(Optional<dict<bool, Int>> d, Optional<dict<A*, Int>> e);
 
 // L63: def grown(s: set[int] | None) -> int:
-SNK_SMALL Int grown(Optional<set<Int>> s);
+SNK_SMALL std::int64_t grown(Optional<set<Int>> s);
 
 // L70: def set_or_int(s: set[int] | int) -> int:
 SNK_SMALL Int set_or_int(std::variant<Int, set<Int>> s);
@@ -96,10 +96,10 @@ SNK_SMALL Int set_or_int(std::variant<Int, set<Int>> s);
 SNK_SMALL bool frozen(Optional<frozenset<str>> s);
 
 // L80: def frozen_or_str(s: frozenset[str] | str | None) -> int:
-SNK_SMALL Int frozen_or_str(std::variant<frozenset<str>, str, std::monostate> s);
+SNK_SMALL std::int64_t frozen_or_str(std::variant<frozenset<str>, str, std::monostate> s);
 
 // L86: def either_set(s: frozenset[str] | set[int] | None) -> int:
-SNK_SMALL Int either_set(std::variant<frozenset<str>, set<Int>, std::monostate> s);
+SNK_SMALL std::int64_t either_set(std::variant<frozenset<str>, set<Int>, std::monostate> s);
 
 // L96: def same(s: set[int] | int, t: set[int] | int) -> bool:
 SNK_SMALL bool same(std::variant<Int, set<Int>> s, std::variant<Int, set<Int>> t);

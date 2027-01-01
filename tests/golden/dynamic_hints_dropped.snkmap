@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_hints_dropped.cppm dynamic_hints_dropped.py
 56 13 class Row:
-72 20 class Tray:
-93 33 def gen(xs) -> Iterable[Optional[int]]:
+71 20 class Tray:
+91 33 def gen(xs) -> Iterable[Optional[int]]:
 file dynamic_hints_dropped.impl.cpp dynamic_hints_dropped.py
 39 21 def __init__(self, xs: list[int]) -> None:
 44 22 self.span: range = range(len(xs))
@@ -44,7 +44,7 @@ f 209 214 59 again
 291 66 print(again(5), again(6, 7, k=8))
 f 218 296 1 <module>
 300 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))
-g 409
-410 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))
-g 414
-415 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))
+g 406
+407 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))
+g 411
+412 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))

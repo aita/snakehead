@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dynamic_repr_holds_itself.cppm dynamic_repr_holds_itself.py
 30 6 class InList:
-50 15 class InDict:
-69 23 class InSet:
-93 32 class Nested:
-112 40 class InTuple:
+49 15 class InDict:
+67 23 class InSet:
+90 32 class Nested:
+108 40 class InTuple:
 file dynamic_repr_holds_itself.impl.cpp dynamic_repr_holds_itself.py
 g 28
 34 7 def __init__(self, n):
@@ -70,23 +70,23 @@ f 153 161 44 __repr__
 f 165 246 48 main
 249 74 main()
 f 250 254 1 <module>
-g 341
-342 74 main()
-g 345
-346 74 main()
-g 370
-371 74 main()
-g 373
-374 74 main()
-g 390
-391 74 main()
-g 393
-394 74 main()
-g 421
-422 74 main()
-g 424
-425 74 main()
-g 440
-441 74 main()
-g 443
-444 74 main()
+g 336
+337 74 main()
+g 340
+341 74 main()
+g 363
+364 74 main()
+g 366
+367 74 main()
+g 382
+383 74 main()
+g 385
+386 74 main()
+g 412
+413 74 main()
+g 415
+416 74 main()
+g 430
+431 74 main()
+g 433
+434 74 main()

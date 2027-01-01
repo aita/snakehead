@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_method_owner_names {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Object;
 
 }  // namespace snk::dynamic_method_owner_names
 
@@ -25,7 +25,6 @@ export namespace snk::dynamic_method_owner_names {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L4: def g(self):
     virtual void g();
@@ -36,7 +35,7 @@ struct A : Object {
     // L8: def c(cls):
     SNK_SMALL void c();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L9: class B(A):

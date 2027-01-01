@@ -10,6 +10,7 @@
 // table of None for translate(), a set or a dict put where None was.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -48,10 +49,10 @@ struct lambda_closure_14 {
 struct KeysA : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
+    std::int64_t w{};
 
     // L53: def __init__(self, w):
-    SNK_SMALL void init_(Int w);
+    SNK_SMALL void init_(std::int64_t w);
 
     // L56: def score(self, x):
     SNK_SMALL Int score(Int x);

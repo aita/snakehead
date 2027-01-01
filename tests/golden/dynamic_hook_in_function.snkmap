@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file dynamic_hook_in_function.cppm dynamic_hook_in_function.py
 26 3 class P:
-37 10 class A(P, tag=i * 2):
-48 16 class B(P): pass
-56 17 class C(B, tag=len(P.seen)): pass
-64 22 class D(P, tag=n): pass
-72 27 class Q:
-84 29 class R(Q): pass
-92 34 class E(P, tag=t): pass
-100 32 class H:
-120 21 def inner(n):
+36 10 class A(P, tag=i * 2):
+47 16 class B(P): pass
+55 17 class C(B, tag=len(P.seen)): pass
+63 22 class D(P, tag=n): pass
+71 27 class Q:
+82 29 class R(Q): pass
+90 34 class E(P, tag=t): pass
+98 32 class H:
+117 21 def inner(n):
 file dynamic_hook_in_function.impl.cpp dynamic_hook_in_function.py
 25 11 def hi(self): return "hi"
 31 28 def __init_subclass__(cls): print("Q hook", cls.__name__)
@@ -54,7 +54,7 @@ f 146 158 26 own
 197 36 H().m("x"); H().m("y"); print(P.seen[-2:])
 f 162 203 1 <module>
 207 0 
-g 343
-g 365
-g 412
-g 452
+g 340
+g 361
+g 408
+g 446

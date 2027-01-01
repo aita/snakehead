@@ -1,2 +1,0 @@
-"""How the program is built: the script and its driver, which has main()."""
-build(main="shared_frames_run.cpp")

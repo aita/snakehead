@@ -41,6 +41,12 @@ let sets_for_loaded = String.starts_with ~prefix:loaded_setter
    (or a module that is compiled alone to C++, Syntax.Loaded.native) *)
 let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> Syntax.Loaded.kept n
 
+(* The private names of dynamic modules that another module's C++ names, as the type inferred for a name of its own (a class `_Node`
+   that a container of another module holds): the C++ module's name and the name. They are exported from the next load on.
+   Lifetime: one program (Restrictions.private_names adds to it). *)
+let wanted_names : (string * string, unit) Hashtbl.t = Hashtbl.create 8
+let wanted_elsewhere md n = Hashtbl.mem wanted_names (md, n)
+
 (* A class record of the compiler's own (a built-in exception, a host class from a stub
    before its details are filled in). *)
 let builtin_class name base =

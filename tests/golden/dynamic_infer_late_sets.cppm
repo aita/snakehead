@@ -25,7 +25,7 @@ import snakehead;
 namespace snk::dynamic_infer_late_sets {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::dict, py::list, py::set, py::str;
+using py::Int, py::Object, py::Optional, py::dict, py::list, py::set, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -76,7 +76,6 @@ struct KeysA : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int w{};
-    Any dyn_attrs_{};
 
     // L55: def __init__(self, w):
     SNK_SMALL void init_(Int w);
@@ -95,7 +94,6 @@ struct LateA : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<set<Int>> s{};
-    Any dyn_attrs_{};
 
     // L94: def __init__(self):
     SNK_SMALL void init_();
@@ -111,7 +109,6 @@ struct PowerA : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<double, Int> n{};
-    Any dyn_attrs_{};
 
     // L131: def __init__(self):
     SNK_SMALL void init_();

@@ -19,11 +19,13 @@ dyn_callable_given
 dyn_compressed_files
 dyn_exception_attributes
 dyn_init_calls_method
+dyn_typed_dict_reads
 dyn_typed_dict_taken
 dyn_typed_sets
 dyn_vars_order_by_path
 dyn_zlib_bytearray
 dynamic_any_at_one_place
+dynamic_argparse_classes
 dynamic_array_ops
 dynamic_array_types
 dynamic_await_known
@@ -163,8 +165,10 @@ dynamic_struct_parameters
 dynamic_struct_scopes
 dynamic_submodule_value
 dynamic_target_types
+dynamic_through_imports
 dynamic_type_copies
 dynamic_type_questions
+dynamic_typed_dict_any_key
 dynamic_typed_iterables
 dynamic_typed_list_changes
 dynamic_typed_set_changes

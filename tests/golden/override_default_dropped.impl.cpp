@@ -34,7 +34,7 @@ double A::g(double x, Int k)
 // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
 double A::snk_h_dflt_g(Int mask, double x, Int k)
 {
-    SNK_LIB_DEF(double);
+    SNK_LIB_FRAME(double);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         x = 1.5;

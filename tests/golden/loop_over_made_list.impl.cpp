@@ -9,6 +9,7 @@
 // holds while the body allocates: the collector must keep it (corpus_test --stress).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module loop_over_made_list;
@@ -18,14 +19,14 @@ import snakehead;
 namespace snk::loop_over_made_list {
 
 namespace py = snakehead;
-using py::Int, py::list, py::set, py::str;
+using py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "loop_over_made_list.py";
 
 // L7: def __init__(self, n: int) -> None:
-SNK_SMALL void Item::init_(Int n)
+SNK_SMALL void Item::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def show(item: Item) -> str:

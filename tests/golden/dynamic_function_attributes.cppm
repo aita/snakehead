@@ -31,18 +31,16 @@ export namespace snk::dynamic_function_attributes {
 struct Has : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L85: class counted:
 struct snk_u_by_classZpZflocalsZgZpcounted : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyn_attr_benchZddata{};
@@ -52,12 +50,14 @@ inline bool snk_h_set_Zudyn_attr_fibZdcache{};
 inline Any snk_u_Zudyn_attr_countZdof{};
 inline Any snk_u_Zudyncls_HasZd_n{};
 inline bool snk_h_set_Zudyncls_HasZd_n{};
+inline Any _snk_target_66_4{};
+inline bool snk_h_set_Zusnk_target_66_4{};
 inline Any snk_u_Zudyn_attr_countZdn{};
 inline bool snk_h_set_Zudyn_attr_countZdn{};
 inline Any snk_u_Zudyn_attr_countedZddata{};
 inline Any snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data{};
-inline Int snk_u_Zudyn_Zudyn_attr_countZdn_66_0{};
-inline bool snk_h_set_Zudyn_Zudyn_attr_countZdn_66_0{};
+inline Int snk_u_Zudyn_Zusnk_target_66_4_66_0{};
+inline bool snk_h_set_Zudyn_Zusnk_target_66_4_66_0{};
 
 }  // namespace snk::dynamic_function_attributes
 
@@ -141,10 +141,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyn_attr_fibZdcache);
     py::trace(tracer, snk_u_Zudyn_attr_countZdof);
     py::trace(tracer, snk_u_Zudyncls_HasZd_n);
+    py::trace(tracer, _snk_target_66_4);
     py::trace(tracer, snk_u_Zudyn_attr_countZdn);
     py::trace(tracer, snk_u_Zudyn_attr_countedZddata);
     py::trace(tracer, snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data);
-    py::trace(tracer, snk_u_Zudyn_Zudyn_attr_countZdn_66_0);
+    py::trace(tracer, snk_u_Zudyn_Zusnk_target_66_4_66_0);
 }
 
 // dynamic_function_attributes.py's top, which the initialisation runs.

@@ -103,10 +103,10 @@ template <class T> SNK_SMALL void Box<T>::init_(fn<T(str)> make)
 // L19: def of(self, text: str) -> T:
 template <class T> SNK_SMALL T Box<T>::of(str text)
 {
-    SNK_DEF("of", 19, T);  SNK_ROOTS((T) result_1);
+    SNK_DEF("of", 19, T);
 
     // L20: return self.make(text)
-    T result_1 = this->make(text);  SNK_KEEP(result_1); SNK_CHECK_GC(20);
+    T result_1 = this->make(text);  SNK_CHECK(20); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -144,12 +144,12 @@ template <class T> list<T> read_all(fn<T(str)> parse, str text)
 // L27: def best[T: Ordered](text: str, parse: Callable[[str], T]) -> T:
 template <class T> SNK_SMALL T best(str text, fn<T(str)> parse)
 {
-    SNK_DEF("best", 27, T);  SNK_ROOTS((list<T>) read_all_1, (T) tmp_1);
+    SNK_DEF("best", 27, T);
 
     // L28: return max(read_all(parse, text))
     list<T> read_all_1 = type_as_function::read_all<T>(parse, text);
-            SNK_KEEP(read_all_1); SNK_CHECK_GC(28);
-    T tmp_1 = py::list_max(read_all_1);  SNK_KEEP(tmp_1); SNK_DROP(read_all_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(read_all_1);
+    T tmp_1 = py::list_max(read_all_1);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

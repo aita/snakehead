@@ -1226,9 +1226,9 @@ Any SimpleHTTPRequestHandler::send_head()
                     (str) tmp_16,
                     (tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>) p,
                     (Any) tmp_17, (std::variant<Int, str>) tmp_18, (str) tmp_20, (str) guess_type_1,
-                    (Any) tmp_21, (str) tmp_24, (Any) tmp_26, (Int) tmp_27,
-                    (::snk::snakehead_osbase::stat_result*) fstat_1, (Int) tmp_29, (Any) tmp_31,
-                    (str) tmp_32, (Any) tmp_33, (str) date_time_string_1);
+                    (Any) tmp_21, (str) tmp_24, (Any) tmp_26, (Any) tmp_27, (Int) tmp_28,
+                    (::snk::snakehead_osbase::stat_result*) fstat_1, (Int) tmp_30, (Any) tmp_32,
+                    (str) tmp_33, (Any) tmp_34, (str) date_time_string_1);
     // L723: path = self.translate_path(self.path)
     str translate_path_1 = translate_path(py::load(this->path));
             SNK_KEEP(translate_path_1); SNK_CHECK(723);
@@ -1423,8 +1423,9 @@ Any SimpleHTTPRequestHandler::send_head()
     SNK_TRY {
         // L759: fs = os.fstat(f.fileno())
         Any tmp_26 = py::dyn::callmethod(site_fileno_1, f, {});  SNK_KEEP(tmp_26); SNK_CHECK(759);
-        Int tmp_27 = py::dyn::to_int(tmp_26);  SNK_KEEP(tmp_27); SNK_CHECK(759);
-        ::snk::snakehead_osbase::stat_result* fstat_1 = ::snk::os::fstat(tmp_27);
+        Any tmp_27 = py::box(py::dyn::index_value(tmp_26));  SNK_KEEP(tmp_27); SNK_CHECK(759);
+        Int tmp_28 = py::dyn::to_int(tmp_27);  SNK_KEEP(tmp_28); SNK_CHECK(759);
+        ::snk::snakehead_osbase::stat_result* fstat_1 = ::snk::os::fstat(tmp_28);
                 SNK_KEEP(fstat_1); SNK_CHECK(759);
         fs = py::box(fstat_1);  SNK_KEEP(fs);
         // L761: if ("If-Modified-Since" in self.headers
@@ -1454,10 +1455,10 @@ Any SimpleHTTPRequestHandler::send_head()
                 //           f.close()
                 //           return None
                 if (!ims.is_none()) {
-                    Any tmp_28 = py::dyn::getattr(site_st_mtime_1, fs);  SNK_CHECK(765);
-                    Int tmp_29 = py::dyn::whole_of(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(765);
-                    bool tmp_30 = py::dyn::le(py::box(tmp_29), ims);  SNK_CHECK(765);
-                    if (tmp_30) {
+                    Any tmp_29 = py::dyn::getattr(site_st_mtime_1, fs);  SNK_CHECK(765);
+                    Int tmp_30 = py::dyn::whole_of(tmp_29);  SNK_KEEP(tmp_30); SNK_CHECK(765);
+                    bool tmp_31 = py::dyn::le(py::box(tmp_30), ims);  SNK_CHECK(765);
+                    if (tmp_31) {
                         send_response(py::box(Int(304)), Optional<str>{py::nothing});
                                 SNK_CHECK(766);
                         end_headers();  SNK_CHECK(767);
@@ -1472,19 +1473,19 @@ Any SimpleHTTPRequestHandler::send_head()
         send_response(py::box(Int(200)), Optional<str>{py::nothing});  SNK_CHECK(771);
         send_header("Content-type", ctype);  SNK_CHECK(772);
         // L773: self.send_header("Content-Length", str(fs.st_size))
-        Any tmp_31 = py::dyn::getattr(site_st_size_1, fs);  SNK_KEEP(tmp_31); SNK_CHECK(773);
-        str tmp_32 = py::dyn::as_str(py::dyn::str_text(tmp_31));  SNK_KEEP(tmp_32); SNK_CHECK(773);
-        send_header("Content-Length", py::box(tmp_32));  SNK_CHECK(773);
+        Any tmp_32 = py::dyn::getattr(site_st_size_1, fs);  SNK_KEEP(tmp_32); SNK_CHECK(773);
+        str tmp_33 = py::dyn::as_str(py::dyn::str_text(tmp_32));  SNK_KEEP(tmp_33); SNK_CHECK(773);
+        send_header("Content-Length", py::box(tmp_33));  SNK_CHECK(773);
         // L774: self.send_header("Last-Modified",
         //           self.date_time_string(fs.st_mtime))
-        Any tmp_33 = py::dyn::getattr(site_st_mtime_2, fs);  SNK_KEEP(tmp_33); SNK_CHECK(775);
-        Any tmp_34 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_33, py::box(str("float | None")), py::box(&py::float_type),
+        Any tmp_34 = py::dyn::getattr(site_st_mtime_2, fs);  SNK_KEEP(tmp_34); SNK_CHECK(775);
+        Any tmp_35 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_34, py::box(str("float | None")), py::box(&py::float_type),
                 py::box(&py::none_type)});
-                SNK_DROP(fstat_1, tmp_26, tmp_31, tmp_32, tmp_33); SNK_CHECK(775);
-        Optional<double> tmp_35 = py::dyn::to_union<Optional<double>>(tmp_34, "float | None");
+                SNK_DROP(fstat_1, tmp_26, tmp_27, tmp_32, tmp_33, tmp_34); SNK_CHECK(775);
+        Optional<double> tmp_36 = py::dyn::to_union<Optional<double>>(tmp_35, "float | None");
                 SNK_CHECK(775);
-        str date_time_string_1 = date_time_string(tmp_35);
+        str date_time_string_1 = date_time_string(tmp_36);
                 SNK_KEEP(date_time_string_1); SNK_CHECK(775);
         send_header("Last-Modified", py::box(
                 py::line_arg(date_time_string_1)));  SNK_DROP(date_time_string_1); SNK_CHECK(774);
@@ -1991,9 +1992,9 @@ Any _seconds_of(Any text)
                     (Any) day, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Int) tmp_9, (Any) tmp_10, (Any) tmp_12,
                     (Any) _dyn_w_654_4, (Any) tmp_13, (Any) tmp_14, (py::dyn::Loop) loop_1,
-                    (Int) tmp_26, (Any) tmp_27, (Any) tmp_30, (Int) tmp_32, (Int) tmp_34,
-                    (Int) toordinal_1, (Any) tmp_35, (Int) tmp_37, (Any) tmp_38, (Int) tmp_40,
-                    (Any) tmp_41, (Int) tmp_43);
+                    (Int) tmp_27, (Any) tmp_28, (Any) tmp_31, (Any) tmp_32, (Int) tmp_34,
+                    (Int) tmp_36, (Int) toordinal_1, (Any) tmp_37, (Int) tmp_39, (Any) tmp_40,
+                    (Int) tmp_42, (Any) tmp_43, (Int) tmp_45);
     py::stack<::snk::datetime::snk_h_type_date> date_obj;  SNK_KEEP(date_obj);
     Any result = {};  SNK_KEEP(result);
     bool returning = false;
@@ -2095,18 +2096,21 @@ Any _seconds_of(Any text)
     SNK_TRY {
         // L663: day = datetime.date(year, months.index(words[2].lower()) + 1,
         //         int(words[1])).toordinal() - 719163
-        Int tmp_26 = py::dyn::to_int(year);  SNK_KEEP(tmp_26); SNK_CHECK(663);
-        Any tmp_27 = py::dyn::method_there(site_index_1, months);  SNK_KEEP(tmp_27); SNK_CHECK(663);
-        Any tmp_28 = py::dyn::getitem(words, py::box(Int(2)));  SNK_CHECK(663);
-        Any tmp_29 = py::dyn::callmethod(site_lower_2, tmp_28, {});  SNK_CHECK(663);
-        Any tmp_30 = py::dyn::callmethod(site_index_2, tmp_27, {tmp_29});
-                SNK_KEEP(tmp_30); SNK_DROP(tmp_27); SNK_CHECK(663);
-        Any tmp_31 = py::dyn::add(tmp_30, py::box(Int(1)));  SNK_DROP(tmp_30); SNK_CHECK(663);
-        Int tmp_32 = py::dyn::to_int(tmp_31);  SNK_KEEP(tmp_32); SNK_CHECK(663);
-        Any tmp_33 = py::dyn::getitem(words, py::box(Int(1)));  SNK_CHECK(663);
-        Int tmp_34 = py::dyn::whole_of(tmp_33);  SNK_KEEP(tmp_34); SNK_CHECK(663);
+        Any tmp_26 = py::box(py::dyn::index_value(year));  SNK_CHECK(663);
+        Int tmp_27 = py::dyn::to_int(tmp_26);  SNK_KEEP(tmp_27); SNK_CHECK(663);
+        Any tmp_28 = py::dyn::method_there(site_index_1, months);  SNK_KEEP(tmp_28); SNK_CHECK(663);
+        Any tmp_29 = py::dyn::getitem(words, py::box(Int(2)));  SNK_CHECK(663);
+        Any tmp_30 = py::dyn::callmethod(site_lower_2, tmp_29, {});  SNK_CHECK(663);
+        Any tmp_31 = py::dyn::callmethod(site_index_2, tmp_28, {tmp_30});
+                SNK_KEEP(tmp_31); SNK_DROP(tmp_28); SNK_CHECK(663);
+        Any tmp_32 = py::dyn::add(tmp_31, py::box(Int(1)));
+                SNK_KEEP(tmp_32); SNK_DROP(tmp_31); SNK_CHECK(663);
+        Any tmp_33 = py::box(py::dyn::index_value(tmp_32));  SNK_DROP(tmp_32); SNK_CHECK(663);
+        Int tmp_34 = py::dyn::to_int(tmp_33);  SNK_KEEP(tmp_34); SNK_CHECK(663);
+        Any tmp_35 = py::dyn::getitem(words, py::box(Int(1)));  SNK_CHECK(663);
+        Int tmp_36 = py::dyn::whole_of(tmp_35);  SNK_KEEP(tmp_36); SNK_CHECK(663);
         ::snk::datetime::snk_h_type_date* date_1 =
-                py::init(date_obj.make(), tmp_26, tmp_32, tmp_34);  SNK_CHECK(663);
+                py::init(date_obj.make(), tmp_27, tmp_34, tmp_36);  SNK_CHECK(663);
         Int toordinal_1 = date_1->toordinal();  SNK_KEEP(toordinal_1); SNK_CHECK(663);
         day = py::box(toordinal_1 - 719163);  SNK_KEEP(day);
     } SNK_EXCEPT(ValueError) {
@@ -2116,19 +2120,19 @@ Any _seconds_of(Any text)
     if (returning)
         return result;  SNK_DROP(result);
     // L666: return day * 86400 + int(clock[0]) * 3600 + int(clock[1]) * 60 + int(clock[2])
-    Any tmp_35 = py::dyn::mul(day, py::box(Int(86400)));  SNK_KEEP(tmp_35); SNK_CHECK(666);
-    Any tmp_36 = py::dyn::getitem(clock, py::box(Int(0)));  SNK_CHECK(666);
-    Int tmp_37 = py::dyn::whole_of(tmp_36);  SNK_KEEP(tmp_37); SNK_CHECK(666);
-    Any tmp_38 = py::dyn::add(tmp_35, py::box(tmp_37 * 3600));
-            SNK_KEEP(tmp_38); SNK_DROP(tmp_35); SNK_CHECK(666);
-    Any tmp_39 = py::dyn::getitem(clock, py::box(Int(1)));  SNK_CHECK(666);
-    Int tmp_40 = py::dyn::whole_of(tmp_39);  SNK_KEEP(tmp_40); SNK_CHECK(666);
-    Any tmp_41 = py::dyn::add(tmp_38, py::box(tmp_40 * 60));
-            SNK_KEEP(tmp_41); SNK_DROP(tmp_38); SNK_CHECK(666);
-    Any tmp_42 = py::dyn::getitem(clock, py::box(Int(2)));  SNK_CHECK(666);
-    Int tmp_43 = py::dyn::whole_of(tmp_42);  SNK_KEEP(tmp_43); SNK_CHECK(666);
-    Any tmp_44 = py::dyn::add(tmp_41, py::box(tmp_43));  SNK_CHECK(666);
-    return tmp_44;
+    Any tmp_37 = py::dyn::mul(day, py::box(Int(86400)));  SNK_KEEP(tmp_37); SNK_CHECK(666);
+    Any tmp_38 = py::dyn::getitem(clock, py::box(Int(0)));  SNK_CHECK(666);
+    Int tmp_39 = py::dyn::whole_of(tmp_38);  SNK_KEEP(tmp_39); SNK_CHECK(666);
+    Any tmp_40 = py::dyn::add(tmp_37, py::box(tmp_39 * 3600));
+            SNK_KEEP(tmp_40); SNK_DROP(tmp_37); SNK_CHECK(666);
+    Any tmp_41 = py::dyn::getitem(clock, py::box(Int(1)));  SNK_CHECK(666);
+    Int tmp_42 = py::dyn::whole_of(tmp_41);  SNK_KEEP(tmp_42); SNK_CHECK(666);
+    Any tmp_43 = py::dyn::add(tmp_40, py::box(tmp_42 * 60));
+            SNK_KEEP(tmp_43); SNK_DROP(tmp_40); SNK_CHECK(666);
+    Any tmp_44 = py::dyn::getitem(clock, py::box(Int(2)));  SNK_CHECK(666);
+    Int tmp_45 = py::dyn::whole_of(tmp_44);  SNK_KEEP(tmp_45); SNK_CHECK(666);
+    Any tmp_46 = py::dyn::add(tmp_43, py::box(tmp_45));  SNK_CHECK(666);
+    return tmp_46;
 }
 
 }  // namespace snk::http::server
@@ -2140,7 +2144,7 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (py::shadow::ErasedWide) held, (Int) _dyn_code_97_0_1,
-            (Any) tmp_3, (str) description_of_1, (Any) tmp_5, (Any) tmp_6);
+            (Any) _code_1, (Any) tmp_4, (Any) _code_2, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9);
 
     ::snk::io::snk_h_init();
 
@@ -2311,16 +2315,17 @@ void snk_h_top()
             py::store_global(server::_code, py::stored_global<Any>(py::box(_dyn_code_97_0_1)));
             py::store_global(server::snk_h_set_Zucode, true);
             // L98: _responses[_code] = (phrase_of(_code), description_of(_code))
-            Any _code_1 = py::load_global(server::_code);
-            Int tmp_2 = py::dyn::to_int(_code_1);  SNK_CHECK(98);
-            str phrase_of_1 = ::snk::_http_codes::phrase_of(tmp_2);  SNK_CHECK(98);
-            Any tmp_3 = py::box(phrase_of_1);  SNK_KEEP(tmp_3);
-            Any _code_2 = py::load_global(server::_code);
-            Int tmp_4 = py::dyn::to_int(_code_2);  SNK_CHECK(98);
-            str description_of_1 = ::snk::_http_codes::description_of(tmp_4);
-                    SNK_KEEP(description_of_1); SNK_CHECK(98);
-            Any snk_u = py::box(std::pair<Any, Any>{tmp_3, py::box(description_of_1)});
-                    SNK_DROP(description_of_1, tmp_3);
+            Any _code_1 = py::load_global(server::_code);  SNK_KEEP(_code_1);
+            Any tmp_2 = py::box(py::dyn::index_value(_code_1));  SNK_DROP(_code_1); SNK_CHECK(98);
+            Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(98);
+            str phrase_of_1 = ::snk::_http_codes::phrase_of(tmp_3);  SNK_CHECK(98);
+            Any tmp_4 = py::box(phrase_of_1);  SNK_KEEP(tmp_4);
+            Any _code_2 = py::load_global(server::_code);  SNK_KEEP(_code_2);
+            Any tmp_5 = py::box(py::dyn::index_value(_code_2));  SNK_DROP(_code_2); SNK_CHECK(98);
+            Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_CHECK(98);
+            str description_of_1 = ::snk::_http_codes::description_of(tmp_6);  SNK_CHECK(98);
+            Any tmp_7 = py::box(description_of_1);  SNK_KEEP(tmp_7);
+            Any snk_u = py::box(std::pair<Any, Any>{tmp_4, tmp_7});  SNK_DROP(tmp_4, tmp_7);
             Any _code_3 = py::load_global(server::_code);
             py::dyn::setitem(py::load_global(server::_responses), _code_3, snk_u);  SNK_CHECK(98);
         }
@@ -2339,10 +2344,10 @@ void snk_h_top()
             py::stored_global<Any>(py::box(str("Python/3.14"))));
 
     // L263: server_version = "BaseHTTP/" + __version__
-    Any tmp_5 = py::dyn::add(py::box(str("BaseHTTP/")),
-            py::load_global(server::snk_u_ZuZuversion_Zu));  SNK_KEEP(tmp_5); SNK_CHECK(263);
+    Any tmp_8 = py::dyn::add(py::box(str("BaseHTTP/")),
+            py::load_global(server::snk_u_ZuZuversion_Zu));  SNK_KEEP(tmp_8); SNK_CHECK(263);
     py::store_global(server::snk_u_Zudyncls_BaseHTTPRequestHandlerZd_server_version,
-            py::stored_global<Any>(tmp_5));  SNK_CHECK(263);
+            py::stored_global<Any>(tmp_8));  SNK_CHECK(263);
 
     py::store_global(server::snk_h_set_Zudyncls_BaseHTTPRequestHandlerZd_server_version, true);
 
@@ -2393,10 +2398,10 @@ void snk_h_top()
     py::store_global(server::snk_h_set_Zudyncls_BaseHTTPRequestHandlerZd_monthname, true);
 
     // L682: server_version = "SimpleHTTP/" + __version__
-    Any tmp_6 = py::dyn::add(py::box(str("SimpleHTTP/")),
-            py::load_global(server::snk_u_ZuZuversion_Zu));  SNK_KEEP(tmp_6); SNK_CHECK(682);
+    Any tmp_9 = py::dyn::add(py::box(str("SimpleHTTP/")),
+            py::load_global(server::snk_u_ZuZuversion_Zu));  SNK_KEEP(tmp_9); SNK_CHECK(682);
     py::store_global(server::snk_u_Zudyncls_SimpleHTTPRequestHandlerZd_server_version,
-            py::stored_global<Any>(tmp_6));  SNK_CHECK(682);
+            py::stored_global<Any>(tmp_9));  SNK_CHECK(682);
 
     py::store_global(server::snk_h_set_Zudyncls_SimpleHTTPRequestHandlerZd_server_version, true);
     py::store_global(server::snk_u_Zudyncls_SimpleHTTPRequestHandlerZd_index_pages,
@@ -2409,13 +2414,13 @@ void snk_h_top()
     //           '.bz2': 'application/x-bzip2',
     //           '.xz': 'application/x-xz',
     //       }
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str(".gz")), py::box(str("application/gzip")), py::box(str(".Z")),
             py::box(str("application/octet-stream")), py::box(str(".bz2")),
             py::box(str("application/x-bzip2")), py::box(str(".xz")),
             py::box(str("application/x-xz"))});  SNK_CHECK(684);
     py::store_global(server::snk_u_Zudyncls_SimpleHTTPRequestHandlerZd_extensions_map,
-            py::stored_global<Any>(tmp_7));  SNK_CHECK(684);
+            py::stored_global<Any>(tmp_10));  SNK_CHECK(684);
     py::store_global(server::snk_h_set_Zudyncls_SimpleHTTPRequestHandlerZd_extensions_map, true);
 }
 

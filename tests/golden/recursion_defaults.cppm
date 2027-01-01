@@ -31,12 +31,11 @@ export namespace snk::recursion_defaults {
 struct Walk : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L22: def go(self, n, seen=None):
     Any go(Int n, Any seen = Any());
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L34: class Steps:
@@ -44,7 +43,6 @@ struct Walk : Object {
 struct Steps : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L37: def by_name(self, k, o=None):
     Any by_name(Int k, Any o = Any());
@@ -52,7 +50,7 @@ struct Steps : Object {
     // L40: def by_place(self, k, o=None):
     Any by_place(Int k, Any o = Any());
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyndef_grownZd_acc{};

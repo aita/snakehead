@@ -1,0 +1,31 @@
+Board.__init__: noraise; may allocate: line 7 allocates a list
+Board.fill: may raise IndexError; may allocate: line 14 allocates a list
+Board.walk: may raise IndexError; may allocate: line 19 makes an int that has no range (an element of plain int), which may be a big int, which allocates
+Board.short: noraise; may allocate: line 27 allocates a list
+Board.pick: may raise IndexError; noalloc
+Board.drain: noraise; may allocate: line 38 allocates a list
+Board.take: may raise IndexError; may allocate: line 46 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Board.swap: noraise; may allocate: line 53 allocates a list
+Board.renew: noraise; may allocate: line 61 allocates a list
+Board.late: may raise IndexError; noalloc
+Pair.__init__: noraise; noalloc
+Pair.run: noraise; may allocate: line 74 allocates a list
+Pair.cut: noraise; noalloc
+Pair.last: may raise IndexError; noalloc
+total: may raise IndexError; may allocate: line 93 makes an int that has no range (`out` has no range), which may be a big int, which allocates
+ends: may raise IndexError; may allocate: line 98 makes an int that has no range (`xs[0]` is an element of plain int), which may be a big int, which allocates
+grown: may raise IndexError; may allocate: line 102 appends to a list, which can allocate
+at: may raise IndexError; noalloc
+shrunk: may raise ValueError; may allocate: line 114 makes an int that has no range (`xs[2]` is an element of plain int), which may be a big int, which allocates
+through: may raise IndexError; may allocate: line 120 makes an int that has no range (`deep` is a parameter of plain int), which may be a big int, which allocates
+halves: may raise IndexError; may allocate: line 124 allocates a list
+never: may raise IndexError; may allocate: line 128 makes an int that has no range (`xs[i]` is an element of plain int), which may be a big int, which allocates
+Base.get: may raise IndexError; noalloc
+Below.get: may raise IndexError; noalloc
+of: noraise; may allocate: line 144 allocates a str
+second: may raise IndexError; noalloc
+apply: noraise; may allocate: line 155 makes a function value, which allocates
+parts: may raise ZeroDivisionError, ValueError; may allocate: line 164 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+countdown: may raise ZeroDivisionError; may allocate: line 168 makes an int that has no range (`by` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise IndexError, ValueError, ZeroDivisionError; may allocate: line 171 allocates a Board object (it escapes: stored in a module variable at line 171)
+$start: may raise IndexError, ValueError, ZeroDivisionError; may allocate: line 171 calls $init, which allocates a Board object (it escapes: stored in a module variable at line 171) (line 171)

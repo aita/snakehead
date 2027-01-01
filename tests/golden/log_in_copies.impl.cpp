@@ -9,6 +9,7 @@
 // once for each function it is on, and it is `deco.<locals>.inner` in each.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -68,7 +69,7 @@ py::fn<void(Int)> deco(py::fn<Int(Int)> fn)
 namespace snk::log_in_copies {
 
 // L21: @deco def one(x: int) -> int:
-SNK_SMALL Int _decorated_one(Int x)
+SNK_SMALL std::int64_t _decorated_one(std::int64_t x)
 {
     return x + 1;
 }
@@ -78,12 +79,12 @@ SNK_SMALL Int _decorated_one(Int x)
 namespace snk::log_in_copies {
 
 // L21: deco def one(x: int) -> int:
-SNK_SMALL void one(Int x)
+SNK_SMALL void one(std::int64_t x)
 {
     SNK_DEF("inner", 21, void);
 
-    Int r = log_in_copies::_decorated_one(x);
-            SNK_ROOTS(r, (Optional<dict<str, Any>>) made_17_100031_);
+    std::int64_t r = log_in_copies::_decorated_one(x);
+            SNK_ROOTS((Optional<dict<str, Any>>) made_17_100031_);
     if (py::log::on<"log_in_copies", 20>()) {
         Optional<dict<str, Any>> made_17_100031_ =
                 py::log::emit("log_in_copies", 20, "called", "r", "log_in_copies.py", 17,
@@ -102,7 +103,7 @@ SNK_SMALL void one(Int x)
 namespace snk::log_in_copies {
 
 // L26: @deco def two(x: int) -> int:
-SNK_SMALL Int _decorated_two(Int x)
+SNK_SMALL std::int64_t _decorated_two(std::int64_t x)
 {
     return x + 2;
 }
@@ -112,12 +113,12 @@ SNK_SMALL Int _decorated_two(Int x)
 namespace snk::log_in_copies {
 
 // L26: deco def two(x: int) -> int:
-SNK_SMALL void two(Int x)
+SNK_SMALL void two(std::int64_t x)
 {
     SNK_DEF("inner", 26, void);
 
-    Int r = log_in_copies::_decorated_two(x);
-            SNK_ROOTS(r, (Optional<dict<str, Any>>) made_17_200031_);
+    std::int64_t r = log_in_copies::_decorated_two(x);
+            SNK_ROOTS((Optional<dict<str, Any>>) made_17_200031_);
     if (py::log::on<"log_in_copies", 20>()) {
         Optional<dict<str, Any>> made_17_200031_ =
                 py::log::emit("log_in_copies", 20, "called", "r", "log_in_copies.py", 17,

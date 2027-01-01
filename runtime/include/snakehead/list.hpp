@@ -209,6 +209,7 @@ template <class T>
 struct ListObject : ContainerObject {
     static constexpr bool made_plainly = true;
     static const GcType gc_type;
+    static constexpr bool made_of_zeros = true;   // (make_larger)
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -381,7 +382,8 @@ public:
             o_->items.push_back_unshared(x);
     }
     // A new list with room for n items, which a short one has in its own cell (HeapVec::start_inside)
-    static list with_room(std::size_t n)
+    // (`zeroed`: the place of the items is all 0, for fill_new())
+    static list with_room(std::size_t n, [[maybe_unused]] bool zeroed = false)
     {
 #if defined(SNAKEHEAD_ITEMS_INSIDE)
         using Item = typename Slot::type;
@@ -393,7 +395,7 @@ public:
             }
 #endif
         list out;
-        out.o_->items.reserve(n);
+        out.o_->items.reserve(n, zeroed);
         return out;
     }
 
@@ -1638,9 +1640,9 @@ public:
         std::uint64_t count;
         if (!checked_repeat(1, n, times, count)) [[unlikely]]
             return unfilled<list>();
-        list out = with_room(static_cast<std::size_t>(count));
+        list out = with_room(static_cast<std::size_t>(count), true);
         if (count != 0)
-            out.o_->items.assign(static_cast<std::size_t>(count), x);
+            out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }
     // The same into this list, which is empty and which nothing else has yet
@@ -1660,8 +1662,8 @@ public:
         const std::int64_t count = n.is_small() ? std::min(n.value(), most) : Int(0) < n ? most : 0;
         if (count <= 0)
             return list();
-        list out = with_room(static_cast<std::size_t>(count));
-        out.o_->items.assign(static_cast<std::size_t>(count), x);
+        list out = with_room(static_cast<std::size_t>(count), true);
+        out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)

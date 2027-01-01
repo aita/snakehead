@@ -8,6 +8,7 @@
 // default computed when the def runs (specification 6), called as CPython calls it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module closure_varargs;
@@ -31,7 +32,7 @@ struct f_closure_0 {
 };
 
 // L5: def outer(base: int) -> None:
-void outer(Int base);
+void outer(std::int64_t base);
 
 // L18: def main() -> None:
 SNK_SMALL void main();

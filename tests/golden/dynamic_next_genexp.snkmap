@@ -3,14 +3,14 @@ file dynamic_next_genexp.cppm dynamic_next_genexp.py
 56 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
 75 6 def first(self): return next(x * 2 for x in self.xs)
 81 3 class T:
-116 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-156 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-196 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
-311 6 def first(self): return next(x * 2 for x in self.xs)
-348 17 it = (x for x in xs if x > k)
-399 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-406 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-413 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+115 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+155 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+195 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+310 6 def first(self): return next(x * 2 for x in self.xs)
+347 17 it = (x for x in xs if x > k)
+398 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+405 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+412 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
 file dynamic_next_genexp.impl.cpp dynamic_next_genexp.py
 28 4 def __init__(self, xs): self.xs = xs
 34 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
@@ -67,9 +67,9 @@ l 1071 1074
 1154 19 print(f([1, 2, 3], 1), f([], 1))
 f 1024 1160 1 <module>
 1164 7 t = T([3, "a", 2.5])
-g 1372
-1373 7 t = T([3, "a", 2.5])
-g 1376
-1377 7 t = T([3, "a", 2.5])
-g 1380
-1381 7 t = T([3, "a", 2.5])
+g 1371
+1372 7 t = T([3, "a", 2.5])
+g 1375
+1376 7 t = T([3, "a", 2.5])
+g 1379
+1380 7 t = T([3, "a", 2.5])

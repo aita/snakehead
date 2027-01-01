@@ -48,10 +48,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    closure_reads_later_name::n = 7;  SNK_ROOTS((Int) f_1);
-    // L13: print(f())
+    closure_reads_later_name::n = 7;
 
-    Int f_1 = closure_reads_later_name::f();  SNK_KEEP(f_1); SNK_CHECK_GC(13);
+    // L13: print(f())
+    Int f_1 = closure_reads_later_name::f();  SNK_CHECK(13); SNK_GC_WITH(f_1);
     py::print(f_1);  SNK_CHECK_GC(13);
 }
 

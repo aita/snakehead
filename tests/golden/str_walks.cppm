@@ -11,6 +11,7 @@
 // made by [] and displays then grown, sliced and sorted.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -37,7 +38,7 @@ str pieces(str a, str b);
 str spin(str s);
 
 // L65: def grows(n: int) -> int:
-Int grows(Int n);
+std::int64_t grows(std::int64_t n);
 
 // L76: def walked() -> None:
 void walked();

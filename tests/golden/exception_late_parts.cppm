@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -84,7 +85,7 @@ inline bool snk_h_set_c{};
 str shown(tuple_of<Any> args);
 
 // L25: def index(i: int) -> int:
-SNK_SMALL Int index(Int i);
+SNK_SMALL Int index(std::int64_t i);
 
 // L29: def lookup(d: dict[int, int], k: int) -> int:
 SNK_SMALL Int lookup(dict<Int, Int> d, Int k);
@@ -93,7 +94,7 @@ SNK_SMALL Int lookup(dict<Int, Int> d, Int k);
 SNK_SMALL Int named(dict<str, Int> d, str k);
 
 // L37: def deep(n: int) -> int:
-Int deep(Int n);
+std::int64_t deep(std::int64_t n);
 
 // L43: def lines(e: BaseException) -> list[tuple[str, int]]:
 list<std::pair<str, Int>> lines(BaseException* e);

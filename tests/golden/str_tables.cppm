@@ -8,6 +8,7 @@
 // * widths and tuple values, and tuple indexing: each as CPython gives it.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -42,10 +43,10 @@ struct Point : Object {
 };
 
 // L13: def label(n: int) -> str:
-SNK_SMALL str label(Int n);
+SNK_SMALL str label(std::int64_t n);
 
 // L18: def pair(a: int) -> tuple[int, str]:
-SNK_SMALL std::pair<Int, str> pair(Int a);
+SNK_SMALL std::pair<Int, str> pair(std::int64_t a);
 
 // L23: def translating() -> None:
 void translating();

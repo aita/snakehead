@@ -53,10 +53,10 @@ void Circle::init_(Point* center, double r)
 }
 
 // L35: def __init__(self, w: int, h: int) -> None:
-SNK_SMALL void Box::init_(Int w, Int h)
+SNK_SMALL void Box::init_(std::int64_t w, std::int64_t h)
 {
-    this->w = py::stored<Int>(this, w);
-    this->h = py::stored<Int>(this, h);
+    this->w = w;
+    this->h = h;
 }
 
 // L40: def http(status: int) -> str:
@@ -64,7 +64,7 @@ SNK_SMALL str http(Int status)
 {
     SNK_DEF("http", 40, str);
 
-    bool matched = false;  SNK_ROOTS((str) value_1);
+    bool matched = false;
     if (status == 200) {
         return "OK";
     } else if (status == 301 || status == 302) {
@@ -76,7 +76,7 @@ SNK_SMALL str http(Int status)
         if (code >= 500) {
             matched = true;
             // L49: return f"server error {code}"
-            str value_1 = py::format("server error ", code);  SNK_KEEP(value_1); SNK_CHECK_GC(49);
+            str value_1 = py::format("server error ", code);  SNK_CHECK(49); SNK_GC_WITH(value_1);
             return value_1;
         }
         if (!matched) {
@@ -113,7 +113,7 @@ str where(Point* p)
 {
     SNK_DEF("where", 72, str);
 
-    bool matched = false;  SNK_ROOTS((str) value_1, (str) value_2, (str) value_3, (str) value_4);
+    bool matched = false;
     if (p->x == 0 && p->y == 0) {
         return "origin";
     } else {
@@ -121,7 +121,7 @@ str where(Point* p)
         if (p->x == 0) {
             y = p->y;
             // L77: return f"on the y axis at {y}"
-            str value_1 = py::format("on the y axis at ", y);  SNK_KEEP(value_1); SNK_CHECK_GC(77);
+            str value_1 = py::format("on the y axis at ", y);  SNK_CHECK(77); SNK_GC_WITH(value_1);
             return value_1;
         } else {
             Int x;
@@ -129,7 +129,7 @@ str where(Point* p)
                 x = p->x;
                 // L79: return f"on the x axis at {x}"
                 str value_2 = py::format("on the x axis at ", x);
-                        SNK_KEEP(value_2); SNK_CHECK_GC(79);
+                        SNK_CHECK(79); SNK_GC_WITH(value_2);
                 return value_2;
             } else {
                 x = p->x;
@@ -138,7 +138,7 @@ str where(Point* p)
                     matched = true;
                     // L81: return f"on the diagonal at {x}"
                     str value_3 = py::format("on the diagonal at ", x);
-                            SNK_KEEP(value_3); SNK_CHECK_GC(81);
+                            SNK_CHECK(81); SNK_GC_WITH(value_3);
                     return value_3;
                 }
                 if (!matched) {
@@ -146,7 +146,7 @@ str where(Point* p)
                     y = p->y;
                     // L83: return f"at {x}, {y}"
                     str value_4 = py::format("at ", x, ", ", y);
-                            SNK_KEEP(value_4); SNK_CHECK_GC(83);
+                            SNK_CHECK(83); SNK_GC_WITH(value_4);
                     return value_4;
                 }
             }
@@ -163,7 +163,7 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
     bool matched = false;
             SNK_ROOTS(s, (Int) x, (Int) y, (str) value_1, (Point*) part_start, (Point*) end,
                     (str) value_2, (Point*) part_start_2, (Point*) part_end, (str) value_3,
-                    (Point*) c, (str) value_4, (Circle*) circle, (Int) w, (Int) h, (str) value_5);
+                    (Point*) c, (str) value_4, (Circle*) circle);
     if (s == none) {
         return "nothing";
     } else if (s.index() == 3) {
@@ -221,12 +221,9 @@ str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
                             Circle* circle = *std::get_if<1>(&s);  SNK_KEEP(circle); SNK_GC();
                             return py::format("circle of ", circle->r);
                         } else {
-                            Int w = (*std::get_if<0>(&s))->w;  SNK_KEEP(w); SNK_GC();
-                            Int h = (*std::get_if<0>(&s))->h;  SNK_KEEP(h); SNK_GC();
-                            // L103: return f"box {w}x{h}"
-                            str value_5 = py::format("box ", w, "x", h);
-                                    SNK_KEEP(value_5); SNK_CHECK_GC(103);
-                            return value_5;
+                            std::int64_t w = (*std::get_if<0>(&s))->w;  SNK_GC();
+                            std::int64_t h = (*std::get_if<0>(&s))->h;  SNK_GC();
+                            return py::format("box ", w, "x", h);
                         }
                     }
                 }

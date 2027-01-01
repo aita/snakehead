@@ -1,18 +1,81 @@
 [../../stdlib/itertools.py]
-starmap: may raise ValueError, BaseException, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 781 is a generator, whose call allocates its frame
+starmap: may raise ValueError, BaseException, AttributeError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 781 is a generator, whose call allocates its frame
 [../../stdlib/operator.py]
 mul: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
+[../../stdlib/math.py]
+exp: may raise ValueError, OverflowError; noalloc
+_log: may raise ValueError, OverflowError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+pow: may raise ValueError, OverflowError; noalloc
+sin: may raise ValueError, OverflowError; noalloc
+cos: may raise ValueError, OverflowError; noalloc
+atan2: noraise; noalloc
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+copysign: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+_bit_length: noraise; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/snakehead_complex.py]
+c_hypot: noraise; noalloc
+snk_real_complex: noraise; may allocate: line 30 allocates a complex object (it escapes: returned at line 30)
+_boxed: noraise; noalloc
+_no_nan: noraise; noalloc
+_float: may raise OverflowError; noalloc
+_shown: may raise IndexError; may allocate: line 56 allocates a str
+complex.__repr__: may raise IndexError; may allocate: line 69 calls _shown, which allocates a str (line 56)
+complex.__eq__: noraise; noalloc
+complex.__hash__: noraise; may allocate: line 85 makes an int that has no range (`hash(self.imag)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+complex.__bool__: noraise; noalloc
+complex.__neg__: noraise; may allocate: line 94 allocates a complex object (it escapes: returned at line 94)
+complex.__pos__: noraise; noalloc
+complex.__abs__: may raise OverflowError; noalloc
+complex.__format__: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 108 calls _formatted, which allocates a str (line 356)
+complex.__complex__: noraise; noalloc
+complex.conjugate: noraise; may allocate: line 114 allocates a complex object (it escapes: returned at line 114)
+complex.__add__: may raise OverflowError; may allocate: line 118 allocates a complex object (it escapes: returned at line 118)
+complex.__radd__: may raise OverflowError; may allocate: line 122 allocates a complex object (it escapes: returned at line 122)
+complex.__sub__: may raise OverflowError; may allocate: line 126 allocates a complex object (it escapes: returned at line 126)
+complex.__rsub__: may raise OverflowError; may allocate: line 130 allocates a complex object (it escapes: returned at line 130)
+complex.__mul__: may raise OverflowError; may allocate: line 134 calls _prod, which allocates a complex object (it escapes: returned at line 172) (line 172)
+complex.__rmul__: may raise OverflowError; may allocate: line 138 allocates a complex object (it escapes: returned at line 138)
+complex.__truediv__: may raise ZeroDivisionError, OverflowError; may allocate: line 142 calls quot, which allocates a complex object (it escapes: returned at line 196) (line 196)
+complex.__rtruediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 146 calls _real_quot, which allocates a complex object (it escapes: returned at line 215) (line 215)
+complex.__pow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 149 calls _pow, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+complex.__rpow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 152 allocates a complex object (it escapes: passed to _pow, which keeps it at line 152)
+complex.$eq_object: may raise TypeError, AttributeError; noalloc
+_prod: noraise; may allocate: line 172 allocates a complex object (it escapes: returned at line 172)
+quot: may raise ZeroDivisionError; may allocate: line 196 allocates a complex object (it escapes: returned at line 196)
+_real_quot: may raise ZeroDivisionError; may allocate: line 215 allocates a complex object (it escapes: returned at line 215)
+_raised: may raise ValueError; noalloc
+_pow: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 227 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_whole_pow: noraise; may allocate: line 261 allocates a complex object (it escapes: stored in a literal at line 261)
+_formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 356 allocates a str
+_no_zero: noraise; may allocate: line 416 allocates a str
+$init: may raise ValueError; noalloc
+[../../stdlib/_dyn_snakehead_complex.py]
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 allocates a complex object (it escapes: passed to a built-in at line 11)
 [../../stdlib/functools.py]
+[../../stdlib/_dyn_class_parts.py]
+[../../stdlib/_dyn_docs.py]
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_functools.py]
-partial.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 134 runs a dynamic operation, which may do anything
-partial.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 147 runs a dynamic operation, which may do anything
-partial.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 158 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+partial.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 138 runs a dynamic operation, which may do anything
+partial.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 151 runs a dynamic operation, which may do anything
+partial.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 162 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
 [../../stdlib/_dyn_itertools.py]
-_starmap: may raise Exception; may allocate: line 22 allocates
-starmap: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 243 allocates
-_starred: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 246 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
+_starmap: may raise Exception; may allocate: line 25 allocates
+starmap.__init__: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 361 allocates
+starmap.__iter__: noraise; noalloc
+starmap.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 370 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_builtins.py]
 max_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 74 runs a dynamic operation, which may do anything
 pow_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 98 runs a dynamic operation, which may do anything
@@ -25,19 +88,20 @@ attrgetter.__init__: may raise TypeError, AttributeError, ValueError, IndexError
 attrgetter.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 335 runs a dynamic operation, which may do anything
 attrgetter.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 341 allocates a list
 [../../stdlib/string.py]
+[../../stdlib/_dyn_ascii.py]
 [../../stdlib/_dyn_string.py]
-_is_start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
-_is_id: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
-Template.__init__: may raise TypeError; may allocate: line 31 allocates a list
-Template._snk_known: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
-Template._snk_pieces: noraise; may allocate: line 40 creates a generator, which allocates its frame
-Template._invalid: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 75 runs a dynamic operation, which may do anything
-Template.substitute: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 84 runs a dynamic operation, which may do anything
-Template.safe_substitute: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 97 runs a dynamic operation, which may do anything
-Template.is_valid: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 114 calls Template._snk_known, which runs a dynamic operation, which may do anything (line 35)
-Template.get_identifiers: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 120 allocates a list
-Template__snk_pieces: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
+_is_start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 runs a dynamic operation, which may do anything
+_is_id: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
+Template.__init__: may raise TypeError; may allocate: line 36 allocates a list
+Template._snk_known: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 runs a dynamic operation, which may do anything
+Template._snk_pieces: noraise; may allocate: line 45 creates a generator, which allocates its frame
+Template._invalid: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 80 runs a dynamic operation, which may do anything
+Template.substitute: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 91 runs a dynamic operation, which may do anything
+Template.safe_substitute: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 104 runs a dynamic operation, which may do anything
+Template.is_valid: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 121 calls Template._snk_known, which runs a dynamic operation, which may do anything (line 40)
+Template.get_identifiers: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 127 allocates a list
+Template__snk_pieces: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 runs a dynamic operation, which may do anything
 [dynamic_star_calls.py]
 f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 runs a dynamic operation, which may do anything
 g: noraise; may allocate: line 15 makes an object of what it stores as Any, which allocates
@@ -46,6 +110,6 @@ C.m: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Zero
 grows: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 28 runs a dynamic operation, which may do anything
 tries: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 34 runs a dynamic operation, which may do anything
 _genexpr_41_106_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 41 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 15)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 15)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 3 calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 0 calls $init, which calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)
 _genexpr_41_106 (line 41): noraise; may allocate: line 41 creates a generator, which allocates its frame

@@ -61,9 +61,9 @@ str D::format_(str)
 }
 
 // L9: def boom() -> int:
-Int boom()
+std::int64_t boom()
 {
-    SNK_DEF_LEAF("boom", 9, Int);
+    SNK_DEF_LEAF("boom", 9, std::int64_t);
 
     // L10: raise KeyError("boom")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("boom"))), 10);
@@ -81,19 +81,19 @@ void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m)
                 if (k == 0) {
                     // L17: print(f"{o} {boom()}")
                     str tmp_1 = str(int_text_pieces::union_text_(o));  SNK_CHECK(17);
-                    Int boom_1 = int_text_pieces::boom();  SNK_CHECK(17);
+                    std::int64_t boom_1 = int_text_pieces::boom();  SNK_CHECK(17);
                     str value_1 = py::format(tmp_1, " ", boom_1);  SNK_CHECK(17);
                     py::print(value_1);  SNK_CHECK(17);
                 } else if (k == 1) {
                     // L19: print(f"{u} {boom()}")
                     str tmp_2 = str(int_text_pieces::union_text_(u));  SNK_CHECK(19);
-                    Int boom_2 = int_text_pieces::boom();  SNK_CHECK(19);
+                    std::int64_t boom_2 = int_text_pieces::boom();  SNK_CHECK(19);
                     str value_2 = py::format(tmp_2, " ", boom_2);  SNK_CHECK(19);
                     py::print(value_2);  SNK_CHECK(19);
                 } else if (k == 2) {
                     // L21: print(f"{m} {boom()}")
                     str tmp_3 = str(int_text_pieces::union_text_(m));  SNK_CHECK(21);
-                    Int boom_3 = int_text_pieces::boom();  SNK_CHECK(21);
+                    std::int64_t boom_3 = int_text_pieces::boom();  SNK_CHECK(21);
                     str value_3 = py::format(tmp_3, " ", boom_3);  SNK_CHECK(21);
                     py::print(value_3);  SNK_CHECK(21);
                 } else if (k == 3) {
@@ -101,13 +101,13 @@ void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m)
                     str tmp_4 = str(int_text_pieces::union_repr_(o));
                             SNK_KEEP(tmp_4); SNK_CHECK(23);
                     str tmp_5 = str(int_text_pieces::union_text_(u));  SNK_CHECK(23);
-                    Int boom_4 = int_text_pieces::boom();  SNK_CHECK(23);
+                    std::int64_t boom_4 = int_text_pieces::boom();  SNK_CHECK(23);
                     str value_4 = py::format(tmp_4, tmp_5, boom_4);  SNK_DROP(tmp_4); SNK_CHECK(23);
                     py::print(value_4);  SNK_CHECK(23);
                 } else if (k == 4) {
                     // L25: print(f"{[o]} {boom()}")
                     str tmp_6 = str(repr_text(list<Optional<Int>>{o}));  SNK_CHECK(25);
-                    Int boom_5 = int_text_pieces::boom();  SNK_CHECK(25);
+                    std::int64_t boom_5 = int_text_pieces::boom();  SNK_CHECK(25);
                     str value_5 = py::format(tmp_6, " ", boom_5);  SNK_CHECK(25);
                     py::print(value_5);  SNK_CHECK(25);
                 } else {
@@ -115,7 +115,7 @@ void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m)
                     str value_6 = py::format("a", int_text_pieces::union_text_(o), "b",
                             int_text_pieces::union_text_(u));  SNK_KEEP(value_6); SNK_CHECK(27);
                     str tmp_7 = str(int_text_pieces::union_text_(o));  SNK_CHECK(27);
-                    Int boom_6 = int_text_pieces::boom();  SNK_CHECK(27);
+                    std::int64_t boom_6 = int_text_pieces::boom();  SNK_CHECK(27);
                     str value_7 = py::format(tmp_7, boom_6);  SNK_CHECK(27);
                     py::print_with("", "\n", value_6, value_7);  SNK_DROP(value_6); SNK_CHECK(27);
                 }
@@ -154,19 +154,19 @@ void h(D* d, D* e, std::variant<D*, str> w)
                 if (k == 0) {
                     // L54: print(f"{d} {boom()}")
                     str _format_1 = d->format_("");  SNK_CHECK(54);
-                    Int boom_1 = int_text_pieces::boom();  SNK_CHECK(54);
+                    std::int64_t boom_1 = int_text_pieces::boom();  SNK_CHECK(54);
                     str value_1 = py::format(_format_1, " ", boom_1);  SNK_CHECK(54);
                     py::print(value_1);  SNK_CHECK(54);
                 } else if (k == 1) {
                     // L56: print(f"{e} {boom()}")
                     str tmp_1 = py::to_str(e);  SNK_CHECK(56);
-                    Int boom_2 = int_text_pieces::boom();  SNK_CHECK(56);
+                    std::int64_t boom_2 = int_text_pieces::boom();  SNK_CHECK(56);
                     str value_2 = py::format(tmp_1, " ", boom_2);  SNK_CHECK(56);
                     py::print(value_2);  SNK_CHECK(56);
                 } else {
                     // L58: print(f"{w} {boom()}")
                     str tmp_2 = str(int_text_pieces::union_text_(w));  SNK_CHECK(58);
-                    Int boom_3 = int_text_pieces::boom();  SNK_CHECK(58);
+                    std::int64_t boom_3 = int_text_pieces::boom();  SNK_CHECK(58);
                     str value_3 = py::format(tmp_2, " ", boom_3);  SNK_CHECK(58);
                     py::print(value_3);  SNK_CHECK(58);
                 }

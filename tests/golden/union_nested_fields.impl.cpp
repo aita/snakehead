@@ -9,6 +9,7 @@
 // a member that is a property in one class of the union and a field in another.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -56,15 +57,15 @@ void P::init_(std::variant<X*, Y*> node)
 }
 
 // L33: def __init__(self, n: int) -> None:
-SNK_SMALL void Half::init_(Int n)
+SNK_SMALL void Half::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L37: def twice(self) -> int:
 SNK_SMALL Int Half::twice()
 {
-    return this->n * 2;
+    return py::small(this->n * 2);
 }
 
 // (the __init__ @dataclass generates)
@@ -141,17 +142,19 @@ bool among(P* p)
 }
 
 // L63: def make(n: int) -> X | Y:
-SNK_SMALL std::variant<X*, Y*> make(Int n)
+SNK_SMALL std::variant<X*, Y*> make(std::int64_t n)
 {
-    SNK_DEF("make", 63, std::variant<X*, Y*>);  SNK_ROOTS(n);
+    SNK_DEF("make", 63, std::variant<X*, Y*>);
 
-    py::print("make", n);  SNK_CHECK_GC(64);
+    py::print("make", n);  SNK_GC();
     return n > 0 ? std::variant<X*, Y*>{std::in_place_index<0>,
             py::init_rooted(py::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), n)})}
+            std::variant<A*, B*>{std::in_place_index<0>,
+            py::init_rooted(py::make<A>(), py::small(n))})}
             : std::variant<X*, Y*>{std::in_place_index<1>,
             py::init_rooted(py::make<Y>(),
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), n)})};
+            std::variant<A*, B*>{std::in_place_index<1>,
+            py::init_rooted(py::make<B>(), py::small(n))})};
 }
 
 // L68: def twice(r: Half | Twice) -> int:

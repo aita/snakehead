@@ -1,0 +1,8 @@
+# Two libraries of the system's, each bound by a cffi build file.
+
+[ffi]
+build-files = ["zlib_build.py", "sqlite_build.py"]
+
+[ffi.libraries]
+z = { linux = "libz.so.1" }
+sqlite3 = { linux = "libsqlite3.so.0" }

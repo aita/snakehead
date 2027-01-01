@@ -8,6 +8,7 @@
 // The truth of objects with a __len__ (and of a T | None of them), and more uses of collections.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -30,10 +31,10 @@ export namespace snk::special_methods_truth {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L10: def __len__(self) -> int:
     virtual Int snk_u_ZuZulen_Zu();

@@ -11,6 +11,7 @@
 //         changed it.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -77,7 +78,7 @@ SNK_SMALL str label();
 SNK_SMALL str short_();
 
 // L27: def size(n: int) -> int:
-SNK_SMALL Int size(Int n);
+SNK_SMALL Int size(std::int64_t n);
 
 // L33: def kind() -> str:
 SNK_SMALL str kind();

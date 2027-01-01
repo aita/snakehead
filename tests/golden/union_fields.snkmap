@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file union_fields.cppm union_fields.py
-55 8 class A:
-69 14 class B:
-83 20 class C:
-92 29 class D:
-105 34 class Plain:
+56 8 class A:
+70 14 class B:
+84 20 class C:
+93 29 class D:
+106 34 class Plain:
 file union_fields.impl.cpp union_fields.py
 50 35 def __init__(self, line: int) -> None:
 54 36 self.line = line
@@ -22,23 +22,23 @@ f 51 57 35 __init__
 96 48 return
 99 49 both: list[A | Plain] = [p, p]
 102 50 print(p.line, [q.line for q in both])
-110 51 if not isinstance(p, A):
-111 52 for k in p.kids:
-114 53 print(k.line, end=" ")
-119 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-f 75 138 43 many
-141 57 def pick(n: int) -> A | B:
-145 58 print("pick", n)
-146 59 return A(n, "") if n % 2 == 0 else B(n, n)
-f 142 149 57 pick
-152 62 def deep(d: D) -> str:
-157 63 return f"{d.next.line}" if d.next is not None else "end"
-f 153 175 62 deep
-178 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-218 67 pl = Plain(9)
-221 68 pl.kids += [A(4, "x"), Plain(8)]
-228 69 many(A(7, ""), D("dd", None), pl)
-236 70 many(None, A(1, ""), Plain(3))
-243 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 179 258 1 <module>
-262 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+111 51 if not isinstance(p, A):
+112 52 for k in p.kids:
+115 53 print(k.line, end=" ")
+120 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 75 139 43 many
+142 57 def pick(n: int) -> A | B:
+146 58 print("pick", n)
+147 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 143 151 57 pick
+154 62 def deep(d: D) -> str:
+159 63 return f"{d.next.line}" if d.next is not None else "end"
+f 155 177 62 deep
+180 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+220 67 pl = Plain(9)
+223 68 pl.kids += [A(4, "x"), Plain(8)]
+230 69 many(A(7, ""), D("dd", None), pl)
+238 70 many(None, A(1, ""), Plain(3))
+245 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 181 260 1 <module>
+264 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

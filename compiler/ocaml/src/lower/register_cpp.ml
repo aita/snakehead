@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-(* The record of a program's functions and classes by name for a host (build(register=...) in
-   snakehead.build; snakehead/program.hpp; docs/hosts.md): one function per registered module, in the
+(* The record of a program's functions and classes by name for a host (modules in [exports] in
+   snakehead.toml; snakehead/program.hpp; docs/hosts.md): one function per registered module, in the
    module's own source, that gives its snakehead::registry::Module, and <program>_register.cpp, which gathers
    them. Every C++ name of the record that generated code writes is here. *)
 

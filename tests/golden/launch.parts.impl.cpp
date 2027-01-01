@@ -7,6 +7,7 @@
 // A submodule __main__.py imports: loaded after the package's __init__.py.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module launch.parts;
@@ -16,18 +17,16 @@ import snakehead;
 namespace snk::launch::parts {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "launch/parts.py";
 
 // L5: def describe(n: int) -> str:
-SNK_SMALL str describe(Int n)
+SNK_SMALL str describe(std::int64_t n)
 {
-    SNK_DEF("describe", 5, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("describe", 5, str);
 
-    // L6: return "part " + str(n)
-    str value_1 = py::format("part ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(6);
-    return value_1;
+    return py::format("part ", n);
 }
 
 // launch/parts.py's top, which the initialisation runs.

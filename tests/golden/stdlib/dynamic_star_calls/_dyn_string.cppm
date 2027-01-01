@@ -6,7 +6,7 @@
 // does not read like the Python.
 //
 // string for dynamic code: Template, whose mapping holds values of any types and whose substitute()
-//         takes keywords
+//         takes keywords, and Formatter
 // (compiler/ocaml/src/syntax/twins.ml). A class derived from it is a TypeError when it is made: the
 //         pattern is fixed.
 //
@@ -14,7 +14,8 @@
 //         Python Software Foundation;
 // All Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
 // (stdlib/LICENSE-CPYTHON in this repository). Changes: a scanner instead of the compiled regular
-//         expression.
+//         expression;
+// _string's two functions written out.
 module;
 
 #include <cstdint>
@@ -48,7 +49,7 @@ Any _is_id(Any c);
 
 export namespace snk::_dyn_string {
 
-// L23: class Template:
+// L26: class Template:
 // A string class for supporting $-substitutions.
 struct Template : Object {
     static const py::GcType gc_type;
@@ -82,7 +83,7 @@ inline Any _nothing{};
 inline Any snk_u_Zudyndef_TemplateZd_substituteZd_mapping{};
 inline Any snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping{};
 
-// L40: def _snk_pieces(self):
+// L45: def _snk_pieces(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Template_Zusnk_pieces final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -160,10 +161,10 @@ struct Template_Zusnk_pieces final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_string {
 
-// L12: def _is_start(c):
+// L15: def _is_start(c):
 Any _is_start(Any c);
 
-// L16: def _is_id(c):
+// L19: def _is_id(c):
 Any _is_id(Any c);
 
 }  // namespace snk::_dyn_string

@@ -5354,18 +5354,6 @@ void t23()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::struct_::Struct*) struct_1, (::snk::struct_::Struct*) struct_2,
-            (::snk::struct_::Struct*) struct_3, (::snk::struct_::Struct*) struct_4,
-            (::snk::struct_::Struct*) struct_5, (::snk::struct_::Struct*) struct_6,
-            (::snk::struct_::Struct*) struct_7, (::snk::struct_::Struct*) struct_8,
-            (::snk::struct_::Struct*) struct_9, (::snk::struct_::Struct*) struct_10,
-            (::snk::struct_::Struct*) struct_11, (::snk::struct_::Struct*) struct_12,
-            (::snk::struct_::Struct*) struct_13, (::snk::struct_::Struct*) struct_14,
-            (::snk::struct_::Struct*) struct_15, (::snk::struct_::Struct*) struct_16,
-            (::snk::struct_::Struct*) struct_17, (::snk::struct_::Struct*) struct_18,
-            (::snk::struct_::Struct*) struct_19, (::snk::struct_::Struct*) struct_20,
-            (::snk::struct_::Struct*) struct_21, (::snk::struct_::Struct*) struct_22,
-            (::snk::struct_::Struct*) struct_23, (::snk::struct_::Struct*) struct_24);
 
     ::snk::struct_::snk_h_init();  SNK_GC();
 
@@ -5373,170 +5361,146 @@ void snk_h_top()
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "@ b2sH2Q0x"});
-            SNK_KEEP(struct_1); SNK_CHECK_GC(5);
-    std_struct_layouts::S0 = py::stored_global<::snk::struct_::Struct*>(struct_1);
-            SNK_DROP(struct_1); SNK_CHECK(5);
+            SNK_CHECK(5); SNK_GC_WITH(struct_1);
+    std_struct_layouts::S0 = py::stored_global<::snk::struct_::Struct*>(struct_1);  SNK_CHECK(5);
     // L6: S1 = struct.Struct('@s1d')
     ::snk::struct_::Struct* struct_2 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "@s1d"});
-            SNK_KEEP(struct_2); SNK_CHECK_GC(6);
-    std_struct_layouts::S1 = py::stored_global<::snk::struct_::Struct*>(struct_2);
-            SNK_DROP(struct_2); SNK_CHECK(6);
+            SNK_CHECK(6); SNK_GC_WITH(struct_2);
+    std_struct_layouts::S1 = py::stored_global<::snk::struct_::Struct*>(struct_2);  SNK_CHECK(6);
     // L7: S2 = struct.Struct('>I1p')
     ::snk::struct_::Struct* struct_3 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, ">I1p"});
-            SNK_KEEP(struct_3); SNK_CHECK_GC(7);
-    std_struct_layouts::S2 = py::stored_global<::snk::struct_::Struct*>(struct_3);
-            SNK_DROP(struct_3); SNK_CHECK(7);
+            SNK_CHECK(7); SNK_GC_WITH(struct_3);
+    std_struct_layouts::S2 = py::stored_global<::snk::struct_::Struct*>(struct_3);  SNK_CHECK(7);
     // L8: S3 = struct.Struct('>2qp 0Ql')
     ::snk::struct_::Struct* struct_4 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, ">2qp 0Ql"});
-            SNK_KEEP(struct_4); SNK_CHECK_GC(8);
-    std_struct_layouts::S3 = py::stored_global<::snk::struct_::Struct*>(struct_4);
-            SNK_DROP(struct_4); SNK_CHECK(8);
+            SNK_CHECK(8); SNK_GC_WITH(struct_4);
+    std_struct_layouts::S3 = py::stored_global<::snk::struct_::Struct*>(struct_4);  SNK_CHECK(8);
     // L9: S4 = struct.Struct('< d3L2f')
     ::snk::struct_::Struct* struct_5 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "< d3L2f"});
-            SNK_KEEP(struct_5); SNK_CHECK_GC(9);
-    std_struct_layouts::S4 = py::stored_global<::snk::struct_::Struct*>(struct_5);
-            SNK_DROP(struct_5); SNK_CHECK(9);
+            SNK_CHECK(9); SNK_GC_WITH(struct_5);
+    std_struct_layouts::S4 = py::stored_global<::snk::struct_::Struct*>(struct_5);  SNK_CHECK(9);
     // L10: S5 = struct.Struct('h0h')
     ::snk::struct_::Struct* struct_6 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "h0h"});
-            SNK_KEEP(struct_6); SNK_CHECK_GC(10);
-    std_struct_layouts::S5 = py::stored_global<::snk::struct_::Struct*>(struct_6);
-            SNK_DROP(struct_6); SNK_CHECK(10);
+            SNK_CHECK(10); SNK_GC_WITH(struct_6);
+    std_struct_layouts::S5 = py::stored_global<::snk::struct_::Struct*>(struct_6);  SNK_CHECK(10);
     // L11: S6 = struct.Struct('=2fil1d')
     ::snk::struct_::Struct* struct_7 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "=2fil1d"});
-            SNK_KEEP(struct_7); SNK_CHECK_GC(11);
-    std_struct_layouts::S6 = py::stored_global<::snk::struct_::Struct*>(struct_7);
-            SNK_DROP(struct_7); SNK_CHECK(11);
+            SNK_CHECK(11); SNK_GC_WITH(struct_7);
+    std_struct_layouts::S6 = py::stored_global<::snk::struct_::Struct*>(struct_7);  SNK_CHECK(11);
     // L12: S7 = struct.Struct('!0f0cHb 0I')
     ::snk::struct_::Struct* struct_8 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "!0f0cHb 0I"});
-            SNK_KEEP(struct_8); SNK_CHECK_GC(12);
-    std_struct_layouts::S7 = py::stored_global<::snk::struct_::Struct*>(struct_8);
-            SNK_DROP(struct_8); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(struct_8);
+    std_struct_layouts::S7 = py::stored_global<::snk::struct_::Struct*>(struct_8);  SNK_CHECK(12);
     // L13: S8 = struct.Struct('<q 3d')
     ::snk::struct_::Struct* struct_9 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "<q 3d"});
-            SNK_KEEP(struct_9); SNK_CHECK_GC(13);
-    std_struct_layouts::S8 = py::stored_global<::snk::struct_::Struct*>(struct_9);
-            SNK_DROP(struct_9); SNK_CHECK(13);
+            SNK_CHECK(13); SNK_GC_WITH(struct_9);
+    std_struct_layouts::S8 = py::stored_global<::snk::struct_::Struct*>(struct_9);  SNK_CHECK(13);
     // L14: S9 = struct.Struct('=? 0i3Q2L L')
     ::snk::struct_::Struct* struct_10 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "=? 0i3Q2L L"});
-            SNK_KEEP(struct_10); SNK_CHECK_GC(14);
-    std_struct_layouts::S9 = py::stored_global<::snk::struct_::Struct*>(struct_10);
-            SNK_DROP(struct_10); SNK_CHECK(14);
+            SNK_CHECK(14); SNK_GC_WITH(struct_10);
+    std_struct_layouts::S9 = py::stored_global<::snk::struct_::Struct*>(struct_10);  SNK_CHECK(14);
     // L15: S10 = struct.Struct('@fQ')
     ::snk::struct_::Struct* struct_11 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "@fQ"});
-            SNK_KEEP(struct_11); SNK_CHECK_GC(15);
-    std_struct_layouts::S10 = py::stored_global<::snk::struct_::Struct*>(struct_11);
-            SNK_DROP(struct_11); SNK_CHECK(15);
+            SNK_CHECK(15); SNK_GC_WITH(struct_11);
+    std_struct_layouts::S10 = py::stored_global<::snk::struct_::Struct*>(struct_11);  SNK_CHECK(15);
     // L16: S11 = struct.Struct('=1c')
     ::snk::struct_::Struct* struct_12 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "=1c"});
-            SNK_KEEP(struct_12); SNK_CHECK_GC(16);
-    std_struct_layouts::S11 = py::stored_global<::snk::struct_::Struct*>(struct_12);
-            SNK_DROP(struct_12); SNK_CHECK(16);
+            SNK_CHECK(16); SNK_GC_WITH(struct_12);
+    std_struct_layouts::S11 = py::stored_global<::snk::struct_::Struct*>(struct_12);  SNK_CHECK(16);
     // L17: S12 = struct.Struct('1e d')
     ::snk::struct_::Struct* struct_13 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "1e d"});
-            SNK_KEEP(struct_13); SNK_CHECK_GC(17);
-    std_struct_layouts::S12 = py::stored_global<::snk::struct_::Struct*>(struct_13);
-            SNK_DROP(struct_13); SNK_CHECK(17);
+            SNK_CHECK(17); SNK_GC_WITH(struct_13);
+    std_struct_layouts::S12 = py::stored_global<::snk::struct_::Struct*>(struct_13);  SNK_CHECK(17);
     // L18: S13 = struct.Struct('<3I p f0I2s')
     ::snk::struct_::Struct* struct_14 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "<3I p f0I2s"});
-            SNK_KEEP(struct_14); SNK_CHECK_GC(18);
-    std_struct_layouts::S13 = py::stored_global<::snk::struct_::Struct*>(struct_14);
-            SNK_DROP(struct_14); SNK_CHECK(18);
+            SNK_CHECK(18); SNK_GC_WITH(struct_14);
+    std_struct_layouts::S13 = py::stored_global<::snk::struct_::Struct*>(struct_14);  SNK_CHECK(18);
     // L19: S14 = struct.Struct('<f')
     ::snk::struct_::Struct* struct_15 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "<f"});
-            SNK_KEEP(struct_15); SNK_CHECK_GC(19);
-    std_struct_layouts::S14 = py::stored_global<::snk::struct_::Struct*>(struct_15);
-            SNK_DROP(struct_15); SNK_CHECK(19);
+            SNK_CHECK(19); SNK_GC_WITH(struct_15);
+    std_struct_layouts::S14 = py::stored_global<::snk::struct_::Struct*>(struct_15);  SNK_CHECK(19);
     // L20: S15 = struct.Struct('@3Bb 2e')
     ::snk::struct_::Struct* struct_16 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "@3Bb 2e"});
-            SNK_KEEP(struct_16); SNK_CHECK_GC(20);
-    std_struct_layouts::S15 = py::stored_global<::snk::struct_::Struct*>(struct_16);
-            SNK_DROP(struct_16); SNK_CHECK(20);
+            SNK_CHECK(20); SNK_GC_WITH(struct_16);
+    std_struct_layouts::S15 = py::stored_global<::snk::struct_::Struct*>(struct_16);  SNK_CHECK(20);
     // L21: S16 = struct.Struct('@ fI')
     ::snk::struct_::Struct* struct_17 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "@ fI"});
-            SNK_KEEP(struct_17); SNK_CHECK_GC(21);
-    std_struct_layouts::S16 = py::stored_global<::snk::struct_::Struct*>(struct_17);
-            SNK_DROP(struct_17); SNK_CHECK(21);
+            SNK_CHECK(21); SNK_GC_WITH(struct_17);
+    std_struct_layouts::S16 = py::stored_global<::snk::struct_::Struct*>(struct_17);  SNK_CHECK(21);
     // L22: S17 = struct.Struct('= Le1s3i')
     ::snk::struct_::Struct* struct_18 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "= Le1s3i"});
-            SNK_KEEP(struct_18); SNK_CHECK_GC(22);
-    std_struct_layouts::S17 = py::stored_global<::snk::struct_::Struct*>(struct_18);
-            SNK_DROP(struct_18); SNK_CHECK(22);
+            SNK_CHECK(22); SNK_GC_WITH(struct_18);
+    std_struct_layouts::S17 = py::stored_global<::snk::struct_::Struct*>(struct_18);  SNK_CHECK(22);
     // L23: S18 = struct.Struct('>ep3f0i')
     ::snk::struct_::Struct* struct_19 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, ">ep3f0i"});
-            SNK_KEEP(struct_19); SNK_CHECK_GC(23);
-    std_struct_layouts::S18 = py::stored_global<::snk::struct_::Struct*>(struct_19);
-            SNK_DROP(struct_19); SNK_CHECK(23);
+            SNK_CHECK(23); SNK_GC_WITH(struct_19);
+    std_struct_layouts::S18 = py::stored_global<::snk::struct_::Struct*>(struct_19);  SNK_CHECK(23);
     // L24: S19 = struct.Struct('! 1b3l?2c')
     ::snk::struct_::Struct* struct_20 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "! 1b3l?2c"});
-            SNK_KEEP(struct_20); SNK_CHECK_GC(24);
-    std_struct_layouts::S19 = py::stored_global<::snk::struct_::Struct*>(struct_20);
-            SNK_DROP(struct_20); SNK_CHECK(24);
+            SNK_CHECK(24); SNK_GC_WITH(struct_20);
+    std_struct_layouts::S19 = py::stored_global<::snk::struct_::Struct*>(struct_20);  SNK_CHECK(24);
     // L25: S20 = struct.Struct('=3?H2LI')
     ::snk::struct_::Struct* struct_21 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "=3?H2LI"});
-            SNK_KEEP(struct_21); SNK_CHECK_GC(25);
-    std_struct_layouts::S20 = py::stored_global<::snk::struct_::Struct*>(struct_21);
-            SNK_DROP(struct_21); SNK_CHECK(25);
+            SNK_CHECK(25); SNK_GC_WITH(struct_21);
+    std_struct_layouts::S20 = py::stored_global<::snk::struct_::Struct*>(struct_21);  SNK_CHECK(25);
     // L26: S21 = struct.Struct('>2p3HH')
     ::snk::struct_::Struct* struct_22 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, ">2p3HH"});
-            SNK_KEEP(struct_22); SNK_CHECK_GC(26);
-    std_struct_layouts::S21 = py::stored_global<::snk::struct_::Struct*>(struct_22);
-            SNK_DROP(struct_22); SNK_CHECK(26);
+            SNK_CHECK(26); SNK_GC_WITH(struct_22);
+    std_struct_layouts::S21 = py::stored_global<::snk::struct_::Struct*>(struct_22);  SNK_CHECK(26);
     // L27: S22 = struct.Struct('0s')
     ::snk::struct_::Struct* struct_23 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "0s"});
-            SNK_KEEP(struct_23); SNK_CHECK_GC(27);
-    std_struct_layouts::S22 = py::stored_global<::snk::struct_::Struct*>(struct_23);
-            SNK_DROP(struct_23); SNK_CHECK(27);
+            SNK_CHECK(27); SNK_GC_WITH(struct_23);
+    std_struct_layouts::S22 = py::stored_global<::snk::struct_::Struct*>(struct_23);  SNK_CHECK(27);
     // L28: S23 = struct.Struct('@x2H0d 0IH')
     ::snk::struct_::Struct* struct_24 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
             std::variant<bytes, str>{std::in_place_index<1>, "@x2H0d 0IH"});
-            SNK_KEEP(struct_24); SNK_CHECK_GC(28);
-    std_struct_layouts::S23 = py::stored_global<::snk::struct_::Struct*>(struct_24);
-            SNK_DROP(struct_24); SNK_CHECK(28);
+            SNK_CHECK(28); SNK_GC_WITH(struct_24);
+    std_struct_layouts::S23 = py::stored_global<::snk::struct_::Struct*>(struct_24);  SNK_CHECK(28);
 
     std_struct_layouts::t0();  SNK_CHECK(631);
     std_struct_layouts::t1();  SNK_CHECK(632);

@@ -86,7 +86,7 @@ void main()
             (const py::Descriptor*) b, (fn<Int(Int)>) double_, (fn<str(str)>) show,
             (fn<void(str)>) say, (Int) result_1, (Any) tmp_1, (str) result_2, (Any) tmp_2,
             (str) result_3, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) r, (Box*) tcall_value,
-            (const py::Descriptor*) tcall_type, (str) tcall_arg0, (Box*) x);
+            (const py::Descriptor*) tcall_type, (str) tcall_arg0);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     fn<Int(fn<Int(Int)>, Int)> t = any_callable_args::twice;  SNK_KEEP(t);
@@ -126,8 +126,8 @@ void main()
                 36);
     }
             SNK_DROP(b, double_, m, result_2, result_3, say, tcall_arg0, tcall_type); SNK_DROP(t);
-    Box* x = tcall_value;  SNK_KEEP(x); SNK_DROP(tcall_value);
-    str r2 = x->show(show);  SNK_DROP(show, x); SNK_CHECK(37);
+    Box* x = tcall_value;  SNK_DROP(tcall_value);
+    str r2 = x->show(show);  SNK_DROP(show); SNK_CHECK(37);
     py::print(r2);  SNK_CHECK_GC(39);
 }
 
@@ -167,7 +167,6 @@ void snk_h_start()
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->text);
-    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
@@ -200,8 +199,7 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"text", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        snk_dyn_Box_methods_, 2, nullptr, 0, nullptr, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },

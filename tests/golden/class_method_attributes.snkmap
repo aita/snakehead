@@ -2,10 +2,10 @@ snakehead-sourcemap 1
 file class_method_attributes.cppm class_method_attributes.py
 0 71 main()
 30 5 class Counter:
-43 20 class Single:
-56 30 class Registry:
-74 47 class Shares(Registry):
-82 51 class Own(Registry):
+42 20 class Single:
+54 30 class Registry:
+71 47 class Shares(Registry):
+79 51 class Own(Registry):
 file class_method_attributes.impl.cpp class_method_attributes.py
 0 71 main()
 28 35 def add(cls, key):
@@ -58,12 +58,12 @@ f 199 236 1 <module>
 240 0 
 259 55 def main():
 264 71 main()
-g 315
-316 71 main()
-g 320
-321 71 main()
-g 345
-346 71 main()
+g 317
+318 71 main()
+g 322
+323 71 main()
+g 346
+347 71 main()
 g 365
 366 71 main()
 g 369

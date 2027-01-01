@@ -9,6 +9,7 @@
 // operand of a subclass first); a __ne__ beside it overrides the default one.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module eq_override;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::eq_override {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Object;
 
 }  // namespace snk::eq_override
 
@@ -28,7 +29,7 @@ export namespace snk::eq_override {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -36,7 +37,7 @@ struct A : Object {
     virtual bool ne_(Any other);
 
     // L5: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L8: def __eq__(self, other: object) -> bool:
     virtual bool eq_(A* other);
@@ -48,10 +49,10 @@ struct A : Object {
 struct B : A {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int m{};
+    std::int64_t m{};
 
     // L15: def __init__(self, n: int, m: int) -> None:
-    SNK_SMALL void init_(Int n, Int m);
+    SNK_SMALL void init_(std::int64_t n, std::int64_t m);
 
     // L19: def __eq__(self, other: object) -> bool:
     bool eq_(A* other) override;

@@ -50,34 +50,34 @@ SNK_SMALL Any f(tuple_of<Any> _dyn_a)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 8, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 8, Any);
 
     // L8: [*x]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 9, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 9, Any);
 
     // L9: (*x,)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple*1",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 10, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 10, Any);
 
     // L10: {*x}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set*1",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -143,22 +143,22 @@ void u2_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 22, Any);
 
     // L22: list(x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list",
             {std::visit([](const auto& v) { return py::box(v); }, x)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 23, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 23, Any);
 
     // L23: xs + x
     Any tmp_1 = py::dyn::add(xs->value, std::visit([](const auto& v) { return py::box(v); }, x));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -173,11 +173,11 @@ void e_closure_10::operator()()
 
 void e2_closure_11::operator()()
 {
-    SNK_DEF("e2", 26, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("e2", 26, void);
 
     // L28: xs += x
     Any tmp_1 = py::dyn::iadd(xs->value, std::visit([](const auto& v) { return py::box(v); }, x));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     xs->value = py::stored<Any>(xs, tmp_1);  SNK_CHECK(28);
 }
 

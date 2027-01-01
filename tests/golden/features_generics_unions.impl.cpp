@@ -76,8 +76,6 @@ SNK_SMALL str show(std::variant<Int, str> v)
 // L66: def maybe_area(s: Maybe) -> float:
 SNK_SMALL double maybe_area(Shape* s)
 {
-    SNK_DEF("maybe_area", 66, double);
-
     if (s == none) {
         return -1.0;
     }
@@ -165,12 +163,11 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "hi"});  SNK_CHECK(95);
     py::print(show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(95);
     // L96: print(maybe_area(None), maybe_area(Square(2.0)), maybe_area(Shape("base")))
-    double maybe_area_1 = features_generics_unions::maybe_area(nullptr);  SNK_CHECK(96);
+    double maybe_area_1 = features_generics_unions::maybe_area(nullptr);
     Square* square_2 = py::init(square_obj_1.make(), 2.0);  SNK_KEEP(square_2); SNK_CHECK_GC(96);
-    double maybe_area_2 = features_generics_unions::maybe_area(square_2);
-            SNK_DROP(square_2); SNK_CHECK(96);
+    double maybe_area_2 = features_generics_unions::maybe_area(square_2);  SNK_DROP(square_2);
     double maybe_area_3 = features_generics_unions::maybe_area(py::init(shape_obj.make(), "base"));
-            SNK_CHECK_GC(96);
+            SNK_GC();
     py::print(maybe_area_1, maybe_area_2, maybe_area_3);  SNK_GC();
     // L97: print(kind(None), kind(5), kind("z"))
     str kind_1 = features_generics_unions::kind(

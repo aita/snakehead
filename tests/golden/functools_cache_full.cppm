@@ -8,6 +8,7 @@
 // A full lru_cache, and a dict used as a queue: the oldest entry is found at once.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -46,13 +47,13 @@ SNK_SMALL Int _decorated_f(Int x);
 export namespace snk::functools_cache_full {
 
 // L6: cache(maxsize=10000) def f(x: int) -> int:
-Int snk_h_cached_f(Int snk_h_how, Int x);
+Int snk_h_cached_f(std::int64_t snk_h_how, Int x);
 
 // L6: ache(maxsize=10000) def f(x: int) -> int:
-Int snk_h_value_f(Int x);
+Int snk_h_value_f(std::int64_t x);
 
 // L6: che(maxsize=10000) def f(x: int) -> int:
-SNK_SMALL Int f(Int x);
+SNK_SMALL Int f(std::int64_t x);
 
 // L6: he(maxsize=10000) def f(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_f();

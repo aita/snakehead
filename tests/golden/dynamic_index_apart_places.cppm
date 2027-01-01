@@ -53,7 +53,6 @@ export namespace snk::dynamic_index_apart_places {
 struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L5: def __getitem__(self, i):
     SNK_SMALL str snk_u_ZuZugetitem_Zu(std::pair<Int, Int> i);
@@ -61,16 +60,15 @@ struct Pair : Object {
     // L5: def __getitem__(self, i):
     SNK_SMALL Int snk_h_ov240_ZuZugetitem_Zu(Int i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L14: class Body(object):
 struct Body : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyncls_BodyZd_x{};

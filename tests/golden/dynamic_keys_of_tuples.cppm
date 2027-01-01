@@ -57,7 +57,6 @@ struct Loud : Object {
     static const py::Descriptor descriptor;
     Int n{};
     list<str> log = py::unfilled<list<str>>();
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, n: int, log: list[str]) -> None:
     SNK_SMALL void init_(Int n, list<str> log);

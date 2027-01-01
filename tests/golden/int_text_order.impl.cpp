@@ -29,9 +29,9 @@ SNK_SMALL str note(str s)
 }
 
 // L9: def bad() -> int:
-Int bad()
+std::int64_t bad()
 {
-    SNK_DEF_LEAF("bad", 9, Int);
+    SNK_DEF_LEAF("bad", 9, std::int64_t);
 
     int_text_order::log.append("bad");
     // L11: raise KeyError("k")
@@ -39,12 +39,12 @@ Int bad()
 }
 
 // L14: def f(k: int, n: int, z: int) -> str:
-str f(Int k, Int n, Int z)
+str f(Int k, Int n, std::int64_t z)
 {
     SNK_DEF("f", 14, str);
-    SNK_ROOTS(n, z, (Int) tmp_1, (str) value_1, (str) note_2, (Int) tmp_2, (str) value_2,
-            (Int) tmp_3, (str) value_3, (str) tmp_4, (str) value_4, (str) value_5, (Int) arg1,
-            (str) value_6, (str) tmp_5, (str) value_7, (str) tmp_6, (str) value_8, (str) value_9);
+    SNK_ROOTS(n, (Int) tmp_1, (str) value_1, (str) note_2, (Int) tmp_2, (str) value_2, (Int) tmp_3,
+            (str) value_3, (str) tmp_4, (str) value_4, (str) value_5, (str) value_6, (str) tmp_5,
+            (str) value_7, (str) tmp_6, (str) value_8, (str) value_9);
 
     if (k == 0) {
         // L16: return f"{n}{note('b')}"
@@ -57,7 +57,7 @@ str f(Int k, Int n, Int z)
         // L18: return f"{note('a')}{n + 1}{bad()}"
         str note_2 = int_text_order::note("a");  SNK_KEEP(note_2); SNK_GC();
         Int tmp_2 = py::int_text(n + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        Int bad_1 = int_text_order::bad();  SNK_CHECK(18);
+        std::int64_t bad_1 = int_text_order::bad();  SNK_CHECK(18);
         str value_2 = py::format(note_2, tmp_2, bad_1);
                 SNK_KEEP(value_2); SNK_DROP(note_2); SNK_CHECK_GC(18);
         return value_2;
@@ -66,14 +66,14 @@ str f(Int k, Int n, Int z)
         // L20: return f"{n}{1 // z}"
         Int tmp_3 = py::int_text(n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_1), 20);
+        SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_1), 20);
         str value_3 = py::format(tmp_3, floordiv_1);  SNK_KEEP(value_3); SNK_CHECK_GC(20);
         return value_3;
     }
     if (k == 3) {
         // L22: return f"{[n]}{bad()}"
         str tmp_4 = str(repr_text(list<Int>{n}));  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
-        Int bad_2 = int_text_order::bad();  SNK_CHECK(22);
+        std::int64_t bad_2 = int_text_order::bad();  SNK_CHECK(22);
         str value_4 = py::format(tmp_4, bad_2);
                 SNK_KEEP(value_4); SNK_DROP(tmp_4); SNK_CHECK_GC(22);
         return value_4;
@@ -81,13 +81,14 @@ str f(Int k, Int n, Int z)
     if (k == 4) {
         // L24: return f"{1 // z}{n}"
         Int floordiv_2{};
-        SNK_REQUIRE(py::floordiv(Int(1), z, floordiv_2), 24);
+        SNK_REQUIRE(py::floordiv(Int(1), py::small(z), floordiv_2), 24);
         str value_5 = py::format(floordiv_2, n);  SNK_KEEP(value_5); SNK_CHECK_GC(24);
         return value_5;
     }
     if (k == 5) {
         // L26: return "{}{}".format(n, bad())
-        Int arg1 = int_text_order::bad();  SNK_KEEP(arg1); SNK_CHECK_GC(26);
+        std::int64_t bad_3 = int_text_order::bad();  SNK_CHECK_GC(26);
+        std::int64_t arg1 = bad_3;
         str value_6 = py::format(n, arg1);  SNK_KEEP(value_6); SNK_CHECK_GC(26);
         str formatted = value_6;  SNK_DROP(value_6);
         return formatted;
@@ -95,8 +96,8 @@ str f(Int k, Int n, Int z)
     if (k == 6) {
         // L28: return f"{n:>5}{bad()}"
         str tmp_5 = py::format_int(n, ">5");  SNK_KEEP(tmp_5); SNK_CHECK_GC(28);
-        Int bad_3 = int_text_order::bad();  SNK_CHECK(28);
-        str value_7 = py::format(tmp_5, bad_3);
+        std::int64_t bad_4 = int_text_order::bad();  SNK_CHECK(28);
+        str value_7 = py::format(tmp_5, bad_4);
                 SNK_KEEP(value_7); SNK_DROP(tmp_5); SNK_CHECK_GC(28);
         return value_7;
     }
@@ -110,7 +111,7 @@ str f(Int k, Int n, Int z)
         return value_8;
     }
     // L31: return f"{n}{z}"
-    str value_9 = py::format(n, z);  SNK_KEEP(value_9); SNK_DROP(n, z); SNK_CHECK_GC(31);
+    str value_9 = py::format(n, z);  SNK_KEEP(value_9); SNK_DROP(n); SNK_CHECK_GC(31);
     return value_9;
 }
 

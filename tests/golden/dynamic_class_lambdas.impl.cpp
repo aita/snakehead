@@ -32,9 +32,8 @@ bool L::eq_(Any a0)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_eq_1{"_snk_special___eq__"};
-            SNK_ROOTS(a0, (Any) tmp_1);
     // L7: __eq__ = lambda self, o: True
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+    Any tmp_1 = py::box(this);  SNK_CHECK(7); SNK_GC_WITH(a0, tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_eq_1, tmp_1, {a0});  SNK_CHECK(7);
     bool tmp_3 = py::dyn::to_bool(tmp_2);  SNK_CHECK(7);
     return tmp_3;
@@ -46,9 +45,8 @@ SNK_SMALL Int L::snk_u_ZuZulen_Zu()
     SNK_DEF("__len__", 8, Int);
 
     static constinit const py::dyn::Site site_snk_special_len_1{"_snk_special___len__"};
-            SNK_ROOTS((Any) tmp_1);
     // L8: __len__ = lambda self: 3
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::box(this);  SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_len_1, tmp_1, {});  SNK_CHECK(8);
     Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(8);
     return tmp_3;
@@ -61,9 +59,8 @@ SNK_SMALL str L::str_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_str_1{"_snk_special___str__"};
-            SNK_ROOTS((Any) tmp_1);
     // L9: __str__ = lambda self: "L!"
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::box(this);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_str_1, tmp_1, {});  SNK_CHECK(9);
     str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(9);
     return tmp_3;
@@ -76,9 +73,8 @@ SNK_SMALL Any L::operator+(Any a0)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_add_1{"_snk_special___add__"};
-            SNK_ROOTS(a0, (Any) tmp_1);
     // L10: __add__ = lambda self, o: ("add", o)
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Any tmp_1 = py::box(this);  SNK_CHECK(10); SNK_GC_WITH(a0, tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_add_1, tmp_1, {a0});  SNK_CHECK(10);
     return tmp_2;
 }
@@ -89,9 +85,8 @@ SNK_SMALL Any L::snk_u_ZuZugetitem_Zu(Any a0)
     SNK_DEF("__getitem__", 11, Any);
 
     static constinit const py::dyn::Site site_snk_special_getitem_1{"_snk_special___getitem__"};
-            SNK_ROOTS(a0, (Any) tmp_1);
     // L11: __getitem__ = lambda self, i: i * 2
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::box(this);  SNK_CHECK(11); SNK_GC_WITH(a0, tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_getitem_1, tmp_1, {a0});  SNK_CHECK(11);
     return tmp_2;
 }
@@ -102,9 +97,8 @@ SNK_SMALL bool L::snk_u_ZuZucontains_Zu(Any a0)
     SNK_DEF("__contains__", 12, bool);
 
     static constinit const py::dyn::Site site_snk_special_contains_1{"_snk_special___contains__"};
-            SNK_ROOTS(a0, (Any) tmp_1);
     // L12: __contains__ = lambda self, x: x == 5
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    Any tmp_1 = py::box(this);  SNK_CHECK(12); SNK_GC_WITH(a0, tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_contains_1, tmp_1, {a0});  SNK_CHECK(12);
     bool tmp_3 = py::dyn::to_bool(tmp_2);  SNK_CHECK(12);
     return tmp_3;
@@ -136,9 +130,8 @@ SNK_SMALL bool L::snk_u_ZuZubool_Zu()
     SNK_DEF("__bool__", 14, bool);
 
     static constinit const py::dyn::Site site_snk_special_bool_1{"_snk_special___bool__"};
-            SNK_ROOTS((Any) tmp_1);
     // L14: __bool__ = lambda self: False
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::box(this);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_bool_1, tmp_1, {});  SNK_CHECK(14);
     bool tmp_3 = py::dyn::to_bool(tmp_2);  SNK_CHECK(14);
     return tmp_3;
@@ -151,9 +144,8 @@ SNK_SMALL bool L::snk_u_ZuZult_Zu(Any a0)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_lt_1{"_snk_special___lt__"};
-            SNK_ROOTS(a0, (Any) tmp_1);
     // L15: __lt__ = lambda self, o: True
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::box(this);  SNK_CHECK(15); SNK_GC_WITH(a0, tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_lt_1, tmp_1, {a0});  SNK_CHECK(15);
     bool tmp_3 = py::dyn::to_bool(tmp_2);  SNK_CHECK(15);
     return tmp_3;
@@ -165,9 +157,8 @@ SNK_SMALL Any L::snk_u_ZuZuiter_Zu()
     SNK_DEF("__iter__", 16, Any);
 
     static constinit const py::dyn::Site site_snk_special_iter_1{"_snk_special___iter__"};
-            SNK_ROOTS((Any) tmp_1);
     // L16: __iter__ = lambda self: iter([1, 2])
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::box(this);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_iter_1, tmp_1, {});  SNK_CHECK(16);
     return tmp_2;
 }
@@ -179,9 +170,8 @@ Int L::hash_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_snk_special_hash_1{"_snk_special___hash__"};
-            SNK_ROOTS((Any) tmp_1);
     // L17: __hash__ = lambda self: 7
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_1 = py::box(this);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::callmethod(site_snk_special_hash_1, tmp_1, {});  SNK_CHECK(17);
     Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(17);
     return tmp_3;
@@ -636,11 +626,11 @@ Any lambda_closure_8::operator()(Any self, Any o)
 
 Any lambda_closure_9::operator()(Any self)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: iter([1, 2])
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -746,10 +736,10 @@ Any lambda_closure_22::operator()(Any self)
 
 Any lambda_closure_23::operator()(Any self)
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 62, Any);
 
     // L62: iter("rev")
-    Any tmp_1 = py::dyn::iterator_of(py::box(str("rev")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
+    Any tmp_1 = py::dyn::iterator_of(py::box(str("rev")));  SNK_CHECK(62); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1292,43 +1282,39 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void L::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void L::trace_fields(py::Tracer&) const {}
 
-const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, nullptr, false, 0, &L::descriptor};
+const py::GcType L::gc_type{sizeof(L), nullptr, nullptr, false, 0, &L::descriptor};
 const py::Descriptor L::descriptor{"L", nullptr, &L::gc_type, "__main__",
         py::type_id("__main__", "L"), py::Kind::Class, 0, py::object_offset_of<L>};
 
-void R::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void R::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(R, "R", "__main__");
+const py::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
+const py::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>};
 
-void Q::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Q::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Q, "Q", "__main__");
+const py::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>};
 
-void P::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void P::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<P>};
 
 void S::trace_fields(py::Tracer& t) const
 {
     P::trace_fields(t);
 }
 
-const py::GcType S::gc_type{sizeof(S), &py::trace_object<S>, P::gc_type.finalize, false, 0,
-        &S::descriptor};
+const py::GcType S::gc_type{sizeof(S), nullptr, P::gc_type.finalize, false, 0, &S::descriptor};
 const py::Descriptor S::descriptor{"S", &P::descriptor, &S::gc_type, "__main__",
         py::type_id("__main__", "S"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<S>, 1, py::ancestors<P>};
@@ -1338,8 +1324,7 @@ void T::trace_fields(py::Tracer& t) const
     P::trace_fields(t);
 }
 
-const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, P::gc_type.finalize, false, 0,
-        &T::descriptor};
+const py::GcType T::gc_type{sizeof(T), nullptr, P::gc_type.finalize, false, 0, &T::descriptor};
 const py::Descriptor T::descriptor{"T", &P::descriptor, &T::gc_type, "__main__",
         py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<T>, 1, py::ancestors<P>};
@@ -1349,8 +1334,7 @@ void U::trace_fields(py::Tracer& t) const
     T::trace_fields(t);
 }
 
-const py::GcType U::gc_type{sizeof(U), &py::trace_object<U>, T::gc_type.finalize, false, 0,
-        &U::descriptor};
+const py::GcType U::gc_type{sizeof(U), nullptr, T::gc_type.finalize, false, 0, &U::descriptor};
 const py::Descriptor U::descriptor{"U", &T::descriptor, &U::gc_type, "__main__",
         py::type_id("__main__", "U"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<U>, 2, py::ancestors<P, T>};
@@ -1360,8 +1344,7 @@ void V::trace_fields(py::Tracer& t) const
     P::trace_fields(t);
 }
 
-const py::GcType V::gc_type{sizeof(V), &py::trace_object<V>, P::gc_type.finalize, false, 0,
-        &V::descriptor};
+const py::GcType V::gc_type{sizeof(V), nullptr, P::gc_type.finalize, false, 0, &V::descriptor};
 const py::Descriptor V::descriptor{"V", &P::descriptor, &V::gc_type, "__main__",
         py::type_id("__main__", "V"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<V>, 1, py::ancestors<P>};
@@ -1594,8 +1577,7 @@ static const py::dyn::Field snk_dyn_L_attrs_[] = {
         &dynamic_class_lambdas::snk_u_Zudyncls_LZd_Zusnk_special_ZuZuhash_Zu},
 };
 static const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 11,
-        snk_dyn_L_attrs_, 22, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_L_attrs_, 22, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<L>())); }, "L", 0, nullptr, 0,
         &py::dyn::clone_object<L>};
@@ -1608,7 +1590,7 @@ static const py::dyn::Method snk_dyn_R_methods_[] = {
          return py::box(static_cast<R*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
         &py::dyn::clone_object<R>};
@@ -1820,8 +1802,7 @@ static const py::dyn::Field snk_dyn_Q_attrs_[] = {
         &dynamic_class_lambdas::snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu},
 };
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, nullptr, 0, snk_dyn_Q_methods_, 13,
-        snk_dyn_Q_attrs_, 26, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_Q_attrs_, 26, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Q>())); }, "Q", 0, nullptr, 0,
         &py::dyn::clone_object<Q>};
@@ -1837,7 +1818,7 @@ static const py::dyn::Method snk_dyn_P_methods_[] = {
          return py::box(static_cast<P*>(o)->y()); }},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
         &py::dyn::clone_object<P>};

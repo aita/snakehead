@@ -2,12 +2,12 @@ snakehead-sourcemap 1
 file dynamic_method_qualnames.cppm dynamic_method_qualnames.py
 27 6 def h(): pass
 33 4 class B:
-54 16 class D:
-66 24 class L:
-78 21 class In:
-90 20 class A:
-113 15 def inner():
-123 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+53 16 class D:
+64 24 class L:
+75 21 class In:
+86 20 class A:
+106 15 def inner():
+116 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
 file dynamic_method_qualnames.impl.cpp dynamic_method_qualnames.py
 23 5 def g(self):
 27 6 def h(): pass
@@ -22,53 +22,52 @@ f 24 35 5 g
 50 25 def q(self): pass
 53 22 def k(self): pass
 56 23 def mk(self):
-60 26 return L()
-f 57 61 23 mk
-64 6 def h(): pass
-67 3 def f():
-71 13 return B
-f 68 72 3 f
-74 15 def inner():
-76 18 return D()
-80 14 def outer():
-84 15 def inner():
-87 19 return inner()
-f 81 90 14 outer
-92 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-f 93 101 31 <lambda>
-f 104 112 31 <lambda>
-f 115 121 31 <lambda>
-f 124 134 31 <lambda>
+58 26 return L()
+62 6 def h(): pass
+65 3 def f():
+69 13 return B
+f 66 70 3 f
+72 15 def inner():
+74 18 return D()
+78 14 def outer():
+82 15 def inner():
+85 19 return inner()
+f 79 88 14 outer
+90 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+f 91 99 31 <lambda>
+f 102 113 31 <lambda>
+f 116 122 31 <lambda>
+f 125 134 31 <lambda>
 f 137 144 31 <lambda>
 147 0 
-195 26 return L()
-198 27 B = f(); b = B()
-204 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
-222 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
-237 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
-254 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 257
-258 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 262
-263 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 267
-268 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 272
-273 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 277
-278 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-291 32 try: bad()
-l 292 294
-295 33 except TypeError as e: print(e)
-l 295 297
-301 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
-f 148 317 1 <module>
-321 0 
-g 403
-g 406
-g 409
-g 412
-g 431
-g 449
-g 465
-g 478
+193 26 return L()
+196 27 B = f(); b = B()
+202 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
+220 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
+235 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
+253 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 256
+257 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 261
+262 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 266
+267 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 271
+272 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+g 276
+277 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+287 32 try: bad()
+l 288 290
+291 33 except TypeError as e: print(e)
+l 291 293
+297 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
+f 148 313 1 <module>
+317 0 
+g 407
+g 410
+g 413
+g 416
+g 433
+g 450
+g 464
+g 476

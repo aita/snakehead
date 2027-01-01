@@ -37,13 +37,13 @@ template <class T> struct Bag;
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // (object.__str__: its __repr__)
     str str_();
 
     // L10: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L13: def __repr__(self) -> str:
     SNK_SMALL str repr_();
@@ -62,7 +62,7 @@ struct Bag : Object {
 
     SNK_SMALL Iterator<T>* each();
 
-    SNK_SMALL Iterator<T>* twice(Int n);
+    SNK_SMALL Iterator<T>* twice(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -820,11 +820,11 @@ template <class T> Iterator<T>* Bag<T>::each()
 }
 
 // L49: def twice(self, n: int) -> Iterator[T]:
-template <class T> Iterator<T>* Bag<T>::twice(Int n)
+template <class T> Iterator<T>* Bag<T>::twice(std::int64_t n)
 {
     SNK_DEF("twice", 49, Iterator<T>*);
 
-    return py::make<generator_generic::Bag_twice<T>>(this, n);
+    return py::make<generator_generic::Bag_twice<T>>(this, py::small(n));
 }
 
 // L60: def main() -> None:

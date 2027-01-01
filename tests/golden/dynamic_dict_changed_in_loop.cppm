@@ -27,10 +27,10 @@ export namespace snk::dynamic_dict_changed_in_loop {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L4: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L7: def __hash__(self) -> int:
     SNK_SMALL Int hash_();

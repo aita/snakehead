@@ -44,6 +44,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 FIGURES = HERE / "figures.json"
 PLAIN = ("lcg", "entities", "tiles", "churn", "pool")
 FORMS = ("threads", "global", "started", "held", "alive")
@@ -67,7 +69,7 @@ def sources(load: str) -> tuple[str, Path]:
         return name, HERE
     out = ROOT / "build" / "host_frames" / f"{form}-sources" / name
     out.mkdir(parents=True, exist_ok=True)
-    for f in (f"{name}.build", f"{name}_run.cpp", "drive.inc", "rng.py", "run.py"):
+    for f in (f"{name}.toml", f"{name}_run.cpp", "drive.inc", "rng.py", "run.py"):
         shutil.copyfile(HERE / f, out / f)
     # (the modules' own statements, which a plain load has none of)
     drive = (out / "drive.inc").read_text(encoding="utf-8")
@@ -105,7 +107,7 @@ def build(load: str, tree: Path, label: str) -> Path:
     # (up to 0.2.6 the compiler was in compiler/bin)
     places = [tree / "_build/default/compiler" / place / "main.exe" for place in ("ocaml/src/cli", "bin")]
     new = (tree / "compiler/ocaml/src/cli/commands.ml").exists()   # (the command line of 0.5)
-    must([str(next((p for p in places if p.exists()), places[0])), "build", str(here / f"{load}.py"), "--project", str(here / f"{load}.build"),
+    must([str(next((p for p in places if p.exists()), places[0])), "build", str(here / f"{load}.py"), "--project", str(here / f"{load}.toml"),
           "--cc", "clang", "--release", *(["--cxx-modules", "--no-debug", "--build-dir"] if new else ["--modules", "--no-debug", "-o"]), str(out)], cwd=tree)
     return sorted(out.glob(f"*-release/{load}.exe"))[0]
 
@@ -146,6 +148,7 @@ def main() -> int:
     ap.add_argument("--time", action="store_true", help="time the frames too")
     ap.add_argument("-j", type=int, default=2)
     args = ap.parse_args()
+    originals.check("bench/host_frames/")
     if unknown := set(args.loads) - set(LOADS):
         ap.error(f"no load is named {', '.join(sorted(unknown))}")
     loads = args.loads or list(PLAIN if args.release_tree else LOADS)

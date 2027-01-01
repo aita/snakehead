@@ -85,7 +85,7 @@ inline std::string repr_text(snk_h_type_Color c)
 
 inline std::uint64_t hash_key(snk_h_type_Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(snk_h_type_Color a, snk_h_type_Color b) { return a == b; }
-Int helper(Int n);
+std::int64_t helper(std::int64_t n);
 
 constexpr std::int64_t LIMIT = 10;
 
@@ -126,7 +126,7 @@ struct snk_h_type_A : Object {
     SNK_SMALL void init_();
 
     // L37: def go(self) -> int:
-    Int go();
+    std::int64_t go();
 
     // L46: def make(self) -> "A":
     SNK_SMALL snk_h_type_A* make();
@@ -158,13 +158,13 @@ struct D : Object {
 struct snk_h_type_Fib : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L89: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L92: def Fib(self) -> int:
-    SNK_SMALL Int Fib();
+    SNK_SMALL std::int64_t Fib();
 
     // L95: def int(self) -> str:
     SNK_SMALL str int_();
@@ -182,7 +182,7 @@ struct snk_h_type_S : Object {
     SNK_SMALL void init_();
 
     // L106: def again(self) -> int:
-    SNK_SMALL Int again();
+    SNK_SMALL std::int64_t again();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -191,16 +191,16 @@ inline snk_h_type_A* a{};
 inline D* d{};
 
 // L19: def helper(n: int) -> int:
-SNK_SMALL Int helper(Int n);
+SNK_SMALL std::int64_t helper(std::int64_t n);
 
 // L69: def make() -> B:
 SNK_SMALL snk_h_type_B* make();
 
 // L73: def f(B: int) -> int:
-SNK_SMALL Int f(Int B);
+SNK_SMALL std::int64_t f(std::int64_t B);
 
 // L78: def g() -> int:
-SNK_SMALL Int g();
+SNK_SMALL std::int64_t g();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

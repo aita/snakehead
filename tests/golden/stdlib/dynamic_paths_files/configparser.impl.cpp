@@ -26,7 +26,6 @@
 module;
 
 #include <cstdint>
-#include <string_view>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -46,7 +45,7 @@ using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Ite
         py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
-// L42: def __init__(self, msg: str = "") -> None:
+// L46: def __init__(self, msg: str = "") -> None:
 SNK_SMALL void Error::init_(str msg)
 {
     SNK_ROOTS_IN(py::ctx(), this, msg);
@@ -55,19 +54,19 @@ SNK_SMALL void Error::init_(str msg)
     this->message = py::stored<str>(this, msg);
 }
 
-// L46: def __str__(self) -> str:
+// L50: def __str__(self) -> str:
 SNK_SMALL str Error::str_()
 {
     return this->message;
 }
 
-// L49: def __repr__(self) -> str:
+// L53: def __repr__(self) -> str:
 SNK_SMALL str Error::repr_()
 {
     return this->message;
 }
 
-// L56: def __init__(self, section: str) -> None:
+// L60: def __init__(self, section: str) -> None:
 SNK_SMALL void NoSectionError::init_(str section)
 {
     SNK_ROOTS_IN(py::ctx(), this, section);
@@ -77,7 +76,7 @@ SNK_SMALL void NoSectionError::init_(str section)
             py::stored<str>(this, section);
 }
 
-// L64: def __init__(self, section: str, source: str | None = None, lineno: int | None = None) ->
+// L68: def __init__(self, section: str, source: str | None = None, lineno: int | None = None) ->
 //         None:
 void DuplicateSectionError::init_(str section, Optional<str> source, Optional<Int> lineno)
 {
@@ -87,12 +86,12 @@ void DuplicateSectionError::init_(str section, Optional<str> source, Optional<In
     if (source == none) {
         msg = py::format("Section ", py::repr(section), " already exists");
     } else {
-        // L68: where = "" if lineno is None else f" [line {lineno:2d}]"
+        // L72: where = "" if lineno is None else f" [line {lineno:2d}]"
         str value_1;
         if (lineno == none) {
             value_1 = "";
         } else {
-            str tmp_1 = py::format_int(*lineno, "2d");  SNK_CHECK(68);
+            str tmp_1 = py::format_int(*lineno, "2d");  SNK_CHECK(72);
             value_1 = py::format(" [line ", tmp_1, "]");
         }
         str where = value_1;  SNK_KEEP(where);
@@ -108,7 +107,7 @@ void DuplicateSectionError::init_(str section, Optional<str> source, Optional<In
             py::stored<Optional<Int>>(this, lineno);
 }
 
-// L79: def __init__(self, section: str, option: str, source: str | None = None, lineno: int | None
+// L83: def __init__(self, section: str, option: str, source: str | None = None, lineno: int | None
 //         = None) -> None:
 void DuplicateOptionError::init_(str section, str option, Optional<str> source,
         Optional<Int> lineno)
@@ -120,12 +119,12 @@ void DuplicateOptionError::init_(str section, str option, Optional<str> source,
         msg = py::format("Option ", py::repr(option), " in section ", py::repr(section),
                 " already exists");
     } else {
-        // L83: where = "" if lineno is None else f" [line {lineno:2d}]"
+        // L87: where = "" if lineno is None else f" [line {lineno:2d}]"
         str value_1;
         if (lineno == none) {
             value_1 = "";
         } else {
-            str tmp_1 = py::format_int(*lineno, "2d");  SNK_CHECK(83);
+            str tmp_1 = py::format_int(*lineno, "2d");  SNK_CHECK(87);
             value_1 = py::format(" [line ", tmp_1, "]");
         }
         str where = value_1;  SNK_KEEP(where);
@@ -144,7 +143,7 @@ void DuplicateOptionError::init_(str section, str option, Optional<str> source,
             py::stored<Optional<Int>>(this, lineno);
 }
 
-// L95: def __init__(self, option: str, section: str) -> None:
+// L99: def __init__(self, option: str, section: str) -> None:
 SNK_SMALL void NoOptionError::init_(str option, str section)
 {
     SNK_ROOTS_IN(py::ctx(), this, option, section);
@@ -156,7 +155,7 @@ SNK_SMALL void NoOptionError::init_(str option, str section)
             py::stored<str>(this, section);
 }
 
-// L137: def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
+// L141: def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
 void ParsingError::init_(str source, Optional<Int> lineno, str line)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, source, lineno, line);
@@ -167,27 +166,27 @@ void ParsingError::init_(str source, Optional<Int> lineno, str line)
     py::set_field(this, &ParsingError::errors, &ParsingError::fields_set_, 1) =
             py::stored<list<std::pair<Int, str>>>(this, list<std::pair<Int, str>>::to_fill());
     if (lineno != none) {
-        append(*lineno, line);  SNK_CHECK(142);
+        append(*lineno, line);  SNK_CHECK(146);
     }
 }
 
-// L144: def append(self, lineno: int, line: str) -> None:
+// L148: def append(self, lineno: int, line: str) -> None:
 SNK_SMALL void ParsingError::append(Int lineno, str line)
 {
     SNK_LIB_FRAME(void);
 
-    // L145: self.errors.append((lineno, line))
-    SNK_REQUIRE(py::field_set_ok(this, &ParsingError::fields_set_, 1, "errors"), 145);
+    // L149: self.errors.append((lineno, line))
+    SNK_REQUIRE(py::field_set_ok(this, &ParsingError::fields_set_, 1, "errors"), 149);
     py::get_field(this, &ParsingError::errors, &ParsingError::fields_set_, 1,
             "errors").append(std::pair<Int, str>{lineno, line});
             SNK_ROOTS_IN(py::ctx(), this, line, (str) tmp_1);
-    // L146: self.message += f"\n\t[line {lineno:2d}]: {line!r}"
-    str tmp_1 = py::format_int(lineno, "2d");  SNK_KEEP(tmp_1); SNK_CHECK(146);
+    // L150: self.message += f"\n\t[line {lineno:2d}]: {line!r}"
+    str tmp_1 = py::format_int(lineno, "2d");  SNK_KEEP(tmp_1); SNK_CHECK(150);
     this->message = py::stored<str>(this,
             this->message + py::format("\n\t[line ", tmp_1, "]: ", py::repr(line)));
 }
 
-// L148: def combine(self, others: "list[ParsingError]") -> "ParsingError":
+// L152: def combine(self, others: "list[ParsingError]") -> "ParsingError":
 ParsingError* ParsingError::combine(list<ParsingError*> others)
 {
     SNK_LIB_FRAME(ParsingError*);
@@ -195,34 +194,34 @@ ParsingError* ParsingError::combine(list<ParsingError*> others)
             (py::shadow::ErasedWide) held_2);
 
     for (ParsingError* other : others) {  SNK_KEEP(other);
-        // L150: for lineno, line in other.errors:
+        // L154: for lineno, line in other.errors:
         //           self.append(lineno, line)
-        SNK_REQUIRE(py::field_set_ok(other, &ParsingError::fields_set_, 1, "errors"), 150);
+        SNK_REQUIRE(py::field_set_ok(other, &ParsingError::fields_set_, 1, "errors"), 154);
         {
             auto&& held = py::get_field(other, &ParsingError::errors, &ParsingError::fields_set_, 1,
                     "errors");  SNK_KEEP(held);
             for (auto held_2 : held) {  SNK_KEEP(held_2);
                 auto& [lineno, line] = held_2;
-                append(lineno, line);  SNK_CHECK(151);
+                append(lineno, line);  SNK_CHECK(155);
             }
         }
     }
     return this;
 }
 
-// L158: def __init__(self, filename: str, lineno: int, line: str) -> None:
+// L162: def __init__(self, filename: str, lineno: int, line: str) -> None:
 SNK_SMALL void MissingSectionHeaderError::init_(str filename, Int lineno, str line)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, filename, lineno, line, (str) tmp_1, (Int) tmp_2);
 
-    ParsingError::init_(filename, Optional<Int>{py::nothing}, "");  SNK_CHECK(159);
-    // L160: self.message = f"File contains no section headers.\nfile: {filename!r}, line:
+    ParsingError::init_(filename, Optional<Int>{py::nothing}, "");  SNK_CHECK(163);
+    // L164: self.message = f"File contains no section headers.\nfile: {filename!r}, line:
     //         {lineno}\n{line!r}"
     str tmp_1 = py::repr(filename);  SNK_KEEP(tmp_1); SNK_DROP(filename);
-    Int tmp_2 = py::int_text(lineno);  SNK_KEEP(tmp_2); SNK_CHECK(160);
+    Int tmp_2 = py::int_text(lineno);  SNK_KEEP(tmp_2); SNK_CHECK(164);
     str value_1 = py::format("File contains no section headers.\nfile: ", tmp_1, ", line: ", tmp_2,
-            "\n", py::repr(line));  SNK_CHECK(160);
+            "\n", py::repr(line));  SNK_CHECK(164);
     this->message = py::stored<str>(this, value_1);
     py::set_field(this, &MissingSectionHeaderError::lineno, &MissingSectionHeaderError::fields_set_,
             0) = py::stored<Int>(this, lineno);
@@ -230,19 +229,19 @@ SNK_SMALL void MissingSectionHeaderError::init_(str filename, Int lineno, str li
             1) = py::stored<str>(this, line);
 }
 
-// L168: def __init__(self, filename: str, lineno: int, line: str) -> None:
+// L172: def __init__(self, filename: str, lineno: int, line: str) -> None:
 SNK_SMALL void MultilineContinuationError::init_(str filename, Int lineno, str line)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, filename, lineno, line, (str) tmp_1, (Int) tmp_2);
 
-    ParsingError::init_(filename, Optional<Int>{py::nothing}, "");  SNK_CHECK(169);
-    // L170: self.message = f"Key without value continued with an indented line.\nfile:
+    ParsingError::init_(filename, Optional<Int>{py::nothing}, "");  SNK_CHECK(173);
+    // L174: self.message = f"Key without value continued with an indented line.\nfile:
     //         {filename!r}, line: {lineno}\n{line!r}"
     str tmp_1 = py::repr(filename);  SNK_KEEP(tmp_1); SNK_DROP(filename);
-    Int tmp_2 = py::int_text(lineno);  SNK_KEEP(tmp_2); SNK_CHECK(170);
+    Int tmp_2 = py::int_text(lineno);  SNK_KEEP(tmp_2); SNK_CHECK(174);
     str value_1 = py::format("Key without value continued with an indented line.\nfile: ", tmp_1,
-            ", line: ", tmp_2, "\n", py::repr(line));  SNK_CHECK(170);
+            ", line: ", tmp_2, "\n", py::repr(line));  SNK_CHECK(174);
     this->message = py::stored<str>(this, value_1);
     py::set_field(this, &MultilineContinuationError::lineno,
             &MultilineContinuationError::fields_set_, 0) = py::stored<Int>(this, lineno);
@@ -250,7 +249,7 @@ SNK_SMALL void MultilineContinuationError::init_(str filename, Int lineno, str l
             1) = py::stored<str>(this, line);
 }
 
-// L184: def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
+// L188: def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
 //         defaults: "list[dict[str, str | None]]") -> str:
 SNK_SMALL str Interpolation::before_get(RawConfigParser* parser, str section, str option, str value,
         list<dict<str, Optional<str>>> defaults)
@@ -258,14 +257,14 @@ SNK_SMALL str Interpolation::before_get(RawConfigParser* parser, str section, st
     return value;
 }
 
-// L188: def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) ->
+// L192: def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str) ->
 //         str:
 SNK_SMALL str Interpolation::before_set(RawConfigParser* parser, str section, str option, str value)
 {
     return value;
 }
 
-// L191: def before_read(self, parser: "RawConfigParser", section: str, option: str, value: str) ->
+// L195: def before_read(self, parser: "RawConfigParser", section: str, option: str, value: str) ->
 //         str:
 SNK_SMALL str Interpolation::before_read(RawConfigParser* parser, str section, str option,
         str value)
@@ -273,7 +272,7 @@ SNK_SMALL str Interpolation::before_read(RawConfigParser* parser, str section, s
     return value;
 }
 
-// L194: def before_write(self, parser: "RawConfigParser", section: str, option: str, value: str) ->
+// L198: def before_write(self, parser: "RawConfigParser", section: str, option: str, value: str) ->
 //         str:
 SNK_SMALL str Interpolation::before_write(RawConfigParser* parser, str section, str option,
         str value)
@@ -296,7 +295,7 @@ bool SectionProxy_ZuZuiter_Zu::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L393: for option in self._options():
+        // L397: for option in self._options():
         //           yield option
         _options_1 = self->_options();  SNK_LEAVE_PASS();
         option_seq_1 = _options_1;
@@ -304,7 +303,7 @@ bool SectionProxy_ZuZuiter_Zu::snk_h_step(str& out)
         while (option_it_1 != option_seq_1.end()) {
             option = *option_it_1;
             ++option_it_1;
-            // L394: yield option
+            // L398: yield option
             out = option;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -344,7 +343,7 @@ bool SectionProxy_keys::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L397: for option in self._options():
+        // L401: for option in self._options():
         //           yield option
         _options_1 = self->_options();  SNK_LEAVE_PASS();
         option_seq_1 = _options_1;
@@ -352,7 +351,7 @@ bool SectionProxy_keys::snk_h_step(str& out)
         while (option_it_1 != option_seq_1.end()) {
             option = *option_it_1;
             ++option_it_1;
-            // L398: yield option
+            // L402: yield option
             out = option;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -392,7 +391,7 @@ bool SectionProxy_values::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L401: for option in self._options():
+        // L405: for option in self._options():
         //           yield self[option]
         _options_1 = self->_options();  SNK_LEAVE_PASS();
         option_seq_1 = _options_1;
@@ -400,7 +399,7 @@ bool SectionProxy_values::snk_h_step(str& out)
         while (option_it_1 != option_seq_1.end()) {
             option = *option_it_1;
             ++option_it_1;
-            // L402: yield self[option]
+            // L406: yield self[option]
             _getitem_1 = self->snk_u_ZuZugetitem_Zu(option);  SNK_LEAVE_PASS();
             out = _getitem_1;  SNK_KEEP(out);
             state = 1;
@@ -441,7 +440,7 @@ bool SectionProxy_items::snk_h_step(std::pair<str, str>& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L405: for option in self._options():
+        // L409: for option in self._options():
         //           yield (option, self[option])
         _options_1 = self->_options();  SNK_LEAVE_PASS();
         option_seq_1 = _options_1;
@@ -449,7 +448,7 @@ bool SectionProxy_items::snk_h_step(std::pair<str, str>& out)
         while (option_it_1 != option_seq_1.end()) {
             option = *option_it_1;
             ++option_it_1;
-            // L406: yield (option, self[option])
+            // L410: yield (option, self[option])
             _getitem_1 = self->snk_u_ZuZugetitem_Zu(option);  SNK_LEAVE_PASS();
             out = std::pair<str, str>{option, _getitem_1};  SNK_KEEP(out);
             state = 1;
@@ -490,7 +489,7 @@ bool RawConfigParser_ZuZuiter_Zu::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L821: yield self.default_section
+        // L853: yield self.default_section
         out = self->default_section;  SNK_KEEP(out);
         state = 1;
         return true;
@@ -500,7 +499,7 @@ bool RawConfigParser_ZuZuiter_Zu::snk_h_step(str& out)
         while (name_it_1 != name_seq_1.end()) {
             name = *name_it_1;
             ++name_it_1;
-            // L823: yield name
+            // L855: yield name
             out = name;  SNK_KEEP(out);
             state = 2;
             return true;
@@ -543,7 +542,7 @@ bool RawConfigParser_keys::snk_h_step(str& out)
     case 0:
         RawConfigParser_iter_1 = py::make<configparser::RawConfigParser_ZuZuiter_Zu>(self);
         while (RawConfigParser_iter_1->snk_h_next(name)) {
-            // L827: yield name
+            // L859: yield name
             out = name;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -586,7 +585,7 @@ bool RawConfigParser_values::snk_h_step(SectionProxy*& out)
     case 0:
         RawConfigParser_iter_1 = py::make<configparser::RawConfigParser_ZuZuiter_Zu>(self);
         while (RawConfigParser_iter_1->snk_h_next(name)) {
-            // L831: yield self[name]
+            // L863: yield self[name]
             _getitem_1 = self->snk_u_ZuZugetitem_Zu(name);  SNK_LEAVE_PASS();
             out = _getitem_1;  SNK_KEEP(out);
             state = 1;
@@ -617,210 +616,226 @@ bool RawConfigParser_values::next(SectionProxy*& out)
     return yielded_;
 }
 
-// L362: def __init__(self, parser: "RawConfigParser", name: str) -> None:
+// L366: def __init__(self, parser: "RawConfigParser", name: str) -> None:
 void SectionProxy::init_(RawConfigParser* parser, str name)
 {
     this->_parser = parser;
     this->_name = py::stored<str>(this, name);
 }
 
-// L366: def __repr__(self) -> str:
+// L370: def __repr__(self) -> str:
 str SectionProxy::repr_()
 {
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     return py::format("<Section: ", this->_name, ">");
 }
 
-// L369: def __getitem__(self, key: str) -> str:
+// L373: def __getitem__(self, key: str) -> str:
 str SectionProxy::snk_u_ZuZugetitem_Zu(str key)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, key);
 
-    // L370: if not self._parser.has_option(self._name, key):
+    // L374: if not self._parser.has_option(self._name, key):
     //           raise KeyError(key)
     bool has_option_1 = this->_parser->has_option(Optional<str>{py::some, this->_name}, key);
-            SNK_CHECK(370);
+            SNK_CHECK(374);
     if (!has_option_1) {
-        // L371: raise KeyError(key)
-        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 371);
+        // L375: raise KeyError(key)
+        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 375);
     }
-    // L372: return self._parser.get(self._name, key)
-    Optional<str> get_1 = this->_parser->get(this->_name, key, false,
-            Optional<dict<str, str>>{py::nothing},
+    // L376: return self._parser.get(self._name, key)
+    Any get_1 = this->_parser->get(this->_name, key, false, Optional<dict<str, str>>{py::nothing},
             configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
-            SNK_DROP(key); SNK_CHECK(372);
-    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_CHECK(372);
+            SNK_DROP(key); SNK_CHECK(376);
+    str tmp_1 = py::unbox_str(get_1, nullptr);  SNK_CHECK(376);
     return tmp_1;
 }
 
-// L374: def __setitem__(self, key: str, value: str) -> None:
+// L378: def __setitem__(self, key: str, value: str) -> None:
 void SectionProxy::snk_u_ZuZusetitem_Zu(str key, str value)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, value);
 
     this->_parser->set(Optional<str>{py::some, this->_name}, key, Optional<str>{py::some, value});
-            SNK_CHECK(375);
+            SNK_CHECK(379);
 }
 
-// L377: def __delitem__(self, key: str) -> None:
+// L381: def __delitem__(self, key: str) -> None:
 void SectionProxy::snk_u_ZuZudelitem_Zu(str key)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key);
 
-    // L378: if not (self._parser.has_option(self._name, key) and
+    // L382: if not (self._parser.has_option(self._name, key) and
     //         self._parser.remove_option(self._name, key)):
     //           raise KeyError(key)
     bool has_option_1 = this->_parser->has_option(Optional<str>{py::some, this->_name}, key);
-            SNK_CHECK(378);
+            SNK_CHECK(382);
     bool and_1 = has_option_1;
     if (and_1) {
-        bool remove_option_1 = this->_parser->remove_option(this->_name, key);  SNK_CHECK(378);
+        bool remove_option_1 = this->_parser->remove_option(this->_name, key);  SNK_CHECK(382);
         and_1 = remove_option_1;
     }
     if (!and_1) {
-        // L379: raise KeyError(key)
-        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 379);
+        // L383: raise KeyError(key)
+        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 383);
     }
 }
 
-// L381: def __contains__(self, key: str) -> bool:
+// L385: def __contains__(self, key: str) -> bool:
 bool SectionProxy::snk_u_ZuZucontains_Zu(str key)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L382: return self._parser.has_option(self._name, key)
+    // L386: return self._parser.has_option(self._name, key)
     bool has_option_1 = this->_parser->has_option(Optional<str>{py::some, this->_name}, key);
-            SNK_CHECK(382);
+            SNK_CHECK(386);
     return has_option_1;
 }
 
-// L384: def _options(self) -> list[str]:
+// L388: def _options(self) -> list[str]:
 list<str> SectionProxy::_options()
 {
     SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (this->_name != this->_parser->default_section) {
-        // L386: return self._parser.options(self._name)
-        list<str> options_1 = this->_parser->options(this->_name);  SNK_CHECK(386);
+        // L390: return self._parser.options(self._name)
+        list<str> options_1 = this->_parser->options(this->_name);  SNK_CHECK(390);
         return options_1;
     }
     return this->_parser->defaults().keys_view().list();
 }
 
-// L389: def __len__(self) -> int:
+// L393: def __len__(self) -> int:
 Int SectionProxy::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L390: return len(self._options())
-    list<str> _options_1 = _options();  SNK_CHECK(390);
+    // L394: return len(self._options())
+    list<str> _options_1 = _options();  SNK_CHECK(394);
     return py::len(_options_1);
 }
 
-// L392: def __iter__(self) -> Iterator[str]:
+// L396: def __iter__(self) -> Iterator[str]:
 Iterator<str>* SectionProxy::snk_u_ZuZuiter_Zu()
 {
     return py::make<configparser::SectionProxy_ZuZuiter_Zu>(this);
 }
 
-// L396: def keys(self) -> Iterator[str]:
+// L400: def keys(self) -> Iterator[str]:
 Iterator<str>* SectionProxy::keys()
 {
     return py::make<configparser::SectionProxy_keys>(this);
 }
 
-// L400: def values(self) -> Iterator[str]:
+// L404: def values(self) -> Iterator[str]:
 Iterator<str>* SectionProxy::values()
 {
     return py::make<configparser::SectionProxy_values>(this);
 }
 
-// L404: def items(self) -> Iterator[tuple[str, str]]:
+// L408: def items(self) -> Iterator[tuple[str, str]]:
 Iterator<std::pair<str, str>>* SectionProxy::items()
 {
     return py::make<configparser::SectionProxy_items>(this);
 }
 
-// L409: def parser(self) -> "RawConfigParser":
+// L413: def parser(self) -> "RawConfigParser":
 RawConfigParser* SectionProxy::parser()
 {
     return this->_parser;
 }
 
-// L413: def name(self) -> str:
+// L417: def name(self) -> str:
 str SectionProxy::name()
 {
     return this->_name;
 }
 
-// L423: def get(self, option: str, fallback: str | None = None, *, raw: bool = False, vars:
-//         dict[str, str] | None = None) -> str | None:
+// L428: def get(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str, str]
+//         | None = None) -> Any:
 // An option's value, fallback (None) where there is none.
-Optional<str> SectionProxy::get(str option, Optional<str> fallback, bool raw,
-        Optional<dict<str, str>> vars)
+Any SectionProxy::get(str option, Any fallback, bool raw, Optional<dict<str, str>> vars)
 {
-    SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, option, fallback, vars, (Optional<str>) value);
 
-    // L426: return self._parser.get(self._name, option, raw=raw, vars=vars, fallback=fallback)
-    Optional<str> get_1 = this->_parser->get(this->_name, option, raw, vars, fallback);
-            SNK_CHECK(426);
-    return get_1;
-}
-
-// L432: def getint(self, option: str, fallback: int | None = None, *, raw: bool = False, vars:
-//         dict[str, str] | None = None) -> int | None:
-Optional<Int> SectionProxy::getint(str option, Optional<Int> fallback, bool raw,
-        Optional<dict<str, str>> vars)
-{
-    SNK_LIB_FRAME(Optional<Int>);  SNK_ROOTS_IN(py::ctx(), this, fallback, (Optional<str>) value);
-
-    Optional<str> value = this->_parser->get(this->_name, option, raw, vars,
-            Optional<str>{py::nothing});  SNK_KEEP(value); SNK_CHECK(434);
+    // L430: value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+    Any get_1 = this->_parser->get(this->_name, option, raw, vars,
+            std::visit([](const auto& v) { return py::box(v); }, Optional<str>{py::nothing}));
+            SNK_DROP(option, vars); SNK_CHECK(430);
+    Optional<str> value = py::dyn::to_union<Optional<str>>(get_1, "str | None");
+            SNK_KEEP(value); SNK_CHECK(430);
     if (value == none) {
         return fallback;
     }
-            SNK_DROP(fallback);
-    // L437: return int(value)
-    Int tmp_1 = py::parse_int(*value);  SNK_CHECK(437);
-    return Optional<Int>{py::some, tmp_1};
+    return py::box(*value);
 }
 
-// L444: def getfloat(self, option: str, fallback: float | None = None, *, raw: bool = False, vars:
-//         dict[str, str] | None = None) -> float | None:
-Optional<double> SectionProxy::getfloat(str option, Optional<double> fallback, bool raw,
-        Optional<dict<str, str>> vars)
+// L443: def getint(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str,
+//         str] | None = None) -> Any:
+Any SectionProxy::getint(str option, Any fallback, bool raw, Optional<dict<str, str>> vars)
 {
-    SNK_LIB_FRAME(Optional<double>);  SNK_ROOTS_IN(py::ctx(), this, (Optional<str>) value);
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, option, fallback, vars, (Optional<str>) value);
 
-    Optional<str> value = this->_parser->get(this->_name, option, raw, vars,
-            Optional<str>{py::nothing});  SNK_KEEP(value); SNK_CHECK(446);
+    // L444: value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+    Any get_1 = this->_parser->get(this->_name, option, raw, vars,
+            std::visit([](const auto& v) { return py::box(v); }, Optional<str>{py::nothing}));
+            SNK_DROP(option, vars); SNK_CHECK(444);
+    Optional<str> value = py::dyn::to_union<Optional<str>>(get_1, "str | None");
+            SNK_KEEP(value); SNK_CHECK(444);
     if (value == none) {
         return fallback;
     }
-    // L449: return float(value)
-    double tmp_1 = py::parse_float(*value);  SNK_CHECK(449);
-    return Optional<double>{py::some, tmp_1};
+    // L447: return int(value)
+    Int tmp_1 = py::parse_int(*value);  SNK_DROP(value); SNK_CHECK(447);
+    return py::box(tmp_1);
 }
 
-// L456: def getboolean(self, option: str, fallback: bool | None = None, *, raw: bool = False, vars:
-//         dict[str, str] | None = None) -> bool | None:
-Optional<bool> SectionProxy::getboolean(str option, Optional<bool> fallback, bool raw,
-        Optional<dict<str, str>> vars)
+// L457: def getfloat(self, option: str, fallback: Any = None, *, raw: bool = False, vars: dict[str,
+//         str] | None = None) -> Any:
+Any SectionProxy::getfloat(str option, Any fallback, bool raw, Optional<dict<str, str>> vars)
 {
-    SNK_LIB_FRAME(Optional<bool>);  SNK_ROOTS_IN(py::ctx(), this, (Optional<str>) value);
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, option, fallback, vars, (Optional<str>) value);
 
-    Optional<str> value = this->_parser->get(this->_name, option, raw, vars,
-            Optional<str>{py::nothing});  SNK_KEEP(value); SNK_CHECK(458);
+    // L458: value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+    Any get_1 = this->_parser->get(this->_name, option, raw, vars,
+            std::visit([](const auto& v) { return py::box(v); }, Optional<str>{py::nothing}));
+            SNK_DROP(option, vars); SNK_CHECK(458);
+    Optional<str> value = py::dyn::to_union<Optional<str>>(get_1, "str | None");
+            SNK_KEEP(value); SNK_CHECK(458);
     if (value == none) {
         return fallback;
     }
-    // L461: return self._parser._convert_to_boolean(value)
-    bool _convert_to_boolean_1 = this->_parser->_convert_to_boolean(*value);  SNK_CHECK(461);
-    return Optional<bool>{py::some, _convert_to_boolean_1};
+    // L461: return float(value)
+    double tmp_1 = py::parse_float(*value);  SNK_DROP(value); SNK_CHECK(461);
+    return py::box(tmp_1);
 }
 
-// L467: def __init__(self, defaults: dict[str, str] | None = None, allow_no_value: bool = False, *,
+// L471: def getboolean(self, option: str, fallback: Any = None, *, raw: bool = False, vars:
+//         dict[str, str] | None = None) -> Any:
+Any SectionProxy::getboolean(str option, Any fallback, bool raw, Optional<dict<str, str>> vars)
+{
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), this, option, fallback, vars, (Optional<str>) value);
+
+    // L472: value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+    Any get_1 = this->_parser->get(this->_name, option, raw, vars,
+            std::visit([](const auto& v) { return py::box(v); }, Optional<str>{py::nothing}));
+            SNK_DROP(option, vars); SNK_CHECK(472);
+    Optional<str> value = py::dyn::to_union<Optional<str>>(get_1, "str | None");
+            SNK_KEEP(value); SNK_CHECK(472);
+    if (value == none) {
+        return fallback;
+    }
+    // L475: return self._parser._convert_to_boolean(value)
+    bool _convert_to_boolean_1 = this->_parser->_convert_to_boolean(*value);
+            SNK_DROP(value); SNK_CHECK(475);
+    return py::box(_convert_to_boolean_1);
+}
+
+// L481: def __init__(self, defaults: dict[str, str] | None = None, allow_no_value: bool = False, *,
 //         delimiters: tuple[str, ...] = ("=", ":"), comment_prefixes: tuple[str, ...] = ("#", ";"),
 //         inline_comment_prefixes: tuple[str, ...] = (), strict: bool = True,
 //         empty_lines_in_values: bool = True, default_section: str = DEFAULTSECT, interpolation:
@@ -847,9 +862,10 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
     }());
             SNK_ROOTS_IN(py::ctx(), this, defaults, delimiters, comment_prefixes,
                     inline_comment_prefixes, default_section, interpolation, (list<str>) comp,
-                    (str) delim, (list<str>) comp_2, (::snk::re::Pattern<str>*) compile_1,
-                    (::snk::re::Pattern<str>*) compile_2, (list<str>) patterns, (str) prefix,
-                    (str) prefix_item_1, (str) escape_2, (str) prefix_item_2, (str) escape_3);
+                    (str) delim, (list<str>) comp_2, (py::shadow::ErasedWide) held,
+                    (::snk::re::Pattern<str>*) compile_1, (::snk::re::Pattern<str>*) compile_2,
+                    (list<str>) patterns, (str) prefix, (str) prefix_item_1, (str) escape_2,
+                    (str) prefix_item_2, (str) escape_3);
     this->_sections = py::stored<dict<str, dict<str, Optional<str>>>>(this,
             dict<str, dict<str, Optional<str>>>());
     this->_defaults = py::stored<dict<str, Optional<str>>>(this, dict<str, Optional<str>>());
@@ -860,47 +876,50 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
     this->_delimiters = py::stored<list<str>>(this, comp);
     str delim = "=|:";  SNK_KEEP(delim);
     if (!py::py_eq(this->_delimiters, list<str>{"=", ":"})) {
-        // L479: delim = "|".join([re.escape(d) for d in self._delimiters])
+        // L493: delim = "|".join([re.escape(d) for d in self._delimiters])
         list<str> comp_2 = list<str>::with_room(py::room_of(this->_delimiters));  SNK_KEEP(comp_2);
-        for (str d_2 : this->_delimiters) {
-            str escape_1 = ::snk::re::escape<str>(d_2);  SNK_CHECK(479);
-            comp_2.append(escape_1);
+        {
+            auto&& held = this->_delimiters;  SNK_KEEP(held);
+            for (str d_2 : held) {
+                str escape_1 = ::snk::re::escape<str>(d_2);  SNK_CHECK(493);
+                comp_2.append(escape_1);
+            }
         }
         delim = str("|").join(comp_2);  SNK_KEEP(delim); SNK_DROP(comp_2);
     }
-    // L480: self._optcre = re.compile(_option_pattern(delim, allow_no_value))
+    // L494: self._optcre = re.compile(_option_pattern(delim, allow_no_value))
     ::snk::re::Pattern<str>* compile_1 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, configparser::_option_pattern(delim, allow_no_value)}, 0);
-            SNK_KEEP(compile_1); SNK_CHECK(480);
+            SNK_KEEP(compile_1); SNK_CHECK(494);
     this->_optcre = compile_1;
-    // L481: self.SECTCRE = re.compile(_SECT, re.VERBOSE)
+    // L495: self.SECTCRE = re.compile(_SECT, re.VERBOSE)
     ::snk::re::Pattern<str>* compile_2 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, configparser::SECT_}, enum_value_(::snk::re::VERBOSE));
-            SNK_KEEP(compile_2); SNK_CHECK(481);
+            SNK_KEEP(compile_2); SNK_CHECK(495);
     this->SECTCRE = compile_2;
     list<str> patterns = list<str>::with_room(py::room_of(comment_prefixes));  SNK_KEEP(patterns);
     str prefix;  SNK_KEEP(prefix);
     for (str prefix_item_1 : comment_prefixes) {  SNK_KEEP(prefix_item_1);
         prefix = prefix_item_1;  SNK_KEEP(prefix);
-        // L484: patterns.append(r"^(" + re.escape(prefix) + r").*")
-        str escape_2 = ::snk::re::escape<str>(prefix);  SNK_KEEP(escape_2); SNK_CHECK(484);
+        // L498: patterns.append(r"^(" + re.escape(prefix) + r").*")
+        str escape_2 = ::snk::re::escape<str>(prefix);  SNK_KEEP(escape_2); SNK_CHECK(498);
         patterns.append(py::format("^(", escape_2, ").*"));  SNK_DROP(escape_2);
     }
     for (str prefix_item_2 : inline_comment_prefixes) {  SNK_KEEP(prefix_item_2);
         prefix = prefix_item_2;  SNK_KEEP(prefix);
-        // L486: patterns.append(r"(^|\s)(" + re.escape(prefix) + r".*)")
-        str escape_3 = ::snk::re::escape<str>(prefix);  SNK_KEEP(escape_3); SNK_CHECK(486);
+        // L500: patterns.append(r"(^|\s)(" + re.escape(prefix) + r".*)")
+        str escape_3 = ::snk::re::escape<str>(prefix);  SNK_KEEP(escape_3); SNK_CHECK(500);
         patterns.append(py::format("(^|\\s)(", escape_3, ".*)"));  SNK_DROP(escape_3);
     }
             SNK_DROP(comment_prefixes, compile_1, compile_2, delim, delimiters);
             SNK_DROP(inline_comment_prefixes, prefix, comp);
-    // L487: self._comments = re.compile("|".join(patterns))
+    // L501: self._comments = re.compile("|".join(patterns))
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, str("|").join(patterns)}, 0);
-            SNK_DROP(patterns); SNK_CHECK(487);
+            SNK_DROP(patterns); SNK_CHECK(501);
     this->_comments = compile_3;
     this->_strict = strict;
     this->_allow_no_value = allow_no_value;
@@ -912,11 +931,11 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
     this->_proxies.set(default_section, py::init(py::make<SectionProxy>(), this, default_section));
             SNK_DROP(default_section);
     if (defaults != none) {
-        _read_defaults(*defaults);  SNK_CHECK(497);
+        _read_defaults(*defaults);  SNK_CHECK(511);
     }
 }
 
-// L499: def optionxform(self, optionstr: str) -> str:
+// L513: def optionxform(self, optionstr: str) -> str:
 // What an option's name is kept as: override it (str to keep the case) in a subclass.
 str RawConfigParser::optionxform(str optionstr)
 {
@@ -925,13 +944,13 @@ str RawConfigParser::optionxform(str optionstr)
     return optionstr.lower();
 }
 
-// L503: def _default_interpolation(self) -> Interpolation:
+// L517: def _default_interpolation(self) -> Interpolation:
 Interpolation* RawConfigParser::_default_interpolation()
 {
     return py::make<Interpolation>();
 }
 
-// L506: def _chosen(self, given: Interpolation | None) -> Interpolation:
+// L520: def _chosen(self, given: Interpolation | None) -> Interpolation:
 Interpolation* RawConfigParser::_chosen(Interpolation* given)
 {
     if (given == none) {
@@ -944,14 +963,14 @@ Interpolation* RawConfigParser::_chosen(Interpolation* given)
     return given;
 }
 
-// L513: def _read_defaults(self, defaults: dict[str, str]) -> None:
+// L527: def _read_defaults(self, defaults: dict[str, str]) -> None:
 void RawConfigParser::_read_defaults(dict<str, str> defaults)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, defaults, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
-    // L514: for key, value in defaults.items():
+    // L528: for key, value in defaults.items():
     {
         auto&& held = defaults.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -959,16 +978,16 @@ void RawConfigParser::_read_defaults(dict<str, str> defaults)
             this->_defaults.set(optionxform(key), Optional<str>{py::some, value});
         }
     }
-            SNK_CHECK(514);
+            SNK_CHECK(528);
 }
 
-// L517: def defaults(self) -> dict[str, str | None]:
+// L531: def defaults(self) -> dict[str, str | None]:
 dict<str, Optional<str>> RawConfigParser::defaults()
 {
     return this->_defaults;
 }
 
-// L520: def sections(self) -> list[str]:
+// L534: def sections(self) -> list[str]:
 // Return a list of section names, excluding [DEFAULT]
 list<str> RawConfigParser::sections()
 {
@@ -977,35 +996,35 @@ list<str> RawConfigParser::sections()
     return this->_sections.keys_view().list();
 }
 
-// L524: def add_section(self, section: str) -> None:
+// L538: def add_section(self, section: str) -> None:
 // Create a new section in the configuration.
 void RawConfigParser::add_section(str section)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, section);
 
     if (section == this->default_section) {
-        // L527: raise ValueError(f"Invalid section name: {section!r}")
+        // L541: raise ValueError(f"Invalid section name: {section!r}")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("Invalid section name: ", py::repr(section)))), 527);
+                py::box(py::format("Invalid section name: ", py::repr(section)))), 541);
     }
     if (this->_sections.contains(section)) {
-        // L529: raise DuplicateSectionError(section)
+        // L543: raise DuplicateSectionError(section)
         DuplicateSectionError* duplicatesectionerror_1 =
                 py::init_rooted(py::make<DuplicateSectionError>(), section,
-                Optional<str>{py::nothing}, Optional<Int>{py::nothing});  SNK_CHECK(529);
-        SNK_RAISE(duplicatesectionerror_1, 529);
+                Optional<str>{py::nothing}, Optional<Int>{py::nothing});  SNK_CHECK(543);
+        SNK_RAISE(duplicatesectionerror_1, 543);
     }
     this->_sections.set(section, dict<str, Optional<str>>());
     this->_proxies.set(section, py::init(py::make<SectionProxy>(), this, section));
 }
 
-// L533: def has_section(self, section: str) -> bool:
+// L547: def has_section(self, section: str) -> bool:
 bool RawConfigParser::has_section(str section)
 {
     return this->_sections.contains(section);
 }
 
-// L536: def options(self, section: str) -> list[str]:
+// L550: def options(self, section: str) -> list[str]:
 // Return a list of option names for the given section name.
 list<str> RawConfigParser::options(str section)
 {
@@ -1014,18 +1033,18 @@ list<str> RawConfigParser::options(str section)
             (dict<str, Optional<str>>) opts);
 
     if (!this->_sections.contains(section)) {
-        // L539: raise NoSectionError(section)
-        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 539);
+        // L553: raise NoSectionError(section)
+        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 553);
     }
-    // L540: opts = dict(self._sections[section])
+    // L554: opts = dict(self._sections[section])
     dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-    SNK_REQUIRE(this->_sections.item(section, item_1), 540);  SNK_KEEP(item_1); SNK_DROP(section);
+    SNK_REQUIRE(this->_sections.item(section, item_1), 554);  SNK_KEEP(item_1); SNK_DROP(section);
     dict<str, Optional<str>> opts = item_1.copy();  SNK_KEEP(opts); SNK_DROP(item_1);
     opts.update(this->_defaults);
     return opts.keys_view().list();
 }
 
-// L544: def read(self, filenames: str | list[str], encoding: str | None = None) -> list[str]:
+// L558: def read(self, filenames: str | list[str], encoding: str | None = None) -> list[str]:
 // Read and parse a filename or a list of them. Files that cannot be opened are ignored.
 list<str> RawConfigParser::read(std::variant<list<str>, str> filenames, Optional<str> encoding)
 {
@@ -1041,21 +1060,21 @@ list<str> RawConfigParser::read(std::variant<list<str>, str> filenames, Optional
     for (str filename : names) {  SNK_KEEP(filename);
         bool continuing = false;
         SNK_TRY {
-            // L550: with open(filename, encoding=encoding) as fp:
+            // L564: with open(filename, encoding=encoding) as fp:
             //           self._read(list(fp), filename)
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                     ::snk::io::TextIOWrapper*> open_1 =
                     ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, filename}, "r", -1, encoding,
-                    Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(550);
+                    Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);  SNK_CHECK(564);
             ::snk::io::TextIOWrapper* tmp_1 =
                     py::overload_member<4>(open_1, "open", "TextIOWrapper",
                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                    SNK_KEEP(tmp_1); SNK_CHECK(550);
-            SNK_WITH(tmp_1, 550, ::snk::io::TextIOWrapper* fp) {
+                    SNK_KEEP(tmp_1); SNK_CHECK(564);
+            SNK_WITH(tmp_1, 564, ::snk::io::TextIOWrapper* fp) {
                         SNK_KEEP(fp);
-                // L551: self._read(list(fp), filename)
+                // L565: self._read(list(fp), filename)
                 list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                 str elt;  SNK_KEEP(elt);
                 ::snk::io::TextIOWrapper_ZuZuiter_Zu* TextIOWrapper_iter_1 =
@@ -1064,8 +1083,8 @@ list<str> RawConfigParser::read(std::variant<list<str>, str> filenames, Optional
                 while (TextIOWrapper_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt);
                     comp.append(elt);
                 }
-                        SNK_DROP(TextIOWrapper_iter_1, elt); SNK_CHECK(551);
-                _read(comp, filename);  SNK_DROP(comp); SNK_CHECK(551);
+                        SNK_DROP(TextIOWrapper_iter_1, elt); SNK_CHECK(565);
+                _read(comp, filename);  SNK_DROP(comp); SNK_CHECK(565);
             } SNK_END_WITH  SNK_PASS();
         } SNK_EXCEPT(OSError) {
             continuing = true;
@@ -1077,7 +1096,7 @@ list<str> RawConfigParser::read(std::variant<list<str>, str> filenames, Optional
     return read_ok;
 }
 
-// L557: def read_file(self, f: TextIO | list[str], source: str | None = None) -> None:
+// L571: def read_file(self, f: TextIO | list[str], source: str | None = None) -> None:
 // Like read() but of an open text file, or of its lines.
 void RawConfigParser::read_file(std::variant<::snk::io::TextIOBase*, list<str>> f,
         Optional<str> source)
@@ -1090,7 +1109,7 @@ void RawConfigParser::read_file(std::variant<::snk::io::TextIOBase*, list<str>> 
     if (f.index() == 1) {
         lines = *std::get_if<1>(&f);  SNK_KEEP(lines);
     } else {
-        // L563: lines = list(f)
+        // L577: lines = list(f)
         list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         str elt;  SNK_KEEP(elt);
         Iterator<str>* _iter_1 = (*std::get_if<0>(&f))->snk_u_ZuZuiter_Zu();
@@ -1102,13 +1121,13 @@ void RawConfigParser::read_file(std::variant<::snk::io::TextIOBase*, list<str>> 
                     SNK_KEEP(elt);
         } SNK_FINALLY {
             py::close_generator(generator_1);
-        } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(563);
+        } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(577);
         lines = comp;  SNK_KEEP(lines); SNK_DROP(comp);
     }
-    _read(lines, source == none ? "<???>" : *source);  SNK_CHECK(564);
+    _read(lines, source == none ? "<???>" : *source);  SNK_CHECK(578);
 }
 
-// L566: def read_string(self, string: str, source: str = "<string>") -> None:
+// L580: def read_string(self, string: str, source: str = "<string>") -> None:
 // Read configuration from a given string.
 void RawConfigParser::read_string(str string, str source)
 {
@@ -1117,8 +1136,8 @@ void RawConfigParser::read_string(str string, str source)
     list<str> comp = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, string, source, comp, (list<str>) tmp_1, (str) line,
                     (list<str>) lines);
-    // L568: [line + "\n" for line in string.split("\n")]
-    list<str> tmp_1 = string.split("\n");  SNK_KEEP(tmp_1); SNK_DROP(string); SNK_CHECK(568);
+    // L582: [line + "\n" for line in string.split("\n")]
+    list<str> tmp_1 = string.split("\n");  SNK_KEEP(tmp_1); SNK_DROP(string); SNK_CHECK(582);
     for (str line : tmp_1) {  SNK_KEEP(line);
         comp.append(line + "\n");
     }
@@ -1128,10 +1147,10 @@ void RawConfigParser::read_string(str string, str source)
     if (py::len(last) != 0) {
         lines.append(last);
     }
-    _read(lines, source);  SNK_CHECK(572);
+    _read(lines, source);  SNK_CHECK(586);
 }
 
-// L574: def read_dict(self, dictionary: dict[str, dict[str, str]], source: str = "<dict>") -> None:
+// L588: def read_dict(self, dictionary: dict[str, dict[str, str]], source: str = "<dict>") -> None:
 // Read configuration from a dictionary.
 void RawConfigParser::read_dict(dict<str, dict<str, str>> dictionary, str source)
 {
@@ -1142,51 +1161,51 @@ void RawConfigParser::read_dict(dict<str, dict<str, str>> dictionary, str source
             SNK_ROOTS_IN(py::ctx(), this, dictionary, source, sections_added, added,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (str) key);
-    // L578: for section, keys in dictionary.items():
+    // L592: for section, keys in dictionary.items():
     {
         auto&& held = dictionary.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [section, keys] = held_2;
             SNK_TRY {
-                add_section(section);  SNK_CHECK(580);
+                add_section(section);  SNK_CHECK(594);
             } SNK_EXCEPT(DuplicateSectionError) {
                 if (this->_strict && sections_added.contains(section)) {
-                    // L583: raise
-                    SNK_REQUIRE(py::reraise(), 583);  SNK_PASS();
+                    // L597: raise
+                    SNK_REQUIRE(py::reraise(), 597);  SNK_PASS();
                 }
             } SNK_EXCEPT(ValueError) {
                 if (this->_strict && sections_added.contains(section)) {
-                    // L586: raise
-                    SNK_REQUIRE(py::reraise(), 586);  SNK_PASS();
+                    // L600: raise
+                    SNK_REQUIRE(py::reraise(), 600);  SNK_PASS();
                 }
             } SNK_END_TRY
             sections_added.add(section);
-            // L588: for name, value in keys.items():
+            // L602: for name, value in keys.items():
             {
                 auto&& held_3 = keys.items();  SNK_KEEP(held_3);
                 for (auto held_4 : held_3) {  SNK_KEEP(held_4);
                     auto& [name, value] = held_4;
                     str key = optionxform(name);  SNK_KEEP(key);
                     if (this->_strict && added.contains(std::pair<str, str>{section, key})) {
-                        // L591: raise DuplicateOptionError(section, key, source)
+                        // L605: raise DuplicateOptionError(section, key, source)
                         DuplicateOptionError* duplicateoptionerror_1 =
                                 py::init_rooted(py::make<DuplicateOptionError>(), section, key,
                                 Optional<str>{py::some, source}, Optional<Int>{py::nothing});
-                                SNK_CHECK(591);
-                        SNK_RAISE(duplicateoptionerror_1, 591);
+                                SNK_CHECK(605);
+                        SNK_RAISE(duplicateoptionerror_1, 605);
                     }
                     added.add(std::pair<str, str>{section, key});
                     set(Optional<str>{py::some, section}, key, Optional<str>{py::some, value});
-                            SNK_DROP(key); SNK_CHECK(593);
+                            SNK_DROP(key); SNK_CHECK(607);
                 }
             }
-                    SNK_CHECK(588);
+                    SNK_CHECK(602);
         }
     }
-            SNK_CHECK(578);
+            SNK_CHECK(592);
 }
 
-// L595: def _maps(self, section: str, vars: dict[str, str] | None) -> "list[dict[str, str |
+// L609: def _maps(self, section: str, vars: dict[str, str] | None) -> "list[dict[str, str |
 //         None]]":
 // the dicts an option of the section is looked up in: vars, the section, the defaults
 list<dict<str, Optional<str>>> RawConfigParser::_maps(str section, Optional<dict<str, str>> vars)
@@ -1198,20 +1217,20 @@ list<dict<str, Optional<str>>> RawConfigParser::_maps(str section, Optional<dict
                     (list<dict<str, Optional<str>>>) maps, (dict<str, Optional<str>>) given,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (this->_sections.contains(section)) {
-        // L599: found = self._sections[section]
+        // L613: found = self._sections[section]
         dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-        SNK_REQUIRE(this->_sections.item(section, item_1), 599);
+        SNK_REQUIRE(this->_sections.item(section, item_1), 613);
         found = item_1;  SNK_KEEP(found);
     } else if (section != this->default_section) {
-        // L601: raise NoSectionError(section)
-        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 601);
+        // L615: raise NoSectionError(section)
+        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 615);
     }
             SNK_DROP(section);
     list<dict<str, Optional<str>>> maps = list<dict<str, Optional<str>>>::to_fill();
             SNK_KEEP(maps);
     if (vars != none) {
         dict<str, Optional<str>> given;  SNK_KEEP(given);
-        // L605: for key, value in vars.items():
+        // L619: for key, value in vars.items():
         {
             auto&& held = (*vars).items();  SNK_KEEP(held);
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1219,7 +1238,7 @@ list<dict<str, Optional<str>>> RawConfigParser::_maps(str section, Optional<dict
                 given.set(optionxform(key), Optional<str>{py::some, value});
             }
         }
-                SNK_CHECK(605);
+                SNK_CHECK(619);
         maps.append(given);
     }
     maps.append(found);
@@ -1227,7 +1246,7 @@ list<dict<str, Optional<str>>> RawConfigParser::_maps(str section, Optional<dict
     return maps;
 }
 
-// L612: def _merged(self, section: str) -> "dict[str, str | None]":
+// L626: def _merged(self, section: str) -> "dict[str, str | None]":
 dict<str, Optional<str>> RawConfigParser::_merged(str section)
 {
     SNK_LIB_FRAME(dict<str, Optional<str>>);
@@ -1235,15 +1254,15 @@ dict<str, Optional<str>> RawConfigParser::_merged(str section)
 
     dict<str, Optional<str>> merged = this->_defaults.copy();  SNK_KEEP(merged);
     if (this->_sections.contains(section)) {
-        // L615: merged.update(self._sections[section])
+        // L629: merged.update(self._sections[section])
         dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-        SNK_REQUIRE(this->_sections.item(section, item_1), 615);
+        SNK_REQUIRE(this->_sections.item(section, item_1), 629);
         merged.update(item_1);
     }
     return merged;
 }
 
-// L618: def _raw(self, section: str, option: str, fallback: str) -> str:
+// L632: def _raw(self, section: str, option: str, fallback: str) -> str:
 // get(section, option, raw=True, fallback=fallback)
 str RawConfigParser::_raw(str section, str option, str fallback)
 {
@@ -1256,17 +1275,17 @@ str RawConfigParser::_raw(str section, str option, str fallback)
         return fallback;
     }
     str name = optionxform(option);  SNK_KEEP(name); SNK_DROP(option);
-    // L623: for mapping in self._maps(section, None):
+    // L637: for mapping in self._maps(section, None):
     //           if name in mapping:
     //               value = mapping[name]
     //               return fallback if value is None else value
     list<dict<str, Optional<str>>> _maps_1 = _maps(section, Optional<dict<str, str>>{py::nothing});
-            SNK_KEEP(_maps_1); SNK_DROP(section); SNK_CHECK(623);
+            SNK_KEEP(_maps_1); SNK_DROP(section); SNK_CHECK(637);
     for (dict<str, Optional<str>> mapping : _maps_1) {  SNK_KEEP(mapping);
         if (mapping.contains(name)) {
-            // L625: value = mapping[name]
+            // L639: value = mapping[name]
             Optional<str> item_1{};
-            SNK_REQUIRE(mapping.item(name, item_1), 625);
+            SNK_REQUIRE(mapping.item(name, item_1), 639);
             Optional<str> value = item_1;  SNK_KEEP(value);
             return value == none ? fallback : *value;
         }
@@ -1274,84 +1293,93 @@ str RawConfigParser::_raw(str section, str option, str fallback)
     return fallback;
 }
 
-// L637: def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None
-//         = None, fallback: str | None = _UNSET) -> str | None:
+// L654: def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None
+//         = None, fallback: Any = _UNSET) -> Any:
 // Get an option value for a given section.
-Optional<str> RawConfigParser::get(str section, str option, bool raw, Optional<dict<str, str>> vars,
-        Optional<str> fallback)
+Any RawConfigParser::get(str section, str option, bool raw, Optional<dict<str, str>> vars,
+        Any fallback)
 {
-    SNK_LIB_FRAME(Optional<str>);
-    SNK_ROOTS_IN(py::ctx(), this, section, option, vars, fallback,
-            (list<dict<str, Optional<str>>>) maps, (str) name, (py::shadow::ErasedWide) held,
-            (dict<str, Optional<str>>) mapping, (Optional<str>) value);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, section, option, vars, fallback);
+
+    // L657: if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
+    //           return fallback
+    if (!py::any_is_object<NotGiven_>(fallback)) {
+        bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(657);
+        if (_missing_1) {
+            return fallback;
+        }
+    }
+    // L659: return self._value(section, option, raw, vars)
+    str _value_1 = _value(section, option, raw, vars);
+            SNK_DROP(option, section, vars); SNK_CHECK(659);
+    return py::box(_value_1);
+}
+
+// L661: def _value(self, section: str, option: str, raw: bool, vars: dict[str, str] | None) -> str:
+// get() without a fallback
+str RawConfigParser::_value(str section, str option, bool raw, Optional<dict<str, str>> vars)
+{
+    SNK_LIB_FRAME(str);
+    SNK_ROOTS_IN(py::ctx(), this, section, option, vars, (list<dict<str, Optional<str>>>) maps,
+            (str) name, (py::shadow::ErasedWide) held, (dict<str, Optional<str>>) mapping,
+            (Optional<str>) value);
 
     if (section != this->default_section && !this->_sections.contains(section)) {
-        if (fallback == configparser::UNSET_) {
-            // L642: raise NoSectionError(section)
-            SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 642);
-        }
-        return fallback;
+        // L664: raise NoSectionError(section)
+        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 664);
     }
     list<dict<str, Optional<str>>> maps = _maps(section, vars);
-            SNK_KEEP(maps); SNK_DROP(vars); SNK_CHECK(644);
+            SNK_KEEP(maps); SNK_DROP(vars); SNK_CHECK(665);
     str name = optionxform(option);  SNK_KEEP(name);
     {
         auto&& held = maps;  SNK_KEEP(held);
         for (dict<str, Optional<str>> mapping : held) {  SNK_KEEP(mapping);
             if (mapping.contains(name)) {
-                // L648: value = mapping[name]
+                // L669: value = mapping[name]
                 Optional<str> item_1{};
-                SNK_REQUIRE(mapping.item(name, item_1), 648);
+                SNK_REQUIRE(mapping.item(name, item_1), 669);
                 Optional<str> value = item_1;  SNK_KEEP(value);
                 if (value == none) {
-                    // L650: raise TypeError(f"option {name!r} in section {section!r} has no value")
+                    // L671: raise TypeError(f"option {name!r} in section {section!r} has no value")
                     SNK_RAISE(py::exception_with<TypeError>(
                             py::box(py::format("option ", py::repr(name), " in section ",
-                            py::repr(section), " has no value"))), 650);
+                            py::repr(section), " has no value"))), 671);
                 }
                 if (raw) {
-                    return value;
+                    return *value;
                 }
-                return Optional<str>{py::some,
-                        this->_interpolation->before_get(this, section, name, *value, maps)};
+                return this->_interpolation->before_get(this, section, name, *value, maps);
             }
         }
     }
             SNK_DROP(option);
-    if (fallback == configparser::UNSET_) {
-        // L655: raise NoOptionError(name, section)
-        SNK_RAISE(py::init_rooted(py::make<NoOptionError>(), name, section), 655);
-    }
-    return fallback;
+    // L675: raise NoOptionError(name, section)
+    SNK_RAISE(py::init_rooted(py::make<NoOptionError>(), name, section), 675);
 }
 
-// L666: def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] |
-//         None = None, fallback: int | None = None) -> int | None:
-Optional<Int> RawConfigParser::getint(str section, str option, bool raw,
-        Optional<dict<str, str>> vars, Optional<Int> fallback)
+// L688: def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] |
+//         None = None, fallback: Any = _UNSET) -> Any:
+Any RawConfigParser::getint(str section, str option, bool raw, Optional<dict<str, str>> vars,
+        Any fallback)
 {
-    SNK_LIB_FRAME(Optional<Int>);  SNK_ROOTS_IN(py::ctx(), this, section, option, vars, fallback);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, section, option, vars, fallback);
 
-    // L668: if fallback is not None and self._missing(section, option, vars):
+    // L690: if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
     //           return fallback
-    if (fallback != none) {
-        bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(668);
+    if (!py::any_is_object<NotGiven_>(fallback)) {
+        bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(690);
         if (_missing_1) {
             return fallback;
         }
     }
-            SNK_DROP(fallback);
-    // L670: return int(self.get(section, option, raw=raw, vars=vars))
-    Optional<str> get_1 = get(section, option, raw, vars,
-            configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
-            SNK_DROP(option, section, vars); SNK_CHECK(670);
-    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_CHECK(670);
-    Int tmp_2 = py::parse_int(tmp_1);  SNK_CHECK(670);
-    return Optional<Int>{py::some, tmp_2};
+    // L692: return int(self._value(section, option, raw, vars))
+    str _value_1 = _value(section, option, raw, vars);
+            SNK_DROP(option, section, vars); SNK_CHECK(692);
+    Int tmp_1 = py::parse_int(_value_1);  SNK_CHECK(692);
+    return py::box(tmp_1);
 }
 
-// L672: def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
+// L694: def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
 bool RawConfigParser::_missing(str section, str option, Optional<dict<str, str>> vars)
 {
     SNK_LIB_FRAME(bool);
@@ -1362,11 +1390,11 @@ bool RawConfigParser::_missing(str section, str option, Optional<dict<str, str>>
         return true;
     }
     str name = optionxform(option);  SNK_KEEP(name); SNK_DROP(option);
-    // L676: for mapping in self._maps(section, vars):
+    // L698: for mapping in self._maps(section, vars):
     //           if name in mapping:
     //               return False
     list<dict<str, Optional<str>>> _maps_1 = _maps(section, vars);
-            SNK_KEEP(_maps_1); SNK_DROP(section, vars); SNK_CHECK(676);
+            SNK_KEEP(_maps_1); SNK_DROP(section, vars); SNK_CHECK(698);
     for (dict<str, Optional<str>> mapping : _maps_1) {  SNK_KEEP(mapping);
         if (mapping.contains(name)) {
             return false;
@@ -1375,57 +1403,51 @@ bool RawConfigParser::_missing(str section, str option, Optional<dict<str, str>>
     return true;
 }
 
-// L687: def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] |
-//         None = None, fallback: float | None = None) -> float:
-double RawConfigParser::getfloat(str section, str option, bool raw, Optional<dict<str, str>> vars,
-        Optional<double> fallback)
+// L714: def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] |
+//         None = None, fallback: Any = _UNSET) -> Any:
+Any RawConfigParser::getfloat(str section, str option, bool raw, Optional<dict<str, str>> vars,
+        Any fallback)
 {
-    SNK_LIB_FRAME(double);  SNK_ROOTS_IN(py::ctx(), this, section, option, vars);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, section, option, vars, fallback);
 
-    // L689: if fallback is not None and self._missing(section, option, vars):
+    // L716: if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
     //           return fallback
-    if (fallback != none) {
-        bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(689);
+    if (!py::any_is_object<NotGiven_>(fallback)) {
+        bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(716);
         if (_missing_1) {
-            return *fallback;
+            return fallback;
         }
     }
-    // L691: return float(self.get(section, option, raw=raw, vars=vars))
-    Optional<str> get_1 = get(section, option, raw, vars,
-            configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
-            SNK_DROP(option, section, vars); SNK_CHECK(691);
-    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_CHECK(691);
-    double tmp_2 = py::parse_float(tmp_1);  SNK_CHECK(691);
-    return tmp_2;
+    // L718: return float(self._value(section, option, raw, vars))
+    str _value_1 = _value(section, option, raw, vars);
+            SNK_DROP(option, section, vars); SNK_CHECK(718);
+    double tmp_1 = py::parse_float(_value_1);  SNK_CHECK(718);
+    return py::box(tmp_1);
 }
 
-// L699: def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str]
-//         | None = None, fallback: bool | None = None) -> bool:
-bool RawConfigParser::getboolean(str section, str option, bool raw, Optional<dict<str, str>> vars,
-        Optional<bool> fallback)
+// L731: def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str]
+//         | None = None, fallback: Any = _UNSET) -> Any:
+Any RawConfigParser::getboolean(str section, str option, bool raw, Optional<dict<str, str>> vars,
+        Any fallback)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, section, option, vars);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, section, option, vars, fallback);
 
-    // L701: if fallback is not None and self._missing(section, option, vars):
+    // L733: if not isinstance(fallback, _NotGiven) and self._missing(section, option, vars):
     //           return fallback
-    if (fallback != none) {
-        bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(701);
+    if (!py::any_is_object<NotGiven_>(fallback)) {
+        bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(733);
         if (_missing_1) {
-            return *fallback;
+            return fallback;
         }
     }
-    // L703: return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
-    Optional<str> get_1 = get(section, option, raw, vars,
-            configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
-            SNK_DROP(option, section, vars); SNK_CHECK(703);
-    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_CHECK(703);
-    bool _convert_to_boolean_1 = _convert_to_boolean(tmp_1);  SNK_CHECK(703);
-    return _convert_to_boolean_1;
+    // L735: return self._convert_to_boolean(self._value(section, option, raw, vars))
+    str _value_1 = _value(section, option, raw, vars);
+            SNK_DROP(option, section, vars); SNK_CHECK(735);
+    bool _convert_to_boolean_1 = _convert_to_boolean(_value_1);  SNK_CHECK(735);
+    return py::box(_convert_to_boolean_1);
 }
 
-// L705: def items(self, section: str, raw: bool = False, vars: dict[str, str] | None = None) ->
+// L737: def items(self, section: str, raw: bool = False, vars: dict[str, str] | None = None) ->
 //         list[tuple[str, str]]:
 // Return a list of (name, value) tuples for each option in a section.
 list<std::pair<str, str>> RawConfigParser::items(str section, bool raw,
@@ -1437,13 +1459,13 @@ list<std::pair<str, str>> RawConfigParser::items(str section, bool raw,
             (list<std::pair<str, str>>) pairs, (str) option, (Optional<str>) found);
 
     if (section != this->default_section && !this->_sections.contains(section)) {
-        // L708: raise NoSectionError(section)
-        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 708);
+        // L740: raise NoSectionError(section)
+        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 740);
     }
-    dict<str, Optional<str>> d = _merged(section);  SNK_KEEP(d); SNK_CHECK(709);
+    dict<str, Optional<str>> d = _merged(section);  SNK_KEEP(d); SNK_CHECK(741);
     list<str> orig_keys = d.keys_view().list();  SNK_KEEP(orig_keys);
     if (vars != none) {
-        // L712: for key, value in vars.items():
+        // L744: for key, value in vars.items():
         {
             auto&& held = (*vars).items();  SNK_KEEP(held);
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1451,19 +1473,19 @@ list<std::pair<str, str>> RawConfigParser::items(str section, bool raw,
                 d.set(optionxform(key), Optional<str>{py::some, value});
             }
         }
-                SNK_CHECK(712);
+                SNK_CHECK(744);
     }
     list<std::pair<str, str>> pairs = list<std::pair<str, str>>::to_fill();  SNK_KEEP(pairs);
     for (str option : orig_keys) {  SNK_KEEP(option);
-        // L716: found = d[option]
+        // L748: found = d[option]
         Optional<str> item_1{};
-        SNK_REQUIRE(d.item(option, item_1), 716);
+        SNK_REQUIRE(d.item(option, item_1), 748);
         Optional<str> found = item_1;  SNK_KEEP(found);
         if (found == none) {
-            // L718: raise TypeError(f"option {option!r} in section {section!r} has no value")
+            // L750: raise TypeError(f"option {option!r} in section {section!r} has no value")
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("option ", py::repr(option), " in section ",
-                    py::repr(section), " has no value"))), 718);
+                    py::repr(section), " has no value"))), 750);
         }
         if (!raw) {
             found = Optional<str>{py::some,
@@ -1475,7 +1497,7 @@ list<std::pair<str, str>> RawConfigParser::items(str section, bool raw,
     return pairs;
 }
 
-// L724: def popitem(self) -> tuple[str, SectionProxy]:
+// L756: def popitem(self) -> tuple[str, SectionProxy]:
 // Remove a section from the parser and return it as a (section_name, section_proxy) tuple.
 std::pair<str, SectionProxy*> RawConfigParser::popitem()
 {
@@ -1485,16 +1507,16 @@ std::pair<str, SectionProxy*> RawConfigParser::popitem()
     {
         auto&& held = sections();  SNK_KEEP(held);
         for (str key : held) {
-            SectionProxy* value = snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(value); SNK_CHECK(727);
-            snk_u_ZuZudelitem_Zu(key);  SNK_CHECK(728);
+            SectionProxy* value = snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(value); SNK_CHECK(759);
+            snk_u_ZuZudelitem_Zu(key);  SNK_CHECK(760);
             return {key, value};
         }
     }
-    // L730: raise KeyError()
-    SNK_RAISE(py::exception_with<KeyError>(), 730);
+    // L762: raise KeyError()
+    SNK_RAISE(py::exception_with<KeyError>(), 762);
 }
 
-// L732: def has_option(self, section: str | None, option: str) -> bool:
+// L764: def has_option(self, section: str | None, option: str) -> bool:
 // Check for the existence of a given option in a given section.
 bool RawConfigParser::has_option(Optional<str> section, str option)
 {
@@ -1508,13 +1530,13 @@ bool RawConfigParser::has_option(Optional<str> section, str option)
         return false;
     }
     str name = optionxform(option);  SNK_KEEP(name); SNK_DROP(option);
-    // L739: return name in self._sections[section] or name in self._defaults
+    // L771: return name in self._sections[section] or name in self._defaults
     dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-    SNK_REQUIRE(this->_sections.item(*section, item_1), 739);  SNK_KEEP(item_1); SNK_DROP(section);
+    SNK_REQUIRE(this->_sections.item(*section, item_1), 771);  SNK_KEEP(item_1); SNK_DROP(section);
     return item_1.contains(name) || this->_defaults.contains(name);
 }
 
-// L741: def set(self, section: str | None, option: str, value: str | None = None) -> None:
+// L773: def set(self, section: str | None, option: str, value: str | None = None) -> None:
 // Set an option.
 void RawConfigParser::set(Optional<str> section, str option, Optional<str> value)
 {
@@ -1531,24 +1553,24 @@ void RawConfigParser::set(Optional<str> section, str option, Optional<str> value
         return;
     }
     if (!this->_sections.contains(*section)) {
-        // L749: raise NoSectionError(section)
-        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), *section), 749);
+        // L781: raise NoSectionError(section)
+        SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), *section), 781);
     }
-    // L750: self._sections[section][self.optionxform(option)] = value
+    // L782: self._sections[section][self.optionxform(option)] = value
     dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-    SNK_REQUIRE(this->_sections.item(*section, item_1), 750);  SNK_KEEP(item_1); SNK_DROP(section);
+    SNK_REQUIRE(this->_sections.item(*section, item_1), 782);  SNK_KEEP(item_1); SNK_DROP(section);
     item_1.set(optionxform(option), value);
 }
 
-// L752: def write(self, fp: TextIO, space_around_delimiters: bool = True) -> None:
+// L784: def write(self, fp: TextIO, space_around_delimiters: bool = True) -> None:
 // Write an .ini-format representation of the configuration state.
 void RawConfigParser::write(::snk::io::TextIOBase* fp, bool space_around_delimiters)
 {
     SNK_LIB_FRAME(void);
 
-    // L754: d = self._delimiters[0]
+    // L786: d = self._delimiters[0]
     str item_1{};
-    SNK_REQUIRE(this->_delimiters.item(0, item_1), 754);
+    SNK_REQUIRE(this->_delimiters.item(0, item_1), 786);
     str d = item_1;
             SNK_ROOTS_IN(py::ctx(), this, fp, d, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
@@ -1556,20 +1578,20 @@ void RawConfigParser::write(::snk::io::TextIOBase* fp, bool space_around_delimit
         d = py::format(" ", d, " ");  SNK_KEEP(d);
     }
     if (py::len(this->_defaults) != 0) {
-        _write_section(fp, this->default_section, this->_defaults, d);  SNK_CHECK(758);
+        _write_section(fp, this->default_section, this->_defaults, d);  SNK_CHECK(790);
     }
-    // L759: for section, options in self._sections.items():
+    // L791: for section, options in self._sections.items():
     {
         auto&& held = this->_sections.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [section, options] = held_2;
-            _write_section(fp, section, options, d);  SNK_CHECK(760);
+            _write_section(fp, section, options, d);  SNK_CHECK(792);
         }
     }
-            SNK_CHECK(759);
+            SNK_CHECK(791);
 }
 
-// L762: def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]",
+// L794: def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]",
 //         delimiter: str) -> None:
 void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, str section_name,
         dict<str, Optional<str>> options, str delimiter)
@@ -1578,13 +1600,13 @@ void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, str section_name
     SNK_ROOTS_IN(py::ctx(), this, fp, section_name, options, delimiter,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) text);
 
-    fp->write(py::format("[", section_name, "]\n"));  SNK_CHECK(763);
-    // L764: for key, value in options.items():
+    fp->write(py::format("[", section_name, "]\n"));  SNK_CHECK(795);
+    // L796: for key, value in options.items():
     {
         auto&& held = options.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [key, value] = held_2;
-            _validate_key_contents(key);  SNK_CHECK(765);
+            _validate_key_contents(key);  SNK_CHECK(797);
             str text = "";  SNK_KEEP(text);
             if (value != none) {
                 text = delimiter + this->_interpolation->before_write(this, section_name, key,
@@ -1592,14 +1614,14 @@ void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, str section_name
             } else if (!this->_allow_no_value) {
                 text = delimiter + "None";  SNK_KEEP(text);
             }
-            fp->write(py::format(key, text, "\n"));  SNK_DROP(text); SNK_CHECK(771);
+            fp->write(py::format(key, text, "\n"));  SNK_DROP(text); SNK_CHECK(803);
         }
     }
-            SNK_DROP(delimiter, section_name); SNK_CHECK(764);
-    fp->write("\n");  SNK_CHECK(772);
+            SNK_DROP(delimiter, section_name); SNK_CHECK(796);
+    fp->write("\n");  SNK_CHECK(804);
 }
 
-// L774: def remove_option(self, section: str, option: str) -> bool:
+// L806: def remove_option(self, section: str, option: str) -> bool:
 // Remove an option.
 bool RawConfigParser::remove_option(str section, str option)
 {
@@ -1609,24 +1631,24 @@ bool RawConfigParser::remove_option(str section, str option)
             SNK_ROOTS_IN(py::ctx(), this, section, option, sectdict, (str) name);
     if (py::len(section) != 0 && section != this->default_section) {
         if (!this->_sections.contains(section)) {
-            // L779: raise NoSectionError(section)
-            SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 779);
+            // L811: raise NoSectionError(section)
+            SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 811);
         }
-        // L780: sectdict = self._sections[section]
+        // L812: sectdict = self._sections[section]
         dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-        SNK_REQUIRE(this->_sections.item(section, item_1), 780);
+        SNK_REQUIRE(this->_sections.item(section, item_1), 812);
         sectdict = item_1;  SNK_KEEP(sectdict);
     }
             SNK_DROP(section);
     str name = optionxform(option);  SNK_KEEP(name); SNK_DROP(option);
     bool existed = sectdict.contains(name);
     if (existed) {
-        sectdict.erase(name);  SNK_CHECK(784);
+        sectdict.erase(name);  SNK_CHECK(816);
     }
     return existed;
 }
 
-// L787: def remove_section(self, section: str) -> bool:
+// L819: def remove_section(self, section: str) -> bool:
 // Remove a file section.
 bool RawConfigParser::remove_section(str section)
 {
@@ -1634,28 +1656,28 @@ bool RawConfigParser::remove_section(str section)
 
     bool existed = this->_sections.contains(section);
     if (existed) {
-        this->_sections.erase(section);  SNK_CHECK(791);
-        this->_proxies.erase(section);  SNK_CHECK(792);
+        this->_sections.erase(section);  SNK_CHECK(823);
+        this->_proxies.erase(section);  SNK_CHECK(824);
     }
     return existed;
 }
 
-// L795: def __getitem__(self, key: str) -> SectionProxy:
+// L827: def __getitem__(self, key: str) -> SectionProxy:
 SectionProxy* RawConfigParser::snk_u_ZuZugetitem_Zu(str key)
 {
     SNK_LIB_FRAME(SectionProxy*);
 
     if (key != this->default_section && !has_section(key)) {
-        // L797: raise KeyError(key)
-        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 797);
+        // L829: raise KeyError(key)
+        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 829);
     }
-    // L798: return self._proxies[key]
+    // L830: return self._proxies[key]
     SectionProxy* item_1 = nullptr;
-    SNK_REQUIRE(this->_proxies.item(key, item_1), 798);
+    SNK_REQUIRE(this->_proxies.item(key, item_1), 830);
     return item_1;
 }
 
-// L800: def __setitem__(self, key: str, value: dict[str, str]) -> None:
+// L832: def __setitem__(self, key: str, value: dict[str, str]) -> None:
 void RawConfigParser::snk_u_ZuZusetitem_Zu(str key, dict<str, str> value)
 {
     SNK_LIB_FRAME(void);
@@ -1664,62 +1686,62 @@ void RawConfigParser::snk_u_ZuZusetitem_Zu(str key, dict<str, str> value)
     if (key == this->default_section) {
         this->_defaults.clear();
     } else if (this->_sections.contains(key)) {
-        // L804: self._sections[key].clear()
+        // L836: self._sections[key].clear()
         dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-        SNK_REQUIRE(this->_sections.item(key, item_1), 804);  SNK_KEEP(item_1);
+        SNK_REQUIRE(this->_sections.item(key, item_1), 836);  SNK_KEEP(item_1);
         item_1.clear();  SNK_DROP(item_1);
     }
-    read_dict(dict<str, dict<str, str>>{{key, value}}, "<dict>");  SNK_CHECK(805);
+    read_dict(dict<str, dict<str, str>>{{key, value}}, "<dict>");  SNK_CHECK(837);
 }
 
-// L807: def __delitem__(self, key: str) -> None:
+// L839: def __delitem__(self, key: str) -> None:
 void RawConfigParser::snk_u_ZuZudelitem_Zu(str key)
 {
     SNK_LIB_FRAME(void);
 
     if (key == this->default_section) {
-        // L809: raise ValueError("Cannot remove the default section.")
+        // L841: raise ValueError("Cannot remove the default section.")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Cannot remove the default section."))), 809);
+                py::box(str("Cannot remove the default section."))), 841);
     }
     if (!has_section(key)) {
-        // L811: raise KeyError(key)
-        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 811);
+        // L843: raise KeyError(key)
+        SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 843);
     }
-    remove_section(key);  SNK_CHECK(812);
+    remove_section(key);  SNK_CHECK(844);
 }
 
-// L814: def __contains__(self, key: str) -> bool:
+// L846: def __contains__(self, key: str) -> bool:
 bool RawConfigParser::snk_u_ZuZucontains_Zu(str key)
 {
     return key == this->default_section || has_section(key);
 }
 
-// L817: def __len__(self) -> int:
+// L849: def __len__(self) -> int:
 Int RawConfigParser::snk_u_ZuZulen_Zu()
 {
     return py::small(py::len(this->_sections).value() + 1);
 }
 
-// L820: def __iter__(self) -> Iterator[str]:
+// L852: def __iter__(self) -> Iterator[str]:
 Iterator<str>* RawConfigParser::snk_u_ZuZuiter_Zu()
 {
     return py::make<configparser::RawConfigParser_ZuZuiter_Zu>(this);
 }
 
-// L825: def keys(self) -> Iterator[str]:
+// L857: def keys(self) -> Iterator[str]:
 Iterator<str>* RawConfigParser::keys()
 {
     return py::make<configparser::RawConfigParser_keys>(this);
 }
 
-// L829: def values(self) -> Iterator[SectionProxy]:
+// L861: def values(self) -> Iterator[SectionProxy]:
 Iterator<SectionProxy*>* RawConfigParser::values()
 {
     return py::make<configparser::RawConfigParser_values>(this);
 }
 
-// L833: def _read(self, lines: list[str], fpname: str) -> None:
+// L865: def _read(self, lines: list[str], fpname: str) -> None:
 // Parse a sectioned configuration file.
 void RawConfigParser::_read(list<str> lines, str fpname)
 {
@@ -1730,21 +1752,21 @@ void RawConfigParser::_read(list<str> lines, str fpname)
                     (ParsingError*) first);
     SNK_TRY {
         list<ParsingError*> errors = _read_inner(lines, fpname, parsed);
-                SNK_KEEP(errors); SNK_CHECK(837);
+                SNK_KEEP(errors); SNK_CHECK(869);
         if (py::len(errors) != 0) {
             ParsingError* first = errors.unchecked(0);  SNK_KEEP(first);
-            // L840: raise first.combine(errors[1:])
+            // L872: raise first.combine(errors[1:])
             ParsingError* combine_1 = first->combine(
                     errors.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
-                    SNK_CHECK(840);
-            SNK_RAISE(combine_1, 840);
+                    SNK_CHECK(872);
+            SNK_RAISE(combine_1, 872);
         }
     } SNK_FINALLY {
-        _join_multiline_values(parsed);  SNK_CHECK(842);
+        _join_multiline_values(parsed);  SNK_CHECK(874);
     } SNK_END_TRY
 }
 
-// L844: def _read_inner(self, lines: list[str], fpname: str, parsed: dict[str, dict[str,
+// L876: def _read_inner(self, lines: list[str], fpname: str, parsed: dict[str, dict[str,
 //         list[str]]]) -> list[ParsingError]:
 list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
         dict<str, dict<str, list<str>>> parsed)
@@ -1768,10 +1790,10 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
     for (str line : lines) {  SNK_KEEP(line);
         lineno += 1;
         str trimmed = line.strip();  SNK_KEEP(trimmed);
-        // L856: clean = self._comments.sub("", trimmed).rstrip()
+        // L888: clean = self._comments.sub("", trimmed).rstrip()
         str sub_1 = this->_comments->sub(
                 std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>, ""},
-                trimmed, 0);  SNK_KEEP(sub_1); SNK_CHECK(856);
+                trimmed, 0);  SNK_KEEP(sub_1); SNK_CHECK(888);
         str clean = sub_1.rstrip();  SNK_KEEP(clean); SNK_DROP(sub_1);
         Optional<dict<str, list<str>>> values = py::unset<Optional<dict<str, list<str>>>>();
                 SNK_KEEP(values);
@@ -1780,9 +1802,9 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
                 if (trimmed == clean && sectname != none && py::len(optname) != 0) {
                     values = parsed.get_or_none(*sectname);  SNK_KEEP(values);
                     if (values != none && (*values).contains(optname)) {
-                        // L862: values[optname].append("")  # newlines added at join
+                        // L894: values[optname].append("")  # newlines added at join
                         list<str> item_1 = py::unfilled<list<str>>();
-                        SNK_REQUIRE((*values).item(optname, item_1), 862);  SNK_KEEP(item_1);
+                        SNK_REQUIRE((*values).item(optname, item_1), 894);  SNK_KEEP(item_1);
                         item_1.append("");  SNK_DROP(item_1);
                     }
                 }
@@ -1793,12 +1815,12 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
         }
                 SNK_DROP(trimmed);
         ::snk::re::Match<str>* first = configparser::NONSPACE_->search(line, 0,
-                std::int64_t{4611686018427387903});  SNK_KEEP(first); SNK_CHECK(866);
-        // L867: cur_indent = first.start() if first is not None else 0
+                std::int64_t{4611686018427387903});  SNK_KEEP(first); SNK_CHECK(898);
+        // L899: cur_indent = first.start() if first is not None else 0
         Int value_1;
         if (first != none) {
             Int start_1 = first->start(std::variant<Int, str>{std::in_place_index<0>, 0});
-                    SNK_CHECK(867);
+                    SNK_CHECK(899);
             value_1 = start_1;
         } else {
             value_1 = Int(0);
@@ -1807,15 +1829,15 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
         if (sectname != none && py::len(optname) != 0 && cur_indent > indent_level) {
             values = parsed.get_or_none(*sectname);  SNK_KEEP(values);
             if (values == none || !(*values).contains(optname)) {
-                // L871: raise MultilineContinuationError(fpname, lineno, line)
+                // L903: raise MultilineContinuationError(fpname, lineno, line)
                 MultilineContinuationError* multilinecontinuationerror_1 =
                         py::init_rooted(py::make<MultilineContinuationError>(), fpname,
-                        py::small(lineno), line);  SNK_CHECK(871);
-                SNK_RAISE(multilinecontinuationerror_1, 871);
+                        py::small(lineno), line);  SNK_CHECK(903);
+                SNK_RAISE(multilinecontinuationerror_1, 903);
             }
-            // L872: values[optname].append(clean)
+            // L904: values[optname].append(clean)
             list<str> item_2 = py::unfilled<list<str>>();
-            SNK_REQUIRE((*values).item(optname, item_2), 872);  SNK_KEEP(item_2);
+            SNK_REQUIRE((*values).item(optname, item_2), 904);  SNK_KEEP(item_2);
             item_2.append(clean);  SNK_DROP(item_2);
             continue;
         }
@@ -1823,28 +1845,28 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
         indent_level = cur_indent;  SNK_KEEP(indent_level);
         ::snk::re::Match<str>* header =
                 this->SECTCRE->match(clean, 0, std::int64_t{4611686018427387903});
-                SNK_KEEP(header); SNK_CHECK(875);
+                SNK_KEEP(header); SNK_CHECK(907);
         if (header == none && sectname == none) {
-            // L877: raise MissingSectionHeaderError(fpname, lineno, line)
+            // L909: raise MissingSectionHeaderError(fpname, lineno, line)
             MissingSectionHeaderError* missingsectionheadererror_1 =
                     py::init_rooted(py::make<MissingSectionHeaderError>(), fpname,
-                    py::small(lineno), line);  SNK_CHECK(877);
-            SNK_RAISE(missingsectionheadererror_1, 877);
+                    py::small(lineno), line);  SNK_CHECK(909);
+            SNK_RAISE(missingsectionheadererror_1, 909);
         }
         if (header != none) {
             Optional<str> found = header->group(
                     std::variant<Int, str>{std::in_place_index<1>, "header"});
-                    SNK_KEEP(found); SNK_CHECK(879);
+                    SNK_KEEP(found); SNK_CHECK(911);
             sectname = Optional<str>{py::some, found == none ? "" : *found};
                     SNK_KEEP(sectname); SNK_DROP(found);
             if (this->_sections.contains(*sectname)) {
                 if (this->_strict && sections_added.contains(*sectname)) {
-                    // L883: raise DuplicateSectionError(sectname, fpname, lineno)
+                    // L915: raise DuplicateSectionError(sectname, fpname, lineno)
                     DuplicateSectionError* duplicatesectionerror_1 =
                             py::init_rooted(py::make<DuplicateSectionError>(), *sectname,
                             Optional<str>{py::some, fpname}, Optional<Int>{py::some, lineno});
-                            SNK_CHECK(883);
-                    SNK_RAISE(duplicatesectionerror_1, 883);
+                            SNK_CHECK(915);
+                    SNK_RAISE(duplicatesectionerror_1, 915);
                 }
                 sections_added.add(*sectname);
             } else if (*sectname != this->default_section) {
@@ -1857,45 +1879,45 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
         }
         str section = sectname == none ? "" : *sectname;  SNK_KEEP(section);
         ::snk::re::Match<str>* mo = this->_optcre->match(clean, 0,
-                std::int64_t{4611686018427387903});  SNK_KEEP(mo); SNK_DROP(clean); SNK_CHECK(892);
+                std::int64_t{4611686018427387903});  SNK_KEEP(mo); SNK_DROP(clean); SNK_CHECK(924);
         if (mo == none) {
-            // L894: errors.append(ParsingError(fpname, lineno, line))
+            // L926: errors.append(ParsingError(fpname, lineno, line))
             ParsingError* parsingerror_1 =
                     py::init_rooted(py::make<ParsingError>(), fpname,
-                    Optional<Int>{py::some, lineno}, line);  SNK_CHECK(894);
+                    Optional<Int>{py::some, lineno}, line);  SNK_CHECK(926);
             errors.append(parsingerror_1);
             continue;
         }
         Optional<str> name = mo->group(std::variant<Int, str>{std::in_place_index<1>, "option"});
-                SNK_KEEP(name); SNK_CHECK(896);
+                SNK_KEEP(name); SNK_CHECK(928);
         Optional<str> optval = mo->group(std::variant<Int, str>{std::in_place_index<1>, "value"});
-                SNK_KEEP(optval); SNK_CHECK(897);
+                SNK_KEEP(optval); SNK_CHECK(929);
         if (!py::truthy(name)) {
-            // L899: errors.append(ParsingError(fpname, lineno, line))
+            // L931: errors.append(ParsingError(fpname, lineno, line))
             ParsingError* parsingerror_2 =
                     py::init_rooted(py::make<ParsingError>(), fpname,
-                    Optional<Int>{py::some, lineno}, line);  SNK_CHECK(899);
+                    Optional<Int>{py::some, lineno}, line);  SNK_CHECK(931);
             errors.append(parsingerror_2);
         }
         optname = optionxform(name == none ? "" : (*name).rstrip());
                 SNK_KEEP(optname); SNK_DROP(name);
         if (this->_strict && elements_added.contains(std::pair<str, str>{section, optname})) {
-            // L902: raise DuplicateOptionError(section, optname, fpname, lineno)
+            // L934: raise DuplicateOptionError(section, optname, fpname, lineno)
             DuplicateOptionError* duplicateoptionerror_1 =
                     py::init_rooted(py::make<DuplicateOptionError>(), section, optname,
                     Optional<str>{py::some, fpname}, Optional<Int>{py::some, lineno});
-                    SNK_CHECK(902);
-            SNK_RAISE(duplicateoptionerror_1, 902);
+                    SNK_CHECK(934);
+            SNK_RAISE(duplicateoptionerror_1, 934);
         }
         elements_added.add(std::pair<str, str>{section, optname});
-        // L904: store = self._defaults if section == self.default_section else
+        // L936: store = self._defaults if section == self.default_section else
         //         self._sections[section]
         dict<str, Optional<str>> value_2 = py::unset<dict<str, Optional<str>>>();
         if (section == this->default_section) {
             value_2 = this->_defaults;
         } else {
             dict<str, Optional<str>> item_3 = py::unfilled<dict<str, Optional<str>>>();
-            SNK_REQUIRE(this->_sections.item(section, item_3), 904);
+            SNK_REQUIRE(this->_sections.item(section, item_3), 936);
             value_2 = item_3;
         }
         dict<str, Optional<str>> store = value_2;
@@ -1904,23 +1926,23 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
             if (!parsed.contains(section)) {
                 parsed.set(section, dict<str, list<str>>());
             }
-            // L909: parsed[section][optname] = [optval.strip()]
+            // L941: parsed[section][optname] = [optval.strip()]
             list<str> snk_u = list<str>{(*optval).strip()};
             dict<str, list<str>> item_4 = py::unfilled<dict<str, list<str>>>();
-            SNK_REQUIRE(parsed.item(section, item_4), 909);
+            SNK_REQUIRE(parsed.item(section, item_4), 941);
             item_4.set(optname, snk_u);
         } else {
             store.set(optname, Optional<str>{py::nothing});
-            // L912: if section in parsed and optname in parsed[section]:
+            // L944: if section in parsed and optname in parsed[section]:
             //           del parsed[section][optname]
             if (parsed.contains(section)) {
                 dict<str, list<str>> item_5 = py::unfilled<dict<str, list<str>>>();
-                SNK_REQUIRE(parsed.item(section, item_5), 912);  SNK_KEEP(item_5);
+                SNK_REQUIRE(parsed.item(section, item_5), 944);  SNK_KEEP(item_5);
                 if (item_5.contains(optname)) {
-                    // L913: del parsed[section][optname]
+                    // L945: del parsed[section][optname]
                     dict<str, list<str>> item_6 = py::unfilled<dict<str, list<str>>>();
-                    SNK_REQUIRE(parsed.item(section, item_6), 913);  SNK_KEEP(item_6);
-                    item_6.erase(optname);  SNK_DROP(item_6); SNK_CHECK(913);
+                    SNK_REQUIRE(parsed.item(section, item_6), 945);  SNK_KEEP(item_6);
+                    item_6.erase(optname);  SNK_DROP(item_6); SNK_CHECK(945);
                 }
                         SNK_DROP(item_5);
             }
@@ -1930,7 +1952,7 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
     return errors;
 }
 
-// L916: def _join_multiline_values(self, parsed: dict[str, dict[str, list[str]]]) -> None:
+// L948: def _join_multiline_values(self, parsed: dict[str, dict[str, list[str]]]) -> None:
 void RawConfigParser::_join_multiline_values(dict<str, dict<str, list<str>>> parsed)
 {
     SNK_LIB_FRAME(void);
@@ -1938,23 +1960,23 @@ void RawConfigParser::_join_multiline_values(dict<str, dict<str, list<str>>> par
             (py::shadow::ErasedWide) held_2, (dict<str, Optional<str>>) store,
             (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
 
-    // L917: for section, options in parsed.items():
+    // L949: for section, options in parsed.items():
     {
         auto&& held = parsed.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [section, options] = held_2;
-            // L918: store = self._defaults if section == self.default_section else
+            // L950: store = self._defaults if section == self.default_section else
             //         self._sections[section]
             dict<str, Optional<str>> value_1 = py::unset<dict<str, Optional<str>>>();
             if (section == this->default_section) {
                 value_1 = this->_defaults;
             } else {
                 dict<str, Optional<str>> item_1 = py::unfilled<dict<str, Optional<str>>>();
-                SNK_REQUIRE(this->_sections.item(section, item_1), 918);
+                SNK_REQUIRE(this->_sections.item(section, item_1), 950);
                 value_1 = item_1;
             }
             dict<str, Optional<str>> store = value_1;  SNK_KEEP(store);
-            // L919: for name, lines in options.items():
+            // L951: for name, lines in options.items():
             {
                 auto&& held_3 = options.items();  SNK_KEEP(held_3);
                 for (auto held_4 : held_3) {  SNK_KEEP(held_4);
@@ -1964,47 +1986,52 @@ void RawConfigParser::_join_multiline_values(dict<str, dict<str, list<str>>> par
                             this->_interpolation->before_read(this, section, name, value)});
                 }
             }
-                    SNK_DROP(store); SNK_CHECK(919);
+                    SNK_DROP(store); SNK_CHECK(951);
         }
     }
-            SNK_CHECK(917);
+            SNK_CHECK(949);
 }
 
-// L923: def _convert_to_boolean(self, value: str) -> bool:
+// L955: def _convert_to_boolean(self, value: str) -> bool:
 // Return a boolean value translating from other types if necessary.
 bool RawConfigParser::_convert_to_boolean(str value)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, value);
 
     if (!this->BOOLEAN_STATES.contains(value.lower())) {
-        // L926: raise ValueError("Not a boolean: " + value)
-        SNK_RAISE(py::exception_with<ValueError>(py::box("Not a boolean: " + value)), 926);
+        // L958: raise ValueError("Not a boolean: " + value)
+        SNK_RAISE(py::exception_with<ValueError>(py::box("Not a boolean: " + value)), 958);
     }
-    // L927: return self.BOOLEAN_STATES[value.lower()]
+    // L959: return self.BOOLEAN_STATES[value.lower()]
     bool item_1{};
-    SNK_REQUIRE(this->BOOLEAN_STATES.item(value.lower(), item_1), 927);
+    SNK_REQUIRE(this->BOOLEAN_STATES.item(value.lower(), item_1), 959);
     return item_1;
 }
 
-// L929: def _validate_key_contents(self, key: str) -> None:
+// L961: def _validate_key_contents(self, key: str) -> None:
 void RawConfigParser::_validate_key_contents(str key)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key, (str) delim);
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS_IN(py::ctx(), this, key, (py::shadow::ErasedWide) held, (str) delim);
 
-    // L930: if self.SECTCRE.match(key) is not None:
+    // L962: if self.SECTCRE.match(key) is not None:
     //           raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
     ::snk::re::Match<str>* match_1 =
-            this->SECTCRE->match(key, 0, std::int64_t{4611686018427387903});  SNK_CHECK(930);
+            this->SECTCRE->match(key, 0, std::int64_t{4611686018427387903});  SNK_CHECK(962);
     if (match_1 != none) {
-        // L931: raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
+        // L963: raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
         SNK_RAISE(py::init_rooted(py::make<InvalidWriteError>(),
-                py::format("Cannot write key ", key, "; begins with section pattern")), 931);
+                py::format("Cannot write key ", key, "; begins with section pattern")), 963);
     }
-    for (str delim : this->_delimiters) {  SNK_KEEP(delim);
-        if (key.contains(delim)) {
-            // L934: raise InvalidWriteError(f"Cannot write key {key}; contains delimiter {delim}")
-            SNK_RAISE(py::init_rooted(py::make<InvalidWriteError>(),
-                    py::format("Cannot write key ", key, "; contains delimiter ", delim)), 934);
+    {
+        auto&& held = this->_delimiters;  SNK_KEEP(held);
+        for (str delim : held) {  SNK_KEEP(delim);
+            if (key.contains(delim)) {
+                // L966: raise InvalidWriteError(f"Cannot write key {key}; contains delimiter
+                //         {delim}")
+                SNK_RAISE(py::init_rooted(py::make<InvalidWriteError>(),
+                        py::format("Cannot write key ", key, "; contains delimiter ", delim)), 966);
+            }
         }
     }
 }
@@ -2013,7 +2040,7 @@ void RawConfigParser::_validate_key_contents(str key)
 
 namespace snk::configparser {
 
-// L349: def _option_pattern(delim: str, no_value: bool) -> str:
+// L353: def _option_pattern(delim: str, no_value: bool) -> str:
 SNK_SMALL str _option_pattern(str delim, bool no_value)
 {
     SNK_ROOTS_IN(py::ctx(), delim, (str) head);
@@ -2044,22 +2071,22 @@ void snk_h_top()
     configparser::DEFAULTSECT = py::stored_global<str>("DEFAULT");
     configparser::MAX_INTERPOLATION_DEPTH = 10;
 
-    configparser::UNSET_ = py::stored_global<str>(str(std::string_view("\000unset", 6)));
+    configparser::UNSET_ = py::stored_global<NotGiven_*>(py::make<NotGiven_>());
     configparser::MAXSIZE_ = py::stored_global<Int>(
             py::int_constant<std::int64_t{9223372036854775807}>());
 
-    // L198: _PERCENT_KEY = re.compile(r"%\(([^)]+)\)s")
+    // L202: _PERCENT_KEY = re.compile(r"%\(([^)]+)\)s")
     ::snk::re::Pattern<str>* compile_1 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "%\\(([^)]+)\\)s"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(198);
+            std::in_place_index<1>, "%\\(([^)]+)\\)s"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(202);
     configparser::PERCENT_KEY_ = py::stored_global<::snk::re::Pattern<str>*>(compile_1);
-            SNK_CHECK(198);
-    // L199: _DOLLAR_KEY = re.compile(r"\$\{([^}]+)\}")
+            SNK_CHECK(202);
+    // L203: _DOLLAR_KEY = re.compile(r"\$\{([^}]+)\}")
     ::snk::re::Pattern<str>* compile_2 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\$\\{([^}]+)\\}"}, 0);  SNK_KEEP(compile_2); SNK_CHECK(199);
+            std::in_place_index<1>, "\\$\\{([^}]+)\\}"}, 0);  SNK_KEEP(compile_2); SNK_CHECK(203);
     configparser::DOLLAR_KEY_ = py::stored_global<::snk::re::Pattern<str>*>(compile_2);
-            SNK_CHECK(199);
+            SNK_CHECK(203);
 
     configparser::GIVEN_NONE_ = py::stored_global<Unset_*>(py::make<Unset_>());
 
@@ -2067,18 +2094,24 @@ void snk_h_top()
             "\n    \\[                                 # [\n    (?P<header>.+)                     # very permissive!\n    \\]                                 # ]\n    ");
             SNK_DROP(compile_1, compile_2);
 
-    // L356: _NONSPACE = re.compile(r"\S")
+    // L360: _NONSPACE = re.compile(r"\S")
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\S"}, 0);  SNK_CHECK(356);
+            std::in_place_index<1>, "\\S"}, 0);  SNK_CHECK(360);
     configparser::NONSPACE_ = py::stored_global<::snk::re::Pattern<str>*>(compile_3);
-            SNK_CHECK(356);
+            SNK_CHECK(360);
     configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section =
             py::stored_global<str>(configparser::DEFAULTSECT);
     configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation =
             py::stored_global<Interpolation*>(configparser::GIVEN_NONE_);
     configparser::snk_h_default_RawConfigParserZd_getZd_fallback =
-            py::stored_global<Optional<str>>(Optional<str>{py::some, configparser::UNSET_});
+            py::stored_global<Any>(py::box(configparser::UNSET_));
+    configparser::snk_h_default_RawConfigParserZd_getintZd_fallback =
+            py::stored_global<Any>(py::box(configparser::UNSET_));
+    configparser::snk_h_default_RawConfigParserZd_getfloatZd_fallback =
+            py::stored_global<Any>(py::box(configparser::UNSET_));
+    configparser::snk_h_default_RawConfigParserZd_getbooleanZd_fallback =
+            py::stored_global<Any>(py::box(configparser::UNSET_));
 }
 
 // The module's initialisation (../../stdlib/configparser.py's top): it runs once, at the first
@@ -2102,6 +2135,14 @@ void snk_h_init()
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
+
+void NotGiven_::trace_fields(py::Tracer&) const {}
+
+const py::GcType NotGiven_::gc_type{sizeof(NotGiven_), nullptr, nullptr, false, 0,
+        &NotGiven_::descriptor};
+const py::Descriptor NotGiven_::descriptor{"configparser._NotGiven", nullptr, &NotGiven_::gc_type,
+        "configparser", py::type_id("configparser", "_NotGiven"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NotGiven_>};
 
 void Error::trace_fields(py::Tracer& t) const
 {
@@ -2382,6 +2423,13 @@ void RawConfigParser_values::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(RawConfigParser_values, "RawConfigParser_values");
+// the names of class _NotGiven for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_NotGiven_p_{&NotGiven_::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<NotGiven_>())); }, "_NotGiven", 0,
+        nullptr, 0, &py::dyn::clone_object<NotGiven_>};
+static const bool snk_dyn_NotGiven_p_registered_ = py::dyn::register_class(&snk_dyn_NotGiven_p_);
 // the names of class Error for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Error_fields_[] = {
     {"message", [](Object* o) -> Any { return py::box(static_cast<Error*>(o)->message); },
@@ -2817,9 +2865,7 @@ static const py::dyn::Method snk_dyn_SectionProxy_methods_[] = {
     {"get", snk_dyn_SectionProxy_params12_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
-        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); const auto a3_ =
         (py::dyn::missing(a[3])
@@ -2827,16 +2873,14 @@ static const py::dyn::Method snk_dyn_SectionProxy_methods_[] = {
         : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
         ? Optional<dict<str, str>>(std::monostate{})
         : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
-        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<SectionProxy*>(o)->get(a0_, a1_, a2_, a3_)); }},
+        return static_cast<SectionProxy*>(o)->get(a0_, a1_, a2_, a3_); }},
     {"getint", snk_dyn_SectionProxy_params13_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); const auto a3_ =
         (py::dyn::missing(a[3])
@@ -2844,16 +2888,14 @@ static const py::dyn::Method snk_dyn_SectionProxy_methods_[] = {
         : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
         ? Optional<dict<str, str>>(std::monostate{})
         : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
-        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<SectionProxy*>(o)->getint(a0_, a1_, a2_, a3_)); }},
+        return static_cast<SectionProxy*>(o)->getint(a0_, a1_, a2_, a3_); }},
     {"getfloat", snk_dyn_SectionProxy_params14_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
-        : py::dyn::to_union<Optional<double>>(a[1], "float | None"));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); const auto a3_ =
         (py::dyn::missing(a[3])
@@ -2861,16 +2903,14 @@ static const py::dyn::Method snk_dyn_SectionProxy_methods_[] = {
         : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
         ? Optional<dict<str, str>>(std::monostate{})
         : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
-        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<SectionProxy*>(o)->getfloat(a0_, a1_, a2_, a3_)); }},
+        return static_cast<SectionProxy*>(o)->getfloat(a0_, a1_, a2_, a3_); }},
     {"getboolean", snk_dyn_SectionProxy_params15_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
-        : py::dyn::to_union<Optional<bool>>(a[1], "bool | None"));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); const auto a3_ =
         (py::dyn::missing(a[3])
@@ -2878,10 +2918,10 @@ static const py::dyn::Method snk_dyn_SectionProxy_methods_[] = {
         : [](const Any& o) -> Optional<dict<str, str>> { return o.is_none()
         ? Optional<dict<str, str>>(std::monostate{})
         : Optional<dict<str, str>>(py::dyn::to_dict_by<str, str>(o, "dict[str, str]",
-        py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<SectionProxy*>(o)->getboolean(a0_, a1_, a2_, a3_)); }},
+        return static_cast<SectionProxy*>(o)->getboolean(a0_, a1_, a2_, a3_); }},
 };
 static const py::dyn::Field snk_dyn_SectionProxy_attrs_[] = {
     {"parser", [](Object* o) -> Any { return py::box(static_cast<SectionProxy*>(o)->parser()); },
@@ -3146,9 +3186,9 @@ static const py::dyn::Method snk_dyn_RawConfigParser_methods_[] = {
         py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         const auto a4_ = (py::dyn::missing(a[4])
-        ? static_cast<Optional<str>>(configparser::snk_h_default_RawConfigParserZd_getZd_fallback)
-        : py::dyn::to_union<Optional<str>>(a[4], "str | None")); if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<RawConfigParser*>(o)->get(a0_, a1_, a2_, a3_, a4_)); }},
+        ? static_cast<Any>(configparser::snk_h_default_RawConfigParserZd_getZd_fallback) : a[4]);
+        if (py::raised()) return Any();
+        return static_cast<RawConfigParser*>(o)->get(a0_, a1_, a2_, a3_, a4_); }},
     {"getint", snk_dyn_RawConfigParser_params13_, 5,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
@@ -3162,10 +3202,9 @@ static const py::dyn::Method snk_dyn_RawConfigParser_methods_[] = {
         py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         const auto a4_ = (py::dyn::missing(a[4])
-        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
-        : py::dyn::to_union<Optional<Int>>(a[4], "int | None")); if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<RawConfigParser*>(o)->getint(a0_, a1_, a2_, a3_, a4_));
-        }},
+        ? static_cast<Any>(configparser::snk_h_default_RawConfigParserZd_getintZd_fallback) : a[4]);
+        if (py::raised()) return Any();
+        return static_cast<RawConfigParser*>(o)->getint(a0_, a1_, a2_, a3_, a4_); }},
     {"getfloat", snk_dyn_RawConfigParser_params14_, 5,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
@@ -3179,10 +3218,9 @@ static const py::dyn::Method snk_dyn_RawConfigParser_methods_[] = {
         py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         const auto a4_ = (py::dyn::missing(a[4])
-        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
-        : py::dyn::to_union<Optional<double>>(a[4], "float | None"));
-        if (py::raised()) return Any();
-        return py::box(static_cast<RawConfigParser*>(o)->getfloat(a0_, a1_, a2_, a3_, a4_)); }},
+        ? static_cast<Any>(configparser::snk_h_default_RawConfigParserZd_getfloatZd_fallback)
+        : a[4]); if (py::raised()) return Any();
+        return static_cast<RawConfigParser*>(o)->getfloat(a0_, a1_, a2_, a3_, a4_); }},
     {"getboolean", snk_dyn_RawConfigParser_params15_, 5,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
@@ -3196,9 +3234,9 @@ static const py::dyn::Method snk_dyn_RawConfigParser_methods_[] = {
         py::dyn::Given::Read, [](const Any& x) -> str { return py::dyn::to_str(x); },
         [](const Any& x) -> str { return py::dyn::to_str(x); })); }(a[3]));
         const auto a4_ = (py::dyn::missing(a[4])
-        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
-        : py::dyn::to_union<Optional<bool>>(a[4], "bool | None")); if (py::raised()) return Any();
-        return py::box(static_cast<RawConfigParser*>(o)->getboolean(a0_, a1_, a2_, a3_, a4_)); }},
+        ? static_cast<Any>(configparser::snk_h_default_RawConfigParserZd_getbooleanZd_fallback)
+        : a[4]); if (py::raised()) return Any();
+        return static_cast<RawConfigParser*>(o)->getboolean(a0_, a1_, a2_, a3_, a4_); }},
     {"items", snk_dyn_RawConfigParser_params16_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]);

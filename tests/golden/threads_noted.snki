@@ -22,4 +22,4 @@ def nothing() -> None: noalloc
 def all_of_it(d: Data) -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, IndexError, KeyError, AssertionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, IndexError, KeyError, AssertionError; may allocate
-cpp-interface f662a19c8c238650b034203062f3da25
+cpp-interface 1255ce0525b1e1e07128868e93ff9b16

@@ -7,6 +7,7 @@
   opt
   cppgen
   lowering
+  vmgen
   formatter
   unix
   str

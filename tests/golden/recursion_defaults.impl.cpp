@@ -231,19 +231,19 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Walk::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Walk::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Walk, "Walk", "__main__");
+const py::GcType Walk::gc_type{sizeof(Walk), nullptr, nullptr, false, 0, &Walk::descriptor};
+const py::Descriptor Walk::descriptor{"Walk", nullptr, &Walk::gc_type, "__main__",
+        py::type_id("__main__", "Walk"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Walk>};
 
-void Steps::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Steps::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Steps, "Steps", "__main__");
+const py::GcType Steps::gc_type{sizeof(Steps), nullptr, nullptr, false, 0, &Steps::descriptor};
+const py::Descriptor Steps::descriptor{"Steps", nullptr, &Steps::gc_type, "__main__",
+        py::type_id("__main__", "Steps"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Steps>};
 // the names of class Walk for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Walk_params0_[] = {{"n", 0, false}, {"seen", 0, true}};
 static const py::dyn::Method snk_dyn_Walk_methods_[] = {
@@ -254,8 +254,7 @@ static const py::dyn::Method snk_dyn_Walk_methods_[] = {
         if (py::raised()) return Any(); return static_cast<Walk*>(o)->go(a0_, a1_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Walk_{&Walk::descriptor, nullptr, 0, snk_dyn_Walk_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Walk*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Walk>())); }, "Walk", 0, nullptr, 0,
         &py::dyn::clone_object<Walk>};
@@ -276,8 +275,7 @@ static const py::dyn::Method snk_dyn_Steps_methods_[] = {
         if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_place(a0_, a1_); }},
 };
 static const py::dyn::ClassTable snk_dyn_Steps_{&Steps::descriptor, nullptr, 0,
-        snk_dyn_Steps_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Steps*>(o)->dyn_attrs_; }, nullptr, 0,
+        snk_dyn_Steps_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Steps>())); }, "Steps", 0, nullptr, 0,
         &py::dyn::clone_object<Steps>};

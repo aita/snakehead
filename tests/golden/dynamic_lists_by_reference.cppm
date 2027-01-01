@@ -32,7 +32,6 @@ struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -55,7 +54,6 @@ struct T : Object {
     list<str> ss = py::unfilled<list<str>>();
     list<C*> cs = py::unfilled<list<C*>>();
     list<C*> os = py::unfilled<list<C*>>();
-    Any dyn_attrs_{};
 
     // L16: def __init__(self):
     SNK_SMALL void init_();
@@ -68,7 +66,6 @@ struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any items{};
-    Any dyn_attrs_{};
 
     // L124: def __init__(self, a):
     void init_(Int a);

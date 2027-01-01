@@ -10,6 +10,7 @@
 // what follows.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module exception_text_raises;
@@ -19,14 +20,14 @@ import snakehead;
 namespace snk::exception_text_raises {
 
 namespace py = snakehead;
-using py::Exception, py::Int, py::str;
+using py::Exception, py::str;
 
 }  // namespace snk::exception_text_raises
 
 export namespace snk::exception_text_raises {
 
 // L5: def after(s: str) -> int:
-SNK_SMALL Int after(str s);
+SNK_SMALL std::int64_t after(str s);
 
 // L10: def quiet(e: Exception) -> str:
 SNK_SMALL str quiet(Exception* e);

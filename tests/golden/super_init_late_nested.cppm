@@ -51,7 +51,7 @@ struct Under : Base {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L17: def __init__(self, k: int) -> None:
-    SNK_SMALL void init_(Int k);
+    SNK_SMALL void init_(std::int64_t k);
 
     // L22: def show(self) -> None:
     SNK_SMALL void show() override;

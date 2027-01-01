@@ -374,87 +374,99 @@ g 2540
 g 2543
 g 2546
 g 2549
+file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
+file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
+29 0 
+41 8 _none_given = object()
+44 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+49 12 __slots__ = ("start", "stop", "step")
+57 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-35 13 class DictObject(DictBase):
+35 14 class DictObject(DictBase):
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
-32 14 def __init__(self, /, *args, **kwds):
-39 16 self._snk_d: dict = self._snk_own()
-43 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
-52 19 def _snk_own(self) -> dict:
-57 21 return self._snk_d if hasattr(self, "_snk_d") else {}
-71 23 def _snk_start(self):
-76 24 self._snk_d = self._snk_own()
-83 26 def _snk_raw(self):
-88 28 return self._snk_d
-95 30 def __repr__(self):
-101 31 return repr(self._snk_d)
-111 33 def __copy__(self):
-117 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-124 36 def copy(self):
-129 38 return dict(self._snk_d)
-138 41 def fromkeys(cls, iterable, value=None, /):
-142 42 """Create a new dictionary with keys from iterable and values set to value."""
-147 43 made = cls()
-152 44 for key in iterable:
-156 45 made[key] = value
-159 46 return made
-163 48 def __or__(self, other):
-168 49 if not isinstance(other, dict):
-180 50 return NotImplemented
-184 51 made = dict(self._snk_d)
-190 52 made.update(other)
-191 53 return made
-195 55 def __ror__(self, other):
-201 56 if not isinstance(other, dict):
-213 57 return NotImplemented
-216 58 made = dict(other)
-219 59 made.update(self._snk_d)
-225 60 return made
-229 62 def __ior__(self, other):
-234 63 self._snk_merge(self._snk_d, "update", (other,), {})
-244 64 return self
-249 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-272 67 if isinstance(other, DictBase):
-274 68 return self._snk_d != other._snk_held()
-286 69 if isinstance(other, dict):
-295 70 return self._snk_d != other
-304 71 return NotImplemented
-309 41 def fromkeys(cls, iterable, value=None, /):
-325 10 from _dyn_collections import DictBase
-328 0 
-332 81 _EMPTY = ()   # (what list() is given where nothing is)
-333 95 def __init__(self, iterable=_EMPTY, /):
-339 10 from _dyn_collections import DictBase
-g 384
-385 10 from _dyn_collections import DictBase
-g 389
-390 10 from _dyn_collections import DictBase
-g 392
-393 10 from _dyn_collections import DictBase
-g 395
-396 10 from _dyn_collections import DictBase
-g 398
-399 10 from _dyn_collections import DictBase
-g 401
-402 10 from _dyn_collections import DictBase
-g 404
-405 10 from _dyn_collections import DictBase
-g 407
-408 10 from _dyn_collections import DictBase
-g 412
-413 10 from _dyn_collections import DictBase
-g 415
-416 10 from _dyn_collections import DictBase
-g 418
-419 10 from _dyn_collections import DictBase
-g 421
-422 10 from _dyn_collections import DictBase
+33 15 def __init__(self, /, *args, **kwds):
+40 17 self._snk_d: dict = self._snk_own()
+44 18 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+53 20 def _snk_own(self) -> dict:
+58 22 return self._snk_d if hasattr(self, "_snk_d") else {}
+72 24 def _snk_start(self):
+77 25 self._snk_d = self._snk_own()
+84 27 def _snk_raw(self):
+89 29 return self._snk_d
+96 31 def __repr__(self):
+102 32 return repr(self._snk_d)
+112 34 def __copy__(self):
+118 35 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+125 37 def copy(self):
+130 39 return dict(self._snk_d)
+139 42 def fromkeys(cls, iterable, value=None, /):
+143 43 """Create a new dictionary with keys from iterable and values set to value."""
+148 44 made = cls()
+153 45 for key in iterable:
+157 46 made[key] = value
+160 47 return made
+164 49 def __or__(self, other):
+169 50 if not isinstance(other, dict):
+181 51 return NotImplemented
+185 52 made = dict(self._snk_d)
+191 53 made.update(other)
+192 54 return made
+196 56 def __ror__(self, other):
+202 57 if not isinstance(other, dict):
+214 58 return NotImplemented
+217 59 made = dict(other)
+220 60 made.update(self._snk_d)
+226 61 return made
+230 63 def __ior__(self, other):
+235 64 self._snk_merge(self._snk_d, "update", (other,), {})
+245 65 return self
+250 67 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+273 68 if isinstance(other, DictBase):
+275 69 return self._snk_d != other._snk_held()
+287 70 if isinstance(other, dict):
+296 71 return self._snk_d != other
+305 72 return NotImplemented
+310 42 def fromkeys(cls, iterable, value=None, /):
+326 10 from _dyn_collections import DictBase
+331 11 from _dyn_slice import slice
+332 0 
+342 82 _EMPTY = ()   # (what list() is given where nothing is)
+343 96 def __init__(self, iterable=_EMPTY, /):
+346 269 _shown: Any = []   # (the sets whose repr() is being made)
+347 394 def __init__(self, iterable=_EMPTY, /):
+349 486 def __init__(self, iterable=_EMPTY, /):
+352 489 def _snk_start(self, iterable=_EMPTY, /):
+358 10 from _dyn_collections import DictBase
+g 403
+404 10 from _dyn_collections import DictBase
+g 408
+409 10 from _dyn_collections import DictBase
+g 411
+412 10 from _dyn_collections import DictBase
+g 414
+415 10 from _dyn_collections import DictBase
+g 417
+418 10 from _dyn_collections import DictBase
+g 420
+421 10 from _dyn_collections import DictBase
+g 423
+424 10 from _dyn_collections import DictBase
+g 426
+427 10 from _dyn_collections import DictBase
+g 431
+432 10 from _dyn_collections import DictBase
+g 434
+435 10 from _dyn_collections import DictBase
+g 437
+438 10 from _dyn_collections import DictBase
+g 440
+441 10 from _dyn_collections import DictBase
 file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
 file dynamic_lent_pairs.cppm dynamic_lent_pairs.py
 38 27 class Odd(dict):
 59 40 class Same:
-84 82 class Grows(dict):
+83 82 class Grows(dict):
 file dynamic_lent_pairs.impl.cpp dynamic_lent_pairs.py
 36 28 def __init__(self, items):
 41 29 super().__init__()
@@ -486,139 +498,139 @@ f 131 139 54 __repr__
 168 86 return 0
 f 143 169 83 __missing__
 172 82 class Grows(dict):
-188 9 def count(words):
-194 10 stats = collections.Counter()
-201 11 for piece in words:
-206 12 for pair in zip(piece[:-1], piece[1:]):
-210 13 stats[pair] += 1
-219 14 return stats
-f 189 220 9 count
-223 17 def twice(words):
-231 18 d = collections.defaultdict(int)
-242 19 for w in words:
-248 20 for p in zip(w, w[1:]):
-252 21 d[p] += 2
-261 22 for q in zip(w[-3:], w):
-265 23 d[q] -= 0.5
-274 24 return d
-f 224 276 17 twice
-279 58 def odd(items):
-287 59 d = [Odd(items), None][0]
-292 60 for pair in zip(items[:-1], items[1:]):
-300 61 d[pair] += 1
-311 62 return dict(d), d.lost, items
-f 280 321 58 odd
-324 65 def same(items):
-330 66 items.extend([Same(1, items), Same(2, items), Same(3, items), Same(4, items)])
-346 67 d = {}
-348 68 d[items[0], items[1]] = 0
-356 69 for pair in zip(items, items[1:]):
-359 70 d[pair] += 1
-366 71 return d, items
-f 325 367 65 same
-370 74 def live(items, d):
-379 75 for pair in zip(items, items[:]):
-383 76 d[pair] += 1
-392 77 for other in zip(items, items):
-395 78 d[other] += 1
-401 79 return d, items
-f 371 402 74 live
-405 89 def growing(items):
-416 90 d = [Grows(), None][0]
-420 91 d.list_ = items
-425 92 for pair in zip(items, items):
-429 93 d[pair] += 1
-440 94 n = len(d)
-446 95 for other in zip(items[1:], items):
-452 96 d[other] += 1
-463 97 return n, dict(d), items
-f 406 470 89 growing
-473 100 def known(a, b, c):
-477 101 n = {}
-485 102 for x in a:
-490 103 for y in b:
-492 104 n[x, y] = 0
-501 105 for q in zip(a[1:], b[:-1]):
-504 106 n[q] += 1
-513 107 for s in zip(a[-2:], b[c:]):
-516 108 n[s] -= 0.5
-519 109 return n
-f 474 520 100 known
-523 112 def nested(a):
-527 113 d = collections.Counter()
-536 114 for _ in range(3):
-542 115 for pair in zip(a, a[1:]):
-545 116 d[pair] += 1
-551 117 first = list(d)
-557 118 return first, d
-f 524 559 112 nested
-562 121 def attempt(f, *args):
-568 122 try:
-570 123 print(f(*args))
-l 569 575
-577 125 print(type(e).__name__, e)
-l 576 580
-f 563 581 121 attempt
-584 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-596 6 import collections
-599 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
-g 607
-608 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
-617 129 attempt(count, [[[], []]])
-g 625
-626 129 attempt(count, [[[], []]])
-634 130 attempt(count, [3])
-g 642
-643 130 attempt(count, [3])
-648 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
-g 654
-655 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
-675 132 attempt(odd, [1, 2, 3, 1, 2])
-g 681
-682 132 attempt(odd, [1, 2, 3, 1, 2])
-688 133 attempt(same, [])
-g 694
-695 133 attempt(same, [])
-699 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
-g 705
-706 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
-717 135 attempt(growing, [0])
-g 723
-724 135 attempt(growing, [0])
-728 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
-g 735
-736 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
-742 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
-g 749
-750 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
-756 138 attempt(known, "aaa", "aaa", 1)
-g 763
-764 138 attempt(known, "aaa", "aaa", 1)
-769 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
-g 776
-777 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
-783 140 attempt(known, [1], [2], None)
-g 790
-791 140 attempt(known, [1], [2], None)
-796 141 attempt(known, [1, 2], [3, 4], "x")
-g 803
-804 141 attempt(known, [1, 2], [3, 4], "x")
-810 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
-g 816
-817 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
-f 585 827 1 <module>
-831 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 915
-916 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 918
-919 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 938
-939 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 941
-942 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 944
-945 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 947
-948 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 962
-963 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+187 9 def count(words):
+193 10 stats = collections.Counter()
+200 11 for piece in words:
+205 12 for pair in zip(piece[:-1], piece[1:]):
+209 13 stats[pair] += 1
+218 14 return stats
+f 188 219 9 count
+222 17 def twice(words):
+230 18 d = collections.defaultdict(int)
+241 19 for w in words:
+247 20 for p in zip(w, w[1:]):
+251 21 d[p] += 2
+260 22 for q in zip(w[-3:], w):
+264 23 d[q] -= 0.5
+273 24 return d
+f 223 275 17 twice
+278 58 def odd(items):
+286 59 d = [Odd(items), None][0]
+291 60 for pair in zip(items[:-1], items[1:]):
+299 61 d[pair] += 1
+310 62 return dict(d), d.lost, items
+f 279 320 58 odd
+323 65 def same(items):
+329 66 items.extend([Same(1, items), Same(2, items), Same(3, items), Same(4, items)])
+345 67 d = {}
+347 68 d[items[0], items[1]] = 0
+355 69 for pair in zip(items, items[1:]):
+358 70 d[pair] += 1
+365 71 return d, items
+f 324 366 65 same
+369 74 def live(items, d):
+378 75 for pair in zip(items, items[:]):
+382 76 d[pair] += 1
+391 77 for other in zip(items, items):
+394 78 d[other] += 1
+400 79 return d, items
+f 370 401 74 live
+404 89 def growing(items):
+415 90 d = [Grows(), None][0]
+419 91 d.list_ = items
+424 92 for pair in zip(items, items):
+428 93 d[pair] += 1
+439 94 n = len(d)
+445 95 for other in zip(items[1:], items):
+451 96 d[other] += 1
+462 97 return n, dict(d), items
+f 405 469 89 growing
+472 100 def known(a, b, c):
+476 101 n = {}
+484 102 for x in a:
+489 103 for y in b:
+491 104 n[x, y] = 0
+500 105 for q in zip(a[1:], b[:-1]):
+503 106 n[q] += 1
+512 107 for s in zip(a[-2:], b[c:]):
+515 108 n[s] -= 0.5
+518 109 return n
+f 473 519 100 known
+522 112 def nested(a):
+526 113 d = collections.Counter()
+535 114 for _ in range(3):
+541 115 for pair in zip(a, a[1:]):
+544 116 d[pair] += 1
+550 117 first = list(d)
+556 118 return first, d
+f 523 558 112 nested
+561 121 def attempt(f, *args):
+567 122 try:
+569 123 print(f(*args))
+l 568 574
+576 125 print(type(e).__name__, e)
+l 575 579
+f 562 580 121 attempt
+583 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+595 6 import collections
+598 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
+g 606
+607 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
+616 129 attempt(count, [[[], []]])
+g 624
+625 129 attempt(count, [[[], []]])
+633 130 attempt(count, [3])
+g 641
+642 130 attempt(count, [3])
+647 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
+g 653
+654 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
+674 132 attempt(odd, [1, 2, 3, 1, 2])
+g 680
+681 132 attempt(odd, [1, 2, 3, 1, 2])
+687 133 attempt(same, [])
+g 693
+694 133 attempt(same, [])
+698 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
+g 704
+705 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
+716 135 attempt(growing, [0])
+g 722
+723 135 attempt(growing, [0])
+727 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
+g 734
+735 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
+741 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
+g 748
+749 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
+755 138 attempt(known, "aaa", "aaa", 1)
+g 762
+763 138 attempt(known, "aaa", "aaa", 1)
+768 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
+g 775
+776 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
+782 140 attempt(known, [1], [2], None)
+g 789
+790 140 attempt(known, [1], [2], None)
+795 141 attempt(known, [1, 2], [3, 4], "x")
+g 802
+803 141 attempt(known, [1, 2], [3, 4], "x")
+809 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
+g 815
+816 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
+f 584 826 1 <module>
+830 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 913
+914 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 916
+917 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 936
+937 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 939
+940 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 942
+943 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 945
+946 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 959
+960 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a

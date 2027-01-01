@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file recursion_defaults.cppm recursion_defaults.py
 0 31 main()
 31 21 class Walk:
-44 34 class Steps:
+43 34 class Steps:
 file recursion_defaults.impl.cpp recursion_defaults.py
 0 31 main()
 30 22 def go(self, n, seen=None):
@@ -39,7 +39,7 @@ f 183 202 1 <module>
 225 26 def main():
 g 251
 252 26 def main():
-g 268
-269 26 def main():
-g 273
-274 26 def main():
+g 267
+268 26 def main():
+g 272
+273 26 def main():

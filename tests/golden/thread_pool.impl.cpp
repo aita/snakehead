@@ -33,9 +33,9 @@ constexpr const char* snk_file_ = "thread_pool.py";
 // L11: def slow(ev: threading.Event) -> int:
 SNK_SMALL Int slow(::snk::threading::Event* ev)
 {
-    SNK_DEF("slow", 11, Int);  SNK_ROOTS(ev);
+    SNK_DEF("slow", 11, Int);
 
-    ev->wait(Optional<double>{py::nothing});  SNK_DROP(ev); SNK_CHECK_GC(12);
+    ev->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(12);
     return 5;
 }
 

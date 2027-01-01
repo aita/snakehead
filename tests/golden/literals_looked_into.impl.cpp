@@ -30,7 +30,7 @@ SNK_SMALL bool in_set(Int k)
 }
 
 // L9: def in_list(k: int) -> bool:
-SNK_SMALL bool in_list(Int k)
+SNK_SMALL bool in_list(std::int64_t k)
 {
     return !(k == 1 || k == 3 || k == 6);
 }
@@ -60,7 +60,7 @@ SNK_SMALL Int item(str w)
 }
 
 // L25: def name(k: int) -> str:
-SNK_SMALL str name(Int k)
+SNK_SMALL str name(std::int64_t k)
 {
     SNK_DEF("name", 25, str);
 
@@ -71,7 +71,7 @@ SNK_SMALL str name(Int k)
 }
 
 // L29: def ratio(k: int) -> float:
-SNK_SMALL double ratio(Int k)
+SNK_SMALL double ratio(std::int64_t k)
 {
     SNK_DEF("ratio", 29, double);
 
@@ -114,7 +114,7 @@ SNK_SMALL Int twice(str w)
 }
 
 // L53: def called(k: int) -> int:
-SNK_SMALL Int called(Int k)
+SNK_SMALL std::int64_t called(std::int64_t k)
 {
     literals_looked_into::calls += 1;
     literals_looked_into::calls = py::stored_global<Int>(literals_looked_into::calls);
@@ -206,9 +206,8 @@ void snk_h_top()
     list<bool> comp = list<bool>::to_fill();
             SNK_ROOTS(comp, (list<bool>) comp_2, (Int) item_1, (Int) item_2, (str) name_1,
                     (str) name_2, (Optional<str>) maybe_1, (Optional<str>) maybe_2,
-                    (Optional<str>) maybe_3, (Int) twice_1, (Int) twice_2, (Int) called_1,
-                    (Int) called_2, (Int) called_3, (Optional<str>) snk_u_8, (str) tmp_3,
-                    (list<Int>) char_kinds_1, (str) caught_1, (str) caught_2,
+                    (Optional<str>) maybe_3, (Int) twice_1, (Int) twice_2, (Optional<str>) snk_u_8,
+                    (str) tmp_3, (list<Int>) char_kinds_1, (str) caught_1, (str) caught_2,
                     (py::shadow::ErasedWide) held, (str) w_item_1, (str) w_1, (str) w_2,
                     (Optional<Int>) snk_u_13, (Optional<Int>) snk_u_14, (str) tmp_4, (Int) tmp_5,
                     (str) print_arg2);
@@ -229,7 +228,7 @@ void snk_h_top()
         const std::int64_t k_end_1_2 = py::range_block_end(k_3, 8, 1);
         for (; k_3 < k_end_1_2; k_3++) {  SNK_GC();
 
-            comp_2.append(literals_looked_into::in_list(py::small(k_3)));
+            comp_2.append(literals_looked_into::in_list(k_3));
         }
     }
 
@@ -278,11 +277,11 @@ void snk_h_top()
             SNK_CHECK_GC(81);
     // L82: print(called(3) in {1, 2, 3}, called(4) in [1, 2, 3], {1: "x", 5: "y"}.get(called(5)),
     //         calls)
-    Int called_1 = literals_looked_into::called(3);  SNK_KEEP(called_1);
+    std::int64_t called_1 = literals_looked_into::called(3);
     bool snk_u_6 = py::in_literals(called_1, 1, 2, 3);  SNK_GC();
-    Int called_2 = literals_looked_into::called(4);  SNK_KEEP(called_2);
+    std::int64_t called_2 = literals_looked_into::called(4);
     bool snk_u_7 = py::in_literals(called_2, 1, 2, 3);  SNK_GC();
-    Int called_3 = literals_looked_into::called(5);  SNK_KEEP(called_3);
+    std::int64_t called_3 = literals_looked_into::called(5);
     Optional<str> snk_u_8 = py::literal_get_or_none(called_3, 1, "x", 5, "y");
             SNK_KEEP(snk_u_8); SNK_GC();
     py::print(snk_u_6, snk_u_7, literals_looked_into::union_text_(snk_u_8),

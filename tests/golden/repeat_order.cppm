@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -33,7 +34,7 @@ struct Box : Object {
     SNK_SMALL void init_();
 
     // L9: def n(self) -> int:
-    SNK_SMALL Int n();
+    SNK_SMALL std::int64_t n();
 
     void trace_fields(py::Tracer& t) const;
 };

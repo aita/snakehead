@@ -41,7 +41,7 @@ SNK_SMALL std::int32_t same(std::int32_t x)
 }
 
 // L32: def pick(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> pick(Int n)
+SNK_SMALL std::variant<Int, str> pick(std::int64_t n)
 {
     return n != 0 ? std::variant<Int, str>{std::in_place_index<1>, "text"}
             : std::variant<Int, str>{std::in_place_index<0>, 4};

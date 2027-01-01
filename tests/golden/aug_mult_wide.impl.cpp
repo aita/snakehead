@@ -29,7 +29,7 @@ SNK_SMALL void C::init_()
 }
 
 // L7: def wide(self) -> int:
-SNK_SMALL Int C::wide()
+SNK_SMALL std::int64_t C::wide()
 {
     this->v = 5;
     return std::int64_t{8589934592};
@@ -96,7 +96,7 @@ void main()
     }
     // L46: c.v *= c.wide()
     Int old_1 = c->v;
-    Int wide_1 = c->wide();
+    std::int64_t wide_1 = c->wide();
     c->v = old_1 * wide_1;
     py::print(c->v, xs, d);  SNK_DROP(c, d, xs); SNK_CHECK_GC(47);
     for (std::int64_t i = std::int64_t{1099511627776}; i < std::int64_t{1099511627778}; i++) {

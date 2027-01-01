@@ -1,0 +1,5 @@
+# The arena host of docs/hosts.md, "Writing a host": its API's stub, and its main in place of the script's.
+
+[host]
+runner = "arena::run_program"
+stubs = ["arena.snkstub"]

@@ -976,10 +976,10 @@ void faulty::snk_h_release()
 // L96: def new_saved() -> Saved:
 SNK_SMALL Saved* new_saved()
 {
-    SNK_DEF("new_saved", 96, Saved*);  SNK_ROOTS((Saved*) saved_1);
+    SNK_DEF("new_saved", 96, Saved*);
 
     // L97: return Saved()
-    Saved* saved_1 = py::init_rooted(py::make<Saved>());  SNK_KEEP(saved_1); SNK_CHECK_GC(97);
+    Saved* saved_1 = py::init_rooted(py::make<Saved>());  SNK_CHECK(97); SNK_GC_WITH(saved_1);
     return saved_1;
 }
 

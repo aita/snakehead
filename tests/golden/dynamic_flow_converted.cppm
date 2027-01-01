@@ -66,7 +66,6 @@ struct Node : Object {
     Int key{};
     Any value{};
     py::member<Node> next{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, key, value):
     SNK_SMALL void init_(Int key, Int value);

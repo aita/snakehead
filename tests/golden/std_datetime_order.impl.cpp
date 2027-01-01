@@ -65,19 +65,19 @@ bool lambda_closure_4::operator()(::snk::datetime::snk_h_type_date* left,
 
 bool lambda_closure_5::operator()(::snk::datetime::datetime* left, ::snk::datetime::datetime* right)
 {
-    SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 12, bool);
 
     // L12: sorted(ts)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(12);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(12);
     return _lt_1;
 }
 
 bool lambda_closure_6::operator()(::snk::datetime::datetime* left, ::snk::datetime::datetime* right)
 {
-    SNK_DEF("<lambda>", 12, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 12, bool);
 
     // L12: max(ts)
-    bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(12);
+    bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_CHECK_GC(12);
     return _gt_1;
 }
 

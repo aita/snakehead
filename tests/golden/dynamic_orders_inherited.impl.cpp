@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_orders_inherited;
@@ -15,14 +16,13 @@ import snakehead;
 namespace snk::dynamic_orders_inherited {
 
 namespace py = snakehead;
-using py::Int;
 
 constexpr const char* snk_file_ = "dynamic_orders_inherited.py";
 
 // L5: def __init__(self, v):
-SNK_SMALL void B::init_(Int v)
+SNK_SMALL void B::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L6: def __eq__(self, o):

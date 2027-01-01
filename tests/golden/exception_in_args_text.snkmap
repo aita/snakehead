@@ -3,26 +3,28 @@ file traceback.cppm ../../stdlib/traceback.py
 file traceback.impl.cpp ../../stdlib/traceback.py
 55 67 def _type_name(exc: BaseException, /) -> str:
 62 73 def _safe_str(exc: BaseException, /) -> str:
-87 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
-92 228 return _exception_only(exc)
-102 231 def _exception_only(exc: BaseException | None) -> list[str]:
-106 233 if exc is None:
-107 234 return ["NoneType: None\n"]
-111 235 text = _safe_str(exc)
-112 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-115 237 try:
-117 238 notes = exc.__notes__
+87 221 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+92 240 return _exception_only(exc)
+102 243 def _exception_only(exc: BaseException | None) -> list[str]:
+106 245 if exc is None:
+107 246 return ["NoneType: None\n"]
+111 247 text = _safe_str(exc)
+112 248 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+115 249 try:
+117 250 notes = exc.__notes__
 l 116 119
-120 240 notes = []
+120 252 notes = []
 l 120 121
-122 241 for note in notes:
-125 242 for part in note.split("\n"):
-127 243 lines.append(part + "\n")
-131 244 return lines
+122 253 for note in notes:
+125 254 for part in note.split("\n"):
+127 255 lines.append(part + "\n")
+131 256 return lines
 139 45 _RECURSIVE_CUTOFF = 3
-143 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-145 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-151 45 _RECURSIVE_CUTOFF = 3
+143 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+145 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+148 264 _GROUP_WIDTH = 15
+149 265 _GROUP_DEPTH = 10
+154 45 _RECURSIVE_CUTOFF = 3
 file exception_in_args_text.cppm exception_in_args_text.py
 25 4 class Loud(Exception):
 39 12 class Bad(Exception):

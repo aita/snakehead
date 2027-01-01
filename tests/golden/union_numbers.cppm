@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::union_numbers {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::Object, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -57,7 +57,6 @@ struct Vec : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> x{};
     std::variant<double, Int> y{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<double, Int> x, std::variant<double, Int> y);
@@ -102,7 +101,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L67: main()
+// L4: from dataclasses import dataclass @dataclass class Vec:
 void snk_h_start();
 
 }  // namespace snk::union_numbers

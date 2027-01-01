@@ -28,24 +28,21 @@ using py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "threads_marked_none.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Leaf::init_(Int n)
+SNK_SMALL void Leaf::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 9, void);
 
-    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this, (str) value_1);
-    // L11: self.text = f"leaf {n}"
-    str value_1 = py::format("leaf ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
-    py::store(this, this->text, py::stored<str>(this, value_1));
+    py::store(this->n, n);  SNK_ROOTS(this);
+    py::store(this, this->text, py::stored<str>(this, py::format("leaf ", n)));  SNK_GC();
 }
 
 // L15: def __init__(self, n: int) -> None:
-SNK_SMALL void Slot::init_(Int n)
+SNK_SMALL void Slot::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, n, (Leaf*) leaf_1);
+    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, (Leaf*) leaf_1);
 
     // L16: self.leaf: Leaf | None = Leaf(n)
-    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), n);
-            SNK_KEEP(leaf_1); SNK_DROP(n); SNK_CHECK_GC(16);
+    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), n);  SNK_KEEP(leaf_1); SNK_CHECK_GC(16);
     py::store(this, this->leaf, leaf_1);
 }
 
@@ -190,7 +187,7 @@ void snk_h_top()
         for (; i < i_end_1; i++) {  SNK_GC();
 
             // L19: [Slot(i) for i in range(600)]
-            Slot* slot_1 = py::init_rooted(py::make<Slot>(), py::small(i));  SNK_CHECK(19);
+            Slot* slot_1 = py::init_rooted(py::make<Slot>(), i);  SNK_CHECK(19);
             comp.append(slot_1);
         }
     }
@@ -206,8 +203,7 @@ void snk_h_top()
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 32, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
                     // L20: [Slot(i) for i in range(32)]
-                    Slot* slot_2 = py::init_rooted(py::make<Slot>(), py::small(i_2));
-                            SNK_CHECK(20);
+                    Slot* slot_2 = py::init_rooted(py::make<Slot>(), i_2);  SNK_CHECK(20);
                     comp_3.append(slot_2);
                 }
             }

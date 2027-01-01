@@ -451,7 +451,7 @@ SNAKEHEAD_GC_INLINE bool known_size([[maybe_unused]] std::size_t n) noexcept
 }
 
 /* The first `bytes` bytes of a small cell of `cell` bytes set to 0. Where the size is known only at run time and small,
- * two words at a time up to the cell's end, which costs less than a call of memset. */
+ * four words at a time up to the cell's end, which costs less than a call of memset. */
 SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell) noexcept
 {
     if (known_size(bytes) || cell > 128) {
@@ -460,13 +460,19 @@ SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell
     }
     char *at = static_cast<char *>(p);
     char *const end = at + cell;
-    do {
-        std::memset(at, 0, alignment);
-        at += alignment;
+    for (std::size_t odd = alignment; odd < 32; odd *= 2)
+        if ((cell & odd) != 0) {
+            std::memset(at, 0, odd);
+            at += odd;
+        }
+    while (at != end) {
+        std::memset(at, 0, 16);
+        std::memset(at + 16, 0, 16);
+        at += 32;
 #if defined(__GNUC__)
         __asm__("" : "+r"(at));  /* (else the compiler makes it the call again) */
 #endif
-    } while (at != end);
+    }
 }
 
 /* One size class: the run of cells next to each other that allocation is in, from the cursor to the limit (equal: none),
@@ -947,7 +953,11 @@ public:
 #if defined(SNAKEHEAD_GC_MINI)
     void edge_at(void *field, const Object *o) noexcept;
 #else
-    void edge_at(void *, const Object *o) noexcept { mark(o); }
+    void edge_at(void *, const Object *o) noexcept
+    {
+        if (o != nullptr)
+            mark(o);
+    }
 #endif
     /* edge() of a 64-bit field that holds a reference with a tag in its low bits:
      * when (field & mask) == tag, the field is an object's address plus tag

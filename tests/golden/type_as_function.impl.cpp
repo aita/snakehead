@@ -122,10 +122,10 @@ bool lambda_closure_10::operator()(Int shorter_arg0)
 
 str lambda_closure_11::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 63, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<lambda>", 63, str);
 
     // L63: str
-    str tmp_1 = py::to_str(shorter_arg0);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
+    str tmp_1 = py::to_str(shorter_arg0);  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

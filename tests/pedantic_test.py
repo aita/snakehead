@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """--pedantic and the options of the warnings' tags (COMPILER.md, "Warnings"): each tests/pedantic/NAME.py, and
-tests/pedantic/DIR/NAME.py with its own snakehead.build, is checked without an option, with --pedantic, and with
+tests/pedantic/DIR/NAME.py with its own snakehead.toml, is checked without an option, with --pedantic, and with
 --pedantic and the options of each of its lines `# pedantic_test: OPTIONS`. NAME.expected holds what each run prints
 on stderr and its exit status. Then the generated C++ and the hints that inference finds must be the same whatever the
 options say, as long as nothing is an error, and wrong options and project files must be refused. The programs of
@@ -120,12 +120,11 @@ def ta(n: Any) -> None:
 
 # A project file, options, and what the error says
 WRONG = [
-    ('warnings(always_raise="error")', [], "there is no warning tag always_raise: warnings(...) takes cpython_diff, "),
-    ('warnings(always_raises="on")', [], 'always_raises= takes "error", "warn" or "off"'),
-    ("warnings(always_raises=True)", [], "always_raises must be a string"),
-    ('warnings("error")', [], "warnings(...) takes keyword arguments"),
-    ('warnings(always_raises="off")\nwarnings(cpython_diff="off")', [], "warnings(...) may appear only once"),
-    ('build(pedantic="yes")', [], "pedantic must be True or False"),
+    ('[lints]\nalways-raise = "error"', [], "there is no always-raise in [lints]: did you mean always-raises?"),
+    ('[lints]\nalways-raises = "on"', [], 'always-raises in [lints] takes "error", "warn" or "off", not "on"'),
+    ('[lints]\nalways-raises = true', [], "always-raises in [lints] takes a string, not true or false"),
+    ('[lints]\nalways-raises = "off"\n[lints]\ncpython-diff = "off"', [], "[lints] is given twice: first in line 1"),
+    ('[lints]\npedantic = "yes"', [], "pedantic in [lints] takes true or false, not a string"),
     ("", ["--unused-ignore-warnings=yes"], "takes error, warn or off, not "),
     ("", ["--pedantic-warnings=error"], "there is no option --pedantic-warnings"),
 ]
@@ -142,7 +141,7 @@ def outputs(snakehead: Path, case: Path) -> str:
     out = []
     for options in [[], ["--pedantic"], *(["--pedantic", *line.split()] for line in own)]:
         r = run(snakehead, "check", "-X", "no-ast-compare", rel, *options)
-        # (a module found by paths= is named by its whole path)
+        # (a module found by paths in [build] is named by its whole path)
         # (on Windows with both kinds of slash)
         said = re.sub(r"^\S+\.py(?=:\d)", lambda m: m[0].replace("\\", "/"), r.stderr, flags=re.M)
         said = said.replace(f"{ROOT.as_posix()}/", "").replace("/./", "/")
@@ -214,7 +213,7 @@ def main() -> int:
         program = Path(tmp) / "program.py"
         program.write_text("print(1)\n", encoding="utf-8")
         for text, options, error in WRONG:
-            (Path(tmp) / "snakehead.build").write_text(text + "\n", encoding="utf-8")
+            (Path(tmp) / "snakehead.toml").write_text(text + "\n", encoding="utf-8")
             r = run(args.snakehead, "check", "-X", "no-ast-compare", str(program), *options)
             if r.returncode == 0 or error not in r.stderr:
                 print(f"FAIL {text!r} {options}: expected an error with {error!r}, got (exit {r.returncode})\n{r.stderr}")
@@ -227,7 +226,7 @@ def main() -> int:
                     continue
                 path = Path(tmp) / f"op{k}.py"
                 path.write_text(f"{mark}\n" + PROGRAM.replace("{code}", code), encoding="utf-8")
-                (Path(tmp) / "snakehead.build").write_text("", encoding="utf-8")
+                (Path(tmp) / "snakehead.toml").write_text("", encoding="utf-8")
                 r = run(args.snakehead, "check", "-X", "no-ast-compare", str(path), *options)
                 if (r.returncode == 0) != allowed or (options and not allowed and "[unchecked-any]" not in r.stderr):
                     return f"{code!r} ({mark}): expected it to be {'allowed' if allowed else 'refused'}, got (exit {r.returncode})\n{r.stderr}"
@@ -239,7 +238,7 @@ def main() -> int:
                     return f"{code!r}: typed code says\n{typed}and dynamic code\n{r.stderr}"
             return None
 
-        (Path(tmp) / "snakehead.build").write_text("", encoding="utf-8")
+        (Path(tmp) / "snakehead.toml").write_text("", encoding="utf-8")
         operations = [(k, code, k >= len(REFUSED), k < len(REFUSED + ALLOWED)) for k, code in enumerate(REFUSED + ALLOWED + DYNAMIC_ONLY)]
         programs = re.split(r"^=== ", MARKED.read_text(encoding="utf-8"), flags=re.M)[1:]
         with ThreadPoolExecutor(4) as pool:

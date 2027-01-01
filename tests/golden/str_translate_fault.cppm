@@ -9,6 +9,7 @@
 // raises, at the translate.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module str_translate_fault;
@@ -25,7 +26,7 @@ using py::Int, py::dict;
 export namespace snk::str_translate_fault {
 
 // L5: def table(n: int) -> dict[int, int]:
-SNK_SMALL dict<Int, Int> table(Int n);
+SNK_SMALL dict<Int, Int> table(std::int64_t n);
 
 // L9: def main() -> None:
 void main();

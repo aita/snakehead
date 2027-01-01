@@ -4,4 +4,4 @@ imports math random _dyn_bisect
 def choice(seq: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError; may allocate; escapes seq
 def sample(population: Any, k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError; may allocate; escapes population, k
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 7fbb111290c16917a9b8823bb77ef2ee
+cpp-interface bbbfe3f9bd749e6267bc13416fa2c087

@@ -43,37 +43,37 @@ f 91 99 35 __str__
 151 53 if how == 10: return f"{T(n)}"
 156 54 if how == 11: return format(T(n))
 161 55 if how == 12: return f"{R(n)!r}"
-166 56 if how == 13: return "{}".format(R(n))
-173 57 if how == 14: return str(d.get(K(n), 5))
-180 58 if how == 15: return str(xs.count(K(n)))
-187 59 if how == 16: return str([R(n)])
-193 60 if how == 17: return str(hash(K(n)))
-199 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
-208 62 if how == 19: return str(s & {K(n)} == s)
-212 63 if how == 21:
-213 64 r = R(n)
-215 65 print("a", r, sep=str(T(n)))
-219 66 return repr(r)
-222 67 if how == 22: return str((R(n), 1))
-228 68 return ""
-f 103 229 40 use
-232 71 def burn(n: int) -> int:
-237 72 k = R(n * 1000)
-239 73 return k.n if n == 0 else burn(n - 1) + k.n
-f 233 247 71 burn
-250 76 def main() -> None:
-258 77 for how in range(23):
-262 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
-271 79 KEPT.clear()
-273 80 print(how, use(how, how, s, d, fs, xs))
-276 81 burn(20)
-278 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-303 83 REPR.clear()
-304 84 STR.clear()
-f 251 307 76 main
-310 4 KEPT: list["K"] = []
-315 5 REPR: list["R"] = []
-316 6 STR: list["T"] = []
-318 87 main()
-f 311 319 1 <module>
-323 4 KEPT: list["K"] = []
+167 56 if how == 13: return "{}".format(R(n))
+174 57 if how == 14: return str(d.get(K(n), 5))
+181 58 if how == 15: return str(xs.count(K(n)))
+188 59 if how == 16: return str([R(n)])
+194 60 if how == 17: return str(hash(K(n)))
+200 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
+209 62 if how == 19: return str(s & {K(n)} == s)
+213 63 if how == 21:
+214 64 r = R(n)
+216 65 print("a", r, sep=str(T(n)))
+220 66 return repr(r)
+223 67 if how == 22: return str((R(n), 1))
+230 68 return ""
+f 103 231 40 use
+234 71 def burn(n: int) -> int:
+240 72 k = R(n * 1000)
+242 73 return k.n if n == 0 else burn(n - 1) + k.n
+f 235 251 71 burn
+254 76 def main() -> None:
+262 77 for how in range(23):
+266 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
+275 79 KEPT.clear()
+277 80 print(how, use(how, how, s, d, fs, xs))
+279 81 burn(20)
+281 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
+306 83 REPR.clear()
+307 84 STR.clear()
+f 255 310 76 main
+313 4 KEPT: list["K"] = []
+318 5 REPR: list["R"] = []
+319 6 STR: list["T"] = []
+321 87 main()
+f 314 322 1 <module>
+326 4 KEPT: list["K"] = []

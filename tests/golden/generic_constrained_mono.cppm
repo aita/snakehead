@@ -66,10 +66,10 @@ template <> inline str shout<str>(str x)
 
 template <> inline str shout<Int>(Int x)
 {
-    SNK_DEF("shout", 15, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("shout", 15, str);
 
     // L16: return str(x) + "!"
-    str value_1 = py::format(x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(16);
+    str value_1 = py::format(x, "!");  SNK_CHECK(16); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -160,10 +160,9 @@ template <> inline Int countdown<double>(double x)
     if (x <= 0) {
         return 0;
     }
-            SNK_ROOTS((Int) countdown_1);
     // L37: return 1 + countdown(x - 1)
     Int countdown_1 = generic_constrained_mono::countdown<double>(x - 1.0);
-            SNK_KEEP(countdown_1); SNK_CHECK_GC(37);
+            SNK_CHECK(37); SNK_GC_WITH(countdown_1);
     return 1 + countdown_1;
 }
 

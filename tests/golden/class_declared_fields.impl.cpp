@@ -114,9 +114,9 @@ str Shape::shown()
     SNK_DEF("shown", 89, str);
 
     // L90: return f"{self.label} {self.sides}"
-    Int get0_sides_1 = snk_h_get0_sides();  SNK_ROOTS((str) value_1);
+    Int get0_sides_1 = snk_h_get0_sides();
     str value_1 = py::format(class_declared_fields::snk_h_class_ShapeZd_label, " ", get0_sides_1);
-            SNK_KEEP(value_1); SNK_CHECK_GC(90);
+            SNK_CHECK(90); SNK_GC_WITH(value_1);
     return value_1;
 }
 

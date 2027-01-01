@@ -9,6 +9,7 @@
 // call's own tuple, so what the function gets is no list[Base] that is a list[Derived] elsewhere.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::star_args_derived {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str, py::tuple_of;
+using py::Object, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::star_args_derived
 
@@ -44,10 +45,10 @@ struct Animal : Object {
 struct Cat : Animal {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int lives{};
+    std::int64_t lives{};
 
     // L14: def __init__(self, name: str, lives: int) -> None:
-    SNK_SMALL void init_(str name, Int lives);
+    SNK_SMALL void init_(str name, std::int64_t lives);
 
     // L18: def says(self) -> str:
     SNK_SMALL str says() override;

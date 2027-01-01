@@ -235,7 +235,7 @@ void detail::begin_sharing(bool all)
 #if defined(SNAKEHEAD_HOST_KEEPS)
 void detail::sharing_not_declared()
 {
-    fatal(Fatal::host_contract, "begin_sharing() of a program that was built to keep its objects on one thread: say build(host_shares=True) in its snakehead.build");
+    fatal(Fatal::host_contract, "begin_sharing() of a program that was built to keep its objects on one thread: say shares = true in [host] in its snakehead.toml");
 }
 #endif
 
@@ -270,7 +270,7 @@ void detail::other_thread_entered(const Context* c)
     }
     fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before"
 #if defined(SNAKEHEAD_HOST_KEEPS)
-          ", and say build(host_shares=True) in the program's snakehead.build"
+          ", and say shares = true in [host] in the program's snakehead.toml"
 #endif
     );
 }
@@ -331,7 +331,7 @@ void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
     char text[320];
     message(text, "an object of the class ", d != nullptr ? d->name : "?", " becomes any thread's, which the compiler had proven impossible (Thread_types)"
 #if defined(SNAKEHEAD_HOST_KEEPS)
-            ": a host that shares objects says build(host_shares=True) in the program's snakehead.build"
+            ": a host that shares objects says shares = true in [host] in the program's snakehead.toml"
 #endif
     );
     fatal(Fatal::host_contract, text);

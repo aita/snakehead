@@ -217,6 +217,8 @@ jobs:
             _build/default/compiler/ocaml/tests/checker_parts/parts.exe
             _build/default/compiler/ocaml/tests/analyses/analyses.exe
             _build/default/compiler/ocaml/tests/crossings/crossings.exe
+            _build/default/compiler/ocaml/tests/program_state/program_state.exe
+            _build/default/compiler/ocaml/tests/toml/toml_dump.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -320,6 +322,15 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.CPYTHON_VERSION }}
+      # (the image's own OpenSSL 3, which programs that import ssl are linked with)
+      - name: OpenSSL (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          lib=$(dirname "$(find '/c/Program Files/OpenSSL/lib' -ipath '*x64*/MD/libssl.lib' | head -1)")
+          test -f "$lib/libssl.lib" && test -f '/c/Program Files/OpenSSL/include/openssl/ssl.h'
+          echo "INCLUDE=C:\Program Files\OpenSSL\include" >> "$GITHUB_ENV"
+          echo "LIB=$(cygpath -w "$lib")" >> "$GITHUB_ENV"
+          echo 'C:\Program Files\OpenSSL\bin' >> "$GITHUB_PATH"
       - name: The tests' Python packages
         if: contains(matrix.tools, 'pip')
         run: |
@@ -346,6 +357,12 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/clang++" --version
           g++ --version
+      # (not on the PATH: runtime/vm/build.py looks for it there)
+      - name: LLVM 18 for the JIT's stencils (macOS)
+        if: contains(matrix.tools, 'stencils')
+        run: |
+          [ -x /opt/homebrew/opt/llvm@18/bin/clang++ ] || brew install llvm@18
+          /opt/homebrew/opt/llvm@18/bin/clang++ --version
       - name: gdb
         if: contains(matrix.tools, 'gdb')
         run: command -v gdb || { sudo apt-get update; sudo apt-get install -y gdb; }

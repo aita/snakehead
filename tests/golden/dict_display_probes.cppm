@@ -27,10 +27,10 @@ export namespace snk::dict_display_probes {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    Int h{};
+    std::int64_t x{};
+    std::int64_t h{};
 
-    SNK_SMALL void init_(Int x, Int h);
+    SNK_SMALL void init_(std::int64_t x, std::int64_t h);
 
     SNK_SMALL Int hash_();
 

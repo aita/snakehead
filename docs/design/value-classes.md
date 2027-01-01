@@ -78,7 +78,7 @@ it, its own `is`, `in` and keys with it. So each such class goes through the wal
 report; where it must stay an object, `V` does.
 
 **An `__eq__` that may say that an object is not equal to itself.** CPython's containers ask whether two items are the same object
-before they ask `==`, so `n in [n]` is True whatever `n`'s `__eq__` answers. A value has no identity to ask for: a class is held by value, a
+before they ask `==`, so `n` in `[n]` is True whatever `n`'s `__eq__` answers. A value has no identity to ask for: a class is held by value, a
 frozen dataclass and a NamedTuple too, only if its own `__eq__` is sure of an object and itself (`compiler/ocaml/src/semantic/own_eq.ml`): `isinstance()`
 of the class and `==` of the same fields of both that are no floats, in a tuple too, or of the same sum of int fields. With any other
 `__eq__` it is an object. (Comparing the fields' bits first was tried: it finds `K(1) in [K(1)]`, two objects of which CPython says no.)

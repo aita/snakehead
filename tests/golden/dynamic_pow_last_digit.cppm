@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_pow_last_digit {
 
 namespace py = snakehead;
-using py::Int;
+using py::Any, py::Int;
 
 }  // namespace snk::dynamic_pow_last_digit
 
@@ -51,7 +51,7 @@ SNK_SMALL double power_of_two(double x);
 SNK_SMALL double by_math(double x);
 
 // L30: def by_name(x, n):
-SNK_SMALL double by_name(double x, double n);
+SNK_SMALL Any by_name(double x, double n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

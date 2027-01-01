@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -45,7 +46,7 @@ struct Text : Object {
     SNK_SMALL str plain();
 
     // L13: def part(self, a: int) -> S:
-    SNK_SMALL S part(Int a);
+    SNK_SMALL S part(std::int64_t a);
 
     Int code(Int i);
 
@@ -70,12 +71,12 @@ template <class S> SNK_SMALL str Text<S>::plain()
 }
 
 // L13: def part(self, a: int) -> S:
-template <class S> SNK_SMALL S Text<S>::part(Int a)
+template <class S> SNK_SMALL S Text<S>::part(std::int64_t a)
 {
     SNK_DEF("part", 13, S);  SNK_ROOTS(this, (S) cut_1);
 
     // L14: return cut(self.s, a)
-    S cut_1 = generic_constrained_branches::cut<S>(this->s, a, 1000);
+    S cut_1 = generic_constrained_branches::cut<S>(this->s, py::small(a), 1000);
             SNK_KEEP(cut_1); SNK_CHECK_GC(14);
     return cut_1;
 }
@@ -163,10 +164,10 @@ template <> inline str encoded<str>(str like, str s)
 
 template <> inline bytes encoded<bytes>(bytes like, str s)
 {
-    SNK_DEF("encoded", 37, bytes);  SNK_ROOTS((bytes) tmp_1);
+    SNK_DEF("encoded", 37, bytes);
 
     // L39: return s.encode("latin-1")
-    bytes tmp_1 = py::encode_latin1(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    bytes tmp_1 = py::encode_latin1(s);  SNK_CHECK(39); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

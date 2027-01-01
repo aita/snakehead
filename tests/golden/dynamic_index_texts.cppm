@@ -26,12 +26,11 @@ export namespace snk::dynamic_index_texts {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L9: def __getitem__(self, i):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L13: class Counted:
@@ -39,7 +38,6 @@ struct Counted : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t asked{};
-    Any dyn_attrs_{};
 
     // L14: def __init__(self):
     SNK_SMALL void init_();
@@ -65,19 +63,17 @@ struct Named : Key {
 struct Later : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L28: def __getitem__(self, i):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L32: class Shown:
 struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -88,7 +84,7 @@ struct Shown : Object {
     // L36: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any text{};

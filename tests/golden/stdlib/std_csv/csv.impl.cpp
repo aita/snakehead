@@ -87,8 +87,11 @@ Int DictWriter::writeheader()
     SNK_LIB_FRAME(Int);
 
     dict<str, str> header;
-    for (str name : this->fieldnames) {
-        header.set(name, name);
+    {
+        auto held = this->fieldnames;
+        for (str name : held) {
+            header.set(name, name);
+        }
     }
     // L341: return self.writerow(header)
     Int writerow_1 = writerow<str>(header);  SNK_CHECK(341);

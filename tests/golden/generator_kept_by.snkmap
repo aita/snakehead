@@ -75,48 +75,48 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 107 47 def _fits(n: int) -> bool:
 109 49 return -sys.maxsize - 1 <= n <= sys.maxsize
 file generator_kept_by.cppm generator_kept_by.py
-30 23 class P:
-94 39 class Q:
-107 113 class Base:
-117 118 class Holds(Base):
-130 126 class Below(Holds):
-154 17 def numbers() -> Iterator[int]:
-202 47 def use(s: Source) -> None:
-209 48 for x in s.source():
-212 49 break
-f 203 215 47 use
-221 91 def step() -> int:
-232 100 def step() -> int:
+31 23 class P:
+95 39 class Q:
+108 113 class Base:
+118 118 class Holds(Base):
+131 126 class Below(Holds):
+155 17 def numbers() -> Iterator[int]:
+203 47 def use(s: Source) -> None:
+210 48 for x in s.source():
+213 49 break
+f 204 216 47 use
+222 91 def step() -> int:
+233 100 def step() -> int:
 file generator_kept_by.impl.cpp generator_kept_by.py
-38 18 yield 1
-48 19 yield 2
-58 20 yield 3
-c 28 70 17 numbers
-97 24 def __init__(self) -> None:
-101 25 self.g = numbers()
-f 98 102 24 __init__
-105 28 def items(self) -> Iterator[int]:
-107 29 return self.g
-111 31 def __iter__(self) -> Iterator[int]:
-113 32 return self.g
-117 40 def __init__(self) -> None:
-121 41 self.g = numbers()
-f 118 122 40 __init__
-125 43 def source(self) -> Iterator[int]:
-127 44 return self.g
-131 114 def items(self) -> Iterator[int]:
-135 115 return numbers()
-f 132 136 114 items
-139 119 def __init__(self) -> None:
-143 120 self.g = numbers()
-f 140 144 119 __init__
-147 122 def items(self) -> Iterator[int]:
-149 123 return self.g
-157 8 @cache
-161 10 return iter([n, n + 1, n + 2])
-f 158 162 8 cached
-169 8 @cache
-f 209 217 8 cached
+39 18 yield 1
+49 19 yield 2
+59 20 yield 3
+c 29 71 17 numbers
+98 24 def __init__(self) -> None:
+102 25 self.g = numbers()
+f 99 103 24 __init__
+106 28 def items(self) -> Iterator[int]:
+108 29 return self.g
+112 31 def __iter__(self) -> Iterator[int]:
+114 32 return self.g
+118 40 def __init__(self) -> None:
+122 41 self.g = numbers()
+f 119 123 40 __init__
+126 43 def source(self) -> Iterator[int]:
+128 44 return self.g
+132 114 def items(self) -> Iterator[int]:
+136 115 return numbers()
+f 133 137 114 items
+140 119 def __init__(self) -> None:
+144 120 self.g = numbers()
+f 141 145 119 __init__
+148 122 def items(self) -> Iterator[int]:
+150 123 return self.g
+158 8 @cache
+162 10 return iter([n, n + 1, n + 2])
+f 159 163 8 cached
+170 8 @cache
+f 210 217 8 cached
 238 65 def same(g: Iterator[int]) -> Iterator[int]:
 240 66 return g
 243 91 def step() -> int:

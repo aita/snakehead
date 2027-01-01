@@ -122,10 +122,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);
 
-    static constinit const py::dyn::Site site_a_1{"a"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_a_1{"a"};
     // L46: setattr(f, "a", 9)
     Any tmp_1 = py::dyn::setattr_value(site_a_1, f, py::box(Int(9)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+            SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -195,7 +195,7 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 51, Any);
 
     // L51: hash([M(1, [2])][0])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
@@ -203,7 +203,7 @@ Any lambda_closure_6::operator()()
             py::box(
             list<M*>{py::init_rooted(py::make<M>(), py::box(Int(1)),
             py::box(list<Any>{py::box(Int(2))}))}.unchecked(0))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -219,7 +219,7 @@ Any lambda_closure_7::operator()()
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 53, Any);
 
     // L53: sorted([[M(3)][0], (1, 9), m])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted",
@@ -229,7 +229,7 @@ Any lambda_closure_8::operator()()
             py::box(
             list<M*>{py::init_rooted(py::make<M>(), py::box(Int(3)), py::box(Int(2)))}.unchecked(
             0)), py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(9))}), m})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+            SNK_CHECK(53); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

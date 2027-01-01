@@ -85,7 +85,7 @@ struct gen final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L29: def plain() -> int:
-Int plain();
+std::int64_t plain();
 
 // L35: def swallowed() -> int:
 Int swallowed();

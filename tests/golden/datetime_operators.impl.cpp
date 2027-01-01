@@ -33,10 +33,10 @@ bool lambda_closure_0::operator()(::snk::datetime::snk_h_type_date* left,
 
 bool lambda_closure_1::operator()(::snk::datetime::datetime* left, ::snk::datetime::datetime* right)
 {
-    SNK_DEF("<lambda>", 34, bool);  SNK_ROOTS(left);
+    SNK_DEF("<lambda>", 34, bool);
 
     // L34: min(t, t - H)
-    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(34);
+    bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK_GC(34);
     return _lt_1;
 }
 

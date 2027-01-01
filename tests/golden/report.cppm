@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A program of two modules against a host API (snakehead.build's stub, found upward from it).
+// A program of two modules against a host API (snakehead.toml's stub, found upward from it).
 module;
 
 #include "snakehead/check.hpp"

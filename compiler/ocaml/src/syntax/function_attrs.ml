@@ -9,8 +9,8 @@
                                               f$data = None
 
    f$data_of() reads the variable, and where it has no value yet raises CPython's AttributeError. hasattr(f, "data") and
-   getattr(f, "data", other) read it too. A function has them by its own name alone: of g = f, g.data is the AttributeError of a function that
-   has none (docs/differences.md). Taken only where the module defines f once, without a decorator, and its own
+   getattr(f, "data", other) read it too. A function that is also a value (g = f, a decorator's argument) keeps its attributes in the
+   runtime, which is slower. Taken only where the module defines f once, without a decorator, and its own
    statements store the attribute (a decorated or a nested function's, and one that functions alone store, stay the errors they are). *)
 
 module A = Ast
@@ -28,7 +28,7 @@ let own_mapped f (s : A.stmt) =
 
 let special n = String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n
 
-let module_ (m : A.module_) : A.module_ =
+let module_ ~main (m : A.module_) : A.module_ =
   let defs = List.filter_map (fun (s : A.stmt) -> match s.s with
       | A.FunctionDef f when f.decorators = [] -> Some f.fname
       | _ -> None) m.body in
@@ -54,7 +54,24 @@ let module_ (m : A.module_) : A.module_ =
                    && not (List.mem f (W.other_bindings m.body)) in
       (* (a lambda's parameter or a comprehension's variable of the same name) *)
       let hidden = W.inner_names ~functions:false m.body in
-      let taken = List.filter (fun f -> once f && not (Hashtbl.mem hidden f)) defs in
+      (* a function that is a value somewhere keeps them itself (snakehead::dyn::function_dict), as every one of another module than the main *)
+      let values = Hashtbl.create 8 in
+      let rec see (e : A.expr) = match e.desc with
+        | A.Name n -> Hashtbl.replace values n ()
+        | A.Call ({ desc = A.Name n; _ }, args, kws) when n <> "hasattr" && n <> "getattr" -> List.iter see args; List.iter (fun (k : A.keyword) -> see k.value) kws
+        | A.Call ({ desc = A.Name ("hasattr" | "getattr"); _ }, { desc = A.Name _; _ } :: { desc = A.Constant _; _ } :: rest, []) -> List.iter see rest
+        | A.Attribute ({ desc = A.Name _; _ }, n) when not (special n) || List.mem n [ "__name__"; "__qualname__"; "__doc__" ] -> ()
+        | _ -> List.iter see (W.children e) in
+      let rec whole (s : A.stmt) =
+        List.iter see (W.own_exprs s);
+        (match s.s with
+         | A.FunctionDef g -> List.iter see (g.decorators @ g.fargs.defaults @ List.filter_map Fun.id g.fargs.kw_defaults); List.iter whole g.body
+         | A.ClassDef c -> List.iter see (c.cdecorators @ c.bases); List.iter whole c.cbody
+         | A.Delete ts -> List.iter see ts
+         | _ -> ());
+        List.iter (List.iter whole) (W.blocks s) in
+      List.iter whole m.body;
+      let taken = List.filter (fun f -> main && once f && not (Hashtbl.mem hidden f) && not (Hashtbl.mem values f)) defs in
       let is names f n = List.mem f names && Hashtbl.mem stored (f, n) in
       let read (e : A.expr) f n args = { e with A.desc = A.Call (A.mk (A.Name (reader f n)) e.loc, args, []) } in
       let yes (e : A.expr) k = A.mk (A.Constant (A.Bool true)) { e.loc with col = e.loc.col + k } in

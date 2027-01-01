@@ -353,11 +353,11 @@ def main():
         conn, _ = listener.accept()
         conn.recv(5)
         conn.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n")
-        conn.shutdown(socket.SHUT_WR)
         try:
+            conn.shutdown(socket.SHUT_WR)
             while conn.recv(1000):
                 pass
-        except ConnectionResetError:
+        except OSError:  # (the client may have gone before)
             pass
         conn.close()
 

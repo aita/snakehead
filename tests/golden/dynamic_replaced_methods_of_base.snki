@@ -15,7 +15,7 @@ class Rows(Flat): heap
   def __getitem__(i: Any) -> float: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
   def $ov240___getitem__(i: int) -> array[float]: may raise IndexError; noalloc
   def __setitem__(i: Any, val: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i, val
-  def $ov240___setitem__(i: int, val: array[float]) -> None: may raise TypeError, IndexError, RecursionError; noalloc; escapes val
+  def $ov240___setitem__(i: int, val: array[float]) -> None: may raise TypeError, IndexError; noalloc; escapes val
   def copy_from(other: Rows) -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, KeyboardInterrupt, RecursionError; may allocate
 class Shape: heap
   field n: int
@@ -42,4 +42,4 @@ def main() -> None: may raise MemoryError, IndexError, OverflowError, ValueError
 def Flat_places(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 846d552a25f0dbe8c01a55bcc4b23cdb
+cpp-interface 65f86f5d8386d3eb3720a51586a03331

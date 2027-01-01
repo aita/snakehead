@@ -71,7 +71,7 @@ struct Stored : Object {
     Int x{};
 
     // L11: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -95,7 +95,7 @@ struct Looped : Object {
     Int x{};
 
     // L21: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -108,7 +108,7 @@ struct Unpacked : Object {
     Int y{};
 
     // L26: def __init__(self, x: int, y: int) -> None:
-    SNK_SMALL void init_(Int x, Int y);
+    SNK_SMALL void init_(std::int64_t x, std::int64_t y);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -120,7 +120,7 @@ struct ByField : Object {
     Int x{};
 
     // L32: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -144,7 +144,7 @@ struct Same : Object {
     Int x{};
 
     // L42: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -156,7 +156,7 @@ struct InList : Object {
     Int x{};
 
     // L47: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -168,7 +168,7 @@ struct NeverIn : Object {
     Int x{};
 
     // L56: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L59: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverIn* other);
@@ -188,7 +188,7 @@ struct NeverIndex : Object {
     Int x{};
 
     // L67: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L70: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverIndex* other);
@@ -208,7 +208,7 @@ struct NeverCount : Object {
     Int x{};
 
     // L78: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L81: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverCount* other);
@@ -228,7 +228,7 @@ struct NeverRemoved : Object {
     Int x{};
 
     // L89: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L92: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverRemoved* other);
@@ -248,7 +248,7 @@ struct NeverKey : Object {
     Int x{};
 
     // L100: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L103: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverKey* other);
@@ -268,7 +268,7 @@ struct NeverMember : Object {
     Int x{};
 
     // L111: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L114: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverMember* other);
@@ -288,7 +288,7 @@ struct NeverList : Object {
     Int x{};
 
     // L122: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L125: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverList* other);
@@ -308,7 +308,7 @@ struct NeverTuple : Object {
     Int x{};
 
     // L133: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L136: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(NeverTuple* other);
@@ -328,7 +328,7 @@ struct Key : Object {
     Int x{};
 
     // L144: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -344,7 +344,7 @@ struct Member : Object {
     Int x{};
 
     // L149: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -403,7 +403,7 @@ struct Seen : Object {
     Int x{};
 
     // L158: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -415,7 +415,7 @@ struct Anything : Object {
     Int x{};
 
     // L163: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -427,7 +427,7 @@ struct Generic1 : Object {
     Int x{};
 
     // L168: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -439,7 +439,7 @@ struct Typed : Object {
     Int x{};
 
     // L173: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -451,7 +451,7 @@ struct SetByName : Object {
     Int x{};
 
     // L178: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -472,7 +472,7 @@ struct Base : Object {
     Int x{};
 
     // L188: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L191: def who(self) -> str:
     virtual str who();
@@ -498,7 +498,7 @@ struct Self1 : Object {
     Int x{};
 
     // L201: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L204: def grow(self) -> Self1:
     SNK_SMALL Self1* grow();
@@ -513,7 +513,7 @@ struct Aliased : Object {
     Int x{};
 
     // L210: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     // L213: def grow(self) -> None:
     SNK_SMALL void grow();
@@ -529,7 +529,7 @@ struct Next : Object {
     py::member<Next> after{};
 
     // L219: def __init__(self, x: int, after: Next | None) -> None:
-    SNK_SMALL void init_(Int x, Next* after);
+    SNK_SMALL void init_(std::int64_t x, Next* after);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -579,7 +579,7 @@ template <class T> SNK_SMALL T pick(T a, T b)
 }
 
 // L233: def set_x(o: Stored, x: int) -> None:
-SNK_SMALL void set_x(Stored* o, Int x);
+SNK_SMALL void set_x(Stored* o, std::int64_t x);
 
 // L243: def named(o: Named) -> int:
 template <Named_protocol Named_o> SNK_SMALL Int named(Named_o o)

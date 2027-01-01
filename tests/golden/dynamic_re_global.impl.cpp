@@ -38,13 +38,12 @@ SNK_SMALL Any get()
     }
     static constexpr py::Function fn_{"get", snk_file_, 5};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS((Any) compile_1);
+    SNK_ENTER();
     if (dynamic_re_global::rx.is_none()) {
         // L8: rx = re.compile("a+")
         Any compile_1 = ::snk::_dyn_re::compile(py::box(str("a+")), 0);
-                SNK_KEEP(compile_1); SNK_CHECK_GC(8);
-        dynamic_re_global::rx = py::stored_global<Any>(compile_1);
-                SNK_DROP(compile_1); SNK_CHECK(8);
+                SNK_CHECK(8); SNK_GC_WITH(compile_1);
+        dynamic_re_global::rx = py::stored_global<Any>(compile_1);  SNK_CHECK(8);
     }
             SNK_GC();
     return dynamic_re_global::rx;

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_class_attributes_over (dynamic_class_attributes_over.py)
-imports snakehead_sys
+imports _dyn_docs snakehead_sys
 class P: heap
   def a() -> int: noalloc
   def b() -> int: noalloc
@@ -18,7 +18,7 @@ def store(o: Any) -> int: may raise TypeError, AttributeError, ValueError, Index
 class Shown: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
-  def __repr__() -> str: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class E: heap
   field x: int
   def __init__(x: int) -> None: noalloc; escapes x
@@ -27,4 +27,4 @@ class S: heap
   field a: Any
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface e9ff0f66cb9b2149d34938b19fcf3545
+cpp-interface 15d502400e1470bea3f487f5591cdb7d

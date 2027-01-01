@@ -26,6 +26,15 @@ let names : (key, unit) Hashtbl.t = Hashtbl.create 64
    set or called of an Any, functions made into Anys (their names) *)
 type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string
            | Any_read | Any_set   (* getattr(), setattr() of a name computed when the program runs *)
+           | Read_known | Set_known   (* ... of an object whose class the flow of types knows: named_known *)
+           | Given_read | Given_set   (* ... in a standard module whose use of them the flow of types knows (Flow.own_names): of what it is given *)
+
+(* The classes, by their own names in the source, of which an attribute may be read, or stored, by such a name (Flow.any_names, with those
+   above them): vars(o) and o.__dict__ do both. None where that is not known: of any. Lifetime: a load (Dynamic.know_names) *)
+type named_known = { sets : string -> bool; dicts : string -> bool; reads : string -> bool }
+let named_known : named_known option ref = ref None
+let may_be_set c = match !named_known with Some k -> k.sets c || k.dicts c | None -> true
+let may_be_read c = match !named_known with Some k -> k.reads c || k.dicts c | None -> true
 
 (* Why a name is in the set, for the reports (Untyped): the error it was added for, with its file; that no call of
    its function is seen; that it may be unbound (start); what a dynamic operation reached; or that it takes the
@@ -52,6 +61,9 @@ type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
+(* Whether the getattr() and setattr() of Given_read and Given_set may be given an object of the class, by its module's path and its name
+   (Flow.by_computed_name) *)
+let computed_reaches : (string -> string -> bool) ref = ref (fun _ _ -> true)
 let new_ : reach list ref = ref []   (* (those of the questions under way) *)
 let reach r = if not (Hashtbl.mem reached r) then (Hashtbl.replace reached r (); new_ := r :: !new_)
 
@@ -64,7 +76,13 @@ let unreached f =
 (* The expressions and statements that this load checked as an ordinary module has them (Check.as_ordinary), by the file. An error
    in one after that, that its value would be copied into an Any or one of a later pass, makes it dynamic code's from the start
    (Display) before any name becomes an Any for it *)
-let ordinary : (string, A.loc) Hashtbl.t = Hashtbl.create 64
+let ordinary : (string, (A.loc, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 4
+let note_ordinary file l =
+  let ls = match Hashtbl.find_opt ordinary file with
+    | Some ls -> ls
+    | None -> let ls = Hashtbl.create 256 in Hashtbl.replace ordinary file ls; ls in
+  Hashtbl.replace ls l ()
+let ordinary_of file = match Hashtbl.find_opt ordinary file with Some ls -> Hashtbl.fold (fun l () acc -> l :: acc) ls [] | None -> []
 
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
@@ -172,9 +190,12 @@ let coarse = ref false
 
 (* the modules whose names of [start] are in the set *)
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* The names that [start] put there; and those that it leaves out, as they are typed in the program before (Front.go_on_from) *)
+let from_start : (key, unit) Hashtbl.t = Hashtbl.create 4
+let not_at_start : (key, unit) Hashtbl.t = Hashtbl.create 4
 
 let flow_of = ref (-1)   (* of how many trees find_flow knows the flow *)
-let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; List.iter Hashtbl.reset [ names; from_start; not_at_start ]; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
 
 (* A class that a type of a marked module names and that the module does not import (a parameter whose
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
@@ -184,6 +205,12 @@ let imports_asked = imports_asked_now   (* (or something else that wants the pro
 let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
 let ask_import path from =
   if not (List.mem from (Hashtbl.find_all type_imports path)) then (Hashtbl.add type_imports path from; imports_asked := true)
+(* Whether the hint [text] has the name [n] *)
+let names_word n text =
+  let len = String.length n in
+  let word i = i >= 0 && i < String.length text && (match text.[i] with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) in
+  let rec go i = i + len <= String.length text && ((String.sub text i len = n && not (word (i - 1)) && not (word (i + len))) || go (i + 1)) in
+  go 0
 (* A hint's text with the classes' own names in place of ours *)
 let own_names path text =
   List.fold_left (fun text (m, c) ->
@@ -649,6 +676,9 @@ let everything path = Hashtbl.replace whole path ()
    the flow of types has them (Flow.holders): one of them is made an Any where a typed one would be copied to become an Any *)
 let holders : (string -> A.loc -> key list) ref = ref (fun _ _ -> [])
 
+(* Gives a name in the statement at a place of a file the hint back that was dropped (Dropped_hints.back_at): tried before more names than the error's are Anys *)
+let hint_back : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
+
 (* ... of all the program's modules taken with exceptions: what they share must be the same in each *)
 let all_of_them for_ =
   if why then prerr_endline ("every name an Any, for: " ^ for_);
@@ -711,7 +741,7 @@ let rec widen (file, (l : A.loc), (msg : string), blamed) =
   let inside (o : A.loc) = at o <= at l && at l <= (o.end_line, o.end_col) in
   let checked_so = if !upgrading then [] else
       List.filter (fun k -> not (Hashtbl.mem names k))
-        (List.sort_uniq compare (List.filter_map (fun (o : A.loc) -> if A.constant_copy o = A.constant_copy l && inside o then Some (Display (file, at (A.written_there o))) else None) (Hashtbl.find_all ordinary file))) in
+        (List.sort_uniq compare (List.filter_map (fun (o : A.loc) -> if A.constant_copy o = A.constant_copy l && inside o then Some (Display (file, at (A.written_there o))) else None) (ordinary_of file))) in
   (checked_so <> [] && add checked_so) || add of_blamed || widen_at (file, l, msg)
 
 and no_result = "cannot infer the result of "
@@ -797,7 +827,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
     List.exists (fun ks -> add (clean ks)) steps
     (* (a step may be of an Any and of names with the solver's hint: they lose it, or the error comes again in every load) *)
     || (!flow_first && !asked = None && (hints_too := true; Fun.protect ~finally:(fun () -> hints_too := false) (fun () -> List.exists (fun ks -> add (clean ks)) steps)))
-    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
+    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || !hint_back file l || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
 
 (* The names that an error is about, the nearest first: what widen would add for it, step after step, with none
    added; then what the calls of its statement take and give, the parameters and results of the functions,
@@ -890,11 +920,14 @@ let start path =
       @ Hashtbl.fold (fun n () acc -> if Hashtbl.mem bound n || List.mem n inner then key n :: acc else acc) clauses []
       @ (if captured_too then Hashtbl.fold (fun n () acc -> if List.mem n inner && not (plainly n) then key n :: acc else acc) bound [] else []) in
     let fns = List.filter (fun fn -> fn.path = path) (functions ()) in
-    cause := Unbound;
-    add (scope (fun n -> Global (path, n)) ~captured_too:false m.body
+    let ks = scope (fun n -> Global (path, n)) ~captured_too:false m.body
          @ List.map (fun n -> Global (path, n)) (Syntax.Early_names.built_ins_first ~known:!first_values m.body)
          @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body
-                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function fn.f))) fns)
+                                       @ List.map (fun n -> Local (path, at fn.sloc, n)) (Syntax.Early_names.S.elements (Syntax.Early_names.of_function fn.f))) fns in
+    let ks = List.filter (fun k -> not (Hashtbl.mem not_at_start k)) ks in
+    List.iter (fun k -> Hashtbl.replace from_start k ()) ks;
+    cause := Unbound;
+    add ks
 
 (* An error that others may be the cause of: no call was seen, since the statement with it failed *)
 let caused m = List.exists (fun p -> String.starts_with ~prefix:p m) [ "the type of "; "is never called"; "local variable "; cascade ]
@@ -956,6 +989,8 @@ let close () =
          | Result_of n -> add (List.concat_map result (methods n))
          | Value n -> add (given (List.filter (fun fn -> fn.f.fname = n || (fn.f.fname = "__init__" && fn.cls = Some n)) all))
          | Any_read -> add (given (List.filter (fun fn -> fn.cls <> None) all))
-         | Any_set -> false (* (Front.dynamic_copies names the fields) *))
+         | Read_known -> add (given (List.filter (fun fn -> match fn.cls with Some c -> may_be_read (Syntax.Nested.own_name c) | None -> false) all))
+         | Given_read -> add (given (List.filter (fun fn -> match fn.cls with Some c -> !computed_reaches fn.path c | None -> false) all))
+         | Any_set | Set_known | Given_set -> false (* (Front.dynamic_copies names the fields) *))
         || acc) reached false
   end

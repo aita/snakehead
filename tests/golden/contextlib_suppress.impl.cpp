@@ -403,7 +403,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    contextlib_suppress::main();  SNK_CHECK_GC(117);
+    ::snk::contextlib::snk_h_init();  SNK_GC();
+
+    contextlib_suppress::main();  SNK_CHECK(117);
 }
 
 // The module's initialisation (contextlib_suppress.py's top): it runs once, at the first import of

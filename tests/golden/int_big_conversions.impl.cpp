@@ -25,9 +25,9 @@ using py::Exception, py::Int, py::OverflowError, py::bytes, py::fn, py::list, py
 constexpr const char* snk_file_ = "int_big_conversions.py";
 
 // L6: def big(n: int) -> int:
-SNK_SMALL Int big(Int n)
+SNK_SMALL Int big(std::int64_t n)
 {
-    return py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - n;
+    return py::int_constant<(-std::int64_t{9223372036854775807} - 1)>() - py::small(n);
 }
 
 // L10: def huge() -> int:
@@ -274,8 +274,7 @@ SNK_SMALL str get_item()
     // L77: return str([1, 2][big(1)])
     Int item_1{};
     SNK_REQUIRE((list<Int>{1, 2}.item(int_big_conversions::big(1), item_1)), 77);
-            SNK_ROOTS((str) tmp_1);
-    str tmp_1 = py::to_str(item_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
+    str tmp_1 = py::to_str(item_1);  SNK_CHECK(77); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -342,12 +341,12 @@ SNK_SMALL str del_past()
 // L106: def pop_item() -> str:
 SNK_SMALL str pop_item()
 {
-    SNK_DEF("pop_item", 106, str);  SNK_ROOTS((Int) tmp_1, (str) tmp_2);
+    SNK_DEF("pop_item", 106, str);
 
     // L107: return str([1, 2].pop(big(1)))
     Int tmp_1 = list<Int>{1, 2}.pop(int_big_conversions::big(1));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
-    str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(107);
+            SNK_CHECK(107); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(107); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -410,33 +409,33 @@ SNK_SMALL str byte_values()
 // L131: def code_point() -> str:
 SNK_SMALL str code_point()
 {
-    SNK_DEF("code_point", 131, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("code_point", 131, str);
 
     // L132: return chr(-big(1))
-    str tmp_1 = py::chr(-int_big_conversions::big(1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);
+    str tmp_1 = py::chr(-int_big_conversions::big(1));  SNK_CHECK(132); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L135: def base() -> str:
 SNK_SMALL str base()
 {
-    SNK_DEF("base", 135, str);  SNK_ROOTS((Int) tmp_1, (str) tmp_2);
+    SNK_DEF("base", 135, str);
 
     // L136: return str(int("12", 2**32 + 10))
     Int tmp_1 = py::parse_int_base("12", std::int64_t{4294967306});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(136);
-    str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(136);
+            SNK_CHECK(136); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(136); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L139: def tabs() -> str:
 SNK_SMALL str tabs()
 {
-    SNK_DEF("tabs", 139, str);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("tabs", 139, str);
 
     // L140: return "a\tb".expandtabs(-big(1))
     str tmp_1 = str("a\tb").expandtabs(-int_big_conversions::big(1));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(140);
+            SNK_CHECK(140); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

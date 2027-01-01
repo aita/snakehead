@@ -1467,10 +1467,10 @@ str formatdate(Any timeval, bool localtime, bool usegmt)
     Any day = py::dyn::unbound();
     Any rest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), timeval, seconds, day, rest,
-                    (::snk::datetime::snk_h_type_date*) self_1, (Any) snk_u, (Any) snk_u_1,
-                    (Any) part_sliced, (Any) part_sliced_result, (Any) tmp_6, (Any) part_sliced_2,
-                    (Any) tmp_7, (Any) part_sliced_result_2, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
+                    (::snk::datetime::snk_h_type_date*) self_1, (Any) snk_u, (Any) tmp_3,
+                    (Any) snk_u_1, (Any) part_sliced, (Any) part_sliced_result, (Any) tmp_7,
+                    (Any) part_sliced_2, (Any) tmp_8, (Any) part_sliced_result_2, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
     // L365: seconds = int(time() if timeval is None else timeval)
     Int tmp_1 = py::dyn::whole_of(timeval.is_none() ? py::box(py::time::time()) : timeval);
             SNK_CHECK(365);
@@ -1480,9 +1480,10 @@ str formatdate(Any timeval, bool localtime, bool usegmt)
             SNK_KEEP(self_1);
     Any snk_u = py::box(Int(719163));  SNK_KEEP(snk_u);
     Any tmp_2 = py::dyn::floordiv(seconds, py::box(Int(86400)));  SNK_CHECK(366);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_DROP(snk_u); SNK_CHECK(366);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(366);
-    ::snk::datetime::snk_h_type_date* fromordinal_1 = self_1->fromordinal(tmp_4);
+    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK(366);
+    Any tmp_4 = py::box(py::dyn::index_value(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(366);
+    Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_CHECK(366);
+    ::snk::datetime::snk_h_type_date* fromordinal_1 = self_1->fromordinal(tmp_5);
             SNK_DROP(self_1); SNK_CHECK(366);
     day = py::box(fromordinal_1);  SNK_KEEP(day);
     rest = py::dyn::mod(seconds, py::box(Int(86400)));  SNK_KEEP(rest); SNK_CHECK(367);
@@ -1496,37 +1497,37 @@ str formatdate(Any timeval, bool localtime, bool usegmt)
             py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any>{py::box(str("Mon")),
             py::box(str("Tue")), py::box(str("Wed")), py::box(str("Thu")), py::box(str("Fri")),
             py::box(str("Sat")), py::box(str("Sun"))});  SNK_KEEP(part_sliced);
-    Any tmp_5 = py::dyn::callmethod(site_weekday_1, day, {});  SNK_CHECK(369);
-    Any part_sliced_result = py::dyn::getitem(part_sliced, tmp_5);
+    Any tmp_6 = py::dyn::callmethod(site_weekday_1, day, {});  SNK_CHECK(369);
+    Any part_sliced_result = py::dyn::getitem(part_sliced, tmp_6);
             SNK_KEEP(part_sliced_result); SNK_DROP(part_sliced); SNK_CHECK(369);
-    Any tmp_6 = py::dyn::getattr(site_day_1, day);  SNK_KEEP(tmp_6); SNK_CHECK(369);
+    Any tmp_7 = py::dyn::getattr(site_day_1, day);  SNK_KEEP(tmp_7); SNK_CHECK(369);
     Any part_sliced_2 =
             py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any, Any>{
             py::box(str("Jan")), py::box(str("Feb")), py::box(str("Mar")), py::box(str("Apr")),
             py::box(str("May")), py::box(str("Jun")), py::box(str("Jul")), py::box(str("Aug")),
             py::box(str("Sep")), py::box(str("Oct")), py::box(str("Nov")), py::box(str("Dec"))});
             SNK_KEEP(part_sliced_2);
-    Any tmp_7 = py::dyn::getattr(site_month_1, day);  SNK_KEEP(tmp_7); SNK_CHECK(370);
-    Any tmp_8 = py::dyn::sub(tmp_7, py::box(Int(1)));  SNK_DROP(tmp_7); SNK_CHECK(370);
-    Any part_sliced_result_2 = py::dyn::getitem(part_sliced_2, tmp_8);
+    Any tmp_8 = py::dyn::getattr(site_month_1, day);  SNK_KEEP(tmp_8); SNK_CHECK(370);
+    Any tmp_9 = py::dyn::sub(tmp_8, py::box(Int(1)));  SNK_DROP(tmp_8); SNK_CHECK(370);
+    Any part_sliced_result_2 = py::dyn::getitem(part_sliced_2, tmp_9);
             SNK_KEEP(part_sliced_result_2); SNK_DROP(part_sliced_2); SNK_CHECK(370);
-    Any tmp_9 = py::dyn::getattr(site_year_1, day);  SNK_KEEP(tmp_9); SNK_CHECK(370);
-    Any tmp_10 = py::dyn::floordiv(rest, py::box(Int(3600)));  SNK_KEEP(tmp_10); SNK_CHECK(371);
-    Any tmp_11 = py::dyn::floordiv(rest, py::box(Int(60)));  SNK_KEEP(tmp_11); SNK_CHECK(371);
-    Any tmp_12 = py::dyn::mod(tmp_11, py::box(Int(60)));
-            SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK(371);
-    Any tmp_13 = py::dyn::mod(rest, py::box(Int(60)));  SNK_KEEP(tmp_13); SNK_CHECK(371);
+    Any tmp_10 = py::dyn::getattr(site_year_1, day);  SNK_KEEP(tmp_10); SNK_CHECK(370);
+    Any tmp_11 = py::dyn::floordiv(rest, py::box(Int(3600)));  SNK_KEEP(tmp_11); SNK_CHECK(371);
+    Any tmp_12 = py::dyn::floordiv(rest, py::box(Int(60)));  SNK_KEEP(tmp_12); SNK_CHECK(371);
+    Any tmp_13 = py::dyn::mod(tmp_12, py::box(Int(60)));
+            SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK(371);
+    Any tmp_14 = py::dyn::mod(rest, py::box(Int(60)));  SNK_KEEP(tmp_14); SNK_CHECK(371);
     Any snk_u_2 = py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any>{part_sliced_result,
-            tmp_6, part_sliced_result_2,
-            tmp_9,
+            tmp_7, part_sliced_result_2,
             tmp_10,
-            tmp_12,
-            tmp_13, py::box(usegmt ? str("GMT") : str("-0000"))});
-            SNK_DROP(part_sliced_result, part_sliced_result_2, tmp_10, tmp_12, tmp_13, tmp_6);
-            SNK_DROP(tmp_9);
-    Any tmp_14 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_CHECK(368);
-    str tmp_15 = py::dyn::to_str(tmp_14);  SNK_CHECK(368);
-    return tmp_15;
+            tmp_11,
+            tmp_13,
+            tmp_14, py::box(usegmt ? str("GMT") : str("-0000"))});
+            SNK_DROP(part_sliced_result, part_sliced_result_2, tmp_10, tmp_11, tmp_13, tmp_14);
+            SNK_DROP(tmp_7);
+    Any tmp_15 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_CHECK(368);
+    str tmp_16 = py::dyn::to_str(tmp_15);  SNK_CHECK(368);
+    return tmp_16;
 }
 
 // ../../stdlib/_http_message.py's top, which the initialisation runs.

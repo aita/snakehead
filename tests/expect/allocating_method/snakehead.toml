@@ -1,0 +1,5 @@
+# The method allocation check's program: the tables test's host module and stub.
+
+[host]
+sources = ["../../hosts/tables/tables.cppm"]
+stubs = ["tables.snkstub"]

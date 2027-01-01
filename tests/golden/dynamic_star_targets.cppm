@@ -34,7 +34,6 @@ struct Pair : Object {
     static const py::Descriptor descriptor;
     Any a{};
     Any b{};
-    Any dyn_attrs_{};
 
     // L7: def __init__(self, a, b):
     SNK_SMALL void init_(Any a, Any b);

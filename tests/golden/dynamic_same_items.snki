@@ -1,0 +1,13 @@
+snakehead-interface 1
+module dynamic_same_items (dynamic_same_items.py)
+imports _dyn_docs
+class Node: heap
+  field children: list[Node | None]
+  def __init__(size: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def typed(n: int) -> tuple[list[int], list[float], list[bool], list[int | None], list[Node | None]]: may raise KeyboardInterrupt, RecursionError; may allocate
+def loose(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes n
+def others(n: int) -> list[list[int]]: may raise KeyboardInterrupt, IndexError, TypeError, RecursionError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface 5a4df0739f2119c881dbdc6e44cda3e4

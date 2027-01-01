@@ -84,19 +84,19 @@ bool numbers::next(Any& out)
 
 Any lambda_closure_0::operator()(Any q)
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: -q
-    Any tmp_1 = py::dyn::neg(q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::neg(q);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any q)
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: -q
-    Any tmp_1 = py::dyn::neg(q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::neg(q);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -123,13 +123,12 @@ Any f(list<Any> xs, Iterator<Any>* it)
 // dynamic_iterator_parameter.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Any>) xs);
+    SNK_DEF("<module>", 1, void);
 
     // L18: print(f([1, 2], numbers()))
-
-    list<Any> xs = list<Any>{py::box(Int(1)), py::box(Int(2))};  SNK_KEEP(xs); SNK_GC();
+    list<Any> xs = list<Any>{py::box(Int(1)), py::box(Int(2))};  SNK_GC_WITH(xs);
     Iterator<Any>* it = py::make<dynamic_iterator_parameter::numbers>();
-    Any f_1 = dynamic_iterator_parameter::f(xs, it);  SNK_DROP(xs); SNK_CHECK(18);
+    Any f_1 = dynamic_iterator_parameter::f(xs, it);  SNK_CHECK(18);
     py::print(f_1);  SNK_CHECK_GC(18);
 }
 
