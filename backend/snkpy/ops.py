@@ -165,7 +165,9 @@ pub op try_mod_by(a: py::int, by: i64) -> (py::int, i8) {
 pub op try_floordiv_by(a: py::int, by: i64) -> (py::int, i8) {
     x: i64 = reinterpret(a);
     if ne(and(x, 1), 0) { return a, 1; }
-    return reinterpret::<py::int>(shl(sdiv(add(x, and(ashr(x, 63), sub(1, by))), by), 1)), 0;
+    // (below 0 it is ~(~x // by): nothing here goes beyond 64 bits, whatever x is)
+    low = ashr(x, 63);
+    return reinterpret::<py::int>(shl(xor(sdiv(xor(x, low), by), low), 1)), 0;
 }
 
 #[pure]

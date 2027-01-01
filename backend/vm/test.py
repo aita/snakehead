@@ -4427,6 +4427,20 @@ main()
 '''
 
 
+def divided(seed: int = 7) -> str:
+    """// and % by constants, in loops over numbers at the ends of what a small int holds and beside multiples; and where a number is known not to be negative."""
+    r = random.Random(seed)
+    by = [3, 5, 7, 10, 11, 60, 100, 641, 1000, 7919, 65537, 10**9, 1000000007, (1 << 30) - 1, (1 << 30) + 3, (1 << 31) + 11, 8, 1024, -3, -10, *[r.randrange(3, 1 << r.randrange(3, 31)) for _ in range(12)]]
+    ends = [0, 1, 46, 47, 48, 60, 61, 62, 63, 64, 70]
+    lines = ["def numbers() -> list[int]:", "    xs: list[int] = []", f"    for k in {ends}:", "        for e in range(-3, 4):", "            xs.append((1 << k) + e)", "            xs.append(-(1 << k) + e)",
+             f"    for d in {by}:", "        for k in [1, 2, 12345, (1 << 61) // abs(d)]:", "            for e in [-1, 0, 1]:", "                xs.append(d * k + e)", "                xs.append(-d * k + e)", "    return xs", ""]
+    for i, d in enumerate(by):
+        lines += ["", f"def of{i}(xs: list[int]) -> tuple[int, int, int]:", "    h = 0", "    bad = 0", "    up = 0", "    for x in xs:", f"        q = x // {d}", f"        m = x % {d}",
+                  f"        if q * {d} + m != x:", "            bad += 1", "        h = (h * 31 + q * 7 + m) % 1000003", "        if x > 0:", f"            up = (up * 3 + x // {d} + x % {d}) % 1000003", "    return h, bad, up", ""]
+    lines += ["", "def main() -> None:", "    xs = numbers()", "    for _ in range(3):", *[f"        print({d}, of{i}(xs))" for i, d in enumerate(by)], "", "", "main()", ""]
+    return "\n".join(lines)
+
+
 def truths(seed: int = 5, functions: int = 40) -> str:
     """Questions of truth values that are fields, made of `and`, `or`, `not` and comparisons, asked and stored: each with every value of the six
     (snkbe/truths.py)."""
@@ -4874,11 +4888,12 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "operators", "truths", "dropped", "threads", "memory", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "entries", "apart", "operators", "truths", "dropped", "threads", "divided", "memory", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
     ap.add_argument("--first", type=int, default=0)
+    ap.add_argument("--patience", type=float, default=5.0, help="the seconds that a run may take (the stress collector needs more)")
     ap.add_argument("--more", default="", help="added to each way SNAKEHEAD_VM_MIR is set: ,why")
     ap.add_argument("--images", type=Path, help="corpus: where to keep the images from run to run (of the same compiler)")
     ap.add_argument("--lists", action="store_true", help="random programs with lists too")
@@ -4887,6 +4902,7 @@ def main() -> int:
     ap.add_argument("--calls", action="store_true", help="... and calls of functions and methods")
     a = ap.parse_args()
     t = Runner(str(Path(a.shvm).resolve()), str(Path(a.snakehead).resolve()), a.more)
+    t.patience = a.patience
     t.lists = a.lists
     t.dynamic = a.dynamic
     t.objects = a.objects
@@ -4915,6 +4931,8 @@ def main() -> int:
             bad = one_program(t, d, "operators_anys", OPERATED, "--dynamic")
         elif a.what == "truths":
             bad = one_program(t, d, "truths", truths())
+        elif a.what == "divided":
+            bad = one_program(t, d, "divided", divided()) + one_program(t, d, "divided_anys", divided(8), "--dynamic")
         elif a.what == "threads":
             bad = one_program(t, d, "threads", THREADED, "--dynamic")
         elif a.what == "dropped":
