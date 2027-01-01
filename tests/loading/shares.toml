@@ -1,0 +1,4 @@
+# The program of tests/loading/shares_app.py.
+
+[exports]
+modules = ["shares_api"]
