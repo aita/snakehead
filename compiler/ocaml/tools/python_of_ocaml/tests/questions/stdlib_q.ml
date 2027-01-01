@@ -451,4 +451,32 @@ let () =
       "0b101"; "0u12"; "0u9223372036854775807"; "0u9223372036854775808"; "0u18446744073709551615"; "0u18446744073709551616"; "-0u5"; "0u92233720368547758080"; "0xg"; "12a"; "0b2" ];
   List.iter (fun x ->
       print_endline ("float.bits " ^ Int64.to_string (Int64.bits_of_float x) ^ " " ^ string_of_int (Hashtbl.hash x) ^ Printf.sprintf " %h %.3h" x x))
-    [ 0.0; -0.0; 1.0; -1.5; 1e300; -1e-300; 5e-324; infinity; neg_infinity; 0.1 ]
+    [ 0.0; -0.0; 1.0; -1.5; 1e300; -1e-300; 5e-324; infinity; neg_infinity; 0.1 ];
+  (* library functions given a function written there: each is a loop in the Python, whose variables are the function's around it *)
+  let rows = [ [ 1; 2; 3 ]; []; [ 4 ]; [ 5; 6 ] ] in
+  let body = List.map (fun l -> match l with x :: body when x > 1 -> List.length body | body -> 10 * List.length body) rows in
+  let body = List.map (fun n -> let body = [ n; n ] in List.fold_left ( + ) 1 body) body in
+  print_endline ("loop.names " ^ show_ints body);
+  let seen = ref [] and n = ref 0 in
+  List.iter (fun l -> List.iter (fun x -> incr n; if List.exists (fun y -> y > x) l && not (List.mem x !seen) then seen := x :: !seen) l) rows;
+  print_endline ("loop.refs " ^ show_ints (!n :: !seen));
+  seen := List.filter (fun x -> List.for_all (fun y -> y <= 2 || x = y) !seen) [ 1; 2; 3; 4 ];
+  print_endline ("loop.own " ^ show_ints !seen);
+  let adders = List.map (fun x -> let y = x * 2 in (x, fun z -> y + z)) [ 1; 2; 3 ] in
+  print_endline ("loop.kept " ^ show_ints (List.map (fun (x, f) -> f (100 * x)) adders));
+  let firsts l = List.filter_map (function x :: _ when List.exists (fun y -> y = x + 1) l -> Some x | [ x ] -> if x > 3 then Some (-x) else None | _ -> None) rows in
+  print_endline ("loop.case " ^ show_ints (firsts [ 2; 6 ]) ^ " " ^ show_ints (firsts []));
+  let pairs = List.concat_map (fun l -> match l with [] -> [ (0, 0) ] | [ x ] -> [ (x, x); (x, -x) ] | l -> List.mapi (fun i x -> (i, x)) l) rows in
+  print_endline ("loop.pairs " ^ show_ints (List.map (fun (a, b) -> (10 * a) + b) pairs));
+  let lo, hi = List.fold_left (fun (lo, hi) (a, b) -> (min lo a, max hi b)) (100, -100) pairs in
+  print_endline ("loop.fold " ^ show_ints [ lo; hi ]);
+  let some l = Option.map (fun x -> x + List.length l) (List.find_opt (fun x -> x > 2) l) in
+  print_endline ("loop.some " ^ String.concat "," (List.map (fun l -> show_opt string_of_int (some l)) rows));
+  let rec deep n = if List.exists (fun x -> x = n) [ 1; 2 ] then n else if n > 50 then deep (n - 50) else Option.value (Option.bind (List.find_map (fun l -> if List.mem n l then Some (List.length l) else None) rows) (fun k -> if k > 1 then Some (k * 100) else None)) ~default:0 in
+  print_endline ("loop.deep " ^ show_ints (List.map deep [ 1; 3; 4; 5; 52; 103; 7 ]));
+  let order = Buffer.create 16 in
+  let say s x = Buffer.add_string order s; x in
+  ignore (List.fold_left (fun a x -> say (string_of_int x) (a + x)) (say "init " 0) (say "list " [ 1; 2; 3 ]));
+  (try List.iteri (fun i x -> if i = 2 then raise Exit else ignore (say "-" x)) [ 7; 8; 9; 10 ] with Exit -> ignore (say " exit" 0));
+  ignore (List.for_all (fun x -> say "f" x < 2) [ 1; 2; 3 ]);
+  print_endline ("loop.order " ^ Buffer.contents order)

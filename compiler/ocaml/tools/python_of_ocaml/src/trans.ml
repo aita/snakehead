@@ -1742,6 +1742,8 @@ and stmt_ env d e : block = match e.exp_desc with
 
 (* The loop that such a call is ([opened]) *)
 and loop_of env d (n, g, fps, body, rest) e : block =
+  (* (the result grows while the body runs: no variable in there has its name) *)
+  let env = match d with Set (r, _, _) -> enter env r | _ -> env in
   List.iter (fun (f : fpar) -> Option.iter (fun (q : pattern) -> List.iter (fun v -> Hashtbl.replace body_tvars (T.get_id v) ()) (tvars q.pat_type [])) f.pat) fps;
   let type_of (f : fpar) = match f.pat, body with
     | Some q, _ -> q.pat_type
@@ -1771,7 +1773,7 @@ and loop_of env d (n, g, fps, body, rest) e : block =
     let env = enter env at in
     let start = pre @ [ L (assign_text env at (ty l.exp_type) l'.t ~note:true) ] in
     let head = atom (at ^ ".head") and next = [ L (strf "%s = %s.tail" at at) ] in
-    (start, fun () ->
+    (start, env, fun () ->
         let b =
           if whole then
             let env, b, x = spill env "item" item_type head in
@@ -1802,14 +1804,14 @@ and loop_of env d (n, g, fps, body, rest) e : block =
   let at_last v = match d with Set _ -> [] | _ -> finish env d v in
   let yes = atom "True" and no = atom "False" in
   match n, rest with
-  | "List.iter", [ l ] -> let start, loop = loop env l (fun env _ -> does env Drop) in start @ loop ()
+  | "List.iter", [ l ] -> let start, env, loop = loop env l (fun env _ -> does env Drop) in start @ loop ()
   | "List.iteri", [ l ] ->
     let i = fresh_temp env "index" "int" in
-    let start, loop = loop (enter env i) l (fun env _ ->
+    let start, env, loop = loop (enter env i) l (fun env _ ->
         let env, b = param env (List.hd fps) (atom i) in b @ [ L (strf "%s = %s + 1" i i) ] @ does env Drop) in
     start @ [ L (i ^ " = 0") ] @ loop ()
   | ("List.exists" | "List.for_all"), [ l ] ->
-    let start, loop = loop env l (fun env _ -> does env (Leaf (fun v ->
+    let start, env, loop = loop env l (fun env _ -> does env (Leaf (fun v ->
         if n = "List.exists" then (match v.t with "True" -> found yes | "False" -> [] | _ -> if_ v (found yes) [])
         else match v.t with "False" -> found no | "True" -> [] | _ -> if_ v [] (found no)))) in
     let other = if n = "List.exists" then no else yes in
@@ -1818,7 +1820,7 @@ and loop_of env d (n, g, fps, body, rest) e : block =
     let env, made, put, after = growing env in
     let i = if n = "List.mapi" then fresh_temp env "index" "int" else "" in
     let env = if i = "" then env else enter env i in
-    let start, loop = loop ~whole:(n = "List.filter") env l (fun env x -> match n with
+    let start, env, loop = loop ~whole:(n = "List.filter") env l (fun env x -> match n with
         | "List.map" -> does env (Leaf (fun v -> put v.t))
         | "List.mapi" -> let env, b = param env (List.hd fps) (atom i) in b @ [ L (strf "%s = %s + 1" i i) ] @ does env (Leaf (fun v -> put v.t))
         | "List.filter" -> does env (Leaf (fun v -> match v.t with "True" -> put x.t | "False" -> [] | _ -> if_ v (put x.t) []))
@@ -1841,17 +1843,17 @@ and loop_of env d (n, g, fps, body, rest) e : block =
     let acc = match Option.bind f.pat var_of with Some id -> python_name (Ident.name id) | None -> "acc" in
     let acc = fresh_temp env acc (ty (type_of f)) in
     let env = enter env acc in
-    let start, loop = loop env l (fun env _ ->
+    let start, env, loop = loop env l (fun env _ ->
         let env, b = match Option.bind f.pat var_of with
           | Some id -> Hashtbl.replace vars (Ident.unique_name id) { py = acc; owner = env.f; kind = Plain }; (env, [])
           | None -> param env f (atom acc) in
         b @ does env (Set (acc, "", ref false))) in
     start @ stmt env (Set (acc, ty (type_of f), ref true)) init @ loop () @ finish env d (atom acc)
   | "List.find_opt", [ l ] ->
-    let start, loop = loop ~whole:true env l (fun env x -> does env (Leaf (fun v -> match v.t with "True" -> found (some x.t) | "False" -> [] | _ -> if_ v (found (some x.t)) []))) in
+    let start, env, loop = loop ~whole:true env l (fun env x -> does env (Leaf (fun v -> match v.t with "True" -> found (some x.t) | "False" -> [] | _ -> if_ v (found (some x.t)) []))) in
     start @ first none @ loop () @ at_last none
   | "List.find_map", [ l ] ->
-    let start, loop = loop env l (fun env _ -> does env (Leaf (fun v -> if v.t = "None" then [] else match call_parts (rt "Some") v.t with
+    let start, env, loop = loop env l (fun env _ -> does env (Leaf (fun v -> if v.t = "None" then [] else match call_parts (rt "Some") v.t with
         | Some [ _ ] -> found v
         | _ -> let o = fresh env "o" result in [ L (assign_text env o result v.t ~note:true); B (strf "if %s is not None:" o, found (atom o)) ]))) in
     start @ first none @ loop () @ at_last none
