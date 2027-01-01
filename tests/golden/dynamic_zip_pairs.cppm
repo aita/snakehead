@@ -52,12 +52,11 @@ inline std::pair<Any, Any> as_tuple_(const Two* o) { return {o->x, o->y}; }
 struct Odd : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L45: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any a{};

@@ -148,24 +148,21 @@ Any shown(Any r)
     SNK_DEF("shown", 42, Any);
 
     static constinit const py::dyn::Site site_getheaders_1{"getheaders"};
-    static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
     static constinit const py::dyn::Site site_sys_version_1{"sys_version"};
     static constinit const py::dyn::Site site_replace_2{"replace"};
-    static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_status_1{"status"};
     static constinit const py::dyn::Site site_reason_1{"reason"};
-    Any out_ = py::dyn::unbound();
-            SNK_ROOTS(r, out_, (Any) item44_8, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_9, (Any) tmp_10);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
-    Any item44_8;  SNK_KEEP(item44_8);
+    list<std::pair<str, str>> out_ = list<std::pair<str, str>>::to_fill();
+    Any item44_8;
+            SNK_ROOTS(r, out_, item44_8, (Any) tmp_1, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held, (str) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Int) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
     // L44: for k, v in r.getheaders():
     //          if k not in ("Date", "Last-Modified"):
     //              out.append((k, v.replace(http.server.BaseHTTPRequestHandler.sys_version,
     //         "Python/x")))
-    Any tmp_1 = py::dyn::callmethod(site_getheaders_1, r, {});  SNK_CHECK(44);
+    Any tmp_1 = py::dyn::callmethod(site_getheaders_1, r, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(44);
     while (loop_1.next(item44_8)) {  SNK_KEEP(item44_8); SNK_GC_POLL(44);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item44_8, 2));  SNK_KEEP(held);
@@ -179,31 +176,33 @@ Any shown(Any r)
             if (tmp_3) {
                 // L46: out.append((k, v.replace(http.server.BaseHTTPRequestHandler.sys_version,
                 //         "Python/x")))
-                Any tmp_4 = py::dyn::method_there(site_append_1, out_);
-                        SNK_KEEP(tmp_4); SNK_CHECK(46);
-                Any tmp_5 = py::dyn::method_there(site_replace_1, v);
-                        SNK_KEEP(tmp_5); SNK_CHECK(46);
-                Any tmp_6 = py::dyn::getattr(site_sys_version_1,
-                        py::box(&::snk::http::server::BaseHTTPRequestHandler::descriptor));
+                Any tmp_4 = py::dyn::exact_str(k);  SNK_CHECK(46);
+                str tmp_5 = py::dyn::to_str(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(46);
+                Any tmp_6 = py::dyn::method_there(site_replace_1, v);
                         SNK_KEEP(tmp_6); SNK_CHECK(46);
-                Any tmp_7 = py::dyn::callmethod(site_replace_2, tmp_5,
-                        {tmp_6, py::box(str("Python/x"))});
-                        SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6); SNK_CHECK(46);
-                py::dyn::callmethod(site_append_2, tmp_4, {py::box(std::pair<Any, Any>{k, tmp_7})});
-                        SNK_DROP(tmp_4, tmp_7); SNK_CHECK(46);
+                Any tmp_7 = py::dyn::getattr(site_sys_version_1,
+                        py::box(&::snk::http::server::BaseHTTPRequestHandler::descriptor));
+                        SNK_KEEP(tmp_7); SNK_CHECK(46);
+                Any tmp_8 = py::dyn::callmethod(site_replace_2, tmp_6,
+                        {tmp_7, py::box(str("Python/x"))});  SNK_DROP(tmp_6, tmp_7); SNK_CHECK(46);
+                Any tmp_9 = py::dyn::exact_str(tmp_8);  SNK_CHECK(46);
+                str tmp_10 = py::dyn::to_str(tmp_9);  SNK_CHECK(46);
+                out_.append(std::pair<str, str>{tmp_5, tmp_10});  SNK_DROP(tmp_5);
             }
         }
     }
-            SNK_DROP(loop_1, item44_8); SNK_CHECK_GC(44);
+            SNK_KEEP(item44_8); SNK_CHECK_GC(44);
     // L47: return r.status, r.reason, out
-    Int tmp_8 = py::dyn::attr_as<Int>(site_status_1, r);  SNK_CHECK(47);
-    Any tmp_9 = py::box(tmp_8);  SNK_KEEP(tmp_9); SNK_GC();
-    Any tmp_10 = py::dyn::getattr(site_reason_1, r);  SNK_KEEP(tmp_10); SNK_CHECK(47);
-    return py::box(std::tuple<Any, Any, Any>{tmp_9, tmp_10, out_});
+    Int tmp_11 = py::dyn::attr_as<Int>(site_status_1, r);  SNK_KEEP(tmp_11); SNK_CHECK(47);
+    Any tmp_12 = py::box(tmp_11);  SNK_KEEP(tmp_12); SNK_GC();
+    Any tmp_13 = py::dyn::getattr(site_reason_1, r);  SNK_KEEP(tmp_13); SNK_CHECK(47);
+    Any tmp_14 = py::dyn::box_list(out_, "list[tuple[str, str]]");
+            SNK_KEEP(tmp_14); SNK_DROP(loop_1, out_, item44_8, tmp_1); SNK_CHECK_GC(47);
+    return py::box(std::tuple<Any, Any, Any>{tmp_12, tmp_13, tmp_14});
 }
 
 // L50: def ask(c, method, path, body=None, headers=None):
-Any ask(Any c, Any method, Any path, Any body, Any headers)
+Any ask(Any c, str method, str path, Any body, Any headers)
 {
     SNK_DEF("ask", 50, Any);
 
@@ -211,20 +210,22 @@ Any ask(Any c, Any method, Any path, Any body, Any headers)
     static constinit const py::dyn::Site site_getresponse_1{"getresponse"};
     static constinit const py::dyn::Site site_read_1{"read"};
     Any r = py::dyn::unbound();
-            SNK_ROOTS(c, method, path, body, headers, r, (Any) attribute_of_6, (Any) boolop,
-                    (::snk::http::client::HTTPResponse*) tmp_3, (Any) held53, (Any) data,
-                    (Any) value_1, (Int) tmp_5, (Any) tmp_6);
+            SNK_ROOTS(c, method, path, body, headers, r, (Any) attribute_of_6, (Any) snk_u,
+                    (Any) snk_u_1, (Any) boolop, (::snk::http::client::HTTPResponse*) tmp_3,
+                    (Any) held53, (Any) data, (Any) value_1, (Int) tmp_5, (Any) tmp_6);
     // L51: c.request(method, path, body, headers or {})
     Any attribute_of_6 = py::dyn::method_held(site_request_1, c);
             SNK_KEEP(attribute_of_6); SNK_CHECK_GC(51);
     // L51: c.request(method, path, body, headers or {})
+    Any snk_u = py::box(method);  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u_1 = py::box(path);  SNK_KEEP(snk_u_1); SNK_GC();
     Any boolop = headers;  SNK_KEEP(boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(51);
     if (!tmp_1) {
         boolop = py::dyn::empty_dict();  SNK_KEEP(boolop); SNK_CHECK(51);
     }
-    Any attribute_value_6 = py::dyn::call(attribute_of_6, {method, path, body, boolop});
-            SNK_DROP(attribute_of_6, boolop); SNK_CHECK(51);
+    Any attribute_value_6 = py::dyn::call(attribute_of_6, {snk_u, snk_u_1, body, boolop});
+            SNK_DROP(attribute_of_6, boolop, snk_u, snk_u_1); SNK_CHECK(51);
     // L52: r = c.getresponse()
     Any tmp_2 = py::dyn::callmethod(site_getresponse_1, c, {});  SNK_CHECK(52);
     ::snk::http::client::HTTPResponse* tmp_3 =
@@ -233,7 +234,7 @@ Any ask(Any c, Any method, Any path, Any body, Any headers)
     r = py::box(tmp_3);  SNK_KEEP(r); SNK_DROP(tmp_3); SNK_GC();
     // L53: print(method, path, shown(r))
     Any held53 = std_http_server::shown(r);  SNK_KEEP(held53); SNK_CHECK(53);
-    py::print_in_turn(method, path, held53);  SNK_DROP(held53); SNK_CHECK_GC(53);
+    py::print_in_turn(method, path, held53);  SNK_DROP(method, path, held53); SNK_CHECK_GC(53);
     Any data = py::dyn::callmethod(site_read_1, r, {});  SNK_KEEP(data); SNK_CHECK(54);
     // L55: print("   ", data if len(data) < 900 else (len(data), data[:20]))
     Int tmp_4 = py::dyn::len(data);  SNK_CHECK(55);
@@ -290,8 +291,7 @@ void own()
                     (::snk::http::server::ThreadingHTTPServer*) _dyn_as_66_71,
                     (::snk::http::server::ThreadingHTTPServer*) server,
                     (::snk::threading::Thread*) t, (Any) snk_u, (Any) tmp_1,
-                    (::snk::http::client::HTTPConnection*) httpconnection_1, (Any) method,
-                    (Any) path, (Any) tmp_3,
+                    (::snk::http::client::HTTPConnection*) httpconnection_1, (Any) tmp_3,
                     (::snk::http::client::HTTPConnection*) httpconnection_2,
                     (::snk::http::client::HTTPResponse*) r);
     // L66: with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
@@ -340,19 +340,14 @@ void own()
                 8192);  SNK_KEEP(httpconnection_1); SNK_CHECK_GC(69);
         c = py::box(httpconnection_1);  SNK_KEEP(c); SNK_GC();
         // L70: ask(c, "GET", "/one?x=1", headers={"X-Test": "yes"})
-        Any method = py::box(str("GET"));  SNK_KEEP(method); SNK_GC();
-        Any path = py::box(str("/one?x=1"));  SNK_KEEP(path); SNK_GC();
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
                 {py::box(str("X-Test")), py::box(str("yes"))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(70);
-        std_http_server::ask(c, method, path, Any(), tmp_3);  SNK_CHECK_GC(70);
-        std_http_server::ask(c, py::box(str("POST")), py::box(str("/p")),
-                py::box(py::bytes_literal<"0123456789">()), Any());  SNK_CHECK_GC(71);
-        std_http_server::ask(c, py::box(str("POST")), py::box(str("/q")), py::box(str("text")),
-                Any());  SNK_CHECK_GC(72);
-        std_http_server::ask(c, py::box(str("FAIL")), py::box(str("/")), Any(), Any());
-                SNK_CHECK_GC(73);
-        std_http_server::ask(c, py::box(str("NONE")), py::box(str("/")), Any(), Any());
-                SNK_CHECK_GC(74);
+        std_http_server::ask(c, "GET", "/one?x=1", Any(), tmp_3);  SNK_CHECK_GC(70);
+        std_http_server::ask(c, "POST", "/p", py::box(py::bytes_literal<"0123456789">()), Any());
+                SNK_CHECK_GC(71);
+        std_http_server::ask(c, "POST", "/q", py::box(str("text")), Any());  SNK_CHECK_GC(72);
+        std_http_server::ask(c, "FAIL", "/", Any(), Any());  SNK_CHECK_GC(73);
+        std_http_server::ask(c, "NONE", "/", Any(), Any());  SNK_CHECK_GC(74);
         py::dyn::callmethod(site_close_1, c, {});  SNK_CHECK(75);
         // L76: c = http.client.HTTPConnection("127.0.0.1", server.server_port)
         ::snk::http::client::HTTPConnection* httpconnection_2 =
@@ -364,8 +359,7 @@ void own()
         c = py::box(httpconnection_2);  SNK_KEEP(c); SNK_GC();
         py::dyn::run(py::dyn::Op(36), "putrequest/skip_host,skip_accept_encoding",
                 {c, py::box(str("GET")), py::box(str("/raw")), py::box(true), py::box(true)});
-                SNK_DROP(httpconnection_1, httpconnection_2, method, path, snk_u, tmp_1, tmp_3);
-                SNK_CHECK_GC(77);
+                SNK_DROP(httpconnection_1, httpconnection_2, snk_u, tmp_1, tmp_3); SNK_CHECK_GC(77);
         py::dyn::callmethod(site_putheader_1, c,
                 {py::box(str("X-Test")), py::box(str("a")), py::box(str("b"))});  SNK_CHECK_GC(78);
         py::dyn::callmethod(site_endheaders_1, c, {});  SNK_CHECK(79);
@@ -421,7 +415,7 @@ void files()
                     (::snk::http::client::HTTPConnection*) c, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (Any) boolop,
                     (::snk::http::client::HTTPConnection*) httpconnection_2, (Any) c_1,
-                    (Any) method_1, (Any) path_1, (Any) tmp_6);
+                    (Any) tmp_6);
     str folder = ::snk::tempfile::mkdtemp(Optional<str>{py::nothing}, Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>});  SNK_KEEP(folder); SNK_CHECK_GC(94);
@@ -571,8 +565,8 @@ void files()
                         Any(), 8192);  SNK_CHECK(108);
                 c = httpconnection_1;  SNK_KEEP(c);
                 // L109: r = ask(c, method, path)
-                Any ask_1 = std_http_server::ask(py::box(c), py::box(method), py::box(path), Any(),
-                        Any());  SNK_CHECK(109);
+                Any ask_1 = std_http_server::ask(py::box(c), method, path, Any(), Any());
+                        SNK_CHECK(109);
                 r = ask_1;  SNK_KEEP(r);
                 // L110: when = r.getheader("Last-Modified") or when
                 Any boolop = py::dyn::callmethod(site_getheader_1, r,
@@ -595,13 +589,11 @@ void files()
         c = httpconnection_2;  SNK_KEEP(c);
         // L113: ask(c, "GET", "/a.txt", headers={"If-Modified-Since": when})
         Any c_1 = py::box(c);  SNK_KEEP(c_1); SNK_GC();
-        Any method_1 = py::box(str("GET"));  SNK_KEEP(method_1); SNK_GC();
-        Any path_1 = py::box(str("/a.txt"));  SNK_KEEP(path_1); SNK_GC();
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of",
                 {py::box(str("If-Modified-Since")), when});
                 SNK_KEEP(tmp_6); SNK_DROP(httpconnection_2); SNK_CHECK_GC(113);
-        std_http_server::ask(c_1, method_1, path_1, Any(), tmp_6);
-                SNK_DROP(c_1, method_1, path_1, tmp_6); SNK_CHECK_GC(113);
+        std_http_server::ask(c_1, "GET", "/a.txt", Any(), tmp_6);
+                SNK_DROP(c_1, tmp_6); SNK_CHECK_GC(113);
         c->close();  SNK_CHECK(114);
         server->shutdown();  SNK_CHECK(115);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(116);

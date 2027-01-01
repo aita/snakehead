@@ -467,13 +467,9 @@ const py::Descriptor Two::descriptor{"Two", nullptr, &Two::gc_type, "__main__",
         py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>, 0, nullptr,
         nullptr, &py::detail::namedtuple_items<Two>};
 
-void Odd::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Odd::trace_fields(py::Tracer&) const {}
 
-const py::GcType Odd::gc_type{sizeof(Odd), &py::trace_object<Odd>, nullptr, false, 0,
-        &Odd::descriptor};
+const py::GcType Odd::gc_type{sizeof(Odd), nullptr, nullptr, false, 0, &Odd::descriptor};
 const py::Descriptor Odd::descriptor{"Odd", nullptr, &Odd::gc_type, "__main__",
         py::type_id("__main__", "Odd"), py::Kind::Class, 0, py::object_offset_of<Odd>};
 
@@ -519,7 +515,7 @@ static const py::dyn::Method snk_dyn_Odd_methods_[] = {
          return py::box(static_cast<Odd*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Odd_{&Odd::descriptor, nullptr, 0, snk_dyn_Odd_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Odd*>(o)->dyn_attrs_; }, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Odd>())); }, "Odd", 0, nullptr, 0,
         &py::dyn::clone_object<Odd>};

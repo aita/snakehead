@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_same_tuple;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_same_tuple {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::str;
 
 }  // namespace snk::dynamic_same_tuple
 
@@ -53,7 +54,8 @@ inline Any p{};
 inline std::tuple<> e{};
 
 // L6: def same(a, n, lo, hi, step, b):
-Any same(Any a, Any n, Any lo, Any hi, Any step, Any b);
+std::tuple<bool, bool, bool, bool, bool, bool> same(Any a, Any n, Optional<Int> lo,
+        Optional<Int> hi, Optional<Int> step, Any b);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

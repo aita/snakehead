@@ -618,7 +618,7 @@ g 921
 922 12 from _dyn_ascii import ascii
 file dynamic_star_calls.cppm dynamic_star_calls.py
 34 18 class C:
-64 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+63 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
 file dynamic_star_calls.impl.cpp dynamic_star_calls.py
 41 19 def __init__(self, x, y=1):
 43 20 self.x = x
@@ -736,5 +736,5 @@ g 832
 929 67 tries(w.substitute, b=5)
 f 240 933 1 <module>
 937 0 
-g 1005
-g 1009
+g 1004
+g 1008

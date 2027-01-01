@@ -3,8 +3,8 @@ module dynamic_program_graph (dynamic_program_graph.py)
 imports functools heapq operator_ collections _dyn_collections _dyn_heapq _dyn_functools _dyn_operator
 class Graph: heap
   field adj: defaultdict
-  def __init__(edges: list[Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-  def dijkstra(s: Any) -> tuple[Any, Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception, KeyboardInterrupt; may allocate; escapes s
+  def __init__(edges: list[tuple[str, str, float | int]]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+  def dijkstra(s: str) -> tuple[Any, Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception, KeyboardInterrupt; may allocate; escapes s
   def path(s: str, t: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, Exception, KeyboardInterrupt; may allocate; escapes s, t
 class P: heap dataclass frozen
   field x: Any
@@ -14,4 +14,4 @@ class P: heap dataclass frozen
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, Exception, UnicodeEncodeError; may allocate
-cpp-interface d69086f4396b91332bb888a0be99b648
+cpp-interface 662f02c5404b657d909420de8c4492f9

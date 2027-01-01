@@ -652,12 +652,11 @@ void main()
     static constinit const py::dyn::Site site_get_2{"get"};
     Any x = py::dyn::unbound();
     Any name = py::dyn::unbound();
-    Any found = py::dyn::unbound();
     Any g = py::dyn::unbound();
     Any kinds = py::dyn::unbound();
     Any _dyn_x_57_4;
     dynamic_type_questions::values* values_1 = py::make<dynamic_type_questions::values>();
-            SNK_ROOTS(x, name, found, g, kinds, _dyn_x_57_4, values_1, (Any) exactly_1,
+            SNK_ROOTS(x, name, g, kinds, _dyn_x_57_4, values_1, (Any) exactly_1, (Any) found,
                     (str) held59, (fn<Iterator<Any>*(Any)>) _genexpr_60_8, (Any) tmp_1, (Any) tmp_2,
                     (Iterator<Any>*) result_1, (Any) genexpr_60_8, (str) held61_2, (Any) held61_3,
                     (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5,
@@ -670,10 +669,10 @@ void main()
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(exactly_1, 2));
                 SNK_DROP(exactly_1); SNK_CHECK(58);
         name = values_2.first;  SNK_KEEP(name);
-        found = values_2.second;  SNK_KEEP(found);
+        Any found = values_2.second;  SNK_KEEP(found);
         // L59: print(asked(x), name, found)
         str held59 = dynamic_type_questions::asked(x);  SNK_KEEP(held59); SNK_CHECK(59);
-        py::print_in_turn(held59, name, found);  SNK_DROP(held59); SNK_CHECK(59);
+        py::print_in_turn(held59, name, found);  SNK_DROP(found, held59); SNK_CHECK(59);
     }
             SNK_KEEP(_dyn_x_57_4); SNK_CHECK_GC(57);
     // L60: g = (i for i in range(3))
@@ -701,7 +700,7 @@ void main()
     kinds = py::dyn::run(py::dyn::Op(49), "dict_of",
             {tmp_3, snk_u, tmp_4, snk_u_1, tmp_5, py::box(str("tuple"))});
             SNK_KEEP(kinds);
-            SNK_DROP(_dyn_x_57_4, _genexpr_60_8, found, g, genexpr_60_8, name, result_1, held61_2);
+            SNK_DROP(_dyn_x_57_4, _genexpr_60_8, g, genexpr_60_8, name, result_1, held61_2);
             SNK_DROP(held61_3, snk_u, snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(values_1, x); SNK_CHECK_GC(62);
     // L63: print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
@@ -844,12 +843,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Plain::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Plain::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
+const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 void Two::trace_fields(py::Tracer& t) const
 {
@@ -869,7 +868,6 @@ static const bool Two_repr_registered_ =
 void Pair::trace_fields(py::Tracer& t) const
 {
     Two::trace_fields(t);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Pair::gc_type{sizeof(Pair), &py::trace_object<Pair>, Two::gc_type.finalize, false,
@@ -1009,7 +1007,7 @@ void _genexpr_60_8_closure_0::trace_fields(py::Tracer&) const {}
 
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
         &py::dyn::clone_object<Plain>};
@@ -1046,8 +1044,7 @@ static const bool snk_dyn_Two_registered_ = py::dyn::register_class(&snk_dyn_Two
 // the names of class Pair for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Pair_init_[] = {{"a", 0, false}, {"b", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Pair*>(o)->dyn_attrs_; }, snk_dyn_Pair_init_,
-        2,
+        0, nullptr, snk_dyn_Pair_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pair>(), a[0], a[1])));
         }, "Two.__new__", 0, nullptr, 0, &py::dyn::clone_object<Pair>};

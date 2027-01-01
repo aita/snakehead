@@ -28,9 +28,8 @@ export namespace snk::dynamic_singledispatch {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L17: class B(A):
@@ -54,7 +53,6 @@ struct Sq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
-    Any dyn_attrs_{};
 
     // L34: def __init__(self, a):
     SNK_SMALL void init_(Any a);

@@ -7,7 +7,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 47 157 return sorted(iterable, key=key, reverse=reverse)
 file dynamic_calls_handed_on.cppm dynamic_calls_handed_on.py
 30 31 class C:
-60 7 def w(*a, **k):
+59 7 def w(*a, **k):
 file dynamic_calls_handed_on.impl.cpp dynamic_calls_handed_on.py
 31 32 def __init__(self, x, y=0):
 33 33 self.x = x
@@ -136,6 +136,6 @@ g 536
 552 109 print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}), grown)
 f 191 586 1 <module>
 590 0 
-g 643
-g 647
-g 652
+g 642
+g 646
+g 651

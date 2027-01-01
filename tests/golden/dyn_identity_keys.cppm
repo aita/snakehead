@@ -30,13 +30,16 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Any dyn_attrs_{};
 
     // L11: def __init__(self, n):
     SNK_SMALL void init_(Any n);
 
     void trace_fields(py::Tracer& t) const;
 };
+inline std::uint64_t hash_key(Node* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
+inline bool key_equal(Node* a, Node* b) { return a == b; }
+inline void hashes_by_identity(Node*) {}
 
 // L15: class Leaf(Node):
 struct Leaf : Node {
@@ -141,7 +144,6 @@ struct Data : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
-    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Any a);

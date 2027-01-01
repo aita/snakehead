@@ -166,9 +166,9 @@ Any attempt(Any f, Any exc, Any log, dict<str, Any> _dyn_kw)
 }
 
 // L27: def nested(exc):
-Any nested(Any exc)
+Int nested(Any exc)
 {
-    SNK_DEF("nested", 27, Any);
+    SNK_DEF("nested", 27, Int);
 
     Int i;
     bool is_set_i = false;  SNK_ROOTS(exc, i);
@@ -226,7 +226,7 @@ Any nested(Any exc)
                 37);
     }
     std::int64_t read37 = i.value();
-    return py::box(Int(read37));
+    return py::small(read37);
 }
 
 // L39: def through(exc):
@@ -402,13 +402,13 @@ Any retry(Int times, Any exc_arg)
 }
 
 // L87: @retry(2, ValueError) def parsed(s):
-SNK_SMALL Any _decorated_parsed(Any s)
+SNK_SMALL Int _decorated_parsed(str s)
 {
-    SNK_DEF("parsed", 87, Any);  SNK_ROOTS(s, (Int) tmp_1);
+    SNK_DEF("parsed", 87, Int);
 
     // L89: return int(s)
-    Int tmp_1 = py::dyn::whole_of(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
-    return py::box(tmp_1);
+    Int tmp_1 = py::parse_int(s);  SNK_CHECK(89);
+    return tmp_1;
 }
 
 Any lambda_closure_0::operator()()
@@ -588,7 +588,7 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held25, (Any) tmp_3, (Any) held25_2,
                     (Any) tmp_4, (Any) held25_3, (Any) tmp_5, (Any) held26, (Any) tmp_6,
                     (Any) held26_2, (Any) tmp_7, (Any) held26_3, (Any) tmp_8, (Any) held26_4,
-                    (Any) held38, (Any) held38_2, (Any) tmp_9, (Any) e_1, (Any) retry_1,
+                    (Int) nested_1, (Int) nested_2, (Any) tmp_9, (Any) e_1, (Any) retry_1,
                     (Any) tmp_12, (Any) tmp_14);
     // L3: print
     Any tmp_1 =
@@ -669,11 +669,11 @@ void snk_h_top()
             py::dyn::omitted_value(), dict<str, Any>());  SNK_KEEP(held26_4); SNK_CHECK_GC(26);
     py::print_in_turn(held26, held26_2, held26_3, held26_4);  SNK_CHECK_GC(26);
     // L38: print(nested(ValueError), nested(KeyError))
-    Any held38 = dynamic_except_computed::nested(py::box(&ValueError::descriptor));
-            SNK_KEEP(held38); SNK_CHECK_GC(38);
-    Any held38_2 = dynamic_except_computed::nested(py::box(&KeyError::descriptor));
-            SNK_KEEP(held38_2); SNK_CHECK_GC(38);
-    py::print_in_turn(held38, held38_2);  SNK_CHECK_GC(38);
+    Int nested_1 = dynamic_except_computed::nested(py::box(&ValueError::descriptor));
+            SNK_KEEP(nested_1); SNK_CHECK_GC(38);
+    Int nested_2 = dynamic_except_computed::nested(py::box(&KeyError::descriptor));
+            SNK_KEEP(nested_2); SNK_CHECK_GC(38);
+    py::print(nested_1, nested_2);  SNK_CHECK_GC(38);
     dynamic_except_computed::snk_u_Zudyncls_RZd_errors =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(&KeyError::descriptor)}));
             SNK_GC();
@@ -728,15 +728,16 @@ void snk_h_top()
             SNK_KEEP(retry_1); SNK_CHECK_GC(87);
     Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_except_computed::_decorated_parsed>,
-            fn<Any(Any)>>(dynamic_except_computed::_decorated_parsed,
+            fn<Int(str)>>(dynamic_except_computed::_decorated_parsed,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
             static constexpr py::dyn::FuncInfo info{"parsed", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            [](const fn<Int(str)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });
             SNK_KEEP(tmp_12);
-            SNK_DROP(held25_2, held25_3, held25, held26_4, held26_2, held26, held26_3, held38_2);
-            SNK_DROP(held38, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(tmp_8);
-            SNK_CHECK_GC(87);
+            SNK_DROP(held25_2, held25_3, held25, held26_4, held26_2, held26, held26_3, tmp_1);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(87);
     Any tmp_13 = py::dyn::call(retry_1, {tmp_12});  SNK_DROP(retry_1, tmp_12); SNK_CHECK(87);
     dynamic_except_computed::parsed = py::stored_global<Any>(tmp_13);  SNK_CHECK(87);
 
@@ -792,12 +793,12 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void R::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void R::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(R, "R", "__main__");
+const py::GcType R::gc_type{sizeof(R), nullptr, nullptr, false, 0, &R::descriptor};
+const py::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>};
 
 void w_closure_15::trace_fields(py::Tracer& t) const
 {
@@ -855,8 +856,7 @@ static const py::dyn::Field snk_dyn_R_attrs_[] = {
         &dynamic_except_computed::snk_u_Zudyncls_RZd_errors},
 };
 static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
-        snk_dyn_R_attrs_, 1, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        snk_dyn_R_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
         &py::dyn::clone_object<R>};

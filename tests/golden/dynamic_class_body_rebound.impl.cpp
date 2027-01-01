@@ -6,7 +6,10 @@
 // does not read like the Python.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_class_body_rebound;
@@ -84,8 +87,6 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_total_1{"total"};
-    static constinit const py::dyn::Site site_what_1{"what"};
     static constinit const py::dyn::Site site_size_1{"size"};
     static constinit const py::dyn::Site site_rate_1{"rate"};
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_rate =
@@ -104,12 +105,10 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_body_rebound::snk_u_Zudyncls_SubZd_rate =
             py::stored_global<Any>(py::dyn::unbound());
-    dynamic_class_body_rebound::s = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_class_body_rebound::k = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_class_body_rebound::r = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_class_body_rebound::snk_h_set_r = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) held36,
                     (Any) held36_2, (Any) held36_3, (Any) held36_4, (Any) held36_5, (Any) held36_6,
+                    (std::variant<Int, str, std::monostate>) tmp_6, (Any) tmp_7,
+                    (std::variant<double, str>) tmp_8, (Any) tmp_9, (std::variant<double, str>) r_1,
                     (Any) held43, (Any) held43_2, (Any) held43_3, (Any) held43_4);
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_rate =
             py::stored_global<Any>(py::box(Int(2)));  SNK_GC();
@@ -162,51 +161,62 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Shop.<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(16);
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_take = py::stored_global<Any>(tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(16);
+            SNK_CHECK(16);
     dynamic_class_body_rebound::snk_u_Zudyncls_SubZd_rate = py::stored_global<Any>(py::box(1.5));
             SNK_GC();
     dynamic_class_body_rebound::snk_u_Zudyncls_SubZd_rate =
             py::stored_global<Any>(py::box(str("s")));  SNK_GC();
 
-    dynamic_class_body_rebound::s = py::stored_global<Any>(py::box(py::make<Shop>()));  SNK_GC();
+    dynamic_class_body_rebound::s = py::stored_global<Shop*>(py::make<Shop>());
     // L36: print(s.total(3), s.what(), of(s), of(Sub()), Shop.rate, Shop.kind)
-    Any held36 = py::dyn::is_a_plainly<Shop>(dynamic_class_body_rebound::s)
-            ? py::dyn::as_a<Shop>(dynamic_class_body_rebound::s)->total(py::box(Int(3)))
-            : py::dyn::callmethod(site_total_1, dynamic_class_body_rebound::s, {py::box(Int(3))});
+    Any held36 = dynamic_class_body_rebound::s->total(py::box(Int(3)));
             SNK_KEEP(held36); SNK_CHECK_GC(36);
-    Any held36_2 = py::dyn::is_a_plainly<Shop>(dynamic_class_body_rebound::s)
-            ? py::dyn::as_a<Shop>(dynamic_class_body_rebound::s)->what()
-            : py::dyn::callmethod(site_what_1, dynamic_class_body_rebound::s, {});
-            SNK_KEEP(held36_2); SNK_CHECK(36);
-    Any held36_3 = dynamic_class_body_rebound::of(dynamic_class_body_rebound::s);
-            SNK_KEEP(held36_3); SNK_CHECK(36);
+    Any held36_2 = dynamic_class_body_rebound::s->what();  SNK_KEEP(held36_2); SNK_CHECK(36);
+    Any held36_3 = dynamic_class_body_rebound::of(py::box(dynamic_class_body_rebound::s));
+            SNK_KEEP(held36_3); SNK_CHECK_GC(36);
     Any held36_4 = dynamic_class_body_rebound::of(py::box(py::make<Sub>()));
             SNK_KEEP(held36_4); SNK_CHECK_GC(36);
     Any held36_5 = dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_rate;  SNK_KEEP(held36_5);
     Any held36_6 = dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_kind;  SNK_KEEP(held36_6);
-    py::print_in_turn(held36, held36_2, held36_3, held36_4, held36_5, held36_6);
-            SNK_DROP(held36_2, held36_3, held36_4, held36_5, held36_6, held36); SNK_CHECK_GC(36);
-    dynamic_class_body_rebound::k = py::stored_global<Any>(
-            dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_kind);
-    dynamic_class_body_rebound::r = py::stored_global<Any>(
-            dynamic_class_body_rebound::snk_u_Zudyncls_SubZd_rate);
+    py::print_in_turn(held36, held36_2, held36_3, held36_4, held36_5, held36_6);  SNK_CHECK_GC(36);
+    // L37: k = Shop.kind
+    std::variant<Int, str, std::monostate> tmp_6 =
+            py::dyn::to_union<std::variant<Int, str, std::monostate>>(
+            dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_kind, "int | str | None");
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(37);
+    dynamic_class_body_rebound::k = py::stored_global<std::variant<Int, str, std::monostate>>(
+            tmp_6);  SNK_CHECK(37);
+    // L38: r = Sub.rate
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+            {dynamic_class_body_rebound::snk_u_Zudyncls_SubZd_rate, py::box(str("float | str")),
+            py::box(&py::float_type), py::box(&py::StrObject::descriptor)});
+            SNK_KEEP(tmp_7);
+            SNK_DROP(held36_2, held36_3, held36_4, held36_5, held36_6, held36, tmp_1, tmp_2);
+            SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(38);
+    std::variant<double, str> tmp_8 =
+            py::dyn::to_union<std::variant<double, str>>(tmp_7, "float | str");
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(38);
+    dynamic_class_body_rebound::r = py::stored_global<std::variant<double, str>>(tmp_8);
+            SNK_DROP(tmp_8); SNK_CHECK(38);
     dynamic_class_body_rebound::snk_h_set_r = true;
     // L39: z = s.size
-    Any tmp_6 = py::dyn::getattr(site_size_1, dynamic_class_body_rebound::s);  SNK_CHECK(39);
-    dynamic_class_body_rebound::z = py::stored_global<Any>(tmp_6);  SNK_CHECK(39);
+    Any tmp_9 = py::dyn::getattr(site_size_1, py::box(dynamic_class_body_rebound::s));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(39);
+    dynamic_class_body_rebound::z = py::stored_global<Any>(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(39);
     // L40: print(k, r, z)
-    Any r_1 = dynamic_class_body_rebound::r;
-    py::print(dynamic_class_body_rebound::k, r_1, dynamic_class_body_rebound::z);  SNK_CHECK_GC(40);
-    py::dyn::setattr(site_rate_1, dynamic_class_body_rebound::s,
+    std::variant<double, str> r_1 = dynamic_class_body_rebound::r;  SNK_KEEP(r_1);
+    py::print(dynamic_class_body_rebound::union_text_(dynamic_class_body_rebound::k),
+            dynamic_class_body_rebound::union_text_(r_1), dynamic_class_body_rebound::z);
+            SNK_DROP(r_1); SNK_CHECK_GC(40);
+    py::dyn::setattr(site_rate_1, py::box(dynamic_class_body_rebound::s),
             py::box(list<Any>{py::box(Int(0))}));  SNK_CHECK_GC(41);
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_kind = py::stored_global<Any>(Any());
             SNK_GC();
     // L43: print(of(s), of(Shop()), Shop.kind, Sub().what())
-    Any held43 = dynamic_class_body_rebound::of(dynamic_class_body_rebound::s);
-            SNK_KEEP(held43); SNK_CHECK(43);
+    Any held43 = dynamic_class_body_rebound::of(py::box(dynamic_class_body_rebound::s));
+            SNK_KEEP(held43); SNK_CHECK_GC(43);
     Any held43_2 = dynamic_class_body_rebound::of(py::box(py::make<Shop>()));
             SNK_KEEP(held43_2); SNK_CHECK_GC(43);
     Any held43_3 = dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_kind;  SNK_KEEP(held43_3);

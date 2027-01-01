@@ -49,7 +49,6 @@ inline std::pair<Any, Any> as_tuple_(const Base_0* o) { return {o->x, o->y}; }
 struct P_0 : Base_0 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L7: def norm(self):
     SNK_SMALL Any norm();
@@ -82,7 +81,6 @@ inline bool key_equal(const B_1* a,
 struct P_1 : B_1 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L15: def norm(self):
     SNK_SMALL Int norm();
@@ -177,7 +175,6 @@ inline std::tuple<Any> as_tuple_(const Named_3* o) { return {o->name}; }
 struct Q_3 : Point_3 {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L41: def __repr__(self):
     SNK_SMALL str repr_() override;

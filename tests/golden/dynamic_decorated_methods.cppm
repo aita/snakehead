@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_decorated_methods {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_decorated_methods
 
@@ -76,7 +76,7 @@ inline Any snk_u_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline bool snk_h_set_Zudyncls_MZd_Zusnk_special_ZuZuadd_Zu{};
 inline Any snk_u_Zudyncls_NZd_go{};
 inline bool snk_h_set_Zudyncls_NZd_go{};
-inline Any m{};
+inline M* m{};
 inline Any g{};
 inline Any a{};
 inline bool snk_h_set_a{};
@@ -201,10 +201,13 @@ struct go_closure_7 {
 Any _snk_function_dynamic_decorated_methods_N_snk_as_go();
 
 // L67: def f(o):
-Any f(Any o);
+Any f(M* o);
 
 // L83: def swap(s):
-SNK_SMALL Any swap(Any s);
+Any snk_h_ov200_swap(str s);
+
+// L83: def swap(s):
+std::pair<Int, Int> snk_h_ov250_swap(list<Int> s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

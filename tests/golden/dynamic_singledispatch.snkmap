@@ -70,11 +70,11 @@ g 348
 349 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_singledispatch.cppm dynamic_singledispatch.py
 28 16 class A: pass
-37 17 class B(A): pass
-45 18 class C(B): pass
-53 33 class Sq:
-82 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-154 25 show.register(type(None), lambda x, sep=",": "none")
+36 17 class B(A): pass
+44 18 class C(B): pass
+52 33 class Sq:
+80 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+152 25 show.register(type(None), lambda x, sep=",": "none")
 file dynamic_singledispatch.impl.cpp dynamic_singledispatch.py
 29 34 def __init__(self, a): self.a = a
 48 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
@@ -156,5 +156,5 @@ l 527 528
 l 529 530
 f 280 531 1 <module>
 535 3 import functools
-g 651
-652 3 import functools
+g 648
+649 3 import functools

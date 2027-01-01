@@ -73,10 +73,10 @@ struct L : Object {
     str str_();
 
     // L47: def __repr__(self):
-    SNK_SMALL Any snk_u_Zusnk_plain_dynamic_decorated_attributes_L_snk_as_ZuZurepr_Zu();
+    SNK_SMALL str snk_u_Zusnk_plain_dynamic_decorated_attributes_L_snk_as_ZuZurepr_Zu();
 
     // L49: def bad(self):
-    SNK_SMALL Any _snk_plain_dynamic_decorated_attributes_L_snk_as_bad();
+    SNK_SMALL double _snk_plain_dynamic_decorated_attributes_L_snk_as_bad();
 
     // L46: def __repr__(self):
     SNK_SMALL str repr_();

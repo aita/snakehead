@@ -185,11 +185,9 @@ SNK_SMALL Any _decorated_neg(Any a)
 }
 
 // L39: @register def one():
-SNK_SMALL Any _decorated_one()
+SNK_SMALL Int _decorated_one()
 {
-    SNK_DEF("one", 39, Any);
-
-    return py::box(Int(1));
+    return 1;
 }
 
 // dynamic_decorated_names.py's top, which the initialisation runs.
@@ -247,10 +245,10 @@ void snk_h_top()
     // L39: register
     Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_decorated_names::_decorated_one>,
-            fn<Any()>>(dynamic_decorated_names::_decorated_one,
+            fn<Int()>>(dynamic_decorated_names::_decorated_one,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"one", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(39);
     Any register_1 = dynamic_decorated_names::register_(tmp_6);
             SNK_KEEP(register_1); SNK_CHECK(39);

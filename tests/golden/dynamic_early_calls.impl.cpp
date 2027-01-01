@@ -167,7 +167,7 @@ bool _genexpr_73_6_gen::body_1(Any& out)
                 tstate_1 = 0;
                 return false;
             }
-            out = dynamic_early_calls::V8;
+            out = py::box(dynamic_early_calls::V8);
             tstate_1 = 1;
             return true;
         case 1:;
@@ -442,22 +442,22 @@ Iterator<Any>* _genexpr_73_6_closure_2::operator()(Any _gen_iter)
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 75, Any);
+    SNK_DEF("<lambda>", 75, Any);
 
     // L75: V9
     SNK_REQUIRE(py::var_is_set(dynamic_early_calls::snk_h_set_V9, py::FaultKind::NameError,
             "name 'V9' is not defined"), 75);
-    return dynamic_early_calls::V9;
+    return py::box(dynamic_early_calls::V9);
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF_LEAF("<lambda>", 75, Any);
+    SNK_DEF("<lambda>", 75, Any);
 
     // L75: V9
     SNK_REQUIRE(py::var_is_set(dynamic_early_calls::snk_h_set_V9, py::FaultKind::NameError,
             "name 'V9' is not defined"), 75);
-    return dynamic_early_calls::V9;
+    return py::box(dynamic_early_calls::V9);
 }
 
 Any lambda_closure_5::operator()(Any o)
@@ -488,10 +488,6 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_early_calls::reg = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_early_calls::V8 = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_early_calls::snk_h_set_V8 = false;
-    dynamic_early_calls::V9 = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_early_calls::snk_h_set_V9 = false;
 
     dynamic_early_calls::registry = py::stored_global<list<Any>>(list<Any>::to_fill());
             SNK_ROOTS((Any) tmp_1, (Any) register_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
@@ -605,9 +601,9 @@ void snk_h_top()
     dynamic_early_calls::snk_h_set_V6 = true;
     dynamic_early_calls::V7 = 7;
     dynamic_early_calls::snk_h_set_V7 = true;
-    dynamic_early_calls::V8 = py::stored_global<Any>(py::box(Int(8)));  SNK_GC();
+    dynamic_early_calls::V8 = 8;
     dynamic_early_calls::snk_h_set_V8 = true;
-    dynamic_early_calls::V9 = py::stored_global<Any>(py::box(Int(9)));  SNK_GC();
+    dynamic_early_calls::V9 = 9;
     dynamic_early_calls::snk_h_set_V9 = true;
     // L86: tried(through, Deep())
     Any tmp_15 =
@@ -699,31 +695,27 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Base::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Base::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Deep::trace_fields(py::Tracer& t) const
 {
     Base::trace_fields(t);
 }
 
-const py::GcType Deep::gc_type{sizeof(Deep), &py::trace_object<Deep>, Base::gc_type.finalize, false,
-        0, &Deep::descriptor};
+const py::GcType Deep::gc_type{sizeof(Deep), nullptr, Base::gc_type.finalize, false, 0,
+        &Deep::descriptor};
 const py::Descriptor Deep::descriptor{"Deep", &Base::descriptor, &Deep::gc_type, "__main__",
         py::type_id("__main__", "Deep"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Deep>, 1, py::ancestors<Base>};
 
-void Prop::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void Prop::trace_fields(py::Tracer&) const {}
 
-const py::GcType Prop::gc_type{sizeof(Prop), &py::trace_object<Prop>, nullptr, false, 0,
-        &Prop::descriptor};
+const py::GcType Prop::gc_type{sizeof(Prop), nullptr, nullptr, false, 0, &Prop::descriptor};
 const py::Descriptor Prop::descriptor{"Prop", nullptr, &Prop::gc_type, "__main__",
         py::type_id("__main__", "Prop"), py::Kind::Class, 0, py::object_offset_of<Prop>};
 
@@ -774,8 +766,7 @@ static const py::dyn::Method snk_dyn_Base_methods_[] = {
          return py::box(static_cast<Base*>(o)->go()); }},
 };
 static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
-        nullptr, 0,
+        1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
         &py::dyn::clone_object<Base>};
@@ -816,8 +807,7 @@ static const py::dyn::Field snk_dyn_Prop_attrs_[] = {
         &py::dyn::property_set},
 };
 static const py::dyn::ClassTable snk_dyn_Prop_{&Prop::descriptor, nullptr, 0, snk_dyn_Prop_methods_,
-        4, snk_dyn_Prop_attrs_, 1,
-        [](Object* o) -> Any* { return &static_cast<Prop*>(o)->dyn_attrs_; }, nullptr, 0,
+        4, snk_dyn_Prop_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Prop>())); }, "Prop", 0, nullptr, 0,
         &py::dyn::clone_object<Prop>};

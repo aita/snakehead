@@ -28,12 +28,11 @@ export namespace snk::dynamic_except_computed {
 struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L48: def go(self):
     void go();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 inline Any snk_u_Zudyndef_attemptZd_log{};
@@ -51,7 +50,7 @@ inline bool snk_h_set_Zudyndef_retryZd_exc{};
 Any attempt(Any f, Any exc, Any log, dict<str, Any> _dyn_kw);
 
 // L27: def nested(exc):
-Any nested(Any exc);
+Int nested(Any exc);
 
 // L39: def through(exc):
 void through(const py::Descriptor* exc);
@@ -82,7 +81,7 @@ struct deco_closure_16 {
 Any retry(Int times, Any exc_arg = Any::of_type(&py::dyn::omitted));
 
 // L87: @retry(2, ValueError) def parsed(s):
-SNK_SMALL Any _decorated_parsed(Any s);
+SNK_SMALL Int _decorated_parsed(str s);
 
 // L25: lambda:
 struct lambda_closure_0 {

@@ -61,7 +61,7 @@ SNK_SMALL Any _decorated_add(Any a, Any b, tuple_of<Any> _dyn_c, Any d = py::box
 SNK_SMALL Any _decorated_neg(Any a);
 
 // L39: @register def one():
-SNK_SMALL Any _decorated_one();
+SNK_SMALL Int _decorated_one();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

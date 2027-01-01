@@ -7,27 +7,27 @@ file dynamic_namedtuple_hash.cppm dynamic_namedtuple_hash.py
 73 9 Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"])
 96 12 class Typed(typing.NamedTuple):
 116 18 class Below(Point):
-125 23 class Renamed(Point):
-134 29 class Own(Point):
-148 34 class Key:
-175 47 def same(x):
-180 48 return hash(x) == hash(tuple(x))
-f 176 188 47 same
-190 47 def same(x):
-195 48 return hash(x) == hash(tuple(x))
-f 191 203 47 same
-205 47 def same(x):
-210 48 return hash(x) == hash(tuple(x))
-f 206 218 47 same
-220 47 def same(x):
-225 48 return hash(x) == hash(tuple(x))
-f 221 233 47 same
-235 47 def same(x):
-240 48 return hash(x) == hash(tuple(x))
-f 236 248 47 same
-250 47 def same(x):
-255 48 return hash(x) == hash(tuple(x))
-f 251 263 47 same
+124 23 class Renamed(Point):
+132 29 class Own(Point):
+145 34 class Key:
+171 47 def same(x):
+176 48 return hash(x) == hash(tuple(x))
+f 172 184 47 same
+186 47 def same(x):
+191 48 return hash(x) == hash(tuple(x))
+f 187 199 47 same
+201 47 def same(x):
+206 48 return hash(x) == hash(tuple(x))
+f 202 214 47 same
+216 47 def same(x):
+221 48 return hash(x) == hash(tuple(x))
+f 217 229 47 same
+231 47 def same(x):
+236 48 return hash(x) == hash(tuple(x))
+f 232 244 47 same
+246 47 def same(x):
+251 48 return hash(x) == hash(tuple(x))
+f 247 259 47 same
 file dynamic_namedtuple_hash.impl.cpp dynamic_namedtuple_hash.py
 37 7 Point = collections.namedtuple("Point", ["x", "y"])
 f 38 48 7 __repr__
@@ -77,17 +77,17 @@ f 205 345 59 main
 376 72 main()
 f 349 377 1 <module>
 381 4 import collections
-g 512
-513 4 import collections
-g 559
-560 4 import collections
-g 603
-604 4 import collections
-g 655
-656 4 import collections
+g 508
+509 4 import collections
+g 555
+556 4 import collections
+g 599
+600 4 import collections
+g 649
+650 4 import collections
+g 669
+670 4 import collections
+g 673
+674 4 import collections
 g 676
 677 4 import collections
-g 680
-681 4 import collections
-g 683
-684 4 import collections
