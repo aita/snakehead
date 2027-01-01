@@ -17,8 +17,7 @@ tests/dist_test.py tries them.
 
 FRONTS has the compilers that can be packed. An entry says how it is built, where its executable is and whose licences that
 has. All that is asked of one: it is one executable, prints "snakehead VERSION" for --version, and finds runtime/ and
-stdlib/ upward from itself (compiler/ocaml/src/semantic/place_of_compiler.ml). A compiler that is bytecode with the register VM
-(snakehead build --vm --standalone) is one with on_vm: its files are named snakehead-vm.
+stdlib/ upward from itself (compiler/ocaml/src/semantic/place_of_compiler.ml).
 """
 from __future__ import annotations
 
@@ -53,13 +52,11 @@ class Front:
     exe: str
     notices: tuple[str, ...]               # in tools/release: of what is linked into it
     notices_windows: tuple[str, ...] = ()  # and there also
-    on_vm: bool = False                    # bytecode with the register VM, not compiled to C++ (such a file is not to be stripped)
 
 
 FRONTS = {
-    # translated from the OCaml and compiled by Snakehead (docs/design/self-hosting-front.md); and as bytecode with the VM in one file
+    # translated from the OCaml and compiled by Snakehead to C++ (docs/design/self-hosting-front.md)
     "self-host": Front((("python", "tools/self_host.py"),), "build/self-host/snakehead", ("NOTICES-SELF-HOST.txt",)),
-    "self-host-vm": Front((("python", "tools/self_host.py", "--standalone", "--out", "build/self-host-vm"),), "build/self-host-vm/snakehead", ("NOTICES-SELF-HOST.txt",), on_vm=True),
     "ocaml": Front((("dune", "build", "compiler/ocaml/src/cli/main.exe"),), "_build/default/compiler/ocaml/src/cli/main.exe",
                    ("NOTICES-OCAML.txt",), ("NOTICES-OCAML-WINDOWS.txt",)),
 }
@@ -225,7 +222,6 @@ def deb(out: Path, tree: Files, version: str, cpu: str, name: str, when: int) ->
     files = {**{f"{HOME}/{p}": f for p, f in tree.items() if p not in ("LICENSE", "THIRD-PARTY-NOTICES.txt")},
              f"usr/share/doc/{name}/copyright": (b"Snakehead: https://github.com/aita/snakehead\n\n" + tree["LICENSE"][0] + b"\n" + tree["THIRD-PARTY-NOTICES.txt"][0], False)}
     links = {"usr/bin/snakehead": "../lib/snakehead/bin/snakehead", "usr/bin/shvm": "../lib/snakehead/bin/shvm"}
-    other = "snakehead" if name != "snakehead" else "snakehead-vm"
     debian = version.replace("-", "~")     # (0.5.0-dev is before 0.5.0)
     # (Recommends: apt installs them unless told not to. The VM runs without; `build` and what is compiled to C++ need them)
     control = f"""Package: {name}
@@ -236,8 +232,6 @@ Installed-Size: {sum(len(d) + 1023 for d, _ in files.values()) // 1024}
 Depends: libc6 (>= {GLIBC[0]}.{GLIBC[1]})
 Recommends: clang, lld
 Suggests: g++ (>= 4:13), python3
-Conflicts: {other}
-Replaces: {other}
 Section: devel
 Priority: optional
 Homepage: https://github.com/aita/snakehead
@@ -366,15 +360,14 @@ def sums(directory: Path) -> int:
 def tree_of(front: Front, compiler: Path, shvm: Path, image: bytes, made: Files, target: str, about: dict[str, str]) -> Files:
     """What the archive has in its directory, but for README.md."""
     executables: Files = {}
-    for name, exe, strip in (("snakehead", compiler, not front.on_vm), ("shvm", shvm, True)):
+    for name, exe in (("snakehead", compiler), ("shvm", shvm)):
         data = exe.read_bytes()
         if target.startswith("linux"):
             with tempfile.TemporaryDirectory() as tmp:
                 copy = Path(tmp, name)
                 shutil.copyfile(exe, copy)
                 copy.chmod(0o755)
-                if strip:   # (without its symbols: a third of the size)
-                    out_of("strip", str(copy))
+                out_of("strip", str(copy))   # (without its symbols: a third of the size)
                 asks, data = glibc_of(copy), copy.read_bytes()
             if asks > GLIBC:
                 fail(f"{exe} asks for glibc {asks[0]}.{asks[1]}: README.md says {GLIBC[0]}.{GLIBC[1]} (build on the older system, or change GLIBC)")
@@ -446,10 +439,10 @@ def main() -> int:
         image = made.result()
 
     for front in fronts:
-        name = "snakehead-vm" if FRONTS[front].on_vm else "snakehead"
+        name = "snakehead" if front in RELEASED[os_name] else f"snakehead-{front}"   # (another is made by hand, beside a release's)
         full = f"{name}-{version}-{target}"
         tree = tree_of(FRONTS[front], compilers[front], shvm, image, library(compilers[front], out), target,
-                       {"version": version, "system": target, "commit": commit, "front": front, "form": "bytecode" if FRONTS[front].on_vm else "native"})
+                       {"version": version, "system": target, "commit": commit, "front": front})
         if os_name == "macos":
             tree = signed(tree, ["bin/snakehead", "bin/shvm"])
         for form in formats:
