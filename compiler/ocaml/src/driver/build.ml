@@ -771,7 +771,12 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
     let header = Filename.concat place "jit_stencils.h" in
     if not (Sys.file_exists header) then begin
       Toolchain.mkdir_p place;
-      match Stencils.make processor ~clang ~jit ~dir:place with
+      (* (Xcode's clang has refused them, LLVM's own takes them: Homebrew's, where it is; runtime/vm/build.py has the same list) *)
+      let homebrew = List.filter Sys.file_exists (List.map (fun v -> "/opt/homebrew/opt/llvm" ^ v ^ "/bin/clang++") [ ""; "@20"; "@19"; "@18"; "@17"; "@16" ]) in
+      let rec made_by clang others =
+        try Stencils.make processor ~clang ~jit ~dir:place
+        with (Failure _ | Sys_error _) as e -> (match others with next :: rest -> made_by next rest | [] -> raise e) in
+      match made_by clang homebrew with
       | text ->
         let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
         Out_channel.with_open_bin made (fun oc -> output_string oc text);
