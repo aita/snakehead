@@ -67,8 +67,29 @@ struct Cached {
 // A loop's head and what MIR's JIT made of it (mir.inc)
 constexpr std::uint32_t whole_pc = ~0u;   // a MirLoop's pc: it is the function
 constexpr std::uint32_t gen_pc = ~0u - 1;   // ... or a generator function, from any yield to the next
+// What the compiler is asked, and its answer: memory that is neither heap's. The program's thread writes the first part before the other sees it, and reads the second once
+// `done` says so. Both hold it: a loop that is let go of meanwhile leaves no more than an answer that nobody reads
+struct MirAsk {
+    std::vector<std::uint8_t> bytes;   // an image to be read first, if there are any
+    long image = -1;                   // which, in the order in which they were given
+    std::string name;
+    long head = 0, fail = 0, every = 0, regs = 0, lose = 0, layout = 0;
+    std::vector<std::int64_t> held, known;
+    std::uint64_t epoch = 0;
+    long polls = 0;
+    std::int64_t again = 0;
+
+    std::atomic<bool> done{false};
+    std::int64_t guards = 0, unit = 0, form = 0, anys = 0;
+    std::vector<std::pair<std::int64_t, std::int64_t>> places;   // where the address of what is wanted
+    std::vector<std::int64_t> recorded;
+    std::vector<unsigned char> code;   // (none: not taken; why, in `said`)
+    char said[200] = "";
+    std::uint64_t ns = 0, opened = 0;
+};
 struct MirLoop : Loop {
     const Func* fn = nullptr;
+    std::shared_ptr<MirAsk> ask;   // the compiler's thread has it, or its answer waits
     std::uint32_t pc = 0;
     bool asked = false;
     int tries = 0, learns = 0, turned = 0, waits = 0, avoided = 0;

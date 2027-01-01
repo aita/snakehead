@@ -73,11 +73,17 @@
 #endif
 
 #include <array>
+#include <atomic>
 #include <bit>
+#include <condition_variable>
+#include <csignal>
 #include <cstdlib>
+#include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <pthread.h>
+#include <thread>
 #include <tuple>
 #endif
 #if SNAKEHEAD_VM_THREADS

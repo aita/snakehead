@@ -3681,7 +3681,8 @@ class Runner:
     def run(self, image: Path, jit: str, mir: str, cwd: Path) -> tuple[int, str, str, tuple[int, ...]]:
         env = dict(os.environ, SNAKEHEAD_VM_JIT=jit)
         if mir != "":
-            env["SNAKEHEAD_VM_MIR"] = mir + self.more + ",stats"
+            # (each answer of the compiler's is waited for, so that two runs are the same, but where the thread is what is tested)
+            env["SNAKEHEAD_VM_MIR"] = mir + ("" if "late=" in mir else ",wait") + self.more + ",stats"
         try:
             r = subprocess.run([self.shvm, str(image)], capture_output=True, env=env, timeout=self.patience, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
@@ -3698,17 +3699,19 @@ def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
     assert image is not None
     want = t.run(image, "off", "", d)
     modes = [f"1,fail={k},every={e},regs={g}" for k in range(-2, 10) for e in (1, 2, 8, 64) for g in (100, 3, 1)] + ["1", "50"]
+    # (the compiler on its thread while the program runs; answers that come late, or are dropped. A short program may end before the first)
+    modes += [f"{after},late={n}{more}" for after in (1, 50) for n in (0, 1, 5) for more in ("", ",fail=-2,every=8")]
     bad = 0
     with concurrent.futures.ThreadPoolExecutor(4) as ex:
         for mode, got in zip(modes, ex.map(lambda m: t.run(image, "1", m, d), modes)):
-            if got[:3] != want[:3] or got[3][0] == 0:
+            if got[:3] != want[:3] or got[3][0] == 0 and "late=" not in mode:
                 bad += 1
                 print("differs:", mode, got)
     print(f"{name}: {len(modes)} ways, {bad} differ")
     return bad
 
 
-MODES = ["1", "2,regs=2", "1,regs=4", "1,fail=-2,every=4", "1,fail=-2,every=16,regs=3", "20,fail=-2,every=8"]
+MODES = ["1", "1,late=0", "1,late=1,fail=-2,every=8", "2,regs=2", "1,regs=4", "1,fail=-2,every=4", "1,fail=-2,every=16,regs=3", "20,fail=-2,every=8"]
 
 
 def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
@@ -3749,7 +3752,7 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
 def corpus(t: Runner, d: Path, images: Path | None) -> int:
     t.patience = 30  # (compiling a large module takes seconds)
     programs = [p for where in ("tests/corpus", "tests/cases", "tests/vm/cases") for p in sorted((ROOT / where).glob("*.py"))]
-    modes = ["1", "1,fail=-2,every=4", "1,regs=4"]
+    modes = ["1", "1,fail=-2,every=4", "1,regs=4", "1,late=0", "1,late=1"]
 
     def one(p: Path) -> tuple[str, str, int]:
         out = (images or d) / (p.parent.name + "_" + p.stem + ".shbc")

@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: that there is a thread, and that it is built together with the optimiser, is the owner's; the details are [Proposed]** (2026-12-30). 「jit用のスレッドがいりそう」, it looks as if a thread is needed for the JIT, passed on by the session that coordinates the work. Nothing here is built or measured, but where it says so. "Read" is what the code does today (`runtime/vm/jit/jit.inc`).
+**Status: built** (2027-01-01, section 6, which says where it differs from what sections 2 to 4 propose). That there is a thread, and that it is built together with the optimiser, was the owner's decision; the details were **[Proposed]** (2026-12-30). 「jit用のスレッドがいりそう」, it looks as if a thread is needed for the JIT, passed on by the session that coordinates the work. Sections 1 to 5 are as they were written before. "Read" is what the code does today (`runtime/vm/jit/jit.inc`).
 It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2). The baseline compiles where it does now: 20 to 40 µs a function ([jit.md](jit.md), 4).
 
 ## 1. Why, and what it does not give
@@ -99,3 +99,45 @@ It is about the optimiser made of MIR ([mir-routes.md](mir-routes.md), section 2
 - How many requests may wait, and which goes first. To begin with: a few, the oldest first, and one that does not fit is asked for again when its count ends.
 - Whether the second runtime runs as it is on a thread that is not the first. Its state is a thread's own in most places (read), but nobody has tried.
 - What the compiler's thread takes from the program's: the memory's bandwidth, the caches, a phone's battery.
+
+## 6. As built (2027-01-01, on `claude/05-mir-objects`)
+
+`runtime/vm/jit/mir.inc` (`MirAsk` in `jit.inc`, `MirWorker`, `mir_optimise`, `mir_take`), `backend/vm/shim.cpp`. It is on whenever MIR's JIT is, but with one processor.
+
+- **A request and its answer are one piece of plain memory** (`MirAsk`), which both threads hold: what a loop holds, what was met there, the function's name; an image's bytes go with the first request that wants it. The compiler's thread has no pointer of the VM's. A loop that is let go of meanwhile leaves an answer that nobody reads.
+- **The program's thread puts the code in place**, not the compiler's: the addresses that the code names are the VM's state (cells, free cells of a size, the count of changes), and it is short. So whatever is looked up is as it is then.
+- **The count of changes is `mir_epoch`**, which was there. If it is another than at the request, the answer is dropped and asked for again. None was in the programs below.
+- **Whether an answer is there is asked at the loop's head or the function's entry**, after 16 rounds and then each time twice as many, to 4,096.
+- **A function that calls one whose unit is being made** does not count that as waiting in vain.
+- **At the program's end nothing waits**: the compiler's runtime registers nothing for the end (`shim.cpp` has an `atexit` of its own, which does nothing), so its thread may go on until the process is gone. 600 programs ended at any moment: none failed.
+- The thread has 16 MiB of stack and no signals but those of its own faults. A process that C code forks has no such thread: what it has goes on, and no more is made.
+- `SNAKEHEAD_VM_MIR=1000,wait`: each answer is waited for, which is as before. `,late=N` is a test: an answer is taken at the N-th question after it came, and each third is dropped as if something had changed. `,stats` says how long the program's thread was held, and the longest.
+
+**What it gives**, ms, medians of three runs by turns, 4 processors ("before": without the thread):
+
+| | first round | | first ten | | longest after the fifth | |
+|---|---:|---:|---:|---:|---:|---:|
+| | before | thread | before | thread | before | thread |
+| `DeltaBlue` | 523.5 | 63.7 | 797 | 549 | 26.9 | 59.6 |
+| `Json` | 179.9 | 111.2 | 597 | 537 | 59.2 | 47.2 |
+| `CD` | 242.8 | 140.2 | 625 | 558 | 55.5 | 41.3 |
+| `Havlak` (four rounds) | 798 | 533 | 2,152 | 1,857 | – | – |
+| `Richards` | 76.7 | 73.3 | 487 | 485 | 45.4 | 46.1 |
+| `Towers` | 27.4 | 20.6 | 86.1 | 73.9 | 10.0 | 5.9 |
+| `deltablue` | 21.3 | 2.5 | 154.2 | 10.8 | 31.8 | 1.1 |
+| `chaos` | 36.9 | 10.1 | 56.0 | 66.1 | 2.0 | 6.2 |
+| `nqueens` | 70.9 | 31.4 | 204.1 | 170.6 | 15.2 | 14.8 |
+| `richards` | 35.7 | 3.9 | 41.6 | 25.6 | 1.4 | 2.5 |
+
+- **In the mean the first round takes 0.35 of the time, the first ten 0.67**, and whole runs of half a second to two 0.91. With `wait` all is as before (1.00).
+- **The longest time that a compile holds the program**: 30 ms before, under 0.3 now (`DeltaBlue`, 30 rounds). The compiler itself is not faster; it makes more units, as loops and functions around them get hot while it works (143 against 89 there).
+- **A single later round may take longer** (`DeltaBlue`, `chaos`): a unit that is to be made again is given up at once, and the baseline runs until the new one is there.
+
+- **Once it is warm a program is as fast as before**: of 32 programs 31 are at most 5% slower, and some faster (one measurement of three runs). **One is not: `Havlak` with hints, 530 ms a round where it was 400**, in each of twelve runs; with `wait` it is 390. Its units are nearly the same; what grows is the collector's part (about 25 to 39% of the time) and the memory (200 to 450 or 560 MB).
+  That is no matter of the thread alone: **MIR's JIT takes two to six times the memory of the baseline in `Havlak`** (without hints 97 MB against 420 to 630, thread or not). With a mark twice or four times as often the difference stays, so more is held for alive than is; why is not known. It is the first thing to look at now.
+
+**An error from before, found by the way**: with `,why` a program with threads of its own crashed or gave wrong values. The line that `why` writes was written by the runtime, whose writes give up the turn: another thread of the program came into the middle of the compile. It is written without that now (`mir_say`). Without `why` nothing was seen in some 280 runs.
+
+**[Proposed] next**: the old unit goes on while the new one is made, until it has failed as often once more. It matters for the 29% of units that are made again ([mir-functions.md](mir-functions.md), 21).
+
+**Not done, not measured**: ThreadSanitizer on the C++ part; a program with threads of its own and much to compile (the one tried has three units), nor the stress collector with one; what the thread takes from the program where all processors are busy; which request goes first.

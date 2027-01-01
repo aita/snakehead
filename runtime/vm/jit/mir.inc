@@ -2,8 +2,8 @@
 // Part of jit.inc: loops compiled by MIR's JIT, a TRIAL (docs/design/mir-vm.md, backend/snkpy/unit.py). Off unless the environment
 // has SNAKEHEAD_VM_MIR and the compiler, which is Python compiled by Snakehead, is linked in (backend/vm/build.py).
 //
-// A request is numbers and an answer is numbers: the compiler follows no pointer of the VM's, so that it could run on another
-// thread (docs/design/mir-thread.md). The lock of the code cache is held only while the answer is put in place.
+// A request is numbers and an answer is numbers: the compiler follows no pointer of the VM's, and runs on a thread of its own
+// (docs/design/mir-thread.md). The program's thread puts the answer in place. The lock of the code cache is held only for that.
 
 // The image as the file had it; the compiler's number for it
 extern "C" [[gnu::weak]] long snkmir_open(const unsigned char* bytes, std::size_t size);
@@ -20,6 +20,7 @@ constexpr int mir_tries = 3;              // how often a loop is compiled, each 
 constexpr int mir_waits = 2000;           // ... and how often one may be left for a function that has no code yet
 constexpr std::int64_t avoid = std::int64_t{1} << 46;   // (unit.py, AVOID)
 constexpr std::int64_t not_seen = 1;     // (no Any's word)
+constexpr std::int64_t mir_again = 16, mir_seldom = 4096;    // rounds or calls until it is asked again whether an answer is there
 #if defined(SNAKEHEAD_GC_MINI)
 bool never_marks = false;
 #endif
@@ -28,11 +29,20 @@ bool never_marks = false;
 #else
 #define SNAKEHEAD_MIR_MAKES 0
 #endif
+bool mir_pending(const Func* f);
+// (not by the runtime's streams: a write of theirs gives up the turn, and another thread of the program would come in the middle of this)
+void mir_say(std::string line)
+{
+    line += '\n';
+    [[maybe_unused]] const auto done = ::write(2, line.data(), line.size());
+}
 struct Mir {
     std::uint32_t after = 0;   // the rounds of a loop in the baseline's code; 0: off
     long fail = -1, every = 1, regs = 99, lose = 0, only = -1, upto = -1;
-    bool stats = false, why = false, code = false;
+    bool stats = false, why = false, code = false, wait = false;
+    long late = 0;             // a test: how often an answer is not taken yet; and each third is as if something had changed meanwhile
     std::uint64_t loops = 0, refused = 0, dropped = 0, learnt = 0, guards = 0, bytes = 0, ns = 0, first = 0, opened = 0;
+    std::uint64_t answers = 0, stale = 0, pauses = 0, longest = 0;   // (`pauses`: the ns that asking and taking the answer took the program's thread; the longest)
     std::int64_t count = 0;    // the guards met, in a test that lets some fail
     std::vector<std::pair<const Image*, long>> images;
     std::unordered_map<std::string, std::uint64_t> ways;   // (,why: how often functions' code was left, and where)
@@ -1096,7 +1106,7 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         R[opA(*ip)] = wp(g);
         return 0;
     }
-    if (mir_under_way.depth >= mir_deep || (to != nullptr && !resumes && !to->no_unit && to->unit == nullptr && ++loop->waits <= mir_waits)) {
+    if (mir_under_way.depth >= mir_deep || (to != nullptr && !resumes && !to->no_unit && to->unit == nullptr && (mir_pending(to) || ++loop->waits <= mir_waits))) {
         mir_under_way.deep = mir_under_way.depth >= mir_deep;
         return 2;
     }
@@ -1182,7 +1192,7 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
                  + ((status & raised_bit) != 0 ? " raising" : absent != nullptr ? " for " + std::string(absent->name) + (absent->no_unit ? ", never" : ", none yet") : "")]++;
     if (std::exchange(mir_under_way.deep, false)) {
     } else if (absent != nullptr) {
-        if (absent->no_unit || absent->unit != nullptr || loop->waits > mir_waits) {
+        if (absent->no_unit || absent->unit != nullptr || (loop->waits > mir_waits && !mir_pending(absent))) {
             loop->fails -= 64;
             loop->last = -1 - static_cast<std::int64_t>(static_cast<std::uint32_t>(status));
         } else if (absent->jit == nullptr) {
@@ -1472,12 +1482,115 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     }
 }
 
-long mir_image(const Image* im)
+// The compiler's thread: one, started at the first request and never ended nor waited for: the process ends without it (it writes nothing of the VM's, and the compiler
+// has nothing that is taken down at the end: shim.cpp). What it has is never destroyed
+struct MirWorker {
+    std::mutex lock;
+    std::condition_variable asked, answered;
+    std::deque<std::shared_ptr<MirAsk>> asks;
+    bool started = false;
+    // (the thread's own)
+    std::vector<long> images;   // the compiler's numbers for them
+    std::unique_ptr<std::int64_t[]> out{new std::int64_t[mir_room]};   // (not cleared: its pages cost nothing until they are used)
+
+    void compile(MirAsk& a)
+    {
+        const std::uint64_t t0 = mir_now();
+        if (!a.bytes.empty()) {
+            images.push_back(snkmir_open(a.bytes.data(), a.bytes.size()));
+            a.opened = mir_now() - t0;
+        }
+        const long image = images[static_cast<std::size_t>(a.image)];
+        if (image < 0) {
+            std::strcpy(a.said, "an image that the compiler cannot read");
+            return;
+        }
+        const std::uint64_t t1 = mir_now();
+        const long n = snkmir_loop(image, a.name.data(), a.name.size(), a.head, a.held.data(), a.held.size(), a.fail, a.every, a.regs, a.lose, a.layout, a.known.data(), a.known.size(),
+                                   out.get(), mir_room, a.said, sizeof a.said);
+        if (n > 0) {
+            const std::size_t places = static_cast<std::size_t>(out[4]), from = 5 + 2 * places, records = static_cast<std::size_t>(out[n - 1]),
+                size = static_cast<std::size_t>(n) - 1 - records - from;
+            a.guards = out[0], a.unit = out[1], a.form = out[2], a.anys = out[3];
+            for (std::size_t i = 0; i < places; i++)
+                a.places.emplace_back(out[5 + 2 * i], out[6 + 2 * i]);
+            a.recorded.assign(&out[from + size], &out[from + size + records]);
+            a.code.resize(size);
+            for (std::size_t i = 0; i < size; i++)
+                a.code[i] = static_cast<unsigned char>(out[from + i]);
+        }
+        a.ns = mir_now() - t1;
+    }
+    static void* run(void* self)
+    {
+        auto& w = *static_cast<MirWorker*>(self);
+        std::unique_lock<std::mutex> held(w.lock);
+        for (;;) {
+            w.asked.wait(held, [&] { return !w.asks.empty(); });
+            const std::shared_ptr<MirAsk> a = std::move(w.asks.front());
+            w.asks.pop_front();
+            held.unlock();
+            w.compile(*a);
+            held.lock();
+            a->done.store(true, std::memory_order_release);
+            w.answered.notify_all();
+        }
+        return nullptr;
+    }
+    // Whether there is a thread for it
+    bool give(std::shared_ptr<MirAsk> a)
+    {
+        const std::lock_guard<std::mutex> held(lock);
+        if (!started) {
+            pthread_attr_t attr;
+            pthread_attr_init(&attr);
+            pthread_attr_setstacksize(&attr, std::size_t{16} << 20);   // (some of its passes recurse)
+            pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+            // (the program's signals go to the program)
+            sigset_t all, before;
+            sigfillset(&all);
+            for (const int s : {SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT, SIGTRAP})
+                sigdelset(&all, s);
+            pthread_sigmask(SIG_SETMASK, &all, &before);
+            pthread_t t;
+            started = pthread_create(&t, &attr, &run, this) == 0;
+            pthread_sigmask(SIG_SETMASK, &before, nullptr);
+            pthread_attr_destroy(&attr);
+            if (!started)
+                return false;
+        }
+        asks.push_back(std::move(a));
+        asked.notify_one();
+        return true;
+    }
+    void wait(const MirAsk& a)
+    {
+        std::unique_lock<std::mutex> held(lock);
+        answered.wait(held, [&] { return a.done.load(std::memory_order_acquire); });
+    }
+};
+MirWorker& mir_worker()
+{
+    static auto* const w = new MirWorker();
+    return *w;
+}
+
+// Whether a unit of f is being made
+bool mir_pending(const Func* f)
+{
+    if (f->jit != nullptr)
+        for (const auto& l : f->jit->loops)
+            if (l->pc == whole_pc)
+                return l->ask != nullptr;
+    return false;
+}
+
+// Which image it is, for a request, which has its bytes with it where the compiler has not seen it; -1: none for it
+long mir_image(const Image* im, std::vector<std::uint8_t>& bytes)
 {
     for (const auto& [i, number] : mir.images)
         if (i == im)
             return number;
-    const std::uint64_t t0 = mir_now();
     // (the compiler knows a function by its place in the image: each one that is called has to be that one, not another image's of its name)
     bool own = im->bytes != nullptr;
     std::unordered_map<std::string_view, const Func*> by_name;
@@ -1487,7 +1600,7 @@ long mir_image(const Image* im)
         if (const auto it = f == nullptr ? by_name.end() : by_name.find(f->name); it != by_name.end() && it->second != f)
             own = false;
     // (as the compiler wrote it: the interpreter has made a QDYN of a DYN where it ran)
-    std::vector<std::uint8_t> bytes(im->bytes, im->bytes + (own ? im->nbytes : 0));
+    bytes.assign(im->bytes, im->bytes + (own ? im->nbytes : 0));
     for (const Func* f : im->funcs) {
         const auto* const at = reinterpret_cast<const std::uint8_t*>(f->code);
         if (!own || at < im->bytes || at >= im->bytes + im->nbytes)
@@ -1499,11 +1612,12 @@ long mir_image(const Image* im)
                 code[pc + 1] = dyn_word(im, f->code + pc);
             }
     }
-    const long number = !own ? -1 : snkmir_open(bytes.data(), bytes.size());
-    mir.opened += mir_now() - t0;
+    long number = own ? 0 : -1;
+    for (const auto& [i, before] : mir.images)
+        number += own && before >= 0;
     mir.images.emplace_back(im, number);
     if (mir.why && number < 0)
-        snakehead::write_line(snakehead::Stream::err, "mir: an image that the compiler cannot read");
+        mir_say("mir: an image that the compiler cannot read");
     return number;
 }
 
@@ -1590,8 +1704,22 @@ extern "C" std::int64_t mir_do_counted(Word* R, const std::uint32_t* ip, const F
     return mir_do(R, ip, f);
 }
 
-const void* optimise(Word* R, Frame*, MirLoop* loop)
+const void* mir_take(MirLoop* loop);
+const void* mir_optimise(Word* R, MirLoop* loop)
 {
+    if (loop->ask != nullptr) {
+        MirAsk& a = *loop->ask;
+        // (each time twice as long until the next question: so it comes late by no more than what it took)
+        loop->left = a.again = std::min(a.again * 2, mir_seldom);
+        if (!a.done.load(std::memory_order_acquire) || a.polls++ < mir.late)
+            return nullptr;
+        const bool changed = mir.late > 0 && ++mir.answers % 3 == 0;
+        if (!changed && a.epoch == mir_epoch && a.layout == mir_layout())
+            return mir_take(loop);
+        mir.stale++;   // (something that it took for true is another now: once more)
+        loop->ask.reset();
+        loop->asked = false;
+    }
     if (loop->code != nullptr) {   // it left by guards too often, or where it wants to know what an Any holds
         loop->code = nullptr;
         if (loop->pc == gen_pc)
@@ -1650,7 +1778,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
             loop->learns = 0;
             loop->asked = (entered ? ++loop->turned >= mir_turns : ++loop->tries >= mir_tries) || loop->last < 0;
             if (mir.why)
-                snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(loop->fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + ": dropped, left at "
+                mir_say("mir: " + std::string(loop->fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + ": dropped, left at "
                                       + (loop->last < 0 ? std::to_string(-1 - loop->last) + ", which it does not have" : std::to_string(loop->last)) + known);
             loop->left = loop->asked ? INT64_MAX : mir.after;
             if (loop->asked && loop->pc == whole_pc) {
@@ -1685,22 +1813,26 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         return nullptr;
     loop->asked = true;
     const Func* const fn = loop->fn;
-    const long image = mir_image(fn->image);
-    if (image < 0)
+    auto ask = std::make_shared<MirAsk>();
+    ask->image = mir_image(fn->image, ask->bytes);
+    if (ask->image < 0)
         return nullptr;
-    static std::unique_ptr<std::int64_t[]> out(new std::int64_t[mir_room]);   // (not cleared: its pages cost nothing until they are used)
     static_assert(sizeof(Word) == 8);
-    char said[200] = "";
     mir_under_way.cells.push_back(std::move(loop->cells));   // (their pcs are the code's, with what was put in)
     loop->cells.clear();
     mir_free();
-    const std::uint64_t t0 = mir_now();
     // (a function that is called with numbers and with others: as with others)
     static std::int64_t none_known[256];
     std::fill(std::begin(none_known), std::end(none_known), std::int64_t{4096});
     const std::int64_t* const held = loop->pc == gen_pc || (loop->pc == whole_pc && loop->turned >= 2) ? none_known : reinterpret_cast<const std::int64_t*>(R);
-    const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc >= gen_pc ? -1 : long{loop->pc}, held, fn->nregs, mir.fail, mir.every, mir.regs,
-                               mir.lose | (loop->learns < mir_learns - 2 ? 0 : 2), mir_layout(), loop->known.data(), loop->known.size(), out.get(), mir_room, said, sizeof said);
+    ask->name = fn->name;
+    ask->head = loop->pc >= gen_pc ? -1 : long{loop->pc};
+    ask->held.assign(held, held + fn->nregs);
+    ask->fail = mir.fail, ask->every = mir.every, ask->regs = mir.regs;
+    ask->lose = mir.lose | (loop->learns < mir_learns - 2 ? 0 : 2);
+    ask->layout = mir_layout();
+    ask->known = loop->known;
+    ask->epoch = mir_epoch;
     if (avoids) {   // (the bodies have other places now: what is known of them is the compiler's)
         std::vector<std::int64_t> own;
         for (std::size_t i = 0; i < loop->known.size(); i += 2)
@@ -1708,9 +1840,28 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
                 own.insert(own.end(), {loop->known[i], loop->known[i + 1]});
         loop->known = std::move(own);
     }
+    if (!mir_worker().give(ask))
+        return nullptr;
+    loop->ask = std::move(ask);
+    loop->left = loop->ask->again = mir_again;
+    if (!mir.wait)
+        return nullptr;
+    mir_worker().wait(*loop->ask);
+    return mir_take(loop);
+}
+
+// The answer is put in place, and made known
+const void* mir_take(MirLoop* loop)
+{
+    const std::shared_ptr<MirAsk> ask = std::move(loop->ask);
+    loop->ask.reset();
+    MirAsk& a = *ask;
+    const Func* const fn = loop->fn;
+    loop->left = INT64_MAX;
+    mir.opened += a.opened;
     if (mir.why)
-        snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + (n > 0 ? ": compiled" : std::string(": ") + said));
-    if (n <= 0) {
+        mir_say("mir: " + std::string(fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + (!a.code.empty() ? ": compiled" : std::string(": ") + a.said));
+    if (a.code.empty()) {
         mir.refused++;
         if (loop->pc == whole_pc) {
             fn->no_unit = true;
@@ -1718,20 +1869,17 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         }
         return nullptr;
     }
-    const std::size_t places = static_cast<std::size_t>(out[4]), from = 5 + 2 * places, records = static_cast<std::size_t>(out[n - 1]),
-        size = static_cast<std::size_t>(n) - 1 - records - from;
-    loop->recorded.assign(&out[from + size], &out[from + size + records]);
+    std::vector<unsigned char>& b = a.code;
+    const std::size_t size = b.size();
+    loop->recorded = std::move(a.recorded);
     std::fill(std::begin(loop->seen), std::end(loop->seen), not_seen);
-    std::vector<unsigned char> b(size);
-    for (std::size_t i = 0; i < size; i++)
-        b[i] = static_cast<unsigned char>(out[from + i]);
     std::vector<std::pair<std::size_t, std::uint64_t>> near;   // (reached from the code: asm.py, NEAR)
-    for (std::size_t i = 0; i < places; i++) {
-        const auto to = reinterpret_cast<std::uint64_t>(mir_place(out[6 + 2 * i], loop));
-        if ((out[5 + 2 * i] >> 40) != 0)
-            near.emplace_back(static_cast<std::size_t>(out[5 + 2 * i] & 0xffffffff), to);
+    for (const auto& [at, which] : a.places) {
+        const auto to = reinterpret_cast<std::uint64_t>(mir_place(which, loop));
+        if ((at >> 40) != 0)
+            near.emplace_back(static_cast<std::size_t>(at & 0xffffffff), to);
         else
-            std::memcpy(&b[static_cast<std::size_t>(out[5 + 2 * i])], &to, 8);
+            std::memcpy(&b[static_cast<std::size_t>(at)], &to, 8);
     }
     {
         const std::lock_guard<std::mutex> held(cache_lock);
@@ -1751,12 +1899,11 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         loop->at = static_cast<std::uint32_t>(start);
         loop->size = static_cast<std::uint32_t>(size);
     }
-    const std::uint64_t ns = mir_now() - t0;
     if (mir.loops++ == 0)
-        mir.first = ns;
-    mir.ns += ns;
+        mir.first = a.ns;
+    mir.ns += a.ns;
     mir.bytes += size;
-    mir.guards += static_cast<std::uint64_t>(out[0]);
+    mir.guards += static_cast<std::uint64_t>(a.guards);
     loop->fails = mir_fails;
     loop->asked = false;
     loop->code = cache.base + loop->at;
@@ -1764,19 +1911,31 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     if (loop->pc == gen_pc)
         fn->gen_unit = cache.base + loop->at;
     if (loop->pc == whole_pc) {
-        fn->unit_form = static_cast<std::uint64_t>(out[2]);
-        fn->unit = cache.base + loop->at + static_cast<std::uint32_t>(out[1]);   // (behind the way in from the VM)
-        fn->any_unit = out[3] != 0 ? cache.base + loop->at + out[3] : nullptr;
+        fn->unit_form = static_cast<std::uint64_t>(a.form);
+        fn->unit = cache.base + loop->at + static_cast<std::uint32_t>(a.unit);   // (behind the way in from the VM)
+        fn->any_unit = a.anys != 0 ? cache.base + loop->at + a.anys : nullptr;
     }
     if (mir.why || mir.code)   // (for whoever samples where the time goes)
-        snakehead::write_line(snakehead::Stream::err, "mir code: " + std::to_string(reinterpret_cast<std::uint64_t>(loop->code)) + " " + std::to_string(size) + " " + std::string(fn->name)
+        mir_say("mir code: " + std::to_string(reinterpret_cast<std::uint64_t>(loop->code)) + " " + std::to_string(size) + " " + std::string(fn->name)
                               + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)));
-    if ((out[1] >> 32) != 0) {   // (too small to be worth the way in: for the code of others alone)
+    if ((a.unit >> 32) != 0) {   // (too small to be worth the way in: for the code of others alone)
         loop->left = INT64_MAX;
         mir_counts(loop, false);
         return nullptr;
     }
     return loop->code;
+}
+
+const void* optimise(Word* R, Frame*, MirLoop* loop)
+{
+    if (!mir.stats)
+        return mir_optimise(R, loop);
+    const std::uint64_t t0 = mir_now();
+    const void* const code = mir_optimise(R, loop);
+    const std::uint64_t ns = mir_now() - t0;
+    mir.pauses += ns;
+    mir.longest = std::max(mir.longest, ns);
+    return code;
 }
 
 void print_mir_stats()
@@ -1789,11 +1948,13 @@ void print_mir_stats()
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::to_string(most[i].first) + " times: " + most[i].second);
     snakehead::write_line(snakehead::Stream::err, "mir: " + std::to_string(mir.loops) + " loops compiled, " + std::to_string(mir.refused) + " refused, " + std::to_string(mir.dropped)
                           + " dropped, " + std::to_string(mir.learnt) + " learnt, " + std::to_string(mir.guards) + " guards, " + std::to_string(mir.bytes) + " bytes, " + std::to_string(mir.ns / 1000) + " us, the first "
-                          + std::to_string(mir.first / 1000) + ", reading images " + std::to_string(mir.opened / 1000));
+                          + std::to_string(mir.first / 1000) + ", reading images " + std::to_string(mir.opened / 1000) + "; the program's thread "
+                          + std::to_string(mir.pauses / 1000) + " us, at most " + std::to_string(mir.longest / 1000) + ", " + std::to_string(mir.stale) + " out of date");
 }
 
 // SNAKEHEAD_VM_MIR: the rounds of a loop in the baseline's code before it is compiled, then any of ,stats ,code (where each piece is) ,why (each loop, and why it is
-// not taken) and for tests ,fail=K (that guard; -2: all) ,every=N ,regs=N ,only=PC (the loops there) ,upto=N (no more than so many) ,lose (a register is not
+// not taken) ,wait (for each answer at once, so that each run is the same) and for tests ,late=N (an answer is taken at the N-th question after it came, and each third is
+// dropped as if something had changed) ,fail=K (that guard; -2: all) ,every=N ,regs=N ,only=PC (the loops there) ,upto=N (no more than so many) ,lose (a register is not
 // written back)
 void mir_options(const char* v)
 {
@@ -1807,6 +1968,8 @@ void mir_options(const char* v)
     mir.stats = std::strstr(v, "stats") != nullptr;
     mir.why = std::strstr(v, "why") != nullptr;
     mir.code = std::strstr(v, "code") != nullptr;
+    mir.late = number("late=", 0);
+    mir.wait = std::strstr(v, "wait") != nullptr || std::thread::hardware_concurrency() == 1;   // (one processor: the program would wait all the same, in pieces)
     mir.lose = std::strstr(v, "lose") != nullptr ? 1 : 0;
     mir.regs = number("regs=", 99);
     mir.only = number("only=", -1);

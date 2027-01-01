@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // What the VM calls (runtime/vm/jit/mir.inc): numbers in and out, no object of either heap across. This file, the compiler's C++ and
-// a runtime of its own become one object that shows nothing but these functions (build.py). Every call has to be made on one thread.
+// a runtime of its own become one object that shows nothing but these functions (build.py). Every call has to be made on one thread, which is not the program's (mir.inc, MirWorker).
 #include "mir_lib.hpp"
 
 #include "natives_sig.inc"   // (build.py: natives.sig's text)
@@ -13,6 +13,11 @@
 namespace py = snakehead;
 static constexpr const char* snk_file_ = "shim.cpp";
 static bool started = false;
+
+// The process ends while the compiler's thread may be at work, so nothing of the compiler's is taken down then. These two are the compiler's alone: build.py hides
+// every name but the last functions' here
+extern "C" int __cxa_atexit(void (*)(void*), void*, void*) noexcept { return 0; }
+extern "C" int atexit(void (*)()) noexcept { return 0; }
 
 static void start()
 {
