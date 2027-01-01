@@ -74,7 +74,8 @@ What a developer waits for, and each job of the CI at its beginning, is what the
 - **The runtime's objects, its precompiled header and the library's objects** had the compiler's digest, the files' times and the time of their own
   compile in their keys. They are kept by contents now, and of several builds that miss them one makes them ([build.md](../build.md)).
 - **The library's C++** (`Library_files`) is made again by each new compiler, 168 seconds of a processor for its four kinds. The compiler's job makes it once for a
-  run's other jobs of that system.
+  run's other jobs of that system, in 51 seconds on Linux. With both, run 53145610354: `corpus-clang`'s six parts 37 minutes, not 56, `runtime-gcc` 11.5, not 14,
+  `build-clang 1/2` 5.9, not 9.1; the compiler's own job 2.0, not 1.4.
 - **The longest jobs start first** in every set (`MINUTES` in `ci.py`).
 - `corpus_test` without `--shard` runs as many parts as there are processors, and `affected.py` uses all of them and compares with the nearest branch of development.
 
