@@ -1383,6 +1383,11 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
             detail::shade_place<Place>(place);
 #endif
 }
+template <class T, class H, class Place>
+SNAKEHEAD_INLINE void quick_store(const snakehead::gc::Ref<H>& holder, Place& place, const T& v)   // (as stored(), below)
+{
+    quick_store<T>(static_cast<H*>(holder), place, v);
+}
 
 // (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
 // which stores into the field)
