@@ -1,6 +1,6 @@
 # 若い物だけを移す世代別 GC: 試作と測定
 
-2027-01-01。**状態: `--gc moving` として選べる。既定ではない。検査器向けに仕上げ、安全の確認を終えた。0.5 に入れるかは所有者の判断を待つ。** 前の試作は [short-lived.md](short-lived.md) 10 節
+2027-01-01。**状態: `--gc moving` として選べる。既定ではない。検査器向けに仕上げ、安全の確認を終えた。所有者の決定で 0.5 に入れる。** 前の試作は [short-lived.md](short-lived.md) 10 節
 (「採らない」)。この文書はその後の試し直しで、壊れた原因を特定して直し、時間を測った。
 
 - 有効にする: `snakehead build --gc moving` (マクロ `SNAKEHEAD_GC_MOVING`。生成とコンパイルの両方が読む)。スレッドのあるプログラムは既定の GC になり、ジョブのヒープと VM は対象外。
@@ -114,12 +114,9 @@ Richards は回収がほぼ起きないのに 1.3 倍なので、格納のたび
 - それ以外: ランタイムが呼ぶメソッド (`__eq__`、`__hash__`、`__lt__`、`__repr__`、`__exit__` など) と生成器の `next()` は、コンパイラが `Unrooted` の枠を付けるので、中で回収は走らない。
   `map`・`zip`・`filter` も同じ枠を持つ。入れ子のリスト・辞書・集合の `repr`・`==`・`in`、入れ子の `enumerate` を、空いたセルを埋めて 1〜20 KB ごとの回収で動かし、CPython と同じ。
 
-## SPEC.md の文面の案
+## SPEC.md
 
-所有者の判断を待つ。SPEC.md は変えていない。5 節の「incremental, non-moving, tri-colour mark-and-sweep」の後に:
-
-> A build may choose (`--gc moving`, a program's own heap without threads) to copy what lives of the objects made last. The roots stay exact, and what a root refers to is not moved; a
-> collection of the young is one pause. Not the default, which moves nothing.
+所有者の決定 (2027-01-01): 選択肢として 0.5 に入れる。文面は 5 節の 2 つ目の項目。文面そのものは所有者の確認を待つ。
 
 ## 残り
 
