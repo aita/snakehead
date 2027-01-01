@@ -1997,6 +1997,16 @@ public:
     /* (any()) */
     Object *next() noexcept
     {
+        /* (a chain, of which one is grey at a time: nothing to ask ahead) */
+        if (n_ == 0) {
+            Object *o = grey_.pop();
+            if (grey_.empty())
+                return o;
+            if constexpr (most > 1)
+                SNAKEHEAD_GC_PREFETCH(o);
+            at_[first_] = o;
+            n_ = 1;
+        }
         while (n_ < most && !grey_.empty()) {
             Object *o = grey_.pop();
             if constexpr (most > 1)
