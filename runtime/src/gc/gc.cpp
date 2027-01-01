@@ -30,6 +30,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -2962,6 +2963,29 @@ namespace {
  * The roots are traced as a mark begins and again as it ends, uncut, as in the collector without generations. */
 using Phase = Generations::Phase;
 
+/* The text of a report, without the C library's streams (docs/design/output.md) */
+struct Report {
+    std::string text;
+    Report &put(std::string_view s)
+    {
+        text += s;
+        return *this;
+    }
+    Report &put(std::uint64_t n) { return put(std::string_view(std::to_string(n))); }
+    /* x, of no sign, with so many digits after the point */
+    Report &put(double x, int digits)
+    {
+        std::uint64_t unit = 1;
+        for (int i = 0; i < digits; ++i)
+            unit *= 10;
+        const auto n = static_cast<std::uint64_t>(x * static_cast<double>(unit) + 0.5);
+        const std::string rest = std::to_string(n % unit);
+        put(n / unit).put(".");
+        text.append(static_cast<std::size_t>(digits) - rest.size(), '0');
+        return put(std::string_view(rest));
+    }
+};
+
 void report_generations() noexcept
 {
     const Heap &h = detail::the_default_heap.heap;
@@ -2969,17 +2993,18 @@ void report_generations() noexcept
         return;
     const Records &r = *h.records;
     const Generations &g = r.gen;
-    std::fprintf(stderr, "GC generational: allocated %.1f MB, cycles %llu young and %llu whole, survived %.1f of %.1f MB, live %.1f MB, pages %zu; mark %.1f ms, sweep %.1f ms, longest step %.3f ms, "
-                 "longest finish %.3f ms, ended at once %llu; stores noted %llu, old holders %llu\n",
-                 double(detail::allocated(h.state)) / 1e6, (unsigned long long)g.parts, (unsigned long long)g.wholes, double(g.survived) / 1e6, double(g.given) / 1e6, double(r.totals.live_bytes) / 1e6,
-                 r.pages.size(), double(g.mark_ns) / 1e6, double(g.sweep_ns) / 1e6, double(g.longest_ns) / 1e6, double(g.finish_ns) / 1e6, (unsigned long long)g.forced,
-                 (unsigned long long)g.noted, (unsigned long long)g.held);
-#if defined(SNAKEHEAD_GC_GENERATIONAL)
-    std::fprintf(stderr, "GC moving: %llu collections of the young, %llu objects moved, %.1f MB; left where they are for a root %llu, as C has the address %llu; "
-                 "%.1f ms, the longest %.3f ms\n",
-                 (unsigned long long)g.moves, (unsigned long long)g.moved, double(g.moved_bytes) / 1e6, (unsigned long long)g.rooted, (unsigned long long)g.loose,
-                 double(g.move_ns) / 1e6, double(g.longest_move_ns) / 1e6);
-#endif
+    Report out;
+    const auto mb = [](auto bytes) { return static_cast<double>(bytes) / 1e6; };
+    const auto ms = [](auto ns) { return static_cast<double>(ns) / 1e6; };
+    out.put("GC generational: allocated ").put(mb(detail::allocated(h.state)), 1).put(" MB, cycles ").put(g.parts).put(" young and ").put(g.wholes);
+    out.put(" whole, survived ").put(mb(g.survived), 1).put(" of ").put(mb(g.given), 1).put(" MB, live ").put(mb(r.totals.live_bytes), 1);
+    out.put(" MB, pages ").put(r.pages.size()).put("; mark ").put(ms(g.mark_ns), 1).put(" ms, sweep ").put(ms(g.sweep_ns), 1);
+    out.put(" ms, longest step ").put(ms(g.longest_ns), 3).put(" ms, longest finish ").put(ms(g.finish_ns), 3).put(" ms, ended at once ").put(g.forced);
+    out.put("; stores noted ").put(g.noted).put(", old holders ").put(g.held).put("\n");
+    out.put("GC moving: ").put(g.moves).put(" collections of the young, ").put(g.moved).put(" objects moved, ").put(mb(g.moved_bytes), 1);
+    out.put(" MB; left where they are for a root ").put(g.rooted).put(", as C has the address ").put(g.loose).put("; ").put(ms(g.move_ns), 1);
+    out.put(" ms, the longest ").put(ms(g.longest_move_ns), 3).put(" ms\n");
+    snakehead::detail::write_whole(true, out.text);
 }
 
 double number_of(const char *name, double otherwise) noexcept
