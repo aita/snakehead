@@ -115,7 +115,7 @@ WRONG = [
     ("gc = 1\n", "1:1: error: there is no gc in the project file"),
     ("[build]\nhash_seed = 1\n", "2:1: error: there is no hash_seed in [build]: did you mean hash-seed?"),
     ("[build]\nkind = 1\n", "2:1: error: there is no kind in [build]: it has vm, standalone, target"),
-    ('[build]\ngc = "x"\n', '2:6: error: gc in [build] takes "mini", "incremental" or "default", not "x"'),
+    ('[build]\ngc = "x"\n', '2:6: error: gc in [build] takes "mini", "incremental", "generational" or "default", not "x"'),
     ("[build]\ngc = 1\n", "2:6: error: gc in [build] takes a string, not a whole number"),
     ('[build]\nvm = "yes"\n', "2:6: error: vm in [build] takes true or false, not a string"),
     ('[build]\nint = 63\n', '2:7: error: int in [build] takes "big", "native", 64 or 32'),
@@ -171,16 +171,13 @@ def main() -> int:
         (d / "a.py").write_text("print(1)\n", encoding="utf-8")
         (d / "snakehead.toml").write_text('[profile.release]\nopt-level = "s"\n[profile.quick]\ninherits = "dev"\ndebug-checks = false\n[profile.checked]\ninherits = "release"\nopt-level = 3\ndebug-checks = true\n', encoding="utf-8")
         out: list[str] = []
-        plain = 0
         for options, where, checks in (([], "-dev", True), (["--profile", "quick"], "-dev", False), (["--release"], "-release-small", False), (["--release", "--size=normal"], "-release", False),
                                        (["--profile", "checked"], "-release", True), (["--config", "profile.dev.opt-level=3"], "-release", True)):
             r = subprocess.run([exe, "build", "a.py", "--static-cxx", *options], cwd=d, capture_output=True, text=True, encoding="utf-8")
             made = d / r.stdout.strip().splitlines()[-1] if r.returncode == 0 else d
-            # (a dev build has a text that only the checks have; a release drops it, and is larger with them)
-            data = made.read_bytes() if r.returncode == 0 else b""
-            if where == "-release" and not checks:
-                plain = len(data)
-            has = b"a host function raised while an exception was pending" in data if where == "-dev" else len(data) > plain and where == "-release"
+            # (a text that only the checks have: a dev build keeps what nothing calls, the release's text among it)
+            text = b"a host function raised while an exception was pending" if where == "-dev" else b"a test after the operation that raised it is missing"
+            has = r.returncode == 0 and text in made.read_bytes()
             if not made.parent.name.endswith(where) or has != checks:
                 out.append(f"FAIL build {options}: {made}, not in *{where}, or the runtime's checks are {has}, not {checks}\n{r.stderr[-800:]}")
         return out

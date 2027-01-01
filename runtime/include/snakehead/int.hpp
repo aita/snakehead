@@ -304,8 +304,21 @@ public:
     // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
     Int(const Int&) = default;
     Int(Int&&) = default;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    // (a field takes a result past the small ints by an assignment that names no holder, `self.n = self.n + k`: this place is noted, which
+    // is in the holder; of a variable it says nothing. The copy constructor stays the default one: an Int is passed in a register)
+    SNAKEHEAD_INLINE constexpr Int& operator=(const Int& v) &
+    {
+        w_ = v.w_;
+        if (!is_small()) [[unlikely]]
+            if (!std::is_constant_evaluated())
+                snakehead::gc::changed(this);
+        return *this;
+    }
+#else
     Int& operator=(const Int&) & = default;
     Int& operator=(Int&&) & = default;
+#endif
     Int& operator=(const Int&) && = delete;
     Int& operator=(Int&&) && = delete;
     // A value of any 64-bit size: the small word, or a Big made for it (outside the small range).

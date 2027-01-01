@@ -128,8 +128,9 @@ let options = [
   ("separate-methods", "--separate-methods", "a release without link-time optimisation compiles each method once: faster\nto build");
   ("c-libs", "--c-libs=MODE", "the C libraries of standard modules (zlib): auto (the system's, else from\nsource; the default), system, static or source");
   ("cxx-modules", "--cxx-modules[=off]", "write C++20 modules, not headers and sources");
-  ("gc", "--gc mini|incremental|default", "the collector (docs/memory.md)");
+  ("gc", "--gc mini|incremental|generational|default", "the collector; generational: of a program compiled to C++ (docs/memory.md)");
   ("debug", "--debug=full|lines|none", "the debug information of the C++: all, the lines alone, or none;\nthe default is full, but lines for a release");
+
   ("debug-checks", "--debug-checks", "the runtime's checks in a release too");
   ("no-interrupt-checks", "--no-interrupt-checks", "under a host: a running script cannot be interrupted, for what is shipped");
   ("shvm", "--shvm PATH", "the VM to use, which may be another system's for --standalone; default\nSNAKEHEAD_SHVM, or one built once");

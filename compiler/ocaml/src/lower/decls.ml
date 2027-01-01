@@ -401,6 +401,7 @@ let shadow_frame ?this ?(by_name = false) ~recursive ~allocates ~enter ~(hir : s
           | (TClass c | TOptional (TClass c)) when not v.boxed && List.for_all Twin.plain_class (c :: Twin.above c) -> Hashtbl.replace Shadow.objects v.cname_ ()
           | _ -> ()) vars;
       Fun.protect ~finally:(fun () -> Hashtbl.reset Shadow.objects) (fun () -> Shadow.frame ~owned ~by_name ~recursive ~allocates ~enter ~params body) in
+    Shadow.Moves.place := Printf.sprintf "%s:%d" !Syntax.Diag.file (match hir with s :: _ -> s.sloc.line | [] -> 0);
     let body = match this with
       | None -> frame ps
       | Some (c : cls) ->

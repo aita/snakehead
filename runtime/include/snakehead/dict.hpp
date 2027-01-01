@@ -176,7 +176,7 @@ void copy_blocks(T& to, const T& other)
     to.entries.reserve_unfilled(other.entries.size());
     to.index.reserve_unfilled(other.index.size());
     // (nothing is allocated from here on: whether a mark is under way does not change)
-#if !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_GC_FREEZE)
+#if !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_GC_FREEZE) && !defined(SNAKEHEAD_GC_GENERATIONAL)
     if (snakehead::gc::marking())
 #endif
         for (const auto& e : other.entries)
@@ -1396,7 +1396,7 @@ bool same_key(const K& a, const K& b)
 template <class K>
 SNAKEHEAD_INLINE std::int64_t place_hash(const K& key)
 {
-#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_VM_BORDER)
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_VM_BORDER) && !defined(SNAKEHEAD_GC_GENERATIONAL)
     if constexpr (requires { hashes_by_identity(key); }) {
         const std::uint64_t h = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(key)) * 0x9e3779b97f4a7c15ULL;
         return static_cast<std::int64_t>(h ^ (h >> 32));
@@ -1856,6 +1856,13 @@ struct DictObject : ContainerObject {
             t.edge(successor.now);
         table.entries.trace_buffer(t);   // (last: HeapVec::trace_buffer)
         table.index.trace_buffer(t);
+    }
+    void relocated(std::ptrdiff_t by) noexcept
+    {
+        if constexpr (requires { table.index.relocated(by); }) {
+            table.entries.relocated(by);
+            table.index.relocated(by);
+        }
     }
 };
 

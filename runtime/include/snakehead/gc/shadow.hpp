@@ -684,6 +684,10 @@ SNAKEHEAD_INLINE void safe_point_big_with([[maybe_unused]] const Int& made, cons
 #endif
 }
 
+// --gc generational: no safe point takes a step between the two (compiler/ocaml/src/lower/shadow.ml, hold_still), as under an unrooted frame
+SNAKEHEAD_INLINE void hold_still() noexcept { snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1); }
+SNAKEHEAD_INLINE void let_move() noexcept { snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1); }
+
 // A field's value that the compiler keeps from one use to the next (its pass Keep); and safe_point_big() of one that was
 // just stored, with the others that are kept: after a safe point each is read again from its field, given after it.
 #if defined(SNAKEHEAD_THREADS)
