@@ -674,7 +674,7 @@ class Suite:
             self.expect("another source", self.call(d / place, "loud", "f"), "were made of different sources, so that it matters which of them is used: build both again, or remove one")
         shutil.copy(d / "bytecode.shbc", d / "loud.shbc")
         # other options than the program's; and a program that refuses such modules
-        for own in (["--no-debug"], ["--release", "--no-debug"]):   # (these change nothing that the two must agree on)
+        for own in (["--debug=none"], ["--release", "--debug=none"]):   # (these change nothing that the two must agree on)
             r = subprocess.run([str(self.snakehead), "build", "--lib", *[o for o in options if o != "--release"], *own, str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)
             if r.stdout.strip() != f"{d}/libloud.so":
                 self.fail(" ".join(own), r.stdout + r.stderr)

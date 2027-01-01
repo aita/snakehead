@@ -114,7 +114,8 @@ let generic_class txt =
   String.contains txt '|' || List.exists (has_sub txt) [ "Cons["; "Ref["; "Lazy["; "Ht["; "Hashtbl["; "Queue["; "Stack[" ]
 
 (* The typed tree's own copies of a function's variables, for the body of an explicitly polymorphic one
-   (`'a.`): a call through a parameter `check : unit -> 'a` returns the caller's value, not nothing *)
+   (`'a.`): a call through a parameter `check : unit -> 'a` returns the caller's value, not nothing. Of one definition
+   of a module: another module's have the same numbers. *)
 let body_tvars : (int, unit) Hashtbl.t = Hashtbl.create 16
 
 let given_modules = given
@@ -1235,10 +1236,17 @@ let eta_functor e =
 let of_library g n = std_ident g <> None && not (List.mem (std_ident g) [ Some "@@"; Some "|>" ]) &&
                      (let ps, _ = signature (match g.exp_desc with Texp_ident (_, _, vd) -> vd.val_type | _ -> g.exp_type) in List.length ps >= n && not (List.exists (fun p -> p.fmt) ps))
 
+(* ... or one of the translated modules', all of whose parameters are its own (not [staged], below) *)
+let is_staged : (expression -> bool) ref = ref (fun _ -> true)
+let of_module g n = match g.exp_desc with
+  | Texp_ident (_, _, vd) when std_ident g = None && not (!is_staged g) ->
+    let ps, _ = signature vd.val_type in List.length ps >= n && not (List.exists (fun p -> p.fmt) ps)
+  | _ -> false
+
 (* [f @@ x] and [x |> f] as plain calls *)
 let rec plain_call e = match e.exp_desc with
   (* (the type checker has made x |> List.filter p this) *)
-  | Texp_apply (f, more) when full more && (match f.exp_desc with Texp_apply (g, args) -> args <> [] && full args && of_library g (List.length args + List.length more) | _ -> false) ->
+  | Texp_apply (f, more) when full more && (match f.exp_desc with Texp_apply (g, args) -> args <> [] && full args && (let n = List.length args + List.length more in of_library g n || of_module g n) | _ -> false) ->
     (match f.exp_desc with Texp_apply (g, args) -> plain_call { e with exp_desc = Texp_apply (g, args @ more) } | _ -> e)
   | Texp_apply (op, [ (_, Some a); (_, Some b) ]) when List.mem (std_ident op) [ Some "@@"; Some "|>" ] ->
     let f, x = if std_ident op = Some "@@" then (a, b) else (b, a) in
@@ -1397,6 +1405,7 @@ let staged f = match f.exp_desc with
      | m :: (_ :: _ as l) when Hashtbl.mem units m -> of_value (value_of (load m) (String.concat "." l))
      | _ -> None)
   | _ -> None
+let () = is_staged := fun g -> staged g <> None
 
 (* the type of what a function gives after [n] parameters *)
 let rec after n t = if n = 0 then t else match desc t with T.Tarrow (_, _, r, _) -> after (n - 1) r | _ -> t
@@ -1681,11 +1690,13 @@ and define ?own env name self e t : block =
         go ps fps
       | _ -> () in
     go ps (fst (peel e)) in
+  (* (before its body, whose own functions may have the variable of its result in their parameters) *)
+  let gone = never t in
   let inner = { f = new_scope (Some env.f); scope = env.scope; tail = None } in
   let texts, result, body, _ = fn_body inner name self e t ps res in
   ignore result;
   let params = String.concat ", " (List.map (fun (n, t) -> n ^ ": " ^ t) texts) in
-  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (if top then ty_res t res else if never t then "None" else ty res), nonlocal_line env inner @ body) ]
+  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (if gone then (if top then std "NoReturn" else "None") else ty res), nonlocal_line env inner @ body) ]
 
 (* The parameters, with their types, and the body *)
 (* ([alone]: the parameters, without the body) *)

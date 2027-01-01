@@ -91,6 +91,7 @@ let rec module_ ?names m : string =
     | Tstr_value (_, vbs) ->
       List.concat_map (fun vb -> guard vb.vb_loc (fun () ->
           Hashtbl.reset tv;
+          Hashtbl.reset body_tvars;
           let at = At (line_of vb.vb_loc) in
           let var = var_of vb.vb_pat in
           match vb.vb_pat.pat_desc with

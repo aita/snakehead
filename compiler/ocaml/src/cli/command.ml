@@ -20,7 +20,7 @@ type opts = {
   mutable shvm : string option;  (** --shvm *)
   mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
   mutable runtime : string option;
-  mutable debug : bool;
+  mutable debug : string option;  (** --debug=full|lines|none; None: the project file's, else the toolchain's own choice *)
   mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
   mutable cpu : string option;  (** --cpu *)
@@ -102,7 +102,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "pack" -> o.pack <- value
   | "shvm" -> o.shvm <- value
   | "runtime" -> o.runtime <- value
-  | "no-debug" -> o.debug <- false
+  | "debug" -> o.debug <- value
   | "debug-checks" -> o.debug_checks <- true
   | "dump-cpp-tree" -> Driver.Tree_dump.path := value
   | "for-tests" -> o.for_tests <- true
@@ -170,7 +170,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
 
 let no_options () =
   { bin = None; files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None; shvm = None;
-    cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; cpu = None; pgo = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
+    cpp_options = []; runtime = None; debug = None; debug_checks = false; release = None; cpu = None; pgo = false; pgo_generate = None; small = None; separate_methods = false; static_cxx = false;
     shipping = false; ast_compare = false; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
     jobs = None; for_tests = false; against = None; uses = None; objects = false; library_cpp = None; unit = false; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
     from_hir = false; analyse = false; check = false; diff = false; each_file = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
@@ -289,7 +289,7 @@ let compile_with_gc o (project : Semantic.Project.t) =
   end
 
 (* [release]: the project's default profile (profile = "release" in [build]), which --release and --dev override *)
-let toolchain ?(wasm = false) ?(release = false) ?(small = false) ?(static_cxx = false) ?(separate_methods = false) ?cpu o ~build_dir =
+let toolchain ?debug ?(wasm = false) ?(release = false) ?(small = false) ?(static_cxx = false) ?(separate_methods = false) ?cpu o ~build_dir =
   (fun t -> match (match o.cpu with Some _ as c -> c | None -> cpu) with
     | None -> t
     | Some c when Driver.Toolchain.valid_cpu c -> Driver.Toolchain.with_cpu c t
@@ -297,21 +297,24 @@ let toolchain ?(wasm = false) ?(release = false) ?(small = false) ?(static_cxx =
   (fun t -> if Option.value o.small ~default:small then Driver.Toolchain.with_small t else t) @@
   (fun t -> if o.separate_methods || separate_methods then Driver.Toolchain.with_separate_methods t else t) @@
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
+  let asked = match o.debug with Some _ as d -> d | None -> debug in
+  let debug = asked <> Some "none" in
+  (fun t -> { t with Driver.Toolchain.debug_lines = Option.map (( = ) "lines") asked }) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
-  if wasm then Driver.Toolchain.emscripten ~profile ~checks:o.debug_checks ~debug:o.debug () else
+  if wasm then Driver.Toolchain.emscripten ~profile ~checks:o.debug_checks ~debug () else
   match String.split_on_char '=' o.cc with
-  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~checks:o.debug_checks ~debug:o.debug ()
-  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
-  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~checks:o.debug_checks ~debug:o.debug ()
-  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~checks:o.debug_checks ~debug:o.debug ()
-  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~checks:o.debug_checks ~debug ()
+  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug ()
+  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~checks:o.debug_checks ~debug ()
+  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~checks:o.debug_checks ~debug ()
+  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug ()
   | [ ("wasm" | "emscripten") ] -> failwith (Printf.sprintf "--cc names a C++ compiler for this machine: write --target=wasm for %s" o.cc)
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 (* -- the commands of files ---------------------------------------------------------------- *)
 
 (* snakehead annotate FILE...: type inference over each program, and the hints it filled written into its modules *)
-let annotate o =
+let annotate o : unit =
   Semantic.Const_params.off := true;
   Semantic.Typed_loops.enabled := false;
   if o.files = [] then wrong ~cmd:"annotate" "it needs a FILE";
@@ -360,13 +363,13 @@ let fmt o =
 
 (* snakehead symbolize PROG.js [REPORT]: for a report printed where `snakehead run` did not run the program (node
    directly, a browser, a host embedding it) *)
-let merge_pgo o =
+let merge_pgo o : unit =
   guarded ~file:"" @@ fun () ->
   if o.files = [] then wrong ~cmd:"merge-pgo" "it needs a FILE";
   Vm_cmd.merge_pgo ~out:o.out o.files;
   exit 0
 
-let symbolize o =
+let symbolize o : unit =
   guarded ~file:"" @@ fun () ->
   let prog, report = match o.files with
     | [ prog ] -> (prog, None)
@@ -386,7 +389,7 @@ let project_here o = match o.project with
   | None -> Option.map Semantic.Project.read (Semantic.Project.find_for (Filename.concat (Sys.getcwd ()) "x.py"))
 
 (* snakehead stubgen [FILE.snkstub ...] *)
-let stubgen o =
+let stubgen o : unit =
   guarded ~file:"(stub)" @@ fun () ->
   (match List.find_opt (fun f -> not (Filename.check_suffix f ".snkstub")) o.files with
    | Some f -> failwith (f ^ " is no .snkstub file")
@@ -405,7 +408,7 @@ let stubgen o =
 let use_shvm o = Option.iter (fun p -> Unix.putenv "SNAKEHEAD_SHVM" p) o.shvm
 
 (* snakehead repl [FILE [-- ARGS]] *)
-let repl o =
+let repl o : unit =
   let file = if o.files = [] && o.bin = None then None else Some (one_file ~cmd:"repl" o) in
   if file = None && o.args <> [] then wrong ~cmd:"repl" "arguments after -- are a FILE's";
   guarded ~file:(Option.value file ~default:"repl") @@ fun () ->
@@ -430,7 +433,7 @@ let repl o =
 
 (* snakehead prebuild [NAME...]: what the first runs, builds and checks would make: the VM and the standard library for modules that
    programs load, the library's C++ that development builds share, a whole check of packages (docs/design/check-cache.md, 5) *)
-let prebuild o =
+let prebuild o : unit =
   guarded ~file:"" @@ fun () ->
   match o.library_cpp with
   | Some k ->
@@ -611,7 +614,7 @@ let build_dir_of o = Option.value o.build_dir ~default:"build"
 
 (* The toolchain of a program's build *)
 let program_toolchain o ~wasm ~release ~static_cxx (project : Semantic.Project.t) ~build_dir =
-  toolchain ~wasm ~release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir
+  toolchain ?debug:project.debug ~wasm ~release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir
 
 (* snakehead build --lib FILE: a module, or a package's directory, that programs load while they run (docs/design/loading.md) *)
 let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =

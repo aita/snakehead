@@ -244,6 +244,7 @@ type t = {
   release : bool;  (** the release profile by default: profile = "release" in [build] (--dev overrides it) *)
   cpu : string option;  (** the processor a release build is for: cpu = "x86-64-v3" in [profile.release] (--cpu overrides it) *)
   separate_methods : bool;  (** a release build's methods compiled in their module alone: separate-methods = true in [profile.release] *)
+  debug : string option;  (** full, lines or none: debug = "lines" in [build] (--debug overrides it) *)
   small : bool;  (** a release build for size before speed: opt-level = "s" in [profile.release] (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** int = "big" | "native" | 64 | 32 in [build] *)
@@ -300,7 +301,7 @@ type t = {
 }
 
 let empty = { pfile = None; bins = []; overrides = []; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; debug = None; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -436,6 +437,7 @@ let build_keys dir (p : t ref) =
         let name = one_of [ "dev"; "release" ] key v in
         let release = name = "release" in
         p := saying { !p with release } "release" (if release then option_of "release" { v with d = T.Bool true } else []));
+    plain "debug" (fun key v -> { !p with debug = Some (one_of Syntax.Options.(choices (Option.get (find "debug"))) key v) });
     plain "int" (fun key v -> { !p with int_size = Some (match v.d with
         | T.Int (32 | 64 as n) -> Syntax.Int_mode.Bits n
         | T.String "big" -> Big

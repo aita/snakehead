@@ -78,25 +78,32 @@ let check (p : program) =
       (* a nested function called by its name: its own type parameters, then those around it *)
       List.iter (fun ((f : func), (o : func)) -> body (OFunc f) (own (OFunc f) f.fast.type_params @ own (OFunc o) o.fast.type_params) f.body) m.closures) p.modules;
   if List.exists (fun e -> e.grows) !edges then begin
-    let reached = ref [] and work = ref !roots in
+    let key = function OFunc f -> func_key f | OMeth m -> meth_key m in
+    let from = Hashtbl.create 1024 in
+    List.iter (fun (a, b) -> Hashtbl.add from (key a) (a, b)) !calls;
+    let reached = Hashtbl.create 1024 and work = ref !roots in
+    let is_reached o = List.exists (same o) (Hashtbl.find_all reached (key o)) in
     while !work <> [] do
       let o = List.hd !work in
       work := List.tl !work;
-      if not (List.exists (same o) !reached) then begin
-        reached := o :: !reached;
-        List.iter (fun (a, b) -> if same a o then work := b :: !work) !calls
+      if not (is_reached o) then begin
+        Hashtbl.add reached (key o) o;
+        List.iter (fun (a, b) -> if same a o then work := b :: !work) (Hashtbl.find_all from (key o))
       end
     done;
     let same_param (a, n) (b, m) = same a b && n = m in
+    let param (o, n) = (key o, n) in
+    let out = Hashtbl.create 1024 in
+    List.iter (fun e -> Hashtbl.add out (param e.src) e) !edges;
     let rec leads seen from target =
       same_param from target
-      || (not (List.exists (same_param from) !seen)
+      || (not (List.exists (same_param from) (Hashtbl.find_all seen (param from)))
           && begin
-            seen := from :: !seen;
-            List.exists (fun e -> same_param e.src from && leads seen e.dst target) !edges
+            Hashtbl.add seen (param from) from;
+            List.exists (fun e -> same_param e.src from && leads seen e.dst target) (Hashtbl.find_all out (param from))
           end) in
     List.iter (fun e ->
-        if e.grows && List.exists (same (fst e.src)) !reached && leads (ref []) e.dst e.src then begin
+        if e.grows && is_reached (fst e.src) && leads (Hashtbl.create 16) e.dst e.src then begin
           Syntax.Diag.file := fst e.at;
           Syntax.Diag.error (snd e.at)
             "this call, on a cycle of calls, passes %s a type made from its own type parameter %s: each type is a function of its own when compiled, and there is no end of them"

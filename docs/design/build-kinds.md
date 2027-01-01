@@ -50,7 +50,7 @@ An **error** is the build's, at the import or call, and fails the whole list: `a
 bundle runs on the register VM, which has one thread` (today `import of _tiny: the VM has no snakehead.ffi: without --vm it is compiled to C++`).
 
 **Measured** (Linux x86-64, 4 cores of a shared machine, clang 18, Emscripten 7.0.5 with node 22; `native` and `wasm`
-with `--release --no-debug`; the program's file or files; the median of 21 runs of hello and of 5 of the others, the process's start included):
+with `--release --debug=none`; the program's file or files; the median of 21 runs of hello and of 5 of the others, the process's start included):
 
 | | native | bytecode | bundle | wasm | CPython 3.14.6 |
 |---|---|---|---|---|---|

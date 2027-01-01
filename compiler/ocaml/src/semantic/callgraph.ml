@@ -78,7 +78,7 @@ let build ?(reach = false) (roots : node list) (callees : int -> node -> node li
         | Some is -> is
         | None when reach -> let j = add c in Queue.add (j, c) pending; [ j ]
         | None -> []) (callees i n) in
-    Hashtbl.replace succ i (Array.of_list (List.sort_uniq compare targets))
+    Hashtbl.replace succ i (Array.of_list (List.sort_uniq Int.compare targets))
   done;
   Hashtbl.filter_map_inplace (fun _ is -> Some (List.rev is)) index;
   let nodes = Array.of_list (List.rev !found) in

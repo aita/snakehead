@@ -49,6 +49,7 @@ Options you are likely to use with `build`, and with `run --native`:
 | `--target=wasm`, `--vm`, `--standalone`, `--pack` | another form ([Packaging and platforms](packaging.md)) |
 | `--static-cxx` | links the C++ library into the program |
 | `--size=small` | optimises for size |
+| `--debug=full`, `lines`, `none` | how much debug information; `lines` is enough for error reports, and the default of a release build ([build.md](build.md#build-profiles)) |
 | `--separate-methods` | a faster build where a release has no link-time optimisation (GCC, clang without lld): methods are not inlined into other modules |
 | `--cpu NAME` | uses a processor's instructions (`native`: this one's; the program may not run elsewhere) |
 | `--pgo` | builds, runs the program once and builds it again by what that run did (`build` alone; [below](#a-build-by-a-profile-of-the-program)) |
