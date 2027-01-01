@@ -3194,6 +3194,8 @@ class Right[E]:
 
 
 def filename_check_suffix(name: bytes, suffix: bytes) -> bool:
+    if sys_win32():
+        return name.lower().endswith(suffix.lower())
     return name.endswith(suffix)
 
 
@@ -3308,7 +3310,7 @@ def sys_readdir(path: bytes) -> list[bytes]:
 
 
 def filename_chop_suffix(name: bytes, suffix: bytes) -> bytes:
-    if not name.endswith(suffix):
+    if not filename_check_suffix(name, suffix):
         raise InvalidArgument(b"Filename.chop_suffix")
     return name[:len(name) - len(suffix)]
 
@@ -4731,12 +4733,46 @@ def digest_file(path: bytes) -> bytes:
     return digest_string(read_file(path))
 
 
-# (as POSIX' shells read it: within ' and ', a ' itself between them)
+# (as POSIX' shells read it: within ' and ', a ' itself between them; as a C program of Windows reads its command line: a " after
+# a \\, and the \\ before one twice)
 def filename_quote(s: bytes) -> bytes:
-    return b"'" + s.replace(b"'", b"'\\''") + b"'"
+    if not sys_win32():
+        return b"'" + s.replace(b"'", b"'\\''") + b"'"
+    b = bytearray(b'"')
+    slashes = 0
+    for c in s:
+        if c == 92:
+            slashes += 1
+            continue
+        b.extend(b"\\" * (2 * slashes + 1 if c == 34 else slashes))
+        slashes = 0
+        b.append(c)
+    b.extend(b"\\" * (2 * slashes))
+    b.append(34)
+    return bytes(b)
+
+
+# (for cmd.exe: the whole within " and ", which it strips; what it reads itself after a ^, but in the program's name)
+def _quote_cmd(cmd: bytes, args: Cons[bytes] | None) -> bytes:
+    name = cmd.replace(b"/", b"\\")
+    if b'"' in name or b"%" in name:
+        raise Failure(b"Filename.quote_command: bad file name " + name)
+    b = bytearray(b'"')
+    b.extend(b'"' + name + b'"' if b" " in name else name)
+    while args is not None:
+        b.append(32)
+        for c in filename_quote(args.head):
+            if c in b'()!^%"<>&|':
+                b.append(94)
+            b.append(c)
+        args = args.tail
+    b.append(34)
+    return bytes(b)
 
 
 def filename_quote_command(cmd: bytes, args: Cons[bytes] | None) -> bytes:
+    if sys_win32():
+        return _quote_cmd(cmd, args)
     b = bytearray(filename_quote(cmd))
     while args is not None:
         b.extend(b" ")
@@ -4754,12 +4790,15 @@ def sys_win32() -> bool:
 
 
 def filename_is_implicit(n: bytes) -> bool:
+    if sys_win32():
+        m = n.replace(b"\\", b"/")
+        return filename_is_relative(n) and not m.startswith(b"./") and not m.startswith(b"../")
     return not n.startswith(b"/") and not n.startswith(b"./") and not n.startswith(b"../")
 
 
 def filename_get_temp_dir_name() -> bytes:
-    v = sys_getenv_opt(b"TMPDIR")
-    return v.v if v is not None else b"/tmp"
+    v = sys_getenv_opt(b"TEMP" if sys_win32() else b"TMPDIR")
+    return v.v if v is not None else b"." if sys_win32() else b"/tmp"
 
 
 _temp_count: Ref[int] = Ref(0)
