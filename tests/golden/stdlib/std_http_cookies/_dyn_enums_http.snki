@@ -1,0 +1,18 @@
+snakehead-interface 1
+module _dyn_enums_http (<http.py> (its Enums in dynamic code))
+imports _enum http
+class HTTPStatus(_enum.IntEnum): heap
+  def phrase() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; noalloc; escapes self
+  def description() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; noalloc; escapes self
+  def is_informational() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; noalloc; escapes self
+  def is_success() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; noalloc; escapes self
+  def is_redirection() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; noalloc; escapes self
+  def is_client_error() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; noalloc; escapes self
+  def is_server_error() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; noalloc; escapes self
+class HTTPMethod(_enum.StrEnum): heap
+  def __repr__() -> str: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; may allocate; escapes self
+  def description() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError; may allocate; escapes self
+def _own_HTTPStatus(m: Any) -> HTTPStatus: may raise TypeError, RecursionError; noalloc; escapes m
+def _own_HTTPMethod(m: Any) -> HTTPMethod: may raise TypeError, RecursionError; noalloc; escapes m
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, http.cookies.CookieError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
+cpp-interface 4bb3ff4f3b320f745c8d57ff62fb1b49

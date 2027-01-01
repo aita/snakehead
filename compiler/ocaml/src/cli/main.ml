@@ -49,8 +49,8 @@ type opts = {
   mutable libs : string option;  (** --c-libs=...; the project's build(c_libs=...) otherwise *)
   mutable int_size : Syntax.Int_mode.size option;  (** --int; the project's build(int=...) otherwise *)
   mutable threads : bool;  (** whether --threads or the comment says how threads are compiled *)
-  mutable open_exports : Semantic.Project.dynamic option;  (** --open-exports; the project's build(open_exports=...) otherwise *)
-  mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's build(dynamic=...) otherwise *)
+  mutable open_exports : Semantic.Project.modules option;  (** --open-exports; the project's build(open_exports=...) otherwise *)
+  mutable dynamic : Semantic.Project.modules option;  (** --dynamic; the project's build(dynamic=...) otherwise *)
   mutable from_hir : bool;  (** -X from-hir *)
   mutable analyse : bool;  (** emit hir -X from-hir -X analyse *)
   mutable check : bool;  (** fmt, annotate, stubgen --check *)
@@ -795,7 +795,7 @@ let of_program cmd o =
         | "vm" | "standalone" | "target" -> cmd <> "run" && cmd <> "test" && not formed
         | _ -> true);
   let project = Semantic.Project.load ?project:o.project file in
-  let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
+  let project = match o.dynamic with Some d -> { project with dialects = Semantic.Project.with_dialect Syntax.Dialect.Python d project.dialects } | None -> project in
   let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
   Syntax.Diag.project.pedantic <- Some project.pedantic;
   Syntax.Diag.project.modes <- project.warnings;

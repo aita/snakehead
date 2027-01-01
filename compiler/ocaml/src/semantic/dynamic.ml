@@ -52,7 +52,7 @@ let rec lacks_hints (body : A.stmt list) =
       | _ -> false) body
 
 (* `dynamic` in the comment at the file's top *)
-let is_dynamic_source = Options.is_dynamic
+let is_dynamic_source src = Options.dialect src = Some Syntax.Dialect.Python
 
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc

@@ -730,6 +730,10 @@ let module_ r j : module_ =
       let mod_name = get o "name" str in
       Option.iter (Hashtbl.replace mod_pynames mod_name) (get o "python_name" (opt str));
       Option.iter (Hashtbl.replace mod_files mod_name) (get o "path" (opt str));
+      let mode = get o "mode" str in
+      (match Syntax.Dialect.of_name mode with
+       | Some d -> Hashtbl.replace Semantic.Types.dialects mod_name d
+       | None -> failwith (Printf.sprintf "no mode %S: one of %s" mode (String.concat ", " (List.map fst Syntax.Dialect.table))));
       if get o "dynamic" bool then Hashtbl.replace Semantic.Types.dynamic_mods mod_name ();
       Option.iter (Hashtbl.replace Semantic.Context.mod_inits mod_name) (get o "init" (opt func));
       let private_names = get o "private_names" (list str) in
@@ -757,7 +761,7 @@ let reset () =
   Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset host_unchecked; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Given.read; Hashtbl.reset Semantic.Given.fixed;
-  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
+  Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Types.dialects; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset (); Hashtbl.reset Semantic.Stdmods.abstract;
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
   Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None

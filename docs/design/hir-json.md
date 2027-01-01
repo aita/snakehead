@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/ocaml/src/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 17**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 18**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead emit hir app.py -o app.hir.json            # the checked and analysed program
@@ -73,6 +73,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 15: the document has `host_threads`.
 - Version 16: `dynamic_to` and a parameter have `lent`.
 - Version 17: a parameter's `lent` may be `bytes`.
+- Version 18: a module has `mode`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
 
@@ -141,7 +142,8 @@ name is an entry of a table, and is named by its index there, an integer from 0.
 | `python_name` | str? | its Python name, which exceptions' type names show; `null` for the first module (`__main__`) |
 | `file` | str | the file as tracebacks name it |
 | `path` | str? | the file as errors name it, to open it |
-| `dynamic` | bool | a module of dynamic code (its unannotated names are Any) |
+| `mode` | str | what it is written in: `snakehead`, or `python` for dynamic code |
+| `dynamic` | bool | a module of dynamic code whose unannotated names are Any; false of one whose types are all known |
 | `doc` | str? | the docstring |
 | `imports` | [str] | the program's modules it imports, by `name` |
 | `host_imports` | [node] | `header` (`path`: a C++ header) or `module` (`name`: a C++ module) of a host API |

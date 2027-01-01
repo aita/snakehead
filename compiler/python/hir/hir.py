@@ -457,6 +457,7 @@ class Module:
     path: str
     file: str
     python_name: str
+    mode: str  # what it is written in: "snakehead" or "python"
     dynamic: bool
     source: str
     main: Func | None
