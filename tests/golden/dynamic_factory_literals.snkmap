@@ -16,23 +16,24 @@ f 65 72 7 <lambda>
 80 10 c: set = field(default_factory=lambda: {1})
 f 76 83 7 <lambda>
 86 7 class U:
-88 11 d: object = field(default_factory=lambda: (1, "x"))
-92 7 class U:
-96 12 e: list = field(default_factory=lambda: [])
-f 93 97 7 <lambda>
-100 7 class U:
-104 13 f: list[int] = field(default_factory=lambda: [3])
-f 101 105 7 <lambda>
-108 21 class V: z: list = field(default_factory=lambda: ["in"])
-f 109 113 21 <lambda>
-116 19 def nested():
-120 22 m = V; return m(), V(**{})
-f 117 145 19 nested
-148 0 
-162 15 k = T; t = k(); t.z.append(5)
-181 16 print(T(**{}), k(), t, T())
-197 17 u = U(**{}); u.b[2] = None; u.a.append("s")
-218 18 print(u, U())
-238 23 r = nested(); print(r[0].z, r[1].z)
-f 149 246 1 <module>
-250 0 
+90 11 d: object = field(default_factory=lambda: (1, "x"))
+f 87 91 7 <lambda>
+94 7 class U:
+98 12 e: list = field(default_factory=lambda: [])
+f 95 99 7 <lambda>
+102 7 class U:
+106 13 f: list[int] = field(default_factory=lambda: [3])
+f 103 107 7 <lambda>
+110 21 class V: z: list = field(default_factory=lambda: ["in"])
+f 111 115 21 <lambda>
+118 19 def nested():
+122 22 m = V; return m(), V(**{})
+f 119 147 19 nested
+150 0 
+164 15 k = T; t = k(); t.z.append(5)
+183 16 print(T(**{}), k(), t, T())
+199 17 u = U(**{}); u.b[2] = None; u.a.append("s")
+220 18 print(u, U())
+242 23 r = nested(); print(r[0].z, r[1].z)
+f 151 250 1 <module>
+254 0 

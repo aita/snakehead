@@ -824,12 +824,12 @@ Any answer_closure_1::operator()(Any environ_, Any start_response)
 {
     SNK_DEF("answer", 125, Any);  SNK_ROOTS(environ_, start_response);
 
-    py::dyn::call(start_response, {status, given});  SNK_CHECK_GC(126);
+    py::dyn::call(start_response, {py::box(status), given});  SNK_CHECK_GC(126);
     return result;
 }
 
 // L124: def answering(status, given, result):
-Any answering(Any status, Any given, Any result)
+Any answering(str status, Any given, Any result)
 {
     SNK_DEF("answering", 124, Any);
 
@@ -844,7 +844,7 @@ Any answering(Any status, Any given, Any result)
             static constexpr py::dyn::FuncInfo info{"answering.<locals>.answer", ps, 2};
             return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_CHECK(129); SNK_GC_WITH(tmp_1);
+             return f(a[0], a[1]); });  SNK_DROP(status); SNK_CHECK(129); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -881,14 +881,13 @@ void invalid()
 
     static constinit const py::dyn::Site site_close_1{"close"};
     Any env = py::dyn::unbound();
-    Any status = py::dyn::unbound();
     Any given = py::dyn::unbound();
     Any result = py::dyn::unbound();
     Any found = py::dyn::unbound();
-            SNK_ROOTS(env, status, given, result, found, (fn<Any(Any, Any, Any)>) start,
+            SNK_ROOTS(env, given, result, found, (fn<Any(Any, Any, Any)>) start,
                     (list<std::tuple<Any, Any, Any>>) cases, (std::tuple<Any, Any, Any>) held,
-                    (Any) answering_1, (Any) validator_1, (Any) tmp_1, (list<Any>) comp, (Any) x,
-                    (py::dyn::Loop) loop_1);
+                    (Any) tmp_1, (str) tmp_2, (Any) answering_1, (Any) validator_1, (Any) tmp_3,
+                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1);
     env = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("QUERY_STRING")), py::box(str(""))});  SNK_KEEP(env); SNK_CHECK_GC(133);
     ::snk::wsgiref::util::setup_testing_defaults(env);  SNK_CHECK(134);
@@ -931,19 +930,20 @@ void invalid()
             py::box(py::bytes_literal<"bytes">())}};  SNK_KEEP(cases); SNK_GC();
     // L142: for status, given, result in cases:
     for (std::tuple<Any, Any, Any> held : cases) {  SNK_KEEP(held); SNK_GC();
-        auto& [_dyn_status_142_4, _dyn_given_142_4, _dyn_result_142_4] = held;  SNK_POLL(142);
-        status = _dyn_status_142_4;  SNK_KEEP(status);
+        auto& [status, _dyn_given_142_4, _dyn_result_142_4] = held;  SNK_POLL(142);
         given = _dyn_given_142_4;  SNK_KEEP(given);
         result = _dyn_result_142_4;  SNK_KEEP(result);
         SNK_TRY {
             // L144: found = validator(answering(status, given, result))(dict(env), start)
-            Any answering_1 = std_wsgiref::answering(status, given, result);
+            Any tmp_1 = py::dyn::exact_str(status);  SNK_KEEP(tmp_1); SNK_CHECK(144);
+            str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(144);
+            Any answering_1 = std_wsgiref::answering(tmp_2, given, result);
                     SNK_KEEP(answering_1); SNK_CHECK(144);
             Any validator_1 = ::snk::wsgiref::validate::validator(answering_1);
                     SNK_KEEP(validator_1); SNK_CHECK(144);
-            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {env});
-                    SNK_KEEP(tmp_1); SNK_CHECK(144);
-            Any tmp_2 = py::dyn::function(fn<Any(Any, Any, Any)>(start),
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict", {env});
+                    SNK_KEEP(tmp_3); SNK_CHECK(144);
+            Any tmp_4 = py::dyn::function(fn<Any(Any, Any, Any)>(start),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] =
                     {{"status", 0, false}, {"headers", 0, false}, {"exc_info", 0, true}};
@@ -952,10 +952,10 @@ void invalid()
                     [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
                     if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
-                    SNK_DROP(answering_1); SNK_CHECK(144);
-            Any tmp_3 = py::dyn::call(validator_1, {tmp_1, tmp_2});
-                    SNK_DROP(tmp_1, validator_1); SNK_CHECK(144);
-            found = tmp_3;  SNK_KEEP(found);
+                    SNK_DROP(answering_1, tmp_1, tmp_2); SNK_CHECK(144);
+            Any tmp_5 = py::dyn::call(validator_1, {tmp_3, tmp_4});
+                    SNK_DROP(tmp_3, validator_1); SNK_CHECK(144);
+            found = tmp_5;  SNK_KEEP(found);
             SNK_TRY {
                 // L146: print([x for x in found])
                 list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);

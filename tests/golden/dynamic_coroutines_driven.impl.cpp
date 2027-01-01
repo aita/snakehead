@@ -1298,11 +1298,11 @@ namespace snk::dynamic_coroutines_driven {
 // L8: def __init__(self, what):
 void Wait::init_(Any what)
 {
-    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this, (std::variant<Int, str>) tmp_1);
+    SNK_DEF("__init__", 8, void);  SNK_ROOTS(this);
 
     // L9: self.what = what
     std::variant<Int, str> tmp_1 = py::dyn::to_union<std::variant<Int, str>>(what, "int | str");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     this->what = py::stored<std::variant<Int, str>>(this, tmp_1);
 }
 

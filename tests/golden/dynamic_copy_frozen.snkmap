@@ -203,46 +203,43 @@ g 549
 1284 0 
 file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 27 9 class P(NamedTuple):
-59 17 class F:
-79 23 class Box:
+56 17 class F:
+76 23 class Box:
 file dynamic_copy_frozen.impl.cpp dynamic_copy_frozen.py
 35 9 class P(NamedTuple):
-f 36 49 9 _make
-f 53 67 9 __repr__
-78 24 def __init__(self, v):
-80 25 self.v = v
-81 26 self.w = v
-85 29 def main():
-102 30 held = [1]
-104 31 p = P(1, [2, 3], held)
-112 32 a, b = copy.copy(p), copy.deepcopy(p)
-114 33 held.append(4)
-115 34 print(p, a, b)
-118 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
-131 36 f = F(p, p, {"k": 1})
-134 37 c, g = copy.copy(f), copy.deepcopy(f)
-136 38 held.append(5)
-138 39 print(f, c, g)
-141 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
-155 41 e = copy.deepcopy(Box(p))
-158 42 print(e.v, e.v is e.w, e.v is p)
-169 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
-182 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
-194 45 try:
-195 46 setattr(o, n, 1)
-l 195 196
-198 48 print(type(err).__name__, err)
-l 197 201
-f 86 204 29 main
-207 4 import copy
-212 0 
-214 9 class P(NamedTuple):
-219 51 main()
-f 208 220 1 <module>
-224 4 import copy
-g 307
-308 4 import copy
-g 310
-311 4 import copy
-g 370
-371 4 import copy
+f 36 50 9 __repr__
+61 24 def __init__(self, v):
+63 25 self.v = v
+64 26 self.w = v
+68 29 def main():
+85 30 held = [1]
+87 31 p = P(1, [2, 3], held)
+95 32 a, b = copy.copy(p), copy.deepcopy(p)
+97 33 held.append(4)
+98 34 print(p, a, b)
+101 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
+114 36 f = F(p, p, {"k": 1})
+117 37 c, g = copy.copy(f), copy.deepcopy(f)
+119 38 held.append(5)
+121 39 print(f, c, g)
+124 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
+138 41 e = copy.deepcopy(Box(p))
+141 42 print(e.v, e.v is e.w, e.v is p)
+153 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
+166 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
+178 45 try:
+179 46 setattr(o, n, 1)
+l 179 180
+182 48 print(type(err).__name__, err)
+l 181 185
+f 69 188 29 main
+191 4 import copy
+196 0 
+198 9 class P(NamedTuple):
+203 51 main()
+f 192 204 1 <module>
+208 4 import copy
+g 290
+291 4 import copy
+g 354
+355 4 import copy

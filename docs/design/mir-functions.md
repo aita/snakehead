@@ -595,3 +595,10 @@ In code that is not left so it costs nothing. `d[k]` under an `except KeyError` 
 - Nothing else of the code had to follow. A `LooseList` or a `FieldListW` has a type of its own, so no test for a list of `Any`s or of ints takes it for one, and the VM is asked; a list changes its type only into one of `Any`s (`loosen`). What a loop of typed code is given is a plain typed list.
 - **What it costs**: with MIR's JIT, once its units are there, the loops of `bench/loading/lists.py` take 0.5 to 0.75 of the baseline's time (a dict as before), and most of `ops.py` less too. Three of its operations take 1.3 to 1.5 ns **more** each, as the VM is asked where
   the baseline has them in its code: `len(self.items)`, `self.items[i] = x`, a step of `for x in o.items`. Not done: these three in the code.
+
+## 31. New objects with the collector that gives runs of cells (2027-01-01; with `claude/05-moving-front`, `1c27765b7`)
+
+- **A new object is an addition**: the code takes the next cell of the run that its size's class is in (`cell` in `unit.py`, `take_cell` in `gc.hpp`), and asks the VM where the run is at its end. The list of free cells, the bit in the page, the count of bytes and the mark while the collector sweeps
+  are gone from the code: the collector does them for a whole run. `may_make` asks only whether it marks and whether a step is due.
+- **Cells go in steps of 8 bytes**: an object with an odd number of fields, a list (40 bytes) and its block take 8 bytes less than before.
+- A collector by generations (`gc = "generational"`) is refused by `#error`: the code's stores do not tell it (`changed`). The VM is not built with it.

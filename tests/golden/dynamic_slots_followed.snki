@@ -17,4 +17,4 @@ def tries(f: Callable[[], Any]) -> str: may raise BaseException, ValueError, Ind
 def walk(dirs: list[Point]) -> tuple[list[float], list[int], int]: may raise KeyboardInterrupt, BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise ValueError, NameError, OverflowError, RecursionError, KeyboardInterrupt, AttributeError, UnicodeEncodeError, BaseException, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, TypeError; may allocate
 def $start() -> None: may raise ValueError, NameError, OverflowError, RecursionError, KeyboardInterrupt, AttributeError, UnicodeEncodeError, BaseException, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, TypeError; may allocate
-cpp-interface 9964fa929ba94f67552e15d4719d3f56
+cpp-interface 48d9e0fd63064b56e9b59fcaa1ffe81b

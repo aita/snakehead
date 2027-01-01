@@ -2,34 +2,34 @@ snakehead-sourcemap 1
 file dynamic_zip_pairs.cppm dynamic_zip_pairs.py
 34 41 Two = namedtuple("Two", "x y")
 57 44 class Odd:
-84 8 def raising():
-110 49 def same(a, b, c):
-115 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 111 121 49 same
-123 49 def same(a, b, c):
-128 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 124 141 49 same
-143 49 def same(a, b, c):
-148 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 144 154 49 same
-156 49 def same(a, b, c):
-161 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 157 167 49 same
-169 49 def same(a, b, c):
-174 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 170 187 49 same
-189 49 def same(a, b, c):
-194 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 190 200 49 same
-202 49 def same(a, b, c):
-207 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 203 213 49 same
-215 49 def same(a, b, c):
-220 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 216 233 49 same
-235 49 def same(a, b, c):
-240 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 236 246 49 same
+79 8 def raising():
+105 49 def same(a, b, c):
+110 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 106 116 49 same
+118 49 def same(a, b, c):
+123 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 119 136 49 same
+138 49 def same(a, b, c):
+143 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 139 149 49 same
+151 49 def same(a, b, c):
+156 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 152 162 49 same
+164 49 def same(a, b, c):
+169 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 165 182 49 same
+184 49 def same(a, b, c):
+189 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 185 195 49 same
+197 49 def same(a, b, c):
+202 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 198 208 49 same
+210 49 def same(a, b, c):
+215 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 211 228 49 same
+230 49 def same(a, b, c):
+235 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 231 241 49 same
 file dynamic_zip_pairs.impl.cpp dynamic_zip_pairs.py
 37 41 Two = namedtuple("Two", "x y")
 f 38 48 41 __repr__
@@ -43,35 +43,35 @@ c 75 102 8 raising
 134 14 return list(zip(a, b))
 f 130 138 13 pairs
 141 0 
-168 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
-242 18 it = iter([1, 2, 3])
-245 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
-271 20 for a, b in ((5, [1]), ([1], None)):
-286 21 try:
-288 22 print(pairs(a, b))
-l 287 292
-294 24 print(e)
-l 293 296
-299 25 try:
-301 26 print(pairs([1, 2], raising()))
-l 300 305
-307 28 print(e)
-l 306 309
-310 29 try:
-312 30 print(list(zip([1, 2], [3], strict=True)))
-l 311 319
-321 32 print(e)
-l 320 323
-328 33 xs = [1, 2, 3]
-335 34 for a, b in zip(xs, xs):
-350 35 if len(xs) < 6:
-353 36 xs.append(a * 10)
-360 37 print(a, b, end=" ")
-365 38 print()
-367 41 Two = namedtuple("Two", "x y")
-374 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
-397 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
-f 142 412 1 <module>
-416 0 
-g 481
-g 506
+167 17 print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x": 1}), list(zip([1], [2], [3], [4], [5])))
+241 18 it = iter([1, 2, 3])
+244 19 print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
+275 20 for a, b in ((5, [1]), ([1], None)):
+291 21 try:
+293 22 print(pairs(a, b))
+l 292 297
+299 24 print(e)
+l 298 301
+304 25 try:
+306 26 print(pairs([1, 2], raising()))
+l 305 310
+312 28 print(e)
+l 311 314
+315 29 try:
+317 30 print(list(zip([1, 2], [3], strict=True)))
+l 316 324
+326 32 print(e)
+l 325 328
+333 33 xs = [1, 2, 3]
+340 34 for a, b in zip(xs, xs):
+352 35 if len(xs) < 6:
+355 36 xs.append(a * 10)
+362 37 print(a, b, end=" ")
+367 38 print()
+369 41 Two = namedtuple("Two", "x y")
+376 53 for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2), (Odd(), Odd()), (True, 2), "ab"):
+399 54 print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
+f 142 414 1 <module>
+418 0 
+g 479
+g 504

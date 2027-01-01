@@ -669,15 +669,15 @@ g 626
 638 18 print(a, b, [*d], max(deque([3, 1])), sorted(deque("cab")), "".join(deque("xy")), dict(deque([(1, 2)])), set(deque([1])), tuple(d))
 687 23 print(m(deque([1, 2])), m(d))
 697 27 h = Hist(2)
-700 28 for i in range(4): h.append(i)
-711 29 print(h, h.k, isinstance(h, deque), h.maxlen)
-717 30 import copy
-719 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
-730 32 print(len(c) - len(d), e[0] == d, e[0] is d)
-739 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
-f 431 785 1 <module>
-789 3 from collections import deque
-g 884
-885 3 from collections import deque
+699 28 for i in range(4): h.append(i)
+710 29 print(h, h.k, isinstance(h, deque), h.maxlen)
+716 30 import copy
+718 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
+729 32 print(len(c) - len(d), e[0] == d, e[0] is d)
+738 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
+f 431 784 1 <module>
+788 3 from collections import deque
+g 883
+884 3 from collections import deque
 g 887
 888 3 from collections import deque

@@ -197,8 +197,12 @@ def talk(s, c, name="localhost", inside=None, outside=None):
                     outside(tls)
     except ssl.SSLCertVerificationError as e:
         print("client:", type(e).__name__, text(e), e.verify_code, e.verify_message, e.reason)
-    except ssl.SSLError as e:
-        print("client:", type(e).__name__, text(e))
+    except (ssl.SSLError, ConnectionResetError, ConnectionAbortedError) as e:
+        # (on Windows the same of a server that refuses)
+        if os.name == "nt":
+            print("client: refused")
+        else:
+            print("client:", type(e).__name__, text(e) if isinstance(e, ssl.SSLError) else "")
     t.join()
     listener.close()
     print("server:", out)

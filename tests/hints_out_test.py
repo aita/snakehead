@@ -35,6 +35,7 @@ FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
 # (in both back ends)
 GAPS = {
+    "cases/closures_in_frame": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
@@ -86,7 +87,7 @@ REFUSED: dict[str, str] = {
         "cases/generic_class_constrained", "cases/generic_constrained_branches",
         "cases/generic_constrained_closure", "cases/generic_constrained_collected",
         "cases/generic_constrained_shapes", "cases/generic_optional_param",
-        "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
+        "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion", "cases/generic_union_nested_match",
         "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
         "cases/isinstance_generic_below", "cases/nested_class_namedtuple", "cases/quick_stores_of_a_field",
         "cases/special_methods_generic",

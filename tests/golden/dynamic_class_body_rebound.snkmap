@@ -4,52 +4,52 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_class_body_rebound.cppm dynamic_class_body_rebound.py
-26 3 class Shop:
-41 25 class Sub(Shop):
-66 16 take = lambda self, n: [self.rate, n]
+53 3 class Shop:
+68 25 class Sub(Shop):
+94 16 take = lambda self, n: [self.rate, n]
 file dynamic_class_body_rebound.impl.cpp dynamic_class_body_rebound.py
-25 18 def total(self, n):
-31 19 return self.rate * n
-f 26 34 18 total
-37 21 def what(self):
-49 22 return self.kind, self.size, self.mode, self.a, self.d, self.take(1)
-f 38 58 21 what
-61 30 def of(x):
-66 31 r = x.rate
-68 32 return r
-f 62 69 30 of
-71 16 take = lambda self, n: [self.rate, n]
-f 72 79 16 <lambda>
-82 0 
-110 4 rate = 2
-116 5 rate = rate + 1
-120 6 kind = 1
-122 7 kind = "two"
-124 8 size = 1
-127 9 size = size + 0.5
-131 10 mode = None
-134 11 mode = "big" if rate > 2 else mode
-139 12 a = 1
-141 13 a = [a, a]
-145 14 d = a
-148 15 take = len
-g 154
-155 15 take = len
-159 16 take = lambda self, n: [self.rate, n]
-g 163
-164 16 take = lambda self, n: [self.rate, n]
-168 26 rate = 1.5
-170 27 rate = "s"
-173 35 s = Shop()
-175 36 print(s.total(3), s.what(), of(s), of(Sub()), Shop.rate, Shop.kind)
-191 37 k = Shop.kind
-193 38 r = Sub.rate
-197 39 z = s.size
-200 40 print(k, r, z)
-202 41 s.rate = [0]
-204 42 Shop.kind = None
-207 43 print(of(s), of(Shop()), Shop.kind, Sub().what())
-f 83 215 1 <module>
-219 0 
-g 271
-g 274
+28 18 def total(self, n):
+34 19 return self.rate * n
+f 29 37 18 total
+40 21 def what(self):
+52 22 return self.kind, self.size, self.mode, self.a, self.d, self.take(1)
+f 41 61 21 what
+64 30 def of(x):
+69 31 r = x.rate
+71 32 return r
+f 65 72 30 of
+74 16 take = lambda self, n: [self.rate, n]
+f 75 82 16 <lambda>
+85 0 
+107 4 rate = 2
+114 5 rate = rate + 1
+118 6 kind = 1
+120 7 kind = "two"
+122 8 size = 1
+125 9 size = size + 0.5
+129 10 mode = None
+132 11 mode = "big" if rate > 2 else mode
+137 12 a = 1
+139 13 a = [a, a]
+143 14 d = a
+146 15 take = len
+g 152
+153 15 take = len
+157 16 take = lambda self, n: [self.rate, n]
+g 161
+162 16 take = lambda self, n: [self.rate, n]
+165 26 rate = 1.5
+167 27 rate = "s"
+170 35 s = Shop()
+172 36 print(s.total(3), s.what(), of(s), of(Sub()), Shop.rate, Shop.kind)
+183 37 k = Shop.kind
+190 38 r = Sub.rate
+202 39 z = s.size
+206 40 print(k, r, z)
+210 41 s.rate = [0]
+212 42 Shop.kind = None
+215 43 print(of(s), of(Shop()), Shop.kind, Sub().what())
+f 86 223 1 <module>
+227 0 
+g 279
+g 282

@@ -28,9 +28,26 @@ using py::Any, py::tuple_of;
 export namespace snk::_dyn_builtins {
 
 // L39: def getattr_(obj, name, /, *default):
-SNK_SMALL Any getattr_(Any obj, Any name, tuple_of<Any> _dyn_default);
+inline SNK_SMALL Any getattr_(Any obj, Any name, tuple_of<Any> _dyn_default)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any default_ = py::box(_dyn_default);
+            SNK_ROOTS_IN(py::ctx(), obj, name, _dyn_default, default_, (Any) tmp_1, (Any) tmp_2);
+    // L40: return getattr(obj, name, *default)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*001", {obj, name, default_});
+            SNK_KEEP(tmp_1); SNK_CHECK(40);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK(40);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr/*", {tmp_1, tmp_2});  SNK_CHECK(40);
+    return tmp_3;
+}
 
 // L152: def setattr_(obj, name, value, /):
-SNK_SMALL void setattr_(Any obj, Any name, Any value);
+inline SNK_SMALL void setattr_(Any obj, Any name, Any value)
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), obj, name, value);
+
+    py::dyn::run(py::dyn::Op(49), "setattr", {obj, name, value});  SNK_CHECK(153);
+}
 
 }  // namespace snk::_dyn_builtins

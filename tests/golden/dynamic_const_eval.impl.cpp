@@ -12,7 +12,6 @@ module;
 #include <cstdint>
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -69,7 +68,8 @@ SNK_SMALL Int scaled(Int a, Int b)
 SNK_SMALL Int steps(Int a)
 {
     Int b = a * 2;
-    auto [c, d] = std::pair<Int, Int>{b, a};
+    Int c = b;
+    Int d = a;
     return py::own::sub<1>(b + c, d);
 }
 
@@ -78,7 +78,7 @@ std::variant<double, str> raises(Int x)
 {
     SNK_DEF("raises", 50, std::variant<double, str>);
 
-    std::variant<double, str> result = {};  SNK_ROOTS(x, result, (str) tmp_1);
+    std::variant<double, str> result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L52: return eval("x / 0")
         double truediv_1{};
@@ -86,20 +86,20 @@ std::variant<double, str> raises(Int x)
         result = std::variant<double, str>{std::in_place_index<0>, truediv_1};  SNK_KEEP(result);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L54: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        result = std::variant<double, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(result);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
+        result = std::variant<double, str>{std::in_place_index<1>, tmp_1};
     } SNK_END_TRY
     return result;
 }
 
 Any lambda_closure_0::operator()(Any q)
 {
-    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS(q, (Any) tmp_1);
+    SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS(q);
 
     // L57:
 
     Any tmp_1 = py::dyn::add(q, py::box(dynamic_const_eval::offset));
-            SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK_GC(57);
+            SNK_DROP(q); SNK_CHECK(57); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -107,11 +107,8 @@ Any lambda_closure_0::operator()(Any q)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (Int) snk_u, (list<Int>) comp, (Int) _dyn_i_20_60041_1,
-            (Int) snk_u_1, (std::variant<double, str>) held57, (fn<Any(Any)>) tmp_3, (Any) result_1,
-            (Any) held57_2);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
     dynamic_const_eval::total = py::stored_global<Any>(py::dyn::unbound());
     dynamic_const_eval::i = py::stored_global<Any>(py::dyn::unbound());
     dynamic_const_eval::snk_h_set_i = false;
@@ -120,13 +117,15 @@ void snk_h_top()
     dynamic_const_eval::p = py::stored_global<Point*>(py::init(py::make<Point>(), 3));
     // L16: print(eval("p.x + 1"), eval("  1 + " + "2"), eval("[k * 2 for k in range(3)]"),
     //         eval(f"p.double(2)"))
-    Int snk_u = dynamic_const_eval::p->x + 1;  SNK_KEEP(snk_u);
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-    for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
+    Int snk_u = dynamic_const_eval::p->x + 1;
+    list<Int> comp = list<Int>::to_fill();
+    for (std::int64_t k = 0; k < 3; k++) {  SNK_GC_WITH(snk_u, comp);
         comp.append(py::small(k * 2));
     }
-    py::print(snk_u, 1 + 2, comp, dynamic_const_eval::p->double_(2));
-            SNK_DROP(comp); SNK_CHECK_GC(16);
+            SNK_ROOTS((py::stack<Box>) box_obj, snk_u, comp, (Any) i_2, (Any) tmp_2, (Any) i_3,
+                    (Int) snk_u_1, (Int) scaled_1, (std::variant<double, str>) held57,
+                    (fn<Any(Any)>) tmp_3, (Any) held57_2);
+    py::print(snk_u, 1 + 2, comp, dynamic_const_eval::p->double_(2));  SNK_CHECK_GC(16);
     dynamic_const_eval::FORMULA = py::stored_global<str>("p.x ** 2 + offset");
     py::print(
             py::own::add<1>(py::own::add<1>(py::ipow(dynamic_const_eval::p->x, 2),
@@ -141,7 +140,7 @@ void snk_h_top()
         dynamic_const_eval::snk_h_set_Zudyn_i_20_60041 = true;
 
         // L20:
-        Int _dyn_i_20_60041_1 = dynamic_const_eval::_dyn_i_20_60041;  SNK_KEEP(_dyn_i_20_60041_1);
+        Int _dyn_i_20_60041_1 = dynamic_const_eval::_dyn_i_20_60041;
         dynamic_const_eval::i = py::stored_global<Any>(py::box(_dyn_i_20_60041_1));
 
         dynamic_const_eval::snk_h_set_i = true;
@@ -152,17 +151,17 @@ void snk_h_top()
         dynamic_const_eval::total = py::stored_global<Any>(tmp_1);  SNK_CHECK(20);
     }
     // L21: print(total, i)
-    Any i_2 = dynamic_const_eval::i;
-    Any tmp_2 = py::dyn::defined(i_2, "i");  SNK_CHECK(21);
-    Any i_3 = tmp_2;
+    Any i_2 = dynamic_const_eval::i;  SNK_KEEP(i_2);
+    Any tmp_2 = py::dyn::defined(i_2, "i");  SNK_KEEP(tmp_2); SNK_CHECK(21);
+    Any i_3 = tmp_2;  SNK_KEEP(i_3);
     py::print(dynamic_const_eval::total, i_3);  SNK_CHECK_GC(21);
     // L29: print(area(4), Box(5).half(), eval("area(w=3)"))
-    Int snk_u_1 = dynamic_const_eval::area(4, 2);  SNK_KEEP(snk_u_1);
+    Int snk_u_1 = dynamic_const_eval::area(4, 2);  SNK_KEEP(snk_u_1, box_obj);
     double half_1 = py::init(box_obj.make(), 5)->half();  SNK_CHECK_GC(29);
     py::print(snk_u_1, half_1, dynamic_const_eval::area(3, 2));  SNK_CHECK_GC(29);
 
     // L38: print(scaled(2, 5))
-    Int scaled_1 = dynamic_const_eval::scaled(2, 5);  SNK_CHECK(38);
+    Int scaled_1 = dynamic_const_eval::scaled(2, 5);  SNK_KEEP(scaled_1); SNK_CHECK(38);
     py::print(scaled_1);  SNK_CHECK_GC(38);
 
     py::print(dynamic_const_eval::steps(4));  SNK_CHECK_GC(47);
@@ -171,9 +170,10 @@ void snk_h_top()
     std::variant<double, str> held57 = dynamic_const_eval::raises(1);
             SNK_KEEP(held57); SNK_CHECK(57);
 
-    fn<Any(Any)> tmp_3 = lambda_closure_0{};  SNK_KEEP(tmp_3);
-    Any result_1 = tmp_3(py::box(Int(1)));  SNK_KEEP(result_1); SNK_DROP(tmp_3); SNK_CHECK_GC(57);
-    Any held57_2 = result_1;  SNK_KEEP(held57_2); SNK_DROP(result_1);
+    fn<Any(Any)> tmp_3 = fn<Any(Any)>::anew(lambda_closure_0{});
+            SNK_KEEP(tmp_3); SNK_DROP(i_2, i_3, comp, tmp_2); SNK_GC();
+    Any result_1 = tmp_3(py::box(Int(1)));  SNK_DROP(tmp_3); SNK_CHECK(57); SNK_GC_WITH(result_1);
+    Any held57_2 = result_1;  SNK_KEEP(held57_2);
 
     py::print_with(" ", " ", dynamic_const_eval::union_text_(held57));
             SNK_DROP(held57); SNK_CHECK_GC(57);

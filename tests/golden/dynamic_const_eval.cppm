@@ -11,7 +11,6 @@ module;
 
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -99,6 +98,7 @@ std::variant<double, str> raises(Int x);
 
 // L57: if eval("offset > 5"):
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any q);
 
     void trace_fields(py::Tracer&) const;

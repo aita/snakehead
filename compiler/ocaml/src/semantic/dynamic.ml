@@ -2337,12 +2337,53 @@ let note_stores ~std (body : A.stmt list) =
   let itself = ref false in  (* whether `self` is an object of it there *)
   let of_self (o : A.expr) = if o.desc = A.Name "self" && !itself then !own else None in
   let give c n = match c with Some c -> Hashtbl.add own_values n c | None -> Hashtbl.replace loose n () in
+  (* vars(o) and o.__dict__, which write o's attributes: o. A standard module's are of its own objects *)
+  let dict_of (e : A.expr) = match e.desc with
+    | A.Attribute (o, "__dict__") | A.Call ({ desc = A.Name "vars"; _ }, [ o ], []) when not std -> Some o
+    | A.Call ({ desc = A.Name "getattr"; _ }, o :: { desc = A.Constant (A.Str "__dict__"); _ } :: _, []) when not std -> Some o
+    | _ -> None in
+  let bound = lazy (bound_names body) in
+  let has_json = lazy (Hashtbl.find_opt (Lazy.force bound) "json" = Some 1 && List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "json" && (a.asname = None || a.asname = Some "json")) names
+      | _ -> false) body) in
+  (* vars(o)[name] = v; None: of any name *)
+  let through o (name : A.expr option) =
+    match Option.map (fun (e : A.expr) -> e.desc) name, of_self o with
+    | Some (A.Constant (A.Str n)), c -> store n; give c n
+    | _, Some c -> Hashtbl.replace any_own c (); any_own_stored := true
+    | _, None -> any_stored := true in
   let rec target (t : A.expr) = match t.desc with
     | A.Attribute (o, n) -> store n; give (of_self o) n
+    | A.Subscript (d, k) -> Option.iter (fun o -> through o (Some k)) (dict_of d)
     | A.Tuple ts | A.List ts -> List.iter target ts
     | A.Starred t -> target t
     | _ -> () in
   let rec expr (e : A.expr) = match e.desc with
+    (* (what only reads the dict of an object, and what stores the names that it writes out) *)
+    | A.Subscript (d, k) when dict_of d <> None -> read d; expr k
+    | A.Call ({ desc = A.Attribute (d, ("items" | "keys" | "values" | "get" | "copy" | "__getitem__" | "__contains__" | "__len__" | "__iter__")); _ }, args, kws) when dict_of d <> None ->
+      read d; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Call ({ desc = A.Attribute (d, ("__setitem__" | "setdefault")); _ }, ((name :: _) as args), []) when dict_of d <> None ->
+      through (Option.get (dict_of d)) (Some name); read d; List.iter expr args
+    | A.Call ({ desc = A.Attribute (d, "update"); _ }, args, kws) when dict_of d <> None ->
+      let o = Option.get (dict_of d) in
+      let known : A.expr option list = List.concat_map (fun (a : A.expr) -> match a.desc with
+          | A.Dict (ks, _) -> ks
+          | _ -> [ None ]) args
+        @ List.map (fun (k : A.keyword) -> Option.map (fun n -> A.mk (A.Constant (A.Str n)) k.value.loc) k.arg) kws in
+      List.iter (through o) known;
+      read d; List.iter expr args; List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Call ({ desc = A.Name ("len" | "sorted" | "list" | "dict" | "set" | "tuple" | "str" | "repr" | "bool" | "print" as n); _ }, args, kws) when not (Hashtbl.mem (Lazy.force bound) n) ->
+      List.iter read args; List.iter (fun (k : A.keyword) -> read k.value) kws
+    (* (json.dumps(vars(o)): it goes over the dict, which comes to no function of the program) *)
+    | A.Call ({ desc = A.Attribute ({ desc = A.Name "json"; _ }, ("dumps" | "dump")); _ }, args, kws) when Lazy.force has_json ->
+      List.iter read args; List.iter (fun (k : A.keyword) -> expr k.value) kws
+    | A.Compare _ | A.FormattedValue _ | A.BinOp _ -> List.iter read (Ast_walk.children e)
+    | A.Dict (ks, vs) -> List.iter (Option.iter expr) ks; List.iter2 (fun k v -> if k = None then read v else expr v) ks vs
+    | A.Call (f, args, kws) when List.exists (fun (k : A.keyword) -> k.arg = None && dict_of k.value <> None) kws ->
+      List.iter expr (f :: args); List.iter (fun (k : A.keyword) -> if k.arg = None then read k.value else expr k.value) kws
+    | _ when dict_of e <> None -> through (Option.get (dict_of e)) None; read e
+    | A.Name "vars" when not std -> any_stored := true   (* (a value, called elsewhere) *)
     | A.Call ({ desc = A.Name ("setattr" | "_snk_of_attributes_put" | "_snk_of_attributes_store"); _ }, o :: name :: rest, kws) | A.Call ({ desc = A.Attribute (_, "__setattr__"); _ }, ([ o; name; _ ] as rest), kws)
     | A.Call ({ desc = A.Attribute (o, ("__setattr__" | "_snk_set_attr")); _ }, name :: ([ _ ] as rest), kws) ->
       (match name.desc, of_self o with
@@ -2364,8 +2405,10 @@ let note_stores ~std (body : A.stmt list) =
     | A.Name "getattr" when not std -> gets_any := true; if !imports_parser then fills ()
     | A.ListComp (_, cs) | A.SetComp (_, cs) | A.GeneratorExp (_, cs) | A.DictComp (_, _, cs) ->
       List.iter (fun (c : A.comprehension) -> target c.target) cs;
-      List.iter expr (Ast_walk.children e)
-    | _ -> List.iter expr (Ast_walk.children e) in
+      List.iter (fun x -> if List.exists (fun (c : A.comprehension) -> c.iter == x) cs then read x else expr x) (Ast_walk.children e)
+    | _ -> List.iter expr (Ast_walk.children e)
+  (* ... of an object's dict, where it is only read *)
+  and read (e : A.expr) = match dict_of e with Some o -> expr o | None -> expr e in
   let of_parser (s : A.stmt) = match s.s with
     | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "argparse") names
     | A.ImportFrom (Some "argparse", _, _) -> true
@@ -2393,7 +2436,7 @@ let note_stores ~std (body : A.stmt list) =
        own := fst outer;
        itself := snd outer
      | _ -> ());
-    List.iter expr (Ast_walk.own_exprs s);
+    List.iter (match s.s with A.For _ -> read | _ -> expr) (Ast_walk.own_exprs s);
     match s.s with
     | A.ClassDef _ -> ()
     | A.FunctionDef f ->

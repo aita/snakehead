@@ -16,19 +16,3 @@ module;
 module _dyn_attributes;
 
 import snakehead;
-
-namespace snk::_dyn_attributes {
-
-namespace py = snakehead;
-using py::Any;
-
-// L20: def put(obj, name, value):
-// object.__setattr__(obj, name, value)
-SNK_SMALL void put(Any obj, Any name, Any value)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), obj, name, value);
-
-    py::dyn::run(py::dyn::Op(49), "__put__", {obj, name, value});  SNK_CHECK(22);
-}
-
-}  // namespace snk::_dyn_attributes

@@ -132,16 +132,14 @@ SNK_SMALL str key(str a, str b)
                     SNK_KEEP(key35_14);
             Any aug_item35_8 = found->snk_u_ZuZugetitem_Zu(key35_14);
                     SNK_KEEP(aug_item35_8); SNK_CHECK(35);
-            aug_item35_8 = py::dyn::iadd(aug_item35_8, py::box(Int(i)));
-                    SNK_KEEP(aug_item35_8); SNK_CHECK(35);
+            aug_item35_8 = py::dyn::iadd(aug_item35_8, py::box(Int(i)));  SNK_CHECK(35);
             found->snk_u_ZuZusetitem_Zu(key35_14, aug_item35_8);
                     SNK_DROP(aug_item35_8, key35_14); SNK_CHECK(35);
             Any key36_14 = py::box(std::pair<Any, Any>{py::box(b), py::box(Int(i))});
                     SNK_KEEP(key36_14);
             Any aug_item36_8 = found->snk_u_ZuZugetitem_Zu(key36_14);
                     SNK_KEEP(aug_item36_8); SNK_CHECK(36);
-            aug_item36_8 = py::dyn::isub(aug_item36_8, py::box(Int(1)));
-                    SNK_KEEP(aug_item36_8); SNK_CHECK(36);
+            aug_item36_8 = py::dyn::isub(aug_item36_8, py::box(Int(1)));  SNK_CHECK(36);
             found->snk_u_ZuZusetitem_Zu(key36_14, aug_item36_8);
                     SNK_DROP(aug_item36_8, key36_14); SNK_CHECK(36);
         }
@@ -158,12 +156,11 @@ void snk_h_top()
             SNK_ROOTS((Any) cls, (Any) bases, (Any) tmp_1, (Any) cls_1, (Any) bases_1, (Any) tmp_2,
                     (Hit*) hit_1, (Any) held42, (Any) held42_2, (fn<void(Any, Any, Any)>) SET_1,
                     (Any) held49, (Any) tmp_3, (Any) tmp_4, (Any) held49_2, (Any) snk_u,
-                    (Any) any_dir_1, (list<Any>) comp, (Any) n, (Any) any_dict_1,
-                    (py::dyn::Loop) loop_1, (Any) held50_2, (list<Any>) comp_2, (Any) n_2,
-                    (Any) any_dir_2, (py::dyn::Loop) loop_2, (Any) held50_3,
-                    (::snk::_dyn_collections::defaultdict*) pairs_1, (Any) _getitem_1, (Any) tmp_8,
-                    (Keep*) keep_1, (Keep*) k_1);
-    ::snk::_dyn_classes::snk_h_init();  SNK_CHECK_GC(3);
+                    (Any) any_dir_1, (list<Any>) comp, (Any) n, (py::dyn::Loop) loop_1,
+                    (Any) held50_2, (list<Any>) comp_2, (Any) n_2, (py::dyn::Loop) loop_2,
+                    (Any) held50_3, (::snk::_dyn_collections::defaultdict*) pairs_1,
+                    (Any) _getitem_1, (Keep*) k_1);
+    ::snk::_dyn_classes::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_reach_operations::snk_u_Zudyncls_HitZd_kind =
             py::stored_global<Any>(py::dyn::unbound());
@@ -249,9 +246,8 @@ void snk_h_top()
     SNK_TRY {
         Any n;  SNK_KEEP(n);
         Any any_dict_1 = ::snk::_dyn_classes::any_dict(py::box(&Hit::descriptor));
-                SNK_KEEP(any_dict_1); SNK_CHECK_GC(50);
-        py::dyn::Loop loop_1 = py::dyn::loop(any_dict_1);
-                SNK_KEEP(loop_1); SNK_DROP(any_dict_1); SNK_CHECK_GC(50);
+                SNK_CHECK(50); SNK_GC_WITH(any_dict_1);
+        py::dyn::Loop loop_1 = py::dyn::loop(any_dict_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(50);
         while (loop_1.next(n)) {  SNK_KEEP(n); SNK_GC_POLL(50);
             part_running = true;
             bool tmp_5 = py::dyn::eq(n, py::box(str("kind")));  SNK_CHECK(50);
@@ -275,9 +271,8 @@ void snk_h_top()
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any n_2;  SNK_KEEP(n_2);
     Any any_dir_2 = ::snk::_dyn_classes::any_dir(py::box(dynamic_reach_operations::h));
-            SNK_KEEP(any_dir_2); SNK_CHECK_GC(50);
-    py::dyn::Loop loop_2 = py::dyn::loop(any_dir_2);
-            SNK_KEEP(loop_2); SNK_DROP(any_dir_2); SNK_CHECK_GC(50);
+            SNK_CHECK(50); SNK_GC_WITH(any_dir_2);
+    py::dyn::Loop loop_2 = py::dyn::loop(any_dir_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(50);
     while (loop_2.next(n_2)) {  SNK_KEEP(n_2); SNK_GC_POLL(50);
         Any tmp_6 = py::dyn::callmethod(site_startswith_1, n_2, {py::box(str("_"))});
                 SNK_CHECK(50);
@@ -297,13 +292,12 @@ void snk_h_top()
             SNK_KEEP(_getitem_1); SNK_DROP(pairs_1); SNK_CHECK_GC(51);
     ::snk::_dyn_collections::defaultdict* pairs_2 = dynamic_reach_operations::pairs("x", 2);
             SNK_CHECK(51);
-    Any tmp_8 = py::box(pairs_2);  SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
-    Int tmp_9 = py::dyn::len(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(51);
+    Any tmp_8 = py::box(pairs_2);  SNK_CHECK(51); SNK_GC_WITH(tmp_8);
+    Int tmp_9 = py::dyn::len(tmp_8);  SNK_CHECK(51);
     py::print(_getitem_1, tmp_9);  SNK_DROP(_getitem_1); SNK_CHECK_GC(51);
     // L52: k = Keep(3)
-    Keep* keep_1 = py::init_rooted(py::make<Keep>(), 3);  SNK_KEEP(keep_1); SNK_CHECK_GC(52);
-    dynamic_reach_operations::k = py::stored_global<Keep*>(keep_1);
-            SNK_DROP(keep_1); SNK_CHECK(52);
+    Keep* keep_1 = py::init_rooted(py::make<Keep>(), 3);  SNK_CHECK(52);
+    dynamic_reach_operations::k = py::stored_global<Keep*>(keep_1);  SNK_CHECK(52);
     dynamic_reach_operations::snk_h_set_k = true;
     // L53: print(k.total())
     Keep* k_1 = dynamic_reach_operations::k;  SNK_KEEP(k_1);

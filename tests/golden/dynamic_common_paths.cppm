@@ -81,8 +81,6 @@ struct Node : Object {
 
 inline Any part{};
 inline bool snk_h_set_part{};
-inline Any _dyn_part_158_0{};
-inline bool snk_h_set_Zudyn_part_158_0{};
 
 // L18: def numbers(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -171,10 +169,10 @@ struct given_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_default_1{"default"};
-    static inline constinit const py::dyn::Site site_default_2{"default"};
     static inline constinit const py::dyn::Site site_named_1{"named"};
     static inline constinit const py::dyn::Site site_rest_1{"rest"};
-    Any o;
+    Calls* o = nullptr;
+    Any default_1;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -186,9 +184,8 @@ struct given_gen final : Generator<Any, py::NoneType, py::NoneType> {
     Any tmp_9;
     Any tmp_10;
     Any tmp_11;
-    Any tmp_12;
 
-    explicit given_gen(Any o);
+    explicit given_gen(Calls* o);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -240,7 +237,7 @@ void steps();
 
 // L101: lambda:
 struct lambda_closure_2 {
-    Any o;
+    Calls* o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -249,7 +246,7 @@ struct lambda_closure_2 {
 
 // L101: lambda:
 struct lambda_closure_3 {
-    Any o;
+    Calls* o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -258,7 +255,7 @@ struct lambda_closure_3 {
 
 // L101: lambda:
 struct lambda_closure_4 {
-    Any o;
+    Calls* o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -267,7 +264,7 @@ struct lambda_closure_4 {
 
 // L101: lambda:
 struct lambda_closure_5 {
-    Any o;
+    Calls* o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -276,7 +273,7 @@ struct lambda_closure_5 {
 
 // L102: lambda:
 struct lambda_closure_6 {
-    Any o;
+    Calls* o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -285,7 +282,7 @@ struct lambda_closure_6 {
 
 // L103: lambda:
 struct lambda_closure_7 {
-    Any o;
+    Calls* o;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -302,7 +299,7 @@ struct _snk_lambda_104_13_closure_8 {
 // L107: def given(o):
 struct given_closure_9 {
     static constexpr bool made_anew = true;
-    Iterator<Any>* operator()(Any o);
+    Iterator<Any>* operator()(Calls* o);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -338,7 +335,7 @@ void finds();
 // L150: lambda t:
 struct lambda_closure_12 {
     static constexpr bool made_anew = true;
-    Any operator()(Any t);
+    str operator()(str t);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -358,7 +355,6 @@ void orders();
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, part);
-    py::trace(tracer, _dyn_part_158_0);
 }
 
 // dynamic_common_paths.py's top, which the initialisation runs.

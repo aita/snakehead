@@ -249,7 +249,7 @@ namespace snk::_dyn_bases {
 SNK_SMALL Any _items(Any x);
 
 // L85: def _extend(items: Any, iterable):
-SNK_SMALL void _extend(Any items, Any iterable);
+void _extend(Any items, Any iterable);
 
 // L89: def _given(x):
 Any _given(Any x);

@@ -98,15 +98,13 @@ def program(seed: int) -> str:
         n = r.choice([*FIELDS, *METHODS, "fresh"])
         what = r.choice(["set", "set", "set", "get", "has", "vars", "dict_set", "update"])
         value = r.choice([*ANY, "Stored()", *(["lambda x=1: ('stored', x)"] * 4 if n in METHODS else [])])
-        # (a method's name in the object's own dict is not looked at by a call yet)
-        d = r.choice([*FIELDS, "fresh"])
         body = {
             "set": [f"    setattr(o, {computed(r, n)}, {value})"],
             "get": [f"    v = getattr(o, {computed(r, n)}, 'nothing')", "    print(tries(v) if callable(v) else v)"],
             "has": [f"    print(hasattr(o, {computed(r, n)}))"],
             "vars": ["    print(sorted(vars(o)))"],
-            "dict_set": [f"    o.__dict__[{computed(r, d)}] = {r.choice(ANY)}"],
-            "update": [f"    vars(o).update({{{computed(r, d)}: {r.choice(ANY)}}})"],
+            "dict_set": [f"    o.__dict__[{computed(r, n)}] = {value}"],
+            "update": [f"    vars(o).update({{{computed(r, n)}: {value}}})"],
         }[what]
         hint = f": {c}" if r.random() < 0.3 else ""
         out += [f"def by_name{i}(o{hint}):", *body, "", ""]
