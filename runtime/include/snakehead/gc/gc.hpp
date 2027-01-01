@@ -105,6 +105,12 @@
  *     5). On with SNAKEHEAD_GC_DEBUG; =0 turns it off there, =1 on in a
  *     release build; defined as nothing, it is an error. Off, none of it is
  *     compiled.
+ *   - SNAKEHEAD_GC_RUNS: an experiment, off by default (docs/design/gc-experiment.md): the sweep
+ *     of a page of small cells only writes its bitmaps, and allocation takes runs of free
+ *     cells from them. The headers' allocate() differs, so all that link together are built
+ *     with it or without it.
+ *   - SNAKEHEAD_GC_AHEAD=N: an experiment (the same note; 8 was measured): a mark asks memory for the N objects
+ *     it traces next. Read by gc.cpp alone.
  *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
  *     leave out, to show that it fails without them (tests/gc/
  *     test_gc_promotion.cpp).
@@ -464,6 +470,11 @@ struct State {
      * logged. */
     Object **log_cursor = nullptr;
     Object **log_limit = nullptr;
+    /* An experiment: the holders of stores, one after another (changed()). */
+    const void **stored_cursor = nullptr;
+    const void **stored_limit = nullptr;
+    const void **stored_base = nullptr;
+    bool gen = false;
 };
 
 inline std::uint64_t allocated(const State &s) noexcept { return s.due_at + static_cast<std::uint64_t>(s.to_step); }
@@ -615,6 +626,7 @@ std::size_t partial_from(Heap &h) noexcept;
 void restart_partial(Heap &h) noexcept;
 void settle(const Object *o) noexcept;
 void log_slow(Heap &h, const Object *o) noexcept;
+void stored_slow(State &s, const void *holder) noexcept;
 /* Tests: the next n allocations of a chunk (of a log or a grey stack, of any
  * heap) fail, as with no memory left. */
 void fail_chunks(std::uint32_t n) noexcept;
@@ -831,7 +843,7 @@ public:
     /* not a field: mark() */
     template <class T>
     void edge(T *&&) = delete;
-#if defined(SNAKEHEAD_GC_MINI)
+#if defined(SNAKEHEAD_GC_MINI) || defined(SNAKEHEAD_GC_MOVE)
     void edge_at(void *field, const Object *o) noexcept;
 #else
     void edge_at(void *, const Object *o) noexcept { mark(o); }
@@ -964,6 +976,11 @@ SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
     } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
         p = h.cursor;
         h.cursor += cell;
+#if defined(SNAKEHEAD_GC_RUNS)
+        /* (the bits of a run's cells were set as it was taken) */
+        count_allocated(heap, bytes);
+        return p;
+#endif
     } else {
         return nullptr;
     }
@@ -1145,6 +1162,20 @@ SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
 {
     if (detail::any_frozen) [[unlikely]]
         detail::changed_slow(holder);
+}
+#elif defined(SNAKEHEAD_GC_GEN)
+SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
+{
+    detail::State &s = detail::current->state;
+    const void **at = s.stored_cursor;
+    if (at == s.stored_limit) [[unlikely]] {
+        detail::stored_slow(s, holder);
+        return;
+    }
+    if (at[-1] == holder)
+        return;
+    *at = holder;
+    s.stored_cursor = at + 1;
 }
 #else
 SNAKEHEAD_GC_INLINE void changed(const void *) noexcept {}

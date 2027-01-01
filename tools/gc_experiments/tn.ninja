@@ -1,0 +1,223 @@
+builddir = n/tn
+common = -std=c++20 -O2 -ffp-contract=off -fno-exceptions -fno-rtti -DSNAKEHEAD_NO_MODULES -fbracket-depth=65536 -w -fuse-ld=lld -pthread
+rule cc_topn
+  command = clang++ $common -include-pch /tmp/claude-0/s/441704407550/scratchpad/n/topn/pch.pch -I/tmp/claude-0/s/441704407550/scratchpad/topg/runtime/include -I/tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src -I/tmp/claude-0/s/441704407550/scratchpad/checkcpp2 -c $in -o $out
+rule rt_topn
+  command = clang++ $common -I/tmp/claude-0/s/441704407550/scratchpad/topg/runtime/include -I/tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src -c $in -o $out
+rule pch_topn
+  command = clang++ $common -I/tmp/claude-0/s/441704407550/scratchpad/topg/runtime/include -I/tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src -x c++-header $in -o $out
+build n/topn/pch.pch: pch_topn pch.hpp
+build n/topn/semantic.front.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.front.cpp | n/topn/pch.pch
+build n/topn/semantic.dynamic.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.dynamic.cpp | n/topn/pch.pch
+build n/topn/semantic.narrow.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.narrow.cpp | n/topn/pch.pch
+build n/topn/semantic.effects.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.effects.cpp | n/topn/pch.pch
+build n/topn/semantic.decl.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.decl.cpp | n/topn/pch.pch
+build n/topn/semantic.flow.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.flow.cpp | n/topn/pch.pch
+build n/topn/semantic.check.3.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.3.cpp | n/topn/pch.pch
+build n/topn/semantic.c_macros.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.c_macros.cpp | n/topn/pch.pch
+build n/topn/semantic.check.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.cpp | n/topn/pch.pch
+build n/topn/semantic.relations.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.relations.cpp | n/topn/pch.pch
+build n/topn/semantic.infer.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.infer.cpp | n/topn/pch.pch
+build n/topn/semantic.check.2.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.2.cpp | n/topn/pch.pch
+build n/topn/semantic.check.7.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.7.cpp | n/topn/pch.pch
+build n/topn/semantic.check.5.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.5.cpp | n/topn/pch.pch
+build n/topn/semantic.check.4.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.4.cpp | n/topn/pch.pch
+build n/topn/semantic.check.9.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.9.cpp | n/topn/pch.pch
+build n/topn/semantic.types.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.types.cpp | n/topn/pch.pch
+build n/topn/semantic.check.8.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.8.cpp | n/topn/pch.pch
+build n/topn/semantic.builtins.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.builtins.cpp | n/topn/pch.pch
+build n/topn/semantic.cdata_check.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.cdata_check.cpp | n/topn/pch.pch
+build n/topn/syntax.ast_walk.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.ast_walk.cpp | n/topn/pch.pch
+build n/topn/semantic.check.6.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.check.6.cpp | n/topn/pch.pch
+build n/topn/semantic.types.2.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.types.2.cpp | n/topn/pch.pch
+build n/topn/syntax.decorate.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.decorate.cpp | n/topn/pch.pch
+build n/topn/syntax.polypact_pygram.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.polypact_pygram.cpp | n/topn/pch.pch
+build n/topn/semantic.passes.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.passes.cpp | n/topn/pch.pch
+build n/topn/semantic.ranges.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.ranges.cpp | n/topn/pch.pch
+build n/topn/semantic.apart.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.apart.cpp | n/topn/pch.pch
+build n/topn/semantic.cpp_shape.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.cpp_shape.cpp | n/topn/pch.pch
+build n/topn/semantic.anys.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.anys.cpp | n/topn/pch.pch
+build n/topn/hir.hir.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/hir.hir.cpp | n/topn/pch.pch
+build n/topn/semantic.unchecked.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.unchecked.cpp | n/topn/pch.pch
+build n/topn/syntax.lexer.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.lexer.cpp | n/topn/pch.pch
+build n/topn/semantic.implicit.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.implicit.cpp | n/topn/pch.pch
+build n/topn/syntax.implicit_import.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.implicit_import.cpp | n/topn/pch.pch
+build n/topn/semantic.dunders.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.dunders.cpp | n/topn/pch.pch
+build n/topn/semantic.late_fields.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.late_fields.cpp | n/topn/pch.pch
+build n/topn/semantic.untyped.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.untyped.cpp | n/topn/pch.pch
+build n/topn/semantic.bytes_check.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.bytes_check.cpp | n/topn/pch.pch
+build n/topn/semantic.value_classes.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.value_classes.cpp | n/topn/pch.pch
+build n/topn/semantic.class_consts.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.class_consts.cpp | n/topn/pch.pch
+build n/topn/semantic.typed_loops.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.typed_loops.cpp | n/topn/pch.pch
+build n/topn/semantic.defassign.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.defassign.cpp | n/topn/pch.pch
+build n/topn/semantic.hold.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.hold.cpp | n/topn/pch.pch
+build n/topn/syntax.suspend.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.suspend.cpp | n/topn/pch.pch
+build n/topn/semantic.numeric_args.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.numeric_args.cpp | n/topn/pch.pch
+build n/topn/semantic.const_params.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.const_params.cpp | n/topn/pch.pch
+build n/topn/syntax.memo.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.memo.cpp | n/topn/pch.pch
+build n/topn/syntax.ctxmgr.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.ctxmgr.cpp | n/topn/pch.pch
+build n/topn/semantic.escape.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.escape.cpp | n/topn/pch.pch
+build n/topn/semantic.struct_expand.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.struct_expand.cpp | n/topn/pch.pch
+build n/topn/semantic.cdef.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.cdef.cpp | n/topn/pch.pch
+build n/topn/semantic.guards.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.guards.cpp | n/topn/pch.pch
+build n/topn/semantic.tested.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.tested.cpp | n/topn/pch.pch
+build n/topn/semantic.thread_vars.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.thread_vars.cpp | n/topn/pch.pch
+build n/topn/semantic.ordered_args.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.ordered_args.cpp | n/topn/pch.pch
+build n/topn/syntax.module_forms.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.module_forms.cpp | n/topn/pch.pch
+build n/topn/syntax.dyn_protocols.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.dyn_protocols.cpp | n/topn/pch.pch
+build n/topn/semantic.ffi.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.ffi.cpp | n/topn/pch.pch
+build n/topn/io.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/io.cpp | n/topn/pch.pch
+build n/topn/semantic.unset.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.unset.cpp | n/topn/pch.pch
+build n/topn/syntax.overloads.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.overloads.cpp | n/topn/pch.pch
+build n/topn/semantic.stubs.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.stubs.cpp | n/topn/pch.pch
+build n/topn/semantic.any_args.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.any_args.cpp | n/topn/pch.pch
+build n/topn/syntax.function_attrs.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.function_attrs.cpp | n/topn/pch.pch
+build n/topn/semantic.restrictions.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.restrictions.cpp | n/topn/pch.pch
+build n/topn/semantic.given.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.given.cpp | n/topn/pch.pch
+build n/topn/semantic.array_check.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.array_check.cpp | n/topn/pch.pch
+build n/topn/semantic.jobs_check.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.jobs_check.cpp | n/topn/pch.pch
+build n/topn/syntax.globals_read.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.globals_read.cpp | n/topn/pch.pch
+build n/topn/syntax.dump.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.dump.cpp | n/topn/pch.pch
+build n/topn/syntax.read_params.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.read_params.cpp | n/topn/pch.pch
+build n/topn/semantic.eq_object.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.eq_object.cpp | n/topn/pch.pch
+build n/topn/syntax.pygram.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.pygram.cpp | n/topn/pch.pch
+build n/topn/syntax.typing_forms.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.typing_forms.cpp | n/topn/pch.pch
+build n/topn/semantic.touches.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.touches.cpp | n/topn/pch.pch
+build n/topn/semantic.total_ordering.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.total_ordering.cpp | n/topn/pch.pch
+build n/topn/syntax.local_classes.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.local_classes.cpp | n/topn/pch.pch
+build n/topn/syntax.coroutines.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.coroutines.cpp | n/topn/pch.pch
+build n/topn/semantic.thread_types.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.thread_types.cpp | n/topn/pch.pch
+build n/topn/syntax.mangle.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.mangle.cpp | n/topn/pch.pch
+build n/topn/syntax.options.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.options.cpp | n/topn/pch.pch
+build n/topn/semantic.unset_locals.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.unset_locals.cpp | n/topn/pch.pch
+build n/topn/semantic.runtime_calls.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.runtime_calls.cpp | n/topn/pch.pch
+build n/topn/syntax.twins.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.twins.cpp | n/topn/pch.pch
+build n/topn/semantic.cdata_views.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.cdata_views.cpp | n/topn/pch.pch
+build n/topn/syntax.nested.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.nested.cpp | n/topn/pch.pch
+build n/topn/semantic.context.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.context.cpp | n/topn/pch.pch
+build n/topn/semantic.instances.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.instances.cpp | n/topn/pch.pch
+build n/topn/semantic.hint_conflicts.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.hint_conflicts.cpp | n/topn/pch.pch
+build n/topn/re._parser.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/re._parser.cpp | n/topn/pch.pch
+build n/topn/semantic.enum_twins.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.enum_twins.cpp | n/topn/pch.pch
+build n/topn/syntax.token.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.token.cpp | n/topn/pch.pch
+build n/topn/syntax.own_member.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.own_member.cpp | n/topn/pch.pch
+build n/topn/syntax.loaded.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.loaded.cpp | n/topn/pch.pch
+build n/topn/semantic.stdmods.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.stdmods.cpp | n/topn/pch.pch
+build n/topn/semantic.bare_hints.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.bare_hints.cpp | n/topn/pch.pch
+build n/topn/syntax.module_stores.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.module_stores.cpp | n/topn/pch.pch
+build n/topn/semantic.module_names.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.module_names.cpp | n/topn/pch.pch
+build n/topn/re._engine.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/re._engine.cpp | n/topn/pch.pch
+build n/topn/semantic.own_eq.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.own_eq.cpp | n/topn/pch.pch
+build n/topn/syntax.old_generics.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.old_generics.cpp | n/topn/pch.pch
+build n/topn/semantic.closure_frames.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.closure_frames.cpp | n/topn/pch.pch
+build n/topn/semantic.linear.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.linear.cpp | n/topn/pch.pch
+build n/topn/semantic.levels.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.levels.cpp | n/topn/pch.pch
+build n/topn/syntax.threads.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.threads.cpp | n/topn/pch.pch
+build n/topn/semantic.builtin_facts.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.builtin_facts.cpp | n/topn/pch.pch
+build n/topn/semantic.def_defaults.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.def_defaults.cpp | n/topn/pch.pch
+build n/topn/ocaml_rt.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/ocaml_rt.cpp | n/topn/pch.pch
+build n/topn/semantic.dropped_hints.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.dropped_hints.cpp | n/topn/pch.pch
+build n/topn/syntax.diag.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.diag.cpp | n/topn/pch.pch
+build n/topn/snakehead_osbase.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/snakehead_osbase.cpp | n/topn/pch.pch
+build n/topn/semantic.module_values.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.module_values.cpp | n/topn/pch.pch
+build n/topn/errno_.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/errno_.cpp | n/topn/pch.pch
+build n/topn/semantic.unreached.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.unreached.cpp | n/topn/pch.pch
+build n/topn/semantic.log_calls.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.log_calls.cpp | n/topn/pch.pch
+build n/topn/syntax.ast.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.ast.cpp | n/topn/pch.pch
+build n/topn/re._compiler.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/re._compiler.cpp | n/topn/pch.pch
+build n/topn/syntax.exit_args.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.exit_args.cpp | n/topn/pch.pch
+build n/topn/syntax.cpython_warnings.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.cpython_warnings.cpp | n/topn/pch.pch
+build n/topn/ntpath.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/ntpath.cpp | n/topn/pch.pch
+build n/topn/os.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/os.cpp | n/topn/pch.pch
+build n/topn/snakehead_files.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/snakehead_files.cpp | n/topn/pch.pch
+build n/topn/semantic.callgraph.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.callgraph.cpp | n/topn/pch.pch
+build n/topn/semantic.host_spans.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.host_spans.cpp | n/topn/pch.pch
+build n/topn/semantic.early_reads.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.early_reads.cpp | n/topn/pch.pch
+build n/topn/syntax.bigint.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.bigint.cpp | n/topn/pch.pch
+build n/topn/syntax.iterclass.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.iterclass.cpp | n/topn/pch.pch
+build n/topn/semantic.private_names.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.private_names.cpp | n/topn/pch.pch
+build n/topn/semantic.pools.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.pools.cpp | n/topn/pch.pch
+build n/topn/syntax.early_names.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.early_names.cpp | n/topn/pch.pch
+build n/topn/semantic.whose.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.whose.cpp | n/topn/pch.pch
+build n/topn/semantic.anys_report.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.anys_report.cpp | n/topn/pch.pch
+build n/topn/struct_.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/struct_.cpp | n/topn/pch.pch
+build n/topn/semantic.re_groups.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.re_groups.cpp | n/topn/pch.pch
+build n/topn/syntax.bare_locals.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.bare_locals.cpp | n/topn/pch.pch
+build n/topn/semantic.names.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.names.cpp | n/topn/pch.pch
+build n/topn/semantic.reflect_types.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.reflect_types.cpp | n/topn/pch.pch
+build n/topn/syntax.walrus.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.walrus.cpp | n/topn/pch.pch
+build n/topn/syntax.new_types.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.new_types.cpp | n/topn/pch.pch
+build n/topn/semantic.project.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.project.cpp | n/topn/pch.pch
+build n/topn/syntax.ignores.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.ignores.cpp | n/topn/pch.pch
+build n/topn/semantic.super_args.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.super_args.cpp | n/topn/pch.pch
+build n/topn/semantic.format_parse.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.format_parse.cpp | n/topn/pch.pch
+build n/topn/syntax.final_names.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.final_names.cpp | n/topn/pch.pch
+build n/topn/semantic.exceptions.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.exceptions.cpp | n/topn/pch.pch
+build n/topn/syntax.place.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.place.cpp | n/topn/pch.pch
+build n/topn/syntax.singledispatch.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.singledispatch.cpp | n/topn/pch.pch
+build n/topn/check_q.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/check_q.cpp | n/topn/pch.pch
+build n/topn/hashlib.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/hashlib.cpp | n/topn/pch.pch
+build n/topn/syntax.check_counts.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.check_counts.cpp | n/topn/pch.pch
+build n/topn/semantic.certificates.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.certificates.cpp | n/topn/pch.pch
+build n/topn/semantic.field_ranges.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.field_ranges.cpp | n/topn/pch.pch
+build n/topn/semantic.let_go.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.let_go.cpp | n/topn/pch.pch
+build n/topn/semantic.type_args.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.type_args.cpp | n/topn/pch.pch
+build n/topn/syntax.made.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.made.cpp | n/topn/pch.pch
+build n/topn/semantic.crossing.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.crossing.cpp | n/topn/pch.pch
+build n/topn/poly.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/poly.cpp | n/topn/pch.pch
+build n/topn/semantic.settled.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.settled.cpp | n/topn/pch.pch
+build n/topn/semantic.module_names_windows.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.module_names_windows.cpp | n/topn/pch.pch
+build n/topn/re.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/re.cpp | n/topn/pch.pch
+build n/topn/semantic.facts.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.facts.cpp | n/topn/pch.pch
+build n/topn/posixpath.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/posixpath.cpp | n/topn/pch.pch
+build n/topn/semantic.closed_world.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.closed_world.cpp | n/topn/pch.pch
+build n/topn/syntax.parse.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.parse.cpp | n/topn/pch.pch
+build n/topn/run_native.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/run_native.cpp | n/topn/pch.pch
+build n/topn/syntax.timing.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.timing.cpp | n/topn/pch.pch
+build n/topn/semantic.small.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/semantic.small.cpp | n/topn/pch.pch
+build n/topn/re._constants.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/re._constants.cpp | n/topn/pch.pch
+build n/topn/run_native_main.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/run_native_main.cpp | n/topn/pch.pch
+build n/topn/syntax.int_mode.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.int_mode.cpp | n/topn/pch.pch
+build n/topn/snakehead_sys.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/snakehead_sys.cpp | n/topn/pch.pch
+build n/topn/syntax.float_text.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/syntax.float_text.cpp | n/topn/pch.pch
+build n/topn/os.path.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/os.path.cpp | n/topn/pch.pch
+build n/topn/math.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/math.cpp | n/topn/pch.pch
+build n/topn/re._casefix.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/re._casefix.cpp | n/topn/pch.pch
+build n/topn/time.o: cc_topn /tmp/claude-0/s/441704407550/scratchpad/checkcpp2/time.cpp | n/topn/pch.pch
+build n/topn/rt_str.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/str.cpp
+build n/topn/rt_array.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/array.cpp
+build n/topn/rt_core_number.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_number.cpp
+build n/topn/rt_modules.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/modules.cpp
+build n/topn/rt_interrupt.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/interrupt.cpp
+build n/topn/rt_core_message.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_message.cpp
+build n/topn/rt_dynamic_array.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/dynamic_array.cpp
+build n/topn/rt_dynamic_bytes.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/dynamic_bytes.cpp
+build n/topn/rt_math.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/math.cpp
+build n/topn/rt_trace.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/trace.cpp
+build n/topn/rt_bytes.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/bytes.cpp
+build n/topn/rt_report.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/report.cpp
+build n/topn/rt_re.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/re.cpp
+build n/topn/rt_core_text.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_text.cpp
+build n/topn/rt_core_unicode.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_unicode.cpp
+build n/topn/rt_dynamic_str.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/dynamic_str.cpp
+build n/topn/rt_notices.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/notices.cpp
+build n/topn/rt_log.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/log.cpp
+build n/topn/rt_ffi.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/ffi.cpp
+build n/topn/rt_core_output.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_output.cpp
+build n/topn/rt_bigint.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/bigint.cpp
+build n/topn/rt_errors.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/errors.cpp
+build n/topn/rt_core_hash.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_hash.cpp
+build n/topn/rt_place.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/place.cpp
+build n/topn/rt_core_decimal.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_decimal.cpp
+build n/topn/rt_core_bigint.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_bigint.cpp
+build n/topn/rt_core.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core.cpp
+build n/topn/rt_core_bytes.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_bytes.cpp
+build n/topn/rt_text.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/text.cpp
+build n/topn/rt_builtins.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/builtins.cpp
+build n/topn/rt_jobs.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/jobs.cpp
+build n/topn/rt_threads.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/threads.cpp
+build n/topn/rt_dynamic.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/dynamic.cpp
+build n/topn/rt_core_number_tables.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/core_number_tables.cpp
+build n/topn/rt_reflect.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/reflect.cpp
+build n/topn/rt_gc.o: rt_topn /tmp/claude-0/s/441704407550/scratchpad/topg/runtime/src/gc/gc.cpp
+build topn: phony n/topn/semantic.front.o n/topn/semantic.dynamic.o n/topn/semantic.narrow.o n/topn/semantic.effects.o n/topn/semantic.decl.o n/topn/semantic.flow.o n/topn/semantic.check.3.o n/topn/semantic.c_macros.o n/topn/semantic.check.o n/topn/semantic.relations.o n/topn/semantic.infer.o n/topn/semantic.check.2.o n/topn/semantic.check.7.o n/topn/semantic.check.5.o n/topn/semantic.check.4.o n/topn/semantic.check.9.o n/topn/semantic.types.o n/topn/semantic.check.8.o n/topn/semantic.builtins.o n/topn/semantic.cdata_check.o n/topn/syntax.ast_walk.o n/topn/semantic.check.6.o n/topn/semantic.types.2.o n/topn/syntax.decorate.o n/topn/syntax.polypact_pygram.o n/topn/semantic.passes.o n/topn/semantic.ranges.o n/topn/semantic.apart.o n/topn/semantic.cpp_shape.o n/topn/semantic.anys.o n/topn/hir.hir.o n/topn/semantic.unchecked.o n/topn/syntax.lexer.o n/topn/semantic.implicit.o n/topn/syntax.implicit_import.o n/topn/semantic.dunders.o n/topn/semantic.late_fields.o n/topn/semantic.untyped.o n/topn/semantic.bytes_check.o n/topn/semantic.value_classes.o n/topn/semantic.class_consts.o n/topn/semantic.typed_loops.o n/topn/semantic.defassign.o n/topn/semantic.hold.o n/topn/syntax.suspend.o n/topn/semantic.numeric_args.o n/topn/semantic.const_params.o n/topn/syntax.memo.o n/topn/syntax.ctxmgr.o n/topn/semantic.escape.o n/topn/semantic.struct_expand.o n/topn/semantic.cdef.o n/topn/semantic.guards.o n/topn/semantic.tested.o n/topn/semantic.thread_vars.o n/topn/semantic.ordered_args.o n/topn/syntax.module_forms.o n/topn/syntax.dyn_protocols.o n/topn/semantic.ffi.o n/topn/io.o n/topn/semantic.unset.o n/topn/syntax.overloads.o n/topn/semantic.stubs.o n/topn/semantic.any_args.o n/topn/syntax.function_attrs.o n/topn/semantic.restrictions.o n/topn/semantic.given.o n/topn/semantic.array_check.o n/topn/semantic.jobs_check.o n/topn/syntax.globals_read.o n/topn/syntax.dump.o n/topn/syntax.read_params.o n/topn/semantic.eq_object.o n/topn/syntax.pygram.o n/topn/syntax.typing_forms.o n/topn/semantic.touches.o n/topn/semantic.total_ordering.o n/topn/syntax.local_classes.o n/topn/syntax.coroutines.o n/topn/semantic.thread_types.o n/topn/syntax.mangle.o n/topn/syntax.options.o n/topn/semantic.unset_locals.o n/topn/semantic.runtime_calls.o n/topn/syntax.twins.o n/topn/semantic.cdata_views.o n/topn/syntax.nested.o n/topn/semantic.context.o n/topn/semantic.instances.o n/topn/semantic.hint_conflicts.o n/topn/re._parser.o n/topn/semantic.enum_twins.o n/topn/syntax.token.o n/topn/syntax.own_member.o n/topn/syntax.loaded.o n/topn/semantic.stdmods.o n/topn/semantic.bare_hints.o n/topn/syntax.module_stores.o n/topn/semantic.module_names.o n/topn/re._engine.o n/topn/semantic.own_eq.o n/topn/syntax.old_generics.o n/topn/semantic.closure_frames.o n/topn/semantic.linear.o n/topn/semantic.levels.o n/topn/syntax.threads.o n/topn/semantic.builtin_facts.o n/topn/semantic.def_defaults.o n/topn/ocaml_rt.o n/topn/semantic.dropped_hints.o n/topn/syntax.diag.o n/topn/snakehead_osbase.o n/topn/semantic.module_values.o n/topn/errno_.o n/topn/semantic.unreached.o n/topn/semantic.log_calls.o n/topn/syntax.ast.o n/topn/re._compiler.o n/topn/syntax.exit_args.o n/topn/syntax.cpython_warnings.o n/topn/ntpath.o n/topn/os.o n/topn/snakehead_files.o n/topn/semantic.callgraph.o n/topn/semantic.host_spans.o n/topn/semantic.early_reads.o n/topn/syntax.bigint.o n/topn/syntax.iterclass.o n/topn/semantic.private_names.o n/topn/semantic.pools.o n/topn/syntax.early_names.o n/topn/semantic.whose.o n/topn/semantic.anys_report.o n/topn/struct_.o n/topn/semantic.re_groups.o n/topn/syntax.bare_locals.o n/topn/semantic.names.o n/topn/semantic.reflect_types.o n/topn/syntax.walrus.o n/topn/syntax.new_types.o n/topn/semantic.project.o n/topn/syntax.ignores.o n/topn/semantic.super_args.o n/topn/semantic.format_parse.o n/topn/syntax.final_names.o n/topn/semantic.exceptions.o n/topn/syntax.place.o n/topn/syntax.singledispatch.o n/topn/check_q.o n/topn/hashlib.o n/topn/syntax.check_counts.o n/topn/semantic.certificates.o n/topn/semantic.field_ranges.o n/topn/semantic.let_go.o n/topn/semantic.type_args.o n/topn/syntax.made.o n/topn/semantic.crossing.o n/topn/poly.o n/topn/semantic.settled.o n/topn/semantic.module_names_windows.o n/topn/re.o n/topn/semantic.facts.o n/topn/posixpath.o n/topn/semantic.closed_world.o n/topn/syntax.parse.o n/topn/run_native.o n/topn/syntax.timing.o n/topn/semantic.small.o n/topn/re._constants.o n/topn/run_native_main.o n/topn/syntax.int_mode.o n/topn/snakehead_sys.o n/topn/syntax.float_text.o n/topn/os.path.o n/topn/math.o n/topn/re._casefix.o n/topn/time.o n/topn/rt_str.o n/topn/rt_array.o n/topn/rt_core_number.o n/topn/rt_modules.o n/topn/rt_interrupt.o n/topn/rt_core_message.o n/topn/rt_dynamic_array.o n/topn/rt_dynamic_bytes.o n/topn/rt_math.o n/topn/rt_trace.o n/topn/rt_bytes.o n/topn/rt_report.o n/topn/rt_re.o n/topn/rt_core_text.o n/topn/rt_core_unicode.o n/topn/rt_dynamic_str.o n/topn/rt_notices.o n/topn/rt_log.o n/topn/rt_ffi.o n/topn/rt_core_output.o n/topn/rt_bigint.o n/topn/rt_errors.o n/topn/rt_core_hash.o n/topn/rt_place.o n/topn/rt_core_decimal.o n/topn/rt_core_bigint.o n/topn/rt_core.o n/topn/rt_core_bytes.o n/topn/rt_text.o n/topn/rt_builtins.o n/topn/rt_jobs.o n/topn/rt_threads.o n/topn/rt_dynamic.o n/topn/rt_core_number_tables.o n/topn/rt_reflect.o n/topn/rt_gc.o

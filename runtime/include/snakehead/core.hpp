@@ -1319,7 +1319,7 @@ SNAKEHEAD_INLINE const T& stored_own_global(const T& v)
 template <class T, class H>
 SNAKEHEAD_INLINE const T& stored([[maybe_unused]] const H* holder, const T& v)
 {
-#if defined(SNAKEHEAD_GC_FREEZE)
+#if defined(SNAKEHEAD_GC_FREEZE) || defined(SNAKEHEAD_GC_GEN)
 #if SNAKEHEAD_BIGINT
     if constexpr (std::is_same_v<T, Int>)
         if (v.is_small()) [[likely]]
@@ -2232,6 +2232,16 @@ private:
             if (snakehead::gc::shared_at(this)) [[unlikely]]
                 for (It x = first; x != last; ++x)
                     detail::publish(*x);
+#endif
+#if defined(SNAKEHEAD_GC_GEN)
+        // (what refers to nothing changes nothing for the collector; an element with no trace of its own, its owner said)
+        if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T> || !requires(Tracer& t, const T& v) { trace(t, v); })
+            return;
+#if SNAKEHEAD_BIGINT
+        else if constexpr (std::is_same_v<T, Int> && std::is_pointer_v<It>)
+            if (last - first == 1 && first->is_small()) [[likely]]
+                return;
+#endif
 #endif
         snakehead::gc::changed(this);
     }

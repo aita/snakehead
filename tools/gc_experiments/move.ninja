@@ -1,0 +1,227 @@
+builddir = n/move
+common = -std=c++20 -O2 -ffp-contract=off -fno-exceptions -fno-rtti -DSNAKEHEAD_NO_MODULES -fbracket-depth=65536 -w -fuse-ld=lld -pthread
+rule cc_move
+  command = clang++ $common -DSNAKEHEAD_GC_RUNS -DSNAKEHEAD_GC_GEN -DSNAKEHEAD_GC_MOVE -DSNAKEHEAD_GC_AHEAD=8 -include-pch /tmp/claude-0/s/441704407550/scratchpad/n/move/pch.pch -I/tmp/claude-0/s/441704407550/scratchpad/exp/runtime/include -I/tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src -I/tmp/claude-0/s/441704407550/scratchpad/checkcpp -c $in -o $out
+rule rt_move
+  command = clang++ $common -DSNAKEHEAD_GC_RUNS -DSNAKEHEAD_GC_GEN -DSNAKEHEAD_GC_MOVE -DSNAKEHEAD_GC_AHEAD=8 -I/tmp/claude-0/s/441704407550/scratchpad/exp/runtime/include -I/tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src -c $in -o $out
+rule pch_move
+  command = clang++ $common -DSNAKEHEAD_GC_RUNS -DSNAKEHEAD_GC_GEN -DSNAKEHEAD_GC_MOVE -DSNAKEHEAD_GC_AHEAD=8 -I/tmp/claude-0/s/441704407550/scratchpad/exp/runtime/include -x c++-header $in -o $out
+rule ld_move
+  command = clang++ -O2 -fuse-ld=lld -pthread @$out.rsp -o $out -ldl
+  rspfile = $out.rsp
+  rspfile_content = $in
+build n/move/pch.pch: pch_move pch.hpp
+build n/move/semantic.front.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.front.cpp | n/move/pch.pch
+build n/move/semantic.dynamic.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.dynamic.cpp | n/move/pch.pch
+build n/move/semantic.narrow.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.narrow.cpp | n/move/pch.pch
+build n/move/semantic.effects.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.effects.cpp | n/move/pch.pch
+build n/move/semantic.decl.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.decl.cpp | n/move/pch.pch
+build n/move/semantic.flow.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.flow.cpp | n/move/pch.pch
+build n/move/semantic.check.3.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.3.cpp | n/move/pch.pch
+build n/move/semantic.c_macros.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.c_macros.cpp | n/move/pch.pch
+build n/move/semantic.check.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.cpp | n/move/pch.pch
+build n/move/semantic.relations.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.relations.cpp | n/move/pch.pch
+build n/move/semantic.infer.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.infer.cpp | n/move/pch.pch
+build n/move/semantic.check.2.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.2.cpp | n/move/pch.pch
+build n/move/semantic.check.7.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.7.cpp | n/move/pch.pch
+build n/move/semantic.check.5.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.5.cpp | n/move/pch.pch
+build n/move/semantic.check.4.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.4.cpp | n/move/pch.pch
+build n/move/semantic.check.9.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.9.cpp | n/move/pch.pch
+build n/move/semantic.types.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.types.cpp | n/move/pch.pch
+build n/move/semantic.builtins.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.builtins.cpp | n/move/pch.pch
+build n/move/semantic.check.8.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.8.cpp | n/move/pch.pch
+build n/move/semantic.cdata_check.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.cdata_check.cpp | n/move/pch.pch
+build n/move/syntax.ast_walk.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.ast_walk.cpp | n/move/pch.pch
+build n/move/semantic.check.6.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.check.6.cpp | n/move/pch.pch
+build n/move/semantic.types.2.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.types.2.cpp | n/move/pch.pch
+build n/move/syntax.decorate.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.decorate.cpp | n/move/pch.pch
+build n/move/syntax.polypact_pygram.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.polypact_pygram.cpp | n/move/pch.pch
+build n/move/semantic.passes.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.passes.cpp | n/move/pch.pch
+build n/move/semantic.ranges.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.ranges.cpp | n/move/pch.pch
+build n/move/semantic.apart.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.apart.cpp | n/move/pch.pch
+build n/move/semantic.cpp_shape.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.cpp_shape.cpp | n/move/pch.pch
+build n/move/semantic.anys.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.anys.cpp | n/move/pch.pch
+build n/move/hir.hir.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/hir.hir.cpp | n/move/pch.pch
+build n/move/semantic.unchecked.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.unchecked.cpp | n/move/pch.pch
+build n/move/syntax.lexer.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.lexer.cpp | n/move/pch.pch
+build n/move/semantic.implicit.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.implicit.cpp | n/move/pch.pch
+build n/move/syntax.implicit_import.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.implicit_import.cpp | n/move/pch.pch
+build n/move/semantic.dunders.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.dunders.cpp | n/move/pch.pch
+build n/move/semantic.late_fields.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.late_fields.cpp | n/move/pch.pch
+build n/move/semantic.untyped.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.untyped.cpp | n/move/pch.pch
+build n/move/semantic.bytes_check.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.bytes_check.cpp | n/move/pch.pch
+build n/move/semantic.value_classes.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.value_classes.cpp | n/move/pch.pch
+build n/move/semantic.class_consts.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.class_consts.cpp | n/move/pch.pch
+build n/move/semantic.typed_loops.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.typed_loops.cpp | n/move/pch.pch
+build n/move/semantic.hold.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.hold.cpp | n/move/pch.pch
+build n/move/semantic.defassign.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.defassign.cpp | n/move/pch.pch
+build n/move/semantic.numeric_args.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.numeric_args.cpp | n/move/pch.pch
+build n/move/syntax.suspend.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.suspend.cpp | n/move/pch.pch
+build n/move/semantic.const_params.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.const_params.cpp | n/move/pch.pch
+build n/move/syntax.memo.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.memo.cpp | n/move/pch.pch
+build n/move/semantic.escape.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.escape.cpp | n/move/pch.pch
+build n/move/syntax.ctxmgr.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.ctxmgr.cpp | n/move/pch.pch
+build n/move/semantic.struct_expand.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.struct_expand.cpp | n/move/pch.pch
+build n/move/semantic.cdef.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.cdef.cpp | n/move/pch.pch
+build n/move/semantic.guards.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.guards.cpp | n/move/pch.pch
+build n/move/semantic.tested.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.tested.cpp | n/move/pch.pch
+build n/move/semantic.thread_vars.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.thread_vars.cpp | n/move/pch.pch
+build n/move/semantic.ordered_args.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.ordered_args.cpp | n/move/pch.pch
+build n/move/syntax.module_forms.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.module_forms.cpp | n/move/pch.pch
+build n/move/syntax.dyn_protocols.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.dyn_protocols.cpp | n/move/pch.pch
+build n/move/semantic.ffi.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.ffi.cpp | n/move/pch.pch
+build n/move/io.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/io.cpp | n/move/pch.pch
+build n/move/semantic.unset.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.unset.cpp | n/move/pch.pch
+build n/move/syntax.overloads.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.overloads.cpp | n/move/pch.pch
+build n/move/semantic.stubs.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.stubs.cpp | n/move/pch.pch
+build n/move/semantic.restrictions.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.restrictions.cpp | n/move/pch.pch
+build n/move/semantic.any_args.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.any_args.cpp | n/move/pch.pch
+build n/move/syntax.function_attrs.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.function_attrs.cpp | n/move/pch.pch
+build n/move/semantic.given.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.given.cpp | n/move/pch.pch
+build n/move/semantic.array_check.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.array_check.cpp | n/move/pch.pch
+build n/move/semantic.jobs_check.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.jobs_check.cpp | n/move/pch.pch
+build n/move/syntax.globals_read.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.globals_read.cpp | n/move/pch.pch
+build n/move/syntax.dump.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.dump.cpp | n/move/pch.pch
+build n/move/syntax.read_params.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.read_params.cpp | n/move/pch.pch
+build n/move/semantic.eq_object.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.eq_object.cpp | n/move/pch.pch
+build n/move/syntax.pygram.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.pygram.cpp | n/move/pch.pch
+build n/move/syntax.typing_forms.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.typing_forms.cpp | n/move/pch.pch
+build n/move/semantic.touches.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.touches.cpp | n/move/pch.pch
+build n/move/semantic.total_ordering.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.total_ordering.cpp | n/move/pch.pch
+build n/move/syntax.local_classes.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.local_classes.cpp | n/move/pch.pch
+build n/move/syntax.coroutines.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.coroutines.cpp | n/move/pch.pch
+build n/move/semantic.thread_types.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.thread_types.cpp | n/move/pch.pch
+build n/move/syntax.mangle.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.mangle.cpp | n/move/pch.pch
+build n/move/syntax.options.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.options.cpp | n/move/pch.pch
+build n/move/semantic.runtime_calls.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.runtime_calls.cpp | n/move/pch.pch
+build n/move/syntax.nested.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.nested.cpp | n/move/pch.pch
+build n/move/semantic.context.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.context.cpp | n/move/pch.pch
+build n/move/syntax.twins.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.twins.cpp | n/move/pch.pch
+build n/move/semantic.unset_locals.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.unset_locals.cpp | n/move/pch.pch
+build n/move/semantic.instances.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.instances.cpp | n/move/pch.pch
+build n/move/semantic.hint_conflicts.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.hint_conflicts.cpp | n/move/pch.pch
+build n/move/semantic.cdata_views.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.cdata_views.cpp | n/move/pch.pch
+build n/move/syntax.token.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.token.cpp | n/move/pch.pch
+build n/move/re._parser.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/re._parser.cpp | n/move/pch.pch
+build n/move/semantic.enum_twins.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.enum_twins.cpp | n/move/pch.pch
+build n/move/semantic.stdmods.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.stdmods.cpp | n/move/pch.pch
+build n/move/syntax.loaded.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.loaded.cpp | n/move/pch.pch
+build n/move/syntax.own_member.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.own_member.cpp | n/move/pch.pch
+build n/move/semantic.bare_hints.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.bare_hints.cpp | n/move/pch.pch
+build n/move/syntax.module_stores.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.module_stores.cpp | n/move/pch.pch
+build n/move/semantic.module_names.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.module_names.cpp | n/move/pch.pch
+build n/move/ocaml_rt.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/ocaml_rt.cpp | n/move/pch.pch
+build n/move/re._engine.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/re._engine.cpp | n/move/pch.pch
+build n/move/syntax.old_generics.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.old_generics.cpp | n/move/pch.pch
+build n/move/semantic.closure_frames.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.closure_frames.cpp | n/move/pch.pch
+build n/move/semantic.own_eq.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.own_eq.cpp | n/move/pch.pch
+build n/move/semantic.linear.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.linear.cpp | n/move/pch.pch
+build n/move/semantic.levels.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.levels.cpp | n/move/pch.pch
+build n/move/syntax.threads.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.threads.cpp | n/move/pch.pch
+build n/move/semantic.def_defaults.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.def_defaults.cpp | n/move/pch.pch
+build n/move/semantic.builtin_facts.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.builtin_facts.cpp | n/move/pch.pch
+build n/move/semantic.dropped_hints.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.dropped_hints.cpp | n/move/pch.pch
+build n/move/semantic.callgraph.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.callgraph.cpp | n/move/pch.pch
+build n/move/syntax.diag.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.diag.cpp | n/move/pch.pch
+build n/move/snakehead_osbase.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/snakehead_osbase.cpp | n/move/pch.pch
+build n/move/semantic.module_values.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.module_values.cpp | n/move/pch.pch
+build n/move/syntax.bigint.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.bigint.cpp | n/move/pch.pch
+build n/move/semantic.unreached.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.unreached.cpp | n/move/pch.pch
+build n/move/semantic.log_calls.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.log_calls.cpp | n/move/pch.pch
+build n/move/errno_.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/errno_.cpp | n/move/pch.pch
+build n/move/syntax.ast.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.ast.cpp | n/move/pch.pch
+build n/move/re._compiler.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/re._compiler.cpp | n/move/pch.pch
+build n/move/syntax.exit_args.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.exit_args.cpp | n/move/pch.pch
+build n/move/syntax.cpython_warnings.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.cpython_warnings.cpp | n/move/pch.pch
+build n/move/ntpath.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/ntpath.cpp | n/move/pch.pch
+build n/move/os.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/os.cpp | n/move/pch.pch
+build n/move/snakehead_files.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/snakehead_files.cpp | n/move/pch.pch
+build n/move/semantic.host_spans.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.host_spans.cpp | n/move/pch.pch
+build n/move/semantic.early_reads.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.early_reads.cpp | n/move/pch.pch
+build n/move/syntax.iterclass.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.iterclass.cpp | n/move/pch.pch
+build n/move/semantic.private_names.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.private_names.cpp | n/move/pch.pch
+build n/move/semantic.pools.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.pools.cpp | n/move/pch.pch
+build n/move/syntax.early_names.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.early_names.cpp | n/move/pch.pch
+build n/move/semantic.anys_report.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.anys_report.cpp | n/move/pch.pch
+build n/move/semantic.whose.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.whose.cpp | n/move/pch.pch
+build n/move/struct_.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/struct_.cpp | n/move/pch.pch
+build n/move/syntax.bare_locals.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.bare_locals.cpp | n/move/pch.pch
+build n/move/semantic.names.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.names.cpp | n/move/pch.pch
+build n/move/semantic.re_groups.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.re_groups.cpp | n/move/pch.pch
+build n/move/semantic.reflect_types.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.reflect_types.cpp | n/move/pch.pch
+build n/move/syntax.walrus.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.walrus.cpp | n/move/pch.pch
+build n/move/syntax.new_types.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.new_types.cpp | n/move/pch.pch
+build n/move/semantic.project.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.project.cpp | n/move/pch.pch
+build n/move/syntax.ignores.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.ignores.cpp | n/move/pch.pch
+build n/move/semantic.super_args.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.super_args.cpp | n/move/pch.pch
+build n/move/semantic.format_parse.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.format_parse.cpp | n/move/pch.pch
+build n/move/syntax.final_names.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.final_names.cpp | n/move/pch.pch
+build n/move/semantic.exceptions.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.exceptions.cpp | n/move/pch.pch
+build n/move/syntax.place.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.place.cpp | n/move/pch.pch
+build n/move/syntax.singledispatch.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.singledispatch.cpp | n/move/pch.pch
+build n/move/hashlib.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/hashlib.cpp | n/move/pch.pch
+build n/move/check_q.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/check_q.cpp | n/move/pch.pch
+build n/move/syntax.check_counts.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.check_counts.cpp | n/move/pch.pch
+build n/move/semantic.type_args.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.type_args.cpp | n/move/pch.pch
+build n/move/semantic.certificates.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.certificates.cpp | n/move/pch.pch
+build n/move/semantic.field_ranges.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.field_ranges.cpp | n/move/pch.pch
+build n/move/semantic.let_go.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.let_go.cpp | n/move/pch.pch
+build n/move/syntax.made.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.made.cpp | n/move/pch.pch
+build n/move/semantic.crossing.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.crossing.cpp | n/move/pch.pch
+build n/move/poly.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/poly.cpp | n/move/pch.pch
+build n/move/semantic.settled.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.settled.cpp | n/move/pch.pch
+build n/move/semantic.module_names_windows.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.module_names_windows.cpp | n/move/pch.pch
+build n/move/semantic.facts.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.facts.cpp | n/move/pch.pch
+build n/move/re.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/re.cpp | n/move/pch.pch
+build n/move/posixpath.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/posixpath.cpp | n/move/pch.pch
+build n/move/re._constants.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/re._constants.cpp | n/move/pch.pch
+build n/move/semantic.closed_world.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.closed_world.cpp | n/move/pch.pch
+build n/move/syntax.parse.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.parse.cpp | n/move/pch.pch
+build n/move/run_native.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/run_native.cpp | n/move/pch.pch
+build n/move/syntax.timing.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.timing.cpp | n/move/pch.pch
+build n/move/syntax.int_mode.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.int_mode.cpp | n/move/pch.pch
+build n/move/semantic.small.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/semantic.small.cpp | n/move/pch.pch
+build n/move/math.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/math.cpp | n/move/pch.pch
+build n/move/run_native_main.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/run_native_main.cpp | n/move/pch.pch
+build n/move/snakehead_sys.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/snakehead_sys.cpp | n/move/pch.pch
+build n/move/syntax.float_text.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/syntax.float_text.cpp | n/move/pch.pch
+build n/move/os.path.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/os.path.cpp | n/move/pch.pch
+build n/move/re._casefix.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/re._casefix.cpp | n/move/pch.pch
+build n/move/time.o: cc_move /tmp/claude-0/s/441704407550/scratchpad/checkcpp/time.cpp | n/move/pch.pch
+build n/move/rt_str.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/str.cpp
+build n/move/rt_array.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/array.cpp
+build n/move/rt_core_number.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_number.cpp
+build n/move/rt_modules.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/modules.cpp
+build n/move/rt_interrupt.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/interrupt.cpp
+build n/move/rt_core_message.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_message.cpp
+build n/move/rt_dynamic_array.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/dynamic_array.cpp
+build n/move/rt_dynamic_bytes.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/dynamic_bytes.cpp
+build n/move/rt_math.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/math.cpp
+build n/move/rt_trace.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/trace.cpp
+build n/move/rt_bytes.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/bytes.cpp
+build n/move/rt_report.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/report.cpp
+build n/move/rt_re.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/re.cpp
+build n/move/rt_core_text.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_text.cpp
+build n/move/rt_core_unicode.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_unicode.cpp
+build n/move/rt_dynamic_str.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/dynamic_str.cpp
+build n/move/rt_notices.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/notices.cpp
+build n/move/rt_log.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/log.cpp
+build n/move/rt_ffi.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/ffi.cpp
+build n/move/rt_core_output.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_output.cpp
+build n/move/rt_bigint.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/bigint.cpp
+build n/move/rt_errors.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/errors.cpp
+build n/move/rt_core_hash.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_hash.cpp
+build n/move/rt_place.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/place.cpp
+build n/move/rt_core_decimal.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_decimal.cpp
+build n/move/rt_core_bigint.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_bigint.cpp
+build n/move/rt_core.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core.cpp
+build n/move/rt_core_bytes.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_bytes.cpp
+build n/move/rt_text.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/text.cpp
+build n/move/rt_builtins.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/builtins.cpp
+build n/move/rt_jobs.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/jobs.cpp
+build n/move/rt_threads.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/threads.cpp
+build n/move/rt_dynamic.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/dynamic.cpp
+build n/move/rt_core_number_tables.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/core_number_tables.cpp
+build n/move/rt_reflect.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/reflect.cpp
+build n/move/rt_gc.o: rt_move /tmp/claude-0/s/441704407550/scratchpad/exp/runtime/src/gc/gc.cpp
+build n/move/check.exe: ld_move n/move/semantic.front.o n/move/semantic.dynamic.o n/move/semantic.narrow.o n/move/semantic.effects.o n/move/semantic.decl.o n/move/semantic.flow.o n/move/semantic.check.3.o n/move/semantic.c_macros.o n/move/semantic.check.o n/move/semantic.relations.o n/move/semantic.infer.o n/move/semantic.check.2.o n/move/semantic.check.7.o n/move/semantic.check.5.o n/move/semantic.check.4.o n/move/semantic.check.9.o n/move/semantic.types.o n/move/semantic.builtins.o n/move/semantic.check.8.o n/move/semantic.cdata_check.o n/move/syntax.ast_walk.o n/move/semantic.check.6.o n/move/semantic.types.2.o n/move/syntax.decorate.o n/move/syntax.polypact_pygram.o n/move/semantic.passes.o n/move/semantic.ranges.o n/move/semantic.apart.o n/move/semantic.cpp_shape.o n/move/semantic.anys.o n/move/hir.hir.o n/move/semantic.unchecked.o n/move/syntax.lexer.o n/move/semantic.implicit.o n/move/syntax.implicit_import.o n/move/semantic.dunders.o n/move/semantic.late_fields.o n/move/semantic.untyped.o n/move/semantic.bytes_check.o n/move/semantic.value_classes.o n/move/semantic.class_consts.o n/move/semantic.typed_loops.o n/move/semantic.hold.o n/move/semantic.defassign.o n/move/semantic.numeric_args.o n/move/syntax.suspend.o n/move/semantic.const_params.o n/move/syntax.memo.o n/move/semantic.escape.o n/move/syntax.ctxmgr.o n/move/semantic.struct_expand.o n/move/semantic.cdef.o n/move/semantic.guards.o n/move/semantic.tested.o n/move/semantic.thread_vars.o n/move/semantic.ordered_args.o n/move/syntax.module_forms.o n/move/syntax.dyn_protocols.o n/move/semantic.ffi.o n/move/io.o n/move/semantic.unset.o n/move/syntax.overloads.o n/move/semantic.stubs.o n/move/semantic.restrictions.o n/move/semantic.any_args.o n/move/syntax.function_attrs.o n/move/semantic.given.o n/move/semantic.array_check.o n/move/semantic.jobs_check.o n/move/syntax.globals_read.o n/move/syntax.dump.o n/move/syntax.read_params.o n/move/semantic.eq_object.o n/move/syntax.pygram.o n/move/syntax.typing_forms.o n/move/semantic.touches.o n/move/semantic.total_ordering.o n/move/syntax.local_classes.o n/move/syntax.coroutines.o n/move/semantic.thread_types.o n/move/syntax.mangle.o n/move/syntax.options.o n/move/semantic.runtime_calls.o n/move/syntax.nested.o n/move/semantic.context.o n/move/syntax.twins.o n/move/semantic.unset_locals.o n/move/semantic.instances.o n/move/semantic.hint_conflicts.o n/move/semantic.cdata_views.o n/move/syntax.token.o n/move/re._parser.o n/move/semantic.enum_twins.o n/move/semantic.stdmods.o n/move/syntax.loaded.o n/move/syntax.own_member.o n/move/semantic.bare_hints.o n/move/syntax.module_stores.o n/move/semantic.module_names.o n/move/ocaml_rt.o n/move/re._engine.o n/move/syntax.old_generics.o n/move/semantic.closure_frames.o n/move/semantic.own_eq.o n/move/semantic.linear.o n/move/semantic.levels.o n/move/syntax.threads.o n/move/semantic.def_defaults.o n/move/semantic.builtin_facts.o n/move/semantic.dropped_hints.o n/move/semantic.callgraph.o n/move/syntax.diag.o n/move/snakehead_osbase.o n/move/semantic.module_values.o n/move/syntax.bigint.o n/move/semantic.unreached.o n/move/semantic.log_calls.o n/move/errno_.o n/move/syntax.ast.o n/move/re._compiler.o n/move/syntax.exit_args.o n/move/syntax.cpython_warnings.o n/move/ntpath.o n/move/os.o n/move/snakehead_files.o n/move/semantic.host_spans.o n/move/semantic.early_reads.o n/move/syntax.iterclass.o n/move/semantic.private_names.o n/move/semantic.pools.o n/move/syntax.early_names.o n/move/semantic.anys_report.o n/move/semantic.whose.o n/move/struct_.o n/move/syntax.bare_locals.o n/move/semantic.names.o n/move/semantic.re_groups.o n/move/semantic.reflect_types.o n/move/syntax.walrus.o n/move/syntax.new_types.o n/move/semantic.project.o n/move/syntax.ignores.o n/move/semantic.super_args.o n/move/semantic.format_parse.o n/move/syntax.final_names.o n/move/semantic.exceptions.o n/move/syntax.place.o n/move/syntax.singledispatch.o n/move/hashlib.o n/move/check_q.o n/move/syntax.check_counts.o n/move/semantic.type_args.o n/move/semantic.certificates.o n/move/semantic.field_ranges.o n/move/semantic.let_go.o n/move/syntax.made.o n/move/semantic.crossing.o n/move/poly.o n/move/semantic.settled.o n/move/semantic.module_names_windows.o n/move/semantic.facts.o n/move/re.o n/move/posixpath.o n/move/re._constants.o n/move/semantic.closed_world.o n/move/syntax.parse.o n/move/run_native.o n/move/syntax.timing.o n/move/syntax.int_mode.o n/move/semantic.small.o n/move/math.o n/move/run_native_main.o n/move/snakehead_sys.o n/move/syntax.float_text.o n/move/os.path.o n/move/re._casefix.o n/move/time.o n/move/rt_str.o n/move/rt_array.o n/move/rt_core_number.o n/move/rt_modules.o n/move/rt_interrupt.o n/move/rt_core_message.o n/move/rt_dynamic_array.o n/move/rt_dynamic_bytes.o n/move/rt_math.o n/move/rt_trace.o n/move/rt_bytes.o n/move/rt_report.o n/move/rt_re.o n/move/rt_core_text.o n/move/rt_core_unicode.o n/move/rt_dynamic_str.o n/move/rt_notices.o n/move/rt_log.o n/move/rt_ffi.o n/move/rt_core_output.o n/move/rt_bigint.o n/move/rt_errors.o n/move/rt_core_hash.o n/move/rt_place.o n/move/rt_core_decimal.o n/move/rt_core_bigint.o n/move/rt_core.o n/move/rt_core_bytes.o n/move/rt_text.o n/move/rt_builtins.o n/move/rt_jobs.o n/move/rt_threads.o n/move/rt_dynamic.o n/move/rt_core_number_tables.o n/move/rt_reflect.o n/move/rt_gc.o
