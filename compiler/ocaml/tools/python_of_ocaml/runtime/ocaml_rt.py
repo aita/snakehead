@@ -4754,12 +4754,15 @@ def sys_win32() -> bool:
 
 
 def filename_is_implicit(n: bytes) -> bool:
-    return not n.startswith(b"/") and not n.startswith(b"./") and not n.startswith(b"../")
+    if sys_win32() and (n.startswith(b".\\") or n.startswith(b"..\\")):
+        return False
+    return filename_is_relative(n) and not n.startswith(b"./") and not n.startswith(b"../")
 
 
 def filename_get_temp_dir_name() -> bytes:
-    v = sys_getenv_opt(b"TMPDIR")
-    return v.v if v is not None else b"/tmp"
+    # (OCaml's: TEMP on Windows, else the current directory)
+    v = sys_getenv_opt(b"TEMP" if sys_win32() else b"TMPDIR")
+    return v.v if v is not None else b"." if sys_win32() else b"/tmp"
 
 
 _temp_count: Ref[int] = Ref(0)
