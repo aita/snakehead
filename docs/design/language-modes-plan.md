@@ -176,8 +176,8 @@ mypy 2.5 `--strict` と、Snakehead (`claude/05-next` の `79397b74e`、`snakehe
 | **B. 入れ物と関数ごと** | `tuple[int, int]` → `tuple[float, float]`、`list[int]` → `Iterable[float]`、`Callable[[float], int]` → `Callable[[int], float]`、`float` を返すメソッドを `int` を返すもので上書き | **[提案]** 通す。タプルは値なので写せばよく、ほかは取り出すとき、呼ぶときに変換する |
 | | `list[int]` → `Sequence[float]`、`list[bool]` → `Sequence[int]`、`dict[str, int]` → `Mapping[str, float]` | **[提案]** 通すが、写さず、読むときに変換する窓が要る。写すと、元のリストへの後の変更が見えない。それができるまでは、例外として列挙する |
 | **C. `Any` と `object`** | 計算、比較、表示、真偽、添字、繰り返し、`len()`、属性を読むこと、組み込み型にある名前のメソッド、型の決まった所へ渡すこと、`cast(int, x)` | 4.4 の S2 と S4 のとおり、0.6 で通す (決定済み)。`object` の表示、`==`、真偽も同じ |
-| | それ以外の名前のメソッド呼び出し、属性への代入、`Any` を関数として呼ぶこと、`list[Any]` → `list[int]` | 4.4 でエラーのまま (決定済み。使っていないコードまで遅くなるため)。変換ではないので、上の決定では変わらないと読む |
-| **D. ほか** | `list[int]` → `list[Any]`、`NamedTuple` → `tuple` | 4.4 の S5 でエラーのまま (決定済み) |
+| | それ以外の名前のメソッド呼び出し、属性への代入、`Any` を関数として呼ぶこと、`list[Any]` → `list[int]` | **[決定]** エラーのまま (4.4。使っていないコードまで遅くなるため。2027-01-01 に確かめた: 「そのままでよい」) |
+| **D. ほか** | `list[int]` → `list[Any]`、`NamedTuple` → `tuple` | **[決定]** エラーのまま (4.4 の S5。同じ返答) |
 | | `int \| float` のままの計算 | S3 のとおり、0.6 で通す (決定済み) |
 | | `complex` の型 | 0.5 に予定済み (P7) |
 
