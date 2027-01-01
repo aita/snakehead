@@ -55,7 +55,7 @@ let builtin_class name base =
 let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(captures = []) ?captures_self ?(body = []) ?fcname ~fmod ~name ~fsig
     ~floc fast =
   { name; fsig; body; floc_ = floc; fdoc; fast; generator; raises = []; fails; extern; noalloc; noraise; unsafe = None; captures;
-    captures_self; fmod; fcname; mono = [] }
+    captures_self; fmod; fcname; mono = []; keyed = not_keyed }
 
 (* A function's C++ name (unqualified) *)
 let func_cname (f : func) =

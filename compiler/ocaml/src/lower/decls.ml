@@ -49,6 +49,16 @@ let module_names (m : module_) =
       | IConst k -> [ Semantic.Names.cpp k.kname ]
       | IEnum en -> [ enum_cpp en ]) m.items
 
+(* ... asked for each function of the module that is being lowered: as a table, from which each has its own *)
+let named_in : (item list * (string, unit) Hashtbl.t) option ref = ref None
+let names_in (m : module_) = match !named_in with
+  | Some (items, t) when items == m.items -> Hashtbl.copy t
+  | _ ->
+    let t = Hashtbl.create 64 in
+    List.iter (fun n -> Hashtbl.replace t n ()) (module_names m);
+    named_in := Some (m.items, t);
+    Hashtbl.copy t
+
 let member_names (c : cls option) =
   match c with
   | None -> []
@@ -71,13 +81,13 @@ let frameless (m : module_) name =
   Semantic.Stdmods.is_std_module m.mod_name || String.ends_with ~suffix:Syntax.Iterclass.iterate_name name
 
 let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
-  let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
+  let names = names_in m and shadow = Hashtbl.create 8 in
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
   List.iter (fun v -> Hashtbl.replace var_table v.vid v) vars;
   Lexpr.note_def_closures body;
   let members = member_names self_cls in
-  List.iter (fun n -> Hashtbl.replace names n ()) (module_names m @ members);
+  List.iter (fun n -> Hashtbl.replace names n ()) members;
   List.iter (fun (v : var) ->
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
@@ -1918,6 +1928,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
   Hashtbl.reset includes;
+  named_in := None;
   called_from_outside := hand_written_main;
   Hashtbl.reset An.quiet_calls;
   Hashtbl.reset An.asked;

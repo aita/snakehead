@@ -77,13 +77,17 @@ let as_base = ref false
 (* A number that types of equal_ty have in common, from their outside alone *)
 let rec shape depth = function
   | TMaybe t -> shape depth (or_none t)
-  | TClass c -> Hashtbl.hash c.cname
+  | TClass c when depth = 0 || c.targs = [] -> Hashtbl.hash c.cname
   | _ when depth = 0 -> 0
+  | TClass c -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (Hashtbl.hash c.cname) c.targs
   | TList t -> 3 + 31 * shape (depth - 1) t
   | TOptional t -> 5 + 31 * shape (depth - 1) t
   | TTuple ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 7 ts
   | TUnion ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 11 ts
   | TFunc (ts, r) -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (13 + shape (depth - 1) r) ts
+  | TDict (k, v) -> (43 + 31 * shape (depth - 1) k + 961 * shape (depth - 1) v) land max_int
+  | TSet t -> 47 + 31 * shape (depth - 1) t
+  | TEnum e -> Hashtbl.hash e.ename
   | TVar n -> Hashtbl.hash n
   | TInt -> 17 | TBool -> 19 | TStr -> 23 | TBytes -> 29 | TNone -> 37 | TAny -> 41
   | _ -> 1

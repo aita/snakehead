@@ -18804,8 +18804,10 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
   let reader = ref mod_name in
   List.iter (fun (s : stmt) ->
       let line = s.sloc.line in
-      (* the types of the function values the statement's code calls *)
+      (* the types of the function values the statement's code calls; by the outside of each, how many values there were and what had
+         run when all that a call of it may run had been followed: a call after that, with no more of either, finds nothing that is new *)
       let calls_here = ref [] in
+      let called : (int, ty * (int * string list) ref) Hashtbl.t = Hashtbl.create 32 in
       (* the modules the imports of the function being followed have run so far, and those of its
          callers before they called it *)
       let local_inited = ref [] in
@@ -18869,8 +18871,15 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       (* a call of a function value of type [t] *)
       and value_call (t : ty) =
         rely !local_inited;   (* (what it calls is followed with all of them) *)
-        if not (List.exists (equal_ty t) !calls_here) then calls_here := t :: !calls_here;
-        List.iter (fun (_, f, ran) -> after ran (fun () -> func f)) (taken_as t)
+        let key = Types.shape 3 t in
+        let done_ = match List.find_opt (fun (u, _) -> equal_ty t u) (Hashtbl.find_all called key) with
+          | Some (_, d) -> d
+          | None -> let d = ref (-1, []) in Hashtbl.add called key (t, d); calls_here := t :: !calls_here; d in
+        let count = !taken_count and now = !local_inited in
+        if not (fst !done_ = count && List.for_all (fun md -> List.mem md now) (snd !done_)) then begin
+          List.iter (fun (_, f, ran) -> after ran (fun () -> func f)) (taken_as t);
+          done_ := (count, now)
+        end
       and after ran follow =
         let saved = !local_inited in
         local_inited := List.filter (fun md -> not (has_run md || List.mem md saved)) ran @ saved;
@@ -18914,7 +18923,7 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
             note ~foreign:true (Printf.sprintf "%s %s of module %s before the import that runs that module's top: CPython raises NameError here (import %s before this line)"
                     what vname (py_name md) (py_name md))
         | Reads _ -> ()
-        | Calls f when is_init f && f.fmod <> mod_name -> if direct then run_init f
+        | Calls f when is_init f && f.fmod <> mod_name -> if direct then (run_init f; Hashtbl.iter (fun _ (_, d) -> d := (-1, [])) called)
         | Calls f ->
           if f.fmod = mod_name then Option.iter (later who "calls" f.name) (later_def f.name);
           func f

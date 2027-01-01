@@ -304,6 +304,8 @@ and func = {
   mutable mono : (ty list * func) list;
       (** a constrained generic function checked once per combination of its constraints (each
           a function of those types, emitted as an explicit specialisation); empty otherwise *)
+  mutable keyed : string * string * Syntax.Ast.loc * string;
+      (** what [func_key] made of it, after the module, the name and the place it made it of: a copy with others has one of its own *)
 }
 
 and extern = { cpp : string; reenters : bool; allocates : bool  (** @allocates: on the script heap *) }
@@ -876,7 +878,15 @@ let exception_sites : (int, exception_args) Hashtbl.t = Hashtbl.create 16
 
 (* Keys of functions and methods in the analyses' tables: closures may share a name, not a
    place; two modules may have a function or class of one name. *)
-let func_key (f : func) = String.concat ":" [ "f"; f.fmod; f.name; string_of_int f.floc_.line; string_of_int f.floc_.col ]
+let func_key (f : func) =
+  let md, name, loc, key = f.keyed in
+  if key <> "" && loc.line = f.floc_.line && loc.col = f.floc_.col && String.equal name f.name && String.equal md f.fmod then key
+  else begin
+    let key = String.concat ":" [ "f"; f.fmod; f.name; string_of_int f.floc_.line; string_of_int f.floc_.col ] in
+    f.keyed <- (f.fmod, f.name, f.floc_, key);
+    key
+  end
+let not_keyed = ("", "", Syntax.Ast.no_loc, "")
 let meth_key (m : meth) = String.concat "" [ "m:"; m.mcls.cmod; ":"; m.mcls.cname; "."; m.mname ]
 
 let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false

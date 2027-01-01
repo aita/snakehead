@@ -31,7 +31,7 @@ let meth =
 
 let func =
   { name = "f"; fsig = signature; body = []; floc_ = loc; fdoc = None; fast = funcdef; generator = None;
-    raises = []; fails = false; extern = None; noalloc = None; noraise = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; fcname = None; mono = [] }
+    raises = []; fails = false; extern = None; noalloc = None; noraise = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; fcname = None; mono = []; keyed = Hir.not_keyed }
 
 let enum =
   { ename = "E"; eloc = loc; members = [ ("A", EInt 1L) ]; edoc = None; ekind = EPlain; emod = "m"; emethods = [];

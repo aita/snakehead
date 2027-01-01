@@ -173,30 +173,32 @@ let named names =
   fun n -> Hashtbl.mem known n || ((String.contains n '.' || String.contains n '#')
                                    && List.exists (Hashtbl.mem known) (List.concat_map (String.split_on_char '#') (String.split_on_char '.' n)))
 
-(* Every expression and statement of the module, its functions' and classes' too: [look] and [see] *)
-let rec each_of look see (s : A.stmt) =
-  see s;
-  List.iter look (W.own_exprs s); List.iter (List.iter (each_of look see)) (W.blocks s);
+(* Every expression and statement of the module, its functions' and classes' too: [look] and [see], given whether it is in a function *)
+let rec each_of ?(inside = false) look see (s : A.stmt) =
+  see inside s;
+  List.iter look (W.own_exprs s); List.iter (List.iter (each_of ~inside look see)) (W.blocks s);
   match s.s with
-  | A.FunctionDef f -> List.iter (each_of look see) f.body
-  | A.ClassDef c -> List.iter (each_of look see) c.cbody
+  | A.FunctionDef f -> List.iter (each_of ~inside:true look see) f.body
+  | A.ClassDef c -> List.iter (each_of ~inside look see) c.cbody
   | _ -> ()
 
-(* Whether what waits for a record, by [is], is anywhere but where it is named: a function of them as a value, which a body may call without
-   its name, or any of them given another name or returned *)
+(* Whether a body may come to what waits for a record, by [is], without naming it: a function of them is a value somewhere, or a variable of a
+   module's top or an attribute is given one or what is made with one. (A local given one is of the body that names it; a result has its
+   function's hint, or that function waits too.) *)
 let goes_on functions is (m : A.module_) =
   let is_function = named (List.of_seq (Hashtbl.to_seq_keys functions)) in
   let all = ref 0 and called = ref 0 and other = ref false in
   let name (e : A.expr) = match e.desc with A.Name (n, _) | A.Attribute (_, n) -> Some n | _ -> None in
+  let is_named is e = Option.fold ~none:false ~some:is (name e) in
   let look e = ignore (W.exists_expr (fun (e : A.expr) ->
-      (match e.desc with A.Name (n, _) | A.Attribute (_, n) when is_function n -> incr all | _ -> ());
-      (match e.desc with A.Call (func, _, _) when Option.fold ~none:false ~some:is_function (name func) -> incr called | _ -> ());
+      if is_named is_function e then incr all;
+      (match e.desc with A.Call (func, _, _) when is_named is_function func -> incr called | _ -> ());
       false) e) in
-  let see (s : A.stmt) = match s.s with
+  let see inside (s : A.stmt) = match s.s with
     | A.Assign (ts, v) ->
-      List.iter (fun t -> if Option.fold ~none:false ~some:is_function (name t) then decr all) ts;
-      if Option.fold ~none:false ~some:is (name v) then other := true
-    | A.AnnAssign (_, _, Some v, _) | A.Return (Some v) -> if Option.fold ~none:false ~some:is (name v) then other := true
+      List.iter (fun t -> if is_named is_function t then decr all) ts;
+      let local (t : A.expr) = inside && (match t.desc with A.Name _ -> true | _ -> false) in
+      if not (List.for_all local ts) && W.exists_expr (is_named is) v then other := true
     | _ -> () in
   List.iter (each_of look see) m.body;
   !other || !all <> !called
