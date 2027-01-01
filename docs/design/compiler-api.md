@@ -16,7 +16,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 | | 何 | 足りないこと |
 |---|---|---|
 | `snakehead check`、`build`、`run` | 命令 | 結果が人の読む文。道具は文を読み解くことになる |
-| `snakehead.build` | 作り方を書く Python のファイル | 命令が読むもので、外から呼べない |
+| `snakehead.toml` | 作り方を書くプロジェクトファイル | 命令が読むもので、外から呼べない |
 | [hir-json.md](hir-json.md) (`snakehead emit hir`) | 型付きの木を全部 | コンパイラと一緒に変わる |
 | [plugins.md](plugins.md) | 検査と書き換えを足す。検査は `claude/05-check-plugins` で実装済み | コンパイラが利用者のコードを呼ぶ、逆の向き |
 | `backend.md` の B (`claude/exp-mir`) | MIR を文、C、Python の API で受ける計画 (B1、B3) | 文とコマンドの試作だけがある |
@@ -51,7 +51,7 @@ with compiler.Session(mode="snakehead") as s:
         print(d.path, d.line, d.column, d.severity, d.tag, d.message)
     print(s.type_at("app.py", line=12, column=8))  # "list[int]"
 
-    built = s.build(release=True, output="app")    # build() と同じ引数
+    built = s.build(release=True, output="app")    # 命令の build と同じ指定
     if built.ok:
         print(built.executable)
 ```
@@ -67,7 +67,7 @@ with compiler.Session(mode="snakehead") as s:
 
 - **ソースの間違いは例外にしない。** `diagnostics` に入れて返す。例外は、ファイルがない、コンパイラが壊れた、など。
 - CPython からも、Snakehead で作ったプログラムからも使える。どちらも、その機械に `snakehead` があることが要る。
-- **プロジェクトの `snakehead.build` は実行するコードである。** だから、名前を渡したときだけ読む。人から送られたファイルを `check` しても、何も動かない ([plugins.md](plugins.md) 3 節と同じ考え方)。
+- **人から送られたファイルを `check` しても、何も動かない。** プロジェクトファイルは TOML なので、読んでもコードは動かない。中で名指しされた検査プラグインはコードなので、`Session` に許すと書いたときだけ動かす ([plugins.md](plugins.md) 3 節と同じ考え方)。
 - 一つの `Session` は一つのスレッドから使う。並べたいときは `Session` を増やす。
 - `snakehead server` がプロセスの側になる。言語サーバー (LSP) はこの上の薄い層として作れる。
 
@@ -95,7 +95,7 @@ program.run("blur", (h, w), source, target)
 ```
 
 - 数式を受け取って計算するような道具、ノード式の編集ツール、ほかの言語の JIT のため。
-- **要るのは MIR の読み手と検証と書き出しだけ**で、フロントエンドも clang も要らない。製品に入れられる大きさに収まる見込み (測っていない)。「製品にコンパイラを入れない」という決定の例外になるので、`build(kernels_at_run_time=True)` と書いたときだけ入れる。
+- **要るのは MIR の読み手と検証と書き出しだけ**で、フロントエンドも clang も要らない。製品に入れられる大きさに収まる見込み (測っていない)。「製品にコンパイラを入れない」という決定の例外になるので、`[build]` に `kernels-at-run-time = true` と書いたときだけ入れる。
 - CPU では、MIR を普通のループとして動かす。速さが要るなら、機械に clang か ispc があるときだけ使う。
 - 受け取った MIR は必ず検証する。番号の範囲の検査は外せない。**それでも、終わらないループや、装置を使い尽くすことは防げない。** 知らない人の kernel を動かす安全な箱ではない。
 
