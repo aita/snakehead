@@ -316,6 +316,10 @@ JOBS = [
                                   py("tests/vm_inline_test.py", "--seeds", "60"),
                                   py("tests/str_grow_random_test.py"), py("tests/vm_record_test.py"), py("tests/branch_random_test.py"),
                                   py("tests/inline_test.py", "--seeds", "12")], 2),
+    # MIR's JIT, which a shvm has that is built with --mir (docs/design/mir-vm.md): one script, as its tests want the machine for themselves
+    Job("vm-mir", PUSH, LLVM, [py("tests/vm_mir_test.py")]),
+    Job("vm-mir-checks", NIGHT, LLVM, [py("tests/vm_mir_test.py", "--set", "checks")]),
+    Job("vm-mir-gcc", NIGHT, LLVM, [py("tests/vm_mir_test.py", "--cxx", "g++", "--seeds", "30")]),   # (a clang for the JIT's stencils alone)
     # (the boards' collector, whole: the VM here has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_INLINE="0", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)

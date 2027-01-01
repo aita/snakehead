@@ -935,10 +935,12 @@ type fc = {
   mutable rtypes : (int * ty) list;
       (** the registers that only ever hold one variable's values (given before the code), with
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
+  mutable taken : (int * cls option) list;
+      (** by a variable's number: the class below its declared one whose fields it is asked for (taken_for); None: of several *)
 }
 
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; rebound = []; fresh = -1; lines = []; line = 0; place = A.no_loc; places = [];
-                     handlers = []; loops = []; finallies = []; quiet = None; echo; self_reg = 0; yields = TNone; rtypes = [] }
+                     handlers = []; loops = []; finallies = []; quiet = None; echo; self_reg = 0; yields = TNone; rtypes = []; taken = [] }
 
 let word fc w =
   if fc.pc >= Array.length fc.code then begin
@@ -1177,6 +1179,27 @@ and field_cls loc (c : cls) (o : expr) =
     | TClass k when not (is_protocol k) -> (k, { o with ty = TClass k })
     | TOptional (TClass k) when not (is_protocol k) -> (k, { o with ty = TOptional (TClass k) })
     | _ -> unsupported loc "a Protocol's attribute of a value not of a class in the VM"
+
+(* A variable declared for objects of a class (in dynamic code: whose values' classes have it above
+   them), and asked for a field of one below it: that the image says of its register, for MIR's JIT,
+   which has the fields' types from the class (docs/design/mir-functions.md, 12). Not where the
+   verifier looks at what a register is given: its images say it another way (typed, below). *)
+let taken_for fc (c : cls) (o : expr) =
+  match o.e with
+  | Local v when not !verified && v.vglobal = None && not v.boxed ->
+    (match base_ty v.vty with
+     | TClass d ->
+       let d = generic_of d in
+       if c != d && generic_of c == c && List.memq d (Semantic.Unset.chain c) then begin
+         let now = match List.assoc_opt v.vid fc.taken with
+           | None -> Some c
+           | Some (Some k) when List.memq c (Semantic.Unset.chain k) -> Some k
+           | Some (Some k) when List.memq k (Semantic.Unset.chain c) -> Some c
+           | Some _ -> None in
+         fc.taken <- (v.vid, now) :: List.remove_assoc v.vid fc.taken
+       end
+     | _ -> ())
+  | _ -> ()
 
 let typed fc loc d (t : ty) = if !verified then abx fc "NOP" d (type_index loc t)
 let set fc d (t : ty) =
@@ -3608,11 +3631,13 @@ and stmt fc (s : stmt) =
      attr_native fc loc "attr.set" [ o; { e = Str f.fname; ty = TStr; loc }; v ] [ 2; 0; 1 ] (temp loc fc)
    | SetField (o, c, f, v) ->
      let c, o = field_cls loc c o in
+     taken_for fc c o;
      let rv = expr fc v in
      let ro = expr fc o in
      abc fc (setf_op c) ro (field_index loc c f.fname) rv
    | AugField (o, c, f, op, v) ->
      let c, o = field_cls_opt loc c o in
+     Option.iter (fun c -> taken_for fc c o) c;
      let ro = expr fc o in
      let t = temp loc fc in
      let name = { e = Str f.fname; ty = TStr; loc } in
@@ -4373,7 +4398,11 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
         (match source_line file l with "" -> () | t -> Hashtbl.replace src_lines (file, l) t)) lines;
   (* the typed registers: each its number and 1 + its type's index (a type the table cannot
      hold: left out, the register traced conservatively) *)
-  let types = List.filter_map (fun (r, t) -> match type_index defloc t with
+  let taken r t = match List.find_map (fun (vid, c) -> if Hashtbl.find_opt fc.vars vid = Some r then c else None) fc.taken, t with
+    | Some c, TClass _ -> TClass c
+    | Some c, TOptional (TClass _) -> TOptional (TClass c)
+    | _ -> t in
+  let types = List.filter_map (fun (r, t) -> match type_index defloc (taken r t) with
       | i -> Some (r, i + 1)
       | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
   let raw = { Image_inline.name = !private_link link; params = nparams; count = max fc.maxreg (max nparams 1); def_line = max 0 (image_line !here_mod defloc.line);

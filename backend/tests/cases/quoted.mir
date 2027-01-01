@@ -1,13 +1,16 @@
-; names of any characters, every form of constant, source lines
-; run $"list.append(a b)"(1) = 6
-; run $constants() = -1.5, inf, nan, 255
-export fn $"list.append(a b)"(i32 %n) -> i32 noinline cold {
-@entry:
-    %a = add i32 2, 3 !12
-    %b = add %a, %n !13
-    ret %b !14
+// names of any characters, every form of constant, source lines
+// run "list.append(a b)"(1) = 6
+// run constants() = -1.5, inf, nan, 255
+#![mir(1)]
+
+#[noinline, cold, symbol("list.append(a b)")]
+pub fn sym0(n: i32) -> i32 {
+    a = add(2i32, 3) @12;
+    b = add(a, n) @13;
+    return b @14;
 }
-export fn $constants() -> (f64, f32, f64, i64) c patchable {
-@entry:
-    ret -1.5, inf, nan, 0xff
+
+#[patchable]
+pub extern "C" fn constants() -> (f64, f32, f64, i64) {
+    return -1.5, inf, nan, 255;
 }

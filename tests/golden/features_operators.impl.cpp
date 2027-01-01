@@ -67,7 +67,7 @@ void arithmetic()
     f = py::mod(f, 3.0);
     f = py::floordiv(f, 0.25);
     double r_1{};
-    SNK_REQUIRE(py::fpow(f, 2.0, r_1), 27);
+    SNK_REQUIRE(py::fsquare(f, r_1), 27);
     f = r_1;
     py::print(x, f);
 }

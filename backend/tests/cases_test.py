@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 """The hand-written modules of tests/cases: each says in comments what its calls do.
 
-    ; run $f(1, 2.5) = 3        a call and its results
-    ; out 5, 6                  what the call above wrote before it returned
-    ; trap $f(1)                a call that traps
-    ; undefined $f(1): WORDS    a call the interpreter stops, its report holding WORDS
-    ; wrong: WORDS              the whole module is refused, with WORDS
-    ; only wasm: WHY            the module is for this backend alone (or for `interp`)
+    // run f(1, 2.5) = 3        a call and its results
+    // out 5, 6                  what the call above wrote before it returned
+    // trap f(1)                a call that traps
+    // undefined f(1): WORDS    a call the interpreter stops, its report holding WORDS
+    // wrong: WORDS              the whole module is refused, with WORDS
+    // only wasm: WHY            the module is for this backend alone (or for `interp`)
 
 Every module is read, verified, printed and read back; its calls run on the interpreter, and those
 that are defined on each backend, whose outcome has to be the interpreter's.
@@ -21,8 +21,7 @@ import tempfile
 from pathlib import Path
 
 import harness
-from harness import Call, HERE, interpret
-from snkbe.ext import full_table
+from harness import HERE, Call, full_table, interpret
 from snkbe.interp import Interpreter
 from snkbe.ir import Module
 from snkbe.layout import MirError
@@ -35,7 +34,7 @@ from snkbe.verify import verify
 
 
 def read_call(module: Module, text: str) -> Call:
-    text = text.strip().removeprefix("$")
+    text = text.strip()
     if text.startswith('"'):
         name, rest = text[1:].split('"', 1)
         rest = rest[1:]
@@ -63,7 +62,7 @@ def show_want(module: Module, name: str, text: str) -> str:
 def check(path: Path, table: Table) -> tuple[Module | None, list[Call], list[str], list[str]]:
     """Checks a case on the interpreter; its defined calls, their outcome, and the backends it is for."""
     text = path.read_text()
-    notes = [x[1:].strip() for x in text.splitlines() if x.startswith(";")]
+    notes = [x[2:].strip() for x in text.splitlines() if x.startswith("//")]
     wrong = [x.removeprefix("wrong:").strip() for x in notes if x.startswith("wrong:")]
     try:
         module = parse(text, table)
