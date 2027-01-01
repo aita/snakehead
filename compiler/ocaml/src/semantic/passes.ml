@@ -638,7 +638,8 @@ let analyse_once ~trial ~again ~rewritten (p : program) =
 
 let forget (p : program) =
   List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
-  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p)
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
+  incr Effects.raises_set
 
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)

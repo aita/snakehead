@@ -1262,8 +1262,9 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       Implicit.active := true;
       Unchanged.order_left_out := false; Unchanged.complete_left_out := false;
       let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
-      (* (an error of the order of a module's top comes before one of a later module: the run is done with it) *)
-      let order_too () =
+      (* (what this run left out, a body or the order of a module's top, may have an error that comes before the one found: the run is done once more
+         with it) *)
+      let left_too () =
         let order = !Unchanged.order_left_out and complete = !Unchanged.complete_left_out in
         if order then Unchanged.order_too := true;
         if complete then Unchanged.complete_too := true;
@@ -1283,12 +1284,14 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
           | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
             List.iter (fun k -> Implicit.set_partial k "Any") (Implicit.unsettled_each ());
             loop (n + 1) reuse
+          | Some _ when left_too () -> loop (n + 1) false
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
       | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
         settled n;
         loop (n + 1) (if !Implicit.local then Implicit.reuse_enabled () else reuse)
+      | exception (Syntax.Diag.Error _ | Failure _ | Implicit.Pending _) when not (again ()) && left_too () -> Implicit.active := false; loop (n + 1) false
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       (* (no function of that name was under way: what checked it stopped before its end) *)
       | exception Implicit.Pending k when not (again ()) ->

@@ -55,6 +55,30 @@ let by_key : (Callgraph.key, bool array) Hashtbl.t = Hashtbl.create 32
 
 let get n i = match Hashtbl.find_opt by_key (Callgraph.key_of n) with Some a when i < Array.length a -> a.(i) | _ -> false
 
+(* What a virtual call of a method keeps, by the method or an override, is asked at each call of it, and a program may have hundreds of both: the
+   answers are kept, for as long as no summary of a method below has changed ([stamp]; [above]: the methods that one is below). [plain]: none of
+   them is a default text, which runs other methods too. Lifetime: one [run] and what reads it *)
+type below = { of_ : meth; those : meth list; plain : bool; mutable stamp : int; mutable above : below list; answers : (int, int * bool) Hashtbl.t }
+let belows : (Callgraph.key, below) Hashtbl.t = Hashtbl.create 32
+
+let rec below_of (m : meth) =
+  let k = Callgraph.key_of (Callgraph.V m) in
+  match Hashtbl.find_opt belows k with
+  | Some b -> b
+  | None ->
+    let those = List.map below_of m.moverrides in
+    let b = { of_ = m; those = m.moverrides; plain = not (is_default_text m) && List.for_all2 (fun b o -> b.plain && b.of_ == o) those m.moverrides;
+              stamp = 0; above = []; answers = Hashtbl.create 4 } in
+    List.iter (fun o -> o.above <- b :: o.above) those;
+    Hashtbl.replace belows k b; b
+
+(* A method's summary is another *)
+let changed_below n = match n with
+  | Callgraph.M m ->
+    let rec up b = b.stamp <- b.stamp + 1; List.iter up b.above in
+    Option.iter up (Hashtbl.find_opt belows (Callgraph.key_of (Callgraph.V m)))
+  | F _ | V _ | S _ -> ()
+
 (* Whether argument i of a call escapes (a method's receiver is argument 0). *)
 let rec arg_escapes callee i =
   match callee with
@@ -65,7 +89,15 @@ let rec arg_escapes callee i =
     List.exists (function Callgraph.V m' | M m' -> arg_escapes (Method m') i | F _ | S _ -> false) (Runtime_calls.default_runs m)
     || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Method m | GenericMethod (m, _) ->
-    m.mcls.chost <> None || get (Callgraph.M m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
+    let asked () = m.mcls.chost <> None || get (Callgraph.M m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides in
+    if m.moverrides = [] then asked ()
+    else begin
+      let b = below_of m in
+      if b.of_ != m || b.those != m.moverrides || not b.plain then asked ()
+      else match Hashtbl.find_opt b.answers i with
+        | Some (stamp, r) when stamp = b.stamp -> r
+        | _ -> let r = asked () in Hashtbl.replace b.answers i (b.stamp, r); r
+    end
   | Ctor (c, _) when subclass c Exceptions.base_exc -> true   (* kept in its args too (SPEC.md 4.2) *)
   | Ctor (c, _) -> (
     match init_source c with
@@ -435,6 +467,7 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) ~(ma
   Hashtbl.reset heap_reasons;
   Hashtbl.reset summaries;
   Hashtbl.reset by_key;
+  Hashtbl.reset belows;
   reports := [];
   let funcs = program_funcs p and meths = program_meths p in
   (* summaries: a fixed point from "borrowed", evaluating again only the functions that read
@@ -457,7 +490,7 @@ let run (p : program) ~(is_recursive : [ `F of func | `M of meth ] -> bool) ~(ma
   let w = Callgraph.Worklist.create deps.roots in
   let update i a =
     let k = Callgraph.key_of deps.nodes.(i) in
-    if Hashtbl.find_opt by_key k <> Some a then (Hashtbl.replace by_key k a; readers i (Callgraph.Worklist.dirty w)) in
+    if Hashtbl.find_opt by_key k <> Some a then (Hashtbl.replace by_key k a; changed_below deps.nodes.(i); readers i (Callgraph.Worklist.dirty w)) in
   Callgraph.Worklist.run w ~round:ignore ~eval:(fun i ->
       match deps.nodes.(i) with
       | Callgraph.F f -> update i (summarise_f f)

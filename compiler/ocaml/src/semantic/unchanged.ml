@@ -60,10 +60,13 @@ let from_store : (string * bool list, int) Hashtbl.t = Hashtbl.create 16
 
 (* The order of the modules' tops (Check.check_init_order), which reads the bodies that those call and so has them checked again: a run of the
    inference in typed code leaves it to the check that counts. A run that ends in an error is done once more with it, as what
-   the order is wrong in may come first ([order_too], Infer.run). *)
+   the order is wrong in may come first ([order_too], Infer.run). Only of a [large] program, where following it takes seconds of each run: a small
+   one gains nothing. Lifetime of [large]: one program *)
+let large_from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_ORDER_LATE_FROM") int_of_string_opt) ~default:2_000_000   (* bytes of source (the tests lower it) *)
+let large = ref false
 let order_too = ref false
 let order_left_out = ref false
-let leaves_order ~typed = Lazy.force enabled && not (Lazy.force verified) && typed && not !order_too && (order_left_out := true; true)
+let leaves_order ~typed = Lazy.force enabled && not (Lazy.force verified) && typed && !large && not !order_too && (order_left_out := true; true)
 
 let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting; Hashtbl.reset complete
 let reset () = start_check (); Hashtbl.reset complete_of; Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store

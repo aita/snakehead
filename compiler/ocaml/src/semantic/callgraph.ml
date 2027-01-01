@@ -182,14 +182,16 @@ let on_cycle g = on_cycle_of g.succ
    every round. The analysis marks the readers of what an evaluation changed: one after the
    node being evaluated is evaluated in this round, one at or before it in the next. *)
 module Worklist = struct
-  module S = Set.Make (Int)
-
-  type t = { mutable cur : S.t; mutable next : S.t; mutable at : int; mutable again : bool }
+  (* [cur] and [next]: the nodes to do in this round, and in the next, by their numbers *)
+  type t = { mutable cur : Bytes.t; mutable next : Bytes.t; mutable some_next : bool; mutable at : int; mutable again : bool }
 
   (* [only]: the nodes to begin with, where not all [n] *)
-  let create ?only n = { cur = S.empty; next = S.of_list (match only with Some l -> l | None -> List.init n Fun.id); at = -1; again = false }
+  let create ?only n =
+    let next = Bytes.make n (match only with Some _ -> '0' | None -> '1') in
+    List.iter (fun i -> Bytes.set next i '1') (Option.value only ~default:[]);
+    { cur = Bytes.make n '0'; next; some_next = (match only with Some l -> l <> [] | None -> n > 0); at = -1; again = false }
 
-  let dirty w i = if i > w.at then w.cur <- S.add i w.cur else w.next <- S.add i w.next
+  let dirty w i = if i > w.at then Bytes.set w.cur i '1' else begin Bytes.set w.next i '1'; w.some_next <- true end
 
   (* Another round, though no node is dirty: for what [round] evaluates itself. *)
   let again w = w.again <- true
@@ -197,17 +199,23 @@ module Worklist = struct
   (* [round ()] runs at the start of each round, before its nodes (it may mark them); then
      [eval i] for each dirty node, in increasing order. *)
   let run w ~(round : unit -> unit) ~(eval : int -> unit) =
-    while not (S.is_empty w.next) || w.again do
-      w.cur <- S.union w.cur w.next;
-      w.next <- S.empty;
+    let n = Bytes.length w.cur in
+    while w.some_next || w.again do
+      (* (nothing of the round before is left in [cur]) *)
+      let done_ = w.cur in
+      w.cur <- w.next;
+      w.next <- done_;
+      w.some_next <- false;
       w.again <- false;
       w.at <- -1;
       round ();
-      while not (S.is_empty w.cur) do
-        let i = S.min_elt w.cur in
-        w.cur <- S.remove i w.cur;
-        w.at <- i;
-        eval i
-      done
+      for i = 0 to n - 1 do
+        if Bytes.get w.cur i = '1' then begin
+          Bytes.set w.cur i '0';
+          w.at <- i;
+          eval i
+        end
+      done;
+      w.at <- n
     done
 end

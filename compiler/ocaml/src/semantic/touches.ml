@@ -109,7 +109,10 @@ let store_field (c : cls) (f : field) =
    Hir.meth_key. Lifetime: one program (compute). *)
 let table : (string, t) Hashtbl.t = Hashtbl.create 64
 
-let rec overrides (m : meth) = List.concat_map (fun o -> o :: overrides o) m.moverrides
+let rec overrides (m : meth) = List.concat_map (fun o -> o :: overrides o) m.moverrides   (* (Formal.Relations_bridge) *)
+(* A call through a method that others override may run any of them: what it may change has a key of its own, as if it were a function that
+   calls each, so that each such call asks one thing (compute) *)
+let virtual_key (m : meth) = if m.moverrides = [] then meth_key m else "v" ^ meth_key m
 
 (* What a block may change, its calls answered by [known]. [own]: seen by the function the
    block is in, for which a yield runs whoever resumed it; without, by who resumes it. *)
@@ -120,10 +123,7 @@ let block ~(known : string -> t) ~own (body : stmt list) : t =
     if f.extern <> None then add all else if f.generator = None then add (known (func_key f)) in
   let meth ?(virt = true) (m : meth) =
     if m.mhost <> None || is_default_text m then add all
-    else begin
-      add (known (meth_key m));
-      if virt then List.iter (fun o -> add (known (meth_key o))) (overrides m)
-    end in
+    else add (known (if virt then virtual_key m else meth_key m)) in
   let base_init (m : meth) =
     if is_dinit m then begin
       add { none with fields = Names.of_list (List.map (fun (f : field) -> f.fname) (dc_fields m.mcls)) };
@@ -231,17 +231,22 @@ let compute (p : program) =
   Hashtbl.reset table;
   let bodies =
     Array.of_list
-      (List.map (fun f -> (func_key f, f.body)) (program_funcs p)
-       @ List.map (fun m -> (meth_key m, m.mbody)) (program_meths p)) in
+      (List.map (fun f -> (func_key f, `Body f.body)) (program_funcs p)
+       @ List.concat_map (fun (m : meth) ->
+           (meth_key m, `Body m.mbody) :: (if m.moverrides = [] then [] else [ (virtual_key m, `Any_of (meth_key m :: List.map virtual_key m.moverrides)) ]))
+         (program_meths p)) in
   let ids = Hashtbl.create 64 in
   Array.iteri (fun i (k, _) -> Hashtbl.add ids k i) bodies;
   let reads = Array.make (Array.length bodies) [||] in
   let own = Array.mapi (fun i (_, b) ->
       let seen = ref [] in
-      let t = block ~own:false ~known:(fun k ->
-          match Hashtbl.find_all ids k with
-          | [] -> all
-          | js -> seen := js @ !seen; none) b in
+      let known k =
+        match Hashtbl.find_all ids k with
+        | [] -> all
+        | js -> seen := js @ !seen; none in
+      let t = match b with
+        | `Body b -> block ~own:false ~known b
+        | `Any_of ks -> List.fold_left (fun t k -> union t (known k)) none ks in
       reads.(i) <- Array.of_list (List.sort_uniq compare !seen);
       t) bodies in
   List.iter (fun comp ->

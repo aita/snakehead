@@ -490,6 +490,11 @@ let settled rs =
   if List.memq Exceptions.overflow rs then List.filter (fun c -> c != converted) rs
   else List.map (fun c -> if c == converted then Exceptions.overflow else c) rs
 
+(* What a virtual call raises, by the method or an override, is asked at each such call, of hundreds of overrides: kept for as long as no function's or
+   method's set is another ([raises_set] counts the times one was set). Lifetime: by the method itself *)
+let raises_set = ref 0
+let virtual_raises : (Callgraph.key, meth * meth list * int * cls list) Hashtbl.t = Hashtbl.create 32
+
 let host_own_raises (m : meth) =
   if m.mnoraise = None then union m.mraises (host_raised ())
   else if claimed_raises_overflow m then union m.mraises [ (if !converting then converted else Exceptions.overflow) ]
@@ -753,7 +758,14 @@ let rec builtin_raises (b : builtin) =
     | Reflect _ -> [ attribute_error; type_error ]
     | _ -> runtime_raises b.info.bcall
 
-and callee_raises_raw = function
+and callee_raises_raw c = match c with
+  | Method m when m.moverrides <> [] ->
+    let k = Callgraph.key_of (Callgraph.V m) in
+    (match Hashtbl.find_opt virtual_raises k with
+     | Some (m', those, at, r) when m' == m && those == m.moverrides && at = !raises_set -> r
+     | _ -> let at = !raises_set in let r = callee_raises_of c in Hashtbl.replace virtual_raises k (m, m.moverrides, at, r); r)
+  | _ -> callee_raises_of c
+and callee_raises_of = function
   | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> []   (* making it runs nothing *)
   | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> host_raised ()   (* what the host raised *)
   | Func f | Generic (f, _) -> f.raises
@@ -2695,8 +2707,8 @@ let raises_and_fails_anew (p : program) =
   let eval i =
     let r, fl = raised_by_node ~counted:rec_.(i) deps.nodes.(i) in
     match deps.nodes.(i) with
-    | F f -> if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; changed i)
-    | M me -> if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; changed i)
+    | F f -> if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; incr raises_set; changed i)
+    | M me -> if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; incr raises_set; changed i)
     | V _ | S _ -> () in
   fn_raises := [];
   any_generator_raises := [];
@@ -2747,6 +2759,7 @@ let raises_as_before (p : program) =
             | Callgraph.F f -> f.raises <- r; f.fails <- fl
             | M m -> m.mraises <- r; m.mfails <- fl
             | V _ | S _ -> ()) roots;
+        incr raises_set;
         let g, j, v = last.shared in
         any_generator_raises := g; job_raises := j; fn_raises := v;
         keeping_answers (fun () ->
@@ -2767,10 +2780,11 @@ let raises_as_before (p : program) =
 
 let forget_raises (p : program) =
   List.iter (fun (f : func) -> f.raises <- []; f.fails <- false) (program_funcs p);
-  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false) (program_meths p)
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false) (program_meths p);
+  incr raises_set
 
 let raises_and_fails ?(again = false) (p : program) =
-  converting := true;
+  converting := true; incr raises_set;
   find_leaves p;
   if not (again && raises_as_before p) then begin
     if again then forget_raises p;
@@ -3190,10 +3204,11 @@ let claims_and_rules (p : program) =
   (* OverflowError itself from here on (converted) *)
   List.iter (fun (f : func) -> f.raises <- settled f.raises) funcs;
   List.iter (fun (m : meth) -> m.mraises <- settled m.mraises) meths;
+  incr raises_set;
   any_generator_raises := settled !any_generator_raises;
   job_raises := settled !job_raises;
   fn_raises := List.map (fun (t, rs) -> (t, settled rs)) !fn_raises;
-  converting := false
+  converting := false; incr raises_set
 
 (* The effects report (snakehead check --report=effects): one line per function and method, with what
    the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first

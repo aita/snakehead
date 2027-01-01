@@ -148,12 +148,14 @@ let part_file name i = if i = 0 then name ^ ".cpp" else Printf.sprintf "%s.%d.cp
 
 (* The headers of unit [name]'s import closure in the header form, each after the ones it
    includes ([order]: the program's units, each after the ones it imports). *)
-let closure_headers ~order ~imports name =
-  let rec go acc n =
-    List.fold_left (fun acc d -> if List.mem d acc then acc else go (d :: acc) d) acc
-      (Option.value (List.assoc_opt n imports) ~default:[]) in
-  let all = go [] name in
-  List.filter_map (fun n -> if n <> name && List.mem n all then Some (n ^ ".hpp") else None) order
+let closure_headers ~order ~imports =
+  let of_ = Hashtbl.create 64 in
+  List.iter (fun (n, ds) -> if not (Hashtbl.mem of_ n) then Hashtbl.replace of_ n ds) imports;
+  fun name ->
+    let all = Hashtbl.create 64 in
+    let rec go n = List.iter (fun d -> if not (Hashtbl.mem all d) then begin Hashtbl.replace all d (); go d end) (Option.value (Hashtbl.find_opt of_ n) ~default:[]) in
+    go name;
+    List.filter_map (fun n -> if n <> name && Hashtbl.mem all n then Some (n ^ ".hpp") else None) order
 
 (* The header form's header always includes <cstdint>: a body's machine integers
    (std::int64_t, C9b) need it, and an include a body's edit adds would change the header, which
@@ -276,7 +278,7 @@ let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(
       else match owner n with
         | Some u -> (n, [ u ])
         | None -> (n, List.assoc n module_imports)) order in
-  let closure name = closure_headers ~order ~imports:unit_imports name in
+  let closure = closure_headers ~order ~imports:unit_imports in
   (* snakehead emit cpp -X dump-cpp-tree: the trees below *)
   Option.iter (fun tell ->
       tell { of_program = p.name; root = p.root.mod_name; in_modules = modules; split_members; units = order;
