@@ -107,7 +107,7 @@ class Threaded(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 
 def folder_text(text, folder):
-    return text.replace(folder, "FOLDER")
+    return text.replace(folder, "FOLDER").replace(urllib.request.pathname2url(folder), "FOLDER")   # (a URL has / on Windows too)
 
 
 def show(url, data=None, **kwargs):

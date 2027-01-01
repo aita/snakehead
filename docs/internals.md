@@ -259,7 +259,8 @@ python tests/corpus_test.py --assert-ranges         # the same with every range 
                                                     # so with ints that wrap (--int=native), and no output is compared
 python tests/corpus_test.py --no-opt                # the same without the rewrites of the HIR (docs/design/hir-opt.md)
 python tests/corpus_test.py --hash-seed N           # both sides with another seed of the hashes of strs than 0
-python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
+python tests/corpus_test.py -j N                    # in N parts at once on this machine (default: the processors)
+python tests/corpus_test.py --shard K/N             # one of N parts of the list alone, for several machines
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
                                                     # freeing's test: a value read after it was given back shows): of use with
@@ -450,8 +451,8 @@ stages:
 ```
 python tests/affected.py                            # the plan: each suite with its reason and time, and what is left to the CI
 python tests/affected.py --list                     # and every program it chose, with why
-python tests/affected.py --run [--minutes N] [-j N] # runs it: 30 minutes at most (0: no limit), two commands at once
-python tests/affected.py --base REF                 # against REF, not where the branch left origin/0.3
+python tests/affected.py --run [--minutes N] [-j N] # runs it: 30 minutes at most (0: no limit), on N processors (all)
+python tests/affected.py --base REF                 # against REF, not where the branch left the nearest of origin/0.N, origin/*-next, origin/main
 ```
 
 It compares the working tree with the base. A suite is chosen by the files it reads (`SUITES` in

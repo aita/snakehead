@@ -278,16 +278,27 @@ SNK_SMALL Any Teapot::http_error_404(Any req, Any fp, Any code, Any msg, Any hdr
 }
 
 // L109: def folder_text(text, folder):
-SNK_SMALL Any folder_text(str text, Any folder)
+Any folder_text(str text, Any folder)
 {
     SNK_DEF("folder_text", 109, Any);
 
     static constinit const py::dyn::Site site_replace_1{"replace"};
-            SNK_ROOTS(text, folder, (Any) tmp_1);
-    // L110: return text.replace(folder, "FOLDER")
+    static constinit const py::dyn::Site site_replace_2{"replace"};
+    static constinit const py::dyn::Site site_replace_3{"replace"};
+            SNK_ROOTS(text, folder, (Any) tmp_1, (Any) tmp_2, (str) pathname2url_1, (Any) tmp_4);
+    // L110: return text.replace(folder, "FOLDER").replace(urllib.request.pathname2url(folder),
+    //         "FOLDER")   # (a URL has / on Windows too)
     Any tmp_1 = py::dyn::callmethod(site_replace_1, py::box(text),
             {folder, py::box(str("FOLDER"))});  SNK_KEEP(tmp_1); SNK_DROP(text); SNK_CHECK_GC(110);
-    return tmp_1;
+    Any tmp_2 = py::dyn::method_there(site_replace_2, tmp_1);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(110);
+    str tmp_3 = py::dyn::to_str(folder);  SNK_CHECK(110);
+    str pathname2url_1 = ::snk::urllib::request::pathname2url(tmp_3, false);
+            SNK_KEEP(pathname2url_1); SNK_CHECK(110);
+    Any tmp_4 = py::dyn::callmethod(site_replace_3, tmp_2,
+            {py::box(pathname2url_1), py::box(str("FOLDER"))});
+            SNK_KEEP(tmp_4); SNK_DROP(pathname2url_1, tmp_2); SNK_CHECK_GC(110);
+    return tmp_4;
 }
 
 // L113: def show(url, data=None, **kwargs):

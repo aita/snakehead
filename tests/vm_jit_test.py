@@ -1532,7 +1532,8 @@ def left(figures: str, rounds: int) -> str:
         return f"no figures: {figures[-300:]}"
     # (a tenth of the rounds: more than what runs before it is compiled, or a list that grows)
     many = {op: int(k) for op, k in re.findall(r"(\w+) (\d+)", found[1]) if op not in OFTEN and int(k) > rounds // 10}
-    return f"compiled code was left at {many} in {rounds} rounds" if many else ""
+    # (MIR's code of a loop within another ends with that loop, each time: only today's JIT is asked here)
+    return f"compiled code was left at {many} in {rounds} rounds" if many and "SNAKEHEAD_VM_MIR" not in os.environ else ""
 
 
 def leaves(snakehead: Path, shvm: Path, out: Path) -> int:

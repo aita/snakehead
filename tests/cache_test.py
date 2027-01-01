@@ -317,11 +317,13 @@ def main() -> int:
     # file behind
     race_cache = work / "race-cache"
     race_env = {**sp_env, "SNAKEHEAD_CACHE_DIR": str(race_cache)}
-    procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(work / f"race{i}"), *form],
+    procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(work / f"race{i}"), "--explain", *form],
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=race_env)
              for i in range(4)]
+    race_out = []
     for i, proc in enumerate(procs):
         stdout, stderr = proc.communicate()
+        race_out.append(stdout)
         got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None
         if got != py_out:
             failed += 1
@@ -330,6 +332,11 @@ def main() -> int:
     if leftovers:
         failed += 1
         print(f"FAIL cold builds at once left temporary files in the cache: {leftovers}")
+    if headers:   # (the module form's objects are of one compile: each makes its own)
+        runtime_compiles = [sum(line.startswith(RUNTIME) for line in out.splitlines()) for out in race_out]
+        if sum(n > 0 for n in runtime_compiles) != 1:
+            failed += 1
+            print(f"FAIL cold builds at once: the runtime is compiled by one of them, not {runtime_compiles}")
     rows.append("| four cold builds at once into one cache | " + ("all built" if not failed else "see above") + " | | |")
     # snakehead build --timings: the stages on stderr, and in <program>.timings.json the
     # stages, the jobs and each function's digest (its C++, comment lines dropped); an edit of one
@@ -695,6 +702,34 @@ def main() -> int:
             failed += 1
             print(f"FAIL {what}: output {got!r}, expected {expected!r}")
         rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # the runtime's files written again as they were, and another compiler that gives the same commands: the runtime and the standard
+    # modules are taken from the cache. A change of a file, whatever its time says, makes them again, and so for the program
+    if headers:
+        one.write_text("import textwrap\n\nprint(textwrap.dedent(' a'), str(True))\n", encoding="utf-8")
+        other = work / "other" / args.snakehead.name
+        other.parent.mkdir()
+        other.write_bytes(args.snakehead.read_bytes() + b"\0")
+        other.chmod(0o755)
+        again_env = {**env, "SNAKEHEAD_STDLIB": str(ROOT / "stdlib")}
+        runtime_text, runtime_time = changed.read_text(encoding="utf-8"), changed.stat()
+        again_steps: list[tuple[str, Path, str, str | None, bool]] = [
+            ("a first build", args.snakehead, runtime_text, None, True), ("its files written again", args.snakehead, runtime_text, None, False),
+            ("another compiler", other, runtime_text, None, False),
+            ("a file changed, its time kept", args.snakehead, runtime_text.replace('"TRUE"', '"YES"'), "keep", True),
+            ("the change taken back", args.snakehead, runtime_text, None, False)]
+        for i, (what, compiler, text, time_, makes) in enumerate(again_steps):
+            if i > 0:
+                changed.write_text(text, encoding="utf-8")
+            if time_ == "keep":
+                os.utime(changed, ns=(runtime_time.st_atime_ns, runtime_time.st_mtime_ns))
+            compiled, linked, exe, elapsed = build(compiler, args.cc, one, work / f"again_{i}", {**again_env, "SNAKEHEAD_CACHE_DIR": str(work / "again_cache")},
+                                                   [*form, "--runtime", str(second)])
+            got, wanted = run_exe(exe), "a YES\n" if "YES" in text else "a TRUE\n"
+            made = "(runtime)" in compiled, "textwrap.cpp" in compiled
+            if got != wanted or made != (makes, makes):
+                failed += 1
+                print(f"FAIL the runtime's contents: {what}: output {got!r}, expected {wanted!r}; the runtime compiled, textwrap compiled: {made}, expected {makes}")
+            rows.append(f"| the runtime's contents: {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
     # nothing changed: the front end does not run (--timings says so); it does where the build had a
     # warning to show, which is shown again, and where a warning is now an error
     quiet, warns = work / "quiet.py", work / "warns.py"

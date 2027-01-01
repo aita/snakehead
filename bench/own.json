@@ -87,6 +87,7 @@
  "bench/threads/pauses.py": {"sha256": "d401df2be60725aff1a6218fb025dd37b91f28204d4892da568123988c8276b5"},
  "bench/threads/region.py": {"sha256": "f6f8398b493f280399dbdf40f2697a36b26772780eb60f47afb9d5f9c1dda8b4"},
  "bench/threads/scale.py": {"sha256": "2e0b2f4ccd3fca6987bb36007427e8e4b93534bbf8b04c51c3a19ab45cc7d827"},
+ "bench/vm_jit/anys.py": {"sha256": "ee11be39476fc587d49024e31afb91cadc3426412caf6d8330d8f73fdb42b3e4"},
  "bench/vm_jit/dyn.py": {"sha256": "f61c769ec327105d31803b97784af7dfb28f2e8831a856df6aa1a434d17eed5d"},
  "bench/vm_jit/excs.py": {"sha256": "e00ef813e3c484ea3afba07ed0542ca136dd8390c8c2a5468a4b695c3b92af26"},
  "bench/vm_jit/exits.py": {"sha256": "d9f3802d7b640301c7f7289ac6930532c80884205f828b7dae925f4613e52c54"},

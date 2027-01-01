@@ -22,7 +22,7 @@ def print_text(text):
     # (without CPython's carets, and the file's directory)
     for line in text.split("\n"):
         if 'File "' in line:
-            line = line.split('"')[0] + line[line.rindex("/") + 1:] if "/" in line else line.split('"')[0] + line.split('"', 1)[1]
+            line = line.split('"')[0] + line.split('"', 1)[1].replace("\\", "/").rsplit("/", 1)[-1]
         if not line.strip(" |") or line.strip(" |~^"):
             print(line)
 try: g()
