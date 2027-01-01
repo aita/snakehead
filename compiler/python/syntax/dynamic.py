@@ -13,7 +13,7 @@
 
 from __future__ import annotations
 
-from syntax.ast_map import Mapper, map_blocks
+from syntax.ast_map import Mapper, map_block, map_blocks
 from syntax.ast_names import Names, add_all, handler_names, pattern_names
 from syntax.ast_walk import blocks, children, own_exprs, target_names
 from syntax.class_given import BuiltinBases, Given
@@ -387,8 +387,14 @@ def after(orders: list[list[str]], more: list[list[str]]) -> list[list[str]]:
     return out
 
 
-def field_orders(ss: list[Stmt]) -> list[list[str]]:
-    """The orders in which the paths through a block may first assign the fields of self."""
+ABOVE_INIT = "<__init__>"
+# whether the module at hand asks for the dict of an object's attributes
+asks_vars: list[bool] = [False]
+
+
+def field_orders(ss: list[Stmt], above: bool = False) -> list[list[str]]:
+    """The orders in which the paths through a block may first assign the fields of self. `above`: and where they call the
+    __init__ of a class above, which assigns that one's, by this name among them."""
     no_field: list[str] = []
     out = [no_field]
     for s in ss:
@@ -399,24 +405,26 @@ def field_orders(ss: list[Stmt]) -> list[list[str]]:
             case Assign(ts, _):
                 here = [[x for t in ts for x in self_targets(t)]]
             case If(_, a, b):
-                here = field_orders(a) + field_orders(b)
+                here = field_orders(a, above) + field_orders(b, above)
             case With(items, a):
                 held = [x for i in items if i.target is not None for x in self_targets(i.target)]
-                here = after([held], field_orders(a))
+                here = after([held], field_orders(a, above))
             case For(t, _, a, b):
-                here = after([no_field] + after([self_targets(t)], field_orders(a)), field_orders(b))
+                here = after([no_field] + after([self_targets(t)], field_orders(a, above)), field_orders(b, above))
             case While(_, a, b):
-                here = after([no_field] + field_orders(a), field_orders(b))
+                here = after([no_field] + field_orders(a, above), field_orders(b, above))
             case Try(a, hs, b, c):
-                body = field_orders(a)
-                here = after(body, field_orders(b)) + [no_field]
+                body = field_orders(a, above)
+                here = after(body, field_orders(b, above)) + [no_field]
                 for h in hs:  # (a handler runs after any part of the body)
-                    handler = field_orders(h.body)
+                    handler = field_orders(h.body, above)
                     here = here + handler + after(body, handler)
-                here = after(here, field_orders(c))
+                here = after(here, field_orders(c, above))
             case Match(_, cases):
                 for k in cases:
-                    here = here + field_orders(k.body)
+                    here = here + field_orders(k.body, above)
+            case ExprStmt(Expr(e=Call(Expr(e=Attribute(_, "__init__"))))) if above:
+                here = [[ABOVE_INIT]]
             case _:
                 pass
         out = after(out, here)
@@ -431,6 +439,12 @@ def in_order(s: Stmt, sure: list[str]) -> list[str]:
         if len(mine) == len(sure) and mine not in found:
             found.append(mine)
     return found[0] if len(found) == 1 else sure
+
+
+def moved(s: Stmt, sure: list[str]) -> list[str]:
+    """Those of `sure` that one path through s assigns before the __init__ above runs, and another after it."""
+    firsts = [order[: order.index(ABOVE_INIT)] for order in field_orders([s], True) if ABOVE_INIT in order]
+    return [x for x in sure if any(x in f for f in firsts) and not all(x in f for f in firsts)]
 
 
 class Held:
@@ -516,6 +530,11 @@ def fields(may_lack: bool, methods: list[str], annotated: list[str], given: list
         if len(some) > 0 and may_lack:
             later = assigned_fields(True, ss[i + 1 :])
         lacked = [x for x in some if may_lack and x not in later]
+        around = moved(s, sure) if may_lack and asks_vars[0] else []
+        if len(around) > 0:  # (attributes too, which the object has in the order that it gets them)
+            sure = [x for x in sure if x not in around]
+            some = some + around
+            lacked = lacked + around
         for x in in_order(s, sure) + [y for y in some if y not in lacked]:
             seen[x] = True
             field = Expr(Attribute(name_expr("self", s.loc), x), s.loc)
@@ -1069,8 +1088,25 @@ def written(stem: str, ss: list[Stmt], first: list[Stmt]) -> list[Stmt]:
     return SubclassHooks(stem).module(BuiltinBases(ss, body).module(body))
 
 
+def reads_dict(ss: list[Stmt]) -> bool:
+    """Whether a module asks for the dict of an object's attributes."""
+    found = [False]
+
+    def look(x: Expr) -> Expr:
+        match x.e:
+            case Name("vars") | Attribute(_, "__dict__") | Constant("str", b"__dict__"):
+                found[0] = True
+            case _:
+                pass
+        return x
+
+    map_block(look, ss)
+    return found[0]
+
+
 def module(given_body: list[Stmt], known: list[str], std: bool = False, stem: str = ".") -> list[Stmt]:
     """`known`: the variables a REPL's program has beside those it assigns; `std`: BuiltIns; `stem`: the name of the module's file."""
+    asks_vars[0] = reads_dict(given_body)
     ss = DecoratedMethods(stem, given_body).block(given_body)  # (first: such a method is an attribute that the class is given)
     given = Given([] if std else ss)
     first, tuples = named_tuples(ss)
