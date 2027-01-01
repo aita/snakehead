@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -73,7 +74,9 @@ def with_vm(cc: str, python: Path, out: Path) -> None:
     a namespace of its own"""
     kind, _, path = cc.partition("=")
     cxx = path or os.environ.get("CXX") or {"gcc": "g++"}.get(kind, "clang++")
-    run([sys.executable, ROOT / "runtime" / "vm" / "build.py", "--embed", "--cxx", cxx, "-o", out], quiet=True)
+    # (MIR's JIT, which a run asks for by SNAKEHEAD_VM_MIR: docs/design/mir-vm.md. Of the VMs that a release has, this one alone)
+    mir = ["--mir", OCAML] if sys.platform == "linux" and platform.machine() == "x86_64" else []
+    run([sys.executable, ROOT / "runtime" / "vm" / "build.py", "--embed", "--cxx", cxx, *mir, "-o", out], quiet=True)
     library = next(f for f in (out / "libshvm.a", out / "shvm.lib") if f.exists())   # (not by a pattern: shvm.lock is there too)
     # (in [host], the file's last table)
     text = (TOOL / "runtime" / "snakehead.toml").read_text(encoding="utf-8")

@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import os
 import plistlib
+import platform
 import re
 import shutil
 import subprocess
@@ -237,6 +238,11 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
         if not WINDOWS:
             got = run("run", "program.py", env={**bare, "SNAKEHEAD_VM_JIT": "stats,1"})
             expect(got[:2] == (0, PRINTS) and re.search(r"jit: [1-9]\d* functions", got[2]) is not None, f"the VM has its JIT: {got[2][-300:]!r}")
+        if sys.platform == "linux" and platform.machine() == "x86_64":
+            # (MIR's JIT, off unless a run asks for it; its compiler is waited for, as the program is short)
+            got = run("run", "program.py", env={**bare, "SNAKEHEAD_VM_JIT": "1", "SNAKEHEAD_VM_MIR": "1,wait,stats"})
+            expect(got[:2] == (0, PRINTS) and re.search(r"mir: [1-9]\d* loops compiled", got[2]) is not None, f"and MIR's: {got[2][-300:]!r}")
+            expect("mir:" not in run("run", "program.py", env={**bare, "SNAKEHEAD_VM_JIT": "stats,1"})[2], "which is off by itself")
         got = run("repl", given="print(6 * 7)\n")
         expect(got[0] == 0 and "42" in got[1], f"repl: {got[0]} {got[1][-300:]!r} {got[2][-500:]}")
         got = run("test", "test_program.py")

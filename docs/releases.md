@@ -63,7 +63,7 @@ Each works where it is put, and nothing is written there. In all of them:
 
 | | |
 |---|---|
-| `bin/snakehead` | the compiler, with the register VM in the same executable: so `run`, `test`, `repl` and `build --vm --standalone` need no C++ compiler and no Python |
+| `bin/snakehead` | the compiler, with the register VM in the same executable: so `run`, `test`, `repl` and `build --vm --standalone` need no C++ compiler and no Python. On x86-64 Linux that VM has MIR's JIT too ([mir-vm.md](design/mir-vm.md)), which is off unless `SNAKEHEAD_VM_MIR=1000` is set; `lib/shvm` has it not |
 | `lib/shvm` | the VM alone, small, which `build --vm --standalone` puts a program into |
 | `runtime/`, `stdlib/`, `cpython-compat/` | as in the repository, without the runtime's tests, its benchmarks and the boards' firmware (`runtime/mcu`) |
 | `lib/standard.shbc` | the standard modules compiled for modules loaded while a program runs, which would take a minute or two at the first use |
