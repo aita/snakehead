@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-"""None put into a set of objects that typed code holds: refused where the program is compiled to C++, taken as in CPython on the VM"""
+"""None put into a set that a hint says holds objects: taken, as in CPython"""
 from __future__ import annotations
 
 

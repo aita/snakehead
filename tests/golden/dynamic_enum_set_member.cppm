@@ -8,6 +8,7 @@
 // Storing over a member of an Enum by its name: the AttributeError, and the member stays.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_enum_set_member;
@@ -18,7 +19,7 @@ import _enum;
 namespace snk::dynamic_enum_set_member {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int, py::str;
 
 }  // namespace snk::dynamic_enum_set_member
 
@@ -40,7 +41,7 @@ inline Color* snk_u_Zudyncls_ColorZd_BLUE{};
 inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
 
 // L13: def put(c, n, v):
-void put(const py::Descriptor* c, Any n, Any v);
+void put(const py::Descriptor* c, str n, std::variant<Color*, Int> v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

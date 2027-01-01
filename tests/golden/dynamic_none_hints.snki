@@ -1,0 +1,43 @@
+snakehead-interface 1
+module dynamic_none_hints (dynamic_none_hints.py)
+imports _dyn_docs
+class P: heap
+  field n: Any
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def next(by: int) -> int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes by
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+class Shape: heap
+  def name(p: P | None) -> str: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in dynamic_none_hints.Round
+  def find(i: int) -> P | None: virtual; may raise RecursionError; may allocate; escapes i; overridden in dynamic_none_hints.Round
+class Round(Shape): heap
+  def name(p: P | None) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def find(i: int) -> P | None: may raise RecursionError; may allocate; escapes i
+class Box: heap
+  field p: P | None
+  field best: P | None
+  field seen: list[P | None]
+  def __init__(p: P | None) -> None: may raise RecursionError; may allocate; escapes p
+  def keep(p: P | None) -> None: may allocate; escapes p
+class Pair: heap dataclass
+  field a: P | None
+  field b: int | None
+  dataclass eq repr; init(a: P | None, b: int | None)
+def tried(f: Callable[[], Any]) -> None: may raise BaseException, RecursionError, KeyboardInterrupt, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
+def pick(i: int) -> P | None: may raise RecursionError; may allocate; escapes i
+def num(i: int) -> int | None: noalloc; escapes i
+def word(i: int) -> str | None: may raise MemoryError, OverflowError; may allocate
+def returned(i: int) -> P | None: may raise RecursionError; may allocate; escapes i
+def given(p: P | None, q: P | None, k: int | None) -> int | None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def many(ps: tuple[P | None, ...]) -> int | None: may raise TypeError, KeyboardInterrupt, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def local(i: int) -> int | None: may raise RecursionError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
+def text(s: str | None) -> int: may raise TypeError; noalloc
+def joined(s: str | None) -> str: may raise TypeError; may allocate
+def half(x: float | None) -> float: may raise TypeError; noalloc
+def all_of(n: int) -> Iterator[P | None]: generator; may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def each(xs: list[P | None], f: Callable[[P | None], None]) -> None: may raise BaseException, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
+def show(p: P | None) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
+def give(f: Callable[[int], P | None], i: int) -> P | None: may raise BaseException, RecursionError; may allocate; escapes i
+def shaped(s: Shape) -> None: may raise BaseException, RecursionError, KeyboardInterrupt, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate; escapes s
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, MemoryError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, MemoryError, UnicodeEncodeError; may allocate
+cpp-interface 637bf06c419934acd7e2d23dcb5c7889

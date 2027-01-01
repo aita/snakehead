@@ -164,7 +164,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - On WebAssembly a file's times have node's precision, a millisecond.
 - **Floats are the same on every processor.** Snakehead computes `a * b + c` as two operations, each rounded (`-ffp-contract=off`). CPython's builds for arm64 let the C compiler
   make one of them (a fused multiply-add), which rounds once, in its own C code. There the last digits of `math.gamma()`, `math.lgamma()`, `math.log()` of a large int and
-  `statistics.NormalDist.inv_cdf()` may be others than here: `math.log(10 ** 1000)` is 2302.5850929940457 in CPython on arm64, and 2302.585092994045 in CPython on x86-64 and in Snakehead.
+  `statistics.NormalDist.inv_cdf()`, and of the functions of `cmath`, may be others than here: `math.log(10 ** 1000)` is 2302.5850929940457 in CPython on arm64, and 2302.585092994045 in CPython on x86-64 and in Snakehead.
 - `x ** y`, `math.pow()` and `math.erfc()` of floats are the C library's, as CPython's are: on WebAssembly, whose C library is another, and
   on Windows, where a program has it linked in and CPython asks the system's, the last digit differs at times.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
@@ -371,6 +371,13 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A value that conflicts with a hint is an error in dynamic code too, where CPython checks no hint: a compile error where nothing that the value
   can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
   hinted `Any` is always tested when it runs.
+- None passes in dynamic code where a hint says another type, as in CPython, also one that is written there (`def f(p: P = None)`, `self.p: P = None`, `f(None)`).
+  But a field of a class's body (`class A: c: Color = None`) is refused as one of a `Color | None` is, and at the prompt so is a `None` written for a function of an earlier line.
+  These are a `TypeError` where the None comes to the hint (`expected int, got NoneType`): one given to typed code or a standard module;
+  one that `setattr()` of a name computed as the program runs puts into a field, where nothing else gives the field a None; and any in a program that does
+  not compile with the None let through, of which `SNAKEHEAD_DYNAMIC_WHY=1` says "the hints stay as they are written".
+- In dynamic code a function given where a hint says `Callable[[T], None]` gives its caller None, whatever it returns; and one held with others
+  whose hints name other classes is another object than the function itself.
 - A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
   parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
   there is not noticed.

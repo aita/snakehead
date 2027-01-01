@@ -719,7 +719,9 @@ let grouped (a : string) (b : string) =
     if k <> l then (Hashtbl.replace grouped_with (max k l) (min k l); touch (); settled_some := true);
     Some (TVar ("?fn:" ^ min k l))
   | _ -> None
-let join (a : ty) (b : ty) : ty option =
+(* Whether functions whose hints name different classes join (Types.types_looked_for) *)
+let joins_hinted = ref (fun () -> false)
+let rec join (a : ty) (b : ty) : ty option =
   let eq = !equal_hook in
   if eq a b then Some a
   else
@@ -740,6 +742,14 @@ let join (a : ty) (b : ty) : ty option =
       match List.find_opt (fun k -> List.memq k (bases d)) (bases c) with
       | Some k when not k.cbuiltin -> Some (opt (TClass k) (an || bn))
       | _ -> None)
+    (* `Callable[[Cat], int]` and `Callable[[Dog], int]` of dynamic code: one that takes what both classes derive from. Each function is
+       given through a test of what its own hint says (Check.narrower_function) *)
+    | TFunc (ps, r), TFunc (qs, s) when !joins_hinted () && List.length ps = List.length qs ->
+      let object_ t = match fst (strip t) with TClass c -> not c.cbuiltin && c.tparams = [] && c.targs = [] && c.chost = None && not c.value && c.ckind = CKPlain | _ -> false in
+      let one p q = if eq p q then Some p else if object_ p && object_ q then join p q else None in
+      let params = List.map2 one ps qs in
+      if List.mem None params then None
+      else Option.map (fun r -> opt (TFunc (List.map Option.get params, r)) (an || bn)) (one r s)
     | _ -> None
 
 (* A function key as messages name it: without its module. *)

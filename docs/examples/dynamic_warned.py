@@ -1,5 +1,5 @@
 # snakehead: dynamic, untyped-warnings=warn
-setting = 80
-print(f"{setting}")
-setting = "eighty"
+import json
+
+setting = json.loads("80")
 print(f"{setting}")

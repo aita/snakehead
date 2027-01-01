@@ -48,6 +48,14 @@ let of_list l = Of (S.of_list l)
 let union a b = match a, b with
   | Top, _ | _, Top -> Top
   | Of x, Of y -> if S.is_empty y then a else if S.is_empty x then b else let s = S.union x y in if S.cardinal s > cap then Top else Of s
+(* What a place whose hint is a type parameter holds of [v]: a bool may be an int there and an int a float; of a container the items may be
+   converted so, which its own places do not say *)
+let in_param v = match v with
+  | Top -> Top
+  | Of x when S.exists (function Int | Float | Bool | Str | Bytes | None_ | Obj _ -> false | _ -> true) x -> Top
+  | Of x ->
+    let more = if S.mem Bool x then [ Int; Float ] else if S.mem Int x then [ Float ] else [] in
+    List.fold_left (fun v a -> union v (one a)) v more
 let atoms = function Top -> [] | Of s -> S.elements s
 let same a b = match a, b with Top, Top -> true | Of x, Of y -> S.equal x y | _ -> false
 let empty = function Of s -> S.is_empty s | Top -> false
@@ -85,6 +93,7 @@ type kind = Plain | Static | Class_method | Getter | Setter
    so the place holds those beside what comes; one that leaves the value as it is (none, Any, object, a class of the
    program, such a class or None, a Callable); any other, whose place is not followed *)
 type ann = Prims of v | As_given | Unknown
+  | Of_param   (** a type parameter of the program's, or None: the value, or what the type it stands for makes of a number (in_param) *)
 type body = Def of A.funcdef | Lam of A.arguments * A.expr | Module of A.stmt list
 type fn = {
   id : int; u : unit_in; loc : A.loc; body : body; name : string;
@@ -343,6 +352,8 @@ let made_as g = Hashtbl.find_opt (s ()).made_as (whole_site g)
 
 (* Types.proved; SNAKEHEAD_FLOW_CONVERT=0: without it *)
 let convert = Sys.getenv_opt "SNAKEHEAD_FLOW_CONVERT" <> Some "0"
+(* (what is not known may be None, as any other value: Wider_hints) *)
+let may_hold_none = function Of v -> S.mem None_ v | Top -> !Wider_hints.level = All
 let site_ : (unit_in -> A.loc -> int -> int) ref = ref (fun _ _ _ -> assert false)
 
 (* The list that an object of a class below list is, for what is done with it as one: of the object's context, if it has one *)
@@ -494,6 +505,7 @@ and give id n v =
   match List.assoc_opt n (fn_of id).anns with
   | None | Some As_given -> add (Var (id, n)) v
   | Some (Prims p) -> add (Var (id, n)) (join p v)
+  | Some Of_param -> let held = in_param v in if held = Top then leave v; add (Var (id, n)) held
   | Some Unknown -> leave v; add (Var (id, n)) Top
 
 (* A value that goes where it is not followed: what may be done with it there is taken as done *)
@@ -948,6 +960,8 @@ let rec yields (body : A.stmt list) =
         (List.filter (fun (e : A.expr) -> match e.desc with A.Lambda _ -> false | _ -> true) (W.own_exprs s))
       || List.exists yields (W.blocks s)) body
 
+(* Whether what becomes of the value is not followed *)
+let lost a v = match a with Unknown -> true | Of_param -> in_param v = Top | Prims _ | As_given -> false
 let annotation_of : (?ext:bool -> unit_in -> A.expr option -> ann) ref = ref (fun ?ext:_ _ _ -> As_given)
 let transparent (d : A.expr) = match d.desc with A.Name ("abstractmethod" | "final" | "override") | A.Attribute (_, ("abstractmethod" | "final" | "override")) -> true | _ -> false
 let is_cpp (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "cpp" | A.Attribute (_, "cpp"); _ }, _, _) | A.Name "cpp" -> true | _ -> false
@@ -1248,6 +1262,24 @@ let collection_name (u : unit_in) (f : A.expr) =
     if List.mem m modules && not (match Hashtbl.find_opt (s ()).tops u.cname with Some t -> Hashtbl.mem t m | None -> false) then followed x else None
   | _ -> None
 
+(* Whether a class or a function of the module has a type parameter of the name *)
+let type_parameters : (string, A.module_ * (string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
+let type_parameter (u : unit_in) n =
+  not u.std && begin
+    let found = match Hashtbl.find_opt type_parameters u.cname with
+      | Some (m, t) when m == u.ast -> t
+      | _ ->
+        let t = Hashtbl.create 4 in
+        let rec stmt (x : A.stmt) =
+          (match x.s with
+           | A.ClassDef c -> List.iter (fun (p : A.type_param) -> if p.tbound = None then Hashtbl.replace t p.tname ()) c.ctype_params; List.iter stmt c.cbody
+           | A.FunctionDef d -> List.iter (fun (p : A.type_param) -> if p.tbound = None then Hashtbl.replace t p.tname ()) d.type_params; List.iter stmt d.body
+           | _ -> List.iter (List.iter stmt) (W.blocks x)) in
+        List.iter stmt u.ast.body;
+        Hashtbl.replace type_parameters u.cname (u.ast, t); t in
+    Hashtbl.mem found n
+  end
+
 (* What a written hint says (ann) *)
 let rec annotation ?(ext = false) (u : unit_in) (e : A.expr option) =
   let annotation = annotation ~ext in
@@ -1299,8 +1331,8 @@ let rec annotation ?(ext = false) (u : unit_in) (e : A.expr option) =
     | A.Subscript ({ desc = A.Name "Optional"; _ }, x) when (match global u "Optional" 0 with Builtin _ -> true | Place _ -> false) ->
       (match annotation u (Some x) with
        | Prims p -> Prims (join p (one None_))
-       | As_given -> As_given
-       | Unknown -> Unknown)
+       | (As_given | Of_param | Unknown) as a -> a)
+    | A.Name n when type_parameter u n && (match global u n 0 with Place (Glob (m, x)) -> not (Hashtbl.mem (s ()).class_names (m, x)) | _ -> true) -> Of_param
     | A.Name n | A.Subscript ({ desc = A.Name n; _ }, _) ->
       (match global u n 0 with
        | Place (Glob (m, x)) when Hashtbl.mem (s ()).class_names (m, x)
@@ -1310,12 +1342,12 @@ let rec annotation ?(ext = false) (u : unit_in) (e : A.expr option) =
        | _ -> Unknown)
     | A.BinOp (a, A.BitOr, b) -> (match annotation u (Some a), annotation u (Some b) with
         | Prims x, Prims y -> Prims (join x y)
-        | As_given, Prims (Of y) when S.equal y (S.singleton None_) -> As_given
-        | Prims (Of x), As_given when S.equal x (S.singleton None_) -> As_given
+        | (As_given | Of_param as a), Prims (Of y) when S.equal y (S.singleton None_) -> a
+        | Prims (Of x), (As_given | Of_param as a) when S.equal x (S.singleton None_) -> a
         | _ -> Unknown)
     | _ -> Unknown
 
-let under a v = match a with Prims p -> join p v | As_given -> v | Unknown -> Top
+let under a v = match a with Prims p -> join p v | As_given -> v | Of_param -> in_param v | Unknown -> Top
 let () = annotation_of := (fun ?(ext = false) u e -> annotation ~ext u e)
 
 (* Whether the program names `register`, by which a class of abc's takes in one that is not below it. Kept for the state it is of *)
@@ -1679,6 +1711,7 @@ and ret m =
     | As_given when f.gen && not f.ext -> one (Iter (given_by f))
     | Prims p -> if f.ext then p else join p (get (Ret m))
     | As_given when not f.ext -> get (Ret m)
+    | Of_param when not (f.ext || f.gen) -> in_param (get (Ret m))
     | _ -> Top
 
 (* An object of the NamedTuple [c] is made of what the iterable [v] gives *)
@@ -4147,7 +4180,7 @@ and stmt ctx (st : A.stmt) =
           let v = match of_body with Some _ when ctx.in_cls = None -> eval { ctx with in_cls = of_body } x | _ -> ev x in
           class_attribute u t (if annotation u (Some ann) = Unknown then Top else v);
           let a = annotation u (Some ann) in
-          if a = Unknown then leave v;
+          if lost a v then leave v;
           assign ctx t (under a v)) x
     | A.AugAssign (t, op, x) ->
       let l = ev t in
@@ -4577,7 +4610,7 @@ let run_fn id =
      else begin
        stmts ctx d.body;
        if falls d.body then add (Ret id) (one None_);
-       if f.ret_ann = Unknown || f.opened then leave (get (Ret id))
+       if lost f.ret_ann (get (Ret id)) || f.opened then leave (get (Ret id))
      end);
   if f.opened || f.result_leaves then leave (get (Ret id));
   if f.cls <> None && List.mem f.name comparisons then
@@ -5950,6 +5983,13 @@ let () = if convert then begin
     Types.contents_proved := proves ~contents:true
   end
 
+let () = if convert then
+    Types.only_none := (fun m n -> !solved && (match !st with
+        | Some s ->
+          (match Hashtbl.find_opt s.places (Glob (m, n)) with Some { v = Of x; _ } -> S.equal x (S.singleton None_) | _ -> false)
+          && (match Hashtbl.find_opt s.places (Foreign (m, n)) with Some p -> empty p.v | None -> true)
+        | None -> false))
+
 let () = if convert then begin
     Types.target_objects := (fun cname loc -> match if !solved then !full_state else None with
       | None -> None
@@ -6004,7 +6044,7 @@ let misfits cname (loc : A.loc) (t : Hir.ty) : string list option =
     | Some (Of x) when not (S.is_empty x) && S.for_all (never t) x ->
       let hints = !st in
       st := !full_state;
-      let names = List.sort_uniq compare (List.map type_name (S.elements x)) in
+      let names = List.sort_uniq compare (List.map type_name (S.elements (if S.cardinal x > 1 then S.remove None_ x else x))) in   (* (None is let through: Wider_hints) *)
       st := hints;
       Some names
     | _ -> None
@@ -6109,6 +6149,32 @@ let result_set id =
            List.fold_left (fun v m -> match s.fns.(m).cls with Some d when d <> c && List.mem c (cls_of d).mro -> union v (slot_set m (-1)) | _ -> v) v ms
          else all)
   | _ -> v
+
+(* A function that dynamic code calls unseen, or a field that it sets: the hints of its parameters, or the field's, that None comes to and that
+   say nothing of it (Wider_hints) *)
+let () =
+  Anys.given_unseen := (fun path loc (f : A.funcdef) ->
+      let id = if !solved && !st <> None then Hashtbl.find_opt fn_at_place (path, Anys.at loc) else None in
+      let widen md i (x : A.arg) = match x.annotation with
+        | Some h when not (Wider_hints.says_none h) && (match id with Some id -> may_hold_none (slot_set id i) | None -> !Wider_hints.level = All) ->
+          Option.iter (fun h -> ignore (Wider_hints.add h)) (Wider_hints.of_hint md h)
+        | _ -> () in
+      match id, Hashtbl.find_opt Wider_hints.modules path with
+      | Some id, _ -> List.iteri (widen (fn_of id).u.cname) (own_params id)
+      | None, Some md -> List.iteri (widen md) (f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs)
+      | None, None -> ());
+  Anys.set_unseen := (fun x ->
+      let none md = match if !solved then !st else None with
+        | None -> !Wider_hints.level = All
+        | Some s ->
+          let any = ref (may_hold_none (place (Wild x)).v) in
+          for c = 0 to s.ncls - 1 do
+            if s.classes.(c).cu.cname = md && List.mem_assoc x (field_sites s.classes.(c)) && may_hold_none (place (Field (c, 0, x))).v then any := true
+          done;
+          !any in
+      Hashtbl.iter (fun (md, _, y) (h : Wider_hints.hint) ->
+          if x = y && (Hashtbl.mem Types.dynamic_mods md || Hashtbl.mem Types.marked_mods md) && not (Wider_hints.says_none h.part) && none md then ignore (Wider_hints.add h))
+        Types.field_hints)
 
 let plain_hint_of (k : Anys.key) : string option =
   let s = s () in
@@ -6466,6 +6532,15 @@ let only_boxed (p : Hir.program) (tried : Anys.key list) : Anys.key list =
   List.iter (fun (c : Hir.cls) -> List.iter (fun (m : Hir.meth) -> body c.cmod m.mloc m.mbody) c.methods) (Hir.program_classes p);
   Hashtbl.iter (fun k n -> if n = Hashtbl.find uses k && List.mem k tried && not (Hashtbl.mem support k) then out := k :: !out) boxed;
   List.sort_uniq compare !out
+
+(* (where something else comes too and no type of it fits the hint, the program is refused: Hint_conflicts) *)
+let () = if convert then Types.none_comes := (fun cname loc target ->
+    if not !solved then !Wider_hints.level = All else (match !full_state with
+        | Some s -> (match Hashtbl.find_opt s.values (cname, loc) with
+            | Some (Of v) when S.equal v (S.singleton None_) -> true
+            | _ when misfits cname loc target <> None -> false
+            | Some v -> may_hold_none v | None -> !Wider_hints.level = All)
+        | None -> false))
 
 (* For `check --report=types`: where the program computes a name of an attribute, and the classes whose objects that reaches, whose types it
    loses; or why the program is not followed at all *)

@@ -3803,7 +3803,7 @@ let ty_a135 : ty_action = fun v_ l_ s_ loc_ x_ ->
 let ty_a139 : ty_action = fun v_ l_ s_ loc_ x_ ->
   let items : Ast.withitem list = Obj.obj v_ in
   Obj.repr (match items with
-  | [{ Ast.context_expr = ({ Ast.desc = Ast.Tuple xs; _ } as e); Ast.optional_vars = None }] when ty_same_start (ty_of_host e.Ast.loc) loc_ ->
+  | [{ Ast.context_expr = ({ Ast.desc = Ast.Tuple (_ :: _ as xs); _ } as e); Ast.optional_vars = None }] when ty_same_start (ty_of_host e.Ast.loc) loc_ ->
     List.rev (ty_fn_each_5 xs [])
   | _ -> items : Ast.withitem list)
 

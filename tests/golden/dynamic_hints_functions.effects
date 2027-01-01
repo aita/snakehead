@@ -1,0 +1,40 @@
+A.__init__: noraise; noalloc
+B.__init__: noraise; noalloc
+Task.__init__: noraise; noalloc
+Task.run: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 runs a dynamic operation, which may do anything
+Sched.__init__: noraise; may allocate: line 30 allocates a list
+Sched.make: noraise; may allocate: line 33 allocates a Task object (it escapes: stored in a list at line 33)
+Sched.make_a: may raise BaseException; may allocate: line 36 makes a function value, which allocates
+Sched.make_b: may raise BaseException; may allocate: line 44 makes a function value, which allocates
+Cat.__init__: noraise; noalloc
+Dog.__init__: noraise; noalloc
+Keeper.__init__: noraise; noalloc
+Keeper.go: may raise BaseException, TypeError, AttributeError, MemoryError, OverflowError; may allocate: line 85 calls a function value, which may do anything
+cat: noraise; may allocate: line 89 makes an int that has no range (`c.lives` is a field of plain int), which may be a big int, which allocates
+dog: may raise MemoryError, OverflowError; may allocate: line 94 allocates a str
+one: may raise BaseException; may allocate: line 99 makes a function value, which allocates
+pick: noraise; may allocate: line 110 allocates a Cat object (it escapes: returned at line 110)
+Shelf.__init__: noraise; may allocate: line 123 allocates a list
+Shelf.each: may raise BaseException, IndexError, KeyError; may allocate: line 127 calls a function value, which may do anything
+Table.__init__: noraise; may allocate: line 132 allocates a dict
+Table.remove: noraise; may allocate: line 135 may allocate
+shown: noraise; noalloc
+$init: may raise BaseException, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, MemoryError; may allocate: line 52 allocates a Sched object (it escapes: stored in a module variable at line 52)
+$start: may raise BaseException, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, MemoryError; may allocate: line 52 calls $init, which allocates a Sched object (it escapes: stored in a module variable at line 52) (line 52)
+lambda (line 105): may raise TypeError, AttributeError, BaseException; may allocate: line 105 calls a function value, which may do anything
+lambda (line 105): noraise; may allocate: line 105 makes a function value, which allocates
+lambda (line 105): may raise TypeError, AttributeError, BaseException, MemoryError, OverflowError; may allocate: line 105 calls a function value, which may do anything
+lambda (line 105): noraise; may allocate: line 105 makes a function value, which allocates
+lambda (line 114): may raise TypeError, AttributeError, BaseException; may allocate: line 114 calls a function value, which may do anything
+lambda (line 114): noraise; may allocate: line 114 makes a function value, which allocates
+lambda (line 143): may raise BaseException; may allocate: line 143 calls a function value, which may do anything
+lambda (line 143): noraise; may allocate: line 143 makes a function value, which allocates
+lambda (line 146): noraise; may allocate: line 146 appends to a list, which can allocate
+lambda (line 147): may raise IndexError, KeyError; noalloc
+lambda (line 156): may raise BaseException; may allocate: line 156 calls a function value, which may do anything
+lambda (line 156): noraise; may allocate: line 156 makes a function value, which allocates
+inner (line 99): noraise; may allocate: line 100 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 102): may raise TypeError, AttributeError, BaseException, MemoryError, OverflowError; may allocate: line 102 calls a function value, which may do anything
+lambda (line 102): noraise; may allocate: line 102 makes a function value, which allocates
+fn (line 36): noraise; may allocate: line 37 makes an int that has no range (`d.n` is a field of plain int), which may be a big int, which allocates
+fn (line 44): noraise; may allocate: line 45 allocates a str
