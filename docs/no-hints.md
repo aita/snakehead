@@ -175,15 +175,15 @@ as plain machine values. A name with a type costs nothing extra. So:
    <!-- from: examples/dynamic_warned.py -->
    ```python
    # snakehead: dynamic, untyped-warnings=warn
-   setting = 80
-   print(f"{setting}")
-   setting = "eighty"
+   import json
+
+   setting = json.loads("80")
    print(f"{setting}")
    ```
 
    <!-- from: examples/dynamic_warned.warn -->
    ```
-   dynamic_warned.py:2:1: warning: no type found: setting is an Any: on line 4, expected int, got str [untyped]
+   dynamic_warned.py:4:1: warning: no type found: setting is an Any: on line 4, what `json.loads("80")` gives has no type known when compiling [untyped]
      hint: write its type, `setting: T`, or Any for T where any value is meant
    ```
 
