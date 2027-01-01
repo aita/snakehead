@@ -5,21 +5,21 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-377 652 def run() -> None:
-389 653 function()
-398 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-400 652 def run() -> None:
-401 654 return run
-405 658 def run() -> None:
-418 659 function(a)
-428 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-430 658 def run() -> None:
-431 660 return run
-435 664 def run() -> None:
-449 665 function(a, b)
-460 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-462 664 def run() -> None:
-463 666 return run
+379 652 def run() -> None:
+391 653 function()
+400 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+402 652 def run() -> None:
+403 654 return run
+407 658 def run() -> None:
+420 659 function(a)
+430 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+432 658 def run() -> None:
+433 660 return run
+437 664 def run() -> None:
+451 665 function(a, b)
+462 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+464 664 def run() -> None:
+465 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0

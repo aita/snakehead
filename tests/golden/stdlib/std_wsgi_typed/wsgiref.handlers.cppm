@@ -49,6 +49,8 @@ struct BaseHandler : Object {
     SNK_FIELD(Any) environ_{};
     SNK_FIELD(Any) _snk_exc{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L122: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -207,6 +209,8 @@ struct SimpleHandler : BaseHandler {
     SNK_FIELD(Any) base_env{};
     SNK_FIELD(Any) wsgi_multithread{};
     SNK_FIELD(Any) wsgi_multiprocess{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L447: def __init__(self, stdin: Any, stdout: Any, stderr: Any, environ: Any, multithread:
     //         bool = True, multiprocess: bool = False) -> None:

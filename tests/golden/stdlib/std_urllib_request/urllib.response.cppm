@@ -45,6 +45,8 @@ struct addbase : ::snk::io::BufferedIOBase {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) fp{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     SNK_SMALL void init_(Any fp);
 
@@ -94,6 +96,8 @@ struct addinfo : addbase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) headers{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L89: def __init__(self, fp: Any, headers: Any) -> None:
     SNK_SMALL void init_(Any fp, Any headers);

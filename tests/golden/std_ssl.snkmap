@@ -378,25 +378,25 @@ file io.cppm ../../stdlib/io.py
 672 382 class RawIOBase(_BinaryBase):
 689 390 class BufferedIOBase(_BinaryBase):
 723 464 class FileIO(RawIOBase):
-899 863 class BufferedFile(BufferedIOBase):
-973 957 class BufferedReader(BufferedFile):
-1026 1221 class BufferedWriter(BufferedFile):
-1070 1280 class BufferedRandom(BufferedFile):
-1121 1738 class TextIOBase(IOBase):
-1197 1924 class TextIOWrapper(TextIOBase):
-1316 2687 class _Standard(BufferedIOBase):
-1357 305 def __iter__(self) -> Iterator[bytes]:
-1385 321 def _snk_then_close_first(self) -> Iterator[bytes]:
-1412 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
-1453 313 def __next__(self) -> bytes:
-1480 978 def __iter__(self) -> Iterator[bytes]:
-1507 1309 def __iter__(self) -> Iterator[bytes]:
-1533 1813 def __iter__(self) -> Iterator[str]:
-1559 1829 def _snk_then_close_first(self) -> Iterator[str]:
-1584 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
-1622 1821 def __next__(self) -> str:
-1648 2288 def __iter__(self) -> Iterator[str]:
-1676 2308 def __next__(self) -> str:
+901 863 class BufferedFile(BufferedIOBase):
+975 957 class BufferedReader(BufferedFile):
+1028 1221 class BufferedWriter(BufferedFile):
+1072 1280 class BufferedRandom(BufferedFile):
+1123 1738 class TextIOBase(IOBase):
+1199 1924 class TextIOWrapper(TextIOBase):
+1318 2687 class _Standard(BufferedIOBase):
+1359 305 def __iter__(self) -> Iterator[bytes]:
+1387 321 def _snk_then_close_first(self) -> Iterator[bytes]:
+1414 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
+1455 313 def __next__(self) -> bytes:
+1482 978 def __iter__(self) -> Iterator[bytes]:
+1509 1309 def __iter__(self) -> Iterator[bytes]:
+1535 1813 def __iter__(self) -> Iterator[str]:
+1561 1829 def _snk_then_close_first(self) -> Iterator[str]:
+1586 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
+1624 1821 def __next__(self) -> str:
+1650 2288 def __iter__(self) -> Iterator[str]:
+1678 2308 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1665 126 def __init__(self) -> None:
 1667 127 self._closed = False
@@ -2588,8 +2588,8 @@ file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 26 19 def blank(cls: Any, /) -> Any:
 file _enum.cppm ../../stdlib/_enum.py
 40 14 class Enum:
-106 198 class IntEnum(Enum):
-302 398 class StrEnum(Enum):
+108 198 class IntEnum(Enum):
+304 398 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 34
 40 203 def _as_(value):
@@ -3329,8 +3329,8 @@ file socket.cppm ../../stdlib/socket.py
 107 651 class gaierror(OSError):
 116 655 class herror(OSError):
 139 844 class socket(Endpoint):
-253 1411 class _Pair(io.BufferedIOBase):
-310 1803 class _Default:
+255 1411 class _Pair(io.BufferedIOBase):
+312 1803 class _Default:
 file socket.impl.cpp ../../stdlib/socket.py
 g 87
 97 1414 def __init__(self, raw, size):
@@ -4591,8 +4591,12 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1924 88 EIDRM = lib.sys_errno(67)
 1928 89 ENOMSG = lib.sys_errno(68)
 1932 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1937 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1962 21 EPERM = lib.sys_errno(0)
+1937 102 errorcode = {
+1953 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1960 102 errorcode = {
+1961 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1966 102 errorcode = {
+1971 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:

@@ -1022,13 +1022,12 @@ Going h_oper(Word* R, const std::uint32_t* ip)
             }
         }
     } else if ((op == DOp::Pow || op == DOp::IPow) && (anyw::is_float(a) || anyw::is_float(b)) && (anyw::is_float(a) || anyw::is_int48(a))
-               && (anyw::is_float(b) || anyw::is_int48(b))) {
-        // (what may be a complex number, or an error, is h_dyn's, as h_dpow has it)
-        if (const double base = as_float(a); base > 0.0)
-            if (const double r = std::pow(base, as_float(b)); std::isfinite(r)) {
-                R[opA(ins)] = box_float(r);
-                return goes_to(fr, ip + 2);
-            }
+               && (anyw::is_float(b) || anyw::is_int48(b)) && (as_float(a) >= 0.0 || std::floor(as_float(b)) == as_float(b))) {   // (else a complex)
+        const double r = fpow(as_float(a), as_float(b));
+        if (raised())
+            return raises(fr, ip);
+        R[opA(ins)] = box_float(r);
+        return goes_to(fr, ip + 2);
     }
     return h_dyn(R, ins, im, ip, nullptr) != 0 ? raises(fr, ip) : goes_to(fr, ip + 2);
 }
@@ -1182,7 +1181,7 @@ JH(h_dpow)
     if (anyw::is_float(x[0]) && anyw::is_float(x[1])) [[likely]] {
         const double base = any_float(x[0]);
         if (base > 0.0) [[likely]]
-            if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) [[likely]] {
+            if (const double r = snakehead::library_pow(base, any_float(x[1])); std::isfinite(r)) [[likely]] {
                 R[opA(ins)] = box_float(r);
                 return 0;
             }

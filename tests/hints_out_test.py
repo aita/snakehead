@@ -72,7 +72,6 @@ DECORATED = "a decorator on a method, which needs its hints"
 GENERATOR_HINT = "a generator, a @contextmanager function or an __iter__ whose result must be written"
 NO_ANY = "a value no Any holds yet"
 NEVER = "assert_never(), which needs the types that were taken out"
-INIT_VAR = "a dataclass's InitVar, whose type __post_init__ must repeat"
 TYPING_VALUE = "a type written as a value: typing's names, a class in a class"
 CLASS_ATTRIBUTE = "a class attribute whose use needs its declaration"
 REFUSED: dict[str, str] = {
@@ -90,7 +89,7 @@ REFUSED: dict[str, str] = {
         "cases/generic_constrained_shapes", "cases/generic_optional_param",
         "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
         "cases/hashable_listed", "cases/init_fields_in_branches", "cases/isinstance_generic",
-        "cases/isinstance_generic_below",
+        "cases/isinstance_generic_below", "cases/nested_class_namedtuple", "cases/quick_stores_of_a_field",
         "cases/special_methods_generic",
         "cases/std_collections_more",
         "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
@@ -105,7 +104,6 @@ REFUSED: dict[str, str] = {
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/features_structural", "cases/jobs_generic", "cases/os_files",
-        "cases/overloads",
         "cases/std_csv_sniffer",
         "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
@@ -114,13 +112,9 @@ REFUSED: dict[str, str] = {
         "cases/attr_narrowing", "cases/exhausted_cases", "cases/if_covers_every_value",
         "cases/type_statement"), NEVER),
     **dict.fromkeys((
-        "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
-    **dict.fromkeys((
         "cases/literals", "cases/nested_classes",
         "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
-    **dict.fromkeys((
-        "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
-    "cases/exception_late_parts": "a traceback, which no Any holds yet",
+    "cases/class_constants": CLASS_ATTRIBUTE,
     "cases/functools_reduce_initial": "reduce(initial=...)",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",

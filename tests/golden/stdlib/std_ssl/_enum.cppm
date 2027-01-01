@@ -44,6 +44,8 @@ struct Enum : Object {
     SNK_FIELD(Any) _value_{};
     SNK_FIELD(Any) _sort_order_{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // (object.__ne__: not __eq__, which a __ne__ below overrides)

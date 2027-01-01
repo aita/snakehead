@@ -6517,7 +6517,8 @@ let meta env (c : cls) : F.cmeta =
   let shown (f : field) = match data with
     | Some d -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.frepr) d.dfields
     | None -> false in
-  { F.m_name = cps c.cname;
+  (* (the repr of a NamedTuple in a class says its __name__, a dataclass's its __qualname__) *)
+  { F.m_name = cps (if is_namedtuple c then Syntax.Nested.own_name c.cname else c.cname);
     m_fields = (if !track_order && not (is_exc_class c) then [ [] ] else [])
                @ List.map (fun (f : field) -> if shown f then cps (pub c f.fname) else []) (layout c)
                @ (if is_typeddict c then [ [] ] else []);
