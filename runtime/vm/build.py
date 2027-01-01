@@ -167,6 +167,8 @@ def main() -> int:
     ap.add_argument("--jit", action=argparse.BooleanOptionalAction, default={"1": True, "0": False}.get(os.environ.get("SNAKEHEAD_SHVM_JIT", "")),
                     help="the JIT (docs/design/jit.md; x86-64 Linux, arm64 Linux and macOS, the desktop profile), which is built in where it can be unless "
                     "--no-jit is given; --jit: an error where it cannot; SNAKEHEAD_VM_JIT=off turns it off in a run")
+    ap.add_argument("--mir", metavar="EXE", help="x86-64 Linux, with the JIT: MIR's JIT as well (docs/design/mir-vm.md), whose compiler is typed Python that this snakehead "
+                    "makes C++ of; some 4.4 MB. It is off unless a run has SNAKEHEAD_VM_MIR=1000")
     ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH; on macOS then Homebrew's llvm)")
     ap.add_argument("--loading", action="store_true", help="for a program that loads modules (importlib.import_module; docs/design/loading.md): "
                     "the import and the check of what it loads")
@@ -246,6 +248,17 @@ def main() -> int:
         return 1
     if stencils is not None:
         flags.append("-DSNAKEHEAD_VM_JIT=1")
+    mir: list[str] = []
+    if a.mir:
+        if stencils is None or a.target or not sys.platform.startswith("linux") or platform.machine() != "x86_64":
+            print("build.py: --mir: " + (why_not or "its code is for x86-64 Linux alone, and for the machine it is built on"), file=sys.stderr)
+            return 1
+        r = subprocess.run([sys.executable, str(ROOT / "backend" / "vm" / "build.py"), "--snakehead", str(pathlib.Path(a.mir).resolve()), "-o", str(out / "mir"), "--cxx", a.cxx, "--no-vm"],
+                           stdout=sys.stderr)
+        if r.returncode != 0:
+            return 1
+        mir = [str(out / "mir" / "mir.o")]
+        flags.append("-DSNAKEHEAD_VM_MIR")
     if a.loading:
         flags.append("-DSNAKEHEAD_VM_LOADING=1")
         if "hashlib" not in a.native:   # (what the standard modules' image calls: compiler/ocaml/src/semantic/given_std.ml)
@@ -362,7 +375,7 @@ def main() -> int:
     own = [f"-I{HERE}", f"-fprebuilt-module-path={objdir}"] if a.modules else []
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         # (vm.cpp first: the longest; with the JIT, built again when its stencils or jit.inc change)
-        jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "abi.hpp"] if stencils is not None else []
+        jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "mir.inc", HERE / "jit" / "mir_none.inc", HERE / "jit" / "abi.hpp"] if stencils is not None else []
         uses = pathlib.Path(a.uses).resolve() if a.uses else None
         vm_dir = objdir / ("one-" + hashlib.sha1(uses.read_bytes()).hexdigest()[:10]) if uses else objdir
         vm_dir.mkdir(exist_ok=True)
@@ -432,7 +445,7 @@ def main() -> int:
     elif a.ship and not windows and sys.platform != "darwin":
         libraries += ["-s", "-static-libstdc++", "-static-libgcc"]
     # (MSVC's linker writes notes on stdout, whose one line is shvm's path)
-    r = subprocess.run([a.cxx, *flags, *(["-rdynamic"] if a.native_key or a.std_key else []), "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
+    r = subprocess.run([a.cxx, *flags, *(["-rdynamic"] if a.native_key or a.std_key else []), "-o", str(linked), *[str(o) for o, _ in results], *mir, *natives, *libraries], stdout=sys.stderr)
     if r.returncode != 0:
         return 1
     put_in_place(linked, exe)

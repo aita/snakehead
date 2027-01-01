@@ -1,26 +1,25 @@
-mir 0
-; the design note's example. The interpreter's `expect` lines are read by tests/run.py.
-; run $sum_to(10) = 45
-; run $sum_to(0) = 0
-; run $sum_to(5000) = 12497500
+// the design note's example. The interpreter's `expect` lines are read by tests/run.py.
+// run sum_to(10) = 45
+// run sum_to(0) = 0
+// run sum_to(5000) = 12497500
+#![mir(1)]
 
-import fn $snk_int_add_big(i64, i64) -> i64 c
+extern "C" { fn snk_int_add_big(p0: i64, p1: i64) -> i64; }
 
-export fn $sum_to(i64 %n) -> i64 fast {
-@entry:
-    br @loop(0, 0)
-@loop(i64 %i, i64 %acc):
-    %done = icmp sge %i, %n
-    brif %done, @exit(%acc), @body
-@body:
-    %acc2, %ovf = add.ovf %acc, %i
-    brif %ovf, @overflow, @next
-@next:
-    %i2 = add %i, 1
-    br @loop(%i2, %acc2)
-@overflow:
-    %r = call $snk_int_add_big(%acc, %i)      ; the runtime's slow path
-    ret %r
-@exit(i64 %r2):
-    ret %r2
+pub fn sum_to(n: i64) -> i64 {
+    br 'loop(0, 0);
+    'loop(i: i64, acc: i64) {
+        done = ge_s(i, n);
+        if done { br 'exit(acc); }
+        acc2, ovf = add_ovf(acc, i);
+        if ovf {
+            r = call snk_int_add_big(acc, i);
+            return r;
+        }
+        i2 = add(i, 1);
+        br 'loop(i2, acc2);
+        'exit(r2: i64) {
+            return r2;
+        }
+    }
 }

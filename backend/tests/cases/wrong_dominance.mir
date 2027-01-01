@@ -1,11 +1,9 @@
-; wrong: %x is not defined on every path here
-fn $f(i32 %c) -> i32 {
-@entry:
-    %t = icmp eq %c, 0
-    brif %t, @a, @b
-@a:
-    %x = add %c, 1
-    br @b
-@b:
-    ret %x
+// wrong: x is not defined on every path here
+fn f(c: i32) -> i32 {
+    if eq(c, 0) {
+        x = add(c, 1);
+        br 'b;
+    }
+    br 'b;
+    'b { return x; }
 }

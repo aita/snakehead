@@ -139,6 +139,16 @@ experiment (made to measure, not a part of a release); dropped.
 | Compiler options written in the source | built | [docs/design/source-options.md](docs/design/source-options.md) |
 | A C compiler that lowers to MIR | planned | [docs/design/c-compiler.md](docs/design/c-compiler.md) |
 | MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
+| MIR, step 1: ops and types defined in MIR | experiment | [docs/design/mir-step1.md](docs/design/mir-step1.md) |
+| MIR, step 2: the natives' signatures | experiment | [docs/design/mir-step2.md](docs/design/mir-step2.md) |
+| MIR, step 3: Python's operations as an extension, from bytecode | experiment | [docs/design/mir-step3.md](docs/design/mir-step3.md) |
+| MIR, step 4: guards, as calls of the general form | experiment | [docs/design/mir-step4.md](docs/design/mir-step4.md) |
+| MIR: `Any` with guards, a trial | experiment | [docs/design/mir-any.md](docs/design/mir-any.md) |
+| MIR to x86-64, a small trial | experiment | [docs/design/mir-x64.md](docs/design/mir-x64.md) |
+| MIR's routes: ahead of time beside C++, and a VM and a JIT in Snakehead | direction decided, details proposed | [docs/design/mir-routes.md](docs/design/mir-routes.md) |
+| MIR for a JIT: held in numbers, compiling 15 to 54 times as fast | experiment | [docs/design/mir-fast.md](docs/design/mir-fast.md) |
+| MIR's JIT in the VM, a trial | experiment | [docs/design/mir-vm.md](docs/design/mir-vm.md), [calls](docs/design/mir-calls.md), [functions](docs/design/mir-functions.md), [benchmarks](docs/design/mir-bench.md) |
+| The optimising JIT on a thread of its own | direction decided, details proposed | [docs/design/mir-thread.md](docs/design/mir-thread.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |

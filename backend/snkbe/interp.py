@@ -9,8 +9,9 @@ what is undefined. Calls keep a stack of their own.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from snkbe.expand import Linker
 from snkbe.ir import (
     Block,
     FloatConst,
@@ -44,8 +45,31 @@ class Frame:
     slots: list[Ptr]
 
 
+def link(linker: Linker) -> None:
+    """Finds every op the program uses, and brings what they need."""
+    todo = list(linker.module.functions)
+    k = 0
+    while k < len(todo):
+        fn = todo[k]
+        k += 1
+        before = len(linker.module.functions)
+        for b in fn.blocks:
+            for inst in b.insts:
+                op = linker.table.get(inst.op).op
+                if op is not None:
+                    have = len(linker.bodies)
+                    body = linker.body(op, inst)
+                    if len(linker.bodies) > have:
+                        todo.append(body)
+        todo += linker.module.functions[before:]
+
+
 class Interpreter:
     def __init__(self, module: Module, table: Table, hosts: dict[str, Host]) -> None:
+        # an op runs as a call of its body: the bodies are added, to a module of the interpreter's own
+        module = replace(module, structs=list(module.structs), globals=list(module.globals), functions=list(module.functions))
+        self.linker = Linker(module, table)
+        link(self.linker)
         self.module = module
         self.table = table
         self.hosts = hosts
@@ -58,10 +82,11 @@ class Interpreter:
         self.machine.call = self.enter
         for f in module.functions:
             self.functions[f.name] = f
+            self.machine.add_function(f.name)
+        for f in module.functions + list(self.linker.bodies.values()):
             self.blocks[f.name] = {}
             for b in f.blocks:
                 self.blocks[f.name][b.name] = b
-            self.machine.add_function(f.name)
         self.globals()
 
     def globals(self) -> None:
@@ -69,9 +94,9 @@ class Interpreter:
         places: list[Ptr] = []
         for g in self.module.globals:
             if g.init is None:
-                raise MirError(f"${g.name} is imported: the interpreter runs whole programs")
+                raise MirError(f"{g.name} is imported: the interpreter runs whole programs")
             size = m.layouts.place(g.layout)
-            p = m.allocate(f"${g.name}", g.space, size.size, size.align, True)
+            p = m.allocate(f"{g.name}", g.space, size.size, size.align, True)
             m.symbols[g.name] = p
             places.append(p)
         for i in range(len(places)):
@@ -116,7 +141,7 @@ class Interpreter:
         """Calls a function from outside; `Undefined` and `Trap` come out with where they were."""
         self.stack = []
         if name not in self.functions:
-            raise MirError(f"no function ${name}")
+            raise MirError(f"no function {name}")
         try:
             return self.enter(name, args)
         except Undefined as e:
@@ -129,11 +154,13 @@ class Interpreter:
         p = Printer(self.module, self.table)
         out = ""
         for f in reversed(self.stack[-20:]):
-            out += f"\n  in ${f.fn.name} @{f.block.name}: {p.inst(f.fn, f.block.insts[f.at])}"
+            out += f"\n  in {f.fn.name} '{f.block.name}: {p.inst(f.fn, f.block.insts[f.at])}"
         return out
 
     def push(self, name: str, args: list[Scalar]) -> None:
-        fn = self.functions[name]
+        self.start(self.functions[name], args)
+
+    def start(self, fn: Function, args: list[Scalar]) -> None:
         if len(self.stack) >= self.depth:
             raise OutOfFuel("the calls are too deep")
         values: dict[str, Scalar] = {}
@@ -176,7 +203,7 @@ class Interpreter:
                 have = self.functions[callee].sig()
                 sig = inst.sig
                 if sig is None or have.params != sig.params or have.results != sig.results:
-                    raise Undefined(f"${callee} is called with another signature than its own")
+                    raise Undefined(f"{callee} is called with another signature than its own")
                 values = values[1:]
             else:
                 callee = inst.callee
@@ -185,6 +212,10 @@ class Interpreter:
                 continue
             if callee != "":
                 self.finish(f, self.host(callee, values))
+                continue
+            if d.op is not None:
+                body = self.linker.body(d.op, inst)
+                self.start(body, values)
                 continue
             meaning = d.meaning
             assert meaning is not None
@@ -209,7 +240,7 @@ class Interpreter:
 
     def host(self, name: str, args: list[Scalar]) -> list[Scalar]:
         if name not in self.hosts:
-            raise MirError(f"${name} is imported, and no host gives it")
+            raise MirError(f"{name} is imported, and no host gives it")
         return self.hosts[name](self.machine, args)
 
 
