@@ -7,4 +7,4 @@ def _unfreeze() -> None: noalloc
 def collect(generation: int) -> None: may raise ValueError, KeyboardInterrupt; noalloc
 def freeze() -> None: may raise KeyboardInterrupt; noalloc
 def unfreeze() -> None: noalloc
-cpp-interface 512fb9b845e884d564337f785bc6f743
+cpp-interface 3bc38a90ddf0b75a6cb368a6549739fb

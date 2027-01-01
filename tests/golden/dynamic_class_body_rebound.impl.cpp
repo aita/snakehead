@@ -26,9 +26,9 @@ SNK_SMALL Any Shop::total(Any n)
 {
     SNK_DEF("total", 18, Any);
 
-    static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(this, n, (Any) tmp_1);
+    static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(this, n);
     // L19: return self.rate * n
-    Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::mul(tmp_1, n);  SNK_CHECK(19);
     return tmp_2;
 }
@@ -44,8 +44,7 @@ Any Shop::what()
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_take_1{"take"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L22: return self.kind, self.size, self.mode, self.a, self.d, self.take(1)
     Any tmp_1 = py::dyn::getattr(site_kind_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     Any tmp_2 = py::dyn::getattr(site_size_1, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
@@ -53,7 +52,7 @@ Any Shop::what()
     Any tmp_4 = py::dyn::getattr(site_a_1, py::box(this));  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
     Any tmp_5 = py::dyn::getattr(site_d_1, py::box(this));  SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
     Any tmp_6 = py::dyn::callmethod(site_take_1, py::box(this), {py::box(Int(1))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_6);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
             tmp_6});
 }
@@ -64,8 +63,8 @@ SNK_SMALL Any of(Any x)
     SNK_DEF("of", 30, Any);
 
     static constinit const py::dyn::Site site_rate_1{"rate"};
-    Any r = py::dyn::unbound();  SNK_ROOTS(r);
-    r = py::dyn::getattr(site_rate_1, x);  SNK_KEEP(r); SNK_CHECK_GC(31);
+    Any r = py::dyn::unbound();
+    r = py::dyn::getattr(site_rate_1, x);  SNK_CHECK(31);
     return r;
 }
 
@@ -73,9 +72,9 @@ Any lambda_closure_0::operator()(Any self, Any n)
 {
     SNK_DEF("<lambda>", 16, Any);
 
-    static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(n, (Any) tmp_1);
+    static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(n);
     // L16: [self.rate, n]
-    Any tmp_1 = py::dyn::getattr(site_rate_1, self);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::getattr(site_rate_1, self);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return py::box(list<Any>{tmp_1, n});
 }
 
@@ -108,11 +107,11 @@ void snk_h_top()
     dynamic_class_body_rebound::k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_body_rebound::r = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_body_rebound::snk_h_set_r = false;
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) held36,
-                    (Any) held36_2, (Any) held36_3, (Any) held36_4, (Any) held36_5, (Any) held36_6,
-                    (Any) held43, (Any) held43_2, (Any) held43_3, (Any) held43_4);
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_rate =
             py::stored_global<Any>(py::box(Int(2)));  SNK_GC();
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) held36, (Any) held36_2,
+                    (Any) held36_3, (Any) held36_4, (Any) held36_5, (Any) held36_6, (Any) held43,
+                    (Any) held43_2, (Any) held43_3, (Any) held43_4);
     // L5: rate = rate + 1
     Any tmp_1 = py::dyn::add(dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_rate,
             py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
@@ -157,15 +156,15 @@ void snk_h_top()
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_take = py::stored_global<Any>(tmp_4);
             SNK_CHECK(15);
     // L16: take = lambda self, n: [self.rate, n]
-    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"self", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"Shop.<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(16);
+            SNK_DROP(tmp_1, tmp_2, tmp_4); SNK_CHECK(16); SNK_GC_WITH(tmp_5);
     dynamic_class_body_rebound::snk_u_Zudyncls_ShopZd_take = py::stored_global<Any>(tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(16);
+            SNK_CHECK(16);
     dynamic_class_body_rebound::snk_u_Zudyncls_SubZd_rate = py::stored_global<Any>(py::box(1.5));
             SNK_GC();
     dynamic_class_body_rebound::snk_u_Zudyncls_SubZd_rate =

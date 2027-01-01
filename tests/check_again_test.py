@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -20,6 +21,7 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
 
 import shard
 from reuse_test import strip_hints
@@ -34,6 +36,36 @@ ENDLESS = {("rejects/class_attribute_classvar.py", "dynamic"), ("rejects/class_d
 STATS = re.compile(r"^check: .*?program: \d+ statements, (\d+) checked.*?standard library: \d+ statements, (\d+) checked.*\n", re.M)
 
 
+def by_order(program: bytes) -> bytes:
+    """The checked program (`emit hir`) with its statements, variables and call sites numbered by their order: where the numbers begin is
+    what the checks before the last have left, and a run that leaves bodies out counts fewer."""
+    try:
+        doc = json.loads(program)
+    except ValueError:
+        return program
+    numbered: dict[str, list[tuple[dict[str, Any], str]]] = {"statement": [], "variable": [], "site": []}
+
+    def look(x: Any, kind: str) -> None:
+        if isinstance(x, dict):
+            if isinstance(x.get("id"), int):
+                numbered[kind].append((x, "id"))
+            if isinstance(x.get("site"), int):
+                numbered["site"].append((x, "site"))
+            for v in x.values():
+                look(v, kind)
+        elif isinstance(x, list):
+            for v in x:
+                look(v, kind)
+
+    for table, rows in doc.items():
+        look(rows, "variable" if table == "variables" else "statement")
+    for places in numbered.values():
+        rank = {n: i for i, n in enumerate(sorted({x[key] for x, key in places}))}
+        for x, key in places:
+            x[key] = rank[x[key]]
+    return json.dumps(doc).encode()
+
+
 def result(cmd: list[str], cwd: Path, again: str) -> tuple[str, str, int]:
     """What the command gives in one mode: a digest of its output, the messages, and the statements checked."""
     env = {**os.environ, "SNAKEHEAD_CHECK_STATS": "1"}
@@ -46,7 +78,7 @@ def result(cmd: list[str], cwd: Path, again: str) -> tuple[str, str, int]:
         return "", f"more than {TIMEOUT} s", 0
     said = r.stderr.decode("utf-8", "replace")
     n = sum(int(m[1]) + int(m[2]) for m in STATS.finditer(said))
-    return hashlib.sha256(r.stdout).hexdigest(), f"exit {r.returncode}\n" + STATS.sub("", said), n
+    return hashlib.sha256(by_order(r.stdout)).hexdigest(), f"exit {r.returncode}\n" + STATS.sub("", said), n
 
 
 def main() -> int:

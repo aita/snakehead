@@ -32,4 +32,4 @@ class Command: heap
 def flags(p: Point, names: list[str]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes p
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException, Exception; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException, Exception; may allocate
-cpp-interface 2c4bbfe14e4b5512f7cea50351dc10ac
+cpp-interface 4f363c25d5f87fc8a18e17ba32235a7d

@@ -29,7 +29,10 @@ inline list<fn<BaseException*(BaseException*, fn<bool(BaseException*)>)>> _rest 
 
 // L38: def group_size(exc: BaseException, /) -> int:
 // How many exceptions the group exc has; -1 for an exception that is no group.
-SNK_SMALL Int group_size(BaseException* exc);
+inline SNK_SMALL Int group_size(BaseException* exc)
+{
+    return py::group_size(exc);
+}
 
 // L48: def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException |
 //         None:

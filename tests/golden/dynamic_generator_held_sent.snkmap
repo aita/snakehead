@@ -55,20 +55,20 @@ c 142 164 32 names
 f 192 207 38 shown
 210 0 
 221 18 g = acc()
-229 19 print(next(g), g.send(5))
-234 20 xs = [g, "a"]
-240 21 h = xs[0]
-243 22 print(h.send(None), h.send(2))
-249 23 k = [hinted(), 1][0]
-256 24 print(next(k), k.send(None), k.send(3))
-264 25 print(k.send(4), next(k))
-269 26 try:
-271 27 [hinted(), 1][0].send(3)
-l 270 277
-279 29 print(e)
-l 278 281
-283 42 n = names()
-287 43 print(next(n), n.send("q"))
-293 44 print(shown([names(), 2][0]))
-f 211 303 1 <module>
-307 0 
+228 19 print(next(g), g.send(5))
+233 20 xs = [g, "a"]
+239 21 h = xs[0]
+242 22 print(h.send(None), h.send(2))
+248 23 k = [hinted(), 1][0]
+255 24 print(next(k), k.send(None), k.send(3))
+263 25 print(k.send(4), next(k))
+268 26 try:
+270 27 [hinted(), 1][0].send(3)
+l 269 276
+278 29 print(e)
+l 277 280
+282 42 n = names()
+286 43 print(next(n), n.send("q"))
+292 44 print(shown([names(), 2][0]))
+f 211 302 1 <module>
+306 0 

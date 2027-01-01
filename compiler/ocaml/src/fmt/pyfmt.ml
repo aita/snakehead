@@ -1556,7 +1556,7 @@ and pattern c (p : pattern) : D.t =
          D.concat (List.concat (List.mapi (fun i q -> (if i > 0 then [ D.text ","; D.space ] else []) @ [ pattern c q ]) ps)
                    @ (if List.length ps = 1 then [ D.text "," ] else [])))
     | MatchMapping (ks, ps, rest) ->
-      let items = List.map2 (fun k q -> (None, fun c -> D.concat [ expr c k; D.text ":"; D.space; pattern c q ])) ks ps
+      let items = List.map2 (fun k q -> ((None : (int * int) option), fun c -> D.concat [ expr c k; D.text ":"; D.space; pattern c q ])) ks ps
                   @ (match rest with Some r -> [ (None, fun _ -> D.text ("**" ^ r)) ] | None -> []) in
       let range = Src.tok_range !src p.ploc in
       let close = match range with Some (_, b) when real p.ploc -> Some b | _ -> None in

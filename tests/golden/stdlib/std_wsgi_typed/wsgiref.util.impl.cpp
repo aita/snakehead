@@ -239,7 +239,7 @@ str application_uri(Any environ_)
             std::variant<bytes, str>{std::in_place_index<1>, tmp_17}, "/",
             Optional<str>{py::some, "latin1"}, Optional<str>{py::nothing});
             SNK_KEEP(quote_1); SNK_DROP(tmp_17); SNK_CHECK(63);
-    url = py::dyn::iadd(url, py::box(quote_1));  SNK_KEEP(url); SNK_CHECK(63);
+    url = py::dyn::iadd(url, py::box(quote_1));  SNK_CHECK(63);
     // L64: return url
     str tmp_18 = py::dyn::to_str(url);  SNK_CHECK(64);
     return tmp_18;
@@ -295,7 +295,7 @@ str request_uri(Any environ_, bool include_query)
             Any snk_u = py::box(str("?"));  SNK_KEEP(snk_u);
             Any tmp_8 = py::dyn::getitem(environ_, py::box(str("QUERY_STRING")));  SNK_CHECK(75);
             Any tmp_9 = py::dyn::add(snk_u, tmp_8);  SNK_DROP(snk_u); SNK_CHECK(75);
-            url = py::dyn::iadd(url, tmp_9);  SNK_KEEP(url); SNK_CHECK(75);
+            url = py::dyn::iadd(url, tmp_9);  SNK_CHECK(75);
         }
     }
     // L76: return url
@@ -410,7 +410,7 @@ Any shift_path_info(Any environ_)
     //           name = None
     bool tmp_20 = py::dyn::eq(name, py::box(str(".")));  SNK_CHECK(115);
     if (tmp_20) {
-        name = Any();  SNK_KEEP(name);
+        name = Any();
     }
     return name;
 }
@@ -537,18 +537,6 @@ void setup_testing_defaults(Any environ_)
                     {py::box(str("SERVER_PORT")), py::box(str("443"))});  SNK_CHECK(154);
         }
     }
-}
-
-// L160: def is_hop_by_hop(header_name: str) -> bool:
-// Return true if 'header_name' is an HTTP/1.1 "Hop-by-Hop" header
-SNK_SMALL bool is_hop_by_hop(str header_name)
-{
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), header_name);
-
-    // L162: return header_name.lower() in _hoppish
-    bool tmp_1 = py::dyn::is_in(py::box(header_name.lower()), py::load_global(util::_hoppish));
-            SNK_CHECK(162);
-    return tmp_1;
 }
 
 // ../../stdlib/wsgiref/util.py's top, which the initialisation runs.

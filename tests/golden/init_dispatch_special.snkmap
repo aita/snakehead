@@ -25,8 +25,8 @@ f 68 72 24 __iter__
 75 29 def __len__(self) -> int:
 77 30 return 10
 81 33 def main() -> None:
-97 34 print(Seq().total, Other().total, Longer().total)
-105 35 print(Seq().n, Other().n, Longer().n)
-f 82 112 33 main
-115 38 main()
-f 116 120 1 <module>
+96 34 print(Seq().total, Other().total, Longer().total)
+104 35 print(Seq().n, Other().n, Longer().n)
+f 82 111 33 main
+114 38 main()
+f 115 119 1 <module>

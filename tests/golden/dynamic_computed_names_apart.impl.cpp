@@ -84,10 +84,10 @@ Int Scale::of_node(Node* node)
 
     this->seen += 1;
     Int total = node->value;
-            SNK_ROOTS(this, node, total, (py::shadow::ErasedWide) held, (Node*) kid);
     {
-        auto&& held = node->kids;  SNK_KEEP(held);
-        for (Node* kid : held) {  SNK_KEEP(kid); SNK_GC_POLL(53);
+        auto&& held = node->kids;
+                SNK_ROOTS(this, node, total, (py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (Node* kid : held) {  SNK_GC_WITH(kid); SNK_POLL(53);
             // L54: total += kid.weigh(self)
             Int weigh_1 = kid->weigh(this);  SNK_CHECK(54);
             total += weigh_1;  SNK_KEEP(total);
@@ -216,7 +216,7 @@ void snk_h_top()
                     (Scale*) scale_2, (Int) held95_2, (Node*) tree_2, (Any) held95_3,
                     (Scale*) scale_3, (Any) held95_4, (py::shadow::ErasedWide) held_2,
                     (str) which_item_1, (Any) snk_u_4, (str) which_1, (Any) f_1, (Any) f_2);
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
     // L77: options = Options()
     Options* options_1 = py::init(py::make<Options>());  SNK_KEEP(options_1); SNK_CHECK(77);
@@ -282,7 +282,7 @@ void snk_h_top()
     // L83: setattr(options, "desc" + "ribe", lambda: "stored")
     Any snk_u_1 = py::box(dynamic_computed_names_apart::options);  SNK_KEEP(snk_u_1); SNK_GC();
     Any snk_u_2 = py::box(str("desc") + str("ribe"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_3 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -302,7 +302,7 @@ void snk_h_top()
     py::print_in_turn(held84, held84_2);  SNK_CHECK_GC(84);
 
     dynamic_computed_names_apart::p =
-            py::stored_global<Point*>(py::init_rooted(py::make<Point>(), py::box(Int(1)),
+            py::stored_global<Point*>(py::init_fresh(py::make<Point>(), py::box(Int(1)),
             py::box(Int(2))));  SNK_GC();
 
     dynamic_computed_names_apart::snk_h_set_p = true;
@@ -323,7 +323,7 @@ void snk_h_top()
             SNK_KEEP(held88_3); SNK_CHECK_GC(88);
     py::print_in_turn(held88, held88_2, held88_3);  SNK_CHECK_GC(88);
     dynamic_computed_names_apart::q =
-            py::stored_global<Point*>(py::init_rooted(py::make<Point>(), py::box(Int(3)),
+            py::stored_global<Point*>(py::init_fresh(py::make<Point>(), py::box(Int(3)),
             py::box(Int(4))));  SNK_GC();
     dynamic_computed_names_apart::snk_h_set_q = true;
     // L90: q.__dict__["y" * 1] = "text"
@@ -340,14 +340,14 @@ void snk_h_top()
     py::print_in_turn(held91, held91_2);  SNK_CHECK_GC(91);
 
     // L93: tree = Node(1).add(Leaf(2)).add(Node(3).add(Leaf(4)))
-    Node* node_1 = py::init_rooted(py::make<Node>(), 1);  SNK_KEEP(node_1); SNK_CHECK_GC(93);
+    Node* node_1 = py::init_rooted(py::make<Node>(), 1);  SNK_KEEP(node_1); SNK_CHECK(93);
     Node* self_1 = node_1;  SNK_KEEP(self_1);
-    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), 2);  SNK_KEEP(leaf_1); SNK_CHECK_GC(93);
+    Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), 2);  SNK_KEEP(leaf_1); SNK_CHECK(93);
     Node* add_1 = self_1->add(leaf_1);  SNK_KEEP(add_1); SNK_CHECK(93);
     Node* self_2 = add_1;  SNK_KEEP(self_2);
-    Node* node_2 = py::init_rooted(py::make<Node>(), 3);  SNK_KEEP(node_2); SNK_CHECK_GC(93);
+    Node* node_2 = py::init_rooted(py::make<Node>(), 3);  SNK_KEEP(node_2); SNK_CHECK(93);
     Node* self_3 = node_2;  SNK_KEEP(self_3);
-    Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), 4);  SNK_KEEP(leaf_2); SNK_CHECK_GC(93);
+    Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), 4);  SNK_KEEP(leaf_2); SNK_CHECK(93);
     Node* add_2 = self_3->add(leaf_2);  SNK_KEEP(add_2); SNK_CHECK(93);
     Node* add_3 = self_2->add(add_2);  SNK_KEEP(add_3); SNK_CHECK(93);
     dynamic_computed_names_apart::tree = py::stored_global<Node*>(add_3);  SNK_CHECK(93);

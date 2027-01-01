@@ -680,7 +680,7 @@ class Suite:
             self.expect("another source", self.call(d / place, "loud", "f"), "were made of different sources, so that it matters which of them is used: build both again, or remove one")
         shutil.copy(d / "bytecode.shbc", d / "loud.shbc")
         # other options than the program's; and a program that refuses such modules
-        for own in (["--no-debug"], ["--release", "--no-debug"]):   # (these change nothing that the two must agree on)
+        for own in (["--debug=none"], ["--release", "--debug=none"]):   # (these change nothing that the two must agree on)
             r = subprocess.run([str(self.snakehead), "build", "--lib", *[o for o in options if o != "--release"], *own, str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)
             if r.stdout.strip() != f"{d}/libloud.so":
                 self.fail(" ".join(own), r.stdout + r.stderr)
@@ -965,6 +965,8 @@ def main() -> int:
     if a.native and a.vm and shvm is None:   # (the one that the compiler has built, which has the key of its modules)
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "loads.py").write_text("import importlib\n\nprint(importlib.import_module('math').sqrt(4))\n", encoding="utf-8")
+            # (a compiler that has a VM in itself builds this one where the project asks for it)
+            (Path(tmp) / "snakehead.toml").write_text("[load]\nnative = true\n", encoding="utf-8")
             r = subprocess.run([str(a.snakehead.resolve()), "run", "loads.py"], cwd=tmp, stdout=subprocess.PIPE, text=True)
         if r.returncode != 0 or r.stdout != "2.0\n":
             return 1

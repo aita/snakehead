@@ -67,12 +67,12 @@ SNK_SMALL Int g(std::variant<Int, str> v, bool c)
 // L31: def h(n: Node | None) -> int:
 std::int64_t h(Node* n)
 {
-    SNK_DEF("h", 31, std::int64_t);  SNK_ROOTS((py::stack<Node>) node_obj);
+    SNK_DEF("h", 31, std::int64_t);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;  SNK_ROOTS((py::stack<Node>) node_obj);
     while (n != none) {  SNK_POLL(32);
         n = n->nxt;
-        if (n == none) {  SNK_GC();
+        if (n == none) {  SNK_GC(); SNK_KEEP(node_obj);
             n = py::init_rooted(node_obj.make(), 9, nullptr);  SNK_CHECK(35);
             return n->k;
         }
@@ -84,19 +84,18 @@ std::int64_t h(Node* n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Int) f_1, (Int) snk_u, (Int) snk_u_1, (Node*) node_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-
+    py::stack<Node> node_obj;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Int) f_1, (Int) snk_u, (Int) snk_u_1);
     // L40: print(f(), g(1, True), g("x", False), h(Node(1, None)))
-    Int f_1 = narrowed_by_assignment::f();  SNK_KEEP(f_1); SNK_CHECK_GC(40);
+
+    Int f_1 = narrowed_by_assignment::f();  SNK_KEEP(f_1); SNK_CHECK(40);
     Int snk_u = narrowed_by_assignment::g(std::variant<Int, str>{std::in_place_index<0>, 1}, true);
             SNK_KEEP(snk_u);
     Int snk_u_1 = narrowed_by_assignment::g(std::variant<Int, str>{std::in_place_index<1>, "x"},
-            false);  SNK_KEEP(snk_u_1);
-    Node* node_1 = py::init_rooted(node_obj.make(), 1, nullptr);
-            SNK_KEEP(node_1); SNK_CHECK_GC(40);
-    std::int64_t h_1 = narrowed_by_assignment::h(node_1);  SNK_DROP(node_1); SNK_CHECK(40);
+            false);  SNK_KEEP(snk_u_1, node_obj);
+    Node* node_1 = py::init_rooted(node_obj.make(), 1, nullptr);  SNK_CHECK_GC(40);
+    std::int64_t h_1 = narrowed_by_assignment::h(node_1);  SNK_CHECK(40);
     py::print(f_1, snk_u, snk_u_1, h_1);  SNK_CHECK_GC(40);
 }
 

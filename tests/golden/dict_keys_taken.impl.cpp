@@ -36,28 +36,26 @@ void main()
     SNK_DEF("main", 4, void);
 
     dict<str, Int> d = dict<str, Int>{{"b", 1}, {"a", 2}, {"c", 0}};
-            SNK_ROOTS(d, (list<str>) snk_u_1, (list<str>) snk_u_2, (list<str>) snk_u,
-                    (list<str>) tmp_1, (list<str>) snk_u_4, (tuple_of<str>) snk_u_5,
-                    (set<str>) tmp_2, (list<str>) snk_u_6, (str) tmp_3, (str) tmp_4, (list<str>) ks,
-                    (dict<Int, double>) e, (list<Int>) snk_u_7, (Int) tmp_5,
+            SNK_ROOTS(d, (list<str>) snk_u_1, (list<str>) snk_u_2, (list<str>) snk_u_4,
+                    (tuple_of<str>) snk_u_5, (set<str>) tmp_2, (list<str>) snk_u_6, (str) tmp_3,
+                    (list<str>) ks, (dict<Int, double>) e, (list<Int>) snk_u_7, (Int) tmp_5,
                     (dict<Int, Int>) empty);
     // L6: print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
     list<str> snk_u_1 = py::sorted(d.keys_view().list(), false);  SNK_KEEP(snk_u_1); SNK_GC();
     list<str> snk_u_2 = py::sorted(d.keys_view().list(), true);  SNK_KEEP(snk_u_2); SNK_GC();
-    list<str> snk_u = d.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
+    list<str> snk_u = d.keys_view().list();  SNK_GC_WITH(snk_u);
     fn<Int(str)> snk_u_3 = lambda_closure_0{d};
-    list<str> tmp_1 = py::sorted_by(snk_u, snk_u_3, false);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(6);
-    py::print(snk_u_1, snk_u_2, tmp_1);  SNK_DROP(snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(6);
+    list<str> tmp_1 = py::sorted_by(snk_u, snk_u_3, false);  SNK_CHECK(6); SNK_GC_WITH(tmp_1);
+    py::print(snk_u_1, snk_u_2, tmp_1);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(6);
     // L7: print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
     list<str> snk_u_4 = d.keys_view().list();  SNK_KEEP(snk_u_4); SNK_GC();
     tuple_of<str> snk_u_5 = py::to_tuple(d.keys_view().list());  SNK_KEEP(snk_u_5); SNK_GC();
     set<str> tmp_2 = py::set_of_keys(d.keys_view().list());  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
     list<str> snk_u_6 = tmp_2.sorted();  SNK_KEEP(snk_u_6); SNK_DROP(tmp_2); SNK_GC();
     str tmp_3 = py::list_min(d.keys_view().list());  SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
-    str tmp_4 = py::list_max(d.keys_view().list());  SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
+    str tmp_4 = py::list_max(d.keys_view().list());  SNK_CHECK(7); SNK_GC_WITH(tmp_4);
     py::print(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4);
-            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4); SNK_CHECK_GC(7);
+            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_3); SNK_CHECK_GC(7);
     list<str> ks = d.keys_view().list();  SNK_KEEP(ks); SNK_GC();
     d.set("z", 9);
     py::print(ks, d.keys_view().list());  SNK_DROP(d, ks); SNK_CHECK_GC(10);
@@ -76,7 +74,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_keys_taken::main();  SNK_CHECK_GC(17);
+    dict_keys_taken::main();  SNK_CHECK(17);
 }
 
 // The module's initialisation (dict_keys_taken.py's top): it runs once, at the first import of the

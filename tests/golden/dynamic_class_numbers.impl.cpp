@@ -31,32 +31,48 @@ Any Numbers::all()
     SNK_DEF("all", 31, Any);
 
     static constinit const py::dyn::Site site_flag_1{"flag"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18);
     // L32: return [self.bits, self.top, self.scale, self.third, self.down, self.rest, self.halves,
     //         self.left, self.zero, self.minus, self.huge,
     //              self.lowest, self.power, self.root, self.tiny, self.big, self.exact, self.whole,
     //         self.long, self.mixed, self.flag, self.flagged]
-    Any tmp_1 = py::box(Int(32));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(Int(2147483647));  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(4.6566128752457969e-10);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(0.33333333333333331);  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::box(Int(-4));  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::box(Int(3));  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::box(-4.0);  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::box(0.5);  SNK_KEEP(tmp_8); SNK_GC();
-    Any tmp_9 = py::box(-0.0);  SNK_KEEP(tmp_9); SNK_GC();
-    Any tmp_10 = py::box(Int(-32));  SNK_KEEP(tmp_10); SNK_GC();
-    Any tmp_11 = py::box(Int(1024));  SNK_KEEP(tmp_11); SNK_GC();
-    Any tmp_12 = py::box(1.4142135623730951);  SNK_KEEP(tmp_12); SNK_GC();
-    Any tmp_13 = py::box(4.9406564584124654e-324);  SNK_KEEP(tmp_13); SNK_GC();
-    Any tmp_14 = py::box(0.30000000000000004);  SNK_KEEP(tmp_14); SNK_GC();
-    Any tmp_15 = py::box(3.0);  SNK_KEEP(tmp_15); SNK_GC();
-    Any tmp_16 = py::box(9007199254740992.0);  SNK_KEEP(tmp_16); SNK_GC();
-    Any tmp_17 = py::box(3.5);  SNK_KEEP(tmp_17); SNK_GC();
-    Any tmp_18 = py::dyn::getattr(site_flag_1, py::box(this));  SNK_KEEP(tmp_18); SNK_CHECK_GC(33);
+    Any tmp_1 = py::box(Int(32));  SNK_GC_WITH(this, tmp_1);
+    Any tmp_2 = py::box(Int(2147483647));  SNK_GC_WITH(this, tmp_1, tmp_2);
+    Any tmp_3 = py::box(4.6566128752457969e-10);  SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3);
+    Any tmp_4 = py::box(0.33333333333333331);  SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4);
+    Any tmp_5 = py::box(Int(-4));  SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+    Any tmp_6 = py::box(Int(3));  SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+    Any tmp_7 = py::box(-4.0);  SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+    Any tmp_8 = py::box(0.5);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
+    Any tmp_9 = py::box(-0.0);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
+    Any tmp_10 = py::box(Int(-32));
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
+                    tmp_10);
+    Any tmp_11 = py::box(Int(1024));
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11);
+    Any tmp_12 = py::box(1.4142135623730951);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12);
+    Any tmp_13 = py::box(4.9406564584124654e-324);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12, tmp_13);
+    Any tmp_14 = py::box(0.30000000000000004);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12, tmp_13, tmp_14);
+    Any tmp_15 = py::box(3.0);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
+    Any tmp_16 = py::box(9007199254740992.0);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
+    Any tmp_17 = py::box(3.5);
+            SNK_GC_WITH(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
+            SNK_ROOTS(this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
+                    tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
+    Any tmp_18 = py::dyn::getattr(site_flag_1, py::box(this));  SNK_CHECK(33); SNK_GC_WITH(tmp_18);
     return py::box(list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
             dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge,
             dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, tmp_11, tmp_12, tmp_13,
@@ -72,7 +88,7 @@ Any Numbers::used(Any k)
     static constinit const py::dyn::Site site_huge_1{"huge"};
     static constinit const py::dyn::Site site_lowest_1{"lowest"};
             SNK_ROOTS(this, k, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8);
+                    (Any) tmp_7);
     // L36: if k < 0:
     //          k += self.top
     bool tmp_1 = py::dyn::lt(k, py::box(Int(0)));  SNK_CHECK_GC(36);
@@ -90,7 +106,7 @@ Any Numbers::used(Any k)
             SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(38);
     Any tmp_7 = py::dyn::getattr(site_lowest_1, py::box(this));  SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
     Any tmp_8 = py::dyn::sub(tmp_7, py::box(Int(1)));
-            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(38);
+            SNK_DROP(tmp_7); SNK_CHECK(38); SNK_GC_WITH(tmp_8);
     return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, tmp_6, tmp_8,
             py::box(3.0)});
 }
@@ -193,11 +209,10 @@ std::pair<Int, double> Stored::read()
 {
     SNK_DEF("read", 60, std::pair<Int, double>);
 
-    static constinit const py::dyn::Site site_limit_1{"limit"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_limit_1{"limit"};  SNK_ROOTS(this, (Int) tmp_2);
     // L61: return self.limit, self.half
-    Any tmp_1 = py::dyn::getattr(site_limit_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+    Any tmp_1 = py::dyn::getattr(site_limit_1, py::box(this));  SNK_CHECK(61); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
     double tmp_3 = py::unbox_float(dynamic_class_numbers::snk_u_Zudyncls_StoredZd_half, nullptr);
             SNK_CHECK_GC(61);
     return {tmp_2, tmp_3};
@@ -207,11 +222,8 @@ std::pair<Int, double> Stored::read()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Made>) made_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_8,
-            (Any) tmp_10, (Any) tmp_11, (list<Any>) comp, (Any) v, (py::dyn::Loop) loop_1,
-            (str) tmp_12, (Any) tmp_13, (Any) tmp_14, (std::tuple<Int, Int, Int, double>) read_1);
 
-    py::stack<Made> made_obj;  SNK_KEEP(made_obj);
+    py::stack<Made> made_obj;
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one =
@@ -271,15 +283,17 @@ void snk_h_top()
             SNK_GC();
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
+            SNK_ROOTS((py::stack<Made>) made_obj, (Any) tmp_2, (list<Any>) comp, (Any) v,
+                    (py::dyn::Loop) loop_1, (std::tuple<Int, Int, Int, double>) read_1);
     // L9: top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
     Any tmp_1 = py::dyn::sub(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::lshift(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one, tmp_1);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(9);
+            SNK_KEEP(tmp_2); SNK_CHECK(9);
     Any tmp_3 = py::dyn::sub(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits, py::box(Int(2)));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_3);
     Any tmp_4 = py::dyn::lshift(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one, tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(9);
+            SNK_CHECK(9);
     Any tmp_5 = py::dyn::sub(tmp_4, dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one);
             SNK_CHECK(9);
     Any tmp_6 = py::dyn::add(tmp_2, tmp_5);  SNK_DROP(tmp_2); SNK_CHECK(9);
@@ -294,9 +308,9 @@ void snk_h_top()
             SNK_GC();
     // L11: third = one / 3
     Any tmp_8 = py::dyn::truediv(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one,
-            py::box(Int(3)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(11);
+            py::box(Int(3)));  SNK_CHECK(11); SNK_GC_WITH(tmp_8);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_third = py::stored_global<Any>(tmp_8);
-            SNK_DROP(tmp_8); SNK_CHECK(11);
+            SNK_CHECK(11);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_down = py::stored_global<Any>(py::box(Int(-4)));
             SNK_GC();
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_rest = py::stored_global<Any>(py::box(Int(3)));
@@ -313,9 +327,9 @@ void snk_h_top()
             SNK_CHECK(17);
     // L18: huge = one << 80
     Any tmp_10 = py::dyn::lshift(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one,
-            py::box(Int(80)));  SNK_KEEP(tmp_10); SNK_CHECK_GC(18);
+            py::box(Int(80)));  SNK_CHECK(18); SNK_GC_WITH(tmp_10);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge = py::stored_global<Any>(tmp_10);
-            SNK_DROP(tmp_10); SNK_CHECK(18);
+            SNK_CHECK(18);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest =
             py::stored_global<Any>(py::box(
             py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()));  SNK_GC();
@@ -344,9 +358,9 @@ void snk_h_top()
             SNK_GC();
     // L29: flagged = flag + 1
     Any tmp_11 = py::dyn::add(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flag,
-            py::box(Int(1)));  SNK_KEEP(tmp_11); SNK_CHECK_GC(29);
+            py::box(Int(1)));  SNK_CHECK(29); SNK_GC_WITH(tmp_11);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flagged = py::stored_global<Any>(tmp_11);
-            SNK_DROP(tmp_11); SNK_CHECK(29);
+            SNK_CHECK(29);
 
     dynamic_class_numbers::n = py::stored_global<Numbers*>(py::make<Numbers>());
     // L42: print([repr(v) for v in n.all()])
@@ -355,8 +369,8 @@ void snk_h_top()
     Any all_1 = dynamic_class_numbers::n->all();  SNK_CHECK(42);
     py::dyn::Loop loop_1 = py::dyn::loop(all_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(42);
     while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(42);
-        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_12); SNK_CHECK(42);
-        comp.append(py::box(tmp_12));  SNK_DROP(tmp_12); SNK_CHECK(42);
+        str tmp_12 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_CHECK(42);
+        comp.append(py::box(tmp_12));  SNK_CHECK(42);
     }
             SNK_DROP(loop_1, v); SNK_CHECK_GC(42);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(42);
@@ -376,18 +390,18 @@ void snk_h_top()
             py::stored_global<Any>(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     // L50: first = names[0]
     Any tmp_13 = py::dyn::getitem(dynamic_class_numbers::snk_u_Zudyncls_MadeZd_names,
-            py::box(Int(0)));  SNK_KEEP(tmp_13); SNK_CHECK_GC(50);
+            py::box(Int(0)));  SNK_CHECK(50); SNK_GC_WITH(tmp_13);
     dynamic_class_numbers::snk_u_Zudyncls_MadeZd_first = py::stored_global<Any>(tmp_13);
-            SNK_DROP(tmp_13); SNK_CHECK(50);
+            SNK_CHECK(50);
     dynamic_class_numbers::snk_u_Zudyncls_StoredZd_limit = py::stored_global<Any>(py::box(Int(10)));
             SNK_GC();
     // L58: half = limit / 2
     Any tmp_14 = py::dyn::truediv(dynamic_class_numbers::snk_u_Zudyncls_StoredZd_limit,
-            py::box(Int(2)));  SNK_KEEP(tmp_14); SNK_CHECK_GC(58);
+            py::box(Int(2)));  SNK_CHECK(58); SNK_GC_WITH(tmp_14);
     dynamic_class_numbers::snk_u_Zudyncls_StoredZd_half = py::stored_global<Any>(tmp_14);
-            SNK_DROP(tmp_14); SNK_CHECK(58);
-
+            SNK_CHECK(58); SNK_KEEP(made_obj);
     // L64: print(Made().read(), Stored().read())
+
     std::tuple<Int, Int, Int, double> read_1 = made_obj.make()->read();
             SNK_KEEP(read_1); SNK_CHECK_GC(64);
     std::pair<Int, double> read_2 = py::make<Stored>()->read();  SNK_CHECK(64);

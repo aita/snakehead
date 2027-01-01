@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file dynamic_star_targets.cppm dynamic_star_targets.py
 32 6 class Pair:
 71 55 def call(loops):
@@ -13,23 +13,23 @@ g 114
 115 85 return show(0, *b), show(a, *b, 9)
 g 128
 129 85 return show(0, *b), show(a, *b, 9)
-f 97 138 83 spread
-140 83 def spread(t):
-144 84 a, *b = t
-152 85 return show(0, *b), show(a, *b, 9)
-g 159
-160 85 return show(0, *b), show(a, *b, 9)
-g 173
-174 85 return show(0, *b), show(a, *b, 9)
-f 141 183 83 spread
-185 83 def spread(t):
-189 84 a, *b = t
-196 85 return show(0, *b), show(a, *b, 9)
-g 203
-204 85 return show(0, *b), show(a, *b, 9)
-g 217
-218 85 return show(0, *b), show(a, *b, 9)
-f 186 227 83 spread
+f 97 137 83 spread
+139 83 def spread(t):
+143 84 a, *b = t
+151 85 return show(0, *b), show(a, *b, 9)
+g 158
+159 85 return show(0, *b), show(a, *b, 9)
+g 172
+173 85 return show(0, *b), show(a, *b, 9)
+f 140 181 83 spread
+183 83 def spread(t):
+187 84 a, *b = t
+194 85 return show(0, *b), show(a, *b, 9)
+g 201
+202 85 return show(0, *b), show(a, *b, 9)
+g 215
+216 85 return show(0, *b), show(a, *b, 9)
+f 184 224 83 spread
 file dynamic_star_targets.impl.cpp dynamic_star_targets.py
 29 7 def __init__(self, a, b):
 31 8 self.a = a
@@ -41,85 +41,85 @@ f 37 44 12 rows
 70 17 return text * loops
 f 48 72 16 words
 75 20 def pair(loops, a, b, make):
-82 21 p = make(a, b)
-84 22 return p.a * loops, p.b
-f 76 90 20 pair
-93 28 def named(name):
-97 29 func, *args = TABLE[name]
-108 30 return func(3, *args)
-f 94 114 28 named
-117 33 def crossed(one, two):
-123 34 f, *a = TABLE[one]
-135 35 g, *b = TABLE[two]
-142 36 try:
-144 37 return f(1, *b), g(1, *a)
-l 143 158
-161 39 return str(e)
-l 159 164
-167 36 try:
-f 118 170 33 crossed
-173 42 def again(names):
-177 43 out = []
-187 44 for name in names:
-189 45 func, *args = TABLE[name]
-197 46 out.append(func(1, *args))
-202 47 func = len
-g 208
-209 47 func = len
-213 48 out.append(func(args))
-217 49 return out
-f 174 218 42 again
-220 55 def call(loops):
-225 56 return func(loops, *args)
-f 221 231 55 call
-234 52 def inside(name):
-240 53 func, *args = TABLE[name]
-248 55 def call(loops):
-251 58 return call(2)
-f 235 253 52 inside
-256 62 def changed(name):
-266 63 func, *args = TABLE[name]
-273 64 args.append(1)
-275 65 args[0], last = args[0] * 2, args.pop()
-283 66 return func(last, *args), args[:1], type(args).__name__
-f 257 294 62 changed
-297 69 def middle(t):
-301 70 first, *rest, last = t
-312 71 return first, rest, last
-f 298 313 69 middle
-316 74 def too_few(t):
-320 75 a, b, *rest = t
-332 76 return a + b, rest
-f 317 334 74 too_few
-337 79 def show(a, b, *more):
-342 80 return a, b, more
-f 338 343 79 show
-346 0 
-360 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 367
-368 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+81 21 p = make(a, b)
+83 22 return p.a * loops, p.b
+f 76 89 20 pair
+92 28 def named(name):
+96 29 func, *args = TABLE[name]
+107 30 return func(3, *args)
+f 93 113 28 named
+116 33 def crossed(one, two):
+122 34 f, *a = TABLE[one]
+133 35 g, *b = TABLE[two]
+140 36 try:
+142 37 return f(1, *b), g(1, *a)
+l 141 155
+158 39 return str(e)
+l 156 161
+164 36 try:
+f 117 167 33 crossed
+170 42 def again(names):
+174 43 out = []
+184 44 for name in names:
+186 45 func, *args = TABLE[name]
+194 46 out.append(func(1, *args))
+199 47 func = len
+g 205
+206 47 func = len
+208 48 out.append(func(args))
+212 49 return out
+f 171 213 42 again
+215 55 def call(loops):
+220 56 return func(loops, *args)
+f 216 226 55 call
+229 52 def inside(name):
+236 53 func, *args = TABLE[name]
+244 55 def call(loops):
+247 58 return call(2)
+f 230 249 52 inside
+252 62 def changed(name):
+261 63 func, *args = TABLE[name]
+268 64 args.append(1)
+270 65 args[0], last = args[0] * 2, args.pop()
+277 66 return func(last, *args), args[:1], type(args).__name__
+f 253 287 62 changed
+290 69 def middle(t):
+294 70 first, *rest, last = t
+303 71 return first, rest, last
+f 291 304 69 middle
+307 74 def too_few(t):
+311 75 a, b, *rest = t
+321 76 return a + b, rest
+f 308 323 74 too_few
+326 79 def show(a, b, *more):
+331 80 return a, b, more
+f 327 332 79 show
+335 0 
+343 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+g 355
+356 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+g 366
+367 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
 g 378
 379 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 390
-391 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-402 88 for key in ("rows", "words", "pair"):
-411 89 print(named(key), inside(key))
-421 90 print(crossed("rows", "words"), crossed("rows", "pair"))
-427 91 print(again(["rows", "pair", "words"]))
-432 92 print(changed("rows"), changed("words"))
-438 93 print(middle((1, "a", 2.5, None)), middle([1, 2]))
-446 94 print(spread((1, 2)), spread((1.5, "x", 2)))
-451 95 for t in ((1,), [], (1, 2), (1, 2, 3)):
-462 96 try:
-464 97 print(too_few(t))
-l 463 467
-468 99 print("ValueError:", e)
-l 468 469
-472 100 try:
-474 101 print(spread((1,)))
-l 473 477
-478 103 print("TypeError:", e)
-l 478 479
-f 347 480 1 <module>
-484 0 
-g 535
+389 88 for key in ("rows", "words", "pair"):
+398 89 print(named(key), inside(key))
+408 90 print(crossed("rows", "words"), crossed("rows", "pair"))
+414 91 print(again(["rows", "pair", "words"]))
+419 92 print(changed("rows"), changed("words"))
+425 93 print(middle((1, "a", 2.5, None)), middle([1, 2]))
+433 94 print(spread((1, 2)), spread((1.5, "x", 2)))
+438 95 for t in ((1,), [], (1, 2), (1, 2, 3)):
+449 96 try:
+451 97 print(too_few(t))
+l 450 454
+455 99 print("ValueError:", e)
+l 455 456
+459 100 try:
+461 101 print(spread((1,)))
+l 460 464
+465 103 print("TypeError:", e)
+l 465 466
+f 336 467 1 <module>
+471 0 
+g 522

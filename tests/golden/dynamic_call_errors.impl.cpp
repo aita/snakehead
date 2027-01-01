@@ -78,15 +78,17 @@ void main()
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_c_1{"c"};
-    fn<void(Any, Any)> inner = inner_closure_0{};
+            SNK_ROOTS((fn<void(Any, Any)>) inner, (A*) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (py::shadow::ErasedWide) held, (Any) f,
+                    (py::shadow::ErasedWide) held_2, (Any) args, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
+                    (py::shadow::ErasedWide) held_3, (Any) kw);
+    fn<void(Any, Any)> inner = fn<void(Any, Any)>::anew(inner_closure_0{});
+            SNK_KEEP(inner); SNK_GC();
 
-    A* a = py::make<A>();
-            SNK_ROOTS(inner, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (py::shadow::ErasedWide) held, (Any) f, (py::shadow::ErasedWide) held_2,
-                    (Any) args, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_3, (Any) kw);
+    A* a = py::make<A>();  SNK_KEEP(a);
     // L46: for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
     //          for args in ((), (1,), (1, 2), (1, 2, 3)):
     //              for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b":
@@ -171,7 +173,7 @@ void main()
             }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
             return Any(); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(46);
-    Any tmp_11 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
+    Any tmp_11 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"z", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
@@ -248,7 +250,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_call_errors::main();  SNK_CHECK_GC(56);
+    dynamic_call_errors::main();  SNK_CHECK(56);
 }
 
 // The module's initialisation (dynamic_call_errors.py's top): it runs once, at the first import of

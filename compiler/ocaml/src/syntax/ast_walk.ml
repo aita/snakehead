@@ -341,12 +341,12 @@ let rec expr_names acc (e : A.expr) =
    module variable. [imported]: whether a name an import binds is another module's class or
    alias (the loader knows: Front.imported_aliases). *)
 let type_alias ?(imported = fun (_ : string) -> false) (body : A.stmt list) (s : A.stmt) : (string * A.expr) option =
-  let classes = List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef c -> Some c | _ -> None) body in
-  let generic n = List.exists (fun (c : A.classdef) -> c.cname = n && c.ctype_params <> []) classes in
+  let classes = lazy (List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef c -> Some c | _ -> None) body) in
+  let generic n = List.exists (fun (c : A.classdef) -> c.cname = n && c.ctype_params <> []) (Lazy.force classes) in
   let rec named ~aliases (v : A.expr) =
     match v.desc with
     | A.Name ("int" | "float" | "str" | "bool") -> true
-    | A.Name n -> List.exists (fun (c : A.classdef) -> c.cname = n) classes || List.mem n aliases || imported n
+    | A.Name n -> List.exists (fun (c : A.classdef) -> c.cname = n) (Lazy.force classes) || List.mem n aliases || imported n
     | _ -> form ~aliases v
   and form ~aliases (v : A.expr) =
     match v.desc with
@@ -379,7 +379,7 @@ let type_alias ?(imported = fun (_ : string) -> false) (body : A.stmt list) (s :
       | _ -> false) body in
   match s.s with
   | A.AnnAssign ({ desc = A.Name n; _ }, { desc = A.Name "TypeAlias"; _ }, Some v, _) -> Some (n, v)
-  | A.Assign ([ { desc = A.Name n; _ } ], v) when named ~aliases:(before [] body) v && not (declared n) -> Some (n, v)
+  | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.Name _ | A.Subscript _ | A.BinOp _; _ } as v)) when named ~aliases:(before [] body) v && not (declared n) -> Some (n, v)
   | _ -> None
 
 (* The module whose top the questions below are about (Check and the loader set it), the names
@@ -482,13 +482,13 @@ let is_module_constant (s : A.stmt) =
 (* A module variable: a name a top-level assignment binds that is not a constant, a type
    alias (type_alias) or __all__ (its value is computed when the module is initialised). *)
 let is_module_var (s : A.stmt) =
-  (not (is_module_constant s))
+  (match s.s with
+   | A.AnnAssign ({ desc = A.Name _; _ }, _, Some _, _) -> true
+   | A.Assign ([ { desc = A.Name "__all__"; _ } ], _) -> false
+   | A.Assign ([ { desc = A.Name _; _ } ], _) -> true
+   | _ -> false)
+  && (not (is_module_constant s))
   && type_alias !module_body s = None
-  && (match s.s with
-      | A.AnnAssign ({ desc = A.Name _; _ }, _, Some _, _) -> true
-      | A.Assign ([ { desc = A.Name "__all__"; _ } ], _) -> false
-      | A.Assign ([ { desc = A.Name _; _ } ], _) -> true
-      | _ -> false)
 
 (* Where code of a module names what its top binds by a def, a class or an import: for each
    scope (a top-level statement, a def's body, a lambda's body: the module's C++ name and the

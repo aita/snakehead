@@ -36,8 +36,8 @@ void TOMLDecodeError::init_(str msg, str doc, Int pos)
     Any colno = py::dyn::unbound();
     Any coord_repr = py::dyn::unbound();
     Any errmsg = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, msg, doc, pos, lineno, colno, coord_repr, errmsg,
-                    (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, msg, doc, pos, (Any) lineno, (Any) colno,
+                    (Any) coord_repr, errmsg, (str) tmp_3, (str) tmp_4, (str) tmp_5);
     lineno = py::box(Int(doc.count("\n", 0, pos).value() + 1));  SNK_KEEP(lineno);
     // L77: if lineno == 1:
     //          colno = pos + 1
@@ -48,7 +48,7 @@ void TOMLDecodeError::init_(str msg, str doc, Int pos)
         colno = py::box(pos + 1);  SNK_KEEP(colno);
     } else {
         // L80: colno = pos - doc.rindex("\n", 0, pos)
-        Int tmp_2 = doc.rindex("\n", 0, pos);  SNK_KEEP(tmp_2); SNK_CHECK(80);
+        Int tmp_2 = doc.rindex("\n", 0, pos);  SNK_CHECK(80);
         colno = py::box(pos - tmp_2);  SNK_KEEP(colno);
     }
 
@@ -63,8 +63,7 @@ void TOMLDecodeError::init_(str msg, str doc, Int pos)
     }
     // L86: errmsg = f"{msg} (at {coord_repr})"
     str tmp_5 = py::dyn::as_str(py::dyn::plain_text(coord_repr));  SNK_KEEP(tmp_5); SNK_CHECK(86);
-    errmsg = py::box(py::format(msg, " (at ", tmp_5, ")"));
-            SNK_KEEP(errmsg); SNK_DROP(coord_repr, tmp_5);
+    errmsg = py::box(py::format(msg, " (at ", tmp_5, ")"));  SNK_DROP(coord_repr, tmp_5);
     py::set_exception_args(this, errmsg);
 
     this->msg = py::stored<str>(this, msg);
@@ -103,11 +102,11 @@ void Flags::finalize_pending()
     Any key = py::dyn::unbound();
     Any flag = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, key, flag, (py::shadow::ErasedWide) held,
-                    (Any) item196_12, (py::shadow::ErasedWide) held_2);
+                    (Any) item196_12);
     {
         auto&& held = this->_pending_flags;  SNK_KEEP(held);
         for (Any item196_12 : held) {  SNK_KEEP(item196_12);
-            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item196_12, 2));  SNK_KEEP(held_2);
+            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item196_12, 2));
             auto& [_dyn_key_196_8, _dyn_flag_196_8] = held_2;  SNK_CHECK(196);
             key = _dyn_key_196_8;  SNK_KEEP(key);
             flag = _dyn_flag_196_8;  SNK_KEEP(flag);
@@ -127,10 +126,10 @@ void Flags::unset_all(Any key)
     static constinit const py::dyn::Site site_pop_2{"pop"};
     Any cont = py::dyn::unbound();
     Any k = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, cont, k, (Any) _dyn_k_202_8, (py::dyn::Loop) loop_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
-    cont = py::box(this->_flags);  SNK_KEEP(cont);
-    Any _dyn_k_202_8;  SNK_KEEP(_dyn_k_202_8);
+    cont = py::box(this->_flags);
+    Any _dyn_k_202_8;
+            SNK_ROOTS_IN(py::ctx(), key, cont, k, _dyn_k_202_8, (py::dyn::Loop) loop_1, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5);
     // L202: for k in key[:-1]:
     //           if k not in cont:
     //               return
@@ -169,12 +168,13 @@ void Flags::set(Any key, Any flag, Any recursive)
     Any key_parent = py::dyn::unbound();
     Any key_stem = py::dyn::unbound();
     Any k = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, flag, recursive, cont, key_parent, key_stem, k,
-                    (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_1, (Any) _dyn_k_211_8,
-                    (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5,
-                    (Any) snk_u_2, (Any) tmp_6, (Any) tmp_8, (Any) snk_u_3, (Any) tmp_10,
-                    (Any) snk_u_4, (Any) tmp_11, (Any) snk_u_5, (Any) tmp_12, (Any) tmp_14);
-    cont = py::box(this->_flags);  SNK_KEEP(cont);
+    cont = py::box(this->_flags);
+            SNK_ROOTS_IN(py::ctx(), this, key, flag, recursive, cont, (Any) key_parent,
+                    (Any) key_stem, k, (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_1,
+                    (Any) _dyn_k_211_8, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_4,
+                    (Any) snk_u_1, (Any) tmp_5, (Any) snk_u_2, (Any) tmp_6, (Any) tmp_8,
+                    (Any) snk_u_3, (Any) tmp_10, (Any) snk_u_4, (Any) tmp_11, (Any) snk_u_5,
+                    (Any) tmp_12, (Any) tmp_14);
     // L210: key_parent, key_stem = key[:-1], key[-1]
     Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(210);
@@ -247,7 +247,7 @@ Any Flags::is_(Any key, Any flag)
     Any k = py::dyn::unbound();
     Any inner_cont = py::dyn::unbound();
     Any key_stem = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, flag, cont, k, inner_cont, key_stem,
+            SNK_ROOTS_IN(py::ctx(), this, key, flag, (Any) cont, k, inner_cont, (Any) key_stem,
                     (Any) _dyn_k_223_8, (py::dyn::Loop) loop_1);
     // L220: if not key:
     //           return False  # document root has no flags
@@ -305,7 +305,6 @@ Any Flags::is_(Any key, Any flag)
         }
         return py::box(or_1);
     }
-            SNK_DROP(cont, flag, key_stem);
     return py::box(false);
 }
 
@@ -323,10 +322,10 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
     SNK_LIB_FRAME(Any);
 
     Any k = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, access_lists, k, (Any) cont, (Any) _dyn_k_249_8,
+    Any cont = py::box(this->dict);
+    Any _dyn_k_249_8;
+            SNK_ROOTS_IN(py::ctx(), this, key, access_lists, k, cont, _dyn_k_249_8,
                     (py::dyn::Loop) loop_1);
-    Any cont = py::box(this->dict);  SNK_KEEP(cont);
-    Any _dyn_k_249_8;  SNK_KEEP(_dyn_k_249_8);
     // L249: for k in key:
     //           if k not in cont:
     //               cont[k] = {}
@@ -368,7 +367,7 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
                     py::box(str("There is no nest behind this key"))), 256);
         }
     }
-            SNK_KEEP(_dyn_k_249_8); SNK_CHECK(249);
+            SNK_CHECK(249);
     return cont;
 }
 
@@ -382,7 +381,8 @@ void NestedDict::append_nest_to_list(Any key)
     Any cont = py::dyn::unbound();
     Any last_key = py::dyn::unbound();
     Any list_ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, key, cont, last_key, list_, (Any) tmp_1, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, key, (Any) cont, (Any) last_key, (Any) list_, (Any) tmp_1,
+                    (Any) tmp_5);
     // L260: cont = self.get_or_create_nest(key[:-1])
     Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(260);
@@ -538,7 +538,7 @@ py::dict<str, Any> load(Any fp, Any parse_float)
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_decode_1{"decode"};
     Any b = py::dyn::unbound();
-    Any s = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), fp, parse_float, b, s);
+    Any s = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), fp, parse_float, (Any) b, s);
     b = py::dyn::callmethod(site_read_1, fp, {});  SNK_KEEP(b); SNK_CHECK(98);
     SNK_TRY {
         // L100: s = b.decode()
@@ -573,7 +573,7 @@ py::dict<str, Any> loads(str s, Any parse_float)
     Any pos = py::dyn::unbound();
     Any out_ = py::dyn::unbound();
     Any char_ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), s, parse_float, src, pos, out_, char_, (Any) header,
+            SNK_ROOTS_IN(py::ctx(), s, parse_float, src, (Any) pos, (Any) out_, char_, (Any) header,
                     (Optional<str>) second_char, (Any) tmp_8, (Any) create_list_rule_1,
                     (Any) create_dict_rule_1, (str) tmp_10, (Int) tmp_12, (str) tmp_15,
                     (Int) tmp_17, (Any) tmp_18);
@@ -634,9 +634,8 @@ py::dict<str, Any> loads(str s, Any parse_float)
         //           raise TOMLDecodeError("Invalid statement", src, pos)
         bool tmp_3 = py::dyn::is_in(char_, _parser::KEY_INITIAL_CHARS);  SNK_CHECK(145);
         if (tmp_3) {
-            pos = _parser::key_value_rule(src, pos, out_, header, parse_float);
-                    SNK_KEEP(pos); SNK_CHECK(146);
-            pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(147);
+            pos = _parser::key_value_rule(src, pos, out_, header, parse_float);  SNK_CHECK(146);
+            pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_CHECK(147);
         } else {
             // L148: elif char == "[":
             //           try:
@@ -678,7 +677,7 @@ py::dict<str, Any> loads(str s, Any parse_float)
                     std::pair<Any, Any> values_1 =
                             py::dyn::as_pair(py::dyn::unpacked(create_list_rule_1, 2));
                             SNK_DROP(create_list_rule_1); SNK_CHECK(155);
-                    pos = values_1.first;  SNK_KEEP(pos);
+                    pos = values_1.first;
                     header = values_1.second;  SNK_KEEP(header);
                 } else {
                     // L157: pos, header = create_dict_rule(src, pos, out)
@@ -687,12 +686,11 @@ py::dict<str, Any> loads(str s, Any parse_float)
                     std::pair<Any, Any> values_2 =
                             py::dyn::as_pair(py::dyn::unpacked(create_dict_rule_1, 2));
                             SNK_DROP(create_dict_rule_1); SNK_CHECK(157);
-                    pos = values_2.first;  SNK_KEEP(pos);
+                    pos = values_2.first;
                     header = values_2.second;  SNK_KEEP(header);
                 }
                         SNK_DROP(second_char);
-                pos = _parser::skip_chars(src, pos, _parser::TOML_WS);
-                        SNK_KEEP(pos); SNK_CHECK(158);
+                pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_CHECK(158);
             } else {
                 // L159: elif char != "#":
                 //           raise TOMLDecodeError("Invalid statement", src, pos)
@@ -704,7 +702,7 @@ py::dict<str, Any> loads(str s, Any parse_float)
                     Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_KEEP(tmp_12); SNK_CHECK(160);
                     TOMLDecodeError* tomldecodeerror_1 =
                             py::init_rooted(py::make<TOMLDecodeError>(), "Invalid statement",
-                            tmp_10, tmp_12);  SNK_DROP(tmp_10); SNK_CHECK(160);
+                            tmp_10, tmp_12);  SNK_CHECK(160);
                     SNK_RAISE(tomldecodeerror_1, 160);
                 }
             }
@@ -737,7 +735,7 @@ py::dict<str, Any> loads(str s, Any parse_float)
                     py::init_rooted(py::make<TOMLDecodeError>(),
                     "Expected newline or end of document after a statement",
                     py::line_arg(tmp_15),
-                    py::line_arg(tmp_17));  SNK_DROP(tmp_15); SNK_CHECK(171);
+                    py::line_arg(tmp_17));  SNK_CHECK(171);
             SNK_RAISE(tomldecodeerror_2, 171);
         }
         pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(174);
@@ -860,9 +858,9 @@ Any skip_comment(Any src, Any pos)
         Any tmp_1 = py::dyn::getitem(src, pos);  SNK_CHECK(310);
         Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
                 SNK_CHECK(310);
-        char_ = tmp_2;  SNK_KEEP(char_);
+        char_ = tmp_2;
     } SNK_EXCEPT(IndexError) {
-        char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
+        char_ = Optional<str>{py::nothing};
     } SNK_END_TRY
     if (char_ == "#") {
         // L314: return skip_until(
@@ -885,8 +883,7 @@ Any skip_comments_and_array_ws(Any src, Any pos)
     Any pos_before_skip = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), src, pos, pos_before_skip);
     while (true) {
         pos_before_skip = pos;  SNK_KEEP(pos_before_skip);
-        pos = _parser::skip_chars(src, pos, _parser::TOML_WS_AND_NEWLINE);
-                SNK_KEEP(pos); SNK_CHECK(323);
+        pos = _parser::skip_chars(src, pos, _parser::TOML_WS_AND_NEWLINE);  SNK_CHECK(323);
         pos = _parser::skip_comment(src, pos);  SNK_KEEP(pos); SNK_CHECK(324);
         // L325: if pos == pos_before_skip:
         //           return pos
@@ -916,12 +913,12 @@ Any create_dict_rule(Any src, Any pos, Any out_)
     static constinit const py::dyn::Site site_get_or_create_nest_1{"get_or_create_nest"};
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, out_, key, (Any) parse_key_1,
+            SNK_ROOTS_IN(py::ctx(), src, pos, out_, (Any) key, (Any) parse_key_1,
                     (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_6, (str) msg, (str) tmp_10, (Int) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (str) tmp_16, (Int) tmp_18, (str) tmp_21, (Int) tmp_23, (Any) tmp_24);
-    pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(330);
-    pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(331);
+                    (str) tmp_16, (Int) tmp_18, (str) tmp_21, (Int) tmp_23);
+    pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_CHECK(330);
+    pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_CHECK(331);
     // L332: pos, key = parse_key(src, pos)
     Any parse_key_1 = _parser::parse_key(src, pos);  SNK_KEEP(parse_key_1); SNK_CHECK(332);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(parse_key_1, 2));
@@ -965,8 +962,7 @@ Any create_dict_rule(Any src, Any pos, Any out_)
         Any tmp_11 = py::box(py::dyn::index_value(pos));  SNK_CHECK(335);
         Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_KEEP(tmp_12); SNK_CHECK(335);
         TOMLDecodeError* tomldecodeerror_1 =
-                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_10, tmp_12);
-                SNK_DROP(msg, tmp_10); SNK_CHECK(335);
+                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_10, tmp_12);  SNK_CHECK(335);
         SNK_RAISE(tomldecodeerror_1, 335);
     }
     // L336: out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
@@ -1012,13 +1008,12 @@ Any create_dict_rule(Any src, Any pos, Any out_)
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Expected ']' at the end of a table declaration",
                 py::line_arg(tmp_21),
-                py::line_arg(tmp_23));  SNK_DROP(tmp_21); SNK_CHECK(343);
+                py::line_arg(tmp_23));  SNK_CHECK(343);
         SNK_RAISE(tomldecodeerror_3, 343);
     }
             SNK_DROP(src);
     // L346: return pos + 1, key
-    Any tmp_24 = py::dyn::add(pos, py::box(Int(1)));
-            SNK_KEEP(tmp_24); SNK_DROP(pos); SNK_CHECK(346);
+    Any tmp_24 = py::dyn::add(pos, py::box(Int(1)));  SNK_CHECK(346);
     return py::box(std::pair<Any, Any>{tmp_24, key});
 }
 
@@ -1038,13 +1033,12 @@ Any create_list_rule(Any src, Any pos, Any out_)
     static constinit const py::dyn::Site site_append_nest_to_list_1{"append_nest_to_list"};
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, out_, key, (Any) parse_key_1,
+            SNK_ROOTS_IN(py::ctx(), src, pos, out_, (Any) key, (Any) parse_key_1,
                     (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (str) msg, (str) tmp_6, (Int) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (str) tmp_13, (Int) tmp_15, (str) tmp_18, (Int) tmp_20,
-                    (Any) tmp_21);
-    pos = py::dyn::iadd(pos, py::box(Int(2)));  SNK_KEEP(pos); SNK_CHECK(350);
-    pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(351);
+                    (Any) tmp_12, (str) tmp_13, (Int) tmp_15, (str) tmp_18, (Int) tmp_20);
+    pos = py::dyn::iadd(pos, py::box(Int(2)));  SNK_CHECK(350);
+    pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_CHECK(351);
     // L352: pos, key = parse_key(src, pos)
     Any parse_key_1 = _parser::parse_key(src, pos);  SNK_KEEP(parse_key_1); SNK_CHECK(352);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(parse_key_1, 2));
@@ -1072,8 +1066,7 @@ Any create_list_rule(Any src, Any pos, Any out_)
         Any tmp_7 = py::box(py::dyn::index_value(pos));  SNK_CHECK(355);
         Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(355);
         TOMLDecodeError* tomldecodeerror_1 =
-                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_6, tmp_8);
-                SNK_DROP(msg, tmp_6); SNK_CHECK(355);
+                py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_6, tmp_8);  SNK_CHECK(355);
         SNK_RAISE(tomldecodeerror_1, 355);
     }
     // L357: out.flags.unset_all(key)
@@ -1130,13 +1123,12 @@ Any create_list_rule(Any src, Any pos, Any out_)
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Expected ']]' at the end of an array declaration",
                 py::line_arg(tmp_18),
-                py::line_arg(tmp_20));  SNK_DROP(tmp_18); SNK_CHECK(366);
+                py::line_arg(tmp_20));  SNK_CHECK(366);
         SNK_RAISE(tomldecodeerror_3, 366);
     }
             SNK_DROP(src);
     // L369: return pos + 2, key
-    Any tmp_21 = py::dyn::add(pos, py::box(Int(2)));
-            SNK_KEEP(tmp_21); SNK_DROP(pos); SNK_CHECK(369);
+    Any tmp_21 = py::dyn::add(pos, py::box(Int(2)));  SNK_CHECK(369);
     return py::box(std::pair<Any, Any>{tmp_21, key});
 }
 
@@ -1148,7 +1140,7 @@ Iterator<Any>* _genexpr_379_30_closure_0::operator()(Any _gen_iter, Any header,
 
 Any lambda_closure_1::operator()()
 {
-    return key->value;
+    return key;
 }
 
 // L372: def key_value_rule(src, pos, out, header, parse_float):
@@ -1156,7 +1148,6 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
 {
     SNK_LIB_FRAME(Any);
 
-    py::Cell<Any>* key = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_flags_1{"flags"};
     static constinit const py::dyn::Site site_is_1{"is_"};
     static constinit const py::dyn::Site site_is_2{"is_"};
@@ -1170,7 +1161,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     static constinit const py::dyn::Site site_get_or_create_nest_1{"get_or_create_nest"};
     static constinit const py::dyn::Site site_flags_4{"flags"};
     static constinit const py::dyn::Site site_set_1{"set"};
-    key->value = py::stored<Any>(key, py::dyn::unbound());
+    Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
     Any key_parent = py::dyn::unbound();
     Any key_stem = py::dyn::unbound();
@@ -1180,8 +1171,8 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     Any nest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, out_, header, parse_float, key, value, key_parent,
                     key_stem, abs_key_parent, relative_path_cont_keys, cont_key, nest,
-                    (Any) parse_key_value_pair_1, (std::tuple<Any, Any, Any>) values_1,
-                    (Any) key_value, (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_2,
+                    (Any) parse_key_value_pair_1, (std::tuple<Any, Any, Any>) values_1, (Any) tmp_1,
+                    (Any) tmp_2, (std::pair<Any, Any>) values_2,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_379_30, (Any) snk_u,
                     (Int) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) tmp_5, (Iterator<Any>*) result_1,
                     (Any) genexpr_379_30, (Any) _dyn_cont_key_380_4, (py::dyn::Loop) loop_1,
@@ -1198,13 +1189,12 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
             py::dyn::item(t, 1), py::dyn::item(t, 2)};
             }(py::dyn::unpacked(parse_key_value_pair_1, 3));  SNK_KEEP(values_1); SNK_CHECK(375);
     pos = std::get<0>(values_1);  SNK_KEEP(pos);
-    Any key_value = std::get<1>(values_1);  SNK_KEEP(key_value);
+    key = std::get<1>(values_1);  SNK_KEEP(key);
     value = std::get<2>(values_1);  SNK_KEEP(value);
-    key->value = py::stored<Any>(key, key_value);
     // L376: key_parent, key_stem = key[:-1], key[-1]
-    Any tmp_1 = py::dyn::getslice(key->value, Any(), py::box(Int(-1)), Any());
+    Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(376);
-    Any tmp_2 = py::dyn::getitem(key->value, py::box(Int(-1)));  SNK_KEEP(tmp_2); SNK_CHECK(376);
+    Any tmp_2 = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(tmp_2); SNK_CHECK(376);
     std::pair<Any, Any> values_2 = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(values_2);
     key_parent = values_2.first;  SNK_KEEP(key_parent);
     key_stem = values_2.second;  SNK_KEEP(key_stem);
@@ -1215,7 +1205,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
             SNK_KEEP(_genexpr_379_30);
 
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u);
-    Int tmp_3 = py::dyn::len(key->value);  SNK_KEEP(tmp_3); SNK_CHECK(379);
+    Int tmp_3 = py::dyn::len(key);  SNK_KEEP(tmp_3); SNK_CHECK(379);
     Any snk_u_1 = py::box(tmp_3);  SNK_KEEP(snk_u_1);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1});
             SNK_KEEP(tmp_4); SNK_CHECK(379);
@@ -1261,7 +1251,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
             Int tmp_13 = py::dyn::to_int(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(383);
             TOMLDecodeError* tomldecodeerror_1 =
                     py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_11, tmp_13);
-                    SNK_DROP(msg, tmp_11); SNK_CHECK(383);
+                    SNK_CHECK(383);
             SNK_RAISE(tomldecodeerror_1, 383);
         }
         // L386: out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
@@ -1310,7 +1300,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
         Int tmp_23 = py::dyn::to_int(tmp_22);  SNK_KEEP(tmp_23); SNK_CHECK(390);
         TOMLDecodeError* tomldecodeerror_2 = py::init_rooted(py::make<TOMLDecodeError>(), msg_1,
                 py::line_arg(tmp_21),
-                py::line_arg(tmp_23));  SNK_DROP(msg_1, tmp_21); SNK_CHECK(389);
+                py::line_arg(tmp_23));  SNK_CHECK(389);
         SNK_RAISE(tomldecodeerror_2, 389);
     }
 
@@ -1341,7 +1331,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
         Int tmp_32 = py::dyn::to_int(tmp_31);  SNK_KEEP(tmp_32); SNK_CHECK(398);
         TOMLDecodeError* tomldecodeerror_4 =
                 py::init_rooted(py::make<TOMLDecodeError>(), "Cannot overwrite a value", tmp_30,
-                tmp_32);  SNK_DROP(tmp_30); SNK_CHECK(398);
+                tmp_32);  SNK_CHECK(398);
         SNK_RAISE(tomldecodeerror_4, 398);
     }
     // L400: if isinstance(value, (dict, list)):
@@ -1358,7 +1348,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
         Any tmp_34 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
                 : py::dyn::getattr(site_flags_4, out_);  SNK_KEEP(tmp_34); SNK_CHECK(401);
         Any tmp_35 = py::dyn::method_there(site_set_1, tmp_34);  SNK_KEEP(tmp_35); SNK_CHECK(401);
-        Any tmp_36 = py::dyn::add(header, key->value);  SNK_KEEP(tmp_36); SNK_CHECK(401);
+        Any tmp_36 = py::dyn::add(header, key);  SNK_KEEP(tmp_36); SNK_CHECK(401);
         SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
                 py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 401);
         py::dyn::run(py::dyn::Op(36), "set/recursive",
@@ -1366,7 +1356,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
                 SNK_DROP(tmp_34, tmp_35, tmp_36); SNK_CHECK(401);
     }
             SNK_DROP(_dyn_cont_key_380_4, _genexpr_379_30, abs_key_parent, cont_key);
-            SNK_DROP(genexpr_379_30, header, key, key_parent, key_value, loop_1, out_, parse_float);
+            SNK_DROP(genexpr_379_30, header, key, key_parent, loop_1, out_, parse_float);
             SNK_DROP(parse_key_value_pair_1, relative_path_cont_keys, result_1, snk_u, snk_u_1);
             SNK_DROP(src, tmp_1, tmp_16, tmp_17, tmp_18, tmp_2, tmp_4, tmp_5);
             SNK_DROP(values_1, values_2);
@@ -1381,47 +1371,44 @@ Any parse_key_value_pair(Any src, Any pos, Any parse_float)
 
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
-            SNK_ROOTS(src, pos, parse_float, key, value, (Any) parse_key_1,
-                    (std::pair<Any, Any>) values_1, (Optional<str>) char_, (Optional<str>) tmp_2,
-                    (str) tmp_3, (Any) tmp_4, (Int) tmp_5, (TOMLDecodeError*) tomldecodeerror_1,
-                    (Any) parse_value_1, (std::pair<Any, Any>) values_2);
+            SNK_ROOTS(src, (decltype(pos)) pos, parse_float, (Any) key, value, (Any) parse_key_1,
+                    (Optional<str>) char_, (str) tmp_3, (Int) tmp_5, (Any) parse_value_1);
     // L409: pos, key = parse_key(src, pos)
     Any parse_key_1 = _parser::parse_key(src, pos);  SNK_KEEP(parse_key_1); SNK_CHECK_GC(409);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(parse_key_1, 2));
-            SNK_KEEP(values_1); SNK_DROP(parse_key_1); SNK_CHECK_GC(409);
+            SNK_DROP(parse_key_1); SNK_CHECK(409); SNK_GC_WITH(values_1);
     pos = values_1.first;  SNK_KEEP(pos);
-    key = values_1.second;  SNK_KEEP(key); SNK_DROP(values_1);
+    key = values_1.second;  SNK_KEEP(key);
     Optional<str> char_;  SNK_KEEP(char_);
     SNK_TRY {
         // L411: char: str | None = src[pos]
         Any tmp_1 = py::dyn::getitem(src, pos);  SNK_CHECK(411);
         Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(411);
-        char_ = tmp_2;  SNK_KEEP(char_); SNK_DROP(tmp_2);
+                SNK_CHECK(411); SNK_GC_WITH(tmp_2);
+        char_ = tmp_2;
     } SNK_EXCEPT(IndexError) {
-        char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
+        char_ = Optional<str>{py::nothing};
     } SNK_END_TRY
     if (char_ != "=") {
         // L415: raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
         str tmp_3 = py::dyn::to_str(src);  SNK_KEEP(tmp_3); SNK_CHECK(415);
-        Any tmp_4 = py::box(py::dyn::index_value(pos));  SNK_KEEP(tmp_4); SNK_CHECK_GC(415);
-        Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(415);
+        Any tmp_4 = py::box(py::dyn::index_value(pos));  SNK_CHECK(415); SNK_GC_WITH(tmp_4);
+        Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(415);
         TOMLDecodeError* tomldecodeerror_1 =
                 py::init_rooted(py::make<TOMLDecodeError>(),
-                "Expected '=' after a key in a key/value pair", tmp_3, tmp_5);
-                SNK_KEEP(tomldecodeerror_1); SNK_DROP(tmp_3); SNK_CHECK_GC(415);
+                "Expected '=' after a key in a key/value pair", tmp_3, tmp_5);  SNK_CHECK(415);
         SNK_RAISE(tomldecodeerror_1, 415);
     }
             SNK_DROP(char_);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK_GC(416);
-    pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(417);
+    pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_CHECK(417);
     // L418: pos, value = parse_value(src, pos, parse_float)
     Any parse_value_1 = _parser::parse_value(src, pos, parse_float);
             SNK_KEEP(parse_value_1); SNK_DROP(parse_float, src); SNK_CHECK(418);
     std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(parse_value_1, 2));
-            SNK_KEEP(values_2); SNK_DROP(parse_value_1); SNK_CHECK_GC(418);
-    pos = values_2.first;  SNK_KEEP(pos);
-    value = values_2.second;  SNK_KEEP(value); SNK_DROP(values_2);
+            SNK_DROP(parse_value_1); SNK_CHECK(418); SNK_GC_WITH(values_2);
+    pos = values_2.first;
+    value = values_2.second;
     return py::box(std::tuple<Any, Any, Any>{pos, key, value});
 }
 
@@ -1431,14 +1418,15 @@ Any parse_key(Any src, Any pos)
     SNK_LIB_FRAME(Any);
 
     Any key_part = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, key_part, (Any) parse_key_part_1, (Any) key,
-                    (Optional<str>) char_, (Any) parse_key_part_2, (str) value_1);
+            SNK_ROOTS_IN(py::ctx(), src, (decltype(pos)) pos, (Any) key_part,
+                    (Any) parse_key_part_1, (Any) key, (Optional<str>) char_,
+                    (Any) parse_key_part_2);
     // L423: pos, key_part = parse_key_part(src, pos)
     Any parse_key_part_1 = _parser::parse_key_part(src, pos);
             SNK_KEEP(parse_key_part_1); SNK_CHECK(423);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(parse_key_part_1, 2));
             SNK_DROP(parse_key_part_1); SNK_CHECK(423);
-    pos = values_1.first;  SNK_KEEP(pos);
+    pos = values_1.first;
     key_part = values_1.second;  SNK_KEEP(key_part);
     Any key = py::box(std::tuple<Any>{key_part});  SNK_KEEP(key);
     pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(425);
@@ -1449,16 +1437,16 @@ Any parse_key(Any src, Any pos)
             Any tmp_1 = py::dyn::getitem(src, pos);  SNK_CHECK(428);
             Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
                     SNK_CHECK(428);
-            char_ = tmp_2;  SNK_KEEP(char_);
+            char_ = tmp_2;
         } SNK_EXCEPT(IndexError) {
-            char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
+            char_ = Optional<str>{py::nothing};
         } SNK_END_TRY
         if (char_ != ".") {
             return py::box(std::pair<Any, Any>{pos, key});
         }
                 SNK_DROP(char_);
-        pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(433);
-        pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(434);
+        pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_CHECK(433);
+        pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_CHECK(434);
         // L435: pos, key_part = parse_key_part(src, pos)
         Any parse_key_part_2 = _parser::parse_key_part(src, pos);
                 SNK_KEEP(parse_key_part_2); SNK_CHECK(435);
@@ -1478,7 +1466,7 @@ Any parse_key(Any src, Any pos)
             //           f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
             //       )
             str value_1 = py::format("TOML key has more than the allowed ", _parser::MAX_KEY_PARTS,
-                    " parts");  SNK_KEEP(value_1); SNK_CHECK(438);
+                    " parts");  SNK_CHECK(438);
             SNK_RAISE(py::exception_with<RecursionError>(py::box(value_1)), 438);
         }
         pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(441);
@@ -1494,8 +1482,7 @@ Any parse_key_part(Any src, Any pos)
 
     Any start_pos = py::dyn::unbound();
     Optional<str> char_;
-            SNK_ROOTS_IN(py::ctx(), src, pos, start_pos, char_, (Any) tmp_4, (str) tmp_5,
-                    (Int) tmp_7);
+            SNK_ROOTS_IN(py::ctx(), src, pos, start_pos, char_, (str) tmp_5, (Int) tmp_7);
     SNK_TRY {
         // L446: char: str | None = src[pos]
         Any tmp_1 = py::dyn::getitem(src, pos);  SNK_CHECK(446);
@@ -1516,7 +1503,7 @@ Any parse_key_part(Any src, Any pos)
         pos = _parser::skip_chars(src, pos, _parser::BARE_KEY_CHARS);
                 SNK_KEEP(pos); SNK_CHECK(451);
         // L452: return pos, src[start_pos:pos]
-        Any tmp_4 = py::dyn::getslice(src, start_pos, pos, Any());  SNK_KEEP(tmp_4); SNK_CHECK(452);
+        Any tmp_4 = py::dyn::getslice(src, start_pos, pos, Any());  SNK_CHECK(452);
         return py::box(std::pair<Any, Any>{pos, tmp_4});
     }
             SNK_DROP(start_pos);
@@ -1542,17 +1529,6 @@ Any parse_key_part(Any src, Any pos)
     SNK_RAISE(tomldecodeerror_1, 457);
 }
 
-// L460: def parse_one_line_basic_str(src, pos):
-SNK_SMALL Any parse_one_line_basic_str(Any src, Any pos)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos);
-
-    pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(461);
-    // L462: return parse_basic_str(src, pos, multiline=False)
-    Any parse_basic_str_1 = _parser::parse_basic_str(src, pos, py::box(false));  SNK_CHECK(462);
-    return parse_basic_str_1;
-}
-
 // L465: def parse_array(src, pos, parse_float):
 Any parse_array(Any src, Any pos, Any parse_float)
 {
@@ -1562,9 +1538,8 @@ Any parse_array(Any src, Any pos, Any parse_float)
     static constinit const py::dyn::Site site_startswith_2{"startswith"};
     Any val = py::dyn::unbound();
     Any c = py::dyn::unbound();
-            SNK_ROOTS(src, pos, parse_float, val, c, (list<Any>) array, (Any) tmp_1, (Any) tmp_3,
-                    (Any) parse_value_1, (Any) tmp_4, (Any) tmp_6, (str) tmp_8, (Int) tmp_10,
-                    (Any) tmp_13);
+            SNK_ROOTS(src, pos, parse_float, c, (list<Any>) array, (Any) parse_value_1, (Any) tmp_4,
+                    (str) tmp_8, (Int) tmp_10);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK_GC(466);
     list<Any> array = list<Any>::to_fill();  SNK_KEEP(array);
 
@@ -1572,11 +1547,11 @@ Any parse_array(Any src, Any pos, Any parse_float)
     // L470: if src.startswith("]", pos):
     //           return pos + 1, array
     Any tmp_1 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("]")), pos});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(470);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(470);
+            SNK_CHECK(470); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(470);
     if (tmp_2) {
         // L471: return pos + 1, array
-        Any tmp_3 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(471);
+        Any tmp_3 = py::dyn::add(pos, py::box(Int(1)));  SNK_CHECK(471); SNK_GC_WITH(tmp_3);
         return py::box(std::pair<Any, Any>{tmp_3, py::box(array)});
     }
     while (true) {  SNK_GC_POLL(472);
@@ -1585,8 +1560,8 @@ Any parse_array(Any src, Any pos, Any parse_float)
                 SNK_KEEP(parse_value_1); SNK_CHECK(473);
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(parse_value_1, 2));
                 SNK_DROP(parse_value_1); SNK_CHECK(473);
-        pos = values_1.first;  SNK_KEEP(pos);
-        val = values_1.second;  SNK_KEEP(val);
+        pos = values_1.first;
+        val = values_1.second;
         array.append(val);  SNK_CHECK(474);
         pos = _parser::skip_comments_and_array_ws(src, pos);  SNK_KEEP(pos); SNK_CHECK(475);
 
@@ -1599,7 +1574,7 @@ Any parse_array(Any src, Any pos, Any parse_float)
         bool tmp_5 = py::dyn::eq(c, py::box(str("]")));  SNK_CHECK(478);
         if (tmp_5) {
             // L479: return pos + 1, array
-            Any tmp_6 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_6); SNK_CHECK(479);
+            Any tmp_6 = py::dyn::add(pos, py::box(Int(1)));  SNK_CHECK(479);
             return py::box(std::pair<Any, Any>{tmp_6, py::box(array)});
         }
         // L480: if c != ",":
@@ -1612,10 +1587,10 @@ Any parse_array(Any src, Any pos, Any parse_float)
             Int tmp_10 = py::dyn::to_int(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(481);
             TOMLDecodeError* tomldecodeerror_1 =
                     py::init_rooted(py::make<TOMLDecodeError>(), "Unclosed array", tmp_8, tmp_10);
-                    SNK_DROP(tmp_8); SNK_CHECK(481);
+                    SNK_CHECK(481);
             SNK_RAISE(tomldecodeerror_1, 481);
         }
-        pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(482);
+        pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_CHECK(482);
 
         pos = _parser::skip_comments_and_array_ws(src, pos);  SNK_KEEP(pos); SNK_CHECK(484);
         // L485: if src.startswith("]", pos):
@@ -1625,11 +1600,11 @@ Any parse_array(Any src, Any pos, Any parse_float)
         bool tmp_12 = py::dyn::truth(tmp_11);  SNK_CHECK(485);
         if (tmp_12) {
             // L486: return pos + 1, array
-            Any tmp_13 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_13); SNK_CHECK(486);
+            Any tmp_13 = py::dyn::add(pos, py::box(Int(1)));  SNK_CHECK(486);
             return py::box(std::pair<Any, Any>{tmp_13, py::box(array)});
         }
     }
-            SNK_DROP(array, c, parse_float, pos, src, val);
+            SNK_DROP(array, c, parse_float, pos, src);
     return Any();
 }
 
@@ -1652,13 +1627,13 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
     Any key_stem = py::dyn::unbound();
     Any nest = py::dyn::unbound();
     Any c = py::dyn::unbound();
-            SNK_ROOTS(src, pos, parse_float, nested_dict, flags, key, value, key_parent, key_stem,
-                    nest, c, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) parse_key_value_pair_1,
+            SNK_ROOTS(src, pos, parse_float, (Any) nested_dict, (Any) flags, key, value, key_parent,
+                    key_stem, nest, c, (Any) tmp_1, (Any) tmp_3, (Any) parse_key_value_pair_1,
                     (std::tuple<Any, Any, Any>) values_1, (Any) tmp_5, (Any) tmp_6,
                     (std::pair<Any, Any>) values_2, (Any) tmp_7, (Any) tmp_8, (str) msg,
                     (str) tmp_11, (Int) tmp_13, (str) tmp_15, (Int) tmp_17, (str) msg_1,
-                    (str) tmp_20, (Int) tmp_22, (Any) tmp_23, (Any) tmp_25, (Any) tmp_26,
-                    (str) tmp_28, (Int) tmp_30, (Any) tmp_32);
+                    (str) tmp_20, (Int) tmp_22, (Any) tmp_23, (Any) tmp_25, (str) tmp_28,
+                    (Int) tmp_30, (Any) tmp_32);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK_GC(490);
     nested_dict = py::box(py::init_rooted(py::make<NestedDict>()));
             SNK_KEEP(nested_dict); SNK_GC();
@@ -1675,7 +1650,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
         Any tmp_3 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(496);
         Any tmp_4 = py::dyn::is_exactly<NestedDict>(nested_dict)
                 ? py::box(py::dyn::as_a<NestedDict>(nested_dict)->dict)
-                : py::dyn::getattr(site_dict_1, nested_dict);  SNK_KEEP(tmp_4); SNK_CHECK_GC(496);
+                : py::dyn::getattr(site_dict_1, nested_dict);  SNK_CHECK(496); SNK_GC_WITH(tmp_4);
         return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
     }
     while (true) {  SNK_GC_POLL(497);
@@ -1717,7 +1692,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
             Int tmp_13 = py::dyn::to_int(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(501);
             TOMLDecodeError* tomldecodeerror_1 =
                     py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_11, tmp_13);
-                    SNK_DROP(msg, tmp_11); SNK_CHECK(501);
+                    SNK_CHECK(501);
             SNK_RAISE(tomldecodeerror_1, 501);
         }
         SNK_TRY {
@@ -1747,7 +1722,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
             Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(507);
             TOMLDecodeError* tomldecodeerror_3 =
                     py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_20, tmp_22);
-                    SNK_DROP(msg_1, tmp_20); SNK_CHECK(507);
+                    SNK_CHECK(507);
             SNK_RAISE(tomldecodeerror_3, 507);
         }
         py::dyn::setitem(nest, key_stem, value);  SNK_CHECK(508);
@@ -1763,7 +1738,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
             Any tmp_25 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_25); SNK_CHECK(512);
             Any tmp_26 = py::dyn::is_exactly<NestedDict>(nested_dict)
                     ? py::box(py::dyn::as_a<NestedDict>(nested_dict)->dict)
-                    : py::dyn::getattr(site_dict_2, nested_dict);  SNK_KEEP(tmp_26); SNK_CHECK(512);
+                    : py::dyn::getattr(site_dict_2, nested_dict);  SNK_CHECK(512);
             return py::box(std::pair<Any, Any>{tmp_25, tmp_26});
         }
         // L513: if c != ",":
@@ -1776,7 +1751,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
             Int tmp_30 = py::dyn::to_int(tmp_29);  SNK_KEEP(tmp_30); SNK_CHECK(514);
             TOMLDecodeError* tomldecodeerror_4 =
                     py::init_rooted(py::make<TOMLDecodeError>(), "Unclosed inline table", tmp_28,
-                    tmp_30);  SNK_DROP(tmp_28); SNK_CHECK(514);
+                    tmp_30);  SNK_CHECK(514);
             SNK_RAISE(tomldecodeerror_4, 514);
         }
         // L515: if isinstance(value, (dict, list)):
@@ -1800,7 +1775,7 @@ Any parse_inline_table(Any src, Any pos, Any parse_float)
         }
                 SNK_DROP(parse_key_value_pair_1, tmp_23, tmp_5, tmp_6, tmp_7, tmp_8, values_1);
                 SNK_DROP(values_2);
-        pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(517);
+        pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_CHECK(517);
         pos = _parser::skip_chars(src, pos, _parser::TOML_WS);  SNK_KEEP(pos); SNK_CHECK(518);
     }
             SNK_DROP(c, flags, key, key_parent, key_stem, nest, nested_dict, parse_float);
@@ -1817,8 +1792,8 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     bool returning = false;
     Any escape_id = py::dyn::unbound();
     Any char_ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, multiline, result, escape_id, char_, (Any) tmp_1,
-                    (str) tmp_7, (Int) tmp_9, (str) item_1, (str) tmp_13, (Int) tmp_15);
+            SNK_ROOTS_IN(py::ctx(), src, pos, multiline, result, (Any) escape_id, char_,
+                    (Any) tmp_1, (str) tmp_7, (Int) tmp_9, (str) tmp_13, (Int) tmp_15);
     // L524: escape_id = src[pos : pos + 2]
     Any tmp_1 = py::dyn::add(pos, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK(524);
     escape_id = py::dyn::getslice(src, pos, tmp_1, Any());
@@ -1860,7 +1835,7 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
                     Any tmp_5 = py::dyn::getitem(src, pos);  SNK_CHECK(532);
                     char_ = tmp_5;  SNK_KEEP(char_);
                 } SNK_EXCEPT(IndexError) {
-                    result = py::box(std::pair<Any, Any>{pos, py::box(str(""))});  SNK_KEEP(result);
+                    result = py::box(std::pair<Any, Any>{pos, py::box(str(""))});
                     returning = true;
                 } SNK_END_TRY
                 if (returning)
@@ -1875,14 +1850,12 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
                     Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(536);
                     TOMLDecodeError* tomldecodeerror_1 =
                             py::init_rooted(py::make<TOMLDecodeError>(),
-                            "Unescaped '\\' in a string", tmp_7, tmp_9);
-                            SNK_DROP(tmp_7); SNK_CHECK(536);
+                            "Unescaped '\\' in a string", tmp_7, tmp_9);  SNK_CHECK(536);
                     SNK_RAISE(tomldecodeerror_1, 536);
                 }
-                pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(537);
+                pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_CHECK(537);
             }
-            pos = _parser::skip_chars(src, pos, _parser::TOML_WS_AND_NEWLINE);
-                    SNK_KEEP(pos); SNK_CHECK(538);
+            pos = _parser::skip_chars(src, pos, _parser::TOML_WS_AND_NEWLINE);  SNK_CHECK(538);
             return py::box(std::pair<Any, Any>{pos, py::box(str(""))});
         }
     }
@@ -1908,9 +1881,7 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
         str tmp_12 = py::dyn::to_str(escape_id);  SNK_CHECK(545);
         str item_1{};
         SNK_REQUIRE(_parser::BASIC_STR_ESCAPE_REPLACEMENTS.item(tmp_12, item_1), 545);
-                SNK_KEEP(item_1);
-        result = py::box(std::pair<Any, Any>{pos, py::box(item_1)});
-                SNK_KEEP(result); SNK_DROP(item_1);
+        result = py::box(std::pair<Any, Any>{pos, py::box(item_1)});  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(KeyError) {
         returning = false;
@@ -1928,17 +1899,6 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     return Any();
 }
 
-// L550: def parse_basic_str_escape_multiline(src, pos):
-SNK_SMALL Any parse_basic_str_escape_multiline(Any src, Any pos)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos);
-
-    // L551: return parse_basic_str_escape(src, pos, multiline=True)
-    Any parse_basic_str_escape_1 = _parser::parse_basic_str_escape(src, pos, py::box(true));
-            SNK_CHECK(551);
-    return parse_basic_str_escape_1;
-}
-
 // L554: def parse_hex_char(src, pos, hex_len):
 Any parse_hex_char(Any src, Any pos, Any hex_len)
 {
@@ -1947,9 +1907,9 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
     static constinit const py::dyn::Site site_issuperset_1{"issuperset"};
     Any hex_str = py::dyn::unbound();
     Any hex_int = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, hex_len, hex_str, hex_int, (Any) tmp_1, (Int) tmp_2,
-                    (str) tmp_6, (Int) tmp_8, (str) tmp_9, (Int) tmp_10,
-                    (Any) is_unicode_scalar_value_1, (str) tmp_12, (Int) tmp_14, (Any) tmp_15);
+            SNK_ROOTS_IN(py::ctx(), src, pos, hex_len, (Any) hex_str, (Any) hex_int, (Any) tmp_1,
+                    (Int) tmp_2, (str) tmp_6, (Int) tmp_8, (str) tmp_9, (Int) tmp_10,
+                    (Any) is_unicode_scalar_value_1, (str) tmp_12, (Int) tmp_14);
     // L555: hex_str = src[pos : pos + hex_len]
     Any tmp_1 = py::dyn::add(pos, hex_len);  SNK_KEEP(tmp_1); SNK_CHECK(555);
     hex_str = py::dyn::getslice(src, pos, tmp_1, Any());  SNK_KEEP(hex_str); SNK_CHECK(555);
@@ -1987,7 +1947,7 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
         Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(557);
         TOMLDecodeError* tomldecodeerror_1 =
                 py::init_rooted(py::make<TOMLDecodeError>(), "Invalid hex value", tmp_6, tmp_8);
-                SNK_DROP(tmp_6); SNK_CHECK(557);
+                SNK_CHECK(557);
         SNK_RAISE(tomldecodeerror_1, 557);
     }
     pos = py::dyn::iadd(pos, hex_len);  SNK_KEEP(pos); SNK_CHECK(558);
@@ -2013,14 +1973,11 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Escaped character is not a Unicode scalar value",
                 py::line_arg(tmp_12),
-                py::line_arg(tmp_14));  SNK_DROP(tmp_12); SNK_CHECK(561);
+                py::line_arg(tmp_14));  SNK_CHECK(561);
         SNK_RAISE(tomldecodeerror_2, 561);
     }
     // L564: return pos, chr(hex_int)
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "chr", {hex_int});
-            SNK_KEEP(tmp_15);
-            SNK_DROP(hex_int, hex_len, hex_str, is_unicode_scalar_value_1, src, tmp_1, tmp_9);
-            SNK_CHECK(564);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "chr", {hex_int});  SNK_CHECK(564);
     return py::box(std::pair<Any, Any>{pos, tmp_15});
 }
 
@@ -2030,15 +1987,14 @@ Any parse_literal_str(Any src, Any pos)
     SNK_LIB_FRAME(Any);
 
     Any start_pos = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, start_pos, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), src, pos, (Any) start_pos, (Any) tmp_1);
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(568);
     start_pos = pos;  SNK_KEEP(start_pos);
     pos = _parser::skip_until(src, pos, py::box(str("'")), _parser::ILLEGAL_LITERAL_STR_CHARS,
             py::box(true));  SNK_KEEP(pos); SNK_CHECK(570);
     // L573: return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
     Any tmp_1 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK(573);
-    Any tmp_2 = py::dyn::getslice(src, start_pos, pos, Any());
-            SNK_KEEP(tmp_2); SNK_DROP(pos, src, start_pos); SNK_CHECK(573);
+    Any tmp_2 = py::dyn::getslice(src, start_pos, pos, Any());  SNK_CHECK(573);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_2});
 }
 
@@ -2053,8 +2009,8 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
     Any delim = py::dyn::unbound();
     Any end_pos = py::dyn::unbound();
     Any result = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, literal, delim, end_pos, result,
-                    (Any) parse_basic_str_1, (Any) tmp_8, (Any) tmp_10);
+            SNK_ROOTS_IN(py::ctx(), src, pos, literal, (Any) delim, (Any) end_pos, (Any) result,
+                    (Any) parse_basic_str_1);
     pos = py::dyn::iadd(pos, py::box(Int(3)));  SNK_KEEP(pos); SNK_CHECK(577);
     // L578: if src.startswith("\n", pos):
     //           pos += 1
@@ -2114,7 +2070,7 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
     bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(601);
     if (!tmp_7) {
         // L602: return pos, result + delim
-        Any tmp_8 = py::dyn::add(result, delim);  SNK_KEEP(tmp_8); SNK_CHECK(602);
+        Any tmp_8 = py::dyn::add(result, delim);  SNK_CHECK(602);
         return py::box(std::pair<Any, Any>{pos, tmp_8});
     }
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(603);
@@ -2148,7 +2104,7 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
     }
     if (!quick_1) {
         Any tmp_9 = py::dyn::mul(delim, py::box(Int(2)));  SNK_CHECK(604);
-        Any tmp_10 = py::dyn::add(result, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(604);
+        Any tmp_10 = py::dyn::add(result, tmp_9);  SNK_CHECK(604);
         value_1 = py::box(std::pair<Any, Any>{pos, tmp_10});
     }
     return value_1;
@@ -2166,10 +2122,9 @@ Any parse_basic_str(Any src, Any pos, Any multiline)
     Any start_pos = py::dyn::unbound();
     Any char_ = py::dyn::unbound();
     Any parsed_escape = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), src, pos, multiline, error_on, parse_escapes, result, start_pos,
-                    char_, parsed_escape, (str) tmp_3, (Int) tmp_5, (Any) tmp_8, (Any) tmp_10,
-                    (Any) tmp_13, (Any) tmp_15, (Any) tmp_18, (str) msg, (str) tmp_21,
-                    (Int) tmp_23);
+            SNK_ROOTS_IN(py::ctx(), src, pos, multiline, (Any) error_on, parse_escapes, result,
+                    start_pos, char_, parsed_escape, (str) tmp_3, (Int) tmp_5, (Any) tmp_8,
+                    (Any) tmp_13, (Any) tmp_18, (str) msg, (str) tmp_21, (Int) tmp_23);
     // L608: if multiline:
     //           error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
     //           parse_escapes = parse_basic_str_escape_multiline
@@ -2236,7 +2191,7 @@ Any parse_basic_str(Any src, Any pos, Any multiline)
                 // L623: return pos + 1, result + src[start_pos:pos]
                 Any tmp_8 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_8); SNK_CHECK(623);
                 Any tmp_9 = py::dyn::getslice(src, start_pos, pos, Any());  SNK_CHECK(623);
-                Any tmp_10 = py::dyn::add(result, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(623);
+                Any tmp_10 = py::dyn::add(result, tmp_9);  SNK_CHECK(623);
                 return py::box(std::pair<Any, Any>{tmp_8, tmp_10});
             }
             // L624: if src.startswith('"""', pos):
@@ -2248,7 +2203,7 @@ Any parse_basic_str(Any src, Any pos, Any multiline)
                 // L625: return pos + 3, result + src[start_pos:pos]
                 Any tmp_13 = py::dyn::add(pos, py::box(Int(3)));  SNK_KEEP(tmp_13); SNK_CHECK(625);
                 Any tmp_14 = py::dyn::getslice(src, start_pos, pos, Any());  SNK_CHECK(625);
-                Any tmp_15 = py::dyn::add(result, tmp_14);  SNK_KEEP(tmp_15); SNK_CHECK(625);
+                Any tmp_15 = py::dyn::add(result, tmp_14);  SNK_CHECK(625);
                 return py::box(std::pair<Any, Any>{tmp_13, tmp_15});
             }
             pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(626);
@@ -2288,7 +2243,7 @@ Any parse_basic_str(Any src, Any pos, Any multiline)
             Int tmp_23 = py::dyn::to_int(tmp_22);  SNK_KEEP(tmp_23); SNK_CHECK(635);
             TOMLDecodeError* tomldecodeerror_2 =
                     py::init_rooted(py::make<TOMLDecodeError>(), msg, tmp_21, tmp_23);
-                    SNK_DROP(msg, tmp_21); SNK_CHECK(635);
+                    SNK_CHECK(635);
             SNK_RAISE(tomldecodeerror_2, 635);
         }
         pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(636);
@@ -2312,27 +2267,20 @@ Any parse_value(Any src, Any pos, Any parse_float)
     Any first_four = py::dyn::unbound();
     Optional<str> char_;
             SNK_ROOTS(src, pos, parse_float, datetime_obj, first_three, first_four, char_,
-                    (Any) tmp_1, (Optional<str>) tmp_2, (Any) tmp_3, (Any) parse_multiline_str_1,
-                    (Any) tmp_5, (Any) parse_multiline_str_2, (Any) tmp_7, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_12, (Any) parse_array_1, (Any) parse_inline_table_1,
                     (str) tmp_13, (Any) tmp_14, (Int) tmp_15,
                     (::snk::re::Match<str>*) datetime_match,
                     (
                     std::variant<::snk::datetime::snk_h_type_date*,
-                    ::snk::datetime::datetime*>) match_to_datetime_1, (Any) tmp_16, (str) tmp_17,
-                    (Any) tmp_18, (Int) tmp_19, (TOMLDecodeError*) tomldecodeerror_1, (Int) end_1,
-                    (str) tmp_20, (Any) tmp_21, (::snk::re::Match<str>*) localtime_match,
-                    (Any) tmp_23, (Any) tmp_24, (str) tmp_25, (Any) tmp_26,
-                    (::snk::re::Match<str>*) number_match, (Any) tmp_28, (Any) match_to_number_1,
-                    (Any) tmp_29, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_35,
-                    (Any) tmp_36, (str) tmp_37, (Any) tmp_38, (Int) tmp_39,
-                    (TOMLDecodeError*) tomldecodeerror_2);
+                    ::snk::datetime::datetime*>) match_to_datetime_1, (str) tmp_17, (Int) tmp_19,
+                    (str) tmp_20, (::snk::re::Match<str>*) localtime_match, (Any) tmp_23,
+                    (str) tmp_25, (::snk::re::Match<str>*) number_match, (Any) tmp_28, (Any) tmp_29,
+                    (Any) tmp_31, (Any) tmp_33, (Any) tmp_35, (str) tmp_37, (Int) tmp_39);
     SNK_TRY {
         // L643: char: str | None = src[pos]
-        Any tmp_1 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_1); SNK_CHECK_GC(643);
+        Any tmp_1 = py::dyn::getitem(src, pos);  SNK_CHECK(643); SNK_GC_WITH(tmp_1);
         Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(tmp_1, "str | None");
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(643);
-        char_ = tmp_2;  SNK_KEEP(char_); SNK_DROP(tmp_2);
+                SNK_CHECK(643); SNK_GC_WITH(tmp_2);
+        char_ = tmp_2;  SNK_KEEP(char_);
     } SNK_EXCEPT(IndexError) {
         char_ = Optional<str>{py::nothing};  SNK_KEEP(char_);
     } SNK_END_TRY
@@ -2341,12 +2289,12 @@ Any parse_value(Any src, Any pos, Any parse_float)
         // L651: if src.startswith('"""', pos):
         //           return parse_multiline_str(src, pos, literal=False)
         Any tmp_3 = py::dyn::callmethod(site_startswith_1, src, {py::box(str("\"\"\"")), pos});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(651);
-        bool tmp_4 = py::dyn::truth(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(651);
+                SNK_CHECK(651); SNK_GC_WITH(tmp_3);
+        bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(651);
         if (tmp_4) {
             // L652: return parse_multiline_str(src, pos, literal=False)
             Any parse_multiline_str_1 = _parser::parse_multiline_str(src, pos, py::box(false));
-                    SNK_KEEP(parse_multiline_str_1); SNK_CHECK_GC(652);
+                    SNK_CHECK(652); SNK_GC_WITH(parse_multiline_str_1);
             return parse_multiline_str_1;
         }
         // L653: return parse_one_line_basic_str(src, pos)
@@ -2359,12 +2307,12 @@ Any parse_value(Any src, Any pos, Any parse_float)
         // L657: if src.startswith("'''", pos):
         //           return parse_multiline_str(src, pos, literal=True)
         Any tmp_5 = py::dyn::callmethod(site_startswith_2, src, {py::box(str("'''")), pos});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(657);
-        bool tmp_6 = py::dyn::truth(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(657);
+                SNK_CHECK(657); SNK_GC_WITH(tmp_5);
+        bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(657);
         if (tmp_6) {
             // L658: return parse_multiline_str(src, pos, literal=True)
             Any parse_multiline_str_2 = _parser::parse_multiline_str(src, pos, py::box(true));
-                    SNK_KEEP(parse_multiline_str_2); SNK_CHECK_GC(658);
+                    SNK_CHECK(658); SNK_GC_WITH(parse_multiline_str_2);
             return parse_multiline_str_2;
         }
         // L659: return parse_literal_str(src, pos)
@@ -2376,11 +2324,11 @@ Any parse_value(Any src, Any pos, Any parse_float)
         // L663: if src.startswith("true", pos):
         //           return pos + 4, True
         Any tmp_7 = py::dyn::callmethod(site_startswith_3, src, {py::box(str("true")), pos});
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(663);
-        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(663);
+                SNK_CHECK(663); SNK_GC_WITH(tmp_7);
+        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(663);
         if (tmp_8) {
             // L664: return pos + 4, True
-            Any tmp_9 = py::dyn::add(pos, py::box(Int(4)));  SNK_KEEP(tmp_9); SNK_CHECK_GC(664);
+            Any tmp_9 = py::dyn::add(pos, py::box(Int(4)));  SNK_CHECK(664); SNK_GC_WITH(tmp_9);
             return py::box(std::pair<Any, Any>{tmp_9, py::box(true)});
         }
     }
@@ -2388,11 +2336,11 @@ Any parse_value(Any src, Any pos, Any parse_float)
         // L666: if src.startswith("false", pos):
         //           return pos + 5, False
         Any tmp_10 = py::dyn::callmethod(site_startswith_4, src, {py::box(str("false")), pos});
-                SNK_KEEP(tmp_10); SNK_CHECK_GC(666);
-        bool tmp_11 = py::dyn::truth(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(666);
+                SNK_CHECK(666); SNK_GC_WITH(tmp_10);
+        bool tmp_11 = py::dyn::truth(tmp_10);  SNK_CHECK(666);
         if (tmp_11) {
             // L667: return pos + 5, False
-            Any tmp_12 = py::dyn::add(pos, py::box(Int(5)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(667);
+            Any tmp_12 = py::dyn::add(pos, py::box(Int(5)));  SNK_CHECK(667); SNK_GC_WITH(tmp_12);
             return py::box(std::pair<Any, Any>{tmp_12, py::box(false)});
         }
     }
@@ -2400,14 +2348,14 @@ Any parse_value(Any src, Any pos, Any parse_float)
     if (char_ == "[") {
         // L671: return parse_array(src, pos, parse_float)
         Any parse_array_1 = _parser::parse_array(src, pos, parse_float);
-                SNK_KEEP(parse_array_1); SNK_CHECK_GC(671);
+                SNK_CHECK(671); SNK_GC_WITH(parse_array_1);
         return parse_array_1;
     }
 
     if (char_ == "{") {
         // L675: return parse_inline_table(src, pos, parse_float)
         Any parse_inline_table_1 = _parser::parse_inline_table(src, pos, parse_float);
-                SNK_KEEP(parse_inline_table_1); SNK_CHECK_GC(675);
+                SNK_CHECK(675); SNK_GC_WITH(parse_inline_table_1);
         return parse_inline_table_1;
     }
 
@@ -2426,29 +2374,28 @@ Any parse_value(Any src, Any pos, Any parse_float)
                     ::snk::tomllib::_re::match_to_datetime(datetime_match);
                     SNK_KEEP(match_to_datetime_1); SNK_CHECK(681);
             Any tmp_16 = std::visit([](const auto& v) { return py::box(v); }, match_to_datetime_1);
-                    SNK_KEEP(tmp_16); SNK_DROP(match_to_datetime_1); SNK_CHECK_GC(681);
-            datetime_obj = tmp_16;  SNK_KEEP(datetime_obj); SNK_DROP(tmp_16);
+                    SNK_DROP(match_to_datetime_1); SNK_CHECK(681); SNK_GC_WITH(tmp_16);
+            datetime_obj = tmp_16;  SNK_KEEP(datetime_obj);
         } SNK_EXCEPT(ValueError, e) {
             // L683: raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
             str tmp_17 = py::dyn::to_str(src);  SNK_KEEP(tmp_17); SNK_CHECK(683);
-            Any tmp_18 = py::box(py::dyn::index_value(pos));  SNK_KEEP(tmp_18); SNK_CHECK_GC(683);
-            Int tmp_19 = py::dyn::to_int(tmp_18);
-                    SNK_KEEP(tmp_19); SNK_DROP(tmp_18); SNK_CHECK(683);
+            Any tmp_18 = py::box(py::dyn::index_value(pos));  SNK_CHECK(683); SNK_GC_WITH(tmp_18);
+            Int tmp_19 = py::dyn::to_int(tmp_18);  SNK_KEEP(tmp_19); SNK_CHECK(683);
             TOMLDecodeError* tomldecodeerror_1 =
                     py::init_rooted(py::make<TOMLDecodeError>(), "Invalid date or datetime", tmp_17,
-                    tmp_19);  SNK_KEEP(tomldecodeerror_1); SNK_DROP(tmp_17); SNK_CHECK_GC(683);
+                    tmp_19);  SNK_DROP(tmp_17); SNK_CHECK(683);
             SNK_RAISE(py::with_cause(tomldecodeerror_1, e), 683);
         } SNK_END_TRY
         // L684: return datetime_match.end(), datetime_obj
         Int end_1 = datetime_match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
-                SNK_KEEP(end_1); SNK_CHECK(684);
+                SNK_CHECK(684);
         return py::box(std::pair<Any, Any>{py::box(end_1), datetime_obj});
     }
             SNK_DROP(char_, datetime_match, datetime_obj, tmp_13, tmp_14);
     // L685: localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
     str tmp_20 = py::dyn::to_str(src);  SNK_KEEP(tmp_20); SNK_CHECK(685);
-    Any tmp_21 = py::box(py::dyn::index_value(pos));  SNK_KEEP(tmp_21); SNK_CHECK_GC(685);
-    Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK(685);
+    Any tmp_21 = py::box(py::dyn::index_value(pos));  SNK_CHECK(685); SNK_GC_WITH(tmp_21);
+    Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_CHECK(685);
     ::snk::re::Match<str>* localtime_match =
             ::snk::tomllib::_re::RE_LOCALTIME->match(tmp_20, tmp_22,
             std::int64_t{4611686018427387903});
@@ -2460,15 +2407,15 @@ Any parse_value(Any src, Any pos, Any parse_float)
         Any tmp_23 = py::box(end_2);  SNK_KEEP(tmp_23); SNK_GC();
         ::snk::datetime::snk_h_type_time* match_to_localtime_1 =
                 ::snk::tomllib::_re::match_to_localtime(localtime_match);  SNK_CHECK(687);
-        Any tmp_24 = py::box(match_to_localtime_1);  SNK_KEEP(tmp_24); SNK_CHECK_GC(687);
+        Any tmp_24 = py::box(match_to_localtime_1);  SNK_CHECK(687); SNK_GC_WITH(tmp_24);
         return py::box(std::pair<Any, Any>{tmp_23, tmp_24});
     }
             SNK_DROP(localtime_match);
 
     // L692: number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
     str tmp_25 = py::dyn::to_str(src);  SNK_KEEP(tmp_25); SNK_CHECK(692);
-    Any tmp_26 = py::box(py::dyn::index_value(pos));  SNK_KEEP(tmp_26); SNK_CHECK_GC(692);
-    Int tmp_27 = py::dyn::to_int(tmp_26);  SNK_DROP(tmp_26); SNK_CHECK(692);
+    Any tmp_26 = py::box(py::dyn::index_value(pos));  SNK_CHECK(692); SNK_GC_WITH(tmp_26);
+    Int tmp_27 = py::dyn::to_int(tmp_26);  SNK_CHECK(692);
     ::snk::re::Match<str>* number_match =
             ::snk::tomllib::_re::RE_NUMBER->match(tmp_25, tmp_27,
             std::int64_t{4611686018427387903});
@@ -2479,7 +2426,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
                 SNK_CHECK(694);
         Any tmp_28 = py::box(end_3);  SNK_KEEP(tmp_28); SNK_GC();
         Any match_to_number_1 = ::snk::tomllib::_re::match_to_number(number_match, parse_float);
-                SNK_KEEP(match_to_number_1); SNK_CHECK(694);
+                SNK_CHECK(694);
         return py::box(std::pair<Any, Any>{tmp_28, match_to_number_1});
     }
             SNK_DROP(number_match);
@@ -2494,7 +2441,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
     if (tmp_30) {
         // L699: return pos + 3, parse_float(first_three)
         Any tmp_31 = py::dyn::add(pos, py::box(Int(3)));  SNK_KEEP(tmp_31); SNK_CHECK_GC(699);
-        Any tmp_32 = py::dyn::call(parse_float, {first_three});  SNK_KEEP(tmp_32); SNK_CHECK(699);
+        Any tmp_32 = py::dyn::call(parse_float, {first_three});  SNK_CHECK(699);
         return py::box(std::pair<Any, Any>{tmp_31, tmp_32});
     }
             SNK_DROP(first_three);
@@ -2509,7 +2456,7 @@ Any parse_value(Any src, Any pos, Any parse_float)
     if (tmp_34) {
         // L702: return pos + 4, parse_float(first_four)
         Any tmp_35 = py::dyn::add(pos, py::box(Int(4)));  SNK_KEEP(tmp_35); SNK_CHECK_GC(702);
-        Any tmp_36 = py::dyn::call(parse_float, {first_four});  SNK_KEEP(tmp_36); SNK_CHECK(702);
+        Any tmp_36 = py::dyn::call(parse_float, {first_four});  SNK_CHECK(702);
         return py::box(std::pair<Any, Any>{tmp_35, tmp_36});
     }
             SNK_DROP(first_four, parse_float);
@@ -2517,11 +2464,11 @@ Any parse_value(Any src, Any pos, Any parse_float)
     // L704: raise TOMLDecodeError("Invalid value", src, pos)
     str tmp_37 = py::dyn::to_str(src);  SNK_KEEP(tmp_37); SNK_DROP(src); SNK_CHECK(704);
     Any tmp_38 = py::box(py::dyn::index_value(pos));
-            SNK_KEEP(tmp_38); SNK_DROP(pos); SNK_CHECK_GC(704);
-    Int tmp_39 = py::dyn::to_int(tmp_38);  SNK_KEEP(tmp_39); SNK_DROP(tmp_38); SNK_CHECK(704);
+            SNK_DROP(pos); SNK_CHECK(704); SNK_GC_WITH(tmp_38);
+    Int tmp_39 = py::dyn::to_int(tmp_38);  SNK_KEEP(tmp_39); SNK_CHECK(704);
     TOMLDecodeError* tomldecodeerror_2 =
             py::init_rooted(py::make<TOMLDecodeError>(), "Invalid value", tmp_37, tmp_39);
-            SNK_KEEP(tomldecodeerror_2); SNK_DROP(tmp_37); SNK_CHECK_GC(704);
+            SNK_CHECK(704);
     SNK_RAISE(tomldecodeerror_2, 704);
 }
 
@@ -2586,7 +2533,6 @@ Any is_unicode_scalar_value(Any codepoint)
         }
         or_1 = and_2;
     }
-            SNK_DROP(codepoint);
     return py::box(or_1);
 }
 
@@ -2594,7 +2540,7 @@ Any safe_parse_float_closure_2::operator()(Any float_str)
 {
     SNK_LIB_FRAME(Any);
 
-    Any float_value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), float_str, float_value);
+    Any float_value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), float_str, (Any) float_value);
     float_value = py::dyn::call(parse_float, {float_str});  SNK_KEEP(float_value); SNK_CHECK(724);
     // L725: if isinstance(float_value, (dict, list)):
     //           raise ValueError("parse_float must not return dicts or lists")
@@ -2764,10 +2710,7 @@ void snk_h_top()
     _parser::snk_h_default_loadZd_parse_float = py::stored_global<Any>(tmp_18);  SNK_CHECK(96);
 
     // L108: float
-    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
-            SNK_DROP(comp, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
-            SNK_DROP(tmp_17, tmp_18, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK(108);
+    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});  SNK_CHECK(108);
     _parser::snk_h_default_loadsZd_parse_float = py::stored_global<Any>(tmp_19);  SNK_CHECK(108);
 
     _parser::snk_u_Zudyncls_FlagsZd_FROZZEN = py::stored_global<Any>(py::box(Int(0)));

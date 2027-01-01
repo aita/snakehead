@@ -85,6 +85,11 @@ struct B1 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<V1*> v, Int n);
+    inline void init_fresh_(list<V1*> v, Int n)
+    {
+        this->v = py::stored_fresh<list<V1*>>(this, v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B1* snk_h_other) const;
@@ -122,6 +127,11 @@ struct B2 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::pair<V2*, Int> v, Int n);
+    inline void init_fresh_(std::pair<V2*, Int> v, Int n)
+    {
+        this->v = py::stored_fresh<std::pair<V2*, Int>>(this, v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B2* snk_h_other) const;
@@ -159,6 +169,11 @@ struct B3 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(dict<str, V3*> v, Int n);
+    inline void init_fresh_(dict<str, V3*> v, Int n)
+    {
+        this->v = py::stored_fresh<dict<str, V3*>>(this, v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B3* snk_h_other) const;
@@ -195,6 +210,11 @@ struct B4 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<V4*> v, Int n);
+    inline void init_fresh_(list<V4*> v, Int n)
+    {
+        this->v = py::stored_fresh<list<V4*>>(this, v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B4* snk_h_other) const;
@@ -233,6 +253,11 @@ struct B5 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(V5* v, Int n);
+    inline void init_fresh_(V5* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B5* snk_h_other) const;
@@ -270,6 +295,11 @@ struct B6 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(V6* v, Int n);
+    inline void init_fresh_(V6* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B6* snk_h_other) const;
@@ -313,6 +343,11 @@ struct B7 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(V7* v, Int n);
+    inline void init_fresh_(V7* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B7* snk_h_other) const;
@@ -350,6 +385,11 @@ struct B8 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(V8* v, Int n);
+    inline void init_fresh_(V8* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const B8* snk_h_other) const;
@@ -382,6 +422,11 @@ struct Is : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Plain* v, Int n);
+    inline void init_fresh_(Plain* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -430,6 +475,10 @@ struct Key : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Hashed* v);
+    inline void init_fresh_(Hashed* v)
+    {
+        this->v.fresh(v);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Key* snk_h_other) const;
@@ -469,6 +518,10 @@ struct OwnKey : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Hashed2* v);
+    inline void init_fresh_(Hashed2* v)
+    {
+        this->v.fresh(v);
+    }
 
     // L250: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
@@ -522,6 +575,11 @@ struct Wider : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Wide* v, Int n);
+    inline void init_fresh_(Wide* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -6,114 +6,114 @@ file slice_big.impl.cpp slice_big.py
 37 6 xs = [1, 2, 3, 4, 5]
 38 7 s = "héllo"
 39 8 a = "hello"
-42 9 b = b"hello"
-43 10 print(xs[big:], xs[:big], xs[-big:], xs[:-big], xs[-big:big])
-46 11 print(s[big:], s[:big], s[-big:], s[:-big], a[-big:big], a[big:])
-49 12 print(b[big:], b[:big], b[-big:], b[:-big])
-52 13 ba = bytearray(b)
-53 14 print(ba[big:], ba[:big], ba[-big:], ba[:-big])
-57 15 print(xs[::big], xs[::-big], s[::big], s[::-big], b[::big], ba[::-big])
-66 16 del xs[big:]
-67 17 xs[big:] = [6]
-68 18 xs[-big:0] = [0]
-69 19 print(xs)
-f 30 70 4 main
-73 22 def more() -> None:
-77 23 big = 1 << 70
-81 24 xs = [1, 2, 3]
-84 25 ba = bytearray(b"abc")
-85 26 top = (1 << 63) - 1
-87 27 print(xs[2::top], xs[0::-top], xs[2::big], "abc"[1::big], ba[2::top])
-94 28 ba[1::big] = b"z"
-95 29 xs[1::big] = [9]
-96 30 print(xs, ba)
-97 31 del xs[0::big]
-98 32 del ba[0::-big]
-99 33 print(xs, ba)
-100 34 for k in range(10):
-103 35 try:
-104 36 if k == 0:
-105 37 xs.insert(big, 1)
-106 38 elif k == 1:
-107 39 xs.pop(big)
-108 40 elif k == 2:
-109 41 xs[big] = 1
-110 42 elif k == 3:
-112 43 print(xs[-big])
-115 44 elif k == 4:
-116 45 ba.insert(big, 1)
-117 46 elif k == 5:
-118 47 ba.pop(-big)
-119 48 elif k == 6:
-120 49 ba[big] = 1
-121 50 elif k == 7:
-123 51 print(ba[big])
-126 52 elif k == 8:
-127 53 del xs[big]
-129 55 del ba[big]
-l 104 131
-133 57 print(k, type(e).__name__, e)
-l 132 136
-137 58 xs.append(k)
-138 59 ba.append(k)
-141 60 print(xs, ba)
-f 74 142 22 more
-145 63 def index(k: int) -> None:
-149 64 big = 1 << 70
-153 65 xs = [1, 2, 3]
-154 66 s = "abc"
-155 67 u = "héé"
-158 68 b = b"abc"
-159 69 ba = bytearray(b"abc")
-160 70 t = (1, 2, 3)
-161 71 vt: tuple[int, ...] = (1, 2, 3)
-162 72 ns = [big, -big]
-163 73 for i in ns:
-164 74 try:
-165 75 if k == 0:
-167 76 print(xs[i])
-170 77 elif k == 1:
-171 78 xs[i] = 1
-172 79 elif k == 2:
-173 80 del xs[i]
-174 81 elif k == 3:
-176 82 print(s[i])
-179 83 elif k == 4:
-181 84 print(u[i])
-184 85 elif k == 5:
-186 86 print(b[i])
-189 87 elif k == 6:
-191 88 print(ba[i])
-194 89 elif k == 7:
-195 90 ba[i] = 1
-196 91 elif k == 8:
-197 92 del ba[i]
-198 93 elif k == 9:
-200 94 print(vt[i])
-203 95 elif k == 10:
-205 96 xs[i] += 1
-208 97 elif k == 11:
-209 98 print(-1)
-210 99 elif k == 12:
-211 100 xs.pop(i)
-212 101 elif k == 13:
-213 102 xs.insert(i, 1)
-214 103 elif k == 14:
-215 104 ba.pop(i)
-216 105 elif k == 15:
-217 106 ba.insert(i, 1)
-218 107 elif k == 16:
-220 108 ba[i] += 1
-223 109 elif k == 17:
-225 110 print(s[i] == "a")
-229 112 print(len(t))
-l 165 231
-233 114 print(k, type(e).__name__, e)
-l 232 236
-f 146 238 63 index
-241 118 main()
-246 119 more()
-247 120 for k in range(19):
-253 121 index(k)
-f 242 257 1 <module>
-261 118 main()
+40 9 b = b"hello"
+41 10 print(xs[big:], xs[:big], xs[-big:], xs[:-big], xs[-big:big])
+44 11 print(s[big:], s[:big], s[-big:], s[:-big], a[-big:big], a[big:])
+47 12 print(b[big:], b[:big], b[-big:], b[:-big])
+50 13 ba = bytearray(b)
+51 14 print(ba[big:], ba[:big], ba[-big:], ba[:-big])
+55 15 print(xs[::big], xs[::-big], s[::big], s[::-big], b[::big], ba[::-big])
+65 16 del xs[big:]
+66 17 xs[big:] = [6]
+67 18 xs[-big:0] = [0]
+68 19 print(xs)
+f 30 69 4 main
+72 22 def more() -> None:
+76 23 big = 1 << 70
+80 24 xs = [1, 2, 3]
+81 25 ba = bytearray(b"abc")
+82 26 top = (1 << 63) - 1
+84 27 print(xs[2::top], xs[0::-top], xs[2::big], "abc"[1::big], ba[2::top])
+92 28 ba[1::big] = b"z"
+93 29 xs[1::big] = [9]
+94 30 print(xs, ba)
+95 31 del xs[0::big]
+96 32 del ba[0::-big]
+97 33 print(xs, ba)
+98 34 for k in range(10):
+101 35 try:
+102 36 if k == 0:
+103 37 xs.insert(big, 1)
+104 38 elif k == 1:
+105 39 xs.pop(big)
+106 40 elif k == 2:
+107 41 xs[big] = 1
+108 42 elif k == 3:
+110 43 print(xs[-big])
+113 44 elif k == 4:
+114 45 ba.insert(big, 1)
+115 46 elif k == 5:
+116 47 ba.pop(-big)
+117 48 elif k == 6:
+118 49 ba[big] = 1
+119 50 elif k == 7:
+121 51 print(ba[big])
+124 52 elif k == 8:
+125 53 del xs[big]
+127 55 del ba[big]
+l 102 129
+131 57 print(k, type(e).__name__, e)
+l 130 134
+135 58 xs.append(k)
+136 59 ba.append(k)
+139 60 print(xs, ba)
+f 73 140 22 more
+143 63 def index(k: int) -> None:
+147 64 big = 1 << 70
+151 65 xs = [1, 2, 3]
+152 66 s = "abc"
+153 67 u = "héé"
+154 68 b = b"abc"
+157 69 ba = bytearray(b"abc")
+158 70 t = (1, 2, 3)
+159 71 vt: tuple[int, ...] = (1, 2, 3)
+160 72 ns = [big, -big]
+161 73 for i in ns:
+162 74 try:
+163 75 if k == 0:
+165 76 print(xs[i])
+168 77 elif k == 1:
+169 78 xs[i] = 1
+170 79 elif k == 2:
+171 80 del xs[i]
+172 81 elif k == 3:
+174 82 print(s[i])
+177 83 elif k == 4:
+179 84 print(u[i])
+182 85 elif k == 5:
+184 86 print(b[i])
+187 87 elif k == 6:
+189 88 print(ba[i])
+192 89 elif k == 7:
+193 90 ba[i] = 1
+194 91 elif k == 8:
+195 92 del ba[i]
+196 93 elif k == 9:
+198 94 print(vt[i])
+201 95 elif k == 10:
+203 96 xs[i] += 1
+206 97 elif k == 11:
+207 98 print(-1)
+208 99 elif k == 12:
+209 100 xs.pop(i)
+210 101 elif k == 13:
+211 102 xs.insert(i, 1)
+212 103 elif k == 14:
+213 104 ba.pop(i)
+214 105 elif k == 15:
+215 106 ba.insert(i, 1)
+216 107 elif k == 16:
+218 108 ba[i] += 1
+221 109 elif k == 17:
+223 110 print(s[i] == "a")
+227 112 print(len(t))
+l 163 229
+231 114 print(k, type(e).__name__, e)
+l 230 234
+f 144 236 63 index
+239 118 main()
+244 119 more()
+245 120 for k in range(19):
+251 121 index(k)
+f 240 255 1 <module>
+259 118 main()

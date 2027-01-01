@@ -103,6 +103,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b);
+    inline void init_fresh_(Any a, Any b)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     // L60: Pair = namedtuple("Pair", "a b") class Copied:
     SNK_SMALL Any _make(Any iterable);

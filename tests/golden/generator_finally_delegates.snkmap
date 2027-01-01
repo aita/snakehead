@@ -50,18 +50,19 @@ l 410 411
 412 50 print("--")
 f 395 413 43 run
 416 53 def main() -> None:
-422 54 run(0)
-423 55 run(5)
-424 56 d = {"a": 1}
-425 57 g = outer([1], 0)
-427 58 print(next(g))
-429 59 try:
-431 60 print(d["b"])
-l 430 434
-435 62 print("KeyError", e)
-l 435 436
-440 63 for v in g:
-442 64 print(v)
-f 417 445 53 main
-448 67 main()
-f 449 453 1 <module>
+421 54 run(0)
+422 55 run(5)
+423 56 d = {"a": 1}
+424 57 g = outer([1], 0)
+426 58 print(next(g))
+428 59 try:
+430 60 print(d["b"])
+l 429 433
+434 62 print("KeyError", e)
+l 434 435
+439 63 for v in g:
+441 64 print(v)
+443 63 for v in g:
+f 417 444 53 main
+447 67 main()
+f 448 452 1 <module>

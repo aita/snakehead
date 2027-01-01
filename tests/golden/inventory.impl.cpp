@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::inventory {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Generator, py::Int, py::list, py::str;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::list;
 
 // L30: def __init__(self, kind: Kind, count: int) -> None:
 SNK_SMALL void Stock::init_(Kind kind, std::int64_t count)
@@ -194,23 +194,6 @@ void guarded::snk_h_release()
     hexc_1 = nullptr;
     held_1 = nullptr;
     fprev_1 = nullptr;
-}
-
-// L59: @noalloc
-// L60: def clamp(n: int) -> int:
-SNK_SMALL Int clamp(Int n)
-{
-    SNK_DEF("clamp", 60, Int);
-
-    return py::min_of<Int>(n, LIMIT);
-}
-
-// L16: def label(self) -> str:
-SNK_SMALL str Kind_label(Kind self)
-{
-    SNK_DEF("Kind_label", 16, str);
-
-    return str(enum_name_(self)).lower();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

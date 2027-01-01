@@ -291,6 +291,10 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v);
+    inline void init_fresh_(Int v)
+    {
+        this->v = py::stored_fresh<Int>(this, v);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Item* snk_h_other) const;
@@ -321,6 +325,11 @@ struct Link : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v, Link* nxt = nullptr);
+    inline void init_fresh_(Int v, Link* nxt = nullptr)
+    {
+        this->v = py::stored_fresh<Int>(this, v);
+        this->nxt.fresh(nxt);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -382,6 +391,11 @@ struct Twig : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v, list<Twig*> kids);
+    inline void init_fresh_(Int v, list<Twig*> kids)
+    {
+        this->v = py::stored_fresh<Int>(this, v);
+        this->kids = py::stored_fresh<list<Twig*>>(this, kids);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

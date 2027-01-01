@@ -56,9 +56,7 @@ template <> inline std::tuple<Int, Int, Int, Int> Png::chunk<bytes>(bytes tag, b
 {
     SNK_DEF("chunk", 14, std::tuple<Int, Int, Int, Int>);
     SNK_ROOTS(this, data, (bytearray) body, (bytearray) old_1, (bytearray) part_struct_out,
-            (bytes) part_struct_struct, (bytes) tmp_1, (bytearray) part_struct_out_2,
-            (bytes) part_struct_struct_2, (bytearray) item_1, (Int) crc32_1, (Int) crc32_2,
-            (Int) crc32_3, (Int) crc32_4);
+            (bytes) tmp_1, (bytearray) part_struct_out_2);
 
     bytearray body = bytearray::of_view(tag);  SNK_KEEP(body); SNK_GC();
     body += data;  SNK_KEEP(body); SNK_GC();
@@ -71,9 +69,8 @@ template <> inline std::tuple<Int, Int, Int, Int> Png::chunk<bytes>(bytes tag, b
     Int _int_1 = ::snk::struct_::_int(py::small(part_struct_value1), "I", 4, false);  SNK_CHECK(17);
     py::structs::write_int(part_struct_out, 0, 4, false, _int_1);
     bytes part_struct_struct = bytes::of_view(part_struct_out);
-            SNK_KEEP(part_struct_struct); SNK_DROP(part_struct_out); SNK_GC();
-    bytes tmp_1 = part_struct_struct + body;
-            SNK_KEEP(tmp_1); SNK_DROP(part_struct_struct); SNK_GC();
+            SNK_DROP(part_struct_out); SNK_GC_WITH(part_struct_struct);
+    bytes tmp_1 = part_struct_struct + body;  SNK_KEEP(tmp_1); SNK_GC();
     std::int64_t part_struct_value1_2 =
             static_cast<std::int64_t>(::snk::zlib::crc32(bytes::of_view(body),
             0).low_bits() & 4294967295ULL);  SNK_DROP(body); SNK_GC();
@@ -83,19 +80,19 @@ template <> inline std::tuple<Int, Int, Int, Int> Png::chunk<bytes>(bytes tag, b
             SNK_CHECK(17);
     py::structs::write_int(part_struct_out_2, 0, 4, false, _int_2);
     bytes part_struct_struct_2 = bytes::of_view(part_struct_out_2);
-            SNK_KEEP(part_struct_struct_2); SNK_DROP(part_struct_out_2); SNK_GC();
-    old_1 += tmp_1 + part_struct_struct_2;
-            SNK_KEEP(old_1); SNK_DROP(part_struct_struct_2, tmp_1); SNK_GC();
+            SNK_DROP(part_struct_out_2); SNK_GC_WITH(part_struct_struct_2);
+    old_1 += tmp_1 + part_struct_struct_2;  SNK_KEEP(old_1); SNK_DROP(tmp_1); SNK_GC();
     this->buf = old_1;  SNK_DROP(old_1);
     // L18: return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3),
     //         crc32(self.buf)
     bytearray item_1 = py::unfilled<bytearray>();
-    SNK_REQUIRE(this->parts.item("a", item_1), 18);  SNK_KEEP(item_1);
-    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(item_1), 0);
-            SNK_KEEP(crc32_1); SNK_DROP(item_1); SNK_GC();
-    Int crc32_2 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);  SNK_KEEP(crc32_2); SNK_GC();
-    Int crc32_3 = ::snk::zlib::crc32(bytes::of_view(this->buf), 3);  SNK_KEEP(crc32_3); SNK_GC();
-    Int crc32_4 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);  SNK_KEEP(crc32_4); SNK_GC();
+    SNK_REQUIRE(this->parts.item("a", item_1), 18);
+    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(item_1), 0);  SNK_GC_WITH(crc32_1);
+    Int crc32_2 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);  SNK_GC_WITH(crc32_1, crc32_2);
+    Int crc32_3 = ::snk::zlib::crc32(bytes::of_view(this->buf), 3);
+            SNK_GC_WITH(crc32_1, crc32_2, crc32_3);
+    Int crc32_4 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);
+            SNK_GC_WITH(crc32_1, crc32_2, crc32_3, crc32_4);
     return {crc32_1, crc32_2, crc32_3, crc32_4};
 }
 // L14: def chunk(self, tag, data):
@@ -103,9 +100,7 @@ template <> inline std::tuple<Int, Int, Int, Int> Png::chunk<bytearray>(bytes ta
 {
     SNK_DEF("chunk", 14, std::tuple<Int, Int, Int, Int>);
     SNK_ROOTS(this, data, (bytearray) body, (bytearray) old_1, (bytearray) part_struct_out,
-            (bytes) part_struct_struct, (bytes) tmp_1, (bytearray) part_struct_out_2,
-            (bytes) part_struct_struct_2, (bytearray) item_1, (Int) crc32_1, (Int) crc32_2,
-            (Int) crc32_3, (Int) crc32_4);
+            (bytes) tmp_1, (bytearray) part_struct_out_2);
 
     bytearray body = bytearray::of_view(tag);  SNK_KEEP(body); SNK_GC();
     body += data;  SNK_KEEP(body); SNK_GC();
@@ -118,9 +113,8 @@ template <> inline std::tuple<Int, Int, Int, Int> Png::chunk<bytearray>(bytes ta
     Int _int_1 = ::snk::struct_::_int(py::small(part_struct_value1), "I", 4, false);  SNK_CHECK(17);
     py::structs::write_int(part_struct_out, 0, 4, false, _int_1);
     bytes part_struct_struct = bytes::of_view(part_struct_out);
-            SNK_KEEP(part_struct_struct); SNK_DROP(part_struct_out); SNK_GC();
-    bytes tmp_1 = part_struct_struct + body;
-            SNK_KEEP(tmp_1); SNK_DROP(part_struct_struct); SNK_GC();
+            SNK_DROP(part_struct_out); SNK_GC_WITH(part_struct_struct);
+    bytes tmp_1 = part_struct_struct + body;  SNK_KEEP(tmp_1); SNK_GC();
     std::int64_t part_struct_value1_2 =
             static_cast<std::int64_t>(::snk::zlib::crc32(bytes::of_view(body),
             0).low_bits() & 4294967295ULL);  SNK_DROP(body); SNK_GC();
@@ -130,19 +124,19 @@ template <> inline std::tuple<Int, Int, Int, Int> Png::chunk<bytearray>(bytes ta
             SNK_CHECK(17);
     py::structs::write_int(part_struct_out_2, 0, 4, false, _int_2);
     bytes part_struct_struct_2 = bytes::of_view(part_struct_out_2);
-            SNK_KEEP(part_struct_struct_2); SNK_DROP(part_struct_out_2); SNK_GC();
-    old_1 += tmp_1 + part_struct_struct_2;
-            SNK_KEEP(old_1); SNK_DROP(part_struct_struct_2, tmp_1); SNK_GC();
+            SNK_DROP(part_struct_out_2); SNK_GC_WITH(part_struct_struct_2);
+    old_1 += tmp_1 + part_struct_struct_2;  SNK_KEEP(old_1); SNK_DROP(tmp_1); SNK_GC();
     this->buf = old_1;  SNK_DROP(old_1);
     // L18: return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3),
     //         crc32(self.buf)
     bytearray item_1 = py::unfilled<bytearray>();
-    SNK_REQUIRE(this->parts.item("a", item_1), 18);  SNK_KEEP(item_1);
-    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(item_1), 0);
-            SNK_KEEP(crc32_1); SNK_DROP(item_1); SNK_GC();
-    Int crc32_2 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);  SNK_KEEP(crc32_2); SNK_GC();
-    Int crc32_3 = ::snk::zlib::crc32(bytes::of_view(this->buf), 3);  SNK_KEEP(crc32_3); SNK_GC();
-    Int crc32_4 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);  SNK_KEEP(crc32_4); SNK_GC();
+    SNK_REQUIRE(this->parts.item("a", item_1), 18);
+    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(item_1), 0);  SNK_GC_WITH(crc32_1);
+    Int crc32_2 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);  SNK_GC_WITH(crc32_1, crc32_2);
+    Int crc32_3 = ::snk::zlib::crc32(bytes::of_view(this->buf), 3);
+            SNK_GC_WITH(crc32_1, crc32_2, crc32_3);
+    Int crc32_4 = ::snk::zlib::crc32(bytes::of_view(this->buf), 0);
+            SNK_GC_WITH(crc32_1, crc32_2, crc32_3, crc32_4);
     return {crc32_1, crc32_2, crc32_3, crc32_4};
 }
 

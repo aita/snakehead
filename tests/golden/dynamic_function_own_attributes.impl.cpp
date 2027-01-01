@@ -37,11 +37,11 @@ Any snk_u_Zudyn_attr_factZdmemoZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_fact$memo$of", 0, Any);
 
-    Any result = {};  SNK_ROOTS(other, has_other, there, result);
+    Any result = {};  SNK_ROOTS(other, has_other, result);
     SNK_TRY {
         bool found = dynamic_function_own_attributes::snk_u_Zudyn_attr_factZdmemo;
         // L0:
-        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK_GC(0);
+        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK(0);
         if (tmp_1) {
             result = py::box(true);  SNK_KEEP(result); SNK_GC();
             return;
@@ -49,9 +49,9 @@ Any snk_u_Zudyn_attr_factZdmemoZdof(Any other, Any has_other, Any there)
         result = py::box(found);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -86,9 +86,9 @@ Any snk_u_Zudyn_attr_handlerZddefaultZdof(Any other, Any has_other, Any there)
         result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -122,9 +122,9 @@ Any snk_u_Zudyn_attr_handlerZdtableZdof(Any other, Any has_other, Any there)
         result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -143,7 +143,7 @@ Any f(Any x)
 
     static constinit const py::dyn::Site site_calls_1{"calls"};
     static constinit const py::dyn::Site site_calls_2{"calls"};
-            SNK_ROOTS(x, (Any) tmp_1, (Any) aug_item7_4, (Any) tmp_2);
+            SNK_ROOTS(x, (Any) tmp_1, (Any) aug_item7_4);
     // L7: f.calls += 1
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_own_attributes::f>,
@@ -164,7 +164,7 @@ Any f(Any x)
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
             [](const py::fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(7);
+            });  SNK_DROP(tmp_1); SNK_CHECK(7); SNK_GC_WITH(tmp_2);
     py::dyn::setattr(site_calls_2, tmp_2, aug_item7_4);  SNK_CHECK(7);
     return x;
 }
@@ -176,7 +176,7 @@ Any inc_closure_2::operator()()
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_n_3{"n"};
-            SNK_ROOTS((Any) tmp_1, (Any) aug_item14_8, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS((Any) tmp_1, (Any) aug_item14_8, (Any) tmp_2);
     // L14: inc.n += 1
     Any tmp_1 = py::dyn::function(py::fn<Any()>(inc->value),
             []() -> const py::dyn::FuncInfo* {
@@ -198,7 +198,7 @@ Any inc_closure_2::operator()()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"function", nullptr, 0}; return &info; }(),
             [](const py::fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_3); SNK_DROP(aug_item14_8, tmp_1, tmp_2); SNK_CHECK_GC(15);
+            SNK_DROP(aug_item14_8, tmp_1, tmp_2); SNK_CHECK(15); SNK_GC_WITH(tmp_3);
     Any tmp_4 = py::dyn::getattr(site_n_3, tmp_3);  SNK_CHECK(15);
     return tmp_4;
 }
@@ -208,10 +208,9 @@ Any counter()
 {
     SNK_DEF("counter", 12, Any);
 
-    py::Cell<py::fn<Any()>>* inc = py::make<py::Cell<py::fn<Any()>>>();
     static constinit const py::dyn::Site site_n_1{"n"};
-    inc->value = py::stored<py::fn<Any()>>(inc, inc_closure_2{inc});
-            SNK_ROOTS(inc, (Any) tmp_1, (Any) tmp_2);
+    py::Cell<py::fn<Any()>>* inc = py::make<py::Cell<py::fn<Any()>>>();
+    inc->value = py::stored<py::fn<Any()>>(inc, inc_closure_2{inc});  SNK_ROOTS(inc, (Any) tmp_1);
     // L16: inc.n = 10
     Any tmp_1 = py::dyn::function(py::fn<Any()>(inc->value),
             []() -> const py::dyn::FuncInfo* {
@@ -226,20 +225,20 @@ Any counter()
              static constexpr py::dyn::FuncInfo info{"counter.<locals>.inc", nullptr, 0};
             return &info; }(),
             [](const py::fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_2); SNK_DROP(inc, tmp_1); SNK_CHECK_GC(17);
+            SNK_DROP(inc, tmp_1); SNK_CHECK(17); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any _decorated_w_closure_3::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("w", 21, Any);  SNK_ROOTS(_dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_3);
+    SNK_DEF("w", 21, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
     // L22: return (tag, fn(*a, **k))
-    Any tmp_1 = py::box(tag);  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(22);
-    Any tmp_3 = py::dyn::call_spread(fn, a, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(a); SNK_CHECK(22);
+    Any tmp_1 = py::box(tag);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k, tmp_1);  SNK_ROOTS(a, tmp_1);
+    Any tmp_2 = py::dyn::keywords_of(k);  SNK_CHECK(22);
+    Any tmp_3 = py::dyn::call_spread(fn, a, tmp_2);  SNK_CHECK(22);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_3});
 }
 
@@ -251,7 +250,7 @@ Any d_closure_4::operator()(Any fn)
     static constinit const py::dyn::Site site_original_1{"original"};
     Any w = py::dyn::unbound();
     py::fn<Any(tuple_of<Any>, dict<str, Any>)> _decorated_w = _decorated_w_closure_3{tag, fn};
-            SNK_ROOTS(fn, w, _decorated_w, (Any) wraps_1, (Any) tmp_1);
+            SNK_ROOTS(fn, w, _decorated_w, (Any) wraps_1);
     // L21: functools.wraps(fn)
     Any wraps_1 = ::snk::_dyn_functools::wraps(fn, py::dyn::omitted_value(),
             py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(21);
@@ -265,8 +264,8 @@ Any d_closure_4::operator()(Any fn)
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_1); SNK_DROP(_decorated_w); SNK_CHECK_GC(21);
-    w = py::dyn::call(wraps_1, {tmp_1});  SNK_KEEP(w); SNK_DROP(tmp_1, wraps_1); SNK_CHECK(21);
+            SNK_DROP(_decorated_w); SNK_CHECK(21); SNK_GC_WITH(tmp_1);
+    w = py::dyn::call(wraps_1, {tmp_1});  SNK_KEEP(w); SNK_DROP(wraps_1); SNK_CHECK(21);
     py::dyn::setattr(site_tag_1, w, py::box(tag));  SNK_CHECK_GC(23);
     py::dyn::setattr(site_original_1, w, fn);  SNK_CHECK(23);
     return w;
@@ -318,8 +317,7 @@ Any reg(Any fn)
     static constinit const py::dyn::Site site_all_1{"all"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(fn, (Any) tmp_1, (Any) tmp_3);
+    static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(fn, (Any) tmp_3);
     // L31: reg.all.append(fn.__name__); return fn
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_own_attributes::reg>,
@@ -328,8 +326,8 @@ Any reg(Any fn)
              static constexpr py::dyn::Param ps[] = {{"fn", 0, false}};
             static constexpr py::dyn::FuncInfo info{"reg", ps, 1}; return &info; }(),
             [](const py::fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    Any tmp_2 = py::dyn::getattr(site_all_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(31);
+            });  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::getattr(site_all_1, tmp_1);  SNK_CHECK(31);
     Any tmp_3 = py::dyn::method_there(site_append_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(31);
     Any tmp_4 = py::dyn::getattr(site_name_1, fn);  SNK_CHECK(31);
     py::dyn::callmethod(site_append_2, tmp_3, {tmp_4});  SNK_CHECK(31);
@@ -352,12 +350,12 @@ Int fact(Int n)
     SNK_DEF_RECURSIVE("fact", 38, Int);
 
     // L38: return 1 if n < 2 else n * fact(n - 1)
-    Int value_1;  SNK_ROOTS(n, (Int) fact_1);
+    Int value_1;
     if (n < 2) {
         value_1 = Int(1);
-    } else {
+    } else {  SNK_ROOTS(n);
         Int fact_1 = dynamic_function_own_attributes::fact(n - 1);
-                SNK_KEEP(fact_1); SNK_CHECK_GC(38);
+                SNK_CHECK(38); SNK_GC_WITH(fact_1);
         value_1 = n * fact_1;
     }
     return value_1;
@@ -370,15 +368,14 @@ Any handler(str e)
 
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
-            SNK_ROOTS(e, (Any) _dyn_attr_handlertableof_1, (Any) tmp_1,
-                    (Any) _dyn_attr_handlerdefaultof_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(e, (Any) tmp_1, (Any) _dyn_attr_handlerdefaultof_1, (Any) tmp_2);
     // L45: return handler.table.get(e, handler.default)(e)
     Any _dyn_attr_handlertableof_1 =
             dynamic_function_own_attributes::snk_u_Zudyn_attr_handlerZdtableZdof(Any(),
             py::box(false), py::box(false));
-            SNK_KEEP(_dyn_attr_handlertableof_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(_dyn_attr_handlertableof_1);
     Any tmp_1 = py::dyn::method_there(site_get_1, _dyn_attr_handlertableof_1);
-            SNK_KEEP(tmp_1); SNK_DROP(_dyn_attr_handlertableof_1); SNK_CHECK(45);
+            SNK_KEEP(tmp_1); SNK_CHECK(45);
     Any _dyn_attr_handlerdefaultof_1 =
             dynamic_function_own_attributes::snk_u_Zudyn_attr_handlerZddefaultZdof(Any(),
             py::box(false), py::box(false));
@@ -386,7 +383,7 @@ Any handler(str e)
     Any tmp_2 = py::dyn::callmethod(site_get_2, tmp_1, {py::box(e), _dyn_attr_handlerdefaultof_1});
             SNK_KEEP(tmp_2); SNK_DROP(_dyn_attr_handlerdefaultof_1, tmp_1); SNK_CHECK_GC(45);
     Any tmp_3 = py::dyn::call(tmp_2, {py::box(e)});
-            SNK_KEEP(tmp_3); SNK_DROP(e, tmp_2); SNK_CHECK_GC(45);
+            SNK_DROP(e, tmp_2); SNK_CHECK(45); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -398,10 +395,10 @@ SNK_SMALL Any plain(Any x)
 
 Any plain_closure_5::operator()(Any y)
 {
-    SNK_DEF("plain", 52, Any);  SNK_ROOTS(y, (Any) tmp_1);
+    SNK_DEF("plain", 52, Any);  SNK_ROOTS(y);
 
     // L52: return y * 2
-    Any tmp_1 = py::dyn::mul(y, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(y); SNK_CHECK_GC(52);
+    Any tmp_1 = py::dyn::mul(y, py::box(Int(2)));  SNK_DROP(y); SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -411,7 +408,8 @@ Any outer()
     SNK_DEF("outer", 51, Any);
 
     static constinit const py::dyn::Site site_k_1{"k"};
-    py::fn<Any(Any)> plain = plain_closure_5{};  SNK_ROOTS(plain, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS((py::fn<Any(Any)>) plain, (Any) tmp_1);
+    py::fn<Any(Any)> plain = py::fn<Any(Any)>::anew(plain_closure_5{});  SNK_KEEP(plain); SNK_GC();
     // L53: plain.k = 1
     Any tmp_1 = py::dyn::function(py::fn<Any(Any)>(plain),
             []() -> const py::dyn::FuncInfo* {
@@ -428,7 +426,7 @@ Any outer()
             static constexpr py::dyn::FuncInfo info{"outer.<locals>.plain", ps, 1}; return &info;
             }(),
             [](const py::fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_2); SNK_DROP(plain, tmp_1); SNK_CHECK_GC(54);
+            });  SNK_DROP(plain, tmp_1); SNK_CHECK(54); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -469,6 +467,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_wrapped_1{"__wrapped__"};
     static constinit const py::dyn::Site site_all_1{"all"};
     static constinit const py::dyn::Site site_all_2{"all"};
+    py::stack<K> k_obj;
+    static constinit const py::dyn::Site site_nope_1{"nope"};
+    static constinit const py::dyn::Site site_upper_1{"upper"};
+    static constinit const py::dyn::Site site_k_1{"k"};
+    static constinit const py::dyn::Site site_z_1{"z"};
+    static constinit const py::dyn::Site site_z_2{"z"};
+    static constinit const py::dyn::Site site_seen_1{"seen"};
+    static constinit const py::dyn::Site site_seen_2{"seen"};
             SNK_ROOTS_GROUPS(((py::stack<K>) k_obj, (Any) module_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) held10, (Any) tmp_4, (Any) held10_2, (Any) tmp_5,
                     (Any) held10_3, (Any) tmp_6, (Any) held10_4, (Any) snk_u, (Any) tmp_7,
@@ -481,20 +487,12 @@ void snk_h_top()
                     (Any) held30_4, (Any) held30_5, (Any) held30_6, (Any) held30_7, (Any) snk_u_1,
                     (Any) tmp_15, (Any) tmp_16, (Any) reg_1, (Any) tmp_17, (Any) reg_2,
                     (Any) tmp_18, (Any) held37, (Any) held37_2, (Any) held37_3, (Int) held39,
-                    (Any) held39_2, (Any) tmp_19, (str) tmp_21, (Any) snk_u_2, (Any) tmp_22,
-                    (Any) tmp_23), ((Any) tmp_24, (Any) tmp_25, (Any) held47, (Any) held47_2,
-                    (Any) held55, (Any) outer_1, (Any) held55_2, (Any) outer_2, (Any) held55_3,
-                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) outer_3,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_q_57_0_item_1, (Any) q_1));
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    static constinit const py::dyn::Site site_nope_1{"nope"};
-    static constinit const py::dyn::Site site_upper_1{"upper"};
-    static constinit const py::dyn::Site site_k_1{"k"};
-    static constinit const py::dyn::Site site_z_1{"z"};
-    static constinit const py::dyn::Site site_z_2{"z"};
-    static constinit const py::dyn::Site site_seen_1{"seen"};
-    static constinit const py::dyn::Site site_seen_2{"seen"};
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(4);
+                    (Any) held39_2, (Any) snk_u_2, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
+                    (Any) tmp_25), ((Any) held47, (Any) held47_2, (Any) held55, (Any) outer_1,
+                    (Any) held55_2, (Any) outer_2, (Any) held55_3, (Any) tmp_26, (Any) tmp_27,
+                    (Any) tmp_28, (Any) tmp_29, (Any) outer_3, (py::shadow::ErasedWide) held_2,
+                    (Any) q_1));
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     dynamic_function_own_attributes::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_own_attributes::snk_h_set_a = false;
@@ -733,7 +731,7 @@ void snk_h_top()
     Int held39 = dynamic_function_own_attributes::fact(6);  SNK_KEEP(held39); SNK_CHECK(39);
     Any held39_2 = dynamic_function_own_attributes::snk_u_Zudyn_attr_factZdmemoZdof(Any(),
             py::box(false), py::box(false));  SNK_KEEP(held39_2); SNK_CHECK_GC(39);
-    py::print_in_turn(held39, held39_2);  SNK_CHECK_GC(39);
+    py::print_in_turn(held39, held39_2);  SNK_CHECK_GC(39); SNK_KEEP(k_obj);
     py::print(k_obj.make()->m());  SNK_CHECK_GC(42);
     SNK_TRY {
         // L43: print(f.nope)
@@ -744,17 +742,17 @@ void snk_h_top()
                  static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
                 [](const py::fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                 return f(a[0]); });  SNK_KEEP(tmp_19); SNK_CHECK_GC(43);
-        Any tmp_20 = py::dyn::getattr(site_nope_1, tmp_19);  SNK_DROP(tmp_19); SNK_CHECK(43);
+                 return f(a[0]); });  SNK_CHECK(43); SNK_GC_WITH(tmp_19);
+        Any tmp_20 = py::dyn::getattr(site_nope_1, tmp_19);  SNK_CHECK(43);
         py::print(tmp_20);  SNK_CHECK_GC(43);
     } SNK_EXCEPT(AttributeError, e) {
         // L44: print(e)
-        str tmp_21 = py::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(44);
-        py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(44);
+        str tmp_21 = py::exception_str(e);  SNK_CHECK(44); SNK_GC_WITH(tmp_21);
+        py::print(tmp_21);  SNK_CHECK_GC(44);
     } SNK_END_TRY
     // L46: handler.table = {"x": lambda e: "X"}; handler.default = str.upper
     Any snk_u_2 = py::box(str("x"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_22 = py::dyn::function(py::fn<Any(Any)>(lambda_closure_1{}),
+    Any tmp_22 = py::dyn::function(py::fn<Any(Any)>(py::fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"e", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
@@ -825,7 +823,7 @@ void snk_h_top()
     Any outer_3 = dynamic_function_own_attributes::outer();  SNK_KEEP(outer_3); SNK_CHECK(57);
     {
         auto&& held_2 = list<Any>{tmp_29, outer_3};  SNK_KEEP(held_2);
-        for (Any _dyn_q_57_0_item_1 : held_2) {  SNK_KEEP(_dyn_q_57_0_item_1); SNK_GC();
+        for (Any _dyn_q_57_0_item_1 : held_2) {  SNK_GC_WITH(_dyn_q_57_0_item_1);
             dynamic_function_own_attributes::_dyn_q_57_0 = _dyn_q_57_0_item_1;  SNK_POLL(57);
             dynamic_function_own_attributes::snk_h_set_Zudyn_q_57_0 = true;
             Any _dyn_q_57_0_1 = dynamic_function_own_attributes::_dyn_q_57_0;

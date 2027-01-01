@@ -51,10 +51,10 @@ void main()
 // dynamic_unbound_main.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
+    py::stack<A> a_obj;
+    py::stack<A> a_obj_1;
     dynamic_unbound_main::opts = py::stored_global<list<std::variant<Int, str>>>(
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<1>, "a"},
             std::variant<Int, str>{std::in_place_index<0>, 1}});
@@ -62,12 +62,13 @@ void snk_h_top()
             dict<str, std::variant<Int, str>>{
             {"x", std::variant<Int, str>{std::in_place_index<0>, 1}},
             {"y", std::variant<Int, str>{std::in_place_index<1>, "z"}}});
-    dynamic_unbound_main::main();  SNK_CHECK_GC(21);
+            SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1);
+    dynamic_unbound_main::main();  SNK_CHECK(21);
     dynamic_unbound_main::owner = py::stored_global<std::variant<Int, str>>(
-            std::variant<Int, str>{std::in_place_index<0>, 1});
+            std::variant<Int, str>{std::in_place_index<0>, 1});  SNK_KEEP(a_obj);
     py::print(dynamic_unbound_main::union_text_(a_obj.make()->who()));  SNK_CHECK_GC(23);
     dynamic_unbound_main::owner = py::stored_global<std::variant<Int, str>>(
-            std::variant<Int, str>{std::in_place_index<1>, "me"});
+            std::variant<Int, str>{std::in_place_index<1>, "me"});  SNK_KEEP(a_obj_1);
     py::print(dynamic_unbound_main::union_text_(a_obj_1.make()->who()));  SNK_CHECK_GC(25);
 }
 

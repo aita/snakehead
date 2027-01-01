@@ -375,8 +375,8 @@ let eq_comparable t =
   (* a dataclass that holds itself (`kids: list["T"]`) is comparable if its other fields are:
      one met again is taken as comparable. Each class is looked at once, on whatever way it is
      met: a union of dataclasses that hold it has as many ways as orders of its members *)
-  let seen = ref [] in
-  let once c fields_ok = List.memq c !seen || (seen := c :: !seen; fields_ok ()) in
+  let seen : (string, cls) Hashtbl.t = Hashtbl.create 8 in
+  let once (c : cls) fields_ok = List.memq c (Hashtbl.find_all seen c.cname) || (Hashtbl.add seen c.cname c; fields_ok ()) in
   let rec ok = function
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TEnum _ | TFixed _ -> true
     | TLiteral (b, _) -> ok b

@@ -182,7 +182,7 @@ def pgo(snakehead: Path) -> int:
         src = Path(tmp) / "hi.py"
         src.write_text('import sys\n\nprint("args", sys.argv[1:])\nif sys.argv[1] == "bad":\n    sys.exit(3)\n')
         for args, code in ((["ok", "2"], 0), (["bad"], 1)):
-            r = subprocess.run([str(snakehead), "build", "--pgo", str(src), "--no-debug", "--build-dir", f"{tmp}/build", "--", *args],
+            r = subprocess.run([str(snakehead), "build", "--pgo", str(src), "--debug=none", "--build-dir", f"{tmp}/build", "--", *args],
                                capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if "--pgo needs" in r.stderr:
                 on_ci = sys.platform == "linux" and "GITHUB_ACTIONS" in os.environ   # (ci.yml installs it)
@@ -603,8 +603,22 @@ __attribute__((constructor)) static void sum() {
 """
 
 
+def long_link(snakehead: Path) -> int:
+    """A link whose arguments are given in a file (on Windows, where they are too many for a command): a directory with a space in it"""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "app.py").write_text('print("linked")\n', encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "app.py", "--build-dir", str(t / "the out")], capture_output=True, text=True, cwd=t,
+                           stdin=subprocess.DEVNULL, env={**os.environ, "SNAKEHEAD_RESPONSE_FILES": "1"})
+        ran = subprocess.run([str(t / r.stdout.split("\n")[-2])], capture_output=True, text=True).stdout if r.returncode == 0 else r.stderr
+        if ran != "linked\n":
+            print(f"FAIL a link with its arguments in a file: {ran}")
+            return 1
+    return 0
+
+
 def no_debug_link(snakehead: Path) -> int:
-    """--release --no-debug leaves the symbol table and what nothing refers to out of the program
+    """--release --debug=none leaves the symbol table and what nothing refers to out of the program
     (Linux): not a library's registry, and the program's reports are the same."""
     if not sys.platform.startswith("linux"):
         return 0
@@ -619,10 +633,10 @@ def no_debug_link(snakehead: Path) -> int:
                 continue
             subprocess.run([driver, "-c", "registry.cpp", "-o", "registry.o"], cwd=t, check=True)
             for debug in (True, False):
-                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "--build-dir", str(t / "out"), *([] if debug else ["--no-debug"])],
+                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "--build-dir", str(t / "out"), *([] if debug else ["--debug=none"])],
                                    capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
                 if r.returncode != 0:
-                    print(f"FAIL --no-debug link, {cc}, debug {debug}: {r.stderr}")
+                    print(f"FAIL --debug=none link, {cc}, debug {debug}: {r.stderr}")
                     failed += 1
                     continue
                 exe = t / r.stdout.split("\n")[-2]
@@ -630,7 +644,7 @@ def no_debug_link(snakehead: Path) -> int:
                 ran = subprocess.run([str(exe)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
                 error = ran.stderr.strip().split("\n")[-1]
                 if symbols != debug or (ran.returncode, ran.stdout, error) != (1, "registry 42\n1\n", "ZeroDivisionError: division by zero"):
-                    print(f"FAIL --no-debug link, {cc}, debug {debug}: a symbol table {symbols}, exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
+                    print(f"FAIL --debug=none link, {cc}, debug {debug}: a symbol table {symbols}, exit {ran.returncode}, {ran.stdout!r}, {ran.stderr!r}")
                     failed += 1
     return failed
 
@@ -722,7 +736,7 @@ def main() -> int:
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)
-    failed += no_debug_link(args.snakehead)
+    failed += no_debug_link(args.snakehead) + long_link(args.snakehead)
     failed += release_debug_lines(args.snakehead)
     failed += small(args.snakehead)
     failed += cpu(args.snakehead)

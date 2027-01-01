@@ -199,7 +199,7 @@ def main() -> int:
 
     def build(main: Path, form: str, out: Path) -> str:
         output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--mode=python"] if main.name == "harness.py" else []), *(["--int", "native"] if form in NATIVE else []), "--runtime",
-                str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--no-debug"]), "--build-dir", str(out)]), dict(os.environ))
+                str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--debug=none"]), "--build-dir", str(out)]), dict(os.environ))
         return str(next(out.glob(f"*-release/{main.stem}.exe")))
 
     def one(job: tuple[str, str, str]) -> None:

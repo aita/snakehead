@@ -101,21 +101,20 @@ SNK_SMALL void report(str what, Exception* e)
 // L57: def text(v: Any) -> str:
 str text(Any v)
 {
-    SNK_DEF("text", 57, str);  SNK_ROOTS(v, (Int) tmp_2, (str) value_1, (str) tmp_4);
+    SNK_DEF("text", 57, str);
 
     if (py::any_is_bool(v)) {
         // L59: return "bool " + str(v)
         bool tmp_1 = py::unbox_bool(v, nullptr);  SNK_CHECK_GC(59);
         return py::format("bool ", tmp_1);
     }
-            SNK_GC();
     if (py::any_is_int(v)) {
         // L61: return "int " + str(v)
-        Int tmp_2 = py::unbox_int(v, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
-        str value_1 = py::format("int ", tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(61);
+        Int tmp_2 = py::unbox_int(v, nullptr);  SNK_CHECK(61); SNK_GC_WITH(tmp_2);
+        str value_1 = py::format("int ", tmp_2);  SNK_CHECK(61); SNK_GC_WITH(value_1);
         return value_1;
     }
-            SNK_GC();
+            SNK_ROOTS(v);
     if (py::any_is_float(v)) {
         // L63: return "float " + str(v)
         double tmp_3 = py::unbox_float(v, nullptr);  SNK_CHECK_GC(63);
@@ -124,7 +123,7 @@ str text(Any v)
             SNK_GC();
     if (py::any_is_str(v)) {
         // L65: return "str " + v
-        str tmp_4 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(65);
+        str tmp_4 = py::unbox_str(v, nullptr);  SNK_CHECK(65); SNK_GC_WITH(tmp_4);
         return "str " + tmp_4;
     }
             SNK_GC();
@@ -139,23 +138,19 @@ str text(Any v)
 void main()
 {
     SNK_DEF("main", 71, void);
-    SNK_ROOTS((Packed*) p, (Drone*) d, (Label*) lab, (Plain*) pl, (str) n,
-            (py::shadow::ErasedWide) held, (str) n_item_1, (py::shadow::ErasedWide) held_2,
-            (str) n_item_2, (py::shadow::ErasedWide) held_3, (str) n_item_3, (str) text_2,
-            (Any) value, (py::shadow::ErasedWide) held_4, (str) n_item_4,
-            (py::shadow::ErasedWide) held_5, (str) n_item_5, (str) snk_u, (str) tmp_3,
-            (str) snk_u_1, (str) tmp_4, (str) snk_u_2, (str) tmp_5);
 
-    Packed* p = py::init_rooted(py::make<Packed>(), 1, 2.0);  SNK_KEEP(p); SNK_CHECK_GC(72);
-    Drone* d = py::init_rooted(py::make<Drone>(), 3, 1.0, static_cast<float>(0.5), nullptr);
-            SNK_KEEP(d); SNK_GC();
-    Label* lab = py::init_rooted(py::make<Label>(), "a", 1);  SNK_KEEP(lab); SNK_GC();
-    Plain* pl = py::init_rooted(py::make<Plain>(), 1, "t", Optional<Int>{py::nothing}, 0);
-            SNK_KEEP(pl); SNK_GC();
-    str n;  SNK_KEEP(n);
+    Packed* p = py::init(py::make<Packed>(), 1, 2.0);  SNK_CHECK(72);
+    Drone* d = py::init_fresh(py::make<Drone>(), 3, 1.0, static_cast<float>(0.5), nullptr);
+    Label* lab = py::init_fresh(py::make<Label>(), "a", 1);
+    Plain* pl = py::init(py::make<Plain>(), 1, "t", Optional<Int>{py::nothing}, 0);
+    str n;
+            SNK_ROOTS(p, d, lab, pl, n, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (str) text_2,
+                    (Any) value, (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (str) snk_u, (str) snk_u_1, (str) snk_u_2);
     {
         auto&& held = list<str>{"n", "nope", "__dict__", "scale"};  SNK_KEEP(held);
-        for (str n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (str n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(77);
             SNK_TRY {
                 Any v = py::reflect::getattr(p, n);  SNK_CHECK(79);
@@ -169,7 +164,7 @@ void main()
     }
     {
         auto&& held_2 = list<str>{"n", "nope", "scale", "bump", "LIMIT"};  SNK_KEEP(held_2);
-        for (str n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (str n_item_2 : held_2) {  SNK_GC_WITH(n_item_2);
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(83);
             // L84: print("hasattr", n, hasattr(p, n))
             bool tmp_1 = py::reflect::hasattr(p, n);  SNK_CHECK(84);
@@ -178,7 +173,7 @@ void main()
     }
     {
         auto&& held_3 = list<str>{"tag", "count", "raw"};  SNK_KEEP(held_3);
-        for (str n_item_3 : held_3) {  SNK_KEEP(n_item_3); SNK_GC();
+        for (str n_item_3 : held_3) {  SNK_GC_WITH(n_item_3);
             n = n_item_3;  SNK_KEEP(n); SNK_POLL(86);
             Any iv = py::reflect::getattr(pl, n);  SNK_CHECK(87);
             // L88: print("initvar", n, text(iv), hasattr(pl, n))
@@ -191,7 +186,7 @@ void main()
     Any value = py::box(Int(5));  SNK_KEEP(value); SNK_GC();
     {
         auto&& held_4 = list<str>{"nope", "LIMIT", "bump", "scale"};  SNK_KEEP(held_4);
-        for (str n_item_4 : held_4) {  SNK_KEEP(n_item_4); SNK_GC();
+        for (str n_item_4 : held_4) {  SNK_GC_WITH(n_item_4);
             n = n_item_4;  SNK_KEEP(n); SNK_POLL(91);
             SNK_TRY {
                 py::reflect::setattr(p, n, value);  SNK_CHECK(93);
@@ -203,7 +198,7 @@ void main()
     }
     {
         auto&& held_5 = list<str>{"name", "size", "nope", "show"};  SNK_KEEP(held_5);
-        for (str n_item_5 : held_5) {  SNK_KEEP(n_item_5); SNK_GC();
+        for (str n_item_5 : held_5) {  SNK_GC_WITH(n_item_5);
             n = n_item_5;  SNK_KEEP(n); SNK_POLL(98);
             SNK_TRY {
                 py::reflect::setattr(lab, n, value);  SNK_CHECK(100);
@@ -223,24 +218,24 @@ void main()
     } SNK_EXCEPT(OverflowError, e) {
         // L111: print("reflect.set", type(e).__name__, str(e))
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
-        py::print("reflect.set", snk_u, tmp_3);  SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(111);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(111); SNK_GC_WITH(tmp_3);
+        py::print("reflect.set", snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK_GC(111);
     } SNK_END_TRY
     SNK_TRY {
         py::reflect::set(d, "hp", py::box(str("x")));  SNK_CHECK_GC(113);
     } SNK_EXCEPT(TypeError, e) {
         // L115: print("reflect.set", type(e).__name__, str(e))
         str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1); SNK_GC();
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(115);
-        py::print("reflect.set", snk_u_1, tmp_4);  SNK_DROP(snk_u_1, tmp_4); SNK_CHECK_GC(115);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(115); SNK_GC_WITH(tmp_4);
+        py::print("reflect.set", snk_u_1, tmp_4);  SNK_DROP(snk_u_1); SNK_CHECK_GC(115);
     } SNK_END_TRY
     SNK_TRY {
         py::reflect::set(d, "owner", py::box(lab));  SNK_CHECK_GC(117);
     } SNK_EXCEPT(TypeError, e) {
         // L119: print("reflect.set", type(e).__name__, str(e))
         str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2); SNK_GC();
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(119);
-        py::print("reflect.set", snk_u_2, tmp_5);  SNK_DROP(snk_u_2, tmp_5); SNK_CHECK_GC(119);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(119); SNK_GC_WITH(tmp_5);
+        py::print("reflect.set", snk_u_2, tmp_5);  SNK_DROP(snk_u_2); SNK_CHECK_GC(119);
     } SNK_END_GUARD  SNK_DROP(lab); SNK_PASS();
     py::print(d->hp, d->speed, static_cast<double>(d->small), p->n);
             SNK_DROP(d, p); SNK_CHECK_GC(120);

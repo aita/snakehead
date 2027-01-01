@@ -121,6 +121,7 @@ Optional<str> torn(Any d);
 
 // L75: lambda k:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any k);
 
     void trace_fields(py::Tracer&) const;
@@ -128,6 +129,7 @@ struct lambda_closure_0 {
 
 // L75: lambda k:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any k);
 
     void trace_fields(py::Tracer&) const;
@@ -135,6 +137,7 @@ struct lambda_closure_1 {
 
 // L75: lambda k:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any k);
 
     void trace_fields(py::Tracer&) const;
@@ -142,6 +145,7 @@ struct lambda_closure_2 {
 
 // L75: lambda k:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any k);
 
     void trace_fields(py::Tracer&) const;
@@ -149,6 +153,7 @@ struct lambda_closure_3 {
 
 // L75: lambda k:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any k);
 
     void trace_fields(py::Tracer&) const;

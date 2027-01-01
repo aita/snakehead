@@ -62,20 +62,20 @@ Any f(Any n)
     SNK_DEF("f", 17, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(n, result, (Int) tmp_1, (Any) tmp_2, (str) tmp_3);
+    bool returning = false;  SNK_ROOTS(n, result, (Any) tmp_2);
     SNK_TRY {
         // L19: return len(C(n))
         Int tmp_1 = py::dyn::len(py::box(py::init(py::make<C>(), n)));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+                SNK_CHECK(19); SNK_GC_WITH(tmp_1);
         result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(Exception, e) {
         returning = false;
         // L21: return type(e).__name__, str(e)
         Any tmp_2 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_2); SNK_GC();
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(21); SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_3)});
-                SNK_KEEP(result); SNK_DROP(tmp_2, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     if (returning)
@@ -86,10 +86,10 @@ Any f(Any n)
 // dynamic_len_large.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Any) n_item_1);
+    SNK_DEF("<module>", 1, void);
 
     {
-        auto&& held = list<Any>{py::box(Int(3)),
+        auto held = list<Any>{py::box(Int(3)),
                 py::box(
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
@@ -105,9 +105,9 @@ void snk_h_top()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }())), py::box(py::int_constant<std::int64_t{9223372036854775807}>())};
-                SNK_KEEP(held); SNK_GC();
+                SNK_GC_WITH(held);  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
 
-        for (Any n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Any n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             dynamic_len_large::n = n_item_1;  SNK_POLL(24);
 
 

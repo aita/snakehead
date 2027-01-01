@@ -30,8 +30,7 @@ void main()
 {
     SNK_DEF("main", 52, void);
     SNK_ROOTS((Int) total_1, (Int) countdown_1, (list<Int>) out_, (list<double>) out2,
-            (list<Int>) closed_1, (fn<Int(Int, str)>) g, (Int) result_1, (fn<Int(Int, str)>) h,
-            (Int) result_2);
+            (list<Int>) closed_1, (fn<Int(Int, str)>) g, (fn<Int(Int, str)>) h);
 
     py::print(generic_partial_constrained::twice<Int, str>(3, "a"),
             generic_partial_constrained::twice<double, Int>(1.5, 2));  SNK_CHECK_GC(53);
@@ -79,11 +78,11 @@ void main()
             SNK_CHECK_GC(66);
     fn<Int(Int, str)> g = generic_partial_constrained::countdown<Int, str>;  SNK_KEEP(g);
     // L68: print(g(2, "b"))
-    Int result_1 = g(Int(2), "b");  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(68);
+    Int result_1 = g(Int(2), "b");  SNK_DROP(g); SNK_CHECK(68); SNK_GC_WITH(result_1);
     py::print(result_1);  SNK_CHECK_GC(68);
     fn<Int(Int, str)> h = generic_partial_constrained::twice<Int, str>;  SNK_KEEP(h);
     // L70: print(h(5, "c"))
-    Int result_2 = h(Int(5), "c");  SNK_KEEP(result_2); SNK_DROP(h); SNK_CHECK_GC(70);
+    Int result_2 = h(Int(5), "c");  SNK_DROP(h); SNK_CHECK(70); SNK_GC_WITH(result_2);
     py::print(result_2);  SNK_CHECK_GC(70);
 }
 

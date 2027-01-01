@@ -186,6 +186,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T a, T b);
+    inline void init_fresh_(T a, T b)
+    {
+        this->a = py::stored_fresh<T>(this, a);
+        this->b = py::stored_fresh<T>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -2,6 +2,6 @@ snakehead-interface 1
 module tcheck_a (tcheck_a.py)
 imports tcheck_shapes tcheck_b
 def describe(s: Shape) -> str: may raise ValueError, RecursionError; may allocate
-def named(x: B) -> str: may raise ValueError, RecursionError; may allocate
+def named(x: B) -> str: may raise RecursionError, ValueError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 cpp-interface e582b06bf4569d3da9b58781a35f6f7d

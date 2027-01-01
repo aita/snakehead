@@ -32,8 +32,8 @@ void main()
     str s = "Hello, World 42";
             SNK_ROOTS(s, (str) snk_u, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3, (str) tmp_1,
                     (str) snk_u_4, (str) snk_u_5, (str) tmp_2, (Int) snk_u_6, (Int) snk_u_7,
-                    (Int) tmp_3, (Int) tmp_4, (list<str>) letters, (py::shadow::ErasedWide) held,
-                    (str) ch, (str) tmp_5, (str) tmp_6, (str) tmp_7, (str) tmp_8, (str) tmp_9);
+                    (Int) tmp_3, (list<str>) letters, (str) tmp_5, (str) tmp_6, (str) tmp_7,
+                    (str) tmp_8, (str) tmp_9);
     py::print(s.upper(), s.lower(), s.swapcase(), str("hello wORLD").capitalize(),
             str("the quick-brown fox").title());  SNK_CHECK_GC(10);
     py::print(str("123").isdigit_(), str("12a").isdigit_(), str("").isdigit_(),
@@ -63,12 +63,12 @@ void main()
     Int snk_u_6 = str("banana").rfind("an");  SNK_KEEP(snk_u_6); SNK_GC();
     Int snk_u_7 = str("banana").rfind("z");  SNK_KEEP(snk_u_7); SNK_GC();
     Int tmp_3 = str("banana").index("na");  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-    Int tmp_4 = str("banana").rindex("a");  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+    Int tmp_4 = str("banana").rindex("a");  SNK_CHECK(16); SNK_GC_WITH(tmp_4);
     py::print(snk_u_6, snk_u_7, tmp_3, tmp_4);  SNK_CHECK_GC(16);
     list<str> letters = list<str>::to_fill();  SNK_KEEP(letters);
     {
-        auto&& held = str("añb").each_char();  SNK_KEEP(held); SNK_GC();
-        for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(18);
+        auto held = str("añb").each_char();  SNK_GC_WITH(held);
+        for (str ch : held) {  SNK_GC_WITH(held, ch); SNK_POLL(18);
             letters.append(ch + "!");
         }
     }

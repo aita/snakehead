@@ -3,10 +3,10 @@ file written_names.cppm written_names.py
 0 62 main()
 32 13 class Words(TypedDict):
 55 21 class Pair:
-84 27 class Base:
-100 32 class Derived(Base):
-115 36 class Point(NamedTuple):
-135 41 def counter(n: int) -> Iterator[int]:
+89 27 class Base:
+109 32 class Derived(Base):
+129 36 class Point(NamedTuple):
+149 41 def counter(n: int) -> Iterator[int]:
 file written_names.impl.cpp written_names.py
 0 62 main()
 g 78
@@ -25,11 +25,11 @@ c 198 219 41 counter
 268 49 w: Words = {"text": "t", "sep": "s", "i": 3, "keys": 4}
 269 50 print(w)
 270 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
-272 52 print(v, w == v)
-273 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
-277 54 a: Base = Derived(1, 2)
-278 55 b: Base = Derived(1, 3)
-279 56 print(a == b, a == Derived(1, 2))
-281 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
-283 58 print(list(counter(3)))
-f 247 291 48 main
+271 52 print(v, w == v)
+274 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
+278 54 a: Base = Derived(1, 2)
+280 55 b: Base = Derived(1, 3)
+282 56 print(a == b, a == Derived(1, 2))
+284 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
+286 58 print(list(counter(3)))
+f 247 294 48 main

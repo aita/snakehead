@@ -63,10 +63,10 @@ template <> void Box<double>::bump()
 // L20: def show(self) -> str:
 template <> str Box<Int>::show()
 {
-    SNK_DEF("show", 20, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("show", 20, str);  SNK_ROOTS(this);
 
     // L21: return "twice=" + str(self.twice())
-    str value_1 = py::format("twice=", twice());  SNK_KEEP(value_1); SNK_CHECK_GC(21);
+    str value_1 = py::format("twice=", twice());  SNK_CHECK(21); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -86,12 +86,12 @@ template <> Int Acc<Int>::sum2()
     // L35: t = self.items[0] * 2
     Int item_1{};
     SNK_REQUIRE(this->items.item(0, item_1), 35);
-    Int t = item_1 * 2;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Int) x);
+    Int t = item_1 * 2;
     {
-        auto&& held = this->items.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(held); SNK_GC();
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(36);
-            t = py::own::add<1>(t, x);  SNK_KEEP(t);
+        auto held = this->items.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_GC_WITH(this, t, held);
+        for (Int x : held) {  SNK_GC_WITH(this, t, held, x); SNK_POLL(36);
+            t = py::own::add<1>(t, x);
         }
     }
     return t;
@@ -105,11 +105,11 @@ template <> double Acc<double>::sum2()
     // L35: t = self.items[0] * 2
     double item_1{};
     SNK_REQUIRE(this->items.item(0, item_1), 35);
-    double t = item_1 * 2.0;  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
+    double t = item_1 * 2.0;
     {
-        auto&& held = this->items.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(held); SNK_GC();
-        for (double x : held) {  SNK_GC_POLL(36);
+        auto held = this->items.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_GC_WITH(this, held);
+        for (double x : held) {  SNK_GC_WITH(this, held); SNK_POLL(36);
             t = t + x;
         }
     }
@@ -189,9 +189,9 @@ template <> void Show<Int>::init_(Int x)
 {
     SNK_DEF("__init__", 51, void);
 
-    this->x = py::stored<Int>(this, py::abs_int(x));  SNK_ROOTS(this, (str) value_1);
+    this->x = py::stored<Int>(this, py::abs_int(x));  SNK_ROOTS(this);
     // L53: self.tag = "v=" + str(x)
-    str value_1 = py::format("v=", x);  SNK_KEEP(value_1); SNK_CHECK_GC(53);
+    str value_1 = py::format("v=", x);  SNK_CHECK(53); SNK_GC_WITH(value_1);
     this->tag = py::stored<str>(this, value_1);
 }
 
@@ -240,78 +240,80 @@ template <> double Pair<double>::twice()
 void main()
 {
     SNK_DEF("main", 74, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1,
-            (py::stack<Acc<Int>>) acc_obj, (py::stack<Acc<double>>) acc_obj_1,
-            (py::stack<Grid<Int, Int>>) grid_obj, (py::stack<Grid<double, Int>>) grid_obj_1,
-            (py::stack<Pair<Int>>) pair_obj, (py::stack<Pair<double>>) pair_obj_1,
-            (py::stack<Show<Int>>) show_obj, (py::stack<Show<double>>) show_obj_1, (Box<Int>*) b,
-            (Int) snk_u, (Int) snk_u_1, (str) show_1, (Box<double>*) f, (str) show_2, (Acc<Int>*) a,
-            (Acc<double>*) c, (Grid<Int, Int>*) g, (Grid<double, Int>*) h, (Pair<Int>*) p,
-            (Int) print_arg1, (Int) print_arg2, (Pair<double>*) q, (Show<Int>*) s,
-            (Show<double>*) t);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Acc<Int>> acc_obj;  SNK_KEEP(acc_obj);
-    py::stack<Acc<double>> acc_obj_1;  SNK_KEEP(acc_obj_1);
-    py::stack<Grid<Int, Int>> grid_obj;  SNK_KEEP(grid_obj);
-    py::stack<Grid<double, Int>> grid_obj_1;  SNK_KEEP(grid_obj_1);
-    py::stack<Pair<Int>> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Pair<double>> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    py::stack<Show<Int>> show_obj;  SNK_KEEP(show_obj);
-    py::stack<Show<double>> show_obj_1;  SNK_KEEP(show_obj_1);
-    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<double>> box_obj_1;
+    py::stack<Acc<Int>> acc_obj;
+    py::stack<Acc<double>> acc_obj_1;
+    py::stack<Grid<Int, Int>> grid_obj;
+    py::stack<Grid<double, Int>> grid_obj_1;
+    py::stack<Pair<Int>> pair_obj;
+    py::stack<Pair<double>> pair_obj_1;
+    py::stack<Show<Int>> show_obj;
+    py::stack<Show<double>> show_obj_1;
+            SNK_ROOTS(box_obj, (py::stack<Box<double>>) box_obj_1, (py::stack<Acc<Int>>) acc_obj,
+                    (py::stack<Acc<double>>) acc_obj_1, (py::stack<Grid<Int, Int>>) grid_obj,
+                    (py::stack<Grid<double, Int>>) grid_obj_1, (py::stack<Pair<Int>>) pair_obj,
+                    (py::stack<Pair<double>>) pair_obj_1, (py::stack<Show<Int>>) show_obj,
+                    (py::stack<Show<double>>) show_obj_1, (Int) snk_u, (Int) snk_u_1, (str) show_1,
+                    (str) show_2, (Pair<Int>*) p, (Int) print_arg1, (Int) print_arg2,
+                    (Pair<double>*) q);
+    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     b->bump();
     // L77: print(b.x, b.twice(), b.show(), b.label())
     Int snk_u = b->x;  SNK_KEEP(snk_u);
     Int snk_u_1 = b->twice();  SNK_KEEP(snk_u_1);
     str show_1 = b->show();  SNK_KEEP(show_1); SNK_CHECK(77);
-    py::print(snk_u, snk_u_1, show_1, b->label());  SNK_DROP(b, show_1); SNK_CHECK_GC(77);
-    Box<double>* f = py::init(box_obj_1.make(), 1.5);  SNK_KEEP(f); SNK_GC();
+    py::print(snk_u, snk_u_1, show_1, b->label());
+            SNK_DROP(show_1); SNK_CHECK_GC(77); SNK_KEEP(box_obj_1);
+    Box<double>* f = py::init(box_obj_1.make(), 1.5);  SNK_GC();
     f->bump();
     // L80: print(f.x, f.twice(), f.show(), f.label())
     double snk_u_2 = f->x;
     double snk_u_3 = f->twice();
     str show_2 = f->show();  SNK_KEEP(show_2); SNK_CHECK(80);
-    py::print(snk_u_2, snk_u_3, show_2, f->label());  SNK_DROP(f, show_2); SNK_CHECK_GC(80);
-    Acc<Int>* a = py::init_rooted(acc_obj.make(), 4);  SNK_KEEP(a); SNK_CHECK_GC(81);
+    py::print(snk_u_2, snk_u_3, show_2, f->label());
+            SNK_DROP(show_2); SNK_CHECK_GC(80); SNK_KEEP(acc_obj);
+    Acc<Int>* a = py::init_rooted(acc_obj.make(), 4);  SNK_CHECK_GC(81);
     a->add(5);
     // L83: print(a.sum2())
-    Int sum2_1 = a->sum2();  SNK_DROP(a); SNK_CHECK(83);
-    py::print(sum2_1);  SNK_CHECK_GC(83);
-    Acc<double>* c = py::init_rooted(acc_obj_1.make(), 0.5);  SNK_KEEP(c); SNK_CHECK_GC(84);
+    Int sum2_1 = a->sum2();  SNK_CHECK(83);
+    py::print(sum2_1);  SNK_CHECK_GC(83); SNK_KEEP(acc_obj_1);
+    Acc<double>* c = py::init_rooted(acc_obj_1.make(), 0.5);  SNK_CHECK_GC(84);
     c->add(1.25);
     // L86: print(c.sum2())
-    double sum2_2 = c->sum2();  SNK_DROP(c); SNK_CHECK(86);
-    py::print(sum2_2);  SNK_GC();
-    Grid<Int, Int>* g = py::init(grid_obj.make(), 2, 3);  SNK_KEEP(g); SNK_GC();
+    double sum2_2 = c->sum2();  SNK_CHECK(86);
+    py::print(sum2_2);  SNK_GC(); SNK_KEEP(grid_obj);
+    Grid<Int, Int>* g = py::init(grid_obj.make(), 2, 3);  SNK_GC();
     // L88: print(g.x, g.y, g.total())
     Int snk_u_4 = g->x;
     Int snk_u_5 = g->y;
-    double total_1 = g->total();  SNK_DROP(g); SNK_CHECK(88);
-    py::print(snk_u_4, snk_u_5, total_1);  SNK_CHECK_GC(88);
-    Grid<double, Int>* h = py::init(grid_obj_1.make(), 0.5, 4);  SNK_KEEP(h); SNK_GC();
+    double total_1 = g->total();  SNK_CHECK(88);
+    py::print(snk_u_4, snk_u_5, total_1);  SNK_CHECK_GC(88); SNK_KEEP(grid_obj_1);
+    Grid<double, Int>* h = py::init(grid_obj_1.make(), 0.5, 4);  SNK_GC();
     // L90: print(h.x, h.y, h.total())
     double snk_u_6 = h->x;
     Int snk_u_7 = h->y;
-    double total_2 = h->total();  SNK_DROP(h); SNK_CHECK(90);
-    py::print(snk_u_6, snk_u_7, total_2);  SNK_CHECK_GC(90);
-    Pair<Int>* p = py::init_rooted(pair_obj.make(), 2, 3);  SNK_KEEP(p); SNK_GC();
+    double total_2 = h->total();  SNK_CHECK(90);
+    py::print(snk_u_6, snk_u_7, total_2);  SNK_CHECK_GC(90); SNK_KEEP(pair_obj);
+    Pair<Int>* p = py::init_fresh(pair_obj.make(), 2, 3);  SNK_KEEP(p); SNK_GC();
     // L92: print(p, p.total(), p.twice())
     Int print_arg1 = p->total();  SNK_KEEP(print_arg1); SNK_CHECK(92);
     Int print_arg2 = p->twice();  SNK_KEEP(print_arg2); SNK_CHECK(92);
-    py::print(py::text_of(p), print_arg1, print_arg2);  SNK_DROP(p); SNK_CHECK_GC(92);
-    Pair<double>* q = py::init_rooted(pair_obj_1.make(), 1.5, 2.5);  SNK_KEEP(q); SNK_GC();
+    py::print(py::text_of(p), print_arg1, print_arg2);
+            SNK_DROP(p); SNK_CHECK_GC(92); SNK_KEEP(pair_obj_1);
+    Pair<double>* q = py::init_fresh(pair_obj_1.make(), 1.5, 2.5);  SNK_KEEP(q); SNK_GC();
     // L94: print(q, q.total(), q.twice())
     double print_arg1_2 = q->total();  SNK_CHECK(94);
     double print_arg2_2 = q->twice();  SNK_CHECK(94);
-    py::print(py::text_of(q), print_arg1_2, print_arg2_2);  SNK_DROP(q); SNK_CHECK_GC(94);
-    Show<Int>* s = py::init_rooted(show_obj.make(), -3);  SNK_KEEP(s); SNK_CHECK_GC(95);
+    py::print(py::text_of(q), print_arg1_2, print_arg2_2);
+            SNK_DROP(q); SNK_CHECK_GC(94); SNK_KEEP(show_obj);
+    Show<Int>* s = py::init_rooted(show_obj.make(), -3);  SNK_CHECK_GC(95);
     s->show();  SNK_CHECK(96);
-    py::print(s->doubled());  SNK_DROP(s); SNK_CHECK_GC(97);
-    Show<double>* t = py::init_rooted(show_obj_1.make(), -1.5);  SNK_KEEP(t); SNK_CHECK_GC(98);
+    py::print(s->doubled());  SNK_CHECK_GC(97); SNK_KEEP(show_obj_1);
+    Show<double>* t = py::init_rooted(show_obj_1.make(), -1.5);  SNK_CHECK_GC(98);
     t->show();  SNK_CHECK(99);
-    py::print(t->doubled());  SNK_DROP(t); SNK_GC();
+    py::print(t->doubled());  SNK_GC();
 }
 
 }  // namespace snk::generic_class_constrained

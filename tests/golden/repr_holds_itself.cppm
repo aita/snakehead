@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module repr_holds_itself;

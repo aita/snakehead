@@ -1608,9 +1608,9 @@ SNK_SMALL str normcase(std::variant<::snk::snakehead_files::PathLike*, str> s)
 // Test whether a path is absolute
 SNK_SMALL bool isabs(std::variant<::snk::snakehead_files::PathLike*, str> s)
 {
-    SNK_ROOTS_IN(py::ctx(), s, (str) name);
+    SNK_ROOTS_IN(py::ctx(), s);
 
-    str name = ::snk::snakehead_files::fspath(s).slice(0, 3).replace("/", "\\");  SNK_KEEP(name);
+    str name = ::snk::snakehead_files::fspath(s).slice(0, 3).replace("/", "\\");
     return name.slice(1, 3) == ":\\" || name.startswith("\\\\");
 }
 
@@ -1630,23 +1630,23 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> path,
         auto& [p_drive, p_root, p_tail] = held_2;
         if (py::len(p_root) != 0) {
             if (py::len(p_drive) != 0 || py::len(drive) == 0) {
-                drive = p_drive;  SNK_KEEP(held);
+                drive = p_drive;
             }
-            root = p_root;  SNK_KEEP(held);
+            root = p_root;
             tail = p_tail;  SNK_KEEP(held);
             continue;
         }
         if (py::len(p_drive) != 0 && p_drive != drive) {
             if (p_drive.lower() != drive.lower()) {
-                drive = p_drive;  SNK_KEEP(held);
-                root = p_root;  SNK_KEEP(held);
+                drive = p_drive;
+                root = p_root;
                 tail = p_tail;  SNK_KEEP(held);
                 continue;
             }
-            drive = p_drive;  SNK_KEEP(held);
+            drive = p_drive;
         }
         if (py::len(tail) != 0 && !py::text_has("\\/", tail.code_at(-1))) {
-            tail += "\\";  SNK_KEEP(held);
+            tail += "\\";
         }
         tail += p_tail;  SNK_KEEP(held);
     }
@@ -1657,18 +1657,6 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> path,
     return py::format(drive, root, tail);
 }
 
-// L82: def splitdrive(p: StrPath) -> tuple[str, str]:
-// Split a pathname into drive/UNC sharepoint and relative path specifiers.
-// Returns a 2-tuple (drive_or_unc, path); either part may be empty.
-SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p, (py::shadow::ErasedWide) held);
-
-    auto held = ntpath::splitroot(p);  SNK_KEEP(held);
-    auto& [drive, root, tail] = held;
-    return {drive, root + tail};
-}
-
 // L89: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
@@ -1676,7 +1664,7 @@ SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::Pa
 std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index, (Int) index2);
+            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index);
     str norm = name.replace("/", "\\");  SNK_KEEP(norm);
     if (norm.startswith("\\")) {
         if (norm.startswith("\\\\")) {
@@ -1686,7 +1674,7 @@ std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLik
             if (index == -1) {
                 return {name, "", ""};
             }
-            Int index2 = norm.find("\\", index + 1);  SNK_KEEP(index2);
+            Int index2 = norm.find("\\", index + 1);
             if (index2 == -1) {
                 return {name, "", ""};
             }
@@ -1731,9 +1719,9 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
 {
     SNK_LIB_FRAME(std::pair<str, str>);
 
-    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot);
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name);
     std::int64_t start = py::max_of<Int>(name.rfind("/"), name.rfind("\\")).value() + 1;
-    Int dot = name.rfind(".");  SNK_KEEP(dot);
+    Int dot = name.rfind(".");
     if (dot >= py::small(start)) {
         std::int64_t i = start;
         while (py::small(i) < dot) {
@@ -1750,37 +1738,18 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
     return {name, ""};
 }
 
-// L150: def basename(p: StrPath) -> str:
-// Returns the final component of a pathname
-SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p);
-
-    return std::get<1>(ntpath::split(p));
-}
-
-// L155: def dirname(p: StrPath) -> str:
-// Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p);
-
-    return std::get<0>(ntpath::split(p));
-}
-
 // L160: def ismount(path: StrPath) -> bool:
 // Test whether a path is a mount point (a drive root, the root of a
 // share, or a mounted volume)
 SNK_SMALL bool ismount(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
-    SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(py::ctx(), path, (str) abspath_1, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), path, (str) abspath_1);
 
     // L163: drive, root, rest = splitroot(abspath(path))
     str abspath_1 = ntpath::abspath(path);  SNK_KEEP(abspath_1); SNK_CHECK(163);
     auto held =
             ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
-            std::in_place_index<1>, abspath_1});  SNK_KEEP(held);
+            std::in_place_index<1>, abspath_1});
     auto& [drive, root, rest] = held;
     if (py::len(drive) != 0 && py::text_has("\\/", drive.code_unchecked(0))) {
         return py::len(rest) == 0;
@@ -1819,14 +1788,13 @@ namespace snk::ntpath {
 // Return true if the filename is reserved by the system.
 bool _isreservedname(str name)
 {
-    SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(py::ctx(), name, (py::shadow::ErasedWide) held, (std::tuple<str, str, str>) tmp_1);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), name, (std::tuple<str, str, str>) tmp_1);
 
     if (name.endswith_any(std::pair<str, str>{".", " "})) {
         return name != "." && name != "..";
     }
     {
-        auto&& held = name.each_char();  SNK_KEEP(held);
+        auto&& held = name.each_char();
         for (str c : held) {
             if (c < " " || py::text_has("\"*:<>?|/\\", c)) {
                 return true;
@@ -1842,14 +1810,13 @@ bool _isreservedname(str name)
 // The user's directory, or "" where the environment does not say.
 str _profile()
 {
-    SNK_ROOTS_IN(py::ctx(), (Optional<str>) profile, (Optional<str>) home, (Optional<str>) drive);
+    SNK_ROOTS_IN(py::ctx(), (Optional<str>) home, (Optional<str>) drive);
 
     Optional<str> profile = ::snk::snakehead_osbase::environ_->get("USERPROFILE",
-            Optional<str>{py::nothing});  SNK_KEEP(profile);
+            Optional<str>{py::nothing});
     if (profile != none) {
         return *profile;
     }
-            SNK_DROP(profile);
     Optional<str> home = ::snk::snakehead_osbase::environ_->get("HOMEPATH",
             Optional<str>{py::nothing});  SNK_KEEP(home);
     if (home == none) {
@@ -1874,7 +1841,6 @@ namespace snk::ntpath {
 str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     str name = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, name, (str) profile, (str) user, (Optional<str>) current);
     if (!name.startswith("~")) {
         return name;
     }
@@ -1882,6 +1848,7 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
     while (py::small(i) < py::len(name) && !py::text_has("\\/", name.code_unchecked(i))) {
         i += 1;
     }
+            SNK_ROOTS_IN(py::ctx(), path, name, (str) profile, (str) user, (Optional<str>) current);
     str profile = ntpath::_profile();  SNK_KEEP(profile);
     if (py::len(profile) == 0) {
         return name;
@@ -1903,9 +1870,8 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
                     std::in_place_index<1>, profile})},
                     tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    user}});  SNK_KEEP(profile);
+                    user}});
         }
-                SNK_DROP(current, user);
     }
     return profile + name.slice(i, py::len(name));
 }
@@ -1931,8 +1897,7 @@ namespace snk::ntpath {
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     str name = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, name, (list<str>) parts, (str) c, (str) variable,
-                    (Int) close, (Optional<str>) value);
+            SNK_ROOTS_IN(py::ctx(), path, name, (list<str>) parts, (str) variable);
     if (!name.contains("$") && !name.contains("%")) {
         return name;
     }
@@ -1940,12 +1905,12 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     std::int64_t i = 0;
     std::int64_t n = py::len(name).value();
     while (i < n) {
-        str c = name.unchecked(i);  SNK_KEEP(c);
+        str c = name.unchecked(i);
         std::int64_t end = i + 1;
         str variable = "";  SNK_KEEP(variable);
-        Int close;  SNK_KEEP(close);
+        Int close;
         if (c == "'") {
-            close = name.find("'", i + 1);  SNK_KEEP(close);
+            close = name.find("'", i + 1);
             end = close < 0 ? n : close.value() + 1;
         } else if (c == "%") {
             if (name.slice(i + 1, i + 2) == "%") {
@@ -1953,7 +1918,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 i += 2;
                 continue;
             }
-            close = name.find("%", i + 1);  SNK_KEEP(close);
+            close = name.find("%", i + 1);
             if (close < 0) {
                 parts.append(name.slice(i, py::len(name)));
                 break;
@@ -1967,7 +1932,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 continue;
             }
             if (name.slice(i + 1, i + 2) == "{") {
-                close = name.find("}", i + 2);  SNK_KEEP(close);
+                close = name.find("}", i + 2);
                 if (close < 0) {
                     parts.append(name.slice(i, py::len(name)));
                     break;
@@ -1981,11 +1946,10 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
                 variable = name.slice(i + 1, end);  SNK_KEEP(variable);
             }
         }
-                SNK_DROP(c);
         Optional<str> value = py::len(variable) != 0
                 ? ::snk::snakehead_osbase::environ_->get(variable, Optional<str>{py::nothing})
-                : Optional<str>{py::nothing};  SNK_KEEP(value); SNK_DROP(variable);
-        parts.append(value == none ? name.slice(i, end) : *value);  SNK_DROP(value);
+                : Optional<str>{py::nothing};  SNK_DROP(variable);
+        parts.append(value == none ? name.slice(i, end) : *value);
         i = end;
     }
             SNK_DROP(name);
@@ -2075,8 +2039,8 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         std::variant<::snk::snakehead_osbase::AllowMissing*, bool> strict)
 {
     SNK_LIB_DEF_RECURSIVE(str);
-    SNK_ROOTS(path, strict, (str) whole, (bytes) encode_path_1, (Int) n, (OSError*) e,
-            (Optional<Int>) tmp_1, (py::shadow::ErasedWide) held);
+    SNK_ROOTS(path, strict, (str) whole, (bytes) encode_path_1, (OSError*) e,
+            (py::shadow::ErasedWide) held);
 
     str whole = ntpath::abspath(path);  SNK_KEEP(whole); SNK_CHECK_GC(321);
     if (!::snk::snakehead_osbase::on_windows) {
@@ -2086,7 +2050,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         return "\\\\.\\NUL";
     }
     bool missing = strict.index() == 0;
-    bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;  SNK_GC();
+    bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;
     if (whole.contains(str(std::string_view("\000", 1)))) {
         if (strictly) {
             // L330: raise OSError("embedded null character in path")
@@ -2102,7 +2066,7 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_final_path_,
             py::ffi::of_bytes(encode_path_1)));
-            SNK_KEEP(n); SNK_DROP(encode_path_1); SNK_CHECK_GC(332);
+            SNK_DROP(encode_path_1); SNK_CHECK(332); SNK_GC_WITH(n);
     if (n >= 0) {
         // L334: return decode_name(taken(n))
         bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_CHECK(334);
@@ -2115,8 +2079,8 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         //           raise e
         bool and_1 = missing;
         if (and_1) {
-            Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(337);
-            and_1 = tmp_1 == Optional<Int>{py::some, ::snk::errno_::ENOENT_};  SNK_DROP(tmp_1);
+            Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_CHECK(337); SNK_GC_WITH(tmp_1);
+            and_1 = tmp_1 == Optional<Int>{py::some, ::snk::errno_::ENOENT_};
         }
         if (!and_1) {
             // L338: raise e
@@ -2152,14 +2116,13 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
     SNK_LIB_FRAME(str);
 
     str name = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, start, name, (str) begin, (str) abspath_1,
-                    (py::shadow::ErasedWide) held, (str) abspath_2, (py::shadow::ErasedWide) held_2,
-                    (list<str>) start_parts, (list<str>) path_parts, (list<str>) value_3,
-                    (list<str>) parts);
     if (py::len(name) == 0) {
         // L350: raise ValueError("no path specified")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no path specified"))), 350);
     }
+            SNK_ROOTS_IN(py::ctx(), path, start, name, (str) begin, (str) abspath_1,
+                    (py::shadow::ErasedWide) held, (str) abspath_2, (py::shadow::ErasedWide) held_2,
+                    (list<str>) start_parts, (list<str>) path_parts, (list<str>) parts);
     str begin = start == none ? "."
             : ::snk::snakehead_files::fspath(
             py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(start));
@@ -2219,10 +2182,10 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
     }
     // L362: parts = [".."] * (len(start_parts) - i) + path_parts[i:]
     list<str> value_3 = list<str>{".."} * (py::len(start_parts).value() - i);
-            SNK_KEEP(value_3); SNK_DROP(start_parts); SNK_CHECK(362);
+            SNK_DROP(start_parts); SNK_CHECK(362);
     list<str> parts = value_3 + path_parts.slice(i,
             py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(parts); SNK_DROP(path_parts, value_3);
+            SNK_KEEP(parts); SNK_DROP(path_parts);
     return py::len(parts) != 0 ? str("\\").join(parts) : ".";
 }
 

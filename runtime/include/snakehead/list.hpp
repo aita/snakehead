@@ -207,6 +207,7 @@ inline constexpr bool Lendable = std::is_same_v<T, Any>;
 
 template <class T>
 struct ListObject : ContainerObject {
+    static constexpr bool made_plainly = true;
     static const GcType gc_type;
     static constexpr bool made_of_zeros = true;   // (make_larger)
     static const Descriptor descriptor;
@@ -1204,7 +1205,8 @@ public:
                 i = std::max<std::int64_t>(i + n, 0);
             return std::min(i, n);
         };
-        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
+        // (xs[a:] has the largest index for its stop, an int past the small ones: past any list too)
+        const std::int64_t a = clamp(start.clamped()), b = stop.is_small() ? clamp(stop.clamped()) : stop.sign() < 0 ? 0 : n;
         if (a < b)
             out.o_->items.assign(o_->items.begin() + a, o_->items.begin() + b);
         return out;
@@ -1395,6 +1397,22 @@ public:
 
     // del xs[start:stop] and del xs[start:stop:step]
     void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    // del xs[start:]: the end cut off
+    void erase_slice(Bound start, std::nullptr_t) const
+    {
+        if (!changing()) [[unlikely]]
+            return;
+        const Locked hold(o_);
+        const std::size_t size = o_->items.size();
+        const std::int64_t n = static_cast<std::int64_t>(size);
+        const std::int64_t from = !start.given ? 0 : start.value < 0 ? std::max<std::int64_t>(start.value + n, 0) : start.value;
+        if (from >= n)
+            return;
+        const auto lo = static_cast<std::size_t>(from);
+        moving_down(lo, size - lo);
+        dropping_all(lo, size - lo);
+        o_->items.erase(lo, size - lo);
+    }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
         if (step_ok(step)) [[likely]]
@@ -2075,10 +2093,10 @@ public:
     ListObject<T>* object() const { return o_; }
     // (what a function apart is called on: this handle's own address, given away, would keep it in memory)
     SNAKEHEAD_INLINE list itself() const { return list(o_, detail::Adopt{}); }
-    static list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
+    static constexpr list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
 
 private:
-    list(ListObject<T>* o, detail::Adopt) : o_(o) {}
+    constexpr list(ListObject<T>* o, detail::Adopt) : o_(o) {}
     ListObject<T>* o_;
 };
 
@@ -2453,7 +2471,7 @@ class tuple_of : public list<T> {
 public:
     tuple_of() = default;
     tuple_of(std::initializer_list<T> items) : list<T>(items) {}
-    explicit tuple_of(const list<T>& items) : list<T>(items) {}   // takes that list's object
+    explicit constexpr tuple_of(const list<T>& items) : list<T>(items) {}   // takes that list's object
 
     // the items in order, each spread one (snakehead::spread) by its elements
     template <class... Parts>

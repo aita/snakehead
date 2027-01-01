@@ -122,13 +122,13 @@ f 219 232 129 with_never
 260 201 def swap() -> None:
 262 203 v = "s" if isinstance(v, int) else 1
 268 200 def shared(v: int | str) -> str:
-274 201 def swap() -> None:
-276 205 swap()
-277 206 if isinstance(v, int):
-278 207 return "int"
-279 208 elif isinstance(v, str):
-280 209 return "str"
-282 208 elif isinstance(v, str):
+275 201 def swap() -> None:
+277 205 swap()
+278 206 if isinstance(v, int):
+279 207 return "int"
+280 208 elif isinstance(v, str):
+281 209 return "str"
+283 208 elif isinstance(v, str):
 f 269 287 200 shared
 290 212 def loop(cs: list[Color]) -> str:
 294 213 for c in cs:
@@ -156,12 +156,12 @@ l 331 332
 333 227 try:
 f 314 334 226 tried
 337 238 for c in Color:
-362 239 print(by_eq(c), by_is(c), by_in(c), nested(c, True), nested(c, False), assigned(c), with_never(c))
-379 240 print(Box(c).n, Box(c).of_field())
-386 241 print(level(Level.LOW), level(Level.HIGH), lit("r"), lit("w"), flag(True), flag(False), truth(True), truth(False))
-391 242 print(union(1), union("a"), union([1]), optional(None), optional("s"), objs(A()), objs(B()), with_own_never(3), with_own_never("s"))
-407 243 print(Node(1, Color.RED).kind(), Node("", Color.RED).kind(), [through(Node(1, c), []) for c in Color])
-424 244 print(generic(3, Color.GREEN), generic("a", Color.GREEN), generic(4, Color.BLUE), shared(1), shared("a"))
-438 245 print(loop([Color.RED]), loop([Color.RED, Color.GREEN]), loop([Color.BLUE]), tried(Color.RED, "x"), tried(Color.RED, "5"), tried(Color.BLUE, "5"))
-f 338 449 1 <module>
-453 238 for c in Color:
+361 239 print(by_eq(c), by_is(c), by_in(c), nested(c, True), nested(c, False), assigned(c), with_never(c))
+378 240 print(Box(c).n, Box(c).of_field())
+385 241 print(level(Level.LOW), level(Level.HIGH), lit("r"), lit("w"), flag(True), flag(False), truth(True), truth(False))
+390 242 print(union(1), union("a"), union([1]), optional(None), optional("s"), objs(A()), objs(B()), with_own_never(3), with_own_never("s"))
+406 243 print(Node(1, Color.RED).kind(), Node("", Color.RED).kind(), [through(Node(1, c), []) for c in Color])
+423 244 print(generic(3, Color.GREEN), generic("a", Color.GREEN), generic(4, Color.BLUE), shared(1), shared("a"))
+437 245 print(loop([Color.RED]), loop([Color.RED, Color.GREEN]), loop([Color.BLUE]), tried(Color.RED, "x"), tried(Color.RED, "5"), tried(Color.BLUE, "5"))
+f 338 448 1 <module>
+452 238 for c in Color:

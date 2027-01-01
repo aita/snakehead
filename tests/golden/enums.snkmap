@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file enums.cppm enums.py
 0 143 main()
 340 72 class Order:
-360 78 class Tile:
-369 83 class Unit:
+365 78 class Tile:
+374 83 class Unit:
 file enums.impl.cpp enums.py
 0 143 main()
 g 38
@@ -40,13 +40,13 @@ f 93 100 104 describe
 133 115 for _ in range(4):
 136 116 u.hit()
 137 117 print(u.name, u.state, u.hp)
-141 118 counts: dict[State, int] = {}
-142 119 for s in [State.IDLE, State.DEAD, State.IDLE, State.WALKING]:
-147 120 counts[s] = counts.get(s, 0) + 1
-151 121 print(counts)
-152 122 seen = {Mode.FAST}
-153 123 print(Mode.FAST in seen, Mode.SAFE in seen, len(seen))
-155 124 print([Mode.SAFE, Mode.FAST], f"{Mode.FAST!r} {Mode.SAFE}")
+140 118 counts: dict[State, int] = {}
+141 119 for s in [State.IDLE, State.DEAD, State.IDLE, State.WALKING]:
+146 120 counts[s] = counts.get(s, 0) + 1
+150 121 print(counts)
+151 122 seen = {Mode.FAST}
+152 123 print(Mode.FAST in seen, Mode.SAFE in seen, len(seen))
+154 124 print([Mode.SAFE, Mode.FAST], f"{Mode.FAST!r} {Mode.SAFE}")
 157 125 o = Order(7, Mode.FAST)
 159 126 print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
 162 127 t = Tile(2, Mode.SAFE)

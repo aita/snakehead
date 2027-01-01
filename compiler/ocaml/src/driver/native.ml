@@ -4,6 +4,8 @@
    with the build's toolchain, or sources of a pinned version, fetched, checked and compiled here.
    A program that imports none of the modules never comes here. *)
 
+module Unix = Host_unix
+
 (* The library's own sources. With no [urls] they are in the repository: runtime/native/[top] (and its
    include/), of the library's revision [version]. *)
 type sources = {
@@ -190,9 +192,11 @@ let traced text =
   let files = List.filter_map (fun line ->
       let line = String.trim line in
       let line = if String.starts_with ~prefix:"(" line then String.sub line 1 (String.length line - 1) else line in
-      match Str.search_forward (Str.regexp "\\.a\\($\\|[()]\\)") line 0 with
-      | i -> Some (String.sub line 0 (i + 2))
-      | exception Not_found -> if line = "" then None else Some line) (String.split_on_char '\n' text) in
+      let rec archive i = match Syntax.Find.first ".a" line i with
+        | Some i when i + 2 = String.length line || line.[i + 2] = '(' || line.[i + 2] = ')' -> Some (String.sub line 0 (i + 2))
+        | Some i -> archive (i + 1)
+        | None -> if line = "" then None else Some line in
+      archive 0) (String.split_on_char '\n' text) in
   List.partition (fun f -> not (Filename.check_suffix f ".a")) (List.sort_uniq compare files)
 
 (* MSVC's NAME.lib, in the directories of LIB: its link has no trace *)
@@ -388,6 +392,6 @@ let notice_file ~runtime name = Filename.concat runtime ("native/" ^ name ^ "_no
 
 let notice ~runtime name =
   let t = String.concat "" (String.split_on_char '\r' (Syntax.Parse.read_file (notice_file ~runtime name))) in
-  let first = Str.search_forward (Str.regexp_string "R\"notice(") t 0 + 9 in
-  let last = Str.search_backward (Str.regexp_string ")notice\"") t (String.length t) in
+  let first = Option.get (Syntax.Find.first "R\"notice(" t 0) + 9 in
+  let last = Option.get (Syntax.Find.last ")notice\"" t) in
   String.sub t first (last - first)

@@ -147,30 +147,31 @@ template <class K> SNK_SMALL void drive(str name, fn<K(Int)> key, Int seed, Int 
 template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 18, void);
-    SNK_ROOTS(name, key, seed, steps, span, (py::stack<Random>) random_obj, (Random*) r,
-            (dict<Int, Int>) d, (list<std::pair<Int, Int>>) held, (fn<Int(Int)>) place,
-            (fn<void(Int, Int)>) store, (Int) sums, (py::RangeLoop<true>) step_range_1,
-            (Int) step_big_1, (Int) op, (Int) k, (Int) at, (str) tmp_2, (std::pair<Int, Int>) tmp_5,
-            (std::pair<Int, Int>) tmp_6, (dict<Int, Int>) own, (dict<Int, Int>) comp,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (dict<Int, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (list<Int>) comp_2,
-            (Int) x, (list<Int>) comp_3, (std::pair<Int, Int>) p, (list<Int>) comp_4,
-            (py::shadow::ErasedWide) held_4, (Int) v, (list<Int>) comp_5, (std::pair<Int, Int>) p_2,
-            (list<std::pair<Int, Int>>) comp_6, (py::shadow::ErasedWide) held_5,
-            (py::shadow::ErasedWide) held_6, (str) tmp_8, (std::pair<Int, Int>) tmp_11,
-            (std::pair<Int, Int>) tmp_12, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
-            (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10,
-            (py::shadow::ErasedWide) held_11);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(Int)>, place_closure_0>> place_frame;
+    py::stack<py::fn_object<fn<void(Int, Int)>, store_closure_1>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (py::stack<py::fn_object<fn<Int(Int)>, place_closure_0>>) place_frame,
+                    (py::stack<py::fn_object<fn<void(Int, Int)>, store_closure_1>>) store_frame,
+                    (dict<Int, Int>) d, (list<std::pair<Int, Int>>) held, (Int) sums,
+                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op, (Int) k,
+                    (Int) at, (str) tmp_2, (std::pair<Int, Int>) tmp_5, (dict<Int, Int>) own,
+                    (dict<Int, Int>) comp, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<Int, Int>) other, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) comp_4,
+                    (list<std::pair<Int, Int>>) comp_6, (str) tmp_8, (std::pair<Int, Int>) tmp_11,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8);
+    Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<Int, Int> d;  SNK_KEEP(d);
-    list<std::pair<Int, Int>> held = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(held);
+    list<std::pair<Int, Int>> held = list<std::pair<Int, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
-    fn<Int(Int)> place = place_closure_0{held};  SNK_KEEP(place);
+    fn<Int(Int)> place = py::in_frame(place_frame.make(place_closure_0{held}));
+            SNK_KEEP(store_frame);
 
-    fn<void(Int, Int)> store = store_closure_1{place, held};  SNK_KEEP(store);
+    fn<void(Int, Int)> store = py::in_frame(store_frame.make(store_closure_1{place, held}));
 
     Int sums = 0;  SNK_KEEP(sums);
     // L37: for step in range(steps):
@@ -225,7 +226,7 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
     //              assert [v for v in d.values()] == [p[1] for p in held], name
     //              assert [(a, v) for a, v in d.items()] == held, name
     Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
+    Int step_to_1 = steps;
     std::int64_t step_a_1 = 0;
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
@@ -323,11 +324,11 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
             } else if (op == 16 && py::len(d) > 0) {
                 // L67: assert d.popitem() == held.pop(), name
                 std::pair<Int, Int> tmp_5 = d.popitem();  SNK_KEEP(tmp_5); SNK_CHECK(67);
-                std::pair<Int, Int> tmp_6 = held.pop();  SNK_KEEP(tmp_6); SNK_CHECK(67);
+                std::pair<Int, Int> tmp_6 = held.pop();  SNK_CHECK(67);
                 if (!py::py_eq(tmp_5, tmp_6)) {
                     py::raise_assertion(str(name));  SNK_CHECK(67);
                 }
-                        SNK_DROP(tmp_5, tmp_6);
+                        SNK_DROP(tmp_5);
             } else if (op == 17) {
                 dict<Int, Int> own = d.copy();  SNK_KEEP(own);
                 if (!py::py_eq(own.items_view().list(), held)) {
@@ -389,40 +390,39 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(84);
                 }
                 // L85: assert [x for x in d] == [p[0] for p in held], name
-                list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-                for (Int x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                list<Int> comp_2 = list<Int>::to_fill();
+                for (Int x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                     comp_2.append(x);
                 }
-                list<Int> comp_3 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_3);
-                for (std::pair<Int, Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(85);
+                list<Int> comp_3 = list<Int>::with_room(py::room_of(held));
+                for (std::pair<Int, Int> p : held) {  SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                     comp_3.append(std::get<0>(p));
                 }
                 if (!py::py_eq(comp_2, comp_3)) {
                     py::raise_assertion(str(name));  SNK_CHECK(85);
                 }
-                        SNK_DROP(comp_2, comp_3);
                 // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                 list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                 {
-                    auto&& held_4 = d.values();  SNK_KEEP(held_4);
-                    for (Int v : held_4) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                    auto held_4 = d.values();
+                    for (Int v : held_4) {  SNK_GC_WITH(held_4, v); SNK_POLL(86);
                         comp_4.append(v);
                     }
                 }
-                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
-                for (std::pair<Int, Int> p_2 : held) {  SNK_KEEP(p_2); SNK_GC_POLL(86);
+                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
+                for (std::pair<Int, Int> p_2 : held) {  SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                     comp_5.append(std::get<1>(p_2));
                 }
                 if (!py::py_eq(comp_4, comp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(86);
                 }
-                        SNK_DROP(comp_4, comp_5);
+                        SNK_DROP(comp_4);
                 // L87: assert [(a, v) for a, v in d.items()] == held, name
                 list<std::pair<Int, Int>> comp_6 = list<std::pair<Int, Int>>::to_fill();
                         SNK_KEEP(comp_6);
                 {
-                    auto&& held_5 = d.items();  SNK_KEEP(held_5);
-                    for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+                    auto held_5 = d.items();
+                    for (auto held_6 : held_5) {  SNK_GC_WITH(held_5, held_6);
                         auto& [a, v_2] = held_6;  SNK_POLL(87);
                         comp_6.append(std::pair<Int, Int>{a, v_2});
                     }
@@ -525,11 +525,11 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
                 } else if (op == 16 && py::len(d) > 0) {
                     // L67: assert d.popitem() == held.pop(), name
                     std::pair<Int, Int> tmp_11 = d.popitem();  SNK_KEEP(tmp_11); SNK_CHECK(67);
-                    std::pair<Int, Int> tmp_12 = held.pop();  SNK_KEEP(tmp_12); SNK_CHECK(67);
+                    std::pair<Int, Int> tmp_12 = held.pop();  SNK_CHECK(67);
                     if (!py::py_eq(tmp_11, tmp_12)) {
                         py::raise_assertion(str(name));  SNK_CHECK(67);
                     }
-                            SNK_DROP(tmp_11, tmp_12);
+                            SNK_DROP(tmp_11);
                 } else if (op == 17) {
                     dict<Int, Int> own = d.copy();  SNK_KEEP(own);
                     if (!py::py_eq(own.items_view().list(), held)) {
@@ -601,40 +601,40 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
                         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(84);
                     }
                     // L85: assert [x for x in d] == [p[0] for p in held], name
-                    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-                    for (Int x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                    list<Int> comp_2 = list<Int>::to_fill();
+                    for (Int x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                         comp_2.append(x);
                     }
-                    list<Int> comp_3 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_3);
-                    for (std::pair<Int, Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(85);
+                    list<Int> comp_3 = list<Int>::with_room(py::room_of(held));
+                    for (std::pair<Int, Int> p : held) {
+                                SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                         comp_3.append(std::get<0>(p));
                     }
                     if (!py::py_eq(comp_2, comp_3)) {
                         py::raise_assertion(str(name));  SNK_CHECK(85);
                     }
-                            SNK_DROP(comp_2, comp_3);
                     // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                     {
-                        auto&& held_9 = d.values();  SNK_KEEP(held_9);
-                        for (Int v : held_9) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                        auto held_9 = d.values();
+                        for (Int v : held_9) {  SNK_GC_WITH(held_9, v); SNK_POLL(86);
                             comp_4.append(v);
                         }
                     }
-                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
-                    for (std::pair<Int, Int> p_2 : held) {  SNK_KEEP(p_2); SNK_GC_POLL(86);
+                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
+                    for (std::pair<Int, Int> p_2 : held) {  SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                         comp_5.append(std::get<1>(p_2));
                     }
                     if (!py::py_eq(comp_4, comp_5)) {
                         py::raise_assertion(str(name));  SNK_CHECK(86);
                     }
-                            SNK_DROP(comp_4, comp_5);
+                            SNK_DROP(comp_4);
                     // L87: assert [(a, v) for a, v in d.items()] == held, name
                     list<std::pair<Int, Int>> comp_6 = list<std::pair<Int, Int>>::to_fill();
                             SNK_KEEP(comp_6);
                     {
-                        auto&& held_10 = d.items();  SNK_KEEP(held_10);
-                        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
+                        auto held_10 = d.items();
+                        for (auto held_11 : held_10) {  SNK_GC_WITH(held_10, held_11);
                             auto& [a, v_2] = held_11;  SNK_POLL(87);
                             comp_6.append(std::pair<Int, Int>{a, v_2});
                         }
@@ -647,7 +647,7 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
             }
         }
     }
-            SNK_DROP(held, key, place, r, span, store);
+            SNK_DROP(held, key, span);
     py::print(name, py::len(d), sums, d.items_view().list().slice(0, 3));
             SNK_DROP(name); SNK_CHECK_GC(88);
 }
@@ -655,30 +655,31 @@ template <> inline void drive<Int>(str name, fn<Int(Int)> key, Int seed, Int ste
 template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 18, void);
-    SNK_ROOTS(name, key, seed, steps, span, (py::stack<Random>) random_obj, (Random*) r,
-            (dict<double, Int>) d, (list<std::pair<double, Int>>) held, (fn<Int(double)>) place,
-            (fn<void(double, Int)>) store, (Int) sums, (py::RangeLoop<true>) step_range_1,
-            (Int) step_big_1, (Int) op, (Int) at, (str) tmp_2, (std::pair<double, Int>) tmp_4,
-            (std::pair<double, Int>) tmp_5, (dict<double, Int>) own, (dict<double, Int>) comp,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (dict<double, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (list<double>) comp_2,
-            (list<double>) comp_3, (std::pair<double, Int>) p, (list<Int>) comp_4,
-            (py::shadow::ErasedWide) held_4, (Int) v, (list<Int>) comp_5,
-            (std::pair<double, Int>) p_2, (list<std::pair<double, Int>>) comp_6,
-            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6, (str) tmp_7,
-            (std::pair<double, Int>) tmp_9, (std::pair<double, Int>) tmp_10,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9,
-            (py::shadow::ErasedWide) held_10, (py::shadow::ErasedWide) held_11);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(double)>, place_closure_2>> place_frame;
+    py::stack<py::fn_object<fn<void(double, Int)>, store_closure_3>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (py::stack<py::fn_object<fn<Int(double)>, place_closure_2>>) place_frame,
+                    (py::stack<py::fn_object<fn<void(double, Int)>, store_closure_3>>) store_frame,
+                    (dict<double, Int>) d, (list<std::pair<double, Int>>) held, (Int) sums,
+                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op, (Int) at,
+                    (str) tmp_2, (std::pair<double, Int>) tmp_4, (dict<double, Int>) own,
+                    (dict<double, Int>) comp, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<double, Int>) other, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) comp_4,
+                    (list<std::pair<double, Int>>) comp_6, (str) tmp_7,
+                    (std::pair<double, Int>) tmp_9, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8);
+    Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<double, Int> d;  SNK_KEEP(d);
-    list<std::pair<double, Int>> held = list<std::pair<double, Int>>::to_fill();  SNK_KEEP(held);
+    list<std::pair<double, Int>> held = list<std::pair<double, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
-    fn<Int(double)> place = place_closure_2{held};  SNK_KEEP(place);
+    fn<Int(double)> place = py::in_frame(place_frame.make(place_closure_2{held}));
+            SNK_KEEP(store_frame);
 
-    fn<void(double, Int)> store = store_closure_3{place, held};  SNK_KEEP(store);
+    fn<void(double, Int)> store = py::in_frame(store_frame.make(store_closure_3{place, held}));
 
     Int sums = 0;  SNK_KEEP(sums);
     // L37: for step in range(steps):
@@ -733,7 +734,7 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
     //              assert [v for v in d.values()] == [p[1] for p in held], name
     //              assert [(a, v) for a, v in d.items()] == held, name
     Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
+    Int step_to_1 = steps;
     std::int64_t step_a_1 = 0;
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
@@ -830,11 +831,11 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
             } else if (op == 16 && py::len(d) > 0) {
                 // L67: assert d.popitem() == held.pop(), name
                 std::pair<double, Int> tmp_4 = d.popitem();  SNK_KEEP(tmp_4); SNK_CHECK(67);
-                std::pair<double, Int> tmp_5 = held.pop();  SNK_KEEP(tmp_5); SNK_CHECK(67);
+                std::pair<double, Int> tmp_5 = held.pop();  SNK_CHECK(67);
                 if (!py::py_eq(tmp_4, tmp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(67);
                 }
-                        SNK_DROP(tmp_4, tmp_5);
+                        SNK_DROP(tmp_4);
             } else if (op == 17) {
                 dict<double, Int> own = d.copy();  SNK_KEEP(own);
                 if (!py::py_eq(own.items_view().list(), held)) {
@@ -896,40 +897,40 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(84);
                 }
                 // L85: assert [x for x in d] == [p[0] for p in held], name
-                list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
-                for (double x : d) {  SNK_GC_POLL(85);
+                list<double> comp_2 = list<double>::to_fill();
+                for (double x : d) {  SNK_GC_WITH(comp_2); SNK_POLL(85);
                     comp_2.append(x);
                 }
-                list<double> comp_3 = list<double>::with_room(py::room_of(held));  SNK_KEEP(comp_3);
-                for (std::pair<double, Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(85);
+                list<double> comp_3 = list<double>::with_room(py::room_of(held));
+                for (std::pair<double, Int> p : held) {
+                            SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                     comp_3.append(std::get<0>(p));
                 }
                 if (!py::py_eq(comp_2, comp_3)) {
                     py::raise_assertion(str(name));  SNK_CHECK(85);
                 }
-                        SNK_DROP(comp_2, comp_3);
                 // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                 list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                 {
-                    auto&& held_4 = d.values();  SNK_KEEP(held_4);
-                    for (Int v : held_4) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                    auto held_4 = d.values();
+                    for (Int v : held_4) {  SNK_GC_WITH(held_4, v); SNK_POLL(86);
                         comp_4.append(v);
                     }
                 }
-                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
-                for (std::pair<double, Int> p_2 : held) {  SNK_KEEP(p_2); SNK_GC_POLL(86);
+                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
+                for (std::pair<double, Int> p_2 : held) {  SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                     comp_5.append(std::get<1>(p_2));
                 }
                 if (!py::py_eq(comp_4, comp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(86);
                 }
-                        SNK_DROP(comp_4, comp_5);
+                        SNK_DROP(comp_4);
                 // L87: assert [(a, v) for a, v in d.items()] == held, name
                 list<std::pair<double, Int>> comp_6 = list<std::pair<double, Int>>::to_fill();
                         SNK_KEEP(comp_6);
                 {
-                    auto&& held_5 = d.items();  SNK_KEEP(held_5);
-                    for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+                    auto held_5 = d.items();
+                    for (auto held_6 : held_5) {  SNK_GC_WITH(held_5, held_6);
                         auto& [a, v_2] = held_6;  SNK_POLL(87);
                         comp_6.append(std::pair<double, Int>{a, v_2});
                     }
@@ -1031,11 +1032,11 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
                 } else if (op == 16 && py::len(d) > 0) {
                     // L67: assert d.popitem() == held.pop(), name
                     std::pair<double, Int> tmp_9 = d.popitem();  SNK_KEEP(tmp_9); SNK_CHECK(67);
-                    std::pair<double, Int> tmp_10 = held.pop();  SNK_KEEP(tmp_10); SNK_CHECK(67);
+                    std::pair<double, Int> tmp_10 = held.pop();  SNK_CHECK(67);
                     if (!py::py_eq(tmp_9, tmp_10)) {
                         py::raise_assertion(str(name));  SNK_CHECK(67);
                     }
-                            SNK_DROP(tmp_10, tmp_9);
+                            SNK_DROP(tmp_9);
                 } else if (op == 17) {
                     dict<double, Int> own = d.copy();  SNK_KEEP(own);
                     if (!py::py_eq(own.items_view().list(), held)) {
@@ -1107,41 +1108,41 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
                         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(84);
                     }
                     // L85: assert [x for x in d] == [p[0] for p in held], name
-                    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
-                    for (double x : d) {  SNK_GC_POLL(85);
+                    list<double> comp_2 = list<double>::to_fill();
+                    for (double x : d) {  SNK_GC_WITH(comp_2); SNK_POLL(85);
                         comp_2.append(x);
                     }
                     list<double> comp_3 = list<double>::with_room(py::room_of(held));
-                            SNK_KEEP(comp_3);
-                    for (std::pair<double, Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(85);
+                    for (std::pair<double, Int> p : held) {
+                                SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                         comp_3.append(std::get<0>(p));
                     }
                     if (!py::py_eq(comp_2, comp_3)) {
                         py::raise_assertion(str(name));  SNK_CHECK(85);
                     }
-                            SNK_DROP(comp_2, comp_3);
                     // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                     {
-                        auto&& held_9 = d.values();  SNK_KEEP(held_9);
-                        for (Int v : held_9) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                        auto held_9 = d.values();
+                        for (Int v : held_9) {  SNK_GC_WITH(held_9, v); SNK_POLL(86);
                             comp_4.append(v);
                         }
                     }
-                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
-                    for (std::pair<double, Int> p_2 : held) {  SNK_KEEP(p_2); SNK_GC_POLL(86);
+                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
+                    for (std::pair<double, Int> p_2 : held) {
+                                SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                         comp_5.append(std::get<1>(p_2));
                     }
                     if (!py::py_eq(comp_4, comp_5)) {
                         py::raise_assertion(str(name));  SNK_CHECK(86);
                     }
-                            SNK_DROP(comp_4, comp_5);
+                            SNK_DROP(comp_4);
                     // L87: assert [(a, v) for a, v in d.items()] == held, name
                     list<std::pair<double, Int>> comp_6 = list<std::pair<double, Int>>::to_fill();
                             SNK_KEEP(comp_6);
                     {
-                        auto&& held_10 = d.items();  SNK_KEEP(held_10);
-                        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
+                        auto held_10 = d.items();
+                        for (auto held_11 : held_10) {  SNK_GC_WITH(held_10, held_11);
                             auto& [a, v_2] = held_11;  SNK_POLL(87);
                             comp_6.append(std::pair<double, Int>{a, v_2});
                         }
@@ -1154,7 +1155,7 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
             }
         }
     }
-            SNK_DROP(held, key, place, r, span, store);
+            SNK_DROP(held, key, span);
     py::print(name, py::len(d), sums, d.items_view().list().slice(0, 3));
             SNK_DROP(name); SNK_CHECK_GC(88);
 }
@@ -1162,30 +1163,31 @@ template <> inline void drive<double>(str name, fn<double(Int)> key, Int seed, I
 template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 18, void);
-    SNK_ROOTS(name, key, seed, steps, span, (py::stack<Random>) random_obj, (Random*) r,
-            (dict<str, Int>) d, (list<std::pair<str, Int>>) held, (fn<Int(str)>) place,
-            (fn<void(str, Int)>) store, (Int) sums, (py::RangeLoop<true>) step_range_1,
-            (Int) step_big_1, (Int) op, (str) k, (Int) at, (str) tmp_2, (std::pair<str, Int>) tmp_4,
-            (std::pair<str, Int>) tmp_5, (dict<str, Int>) own, (dict<str, Int>) comp,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (dict<str, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (list<str>) comp_2,
-            (str) x, (list<str>) comp_3, (std::pair<str, Int>) p, (list<Int>) comp_4,
-            (py::shadow::ErasedWide) held_4, (Int) v, (list<Int>) comp_5, (std::pair<str, Int>) p_2,
-            (list<std::pair<str, Int>>) comp_6, (py::shadow::ErasedWide) held_5,
-            (py::shadow::ErasedWide) held_6, (str) tmp_7, (std::pair<str, Int>) tmp_9,
-            (std::pair<str, Int>) tmp_10, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
-            (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10,
-            (py::shadow::ErasedWide) held_11);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(str)>, place_closure_4>> place_frame;
+    py::stack<py::fn_object<fn<void(str, Int)>, store_closure_5>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (py::stack<py::fn_object<fn<Int(str)>, place_closure_4>>) place_frame,
+                    (py::stack<py::fn_object<fn<void(str, Int)>, store_closure_5>>) store_frame,
+                    (dict<str, Int>) d, (list<std::pair<str, Int>>) held, (Int) sums,
+                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op, (str) k,
+                    (Int) at, (str) tmp_2, (std::pair<str, Int>) tmp_4, (dict<str, Int>) own,
+                    (dict<str, Int>) comp, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<str, Int>) other, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) comp_4,
+                    (list<std::pair<str, Int>>) comp_6, (str) tmp_7, (std::pair<str, Int>) tmp_9,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8);
+    Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<str, Int> d;  SNK_KEEP(d);
-    list<std::pair<str, Int>> held = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(held);
+    list<std::pair<str, Int>> held = list<std::pair<str, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
-    fn<Int(str)> place = place_closure_4{held};  SNK_KEEP(place);
+    fn<Int(str)> place = py::in_frame(place_frame.make(place_closure_4{held}));
+            SNK_KEEP(store_frame);
 
-    fn<void(str, Int)> store = store_closure_5{place, held};  SNK_KEEP(store);
+    fn<void(str, Int)> store = py::in_frame(store_frame.make(store_closure_5{place, held}));
 
     Int sums = 0;  SNK_KEEP(sums);
     // L37: for step in range(steps):
@@ -1240,7 +1242,7 @@ template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int ste
     //              assert [v for v in d.values()] == [p[1] for p in held], name
     //              assert [(a, v) for a, v in d.items()] == held, name
     Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
+    Int step_to_1 = steps;
     std::int64_t step_a_1 = 0;
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
@@ -1337,11 +1339,11 @@ template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int ste
             } else if (op == 16 && py::len(d) > 0) {
                 // L67: assert d.popitem() == held.pop(), name
                 std::pair<str, Int> tmp_4 = d.popitem();  SNK_KEEP(tmp_4); SNK_CHECK(67);
-                std::pair<str, Int> tmp_5 = held.pop();  SNK_KEEP(tmp_5); SNK_CHECK(67);
+                std::pair<str, Int> tmp_5 = held.pop();  SNK_CHECK(67);
                 if (!py::py_eq(tmp_4, tmp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(67);
                 }
-                        SNK_DROP(tmp_4, tmp_5);
+                        SNK_DROP(tmp_4);
             } else if (op == 17) {
                 dict<str, Int> own = d.copy();  SNK_KEEP(own);
                 if (!py::py_eq(own.items_view().list(), held)) {
@@ -1404,40 +1406,39 @@ template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int ste
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(84);
                 }
                 // L85: assert [x for x in d] == [p[0] for p in held], name
-                list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
-                for (str x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                list<str> comp_2 = list<str>::to_fill();
+                for (str x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                     comp_2.append(x);
                 }
-                list<str> comp_3 = list<str>::with_room(py::room_of(held));  SNK_KEEP(comp_3);
-                for (std::pair<str, Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(85);
+                list<str> comp_3 = list<str>::with_room(py::room_of(held));
+                for (std::pair<str, Int> p : held) {  SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                     comp_3.append(std::get<0>(p));
                 }
                 if (!py::py_eq(comp_2, comp_3)) {
                     py::raise_assertion(str(name));  SNK_CHECK(85);
                 }
-                        SNK_DROP(comp_2, comp_3);
                 // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                 list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                 {
-                    auto&& held_4 = d.values();  SNK_KEEP(held_4);
-                    for (Int v : held_4) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                    auto held_4 = d.values();
+                    for (Int v : held_4) {  SNK_GC_WITH(held_4, v); SNK_POLL(86);
                         comp_4.append(v);
                     }
                 }
-                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
-                for (std::pair<str, Int> p_2 : held) {  SNK_KEEP(p_2); SNK_GC_POLL(86);
+                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
+                for (std::pair<str, Int> p_2 : held) {  SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                     comp_5.append(std::get<1>(p_2));
                 }
                 if (!py::py_eq(comp_4, comp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(86);
                 }
-                        SNK_DROP(comp_4, comp_5);
+                        SNK_DROP(comp_4);
                 // L87: assert [(a, v) for a, v in d.items()] == held, name
                 list<std::pair<str, Int>> comp_6 = list<std::pair<str, Int>>::to_fill();
                         SNK_KEEP(comp_6);
                 {
-                    auto&& held_5 = d.items();  SNK_KEEP(held_5);
-                    for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+                    auto held_5 = d.items();
+                    for (auto held_6 : held_5) {  SNK_GC_WITH(held_5, held_6);
                         auto& [a, v_2] = held_6;  SNK_POLL(87);
                         comp_6.append(std::pair<str, Int>{a, v_2});
                     }
@@ -1539,11 +1540,11 @@ template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int ste
                 } else if (op == 16 && py::len(d) > 0) {
                     // L67: assert d.popitem() == held.pop(), name
                     std::pair<str, Int> tmp_9 = d.popitem();  SNK_KEEP(tmp_9); SNK_CHECK(67);
-                    std::pair<str, Int> tmp_10 = held.pop();  SNK_KEEP(tmp_10); SNK_CHECK(67);
+                    std::pair<str, Int> tmp_10 = held.pop();  SNK_CHECK(67);
                     if (!py::py_eq(tmp_9, tmp_10)) {
                         py::raise_assertion(str(name));  SNK_CHECK(67);
                     }
-                            SNK_DROP(tmp_10, tmp_9);
+                            SNK_DROP(tmp_9);
                 } else if (op == 17) {
                     dict<str, Int> own = d.copy();  SNK_KEEP(own);
                     if (!py::py_eq(own.items_view().list(), held)) {
@@ -1616,40 +1617,40 @@ template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int ste
                         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(84);
                     }
                     // L85: assert [x for x in d] == [p[0] for p in held], name
-                    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
-                    for (str x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                    list<str> comp_2 = list<str>::to_fill();
+                    for (str x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                         comp_2.append(x);
                     }
-                    list<str> comp_3 = list<str>::with_room(py::room_of(held));  SNK_KEEP(comp_3);
-                    for (std::pair<str, Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(85);
+                    list<str> comp_3 = list<str>::with_room(py::room_of(held));
+                    for (std::pair<str, Int> p : held) {
+                                SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                         comp_3.append(std::get<0>(p));
                     }
                     if (!py::py_eq(comp_2, comp_3)) {
                         py::raise_assertion(str(name));  SNK_CHECK(85);
                     }
-                            SNK_DROP(comp_2, comp_3);
                     // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                     {
-                        auto&& held_9 = d.values();  SNK_KEEP(held_9);
-                        for (Int v : held_9) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                        auto held_9 = d.values();
+                        for (Int v : held_9) {  SNK_GC_WITH(held_9, v); SNK_POLL(86);
                             comp_4.append(v);
                         }
                     }
-                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
-                    for (std::pair<str, Int> p_2 : held) {  SNK_KEEP(p_2); SNK_GC_POLL(86);
+                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
+                    for (std::pair<str, Int> p_2 : held) {  SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                         comp_5.append(std::get<1>(p_2));
                     }
                     if (!py::py_eq(comp_4, comp_5)) {
                         py::raise_assertion(str(name));  SNK_CHECK(86);
                     }
-                            SNK_DROP(comp_4, comp_5);
+                            SNK_DROP(comp_4);
                     // L87: assert [(a, v) for a, v in d.items()] == held, name
                     list<std::pair<str, Int>> comp_6 = list<std::pair<str, Int>>::to_fill();
                             SNK_KEEP(comp_6);
                     {
-                        auto&& held_10 = d.items();  SNK_KEEP(held_10);
-                        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
+                        auto held_10 = d.items();
+                        for (auto held_11 : held_10) {  SNK_GC_WITH(held_10, held_11);
                             auto& [a, v_2] = held_11;  SNK_POLL(87);
                             comp_6.append(std::pair<str, Int>{a, v_2});
                         }
@@ -1662,7 +1663,7 @@ template <> inline void drive<str>(str name, fn<str(Int)> key, Int seed, Int ste
             }
         }
     }
-            SNK_DROP(held, key, place, r, span, store);
+            SNK_DROP(held, key, span);
     py::print(name, py::len(d), sums, d.items_view().list().slice(0, 3));
             SNK_DROP(name); SNK_CHECK_GC(88);
 }
@@ -1671,37 +1672,39 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
         Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 18, void);
-    SNK_ROOTS(name, key, seed, steps, span, (py::stack<Random>) random_obj, (Random*) r,
-            (dict<std::pair<Int, Int>, Int>) d, (list<std::pair<std::pair<Int, Int>, Int>>) held,
-            (fn<Int(std::pair<Int, Int>)>) place, (fn<void(std::pair<Int, Int>, Int)>) store,
-            (Int) sums, (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
-            (std::pair<Int, Int>) k, (Int) at, (str) tmp_2,
-            (std::pair<std::pair<Int, Int>, Int>) tmp_5,
-            (std::pair<std::pair<Int, Int>, Int>) tmp_6, (dict<std::pair<Int, Int>, Int>) own,
-            (dict<std::pair<Int, Int>, Int>) comp, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-            (Int) below_3, (dict<std::pair<Int, Int>, Int>) other, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (list<std::pair<Int, Int>>) comp_2,
-            (std::pair<Int, Int>) x, (list<std::pair<Int, Int>>) comp_3,
-            (std::pair<std::pair<Int, Int>, Int>) p, (list<Int>) comp_4,
-            (py::shadow::ErasedWide) held_4, (Int) v, (list<Int>) comp_5,
-            (std::pair<std::pair<Int, Int>, Int>) p_2,
-            (list<std::pair<std::pair<Int, Int>, Int>>) comp_6, (py::shadow::ErasedWide) held_5,
-            (py::shadow::ErasedWide) held_6, (str) tmp_8,
-            (std::pair<std::pair<Int, Int>, Int>) tmp_11,
-            (std::pair<std::pair<Int, Int>, Int>) tmp_12, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (Int) below_7, (Int) below_8, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9,
-            (py::shadow::ErasedWide) held_10, (py::shadow::ErasedWide) held_11);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(std::pair<Int, Int>)>, place_closure_6>> place_frame;
+    py::stack<py::fn_object<fn<void(std::pair<Int, Int>, Int)>, store_closure_7>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (
+                    py::stack<py::fn_object<fn<Int(std::pair<Int, Int>)>,
+                    place_closure_6>>) place_frame,
+                    (
+                    py::stack<py::fn_object<fn<void(std::pair<Int, Int>, Int)>,
+                    store_closure_7>>) store_frame, (dict<std::pair<Int, Int>, Int>) d,
+                    (list<std::pair<std::pair<Int, Int>, Int>>) held, (Int) sums,
+                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
+                    (std::pair<Int, Int>) k, (Int) at, (str) tmp_2,
+                    (std::pair<std::pair<Int, Int>, Int>) tmp_5,
+                    (dict<std::pair<Int, Int>, Int>) own, (dict<std::pair<Int, Int>, Int>) comp,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (Int) below_3,
+                    (dict<std::pair<Int, Int>, Int>) other, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (list<Int>) comp_4,
+                    (list<std::pair<std::pair<Int, Int>, Int>>) comp_6, (str) tmp_8,
+                    (std::pair<std::pair<Int, Int>, Int>) tmp_11, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Int) below_7, (Int) below_8, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8);
+    Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<std::pair<Int, Int>, Int> d;  SNK_KEEP(d);
     list<std::pair<std::pair<Int, Int>, Int>> held =
-            list<std::pair<std::pair<Int, Int>, Int>>::to_fill();  SNK_KEEP(held);
+            list<std::pair<std::pair<Int, Int>, Int>>::to_fill();  SNK_KEEP(held, place_frame);
 
-    fn<Int(std::pair<Int, Int>)> place = place_closure_6{held};  SNK_KEEP(place);
+    fn<Int(std::pair<Int, Int>)> place = py::in_frame(place_frame.make(place_closure_6{held}));
+            SNK_KEEP(store_frame);
 
-    fn<void(std::pair<Int, Int>, Int)> store = store_closure_7{place, held};  SNK_KEEP(store);
+    fn<void(std::pair<Int, Int>, Int)> store =
+            py::in_frame(store_frame.make(store_closure_7{place, held}));
 
     Int sums = 0;  SNK_KEEP(sums);
     // L37: for step in range(steps):
@@ -1756,7 +1759,7 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
     //              assert [v for v in d.values()] == [p[1] for p in held], name
     //              assert [(a, v) for a, v in d.items()] == held, name
     Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
+    Int step_to_1 = steps;
     std::int64_t step_a_1 = 0;
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
@@ -1854,12 +1857,11 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
                 // L67: assert d.popitem() == held.pop(), name
                 std::pair<std::pair<Int, Int>, Int> tmp_5 = d.popitem();
                         SNK_KEEP(tmp_5); SNK_CHECK(67);
-                std::pair<std::pair<Int, Int>, Int> tmp_6 = held.pop();
-                        SNK_KEEP(tmp_6); SNK_CHECK(67);
+                std::pair<std::pair<Int, Int>, Int> tmp_6 = held.pop();  SNK_CHECK(67);
                 if (!py::py_eq(tmp_5, tmp_6)) {
                     py::raise_assertion(str(name));  SNK_CHECK(67);
                 }
-                        SNK_DROP(tmp_5, tmp_6);
+                        SNK_DROP(tmp_5);
             } else if (op == 17) {
                 dict<std::pair<Int, Int>, Int> own = d.copy();  SNK_KEEP(own);
                 if (!py::py_eq(own.items_view().list(), held)) {
@@ -1922,42 +1924,41 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
                 }
                 // L85: assert [x for x in d] == [p[0] for p in held], name
                 list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();
-                        SNK_KEEP(comp_2);
-                for (std::pair<Int, Int> x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                for (std::pair<Int, Int> x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                     comp_2.append(x);
                 }
                 list<std::pair<Int, Int>> comp_3 =
-                        list<std::pair<Int, Int>>::with_room(py::room_of(held));  SNK_KEEP(comp_3);
-                for (std::pair<std::pair<Int, Int>, Int> p : held) {  SNK_KEEP(p); SNK_GC_POLL(85);
+                        list<std::pair<Int, Int>>::with_room(py::room_of(held));
+                for (std::pair<std::pair<Int, Int>, Int> p : held) {
+                            SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                     comp_3.append(std::get<0>(p));
                 }
                 if (!py::py_eq(comp_2, comp_3)) {
                     py::raise_assertion(str(name));  SNK_CHECK(85);
                 }
-                        SNK_DROP(comp_2, comp_3);
                 // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                 list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                 {
-                    auto&& held_4 = d.values();  SNK_KEEP(held_4);
-                    for (Int v : held_4) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                    auto held_4 = d.values();
+                    for (Int v : held_4) {  SNK_GC_WITH(held_4, v); SNK_POLL(86);
                         comp_4.append(v);
                     }
                 }
-                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
+                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
                 for (std::pair<std::pair<Int, Int>, Int> p_2 : held) {
-                            SNK_KEEP(p_2); SNK_GC_POLL(86);
+                            SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                     comp_5.append(std::get<1>(p_2));
                 }
                 if (!py::py_eq(comp_4, comp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(86);
                 }
-                        SNK_DROP(comp_4, comp_5);
+                        SNK_DROP(comp_4);
                 // L87: assert [(a, v) for a, v in d.items()] == held, name
                 list<std::pair<std::pair<Int, Int>, Int>> comp_6 =
                         list<std::pair<std::pair<Int, Int>, Int>>::to_fill();  SNK_KEEP(comp_6);
                 {
-                    auto&& held_5 = d.items();  SNK_KEEP(held_5);
-                    for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+                    auto held_5 = d.items();
+                    for (auto held_6 : held_5) {  SNK_GC_WITH(held_5, held_6);
                         auto& [a, v_2] = held_6;  SNK_POLL(87);
                         comp_6.append(std::pair<std::pair<Int, Int>, Int>{a, v_2});
                     }
@@ -2060,12 +2061,11 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
                     // L67: assert d.popitem() == held.pop(), name
                     std::pair<std::pair<Int, Int>, Int> tmp_11 = d.popitem();
                             SNK_KEEP(tmp_11); SNK_CHECK(67);
-                    std::pair<std::pair<Int, Int>, Int> tmp_12 = held.pop();
-                            SNK_KEEP(tmp_12); SNK_CHECK(67);
+                    std::pair<std::pair<Int, Int>, Int> tmp_12 = held.pop();  SNK_CHECK(67);
                     if (!py::py_eq(tmp_11, tmp_12)) {
                         py::raise_assertion(str(name));  SNK_CHECK(67);
                     }
-                            SNK_DROP(tmp_11, tmp_12);
+                            SNK_DROP(tmp_11);
                 } else if (op == 17) {
                     dict<std::pair<Int, Int>, Int> own = d.copy();  SNK_KEEP(own);
                     if (!py::py_eq(own.items_view().list(), held)) {
@@ -2137,44 +2137,41 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
                     }
                     // L85: assert [x for x in d] == [p[0] for p in held], name
                     list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();
-                            SNK_KEEP(comp_2);
-                    for (std::pair<Int, Int> x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                    for (std::pair<Int, Int> x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                         comp_2.append(x);
                     }
                     list<std::pair<Int, Int>> comp_3 =
                             list<std::pair<Int, Int>>::with_room(py::room_of(held));
-                            SNK_KEEP(comp_3);
                     for (std::pair<std::pair<Int, Int>, Int> p : held) {
-                                SNK_KEEP(p); SNK_GC_POLL(85);
+                                SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                         comp_3.append(std::get<0>(p));
                     }
                     if (!py::py_eq(comp_2, comp_3)) {
                         py::raise_assertion(str(name));  SNK_CHECK(85);
                     }
-                            SNK_DROP(comp_2, comp_3);
                     // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                     {
-                        auto&& held_9 = d.values();  SNK_KEEP(held_9);
-                        for (Int v : held_9) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                        auto held_9 = d.values();
+                        for (Int v : held_9) {  SNK_GC_WITH(held_9, v); SNK_POLL(86);
                             comp_4.append(v);
                         }
                     }
-                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
+                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
                     for (std::pair<std::pair<Int, Int>, Int> p_2 : held) {
-                                SNK_KEEP(p_2); SNK_GC_POLL(86);
+                                SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                         comp_5.append(std::get<1>(p_2));
                     }
                     if (!py::py_eq(comp_4, comp_5)) {
                         py::raise_assertion(str(name));  SNK_CHECK(86);
                     }
-                            SNK_DROP(comp_4, comp_5);
+                            SNK_DROP(comp_4);
                     // L87: assert [(a, v) for a, v in d.items()] == held, name
                     list<std::pair<std::pair<Int, Int>, Int>> comp_6 =
                             list<std::pair<std::pair<Int, Int>, Int>>::to_fill();  SNK_KEEP(comp_6);
                     {
-                        auto&& held_10 = d.items();  SNK_KEEP(held_10);
-                        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
+                        auto held_10 = d.items();
+                        for (auto held_11 : held_10) {  SNK_GC_WITH(held_10, held_11);
                             auto& [a, v_2] = held_11;  SNK_POLL(87);
                             comp_6.append(std::pair<std::pair<Int, Int>, Int>{a, v_2});
                         }
@@ -2187,7 +2184,7 @@ template <> inline void drive<std::pair<Int, Int>>(str name, fn<std::pair<Int, I
             }
         }
     }
-            SNK_DROP(held, key, place, r, span, store);
+            SNK_DROP(held, key, span);
     py::print(name, py::len(d), sums, d.items_view().list().slice(0, 3));
             SNK_DROP(name); SNK_CHECK_GC(88);
 }
@@ -2196,42 +2193,41 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
         fn<std::tuple<str, Int, bool>(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 18, void);
-    SNK_ROOTS(name, key, seed, steps, span, (py::stack<Random>) random_obj, (Random*) r,
-            (dict<std::tuple<str, Int, bool>, Int>) d,
-            (list<std::pair<std::tuple<str, Int, bool>, Int>>) held,
-            (fn<Int(std::tuple<str, Int, bool>)>) place,
-            (fn<void(std::tuple<str, Int, bool>, Int)>) store, (Int) sums,
-            (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
-            (std::tuple<str, Int, bool>) k, (Int) at, (str) tmp_2,
-            (std::pair<std::tuple<str, Int, bool>, Int>) tmp_5,
-            (std::pair<std::tuple<str, Int, bool>, Int>) tmp_6,
-            (dict<std::tuple<str, Int, bool>, Int>) own,
-            (dict<std::tuple<str, Int, bool>, Int>) comp, (py::RangeLoop<true>) i_range_2,
-            (Int) i_big_2, (dict<std::tuple<str, Int, bool>, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (list<std::tuple<str, Int, bool>>) comp_2, (std::tuple<str, Int, bool>) x,
-            (list<std::tuple<str, Int, bool>>) comp_3,
-            (std::pair<std::tuple<str, Int, bool>, Int>) p, (list<Int>) comp_4,
-            (py::shadow::ErasedWide) held_4, (Int) v, (list<Int>) comp_5,
-            (std::pair<std::tuple<str, Int, bool>, Int>) p_2,
-            (list<std::pair<std::tuple<str, Int, bool>, Int>>) comp_6,
-            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6, (str) tmp_8,
-            (std::pair<std::tuple<str, Int, bool>, Int>) tmp_11,
-            (std::pair<std::tuple<str, Int, bool>, Int>) tmp_12, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
-            (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10,
-            (py::shadow::ErasedWide) held_11);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(std::tuple<str, Int, bool>)>, place_closure_8>> place_frame;
+    py::stack<py::fn_object<fn<void(std::tuple<str, Int, bool>, Int)>,
+            store_closure_9>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (
+                    py::stack<py::fn_object<fn<Int(std::tuple<str, Int, bool>)>,
+                    place_closure_8>>) place_frame,
+                    (
+                    py::stack<py::fn_object<fn<void(std::tuple<str, Int, bool>, Int)>,
+                    store_closure_9>>) store_frame, (dict<std::tuple<str, Int, bool>, Int>) d,
+                    (list<std::pair<std::tuple<str, Int, bool>, Int>>) held, (Int) sums,
+                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
+                    (std::tuple<str, Int, bool>) k, (Int) at, (str) tmp_2,
+                    (std::pair<std::tuple<str, Int, bool>, Int>) tmp_5,
+                    (dict<std::tuple<str, Int, bool>, Int>) own,
+                    (dict<std::tuple<str, Int, bool>, Int>) comp, (py::RangeLoop<true>) i_range_2,
+                    (Int) i_big_2, (dict<std::tuple<str, Int, bool>, Int>) other,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
+                    (list<Int>) comp_4, (list<std::pair<std::tuple<str, Int, bool>, Int>>) comp_6,
+                    (str) tmp_8, (std::pair<std::tuple<str, Int, bool>, Int>) tmp_11,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8);
+    Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<std::tuple<str, Int, bool>, Int> d;  SNK_KEEP(d);
     list<std::pair<std::tuple<str, Int, bool>, Int>> held =
-            list<std::pair<std::tuple<str, Int, bool>, Int>>::to_fill();  SNK_KEEP(held);
+            list<std::pair<std::tuple<str, Int, bool>, Int>>::to_fill();
+            SNK_KEEP(held, place_frame);
 
-    fn<Int(std::tuple<str, Int, bool>)> place = place_closure_8{held};  SNK_KEEP(place);
+    fn<Int(std::tuple<str, Int, bool>)> place =
+            py::in_frame(place_frame.make(place_closure_8{held}));  SNK_KEEP(store_frame);
 
-    fn<void(std::tuple<str, Int, bool>, Int)> store = store_closure_9{place, held};
-            SNK_KEEP(store);
+    fn<void(std::tuple<str, Int, bool>, Int)> store =
+            py::in_frame(store_frame.make(store_closure_9{place, held}));
 
     Int sums = 0;  SNK_KEEP(sums);
     // L37: for step in range(steps):
@@ -2286,7 +2282,7 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
     //              assert [v for v in d.values()] == [p[1] for p in held], name
     //              assert [(a, v) for a, v in d.items()] == held, name
     Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
+    Int step_to_1 = steps;
     std::int64_t step_a_1 = 0;
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
@@ -2385,12 +2381,11 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
                 // L67: assert d.popitem() == held.pop(), name
                 std::pair<std::tuple<str, Int, bool>, Int> tmp_5 = d.popitem();
                         SNK_KEEP(tmp_5); SNK_CHECK(67);
-                std::pair<std::tuple<str, Int, bool>, Int> tmp_6 = held.pop();
-                        SNK_KEEP(tmp_6); SNK_CHECK(67);
+                std::pair<std::tuple<str, Int, bool>, Int> tmp_6 = held.pop();  SNK_CHECK(67);
                 if (!py::py_eq(tmp_5, tmp_6)) {
                     py::raise_assertion(str(name));  SNK_CHECK(67);
                 }
-                        SNK_DROP(tmp_5, tmp_6);
+                        SNK_DROP(tmp_5);
             } else if (op == 17) {
                 dict<std::tuple<str, Int, bool>, Int> own = d.copy();  SNK_KEEP(own);
                 if (!py::py_eq(own.items_view().list(), held)) {
@@ -2455,45 +2450,43 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
                 }
                 // L85: assert [x for x in d] == [p[0] for p in held], name
                 list<std::tuple<str, Int, bool>> comp_2 =
-                        list<std::tuple<str, Int, bool>>::to_fill();  SNK_KEEP(comp_2);
-                for (std::tuple<str, Int, bool> x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                        list<std::tuple<str, Int, bool>>::to_fill();
+                for (std::tuple<str, Int, bool> x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                     comp_2.append(x);
                 }
                 list<std::tuple<str, Int, bool>> comp_3 =
                         list<std::tuple<str, Int, bool>>::with_room(py::room_of(held));
-                        SNK_KEEP(comp_3);
                 for (std::pair<std::tuple<str, Int, bool>, Int> p : held) {
-                            SNK_KEEP(p); SNK_GC_POLL(85);
+                            SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                     comp_3.append(std::get<0>(p));
                 }
                 if (!py::py_eq(comp_2, comp_3)) {
                     py::raise_assertion(str(name));  SNK_CHECK(85);
                 }
-                        SNK_DROP(comp_2, comp_3);
                 // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                 list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                 {
-                    auto&& held_4 = d.values();  SNK_KEEP(held_4);
-                    for (Int v : held_4) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                    auto held_4 = d.values();
+                    for (Int v : held_4) {  SNK_GC_WITH(held_4, v); SNK_POLL(86);
                         comp_4.append(v);
                     }
                 }
-                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
+                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
                 for (std::pair<std::tuple<str, Int, bool>, Int> p_2 : held) {
-                            SNK_KEEP(p_2); SNK_GC_POLL(86);
+                            SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                     comp_5.append(std::get<1>(p_2));
                 }
                 if (!py::py_eq(comp_4, comp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(86);
                 }
-                        SNK_DROP(comp_4, comp_5);
+                        SNK_DROP(comp_4);
                 // L87: assert [(a, v) for a, v in d.items()] == held, name
                 list<std::pair<std::tuple<str, Int, bool>, Int>> comp_6 =
                         list<std::pair<std::tuple<str, Int, bool>, Int>>::to_fill();
                         SNK_KEEP(comp_6);
                 {
-                    auto&& held_5 = d.items();  SNK_KEEP(held_5);
-                    for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+                    auto held_5 = d.items();
+                    for (auto held_6 : held_5) {  SNK_GC_WITH(held_5, held_6);
                         auto& [a, v_2] = held_6;  SNK_POLL(87);
                         comp_6.append(std::pair<std::tuple<str, Int, bool>, Int>{a, v_2});
                     }
@@ -2597,12 +2590,11 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
                     // L67: assert d.popitem() == held.pop(), name
                     std::pair<std::tuple<str, Int, bool>, Int> tmp_11 = d.popitem();
                             SNK_KEEP(tmp_11); SNK_CHECK(67);
-                    std::pair<std::tuple<str, Int, bool>, Int> tmp_12 = held.pop();
-                            SNK_KEEP(tmp_12); SNK_CHECK(67);
+                    std::pair<std::tuple<str, Int, bool>, Int> tmp_12 = held.pop();  SNK_CHECK(67);
                     if (!py::py_eq(tmp_11, tmp_12)) {
                         py::raise_assertion(str(name));  SNK_CHECK(67);
                     }
-                            SNK_DROP(tmp_11, tmp_12);
+                            SNK_DROP(tmp_11);
                 } else if (op == 17) {
                     dict<std::tuple<str, Int, bool>, Int> own = d.copy();  SNK_KEEP(own);
                     if (!py::py_eq(own.items_view().list(), held)) {
@@ -2677,45 +2669,43 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
                     }
                     // L85: assert [x for x in d] == [p[0] for p in held], name
                     list<std::tuple<str, Int, bool>> comp_2 =
-                            list<std::tuple<str, Int, bool>>::to_fill();  SNK_KEEP(comp_2);
-                    for (std::tuple<str, Int, bool> x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                            list<std::tuple<str, Int, bool>>::to_fill();
+                    for (std::tuple<str, Int, bool> x : d) {  SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                         comp_2.append(x);
                     }
                     list<std::tuple<str, Int, bool>> comp_3 =
                             list<std::tuple<str, Int, bool>>::with_room(py::room_of(held));
-                            SNK_KEEP(comp_3);
                     for (std::pair<std::tuple<str, Int, bool>, Int> p : held) {
-                                SNK_KEEP(p); SNK_GC_POLL(85);
+                                SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                         comp_3.append(std::get<0>(p));
                     }
                     if (!py::py_eq(comp_2, comp_3)) {
                         py::raise_assertion(str(name));  SNK_CHECK(85);
                     }
-                            SNK_DROP(comp_2, comp_3);
                     // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                     {
-                        auto&& held_9 = d.values();  SNK_KEEP(held_9);
-                        for (Int v : held_9) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                        auto held_9 = d.values();
+                        for (Int v : held_9) {  SNK_GC_WITH(held_9, v); SNK_POLL(86);
                             comp_4.append(v);
                         }
                     }
-                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
+                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
                     for (std::pair<std::tuple<str, Int, bool>, Int> p_2 : held) {
-                                SNK_KEEP(p_2); SNK_GC_POLL(86);
+                                SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                         comp_5.append(std::get<1>(p_2));
                     }
                     if (!py::py_eq(comp_4, comp_5)) {
                         py::raise_assertion(str(name));  SNK_CHECK(86);
                     }
-                            SNK_DROP(comp_4, comp_5);
+                            SNK_DROP(comp_4);
                     // L87: assert [(a, v) for a, v in d.items()] == held, name
                     list<std::pair<std::tuple<str, Int, bool>, Int>> comp_6 =
                             list<std::pair<std::tuple<str, Int, bool>, Int>>::to_fill();
                             SNK_KEEP(comp_6);
                     {
-                        auto&& held_10 = d.items();  SNK_KEEP(held_10);
-                        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
+                        auto held_10 = d.items();
+                        for (auto held_11 : held_10) {  SNK_GC_WITH(held_10, held_11);
                             auto& [a, v_2] = held_11;  SNK_POLL(87);
                             comp_6.append(std::pair<std::tuple<str, Int, bool>, Int>{a, v_2});
                         }
@@ -2728,7 +2718,7 @@ template <> inline void drive<std::tuple<str, Int, bool>>(str name,
             }
         }
     }
-            SNK_DROP(held, key, place, r, span, store);
+            SNK_DROP(held, key, span);
     py::print(name, py::len(d), sums, d.items_view().list().slice(0, 3));
             SNK_DROP(name); SNK_CHECK_GC(88);
 }
@@ -2737,46 +2727,45 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
         fn<std::pair<std::pair<Int, str>, double>(Int)> key, Int seed, Int steps, Int span)
 {
     SNK_DEF("drive", 18, void);
-    SNK_ROOTS(name, key, seed, steps, span, (py::stack<Random>) random_obj, (Random*) r,
-            (dict<std::pair<std::pair<Int, str>, double>, Int>) d,
-            (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) held,
-            (fn<Int(std::pair<std::pair<Int, str>, double>)>) place,
-            (fn<void(std::pair<std::pair<Int, str>, double>, Int)>) store, (Int) sums,
-            (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
-            (std::pair<std::pair<Int, str>, double>) k, (Int) at, (str) tmp_2,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_5,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_6,
-            (dict<std::pair<std::pair<Int, str>, double>, Int>) own,
-            (dict<std::pair<std::pair<Int, str>, double>, Int>) comp,
-            (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-            (dict<std::pair<std::pair<Int, str>, double>, Int>) other,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (list<std::pair<std::pair<Int, str>, double>>) comp_2,
-            (std::pair<std::pair<Int, str>, double>) x,
-            (list<std::pair<std::pair<Int, str>, double>>) comp_3,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) p, (list<Int>) comp_4,
-            (py::shadow::ErasedWide) held_4, (Int) v, (list<Int>) comp_5,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) p_2,
-            (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) comp_6,
-            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6, (str) tmp_8,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_11,
-            (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_12,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9,
-            (py::shadow::ErasedWide) held_10, (py::shadow::ErasedWide) held_11);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
-    Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
+    py::stack<Random> random_obj;
+    py::stack<py::fn_object<fn<Int(std::pair<std::pair<Int, str>, double>)>,
+            place_closure_10>> place_frame;
+    py::stack<py::fn_object<fn<void(std::pair<std::pair<Int, str>, double>, Int)>,
+            store_closure_11>> store_frame;
+            SNK_ROOTS(name, key, span, random_obj,
+                    (
+                    py::stack<py::fn_object<fn<Int(std::pair<std::pair<Int, str>, double>)>,
+                    place_closure_10>>) place_frame,
+                    (
+                    py::stack<py::fn_object<fn<void(std::pair<std::pair<Int, str>, double>, Int)>,
+                    store_closure_11>>) store_frame,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) d,
+                    (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) held, (Int) sums,
+                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1, (Int) op,
+                    (std::pair<std::pair<Int, str>, double>) k, (Int) at, (str) tmp_2,
+                    (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_5,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) own,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) comp,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (dict<std::pair<std::pair<Int, str>, double>, Int>) other,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
+                    (list<Int>) comp_4,
+                    (list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>) comp_6,
+                    (str) tmp_8, (std::pair<std::pair<std::pair<Int, str>, double>, Int>) tmp_11,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held_7,
+                    (py::shadow::ErasedWide) held_8);
+    Random* r = py::init(random_obj.make(), seed);  SNK_GC_WITH(steps);
     dict<std::pair<std::pair<Int, str>, double>, Int> d;  SNK_KEEP(d);
     list<std::pair<std::pair<std::pair<Int, str>, double>, Int>> held =
             list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>::to_fill();
-            SNK_KEEP(held);
+            SNK_KEEP(held, place_frame);
 
-    fn<Int(std::pair<std::pair<Int, str>, double>)> place = place_closure_10{held};
-            SNK_KEEP(place);
+    fn<Int(std::pair<std::pair<Int, str>, double>)> place =
+            py::in_frame(place_frame.make(place_closure_10{held}));  SNK_KEEP(store_frame);
 
-    fn<void(std::pair<std::pair<Int, str>, double>, Int)> store = store_closure_11{place, held};
-            SNK_KEEP(store);
+    fn<void(std::pair<std::pair<Int, str>, double>, Int)> store =
+            py::in_frame(store_frame.make(store_closure_11{place, held}));
 
     Int sums = 0;  SNK_KEEP(sums);
     // L37: for step in range(steps):
@@ -2831,7 +2820,7 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
     //              assert [v for v in d.values()] == [p[1] for p in held], name
     //              assert [(a, v) for a, v in d.items()] == held, name
     Int step_from_1 = Int(0);
-    Int step_to_1 = steps;  SNK_DROP(steps);
+    Int step_to_1 = steps;
     std::int64_t step_a_1 = 0;
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
@@ -2931,11 +2920,11 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
                 std::pair<std::pair<std::pair<Int, str>, double>, Int> tmp_5 = d.popitem();
                         SNK_KEEP(tmp_5); SNK_CHECK(67);
                 std::pair<std::pair<std::pair<Int, str>, double>, Int> tmp_6 = held.pop();
-                        SNK_KEEP(tmp_6); SNK_CHECK(67);
+                        SNK_CHECK(67);
                 if (!py::py_eq(tmp_5, tmp_6)) {
                     py::raise_assertion(str(name));  SNK_CHECK(67);
                 }
-                        SNK_DROP(tmp_5, tmp_6);
+                        SNK_DROP(tmp_5);
             } else if (op == 17) {
                 dict<std::pair<std::pair<Int, str>, double>, Int> own = d.copy();  SNK_KEEP(own);
                 if (!py::py_eq(own.items_view().list(), held)) {
@@ -3001,45 +2990,44 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
                 }
                 // L85: assert [x for x in d] == [p[0] for p in held], name
                 list<std::pair<std::pair<Int, str>, double>> comp_2 =
-                        list<std::pair<std::pair<Int, str>, double>>::to_fill();  SNK_KEEP(comp_2);
-                for (std::pair<std::pair<Int, str>, double> x : d) {  SNK_KEEP(x); SNK_GC_POLL(85);
+                        list<std::pair<std::pair<Int, str>, double>>::to_fill();
+                for (std::pair<std::pair<Int, str>, double> x : d) {
+                            SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                     comp_2.append(x);
                 }
                 list<std::pair<std::pair<Int, str>, double>> comp_3 =
                         list<std::pair<std::pair<Int, str>, double>>::with_room(py::room_of(held));
-                        SNK_KEEP(comp_3);
                 for (std::pair<std::pair<std::pair<Int, str>, double>, Int> p : held) {
-                            SNK_KEEP(p); SNK_GC_POLL(85);
+                            SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                     comp_3.append(std::get<0>(p));
                 }
                 if (!py::py_eq(comp_2, comp_3)) {
                     py::raise_assertion(str(name));  SNK_CHECK(85);
                 }
-                        SNK_DROP(comp_2, comp_3);
                 // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                 list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                 {
-                    auto&& held_4 = d.values();  SNK_KEEP(held_4);
-                    for (Int v : held_4) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                    auto held_4 = d.values();
+                    for (Int v : held_4) {  SNK_GC_WITH(held_4, v); SNK_POLL(86);
                         comp_4.append(v);
                     }
                 }
-                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
+                list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
                 for (std::pair<std::pair<std::pair<Int, str>, double>, Int> p_2 : held) {
-                            SNK_KEEP(p_2); SNK_GC_POLL(86);
+                            SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                     comp_5.append(std::get<1>(p_2));
                 }
                 if (!py::py_eq(comp_4, comp_5)) {
                     py::raise_assertion(str(name));  SNK_CHECK(86);
                 }
-                        SNK_DROP(comp_4, comp_5);
+                        SNK_DROP(comp_4);
                 // L87: assert [(a, v) for a, v in d.items()] == held, name
                 list<std::pair<std::pair<std::pair<Int, str>, double>, Int>> comp_6 =
                         list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>::to_fill();
                         SNK_KEEP(comp_6);
                 {
-                    auto&& held_5 = d.items();  SNK_KEEP(held_5);
-                    for (auto held_6 : held_5) {  SNK_KEEP(held_6); SNK_GC();
+                    auto held_5 = d.items();
+                    for (auto held_6 : held_5) {  SNK_GC_WITH(held_5, held_6);
                         auto& [a, v_2] = held_6;  SNK_POLL(87);
                         comp_6.append(std::pair<std::pair<std::pair<Int, str>, double>, Int>{a,
                                 v_2});
@@ -3145,11 +3133,11 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
                     std::pair<std::pair<std::pair<Int, str>, double>, Int> tmp_11 = d.popitem();
                             SNK_KEEP(tmp_11); SNK_CHECK(67);
                     std::pair<std::pair<std::pair<Int, str>, double>, Int> tmp_12 = held.pop();
-                            SNK_KEEP(tmp_12); SNK_CHECK(67);
+                            SNK_CHECK(67);
                     if (!py::py_eq(tmp_11, tmp_12)) {
                         py::raise_assertion(str(name));  SNK_CHECK(67);
                     }
-                            SNK_DROP(tmp_11, tmp_12);
+                            SNK_DROP(tmp_11);
                 } else if (op == 17) {
                     dict<std::pair<std::pair<Int, str>, double>, Int> own = d.copy();
                             SNK_KEEP(own);
@@ -3228,46 +3216,44 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
                     // L85: assert [x for x in d] == [p[0] for p in held], name
                     list<std::pair<std::pair<Int, str>, double>> comp_2 =
                             list<std::pair<std::pair<Int, str>, double>>::to_fill();
-                            SNK_KEEP(comp_2);
                     for (std::pair<std::pair<Int, str>, double> x : d) {
-                                SNK_KEEP(x); SNK_GC_POLL(85);
+                                SNK_GC_WITH(comp_2, x); SNK_POLL(85);
                         comp_2.append(x);
                     }
                     list<std::pair<std::pair<Int, str>, double>> comp_3 =
                             list<std::pair<std::pair<Int, str>, double>>::with_room(
-                            py::room_of(held));  SNK_KEEP(comp_3);
+                            py::room_of(held));
                     for (std::pair<std::pair<std::pair<Int, str>, double>, Int> p : held) {
-                                SNK_KEEP(p); SNK_GC_POLL(85);
+                                SNK_GC_WITH(comp_2, comp_3, p); SNK_POLL(85);
                         comp_3.append(std::get<0>(p));
                     }
                     if (!py::py_eq(comp_2, comp_3)) {
                         py::raise_assertion(str(name));  SNK_CHECK(85);
                     }
-                            SNK_DROP(comp_2, comp_3);
                     // L86: assert [v for v in d.values()] == [p[1] for p in held], name
                     list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
                     {
-                        auto&& held_9 = d.values();  SNK_KEEP(held_9);
-                        for (Int v : held_9) {  SNK_KEEP(v); SNK_GC_POLL(86);
+                        auto held_9 = d.values();
+                        for (Int v : held_9) {  SNK_GC_WITH(held_9, v); SNK_POLL(86);
                             comp_4.append(v);
                         }
                     }
-                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));  SNK_KEEP(comp_5);
+                    list<Int> comp_5 = list<Int>::with_room(py::room_of(held));
                     for (std::pair<std::pair<std::pair<Int, str>, double>, Int> p_2 : held) {
-                                SNK_KEEP(p_2); SNK_GC_POLL(86);
+                                SNK_GC_WITH(comp_5, p_2); SNK_POLL(86);
                         comp_5.append(std::get<1>(p_2));
                     }
                     if (!py::py_eq(comp_4, comp_5)) {
                         py::raise_assertion(str(name));  SNK_CHECK(86);
                     }
-                            SNK_DROP(comp_4, comp_5);
+                            SNK_DROP(comp_4);
                     // L87: assert [(a, v) for a, v in d.items()] == held, name
                     list<std::pair<std::pair<std::pair<Int, str>, double>, Int>> comp_6 =
                             list<std::pair<std::pair<std::pair<Int, str>, double>, Int>>::to_fill();
                             SNK_KEEP(comp_6);
                     {
-                        auto&& held_10 = d.items();  SNK_KEEP(held_10);
-                        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
+                        auto held_10 = d.items();
+                        for (auto held_11 : held_10) {  SNK_GC_WITH(held_10, held_11);
                             auto& [a, v_2] = held_11;  SNK_POLL(87);
                             comp_6.append(std::pair<std::pair<std::pair<Int, str>, double>, Int>{a,
                                     v_2});
@@ -3281,7 +3267,7 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
             }
         }
     }
-            SNK_DROP(held, key, place, r, span, store);
+            SNK_DROP(held, key, span);
     py::print(name, py::len(d), sums, d.items_view().list().slice(0, 3));
             SNK_DROP(name); SNK_CHECK_GC(88);
 }
@@ -3290,15 +3276,16 @@ template <> inline void drive<std::pair<std::pair<Int, str>, double>>(str name,
 template <class K> void changed(str name, fn<K(Int)> key)
 {
     SNK_DEF("changed", 91, void);
-    SNK_ROOTS(name, key, (py::shadow::ErasedWide) held, (Int) n, (dict<K, Int>) comp,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (dict<K, Int>) d, (K) k, (K) k_item_1,
-            (dict<K, Int>) comp_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (Int) v,
-            (py::shadow::ErasedWide) held_2, (std::pair<K, Int>) item104_16, (dict<K, Int>) comp_3,
-            (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3, (py::shadow::ErasedWide) held_3,
-            (Int) v_item_1);
 
     {
-        auto&& held = list<Int>{3, 9, 40};  SNK_KEEP(held);
+        auto&& held = list<Int>{3, 9, 40};
+                SNK_ROOTS(name, key, (py::shadow::ErasedWide) held, (Int) n, (dict<K, Int>) comp,
+                        (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (dict<K, Int>) d, (K) k,
+                        (dict<K, Int>) comp_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
+                        (Int) v, (py::shadow::ErasedWide) held_2, (dict<K, Int>) comp_3,
+                        (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3,
+                        (py::shadow::ErasedWide) held_3);
+                SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(92);
             dict<K, Int> comp;  SNK_KEEP(comp);
             // L93: {key(i): i for i in range(n)}
@@ -3332,7 +3319,7 @@ template <class K> void changed(str name, fn<K(Int)> key)
             std::int64_t seen = 0;
             K k = py::unset<K>();  SNK_KEEP(k);
             SNK_TRY {
-                for (K k_item_1 : d) {  SNK_KEEP(k_item_1); SNK_GC();
+                for (K k_item_1 : d) {  SNK_GC_WITH(k_item_1);
                     k = k_item_1;  SNK_KEEP(k); SNK_POLL(96);
                     seen += 1;
                     // L98: d[key(1000)] = 1
@@ -3378,7 +3365,7 @@ template <class K> void changed(str name, fn<K(Int)> key)
                 {
                     auto&& held_2 = d.items();  SNK_KEEP(held_2);
                     for (std::pair<K, Int> item104_16 : held_2) {
-                                SNK_KEEP(item104_16); SNK_GC_POLL(104);
+                                SNK_GC_WITH(item104_16); SNK_POLL(104);
                         // L104: for k, v in d.items():
                         std::pair<K, Int> values_1 = item104_16;
                         k = values_1.first;  SNK_KEEP(k);
@@ -3424,7 +3411,7 @@ template <class K> void changed(str name, fn<K(Int)> key)
             SNK_TRY {
                 {
                     auto&& held_3 = d.values();  SNK_KEEP(held_3);
-                    for (Int v_item_1 : held_3) {  SNK_KEEP(v_item_1); SNK_GC();
+                    for (Int v_item_1 : held_3) {  SNK_GC_WITH(v_item_1);
                         v = v_item_1;  SNK_KEEP(v); SNK_POLL(112);
                         seen += 1;
                         if (seen > 200) {

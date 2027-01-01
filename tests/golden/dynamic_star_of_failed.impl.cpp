@@ -32,8 +32,7 @@ list<Any> parts(str s)
     std::variant<Int, str> n = std::variant<Int, str>{std::in_place_index<0>, 1};
     n = std::variant<Int, str>{std::in_place_index<1>, "|"};
             SNK_ROOTS(s, out_, n, (list<str>) tmp_1, (py::shadow::ErasedWide) held, (str) piece,
-                    (list<str>) unpacked11_8, (str) word, (list<str>) rest, (Any) tmp_2,
-                    (Any) tmp_3);
+                    (list<str>) unpacked11_8, (str) word, (list<str>) rest, (Any) tmp_2);
     // L10: for piece in s.split(n) + [n]:
     //          word, *rest = piece[1:-1].split()
     //          out.append([word, rest])
@@ -56,8 +55,8 @@ list<Any> parts(str s)
             // L12: out.append([word, rest])
             Any tmp_2 = py::box(word);  SNK_KEEP(tmp_2);
             Any tmp_3 = py::dyn::box_list(rest, "list[str]");
-                    SNK_KEEP(tmp_3); SNK_DROP(rest, unpacked11_8, word); SNK_CHECK(12);
-            out_.append(py::box(list<Any>{tmp_2, tmp_3}));  SNK_DROP(tmp_2, tmp_3); SNK_CHECK(12);
+                    SNK_DROP(rest, unpacked11_8, word); SNK_CHECK(12);
+            out_.append(py::box(list<Any>{tmp_2, tmp_3}));  SNK_DROP(tmp_2); SNK_CHECK(12);
             if (py::len(out_) == 2) {
                 break;
             }
@@ -74,7 +73,7 @@ void snk_h_top()
     // L18: print(parts("{a b c}|{d}|"))
 
     list<Any> parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");
-            SNK_KEEP(parts_1); SNK_CHECK_GC(18);
+            SNK_KEEP(parts_1); SNK_CHECK(18);
     py::print(py::box(parts_1));  SNK_DROP(parts_1); SNK_CHECK_GC(18);
 }
 

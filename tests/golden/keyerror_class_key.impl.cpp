@@ -78,7 +78,7 @@ void classes()
                     // L29: print(u.pop(B("q")))
                     Int tmp_1 =
                             u.pop(std::variant<A, B*>{std::in_place_index<1>,
-                            py::init_rooted(py::make<B>(), "q")});  SNK_CHECK(29);
+                            py::init_fresh(py::make<B>(), "q")});  SNK_CHECK(29);
                     py::print(tmp_1);  SNK_CHECK(29);
                 } else if (i == 2) {
                     // L31: print(d[A(3)])
@@ -107,7 +107,7 @@ void classes()
 // L40: def fixed(m: u64, k: dict[int, int]) -> None:
 void fixed(std::uint64_t m, dict<Int, Int> k)
 {
-    SNK_DEF("fixed", 40, void);  SNK_ROOTS(k, (str) print_arg1);
+    SNK_DEF("fixed", 40, void);  SNK_ROOTS((str) print_arg1);
 
     SNK_TRY {
         // L42: print(k[m])
@@ -128,7 +128,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 47, void);
 
-    keyerror_class_key::classes();  SNK_CHECK_GC(48);
+    keyerror_class_key::classes();  SNK_CHECK(48);
     keyerror_class_key::fixed(static_cast<std::uint64_t>(12), dict<Int, Int>());  SNK_CHECK_GC(49);
 }
 

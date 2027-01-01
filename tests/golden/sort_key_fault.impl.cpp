@@ -82,9 +82,7 @@ void main()
 {
     SNK_DEF("main", 19, void);
 
-    list<Int> ys{5, 3, 4};
-            SNK_ROOTS(ys, (list<Int>) zs, (list<Int>) ws, (list<str>) ss, (list<Int>) tmp_1,
-                    (list<Int>) tmp_2);
+    list<Int> ys{5, 3, 4};  SNK_ROOTS(ys, (list<Int>) zs, (list<Int>) ws, (list<str>) ss);
     SNK_TRY {
         ys.sort_by(sort_key_fault::k, false);  SNK_CHECK_GC(22);
     } SNK_EXCEPT(E) {
@@ -111,8 +109,8 @@ void main()
     SNK_TRY {
         // L41: print(sorted(zs, key=k2))
         list<Int> tmp_1 = py::sorted_by(zs, sort_key_fault::k2, false);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+                SNK_CHECK(41); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(41);
     } SNK_EXCEPT(ZeroDivisionError) {
         py::print("sorted", zs);  SNK_CHECK_GC(43);
     } SNK_END_TRY
@@ -121,8 +119,8 @@ void main()
     // L46: print("ok", sorted([3, 1, 2], key=lambda v: -v))
     list<Int> snk_u = list<Int>{3, 1, 2};
     fn<Int(Int)> snk_u_1 = lambda_closure_3{};
-    list<Int> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
-    py::print("ok", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(46);
+    list<Int> tmp_2 = py::sorted_by(snk_u, snk_u_1, false);  SNK_CHECK(46); SNK_GC_WITH(tmp_2);
+    py::print("ok", tmp_2);  SNK_CHECK_GC(46);
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 1000; i++) {  SNK_GC();
         SNK_TRY {
@@ -140,7 +138,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    sort_key_fault::main();  SNK_CHECK_GC(57);
+    sort_key_fault::main();  SNK_CHECK(57);
 }
 
 // The module's initialisation (sort_key_fault.py's top): it runs once, at the first import of the

@@ -212,7 +212,7 @@ template <Source_protocol Source_s> void use(Source_s s)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(48);
         break;
     }
-            SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK_GC(48);
+            SNK_CHECK(48);
 }
 
 // L65: def same(g: Iterator[int]) -> Iterator[int]:

@@ -22,4 +22,4 @@ def $clear_squares.<locals>.Square$_of() -> None: noalloc
 def squares(n: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes n
 def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, KeyError, UnicodeEncodeError, IndexError; may allocate
 def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, KeyError, UnicodeEncodeError, IndexError; may allocate
-cpp-interface 7809c591aa86fa57c2b7abfc1b0e778c
+cpp-interface cb168f7c69e5ec5a0cfb3b033952f2c2

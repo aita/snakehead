@@ -32,14 +32,13 @@ SNK_SMALL str C::str_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (C*) c_item_1, (C*) print_arg0, (str) print_arg1,
-            (list<str>) comp, (list<str>) print_arg2, (py::shadow::ErasedWide) held_2,
-            (Int) j_item_1, (list<Int>) comp_2, (Int) sum_of_comp);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (C*) print_arg0, (str) print_arg1,
+            (list<str>) print_arg2, (py::shadow::ErasedWide) held_2);
 
     {
         auto&& held = list<C*>{py::make<C>(), py::make<C>()};  SNK_KEEP(held);
 
-        for (C* c_item_1 : held) {  SNK_KEEP(c_item_1); SNK_GC();
+        for (C* c_item_1 : held) {  SNK_GC_WITH(c_item_1);
             loop_variable_comprehension::c = c_item_1;  SNK_POLL(9);
 
 
@@ -49,15 +48,15 @@ void snk_h_top()
             C* print_arg0 = c_1;  SNK_KEEP(print_arg0);
             C* c_2 = loop_variable_comprehension::c;
             str print_arg1 = c_2->str_();  SNK_KEEP(print_arg1);
-            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-            for (std::int64_t ZuZu10_21 = 0; ZuZu10_21 < 2; ) {  SNK_GC_POLL(10);
+            list<str> comp = list<str>::to_fill();
+            for (std::int64_t ZuZu10_21 = 0; ZuZu10_21 < 2; ) {  SNK_GC_WITH(comp); SNK_POLL(10);
                 const std::int64_t ZuZu10_21_end_1 = py::range_block_end(ZuZu10_21, 2, 1);
-                for (; ZuZu10_21 < ZuZu10_21_end_1; ZuZu10_21++) {  SNK_GC();
+                for (; ZuZu10_21 < ZuZu10_21_end_1; ZuZu10_21++) {  SNK_GC_WITH(comp);
                     C* c_3 = loop_variable_comprehension::c;
                     comp.append(c_3->str_());
                 }
             }
-            list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
+            list<str> print_arg2 = comp;  SNK_KEEP(print_arg2);
             py::print(py::text_of(print_arg0), print_arg1, print_arg2);
                     SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK(10);
         }
@@ -69,23 +68,24 @@ void snk_h_top()
             loop_variable_comprehension::snk_h_set_i = true;
             {
                 auto&& held_2 = list<Int>{3, 4};  SNK_KEEP(held_2);
-                for (Int j_item_1 : held_2) {  SNK_KEEP(j_item_1); SNK_GC();
+                for (Int j_item_1 : held_2) {  SNK_GC_WITH(j_item_1);
                     loop_variable_comprehension::j = j_item_1;  SNK_POLL(12);
                     loop_variable_comprehension::snk_h_set_j = true;
                     // L13: print([i + j + k for k in range(2)], sum(i * j for _ in range(3)))
-                    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-                    for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
+                    list<Int> comp_2 = list<Int>::to_fill();
+                    for (std::int64_t k = 0; k < 2; k++) {  SNK_GC_WITH(comp_2);
                         Int i_1 = loop_variable_comprehension::i;
                         Int j_1 = loop_variable_comprehension::j;
                         comp_2.append(py::own::add<1>(i_1 + j_1, py::small(k)));
                     }
-                    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-                    for (std::int64_t ZuZu13_48 = 0; ZuZu13_48 < 3; ZuZu13_48++) {  SNK_GC();
+                    Int sum_of_comp = 0;
+                    for (std::int64_t ZuZu13_48 = 0; ZuZu13_48 < 3; ZuZu13_48++) {
+                                SNK_GC_WITH(comp_2, sum_of_comp);
                         Int i_2 = loop_variable_comprehension::i;
                         Int j_2 = loop_variable_comprehension::j;
-                        sum_of_comp += i_2 * j_2;  SNK_KEEP(sum_of_comp);
+                        sum_of_comp += i_2 * j_2;
                     }
-                    py::print(comp_2, sum_of_comp);  SNK_DROP(comp_2); SNK_CHECK(13);
+                    py::print(comp_2, sum_of_comp);  SNK_CHECK(13);
                 }
             }
         }

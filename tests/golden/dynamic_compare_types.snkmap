@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 69 def len_(obj, /):
+43 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-28 69 def len_(obj, /):
-39 70 return len(obj)
 file dynamic_compare_types.cppm dynamic_compare_types.py
 30 6 class C:
 44 14 class A:
@@ -30,39 +30,39 @@ f 87 107 43 g
 128 63 return a != b, b != a, a == b, b == a
 f 111 133 62 h
 136 0 
-168 23 f(A, C()),
-171 24 f(int, C()),
-176 25 f(len, C()),
-g 182
-183 25 f(len, C()),
-187 26 f([1], C()),
-190 27 f(None, C()),
-193 28 f((1,), C()),
-196 29 f("a", C()),
-199 30 f({1: 2}, C()),
-204 31 f({1}, C()),
-209 32 f(1.5, C()),
-212 33 f(range(2), C()),
-217 34 f(b"a", C()),
-221 22 print(
-222 23 f(A, C()),
-223 24 f(int, C()),
-224 25 f(len, C()),
-225 26 f([1], C()),
-226 27 f(None, C()),
-227 28 f((1,), C()),
-228 29 f("a", C()),
-229 30 f({1: 2}, C()),
-230 31 f({1}, C()),
-231 32 f(1.5, C()),
-232 33 f(range(2), C()),
-233 34 f(b"a", C()),
-236 47 print(g(N(), N), g(N(), 5), g(N, N), g(N, int), g(N(), None), g(N(), "a"), g(N(), [1]))
-255 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
-f 137 270 1 <module>
-274 0 
-g 333
-g 336
-g 356
-g 370
-g 373
+167 23 f(A, C()),
+170 24 f(int, C()),
+175 25 f(len, C()),
+g 181
+182 25 f(len, C()),
+186 26 f([1], C()),
+189 27 f(None, C()),
+192 28 f((1,), C()),
+195 29 f("a", C()),
+198 30 f({1: 2}, C()),
+203 31 f({1}, C()),
+208 32 f(1.5, C()),
+211 33 f(range(2), C()),
+216 34 f(b"a", C()),
+220 22 print(
+221 23 f(A, C()),
+222 24 f(int, C()),
+223 25 f(len, C()),
+224 26 f([1], C()),
+225 27 f(None, C()),
+226 28 f((1,), C()),
+227 29 f("a", C()),
+228 30 f({1: 2}, C()),
+229 31 f({1}, C()),
+230 32 f(1.5, C()),
+231 33 f(range(2), C()),
+232 34 f(b"a", C()),
+235 47 print(g(N(), N), g(N(), 5), g(N, N), g(N, int), g(N(), None), g(N(), "a"), g(N(), [1]))
+254 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
+f 137 269 1 <module>
+273 0 
+g 332
+g 335
+g 355
+g 369
+g 372

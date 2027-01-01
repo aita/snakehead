@@ -51,7 +51,7 @@ SNK_SMALL void HTTPSConnection::init_(str host, Optional<Int> port, Any timeout,
     if (context.is_none()) {
         // L56: context = _create_https_context(self._http_vsn)
         Any tmp_1 = py::dyn::getattr(site_http_vsn_1, py::box(this));  SNK_CHECK(56);
-        context = _http_tls::_create_https_context(tmp_1);  SNK_KEEP(context); SNK_CHECK(56);
+        context = _http_tls::_create_https_context(tmp_1);  SNK_CHECK(56);
     }
     py::store_set_field(py::stored<Any>(this, context), this, &HTTPSConnection::_context,
             &HTTPSConnection::fields_set_, 0);
@@ -64,7 +64,7 @@ void HTTPSConnection::connect()
     SNK_LIB_DEF_RECURSIVE(void);
 
     static constinit const py::dyn::Site site_wrap_socket_1{"wrap_socket"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) snk_u, (Any) boolop, (Any) tmp_3);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) snk_u, (Any) boolop);
     ::snk::http::client::HTTPConnection::connect();  SNK_CHECK_GC(61);
     // L62: self.sock = self._context.wrap_socket(self.sock, server_hostname=self._tunnel_host or
     //         self.host)
@@ -95,7 +95,7 @@ void HTTPSConnection::connect()
     }
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "wrap_socket/server_hostname",
             {tmp_1, snk_u, boolop});
-            SNK_KEEP(tmp_3); SNK_DROP(boolop, snk_u, tmp_1); SNK_CHECK_GC(62);
+            SNK_DROP(boolop, snk_u, tmp_1); SNK_CHECK(62); SNK_GC_WITH(tmp_3);
     py::store_set_field(py::stored<Any>(this, tmp_3), this,
             &::snk::http::client::HTTPConnection::sock,
             &::snk::http::client::HTTPConnection::fields_set_, 3);

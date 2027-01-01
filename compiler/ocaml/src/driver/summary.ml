@@ -65,7 +65,18 @@ let rec default_text (x : expr) =
 (* The __init__ a dataclass generates, as importers call it: its parameters with their defaults
    and default factories (made at the call), and the methods it generates. *)
 let dataclass_line (c : cls) =
-  let strip_locs s = Str.global_replace (Str.regexp "@[0-9]+:[0-9]+-[0-9]+:[0-9]+") "" s in
+  (* (every @line:column-line:column) *)
+  let strip_locs s =
+    let n = String.length s and b = Buffer.create (String.length s) in
+    let rec digits i = if i < n && s.[i] >= '0' && s.[i] <= '9' then digits (i + 1) else i in
+    let number i = let j = digits i in if j > i then j else -1 in
+    let after c i = if i >= 0 && i < n && s.[i] = c then number (i + 1) else -1 in
+    let rec go i =
+      if i < n then
+        let e = after ':' (after '-' (after ':' (after '@' i))) in
+        if e >= 0 then go e else (Buffer.add_char b s.[i]; go (i + 1)) in
+    go 0;
+    Buffer.contents b in
   let param (f : field) =
     Printf.sprintf "%s%s: %s%s" (if f.fopts.fkw_only then "*" else "") f.fname (ty_name f.fty)
       (match (f.fopts.ffactory, f.fdefault) with

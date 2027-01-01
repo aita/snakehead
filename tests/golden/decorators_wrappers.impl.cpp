@@ -50,7 +50,6 @@ Int wrapper_closure_0::operator()(str s)
                 return result;
         }
     }
-            SNK_DROP(s);
     // L17: raise RuntimeError(last)
     SNK_RAISE(py::exception_with<RuntimeError>(py::box(last)), 17);
 }
@@ -112,11 +111,10 @@ Int parse(str s)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, result, last, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(s, result, last, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(s, result, last, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
             SNK_TRY {
@@ -134,8 +132,8 @@ Int parse(str s)
             if (returning)
                 return result;
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(s); SNK_GC();
+    } else {  SNK_ROOTS(s, result, last);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(11);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -157,7 +155,6 @@ Int parse(str s)
             }
         }
     }
-            SNK_DROP(s);
     // L17: raise RuntimeError(last)
     SNK_RAISE(py::exception_with<RuntimeError>(py::box(last)), 17);
 }
@@ -188,17 +185,17 @@ Int total(list<Int> xs, std::int64_t start)
 {
     SNK_DEF("wrapper", 41, Int);
 
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_2>> lambda_frame;
     Int result = 0;
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(xs, result, comp, (py::shadow::ErasedWide) held, (str) n, (fn<Int(Int)>) g);
     {
-        auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
-        for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(31);
+        auto held = list<str>{"a", "b"};
+        for (str n : held) {  SNK_GC_WITH(xs, result, comp, held, n); SNK_POLL(31);
             comp.append(n);
         }
     }
-    list<str> names = comp;  SNK_DROP(comp);
-    fn<Int(Int)> g = lambda_closure_2{names};  SNK_KEEP(g);
+    list<str> names = comp;  SNK_ROOTS(lambda_frame, result);
+    fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_2{names}));
     SNK_TRY {
         // L34: return f(*args, **kwargs)
         Int _decorated_total_1 = decorators_wrappers::_decorated_total(xs, start);  SNK_CHECK(34);
@@ -242,22 +239,21 @@ list<Int> squares(std::int64_t n)
 {
     SNK_DEF("wrapper", 46, list<Int>);
 
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_3>> lambda_frame;
     list<Int> result = {};
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(result, comp, (py::shadow::ErasedWide) held, (str) Zudecorated_n,
-                    (fn<Int(Int)>) g, (list<Int>) _decorated_squares_1);
     {
-        auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
-        for (str Zudecorated_n : held) {  SNK_KEEP(Zudecorated_n); SNK_GC_POLL(31);
+        auto held = list<str>{"a", "b"};
+        for (str Zudecorated_n : held) {
+                    SNK_GC_WITH(result, comp, held, Zudecorated_n); SNK_POLL(31);
             comp.append(Zudecorated_n);
         }
     }
-    list<str> names = comp;  SNK_DROP(comp);
-    fn<Int(Int)> g = lambda_closure_3{names};  SNK_KEEP(g);
+    list<str> names = comp;  SNK_ROOTS(lambda_frame, result);
+    fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_3{names}));
     SNK_TRY {
         // L34: return f(*args, **kwargs)
-        list<Int> _decorated_squares_1 = decorators_wrappers::_decorated_squares(n);
-                SNK_KEEP(_decorated_squares_1); SNK_CHECK_GC(34);
+        list<Int> _decorated_squares_1 = decorators_wrappers::_decorated_squares(n);  SNK_CHECK(34);
         result = _decorated_squares_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::print("after", "squares", g(Int(1)));  SNK_CHECK_GC(36);
@@ -338,22 +334,21 @@ str clash(list<Int> args, str names, std::int64_t k, std::int64_t g, std::int64_
 {
     SNK_DEF("wrapper", 71, str);
 
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_5>> lambda_frame;
     str result = {};
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(args, names, result, comp, (py::shadow::ErasedWide) held, (str) n,
-                    (fn<Int(Int)>) _decorated_g, (str) _decorated_clash_1);
     {
-        auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
-        for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(31);
+        auto held = list<str>{"a", "b"};
+        for (str n : held) {  SNK_GC_WITH(args, names, result, comp, held, n); SNK_POLL(31);
             comp.append(n);
         }
     }
-    list<str> _decorated_names = comp;  SNK_DROP(comp);
-    fn<Int(Int)> _decorated_g = lambda_closure_5{_decorated_names};  SNK_KEEP(_decorated_g);
+    list<str> _decorated_names = comp;  SNK_ROOTS(lambda_frame, result);
+    fn<Int(Int)> _decorated_g = py::in_frame(lambda_frame.make(lambda_closure_5{_decorated_names}));
     SNK_TRY {
         // L34: return f(*args, **kwargs)
         str _decorated_clash_1 = decorators_wrappers::_decorated_clash(args, names, k, g, f);
-                SNK_KEEP(_decorated_clash_1); SNK_CHECK_GC(34);
+                SNK_CHECK(34);
         result = _decorated_clash_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         py::print("after", "clash", _decorated_g(Int(1)));  SNK_CHECK_GC(36);
@@ -367,36 +362,33 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     decorators_wrappers::snk_u_Zudecorated_parseZd_times = 2;
-            SNK_ROOTS((Int) parse_1, (Int) total_1, (Int) total_2, (list<Int>) comp,
-                    (py::shadow::ErasedWide) held, (Int) x, (list<Int>) comp_2,
-                    (list<Int>) from2_elt, (Int) now1_elt, (str) clash_1);
+            SNK_ROOTS((Int) parse_1, (Int) total_1, (Int) total_2, (str) clash_1);
     // L63: print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
 
-    Int parse_1 = decorators_wrappers::parse("12");  SNK_KEEP(parse_1); SNK_CHECK_GC(63);
+    Int parse_1 = decorators_wrappers::parse("12");  SNK_KEEP(parse_1); SNK_CHECK(63);
     Int total_1 = decorators_wrappers::total(list<Int>{1, 2}, 0);  SNK_KEEP(total_1); SNK_CHECK(63);
     Int total_2 = decorators_wrappers::total(list<Int>{1}, 5);  SNK_KEEP(total_2); SNK_CHECK(63);
     list<Int> squares_1 = decorators_wrappers::squares(3);  SNK_CHECK(63);
     py::print(parse_1, total_1, total_2, squares_1);  SNK_CHECK_GC(63);
     // L64: print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
-    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();
     {
-        auto&& held = list<Int>{-2, 1, 2};  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(64);
+        auto held = list<Int>{-2, 1, 2};
+        for (Int x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(64);
             if (decorators_wrappers::even(x)) {
                 comp.append(x);
             }
         }
     }
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
-    list<Int> from2_elt{1, 2, 4};  SNK_KEEP(from2_elt);
-    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_POLL(64);
-        if (decorators_wrappers::even(now1_elt)) {  SNK_GC();
+    list<Int> comp_2 = list<Int>::to_fill();
+    list<Int> from2_elt{1, 2, 4};
+    for (Int now1_elt : from2_elt) {  SNK_POLL(64);
+        if (decorators_wrappers::even(now1_elt)) {  SNK_GC_WITH(comp, comp_2, from2_elt, now1_elt);
             Int elt = now1_elt;
             comp_2.append(elt);
         }
     }
-            SNK_DROP(from2_elt);
-    py::print(comp, comp_2);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(64);
+    py::print(comp, comp_2);  SNK_CHECK_GC(64);
     SNK_TRY {
         decorators_wrappers::parse("x");  SNK_CHECK(66);
     } SNK_EXCEPT(RuntimeError, e) {

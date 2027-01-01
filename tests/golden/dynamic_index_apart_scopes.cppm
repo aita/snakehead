@@ -93,6 +93,7 @@ void tried(fn<Int()> f);
 
 // L43: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -100,6 +101,7 @@ struct lambda_closure_0 {
 
 // L44: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Int operator()();
 
     void trace_fields(py::Tracer&) const;

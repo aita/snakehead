@@ -73,30 +73,30 @@ f 559 566 58 by_next
 569 68 def put(v: T) -> None:
 579 70 x = v
 588 65 def in_closure[T](y: T) -> str:
-593 66 x: T | None = None
-595 68 def put(v: T) -> None:
-597 72 a = x is None
-598 73 put(y)
-599 74 return f"{a} {x is None}"
-f 589 600 65 in_closure
-603 77 def none_of[T](*xs: T | None) -> int:
-608 78 return sum(1 for x in xs if x is None)
-f 604 615 77 none_of
-618 98 def in_field[T](a: T, b: T) -> str:
-622 99 box = Box(a)
-624 100 return f"{box.empty()} {box.put(b)} {box.put(a)}"
-f 619 628 98 in_field
-631 103 def shown[T](x: T, y: T) -> None:
-640 104 print(tested(x), matched(x), has([x]), in_list(x), in_dict(x), in_tuple(x), in_field(x, y), sep=" | ")
-652 105 print("   ", by_next(x), in_closure(x), none_of(x, y), none_of(x, None), [a is None for a in each(x)], sep=" | ")
-f 632 671 103 shown
-677 112 def through_local[T](y: T) -> T:
-679 114 x: T | None = None
-680 115 x = y
-681 116 return x
-685 127 def handed_on[T](y: T) -> str:
-690 128 return str([a is None for a in outer(y)])
-f 686 699 127 handed_on
+594 66 x: T | None = None
+596 68 def put(v: T) -> None:
+598 72 a = x is None
+599 73 put(y)
+600 74 return f"{a} {x is None}"
+f 589 601 65 in_closure
+604 77 def none_of[T](*xs: T | None) -> int:
+609 78 return sum(1 for x in xs if x is None)
+f 605 616 77 none_of
+619 98 def in_field[T](a: T, b: T) -> str:
+623 99 box = Box(a)
+625 100 return f"{box.empty()} {box.put(b)} {box.put(a)}"
+f 620 629 98 in_field
+632 103 def shown[T](x: T, y: T) -> None:
+641 104 print(tested(x), matched(x), has([x]), in_list(x), in_dict(x), in_tuple(x), in_field(x, y), sep=" | ")
+653 105 print("   ", by_next(x), in_closure(x), none_of(x, y), none_of(x, None), [a is None for a in each(x)], sep=" | ")
+f 633 672 103 shown
+678 112 def through_local[T](y: T) -> T:
+680 114 x: T | None = None
+681 115 x = y
+682 116 return x
+686 127 def handed_on[T](y: T) -> str:
+691 128 return str([a is None for a in outer(y)])
+f 687 700 127 handed_on
 file generic_none_is_none.impl.cpp generic_none_is_none.py
 27 7 def __init__(self, n: int) -> None:
 29 8 self.n = n
@@ -104,23 +104,23 @@ file generic_none_is_none.impl.cpp generic_none_is_none.py
 38 109 return "none" if a is None else str(a)
 f 34 46 108 told
 49 141 def read_back(n: int | None, c: C | None) -> None:
-58 142 print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()), Lazy(C(3)).get().n)
-68 143 print(handed_on(n), handed_on(c))
-f 50 72 141 read_back
-75 145 def main() -> None:
-79 146 ints: list[int | None] = [None, 0, 4]
-81 147 objs: list[C | None] = [None, C(1), None]
-82 148 mixed: list[int | str | None] = [None, "", 3]
-88 149 for i in range(3):
-92 150 shown(ints[i], ints[i - 1])
-96 151 shown(objs[i], objs[i - 1])
-99 152 shown(mixed[i], mixed[i - 1])
-103 153 shown(1, 2)
-104 154 shown("a", "")
-106 155 print(first(ints), first(ints[1:]), first(mixed[:0]), has(objs))
-120 156 print(first(objs) is None, first([C(1)]) is None, first(objs[1:]) is None)
-129 157 read_back(None, None)
-130 158 read_back(7, C(1))
-f 76 132 145 main
-135 161 main()
-f 136 140 1 <module>
+57 142 print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()), Lazy(C(3)).get().n)
+67 143 print(handed_on(n), handed_on(c))
+f 50 71 141 read_back
+74 145 def main() -> None:
+78 146 ints: list[int | None] = [None, 0, 4]
+80 147 objs: list[C | None] = [None, C(1), None]
+81 148 mixed: list[int | str | None] = [None, "", 3]
+87 149 for i in range(3):
+91 150 shown(ints[i], ints[i - 1])
+95 151 shown(objs[i], objs[i - 1])
+98 152 shown(mixed[i], mixed[i - 1])
+102 153 shown(1, 2)
+103 154 shown("a", "")
+105 155 print(first(ints), first(ints[1:]), first(mixed[:0]), has(objs))
+119 156 print(first(objs) is None, first([C(1)]) is None, first(objs[1:]) is None)
+128 157 read_back(None, None)
+129 158 read_back(7, C(1))
+f 75 131 145 main
+134 161 main()
+f 135 139 1 <module>

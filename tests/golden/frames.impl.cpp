@@ -72,17 +72,17 @@ SNK_SMALL double total_area(Shape* s)
 SNK_SMALL double dist2(double ax, double ay, double bx, double by)
 {
     py::stack<Vec> vec_obj;
-    Vec* d = py::init_rooted(vec_obj.make(), bx - ax, by - ay);
+    Vec* d = py::init_fresh(vec_obj.make(), bx - ax, by - ay);
     return d->length2();
 }
 
 // L46: def depth(n: int) -> int:
 Int depth(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("depth", 46, Int);  SNK_ROOTS((py::stack<Vec>) vec_obj, (Vec*) v);
+    SNK_DEF_RECURSIVE("depth", 46, Int);
 
-    py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
-    Vec* v = py::init_rooted(vec_obj.make(), static_cast<double>(n), 1.0);  SNK_KEEP(v); SNK_GC();
+    py::stack<Vec> vec_obj;  SNK_ROOTS(vec_obj, (Vec*) v);
+    Vec* v = py::init_fresh(vec_obj.make(), static_cast<double>(n), 1.0);  SNK_KEEP(v); SNK_GC();
     if (n == 0) {
         // L49: return int(v.x)
         Int tmp_1 = py::to_int(v->x);  SNK_CHECK(49);
@@ -98,35 +98,35 @@ Int depth(std::int64_t n)
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Shape>) shape_obj,
-            (py::stack<Circle>) circle_obj, (py::stack<Vec>) vec_obj_2, (Vec*) a, (Vec*) b,
-            (list<Int>) xs, (Vec*) w);
 
-    py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
-    py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
-    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
-    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
-    py::stack<Vec> vec_obj_2;  SNK_KEEP(vec_obj_2);
+    py::stack<Vec> vec_obj;
+    py::stack<Vec> vec_obj_1;
+    py::stack<Shape> shape_obj;
+    py::stack<Circle> circle_obj;
+    py::stack<Vec> vec_obj_2;
     double acc = 0.0;
+            SNK_ROOTS((py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1,
+                    (py::stack<Shape>) shape_obj, (py::stack<Circle>) circle_obj,
+                    (py::stack<Vec>) vec_obj_2, (Vec*) a, (Vec*) b, (list<Int>) xs, (Vec*) w);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            Vec* v = py::init_rooted(vec_obj.make(), static_cast<double>(i), 2.0);
+        for (; i < i_end_1; i++) {  SNK_GC(); SNK_KEEP(vec_obj);
+            Vec* v = py::init_fresh(vec_obj.make(), static_cast<double>(i), 2.0);
             frames::scale(v, 0.5);
             acc += v->length2();
         }
     }
-    py::print(acc);  SNK_GC();
-    Vec* a = py::init_rooted(vec_obj_1.make(), 1.0, 1.0);  SNK_KEEP(a); SNK_GC();
+    py::print(acc);  SNK_GC(); SNK_KEEP(vec_obj_1);
+    Vec* a = py::init_fresh(vec_obj_1.make(), 1.0, 1.0);  SNK_KEEP(a); SNK_GC();
     Vec* b = a;  SNK_KEEP(b);
     frames::scale(b, 3.0);
     py::print(a->x, b->y);  SNK_DROP(a, b); SNK_GC();
     double shapes = 0.0;
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(65);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
-        for (; k < k_end_1; k++) {  SNK_GC();
+        for (; k < k_end_1; k++) {  SNK_GC(); SNK_KEEP(shape_obj);
             Shape* s = py::init(shape_obj.make(), static_cast<double>(k));
-            if (py::mod64(k, 2) == 0) {
+            if (py::mod64(k, 2) == 0) {  SNK_KEEP(circle_obj);
                 s = py::init(circle_obj.make(), static_cast<double>(k));
             }
             // L69: shapes += total_area(s)
@@ -141,8 +141,8 @@ void main()
     double snk_u = frames::dist2(0.0, 0.0, 3.0, 4.0);
     Int depth_1 = frames::depth(5);  SNK_CHECK(71);
     py::print(shapes, snk_u, depth_1);  SNK_CHECK_GC(71);
-    list<Int> xs{1, 2, 3};  SNK_KEEP(xs);
-    Vec* w = py::init_rooted(vec_obj_2.make(), 7.0, 8.0);  SNK_KEEP(w); SNK_GC();
+    list<Int> xs{1, 2, 3};  SNK_KEEP(xs, vec_obj_2);
+    Vec* w = py::init_fresh(vec_obj_2.make(), 7.0, 8.0);  SNK_KEEP(w); SNK_GC();
     py::print(w->x, w->length2());  SNK_GC();
     // L75: print(xs[int(w.y)])
     Int tmp_1 = py::to_int(w->y);  SNK_DROP(w); SNK_CHECK(75);

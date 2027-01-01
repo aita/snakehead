@@ -39,7 +39,7 @@ import snakehead;
 namespace snk::threading {
 
 namespace py = snakehead;
-using py::BaseException, py::Int, py::OverflowError, py::ValueError, py::str;
+using py::BaseException, py::OverflowError, py::ValueError, py::str;
 
 // L97: def __init__(self) -> None:
 SNK_SMALL void Lock::init_()
@@ -97,14 +97,6 @@ SNK_SMALL bool Lock::exit_(BaseException*)
 
     py::threading::lock_release(this);  SNK_CHECK(123);
     return false;
-}
-
-// L34: def get_ident() -> int:
-// Return a non-zero integer that uniquely identifies the current thread
-// amongst other threads that exist simultaneously.
-SNK_SMALL Int get_ident()
-{
-    return py::threading::get_ident();
 }
 
 }  // namespace snk::threading

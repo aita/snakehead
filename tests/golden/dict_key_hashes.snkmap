@@ -26,39 +26,39 @@ f 61 67 30 counts
 70 36 def main() -> None:
 74 37 d: dict[Key, int] = {}
 75 38 keys = [Key(i) for i in range(20)]
-90 39 for i in range(20):
-92 40 d[keys[i]] = i
-96 41 counts("inserted")
-98 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
-109 43 counts("looked up")
-111 44 d[keys[2]] += 1
-117 45 counts("aug")
-119 46 del d[keys[5]]
-122 47 counts("del")
-124 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
-134 49 counts("pop, setdefault")
-135 50 c = d.copy()
-136 51 counts("copy")
-138 52 print(len(c))
-140 53 s = set(keys)
-141 54 counts("set")
-143 55 t = s | {Key(50)}
-146 56 counts("union")
-148 57 print(len(t), len(s & t), len(t - s))
-154 58 counts("ops")
-155 60 LOG.hashes = 0
-156 61 LOG.fail_at = 7
-157 62 f: dict[Key, int] = {}
-158 63 for i in range(12):
-161 64 try:
-162 65 f[Key(i)] = i
-l 162 163
-164 67 print(i, err)
-l 164 165
-168 68 LOG.fail_at = -1
-170 69 print(len(f), [q.n for q in f])
-f 71 177 36 main
-180 12 LOG = Log()
-186 72 main()
-f 181 187 1 <module>
-191 12 LOG = Log()
+84 39 for i in range(20):
+86 40 d[keys[i]] = i
+90 41 counts("inserted")
+92 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
+106 43 counts("looked up")
+108 44 d[keys[2]] += 1
+114 45 counts("aug")
+116 46 del d[keys[5]]
+119 47 counts("del")
+121 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
+131 49 counts("pop, setdefault")
+132 50 c = d.copy()
+133 51 counts("copy")
+135 52 print(len(c))
+137 53 s = set(keys)
+138 54 counts("set")
+140 55 t = s | {Key(50)}
+143 56 counts("union")
+145 57 print(len(t), len(s & t), len(t - s))
+151 58 counts("ops")
+152 60 LOG.hashes = 0
+153 61 LOG.fail_at = 7
+154 62 f: dict[Key, int] = {}
+155 63 for i in range(12):
+158 64 try:
+159 65 f[Key(i)] = i
+l 159 160
+161 67 print(i, err)
+l 161 162
+165 68 LOG.fail_at = -1
+167 69 print(len(f), [q.n for q in f])
+f 71 174 36 main
+177 12 LOG = Log()
+183 72 main()
+f 178 184 1 <module>
+188 12 LOG = Log()

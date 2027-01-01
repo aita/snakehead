@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file print_top_order.cppm print_top_order.py
 27 7 class P:
 38 13 class D:
-57 22 class Q:
+62 22 class Q:
 file print_top_order.impl.cpp print_top_order.py
 g 33
 g 39
@@ -16,16 +16,16 @@ f 46 53 8 __str__
 65 32 n += 1
 67 33 return "-"
 71 18 n = 0
-92 19 d = D(1, 2)
-94 36 q = Q()
-96 37 print(P(), n, sep=side())
-102 38 print(n, P(), sep=side())
-108 39 print(replace(d, a=q.v), d)
-116 40 if n > 0:
-117 41 m = 4
-120 42 print(P(), m, n, side(), P())
-130 43 for i in range(2):
-136 44 print(P(), i, n, side())
-146 45 print(P(), n, side())
-f 72 151 1 <module>
-155 18 n = 0
+84 19 d = D(1, 2)
+86 36 q = Q()
+94 37 print(P(), n, sep=side())
+100 38 print(n, P(), sep=side())
+106 39 print(replace(d, a=q.v), d)
+114 40 if n > 0:
+115 41 m = 4
+118 42 print(P(), m, n, side(), P())
+127 43 for i in range(2):
+133 44 print(P(), i, n, side())
+144 45 print(P(), n, side())
+f 72 149 1 <module>
+153 18 n = 0

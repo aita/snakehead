@@ -193,6 +193,7 @@ Any attempt(Any f, tuple_of<Any> _dyn_a);
 
 // L94: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

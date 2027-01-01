@@ -2,20 +2,20 @@ snakehead-sourcemap 1
 file opt_concat.cppm opt_concat.py
 0 157 main()
 32 18 class Name:
-56 97 def lines(n: int) -> Iterator[str]:
-97 54 def turn() -> str:
-116 103 def total[T: (int, str)](xs: list[T]) -> str:
-121 104 out = "of "
-123 105 for x in xs:
-125 106 out = out + str(x) + " "
-128 107 return "(" + out + ")" + str(len(xs))
-f 117 129 103 total
-131 103 def total[T: (int, str)](xs: list[T]) -> str:
-136 104 out = "of "
-138 105 for x in xs:
-139 106 out = out + str(x) + " "
-141 107 return "(" + out + ")" + str(len(xs))
-f 132 142 103 total
+61 97 def lines(n: int) -> Iterator[str]:
+102 54 def turn() -> str:
+121 103 def total[T: (int, str)](xs: list[T]) -> str:
+126 104 out = "of "
+128 105 for x in xs:
+130 106 out = out + str(x) + " "
+133 107 return "(" + out + ")" + str(len(xs))
+f 122 134 103 total
+136 103 def total[T: (int, str)](xs: list[T]) -> str:
+141 104 out = "of "
+143 105 for x in xs:
+144 106 out = out + str(x) + " "
+147 107 return "(" + out + ")" + str(len(xs))
+f 137 148 103 total
 file opt_concat.impl.cpp opt_concat.py
 0 157 main()
 g 32
@@ -37,50 +37,50 @@ c 59 93 97 lines
 130 14 return x
 f 121 131 10 said
 134 30 def texts(a: str, b: str, n: int, x: float, yes: bool) -> None:
-140 31 print("(" + a + ", " + b + ")", a + b + a, "" + a + "", ("x" + "y") + a + ("z" + b))
-144 32 print("n=" + str(n) + ";x=" + str(x) + ";" + str(yes) + "." + str(a), f"<{a + b}|{a + ':' + b + '!'}>", f"{f'{n}'}{f'{x:.3f}' + b}")
-149 33 print(len(a + "é" + b), (a + "日本" + b)[-1:], (a + "\0" + b).count("\0"), a + "" + "" == a, repr(a + "\ud800" + b))
-155 34 print(str(n) + str(n), "%d" % n + "/" + "%s" % a, str(n > 0) + "é" + str(-n))
-f 135 160 30 texts
-163 37 def order(n: Name) -> None:
-171 38 print(said("a") + said("b") + said("c"), LOG)
-176 39 LOG.clear()
-178 40 print("[" + f"{n}" + "]" + said("after") + str(n), LOG)
-183 41 LOG.clear()
-185 42 print(f"{n}{said('p') + '-' + said('q')}{n}", LOG)
-191 43 LOG.clear()
-192 44 try:
-194 45 print("x" + said("one") + said("stop") + said("never"))
-l 193 199
-201 47 print(e, LOG)
-l 200 203
-204 48 LOG.clear()
-f 164 205 37 order
-207 54 def turn() -> str:
-209 56 a = a + "b" + a
-210 57 return "|"
-214 51 def changed() -> str:
+139 31 print("(" + a + ", " + b + ")", a + b + a, "" + a + "", ("x" + "y") + a + ("z" + b))
+143 32 print("n=" + str(n) + ";x=" + str(x) + ";" + str(yes) + "." + str(a), f"<{a + b}|{a + ':' + b + '!'}>", f"{f'{n}'}{f'{x:.3f}' + b}")
+148 33 print(len(a + "é" + b), (a + "日本" + b)[-1:], (a + "\0" + b).count("\0"), a + "" + "" == a, repr(a + "\ud800" + b))
+154 34 print(str(n) + str(n), "%d" % n + "/" + "%s" % a, str(n > 0) + "é" + str(-n))
+f 135 159 30 texts
+162 37 def order(n: Name) -> None:
+170 38 print(said("a") + said("b") + said("c"), LOG)
+175 39 LOG.clear()
+177 40 print("[" + f"{n}" + "]" + said("after") + str(n), LOG)
+182 41 LOG.clear()
+184 42 print(f"{n}{said('p') + '-' + said('q')}{n}", LOG)
+190 43 LOG.clear()
+191 44 try:
+193 45 print("x" + said("one") + said("stop") + said("never"))
+l 192 198
+200 47 print(e, LOG)
+l 199 202
+203 48 LOG.clear()
+f 163 204 37 order
+206 54 def turn() -> str:
+208 56 a = a + "b" + a
+209 57 return "|"
+213 51 def changed() -> str:
 219 52 a = "a"
-221 54 def turn() -> str:
-224 59 return a + turn() + a + turn() + a
-f 215 229 51 changed
-233 62 def grown(words: list[str]) -> str:
-239 64 s = ""
-241 65 t = "t"
-243 66 kept: list[str] = []
-245 67 for w in words:
-246 68 s += w + ", " + str(len(s)) + ";"
-247 69 t = t + w + "."
-248 70 kept.append("<" + s + ">")
-249 71 u = s + t + s
-250 72 s = "^" + s + "$" + w if len(w) == 3 else s
-252 73 kept.append(u)
-255 74 return "\n".join(kept) + "\n" + s + "\n" + t
-f 234 256 62 grown
-259 77 def long(a: str) -> str:
-263 78 return (
-f 260 282 77 long
-286 110 def past(k: int, n: int) -> str:
+222 54 def turn() -> str:
+225 59 return a + turn() + a + turn() + a
+f 214 230 51 changed
+234 62 def grown(words: list[str]) -> str:
+240 64 s = ""
+242 65 t = "t"
+244 66 kept: list[str] = []
+246 67 for w in words:
+247 68 s += w + ", " + str(len(s)) + ";"
+248 69 t = t + w + "."
+249 70 kept.append("<" + s + ">")
+250 71 u = s + t + s
+251 72 s = "^" + s + "$" + w if len(w) == 3 else s
+253 73 kept.append(u)
+256 74 return "\n".join(kept) + "\n" + s + "\n" + t
+f 235 257 62 grown
+260 77 def long(a: str) -> str:
+264 78 return (
+f 261 283 77 long
+287 110 def past(k: int, n: int) -> str:
 294 112 LOG.clear()
 295 113 try:
 296 114 if k == 0:
@@ -98,7 +98,7 @@ l 296 345
 347 126 return str(e)[:30]
 l 346 349
 350 113 try:
-f 287 351 110 past
+f 288 351 110 past
 355 129 def named(n: int) -> str:
 359 131 s = "s"
 361 132 text = s + str(n) + (s := "t") + s + str(n := n + 1) + str(n) + "."
@@ -110,19 +110,19 @@ f 356 373 129 named
 387 142 texts("", "", -3, -0.0, False)
 388 143 texts("€", "r" * 70, 10**40, 1e300, True)
 393 144 order(Name("Ada", "Lovelace"))
-395 145 print(Name("Alan", "Turing").tag(3), changed())
-400 146 print(grown(["one", "two", "three", "four", "six"]))
-404 147 print(list(lines(4)), total([1, 2]), total(["a"]))
-415 148 print(long("x"), long(""))
-418 149 for k in range(6):
-422 150 print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
-506 151 print(named(8))
-508 152 LOG.clear()
-510 153 print("last" + said("x") + said("stop") + "!")
-f 377 514 139 main
-517 7 LOG: list[str] = []
-523 136 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
-f 518 524 1 <module>
-528 7 LOG: list[str] = []
-547 139 def main() -> None:
-552 157 main()
+396 145 print(Name("Alan", "Turing").tag(3), changed())
+401 146 print(grown(["one", "two", "three", "four", "six"]))
+405 147 print(list(lines(4)), total([1, 2]), total(["a"]))
+416 148 print(long("x"), long(""))
+419 149 for k in range(6):
+423 150 print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
+507 151 print(named(8))
+509 152 LOG.clear()
+511 153 print("last" + said("x") + said("stop") + "!")
+f 377 515 139 main
+518 7 LOG: list[str] = []
+524 136 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
+f 519 525 1 <module>
+529 7 LOG: list[str] = []
+548 139 def main() -> None:
+553 157 main()

@@ -21,8 +21,6 @@ namespace snk::creatures {
 namespace py = snakehead;
 using py::Int, py::str;
 
-constexpr const char* snk_file_ = "creatures.py";
-
 // L8: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(str name)
 {
@@ -108,24 +106,6 @@ bool Badge::eq_(const Tag* other_) const
 str Spot::repr_() const
 {
     return py::format("Spot(x=", x, ", y=", y, ")");
-}
-
-// L46: def tricks_of(a: Animal) -> int:
-SNK_SMALL std::int64_t tricks_of(Animal* a)
-{
-    if (py::is<Dog>(a)) {
-        return static_cast<Dog*>(a)->tricks;
-    }
-    return -1;
-}
-
-// L53: def kind(a: Animal) -> str:
-SNK_SMALL str kind(Animal* a)
-{
-    SNK_DEF("kind", 53, str);  SNK_ROOTS(a);
-
-    return py::format(py::type_attr_module(py::type_of(a)), ".",
-            py::type_attr_name(py::type_of(a)));
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

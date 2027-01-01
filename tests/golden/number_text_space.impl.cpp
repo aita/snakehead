@@ -28,12 +28,10 @@ void f(str s)
 
     std::uint64_t r_room = 0;
     r_room = 0;
-    str r = "";
-            SNK_ROOTS(s, r, (py::shadow::ErasedWide) held, (str) ch, (Int) tmp_1, (Int) tmp_2,
-                    (str) value_1, (Int) tmp_3, (str) value_2);
+    str r = "";  SNK_ROOTS(s, r, (py::shadow::ErasedWide) held, (Int) tmp_1);
     {
         auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
-        for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(5);
+        for (str ch : held) {  SNK_GC_WITH(ch); SNK_POLL(5);
             // L6: r += str(ord(ch)) + " "
             Int tmp_1 = py::ord(ch);  SNK_KEEP(tmp_1); SNK_CHECK(6);
             r = py::own::append(r, r_room, py::to_str(tmp_1), " ");  SNK_KEEP(r);
@@ -41,17 +39,17 @@ void f(str s)
     }
     SNK_TRY {
         // L8: r += f"int {int(s)} "
-        Int tmp_2 = py::parse_int(s);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-        str value_1 = py::format("int ", tmp_2, " ");  SNK_KEEP(value_1); SNK_CHECK_GC(8);
-        r = py::own::append(r, r_room, value_1);  SNK_KEEP(r); SNK_DROP(value_1); SNK_GC();
+        Int tmp_2 = py::parse_int(s);  SNK_CHECK(8); SNK_GC_WITH(tmp_2);
+        str value_1 = py::format("int ", tmp_2, " ");  SNK_CHECK(8); SNK_GC_WITH(value_1);
+        r = py::own::append(r, r_room, value_1);  SNK_KEEP(r); SNK_GC();
     } SNK_EXCEPT(ValueError) {
         r = py::own::append(r, r_room, "int - ");  SNK_KEEP(r); SNK_GC();
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     SNK_TRY {
         // L12: r += f"int8 {int(s, 8)} "
-        Int tmp_3 = py::parse_int_base(s, 8);  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
-        str value_2 = py::format("int8 ", tmp_3, " ");  SNK_KEEP(value_2); SNK_CHECK_GC(12);
-        r = py::own::append(r, r_room, value_2);  SNK_KEEP(r); SNK_DROP(value_2); SNK_GC();
+        Int tmp_3 = py::parse_int_base(s, 8);  SNK_CHECK(12); SNK_GC_WITH(tmp_3);
+        str value_2 = py::format("int8 ", tmp_3, " ");  SNK_CHECK(12); SNK_GC_WITH(value_2);
+        r = py::own::append(r, r_room, value_2);  SNK_KEEP(r); SNK_GC();
     } SNK_EXCEPT(ValueError) {
         r = py::own::append(r, r_room, "int8 - ");  SNK_KEEP(r); SNK_GC();
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
@@ -68,9 +66,9 @@ void f(str s)
 // L22: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 22, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) c);
+    SNK_DEF("main", 22, void);
 
-    {
+    {  SNK_ROOTS((py::shadow::ErasedWide) held, (str) c);
         auto&& held = list<str>{"\034", "\035", "\036", "\037", "", " ", " ", "　", " ", "\t",
                 "\013", "\014", str(std::string_view("\000", 1)), "\177", "​"};
                 SNK_KEEP(held); SNK_GC();
@@ -93,7 +91,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    number_text_space::main();  SNK_CHECK_GC(35);
+    number_text_space::main();  SNK_CHECK(35);
 }
 
 // The module's initialisation (number_text_space.py's top): it runs once, at the first import of

@@ -8,6 +8,9 @@
    the program's modules are found (Front.given).
 
    What a test file has that would not run is said, never left out: by [refused] of one test, or of the whole file. *)
+
+module Unix = Host_unix
+
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module Front = Semantic.Front
@@ -547,7 +550,7 @@ let conftests_of ~program path =
 (* pytest's settings in the program's directory, which choose what it runs and are not read *)
 let settings ~program =
   let top = Unix.realpath (Filename.dirname program) in
-  let says part f = Sys.file_exists f && Str.string_match (Str.regexp (".*" ^ Str.quote part)) (String.map (fun c -> if c = '\n' then ' ' else c) (Syntax.Parse.read_file f)) 0 in
+  let says part f = Sys.file_exists f && Syntax.Find.first part (Syntax.Parse.read_file f) 0 <> None in
   List.filter_map (fun (n, part) -> let f = Filename.concat top n in if says part f then Some f else None)
     [ ("pytest.ini", ""); (".pytest.ini", ""); ("pyproject.toml", "[tool.pytest"); ("tox.ini", "[pytest]"); ("setup.cfg", "[tool:pytest]") ]
 
@@ -655,7 +658,7 @@ let prepare ~(project : Semantic.Project.t) ~given program =
   let cwd = Unix.realpath (Sys.getcwd ()) ^ Filename.dir_sep in
   let shown p = if String.starts_with ~prefix:cwd p then String.sub p (String.length cwd) (String.length p - String.length cwd) else p in
   (* (pytest's: of what is asked for, the directories above each and its own, and those `test*` directly in it) *)
-  let asked = List.map (fun a -> let a = List.hd (Str.split (Str.regexp_string "::") a) in Unix.realpath (if Sys.is_directory a then a else Filename.dirname a))
+  let asked = List.map (fun a -> let a = match Syntax.Find.first "::" a 0 with Some k -> String.sub a 0 k | None -> a in Unix.realpath (if Sys.is_directory a then a else Filename.dirname a))
       (if given = [] then [ dir ] else given) in
   let initial = List.filter (fun p ->
       let d = Unix.realpath (Filename.dirname p) in

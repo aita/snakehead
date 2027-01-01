@@ -106,6 +106,7 @@ list<Any> i();
 
 // L18: lambda F:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any F);
 
     void trace_fields(py::Tracer&) const;
@@ -127,6 +128,7 @@ Any k(str F);
 
 // L23: def inner(F="<b"):
 struct inner_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(str F = "<b");
 
     void trace_fields(py::Tracer&) const;

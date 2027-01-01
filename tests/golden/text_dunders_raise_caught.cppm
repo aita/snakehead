@@ -74,6 +74,11 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Bad* b, Int n);
+    inline void init_fresh_(Bad* b, Int n)
+    {
+        this->b.fresh(b);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

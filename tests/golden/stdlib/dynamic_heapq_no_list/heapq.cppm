@@ -63,12 +63,13 @@ template <class T> SNK_SMALL void heappush(list<T> heap, T item)
 // Pop the smallest item off the heap, maintaining the heap invariant.
 template <class T> T heappop(list<T> heap)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) == 0) {
         // L41: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 41);
     }
+            SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
     T lastelt = heap.pop();  SNK_CHECK(42);
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
@@ -91,14 +92,14 @@ template <class T> T heappop(list<T> heap)
 // item = heapreplace(heap, item)
 template <class T> T heapreplace(list<T> heap, T item)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) == 0) {
         // L63: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 63);
     }
-    T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
-    heap.set_unchecked(0, item);  SNK_CHECK(0);
+    T returnitem = heap.unchecked(0);
+    heap.set_unchecked(0, item);  SNK_CHECK(0);  SNK_ROOTS_IN(py::ctx(), returnitem);
     heapq::_siftup<T>(heap, 0);  SNK_CHECK(66);
     return returnitem;
 }
@@ -110,14 +111,14 @@ template <class T> T heapreplace(list<T> heap, T item)
 // a separate call to heappop().
 template <class T> SNK_SMALL T heappushpop(list<T> heap, T item)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) != 0 && py::py_lt<T>(heap.unchecked(0), item)) {
         // L77: returnitem = heap[0]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(0, item_1), 77);
-        T returnitem = item_1;  SNK_KEEP(returnitem);
-        heap.set_unchecked(0, item);  SNK_CHECK(76);
+        T returnitem = item_1;
+        heap.set_unchecked(0, item);  SNK_CHECK(76);  SNK_ROOTS_IN(py::ctx(), returnitem);
         heapq::_siftup<T>(heap, 0);  SNK_CHECK(79);
         return returnitem;
     }
@@ -157,12 +158,13 @@ template <class T> SNK_SMALL void heappush_max(list<T> heap, T item)
 // Maxheap variant of heappop.
 template <class T> T heappop_max(list<T> heap)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) == 0) {
         // L245: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 245);
     }
+            SNK_ROOTS_IN(py::ctx(), heap, (T) returnitem);
     T lastelt = heap.pop();  SNK_CHECK(246);
     if (py::len(heap) != 0) {
         T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
@@ -177,14 +179,14 @@ template <class T> T heappop_max(list<T> heap)
 // Maxheap variant of heapreplace.
 template <class T> T heapreplace_max(list<T> heap, T item)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) == 0) {
         // L258: raise IndexError("index out of range")  # CPython's _heapq message
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 258);
     }
-    T returnitem = heap.unchecked(0);  SNK_KEEP(returnitem);
-    heap.set_unchecked(0, item);  SNK_CHECK(0);
+    T returnitem = heap.unchecked(0);
+    heap.set_unchecked(0, item);  SNK_CHECK(0);  SNK_ROOTS_IN(py::ctx(), returnitem);
     heapq::_siftup_max<T>(heap, 0);  SNK_CHECK(261);
     return returnitem;
 }
@@ -196,14 +198,14 @@ template <class T> T heapreplace_max(list<T> heap, T item)
 // a separate call to heappop_max().
 template <class T> SNK_SMALL T heappushpop_max(list<T> heap, T item)
 {
-    SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), (T) returnitem);
+    SNK_LIB_FRAME(T);
 
     if (py::len(heap) != 0 && py::py_lt<T>(item, heap.unchecked(0))) {
         // L272: returnitem = heap[0]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(0, item_1), 272);
-        T returnitem = item_1;  SNK_KEEP(returnitem);
-        heap.set_unchecked(0, item);  SNK_CHECK(271);
+        T returnitem = item_1;
+        heap.set_unchecked(0, item);  SNK_CHECK(271);  SNK_ROOTS_IN(py::ctx(), returnitem);
         heapq::_siftup_max<T>(heap, 0);  SNK_CHECK(274);
         return returnitem;
     }

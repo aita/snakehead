@@ -49,14 +49,14 @@ template <> void Box<double>::init_(double x)
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1, (Int) grown_1,
-            (Int) joined_1, (std::tuple<Int, Int, Int>) pair_1, (Int) positive_1, (Box<Int>*) box_1,
-            (Int) bump_1, (Box<double>*) box_2);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<double>> box_obj_1;
+            SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1,
+                    (Int) grown_1, (Int) joined_1, (std::tuple<Int, Int, Int>) pair_1,
+                    (Int) positive_1, (Int) bump_1);
     // L39: print(grown(3), grown(1.5))
-    Int grown_1 = assignment_expr_constrained::grown<Int>(3);  SNK_KEEP(grown_1); SNK_CHECK_GC(39);
+    Int grown_1 = assignment_expr_constrained::grown<Int>(3);  SNK_KEEP(grown_1); SNK_CHECK(39);
     double grown_2 = assignment_expr_constrained::grown<double>(1.5);  SNK_CHECK(39);
     py::print(grown_1, grown_2);  SNK_CHECK_GC(39);
     // L40: print(joined([1, 2, 3], 1), joined(["a", "b"], "-"))
@@ -78,12 +78,12 @@ void main()
             SNK_CHECK(42);
     double positive_3 = assignment_expr_constrained::positive<double>(list<double>{0.5, 2.5});
             SNK_CHECK(42);
-    py::print(positive_1, positive_2, positive_3);  SNK_CHECK_GC(42);
+    py::print(positive_1, positive_2, positive_3);  SNK_CHECK_GC(42); SNK_KEEP(box_obj);
     // L43: print(Box(1).bump(2), Box(0.5).bump(0.25))
-    Box<Int>* box_1 = py::init_rooted(box_obj.make(), 1);  SNK_KEEP(box_1); SNK_CHECK_GC(43);
-    Int bump_1 = box_1->bump(2);  SNK_KEEP(bump_1); SNK_DROP(box_1); SNK_CHECK(43);
-    Box<double>* box_2 = py::init_rooted(box_obj_1.make(), 0.5);  SNK_KEEP(box_2); SNK_CHECK_GC(43);
-    double bump_2 = box_2->bump(0.25);  SNK_DROP(box_2); SNK_CHECK(43);
+    Box<Int>* box_1 = py::init_rooted(box_obj.make(), 1);  SNK_CHECK_GC(43);
+    Int bump_1 = box_1->bump(2);  SNK_KEEP(bump_1); SNK_CHECK(43); SNK_KEEP(box_obj_1);
+    Box<double>* box_2 = py::init_rooted(box_obj_1.make(), 0.5);  SNK_CHECK_GC(43);
+    double bump_2 = box_2->bump(0.25);  SNK_CHECK(43);
     py::print(bump_1, bump_2);  SNK_CHECK_GC(43);
 }
 

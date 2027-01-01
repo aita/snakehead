@@ -74,15 +74,97 @@ let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
    Box[list[int]]). *)
 let as_base = ref false
 
+(* A number that types of equal_ty have in common, from their outside alone *)
+let rec shape depth = function
+  | TMaybe t -> shape depth (or_none t)
+  | TClass c when depth = 0 || c.targs = [] -> Hashtbl.hash c.cname
+  | _ when depth = 0 -> 0
+  | TClass c -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (Hashtbl.hash c.cname) c.targs
+  | TList t -> 3 + 31 * shape (depth - 1) t
+  | TOptional t -> 5 + 31 * shape (depth - 1) t
+  | TTuple ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 7 ts
+  | TUnion ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 11 ts
+  | TFunc (ts, r) -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (13 + shape (depth - 1) r) ts
+  | TDict (k, v) -> (43 + 31 * shape (depth - 1) k + 961 * shape (depth - 1) v) land max_int
+  | TSet t -> 47 + 31 * shape (depth - 1) t
+  | TEnum e -> Hashtbl.hash e.ename
+  | TVar n -> Hashtbl.hash n
+  | TInt -> 17 | TBool -> 19 | TStr -> 23 | TBytes -> 29 | TNone -> 37 | TAny -> 41
+  | _ -> 1
+
+(* Which of many function types match one (ty_match), without asking each: they are kept by how many parameters they have and by
+   the outside of the first and of the result, which two that match have in common ([wild]: one that matches others). *)
+let wild = -1
+let outside = function
+  | TVar _ | TMaybe _ -> wild
+  | TClass c -> Hashtbl.hash (generic_of c).cname
+  | TList _ -> 3 | TOptional _ -> 5 | TTuple _ -> 7 | TUnion _ -> 11 | TFunc _ -> 13 | TInt -> 17 | TBool -> 19 | TStr -> 23 | TBytes -> 29 | TNone -> 37 | TAny -> 41
+  | _ -> 1
+let outsides ps r = (List.length ps, (match ps with p :: _ -> outside p | [] -> 1), outside r)
+(* What [outsides] gives for those that match [t]; None: for any *)
+let alike = function
+  | TFunc (ps, r) ->
+    (match outsides ps r with
+     | _, p, r when p = wild || r = wild -> None
+     | n, p, r -> Some [ (n, p, r); (n, wild, r); (n, p, wild); (n, wild, wild) ])
+  | _ -> None
+type 'a by_function = { all : (ty * 'a) list; kept_by : (int * int * int, int * ty * 'a) Hashtbl.t }
+let by_function (all : (ty * 'a) list) =
+  let kept_by = Hashtbl.create 64 in
+  List.iteri (fun i (t, x) -> match t with TFunc (ps, r) -> Hashtbl.add kept_by (outsides ps r) (i, t, x) | _ -> ()) all;
+  { all; kept_by }
+(* What those that match [t] have, in the order of them all *)
+let matching (b : 'a by_function) (t : ty) =
+  let all () = List.filter_map (fun (t', x) -> if ty_match t t' then Some x else None) b.all in
+  match alike t with
+  | None -> all ()
+  | Some keys ->
+    let some = List.concat_map (fun k -> Hashtbl.find_all b.kept_by k) keys in
+    List.sort (fun (i, _) (j, _) -> Int.compare i j) (List.filter_map (fun (i, t', x) -> if ty_match t t' then Some (i, x) else None) some)
+    |> List.map snd
+
+(* pctx.instances by what they are of. What is found here counts where it is among those still: a check that is given up
+   puts back those there were. *)
+type kept_instance = { icls : cls; mutable live : bool }
+let instance_table : (string * int, kept_instance) Hashtbl.t = Hashtbl.create 256
+let instance_key (g : cls) (args : ty list) = (g.cname, List.fold_left (fun h t -> (31 * h + shape 3 t) land max_int) 0 args)
+
+(* Which are among pctx.instances: [live], as of the list that [instance_stack] begins with (each with the list as it was once
+   it was added). A list that is put back is mostly an earlier one, whose later instances are taken off. *)
+let instance_stack : (cls list * kept_instance) list ref = ref []
+let sync_instances () =
+  let rec off () = match !instance_stack with
+    | (l, i) :: rest when l != pctx.instances -> i.live <- false; instance_stack := rest; off ()
+    | _ -> () in
+  if (match !instance_stack with (l, _) :: _ -> l != pctx.instances | [] -> pctx.instances <> []) then begin
+    off ();
+    if !instance_stack = [] then begin
+      let rec nodes acc = function [] -> acc | _ :: rest as l -> nodes (l :: acc) rest in
+      List.iter (fun l ->
+          let i = List.hd l in
+          let g = Option.value i.origin ~default:i in
+          match List.find_opt (fun k -> k.icls == i) (Hashtbl.find_all instance_table (instance_key g i.targs)) with
+          | Some k -> k.live <- true; instance_stack := (l, k) :: !instance_stack
+          | None -> ()) (nodes [] pctx.instances)
+    end
+  end
+
 let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
   else
-    match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args) pctx.instances with
-    | Some i -> i
+    let key = instance_key g args in
+    sync_instances ();
+    match List.find_opt (fun k -> k.live && (match k.icls.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty k.icls.targs args)
+            (Hashtbl.find_all instance_table key) with
+    | Some k -> k.icls
     | None ->
       let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
+      sync_instances ();   (* (its base may be one that is new) *)
       pctx.instances <- i :: pctx.instances;
+      let k = { icls = i; live = true } in
+      Hashtbl.add instance_table key k;
+      instance_stack := (pctx.instances, k) :: !instance_stack;
       Type_args.note args;
       i
 

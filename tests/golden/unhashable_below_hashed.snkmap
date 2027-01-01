@@ -22,17 +22,17 @@ l 69 73
 74 21 print("no key")
 l 74 75
 76 22 try:
-78 23 print(hash(E()))
-l 77 80
-82 25 print(e)
-l 81 84
-86 37 hs: list[H] = [H(), E(), F(), G()]
-88 38 for h in hs:
-93 39 try:
-95 40 print(hash(h), end=" ")
-99 41 print(len({h}))
-l 94 103
-105 43 print(e)
-l 104 107
-f 61 110 1 <module>
-114 18 try:
+79 23 print(hash(E()))
+l 77 81
+83 25 print(e)
+l 82 85
+87 37 hs: list[H] = [H(), E(), F(), G()]
+89 38 for h in hs:
+94 39 try:
+96 40 print(hash(h), end=" ")
+100 41 print(len({h}))
+l 95 104
+106 43 print(e)
+l 105 108
+f 61 111 1 <module>
+115 18 try:

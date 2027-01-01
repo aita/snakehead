@@ -52,7 +52,7 @@ void R::go()
                 str tmp_4 = py::dyn::as_str(py::dyn::repr_text(e));  SNK_CHECK(50);
                 py::print(tmp_4);  SNK_CHECK_GC(50);
             } SNK_FINALLY {
-                e = py::dyn::unbound();  SNK_KEEP(e);
+                e = py::dyn::unbound();
             } SNK_END_TRY
         } else {
             // L50: except self.errors as e: print(repr(e))
@@ -68,11 +68,10 @@ Any attempt(Any f, Any exc, Any log, dict<str, Any> _dyn_kw)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(f, exc, log, _dyn_kw, result, (Any) kw, (Any) e, (Any) other, (Any) snk_u,
-                    (str) tmp_5, (Any) snk_u_1);
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
-    Any e = py::dyn::unbound();  SNK_KEEP(e);
-    Any other = py::dyn::unbound();  SNK_KEEP(other);
+    Any kw = py::box(_dyn_kw);  SNK_GC_WITH(f, exc, log, _dyn_kw, result, kw);
+    Any e = py::dyn::unbound();
+    Any other = py::dyn::unbound();
+            SNK_ROOTS(f, exc, log, _dyn_kw, result, kw, e, other, (Any) snk_u);
     // L3: Exception
     bool tmp_1 = py::dyn::is_omitted(exc);  SNK_CHECK_GC(3);
     if (tmp_1) {
@@ -105,9 +104,9 @@ Any attempt(Any f, Any exc, Any log, dict<str, Any> _dyn_kw)
                 // L9: log("caught", type(e).__name__, e)
                 Any snk_u = py::box(str("caught"));  SNK_KEEP(snk_u); SNK_GC();
                 str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {e}));
-                        SNK_KEEP(tmp_5); SNK_CHECK_GC(9);
-                Any snk_u_1 = py::box(tmp_5);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_5); SNK_GC();
-                py::dyn::call(log, {snk_u, snk_u_1, e});  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(9);
+                        SNK_CHECK(9); SNK_GC_WITH(tmp_5);
+                Any snk_u_1 = py::box(tmp_5);  SNK_GC_WITH(snk_u_1);
+                py::dyn::call(log, {snk_u, snk_u_1, e});  SNK_DROP(snk_u); SNK_CHECK(9);
                 e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
             } SNK_FINALLY {
                 e = py::dyn::unbound();  SNK_KEEP(e);
@@ -284,24 +283,23 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(_dyn_a, result, (Any) a, (Any) i, (Any) e, (Any) last,
-                    (Int) _dyn_i_74_12_from_1, (Any) tmp_1, (Int) tmp_2, (Int) _dyn_i_74_12_to_1,
-                    (py::RangeLoop<true>) _dyn_i_74_12_range_1, (Int) _dyn_i_74_12_big_1,
-                    (Any) tmp_3, (Any) tmp_7, (Any) tmp_8, (BaseException*) tmp_9);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any i = py::dyn::unbound();  SNK_KEEP(i);
-    Any e = py::dyn::unbound();  SNK_KEEP(e);
-    Any last = py::dyn::unbound();  SNK_KEEP(last);
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, result, a);
+    Any i = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any last = py::dyn::unbound();
     // L74: for i in range(times):
     //          try:
     //              return f(*a)
     //          except exc as e:
     //              last = e
     //              print("try", i, e)
-    Int _dyn_i_74_12_from_1 = Int(0);  SNK_KEEP(_dyn_i_74_12_from_1);
+    Int _dyn_i_74_12_from_1 = Int(0);
+            SNK_ROOTS(_dyn_a, result, a, i, e, last, _dyn_i_74_12_from_1, (Any) tmp_1, (Int) tmp_2,
+                    (Int) _dyn_i_74_12_to_1, (py::RangeLoop<true>) _dyn_i_74_12_range_1,
+                    (Int) _dyn_i_74_12_big_1, (Any) tmp_3, (Any) tmp_7);
     Any tmp_1 = py::box(py::dyn::index_value(times));  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(74);
-    Int _dyn_i_74_12_to_1 = tmp_2;  SNK_KEEP(_dyn_i_74_12_to_1);
+    Int _dyn_i_74_12_to_1 = tmp_2;
     std::int64_t _dyn_i_74_12_a_1 = 0;
     std::int64_t _dyn_i_74_12_b_1 = 0;
     bool _dyn_i_74_12_cut_1 = false;
@@ -330,7 +328,7 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
                 //          print("try", i, e)
                 bool tmp_6 = py::dyn::as_bool(
                         py::dyn::run(py::dyn::Op(49), "isinstance",
-                        {py::box(_snk_caught_77_16), exc->value}));  SNK_CHECK(77);
+                        {py::box(_snk_caught_77_16), exc}));  SNK_CHECK(77);
                 if (tmp_6) {
                     e = py::box(_snk_caught_77_16);  SNK_KEEP(e);
                     SNK_TRY {
@@ -354,9 +352,9 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
     // L80: raise last
     Any tmp_7 = py::dyn::bound(last, "last");  SNK_KEEP(tmp_7); SNK_CHECK(80);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "to_raise", {tmp_7});
-            SNK_KEEP(tmp_8); SNK_DROP(result, tmp_1, tmp_7); SNK_CHECK_GC(80);
+            SNK_DROP(result, tmp_1, tmp_7); SNK_CHECK(80); SNK_GC_WITH(tmp_8);
     BaseException* tmp_9 = py::dyn::to_object<BaseException>(tmp_8, false);
-            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(80);
+            SNK_CHECK(80); SNK_GC_WITH(tmp_9);
     SNK_RAISE(tmp_9, 80);
 }
 
@@ -364,7 +362,7 @@ Any deco_closure_8::operator()(Any f)
 {
     SNK_DEF("deco", 72, Any);
 
-    fn<Any(tuple_of<Any>)> w = w_closure_7{times, f, exc};  SNK_ROOTS(f, w, (Any) tmp_1);
+    fn<Any(tuple_of<Any>)> w = w_closure_7{times, f, exc};  SNK_ROOTS(f, w);
     // L82: return w
 
     Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>)>(w),
@@ -374,26 +372,24 @@ Any deco_closure_8::operator()(Any f)
             return &info; }(),
             [](const fn<Any(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-            return f(a0_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
+            return f(a0_); });  SNK_CHECK(82); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L71: def retry(times, exc=Exception):
-Any retry(Any times, Any exc_arg)
+Any retry(Any times, Any exc)
 {
-    SNK_DEF("retry", 71, Any);
+    SNK_DEF("retry", 71, Any);  SNK_ROOTS(times, exc, (fn<Any(Any)>) deco);
 
-    py::Cell<Any>* exc = py::make<py::Cell<Any>>();
-    exc->value = py::shaded(exc_arg);  SNK_ROOTS(times, exc, (fn<Any(Any)>) deco, (Any) tmp_2);
     // L71: Exception
 
-    bool tmp_1 = py::dyn::is_omitted(exc->value);  SNK_CHECK_GC(71);
+    bool tmp_1 = py::dyn::is_omitted(exc);  SNK_CHECK_GC(71);
     if (tmp_1) {
         // L71: Exception
         SNK_REQUIRE(py::var_is_set(dynamic_except_computed::snk_h_set_Zudyndef_retryZd_exc,
                 py::FaultKind::NameError, "name '_dyndef_retry$_exc' is not defined"), 71);
                 SNK_GC();
-        exc->value = py::stored<Any>(exc, dynamic_except_computed::snk_u_Zudyndef_retryZd_exc);
+        exc = dynamic_except_computed::snk_u_Zudyndef_retryZd_exc;  SNK_KEEP(exc);
     }
     fn<Any(Any)> deco = deco_closure_8{times, exc};  SNK_KEEP(deco);
 
@@ -403,7 +399,7 @@ Any retry(Any times, Any exc_arg)
              static constexpr py::dyn::Param ps[] = {{"f", 0, false}};
             static constexpr py::dyn::FuncInfo info{"retry.<locals>.deco", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_2); SNK_CHECK_GC(84);
+            });  SNK_CHECK(84); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -414,10 +410,10 @@ namespace snk::dynamic_except_computed {
 // L87: @retry(2, ValueError) def parsed(s):
 SNK_SMALL Any _decorated_parsed(Any s)
 {
-    SNK_DEF("parsed", 87, Any);  SNK_ROOTS(s, (Int) tmp_1);
+    SNK_DEF("parsed", 87, Any);  SNK_ROOTS(s);
 
     // L89: return int(s)
-    Int tmp_1 = py::dyn::whole_of(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
+    Int tmp_1 = py::dyn::whole_of(s);  SNK_CHECK(89); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -440,9 +436,9 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 25, Any);
 
     // L25: {}["k"]
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+            SNK_DROP(tmp_1); SNK_CHECK(25); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -451,9 +447,9 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 25, Any);
 
     // L25: {}["k"]
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1, (Any) tmp_2);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(25);  SNK_ROOTS(tmp_1);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("k")));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
+            SNK_DROP(tmp_1); SNK_CHECK(25); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -520,13 +516,12 @@ void snk_h_top()
     dynamic_except_computed::snk_u_Zudyndef_retryZd_exc =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_except_computed::snk_h_set_Zudyndef_retryZd_exc = false;
+    dynamic_except_computed::snk_u_Zudyndef_attemptZd_exc =
+            py::stored_global<Any>(py::box(&Exception::descriptor));  SNK_GC();
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held25, (Any) tmp_3, (Any) held25_2,
                     (Any) tmp_4, (Any) held25_3, (Any) tmp_5, (Any) held26, (Any) tmp_6,
                     (Any) held26_2, (Any) tmp_7, (Any) held26_3, (Any) tmp_8, (Any) held26_4,
-                    (Any) held38, (Any) held38_2, (Any) tmp_9, (Any) e_1, (Any) retry_1,
-                    (Any) tmp_12, (Any) tmp_14);
-    dynamic_except_computed::snk_u_Zudyndef_attemptZd_exc =
-            py::stored_global<Any>(py::box(&Exception::descriptor));  SNK_GC();
+                    (Any) held38, (Any) held38_2, (Any) tmp_9, (Any) e_1, (Any) retry_1);
     // L3: print
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -550,21 +545,21 @@ void snk_h_top()
             SNK_CHECK(3);
     // L25: print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda:
     //         {}["k"], (ValueError, LookupError)))
-    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_2 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
     Any held25 = dynamic_except_computed::attempt(tmp_2, py::dyn::omitted_value(),
             py::dyn::omitted_value(), dict<str, Any>());  SNK_KEEP(held25); SNK_CHECK_GC(25);
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_3 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
     Any held25_2 = dynamic_except_computed::attempt(tmp_3, py::box(&KeyError::descriptor),
             py::dyn::omitted_value(), dict<str, Any>());  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -576,28 +571,28 @@ void snk_h_top()
     py::print_in_turn(held25, held25_2, held25_3);  SNK_CHECK_GC(25);
     // L26: print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError),
     //         attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
     Any held26 = dynamic_except_computed::attempt(tmp_5, py::box(&KeyError::descriptor),
             py::dyn::omitted_value(), dict<str, Any>());  SNK_KEEP(held26); SNK_CHECK_GC(26);
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_6 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_4{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
     Any held26_2 = dynamic_except_computed::attempt(tmp_6, py::box(&KeyError::descriptor),
             py::dyn::omitted_value(), dict<str, Any>());  SNK_KEEP(held26_2); SNK_CHECK_GC(26);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
+    Any tmp_7 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_5{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
     Any held26_3 = dynamic_except_computed::attempt(tmp_7, py::box(&KeyError::descriptor),
             py::dyn::omitted_value(), dict<str, Any>());  SNK_KEEP(held26_3); SNK_CHECK_GC(26);
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_6{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -670,17 +665,16 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"s", 0, false}};
             static constexpr py::dyn::FuncInfo info{"parsed", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_12);
             SNK_DROP(held25_2, held25_3, held25, held26_4, held26_2, held26, held26_3, held38_2);
             SNK_DROP(held38, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(tmp_8);
-            SNK_CHECK_GC(87);
-    Any tmp_13 = py::dyn::call(retry_1, {tmp_12});  SNK_DROP(retry_1, tmp_12); SNK_CHECK(87);
+            SNK_CHECK(87); SNK_GC_WITH(tmp_12);
+    Any tmp_13 = py::dyn::call(retry_1, {tmp_12});  SNK_DROP(retry_1); SNK_CHECK(87);
     dynamic_except_computed::parsed = py::stored_global<Any>(tmp_13);  SNK_CHECK(87);
 
     // L92: print(parsed("4"))
     Any tmp_14 = py::dyn::call(dynamic_except_computed::parsed, {py::box(str("4"))});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(92);
-    py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(92);
+            SNK_CHECK(92); SNK_GC_WITH(tmp_14);
+    py::print(tmp_14);  SNK_CHECK_GC(92);
     SNK_TRY {
         py::dyn::call(dynamic_except_computed::parsed, {py::box(str("x"))});  SNK_CHECK_GC(94);
     } SNK_EXCEPT(ValueError, _snk_except_95_0) {

@@ -54,6 +54,11 @@ struct DefragResult : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str url, str fragment);
+    inline void init_fresh_(str url, str fragment)
+    {
+        this->url = py::stored_fresh<str>(this, url);
+        this->fragment = py::stored_fresh<str>(this, fragment);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -80,6 +85,14 @@ struct SplitResult : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str scheme, str netloc, str path, str query, str fragment);
+    inline void init_fresh_(str scheme, str netloc, str path, str query, str fragment)
+    {
+        this->scheme = py::stored_fresh<str>(this, scheme);
+        this->netloc = py::stored_fresh<str>(this, netloc);
+        this->path = py::stored_fresh<str>(this, path);
+        this->query = py::stored_fresh<str>(this, query);
+        this->fragment = py::stored_fresh<str>(this, fragment);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -120,6 +133,15 @@ struct ParseResult : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str scheme, str netloc, str path, str params, str query, str fragment);
+    inline void init_fresh_(str scheme, str netloc, str path, str params, str query, str fragment)
+    {
+        this->scheme = py::stored_fresh<str>(this, scheme);
+        this->netloc = py::stored_fresh<str>(this, netloc);
+        this->path = py::stored_fresh<str>(this, path);
+        this->params = py::stored_fresh<str>(this, params);
+        this->query = py::stored_fresh<str>(this, query);
+        this->fragment = py::stored_fresh<str>(this, fragment);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -195,9 +217,17 @@ str quote(std::variant<bytes, str> string, str safe = "/",
 //         str | None = None) -> str:
 // Like quote(), but also replace ' ' with '+', as required for quoting
 // HTML form values.
-SNK_SMALL str quote_plus(std::variant<bytes, str> string, str safe = "",
+inline SNK_SMALL str quote_plus(std::variant<bytes, str> string, str safe = "",
         Optional<str> encoding = Optional<str>{py::nothing},
-        Optional<str> errors = Optional<str>{py::nothing});
+        Optional<str> errors = Optional<str>{py::nothing})
+{
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), safe, (str) quote_1);
+
+    // L122: return quote(string, safe + " ", encoding, errors).replace(" ", "+")
+    str quote_1 = parse::quote(string, safe + " ", encoding, errors);
+            SNK_KEEP(quote_1); SNK_DROP(safe); SNK_CHECK(122);
+    return quote_1.replace(" ", "+");
+}
 
 }  // namespace snk::urllib::parse
 
@@ -228,7 +258,14 @@ str unquote(str string, str encoding = "utf-8", str errors = "replace");
 // unquoting HTML form values.
 //
 // unquote_plus('%7e/abc+def') -> '~/abc def'
-SNK_SMALL str unquote_plus(str string, str encoding = "utf-8", str errors = "replace");
+inline SNK_SMALL str unquote_plus(str string, str encoding = "utf-8", str errors = "replace")
+{
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), string, encoding, errors);
+
+    // L188: return unquote(string.replace("+", " "), encoding, errors)
+    str unquote_1 = parse::unquote(string.replace("+", " "), encoding, errors);  SNK_CHECK(188);
+    return unquote_1;
+}
 
 template <class V> SNK_SMALL str urlencode(dict<str, V> query, bool doseq = false, str safe = "",
         Optional<str> encoding = snakehead::Optional<snakehead::str>{snakehead::nothing},

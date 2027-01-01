@@ -57,6 +57,11 @@ struct K : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double x = Y, double y = py::truediv(1, 8));
+    inline void init_fresh_(double x = Y, double y = py::truediv(1, 8))
+    {
+        this->x = x;
+        this->y = y;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

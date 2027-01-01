@@ -57,10 +57,10 @@ list<Int> squares()
 // L35: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 35, void);  SNK_ROOTS((py::stack<Page>) page_obj, (Page*) page);
+    SNK_DEF("main", 35, void);
 
-    py::stack<Page> page_obj;  SNK_KEEP(page_obj);
-    Page* page = py::init_rooted(page_obj.make(), nullptr,
+    py::stack<Page> page_obj;  SNK_ROOTS(page_obj, (Page*) page);
+    Page* page = py::init_fresh(page_obj.make(), nullptr,
             list<::snk::string::Template*>::to_fill());  SNK_KEEP(page); SNK_GC();
     py::print(page->title == none, py::len(page->parts), type_checking_annotations::shown == none);
             SNK_DROP(page); SNK_GC();

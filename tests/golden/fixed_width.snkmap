@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file fixed_width.cppm fixed_width.py
 0 87 main()
 34 16 class Pixel:
-57 24 class Cell:
-66 29 class Unit:
+65 24 class Cell:
+74 29 class Unit:
 file fixed_width.impl.cpp fixed_width.py
 0 87 main()
 g 38
@@ -40,20 +40,20 @@ f 113 117 60 big
 128 65 u = Unit(10)
 129 66 u.hit(3)
 130 67 print(u.hp, u.speed, u.mass, u.hp * 2 + 1, u.hp / 4, LIMIT - u.hp)
-135 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
-140 69 print(p, p.r + p.g, p.alpha)
-143 70 c = Cell(i16(-3), i16(4))
-144 71 print(c.x * c.y, c.x, c.y)
-146 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
-148 73 xs.append(i32(len(xs)))
-150 74 xs[0] = i32(xs[0] + 100)
-153 75 print(xs, total(xs), len(xs))
-156 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
-162 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
-166 78 h: i32 = u.hp
-167 79 h = i32(h + 1)
-168 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
-171 81 floats = [f32(0.5), f32(1.0 / 3.0)]
-173 82 print(floats, floats[1] * 3.0)
-174 83 print(i32(2147483647 + len(sys.argv)))
-f 121 177 64 main
+136 68 p = brighter(Pixel(u8(250), u8(10), u8(0)), 10)
+141 69 print(p, p.r + p.g, p.alpha)
+144 70 c = Cell(i16(-3), i16(4))
+145 71 print(c.x * c.y, c.x, c.y)
+147 72 xs: list[i32] = [i32(1), i32(-2), i32(30000)]
+149 73 xs.append(i32(len(xs)))
+151 74 xs[0] = i32(xs[0] + 100)
+154 75 print(xs, total(xs), len(xs))
+157 76 print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
+163 77 print(wrap_u8(300), wrap_i8(200), wrap_i32(2147483648), wrap_u16(-1))
+167 78 h: i32 = u.hp
+168 79 h = i32(h + 1)
+169 80 print(h, f32(1e-50), f32(3.4e38) * 10.0, f32(0.1) == 0.1)
+172 81 floats = [f32(0.5), f32(1.0 / 3.0)]
+174 82 print(floats, floats[1] * 3.0)
+175 83 print(i32(2147483647 + len(sys.argv)))
+f 121 178 64 main

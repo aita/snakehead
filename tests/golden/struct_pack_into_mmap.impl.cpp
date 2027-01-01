@@ -32,13 +32,12 @@ constexpr const char* snk_file_ = "struct_pack_into_mmap.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::mmap::mmap*) mmap_1, (std::variant<bytes, Int>) value,
-            (::snk::snakehead_memoryview::memoryview*) memoryview_1, (py::shadow::ErasedWide) held,
-            (Int) n_item_1, (::snk::snakehead_memoryview::memoryview*) part_struct_buffer,
-            (Int) part_struct_value2, (bytearray) part_struct_data, (Int) part_struct_from,
-            (bytes) _bytes_1, (bytearray) part_struct_buffer_2, (str) tmp_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held,
+            (::snk::snakehead_memoryview::memoryview*) part_struct_buffer, (Int) part_struct_value2,
+            (bytearray) part_struct_data, (Int) part_struct_from, (bytes) _bytes_1,
+            (bytearray) part_struct_buffer_2);
 
-    ::snk::snakehead_memoryview::snk_h_init();  SNK_GC();
+    ::snk::snakehead_memoryview::snk_h_init();
 
     ::snk::mmap::snk_h_init();  SNK_CHECK(3);
     ::snk::struct_::snk_h_init();
@@ -46,31 +45,30 @@ void snk_h_top()
     // L6: m = mmap.mmap(-1, 16)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), -1, 16,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
-            SNK_KEEP(mmap_1); SNK_CHECK_GC(6);
-    struct_pack_into_mmap::m = py::stored_global<::snk::mmap::mmap*>(mmap_1);
-            SNK_DROP(mmap_1); SNK_CHECK(6);
+            SNK_CHECK(6);
+    struct_pack_into_mmap::m = py::stored_global<::snk::mmap::mmap*>(mmap_1);  SNK_CHECK(6);
     // L7: m[:] = b"\xff" * 16
     std::variant<bytes, Int> value =
             std::variant<bytes, Int>{std::in_place_index<0>, py::bytes_literal<"\377">() * 16};
-            SNK_KEEP(value); SNK_GC();
+            SNK_GC_WITH(value);
     ::snk::snakehead_slice::slice* slice_1 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
             tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::nothing}});
             SNK_CHECK(7);
     std::variant<Int, ::snk::snakehead_slice::slice*> key =
             std::variant<Int, ::snk::snakehead_slice::slice*>{std::in_place_index<1>, slice_1};
-    struct_pack_into_mmap::m->snk_u_ZuZusetitem_Zu(key, value);  SNK_DROP(value); SNK_CHECK(7);
+    struct_pack_into_mmap::m->snk_u_ZuZusetitem_Zu(key, value);  SNK_CHECK(7);
     // L8: v = memoryview(m)
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>,
-            struct_pack_into_mmap::m});  SNK_KEEP(memoryview_1); SNK_CHECK_GC(8);
+            struct_pack_into_mmap::m});  SNK_CHECK(8);
     struct_pack_into_mmap::v = py::stored_global<::snk::snakehead_memoryview::memoryview*>(
-            memoryview_1);  SNK_DROP(memoryview_1); SNK_CHECK(8);
+            memoryview_1);  SNK_CHECK(8);
     {
         auto&& held = list<Int>{300, 5};  SNK_KEEP(held);
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             struct_pack_into_mmap::n = n_item_1;  SNK_POLL(9);
             struct_pack_into_mmap::snk_h_set_n = true;
             SNK_TRY {
@@ -178,8 +176,8 @@ void snk_h_top()
         bool part_struct_struct = true;
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L19: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(19);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(19); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(19);
     } SNK_END_TRY
     py::print(struct_pack_into_mmap::b);  SNK_GC();
     struct_pack_into_mmap::v->release();  SNK_CHECK(21);

@@ -32,23 +32,23 @@ template <class T> SNK_SMALL Any total(list<double> values, T start);
 
 template <> inline Any total<bool>(list<double> values, bool start)
 {
-    SNK_DEF("total", 6, Any);  SNK_ROOTS(values, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("total", 6, Any);  SNK_ROOTS(values, (Any) tmp_1);
 
     // L7: return sum(values, start)
     Any tmp_1 = py::dyn::box_list(values, "list[float]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_1, py::box(start)});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, values); SNK_CHECK_GC(7);
+            SNK_DROP(tmp_1, values); SNK_CHECK(7); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 template <> inline Any total<Int>(list<double> values, Int start)
 {
-    SNK_DEF("total", 6, Any);  SNK_ROOTS(values, start, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("total", 6, Any);  SNK_ROOTS(values, start, (Any) tmp_1);
 
     // L7: return sum(values, start)
     Any tmp_1 = py::dyn::box_list(values, "list[float]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_1, py::box(start)});
-            SNK_KEEP(tmp_2); SNK_DROP(start, tmp_1, values); SNK_CHECK_GC(7);
+            SNK_DROP(start, tmp_1, values); SNK_CHECK(7); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 

@@ -70,11 +70,11 @@ SNK_SMALL void Base::raise_level()
     }
     static constexpr py::Function fn_{"raise_level", snk_file_, 20};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L21: self.level = (self.level + 3) % 10
     Any tmp_1 = py::dyn::add(this->level, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     Any tmp_2 = py::dyn::mod(tmp_1, py::box(Int(10)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
+            SNK_DROP(tmp_1); SNK_CHECK(21); SNK_GC_WITH(tmp_2);
     this->level = py::stored<Any>(this, tmp_2);
 }
 
@@ -113,9 +113,9 @@ SNK_SMALL void Options::limit()
     }
     static constexpr py::Function fn_{"limit", snk_file_, 29};
     SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L30: self.jobs = min(self.jobs, 8)
-    Any tmp_1 = py::dyn::lesser(this->jobs, py::box(Int(8)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
+    Any tmp_1 = py::dyn::lesser(this->jobs, py::box(Int(8)));  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     this->jobs = py::stored<Any>(this, tmp_1);
 }
 
@@ -148,14 +148,13 @@ Options* put(list<str> names)
 // L42: def first(xs):
 SNK_SMALL std::variant<Int, str> first(Any xs)
 {
-    SNK_DEF("first", 42, std::variant<Int, str>);
-    SNK_ROOTS(xs, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    SNK_DEF("first", 42, std::variant<Int, str>);  SNK_ROOTS(xs);
 
     // L43: return xs[0]
     Any tmp_1 = py::dyn::getitem(xs, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(43);
+            SNK_DROP(xs); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -165,13 +164,12 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_raise_level_1{"raise_level"};
+    py::stack<Options> options_obj;
             SNK_ROOTS((py::stack<Options>) options_obj, (std::variant<Int, str>) first_1,
                     (std::variant<Int, str>) first_2, (Options*) put_1, (Options*) o_1,
-                    (Any) snk_u_1, (Options*) o_2, (Base*) base_1, (Base*) b_1, (Any) snk_u_2,
-                    (Options*) options_1);
-    py::stack<Options> options_obj;  SNK_KEEP(options_obj);
-
+                    (Any) snk_u_1, (Options*) o_2, (Base*) base_1, (Base*) b_1);
     // L46: print(first([1, "a", None]), first("text"))   # (no ordinary module: dynamic code)
+
     std::variant<Int, str> first_1 =
             dynamic_field_ranges_beside_setattr::first(
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), Any()}));
@@ -215,9 +213,9 @@ void snk_h_top()
             SNK_DROP(b_1, base_1, first_1, first_2, o_1, o_2, put_1, snk_u_1); SNK_CHECK_GC(53);
     // L54: print(b.level, Options().jobs)
     Base* b_2 = dynamic_field_ranges_beside_setattr::b;
-    Any snk_u_2 = b_2->level;  SNK_KEEP(snk_u_2);
-    Options* options_1 = py::init(options_obj.make());  SNK_KEEP(options_1); SNK_CHECK_GC(54);
-    py::print(snk_u_2, options_1->jobs);  SNK_DROP(options_1, snk_u_2); SNK_CHECK_GC(54);
+    Any snk_u_2 = b_2->level;  SNK_KEEP(options_obj);
+    Options* options_1 = py::init(options_obj.make());  SNK_CHECK(54); SNK_GC_WITH(snk_u_2);
+    py::print(snk_u_2, options_1->jobs);  SNK_CHECK_GC(54);
 }
 
 // The module's initialisation (dynamic_field_ranges_beside_setattr.py's top): it runs once, at the

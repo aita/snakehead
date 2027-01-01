@@ -39,7 +39,7 @@ project file's `[build]` and the source's comment have the same words.
 | For another system | no | the same file | that system's shvm | the same files |
 | `threading` | yes | **error** | **error** | **error** |
 | `snakehead.ffi` | yes | **error** | **error** | yes, linked in |
-| A host | yes | **error** | **error** at first (D3) | yes |
+| A host | yes | **error** | yes, a shvm built with it | yes |
 | C libraries ([native-libs.md](native-libs.md)) | yes | shvm with `--native NAME` | the same | Emscripten's ports of zlib and bzip2, the pinned sources of the others |
 | Dynamic code | yes | yes | yes | yes |
 | Files (0.3) | yes | yes | yes | node's; a browser's in memory |
@@ -50,7 +50,7 @@ An **error** is the build's, at the import or call, and fails the whole list: `a
 bundle runs on the register VM, which has one thread` (today `import of _tiny: the VM has no snakehead.ffi: without --vm it is compiled to C++`).
 
 **Measured** (Linux x86-64, 4 cores of a shared machine, clang 18, Emscripten 7.0.5 with node 22; `native` and `wasm`
-with `--release --no-debug`; the program's file or files; the median of 21 runs of hello and of 5 of the others, the process's start included):
+with `--release --debug=none`; the program's file or files; the median of 21 runs of hello and of 5 of the others, the process's start included):
 
 | | native | bytecode | bundle | wasm | CPython 3.14.6 |
 |---|---|---|---|---|---|
@@ -87,6 +87,10 @@ with no tool of the target's system.
 
 **Which shvm**: `--shvm PATH`, else `SNAKEHEAD_SHVM`, else one shipped with the compiler (later), else one built with
 `build.py --ship` (stripped, the C++ library linked in) and kept in the user's cache. One of another image version, or without a library the program needs, is an error of the build.
+
+**A program with a host's C++ API** (`build(runner=...)` too, not `main=`) gets a shvm of its own: the driver writes the glue
+that `build --vm` writes and builds shvm with it and the host's sources in `build/bundle-vm/`, which takes a C++ compiler.
+With `--shvm` it is an error: that VM has not the host.
 
 **shvm on Windows** is built with clang ([microcontroller.md](microcontroller.md), 9.15); macOS has its parts written, not compiled or tested.
 

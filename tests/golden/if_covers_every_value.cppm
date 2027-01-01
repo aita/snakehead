@@ -252,11 +252,11 @@ SNK_SMALL str through(Node* n, list<str> log);
 // L191: def generic[T: (int, str)](x: T, c: Color) -> T:
 template <class T> SNK_SMALL T generic(T x, Color c)
 {
-    SNK_DEF("generic", 191, T);  SNK_ROOTS(x);
+    SNK_DEF("generic", 191, T);
 
     if (c == Color::RED) {
         return x;
-    } else if (c == Color::GREEN) {
+    } else if (c == Color::GREEN) {  SNK_ROOTS(x);
         return x + x;
     } else {
         return x;

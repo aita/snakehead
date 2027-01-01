@@ -150,7 +150,7 @@ Calls.plain: noraise; may allocate: line 86 makes an object of what it stores as
 Calls.default: noraise; may allocate: line 89 makes an object of what it stores as Any, which allocates
 Calls.rest: noraise; may allocate: line 92 makes an object of what it stores as Any, which allocates
 Calls.named: noraise; may allocate: line 95 makes an object of what it stores as Any, which allocates
-spreads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 99 allocates a Calls object (it escapes: stored in a variable a closure shares at line 99)
+spreads: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 99 allocates a Calls object (it escapes: captured by a closure at line 101)
 slices: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 116 allocates a list
 Node.__init__: noraise; noalloc
 Node.twice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 128 runs a dynamic operation, which may do anything

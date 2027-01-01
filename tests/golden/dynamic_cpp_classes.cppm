@@ -160,6 +160,7 @@ inline Any snk_u_Zudyncls_SquareZd_name{};
 
 // L114: orted([b, a, Money(1)])
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     bool operator()(Money* snk_h_left, Money* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -167,6 +168,7 @@ struct lambda_closure_0 {
 
 // L114: ax(a, b)
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     bool operator()(Money* snk_h_left, Money* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -174,6 +176,7 @@ struct lambda_closure_1 {
 
 // L114: in([b, a])
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     bool operator()(Money* snk_h_left, Money* snk_h_right);
 
     void trace_fields(py::Tracer&) const;

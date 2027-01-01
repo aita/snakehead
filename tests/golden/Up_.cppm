@@ -21,6 +21,9 @@ namespace py = snakehead;
 export namespace snk::Up_ {
 
 // L1: def thrice(x: int) -> int:
-SNK_SMALL std::int64_t thrice(std::int64_t x);
+inline SNK_SMALL std::int64_t thrice(std::int64_t x)
+{
+    return x * 3;
+}
 
 }  // namespace snk::Up_

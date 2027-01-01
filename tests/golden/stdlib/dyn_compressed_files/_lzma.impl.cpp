@@ -32,7 +32,6 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <tuple>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -58,7 +57,7 @@ void LZMACompressor::init_(Int format, Int check, Optional<Int> preset, Optional
     Any chain = py::dyn::unbound();
     Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, format, check, preset, filters, level, chain, reply,
-                    (str) value_2, (Int) tmp_2, (bytes) tmp_3);
+                    (Int) tmp_2, (bytes) tmp_3);
     format = _lzma::_c_int(py::box(format));  SNK_KEEP(format); SNK_CHECK(244);
     check = _lzma::_c_int(py::box(check));  SNK_KEEP(check); SNK_CHECK(245);
     if (format != FORMAT_XZ && check != -1 && check != CHECK_NONE) {
@@ -83,8 +82,7 @@ void LZMACompressor::init_(Int format, Int check, Optional<Int> preset, Optional
     level = py::box(value_1);  SNK_KEEP(level);
     if (format != FORMAT_XZ && format != FORMAT_ALONE && format != FORMAT_RAW) {
         // L252: raise ValueError(f"Invalid container format: {format}")
-        str value_2 = py::format("Invalid container format: ", format);
-                SNK_KEEP(value_2); SNK_CHECK(252);
+        str value_2 = py::format("Invalid container format: ", format);  SNK_CHECK(252);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 252);
     }
     if (format == FORMAT_RAW && filters == none) {
@@ -149,8 +147,7 @@ void LZMADecompressor::init_(Int format, Optional<Int> memlimit, Optional<list<A
 
     Any limit = py::dyn::unbound();
     Any reply = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, format, memlimit, filters, limit, reply, (str) value_1,
-                    (Int) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), this, format, memlimit, filters, limit, reply, (Int) tmp_2);
     format = _lzma::_c_int(py::box(format));  SNK_KEEP(format); SNK_CHECK(307);
     limit = py::box(Int(-1));  SNK_KEEP(limit);
     if (memlimit != none) {
@@ -176,8 +173,7 @@ void LZMADecompressor::init_(Int format, Optional<Int> memlimit, Optional<list<A
     }
     if (!(FORMAT_AUTO <= format && format <= FORMAT_RAW)) {
         // L318: raise ValueError(f"Invalid container format: {format}")
-        str value_1 = py::format("Invalid container format: ", format);
-                SNK_KEEP(value_1); SNK_CHECK(318);
+        str value_1 = py::format("Invalid container format: ", format);  SNK_CHECK(318);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 318);
     }
     // L319: reply = _open_decompress(format, limit, b"" if filters is None else
@@ -409,8 +405,7 @@ void snk_u_Zuraise(Any reply)
 {
     SNK_LIB_FRAME(void);
 
-    Any failure = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), reply, failure, (str) tmp_3, (str) tmp_5);
+    Any failure = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply, failure);
     // L133: failure = _failure(reply)
     Int tmp_1 = py::lzma::failure(reply);  SNK_CHECK(133);
     failure = py::box(tmp_1);  SNK_KEEP(failure);
@@ -419,7 +414,7 @@ void snk_u_Zuraise(Any reply)
     bool tmp_2 = py::dyn::eq(failure, py::box(Int(1)));  SNK_CHECK(134);
     if (tmp_2) {
         // L135: raise LZMAError(_message(reply))
-        str tmp_3 = py::lzma::message(reply);  SNK_KEEP(tmp_3); SNK_CHECK(135);
+        str tmp_3 = py::lzma::message(reply);  SNK_CHECK(135);
         SNK_RAISE(py::exception_with<LZMAError>(py::box(tmp_3)), 135);
     }
     // L136: if failure == 2:
@@ -427,7 +422,7 @@ void snk_u_Zuraise(Any reply)
     bool tmp_4 = py::dyn::eq(failure, py::box(Int(2)));  SNK_CHECK(136);
     if (tmp_4) {
         // L137: raise ValueError(_message(reply))
-        str tmp_5 = py::lzma::message(reply);  SNK_KEEP(tmp_5); SNK_CHECK(137);
+        str tmp_5 = py::lzma::message(reply);  SNK_CHECK(137);
         SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_5)), 137);
     }
     // L138: if failure == 3:
@@ -443,9 +438,9 @@ void snk_u_Zuraise(Any reply)
 // a number the program gave, which liblzma takes as one of so many bits without a sign
 Int _unsigned(Any value, Int bits, str ctype)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), value, bits, ctype, (str) tmp_1);
+    SNK_LIB_FRAME(Int);
 
-    if (!py::any_is_int(value)) {
+    if (!py::any_is_int(value)) {  SNK_ROOTS_IN(py::ctx(), value, bits, ctype, (str) tmp_1);
         // L145: raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an
         //         integer")
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {value}));
@@ -454,6 +449,7 @@ Int _unsigned(Any value, Int bits, str ctype)
                 py::box(py::format("'", tmp_1, "' object cannot be interpreted as an integer"))),
                 145);
     }
+            SNK_ROOTS_IN(py::ctx(), value, bits, ctype);
     // L146: if value < 0:
     //           raise ValueError("Cannot convert negative int")
     Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(146);
@@ -487,9 +483,9 @@ Int _unsigned(Any value, Int bits, str ctype)
 // L153: def _c_int(value: Any) -> int:
 Int _c_int(Any value)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), value, (str) tmp_1);
+    SNK_LIB_FRAME(Int);
 
-    if (!py::any_is_int(value)) {
+    if (!py::any_is_int(value)) {  SNK_ROOTS_IN(py::ctx(), value, (str) tmp_1);
         // L155: raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an
         //         integer")
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {value}));
@@ -498,6 +494,7 @@ Int _c_int(Any value)
                 py::box(py::format("'", tmp_1, "' object cannot be interpreted as an integer"))),
                 155);
     }
+            SNK_ROOTS_IN(py::ctx(), value);
     // L156: if value > 2147483647:
     //           raise OverflowError("signed integer is greater than maximum")
     Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(156);
@@ -556,9 +553,9 @@ bytes _packed(Any spec)
     Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), spec, filter_id, names, given, values, known, i, name, value,
                     (Any) tmp_3, (Int) _unsigned_1, (Any) tmp_4, (Int) tmp_5, (Int) count191_19,
-                    (Any) counted191_19, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (Any) tmp_7, (Int) _unsigned_2, (Int) tmp_11, (Any) tmp_13, (list<Any>) comp,
-                    (Any) n, (py::dyn::Loop) loop_2);
+                    (Any) counted191_19, (py::dyn::Loop) loop_1, (Any) _dyn_i_191_4,
+                    (Any) _dyn_name_191_4, (Any) tmp_7, (Int) _unsigned_2, (Int) tmp_11,
+                    (Any) tmp_13, (list<Any>) comp, (Any) n, (py::dyn::Loop) loop_2);
     // L182: if not isinstance(spec, dict):
     //           raise TypeError("Filter specifier must be a dict or dict-like object")
     bool or_1 = py::any_is_dict(spec);
@@ -611,8 +608,8 @@ bytes _packed(Any spec)
     //                   given |= _WRONG
     py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK(191);
     while (loop_1.next(counted191_19)) {  SNK_KEEP(counted191_19);
-        auto held = std::pair<Any, Any>{py::box(count191_19), counted191_19};  SNK_KEEP(held);
-        auto& [_dyn_i_191_4, _dyn_name_191_4] = held;
+        Any _dyn_i_191_4 = py::box(count191_19);  SNK_KEEP(_dyn_i_191_4);
+        Any _dyn_name_191_4 = counted191_19;  SNK_KEEP(_dyn_name_191_4);
         count191_19 += 1;  SNK_KEEP(count191_19);
         i = _dyn_i_191_4;  SNK_KEEP(i);
         name = _dyn_name_191_4;  SNK_KEEP(name);
@@ -707,19 +704,19 @@ bytes _packed_chain(list<Any> filters)
 
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
-            SNK_ROOTS_IN(py::ctx(), filters, (Any) tmp_1, (list<Any>) comp, (bytes) _packed_1);
     if (py::len(filters) > 4) {
         // L209: raise ValueError("Too many filters - liblzma supports a maximum of 4")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Too many filters - liblzma supports a maximum of 4"))), 209);
     }
+            SNK_ROOTS_IN(py::ctx(), filters, (Any) tmp_1, (list<Any>) comp);
     // L210: return b"".join([_packed(spec) for spec in filters])
     Any tmp_1 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_1); SNK_CHECK(210);
     list<Any> comp = list<Any>::with_room(py::room_of(filters));  SNK_KEEP(comp);
     for (Any spec : filters) {
-        bytes _packed_1 = _lzma::_packed(spec);  SNK_KEEP(_packed_1); SNK_CHECK(210);
-        comp.append(py::box(_packed_1));  SNK_DROP(_packed_1); SNK_CHECK(210);
+        bytes _packed_1 = _lzma::_packed(spec);  SNK_CHECK(210);
+        comp.append(py::box(_packed_1));  SNK_CHECK(210);
     }
     Any tmp_2 = py::dyn::callmethod(site_join_2, tmp_1, {py::box(comp)});
             SNK_DROP(comp, tmp_1); SNK_CHECK(210);
@@ -817,19 +814,6 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
     }
             SNK_DROP(data, format, memlimit);
     return py::bytes_literal<"">().join(results);
-}
-
-// L408: def is_check_supported(check_id: int, /) -> bool:
-// Test whether the given integrity check is supported.
-//
-// Always returns True for CHECK_NONE and CHECK_CRC32.
-SNK_SMALL bool is_check_supported(Int check_id)
-{
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), check_id);
-
-    // L413: return _is_check_supported(_c_int(check_id))
-    Int _c_int_1 = _lzma::_c_int(py::box(check_id));  SNK_DROP(check_id); SNK_CHECK(413);
-    return py::lzma::is_check_supported(_c_int_1);
 }
 
 // ../../stdlib/_lzma.py's top, which the initialisation runs.

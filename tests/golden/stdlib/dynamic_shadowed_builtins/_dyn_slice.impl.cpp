@@ -30,12 +30,11 @@ using py::Any, py::Int, py::Object, py::TypeError, py::ValueError, py::str, py::
 void slice::init_(Any first, Any second, Any step, tuple_of<Any> _dyn_more)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, first, second, step, _dyn_more, (Any) more, (Int) tmp_4,
-            (str) value_1);
 
-    Any more = py::box(_dyn_more);  SNK_KEEP(more);
-
+    Any more = py::box(_dyn_more);
+            SNK_ROOTS_IN(py::ctx(), this, first, second, step, _dyn_more, more, (Int) tmp_4);
     // L14: _none_given
+
     bool tmp_1 = py::dyn::is_omitted(first);  SNK_CHECK(14);
     if (tmp_1) {
         first = _dyn_slice::snk_u_Zudyndef_sliceZd_ZuZuinit_ZuZd_first;  SNK_KEEP(first);
@@ -53,7 +52,7 @@ void slice::init_(Any first, Any second, Any step, tuple_of<Any> _dyn_more)
         // L16: raise TypeError(f"slice expected at most 3 arguments, got {3 + len(more)}")
         Int tmp_4 = py::dyn::len(more);  SNK_KEEP(tmp_4); SNK_CHECK(16);
         str value_1 = py::format("slice expected at most 3 arguments, got ", 3 + tmp_4);
-                SNK_KEEP(value_1); SNK_CHECK(16);
+                SNK_CHECK(16);
         SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 16);
     }
     // L17: if first is _none_given:
@@ -102,8 +101,7 @@ bool slice::eq_(Any other)
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u, (Any) tmp_3, (Any) tmp_5,
-                    (Any) tmp_7);
+            SNK_ROOTS_IN(py::ctx(), this, other, (Any) snk_u, (Any) tmp_3, (Any) tmp_5);
     if (!py::any_is_object<slice>(other)) {
         // L32: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -118,9 +116,8 @@ bool slice::eq_(Any other)
     slice* tmp_4 = py::unbox_object<slice>(other, nullptr);  SNK_CHECK(33);
     Any tmp_5 = tmp_4->stop;  SNK_KEEP(tmp_5);
     slice* tmp_6 = py::unbox_object<slice>(other, nullptr);  SNK_CHECK(33);
-    Any tmp_7 = tmp_6->step;  SNK_KEEP(tmp_7);
-    Any snk_u_1 = py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_5, tmp_7});
-            SNK_DROP(tmp_3, tmp_5, tmp_7);
+    Any tmp_7 = tmp_6->step;
+    Any snk_u_1 = py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_5, tmp_7});  SNK_DROP(tmp_3, tmp_5);
     bool tmp_8 = py::dyn::eq(snk_u, snk_u_1);  SNK_CHECK(33);
     return tmp_8;
 }
@@ -228,8 +225,7 @@ Any slice::indices(Any length)
     Any x_1 = this->stop;  SNK_KEEP(x_1);
     bool tmp_7 = py::dyn::lt(step, py::box(Int(0)));  SNK_CHECK(48);
     Any default_2 = tmp_7 ? lower : upper;
-    stop = _dyn_slice::_bound(x_1, length, lower, upper, default_2);
-            SNK_KEEP(stop); SNK_DROP(x_1); SNK_CHECK(48);
+    stop = _dyn_slice::_bound(x_1, length, lower, upper, default_2);  SNK_CHECK(48);
     return py::box(std::tuple<Any, Any, Any>{start, stop, step});
 }
 

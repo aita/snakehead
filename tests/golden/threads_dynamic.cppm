@@ -8,7 +8,6 @@
 // by name, raced for by several threads.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

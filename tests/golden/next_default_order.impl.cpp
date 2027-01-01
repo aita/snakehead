@@ -80,10 +80,10 @@ bool gen::next(Int& out)
 // L14: def d(n: int) -> int:
 SNK_SMALL Int d(Int n)
 {
-    SNK_DEF("d", 14, Int);  SNK_ROOTS(n, (str) value_1);
+    SNK_DEF("d", 14, Int);  SNK_ROOTS(n);
 
     // L15: LOG.append(f"d{n}")
-    str value_1 = py::format("d", n);  SNK_KEEP(value_1); SNK_CHECK_GC(15);
+    str value_1 = py::format("d", n);  SNK_CHECK(15); SNK_GC_WITH(value_1);
     next_default_order::LOG.append(value_1);
     return n;
 }
@@ -189,26 +189,25 @@ void main()
     SNK_DEF("main", 39, void);
 
     Iterator<Int>* g = py::make<next_default_order::gen>(1);
-            SNK_ROOTS(g, (Int) d_1, (Int) tmp_1, (Int) tmp_2, (Iterator<Int>*) snk_u, (Int) tmp_3,
-                    (str) tmp_4, (Iterator<Int>*) it, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
-                    (Iterator<Int>*) m, (Int) tmp_8, (Int) tmp_9);
+            SNK_ROOTS(g, (Int) tmp_1, (Iterator<Int>*) snk_u, (Iterator<Int>*) it, (Int) tmp_5,
+                    (Int) tmp_6, (Iterator<Int>*) m, (Int) tmp_8);
     // L41: print(next(g, d(3)), next(g, d(4)), LOG)
-    Int d_1 = next_default_order::d(3);  SNK_KEEP(d_1); SNK_CHECK_GC(41);
+    Int d_1 = next_default_order::d(3);  SNK_CHECK(41);
     Int tmp_1 = py::next_or(g, d_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     Int d_2 = next_default_order::d(4);  SNK_CHECK(41);
-    Int tmp_2 = py::next_or(g, d_2);  SNK_KEEP(tmp_2); SNK_DROP(g); SNK_CHECK_GC(41);
+    Int tmp_2 = py::next_or(g, d_2);  SNK_DROP(g); SNK_CHECK(41); SNK_GC_WITH(tmp_2);
     py::print(tmp_1, tmp_2, next_default_order::LOG);  SNK_CHECK_GC(41);
     next_default_order::LOG.clear();  SNK_GC();
     SNK_TRY {
         // L44: print(next(gen(1), bad()))
         Iterator<Int>* snk_u = py::make<next_default_order::gen>(1);  SNK_KEEP(snk_u);
         std::int64_t bad_1 = next_default_order::bad();  SNK_CHECK(44);
-        Int tmp_3 = py::next_or(snk_u, bad_1);  SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(44);
+        Int tmp_3 = py::next_or(snk_u, bad_1);  SNK_DROP(snk_u); SNK_CHECK(44); SNK_GC_WITH(tmp_3);
         py::print(tmp_3);  SNK_CHECK_GC(44);
     } SNK_EXCEPT(ValueError, e) {
         // L46: print(e, LOG)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
-        py::print(tmp_4, next_default_order::LOG);  SNK_DROP(tmp_4); SNK_CHECK_GC(46);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(46); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4, next_default_order::LOG);  SNK_CHECK_GC(46);
     } SNK_END_TRY
     next_default_order::LOG.clear();  SNK_GC();
     Iterator<Int>* it = py::iter_list(list<Int>{1, 2});  SNK_KEEP(it); SNK_GC();
@@ -218,7 +217,7 @@ void main()
     Int d_4 = next_default_order::d(6);  SNK_CHECK(49);
     Int tmp_6 = py::next_or(it, d_4);  SNK_KEEP(tmp_6); SNK_CHECK_GC(49);
     Int d_5 = next_default_order::d(7);  SNK_CHECK(49);
-    Int tmp_7 = py::next_or(it, d_5);  SNK_KEEP(tmp_7); SNK_DROP(it); SNK_CHECK_GC(49);
+    Int tmp_7 = py::next_or(it, d_5);  SNK_DROP(it); SNK_CHECK(49); SNK_GC_WITH(tmp_7);
     py::print(tmp_5, tmp_6, tmp_7, next_default_order::LOG);  SNK_CHECK_GC(49);
     next_default_order::LOG.clear();  SNK_GC();
     Iterator<Int>* m = py::map_iter(next_default_order::d, py::iter_list(list<Int>{1}));
@@ -227,7 +226,7 @@ void main()
     Int d_6 = next_default_order::d(8);  SNK_CHECK(52);
     Int tmp_8 = py::next_or(m, d_6);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
     Int d_7 = next_default_order::d(9);  SNK_CHECK(52);
-    Int tmp_9 = py::next_or(m, d_7);  SNK_KEEP(tmp_9); SNK_DROP(m); SNK_CHECK_GC(52);
+    Int tmp_9 = py::next_or(m, d_7);  SNK_DROP(m); SNK_CHECK(52); SNK_GC_WITH(tmp_9);
     py::print(tmp_8, tmp_9, next_default_order::LOG);  SNK_CHECK_GC(52);
     next_default_order::mx(list<Int>::to_fill(), list<double>::to_fill(), list<str>::to_fill());
             SNK_CHECK(53);
@@ -241,7 +240,7 @@ void snk_h_top()
 
     next_default_order::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
-    next_default_order::main();  SNK_CHECK_GC(57);
+    next_default_order::main();  SNK_CHECK(57);
 }
 
 // The module's initialisation (next_default_order.py's top): it runs once, at the first import of

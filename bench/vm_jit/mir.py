@@ -76,10 +76,10 @@ class Bench:
             return HERE / f"{name}.py", self.image(HERE / f"{name}.py", f"loops-{name}"), []
         if kind == "pyperformance":
             source = self.pyperformance.source(name)
-            return source, self.image(source, f"pyperformance-{name}", "--dynamic"), []
+            return source, self.image(source, f"pyperformance-{name}", "--mode=python"), []
         suite = self.awfy.Suite({})
         copy = suite.copy(name, kind == "typed", OUT / "source" / kind / name)
-        return suite.at / "Python" / "harness.py", self.image(copy, f"{kind}-{name}", "--dynamic"), [name]
+        return suite.at / "Python" / "harness.py", self.image(copy, f"{kind}-{name}", "--mode=python"), [name]
 
     def names(self, kind: str) -> list[str]:
         if kind == "loops":

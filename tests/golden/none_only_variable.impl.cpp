@@ -41,13 +41,12 @@ SNK_SMALL Node* cut(Node* node)
 void main()
 {
     SNK_DEF("main", 18, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Node*) node);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-    py::NoneType here = nullptr;
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+    py::NoneType here = nullptr;  SNK_ROOTS(node_obj, (py::stack<Node>) node_obj_1);
     Node* node = py::init(node_obj.make(), 1,
-            py::init(py::make<Node>(), 2, static_cast<Node*>(nullptr)));  SNK_KEEP(node); SNK_GC();
+            py::init(py::make<Node>(), 2, static_cast<Node*>(nullptr)));  SNK_GC();
     py::print(node->link == none, py::same_object(node->link, static_cast<Node*>(nullptr)),
             py::same_object(static_cast<Node*>(nullptr), node->link));  SNK_GC();
     // L22: print(cut(node) is None, node.link is None, NOTHING == node.link)
@@ -57,10 +56,9 @@ void main()
             SNK_GC();
     py::print(py::same_object(node, static_cast<Node*>(nullptr)),
             !py::same_object(static_cast<Node*>(nullptr), node));  SNK_GC();
-    node->link = static_cast<Node*>(nullptr);
+    node->link = static_cast<Node*>(nullptr);  SNK_KEEP(node_obj_1);
     py::print(py::init(node_obj_1.make(), 3, static_cast<Node*>(nullptr))->link == none,
-            py::same_object(node->link, static_cast<Node*>(nullptr)), nullptr);
-            SNK_DROP(node); SNK_GC();
+            py::same_object(node->link, static_cast<Node*>(nullptr)), nullptr);  SNK_GC();
 }
 
 // none_only_variable.py's top, which the initialisation runs.
@@ -70,7 +68,7 @@ void snk_h_top()
 
     none_only_variable::NOTHING = nullptr;
 
-    none_only_variable::main();  SNK_CHECK_GC(28);
+    none_only_variable::main();  SNK_CHECK(28);
 }
 
 // The module's initialisation (none_only_variable.py's top): it runs once, at the first import of

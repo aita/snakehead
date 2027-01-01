@@ -12,4 +12,5 @@ c 26 47 4 count
 74 11 def main() -> None:
 79 12 for x in count(3):
 82 13 print(x)
+84 12 for x in count(3):
 f 75 85 11 main

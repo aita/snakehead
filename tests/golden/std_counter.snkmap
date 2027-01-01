@@ -33,140 +33,140 @@ g 162
 374 815 def total(self) -> int:
 378 817 return sum(self._d.values())
 384 819 def most_common(self, n: int | None = None) -> list[tuple[K, int]]:
-390 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
-394 824 if n is None:
-395 825 return items
-397 826 return items[:max(n, 0)]
-402 828 def elements(self) -> Iterator[K]:
-412 834 def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-419 839 if iterable is not None:
-422 840 for elem in iterable:
-424 841 self._d[elem] = self._d.get(elem, 0) + 1
-428 842 if _mapping is not None:
-429 843 for elem, count in _mapping.items():
-436 844 self._d[elem] = count + self._d.get(elem, 0)
-439 843 for elem, count in _mapping.items():
-450 846 def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
-457 853 if iterable is not None:
-460 854 for elem in iterable:
-462 855 self._d[elem] = self._d.get(elem, 0) - 1
-466 856 if _mapping is not None:
-467 857 for elem, count in _mapping.items():
-474 858 self._d[elem] = self._d.get(elem, 0) - count
-477 857 for elem, count in _mapping.items():
-486 860 def popitem(self) -> tuple[K, int]:
-491 866 return self._d.popitem()
-497 868 def copy(self) -> "Counter[K]":
-502 870 return Counter(_mapping=self._d)
-509 872 def __copy__(self) -> "Counter[K]":
-514 874 return self.copy()
-519 876 def __repr__(self) -> str:
-527 877 if not self._d:
-528 878 return "Counter()"
-530 879 shown = {elem: count for elem, count in self.most_common()}
-540 880 return f"Counter({shown!r})"
-546 882 def __eq__(self, other: object) -> bool:
-551 886 return self <= other and other <= self
-562 888 def __le__(self, other: "Counter[K]", /) -> bool:
-567 890 for elem in self._d:
-569 891 if self[elem] > other[elem]:
-570 892 return False
-573 890 for elem in self._d:
-574 893 for elem in other._d:
-576 894 if self[elem] > other[elem]:
-577 895 return False
-580 893 for elem in other._d:
-581 896 return True
-586 898 def __lt__(self, other: "Counter[K]", /) -> bool:
-591 900 return self <= other and self != other
-602 902 def __ge__(self, other: "Counter[K]", /) -> bool:
-607 904 return other <= self
-613 906 def __gt__(self, other: "Counter[K]", /) -> bool:
-618 908 return self >= other and self != other
-629 910 def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
-636 912 result: Counter[K] = Counter()
-640 913 for elem, count in self._d.items():
-647 914 newcount = count + other[elem]
-648 915 if newcount > 0:
-649 916 result[elem] = newcount
-653 913 for elem, count in self._d.items():
-654 917 for elem, count in other._d.items():
-661 918 if elem not in self._d and count > 0:
-662 919 result[elem] = count
-666 917 for elem, count in other._d.items():
-667 920 return result
-672 922 def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
-679 924 result: Counter[K] = Counter()
-683 925 for elem, count in self._d.items():
-690 926 newcount = count - other[elem]
-691 927 if newcount > 0:
-692 928 result[elem] = newcount
-696 925 for elem, count in self._d.items():
-697 929 for elem, count in other._d.items():
-704 930 if elem not in self._d and count < 0:
-705 931 result[elem] = 0 - count
-709 929 for elem, count in other._d.items():
-710 932 return result
-715 934 def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
-721 936 result: Counter[K] = Counter()
-725 937 for elem, count in self._d.items():
-732 938 newcount = max(count, other[elem])
-733 939 if newcount > 0:
-734 940 result[elem] = newcount
-738 937 for elem, count in self._d.items():
-739 941 for elem, count in other._d.items():
-746 942 if elem not in self._d and count > 0:
-747 943 result[elem] = count
-751 941 for elem, count in other._d.items():
-752 944 return result
-757 946 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
-763 948 result: Counter[K] = Counter()
-766 949 for elem, count in self._d.items():
-770 950 newcount = min(count, other[elem])
-771 951 if newcount > 0:
-772 952 result[elem] = newcount
-776 949 for elem, count in self._d.items():
-777 953 return result
-782 955 def __pos__(self) -> "Counter[K]":
-788 957 result: Counter[K] = Counter()
-791 958 for elem, count in self._d.items():
-795 959 if count > 0:
-796 960 result[elem] = count
-800 958 for elem, count in self._d.items():
-801 961 return result
-807 963 def __neg__(self) -> "Counter[K]":
-813 967 result: Counter[K] = Counter()
-816 968 for elem, count in self._d.items():
-820 969 if count < 0:
-821 970 result[elem] = 0 - count
-825 968 for elem, count in self._d.items():
-826 971 return result
-831 973 def _keep_positive(self) -> "Counter[K]":
-837 975 for elem in [elem for elem, count in self._d.items() if not count > 0]:
-851 976 del self._d[elem]
-853 977 return self
-858 979 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
-865 981 for elem, count in other._d.items():
-869 982 self[elem] += count
-874 981 for elem, count in other._d.items():
-876 983 return self._keep_positive()
-882 985 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
-889 987 for elem, count in other._d.items():
-893 988 self[elem] -= count
-898 987 for elem, count in other._d.items():
-900 989 return self._keep_positive()
-906 991 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
-913 993 for elem, other_count in other._d.items():
-917 994 if other_count > self[elem]:
-918 995 self[elem] = other_count
-922 993 for elem, other_count in other._d.items():
-924 996 return self._keep_positive()
-930 998 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
-937 1000 for elem, count in self._d.items():
-941 1001 if other[elem] < count:
-942 1002 self[elem] = other[elem]
-948 1003 return self._keep_positive()
-952 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+389 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
+392 824 if n is None:
+393 825 return items
+395 826 return items[:max(n, 0)]
+400 828 def elements(self) -> Iterator[K]:
+410 834 def update(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+417 839 if iterable is not None:
+420 840 for elem in iterable:
+422 841 self._d[elem] = self._d.get(elem, 0) + 1
+426 842 if _mapping is not None:
+427 843 for elem, count in _mapping.items():
+434 844 self._d[elem] = count + self._d.get(elem, 0)
+437 843 for elem, count in _mapping.items():
+448 846 def subtract(self, iterable: Iterable[K] | None = None, /, *, _mapping: dict[K, int] | None = None) -> None:
+455 853 if iterable is not None:
+458 854 for elem in iterable:
+460 855 self._d[elem] = self._d.get(elem, 0) - 1
+464 856 if _mapping is not None:
+465 857 for elem, count in _mapping.items():
+472 858 self._d[elem] = self._d.get(elem, 0) - count
+475 857 for elem, count in _mapping.items():
+484 860 def popitem(self) -> tuple[K, int]:
+489 866 return self._d.popitem()
+495 868 def copy(self) -> "Counter[K]":
+500 870 return Counter(_mapping=self._d)
+507 872 def __copy__(self) -> "Counter[K]":
+512 874 return self.copy()
+517 876 def __repr__(self) -> str:
+522 877 if not self._d:
+523 878 return "Counter()"
+525 879 shown = {elem: count for elem, count in self.most_common()}
+537 880 return f"Counter({shown!r})"
+543 882 def __eq__(self, other: object) -> bool:
+548 886 return self <= other and other <= self
+559 888 def __le__(self, other: "Counter[K]", /) -> bool:
+564 890 for elem in self._d:
+566 891 if self[elem] > other[elem]:
+567 892 return False
+570 890 for elem in self._d:
+571 893 for elem in other._d:
+573 894 if self[elem] > other[elem]:
+574 895 return False
+577 893 for elem in other._d:
+578 896 return True
+583 898 def __lt__(self, other: "Counter[K]", /) -> bool:
+588 900 return self <= other and self != other
+599 902 def __ge__(self, other: "Counter[K]", /) -> bool:
+604 904 return other <= self
+610 906 def __gt__(self, other: "Counter[K]", /) -> bool:
+615 908 return self >= other and self != other
+626 910 def __add__(self, other: "Counter[K]", /) -> "Counter[K]":
+633 912 result: Counter[K] = Counter()
+637 913 for elem, count in self._d.items():
+644 914 newcount = count + other[elem]
+645 915 if newcount > 0:
+646 916 result[elem] = newcount
+650 913 for elem, count in self._d.items():
+651 917 for elem, count in other._d.items():
+658 918 if elem not in self._d and count > 0:
+659 919 result[elem] = count
+663 917 for elem, count in other._d.items():
+664 920 return result
+669 922 def __sub__(self, other: "Counter[K]", /) -> "Counter[K]":
+676 924 result: Counter[K] = Counter()
+680 925 for elem, count in self._d.items():
+687 926 newcount = count - other[elem]
+688 927 if newcount > 0:
+689 928 result[elem] = newcount
+693 925 for elem, count in self._d.items():
+694 929 for elem, count in other._d.items():
+701 930 if elem not in self._d and count < 0:
+702 931 result[elem] = 0 - count
+706 929 for elem, count in other._d.items():
+707 932 return result
+712 934 def __or__(self, other: "Counter[K]", /) -> "Counter[K]":
+718 936 result: Counter[K] = Counter()
+722 937 for elem, count in self._d.items():
+729 938 newcount = max(count, other[elem])
+730 939 if newcount > 0:
+731 940 result[elem] = newcount
+735 937 for elem, count in self._d.items():
+736 941 for elem, count in other._d.items():
+743 942 if elem not in self._d and count > 0:
+744 943 result[elem] = count
+748 941 for elem, count in other._d.items():
+749 944 return result
+754 946 def __and__(self, other: "Counter[K]", /) -> "Counter[K]":
+760 948 result: Counter[K] = Counter()
+763 949 for elem, count in self._d.items():
+767 950 newcount = min(count, other[elem])
+768 951 if newcount > 0:
+769 952 result[elem] = newcount
+773 949 for elem, count in self._d.items():
+774 953 return result
+779 955 def __pos__(self) -> "Counter[K]":
+785 957 result: Counter[K] = Counter()
+788 958 for elem, count in self._d.items():
+792 959 if count > 0:
+793 960 result[elem] = count
+797 958 for elem, count in self._d.items():
+798 961 return result
+804 963 def __neg__(self) -> "Counter[K]":
+810 967 result: Counter[K] = Counter()
+813 968 for elem, count in self._d.items():
+817 969 if count < 0:
+818 970 result[elem] = 0 - count
+822 968 for elem, count in self._d.items():
+823 971 return result
+828 973 def _keep_positive(self) -> "Counter[K]":
+834 975 for elem in [elem for elem, count in self._d.items() if not count > 0]:
+846 976 del self._d[elem]
+848 977 return self
+853 979 def __iadd__(self, other: "Counter[K]", /) -> "Counter[K]":
+860 981 for elem, count in other._d.items():
+864 982 self[elem] += count
+869 981 for elem, count in other._d.items():
+871 983 return self._keep_positive()
+877 985 def __isub__(self, other: "Counter[K]", /) -> "Counter[K]":
+884 987 for elem, count in other._d.items():
+888 988 self[elem] -= count
+893 987 for elem, count in other._d.items():
+895 989 return self._keep_positive()
+901 991 def __ior__(self, other: "Counter[K]", /) -> "Counter[K]":
+908 993 for elem, other_count in other._d.items():
+912 994 if other_count > self[elem]:
+913 995 self[elem] = other_count
+917 993 for elem, other_count in other._d.items():
+919 996 return self._keep_positive()
+925 998 def __iand__(self, other: "Counter[K]", /) -> "Counter[K]":
+932 1000 for elem, count in self._d.items():
+936 1001 if other[elem] < count:
+937 1002 self[elem] = other[elem]
+943 1003 return self._keep_positive()
+947 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
 file collections.impl.cpp ../../stdlib/collections.py
 file std_counter.cppm std_counter.py
 file std_counter.impl.cpp std_counter.py
@@ -174,66 +174,66 @@ file std_counter.impl.cpp std_counter.py
 36 8 print(c, len(c), c.total(), list(c))
 f 32 50 7 show
 53 11 def main() -> None:
-117 12 c = Counter("abracadabra")
-120 13 show(c)
-121 14 c.update("zzz")
-123 15 c.update({"a": 10})
-126 16 c.update(Counter("q"))
-131 17 show(c)
-132 18 c.subtract("ab")
-134 19 c.subtract({"r": 5})
-137 20 c.subtract(Counter("cc"))
-142 21 show(c)
-144 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
-154 23 c["new"] += 1
-157 24 c["new"] += 1
-160 25 c["a"] -= 100
-163 26 del c["b"]
-164 27 del c["nope"]
-165 28 show(c)
-168 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
-182 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
-210 31 x = Counter(a=3, b=1)
-214 32 y = Counter({"a": 1, "b": 2, "c": -1})
-219 33 print(x + y, x - y, x | y, x & y, y - x)
-234 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
-256 35 z = x.copy()
-257 36 z += y
-259 37 print(z)
-261 38 z -= x
-263 39 print(z)
-265 40 z |= x
-267 41 print(z)
-269 42 z &= y
-270 43 print(z, x, y)
-273 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
-291 45 for k, n in x.items():
-298 46 print(k, n)
-303 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
-314 48 print(k, n)
-317 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
-321 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
-335 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
-342 52 print(pairs)
-344 53 e: Counter[int] = Counter()
-347 54 for i in range(10):
-350 55 e[i % 3] += 1
-358 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-373 57 e.clear()
-375 58 print(e, e.setdefault(5, 6), e)
-377 59 try:
-378 60 e.pop(1234)
-l 378 379
-380 62 print("KeyError", err)
-l 380 381
-382 63 try:
-386 64 for k2 in e:
-388 65 e[k2 + 1] = 0
-l 383 391
-393 67 print(err2)
-l 392 395
-f 54 396 11 main
-399 3 import collections
-403 70 main()
-f 400 404 1 <module>
-408 3 import collections
+106 12 c = Counter("abracadabra")
+109 13 show(c)
+110 14 c.update("zzz")
+112 15 c.update({"a": 10})
+115 16 c.update(Counter("q"))
+119 17 show(c)
+120 18 c.subtract("ab")
+122 19 c.subtract({"r": 5})
+125 20 c.subtract(Counter("cc"))
+129 21 show(c)
+131 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
+141 23 c["new"] += 1
+144 24 c["new"] += 1
+147 25 c["a"] -= 100
+150 26 del c["b"]
+151 27 del c["nope"]
+152 28 show(c)
+155 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
+169 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
+197 31 x = Counter(a=3, b=1)
+201 32 y = Counter({"a": 1, "b": 2, "c": -1})
+206 33 print(x + y, x - y, x | y, x & y, y - x)
+221 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
+243 35 z = x.copy()
+244 36 z += y
+246 37 print(z)
+248 38 z -= x
+250 39 print(z)
+252 40 z |= x
+254 41 print(z)
+256 42 z &= y
+257 43 print(z, x, y)
+260 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
+278 45 for k, n in x.items():
+285 46 print(k, n)
+291 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
+302 48 print(k, n)
+305 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
+309 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
+323 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
+329 52 print(pairs)
+331 53 e: Counter[int] = Counter()
+334 54 for i in range(10):
+337 55 e[i % 3] += 1
+344 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
+359 57 e.clear()
+361 58 print(e, e.setdefault(5, 6), e)
+363 59 try:
+364 60 e.pop(1234)
+l 364 365
+366 62 print("KeyError", err)
+l 366 367
+368 63 try:
+372 64 for k2 in e:
+374 65 e[k2 + 1] = 0
+l 369 377
+379 67 print(err2)
+l 378 381
+f 54 382 11 main
+385 3 import collections
+389 70 main()
+f 386 390 1 <module>
+394 3 import collections

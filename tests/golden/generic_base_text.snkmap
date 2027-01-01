@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file generic_base_text.cppm generic_base_text.py
 28 8 class Rank:
-44 13 class Low:
-60 18 class Top:
-78 22 class Plain:
-95 27 class Bag[T](Plain):
-111 28 def __init__(self, xs: list[T]) -> None:
-113 29 self.xs = xs
-117 31 def __repr__(self) -> str:
-123 32 return f"Bag({self.xs!r})"
-f 118 125 31 __repr__
-140 35 class Ranks(Bag[Rank]):
-148 39 class More(Ranks):
-156 43 class Quiet(Bag[Low]):
-167 48 class Box[T](Top):
-g 186
-192 49 def __init__(self, x: T) -> None:
-196 50 super().__init__(1)
-197 51 self.x = x
-f 193 198 49 __init__
-201 53 def __repr__(self) -> str:
-207 54 return f"Box({[self.x]!r})"
-f 202 209 53 __repr__
-224 57 class LowBox(Box[Low]):
+48 13 class Low:
+68 18 class Top:
+90 22 class Plain:
+107 27 class Bag[T](Plain):
+123 28 def __init__(self, xs: list[T]) -> None:
+125 29 self.xs = xs
+129 31 def __repr__(self) -> str:
+135 32 return f"Bag({self.xs!r})"
+f 130 137 31 __repr__
+152 35 class Ranks(Bag[Rank]):
+160 39 class More(Ranks):
+168 43 class Quiet(Bag[Low]):
+179 48 class Box[T](Top):
+g 198
+204 49 def __init__(self, x: T) -> None:
+208 50 super().__init__(1)
+209 51 self.x = x
+f 205 210 49 __init__
+213 53 def __repr__(self) -> str:
+219 54 return f"Box({[self.x]!r})"
+f 214 221 53 __repr__
+236 57 class LowBox(Box[Low]):
 file generic_base_text.impl.cpp generic_base_text.py
 g 27
 g 39
@@ -38,11 +38,11 @@ g 69
 92 62 print(p, str(p), f"{p}")
 f 88 97 61 show
 100 65 def main() -> None:
-113 66 print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
-119 67 show(More([Rank(3)]))
+112 66 print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
+118 67 show(More([Rank(3)]))
 121 68 show(Quiet([Low(4)]))
-123 69 show(Plain())
-125 70 ts: list[Top] = [LowBox(Low(5)), Top(6)]
+124 69 show(Plain())
+126 70 ts: list[Top] = [LowBox(Low(5)), Top(6)]
 130 71 print(ts, ts[0])
 f 101 136 65 main
 139 74 main()

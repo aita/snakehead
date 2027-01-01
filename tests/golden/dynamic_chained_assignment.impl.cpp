@@ -39,12 +39,12 @@ void f(Any o, Int k)
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
     Any z = py::dyn::unbound();
-            SNK_ROOTS(o, k, x, y, d, a, b, z, (Any) chained6_4, (Any) chained10_4, (Any) tmp_2,
-                    (Any) chained13_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Any) chained17_4);
     Any chained6_4 = py::box(std::pair<Any, Any>{py::box(k), py::box(Int(2))});
-            SNK_KEEP(chained6_4); SNK_DROP(k); SNK_GC();
-    x = chained6_4;  SNK_KEEP(x);
-    y = chained6_4;  SNK_KEEP(y); SNK_DROP(chained6_4);
+            SNK_GC_WITH(o, k, d, a, b, z, chained6_4);
+    x = chained6_4;
+    y = chained6_4;
+            SNK_ROOTS(o, (Any) x, (Any) y, (Any) d, a, b, (Any) z, (Any) chained10_4, (Any) tmp_2,
+                    (Any) chained13_4, (Any) tmp_5);
     // L7: print(x is y)
     bool tmp_1 = py::dyn::is_same(x, y);  SNK_CHECK_GC(7);
     py::print(tmp_1);  SNK_GC();
@@ -66,22 +66,22 @@ void f(Any o, Int k)
     py::dyn::setitem(d, py::box(str("b")), chained13_4);  SNK_DROP(chained13_4); SNK_CHECK_GC(13);
     // L14: print(d["a"] is d["b"])
     Any tmp_5 = py::dyn::getitem(d, py::box(str("a")));  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
-    Any tmp_6 = py::dyn::getitem(d, py::box(str("b")));  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
-    bool tmp_7 = py::dyn::is_same(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(14);
+    Any tmp_6 = py::dyn::getitem(d, py::box(str("b")));  SNK_CHECK(14); SNK_GC_WITH(tmp_6);
+    bool tmp_7 = py::dyn::is_same(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK_GC(14);
     py::print(tmp_7);  SNK_GC();
     a = py::box(1.5);  SNK_KEEP(a); SNK_GC();
     py::dyn::setitem(d, py::box(str("c")), py::box(1.5));  SNK_CHECK_GC(15);
     // L16: print(a is d["c"], x is y)
     Any tmp_8 = py::dyn::getitem(d, py::box(str("c")));
-            SNK_KEEP(tmp_8); SNK_DROP(d); SNK_CHECK_GC(16);
-    bool tmp_9 = py::dyn::is_same(a, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(16);
+            SNK_DROP(d); SNK_CHECK(16); SNK_GC_WITH(tmp_8);
+    bool tmp_9 = py::dyn::is_same(a, tmp_8);  SNK_CHECK_GC(16);
     bool tmp_10 = py::dyn::is_same(x, y);  SNK_DROP(x, y); SNK_CHECK_GC(16);
     py::print(tmp_9, tmp_10);  SNK_GC();
-    Any chained17_4 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(chained17_4); SNK_GC();
+    Any chained17_4 = py::box(list<Any>{py::box(Int(1))});  SNK_GC_WITH(chained17_4);
     a = chained17_4;  SNK_KEEP(a);
     b = chained17_4;  SNK_KEEP(b);
     z = chained17_4;  SNK_KEEP(z);
-    py::dyn::setattr(site_p_3, o, chained17_4);  SNK_DROP(chained17_4); SNK_CHECK(17);
+    py::dyn::setattr(site_p_3, o, chained17_4);  SNK_CHECK(17);
     // L18: print(a is b, z is b, o.p is a)
     bool tmp_11 = py::dyn::is_same(a, b);  SNK_CHECK_GC(18);
     bool tmp_12 = py::dyn::is_same(z, b);  SNK_DROP(b, z); SNK_CHECK_GC(18);

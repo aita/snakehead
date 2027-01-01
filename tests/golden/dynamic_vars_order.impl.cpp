@@ -32,9 +32,9 @@ SNK_SMALL void Base::init_(Int k)
 {
     SNK_DEF("__init__", 4, void);
 
-    static constinit const py::dyn::Site site_b_1{"b"};  SNK_ROOTS(this, k);
-    this->a = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
-    if (k != 0) {
+    static constinit const py::dyn::Site site_b_1{"b"};
+    this->a = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this, k);
+    if (k != 0) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_b_1, py::box(this), py::box(Int(2)));  SNK_CHECK_GC(6);
     }
 }
@@ -83,9 +83,9 @@ SNK_SMALL void Lazy::init_(Int k)
 {
     SNK_DEF("__init__", 20, void);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, k);
-    this->q = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
-    if (k != 0) {
+    static constinit const py::dyn::Site site_x_1{"x"};
+    this->q = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this, k);
+    if (k != 0) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_x_1, py::box(this), py::box(Int(7)));  SNK_CHECK_GC(22);
     }
 }
@@ -170,8 +170,8 @@ SNK_SMALL void Few::init_(Int k)
 {
     SNK_DEF("__init__", 52, void);
 
-    static constinit const py::dyn::Site site_p_1{"p"};  SNK_ROOTS(this);
-    if (k != 0) {
+    static constinit const py::dyn::Site site_p_1{"p"};
+    if (k != 0) {  SNK_ROOTS(this);
         py::dyn::setattr_value(site_p_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(53);
     }
 }
@@ -194,16 +194,12 @@ void show(Any o)
     static constinit const py::dyn::Site site_items_1{"items"};
     // L24: print([k for k, v in vars(o).items()])
     list<Any> comp = list<Any>::to_fill();
-    Any item24_17;
-            SNK_ROOTS(comp, item24_17, (Any) object_dict_1, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
-    Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);
-            SNK_KEEP(object_dict_1); SNK_CHECK_GC(24);
-    Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});
-            SNK_DROP(object_dict_1); SNK_CHECK(24);
+    Any item24_17;  SNK_ROOTS(comp, item24_17, (py::dyn::Loop) loop_1);
+    Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);  SNK_CHECK(24);
+    Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(24);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
     while (loop_1.next(item24_17)) {  SNK_KEEP(item24_17); SNK_GC_POLL(24);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item24_17, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item24_17, 2));
         auto& [k, v] = held;  SNK_CHECK(24);
         comp.append(k);  SNK_CHECK(24);
     }
@@ -221,13 +217,12 @@ Any names(Any o)
     static constinit const py::dyn::Site site_items_3{"items"};
             SNK_ROOTS(o, (Any) attributes_to_sort_1, (Any) tmp_1, (Any) attributes_to_sort_2,
                     (Any) tmp_2, (Any) tmp_3, (list<Any>) comp, (Any) item61_66,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_5,
-                    (list<Any>) comp_2, (Any) item61_110, (py::dyn::Loop) loop_2,
-                    (py::shadow::ErasedWide) held_2, (Any) tmp_7, (Any) object_dict_1, (Any) tmp_8);
+                    (py::dyn::Loop) loop_1, (Any) tmp_5, (list<Any>) comp_2, (Any) item61_110,
+                    (py::dyn::Loop) loop_2, (Any) tmp_7, (Any) object_dict_1);
     // L61: return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()),
     //         sorted((k, v) for k, v in vars(o).items()), vars(o) == {'a': 2, 'late': 3, 'p': 1}
     Any attributes_to_sort_1 = ::snk::_dyn_vars::attributes_to_sort(o);
-            SNK_KEEP(attributes_to_sort_1); SNK_CHECK_GC(61);
+            SNK_KEEP(attributes_to_sort_1); SNK_CHECK(61);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {attributes_to_sort_1});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any attributes_to_sort_2 = ::snk::_dyn_vars::attributes_to_sort(o);
@@ -245,7 +240,7 @@ Any names(Any o)
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(61);
         while (loop_1.next(item61_66)) {  SNK_KEEP(item61_66); SNK_GC_POLL(61);
             part_running = true;
-            auto held = py::dyn::as_pair(py::dyn::unpacked(item61_66, 2));  SNK_KEEP(held);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item61_66, 2));
             auto& [k, ZuZu61_59] = held;  SNK_CHECK(61);
             comp.append(k);  SNK_CHECK(61);
         }
@@ -269,7 +264,7 @@ Any names(Any o)
         py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK_GC(61);
         while (loop_2.next(item61_110)) {  SNK_KEEP(item61_110); SNK_GC_POLL(61);
             part_running_2 = true;
-            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item61_110, 2));  SNK_KEEP(held_2);
+            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item61_110, 2));
             auto& [k_2, v] = held_2;  SNK_CHECK(61);
             comp_2.append(py::box(std::pair<Any, Any>{k_2, v}));  SNK_CHECK(61);
         }
@@ -288,10 +283,9 @@ Any names(Any o)
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(2)), py::box(str("late")), py::box(Int(3)),
             py::box(str("p")), py::box(Int(1))});
-            SNK_KEEP(tmp_8);
             SNK_DROP(attributes_to_sort_1, attributes_to_sort_2, o, comp, comp_2, tmp_2);
-            SNK_CHECK_GC(61);
-    bool tmp_9 = py::dyn::eq(object_dict_1, tmp_8);  SNK_DROP(object_dict_1, tmp_8); SNK_CHECK(61);
+            SNK_CHECK(61); SNK_GC_WITH(tmp_8);
+    bool tmp_9 = py::dyn::eq(object_dict_1, tmp_8);  SNK_CHECK(61);
     return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_3, tmp_5, tmp_7, py::box(tmp_9)});
 }
 
@@ -302,29 +296,27 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_more_1{"more"};
     static constinit const py::dyn::Site site_late_1{"late"};
-            SNK_ROOTS((D*) d_1, (Any) tmp_1, (Base*) base_1, (Any) tmp_2, (Any) tmp_3,
-                    (Lazy*) lazy_1, (Any) tmp_4, (Lazy*) lazy_2, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (D2*) d_2, (D2*) d_3,
-                    (E*) e_1, (More*) more_1, (More*) m_1, (More*) m_2, (Any) held62,
-                    (More*) more_2, (Any) held62_2);
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held, (N*) n_1, (D2*) d_2, (D2*) d_3, (E*) e_1,
+                    (More*) m_1, (More*) m_2, (Any) held62, (More*) more_2, (Any) held62_2);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::box(Int(5)));
             SNK_GC();
     // L25: for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
-    D* d_1 = py::init_rooted(py::make<D>(), 0);  SNK_KEEP(d_1); SNK_CHECK_GC(25);
-    Any tmp_1 = py::box(d_1);  SNK_KEEP(tmp_1); SNK_DROP(d_1); SNK_GC();
-    Base* base_1 = py::init_rooted(py::make<Base>(), 1);  SNK_KEEP(base_1); SNK_CHECK_GC(25);
-    Any tmp_2 = py::box(base_1);  SNK_KEEP(tmp_2); SNK_DROP(base_1); SNK_GC();
+    D* d_1 = py::init_rooted(py::make<D>(), 0);  SNK_CHECK(25);
+    Any tmp_1 = py::box(d_1);  SNK_KEEP(tmp_1); SNK_GC();
+    Base* base_1 = py::init_rooted(py::make<Base>(), 1);  SNK_CHECK(25);
+    Any tmp_2 = py::box(base_1);  SNK_KEEP(tmp_2); SNK_GC();
     Mid* mid_1 = py::init(py::make<Mid>());  SNK_CHECK(25);
     Any tmp_3 = py::box(mid_1);  SNK_KEEP(tmp_3); SNK_GC();
-    Lazy* lazy_1 = py::init_rooted(py::make<Lazy>(), 0);  SNK_KEEP(lazy_1); SNK_CHECK_GC(25);
-    Any tmp_4 = py::box(lazy_1);  SNK_KEEP(tmp_4); SNK_DROP(lazy_1); SNK_GC();
-    Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), 1);  SNK_KEEP(lazy_2); SNK_CHECK_GC(25);
-    Any tmp_5 = py::box(lazy_2);  SNK_KEEP(tmp_5); SNK_DROP(lazy_2); SNK_GC();
+    Lazy* lazy_1 = py::init_rooted(py::make<Lazy>(), 0);  SNK_CHECK(25);
+    Any tmp_4 = py::box(lazy_1);  SNK_KEEP(tmp_4); SNK_GC();
+    Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), 1);  SNK_CHECK(25);
+    Any tmp_5 = py::box(lazy_2);  SNK_KEEP(tmp_5); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5};  SNK_KEEP(held);
-        for (Any o_item_1 : held) {  SNK_KEEP(o_item_1); SNK_GC();
+        for (Any o_item_1 : held) {  SNK_GC_WITH(o_item_1);
             dynamic_vars_order::o = o_item_1;  SNK_POLL(25);
             dynamic_vars_order::snk_h_set_o = true;
             Any o_1 = dynamic_vars_order::o;
@@ -354,8 +346,8 @@ void snk_h_top()
     E* e_1 = py::init_rooted(py::make<E>(), py::box(Int(1)));  SNK_KEEP(e_1); SNK_CHECK_GC(50);
     dynamic_vars_order::show(py::box(e_1));  SNK_DROP(e_1); SNK_CHECK_GC(50);
     // L58: m = More(1)
-    More* more_1 = py::init_rooted(py::make<More>(), 1);  SNK_KEEP(more_1); SNK_CHECK_GC(58);
-    dynamic_vars_order::m = py::stored_global<More*>(more_1);  SNK_DROP(more_1); SNK_CHECK(58);
+    More* more_1 = py::init_rooted(py::make<More>(), 1);  SNK_CHECK(58);
+    dynamic_vars_order::m = py::stored_global<More*>(more_1);  SNK_CHECK(58);
     dynamic_vars_order::snk_h_set_m = true;
     // L59: m.late = 3
     More* m_1 = dynamic_vars_order::m;  SNK_KEEP(m_1);
@@ -364,7 +356,7 @@ void snk_h_top()
     More* m_2 = dynamic_vars_order::m;  SNK_KEEP(m_2);
     Any held62 = dynamic_vars_order::names(py::box(m_2));
             SNK_KEEP(held62); SNK_DROP(m_2); SNK_CHECK_GC(62);
-    More* more_2 = py::init_rooted(py::make<More>(), 0);  SNK_KEEP(more_2); SNK_CHECK_GC(62);
+    More* more_2 = py::init_rooted(py::make<More>(), 0);  SNK_KEEP(more_2); SNK_CHECK(62);
     Any held62_2 = dynamic_vars_order::names(py::box(more_2));
             SNK_KEEP(held62_2); SNK_DROP(more_2); SNK_CHECK_GC(62);
     py::print_in_turn(held62, held62_2);  SNK_DROP(held62_2, held62); SNK_CHECK_GC(62);

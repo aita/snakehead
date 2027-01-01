@@ -58,31 +58,31 @@ file generic_base_members.impl.cpp generic_base_members.py
 f 44 50 42 __init__
 53 102 def held() -> int:
 60 103 with IntBox(8) as ib:
-67 104 return ib.set(9) + ib.item
-l 62 69
-70 103 with IntBox(8) as ib:
-f 54 71 102 held
-74 83 b = IntBox(1)
-97 84 print(b.set(5), b.item, b.add(3), b.items)
-102 85 late = Late()
-104 86 print(late.next, late.after)
-108 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
-127 89 t = Text("q")
-129 90 t.set("r")
-131 91 print(t.get())
-134 92 maybe = Below(2).when(True)
-146 93 if maybe is not None:
-148 94 print(maybe.get(), Below(2).when(False) is None)
-163 95 with Below(5) as w:
-172 96 print(w.get(), w.items)
-l 165 174
-175 97 print(w.items)
-178 98 with Text("in") as tw:
-185 99 print(tw.again().get())
-l 179 190
-193 107 print(held())
-197 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
-209 110 boxes: list[Box[int]] = [IntBox(7)]
-214 111 print(first(boxes))
-f 75 216 1 <module>
-220 83 b = IntBox(1)
+66 104 return ib.set(9) + ib.item
+l 61 68
+69 103 with IntBox(8) as ib:
+f 54 70 102 held
+73 83 b = IntBox(1)
+91 84 print(b.set(5), b.item, b.add(3), b.items)
+96 85 late = Late()
+98 86 print(late.next, late.after)
+102 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
+121 89 t = Text("q")
+123 90 t.set("r")
+125 91 print(t.get())
+128 92 maybe = Below(2).when(True)
+138 93 if maybe is not None:
+140 94 print(maybe.get(), Below(2).when(False) is None)
+154 95 with Below(5) as w:
+162 96 print(w.get(), w.items)
+l 156 164
+165 97 print(w.items)
+168 98 with Text("in") as tw:
+175 99 print(tw.again().get())
+l 169 180
+183 107 print(held())
+187 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
+195 110 boxes: list[Box[int]] = [IntBox(7)]
+198 111 print(first(boxes))
+f 74 200 1 <module>
+204 83 b = IntBox(1)

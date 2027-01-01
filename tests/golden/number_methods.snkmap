@@ -25,20 +25,20 @@ f 70 77 22 __float__
 85 26 return f"rounded {self.days} {ndigits}"
 f 81 88 25 __round__
 91 28 def __divmod__(self, other: "Span") -> "tuple[int, Span]":
-96 29 q, r = divmod(self.days, other.days)
-98 30 return q, Span(r)
-f 92 99 28 __divmod__
-102 34 def __init__(self, n: int) -> None:
-104 35 self.n = n
-108 37 def __index__(self) -> int:
-110 38 return self.n
-114 42 def __init__(self, cents: int) -> None:
-116 43 self.cents = cents
-120 49 def __round__(self, ndigits: int | None = None) -> "int | Money":
-124 50 if ndigits is None:
-126 51 return round(self.cents / 100)
+95 29 q, r = divmod(self.days, other.days)
+97 30 return q, Span(r)
+f 92 98 28 __divmod__
+101 34 def __init__(self, n: int) -> None:
+103 35 self.n = n
+107 37 def __index__(self) -> int:
+109 38 return self.n
+113 42 def __init__(self, cents: int) -> None:
+115 43 self.cents = cents
+119 49 def __round__(self, ndigits: int | None = None) -> "int | Money":
+123 50 if ndigits is None:
+125 51 return round(self.cents / 100)
 131 52 return Money(round(self.cents, ndigits - 2))
-f 121 133 49 __round__
+f 120 133 49 __round__
 136 54 def __neg__(self) -> "Money":
 140 55 return Money(-self.cents)
 f 137 141 54 __neg__
@@ -53,7 +53,7 @@ f 161 165 62 __abs__
 f 169 175 66 total
 178 70 s = Span(-3)
 198 71 print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
-209 72 print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
+208 72 print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
 220 73 q, r = divmod(Span(17), Span(5))
 227 74 print(q, r, divmod(Span(9), Span(4)))
 236 75 print(int(Index(7)), float(Index(7)))

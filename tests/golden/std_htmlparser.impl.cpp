@@ -117,9 +117,7 @@ void run(str doc, bool convert, Int step)
     std::int64_t part_range_start = 0;
     std::int64_t part_range_stop = py::len(doc).value();
     Int part_range_step = step;
-            SNK_ROOTS(doc, step, p, part_range_step, (py::RangeLoop<true>) part_range_at_range_1,
-                    (Int) part_range_at_big_1, (Int) i);
-    if (part_range_step == 0) {
+    if (part_range_step == 0) {  SNK_ROOTS(doc, step, p, part_range_step);
         // L51: for i in range(0, len(doc), step):
         //          p.feed(doc[i:i + step])
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
@@ -141,6 +139,8 @@ void run(str doc, bool convert, Int step)
     bool part_range_at_cut_1 = false;
     py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
             part_range_at_b_1, nullptr, &part_range_at_cut_1);
+            SNK_ROOTS(doc, step, p, part_range_step, (py::RangeLoop<true>) part_range_at_range_1,
+                    (Int) part_range_at_big_1, (Int) i);
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -167,7 +167,7 @@ void run(str doc, bool convert, Int step)
         }
     }
             SNK_DROP(doc, step);
-    p->close();  SNK_CHECK_GC(53);
+    p->close();  SNK_CHECK(53);
     py::print(p->getpos());  SNK_DROP(p); SNK_CHECK_GC(54);
 }
 
@@ -177,21 +177,21 @@ void main()
     SNK_DEF("main", 57, void);
 
     std::uint64_t doc_room = 0;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) step,
-                    (Q*) q, (str) doc);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Q*) q,
+                    (str) doc);
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool convert : held) {  SNK_GC_POLL(58);
             {
                 auto&& held_2 = list<Int>{1, 7, 1000};  SNK_KEEP(held_2);
-                for (Int step : held_2) {  SNK_KEEP(step); SNK_GC_POLL(59);
+                for (Int step : held_2) {  SNK_GC_WITH(step); SNK_POLL(59);
                     std_htmlparser::run(std_htmlparser::DOC, convert, step);  SNK_CHECK(60);
                 }
             }
         }
     }
     Q* q = py::init(py::make<Q>(), true, false);  SNK_KEEP(q);
-    q->feed("<br/><a></a>");  SNK_CHECK_GC(62);
+    q->feed("<br/><a></a>");  SNK_CHECK(62);
     q->close();  SNK_DROP(q); SNK_CHECK(63);
     std::int64_t state_ = 1;
     for (std::int64_t n = 0; n < 250; ) {  SNK_GC_POLL(65);
@@ -225,7 +225,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::html::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::html::snk_h_init();  SNK_CHECK(3);
 
     ::snk::html::parser::snk_h_init();  SNK_CHECK(3);
 

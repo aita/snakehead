@@ -327,6 +327,7 @@ struct TextCalendar;
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 struct _genexpr_433_20_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self,
             Any theyear);
     void trace_fields(py::Tracer&) const;
@@ -337,7 +338,7 @@ struct _genexpr_433_20_closure_0 {
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 struct lambda_closure_1 {
-    py::Cell<Any>* colwidth;
+    Any colwidth;
     Any operator()();
     void trace_fields(py::Tracer& t) const;
 };
@@ -345,6 +346,7 @@ struct lambda_closure_1 {
 // L437: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 struct _genexpr_437_22_closure_2 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_header);
     void trace_fields(py::Tracer&) const;
 };
@@ -352,7 +354,7 @@ struct _genexpr_437_22_closure_2 {
 // L437: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 struct lambda_closure_3 {
-    py::Cell<Any>* header;
+    Any header;
     Any operator()();
     void trace_fields(py::Tracer& t) const;
 };
@@ -847,7 +849,11 @@ export namespace snk::calendar {
 
 // L138: def isleap(year: int) -> bool:
 // Return True for leap years, False for non-leap years.
-SNK_SMALL bool isleap(Int year);
+inline SNK_SMALL bool isleap(Int year)
+{
+    return static_cast<std::int64_t>(year.low_bits() & 3ULL) == 0 &&
+            (year % 100 != 0 || year % 400 == 0);
+}
 
 // L143: def leapdays(y1: int, y2: int) -> int:
 // Return number of leap years in range [y1, y2).
@@ -903,22 +909,82 @@ SNK_SMALL std::pair<Int, Int> _nextmonth(Int year, Int month);
 export namespace snk::calendar {
 
 // L600: def firstweekday() -> int:
-SNK_SMALL Int firstweekday();
+inline SNK_SMALL Int firstweekday()
+{
+    SNK_LIB_FRAME(Int);
+
+    static constinit const py::dyn::Site site_getfirstweekday_1{"getfirstweekday"};
+    // L601: return c.getfirstweekday()
+    Any tmp_1 = py::dyn::is_a_plainly<Calendar>(calendar::c)
+            ? py::box(py::dyn::as_a<Calendar>(calendar::c)->getfirstweekday())
+            : py::dyn::callmethod(site_getfirstweekday_1, calendar::c, {});  SNK_CHECK(601);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(601);
+    return tmp_2;
+}
 
 // L604: def setfirstweekday(firstweekday: int) -> None:
 void setfirstweekday(Int firstweekday);
 
 // L610: def monthcalendar(year: int, month: int) -> list[Any]:
-SNK_SMALL list<Any> monthcalendar(Int year, Int month);
+inline SNK_SMALL list<Any> monthcalendar(Int year, Int month)
+{
+    SNK_LIB_FRAME(list<Any>);
+
+    static constinit const py::dyn::Site site_monthdayscalendar_1{"monthdayscalendar"};
+            SNK_ROOTS_IN(py::ctx(), year, month);
+    // L611: return c.monthdayscalendar(year, month)
+    Any tmp_1 = py::dyn::is_a_plainly<Calendar>(calendar::c)
+            ? py::box(py::dyn::as_a<Calendar>(calendar::c)->monthdayscalendar(year, month))
+            : py::dyn::callmethod(site_monthdayscalendar_1, calendar::c,
+            {py::box(year), py::box(month)});  SNK_DROP(month, year); SNK_CHECK(611);
+    list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_CHECK(611);
+    return tmp_2;
+}
 
 // L614: def prweek(theweek: Any, width: int) -> None:
-SNK_SMALL void prweek(Any theweek, Int width);
+inline SNK_SMALL void prweek(Any theweek, Int width)
+{
+    SNK_LIB_FRAME(void);
+
+    static constinit const py::dyn::Site site_prweek_1{"prweek"};
+            SNK_ROOTS_IN(py::ctx(), theweek, width);
+    static_cast<void>(py::dyn::is_a_plainly<TextCalendar>(calendar::c)
+            ? (py::dyn::as_a<TextCalendar>(calendar::c)->prweek(theweek, width) , Any())
+            : py::dyn::callmethod(site_prweek_1, calendar::c, {theweek, py::box(width)}));
+            SNK_CHECK(615);
+}
 
 // L618: def week(theweek: Any, width: int) -> str:
-SNK_SMALL str week(Any theweek, Int width);
+inline SNK_SMALL str week(Any theweek, Int width)
+{
+    SNK_LIB_FRAME(str);
+
+    static constinit const py::dyn::Site site_formatweek_1{"formatweek"};
+            SNK_ROOTS_IN(py::ctx(), theweek, width);
+    // L619: return c.formatweek(theweek, width)
+    Any tmp_1 = py::dyn::is_a_plainly<TextCalendar>(calendar::c)
+            ? py::box(py::dyn::as_a<TextCalendar>(calendar::c)->formatweek(theweek, width))
+            : py::dyn::callmethod(site_formatweek_1, calendar::c, {theweek, py::box(width)});
+            SNK_CHECK(619);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(619);
+    return tmp_2;
+}
 
 // L622: def weekheader(width: int) -> str:
-SNK_SMALL str weekheader(Int width);
+inline SNK_SMALL str weekheader(Int width)
+{
+    SNK_LIB_FRAME(str);
+
+    static constinit const py::dyn::Site site_formatweekheader_1{"formatweekheader"};
+            SNK_ROOTS_IN(py::ctx(), width);
+    // L623: return c.formatweekheader(width)
+    Any tmp_1 = py::dyn::is_a_plainly<TextCalendar>(calendar::c)
+            ? py::box(py::dyn::as_a<TextCalendar>(calendar::c)->formatweekheader(width))
+            : py::dyn::callmethod(site_formatweekheader_1, calendar::c, {py::box(width)});
+            SNK_CHECK(623);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(623);
+    return tmp_2;
+}
 
 // L626: def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:
 SNK_SMALL void prmonth(Int theyear, Int themonth, Int w = 0, Int l = 0);
@@ -945,7 +1011,14 @@ export namespace snk::calendar {
 
 // L651: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
 // Prints multi-column formatting for year calendars
-SNK_SMALL void format(Any cols, Int colwidth, Int spacing);
+inline SNK_SMALL void format(Any cols, Int colwidth, Int spacing)
+{
+    SNK_LIB_FRAME(void);
+
+    // L653: print(formatstring(cols, colwidth, spacing))
+    str formatstring_1 = calendar::formatstring(cols, colwidth, spacing);  SNK_CHECK(653);
+    py::print(formatstring_1);  SNK_CHECK(653);
+}
 
 // L656: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
 // Returns a string formatted from n strings, centered within n columns.

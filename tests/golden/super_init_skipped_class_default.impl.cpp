@@ -136,15 +136,13 @@ list<str> names(Pair* p)
 {
     SNK_DEF("names", 26, list<str>);
 
-    list<str> out_ = list<str>::to_fill();
-            SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
     // L28: for k, v in vars(p).items():
     //          out.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(28);
             out_.append(k);
         }
@@ -187,15 +185,13 @@ list<str> pnames(Point* p)
 {
     SNK_DEF("pnames", 70, list<str>);
 
-    list<str> out_ = list<str>::to_fill();
-            SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
     // L72: for k, v in vars(p).items():
     //          out.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(72);
             out_.append(k);
         }
@@ -208,19 +204,19 @@ list<str> pnames(Point* p)
 void main()
 {
     SNK_DEF("main", 77, void);
-    SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<Maybe>) maybe_obj_1,
-            (py::stack<Maybe>) maybe_obj_2, (Pair*) c, (Pair*) d, (str) snk_u_1,
-            (list<str>) names_1, (str) tmp_2, (list<str>) names_2, (str) snk_u_2,
-            (list<str>) names_3, (str) what_3, (Maybe*) maybe_1, (str) tmp_3, (Maybe*) maybe_2,
-            (str) what_4, (Point*) a, (Point*) b, (Point*) e, (list<str>) pnames_1,
-            (list<str>) pnames_2, (list<str>) pnames_3, (Int) snk_u_3, (Int) snk_u_4, (Int) snk_u_5,
-            (list<str>) pnames_4, (list<str>) pnames_5, (Point*) late, (list<str>) pnames_6);
 
-    py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
-    py::stack<Maybe> maybe_obj_2;  SNK_KEEP(maybe_obj_2);
-    Pair* c = py::init(py::make<Maybe>(), false);  SNK_KEEP(c); SNK_CHECK(78);
-    Pair* d = py::init(maybe_obj.make(), false);  SNK_KEEP(d); SNK_CHECK_GC(79);
+    py::stack<Maybe> maybe_obj;
+    py::stack<Maybe> maybe_obj_1;
+    py::stack<Maybe> maybe_obj_2;
+    Pair* c = py::init(py::make<Maybe>(), false);  SNK_CHECK(78);
+            SNK_ROOTS(maybe_obj, (py::stack<Maybe>) maybe_obj_1, (py::stack<Maybe>) maybe_obj_2, c,
+                    (str) snk_u_1, (list<str>) names_1, (str) tmp_2, (list<str>) names_2,
+                    (str) snk_u_2, (list<str>) names_3, (str) what_3, (str) tmp_3, (str) what_4,
+                    (Point*) a, (Point*) b, (Point*) e, (list<str>) pnames_1, (list<str>) pnames_2,
+                    (list<str>) pnames_3, (Int) snk_u_3, (Int) snk_u_4, (Int) snk_u_5,
+                    (list<str>) pnames_4, (list<str>) pnames_5, (Point*) late,
+                    (list<str>) pnames_6);
+    Pair* d = py::init(maybe_obj.make(), false);  SNK_CHECK_GC(79);
     // L80: print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
     bool snk_u = py::field_is_readable(c, &Pair::fields_set_, 1, 1);
     bool tmp_1 = py::reflect::hasattr(c, list<str>{"y"}.unchecked(0));  SNK_CHECK(80);
@@ -235,7 +231,7 @@ void main()
     py::set_field(d, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L83: print(repr(c), c == d, names(c), what(c))
     str tmp_2 = str(repr_text(c));  SNK_KEEP(tmp_2); SNK_CHECK_GC(83);
-    bool eq_1 = c->eq_(d);  SNK_KEEP(d); SNK_CHECK(83);
+    bool eq_1 = c->eq_(d);  SNK_CHECK(83);
     list<str> names_2 = super_init_skipped_class_default::names(c);
             SNK_KEEP(names_2); SNK_CHECK(83);
     str what_2 = super_init_skipped_class_default::what(c);  SNK_CHECK(83);
@@ -251,15 +247,14 @@ void main()
     list<str> names_3 = super_init_skipped_class_default::names(c);
             SNK_KEEP(names_3); SNK_CHECK(85);
     str what_3 = super_init_skipped_class_default::what(c);  SNK_KEEP(what_3); SNK_CHECK(85);
-    bool eq_2 = c->eq_(d);  SNK_DROP(c, d); SNK_CHECK(85);
+    bool eq_2 = c->eq_(d);  SNK_DROP(c); SNK_CHECK(85);
     py::print(snk_u_2, names_3, what_3, eq_2);
-            SNK_DROP(names_3, snk_u_2, what_3); SNK_CHECK_GC(85);
+            SNK_DROP(names_3, snk_u_2, what_3); SNK_CHECK_GC(85); SNK_KEEP(maybe_obj_1);
     // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-    Maybe* maybe_1 = py::init(maybe_obj_1.make(), true);  SNK_KEEP(maybe_1); SNK_CHECK_GC(86);
-    str tmp_3 = str(repr_text(maybe_1));  SNK_KEEP(tmp_3); SNK_DROP(maybe_1); SNK_CHECK_GC(86);
-    Maybe* maybe_2 = py::init(maybe_obj_2.make(), true);  SNK_KEEP(maybe_2); SNK_CHECK_GC(86);
-    str what_4 = super_init_skipped_class_default::what(maybe_2);
-            SNK_KEEP(what_4); SNK_DROP(maybe_2); SNK_CHECK(86);
+    Maybe* maybe_1 = py::init(maybe_obj_1.make(), true);  SNK_CHECK_GC(86);
+    str tmp_3 = str(repr_text(maybe_1));  SNK_KEEP(tmp_3); SNK_CHECK_GC(86); SNK_KEEP(maybe_obj_2);
+    Maybe* maybe_2 = py::init(maybe_obj_2.make(), true);  SNK_CHECK_GC(86);
+    str what_4 = super_init_skipped_class_default::what(maybe_2);  SNK_KEEP(what_4); SNK_CHECK(86);
     Maybe* maybe_3 = py::init(py::make<Maybe>(), true);  SNK_CHECK(86);
     list<str> names_4 = super_init_skipped_class_default::names(maybe_3);  SNK_CHECK(86);
     py::print(tmp_3, what_4, names_4);  SNK_DROP(tmp_3, what_4); SNK_CHECK_GC(86);

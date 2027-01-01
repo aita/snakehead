@@ -42,7 +42,7 @@ template <::snk::_snakehead_protocols::Seekable_protocol Seekable_f> SNK_SMALL I
 {
     SNK_DEF("size", 13, Int);  SNK_ROOTS(f);
 
-    f->seek(0, 2);  SNK_CHECK_GC(14);
+    f->seek(0, 2);  SNK_CHECK(14);
     // L15: return f.tell()
     Int tell_1 = f->tell();  SNK_CHECK(15);
     return tell_1;

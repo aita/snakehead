@@ -44,6 +44,7 @@ inline bool snk_h_set_Zudyndef_kkZd_k{};
 
 // L9: def g(x):
 struct g_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -54,6 +55,7 @@ Any f(bytes d, str fmt);
 
 // L18: def g():
 struct g_closure_1 {
+    static constexpr bool made_anew = true;
     str operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -64,6 +66,7 @@ Any e(bytes d, str fmt);
 
 // L24: def g():
 struct g_closure_2 {
+    static constexpr bool made_anew = true;
     Int operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -71,6 +74,7 @@ struct g_closure_2 {
 
 // L27: def w():
 struct w_closure_3 {
+    static constexpr bool made_anew = true;
     Optional<Int> operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -86,6 +90,7 @@ struct nn_closure_4 {
 
 // L33: def fmt():
 struct fmt_closure_5 {
+    static constexpr bool made_anew = true;
     str operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -93,6 +98,7 @@ struct fmt_closure_5 {
 
 // L32: def dd():
 struct dd_closure_6 {
+    static constexpr bool made_anew = true;
     str operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -100,6 +106,7 @@ struct dd_closure_6 {
 
 // L35: def ii():
 struct ii_closure_7 {
+    static constexpr bool made_anew = true;
     double operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -107,6 +114,7 @@ struct ii_closure_7 {
 
 // L39: lambda fmt:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()(Any fmt);
 
     void trace_fields(py::Tracer&) const;

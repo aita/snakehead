@@ -91,9 +91,9 @@ Iterator<Int>* K::walk()
 // L10: def keeper(self):
 Iterator<Int>* K::keeper()
 {
-    SNK_DEF("keeper", 10, Iterator<Int>*);  SNK_ROOTS(this, (Iterator<Int>*) g);
+    SNK_DEF("keeper", 10, Iterator<Int>*);  SNK_ROOTS(this);
 
-    Iterator<Int>* g = walk();  SNK_KEEP(g); SNK_CHECK_GC(11);
+    Iterator<Int>* g = walk();  SNK_CHECK(11); SNK_GC_WITH(g);
     this->kept = py::stored<Iterator<Int>*>(this, g);
     return g;
 }
@@ -123,27 +123,25 @@ void snk_h_top()
 
     dynamic_generator_kept::k = py::stored_global<K*>(
             dynamic_generator_kept::ident(py::init(py::make<K>())));
-            SNK_ROOTS((Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1, (Int) _dyn_x_21_0_1,
-                    (Any) x_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_2, (Int) x,
-                    (Iterator<Int>*) generator_3, (list<Int>) comp_3, (Int) elt_2,
-                    (Iterator<Int>*) generator_4, (fn<str(Int)>) snk_u, (Iterator<Int>*) keeper_3,
-                    (Iterator<str>*) tmp_2, (Iterator<str>*) generator_5, (str) _dyn_x_28_0_1,
-                    (Any) x_2, (list<Int>) comp_4, (Int) elt_3, (Iterator<Int>*) generator_6,
-                    (Int) count33_12, (Int) counted33_12, (Iterator<Int>*) generator_7,
-                    (Int) _dyn_x_33_0_1, (list<Int>) comp_5, (Int) elt_4,
-                    (Iterator<Int>*) generator_8, (std::pair<Int, Int>) item38_4,
+            SNK_ROOTS((Iterator<Int>*) keeper_1, (Iterator<Int>*) generator_1, (Any) x_1,
+                    (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_2, (Int) x,
+                    (Iterator<Int>*) keeper_2, (Iterator<Int>*) generator_3, (list<Int>) comp_3,
+                    (Int) elt_2, (Iterator<Int>*) generator_4, (fn<str(Int)>) snk_u,
+                    (Iterator<Int>*) keeper_3, (Iterator<str>*) generator_5, (Any) x_2,
+                    (list<Int>) comp_4, (Int) elt_3, (Iterator<Int>*) generator_6, (Int) count33_12,
+                    (Int) counted33_12, (Iterator<Int>*) generator_7, (list<Int>) comp_5,
+                    (Int) elt_4, (Iterator<Int>*) generator_8, (std::pair<Int, Int>) item38_4,
                     (Iterator<Int>*) keeper_5, (Iterator<std::pair<Int, Int>>*) generator_9,
-                    (Int) _dyn_x_38_0_1, (list<Int>) comp_6, (Int) elt_5,
-                    (Iterator<Int>*) generator_10);
+                    (list<Int>) comp_6, (Int) elt_5, (Iterator<Int>*) generator_10);
     // L21: for x in k.keeper():
     //          if x == 8:
     //              break
     Iterator<Int>* keeper_1 = dynamic_generator_kept::k->keeper();
-            SNK_KEEP(keeper_1); SNK_CHECK_GC(21);
-    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1); SNK_DROP(keeper_1);
+            SNK_KEEP(keeper_1); SNK_CHECK(21);
+    Iterator<Int>* generator_1 = keeper_1;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_x_21_0)) {  SNK_GC_POLL(21);
         dynamic_generator_kept::snk_h_set_Zudyn_x_21_0 = true;
-        Int _dyn_x_21_0_1 = dynamic_generator_kept::_dyn_x_21_0;  SNK_KEEP(_dyn_x_21_0_1);
+        Int _dyn_x_21_0_1 = dynamic_generator_kept::_dyn_x_21_0;
         dynamic_generator_kept::x = py::stored_global<Any>(py::box(_dyn_x_21_0_1));
         dynamic_generator_kept::snk_h_set_x = true;
         // L22: if x == 8:
@@ -154,7 +152,7 @@ void snk_h_top()
             break;
         }
     }
-            SNK_DROP(generator_1); SNK_CHECK(21);
+            SNK_CHECK(21);
     // L24: print(list(k.kept))
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -165,14 +163,15 @@ void snk_h_top()
     while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(24);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_2); SNK_CHECK(24);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(24);
+            SNK_KEEP(elt); SNK_CHECK(24);
+    py::print(comp);  SNK_CHECK_GC(24);
     dynamic_generator_kept::k = py::stored_global<K*>(
             dynamic_generator_kept::ident(py::init(py::make<K>())));
     // L26: print(any(x == 8 for x in k.keeper()), list(k.kept))
     bool comp_2 = false;
     Int x;  SNK_KEEP(x);
-    Iterator<Int>* keeper_2 = dynamic_generator_kept::k->keeper();  SNK_CHECK(26);
+    Iterator<Int>* keeper_2 = dynamic_generator_kept::k->keeper();
+            SNK_KEEP(keeper_2); SNK_CHECK(26);
     Iterator<Int>* generator_3 = keeper_2;  SNK_KEEP(generator_3);
     while (generator_3->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(26);
         if (x == 8) {
@@ -180,7 +179,7 @@ void snk_h_top()
             break;
         }
     }
-            SNK_KEEP(x); SNK_DROP(generator_3); SNK_CHECK(26);
+            SNK_KEEP(x); SNK_CHECK(26);
     list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
@@ -190,24 +189,26 @@ void snk_h_top()
     while (generator_4->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(26);
         comp_3.append(elt_2);
     }
-            SNK_KEEP(elt_2); SNK_DROP(generator_4); SNK_CHECK(26);
-    py::print(comp_2, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(26);
+            SNK_KEEP(elt_2); SNK_CHECK(26);
+    py::print(comp_2, comp_3);  SNK_CHECK_GC(26);
     dynamic_generator_kept::k = py::stored_global<K*>(
             dynamic_generator_kept::ident(py::init(py::make<K>())));
     // L28: for x in map(str, k.keeper()):
     //          if x == "8":
     //              break
-    fn<str(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
+    fn<str(Int)> snk_u = fn<str(Int)>::anew(lambda_closure_0{});
+            SNK_KEEP(snk_u);
+            SNK_DROP(generator_1, generator_2, generator_3, generator_4, keeper_1, keeper_2, comp);
+            SNK_DROP(comp_3); SNK_GC();
     Iterator<Int>* keeper_3 = dynamic_generator_kept::k->keeper();
             SNK_KEEP(keeper_3); SNK_CHECK(28);
     Iterator<str>* tmp_2 = py::map_iter(snk_u, py::borrow(keeper_3));
-            SNK_KEEP(tmp_2); SNK_DROP(keeper_3, snk_u); SNK_CHECK_GC(28);
-    Iterator<str>* generator_5 = tmp_2;  SNK_KEEP(generator_5); SNK_DROP(tmp_2);
+            SNK_DROP(keeper_3, snk_u); SNK_CHECK(28); SNK_GC_WITH(tmp_2);
+    Iterator<str>* generator_5 = tmp_2;  SNK_KEEP(generator_5);
     while (generator_5->next(_dyn_x_28_0)) {  SNK_GC_POLL(28);
         dynamic_generator_kept::snk_h_set_Zudyn_x_28_0 = true;
-        str _dyn_x_28_0_1 = dynamic_generator_kept::_dyn_x_28_0;  SNK_KEEP(_dyn_x_28_0_1);
+        str _dyn_x_28_0_1 = dynamic_generator_kept::_dyn_x_28_0;
         dynamic_generator_kept::x = py::stored_global<Any>(py::box(_dyn_x_28_0_1));
-                SNK_DROP(_dyn_x_28_0_1);
         dynamic_generator_kept::snk_h_set_x = true;
         // L29: if x == "8":
         //          break
@@ -247,7 +248,7 @@ void snk_h_top()
         dynamic_generator_kept::snk_h_set_i = true;
         dynamic_generator_kept::snk_h_set_Zudyn_x_33_0 = true;
         count33_12 += 1;  SNK_KEEP(count33_12);
-        Int _dyn_x_33_0_1 = dynamic_generator_kept::_dyn_x_33_0;  SNK_KEEP(_dyn_x_33_0_1);
+        Int _dyn_x_33_0_1 = dynamic_generator_kept::_dyn_x_33_0;
         dynamic_generator_kept::x = py::stored_global<Any>(py::box(_dyn_x_33_0_1));
         dynamic_generator_kept::snk_h_set_x = true;
         // L34: if i == 1:
@@ -287,7 +288,7 @@ void snk_h_top()
         dynamic_generator_kept::y = py::stored_global<Int>(values_2.second);
         dynamic_generator_kept::snk_h_set_Zudyn_x_38_0 = true;
         dynamic_generator_kept::snk_h_set_y = true;
-        Int _dyn_x_38_0_1 = dynamic_generator_kept::_dyn_x_38_0;  SNK_KEEP(_dyn_x_38_0_1);
+        Int _dyn_x_38_0_1 = dynamic_generator_kept::_dyn_x_38_0;
         dynamic_generator_kept::x = py::stored_global<Any>(py::box(_dyn_x_38_0_1));
         dynamic_generator_kept::snk_h_set_x = true;
     }

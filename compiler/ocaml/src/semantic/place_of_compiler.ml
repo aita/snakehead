@@ -2,6 +2,8 @@
 (* Where the compiler's own directories are, runtime/ and stdlib/: beside a directory that the executable is in, as in the
    source tree (_build/default/...) and in an unpacked release (bin/snakehead; tools/dist.py). *)
 
+module Unix = Host_unix
+
 (* The directory [name] that holds the file [has], found upward from the executable: from the name it was started by, then
    from the file which that is a link to (Linux gives the file at once, macOS the link); else upward from the current
    directory. The executable's own come first: a program compiled inside another Snakehead's tree is not compiled with that

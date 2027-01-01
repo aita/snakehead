@@ -43,13 +43,13 @@ namespace snk::generic_protocol_bound {
 void main()
 {
     SNK_DEF("main", 39, void);
-    SNK_ROOTS((py::stack<closing<Resource_*>>) closing_obj, (Resource_*) r,
-            (py::shadow::ErasedWide) held, (Resource_*) same, (Resource_*) k);
 
-    py::stack<closing<Resource_*>> closing_obj;  SNK_KEEP(closing_obj);
-    Resource_* r = py::init(py::make<Resource_>(), "a");  SNK_KEEP(r);
-    {
-        auto&& held = py::init(closing_obj.make(), r);  SNK_KEEP(held); SNK_GC();
+    py::stack<closing<Resource_*>> closing_obj;
+    Resource_* r = py::init(py::make<Resource_>(), "a");
+            SNK_ROOTS((py::stack<closing<Resource_*>>) closing_obj, r, (Resource_*) same,
+                    (Resource_*) k);
+    {  SNK_KEEP(closing_obj);
+        auto&& held = py::init(closing_obj.make(), r);  SNK_GC();
         SNK_WITH(held, 41, Resource_* same) {
                     SNK_KEEP(same);
             py::print(same->name, py::same_object(same, r));  SNK_CHECK_GC(42);

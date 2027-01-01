@@ -67,27 +67,27 @@ file string.impl.cpp ../../stdlib/string.py
 164 145 def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
 168 148 if mapping is None:
 170 149 return self._substitute({}, False)
-174 150 return self._substitute(mapping, False)
-180 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
-184 154 if mapping is None:
-186 155 return self._substitute({}, True)
-190 156 return self._substitute(mapping, True)
-196 158 def is_valid(self) -> bool:
-200 160 i = 0
-201 161 n = len(self.template)
-203 162 while i < n:
-204 163 j = self.template.find("$", i)
-205 164 if j < 0:
-206 165 return True
-208 166 kind, _name, k = self._match(j + 1)
-210 167 if kind == "invalid":
-211 168 return False
-213 169 i = k
-215 170 return True
-220 172 def get_identifiers(self) -> list[str]:
-224 174 ids: list[str] = []
-225 175 i = 0
-226 176 n = len(self.template)
+175 150 return self._substitute(mapping, False)
+181 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+185 154 if mapping is None:
+187 155 return self._substitute({}, True)
+192 156 return self._substitute(mapping, True)
+198 158 def is_valid(self) -> bool:
+202 160 i = 0
+203 161 n = len(self.template)
+204 162 while i < n:
+205 163 j = self.template.find("$", i)
+206 164 if j < 0:
+207 165 return True
+209 166 kind, _name, k = self._match(j + 1)
+211 167 if kind == "invalid":
+212 168 return False
+214 169 i = k
+216 170 return True
+221 172 def get_identifiers(self) -> list[str]:
+225 174 ids: list[str] = []
+226 175 i = 0
+227 176 n = len(self.template)
 228 177 while i < n:
 229 178 j = self.template.find("$", i)
 230 179 if j < 0:

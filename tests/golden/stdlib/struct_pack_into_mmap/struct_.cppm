@@ -82,16 +82,30 @@ inline dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> _known =
         dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>::of_object(nullptr);
 
 // L87: def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None:
-SNK_SMALL void _write_int(bytearray out_, Int at, Int size, bool little, Int value);
+inline SNK_SMALL void _write_int(bytearray out_, Int at, Int size, bool little, Int value)
+{
+    py::structs::write_int(out_, at, size, little, value);
+}
 
 // L91: def _write_float(out: bytearray, at: int, size: int, little: bool, value: float, /) -> None:
-SNK_SMALL void _write_float(bytearray out_, Int at, Int size, bool little, double value);
+inline SNK_SMALL void _write_float(bytearray out_, Int at, Int size, bool little, double value)
+{
+    SNK_LIB_FRAME(void);
+
+    py::structs::write_float(out_, at, size, little, value);  SNK_CHECK(91);
+}
 
 // L95: def _write_bytes(out: bytearray, at: int, n: int, value: bytes, /) -> None:
-SNK_SMALL void _write_bytes(bytearray out_, Int at, Int n, bytes value);
+inline SNK_SMALL void _write_bytes(bytearray out_, Int at, Int n, bytes value)
+{
+    py::structs::write_bytes(out_, at, n, value);
+}
 
 // L99: def _write_pascal(out: bytearray, at: int, n: int, value: bytes, /) -> None:
-SNK_SMALL void _write_pascal(bytearray out_, Int at, Int n, bytes value);
+inline SNK_SMALL void _write_pascal(bytearray out_, Int at, Int n, bytes value)
+{
+    py::structs::write_pascal(out_, at, n, value);
+}
 
 }  // namespace snk::struct_
 

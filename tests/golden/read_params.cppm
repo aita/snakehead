@@ -246,7 +246,7 @@ template <class T> T snk_h_ov2_first(Iterator<T>* xs, T default_)
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
         return x;
     }
-            SNK_DROP(generator_1, x); SNK_CHECK_GC(27);
+            SNK_CHECK(27);
     return default_;
 }
 
@@ -314,7 +314,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov2_pairs(list<S> xs, It
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
+            SNK_CHECK(33);
     return comp;
 }
 
@@ -382,7 +382,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov5_pairs(tuple_of<S> xs
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
+            SNK_CHECK(33);
     return comp;
 }
 
@@ -400,7 +400,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov6_pairs(Iterator<S>* x
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
+            SNK_CHECK(33);
     return comp;
 }
 
@@ -418,7 +418,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov7_pairs(Iterator<S>* x
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
+            SNK_CHECK(33);
     return comp;
 }
 
@@ -436,7 +436,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov8_pairs(Iterator<S>* x
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
+            SNK_CHECK(33);
     return comp;
 }
 
@@ -498,11 +498,10 @@ template <class K, class V> list<std::pair<V, K>> swapped(dict<K, V> d)
     SNK_DEF("swapped", 50, list<std::pair<V, K>>);
 
     list<std::pair<V, K>> comp = list<std::pair<V, K>>::to_fill();
-            SNK_ROOTS(d, comp, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     // L51: [(v, k) for k, v in d.items()]
-    {
-        auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+    {  SNK_ROOTS(d, comp);
+        auto held = d.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(51);
             comp.append(std::pair<V, K>{v, k});
         }

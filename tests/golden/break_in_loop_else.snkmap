@@ -13,41 +13,41 @@ f 29 42 6 after_test
 51 22 break
 53 23 x = 1
 56 24 return "str" if isinstance(x, str) else str(x + 1)
-f 46 64 16 after_assignment
-67 27 def after_none(x: int | None) -> str:
-71 28 while x is None:
-72 29 for _ in range(0):
-74 32 break
-77 34 return "none" if x is None else str(x + 1)
-f 68 85 27 after_none
-88 37 def two_deep(x: int | None) -> str:
-92 38 while x is None:
-94 39 for _ in range(1):
-96 42 for _ in range(1):
-98 45 break
-101 47 return "none" if x is None else str(x + 1)
-f 89 109 37 two_deep
-112 50 def inner_only(x: int | None) -> int:
-116 51 while x is None:
-117 52 for i in range(3):
-118 53 if i == 1:
-119 54 break
-122 55 x = 3
-124 56 return x + 1  # (no break of its own: an int)
-f 113 125 50 inner_only
-128 59 def reached(n: int) -> int:
-132 60 while True:
-133 61 for i in range(n):
-151 62 if i == 2:
-152 63 break
-158 62 if i == 2:
-159 63 break
-164 61 for i in range(n):
-165 65 break
-167 66 n -= 1
+f 46 65 16 after_assignment
+68 27 def after_none(x: int | None) -> str:
+72 28 while x is None:
+73 29 for _ in range(0):
+75 32 break
+78 34 return "none" if x is None else str(x + 1)
+f 69 86 27 after_none
+89 37 def two_deep(x: int | None) -> str:
+93 38 while x is None:
+95 39 for _ in range(1):
+97 42 for _ in range(1):
+99 45 break
+102 47 return "none" if x is None else str(x + 1)
+f 90 110 37 two_deep
+113 50 def inner_only(x: int | None) -> int:
+117 51 while x is None:
+118 52 for i in range(3):
+119 53 if i == 1:
+120 54 break
+123 55 x = 3
+125 56 return x + 1  # (no break of its own: an int)
+f 114 126 50 inner_only
+129 59 def reached(n: int) -> int:
+133 60 while True:
+134 61 for i in range(n):
+150 62 if i == 2:
+151 63 break
+157 62 if i == 2:
+158 63 break
+163 61 for i in range(n):
+164 65 break
+166 66 n -= 1
 169 67 print("left", n)
 170 68 return n
-f 129 171 59 reached
+f 130 171 59 reached
 174 71 def bound(n: int) -> str:
 179 72 while True:
 180 73 while n > 5:
@@ -60,20 +60,20 @@ f 175 187 71 bound
 195 82 out = ""
 197 83 while n > 0:
 199 84 for i in range(n):
-218 85 if i == 3:
-219 86 break
-225 85 if i == 3:
-226 86 break
-231 84 for i in range(n):
-232 88 out += "b"
-233 89 break
-236 90 n -= 5
-239 83 while n > 0:
-240 92 out += "e"
-242 93 return out
-f 191 243 81 with_else
-246 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))
-269 97 print(after_none(None), after_none(4), two_deep(None), two_deep(4), inner_only(None))
-280 98 print(reached(5), bound(9), with_else(5), with_else(6), with_else(3), with_else(0))
-f 247 288 1 <module>
-292 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))
+217 85 if i == 3:
+218 86 break
+224 85 if i == 3:
+225 86 break
+230 84 for i in range(n):
+231 88 out += "b"
+232 89 break
+235 90 n -= 5
+237 83 while n > 0:
+238 92 out += "e"
+240 93 return out
+f 191 241 81 with_else
+244 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))
+267 97 print(after_none(None), after_none(4), two_deep(None), two_deep(4), inner_only(None))
+278 98 print(reached(5), bound(9), with_else(5), with_else(6), with_else(3), with_else(0))
+f 245 286 1 <module>
+290 96 print(after_test("abc"), after_test(4), after_assignment("abc"), after_assignment("a"))

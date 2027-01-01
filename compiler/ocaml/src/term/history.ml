@@ -3,6 +3,8 @@
    string, so that an entry of several lines is one. An entry is added as it is made: two sessions at
    once lose none of each other's. *)
 
+module Unix = Host_unix
+
 let limit = 10_000
 
 (* The file, by the environment [getenv]: SNAKEHEAD_HISTORY ("" for none), else in the user's state directory *)

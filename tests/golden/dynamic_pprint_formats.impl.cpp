@@ -112,10 +112,9 @@ void snk_h_top()
                     (::snk::pprint::PrettyPrinter*) prettyprinter_2,
                     (::snk::pprint::PrettyPrinter*) prettyprinter_3,
                     (::snk::pprint::PrettyPrinter*) prettyprinter_4, (Loud*) loud_1, (Loud*) loud_2,
-                    (Other*) other_1, (py::shadow::ErasedWide) held,
-                    (::snk::pprint::PrettyPrinter*) p_item_1, (str) pformat_1, (str) pformat_2,
-                    (Any) tmp_14, (str) saferepr_1, (Any) tmp_15, (str) pformat_3, (Any) tmp_16,
-                    (str) pformat_4, (::snk::pprint::PrettyPrinter*) prettyprinter_5,
+                    (Other*) other_1, (py::shadow::ErasedWide) held, (str) pformat_1,
+                    (str) pformat_2, (Any) tmp_14, (str) saferepr_1, (Any) tmp_15, (str) pformat_3,
+                    (Any) tmp_16, (str) pformat_4, (::snk::pprint::PrettyPrinter*) prettyprinter_5,
                     (::snk::pprint::PrettyPrinter*) self_1, (Any) object, (Any) tmp_17,
                     (Any) _safe_repr_1, (Any) tmp_18, (Any) snk_u_8, (Any) tmp_22, (Any) tmp_24,
                     (std::tuple<Any, Any, Any>) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
@@ -125,13 +124,12 @@ void snk_h_top()
                     (std::tuple<Any, Any, Any>) tmp_37, (Any) tmp_38,
                     (std::tuple<Any, Any, Any>) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
                     (std::tuple<Any, Any, Any>) tmp_43, (py::shadow::ErasedWide) held_2,
-                    (std::tuple<Any, Any, Any>) item37_4),
-                    ((std::tuple<Any, Any, Any>) values_1, (str) snk_u_9, (str) snk_u_10,
-                    (str) tmp_46, (str) snk_u_11, (str) tmp_47, (str) value_1,
+                    (str) snk_u_9, (str) snk_u_10),
+                    ((str) tmp_46, (str) snk_u_11, (str) tmp_47, (str) value_1,
                     (::snk::pprint::PrettyPrinter*) prettyprinter_6, (str) pformat_5, (Any) tmp_48,
                     (str) held47, (Any) object_1, (Any) tmp_49, (Any) held47_3));
 
-    ::snk::pprint::snk_h_init();  SNK_GC();
+    ::snk::pprint::snk_h_init();
     dynamic_pprint_formats::loop = py::stored_global<Any>(py::dyn::unbound());
     dynamic_pprint_formats::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_pprint_formats::f = py::stored_global<Any>(py::dyn::unbound());
@@ -208,7 +206,7 @@ void snk_h_top()
     {
         auto&& held = list<::snk::pprint::PrettyPrinter*>{prettyprinter_1, prettyprinter_2,
                 prettyprinter_3, prettyprinter_4, loud_1, loud_2, other_1};  SNK_KEEP(held);
-        for (::snk::pprint::PrettyPrinter* p_item_1 : held) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (::snk::pprint::PrettyPrinter* p_item_1 : held) {  SNK_GC_WITH(p_item_1);
             dynamic_pprint_formats::p = p_item_1;  SNK_POLL(23);
             // L24: print(p.pformat(data), p.pformat([10**6] * 12), p.isreadable(data),
             //         p.isrecursive(loop), p.isreadable(loop))
@@ -269,7 +267,7 @@ void snk_h_top()
     bool snk_u_5 = py::text_has("abc", str("a"));  SNK_GC();
     bool snk_u_6 = py::in_literals(2, 1, 2);  SNK_GC();
     bool snk_u_7 = !set<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}}.contains(
-            std::pair<Int, Int>{1, 2});  SNK_GC();
+            std::pair<Int, Int>{1, 2});
     Any snk_u_8 = py::box(Int(3));  SNK_KEEP(snk_u_8); SNK_GC();
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(4))});
             SNK_KEEP(tmp_22); SNK_CHECK_GC(28);
@@ -367,16 +365,15 @@ void snk_h_top()
         auto&& held_2 = list<std::tuple<Any, Any, Any>>{tmp_25, tmp_29, tmp_31, tmp_33, tmp_37,
                 tmp_39, tmp_43};  SNK_KEEP(held_2);
 
-        for (std::tuple<Any, Any, Any> item37_4 : held_2) {  SNK_KEEP(item37_4); SNK_GC_POLL(37);
+        for (std::tuple<Any, Any, Any> item37_4 : held_2) {  SNK_GC_WITH(item37_4); SNK_POLL(37);
 
 
             // L37: for f, a, c in ((bad, 1, 5), (bad, [], {}), (bad, 1, "a"), (bad_not, 1, None),
             //         (bad_not, [], {1}), (bad, 1, [1]), (bad_not, 1, {1: 2})):
-            std::tuple<Any, Any, Any> values_1 = item37_4;  SNK_KEEP(values_1);
+            std::tuple<Any, Any, Any> values_1 = item37_4;
             dynamic_pprint_formats::_dyn_f_37_0 = py::stored_global<Any>(std::get<0>(values_1));
             dynamic_pprint_formats::_dyn_a_37_0 = py::stored_global<Any>(std::get<1>(values_1));
             dynamic_pprint_formats::_dyn_c_37_0 = py::stored_global<Any>(std::get<2>(values_1));
-                    SNK_DROP(values_1);
 
             dynamic_pprint_formats::snk_h_set_Zudyn_f_37_0 = true;
 
@@ -450,7 +447,9 @@ void snk_h_top()
     py::print(pformat_5, isreadable_3);  SNK_CHECK_GC(45);
     // L46: p.format = lambda object, context, maxlevels, level: ("X" if level else "XX", True,
     //         False)
-    Any tmp_48 = py::dyn::function(fn<Any(Any, Any, Any, Any)>(lambda_closure_0{}),
+    Any tmp_48 =
+            py::dyn::function(fn<Any(Any, Any, Any, Any)>(
+            fn<Any(Any, Any, Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"object", 0, false}, {"context", 0, false}, {"maxlevels", 0, false},

@@ -13,21 +13,19 @@ file dyn_fields_typed.impl.cpp dyn_fields_typed.py
 f 32 38 12 __init__
 41 15 def adv(self, dt):
 48 16 for i in range(0, len(self.bodies)):
-58 17 a = self.bodies[i]
-59 18 a.x = a.x + dt * a.m
-65 17 a = self.bodies[i]
-66 18 a.x = a.x + dt * a.m
-f 42 70 15 adv
-73 25 def loop(self, n):
-78 26 raise NotImplementedError
-f 74 79 25 loop
-82 30 def loop(self, n):
-89 31 s = Sys()
-92 32 for _ in range(n):
-104 33 s.adv(0.5)
-116 34 return self._ok(s.bodies[1].x, n)
-f 83 119 30 loop
-122 36 def _ok(self, r, n):
-124 37 return n != 1 and r != 0.0
-128 40 print(NB().loop(3))
-f 129 137 1 <module>
+52 17 a = self.bodies[i]
+53 18 a.x = a.x + dt * a.m
+f 42 56 15 adv
+59 25 def loop(self, n):
+64 26 raise NotImplementedError
+f 60 65 25 loop
+68 30 def loop(self, n):
+73 31 s = Sys()
+76 32 for _ in range(n):
+87 33 s.adv(0.5)
+99 34 return self._ok(s.bodies[1].x, n)
+f 69 102 30 loop
+105 36 def _ok(self, r, n):
+107 37 return n != 1 and r != 0.0
+111 40 print(NB().loop(3))
+f 112 120 1 <module>

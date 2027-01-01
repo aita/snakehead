@@ -63,7 +63,7 @@ let table =
     flag Profile "dev" ~cpp:true;
     valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"opt-level = \"s\" in [profile.release]";
     flag Profile "debug-checks" ~cpp:true;
-    flag Profile "no-debug" ~cpp:true;
+    valued Profile "debug" (One [ "full"; "lines"; "none" ]) ~cpp:true ~key:"debug in [profile.NAME]";
     flag Machine "native";
     flag Machine "lib";
     valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack in [build]";
@@ -96,6 +96,7 @@ let table =
        valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt in [build]" ]
      @ List.map (flag Machine) [ "for-tests"; "from-hir"; "analyse"; "host-glue"; "value-classes"; "ast-compare"; "no-ast-compare"; "no-relations"; "emit-annotated"; "unit" ])
 
+(* What an option of before is called now, for the error that names it *)
 let find name = List.find_opt (fun o -> o.name = name) table
 
 (* "big, native, 64 or 32" *)
@@ -132,6 +133,7 @@ let renamed name value =
   match name, value with
   | "dynamic", _ -> Some "mode=python"
   | "typed", _ -> Some "mode=snakehead"
+  | "no-debug", _ -> Some "debug=none"
   | "no-bigint", _ -> Some "int=native"
   | "no-pedantic", _ -> Some "pedantic=off"
   | "modules", _ -> Some "cxx-modules"

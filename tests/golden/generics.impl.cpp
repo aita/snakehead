@@ -94,9 +94,9 @@ void main()
     fn<Int(str)> f = lambda_closure_2{};
     list<Int> map_list_3 = generics::map_list<str, Int>(xs, f);  SNK_CHECK(74);
     py::print(map_list_3);  SNK_CHECK_GC(74);
-    list<Unit*> units{py::init_rooted(py::make<Unit>(), "orc", 3),
-            py::init_rooted(py::make<Unit>(), "elf", 0),
-            py::init_rooted(py::make<Unit>(), "imp", 7)};  SNK_KEEP(units); SNK_GC();
+    list<Unit*> units{py::init_fresh(py::make<Unit>(), "orc", 3),
+            py::init_fresh(py::make<Unit>(), "elf", 0), py::init_fresh(py::make<Unit>(), "imp", 7)};
+            SNK_KEEP(units);
     list<Unit*> alive = generics::keep<Unit*>(units, lambda_closure_3{});  SNK_CHECK(76);
     // L77: print(len(alive), map_list(alive, lambda u: u.name))
     Int snk_u = py::len(alive);  SNK_KEEP(snk_u);

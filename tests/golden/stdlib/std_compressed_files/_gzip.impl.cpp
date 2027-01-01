@@ -46,8 +46,7 @@ using py::operator*;
 bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), (bytes) gzip_data, (Int) seconds, (bytes) snk_u, (bytes) tmp_3,
-            (bytes) tmp_4);
+    SNK_ROOTS_IN(py::ctx(), (bytes) gzip_data, (bytes) snk_u, (bytes) tmp_3, (bytes) tmp_4);
 
     bytes gzip_data = ::snk::zlib::compress(data, compresslevel, 31);
             SNK_KEEP(gzip_data); SNK_CHECK(82);
@@ -60,7 +59,7 @@ bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
         Int tmp_2 = py::to_int(*mtime);  SNK_CHECK(83);
         value_1 = tmp_2;
     }
-    Int seconds = value_1;  SNK_KEEP(seconds);
+    Int seconds = value_1;
     if (!(0 <= seconds && seconds <= std::int64_t{4294967295})) {
         // L87: raise struct.error("'L' format requires 0 <= number <= 4294967295")
         SNK_RAISE(py::exception_with<::snk::struct_::error>(

@@ -31,7 +31,7 @@ inline Any d{};
 
 // L7: def t(n, f):
 struct t_closure_0 {
-    py::Cell<Any>* out_;
+    Any out_;
     void operator()(Any n, Any f);
 
     void trace_fields(py::Tracer& t) const;
@@ -63,7 +63,7 @@ struct lambda_closure_3 {
 
 // L15: lambda:
 struct lambda_closure_4 {
-    py::Cell<Any>* q;
+    Any q;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -71,7 +71,7 @@ struct lambda_closure_4 {
 
 // L15: lambda:
 struct lambda_closure_5 {
-    py::Cell<Any>* q;
+    Any q;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -87,7 +87,7 @@ struct lambda_closure_6 {
 
 // L17: lambda:
 struct lambda_closure_7 {
-    py::Cell<Any>* q;
+    Any q;
     Any p;
     Any operator()();
 
@@ -112,7 +112,7 @@ struct lambda_closure_9 {
 
 // L19: lambda:
 struct lambda_closure_10 {
-    py::Cell<Any>* q;
+    Any q;
     Any p;
     Any operator()();
 

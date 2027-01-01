@@ -3,4 +3,4 @@ module pkg.slow (pkg/slow.py)
 imports 
 def fill(n: int) -> list[int]: may raise MemoryError, RecursionError; may allocate; escapes n
 def thrice(n: int) -> int: noalloc
-cpp-interface b05662ea0d2d562862e61d6d85ea70f2
+cpp-interface 49c319b8005f53d130a0f5b7e98341e4

@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -55,10 +54,10 @@ Int Shape::area()
 // L129: @property @once def label(self) -> str:
 str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
 {
-    SNK_DEF("label", 129, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("label", 129, str);  SNK_ROOTS(this);
 
     // L132: return f"side {self.side}"
-    str value_1 = py::format("side ", this->side);  SNK_KEEP(value_1); SNK_CHECK_GC(132);
+    str value_1 = py::format("side ", this->side);  SNK_CHECK(132); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -66,17 +65,16 @@ str Shape::_decorated_decorators_paramspec_state_5_Shape_label()
 str Shape::label()
 {
     SNK_DEF("wrapper", 130, str);
-    SNK_ROOTS(this, (str) _decorated_decorators_paramspec_state_5_Shape_label_1);
 
     if (decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last == none) {
+                SNK_ROOTS(this);
         // L40: last = f(*args, **kwargs)
         str _decorated_decorators_paramspec_state_5_Shape_label_1 =
                 _decorated_decorators_paramspec_state_5_Shape_label();
-                SNK_KEEP(_decorated_decorators_paramspec_state_5_Shape_label_1); SNK_CHECK_GC(40);
+                SNK_CHECK(40); SNK_GC_WITH(_decorated_decorators_paramspec_state_5_Shape_label_1);
         decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
                 py::stored_global<Optional<str>>(
                 Optional<str>{py::some, _decorated_decorators_paramspec_state_5_Shape_label_1});
-                SNK_DROP(_decorated_decorators_paramspec_state_5_Shape_label_1);
     }
     // L41: return last
     SNK_REQUIRE(py::holds_member<0>(
@@ -196,7 +194,7 @@ SNK_SMALL str shout(str s)
 
     // L29: return f(*args, **kwargs)
     str _decorated_shout_2_1 = decorators_paramspec_state::snk_u_Zudecorated_shoutZd_2(s);
-            SNK_CHECK(29); SNK_GC_WITH(_decorated_shout_2_1);
+            SNK_CHECK(29);
     return _decorated_shout_2_1;
 }
 
@@ -328,7 +326,7 @@ str name(str first, std::int64_t results)
     fn<Int(str)> note = note_closure_2{};  SNK_ROOTS(note, (str) r, (Int) left);
 
     str r = decorators_paramspec_state::snk_u_Zudecorated_nameZd_2(first, results);
-            SNK_KEEP(r); SNK_CHECK_GC(63);
+            SNK_KEEP(r); SNK_CHECK(63);
     Int left = note(r);  SNK_KEEP(left); SNK_DROP(note); SNK_GC();
     py::print(decorators_paramspec_state::snk_u_Zudecorated_nameZd_first,
             decorators_paramspec_state::snk_u_Zudecorated_nameZd_results.slice(
@@ -401,7 +399,7 @@ void main()
 {
     SNK_DEF("main", 146, void);
     SNK_ROOTS((str) shout_1, (list<double>) comp, (py::shadow::ErasedWide) held, (str) name_1,
-            (py::shadow::ErasedWide) held_2, (str) label_1);
+            (Shape*) a, (Cube*) b, (str) label_1);
 
     py::print(decorators_paramspec_state::order);  SNK_CHECK_GC(147);
     // L148: print(add(1), add(1, y=5), add(x=2, n=10))
@@ -432,9 +430,8 @@ void main()
     str name_2 = decorators_paramspec_state::name("c", 3);  SNK_CHECK(152);
     py::print(name_1, name_2);  SNK_DROP(name_1); SNK_CHECK_GC(152);
     decorators_paramspec_state::nothing(2);  SNK_CHECK(153);
-    auto held_2 = std::pair<Shape*, Cube*>{py::init(py::make<Shape>(), 2),
-            py::init(py::make<Cube>(), 3)};  SNK_KEEP(held_2);
-    auto& [a, b] = held_2;
+    Shape* a = py::init(py::make<Shape>(), 2);  SNK_KEEP(a);
+    Cube* b = py::init(py::make<Cube>(), 3);  SNK_KEEP(b);
     // L155: print(a.area(), b.area(), a.area())
     Int area_1 = a->area();  SNK_CHECK(155);
     Int area_2 = b->area();  SNK_CHECK(155);
@@ -446,9 +443,9 @@ void main()
     py::print(label_1, label_2);  SNK_DROP(label_1); SNK_CHECK_GC(157);
     // L158: print(a.scale(2), b.scale(2), a.scale(2), a.side)
     Int scale_1 = a->scale(2);
-    Int scale_2 = b->scale(2);
+    Int scale_2 = b->scale(2);  SNK_DROP(b);
     Int scale_3 = a->scale(2);
-    py::print(scale_1, scale_2, scale_3, a->side);  SNK_CHECK_GC(158);
+    py::print(scale_1, scale_2, scale_3, a->side);  SNK_DROP(a); SNK_CHECK_GC(158);
 }
 
 Int lambda_closure_0::operator()(Shape* a0, Int a1)

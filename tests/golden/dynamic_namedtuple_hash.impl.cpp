@@ -93,8 +93,7 @@ SNK_SMALL str Typed::repr_()
 {
     SNK_DEF("__repr__", 12, str);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4);
     // L12: typing.NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -102,7 +101,7 @@ SNK_SMALL str Typed::repr_()
     str tmp_3 = py::repr(this->name);  SNK_KEEP(tmp_3); SNK_GC();
     str tmp_4 = str(py::repr_text(this->pair));  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
     str value_1 = py::format(tmp_1, "(n=", tmp_2, ", name=", tmp_3, ", pair=", tmp_4, ")");
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(12);
+            SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -123,15 +122,16 @@ Int Key::hash_()
 {
     SNK_DEF("__hash__", 38, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;
     if (this->n < 0) {
         // L40: raise ValueError("no hash of a negative key")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("no hash of a negative key"))), 40);
     }
+            SNK_ROOTS(this);
     // L41: return hash(("key", self.n))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(str("key")), py::box(this->n)})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+            SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(41);
     return tmp_2;
 }
@@ -164,14 +164,13 @@ SNK_SMALL bool Key::eq_(Any other)
     SNK_FRAME(bool);
     SNK_ENTER();
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_n_1{"n"};
-            SNK_ROOTS(this, other, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, other, (Any) snk_u);
     // L44: return isinstance(other, Key) and self.n == other.n
     bool and_1 = py::any_is_object<Key>(other);  SNK_GC();
     if (and_1) {
         Any snk_u = py::box(this->n);  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_1 = py::dyn::is_exactly<Key>(other) ? py::box(py::dyn::as_a<Key>(other)->n)
-                : py::dyn::getattr(site_n_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+                : py::dyn::getattr(site_n_1, other);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
         bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_CHECK(44);
         and_1 = tmp_2;
     }
@@ -184,15 +183,14 @@ str refused(Point* x)
     SNK_DEF("refused", 51, str);
 
     str result = {};
-    bool returning = false;  SNK_ROOTS(x, result, (str) tmp_1, (str) tmp_2);
+    bool returning = false;  SNK_ROOTS(x, result, (str) tmp_1);
     SNK_TRY {
         py::dyn::run(py::dyn::Op(49), "hash", {py::box(x)});  SNK_CHECK_GC(53);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         // L55: return f"{type(e).__name__}: {e}"
         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
-        result = py::format(tmp_1, ": ", tmp_2);
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(55); SNK_GC_WITH(tmp_2);
+        result = py::format(tmp_1, ": ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -214,53 +212,51 @@ void main()
                     (str) refused_2, (Any) x_2, (Any) tmp_12, (Any) x_3, (str) refused_3, (Any) x_4,
                     (Any) tmp_13, (str) refused_4, (Point*) k, (Any) tmp_14, (Any) tmp_15,
                     (Int) held69, (Any) held69_2, (Any) tmp_16, (Any) held69_3, (Any) snk_u,
-                    (Any) tmp_17, (Any) snk_u_1, (Any) tmp_18);
+                    (Any) tmp_17, (Any) snk_u_1);
     // L60: print(same(Point(1, 2)), same(Nothing()), same(Many(1, "b", None, 2.5, (3, 4))),
     //         same(Typed(1 << 70, "n", (1, "p"))))
     bool same_1 = dynamic_namedtuple_hash::same<Point*>(
-            py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
-            SNK_CHECK_GC(60);
-    bool same_2 = dynamic_namedtuple_hash::same<Nothing*>(py::init_rooted(py::make<Nothing>()));
-            SNK_CHECK_GC(60);
+            py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));  SNK_CHECK_GC(60);
+    bool same_2 = dynamic_namedtuple_hash::same<Nothing*>(py::init_fresh(py::make<Nothing>()));
+            SNK_CHECK(60);
     bool same_3 = dynamic_namedtuple_hash::same<Many*>(
-            py::init_rooted(py::make<Many>(), py::box(Int(1)), py::box(str("b")), Any(),
+            py::init_fresh(py::make<Many>(), py::box(Int(1)), py::box(str("b")), Any(),
             py::box(2.5), py::box(std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))})));
             SNK_CHECK_GC(60);
     bool same_4 = dynamic_namedtuple_hash::same<Typed*>(
-            py::init_rooted(py::make<Typed>(),
+            py::init_fresh(py::make<Typed>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), "n",
-            std::pair<Int, str>{1, "p"}));  SNK_CHECK_GC(60);
+            std::pair<Int, str>{1, "p"}));  SNK_CHECK(60);
     py::print(same_1, same_2, same_3, same_4);  SNK_GC();
     // L61: print(same(Below(1, 2)), same(Renamed(-1, 2)), hash(Own(1, 2)), hash(Point(1, 2)) ==
     //         hash(Below(1, 2)))
     bool held61 = dynamic_namedtuple_hash::same<Below*>(
-            py::init_rooted(py::make<Below>(), py::box(Int(1)), py::box(Int(2))));
-            SNK_CHECK_GC(61);
+            py::init_fresh(py::make<Below>(), py::box(Int(1)), py::box(Int(2))));  SNK_CHECK_GC(61);
     bool held61_2 = dynamic_namedtuple_hash::same<Renamed*>(
-            py::init_rooted(py::make<Renamed>(), py::box(Int(-1)), py::box(Int(2))));
+            py::init_fresh(py::make<Renamed>(), py::box(Int(-1)), py::box(Int(2))));
             SNK_CHECK_GC(61);
     Any held61_3 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(py::init_rooted(py::make<Own>(), py::box(Int(1)), py::box(Int(2))))});
+            {py::box(py::init_fresh(py::make<Own>(), py::box(Int(1)), py::box(Int(2))))});
             SNK_KEEP(held61_3); SNK_CHECK_GC(61);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2))))});
+            {py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(py::init_rooted(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
+            {py::box(py::init_fresh(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
     bool held61_4 = py::dyn::eq(tmp_1, tmp_2);  SNK_CHECK(61);
     py::print_in_turn(held61, held61_2, held61_3, held61_4);  SNK_CHECK_GC(61);
     // L62: nested = Point(Point(1, Many(1, 2, 3, 4, 5)), Below("a", Key(3)))
     Any x_1 =
-            py::box(py::init_rooted(py::make<Point>(), py::box(Int(1)),
-            py::box(py::init_rooted(py::make<Many>(), py::box(Int(1)), py::box(Int(2)),
+            py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)),
+            py::box(py::init_fresh(py::make<Many>(), py::box(Int(1)), py::box(Int(2)),
             py::box(Int(3)), py::box(Int(4)), py::box(Int(5))))));  SNK_KEEP(x_1); SNK_GC();
     Any x = py::box(str("a"));  SNK_KEEP(x); SNK_GC();
     Any tmp_3 = py::box(py::init(py::make<Key>(), 3));  SNK_KEEP(tmp_3); SNK_CHECK_GC(62);
-    Any y = py::box(py::init_rooted(py::make<Below>(), x, tmp_3));  SNK_KEEP(y); SNK_GC();
-    Point* nested = py::init_rooted(py::make<Point>(), x_1, y);  SNK_KEEP(nested); SNK_GC();
+    Any y = py::box(py::init_fresh(py::make<Below>(), x, tmp_3));  SNK_KEEP(y); SNK_GC();
+    Point* nested = py::init_fresh(py::make<Point>(), x_1, y);  SNK_KEEP(nested);
     // L63: print(same(nested), hash(nested) == hash(((1, (1, 2, 3, 4, 5)), ("a", Key(3)))))
     bool same_5 = dynamic_namedtuple_hash::same<Point*>(nested);  SNK_CHECK(63);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(nested)});
@@ -279,32 +275,31 @@ void main()
     // L64: print(refused(Point(1, [])), refused(Point({}, 1)), refused(Point(Point(1, set()), 1)),
     //         refused(Point(1, Key(-1))))
     str refused_1 = dynamic_namedtuple_hash::refused(
-            py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(list<Any>::to_fill())));
+            py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(list<Any>::to_fill())));
             SNK_KEEP(refused_1); SNK_CHECK_GC(64);
     Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(64);
     str refused_2 = dynamic_namedtuple_hash::refused(
-            py::init_rooted(py::make<Point>(), tmp_11, py::box(Int(1))));
+            py::init_fresh(py::make<Point>(), tmp_11, py::box(Int(1))));
             SNK_KEEP(refused_2); SNK_CHECK_GC(64);
     Any x_2 = py::box(Int(1));  SNK_KEEP(x_2); SNK_GC();
     Any tmp_12 = py::dyn::empty_set();  SNK_KEEP(tmp_12); SNK_CHECK_GC(64);
-    Any x_3 = py::box(py::init_rooted(py::make<Point>(), x_2, tmp_12));  SNK_KEEP(x_3); SNK_GC();
+    Any x_3 = py::box(py::init_fresh(py::make<Point>(), x_2, tmp_12));  SNK_KEEP(x_3); SNK_GC();
     str refused_3 = dynamic_namedtuple_hash::refused(
-            py::init_rooted(py::make<Point>(), x_3, py::box(Int(1))));
+            py::init_fresh(py::make<Point>(), x_3, py::box(Int(1))));
             SNK_KEEP(refused_3); SNK_CHECK_GC(64);
     Any x_4 = py::box(Int(1));  SNK_KEEP(x_4); SNK_GC();
     Any tmp_13 = py::box(py::init(py::make<Key>(), -1));  SNK_KEEP(tmp_13); SNK_CHECK_GC(64);
     str refused_4 = dynamic_namedtuple_hash::refused(
-            py::init_rooted(py::make<Point>(), x_4, tmp_13));
-            SNK_KEEP(refused_4); SNK_CHECK_GC(64);
+            py::init_fresh(py::make<Point>(), x_4, tmp_13));  SNK_KEEP(refused_4); SNK_CHECK(64);
     py::print(refused_1, refused_2, refused_3, refused_4);  SNK_CHECK_GC(64);
     counts = py::dyn::empty_dict();  SNK_KEEP(counts); SNK_CHECK(65);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(66);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Point* k = py::init_rooted(py::make<Point>(),
-                    py::box(py::init_rooted(py::make<Point>(), py::box(Int(py::mod64(i, 7))),
+            Point* k = py::init_fresh(py::make<Point>(),
+                    py::box(py::init_fresh(py::make<Point>(), py::box(Int(py::mod64(i, 7))),
                     py::box(str("k")))),
-                    py::box(py::init_rooted(py::make<Below>(), py::box(Int(py::mod64(i, 3))),
+                    py::box(py::init_fresh(py::make<Below>(), py::box(Int(py::mod64(i, 3))),
                     Any())));  SNK_KEEP(k);
             // L68: counts[k] = counts.get(k, 0) + 1
             Any tmp_14 = py::dyn::callmethod(site_get_1, counts, {py::box(k), py::box(Int(0))});
@@ -325,7 +320,7 @@ void main()
     Any tmp_16 = py::dyn::callmethod(site_values_1, counts, {});  SNK_KEEP(tmp_16); SNK_CHECK(69);
     Any held69_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_16});
             SNK_KEEP(held69_3); SNK_CHECK_GC(69);
-    Any snk_u = py::box(py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
+    Any snk_u = py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(snk_u); SNK_GC();
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});
@@ -333,13 +328,12 @@ void main()
     bool held69_4 = py::dyn::is_in(snk_u, tmp_17);  SNK_CHECK(69);
     Any snk_u_1 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of",
-            {py::box(py::init_rooted(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
-            SNK_KEEP(tmp_18);
+            {py::box(py::init_fresh(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
             SNK_DROP(counts, nested, refused_1, refused_2, refused_3, refused_4, held61_3, snk_u);
             SNK_DROP(tmp_1, tmp_11, tmp_12, tmp_13, tmp_16, tmp_17, tmp_2, tmp_3);
             SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, x, x_1); SNK_DROP(x_2, x_3, x_4, y);
-            SNK_CHECK_GC(69);
-    bool held69_5 = py::dyn::is_in(snk_u_1, tmp_18);  SNK_DROP(snk_u_1, tmp_18); SNK_CHECK(69);
+            SNK_CHECK(69); SNK_GC_WITH(tmp_18);
+    bool held69_5 = py::dyn::is_in(snk_u_1, tmp_18);  SNK_DROP(snk_u_1); SNK_CHECK(69);
     py::print_in_turn(held69, held69_2, held69_3, held69_4, held69_5);
             SNK_DROP(held69_2, held69_3); SNK_CHECK_GC(69);
 }

@@ -100,6 +100,12 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Kind kind = Kind::TOOL, double weight = 1.0);
+    inline void init_fresh_(str name, Kind kind = Kind::TOOL, double weight = 1.0)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->kind = kind;
+        this->weight = weight;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -155,6 +161,12 @@ struct Options : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int width, Int height, str title);
+    inline void init_fresh_(Int width, Int height, str title)
+    {
+        this->width = py::stored_fresh<Int>(this, width);
+        this->height = py::stored_fresh<Int>(this, height);
+        this->title = py::stored_fresh<str>(this, title);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -177,6 +189,13 @@ struct Window : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int x = 0, Int y = 0, bool visible = true);
+    inline void init_fresh_(str name, Int x = 0, Int y = 0, bool visible = true)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+        this->visible = visible;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -226,6 +245,12 @@ struct Size : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int w, Int h, str unit = "px");
+    inline void init_fresh_(Int w, Int h, str unit = "px")
+    {
+        this->w = py::stored_fresh<Int>(this, w);
+        this->h = py::stored_fresh<Int>(this, h);
+        this->unit = py::stored_fresh<str>(this, unit);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -267,6 +292,12 @@ struct Rgb : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int r, Int g, Int b);
+    inline void init_fresh_(Int r, Int g, Int b)
+    {
+        this->r = py::stored_fresh<Int>(this, r);
+        this->g = py::stored_fresh<Int>(this, g);
+        this->b = py::stored_fresh<Int>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

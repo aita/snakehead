@@ -124,11 +124,10 @@ template <> inline void go<V*>(V* m)
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
-            SNK_ROOTS(m, (Any) _dyn_with_mgr_32_9, (Any) _dyn_with_got_32_9, (Any) x, (Any) tmp_1,
-                    (Any) tmp_2);
-    Any _dyn_with_mgr_32_9 = py::box(m);  SNK_KEEP(_dyn_with_mgr_32_9); SNK_GC();
+    Any _dyn_with_mgr_32_9 = py::box(m);  SNK_GC_WITH(m, _dyn_with_mgr_32_9);
+            SNK_ROOTS(m, _dyn_with_mgr_32_9, (Any) x, (Any) tmp_1);
     Any _dyn_with_got_32_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_32_9, {});
-            SNK_KEEP(_dyn_with_got_32_9); SNK_CHECK(32);
+            SNK_CHECK(32);
     bool _dyn_with_left_32_9 = false;
     SNK_TRY {
         SNK_TRY {
@@ -145,8 +144,8 @@ template <> inline void go<V*>(V* m)
                     SNK_KEEP(tmp_1); SNK_CHECK(32);
             Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_32_9)), py::box(_dyn_with_e_32_9), Any()});
-                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
-            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(32);
+                    SNK_DROP(tmp_1); SNK_CHECK(32); SNK_GC_WITH(tmp_2);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(32);
             if (!tmp_3) {
                 // L32: with m as x:
                 //          print(x is m)
@@ -164,10 +163,10 @@ template <> inline void go<V*>(V* m)
 
 template <> inline void go<M*>(M* m)
 {
-    SNK_DEF("go", 31, void);  SNK_ROOTS(m, (py::shadow::ErasedWide) held, (M*) x);
+    SNK_DEF("go", 31, void);
 
     {
-        auto&& held = m;  SNK_KEEP(held);
+        auto&& held = m;  SNK_ROOTS(m, (py::shadow::ErasedWide) held, (M*) x); SNK_KEEP(held);
         SNK_WITH(held, 32, M* x) {
                     SNK_KEEP(x);
             py::print(py::same_object(x, m));  SNK_GC();
@@ -180,10 +179,10 @@ template <> inline void go<M*>(M* m)
 
 template <> inline void go<T*>(T* m)
 {
-    SNK_DEF("go", 31, void);  SNK_ROOTS(m, (py::shadow::ErasedWide) held, (T*) x);
+    SNK_DEF("go", 31, void);
 
     {
-        auto&& held = m;  SNK_KEEP(held);
+        auto&& held = m;  SNK_ROOTS(m, (py::shadow::ErasedWide) held, (T*) x); SNK_KEEP(held);
         SNK_WITH(held, 32, T* x) {
                     SNK_KEEP(x);
             py::print(py::same_object(x, m));  SNK_GC();
@@ -205,8 +204,9 @@ template <> inline Optional<Int> quiet<V*>(V* m)
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
     Optional<Int> result = {};
-    bool returning = false;  SNK_ROOTS(result, (Any) _dyn_with_mgr_38_9, (Any) tmp_1, (Any) tmp_2);
-    Any _dyn_with_mgr_38_9 = py::box(m);  SNK_KEEP(_dyn_with_mgr_38_9); SNK_GC();
+    bool returning = false;
+    Any _dyn_with_mgr_38_9 = py::box(m);  SNK_GC_WITH(m, result, _dyn_with_mgr_38_9);
+            SNK_ROOTS(result, _dyn_with_mgr_38_9, (Any) tmp_1);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK(38);
     bool _dyn_with_left_38_9 = false;
     SNK_TRY {
@@ -222,8 +222,8 @@ template <> inline Optional<Int> quiet<V*>(V* m)
                     SNK_KEEP(tmp_1); SNK_CHECK(38);
             Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_38_9)), py::box(_dyn_with_e_38_9), Any()});
-                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
-            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(38);
+                    SNK_DROP(tmp_1); SNK_CHECK(38); SNK_GC_WITH(tmp_2);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(38);
             if (!tmp_3) {
                 // L38: with m:
                 //          return 5
@@ -248,9 +248,9 @@ template <> inline Optional<Int> quiet<M*>(M* m)
     SNK_DEF("quiet", 37, Optional<Int>);
 
     Optional<Int> result = {};
-    bool returning = false;
+    bool returning = false;  SNK_ROOTS(m, result);
     SNK_WITH_ASKED(m, 38, M*) {
-        result = Optional<Int>{py::some, 5};
+        result = Optional<Int>{py::some, 5};  SNK_KEEP(result);
         returning = true;
     } SNK_SUPPRESSED {
         returning = false;
@@ -266,9 +266,9 @@ template <> inline Optional<Int> quiet<T*>(T* m)
     SNK_DEF("quiet", 37, Optional<Int>);
 
     Optional<Int> result = {};
-    bool returning = false;
+    bool returning = false;  SNK_ROOTS(m, result);
     SNK_WITH(m, 38, T*) {
-        result = Optional<Int>{py::some, 5};
+        result = Optional<Int>{py::some, 5};  SNK_KEEP(result);
         returning = true;
     } SNK_END_WITH  SNK_PASS();
     if (returning)

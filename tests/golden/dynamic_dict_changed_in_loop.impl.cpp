@@ -44,15 +44,15 @@ SNK_SMALL str K::repr_()
 {
     SNK_DEF("__repr__", 13, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return f"K{self.x}"
-    str value_1 = py::format("K", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("K", this->x);  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 void change_closure_0::operator()()
 {
-    SNK_DEF("change", 23, void);  SNK_ROOTS((dict<std::pair<Int, str>, Int>) target_1);
+    SNK_DEF("change", 23, void);
 
     if (act->value == 0) {
         d->value.set(std::pair<Int, str>{9, "z"}, 0);
@@ -63,8 +63,8 @@ void change_closure_0::operator()()
         d->value.set(std::pair<Int, str>{seen->value + 10, "y"}, 5);
     } else {
         // L32: d[(1, "a")] += 1
-        dict<std::pair<Int, str>, Int> target_1 = d->value;  SNK_KEEP(target_1);
-        std::pair<Int, str> target_2 = std::pair<Int, str>{1, "a"};
+        dict<std::pair<Int, str>, Int> target_1 = d->value;
+        std::pair<Int, str> target_2 = std::pair<Int, str>{1, "a"};  SNK_ROOTS(target_1);
         SNK_REQUIRE(target_1.update(target_2, py::aug_add{}, 1), 32);  SNK_DROP(target_1); SNK_GC();
     }
 }
@@ -74,24 +74,19 @@ void main()
 {
     SNK_DEF("main", 17, void);
 
-    py::Cell<Int>* act = py::make<py::Cell<Int>>();
+    py::stack<py::fn_object<fn<void()>, change_closure_0>> change_frame;
+    py::Cell<Int>* seen = py::make<py::Cell<Int>>();
     py::Cell<dict<std::pair<Int, str>, Int>>* d =
             py::make<py::Cell<dict<std::pair<Int, str>, Int>>>();
-    py::Cell<Int>* seen = py::make<py::Cell<Int>>();
-            SNK_ROOTS(act, d, seen, (fn<void()>) change, (std::pair<Int, str>) k,
-                    (py::shadow::ErasedWide) held, (std::pair<Int, str>) k_item_1,
-                    (py::shadow::ErasedWide) held_2, (std::pair<Int, str>) k_item_2, (Int) v,
-                    (py::shadow::ErasedWide) held_3, (Int) v_item_1,
-                    (py::shadow::ErasedWide) held_4,
-                    (std::pair<std::pair<Int, str>, Int>) item48_24,
-                    (py::shadow::ErasedWide) held_5, (std::pair<Int, str>) counted52_32,
-                    (list<bool>) comp, (py::shadow::ErasedWide) held_6, (std::pair<Int, str>) k_2,
-                    (py::shadow::ErasedWide) held_7, (std::pair<Int, str>) k_item_3,
-                    (py::shadow::ErasedWide) held_8, (std::pair<Int, str>) k_item_4,
-                    (py::shadow::ErasedWide) held_9, (Int) print_arg0, (Int) print_arg2,
+    py::Cell<Int>* act = py::make<py::Cell<Int>>();
+            SNK_ROOTS((py::stack<py::fn_object<fn<void()>, change_closure_0>>) change_frame, seen,
+                    d, act, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_5, (list<bool>) comp,
+                    (py::shadow::ErasedWide) held_6, (std::pair<Int, str>) k_2,
+                    (py::shadow::ErasedWide) held_8, (Int) print_arg0, (Int) print_arg2,
                     (dict<std::pair<Int, str>, Int>) print_arg4, (dict<K*, Int>) o, (K*) q,
-                    (str) tmp_1, (dict<double, Int>) f, (py::shadow::ErasedWide) held_10,
-                    (str) tmp_2);
+                    (dict<double, Int>) f, (py::shadow::ErasedWide) held_10);
     for (std::int64_t act_value = 0; act_value < 4; ) {  SNK_GC_POLL(18);
         const std::int64_t act_value_end_1 = py::range_block_end(act_value, 4, 1);
         for (; act_value < act_value_end_1; act_value++) {  SNK_GC();
@@ -102,18 +97,18 @@ void main()
                     d->value = py::stored<dict<std::pair<Int, str>, Int>>(d,
                             dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{1, "a"}, 1},
                             {std::pair<Int, str>{2, "b"}, 2}, {std::pair<Int, str>{3, "c"}, 3}});
-                    seen->value = 0;
+                    seen->value = 0;  SNK_KEEP(change_frame);
 
-                    fn<void()> change = change_closure_0{act, d, seen};  SNK_KEEP(change);
+                    fn<void()> change = py::in_frame(
+                            change_frame.make(change_closure_0{act, d, seen}));
 
                     SNK_TRY {
-                        std::pair<Int, str> k;  SNK_KEEP(k);
+                        std::pair<Int, str> k;
                         if (how == 0) {
                             {
                                 auto&& held = d->value;  SNK_KEEP(held);
-                                for (std::pair<Int, str> k_item_1 : held) {
-                                            SNK_KEEP(k_item_1); SNK_GC();
-                                    k = k_item_1;  SNK_KEEP(k); SNK_POLL(36);
+                                for (std::pair<Int, str> k_item_1 : held) {  SNK_GC_WITH(k_item_1);
+                                    k = k_item_1;  SNK_POLL(36);
                                     seen->value += 1;
                                     change();  SNK_CHECK(38);
                                 }
@@ -123,20 +118,20 @@ void main()
                             {
                                 auto&& held_2 = d->value.keys();  SNK_KEEP(held_2);
                                 for (std::pair<Int, str> k_item_2 : held_2) {
-                                            SNK_KEEP(k_item_2); SNK_GC();
-                                    k = k_item_2;  SNK_KEEP(k); SNK_POLL(40);
+                                            SNK_GC_WITH(k_item_2);
+                                    k = k_item_2;  SNK_POLL(40);
                                     seen->value += 1;
                                     change();  SNK_CHECK(42);
                                 }
                             }
                                     SNK_CHECK(40);
                         } else {
-                            Int v;  SNK_KEEP(v);
+                            Int v;
                             if (how == 2) {
                                 {
                                     auto&& held_3 = d->value.values();  SNK_KEEP(held_3);
-                                    for (Int v_item_1 : held_3) {  SNK_KEEP(v_item_1); SNK_GC();
-                                        v = v_item_1;  SNK_KEEP(v); SNK_POLL(44);
+                                    for (Int v_item_1 : held_3) {  SNK_GC_WITH(v_item_1);
+                                        v = v_item_1;  SNK_POLL(44);
                                         seen->value += v;
                                         change();  SNK_CHECK(46);
                                     }
@@ -146,11 +141,11 @@ void main()
                                 {
                                     auto&& held_4 = d->value.items();  SNK_KEEP(held_4);
                                     for (std::pair<std::pair<Int, str>, Int> item48_24 : held_4) {
-                                                SNK_KEEP(item48_24); SNK_GC_POLL(48);
+                                                SNK_GC_WITH(item48_24); SNK_POLL(48);
                                         // L48: for k, v in d.items():
                                         std::pair<std::pair<Int, str>, Int> values_1 = item48_24;
-                                        k = values_1.first;  SNK_KEEP(k);
-                                        v = values_1.second;  SNK_KEEP(v);
+                                        k = values_1.first;
+                                        v = values_1.second;
                                         seen->value += v;
                                         change();  SNK_CHECK(50);
                                     }
@@ -161,13 +156,13 @@ void main()
                                 {
                                     auto&& held_5 = d->value;  SNK_KEEP(held_5);
                                     for (std::pair<Int, str> counted52_32 : held_5) {
-                                                SNK_KEEP(counted52_32); SNK_GC_POLL(52);
+                                                SNK_GC_WITH(counted52_32); SNK_POLL(52);
                                         // L52: for i, k in enumerate(d):
                                         std::pair<Int, std::pair<Int, str>> values_2 =
                                                 std::pair<Int, std::pair<Int, str>>{count52_32,
                                                 counted52_32};
                                         Int i = values_2.first;
-                                        k = values_2.second;  SNK_KEEP(k);
+                                        k = values_2.second;
                                         count52_32 += 1;
                                         seen->value += i;
                                         change();  SNK_CHECK(54);
@@ -188,10 +183,10 @@ void main()
                                 py::print(comp);  SNK_DROP(comp);
                             } else if (how == 6) {
                                 {
-                                    auto&& held_7 = d->value;  SNK_KEEP(held_7);
+                                    auto&& held_7 = d->value;
                                     for (std::pair<Int, str> k_item_3 : held_7) {
-                                                SNK_KEEP(k_item_3); SNK_GC();
-                                        k = k_item_3;  SNK_KEEP(k); SNK_POLL(58);
+                                                SNK_GC_WITH(k_item_3);
+                                        k = k_item_3;  SNK_POLL(58);
                                         seen->value += 1;
                                         change();  SNK_CHECK(60);
                                         break;
@@ -202,13 +197,14 @@ void main()
                                 {
                                     auto&& held_8 = d->value;  SNK_KEEP(held_8);
                                     for (std::pair<Int, str> k_item_4 : held_8) {
-                                                SNK_KEEP(k_item_4); SNK_GC();
-                                        k = k_item_4;  SNK_KEEP(k); SNK_POLL(63);
+                                                SNK_GC_WITH(k_item_4);
+                                        k = k_item_4;  SNK_POLL(63);
                                         {
-                                            auto&& held_9 = d->value.values();  SNK_KEEP(held_9);
+                                            auto held_9 = d->value.values();
                                             for (Int v_item_2 : held_9) {
-                                                v = v_item_2;  SNK_KEEP(v); SNK_POLL(64);
-                                                seen->value += v;  SNK_GC_BIG(seen->value);
+                                                v = v_item_2;  SNK_POLL(64);
+                                                seen->value += v;
+                                                        SNK_GC_BIG_WITH(seen->value, held_9);
                                             }
                                         }
                                         change();  SNK_CHECK(66);
@@ -217,7 +213,6 @@ void main()
                                         SNK_CHECK(63);
                             }
                         }
-                                SNK_DROP(k);
                         py::print(act->value, how, seen->value, d->value);  SNK_CHECK(67);
                     } SNK_EXCEPT(RuntimeError, e) {
                         // L69: print(act, how, seen, e, d)
@@ -226,7 +221,7 @@ void main()
                         dict<std::pair<Int, str>, Int> print_arg4 = d->value;  SNK_KEEP(print_arg4);
                         py::print(print_arg0, how, print_arg2, py::text_of_exception(e),
                                 print_arg4);  SNK_DROP(print_arg4); SNK_CHECK(69);
-                    } SNK_END_GUARD  SNK_DROP(change); SNK_PASS();
+                    } SNK_END_TRY
                 }
             }
         }
@@ -240,8 +235,8 @@ void main()
                 SNK_CHECK(72);
     } SNK_EXCEPT(RuntimeError, e) {
         // L75: print(e, o)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        py::print(tmp_1, o);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1, o);  SNK_CHECK_GC(75);
     } SNK_END_GUARD  SNK_DROP(act, o, seen); SNK_PASS();
     dict<double, Int> f = dict<double, Int>{{1.5, 1}};  SNK_KEEP(f);
     SNK_TRY {
@@ -254,8 +249,8 @@ void main()
                 SNK_CHECK(78);
     } SNK_EXCEPT(RuntimeError, e) {
         // L81: print(e, f)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
-        py::print(tmp_2, f);  SNK_DROP(tmp_2); SNK_CHECK_GC(81);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(81); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2, f);  SNK_CHECK_GC(81);
     } SNK_END_TRY
 }
 
@@ -264,7 +259,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dict_changed_in_loop::main();  SNK_CHECK_GC(84);
+    dynamic_dict_changed_in_loop::main();  SNK_CHECK(84);
 }
 
 // The module's initialisation (dynamic_dict_changed_in_loop.py's top): it runs once, at the first

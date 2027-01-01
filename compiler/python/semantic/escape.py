@@ -101,6 +101,7 @@ from hir.hir import (
 )
 from hir.type_names import ty_name
 from semantic.effects import TEXT_DUNDERS, Effects
+from semantic.lending import frame_field
 from semantic.unset import own_init
 
 # A value followed: ("local", its variable), ("self", 0) or ("site", the allocation)
@@ -651,19 +652,6 @@ class Escape:
     def object_size(self, c: Cls) -> int:
         return (16 if has_virtual(c) else 8) + self.fields_size(c)
 
-    def frame_field(self, t: Ty) -> bool:
-        """A field type the frame can hold: its C++ type has no destructor."""
-        match t:
-            case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TArray() | TNone() | TEnum() | TFixed():
-                return True
-            case TList() | TTupleOf() | TDict() | TDictView() | TSet() | TFrozenSet() | TFunc() | TOptional() | TAny():
-                return True
-            case TClass(i):
-                c = self.p.classes[i]
-                return not c.value or all(self.frame_field(f.ty) for f in c.fields)
-            case _:
-                return False
-
     def class_problem(self, c: Cls) -> str | None:
         chain: list[Cls] = []
         k: Cls | None = c
@@ -678,7 +666,7 @@ class Escape:
             # (an instance of a generic class: its fields in its type arguments)
             for f in generic_of(d).fields:
                 t = self.types.member_type(d, f.ty)
-                if not self.frame_field(t):
+                if not frame_field(self.p, t):
                     return f"its field {f.name} is a {ty_name(self.p, t)}"
         m = ctor_meth(c)
         return f"its {m.name} keeps self" if m is not None and self.self_escapes(m) else None

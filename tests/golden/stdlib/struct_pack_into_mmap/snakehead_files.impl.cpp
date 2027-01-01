@@ -1582,33 +1582,6 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const py::
 
 namespace snk::snakehead_files {
 
-// L48: def check_signals() -> None:
-// After a call that a signal interrupted: KeyboardInterrupt if it was a Ctrl+C.
-SNK_SMALL void check_signals()
-{
-    SNK_LIB_FRAME(void);
-
-    py::check_signals();  SNK_CHECK(48);
-}
-
-// L53: def taken(n: int) -> bytes:
-// The n bytes the last call of the system left.
-SNK_SMALL bytes taken(Int n)
-{
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), n);
-
-    // L55: return ffi.buffer(lib.sys_data(), n)[:]
-    py::ffi::CData* sys_data_1 = py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
-            SNK_CHECK(55);
-    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);  SNK_DROP(n); SNK_CHECK(55);
-    bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(55);
-    return tmp_2;
-}
-
-}  // namespace snk::snakehead_files
-
-namespace snk::snakehead_files {
-
 // L58: def _text(code: int) -> str:
 SNK_SMALL str _text(Int code)
 {
@@ -1632,19 +1605,18 @@ namespace snk::snakehead_files {
 OSError* os_error(Int code)
 {
     SNK_LIB_FRAME(OSError*);
-    SNK_ROOTS_IN(py::ctx(), code, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2);
 
     if (code <= -65536) {
         // L65: return OSError(0, _text(code), None, -code - 65536)
-        Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
+        Any snk_u = py::box(Int(0));  SNK_ROOTS_IN(py::ctx(), code, snk_u, (Any) snk_u_1);
         str _text_1 = snakehead_files::_text(code);  SNK_CHECK(65);
         Any snk_u_1 = py::box(_text_1);  SNK_KEEP(snk_u_1);
         return py::exception_with<OSError>(snk_u, snk_u_1, Any(),
                 py::box(py::own::sub<1>(-code, Int(65536))));
     }
     // L66: return OSError(-code, _text(code))
-    Any snk_u_2 = py::box(-code);  SNK_KEEP(snk_u_2);
-    str _text_2 = snakehead_files::_text(code);  SNK_DROP(code); SNK_CHECK(66);
+    Any snk_u_2 = py::box(-code);  SNK_ROOTS_IN(py::ctx(), snk_u_2);
+    str _text_2 = snakehead_files::_text(code);  SNK_CHECK(66);
     Any snk_u_3 = py::box(_text_2);
     return py::exception_with<OSError>(snk_u_2, snk_u_3);
 }

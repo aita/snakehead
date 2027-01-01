@@ -37,9 +37,7 @@ void main()
     list<Int> xs{1, 2, 3, 4, 5};
     str s = "héllo";
     str a = "hello";
-            SNK_ROOTS(big, xs, s, a, (bytes) b, (bytearray) ba, (list<Int>) tmp_1,
-                    (list<Int>) tmp_2, (str) tmp_3, (str) tmp_4, (bytes) tmp_5, (bytearray) tmp_6);
-    bytes b = py::bytes_literal<"hello">();  SNK_KEEP(b); SNK_GC();
+    bytes b = py::bytes_literal<"hello">();  SNK_ROOTS(big, xs, s, a, b, (bytearray) ba);
     py::print(xs.slice(big, py::int_constant<std::int64_t{9223372036854775807}>()),
             xs.slice(0, big), xs.slice(-big, py::int_constant<std::int64_t{9223372036854775807}>()),
             xs.slice(0, -big), xs.slice(-big, big));  SNK_CHECK_GC(10);
@@ -54,15 +52,16 @@ void main()
             ba.slice(0, big), ba.slice(-big, py::int_constant<std::int64_t{9223372036854775807}>()),
             ba.slice(0, -big));  SNK_GC();
     // L15: print(xs[::big], xs[::-big], s[::big], s[::-big], b[::big], ba[::-big])
-    list<Int> tmp_1 = xs.slice(nullptr, nullptr, big);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    list<Int> tmp_2 = xs.slice(nullptr, nullptr, -big);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    str tmp_3 = s.slice(nullptr, nullptr, big);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-    str tmp_4 = s.slice(nullptr, nullptr, -big);  SNK_KEEP(tmp_4); SNK_DROP(s); SNK_CHECK_GC(15);
-    bytes tmp_5 = b.slice(nullptr, nullptr, big);  SNK_KEEP(tmp_5); SNK_DROP(b); SNK_CHECK_GC(15);
+    list<Int> tmp_1 = xs.slice(nullptr, nullptr, big);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    list<Int> tmp_2 = xs.slice(nullptr, nullptr, -big);  SNK_CHECK(15); SNK_GC_WITH(tmp_1, tmp_2);
+    str tmp_3 = s.slice(nullptr, nullptr, big);  SNK_CHECK(15); SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+    str tmp_4 = s.slice(nullptr, nullptr, -big);
+            SNK_DROP(s); SNK_CHECK(15); SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
+    bytes tmp_5 = b.slice(nullptr, nullptr, big);
+            SNK_DROP(b); SNK_CHECK(15); SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
     bytearray tmp_6 = ba.slice(nullptr, nullptr, -big);
-            SNK_KEEP(tmp_6); SNK_DROP(ba); SNK_CHECK_GC(15);
-    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(15);
+            SNK_DROP(ba); SNK_CHECK(15); SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);  SNK_CHECK_GC(15);
     xs.erase_slice(big, nullptr);  SNK_CHECK_GC(16);
     xs.set_slice(big, nullptr, list<Int>{6});  SNK_CHECK_GC(17);
     xs.set_slice(-big, 0, list<Int>{0});  SNK_CHECK_GC(18);
@@ -78,19 +77,18 @@ void more()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
-    list<Int> xs{1, 2, 3};
-            SNK_ROOTS(big, xs, (bytearray) ba, (list<Int>) tmp_1, (list<Int>) tmp_2,
-                    (list<Int>) tmp_3, (str) tmp_4, (bytearray) tmp_5, (str) print_arg1);
+    list<Int> xs{1, 2, 3};  SNK_ROOTS(big, xs, (bytearray) ba, (str) print_arg1);
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     std::int64_t top = std::int64_t{9223372036854775807};
     // L27: print(xs[2::top], xs[0::-top], xs[2::big], "abc"[1::big], ba[2::top])
-    list<Int> tmp_1 = xs.slice(2, nullptr, top);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    list<Int> tmp_2 = xs.slice(0, nullptr, -top);  SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    list<Int> tmp_3 = xs.slice(2, nullptr, big);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
-    str tmp_4 = str("abc").slice(1, nullptr, big);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    bytearray tmp_5 = ba.slice(2, nullptr, top);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
-    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(27);
+    list<Int> tmp_1 = xs.slice(2, nullptr, top);  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
+    list<Int> tmp_2 = xs.slice(0, nullptr, -top);  SNK_CHECK(27); SNK_GC_WITH(tmp_1, tmp_2);
+    list<Int> tmp_3 = xs.slice(2, nullptr, big);  SNK_CHECK(27); SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+    str tmp_4 = str("abc").slice(1, nullptr, big);
+            SNK_CHECK(27); SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
+    bytearray tmp_5 = ba.slice(2, nullptr, top);
+            SNK_CHECK(27); SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);  SNK_CHECK_GC(27);
     ba.set_slice(1, nullptr, big, py::bytes_literal<"z">());  SNK_CHECK_GC(28);
     xs.set_slice(1, nullptr, big, list<Int>{9});  SNK_CHECK_GC(29);
     py::print(xs, ba);  SNK_CHECK_GC(30);
@@ -153,9 +151,9 @@ void index(Int k)
     list<Int> xs{1, 2, 3};
     str s = "abc";
     str u = "héé";
-            SNK_ROOTS(k, big, xs, s, u, (bytes) b, (bytearray) ba, (tuple_of<Int>) vt,
-                    (list<Int>) ns, (Int) i, (char32_t) code_1, (str) print_arg1);
-    bytes b = py::bytes_literal<"abc">();  SNK_KEEP(b); SNK_GC();
+    bytes b = py::bytes_literal<"abc">();
+            SNK_ROOTS(k, big, xs, s, u, b, (bytearray) ba, (tuple_of<Int>) vt, (list<Int>) ns,
+                    (Int) i, (char32_t) code_1, (str) print_arg1);
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     std::tuple<Int, Int, Int> t = std::tuple<Int, Int, Int>{1, 2, 3};
     tuple_of<Int> vt = tuple_of<Int>{1, 2, 3};  SNK_KEEP(vt);
@@ -242,7 +240,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    slice_big::main();  SNK_CHECK_GC(118);
+    slice_big::main();  SNK_CHECK(118);
     slice_big::more();  SNK_CHECK(119);
     for (std::int64_t k_i_1 = 0; k_i_1 < 19; ) {  SNK_GC_POLL(120);
         const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 19, 1);

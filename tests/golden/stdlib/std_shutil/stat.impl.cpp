@@ -21,33 +21,3 @@ module;
 module stat;
 
 import snakehead;
-
-namespace snk::stat {
-
-namespace py = snakehead;
-using py::Int;
-
-// L52: def S_IMODE(mode: int, /) -> int:
-// Return the portion of the file's mode that can be set by
-// os.chmod().
-SNK_SMALL Int S_IMODE(Int mode)
-{
-    return py::small(static_cast<std::int64_t>(mode.low_bits() & 4095ULL));
-}
-
-// L59: def S_IFMT(mode: int, /) -> int:
-// Return the portion of the file's mode that describes the
-// file type.
-SNK_SMALL Int S_IFMT_(Int mode)
-{
-    return py::small(static_cast<std::int64_t>(mode.low_bits() & 61440ULL));
-}
-
-// L86: def S_ISFIFO(mode: int, /) -> bool:
-// Return True if mode is from a FIFO (named pipe).
-SNK_SMALL bool S_ISFIFO_(Int mode)
-{
-    return stat::S_IFMT_(mode) == S_IFIFO_;
-}
-
-}  // namespace snk::stat

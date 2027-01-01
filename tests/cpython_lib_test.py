@@ -864,7 +864,6 @@ class Pieces:
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
-        **dict.fromkeys(["PythonAPItests.test_named_parameters"], "dynamic code cannot set a typed property (ctx.prec)"),
         **dict.fromkeys(["ContextWithStatement.test_nested_with_statements"], "del of a name"),
         "ContextInputValidation.test_invalid_context": "setattr()",
     }),

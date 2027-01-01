@@ -34,7 +34,7 @@ void snk_h_top()
             (::snk::subprocess::TimeoutExpired*) print_arg1,
             (::snk::subprocess::TimeoutExpired*) print_arg2);
 
-    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(1);
+    ::snk::subprocess::snk_h_init();  SNK_CHECK(1);
 
     ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(3);
 
@@ -120,21 +120,21 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<0>, 2.0},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(14);
+            SNK_KEEP(print_arg0); SNK_CHECK(14);
     ::snk::subprocess::TimeoutExpired* print_arg1 =
             py::init_rooted(py::make<::snk::subprocess::TimeoutExpired>(),
             std::variant<list<str>, str>{std::in_place_index<1>, "a"},
             std::variant<double, Int>{std::in_place_index<1>, 2},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(print_arg1); SNK_CHECK_GC(14);
+            SNK_KEEP(print_arg1); SNK_CHECK(14);
     ::snk::subprocess::TimeoutExpired* print_arg2 =
             py::init_rooted(py::make<::snk::subprocess::TimeoutExpired>(),
             std::variant<list<str>, str>{std::in_place_index<1>, "a"},
             std::variant<double, Int>{std::in_place_index<0>, 2.5},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(14);
+            SNK_KEEP(print_arg2); SNK_CHECK(14);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2));
             SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(14);
 }

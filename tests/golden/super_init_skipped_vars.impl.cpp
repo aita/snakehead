@@ -72,15 +72,13 @@ void show(Base* o)
 {
     SNK_DEF("show", 34, void);
 
-    list<str> names = list<str>::to_fill();
-            SNK_ROOTS(o, names, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> names = list<str>::to_fill();  SNK_ROOTS(o, names, (dict<str, Any>) tmp_1);
     // L36: for k, v in vars(o).items():
     //          names.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(36);
             names.append(k);
         }
@@ -96,7 +94,7 @@ void main()
 
     Lazy* a = py::init(py::make<Lazy>(), true);  SNK_CHECK(42);
     Lazy* b = py::init(py::make<Lazy>(), false);  SNK_CHECK(43);  SNK_ROOTS(b);
-    super_init_skipped_vars::show(a);  SNK_CHECK_GC(44);
+    super_init_skipped_vars::show(a);  SNK_CHECK(44);
     super_init_skipped_vars::show(b);  SNK_CHECK(45);
     py::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
     super_init_skipped_vars::show(b);  SNK_DROP(b); SNK_CHECK(47);

@@ -25,14 +25,13 @@ constexpr const char* snk_file_ = "exception_notes_changed.py";
 void main()
 {
     SNK_DEF("main", 4, void);
-    SNK_ROOTS((ValueError*) e, (list<str>) tmp_1, (list<str>) held, (list<str>) tmp_2,
-            (list<str>) tmp_3, (list<str>) tmp_4);
 
-    ValueError* e = py::exception_with<ValueError>(py::box(str("a")));  SNK_KEEP(e); SNK_GC();
+    ValueError* e = py::exception_with<ValueError>(py::box(str("a")));  SNK_GC_WITH(e);
+            SNK_ROOTS(e, (list<str>) held, (list<str>) tmp_2, (list<str>) tmp_3);
     py::exception_add_note(e, "n");  SNK_GC();
     // L7: e.__notes__.append("z")
-    list<str> tmp_1 = py::exception_notes(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    tmp_1.append("z");  SNK_DROP(tmp_1);
+    list<str> tmp_1 = py::exception_notes(e);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+    tmp_1.append("z");
     list<str> held = py::exception_notes(e);  SNK_KEEP(held); SNK_CHECK_GC(8);
     py::exception_add_note(e, "m");  SNK_GC();
     // L10: print(e.__notes__, held, held is e.__notes__)
@@ -41,8 +40,8 @@ void main()
     py::print(tmp_2, held, py::same_object(held, tmp_3));  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(10);
     held.clear();  SNK_DROP(held); SNK_GC();
     // L12: print(e.__notes__)
-    list<str> tmp_4 = py::exception_notes(e);  SNK_KEEP(tmp_4); SNK_DROP(e); SNK_CHECK_GC(12);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(12);
+    list<str> tmp_4 = py::exception_notes(e);  SNK_DROP(e); SNK_CHECK(12); SNK_GC_WITH(tmp_4);
+    py::print(tmp_4);  SNK_CHECK_GC(12);
 }
 
 }  // namespace snk::exception_notes_changed

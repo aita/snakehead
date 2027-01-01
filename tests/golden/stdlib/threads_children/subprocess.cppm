@@ -817,11 +817,11 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, args, executable, cwd, env, pass_fds, umask, process_group, pipes,
-            (list<str>) argv, (Optional<str>) program, (str) name, (Int) how, (list<bytes>) given,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (bytes) encode_path_1,
-            (bytes) tmp_1, (bytes) encode_path_2, (list<bytes>) programs, (list<bytes>) comp,
-            (list<str>) _exec_path_1, (str) d, (bytes) directory, (str) where, (list<str>) comp_2,
-            (set<Int>) tmp_2, (py::shadow::ErasedWide) held_3, (bytes) kept, (py::ffi::CData*) a0,
+            (list<str>) argv, (str) name, (Int) how, (list<bytes>) given,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (bytes) tmp_1,
+            (list<bytes>) programs, (list<bytes>) comp, (list<str>) _exec_path_1, (str) d,
+            (bytes) directory, (str) where, (list<str>) comp_2, (set<Int>) tmp_2,
+            (py::shadow::ErasedWide) held_3, (bytes) kept, (py::ffi::CData*) a0,
             (list<bytes>) comp_3, (py::ffi::CData*) a1, (Int) a2, (py::ffi::CData*) a3, (Int) a4,
             (bytes) _joined_3, (py::ffi::CData*) a5, (Int) a6, (py::ffi::CData*) a7, (Int) a8,
             (Int) a9, (Int) a10, (py::ffi::CData*) a11, (Int) a12, (Int) r, (Int) step);
@@ -832,7 +832,6 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
             : Optional<str>{py::some,
             ::snk::snakehead_files::fspath(
             py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(executable))};
-            SNK_KEEP(program);
     if (shell) {
         argv = list<str>{"/bin/sh", "-c"} + argv;  SNK_KEEP(argv);
         if (program != none) {
@@ -848,7 +847,6 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     } else {
         value_1 = *program;
     }
-            SNK_DROP(program);
     str name = value_1;  SNK_KEEP(name);
     Int how = 0;  SNK_KEEP(how);
     list<bytes> given = list<bytes>::to_fill();  SNK_KEEP(given);
@@ -865,18 +863,15 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
                             py::box(str("illegal environment variable name"))), 486);
                 }
                 // L487: given.append(encode_path(k) + b"=" + encode_path(v))
-                bytes encode_path_1 = ::snk::snakehead_files::encode_path(k);
-                        SNK_KEEP(encode_path_1); SNK_CHECK(487);
-                bytes tmp_1 = encode_path_1 + py::bytes_literal<"=">();
-                        SNK_KEEP(tmp_1); SNK_DROP(encode_path_1);
-                bytes encode_path_2 = ::snk::snakehead_files::encode_path(v);
-                        SNK_KEEP(encode_path_2); SNK_CHECK(487);
-                given.append(tmp_1 + encode_path_2);  SNK_DROP(encode_path_2, tmp_1);
+                bytes encode_path_1 = ::snk::snakehead_files::encode_path(k);  SNK_CHECK(487);
+                bytes tmp_1 = encode_path_1 + py::bytes_literal<"=">();  SNK_KEEP(tmp_1);
+                bytes encode_path_2 = ::snk::snakehead_files::encode_path(v);  SNK_CHECK(487);
+                given.append(tmp_1 + encode_path_2);  SNK_DROP(tmp_1);
             }
         }
                 SNK_CHECK(484);
     }
-    list<bytes> programs = py::unset<list<bytes>>();  SNK_KEEP(programs);
+    list<bytes> programs = py::unset<list<bytes>>();
     // L488: if os.path.dirname(name):
     //           programs = [encode_path(name)]
     //       else:
@@ -1019,15 +1014,14 @@ template <class T> SNK_SMALL str Popen<T>::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) shown);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1);
     // L526: shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
     str tmp_1 = str(subprocess::union_text_(py::load(this->returncode)));
             SNK_KEEP(tmp_1); SNK_CHECK(526);
     str shown = py::format("<Popen: returncode: ", tmp_1, " args: ",
             str(subprocess::union_repr_(py::load(this->args))), ">");
-            SNK_KEEP(shown); SNK_DROP(tmp_1);
     if (py::len(shown) > 80) {
-        shown = shown.slice(0, 76) + "...>";  SNK_KEEP(shown);
+        shown = shown.slice(0, 76) + "...>";
     }
     return shown;
 }
@@ -1057,7 +1051,7 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
     SNK_LIB_FRAME(Int);
 
     // L543: endtime = 0.0 if timeout is None else _time() + _float(timeout)
-    double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout, (Optional<Int>) code, (Int) ms);
+    double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout, (Int) ms);
     if (timeout == none) {
         value_1 = 0.0;
     } else {
@@ -1068,11 +1062,10 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
     }
     double endtime = value_1;
     while (true) {
-        Optional<Int> code = poll();  SNK_KEEP(code); SNK_CHECK(545);
+        Optional<Int> code = poll();  SNK_CHECK(545);
         if (code != none) {
             return *code;
         }
-                SNK_DROP(code);
         Int ms = -1;  SNK_KEEP(ms);
         if (timeout != none) {
             double left = endtime - py::time::perf_counter();
@@ -1099,7 +1092,6 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
             py::check_signals();  SNK_CHECK(555);
         }
     }
-            SNK_DROP(timeout);
     py::unreachable();
 }
 
@@ -1173,11 +1165,11 @@ template <class T> void Popen<T>::send_signal(Int sig)
     //           r = lib.child_signal(self._record, sig)
     //           if r < 0:
     //               raise os_error(r)
-    Optional<Int> poll_1 = poll();  SNK_CHECK(577);  SNK_ROOTS_IN(py::ctx(), this, sig);
-    if (poll_1 == none) {
+    Optional<Int> poll_1 = poll();  SNK_CHECK(577);
+    if (poll_1 == none) {  SNK_ROOTS_IN(py::ctx(), this, sig);
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_signal_,
-                py::load(this->_record), sig));  SNK_CHECK(578);
+                py::load(this->_record), sig));  SNK_DROP(sig); SNK_CHECK(578);
         if (r < 0) {
             // L580: raise os_error(r)
             OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(580);
@@ -1264,7 +1256,7 @@ template <class T> bool Popen<T>::_simple(bool input_given,
 // L619: def _close_in(self) -> None:
 template <class T> void Popen<T>::_close_in()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (::snk::io::IOBase*) value_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (::snk::io::IOBase*) value_1);
 
     SNK_TRY {
         if (py::load(this->_in) != none) {

@@ -80,7 +80,7 @@ type img = {
   classrefs : string table;
   globals : (string * int) table;
   natives : string table;
-  mutable funcs : (Buffer.t * int * Inline.raw) list;  (* reversed: each record's head, where in it the number of its registers stands, and the function *)
+  mutable funcs : (Buffer.t * int * Image_inline.raw) list;  (* reversed: each record's head, where in it the number of its registers stands, and the function *)
   mutable nfuncs : int;
   mutable classes : (string * string * Buffer.t) list;  (* reversed: each class's link, its base's and its record *)
   mutable nclasses : int;
@@ -4276,7 +4276,7 @@ and try_ fc loc body hs orelse fin =
   List.iter (fun h ->
       let target = here fc in
       let quiet = List.exists (fun c -> match clause c with Some k -> k == h | None -> false) h.hclasses in
-      let reg = match h.hvar with Some v -> reg_of loc fc v | None when quiet -> Inline.dropped | None -> temp loc fc in
+      let reg = match h.hvar with Some v -> reg_of loc fc v | None when quiet -> Image_inline.dropped | None -> temp loc fc in
       List.iter (fun (k, j) -> if k == h then patch fc j target) !jumps;
       List.iter (fun c ->
           let cls = if c.cbuiltin && c.cname = "BaseException" then -1 else classref c in
@@ -4428,14 +4428,14 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
   let types = List.filter_map (fun (r, t) -> match type_index defloc (taken r t) with
       | i -> Some (r, i + 1)
       | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
-  let raw = { Inline.name = !private_link link; params = nparams; count = max fc.maxreg (max nparams 1); def_line = max 0 (image_line !here_mod defloc.line);
+  let raw = { Image_inline.name = !private_link link; params = nparams; count = max fc.maxreg (max nparams 1); def_line = max 0 (image_line !here_mod defloc.line);
               words = Array.sub fc.code 0 fc.pc; lines; types;
               catches = List.map (fun h -> (h.hstart, h.hend, h.htarget, h.hcls, h.hreg)) fc.handlers;
               places = (if not !Places.wanted then [||]
                         else begin
                           Places.add ~link:(!private_link link) ~md:!here_mod ~qual:(Option.value qual ~default:shown) ~hidden:(Semantic.Names.is_hidden shown) defloc;
-                          let places = Array.make fc.pc Inline.no_place in
-                          List.iter (fun (pc, (l : A.loc)) -> if l.line > 0 then places.(pc) <- { Inline.no_place with line = l.line; col = l.col }) fc.places;
+                          let places = Array.make fc.pc Image_inline.no_place in
+                          List.iter (fun (pc, (l : A.loc)) -> if l.line > 0 then places.(pc) <- { Image_inline.no_place with line = l.line; col = l.col }) fc.places;
                           places
                         end) } in
   !img.funcs <- (b, regs_at, raw) :: !img.funcs;
@@ -4450,6 +4450,58 @@ let rec has_yield (ss : stmt list) =
       | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) | With (_, _, _, _, b) -> has_yield b
       | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
       | _ -> false) ss
+
+(* The variables of [own] that can share registers, each with its place among those shared: the registers of a body with many
+   variables (a [match] of a hundred cases, each with some of its own), of which a function has 256.
+
+   A variable's home is the innermost block that has all of it. One that a statement of its home itself binds before
+   anything reads it is of use from there to the end of that block, in each turn of a loop anew: two whose homes are apart,
+   neither in the other, are never both. So a block's come after those of the blocks around it, and blocks apart begin alike.
+   A cell that a closure shares keeps its register, and so does a variable that may be unbound. *)
+let many_variables = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_VM_MANY_VARIABLES") int_of_string_opt) ~default:150   (* (0: for tests) *)
+let shared_places (own : var list) (body : stmt list) : (int, int) Hashtbl.t =
+  let places = Hashtbl.create 64 in
+  (* (a block: its number and those around it, itself first) *)
+  let count = ref 0 and homes = Hashtbl.create 64 and first = Hashtbl.create 64 and blocks = ref [] in
+  let rec common a b = match a, b with
+    | x :: _, y :: _ when x = y -> a
+    | x :: rest, y :: _ when x > y -> common rest b
+    | _, _ :: rest -> common a rest
+    | _, [] -> [] in
+  let met ~bound at (v : var) =
+    if not (Hashtbl.mem first v.vid) then Hashtbl.replace first v.vid (bound, List.hd at);
+    Hashtbl.replace homes v.vid (match Hashtbl.find_opt homes v.vid with Some h -> common h at | None -> at) in
+  let rec expr at (x : expr) =
+    match x.e with
+    | Local v -> met ~bound:false at v
+    | Comp (b, v) -> block at b; met ~bound:false at v
+    | Closure f -> List.iter (met ~bound:false at) f.captures; List.iter (expr at) (children x)
+    | _ -> List.iter (expr at) (children x)
+  and block around (b : stmt list) =
+    incr count;
+    let at = !count :: around in
+    blocks := at :: !blocks;
+    List.iter (fun (s : stmt) ->
+        List.iter (expr at) (stmt_exprs s);
+        (match s.s with
+         | Assign (v, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> met ~bound:true at v
+         | Unpack (vs, _) -> List.iter (met ~bound:true at) vs
+         | Raise (_, Some v) -> met ~bound:false at v
+         | _ -> List.iter (met ~bound:false at) (binds s));
+        Option.iter (met ~bound:false at) (sent_var s);
+        List.iter (block at) (stmt_blocks s)) b in
+  block [] body;
+  let of_block = Hashtbl.create 64 in
+  List.iter (fun (v : var) ->
+      match Hashtbl.find_opt homes v.vid, Hashtbl.find_opt first v.vid with
+      | Some (home :: _), Some (true, at) when home = at && not v.boxed && not v.vmaybe && v.vforward = None -> Hashtbl.add of_block home v.vid
+      | _ -> ()) (List.rev own);
+  let ends = Hashtbl.create 64 in
+  List.iter (fun at ->
+      let start = match at with _ :: around :: _ -> Hashtbl.find ends around | _ -> 0 in
+      let last = List.fold_left (fun k vid -> Hashtbl.replace places vid k; k + 1) start (Hashtbl.find_all of_block (List.hd at)) in
+      Hashtbl.replace ends (List.hd at) last) (List.rev !blocks);
+  places
 
 let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_self = false) ?captured_self ?self_ty ?(ret = TNone) ~self ~(params : param list) (body : stmt list) =
   cur_self := (match self_ty with Some (TClass c) -> Some c | _ -> None);
@@ -4476,7 +4528,17 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
         | _ -> ())) body
   end;
   let own = List.filter (fun (v : var) -> not (List.memq v captures)) (List.rev (vars_of_stmts [] body)) in
-  List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own;
+  if fc.top + List.length own <= many_variables then List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own
+  else begin
+    let places = shared_places own body in
+    let shared, alone = List.partition (fun (v : var) -> Hashtbl.mem places v.vid) own in
+    List.iter (fun v -> ignore (reg_of A.no_loc fc v)) alone;
+    let most = List.fold_left (fun n (v : var) -> max n (Hashtbl.find places v.vid + 1)) 0 shared in
+    if most > 0 then begin
+      let base = temps A.no_loc fc most in
+      List.iter (fun (v : var) -> Hashtbl.replace fc.vars v.vid (base + Hashtbl.find places v.vid)) shared
+    end
+  end;
   (* the registers given so far are the variables' for the whole call (a temporary is above
      them): each holds its variable's values (a cell, a 1-tuple, for one a closure shares and
      changes), or the 0 the call clears it to *)
@@ -5263,7 +5325,7 @@ let exports_table ~name (p : program) =
   b
 
 (* A function's code and tables, after its record's head *)
-let put_code b (r : Inline.raw) =
+let put_code b (r : Image_inline.raw) =
   u32 b (Array.length r.words);
   while Buffer.length b land 3 <> 0 do Buffer.add_uint8 b 0 done;
   Array.iter (u32 b) r.words;
@@ -5282,22 +5344,22 @@ let for_board = ref false
 let inline_small ~calls how =
   let im = !img in
   let call = List.assoc "call" dyn_ops and meth = List.assoc "callmethod" dyn_ops in
-  Inline.dyn_call := (fun w -> w land 255 = call || w land 255 = meth);
+  Image_inline.dyn_call := (fun w -> w land 255 = call || w land 255 = meth);
   let types = Array.of_list (items im.types) in
-  Inline.plain_type := (fun t -> match types.(t) with DInt | DFloat | DBool | DStr -> true | _ -> false);
+  Image_inline.plain_type := (fun t -> match types.(t) with DInt | DFloat | DBool | DStr -> true | _ -> false);
   let natives = Array.of_list (items im.natives) in
   let calm = [ "math."; "str."; "int."; "float."; "random."; "b."; "arr."; "time." ] in
-  let plain t = t < Array.length types && !Inline.plain_type t in
-  Inline.quiet := (fun o words ->
+  let plain t = t < Array.length types && !Image_inline.plain_type t in
+  Image_inline.quiet := (fun o words ->
       let w = match words with w :: _ -> w | [] -> 0 in
       match o with
       | "CALLN" -> List.exists (fun p -> String.starts_with ~prefix:p natives.(w)) calm || List.mem natives.(w) [ "exc.setargs"; "dict.get"; "dict.len"; "list.pop"; "chr"; "ord"; "round"; "divmod_f"; "max2_i"; "min2_i"; "max2_f"; "min2_f" ]
       | "EQT" | "ORD" | "LIN" | "LFIND" -> plain (w land 0x3fffffff)
       | _ -> false);
-  Inline.limit := (if how = "small" || !for_board then 6 else 60);
+  Image_inline.limit := (if how = "small" || !for_board then 6 else 60);
   let looks = [ "str.count"; "str.endswith"; "str.find"; "str.index"; "str.is"; "str.rfind"; "str.rindex"; "str.startswith" ] in
-  Inline.looks_native := (fun w -> List.exists (fun p -> String.starts_with ~prefix:p natives.(w)) looks);
-  let funcs = Inline.run ~calls ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) (List.map (fun (_, _, r) -> r) im.funcs) in
+  Image_inline.looks_native := (fun w -> List.exists (fun p -> String.starts_with ~prefix:p natives.(w)) looks);
+  let funcs = Image_inline.run ~calls ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) (List.map (fun (_, _, r) -> r) im.funcs) in
   im.funcs <- List.map2 (fun (hd, at, _) r -> (hd, at, r)) im.funcs funcs
 (* What a program gives the modules that it loads beside its own (Semantic.Given_std): the image of the standard modules that it
    does not import itself (none: ""), their names, and the modules that it refuses *)
@@ -5361,7 +5423,7 @@ let write_image ?exports ~entry () =
       | DEnum (n, k, ms, sf, rf, tw) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;
   u32 b im.nfuncs;
-  List.iter (fun (hd, regs_at, (r : Inline.raw)) ->
+  List.iter (fun (hd, regs_at, (r : Image_inline.raw)) ->
       let hd = Buffer.to_bytes hd in
       Bytes.set_uint16_le hd regs_at r.count;
       Buffer.add_bytes b hd;
@@ -5640,7 +5702,7 @@ module Host_glue = Host_glue
 module Places = Places
 
 (* the profile made of it (Seen), for run --pgo-generate and merge-pgo *)
-module Seen = Seen
+module Types_seen = Types_seen
 
 (* what a chunk of the REPL changes in the code (Chunk), for the REPL *)
 module Chunk = Chunk

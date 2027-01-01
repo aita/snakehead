@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module unpacked_in_loops;
@@ -46,42 +45,35 @@ Int run(std::int64_t steps)
     list<Box*> boxes{py::init(py::make<Box>(), 1), py::init(py::make<Box>(), 2),
             py::init(py::make<Box>(), 3)};
     list<set<Int>> sets{set<Int>{1, 2}, set<Int>{2, 3}, set<Int>{3, 4}};
-    Int total = 0;
-            SNK_ROOTS(boxes, sets, total, (py::shadow::ErasedWide) held, (Box*) pick_1,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
+    Int total = 0;  SNK_ROOTS(boxes, sets, total, (set<Int>) a, (set<Int>) b, (Box*) p, (Box*) q);
     for (std::int64_t step = 0; step < steps; ) {  SNK_GC_POLL(18);
         const std::int64_t step_end_1 = py::range_block_end(step, steps, 1);
         for (; step < step_end_1; step++) {  SNK_GC();
-            auto held = std::pair<set<Int>, set<Int>>{sets.unchecked(py::mod64(step, 3)),
-                    sets.unchecked(py::mod64(step + 1, 3))};  SNK_KEEP(held);
-            auto& [a, b] = held;
-            // L20: p, q = pick(boxes, step % 3), pick(boxes, 1)
-            Box* pick_1 = unpacked_in_loops::pick(boxes, py::mod64(step, 3));
-                    SNK_KEEP(pick_1); SNK_CHECK(20);
-            Box* pick_2 = unpacked_in_loops::pick(boxes, 1);  SNK_CHECK(20);
-            auto held_2 = std::pair<Box*, Box*>{pick_1, pick_2};
-                    SNK_KEEP(held_2); SNK_DROP(pick_1);
-            auto& [p, q] = held_2;
+            set<Int> a = sets.unchecked(py::mod64(step, 3));  SNK_KEEP(a);
+            set<Int> b = sets.unchecked(py::mod64(step + 1, 3));  SNK_KEEP(b);
+            Box* p = unpacked_in_loops::pick(boxes, py::mod64(step, 3));
+                    SNK_KEEP(p); SNK_CHECK(20);
+            Box* q = unpacked_in_loops::pick(boxes, 1);  SNK_KEEP(q); SNK_CHECK(20);
             if (py::mod64(step, 2) == 0) {
-                a |= b;  SNK_KEEP(held);
-                p = unpacked_in_loops::pick(boxes, 2);  SNK_KEEP(held_2); SNK_CHECK(23);
+                a |= b;  SNK_KEEP(a);
+                p = unpacked_in_loops::pick(boxes, 2);  SNK_KEEP(p); SNK_CHECK(23);
             } else {
-                a ^= b;  SNK_KEEP(held);
-                q = unpacked_in_loops::pick(boxes, 0);  SNK_KEEP(held_2); SNK_CHECK(26);
+                a ^= b;  SNK_KEEP(a);
+                q = unpacked_in_loops::pick(boxes, 0);  SNK_KEEP(q); SNK_CHECK(26);
             }
+                    SNK_DROP(b);
             for (std::int64_t k = 0; k < py::mod64(step, 4); ) {  SNK_GC_POLL(27);
                 const std::int64_t k_end_1 = py::range_block_end(k, py::mod64(step, 4), 1);
                 for (; k < k_end_1; k++) {  SNK_GC();
-                    auto held_3 = std::pair<Box*, Box*>{py::init(py::make<Box>(), py::small(k)),
-                            py::init(py::make<Box>(), py::small(step))};  SNK_KEEP(held_3);
-                    auto& [x, y] = held_3;
-                    x = py::init(py::make<Box>(), x->n + y->n);  SNK_KEEP(held_3);
+                    Box* x = py::init(py::make<Box>(), py::small(k));
+                    Box* y = py::init(py::make<Box>(), py::small(step));
+                    x = py::init(py::make<Box>(), x->n + y->n);
                     total = py::own::add<1>(total, x->n);  SNK_KEEP(total);
                 }
             }
             total = py::own::add<3>(total, py::own::add<2>(py::len(a), p->n * q->n));
-                    SNK_KEEP(total);
-            SNK_REQUIRE(boxes.put(py::mod64(step, 3), p), 32);
+                    SNK_KEEP(total); SNK_DROP(a, q);
+            SNK_REQUIRE(boxes.put(py::mod64(step, 3), p), 32);  SNK_DROP(p);
         }
     }
     return total;
@@ -93,7 +85,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 36, void);
 
     // L37: print(run(7))
-    Int run_1 = unpacked_in_loops::run(7);  SNK_CHECK(37); SNK_GC_WITH(run_1);
+    Int run_1 = unpacked_in_loops::run(7);  SNK_CHECK(37);
     py::print(run_1);  SNK_CHECK_GC(37);
     // L38: print(run(40))
     Int run_2 = unpacked_in_loops::run(40);  SNK_CHECK(38);

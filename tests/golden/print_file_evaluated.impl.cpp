@@ -35,10 +35,10 @@ SNK_SMALL str X::str_()
 {
     SNK_DEF("__str__", 10, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     py::print("str", this->n);  SNK_CHECK_GC(11);
     // L12: return f"X{self.n}"
-    str value_1 = py::format("X", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("X", this->n);  SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -66,17 +66,15 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-            SNK_ROOTS((::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) self_1,
-                    (str) _str_1, (str) part_printed_3, (::snk::io::StringIO*) part_printed_4,
-                    (str) part_printed_5, (str) value_1, (str) _str_3, (str) _str_4, (str) value_2,
-                    (::snk::io::StringIO*) out_2, (str) getvalue_1);
+            SNK_ROOTS((::snk::io::StringIO*) self_1, (str) _str_1, (str) part_printed_3,
+                    (::snk::io::StringIO*) part_printed_4, (str) part_printed_5, (str) _str_3,
+                    (str) _str_4, (::snk::io::StringIO*) out_2, (str) getvalue_1);
     // L20: o = io.StringIO()
 
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(20);
-    print_file_evaluated::o = py::stored_global<::snk::io::StringIO*>(stringio_1);
-            SNK_DROP(stringio_1); SNK_CHECK(20);
+            Optional<str>{py::some, "\n"});  SNK_CHECK(20);
+    print_file_evaluated::o = py::stored_global<::snk::io::StringIO*>(stringio_1);  SNK_CHECK(20);
 
     print_file_evaluated::x = py::stored_global<X*>(py::init(py::make<X>(), 1));
     // L29: print(x, ev(2), file=out(3))
@@ -105,9 +103,8 @@ void snk_h_top()
     std::int64_t tmp_1 = part_printed_2;
     str _str_2 = print_file_evaluated::x->str_();  SNK_CHECK(30);
     str value_1 = py::format(tmp_1, part_printed_3, _str_2, part_printed_5);
-            SNK_KEEP(value_1); SNK_DROP(part_printed_3, part_printed_5); SNK_CHECK_GC(30);
-    Int part_wrote_2 = part_printed_4->write(value_1);
-            SNK_DROP(part_printed_4, value_1); SNK_CHECK(30);
+            SNK_DROP(part_printed_3, part_printed_5); SNK_CHECK(30); SNK_GC_WITH(value_1);
+    Int part_wrote_2 = part_printed_4->write(value_1);  SNK_DROP(part_printed_4); SNK_CHECK(30);
     // L31: print(x, "a", None, file=o)
     str _str_3 = print_file_evaluated::x->str_();  SNK_KEEP(_str_3); SNK_CHECK(31);
     print_file_evaluated::o->write(py::format(_str_3, " ", "a", " ", nullptr, "\n"));
@@ -121,8 +118,8 @@ void snk_h_top()
     std::int64_t tmp_2 = part_printed_6;
     str _str_5 = print_file_evaluated::x->str_();  SNK_CHECK(32);
     str value_2 = py::format(_str_4, " ", tmp_2, " ", _str_5, "\n");
-            SNK_KEEP(value_2); SNK_DROP(_str_4); SNK_CHECK_GC(32);
-    Int part_wrote_3 = print_file_evaluated::o->write(value_2);  SNK_DROP(value_2); SNK_CHECK(32);
+            SNK_DROP(_str_4); SNK_CHECK(32); SNK_GC_WITH(value_2);
+    Int part_wrote_3 = print_file_evaluated::o->write(value_2);  SNK_CHECK(32);
     // L33: print(file=out(4))
     ::snk::io::StringIO* out_2 = print_file_evaluated::out_(4);  SNK_KEEP(out_2); SNK_CHECK(33);
     out_2->write(py::format("\n"));  SNK_DROP(out_2); SNK_CHECK_GC(33);

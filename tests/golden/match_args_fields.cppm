@@ -52,6 +52,12 @@ struct K : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b = 3, Int c = 4);
+    inline void init_fresh_(Int a, Int b = 3, Int c = 4)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Int>(this, b);
+        this->c = py::stored_fresh<Int>(this, c);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -66,6 +72,11 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v = 6, Int k = 5);
+    inline void init_fresh_(Int v = 6, Int k = 5)
+    {
+        this->k = py::stored_fresh<Int>(this, k);
+        this->v = py::stored_fresh<Int>(this, v);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -79,6 +90,13 @@ struct W : K {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b = 3, Int c = 4, Int d = 7);
+    inline void init_fresh_(Int a, Int b = 3, Int c = 4, Int d = 7)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Int>(this, b);
+        this->c = py::stored_fresh<Int>(this, c);
+        this->d = py::stored_fresh<Int>(this, d);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -93,6 +111,11 @@ struct A2 : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y = 2);
+    inline void init_fresh_(Int x, Int y = 2)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,6 +137,12 @@ struct B : M {
 
     // (the __init__ @dataclass generates)
     void init_(Int x = 7, Int y = 2, Int z = 3);
+    inline void init_fresh_(Int x = 7, Int y = 2, Int z = 3)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+        this->z = py::stored_fresh<Int>(this, z);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -127,6 +156,12 @@ struct N : A2 {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y = 2, Int e = 9);
+    inline void init_fresh_(Int x, Int y = 2, Int e = 9)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+        this->e = py::stored_fresh<Int>(this, e);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -68,10 +68,11 @@ let rec literal loc (v : W.const) : S.expr =
 let rec value ~len env (e : S.expr) : W.const =
   let value = value ~len env in
   let lit x = literal e.loc (value x) in
-  let folded desc = match W.const_value (H1.Lower.of_syntax { e with desc }) with Some v when known v -> v | _ -> raise Exit in
+  let whole e = match W.const_value (H1.Lower.of_syntax e) with Some v when known v -> v | _ -> raise Exit in
+  let folded desc = whole { e with desc } in
   match e.desc with
   | S.Name n -> (match Hashtbl.find_opt env n with Some v -> v | None -> raise Exit)
-  | S.Constant _ -> folded e.desc
+  | S.Constant _ -> whole e
   | S.Tuple xs when not (List.exists (fun (x : S.expr) -> match x.desc with S.Starred _ -> true | _ -> false) xs) -> W.CTuple (List.map value xs)
   | S.UnaryOp (S.Not, a) -> W.CBool (not (truth (value a)))
   | S.UnaryOp (op, a) -> folded (S.UnaryOp (op, lit a))

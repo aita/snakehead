@@ -43,9 +43,7 @@ void ops(bool p, bool q, Int n, str s)
     SNK_DEF("ops", 9, void);
 
     bool a = p;
-    a = q && a;
-            SNK_ROOTS(n, (list<Int>) xs, (std::pair<Int, Int>) u, (Optional<Int>) o,
-                    (py::shadow::ErasedWide) held);
+    a = q && a;  SNK_ROOTS(n, (Optional<Int>) o, (py::shadow::ErasedWide) held);
     py::print(a);  SNK_GC();
     a = p;
     a = q || a;
@@ -103,15 +101,14 @@ void ops(bool p, bool q, Int n, str s)
     c = p;
     c = (n == 1 || n == 2) && (n == 2 || n == 3) && c;
     py::print(c);  SNK_GC();
-    list<Int> xs{1, 2};  SNK_KEEP(xs);
-    xs = list<Int>{py::len(xs), py::len(xs)} + xs;  SNK_KEEP(xs); SNK_GC();
-    py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(51);
-    std::pair<Int, Int> u = std::pair<Int, Int>{1, n};  SNK_KEEP(u);
-    u = std::pair<Int, Int>{std::get<1>(u), std::get<0>(u)};  SNK_KEEP(u); SNK_GC();
-    py::print(u);  SNK_DROP(u); SNK_CHECK_GC(54);
-    Optional<Int> o = Optional<Int>{py::some, n};  SNK_KEEP(o); SNK_DROP(n);
-    o = o == none ? Optional<Int>{py::nothing} : Optional<Int>{py::some, *o + 1};
-            SNK_KEEP(o); SNK_GC();
+    list<Int> xs{1, 2};
+    xs = list<Int>{py::len(xs), py::len(xs)} + xs;  SNK_GC_WITH(xs);
+    py::print(xs);  SNK_CHECK_GC(51);
+    std::pair<Int, Int> u = std::pair<Int, Int>{1, n};
+    u = std::pair<Int, Int>{std::get<1>(u), std::get<0>(u)};
+    py::print(u);  SNK_CHECK_GC(54);
+    Optional<Int> o = Optional<Int>{py::some, n};  SNK_DROP(n);
+    o = o == none ? Optional<Int>{py::nothing} : Optional<Int>{py::some, *o + 1};  SNK_KEEP(o);
     py::print(assign_reads_first::union_text_(o));  SNK_DROP(o); SNK_CHECK_GC(57);
     {
         auto&& held = list<bool>{q && a, a};  SNK_KEEP(held);
@@ -127,7 +124,7 @@ void divided(bool p, std::int64_t zero)
 {
     SNK_DEF("divided", 68, void);
 
-    bool q = p;  SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    bool q = p;
     SNK_TRY {
         // L71: p = 0 / p >= 0
         double truediv_1{};
@@ -136,8 +133,8 @@ void divided(bool p, std::int64_t zero)
         py::print(p);  SNK_GC();
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L74: print(e, p)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-        py::print(tmp_1, p);  SNK_DROP(tmp_1); SNK_CHECK_GC(74);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(74); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1, p);  SNK_CHECK_GC(74);
     } SNK_END_TRY
     p = q;
     SNK_TRY {
@@ -153,8 +150,8 @@ void divided(bool p, std::int64_t zero)
         py::print(p);  SNK_GC();
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L80: print(e, p)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
-        py::print(tmp_2, p);  SNK_DROP(tmp_2); SNK_CHECK_GC(80);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2, p);  SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 
@@ -163,7 +160,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (Int) n_item_1);
+            (py::shadow::ErasedWide) held_3);
 
     {
         auto&& held = list<bool>{false, true};  SNK_KEEP(held);
@@ -180,7 +177,7 @@ void snk_h_top()
                     assign_reads_first::snk_h_set_q = true;
                     {
                         auto&& held_3 = list<Int>{1, 2};  SNK_KEEP(held_3);
-                        for (Int n_item_1 : held_3) {  SNK_KEEP(n_item_1); SNK_GC();
+                        for (Int n_item_1 : held_3) {  SNK_GC_WITH(n_item_1);
                             assign_reads_first::n = n_item_1;  SNK_POLL(64);
                             assign_reads_first::snk_h_set_n = true;
                             // L65: ops(p, q, n, "s")
@@ -195,7 +192,7 @@ void snk_h_top()
         }
     }
 
-    assign_reads_first::divided(false, 0);  SNK_CHECK_GC(83);
+    assign_reads_first::divided(false, 0);  SNK_CHECK(83);
     assign_reads_first::divided(true, 0);  SNK_CHECK(84);
 }
 

@@ -326,7 +326,7 @@ let load ~project file =
               ^ Printf.sprintf "\n\nfrom importlib import _standard\n_standard(%S, %S)\n" (String.concat " " names) (String.concat " " refused) in
     let cs = classes shares in
     let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
-    fun () -> with_adapters cs load
+    { Settable.load = (fun () -> with_adapters cs load) }
   end
 
 (* The module or the package that Front.loaded names, compiled alone to be loaded as C++ (Loadable): [file] is a program that imports each of its
@@ -341,7 +341,7 @@ let load_module ~(project : Semantic.Project.t) file =
   Settable.loading @@ fun chosen ->
   let own = text chosen in
   let load = with_made ~alone:true ~project ~view file (fun _ -> own) in
-  fun () -> load []
+  { Settable.load = (fun () -> load []) }
 
 (* The program of [file] for the register VM, which finds the names of its own modules itself, and the image and the names of the
    standard ones beside it (Vmgen.beside): [settable module name] says which variables a loaded module may set *)
@@ -358,6 +358,6 @@ let load_vm ~project file =
         let own = "# snakehead: mode=python\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.text shares in
         let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
         fun () -> with_adapters cs load in
-    fun () ->
-    let p = again () in
-    (p, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)
+    { Settable.load = (fun () ->
+          let p = again () in
+          (p, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)) }

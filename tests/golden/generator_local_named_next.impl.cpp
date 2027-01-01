@@ -81,7 +81,7 @@ void main()
     while (count_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(12);
         py::print(x);  SNK_CHECK(13);
     }
-            SNK_KEEP(x); SNK_DROP(count_1); SNK_CHECK_GC(12);
+            SNK_CHECK(12);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

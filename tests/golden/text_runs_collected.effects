@@ -1,0 +1,8 @@
+Shown.__init__: noraise; may allocate: line 8 allocates a list
+Shown.__repr__: may raise MemoryError, OverflowError; may allocate: line 11 allocates a str
+Shown.twice: may raise MemoryError, OverflowError; may allocate: line 15 calls Shown.__format__, which allocates a str (line 5)
+Named.__str__: may raise MemoryError, OverflowError; may allocate: line 20 allocates a str
+joined: may raise MemoryError, OverflowError; may allocate: line 32 calls Shown.__str__, which allocates a str (line 5)
+both: may raise MemoryError, OverflowError; may allocate: line 36 calls Three.__str__, which allocates a str (line 24)
+$init: may raise MemoryError, OverflowError, IndexError; may allocate: line 39 allocates a Shown object (it escapes: stored in a literal at line 39)
+$start: may raise MemoryError, OverflowError, IndexError; may allocate: line 39 calls $init, which allocates a Shown object (it escapes: stored in a literal at line 39) (line 39)

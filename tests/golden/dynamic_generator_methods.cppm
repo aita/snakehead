@@ -282,6 +282,7 @@ export namespace snk::dynamic_generator_methods {
 // L106: (x * 2 for x in [1, 2, 3]) print(next(expr)) expr.close() print(list(expr)) if __name__ ==
 //         "__main__":
 struct _genexpr_106_11_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

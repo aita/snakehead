@@ -66,8 +66,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     double elt;
     Iterator<double>* generator_1 = p;
             SNK_ROOTS_IN(py::ctx(), q, comp, generator_1, (list<double>) ps, (list<double>) comp_2,
-                    (Iterator<double>*) generator_2, (list<double>) qs, (list<double>) vec,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (Iterator<double>*) generator_2);
     while (generator_1->next(elt)) {
         comp.append(elt);
     }
@@ -81,13 +80,13 @@ double dist(Iterator<double>* p, Iterator<double>* q)
         comp_2.append(elt_2);
     }
             SNK_DROP(generator_2); SNK_CHECK(330);
-    list<double> qs = comp_2;  SNK_KEEP(qs); SNK_DROP(comp_2);
+    list<double> qs = comp_2;  SNK_DROP(comp_2);
     if (py::len(ps) != py::len(qs)) {
         // L332: raise ValueError("both points must have the same number of dimensions")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("both points must have the same number of dimensions"))), 332);
     }
-    list<double> vec = list<double>::to_fill();  SNK_KEEP(vec);
+    list<double> vec = list<double>::to_fill();
     double biggest = 0.0;
     bool found_nan = false;
     // L336: for i in range(len(ps)):
@@ -96,36 +95,16 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     //           found_nan = found_nan or isnan(x)
     //           if x > biggest:
     //               biggest = x
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(ps);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            double x = py::math::fabs(ps.unchecked(i_big_1.value()) -
-                    qs.unchecked(i_big_1.value()));
-            vec.append(x);
-            found_nan = found_nan || py::math::isnan(x);
-            if (x > biggest) {
-                biggest = x;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            double x = py::math::fabs(ps.unchecked(i) - qs.unchecked(i));
-            vec.append(x);
-            found_nan = found_nan || py::math::isnan(x);
-            if (x > biggest) {
-                biggest = x;
-            }
+    std::int64_t i_stop_1 = py::len(ps).value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        double x = py::math::fabs(ps.unchecked(i) - qs.unchecked(i));
+        vec.append(x);
+        found_nan = found_nan || py::math::isnan(x);
+        if (x > biggest) {
+            biggest = x;
         }
     }
-            SNK_DROP(ps, qs);
+            SNK_DROP(ps);
     return py::math::vector_norm(vec, biggest, found_nan);
 }
 
@@ -142,34 +121,6 @@ SNK_SMALL double _vector_norm(list<double> vec, double biggest, bool found_nan)
 }  // namespace snk::math
 
 namespace snk::math {
-
-// L438: def fabs(x: float, /) -> float:
-// Return the absolute value of the float x.
-SNK_SMALL double fabs(double x)
-{
-    return py::math::fabs(x);
-}
-
-// L552: def isnan(x: float, /) -> bool:
-// Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x)
-{
-    return py::math::isnan(x);
-}
-
-// L558: def isinf(x: float, /) -> bool:
-// Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x)
-{
-    return py::math::isinf(x);
-}
-
-// L564: def isfinite(x: float, /) -> bool:
-// Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x)
-{
-    return py::math::isfinite(x);
-}
 
 // L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
@@ -222,69 +173,27 @@ double fsum(Iterator<double>* seq)
     //                   n += 1
     //           if n < len(partials):
     //               del partials[n:]
-    Iterator<double>* generator_1 = seq;
-            SNK_ROOTS_IN(py::ctx(), partials, generator_1, (py::RangeLoop<true>) j_range_1,
-                    (Int) j_big_1);
+    Iterator<double>* generator_1 = seq;  SNK_ROOTS_IN(py::ctx(), partials, generator_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
         std::int64_t i = 0;
-        // L624: for j in range(len(partials)):
-        //           y = partials[j]
-        //           if fabs(x) < fabs(y):
-        //               x, y = y, x
-        //           hi = x + y
-        //           yr = hi - x
-        //           lo = y - yr
-        //           if lo != 0.0:
-        //               partials[i] = lo
-        //               i += 1
-        //           x = hi
-        Int j_from_1 = Int(0);
-        Int j_to_1 = py::len(partials);
-        std::int64_t j_a_1 = 0;
-        std::int64_t j_b_1 = 0;
-        bool j_cut_1 = false;
-        py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-        if (j_cut_1) {
-            py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                    SNK_KEEP(j_range_1);
-            Int j_big_1;  SNK_KEEP(j_big_1);
-            for (; j_range_1.next(j_big_1); ) {  SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1);
-                y = partials.unchecked(j_big_1.value());
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_2 = std::pair<double, double>{y, x};
-                    x = values_2.first;
-                    y = values_2.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_unchecked(i, lo);
-                    i += 1;
-                }
-                x = hi;
+        for (std::int64_t j = 0; j < py::len(partials).value(); j++) {
+            y = partials.unchecked(j);
+            if (py::math::fabs(x) < py::math::fabs(y)) {
+                // L627: x, y = y, x
+                std::pair<double, double> values_1 = std::pair<double, double>{y, x};
+                x = values_1.first;
+                y = values_1.second;
             }
-        } else {
-            for (std::int64_t j = j_a_1; j < j_b_1; j++) {
-                y = partials.unchecked(j);
-                if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L627: x, y = y, x
-                    std::pair<double, double> values_1 = std::pair<double, double>{y, x};
-                    x = values_1.first;
-                    y = values_1.second;
-                }
-                hi = x + y;
-                yr = hi - x;
-                lo = y - yr;
-                if (lo != 0.0) {
-                    partials.set_unchecked(i, lo);
-                    i += 1;
-                }
-                x = hi;
+            hi = x + y;
+            yr = hi - x;
+            lo = y - yr;
+            if (lo != 0.0) {
+                partials.set_unchecked(i, lo);
+                i += 1;
             }
+            x = hi;
         }
         n = i;
         if (x != 0.0) {
@@ -312,7 +221,7 @@ double fsum(Iterator<double>* seq)
             partials.erase_slice(n, nullptr);  SNK_CHECK(652);
         }
     }
-            SNK_DROP(generator_1); SNK_CHECK(620);
+            SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
             // L655: raise ValueError("-inf + inf in fsum")
@@ -355,37 +264,35 @@ double fsum(Iterator<double>* seq)
 Int factorial(Int n)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), n, (Int) r, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    if (n < 0) {
+    if (n < 0) {  SNK_ROOTS_IN(py::ctx(), n);
         // L689: raise ValueError("factorial() not defined for negative values")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("factorial() not defined for negative values"))), 689);
     }
-    if (n > std::int64_t{9223372036854775807}) {
+    if (n > std::int64_t{9223372036854775807}) {  SNK_ROOTS_IN(py::ctx(), n);
         // L691: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(str("factorial() argument should not exceed 9223372036854775807"))), 691);
     }
-    Int r = 1;  SNK_KEEP(r);
+    Int r = 1;
     // L693: for i in range(2, n + 1):
     //           r *= i
     Int i_from_1 = Int(2);
-    Int i_to_1 = n + 1;  SNK_DROP(n);
+    Int i_to_1 = n + 1;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            r = py::own::mul<1>(r, i_big_1);  SNK_KEEP(r);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            r = py::own::mul<1>(r, i_big_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            r = py::own::mul<1>(r, Int(i));  SNK_KEEP(r);
+            r = py::own::mul<1>(r, Int(i));
         }
     }
     return r;
@@ -405,8 +312,6 @@ Int factorial(Int n)
 Int perm(Int n, Optional<Int> k)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), n, k, (Int) r, (Int) i_from_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
 
     if (k == none) {
         // L822: return factorial(n)
@@ -426,25 +331,24 @@ Int perm(Int n, Optional<Int> k)
     if (*k > n) {
         return 0;
     }
-    Int r = 1;  SNK_KEEP(r);
+    Int r = 1;
     // L831: for i in range(k):
     //           r *= n - i
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = *k;  SNK_DROP(k);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = *k;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            r = py::own::mul<3>(r, n - i_big_1);  SNK_KEEP(r);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            r = py::own::mul<3>(r, n - i_big_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            r = py::own::mul<3>(r, n - i);  SNK_KEEP(r);
+            r = py::own::mul<3>(r, n - i);
         }
     }
     return r;

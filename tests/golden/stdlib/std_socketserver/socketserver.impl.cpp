@@ -241,9 +241,9 @@ SNK_SMALL void BaseServer::shutdown()
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const py::dyn::Site site_wait_1{"wait"};  SNK_ROOTS_IN(py::ctx(), this);
+    static constinit const py::dyn::Site site_wait_1{"wait"};
     py::store(this, this->snk_u_ZuBaseServer_Zushutdown_request,
-            py::stored<Any>(this, py::box(true)));
+            py::stored<Any>(this, py::box(true)));  SNK_ROOTS_IN(py::ctx(), this);
     py::dyn::callmethod(site_wait_1, py::load(this->snk_u_ZuBaseServer_Zuis_shut_down), {});
             SNK_CHECK(249);
 }
@@ -460,7 +460,7 @@ void TCPServer::init_(Any server_address, Any RequestHandlerClass, bool bind_and
     static constinit const py::dyn::Site site_address_family_1{"address_family"};
     static constinit const py::dyn::Site site_socket_type_1{"socket_type"};
             SNK_ROOTS_IN(py::ctx(), this, server_address, RequestHandlerClass, (Any) tmp_1,
-                    (Any) tmp_2, (::snk::socket::snk_h_type_socket*) socket_1);
+                    (Any) tmp_2);
     BaseServer::init_(server_address, RequestHandlerClass);
     // L439: self.socket = socket.socket(self.address_family,
     //                                   self.socket_type)
@@ -471,8 +471,8 @@ void TCPServer::init_(Any server_address, Any RequestHandlerClass, bool bind_and
     ::snk::socket::snk_h_type_socket* socket_1 =
             py::init_rooted(py::make<::snk::socket::snk_h_type_socket>(), tmp_1,
             py::line_arg(tmp_2), -1, Optional<Int>{py::nothing});
-            SNK_KEEP(socket_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(439);
-    py::store(this, this->socket, py::stored<Any>(this, py::box(socket_1)));  SNK_DROP(socket_1);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(439);
+    py::store(this, this->socket, py::stored<Any>(this, py::box(socket_1)));
     if (bind_and_activate) {
         SNK_TRY {
             server_bind();  SNK_CHECK(443);
@@ -642,10 +642,9 @@ Any UDPServer::get_request()
             SNK_KEEP(tmp_1); SNK_CHECK(527);
     Any tmp_2 = py::dyn::callmethod(site_recvfrom_2, tmp_1, {py::box(Int(8192))});
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(527);
-    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_2, 2));
-            SNK_DROP(tmp_2); SNK_CHECK(527);
-    data = values_1.first;  SNK_KEEP(data);
-    client_addr = values_1.second;  SNK_KEEP(client_addr);
+    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_2, 2));  SNK_CHECK(527);
+    data = values_1.first;
+    client_addr = values_1.second;
     return py::box(std::pair<Any, Any>{py::box(std::pair<Any, Any>{data, py::load(this->socket)}),
             client_addr});
 }
@@ -1118,7 +1117,7 @@ void _snk_join(Any server)
         t = _dyn_t_564_4;  SNK_KEEP(t);
         py::dyn::callmethod(site_join_1, t, {});  SNK_CHECK(565);
     }
-            SNK_KEEP(_dyn_t_564_4); SNK_CHECK(564);
+            SNK_CHECK(564);
 }
 
 // ../../stdlib/socketserver.py's top, which the initialisation runs.

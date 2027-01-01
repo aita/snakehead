@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file get_type_hints.cppm get_type_hints.py
 0 62 main()
 102 13 class Shape:
-138 19 class Point:
-248 41 class Base:
-284 47 class Derived(Base):
+143 19 class Point:
+253 41 class Base:
+294 47 class Derived(Base):
 file get_type_hints.impl.cpp get_type_hints.py
 0 62 main()
 75 52 def main() -> None:

@@ -1597,7 +1597,7 @@ namespace snk::ntpath {
 std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index, (Int) index2);
+            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index);
     str norm = name.replace("/", "\\");  SNK_KEEP(norm);
     if (norm.startswith("\\")) {
         if (norm.startswith("\\\\")) {
@@ -1607,7 +1607,7 @@ std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLik
             if (index == -1) {
                 return {name, "", ""};
             }
-            Int index2 = norm.find("\\", index + 1);  SNK_KEEP(index2);
+            Int index2 = norm.find("\\", index + 1);
             if (index2 == -1) {
                 return {name, "", ""};
             }
@@ -1641,15 +1641,6 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
         i -= 1;
     }
     return {py::format(drive, root, tail.slice(0, i).rstrip("\\/")), tail.slice(i, py::len(tail))};
-}
-
-// L150: def basename(p: StrPath) -> str:
-// Returns the final component of a pathname
-SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_ROOTS_IN(py::ctx(), p);
-
-    return std::get<1>(ntpath::split(p));
 }
 
 // ../../stdlib/ntpath.py's top, which the initialisation runs.

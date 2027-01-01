@@ -133,7 +133,7 @@ void main()
     list<Base*> seen = list<Base*>::to_fill();
             SNK_ROOTS(seen, (Child*) c, (Base*) p, (Child*) value_1, (Child*) value_3,
                     (Child*) value_4, (Child*) value_5, (Shortened*) o, (Shortened*) s, (Grand*) g);
-    Child* c = py::init_rooted(py::make<Child>(), seen, false);  SNK_KEEP(c); SNK_CHECK_GC(68);
+    Child* c = py::init_rooted(py::make<Child>(), seen, false);  SNK_KEEP(c); SNK_CHECK(68);
     // L69: print(c.late, c.items, c.early)
     SNK_REQUIRE(py::field_set_ok(c, &Child::fields_set_, 0, "late"), 69);
     std::int64_t snk_u = py::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
@@ -150,7 +150,7 @@ void main()
     py::print(py::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
             SNK_DROP(c); SNK_CHECK_GC(71);
     SNK_TRY {
-        py::init_rooted(py::make<Child>(), seen, true);  SNK_CHECK_GC(73);
+        py::init_rooted(py::make<Child>(), seen, true);  SNK_CHECK(73);
     } SNK_EXCEPT(Refused) {
         py::print("refused");  SNK_GC();
     } SNK_END_TRY
@@ -188,7 +188,7 @@ void main()
     }
             SNK_DROP(p);
     SNK_TRY {
-        py::init_rooted(py::make<Child>(), seen, true);  SNK_CHECK_GC(85);
+        py::init_rooted(py::make<Child>(), seen, true);  SNK_CHECK(85);
     } SNK_EXCEPT(Refused) {
         py::print("refused again");  SNK_GC();
     } SNK_END_TRY
@@ -205,20 +205,18 @@ void main()
         py::print(py::get_field(value_5, &Child::items, &Child::fields_set_, 1, "items"));
                 SNK_DROP(value_5); SNK_CHECK_GC(91);
     }
-    Shortened* o = py::init_rooted(py::make<Shortened>(), seen, false);
-            SNK_KEEP(o); SNK_CHECK_GC(92);
+    Shortened* o = py::init_rooted(py::make<Shortened>(), seen, false);  SNK_KEEP(o); SNK_CHECK(92);
     // L93: print(o.extra)
     SNK_REQUIRE(py::field_set_ok(o, &Shortened::fields_set_, 0, "extra"), 93);
     py::print(py::get_field(o, &Shortened::extra, &Shortened::fields_set_, 0, "extra"));
             SNK_DROP(o); SNK_CHECK_GC(93);
-    Shortened* s = py::init_rooted(py::make<Shortened>(), seen, true);
-            SNK_KEEP(s); SNK_CHECK_GC(94);
+    Shortened* s = py::init_rooted(py::make<Shortened>(), seen, true);  SNK_KEEP(s); SNK_CHECK(94);
     py::set_field(s, &Shortened::extra, &Shortened::fields_set_, 0) = 9;
     // L96: print(s.extra)
     SNK_REQUIRE(py::field_set_ok(s, &Shortened::fields_set_, 0, "extra"), 96);
     py::print(py::get_field(s, &Shortened::extra, &Shortened::fields_set_, 0, "extra"));
             SNK_DROP(s); SNK_CHECK_GC(96);
-    Grand* g = py::init_rooted(py::make<Grand>(), seen);  SNK_KEEP(g); SNK_CHECK_GC(97);
+    Grand* g = py::init_rooted(py::make<Grand>(), seen);  SNK_KEEP(g); SNK_CHECK(97);
     // L98: print(g.early, g.late, g.depth, len(seen))
     std::int64_t snk_u_3 = g->early;
     SNK_REQUIRE(py::field_set_ok(g, &Child::fields_set_, 0, "late"), 98);

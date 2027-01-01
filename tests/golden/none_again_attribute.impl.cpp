@@ -52,10 +52,10 @@ SNK_SMALL void Holder::clear()
 // L22: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 22, void);  SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h);
+    SNK_DEF("main", 22, void);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(23);
+    py::stack<Holder> holder_obj;  SNK_ROOTS(holder_obj);
+    Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(23);
     if (h->item != none) {
         // L25: print(h.item.name)
         SNK_REQUIRE(py::not_none_attr_ok(h->item, "name"), 25);

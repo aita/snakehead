@@ -9,22 +9,22 @@ f 25 34 3 f
 f 38 42 3 f
 45 3 def f(a):
 48 9 def g(a):
-53 10 if isinstance(a, int):
-55 11 a = int(a)
-58 12 return str(a) + f"{a}"
-65 13 return "no"
-f 49 66 9 g
-69 9 def g(a):
-73 11 a = int(a)
-75 12 return str(a) + f"{a}"
-f 70 77 9 g
-80 9 def g(a):
-84 10 if isinstance(a, int):
-85 11 a = int(a)
-87 12 return str(a) + f"{a}"
-91 13 return "no"
-f 81 92 9 g
-95 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
-124 17 print(g(True), g(False), g(7), g(2.0))
-f 96 133 1 <module>
-137 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+52 10 if isinstance(a, int):
+54 11 a = int(a)
+57 12 return str(a) + f"{a}"
+63 13 return "no"
+f 49 64 9 g
+67 9 def g(a):
+71 11 a = int(a)
+73 12 return str(a) + f"{a}"
+f 68 75 9 g
+78 9 def g(a):
+82 10 if isinstance(a, int):
+83 11 a = int(a)
+85 12 return str(a) + f"{a}"
+89 13 return "no"
+f 79 90 9 g
+93 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+122 17 print(g(True), g(False), g(7), g(2.0))
+f 94 131 1 <module>
+135 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))

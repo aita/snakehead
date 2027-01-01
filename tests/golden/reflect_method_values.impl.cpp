@@ -51,7 +51,7 @@ void run(Counter* c, list<str> ops)
         Counter* rmeth_obj = c;  SNK_KEEP(rmeth_obj);
         str rmeth_name = op;  SNK_KEEP(rmeth_name);
         if (rmeth_name == "bump") {
-            rmeth_value = py::bind_method(rmeth_obj, &Counter::bump);  SNK_KEEP(rmeth_value);
+            rmeth_value = py::bind_method(rmeth_obj, &Counter::bump);
         } else if (rmeth_name == "n") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'n' of '", py::type_attr_name(py::type_of(rmeth_obj)),
@@ -77,15 +77,15 @@ void main()
     SNK_DEF("main", 22, void);
 
     Counter* c = py::init(py::make<Counter>());
-            SNK_ROOTS(c, (str) tmp_1, (fn<str()>) rmeth_value, (Counter*) rmeth_obj,
-                    (str) rmeth_name, (fn<str()>) item_1);
-    reflect_method_values::run(c, list<str>{"bump", "bump"});  SNK_CHECK_GC(24);
+            SNK_ROOTS(c, (fn<str()>) rmeth_value, (Counter*) rmeth_obj, (str) rmeth_name,
+                    (fn<str()>) item_1);
+    reflect_method_values::run(c, list<str>{"bump", "bump"});  SNK_CHECK(24);
     SNK_TRY {
         reflect_method_values::run(c, list<str>{"name"});  SNK_CHECK(26);
     } SNK_EXCEPT(TypeError, e) {
         // L28: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(28);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     fn<str()> rmeth_value;  SNK_KEEP(rmeth_value);
     // L29: handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}

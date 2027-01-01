@@ -2529,14 +2529,12 @@ void snk_h_top()
     dict<Int, str> comp;
 
     const bool comp_own_1 = comp.unshared();
-            SNK_ROOTS_IN(py::ctx(), comp, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (dict<str, str>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
+            SNK_ROOTS_IN(py::ctx(), comp, (dict<str, str>) comp_2);
     // L2510: {codepoint: name for name, codepoint in name2codepoint.items()}
     {
-        auto held = py::load_global(entities::name2codepoint).items();  SNK_KEEP(held);
+        auto held = py::load_global(entities::name2codepoint).items();
 
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+        for (auto held_2 : held) {
             auto& [name, codepoint] = held_2;
 
             comp.set(codepoint, name, py::Asked{comp_own_1});
@@ -2552,9 +2550,9 @@ void snk_h_top()
     const bool comp_own_1_2 = comp_2.unshared();
     // L2514: {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
     {
-        auto held_3 = py::load_global(entities::name2codepoint).items();  SNK_KEEP(held_3);
+        auto held_3 = py::load_global(entities::name2codepoint).items();
 
-        for (auto held_4 : held_3) {  SNK_KEEP(held_4);
+        for (auto held_4 : held_3) {
             auto& [name_2, codepoint_2] = held_4;
 
             // L2514: {name: chr(codepoint) for name, codepoint in name2codepoint.items()}

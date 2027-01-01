@@ -24,16 +24,16 @@ constexpr const char* snk_file_ = "bytearray_repr_quotes.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) b_item_1, (bytes) b_1, (bytearray) snk_u,
-            (bytes) b_3, (str) snk_u_1, (bytes) b_4, (str) snk_u_2, (bytes) b_5);
 
     {
         auto&& held = list<bytes>{py::bytes_literal<"'">(), py::bytes_literal<"\"">(),
                 py::bytes_literal<"'\"">(), py::bytes_literal<"it's">(), py::bytes_literal<"a'b">(),
                 py::bytes_literal<"a\"b">(), py::bytes_literal<"a'\"b">(),
                 py::bytes_literal<"'\\\012\377">(), py::bytes_literal<"">()};
-                SNK_KEEP(held); SNK_GC();
-        for (bytes b_item_1 : held) {  SNK_KEEP(b_item_1); SNK_GC();
+                SNK_ROOTS((py::shadow::ErasedWide) held, (bytes) b_1, (bytearray) snk_u,
+                        (bytes) b_3, (str) snk_u_1, (bytes) b_4, (str) snk_u_2, (bytes) b_5);
+                SNK_KEEP(held);
+        for (bytes b_item_1 : held) {  SNK_GC_WITH(b_item_1);
             bytearray_repr_quotes::b = b_item_1;  SNK_POLL(3);
             bytearray_repr_quotes::snk_h_set_b = true;
             // L4: print(b, bytearray(b), repr(bytearray(b)), f"{bytearray(b)}", [bytearray(b)])

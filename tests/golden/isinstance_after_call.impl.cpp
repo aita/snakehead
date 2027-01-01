@@ -113,13 +113,13 @@ str shared(std::variant<Int, str> v_arg)
 
     py::Cell<std::variant<Int, str>>* v = py::make<py::Cell<std::variant<Int, str>>>();
     v->value = py::shaded(v_arg);
-    fn<void()> swap = swap_closure_0{v};
+    py::stack<py::fn_object<fn<void()>, swap_closure_0>> swap_frame;  SNK_ROOTS(v, swap_frame);
+    fn<void()> swap = py::in_frame(swap_frame.make(swap_closure_0{v}));
 
     if (v->value.index() == 0) {
         return "int";
     }
-            SNK_ROOTS(v, swap);
-    swap();  SNK_DROP(swap); SNK_GC();
+    swap();  SNK_GC();
     if (v->value.index() == 1) {
         return "str";
     }
@@ -147,26 +147,26 @@ list<str> in_loop(list<Node*> nodes)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Tree>) tree_obj, (py::stack<Tree>) tree_obj_1, (str) kind_1,
-            (str) by_isinstance_1, (str) by_none_1, (str) shared_1);
 
-    py::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
-    py::stack<Tree> tree_obj_1;  SNK_KEEP(tree_obj_1);
+    py::stack<Tree> tree_obj;
+    py::stack<Tree> tree_obj_1;
 
     // L76: print(Node("a").kind(), Node("a").still(), Node(1).still())
     str kind_1 = py::init(py::make<Node>(),
-            std::variant<Int, str>{std::in_place_index<1>, "a"})->kind();  SNK_KEEP(kind_1);
+            std::variant<Int, str>{std::in_place_index<1>, "a"})->kind();
+            SNK_ROOTS((py::stack<Tree>) tree_obj, (py::stack<Tree>) tree_obj_1, kind_1,
+                    (str) shared_1);
     py::print(kind_1, py::init(py::make<Node>(),
             std::variant<Int, str>{std::in_place_index<1>, "a"})->still(),
             py::init(py::make<Node>(), std::variant<Int, str>{std::in_place_index<0>, 1})->still());
-            SNK_DROP(kind_1); SNK_CHECK_GC(76);
+            SNK_DROP(kind_1); SNK_CHECK_GC(76); SNK_KEEP(tree_obj);
     // L77: print(Tree(Tree(None)).by_isinstance(), Tree(Tree(None)).by_none())
     str by_isinstance_1 = py::init(tree_obj.make(),
             py::init(py::make<Tree>(), nullptr))->by_isinstance();
-            SNK_KEEP(by_isinstance_1); SNK_GC();
+            SNK_GC_WITH(by_isinstance_1); SNK_KEEP(tree_obj_1);
     str by_none_1 = py::init(tree_obj_1.make(), py::init(py::make<Tree>(), nullptr))->by_none();
-            SNK_KEEP(by_none_1); SNK_GC();
-    py::print(by_isinstance_1, by_none_1);  SNK_DROP(by_isinstance_1, by_none_1); SNK_CHECK_GC(77);
+            SNK_GC_WITH(by_isinstance_1, by_none_1);
+    py::print(by_isinstance_1, by_none_1);  SNK_CHECK_GC(77);
     // L78: print(shared("a"), shared(1))
     str shared_1 = isinstance_after_call::shared(
             std::variant<Int, str>{std::in_place_index<1>, "a"});

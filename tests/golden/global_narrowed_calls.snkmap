@@ -73,7 +73,7 @@ l 181 184
 186 97 return 0
 f 173 187 89 a7
 190 15 cur: N | None = None
-197 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
+196 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
 207 101 try:
 209 102 print(f())
 l 208 212

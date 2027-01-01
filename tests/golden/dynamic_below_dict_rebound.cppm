@@ -33,6 +33,7 @@ struct D;
 
 // L13: def h(self, k):
 struct h_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, str k);
     void trace_fields(py::Tracer&) const;
 };

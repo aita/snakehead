@@ -115,6 +115,7 @@ Any g(bool yes);
 
 // L21: def inner(n):
 struct inner_closure_0 {
+    static constexpr bool made_anew = true;
     const py::Descriptor* operator()(Int n);
 
     void trace_fields(py::Tracer&) const;

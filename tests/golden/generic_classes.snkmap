@@ -31,27 +31,27 @@ f 154 160 38 pop
 163 41 def size(self) -> int:
 165 42 return len(self.items)
 181 46 class Pair[K, V]:
-g 210
-g 223
-243 53 class Unit:
-261 97 class Tagged[T]:
-286 105 class Tag:
-299 112 class Mark[T]:
-g 314
-320 115 def same(self, x: T) -> T:
-322 116 return x
-334 100 def __init__(self, v: T) -> None:
-338 101 self.tag = Tag("x")
-339 102 self.v: T = v
-f 335 340 100 __init__
-343 57 def unbox[T](b: Box[T]) -> T:
-345 58 return b.get()
-349 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
-353 62 for x in xs:
-354 63 s.push(x)
-356 64 return s
-f 350 357 61 fill
-360 70 b.apply(lambda x: x * 10)
+g 216
+g 229
+249 53 class Unit:
+271 97 class Tagged[T]:
+296 105 class Tag:
+309 112 class Mark[T]:
+g 324
+330 115 def same(self, x: T) -> T:
+332 116 return x
+344 100 def __init__(self, v: T) -> None:
+348 101 self.tag = Tag("x")
+349 102 self.v: T = v
+f 345 350 100 __init__
+353 57 def unbox[T](b: Box[T]) -> T:
+355 58 return b.get()
+359 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
+363 62 for x in xs:
+364 63 s.push(x)
+366 64 return s
+f 360 367 61 fill
+370 70 b.apply(lambda x: x * 10)
 file generic_classes.impl.cpp generic_classes.py
 0 120 main()
 g 33
@@ -60,10 +60,10 @@ g 39
 47 107 self.s = s
 50 70 b.apply(lambda x: x * 10)
 56 67 def main() -> None:
-76 68 b = Box(3)
-77 69 b.put(4)
-78 70 b.apply(lambda x: x * 10)
-79 71 print(b.get(), b.history, unbox(b))
+75 68 b = Box(3)
+76 69 b.put(4)
+77 70 b.apply(lambda x: x * 10)
+78 71 print(b.get(), b.history, unbox(b))
 80 72 s: Box[str] = Box("hi")
 81 73 s.put(s.get() + "!")
 82 74 print(s.get(), s.history, s.pair_with(2.5), b.pair_with("z"))
@@ -77,14 +77,14 @@ g 39
 96 82 st.push(2.5)
 98 83 print(st.size(), st.pop(), st.size())
 102 84 ints = fill(Stack[int](), [1, 2, 3])
-107 85 print(ints.pop(), ints.items)
-109 86 p = Pair("a", 1)
+106 85 print(ints.pop(), ints.items)
+108 86 p = Pair("a", 1)
 110 87 q: Pair[str, list[int]] = Pair("xs", [1, 2], 5)
 112 88 q.value.append(3)
 114 89 print(p, q, p.key, q.value, q.count)
 120 90 print(Tagged[int](3).tag.s)
-123 91 mark = Mark[str](3)
-124 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
+122 91 mark = Mark[str](3)
+123 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
 125 93 empty: Stack[str] = Stack()
 127 94 print(empty.pop())
 f 57 129 67 main

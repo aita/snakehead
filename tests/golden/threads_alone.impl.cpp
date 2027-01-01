@@ -38,9 +38,7 @@ Int fill(std::int64_t n)
 {
     SNK_DEF("fill", 19, Int);
 
-    Item* kept = nullptr;
-            SNK_ROOTS(kept, (py::shadow::ErasedWide) held, (Int) total,
-                    (Optional<list<Int>>) value_1);
+    Item* kept = nullptr;  SNK_ROOTS(kept, (py::shadow::ErasedWide) held, (Int) total);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(22);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -66,12 +64,11 @@ Int fill(std::int64_t n)
         total += py::load(kept->n);  SNK_KEEP(total); SNK_GC_BIG(total);
         kept = py::load(kept->next);  SNK_KEEP(kept);
     }
-            SNK_DROP(kept);
     if (py::load_own_global(threads_alone::LAST) != none) {
         // L35: total += len(LAST)
-        Optional<list<Int>> value_1 = py::load_own_global(threads_alone::LAST);  SNK_KEEP(value_1);
+        Optional<list<Int>> value_1 = py::load_own_global(threads_alone::LAST);
         SNK_REQUIRE(py::holds_member<0>(value_1, nullptr, "list", "list|NoneType"), 35);
-        total += py::len(*value_1);  SNK_KEEP(total); SNK_DROP(value_1); SNK_GC();
+        total += py::len(*value_1);
     }
     return total;
 }
@@ -80,34 +77,31 @@ Int fill(std::int64_t n)
 list<bool> waits()
 {
     SNK_DEF("waits", 39, list<bool>);
-    SNK_ROOTS((py::stack<::snk::threading::Event>) event_obj,
-            (py::stack<::snk::threading::Condition>) condition_obj,
-            (py::stack<::snk::threading::RLock>) rlock_obj, (::snk::threading::Event*) done,
-            (list<bool>) out_, (::snk::threading::Condition*) changed,
-            (::snk::threading::RLock*) again, (str) tmp_1);
 
-    py::stack<::snk::threading::Event> event_obj;  SNK_KEEP(event_obj);
-    py::stack<::snk::threading::Condition> condition_obj;  SNK_KEEP(condition_obj);
-    py::stack<::snk::threading::RLock> rlock_obj;  SNK_KEEP(rlock_obj);
-    ::snk::threading::Event* done = py::init_rooted(event_obj.make());  SNK_KEEP(done); SNK_GC();
+    py::stack<::snk::threading::Event> event_obj;
+    py::stack<::snk::threading::Condition> condition_obj;
+    py::stack<::snk::threading::RLock> rlock_obj;
+            SNK_ROOTS(event_obj, (py::stack<::snk::threading::Condition>) condition_obj,
+                    (py::stack<::snk::threading::RLock>) rlock_obj, (list<bool>) out_);
+    ::snk::threading::Event* done = py::init_rooted(event_obj.make());  SNK_GC();
     // L41: out = [done.wait(0.001)]
     bool wait_1 = done->wait(Optional<double>{py::some, 0.001});  SNK_CHECK(41);
     list<bool> out_{wait_1};  SNK_KEEP(out_);
     done->set();  SNK_CHECK(42);
     // L43: out.append(done.wait())
-    bool wait_2 = done->wait(Optional<double>{py::nothing});  SNK_DROP(done); SNK_CHECK(43);
-    out_.append(wait_2);
+    bool wait_2 = done->wait(Optional<double>{py::nothing});  SNK_CHECK(43);
+    out_.append(wait_2);  SNK_KEEP(condition_obj);
     ::snk::threading::Condition* changed =
             py::init_rooted(condition_obj.make(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<2>});  SNK_KEEP(changed); SNK_GC();
+            std::in_place_index<2>});  SNK_GC();
     SNK_WITH(changed, 45, bool) {
         // L46: out.append(changed.wait(0.001))
         bool wait_3 = changed->wait(Optional<double>{py::some, 0.001});  SNK_CHECK(46);
         out_.append(wait_3);
         changed->notify_all();  SNK_CHECK(47);
-    } SNK_END_WITH  SNK_PASS();
-    ::snk::threading::RLock* again = py::init_rooted(rlock_obj.make());  SNK_KEEP(again); SNK_GC();
+    } SNK_END_WITH  SNK_PASS(); SNK_KEEP(rlock_obj);
+    ::snk::threading::RLock* again = py::init_rooted(rlock_obj.make());  SNK_GC();
     SNK_WITH(again, 49, bool) {
         SNK_WITH(again, 49, bool) {
             // L50: out.append(again.acquire(blocking=False))
@@ -127,8 +121,8 @@ list<bool> waits()
         py::load_own_global(threads_alone::LOCK)->release();  SNK_CHECK(56);
     } SNK_EXCEPT(RuntimeError, e) {
         // L58: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(58);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(58);
     } SNK_END_TRY
     return out_;
 }
@@ -137,12 +131,9 @@ list<bool> waits()
 Int queued()
 {
     SNK_DEF("queued", 62, Int);
-    SNK_ROOTS((py::stack<::snk::queue::Queue<Int>>) queue_obj, (::snk::queue::Queue<Int>*) q,
-            (Int) get_1, (Int) get_2);
 
-    py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_KEEP(queue_obj);
-    ::snk::queue::Queue<Int>* q = py::init_rooted(queue_obj.make(), 3);
-            SNK_KEEP(q); SNK_CHECK_GC(63);
+    py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_ROOTS(queue_obj, (Int) get_1, (Int) get_2);
+    ::snk::queue::Queue<Int>* q = py::init_rooted(queue_obj.make(), 3);  SNK_CHECK_GC(63);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -165,10 +156,10 @@ Int queued()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) fill_1, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (list<Int>) row,
-            (list<bool>) waits_1, (Int) queued_1, (Int) tmp_1, (Int) tmp_2);
+    SNK_ROOTS((Int) fill_1, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (list<bool>) waits_1,
+            (Int) queued_1, (Int) tmp_1, (Int) tmp_2);
 
-    ::snk::queue::snk_h_init();  SNK_GC();
+    ::snk::queue::snk_h_init();
     ::snk::threading::snk_h_init();
 
     py::store_global(threads_alone::LOCK,
@@ -187,8 +178,8 @@ void snk_h_top()
     {
         auto held = py::load_own_global(threads_alone::TABLE).values();  SNK_KEEP(held); SNK_GC();
 
-        for (list<Int> row : held) {  SNK_KEEP(row); SNK_POLL(73);
-
+        for (list<Int> row : held) {
+            SNK_REQUIRE(SNK_POLLED_WITH(row), 73);
 
             sum_of_comp += py::len(row);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }

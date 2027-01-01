@@ -42,49 +42,49 @@ f 318 322 34 steps
 349 51 return 0
 f 335 350 46 resumed
 353 62 def after_with() -> int:
-359 63 if isinstance(value, int):
-360 64 with Putting():
-364 65 print("inside", value + 1)
-l 362 368
-370 64 with Putting():
-372 66 return value + 1
-376 67 return 0
-f 354 377 62 after_with
-380 70 def attempt(f: Callable[[], int]) -> None:
-384 71 try:
-386 72 print(f())
-l 385 388
-389 74 print("TypeError")
-l 389 390
-f 381 391 70 attempt
-393 78 attempt(lambda: next(g))
-f 394 400 78 <lambda>
-403 77 def advance(g: Iterator[int]) -> None:
-407 78 attempt(lambda: next(g))
-f 404 408 77 advance
-411 11 value: int | str = 1
-418 12 current: Node | None = Node(5)
-420 81 one = steps()
-422 82 two = forever()
-428 83 three = Reader().steps()
-431 84 for g in [one, two, three]:
-438 85 advance(g)
-442 86 value = 7
-445 87 advance(two)
-446 88 value = "text"
-449 89 for g in [one, two, three]:
-457 90 advance(g)
-462 92 four = numbers()
-465 93 print(next(four))
-468 94 current = None
-469 95 try:
-471 96 print(next(four))
-l 470 474
-476 98 print(e)
-l 475 478
-480 100 value = 1
-483 101 attempt(resumed)
-484 102 value = 1
-487 103 attempt(after_with)
-f 412 488 1 <module>
-492 11 value: int | str = 1
+358 63 if isinstance(value, int):
+359 64 with Putting():
+363 65 print("inside", value + 1)
+l 361 367
+369 64 with Putting():
+371 66 return value + 1
+375 67 return 0
+f 354 376 62 after_with
+379 70 def attempt(f: Callable[[], int]) -> None:
+383 71 try:
+385 72 print(f())
+l 384 387
+388 74 print("TypeError")
+l 388 389
+f 380 390 70 attempt
+392 78 attempt(lambda: next(g))
+f 393 399 78 <lambda>
+402 77 def advance(g: Iterator[int]) -> None:
+406 78 attempt(lambda: next(g))
+f 403 407 77 advance
+410 11 value: int | str = 1
+417 12 current: Node | None = Node(5)
+419 81 one = steps()
+421 82 two = forever()
+425 83 three = Reader().steps()
+427 84 for g in [one, two, three]:
+434 85 advance(g)
+438 86 value = 7
+441 87 advance(two)
+442 88 value = "text"
+445 89 for g in [one, two, three]:
+453 90 advance(g)
+458 92 four = numbers()
+461 93 print(next(four))
+464 94 current = None
+465 95 try:
+467 96 print(next(four))
+l 466 470
+472 98 print(e)
+l 471 474
+476 100 value = 1
+479 101 attempt(resumed)
+480 102 value = 1
+483 103 attempt(after_with)
+f 411 484 1 <module>
+488 11 value: int | str = 1

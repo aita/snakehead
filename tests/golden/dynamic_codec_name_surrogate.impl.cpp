@@ -27,22 +27,21 @@ constexpr const char* snk_file_ = "dynamic_codec_name_surrogate.py";
 void tell(bytes data, str text, str encoding, str errors)
 {
     SNK_DEF("tell", 5, void);
-    SNK_ROOTS(data, text, encoding, errors, (bytes) tmp_1, (str) print_arg0, (str) tmp_2,
-            (str) print_arg0_2);
+    SNK_ROOTS(data, encoding, errors, (str) print_arg0, (str) print_arg0_2);
 
     SNK_TRY {
         // L7: print(text.encode(encoding, errors))
-        bytes tmp_1 = py::encode_named(text, encoding, errors);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+        bytes tmp_1 = py::encode_named(text, encoding, errors);  SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L9: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(9);
-    } SNK_END_GUARD  SNK_DROP(text); SNK_PASS();
+    } SNK_END_TRY
     SNK_TRY {
         // L11: print(data.decode(encoding, errors))
-        str tmp_2 = data.decode_named(encoding, errors);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        str tmp_2 = data.decode_named(encoding, errors);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(11);
     } SNK_EXCEPT(ValueError, e) {
         // L13: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -57,25 +56,25 @@ void main()
     SNK_DEF("main", 16, void);
 
     dynamic_codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc",
-            "utf-8\355\263\242\355\262\200\355\262\235", "strict");  SNK_CHECK_GC(17);
+            "utf-8\355\263\242\355\262\200\355\262\235", "strict");  SNK_CHECK(17);
     dynamic_codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc", "\355\240\200", "strict");
-            SNK_CHECK_GC(18);
+            SNK_CHECK(18);
     dynamic_codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc", "ascii",
-            "stri\355\262\200ct");  SNK_CHECK_GC(19);
+            "stri\355\262\200ct");  SNK_CHECK(19);
     dynamic_codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc",
             str(std::string_view("utf\000-8", 6)), "strict");  SNK_CHECK_GC(20);
     dynamic_codec_name_surrogate::tell(py::bytes_literal<"abc">(), "abc", "utf-8", "strict");
-            SNK_CHECK_GC(21);
+            SNK_CHECK(21);
 }
 
 // dynamic_codec_name_surrogate.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) f_item_1,
-            (Any) f_1, (Any) f_2, (Any) snk_u, (str) print_arg0);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) f_1,
+            (Any) f_2, (Any) snk_u, (str) print_arg0);
 
-    dynamic_codec_name_surrogate::main();  SNK_CHECK_GC(24);
+    dynamic_codec_name_surrogate::main();  SNK_CHECK(24);
 
     // L26: for f in [str, bytes, bytearray]:
     //          try:
@@ -91,7 +90,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3};  SNK_KEEP(held);
 
-        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held) {  SNK_GC_WITH(f_item_1);
             dynamic_codec_name_surrogate::f = f_item_1;  SNK_POLL(26);
 
 

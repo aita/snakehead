@@ -68,6 +68,10 @@ struct Circle : Shape {
 
     // (the __init__ @dataclass generates)
     void init_(double r);
+    inline void init_fresh_(double r)
+    {
+        this->r = r;
+    }
 
     // L36: def area(self) -> float:
     SNK_SMALL double area() override;

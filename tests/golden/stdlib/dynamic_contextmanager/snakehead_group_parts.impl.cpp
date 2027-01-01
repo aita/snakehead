@@ -18,14 +18,7 @@ import snakehead;
 namespace snk::snakehead_group_parts {
 
 namespace py = snakehead;
-using py::BaseException, py::Int, py::fn, py::list;
-
-// L38: def group_size(exc: BaseException, /) -> int:
-// How many exceptions the group exc has; -1 for an exception that is no group.
-SNK_SMALL Int group_size(BaseException* exc)
-{
-    return py::group_size(exc);
-}
+using py::BaseException, py::fn, py::list;
 
 // L48: def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException |
 //         None:

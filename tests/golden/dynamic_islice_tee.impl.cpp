@@ -106,10 +106,10 @@ bool boom::next(Int& out)
 void show(Any xs, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("show", 17, void);
-    SNK_ROOTS(xs, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Any) tmp_5, (str) print_arg0);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(xs, _dyn_args, args);
+            SNK_ROOTS(xs, _dyn_args, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (str) print_arg0);
     SNK_TRY {
         // L19: print(list(islice(xs, *args)))
         Any tmp_1 =
@@ -128,8 +128,8 @@ void show(Any xs, tuple_of<Any> _dyn_args)
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
         Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(19);
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {tmp_4});
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(19);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(19);
+                SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(19); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(19);
     } SNK_EXCEPT(Exception, e) {
         // L21: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -157,17 +157,16 @@ void snk_h_top()
                     (Any) held39, (Any) held39_2, (Any) held39_3, (Any) held39_4,
                     (list<Any>) comp_6, (Any) t, (Any) tmp_5, (Any) tee_2, (py::dyn::Loop) loop_2,
                     (Any) held40, (Any) held40_2, (Any) tee_3, (Int) held40_3,
-                    (py::shadow::ErasedWide) held_2, (Any) bad_item_1, (str) print_arg0,
-                    (str) tmp_7, (Any) tmp_8, (Any) tee_4, (std::pair<Any, Any>) values_2,
-                    (Any) tee_5, (std::pair<Any, Any>) values_3, (Any) held53, (Any) held53_2,
-                    (Any) held53_3, (Any) held53_4, (Any) held53_5, (Any) held53_6, (Any) tmp_9,
-                    (Any) tmp_10), ((Any) held55_2, (Any) iterable_2, (Any) tee_6,
-                    (std::pair<Any, Any>) values_4, (py::shadow::ErasedWide) held_3, (Any) t_item_1,
-                    (Any) t_1, (Any) tmp_12, (Any) tee_7, (std::pair<Any, Any>) values_5,
-                    (Any) islice_5, (Any) tmp_13, (Any) tmp_14,
+                    (py::shadow::ErasedWide) held_2, (str) print_arg0, (Any) tmp_8, (Any) tee_4,
+                    (std::pair<Any, Any>) values_2, (Any) tee_5, (std::pair<Any, Any>) values_3,
+                    (Any) held53, (Any) held53_2, (Any) held53_3, (Any) held53_4, (Any) held53_5,
+                    (Any) held53_6, (Any) tmp_9, (Any) tmp_10, (Any) held55_2, (Any) iterable_2),
+                    ((Any) tee_6, (std::pair<Any, Any>) values_4, (py::shadow::ErasedWide) held_3,
+                    (Any) t_item_1, (Any) t_1, (Any) tmp_12, (Any) tee_7,
+                    (std::pair<Any, Any>) values_5, (Any) islice_5, (Any) tmp_13, (Any) tmp_14,
                     (::snk::_dyn_itertools::compress*) compress_1, (Any) held71,
                     (::snk::_dyn_itertools::compress*) compress_2, (Any) held71_2));
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(3);
     dynamic_islice_tee::args = py::stored_global<Any>(py::dyn::unbound());
     dynamic_islice_tee::snk_h_set_args = false;
 
@@ -378,7 +377,7 @@ void snk_h_top()
     {
         auto&& held_2 = list<Any>{py::box(str("a")), py::box(1.5), py::box(Int(-1))};
                 SNK_KEEP(held_2); SNK_GC();
-        for (Any bad_item_1 : held_2) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Any bad_item_1 : held_2) {  SNK_GC_WITH(bad_item_1);
             dynamic_islice_tee::bad = bad_item_1;  SNK_POLL(41);
             dynamic_islice_tee::snk_h_set_bad = true;
             SNK_TRY {
@@ -398,8 +397,8 @@ void snk_h_top()
         ::snk::_dyn_itertools::tee(py::box(Int(3)), py::box(Int(2)));  SNK_CHECK_GC(47);
     } SNK_EXCEPT(TypeError, e) {
         // L49: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(49);
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(49); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(49);
     } SNK_END_TRY
     // L50: p, q = tee(iter([1, 2, 3, 4]))
     Any tmp_8 = py::dyn::iterator_of(

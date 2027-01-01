@@ -63,6 +63,10 @@ struct Leaf : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v);
+    inline void init_fresh_(Int v)
+    {
+        this->v = py::stored_fresh<Int>(this, v);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -114,6 +118,11 @@ struct Tree : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v, Tree* parent = nullptr);
+    inline void init_fresh_(Int v, Tree* parent = nullptr)
+    {
+        this->v = py::stored_fresh<Int>(this, v);
+        this->parent.fresh(parent);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -138,6 +147,12 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Tree* left, Pair* right, list<Tree*> kids);
+    inline void init_fresh_(Tree* left, Pair* right, list<Tree*> kids)
+    {
+        this->left.fresh(left);
+        this->right.fresh(right);
+        this->kids = py::stored_fresh<list<Tree*>>(this, kids);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -172,6 +187,10 @@ struct Holder : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Named* named);
+    inline void init_fresh_(Named* named)
+    {
+        this->named.fresh(named);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -7,26 +7,26 @@ file dynamic_isinstance_unions.impl.cpp dynamic_isinstance_unions.py
 28 10 n += 1
 30 11 return v
 34 14 def g():
-45 16 isinstance(f([]), (int, str)),
-49 17 isinstance(f("a"), int | str),
-53 18 isinstance(f(1.5), (int, (str, float))),
-58 15 return (
-f 35 60 14 g
-63 34 def h(x):
-73 35 return [
-79 38 isinstance(x, list | dict),
-87 35 return [
-f 64 89 34 h
-92 46 def k(x):
-96 47 if isinstance(x, int | float):
-98 48 return x * 2
-102 49 if isinstance(x, str | None):
-104 50 return x or "none"
-113 51 return type(x).__name__
-f 93 116 46 k
-119 5 n = 0
-130 23 print(g())
-135 43 print([h(x) for x in (1, None, B(), "s", [], {}, 1.5)])
-160 54 print([k(x) for x in (1, 2.5, "", None, [], "q", True)])
-f 120 176 1 <module>
-180 5 n = 0
+44 16 isinstance(f([]), (int, str)),
+48 17 isinstance(f("a"), int | str),
+52 18 isinstance(f(1.5), (int, (str, float))),
+57 15 return (
+f 35 59 14 g
+62 34 def h(x):
+72 35 return [
+78 38 isinstance(x, list | dict),
+86 35 return [
+f 63 88 34 h
+91 46 def k(x):
+95 47 if isinstance(x, int | float):
+97 48 return x * 2
+101 49 if isinstance(x, str | None):
+103 50 return x or "none"
+112 51 return type(x).__name__
+f 92 115 46 k
+118 5 n = 0
+129 23 print(g())
+134 43 print([h(x) for x in (1, None, B(), "s", [], {}, 1.5)])
+159 54 print([k(x) for x in (1, 2.5, "", None, [], "q", True)])
+f 119 175 1 <module>
+179 5 n = 0

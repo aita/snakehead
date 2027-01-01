@@ -11,7 +11,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module assignment_expr_reread;

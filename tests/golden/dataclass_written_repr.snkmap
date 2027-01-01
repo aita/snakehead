@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file dataclass_written_repr.cppm dataclass_written_repr.py
 28 6 class P:
-46 10 class R(P):
-60 15 class S(R):
-71 20 class Told(P):
-88 28 class T(R):
+50 10 class R(P):
+64 15 class S(R):
+75 20 class Told(P):
+92 28 class T(R):
 file dataclass_written_repr.impl.cpp dataclass_written_repr.py
 g 31
 g 37
@@ -22,13 +22,13 @@ g 71
 85 25 return "told"
 89 32 def show(p: P) -> None:
 94 33 print(p, [p], f"{p!r}", str(p))
-f 90 101 32 show
-104 36 show(P(1))
-109 37 show(R(2))
-110 38 show(S(3))
-111 39 show(T(4))
-112 40 show(Told(6))
-113 41 r = S(5)
-115 42 print(r, repr(r))
-f 105 120 1 <module>
-124 36 show(P(1))
+f 90 100 32 show
+103 36 show(P(1))
+108 37 show(R(2))
+109 38 show(S(3))
+110 39 show(T(4))
+111 40 show(Told(6))
+112 41 r = S(5)
+114 42 print(r, repr(r))
+f 104 119 1 <module>
+123 36 show(P(1))

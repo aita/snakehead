@@ -37,6 +37,9 @@ export namespace snk::time {
 // perf_counter() -> float
 //
 // Performance counter for benchmarking.
-SNK_SMALL double perf_counter();
+inline SNK_SMALL double perf_counter()
+{
+    return py::time::perf_counter();
+}
 
 }  // namespace snk::time

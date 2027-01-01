@@ -369,7 +369,8 @@ results, locals, fields and list elements may hold one, and calling it calls the
 A closure becomes a C++ struct of the captured values whose `operator()` is the body, emitted
 before the function it is in. A `Callable` is a `snakehead::fn`: one pointer to a heap object
 holding the closure's struct or the function's address, with no destructor, so the jump of a
-fatal error may skip a local holding one; making one allocates. In a method a closure may read
+fatal error may skip a local holding one; making one allocates, unless it captured nothing (one
+static object) or does not outlive the function making it (`snakehead::in_frame`, SPEC.md 5.1). In a method a closure may read
 `self` (and assign its fields): it captures the object as the field `self_`. The class and the
 closure need each other there, so the struct comes before the class with `operator()` declared,
 and its body after the class.

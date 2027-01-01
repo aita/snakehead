@@ -62,15 +62,15 @@ Int lambda_closure_1::operator()(Node* x)
 void main()
 {
     SNK_DEF("main", 41, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (Box*) self_1, (Node*) r, (Int) snk_u, (Box*) self_2,
-            (Node*) mk_2, (py::shadow::ErasedWide) held, (list<bool>) comp, (list<Node*>) each_1,
-            (Node*) x_2, (list<bool>) comp_2, (list<Node*>) each_2, (Node*) x_3);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3, (Node*) r, (Int) snk_u,
+                    (Node*) mk_2, (py::shadow::ErasedWide) held, (list<bool>) comp,
+                    (list<bool>) comp_2);
     py::print(generic_none_union_nested::pair<std::variant<Int, str>>(
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
@@ -80,7 +80,7 @@ void main()
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, generic_none_union_nested::u(0)),
-            2));  SNK_CHECK_GC(42);
+            2));  SNK_CHECK_GC(42); SNK_KEEP(box_obj, box_obj_1);
     py::print(generic_none_union_nested::union_text_(
             box_obj.make()->get<std::variant<Int, str>>(
             std::visit([](const auto& x) {
@@ -92,17 +92,17 @@ void main()
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, generic_none_union_nested::u(0)),
-            generic_none_union_nested::u(2))));  SNK_CHECK_GC(43);
+            generic_none_union_nested::u(2))));  SNK_CHECK_GC(43); SNK_KEEP(box_obj_2);
     // L44: r = Box().first(mk(3))
-    Box* self_1 = box_obj_2.make();  SNK_KEEP(self_1); SNK_GC();
+    Box* self_1 = box_obj_2.make();  SNK_GC();
     Node* mk_1 = generic_none_union_nested::mk(3);  SNK_CHECK(44);
-    Node* r = self_1->first<Node*>(mk_1);  SNK_KEEP(r); SNK_DROP(self_1);
+    Node* r = self_1->first<Node*>(mk_1);  SNK_KEEP(r);
     // L45: print(r is None, r.v if r is not None else 0, Box().first(mk(0)) is None)
-    Int snk_u = r != none ? py::small(r->v) : Int(0);  SNK_KEEP(snk_u);
-    Box* self_2 = box_obj_3.make();  SNK_KEEP(self_2); SNK_GC();
+    Int snk_u = r != none ? py::small(r->v) : Int(0);  SNK_KEEP(snk_u, box_obj_3);
+    Box* self_2 = box_obj_3.make();  SNK_GC();
     Node* mk_2 = generic_none_union_nested::mk(0);  SNK_KEEP(mk_2); SNK_CHECK(45);
     py::print(r == none, snk_u, self_2->first<Node*>(mk_2) == none);
-            SNK_DROP(mk_2, r, self_2); SNK_CHECK_GC(45);
+            SNK_DROP(mk_2, r); SNK_CHECK_GC(45);
     // L46: n, k = pair(mk(2), 5)
     Node* mk_3 = generic_none_union_nested::mk(2);  SNK_CHECK(46);
     auto held = generic_none_union_nested::pair<Node*>(mk_3, 5);  SNK_KEEP(held);
@@ -113,19 +113,17 @@ void main()
     list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     Node* mk_4 = generic_none_union_nested::mk(4);  SNK_CHECK(48);
     list<Node*> each_1 = generic_none_union_nested::each<Node*>(mk_4, lambda_closure_0{});
-            SNK_KEEP(each_1); SNK_CHECK(48);
-    for (Node* x_2 : each_1) {  SNK_KEEP(x_2); SNK_GC_POLL(48);
+            SNK_CHECK(48);
+    for (Node* x_2 : each_1) {  SNK_GC_WITH(each_1, x_2); SNK_POLL(48);
         comp.append(x_2 == none);
     }
-            SNK_DROP(each_1);
     list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     Node* mk_5 = generic_none_union_nested::mk(1);  SNK_CHECK(48);
     list<Node*> each_2 = generic_none_union_nested::each<Node*>(mk_5, lambda_closure_1{});
-            SNK_KEEP(each_2); SNK_CHECK(48);
-    for (Node* x_3 : each_2) {  SNK_KEEP(x_3); SNK_GC_POLL(48);
+            SNK_CHECK(48);
+    for (Node* x_3 : each_2) {  SNK_GC_WITH(each_2, x_3); SNK_POLL(48);
         comp_2.append(x_3 == none);
     }
-            SNK_DROP(each_2);
     py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_GC();
 }
 

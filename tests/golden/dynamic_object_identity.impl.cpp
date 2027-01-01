@@ -36,8 +36,7 @@ void f()
                     (Any) held21, (Any) tmp_14, (Any) tmp_15, (Int) held23, (Any) tmp_16,
                     (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
                     (Any) tmp_22, (Any) d, (Any) held31, (Any) held31_2, (Int) held31_3, (Any) s,
-                    (Int) tmp_23, (Any) tmp_24, (Any) tmp_25, (Int) tmp_26, (Any) tmp_27,
-                    (Any) snk_u, (Any) snk_u_1);
+                    (Int) tmp_23, (Any) tmp_24, (Any) tmp_25, (Int) tmp_26);
     Any a = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(a); SNK_CHECK_GC(6);
     Any b = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(b); SNK_CHECK_GC(7);
     // L8: print(object() == object(), object() != object())
@@ -130,21 +129,20 @@ void f()
     Any tmp_25 = py::dyn::bit_or(s, tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK(34);
     Int tmp_26 = py::dyn::len(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(34);
     Any tmp_27 = py::dyn::run(py::dyn::Op(49), "set_of", {b});
-            SNK_KEEP(tmp_27); SNK_DROP(a, b, d, held16, held17, held20, held21, held31);
+            SNK_DROP(a, b, d, held16, held17, held20, held21, held31);
             SNK_DROP(held31_2, tmp_1, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
             SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_24, tmp_25);
-            SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(34);
-    Any tmp_28 = py::dyn::bit_and(s, tmp_27);  SNK_DROP(s, tmp_27); SNK_CHECK(34);
+            SNK_DROP(tmp_4, tmp_5); SNK_CHECK(34); SNK_GC_WITH(tmp_27);
+    Any tmp_28 = py::dyn::bit_and(s, tmp_27);  SNK_DROP(s); SNK_CHECK(34);
     Int tmp_29 = py::dyn::len(tmp_28);  SNK_CHECK(34);
     py::print(tmp_23, tmp_26, tmp_29);  SNK_CHECK_GC(34);
     // L35: print(
     //          ValueError("x") == ValueError("x"), iter([1]) == iter([1])
     //      )
-    Any snk_u = py::box(py::exception_with<ValueError>(py::box(str("x"))));
-            SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(py::exception_with<ValueError>(py::box(str("x"))));  SNK_GC_WITH(snk_u);
     Any snk_u_1 = py::box(py::exception_with<ValueError>(py::box(str("x"))));
-            SNK_KEEP(snk_u_1); SNK_GC();
-    bool tmp_30 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK(36);
+            SNK_GC_WITH(snk_u, snk_u_1);
+    bool tmp_30 = py::dyn::eq(snk_u, snk_u_1);  SNK_CHECK(36);
     bool tmp_31 = py::dyn::eq(py::dyn::from_iterator(py::iter_list(list<Int>{1})),
             py::dyn::from_iterator(py::iter_list(list<Int>{1})));  SNK_CHECK_GC(36);
     py::print(
@@ -157,7 +155,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_object_identity::f();  SNK_CHECK_GC(40);
+    dynamic_object_identity::f();  SNK_CHECK(40);
 }
 
 // The module's initialisation (dynamic_object_identity.py's top): it runs once, at the first import

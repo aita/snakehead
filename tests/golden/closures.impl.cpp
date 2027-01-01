@@ -67,8 +67,9 @@ void Counter::bump_all(list<Int> xs)
 {
     SNK_DEF("bump_all", 78, void);
 
-    fn<void(Int)> bump = bump_closure_12{this};  SNK_ROOTS(xs, bump, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(81);
+    py::stack<py::fn_object<fn<void(Int)>, bump_closure_12>> bump_frame;  SNK_ROOTS(xs, bump_frame);
+    fn<void(Int)> bump = py::in_frame(bump_frame.make(bump_closure_12{this}));
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(81);
         bump(x);
     }
 }
@@ -111,9 +112,10 @@ str show_closure_14::operator()(str name)
 {
     SNK_DEF("show", 87, str);
 
-    fn<str()> inner = lambda_closure_13{self_, name, prefix};  SNK_ROOTS(inner, (str) result_1);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_13>> lambda_frame;  SNK_ROOTS(lambda_frame);
+    fn<str()> inner = py::in_frame(lambda_frame.make(lambda_closure_13{self_, name, prefix}));
     // L89: return inner()
-    str result_1 = inner();  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(89);
+    str result_1 = inner();  SNK_CHECK(89); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -187,8 +189,8 @@ std::int64_t count_if(list<Item*> items, fn<bool(Item*)> test)
 {
     SNK_DEF("count_if", 41, std::int64_t);
 
-    std::int64_t n = 0;  SNK_ROOTS(items, test, (Item*) it);
-    for (Item* it : items) {  SNK_KEEP(it); SNK_GC_POLL(43);
+    std::int64_t n = 0;  SNK_ROOTS(items, test);
+    for (Item* it : items) {  SNK_GC_WITH(it); SNK_POLL(43);
         if (test(it)) {
             n += 1;
         }
@@ -209,9 +211,10 @@ str text_closure_4::operator()(Int i)
 {
     SNK_DEF("text", 52, str);
 
-    fn<str(Int)> inner = inner_closure_3{sep, prefix};  SNK_ROOTS(i, inner, (str) result_1);
+    py::stack<py::fn_object<fn<str(Int)>, inner_closure_3>> inner_frame;  SNK_ROOTS(i, inner_frame);
+    fn<str(Int)> inner = py::in_frame(inner_frame.make(inner_closure_3{sep, prefix}));
     // L55: return inner(i * 10)
-    str result_1 = inner(i * 10);  SNK_KEEP(result_1); SNK_DROP(i, inner); SNK_CHECK_GC(55);
+    str result_1 = inner(i * 10);  SNK_DROP(i); SNK_CHECK(55); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -283,23 +286,24 @@ Int lambda_closure_10::operator()(Int x)
 void main()
 {
     SNK_DEF("main", 101, void);
-    SNK_ROOTS((py::stack<Button>) button_obj, (py::stack<Button>) button_obj_1, (fn<Int(Int)>) add5,
-            (Int) result_1, (fn<Int(Int)>) make_adder_1, (Int) result_2, (fn<Int(Int)>) tmp_1,
-            (fn<Int(Int)>) tmp_2, (fn<double(double)>) half, (fn<Int(Int)>) both, (Int) result_3,
-            (fn<Int(Int)>) compose_1, (Int) result_4, (list<Item*>) items, (fn<str(Int)>) t,
-            (str) result_5, (Button*) b, (str) greeting, (Button*) b2, (fn<Int(Int)>) f,
-            (Int) result_6, (Counter*) c, (fn<Int(Int)>) add, (Int) result_7, (Int) snk_u,
-            (Int) result_8, (fn<str(str)>) label_1, (str) result_9, (fn<Int(Int)>) get,
-            (Int) result_10, (Int) result_11);
 
-    py::stack<Button> button_obj;  SNK_KEEP(button_obj);
-    py::stack<Button> button_obj_1;  SNK_KEEP(button_obj_1);
-    fn<Int(Int)> add5 = closures::make_adder(5);  SNK_KEEP(add5); SNK_CHECK_GC(102);
+    py::stack<py::fn_object<fn<bool(Item*)>, lambda_closure_7>> lambda_frame;
+    py::stack<Button> button_obj;
+    py::stack<Button> button_obj_1;
+            SNK_ROOTS((py::stack<py::fn_object<fn<bool(Item*)>, lambda_closure_7>>) lambda_frame,
+                    (py::stack<Button>) button_obj, (py::stack<Button>) button_obj_1,
+                    (fn<Int(Int)>) add5, (Int) result_1, (fn<Int(Int)>) make_adder_1,
+                    (fn<Int(Int)>) tmp_1, (fn<Int(Int)>) tmp_2, (fn<double(double)>) half,
+                    (fn<Int(Int)>) both, (Int) result_3, (fn<Int(Int)>) compose_1,
+                    (list<Item*>) items, (fn<str(Int)>) t, (fn<Int(Int)>) f, (Counter*) c,
+                    (fn<Int(Int)>) add, (Int) snk_u, (Int) result_8, (fn<str(str)>) label_1,
+                    (fn<Int(Int)>) get, (Int) result_10);
+    fn<Int(Int)> add5 = closures::make_adder(5);  SNK_KEEP(add5); SNK_CHECK(102);
     // L103: print(add5(1), make_adder(-2)(10))
     Int result_1 = add5(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(103);
     fn<Int(Int)> make_adder_1 = closures::make_adder(-2);  SNK_KEEP(make_adder_1); SNK_CHECK(103);
     Int result_2 = make_adder_1(Int(10));
-            SNK_KEEP(result_2); SNK_DROP(make_adder_1); SNK_CHECK_GC(103);
+            SNK_DROP(make_adder_1); SNK_CHECK(103); SNK_GC_WITH(result_2);
     py::print(result_1, result_2);  SNK_CHECK_GC(103);
     // L104: print(apply_all([double, add5, lambda x: x - 1], 7))
     fn<Int(Int)> tmp_1 = closures::double_;  SNK_KEEP(tmp_1);
@@ -314,49 +318,49 @@ void main()
     Int result_3 = both(Int(4));  SNK_KEEP(result_3); SNK_DROP(both); SNK_CHECK_GC(108);
     fn<Int(Int)> compose_1 = closures::compose(add5, closures::double_);
             SNK_KEEP(compose_1); SNK_DROP(add5); SNK_CHECK(108);
-    Int result_4 = compose_1(Int(4));  SNK_KEEP(result_4); SNK_DROP(compose_1); SNK_CHECK_GC(108);
+    Int result_4 = compose_1(Int(4));  SNK_DROP(compose_1); SNK_CHECK(108); SNK_GC_WITH(result_4);
     py::print(result_3, result_4);  SNK_CHECK_GC(108);
-    list<Item*> items{py::init_rooted(py::make<Item>(), "apple", 120),
-            py::init_rooted(py::make<Item>(), "pear", 80),
-            py::init_rooted(py::make<Item>(), "fig", 300)};  SNK_KEEP(items); SNK_GC();
-    std::int64_t limit = 100;
+    list<Item*> items{py::init_fresh(py::make<Item>(), "apple", 120),
+            py::init_fresh(py::make<Item>(), "pear", 80),
+            py::init_fresh(py::make<Item>(), "fig", 300)};  SNK_KEEP(items);
+    std::int64_t limit = 100;  SNK_KEEP(lambda_frame);
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it:
     //         len(it.name) == 4))
-    std::int64_t count_if_1 = closures::count_if(items, lambda_closure_7{limit});  SNK_CHECK(111);
+    std::int64_t count_if_1 = closures::count_if(items,
+            py::in_frame(lambda_frame.make(lambda_closure_7{limit})));  SNK_CHECK(111);
     std::int64_t count_if_2 = closures::count_if(items, lambda_closure_8{});
             SNK_DROP(items); SNK_CHECK(111);
     py::print(count_if_1, count_if_2);  SNK_CHECK_GC(111);
     fn<str(Int)> t = closures::make_counter_text("row");  SNK_KEEP(t); SNK_CHECK(112);
     // L113: print(t(3))
-    str result_5 = t(Int(3));  SNK_KEEP(result_5); SNK_DROP(t); SNK_CHECK_GC(113);
-    py::print(result_5);  SNK_DROP(result_5); SNK_CHECK_GC(113);
-    Button* b = py::init(button_obj.make(), "ok", closures::say_hello);  SNK_KEEP(b); SNK_GC();
-    b->click();  SNK_DROP(b); SNK_CHECK(115);
-    str greeting = "bye";  SNK_KEEP(greeting);
-    Button* b2 = py::init(button_obj_1.make(), "quit", lambda_closure_9{greeting});
-            SNK_KEEP(b2); SNK_DROP(greeting); SNK_GC();
-    b2->click();  SNK_DROP(b2); SNK_CHECK(118);
+    str result_5 = t(Int(3));  SNK_DROP(t); SNK_CHECK(113); SNK_GC_WITH(result_5);
+    py::print(result_5);  SNK_CHECK_GC(113); SNK_KEEP(button_obj);
+    Button* b = py::init(button_obj.make(), "ok", closures::say_hello);  SNK_GC();
+    b->click();  SNK_CHECK(115);
+    str greeting = "bye";  SNK_KEEP(button_obj_1);
+    Button* b2 = py::init(button_obj_1.make(), "quit", lambda_closure_9{greeting});  SNK_GC();
+    b2->click();  SNK_CHECK(118);
     fn<Int(Int)> f = lambda_closure_10{};  SNK_KEEP(f);
     // L120: print(f(9))
-    Int result_6 = f(Int(9));  SNK_KEEP(result_6); SNK_DROP(f); SNK_CHECK_GC(120);
+    Int result_6 = f(Int(9));  SNK_DROP(f); SNK_CHECK(120); SNK_GC_WITH(result_6);
     py::print(result_6);  SNK_CHECK_GC(120);
     Counter* c = py::init(py::make<Counter>(), 3);  SNK_KEEP(c);
     fn<Int(Int)> add = c->adder();  SNK_KEEP(add); SNK_CHECK(122);
     // L123: print(add(2))
-    Int result_7 = add(Int(2));  SNK_KEEP(result_7); SNK_CHECK_GC(123);
+    Int result_7 = add(Int(2));  SNK_CHECK(123); SNK_GC_WITH(result_7);
     py::print(result_7);  SNK_CHECK_GC(123);
     c->bump_all(list<Int>{1, 2});  SNK_CHECK(124);
     // L125: print(c.total, add(2), c.label()("n"))
     Int snk_u = c->total;  SNK_KEEP(snk_u);
     Int result_8 = add(Int(2));  SNK_KEEP(result_8); SNK_DROP(add); SNK_CHECK_GC(125);
     fn<str(str)> label_1 = c->label();  SNK_KEEP(label_1); SNK_DROP(c); SNK_CHECK(125);
-    str result_9 = label_1("n");  SNK_KEEP(result_9); SNK_DROP(label_1); SNK_CHECK_GC(125);
-    py::print(snk_u, result_8, result_9);  SNK_DROP(result_9); SNK_CHECK_GC(125);
+    str result_9 = label_1("n");  SNK_DROP(label_1); SNK_CHECK(125); SNK_GC_WITH(result_9);
+    py::print(snk_u, result_8, result_9);  SNK_CHECK_GC(125);
     fn<Int(Int)> get = closures::pick(list<Int>{1, 2, 3});  SNK_KEEP(get); SNK_CHECK(126);
     // L127: print(get(0), get(len(sys.argv) + 5))
     Int result_10 = get(Int(0));  SNK_KEEP(result_10); SNK_CHECK_GC(127);
     Int result_11 = get(Int(py::len(py::sys::argv).value() + 5));
-            SNK_KEEP(result_11); SNK_DROP(get); SNK_CHECK_GC(127);
+            SNK_DROP(get); SNK_CHECK(127); SNK_GC_WITH(result_11);
     py::print(result_10, result_11);  SNK_CHECK_GC(127);
 }
 

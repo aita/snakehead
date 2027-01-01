@@ -44,10 +44,10 @@ SNK_SMALL void other()
 // L24: def matches(h: Holds | None) -> None:
 void matches(Holds* h)
 {
-    SNK_DEF_RECURSIVE("matches", 24, void);  SNK_ROOTS((fn<void()>) g);
+    SNK_DEF_RECURSIVE("matches", 24, void);
 
     if (h != none) {
-        fn<void()> g = py::load(h->f);  SNK_KEEP(g);
+        fn<void()> g = py::load(h->f);  SNK_ROOTS(g);
         g();  SNK_DROP(g); SNK_CHECK_GC(27);
     }
 }
@@ -55,10 +55,9 @@ void matches(Holds* h)
 // threads_given_captured.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<void()>) _call1_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_captured::SEEN,
             py::stored_global<list<str>>(list<str>::to_fill()));
@@ -72,11 +71,9 @@ void snk_h_top()
             py::load_global(threads_given_captured::HOLDS));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "matches");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(33);
+            Optional<str>{py::nothing}, "matches");  SNK_DROP(_call1_1); SNK_CHECK(33);
     py::store_global(threads_given_captured::t,
-            py::stored_own_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(33);
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(33);
     py::load_own_global(threads_given_captured::t)->start();  SNK_CHECK(34);
     py::load_own_global(threads_given_captured::t)->join(Optional<double>{py::nothing});
             SNK_CHECK(35);

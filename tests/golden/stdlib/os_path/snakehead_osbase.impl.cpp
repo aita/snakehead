@@ -1697,25 +1697,23 @@ str stat_result::repr_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-            SNK_ROOTS_IN(py::ctx(), this, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4,
-                    (Int) tmp_5, (Int) tmp_6, (Int) tmp_7, (Int) tmp_8, (Int) tmp_9);
     // L72: return (f"os.stat_result(st_mode={self.st_mode}, st_ino={self.st_ino},
     //         st_dev={self.st_dev}, st_nlink={self.st_nlink}, "
     //              f"st_uid={self.st_uid}, st_gid={self.st_gid}, st_size={self.st_size},
     //         st_atime={self.st_atime_ns // 1000000000}, "
     //              f"st_mtime={self.st_mtime_ns // 1000000000}, st_ctime={self.st_ctime_ns //
     //         1000000000})")
-    Int tmp_1 = py::int_text(this->st_mode);  SNK_KEEP(tmp_1); SNK_CHECK(72);
-    Int tmp_2 = py::int_text(this->st_ino);  SNK_KEEP(tmp_2); SNK_CHECK(72);
-    Int tmp_3 = py::int_text(this->st_dev);  SNK_KEEP(tmp_3); SNK_CHECK(72);
-    Int tmp_4 = py::int_text(this->st_nlink);  SNK_KEEP(tmp_4); SNK_CHECK(72);
-    Int tmp_5 = py::int_text(this->st_uid);  SNK_KEEP(tmp_5); SNK_CHECK(73);
-    Int tmp_6 = py::int_text(this->st_gid);  SNK_KEEP(tmp_6); SNK_CHECK(73);
-    Int tmp_7 = py::int_text(this->st_size);  SNK_KEEP(tmp_7); SNK_CHECK(73);
-    Int tmp_8 = py::int_text(py::floordiv(this->st_atime_ns, Int(1000000000)));
-            SNK_KEEP(tmp_8); SNK_CHECK(73);
-    Int tmp_9 = py::int_text(py::floordiv(this->st_mtime_ns, Int(1000000000)));
-            SNK_KEEP(tmp_9); SNK_CHECK(74);
+    Int tmp_1 = py::int_text(this->st_mode);  SNK_CHECK(72);
+    Int tmp_2 = py::int_text(this->st_ino);  SNK_CHECK(72);
+    Int tmp_3 = py::int_text(this->st_dev);  SNK_CHECK(72);
+    Int tmp_4 = py::int_text(this->st_nlink);  SNK_CHECK(72);
+    Int tmp_5 = py::int_text(this->st_uid);  SNK_CHECK(73);
+    Int tmp_6 = py::int_text(this->st_gid);  SNK_CHECK(73);
+    Int tmp_7 = py::int_text(this->st_size);  SNK_CHECK(73);
+    Int tmp_8 = py::int_text(py::floordiv(this->st_atime_ns, Int(1000000000)));  SNK_CHECK(73);
+    Int tmp_9 = py::int_text(py::floordiv(this->st_mtime_ns, Int(1000000000)));  SNK_CHECK(74);
+            SNK_ROOTS_IN(py::ctx(), this, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
+                    tmp_9);
     str value_1 = py::format("os.stat_result(st_mode=", tmp_1, ", st_ino=", tmp_2, ", st_dev=",
             tmp_3, ", st_nlink=", tmp_4, ", st_uid=",
             py::line_arg(tmp_5), ", st_gid=",
@@ -1809,14 +1807,13 @@ str Environ::_key(str key)
 // L154: def __getitem__(self, key: str) -> str:
 str Environ::snk_u_ZuZugetitem_Zu(str key)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, key, (Optional<str>) value);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, key);
 
-    Optional<str> value = this->_data.get_or_none(_key(key));  SNK_KEEP(value);
+    Optional<str> value = this->_data.get_or_none(_key(key));
     if (value == py::none) {
         // L157: raise KeyError(key)
         SNK_RAISE(py::exception_with<KeyError>(py::box(key)), 157);
     }
-            SNK_DROP(key);
     return *value;
 }
 
@@ -1963,11 +1960,11 @@ Optional<str> Environ::pop(str key, Optional<str> default_)
 void Environ::update(dict<str, str> other)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2);
 
     // L218: for key, value in other.items():
     {
+                SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held,
+                        (py::shadow::ErasedWide) held_2);
         auto&& held = other.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [key, value] = held_2;
@@ -1981,9 +1978,10 @@ void Environ::update(dict<str, str> other)
 // Return a unicode string representing the current working directory.
 str getcwd()
 {
-    SNK_LIB_FRAME(str);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), (Int) n);
 
-    Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_getcwd_));  SNK_CHECK(34);
+    Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_getcwd_));
+            SNK_KEEP(n); SNK_CHECK(34);
     if (n < 0) {
         // L36: raise os_error(n)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(36);
@@ -2053,9 +2051,9 @@ namespace snk::snakehead_osbase {
 stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, Int, str> path,
         bool follow_symlinks)
 {
-    SNK_LIB_FRAME(stat_result*);  SNK_ROOTS_IN(py::ctx(), path);
+    SNK_LIB_FRAME(stat_result*);
 
-    if (path.index() == 1) {
+    if (path.index() == 1) {  SNK_ROOTS_IN(py::ctx(), path);
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_fstat_,
                 *std::get_if<1>(&path)));  SNK_CHECK(104);
@@ -2068,6 +2066,7 @@ stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, Int, str> path
         stat_result* stat_result_1 = py::init(py::make<stat_result>());  SNK_CHECK(107);
         return stat_result_1;
     }
+            SNK_ROOTS_IN(py::ctx(), path);
     // L108: return _stat(fspath(path), 1 if follow_symlinks else 0)
     stat_result* _stat_1 = snakehead_osbase::snk_u_Zustat(
             ::snk::snakehead_files::fspath(
@@ -2113,13 +2112,14 @@ str readlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
     SNK_LIB_FRAME(str);
 
     str name = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, name, (bytes) encode_path_1);
+            SNK_ROOTS_IN(py::ctx(), path, name, (bytes) encode_path_1, (Int) n);
     // L128: n = lib.sys_readlink(encode_path(name))
     bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);
             SNK_KEEP(encode_path_1); SNK_CHECK(128);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_readlink_,
-            py::ffi::of_bytes(encode_path_1)));  SNK_DROP(encode_path_1); SNK_CHECK(128);
+            py::ffi::of_bytes(encode_path_1)));
+            SNK_KEEP(n); SNK_DROP(encode_path_1); SNK_CHECK(128);
     if (n < 0) {
         // L130: raise path_error(n, name)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(n, name);  SNK_CHECK(130);
@@ -2163,12 +2163,11 @@ void put(str name, str value)
 void remove(str name)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), name, (bytes) none, (py::ffi::CData*) a0, (py::ffi::CData*) a1);
 
-    bytes none = py::bytes_literal<"">();  SNK_KEEP(none);
+    bytes none = py::bytes_literal<"">();
+            SNK_ROOTS_IN(py::ctx(), none, (py::ffi::CData*) a0, (py::ffi::CData*) a1);
     // L232: r = lib.sys_setenv(encode_path(name), none, 1)
-    bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);
-            SNK_DROP(name); SNK_CHECK(232);
+    bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);  SNK_CHECK(232);
     py::ffi::CData* a0 = py::ffi::of_bytes(encode_path_1);  SNK_KEEP(a0);
     py::ffi::CData* a1 = py::ffi::of_bytes(none);  SNK_KEEP(a1); SNK_DROP(none);
     Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_setenv_, a0, a1, Int(1)));

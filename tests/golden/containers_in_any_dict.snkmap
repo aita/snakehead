@@ -13,10 +13,10 @@ f 44 59 16 f
 62 26 def values() -> None:
 66 27 xs = [1]
 67 28 p = t(1, xs)
-71 29 if p is not None:
-72 30 p[0].append(2)
-73 31 ys, k = p
-75 32 ys.append(3)
+68 29 if p is not None:
+69 30 p[0].append(2)
+70 31 ys, k = p
+72 32 ys.append(3)
 77 33 print(xs, p)
 78 34 d: dict[E, list[E]] = {E.A: [E.B]}
 80 35 print(d, d == {E.A: [E.B]}, d[E.A], list(d.values()), list(d.items()))
@@ -35,8 +35,8 @@ f 63 121 26 values
 124 49 def tuples() -> None:
 128 50 d: dict[E, tuple[dict[str, int], list[E], int]] = {E.A: ({"k": 1}, [E.B], 2)}
 133 51 x = d[E.A]
-158 52 x[0]["j"] = 3
-159 53 x[1].append(E.A)
+137 52 x[0]["j"] = 3
+138 53 x[1].append(E.A)
 160 54 print(d, x)
 162 55 for k, v in d.items():
 166 56 v[1].append(E.B)

@@ -55,10 +55,10 @@ SNK_SMALL Int Money::snk_u_ZuZursub_Zu(Int other)
 // L18: def __rtruediv__(self, other: str) -> str:
 SNK_SMALL str Money::snk_u_ZuZurtruediv_Zu(str other)
 {
-    SNK_DEF("__rtruediv__", 18, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("__rtruediv__", 18, str);  SNK_ROOTS(this);
 
     // L19: return f"{other}/{self.cents}"
-    str value_1 = py::format(other, "/", this->cents);  SNK_KEEP(value_1); SNK_CHECK_GC(19);
+    str value_1 = py::format(other, "/", this->cents);  SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -95,11 +95,11 @@ SNK_SMALL Money* made(std::int64_t n)
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((py::stack<Money>) money_obj, (Money*) m, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-            (Money*) made_1, (Int) snk_u_3);
 
-    py::stack<Money> money_obj;  SNK_KEEP(money_obj);
-    Money* m = py::init(money_obj.make(), 5);  SNK_KEEP(m); SNK_GC();
+    py::stack<Money> money_obj;
+            SNK_ROOTS(money_obj, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Money*) made_1,
+                    (Int) snk_u_3);
+    Money* m = py::init(money_obj.make(), 5);  SNK_GC();
     // L37: print((1 + m).cents, (m + 1).cents, 20 - m, "a" / m, 1.5 * m)
     Money* _radd_1 = m->snk_u_ZuZuradd_Zu(1);  SNK_CHECK(37);
     Int snk_u = _radd_1->cents;  SNK_KEEP(snk_u);
@@ -107,7 +107,7 @@ void main()
     Int snk_u_1 = _add_1->cents;  SNK_KEEP(snk_u_1);
     Int snk_u_2 = m->snk_u_ZuZursub_Zu(20);  SNK_KEEP(snk_u_2);
     str _rtruediv_1 = m->snk_u_ZuZurtruediv_Zu("a");  SNK_CHECK(37);
-    double _rmul_1 = m->snk_u_ZuZurmul_Zu(1.5);  SNK_DROP(m); SNK_CHECK(37);
+    double _rmul_1 = m->snk_u_ZuZurmul_Zu(1.5);  SNK_CHECK(37);
     py::print(snk_u, snk_u_1, snk_u_2, _rtruediv_1, _rmul_1);  SNK_CHECK_GC(37);
     // L38: print((said(1) + made(2)).cents, said(9) - made(4))
     std::int64_t said_1 = reflected_operators::said(1);  SNK_CHECK(38);
@@ -125,7 +125,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    reflected_operators::main();  SNK_CHECK_GC(41);
+    reflected_operators::main();  SNK_CHECK(41);
 }
 
 // The module's initialisation (reflected_operators.py's top): it runs once, at the first import of

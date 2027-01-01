@@ -31,14 +31,14 @@ Int where(std::variant<double, Int, str> v)
 {
     SNK_DEF("where", 13, Int);
 
-    Int result = 0;  SNK_ROOTS(v, result, (Int) tmp_1);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L15: return xs.index(v)
-        Int tmp_1 = py::py_index(union_equal_numbers::xs, v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        Int tmp_1 = py::py_index(union_equal_numbers::xs, v);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError) {
         result = -1;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(v); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -57,8 +57,7 @@ void snk_h_top()
             std::variant<double, Int, str>{std::in_place_index<1>, 2});
     union_equal_numbers::tf = py::stored_global<std::variant<double, Int, str>>(
             std::variant<double, Int, str>{std::in_place_index<0>, 2.0});
-            SNK_ROOTS((Int) where_1, (Int) where_2, (Int) where_3, (Int) where_4, (Int) where_5,
-                    (str) tmp_1);
+            SNK_ROOTS((Int) where_1, (Int) where_2, (Int) where_3, (Int) where_4, (Int) where_5);
     py::print(py::py_contains(union_equal_numbers::xs,
             std::variant<double, Int, str>{std::in_place_index<1>, 2}),
             py::py_contains(union_equal_numbers::xs,
@@ -129,8 +128,8 @@ void snk_h_top()
                 std::variant<double, Int, str>{std::in_place_index<0>, 1.0});  SNK_CHECK_GC(24);
     } SNK_EXCEPT(ValueError, e) {
         // L26: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(26);
     } SNK_END_TRY
     py::print(union_equal_numbers::zs);  SNK_CHECK_GC(27);
     union_equal_numbers::o = py::stored_global<std::variant<double, Int, std::monostate>>(

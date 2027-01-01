@@ -457,15 +457,14 @@ void use(std::int64_t k)
     SNK_DEF("use", 50, void);
 
     list<Iterator<Int>*> comp = list<Iterator<Int>*>::to_fill();
-            SNK_ROOTS(comp, (list<Iterator<Int>*>) its, (Iterator<Int>*) it);
-    for (std::int64_t i = 0; i < k; ) {  SNK_GC_POLL(51);
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_WITH(comp); SNK_POLL(51);
         const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             comp.append(py::make<generator_closed_at_collect::g>(py::small(i)));
         }
     }
-    list<Iterator<Int>*> its = comp;  SNK_KEEP(its); SNK_DROP(comp);
-    for (Iterator<Int>* it : its) {  SNK_KEEP(it); SNK_GC_POLL(52);
+    list<Iterator<Int>*> its = comp;  SNK_ROOTS(its);
+    for (Iterator<Int>* it : its) {  SNK_GC_WITH(it); SNK_POLL(52);
         py::next_or_stop(it);  SNK_CHECK(53);
     }
             SNK_DROP(its);
@@ -478,7 +477,7 @@ void use(std::int64_t k)
 // L60: def deep(n: int) -> int:
 Int deep(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("deep", 60, Int);  SNK_ROOTS((str) value_1, (str) s);
+    SNK_DEF_RECURSIVE("deep", 60, Int);
 
     if (n == 0) {
         generator_closed_at_collect::use(1);  SNK_CHECK_GC(62);
@@ -487,8 +486,8 @@ Int deep(std::int64_t n)
         return py::small(x);
     }
     // L66: s = "s" * n
-    str value_1 = str("s") * n;  SNK_KEEP(value_1); SNK_CHECK_GC(66);
-    str s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
+    str value_1 = str("s") * n;  SNK_CHECK(66); SNK_GC_WITH(value_1);
+    str s = value_1;  SNK_ROOTS(s);
     Int r = generator_closed_at_collect::deep(n - 1);  SNK_CHECK(67);
     return r + py::len(s);
 }
@@ -501,7 +500,7 @@ void snk_h_top()
     generator_closed_at_collect::log = py::stored_global<list<str>>(list<str>::to_fill());
             SNK_ROOTS((Int) deep_1, (Int) tmp_1, (Int) n_1);
 
-    generator_closed_at_collect::use(1);  SNK_CHECK_GC(71);
+    generator_closed_at_collect::use(1);  SNK_CHECK(71);
     ::snk::gc::collect(2);  SNK_CHECK(72);
     py::print(py::sorted(generator_closed_at_collect::log, false));  SNK_CHECK_GC(73);
     generator_closed_at_collect::log.clear();  SNK_GC();

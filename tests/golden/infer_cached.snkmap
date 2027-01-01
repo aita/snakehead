@@ -19,14 +19,14 @@ f 56 63 21 paths
 75 8 return n if n < 2 else fib(n - 1) + fib(n - 2)
 f 71 85 6 fib
 92 6 @cache
-f 130 137 6 fib
+f 131 137 6 fib
 162 11 @lru_cache(maxsize=2)
 166 13 print("made", a, b)
 167 14 return a + b
 f 163 168 11 join
 175 11 @lru_cache(maxsize=2)
-f 221 228 11 join
-249 21 @cache
+f 223 229 11 join
+250 21 @cache
 309 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
 315 6 @cache
 322 11 @lru_cache(maxsize=2)

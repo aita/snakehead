@@ -49,7 +49,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_except_as_global::e = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_except_as_global::snk_h_set_e = false;  SNK_ROOTS((Any) e_1, (Any) e_2, (Any) e_3);
+    dynamic_except_as_global::snk_h_set_e = false;  SNK_ROOTS((Any) e_1, (Any) e_2);
 
     dynamic_except_as_global::e = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -72,8 +72,8 @@ void snk_h_top()
             str tmp_2 = py::dyn::as_str(py::dyn::repr_text(e_2));  SNK_DROP(e_2); SNK_CHECK(17);
             py::print(tmp_2);  SNK_CHECK_GC(17);
             // L18: set_e([e])
-            Any e_3 = dynamic_except_as_global::e;  SNK_KEEP(e_3);
-            dynamic_except_as_global::set_e(py::box(list<Any>{e_3}));  SNK_DROP(e_3); SNK_GC();
+            Any e_3 = dynamic_except_as_global::e;
+            dynamic_except_as_global::set_e(py::box(list<Any>{e_3}));  SNK_GC();
             // L19: print(e)
             Any e_4 = dynamic_except_as_global::e;
             py::print(e_4);  SNK_CHECK_GC(19);

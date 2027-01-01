@@ -25,6 +25,8 @@ using py::Int, py::Object, py::str;
 
 export namespace snk::creatures {
 
+inline constexpr const char* snk_file_ = "creatures.py";
+
 // L7: class Animal:
 struct Animal : Object {
     static const py::GcType gc_type;
@@ -77,6 +79,10 @@ struct Tag : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str label);
+    inline void init_fresh_(str label)
+    {
+        this->label = py::stored_fresh<str>(this, label);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -99,6 +105,11 @@ struct Badge : Tag {
 
     // (the __init__ @dataclass generates)
     void init_(str label, Int level = 1);
+    inline void init_fresh_(str label, Int level = 1)
+    {
+        this->label = py::stored_fresh<str>(this, label);
+        this->level = py::stored_fresh<Int>(this, level);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;
@@ -126,9 +137,21 @@ inline bool key_equal(const Spot& a,
         const Spot& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L46: def tricks_of(a: Animal) -> int:
-SNK_SMALL std::int64_t tricks_of(Animal* a);
+inline SNK_SMALL std::int64_t tricks_of(Animal* a)
+{
+    if (py::is<Dog>(a)) {
+        return static_cast<Dog*>(a)->tricks;
+    }
+    return -1;
+}
 
 // L53: def kind(a: Animal) -> str:
-SNK_SMALL str kind(Animal* a);
+inline SNK_SMALL str kind(Animal* a)
+{
+    SNK_DEF("kind", 53, str);  SNK_ROOTS(a);
+
+    return py::format(py::type_attr_module(py::type_of(a)), ".",
+            py::type_attr_name(py::type_of(a)));
+}
 
 }  // namespace snk::creatures

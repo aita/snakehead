@@ -323,9 +323,9 @@ template <class T>
 class frozenset {
 public:
     frozenset() : o_(make<SetObject<T>>()) {}
-    explicit frozenset(SetObject<T>* o) : o_(o) {}
+    explicit constexpr frozenset(SetObject<T>* o) : o_(o) {}
     // a handle on an object (null: a local that has no value yet, snakehead::unset and unfilled)
-    static frozenset of_object(SetObject<T>* o) { return frozenset(o); }
+    static constexpr frozenset of_object(SetObject<T>* o) { return frozenset(o); }
 
     Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const

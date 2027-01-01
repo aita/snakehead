@@ -200,11 +200,11 @@ Iterator<Int>* Bad2::_snk_iterate()
 // L30: def tries(f, a, v):
 void tries(Any f, list<Int> a, Any v)
 {
-    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (Any) tmp_1, (str) print_arg0);
+    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) print_arg0);
 
     SNK_TRY {
         // L32: f(a, v)
-        Any tmp_1 = py::dyn::box_list(a, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+        Any tmp_1 = py::dyn::box_list(a, "list[int]");  SNK_CHECK(32); SNK_GC_WITH(tmp_1);
         py::dyn::call(f, {tmp_1, v});  SNK_CHECK(32);
     } SNK_EXCEPT(Exception, e) {
         // L34: print(type(e).__name__, e, a)
@@ -280,8 +280,7 @@ void snk_h_top()
     dynamic_slices_raise::snk_h_set_v = false;
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_f_53_0_item_1, (Any) _dyn_f_53_0_1,
-                    (Any) tmp_5, (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1,
-                    (Any) f_1, (list<Int>) a);
+                    (Any) tmp_5, (py::shadow::ErasedWide) held_2, (Any) f_1, (list<Int>) a);
     // L53: for f in (s1, s2, s3, s4):
     //          for v in (g, Bad, Bad2):
     //              tries(f, [1, 2, 3, 4], v())
@@ -348,7 +347,7 @@ void snk_h_top()
             {
                 auto&& held_2 = list<Any>{tmp_5, py::box(&Bad::descriptor),
                         py::box(&Bad2::descriptor)};  SNK_KEEP(held_2);
-                for (Any _dyn_v_54_4_item_1 : held_2) {  SNK_KEEP(_dyn_v_54_4_item_1); SNK_GC();
+                for (Any _dyn_v_54_4_item_1 : held_2) {  SNK_GC_WITH(_dyn_v_54_4_item_1);
                     dynamic_slices_raise::_dyn_v_54_4 = _dyn_v_54_4_item_1;  SNK_POLL(54);
                     dynamic_slices_raise::snk_h_set_Zudyn_v_54_4 = true;
                     Any _dyn_v_54_4_1 = dynamic_slices_raise::_dyn_v_54_4;

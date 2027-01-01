@@ -31,13 +31,12 @@ list<str> tokens(::snk::shlex::shlex* lexer)
 {
     SNK_DEF("tokens", 7, list<str>);
 
-    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(lexer, out_, (Optional<str>) token);
-    Optional<str> token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK_GC(9);
-    while (token != none && *token != "") {  SNK_GC_POLL(10);
+    list<str> out_ = list<str>::to_fill();  SNK_ROOTS(lexer, out_);
+    Optional<str> token = lexer->get_token();  SNK_CHECK(9);
+    while (token != none && *token != "") {  SNK_GC_WITH(token); SNK_POLL(10);
         out_.append(*token);
-        token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK(12);
+        token = lexer->get_token();  SNK_CHECK(12);
     }
-            SNK_DROP(lexer, token); SNK_GC();
     return out_;
 }
 
@@ -50,7 +49,7 @@ void main()
             SNK_ROOTS(line, (list<str>) words, (str) joined, (str) quote_1,
                     (py::shadow::ErasedWide) held, (str) bad, (::snk::shlex::shlex*) lexer,
                     (Optional<str>) first);
-    list<str> words = ::snk::shlex::split(line, false, true);  SNK_KEEP(words); SNK_CHECK_GC(18);
+    list<str> words = ::snk::shlex::split(line, false, true);  SNK_KEEP(words); SNK_CHECK(18);
     py::print(words);  SNK_CHECK_GC(19);
     // L20: print(shlex.split(line, comments=True))
     list<str> split_1 = ::snk::shlex::split(line, true, true);  SNK_DROP(line); SNK_CHECK(20);
@@ -105,7 +104,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::shlex::snk_h_init();  SNK_GC();
+    ::snk::shlex::snk_h_init();
 }
 
 // The module's initialisation (std_shlex.py's top): it runs once, at the first import of the module

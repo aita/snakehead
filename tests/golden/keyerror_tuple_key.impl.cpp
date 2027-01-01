@@ -31,8 +31,6 @@ void main()
 
     dict<std::pair<Int, Int>, Int> d =
             dict<std::pair<Int, Int>, Int>{{std::pair<Int, Int>{1, 2}, 1}};
-            SNK_ROOTS(d, (str) tmp_1, (str) tmp_2, (dict<std::tuple<Int, str, bool>, Int>) d3,
-                    (str) tmp_3, (str) tmp_4);
     SNK_TRY {
         // L8: print(d[(2, 1)])
         Int item_1{};
@@ -40,15 +38,14 @@ void main()
         py::print(item_1);  SNK_CHECK_GC(8);
     } SNK_EXCEPT(KeyError, e) {
         // L10: print(str(e))
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(10);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(10);
         // L11: print(repr(e))
-        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
-    } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
+        str tmp_2 = py::exception_repr(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(11);
+    } SNK_END_TRY
     dict<std::tuple<Int, str, bool>, Int> d3 =
             dict<std::tuple<Int, str, bool>, Int>{{std::tuple<Int, str, bool>{1, "a", true}, 1}};
-            SNK_KEEP(d3);
     SNK_TRY {
         // L14: print(d3[(1, "b", False)])
         Int item_2{};
@@ -56,11 +53,11 @@ void main()
         py::print(item_2);  SNK_CHECK_GC(14);
     } SNK_EXCEPT(KeyError, e) {
         // L16: print(str(e))
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(16);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(16); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(16);
         // L17: print(repr(e))
-        str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(17);
+        str tmp_4 = py::exception_repr(e);  SNK_CHECK(17); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file unpacked_in_loops.cppm unpacked_in_loops.py
 0 42 main()
-27 5 class Box:
+26 5 class Box:
 file unpacked_in_loops.impl.cpp unpacked_in_loops.py
 0 42 main()
-25 6 def __init__(self, n: int) -> None:
-27 7 self.n = n
-31 10 def pick(boxes: list[Box], i: int) -> Box:
-36 11 return Box(boxes[i].n + 1)
-f 32 39 10 pick
-42 14 def run(steps: int) -> int:
-46 15 boxes = [Box(1), Box(2), Box(3)]
-48 16 sets: list[set[int]] = [{1, 2}, {2, 3}, {3, 4}]
-49 17 total = 0
-52 18 for step in range(steps):
-55 19 a, b = sets[step % 3], sets[(step + 1) % 3]
-59 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
-65 21 if step % 2 == 0:
-66 22 a |= b
-67 23 p = pick(boxes, 2)
-69 25 a ^= b
-70 26 q = pick(boxes, 0)
-72 27 for k in range(step % 4):
-75 28 x, y = Box(k), Box(step)
-78 29 x = Box(x.n + y.n)
-79 30 total += x.n
-82 31 total += len(a) + p.n * q.n
-84 32 boxes[step % 3] = p
-87 33 return total
-f 43 88 14 run
-91 36 def main() -> None:
-96 37 print(run(7))
-99 38 print(run(40))
-f 92 101 36 main
+24 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+30 10 def pick(boxes: list[Box], i: int) -> Box:
+35 11 return Box(boxes[i].n + 1)
+f 31 38 10 pick
+41 14 def run(steps: int) -> int:
+45 15 boxes = [Box(1), Box(2), Box(3)]
+47 16 sets: list[set[int]] = [{1, 2}, {2, 3}, {3, 4}]
+48 17 total = 0
+49 18 for step in range(steps):
+52 19 a, b = sets[step % 3], sets[(step + 1) % 3]
+54 20 p, q = pick(boxes, step % 3), pick(boxes, 1)
+57 21 if step % 2 == 0:
+58 22 a |= b
+59 23 p = pick(boxes, 2)
+61 25 a ^= b
+62 26 q = pick(boxes, 0)
+65 27 for k in range(step % 4):
+68 28 x, y = Box(k), Box(step)
+70 29 x = Box(x.n + y.n)
+71 30 total += x.n
+74 31 total += len(a) + p.n * q.n
+76 32 boxes[step % 3] = p
+79 33 return total
+f 42 80 14 run
+83 36 def main() -> None:
+88 37 print(run(7))
+91 38 print(run(40))
+f 84 93 36 main

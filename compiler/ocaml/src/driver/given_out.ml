@@ -11,6 +11,7 @@
 open Hir
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
+module Json = Syntax.Json
 
 let format = "snakehead-exports"
 let version = 1
@@ -19,46 +20,46 @@ let version = 1
 
 let kind = function Positional -> "positional" | PosOnly -> "positional_only" | KwOnly -> "keyword_only" | VarArgs -> "var_args" | KwArgs -> "var_keywords"
 
-let param (p : param) : Yojson.Basic.t =
-  `Assoc [ ("name", `String p.pname); ("kind", `String (kind p.pkind)); ("type", `String (ty_name p.pty)); ("default", `Bool (default_of_param p <> None)) ]
+let param (p : param) : Json.t =
+  Json.Assoc [ ("name", Json.String p.pname); ("kind", Json.String (kind p.pkind)); ("type", Json.String (ty_name p.pty)); ("default", Json.Bool (default_of_param p <> None)) ]
 
 (* (one of several signatures, or generic: what it takes is not said) *)
-let params ~generic key ps : Yojson.Basic.t =
-  if generic || Hashtbl.mem Semantic.Context.overloads key then `Null else `List (List.map param ps)
+let params ~generic key ps : Json.t =
+  if generic || Hashtbl.mem Semantic.Context.overloads key then Json.Null else Json.List (List.map param ps)
 
-let func (f : func) = [ ("kind", `String "function"); ("params", params ~generic:(f.fast.type_params <> []) (func_key f) f.fsig.params); ("result", `String (ty_name f.fsig.ret)) ]
+let func (f : func) = [ ("kind", Json.String "function"); ("params", params ~generic:(f.fast.type_params <> []) (func_key f) f.fsig.params); ("result", Json.String (ty_name f.fsig.ret)) ]
 
 let cls (c : cls) =
   let made = match init_source c with
     | `Own m when c.tparams = [] -> params ~generic:(m.mast.type_params <> []) (meth_key m) m.msig.params
     | `Gen d when c.tparams = [] && d.tparams = [] ->
-      `List (List.map (fun (f : field) ->
-          `Assoc [ ("name", `String f.fname); ("kind", `String (if f.fopts.fkw_only then "keyword_only" else "positional")); ("type", `String (ty_name f.fty));
-                   ("default", `Bool (f.fdefault <> None || f.fopts.ffactory <> None)) ]) (Semantic.Decl.dc_init_fields d))
-    | _ -> `Null in
-  [ ("kind", `String "class"); ("params", made) ]
+      Json.List (List.map (fun (f : field) ->
+          Json.Assoc [ ("name", Json.String f.fname); ("kind", Json.String (if f.fopts.fkw_only then "keyword_only" else "positional")); ("type", Json.String (ty_name f.fty));
+                   ("default", Json.Bool (f.fdefault <> None || f.fopts.ffactory <> None)) ]) (Semantic.Decl.dc_init_fields d))
+    | _ -> Json.Null in
+  [ ("kind", Json.String "class"); ("params", made) ]
 
-let export (e : Semantic.Front.export) : Yojson.Basic.t =
+let export (e : Semantic.Front.export) : Json.t =
   let find cmod n = Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals cmod) (fun g -> Hashtbl.find_opt g n) in
   let name (n, target, _) =
-    let what : (string * Yojson.Basic.t) list = match target with
-      | Semantic.Front.Module m -> [ ("kind", `String "module"); ("module", `String m) ]
+    let what : (string * Json.t) list = match target with
+      | Semantic.Front.Module m -> [ ("kind", Json.String "module"); ("module", Json.String m) ]
       | Defined (cmod, x) -> (
           match find cmod x with
           | Some (Semantic.Context.GFunc f) -> func f
           | Some (GClass c) -> cls c
-          | Some (GVar v) -> [ ("kind", `String "variable"); ("type", `String (ty_name v.vty)) ]
-          | _ -> [ ("kind", `String "other") ])
-      | _ -> [ ("kind", `String "other") ] in
-    `Assoc (("name", `String n) :: what) in
-  `Assoc [ ("name", `String e.of_module); ("names", `List (List.map name e.binds)) ]
+          | Some (GVar v) -> [ ("kind", Json.String "variable"); ("type", Json.String (ty_name v.vty)) ]
+          | _ -> [ ("kind", Json.String "other") ])
+      | _ -> [ ("kind", Json.String "other") ] in
+    Json.Assoc (("name", Json.String n) :: what) in
+  Json.Assoc [ ("name", Json.String e.of_module); ("names", Json.List (List.map name e.binds)) ]
 
 (* The text for the program that was just loaded; none for one that gives nothing *)
 let text () =
   match List.filter (fun (e : Semantic.Front.export) -> e.shown && e.of_module <> "__main__") !Semantic.Front.exports with
   | [] -> None
   | shown when !Semantic.Front.loads ->
-    Some (Yojson.Basic.pretty_to_string (`Assoc [ ("format", `String format); ("version", `Int version); ("modules", `List (List.map export shown)) ]) ^ "\n")
+    Some (Json.to_lines (Json.Assoc [ ("format", Json.String format); ("version", Json.Int version); ("modules", Json.List (List.map export shown)) ]) ^ "\n")
   | _ -> None
 
 (* -- reading ---------------------------------------------------------------------------------- *)
@@ -70,25 +71,25 @@ type t = (string * (string * given) list) list
 let bad file why = failwith (Printf.sprintf "%s: %s" file why)
 
 let read file : t =
-  let j = try Yojson.Basic.from_string (Syntax.Parse.read_file file) with Yojson.Json_error m -> bad file ("not JSON: " ^ m) in
+  let j = try Json.of_string (Syntax.Parse.read_file file) with Json.Error m -> bad file ("not JSON: " ^ m) in
   let fields keys = function
-    | `Assoc fs ->
+    | Json.Assoc fs ->
       List.iter (fun (k, _) -> if not (List.mem k keys) then bad file (Printf.sprintf "unknown key %S" k)) fs;
       fun k -> (match List.assoc_opt k fs with Some v -> v | None -> bad file (Printf.sprintf "no key %S" k))
     | _ -> bad file "not what a program gives out" in
-  let text = function `String s -> s | _ -> bad file "a string is expected" in
-  let list f = function `List l -> List.map f l | _ -> bad file "a list is expected" in
-  let bool = function `Bool b -> b | _ -> bad file "true or false is expected" in
+  let text = function Json.String s -> s | _ -> bad file "a string is expected" in
+  let list f = function Json.List l -> List.map f l | _ -> bad file "a list is expected" in
+  let bool = function Json.Bool b -> b | _ -> bad file "true or false is expected" in
   let top = fields [ "format"; "version"; "modules" ] j in
-  if top "format" <> `String format then bad file "not what a program gives out (snakehead build writes APP.exports)";
+  if top "format" <> Json.String format then bad file "not what a program gives out (snakehead build writes APP.exports)";
   (match top "version" with
-   | `Int v when v = version -> ()
-   | `Int v -> bad file (Printf.sprintf "version %d of this format: this compiler reads version %d" v version)
+   | Json.Int v when v = version -> ()
+   | Json.Int v -> bad file (Printf.sprintf "version %d of this format: this compiler reads version %d" v version)
    | _ -> bad file "no version");
   let arg j = let f = fields [ "name"; "kind"; "type"; "default" ] j in { name = text (f "name"); akind = text (f "kind"); ty = text (f "type"); default = bool (f "default") } in
-  let params = function `Null -> None | l -> Some (list arg l) in
+  let params = function Json.Null -> None | l -> Some (list arg l) in
   let name j =
-    let what = match j with `Assoc fs -> (match List.assoc_opt "kind" fs with Some k -> text k | None -> bad file "no key \"kind\"") | _ -> bad file "not a name" in
+    let what = match j with Json.Assoc fs -> (match List.assoc_opt "kind" fs with Some k -> text k | None -> bad file "no key \"kind\"") | _ -> bad file "not a name" in
     match what with
     | "function" -> let f = fields [ "name"; "kind"; "params"; "result" ] j in ignore (text (f "result")); (text (f "name"), Callable (what, params (f "params")))
     | "class" -> let f = fields [ "name"; "kind"; "params" ] j in (text (f "name"), Callable (what, params (f "params")))

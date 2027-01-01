@@ -84,8 +84,8 @@ Pixel* brighter(Pixel* p, std::int64_t by)
     // L46: return Pixel(channel(p.r, by), channel(p.g, by), channel(p.b, by), p.alpha)
     std::uint8_t channel_1 = fixed_width::channel(p->r, by);  SNK_CHECK(46);
     std::uint8_t channel_2 = fixed_width::channel(p->g, by);  SNK_CHECK(46);
-    std::uint8_t channel_3 = fixed_width::channel(p->b, by);  SNK_CHECK(46);  SNK_ROOTS(p);
-    return py::init_rooted(py::make<Pixel>(), channel_1, channel_2, channel_3, p->alpha);
+    std::uint8_t channel_3 = fixed_width::channel(p->b, by);  SNK_CHECK(46);
+    return py::init_fresh(py::make<Pixel>(), channel_1, channel_2, channel_3, p->alpha);
 }
 
 // L49: def total(xs: list[i32]) -> int:
@@ -120,20 +120,21 @@ SNK_SMALL std::int64_t big(std::int64_t n)
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Pixel>) pixel_obj, (Unit*) u, (Pixel*) p,
-            (Cell) c, (list<std::int32_t>) xs, (Int) total_1, (list<float>) floats);
 
-    py::stack<Unit> unit_obj;  SNK_KEEP(unit_obj);
-    py::stack<Pixel> pixel_obj;  SNK_KEEP(pixel_obj);
-    Unit* u = py::init(unit_obj.make(), 10);  SNK_KEEP(u); SNK_CHECK_GC(65);
+    py::stack<Unit> unit_obj;
+    py::stack<Pixel> pixel_obj;
+            SNK_ROOTS(unit_obj, (py::stack<Pixel>) pixel_obj, (Pixel*) p, (Cell) c,
+                    (list<std::int32_t>) xs, (Int) total_1, (list<float>) floats);
+    Unit* u = py::init(unit_obj.make(), 10);  SNK_CHECK_GC(65);
     u->hit(3);  SNK_CHECK(66);
     py::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
             static_cast<std::int64_t>(py::fixed_add<std::int32_t>(
             py::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)),
             static_cast<std::int32_t>(1))), py::truediv(static_cast<std::int64_t>(u->hp), 4),
-            static_cast<std::int64_t>(py::fixed_sub<std::int32_t>(LIMIT, u->hp)));  SNK_GC();
+            static_cast<std::int64_t>(py::fixed_sub<std::int32_t>(LIMIT, u->hp)));
+            SNK_GC(); SNK_KEEP(pixel_obj);
     Pixel* p = fixed_width::brighter(
-            py::init_rooted(pixel_obj.make(), static_cast<std::uint8_t>(250),
+            py::init_fresh(pixel_obj.make(), static_cast<std::uint8_t>(250),
             static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
             10);  SNK_KEEP(p); SNK_CHECK_GC(68);
     // L69: print(p, p.r + p.g, p.alpha)
@@ -163,7 +164,7 @@ void main()
             static_cast<std::int64_t>(static_cast<std::int8_t>(-56)),
             static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648)),
             static_cast<std::int64_t>(static_cast<std::uint16_t>(65535)));  SNK_GC();
-    std::int32_t h = u->hp;  SNK_DROP(u);
+    std::int32_t h = u->hp;
     h = py::fixed_add<std::int32_t>(h, static_cast<std::int32_t>(1));
     py::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
             static_cast<double>(static_cast<float>(3.4e38)) * 10.0,

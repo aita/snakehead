@@ -134,6 +134,9 @@ void snk_h_top()
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_2);
             SNK_CHECK(8);
     dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_ZuZumembers_Zu = true;
+    dynamic_enum_call::snk_u_Zudyncls_ColourZd_Zuraw_ =
+            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC_WITH(tmp_1, tmp_2);
+    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_Zuraw_ = true;
             SNK_ROOTS_GROUPS((tmp_1, tmp_2, (Colour*) self_1, (Any) _dyncls_Colour_raw_1,
                     (Any) _auto_1, (Any) _dyncls_Colour_raw_2, (Any) _dyncls_Colour_RED_1,
                     (Colour*) self_2, (Any) _dyncls_Colour_members_1, (Any) member_name,
@@ -204,11 +207,7 @@ void snk_h_top()
                     (Any) held35_2, (Any) held35_3, (Any) _dyncls_Animal_bee_3, (Any) tmp_38,
                     (str) held36, (Any) held36_2, (Any) _dyncls_Animal_ant_3,
                     (Any) _dyncls_Colour_RED_4, (Any) tmp_39, (Any) _dyncls_Colour_RED_5,
-                    (Any) held36_4, (Any) held37, (Any) _dyncls_Tag_First_3, (Any) held37_2,
-                    (str) tmp_40));
-    dynamic_enum_call::snk_u_Zudyncls_ColourZd_Zuraw_ =
-            py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
-    dynamic_enum_call::snk_h_set_Zudyncls_ColourZd_Zuraw_ = true;
+                    (Any) held36_4, (Any) held37, (Any) _dyncls_Tag_First_3, (Any) held37_2));
     Colour* self_1 = py::class_object<Colour>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_Colour_raw_1 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_Zuraw_;
             SNK_KEEP(_dyncls_Colour_raw_1);
@@ -228,7 +227,7 @@ void snk_h_top()
     Any _dyncls_Colour_RED_2 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED;
             SNK_KEEP(_dyncls_Colour_RED_2);
     Colour* colour_1 = py::init_rooted(py::make<Colour>(), member_name, _dyncls_Colour_RED_2);
-            SNK_KEEP(colour_1); SNK_CHECK_GC(8);
+            SNK_KEEP(colour_1); SNK_CHECK(8);
     Any tmp_3 = py::box(colour_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(8);
     Any _add_1 = Colour::_add_(_dyncls_Colour_members_1, tmp_3);  SNK_KEEP(_add_1); SNK_CHECK(8);
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_RED = py::stored_global<Any>(_add_1);  SNK_CHECK(8);
@@ -254,7 +253,7 @@ void snk_h_top()
     Any _dyncls_Colour_GREEN_2 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_GREEN;
             SNK_KEEP(_dyncls_Colour_GREEN_2);
     Colour* colour_2 = py::init_rooted(py::make<Colour>(), member_name_1, _dyncls_Colour_GREEN_2);
-            SNK_KEEP(colour_2); SNK_CHECK_GC(8);
+            SNK_KEEP(colour_2); SNK_CHECK(8);
     Any tmp_4 = py::box(colour_2);  SNK_KEEP(tmp_4); SNK_CHECK_GC(8);
     Any _add_2 = Colour::_add_(_dyncls_Colour_members_2, tmp_4);  SNK_KEEP(_add_2); SNK_CHECK(8);
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_GREEN = py::stored_global<Any>(_add_2);
@@ -281,7 +280,7 @@ void snk_h_top()
     Any _dyncls_Colour_BLUE_2 = dynamic_enum_call::snk_u_Zudyncls_ColourZd_BLUE;
             SNK_KEEP(_dyncls_Colour_BLUE_2);
     Colour* colour_3 = py::init_rooted(py::make<Colour>(), member_name_2, _dyncls_Colour_BLUE_2);
-            SNK_KEEP(colour_3); SNK_CHECK_GC(8);
+            SNK_KEEP(colour_3); SNK_CHECK(8);
     Any tmp_5 = py::box(colour_3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(8);
     Any _add_3 = Colour::_add_(_dyncls_Colour_members_3, tmp_5);  SNK_KEEP(_add_3); SNK_CHECK(8);
     dynamic_enum_call::snk_u_Zudyncls_ColourZd_BLUE = py::stored_global<Any>(_add_3);  SNK_CHECK(8);
@@ -315,7 +314,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Size_small_2);
     Any _as_1 = self_9->_as_(_dyncls_Size_small_2);  SNK_KEEP(_as_1); SNK_CHECK(9);
     Size* size_1 = py::init_rooted(py::make<Size>(), member_name_3, _as_1);
-            SNK_KEEP(size_1); SNK_CHECK_GC(9);
+            SNK_KEEP(size_1); SNK_CHECK(9);
     Any tmp_7 = py::box(size_1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(9);
     Any _add_4 = Size::_add_(_dyncls_Size_members_1, tmp_7);  SNK_KEEP(_add_4); SNK_CHECK(9);
     dynamic_enum_call::snk_u_Zudyncls_SizeZd_small = py::stored_global<Any>(_add_4);  SNK_CHECK(9);
@@ -341,7 +340,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Size_large_2);
     Any _as_2 = self_12->_as_(_dyncls_Size_large_2);  SNK_KEEP(_as_2); SNK_CHECK(9);
     Size* size_2 = py::init_rooted(py::make<Size>(), member_name_4, _as_2);
-            SNK_KEEP(size_2); SNK_CHECK_GC(9);
+            SNK_KEEP(size_2); SNK_CHECK(9);
     Any tmp_8 = py::box(size_2);  SNK_KEEP(tmp_8); SNK_CHECK_GC(9);
     Any _add_5 = Size::_add_(_dyncls_Size_members_2, tmp_8);  SNK_KEEP(_add_5); SNK_CHECK(9);
     dynamic_enum_call::snk_u_Zudyncls_SizeZd_large = py::stored_global<Any>(_add_5);  SNK_CHECK(9);
@@ -375,7 +374,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Word_Yes_2);
     Any _as_3 = self_15->_as_(_dyncls_Word_Yes_2);  SNK_KEEP(_as_3); SNK_CHECK(10);
     Word* word_1 = py::init_rooted(py::make<Word>(), member_name_5, _as_3);
-            SNK_KEEP(word_1); SNK_CHECK_GC(10);
+            SNK_KEEP(word_1); SNK_CHECK(10);
     Any tmp_10 = py::box(word_1);  SNK_KEEP(tmp_10); SNK_CHECK_GC(10);
     Any _add_6 = Word::_add_(_dyncls_Word_members_1, tmp_10);  SNK_KEEP(_add_6); SNK_CHECK(10);
     dynamic_enum_call::snk_u_Zudyncls_WordZd_Yes = py::stored_global<Any>(_add_6);  SNK_CHECK(10);
@@ -401,7 +400,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Word_No_2);
     Any _as_4 = self_18->_as_(_dyncls_Word_No_2);  SNK_KEEP(_as_4); SNK_CHECK(10);
     Word* word_2 = py::init_rooted(py::make<Word>(), member_name_6, _as_4);
-            SNK_KEEP(word_2); SNK_CHECK_GC(10);
+            SNK_KEEP(word_2); SNK_CHECK(10);
     Any tmp_11 = py::box(word_2);  SNK_KEEP(tmp_11); SNK_CHECK_GC(10);
     Any _add_7 = Word::_add_(_dyncls_Word_members_2, tmp_11);  SNK_KEEP(_add_7); SNK_CHECK(10);
     dynamic_enum_call::snk_u_Zudyncls_WordZd_No = py::stored_global<Any>(_add_7);  SNK_CHECK(10);
@@ -500,7 +499,7 @@ void snk_h_top()
     Any _dyncls_Named_one_2 = dynamic_enum_call::snk_u_Zudyncls_NamedZd_one;
             SNK_KEEP(_dyncls_Named_one_2);
     Named* named_1 = py::init_rooted(py::make<Named>(), member_name_7, _dyncls_Named_one_2);
-            SNK_KEEP(named_1); SNK_CHECK_GC(13);
+            SNK_KEEP(named_1); SNK_CHECK(13);
     Any tmp_25 = py::box(named_1);  SNK_KEEP(tmp_25); SNK_CHECK_GC(13);
     Any _add_13 = Named::_add_(_dyncls_Named_members_1, tmp_25);  SNK_KEEP(_add_13); SNK_CHECK(13);
     dynamic_enum_call::snk_u_Zudyncls_NamedZd_one = py::stored_global<Any>(_add_13);  SNK_CHECK(13);
@@ -551,7 +550,7 @@ void snk_h_top()
     Any _dyncls_Animal_ant_2 = dynamic_enum_call::snk_u_Zudyncls_AnimalZd_ant;
             SNK_KEEP(_dyncls_Animal_ant_2);
     Animal* animal_1 = py::init_rooted(py::make<Animal>(), member_name_8, _dyncls_Animal_ant_2);
-            SNK_KEEP(animal_1); SNK_CHECK_GC(21);
+            SNK_KEEP(animal_1); SNK_CHECK(21);
     Any tmp_28 = py::box(animal_1);  SNK_KEEP(tmp_28); SNK_CHECK_GC(21);
     Any _add_14 = Animal::_add_(_dyncls_Animal_members_1, tmp_28);
             SNK_KEEP(_add_14); SNK_CHECK(21);
@@ -584,7 +583,7 @@ void snk_h_top()
     Any _dyncls_Animal_bee_2 = dynamic_enum_call::snk_u_Zudyncls_AnimalZd_bee;
             SNK_KEEP(_dyncls_Animal_bee_2);
     Animal* animal_2 = py::init_rooted(py::make<Animal>(), member_name_9, _dyncls_Animal_bee_2);
-            SNK_KEEP(animal_2); SNK_CHECK_GC(21);
+            SNK_KEEP(animal_2); SNK_CHECK(21);
     Any tmp_29 = py::box(animal_2);  SNK_KEEP(tmp_29); SNK_CHECK_GC(21);
     Any _add_15 = Animal::_add_(_dyncls_Animal_members_2, tmp_29);
             SNK_KEEP(_add_15); SNK_CHECK(21);
@@ -632,7 +631,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Tag_First_2);
     Any _as_5 = self_32->_as_(_dyncls_Tag_First_2);  SNK_KEEP(_as_5); SNK_CHECK(25);
     Tag* tag_1 = py::init_rooted(py::make<Tag>(), member_name_10, _as_5);
-            SNK_KEEP(tag_1); SNK_CHECK_GC(25);
+            SNK_KEEP(tag_1); SNK_CHECK(25);
     Any tmp_31 = py::box(tag_1);  SNK_KEEP(tmp_31); SNK_CHECK_GC(25);
     Any _add_16 = Tag::_add_(_dyncls_Tag_members_1, tmp_31);  SNK_KEEP(_add_16); SNK_CHECK(25);
     dynamic_enum_call::snk_u_Zudyncls_TagZd_First = py::stored_global<Any>(_add_16);  SNK_CHECK(25);
@@ -682,7 +681,7 @@ void snk_h_top()
             SNK_KEEP(_dyncls_Tag_THIRD_2);
     Any _as_6 = self_36->_as_(_dyncls_Tag_THIRD_2);  SNK_KEEP(_as_6); SNK_CHECK(27);
     Tag* tag_3 = py::init_rooted(py::make<Tag>(), member_name_11, _as_6);
-            SNK_KEEP(tag_3); SNK_CHECK_GC(27);
+            SNK_KEEP(tag_3); SNK_CHECK(27);
     Any tmp_33 = py::box(tag_3);  SNK_KEEP(tmp_33); SNK_CHECK_GC(27);
     Any _add_18 = Tag::_add_(_dyncls_Tag_members_3, tmp_33);  SNK_KEEP(_add_18); SNK_CHECK(27);
     dynamic_enum_call::snk_u_Zudyncls_TagZd_THIRD = py::stored_global<Any>(_add_18);  SNK_CHECK(27);
@@ -844,8 +843,8 @@ void snk_h_top()
         py::dyn::call(py::box(&Colour::descriptor), {py::box(Int(9))});  SNK_CHECK_GC(39);
     } SNK_EXCEPT(ValueError, e) {
         // L41: print(e)
-        str tmp_40 = py::exception_str(e);  SNK_KEEP(tmp_40); SNK_CHECK_GC(41);
-        py::print(tmp_40);  SNK_DROP(tmp_40); SNK_CHECK_GC(41);
+        str tmp_40 = py::exception_str(e);  SNK_CHECK(41); SNK_GC_WITH(tmp_40);
+        py::print(tmp_40);  SNK_CHECK_GC(41);
     } SNK_END_TRY
 }
 

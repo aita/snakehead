@@ -22,15 +22,15 @@ constexpr const char* snk_file_ = "uncaught_nul.py";
 // L2: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 2, void);  SNK_ROOTS((str) tmp_1, (str) snk_u, (str) tmp_2);
+    SNK_DEF("main", 2, void);  SNK_ROOTS((str) snk_u, (str) tmp_2);
 
     SNK_TRY {
         // L4: raise ValueError("a\x00z")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str(std::string_view("a\000z", 3)))), 4);
     } SNK_EXCEPT(ValueError, e) {
         // L6: print(repr(str(e)), len(str(e)))
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        str snk_u = py::repr(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(6); SNK_GC_WITH(tmp_1);
+        str snk_u = py::repr(tmp_1);  SNK_KEEP(snk_u); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
         py::print(snk_u, py::len(tmp_2));  SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(6);
     } SNK_END_TRY
@@ -43,7 +43,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    uncaught_nul::main();  SNK_CHECK_GC(10);
+    uncaught_nul::main();  SNK_CHECK(10);
 }
 
 // The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the

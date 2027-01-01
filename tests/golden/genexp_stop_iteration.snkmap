@@ -14,76 +14,76 @@ f 40 48 12 fail_list
 51 18 def runs(k: int) -> str:
 55 19 xs = [1, 2, 3]
 56 20 ss = ["a", "b"]
-65 22 case 0:
-67 23 return str(sum(fail(x) for x in xs))
-l 69 73
-l 74 77
-80 24 case 1:
-82 25 return str(min(fail(x) for x in xs))
-l 85 94
-l 95 98
-105 26 case 2:
-107 27 return str(any(fail(x) > 5 for x in xs))
-l 109 116
-l 117 120
-122 28 case 3:
-124 29 return str(all(fail(x) > 0 for x in xs))
-l 126 133
-l 134 137
-139 30 case 4:
-141 31 return str(sorted(fail(x) for x in xs))
-l 143 147
-l 148 151
-155 32 case 5:
-157 33 return str(list(fail(x) for x in xs))
-l 159 163
-l 164 167
-170 34 case 6:
-172 35 return str(set(fail(x) for x in xs))
-l 174 178
-l 179 182
-185 36 case 7:
-187 37 return ",".join(str(fail(x)) for x in xs)
-l 189 194
-l 195 198
-200 38 case 8:
-202 39 return str([0, *(fail(x) for x in xs)])
-l 205 209
-l 210 213
-218 40 case 9:
-220 41 return str([fail(x) for x in xs])
-227 42 case 10:
-229 43 return str(sum(x for x in fail_list(1)))
-238 44 case 11:
-240 45 return str(sum(x + y for x in xs for y in fail_list(1)))
-l 242 250
-l 251 254
-257 46 case 13:
-259 47 return str(max(fail(x) for x in xs if x != 2))
-l 262 273
-l 274 277
-284 48 case 15:
-286 49 return str(sum(fail(x) for x in xs if x == 3) + len(list(x for x in xs)))
-l 288 295
-l 296 299
-308 51 return "end"
-f 52 310 18 runs
-314 55 def big(x: int) -> bool:
-316 56 return x > 3
-321 60 def none_raised(xs: list[int]) -> int:
-326 61 return next((x for x in xs if big(x)), 0)
-f 322 338 60 none_raised
-341 64 def half(xs: list[float], n: int) -> float:
-346 65 return next((x for x in xs if x > 1), n)
-f 342 359 64 half
-362 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
-376 69 for k in range(17):
-381 70 try:
-383 71 print(k, runs(k))
-l 382 387
-389 73 print(k, "stop")
-l 388 391
-393 75 print(k, "runtime", e, type(e.__cause__).__name__)
-l 392 399
-f 363 402 1 <module>
-406 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+57 22 case 0:
+59 23 return str(sum(fail(x) for x in xs))
+l 61 65
+l 66 69
+72 24 case 1:
+74 25 return str(min(fail(x) for x in xs))
+l 77 86
+l 87 90
+97 26 case 2:
+99 27 return str(any(fail(x) > 5 for x in xs))
+l 101 108
+l 109 112
+114 28 case 3:
+116 29 return str(all(fail(x) > 0 for x in xs))
+l 118 125
+l 126 129
+131 30 case 4:
+133 31 return str(sorted(fail(x) for x in xs))
+l 135 139
+l 140 143
+147 32 case 5:
+149 33 return str(list(fail(x) for x in xs))
+l 151 155
+l 156 159
+162 34 case 6:
+164 35 return str(set(fail(x) for x in xs))
+l 166 170
+l 171 174
+177 36 case 7:
+179 37 return ",".join(str(fail(x)) for x in xs)
+l 181 186
+l 187 190
+192 38 case 8:
+194 39 return str([0, *(fail(x) for x in xs)])
+l 197 201
+l 202 205
+210 40 case 9:
+212 41 return str([fail(x) for x in xs])
+220 42 case 10:
+222 43 return str(sum(x for x in fail_list(1)))
+229 44 case 11:
+231 45 return str(sum(x + y for x in xs for y in fail_list(1)))
+l 233 239
+l 240 243
+246 46 case 13:
+248 47 return str(max(fail(x) for x in xs if x != 2))
+l 251 262
+l 263 266
+273 48 case 15:
+275 49 return str(sum(fail(x) for x in xs if x == 3) + len(list(x for x in xs)))
+l 277 283
+l 284 287
+297 51 return "end"
+f 52 299 18 runs
+303 55 def big(x: int) -> bool:
+305 56 return x > 3
+310 60 def none_raised(xs: list[int]) -> int:
+315 61 return next((x for x in xs if big(x)), 0)
+f 311 327 60 none_raised
+330 64 def half(xs: list[float], n: int) -> float:
+335 65 return next((x for x in xs if x > 1), n)
+f 331 348 64 half
+351 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+365 69 for k in range(17):
+370 70 try:
+372 71 print(k, runs(k))
+l 371 376
+378 73 print(k, "stop")
+l 377 380
+382 75 print(k, "runtime", e, type(e.__cause__).__name__)
+l 381 388
+f 352 391 1 <module>
+395 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)

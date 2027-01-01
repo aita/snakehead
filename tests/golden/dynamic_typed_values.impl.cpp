@@ -36,12 +36,10 @@ void Grid::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, (py::RangeLoop<true>) y_range_1, (Int) y_big_1,
-                    (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-                SNK_KEEP(y_range_1); SNK_GC();
-        Int y_big_1;  SNK_KEEP(y_big_1);
+                SNK_GC_WITH(this, w, h, comp, y_from_1, y_to_1, y_range_1);
+        Int y_big_1;  SNK_ROOTS(this, w, comp, y_range_1, y_big_1, (py::array<double>) tmp_1);
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(11);
             // L11: [array("d", [0]) * w for y in range(h)]
@@ -50,8 +48,8 @@ void Grid::init_(Int w, Int h)
             py::array<double> value_1 = tmp_1 * w;  SNK_DROP(tmp_1); SNK_CHECK(11);
             comp.append(value_1);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(w); SNK_GC();
+    } else {  SNK_ROOTS(this, w, comp, (py::array<double>) tmp_2);
         for (std::int64_t y = y_a_1; y < y_b_1; ) {  SNK_GC_POLL(11);
             const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {  SNK_GC();
@@ -122,13 +120,11 @@ void Grid::copy_from(Grid* other)
 double run(Int n, double scale)
 {
     SNK_DEF("run", 26, double);
-    SNK_ROOTS(n, (py::stack<Grid>) grid_obj, (py::stack<Grid>) grid_obj_1, (Grid*) g, (Grid*) h,
-            (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
 
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
-    py::stack<Grid> grid_obj_1;  SNK_KEEP(grid_obj_1);
-    Grid* g = py::init_rooted(grid_obj.make(), n, 2);  SNK_KEEP(g); SNK_CHECK_GC(27);
-    Grid* h = py::init_rooted(grid_obj_1.make(), n, 2);  SNK_KEEP(h); SNK_CHECK_GC(28);
+    py::stack<Grid> grid_obj;
+    py::stack<Grid> grid_obj_1;  SNK_ROOTS(n, grid_obj, (py::stack<Grid>) grid_obj_1);
+    Grid* g = py::init_rooted(grid_obj.make(), n, 2);  SNK_CHECK_GC(27); SNK_KEEP(grid_obj_1);
+    Grid* h = py::init_rooted(grid_obj_1.make(), n, 2);  SNK_CHECK_GC(28);
     // L29: for x in range(n):
     //          g[x, 1] = x * scale
     Int x_from_1 = Int(0);
@@ -139,10 +135,9 @@ double run(Int n, double scale)
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
     if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
-                SNK_KEEP(x_range_1); SNK_GC();
-        Int x_big_1;  SNK_KEEP(x_big_1);
-        for (; x_range_1.next(x_big_1); ) {
-                    SNK_KEEP(x_big_1); SNK_KEEP_MOVED(x_range_1); SNK_GC_POLL(29);
+                SNK_GC_WITH(x_range_1);
+        Int x_big_1;
+        for (; x_range_1.next(x_big_1); ) {  SNK_GC_WITH(x_range_1, x_big_1); SNK_POLL(29);
             // L30: g[x, 1] = x * scale
             double value_1{};
             SNK_REQUIRE(py::to_float(x_big_1, value_1), 30);
@@ -171,14 +166,12 @@ Int pairs(list<Int> xs, list<str> ys)
 {
     SNK_DEF("pairs", 35, Int);
 
-    Int n = 0;
-            SNK_ROOTS(xs, ys, n, (list<Int>) from0_1_item37_8, (list<str>) from1_1_item37_8,
-                    (py::shadow::ErasedWide) held);
+    Int n = 0;  SNK_ROOTS(xs, ys, n);
     py::dyn::own_list(xs);  SNK_CHECK_GC(37);
-    list<Int> from0_1_item37_8 = xs;  SNK_KEEP(from0_1_item37_8);
-    list<str> from1_1_item37_8 = ys;  SNK_KEEP(from1_1_item37_8); SNK_DROP(ys);
+    list<Int> from0_1_item37_8 = xs;
+    list<str> from1_1_item37_8 = ys;  SNK_DROP(ys);
     for (std::int64_t k1_item37_8 = 0; k1_item37_8 < std::int64_t{1152921504606846975};
-            k1_item37_8++) {  SNK_GC_POLL(37);
+            k1_item37_8++) {  SNK_GC_WITH(from0_1_item37_8, from1_1_item37_8); SNK_POLL(37);
         if (py::small(k1_item37_8) >= py::len(from0_1_item37_8)) {
             break;
         }
@@ -188,7 +181,7 @@ Int pairs(list<Int> xs, list<str> ys)
         }
         str now1_1_item37_8 = from1_1_item37_8.unchecked(k1_item37_8);
         std::pair<Int, str> item37_8 = std::pair<Int, str>{now0_1_item37_8, now1_1_item37_8};
-        auto held = item37_8;  SNK_KEEP(held);
+        auto held = item37_8;
         auto& [x, y] = held;
         n = py::own::add<3>(n, x * py::len(y));  SNK_KEEP(n);
         xs.set(-1, 10);
@@ -200,12 +193,11 @@ Int pairs(list<Int> xs, list<str> ys)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Int) pairs_1, (Int) held45,
-            (Any) held45_2);
 
     // L43: TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-
-    Any snk_u = py::box(str("run"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(str("run"));  SNK_GC_WITH(snk_u);
+            SNK_ROOTS(snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_2, (Int) pairs_1, (Int) held45,
+                    (Any) held45_2);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_values::run>,
             fn<double(Int, double)>>(dynamic_typed_values::run,

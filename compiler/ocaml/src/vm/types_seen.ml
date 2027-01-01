@@ -185,7 +185,7 @@ let place ~(tables : (string, image) Hashtbl.t) (figures : figures) text : t =
               | None -> figures.compilers <- figures.compilers + 1; all in
             let all = match t.name with
               | None -> all
-              | Some key -> into key { empty with calls = r.r_calls; result = r.r_result; params = I.of_seq (List.to_seq r.r_params) } all in
+              | Some key -> into key { empty with calls = r.r_calls; result = r.r_result; params = List.fold_left (fun all (i, kinds) -> I.add i kinds all) I.empty r.r_params } all in
             let all = List.fold_left (fun all (link, loop) -> match name link with
                 | Some key when r.r_calls <> none -> into key { empty with calls = runs loop } all
                 | _ -> all) all t.taken in

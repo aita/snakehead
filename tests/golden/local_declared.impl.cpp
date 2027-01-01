@@ -68,9 +68,10 @@ list<str> words()
     SNK_DEF("words", 30, list<str>);
 
     list<str> got = list<str>::to_fill();
-    dict<str, Int> seen;  SNK_ROOTS(got, seen, (py::shadow::ErasedWide) held, (str) w);
+    dict<str, Int> seen;
     {
-        auto&& held = list<str>{"a", "b", "a"};  SNK_KEEP(held);
+        auto&& held = list<str>{"a", "b", "a"};
+                SNK_ROOTS(got, seen, (py::shadow::ErasedWide) held, (str) w); SNK_KEEP(held);
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(34);
             Int n = seen.get(w, 0);
             seen.set(w, n + 1);
@@ -92,12 +93,13 @@ Int closure()
 {
     SNK_DEF("closure", 42, Int);
 
+    py::stack<py::fn_object<fn<void(Int)>, add_closure_0>> add_frame;
     py::Cell<Int>* total = py::make<py::Cell<Int>>();
-    total->value = 1;
+    total->value = 1;  SNK_ROOTS(add_frame, total);
 
-    fn<void(Int)> add = add_closure_0{total};  SNK_ROOTS(total, add);
+    fn<void(Int)> add = py::in_frame(add_frame.make(add_closure_0{total}));
 
-    add(Int(4));  SNK_DROP(add); SNK_GC();
+    add(Int(4));  SNK_GC();
     return total->value;
 }
 
@@ -112,7 +114,7 @@ void snk_h_top()
             SNK_ROOTS(pick_1, pick_2, (Optional<Int>) first_1, (Optional<Int>) first_2,
                     (list<str>) words_1, (Int) closure_1);
     Optional<Int> first_1 = local_declared::first(list<Int>{1, 2, 5});
-            SNK_KEEP(first_1); SNK_CHECK_GC(54);
+            SNK_KEEP(first_1); SNK_CHECK(54);
     Optional<Int> first_2 = local_declared::first(list<Int>{1});  SNK_KEEP(first_2); SNK_CHECK(54);
     list<str> words_1 = local_declared::words();  SNK_KEEP(words_1); SNK_CHECK(54);
     Int closure_1 = local_declared::closure();  SNK_KEEP(closure_1); SNK_CHECK(54);

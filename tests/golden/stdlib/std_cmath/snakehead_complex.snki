@@ -45,4 +45,4 @@ def _formatted(z: complex, spec: str) -> str: may raise IndexError, KeyboardInte
 def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
 def make(real: complex | float | int | str, imag: complex | float | int | None) -> complex: may raise ValueError, IndexError, TypeError, OverflowError; may allocate; escapes real, imag
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 50f1adbaf4f0d0335d36b1f3934fe7bf
+cpp-interface 9594032dfcc0e22700b1aec64e7db85e

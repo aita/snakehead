@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+33 11 def abs_(x, /):
+45 12 return abs(x)
+50 69 def len_(obj, /):
+61 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-29 11 def abs_(x, /):
-41 12 return abs(x)
-46 69 def len_(obj, /):
-57 70 return len(obj)
 file dyn_callable_given.cppm dyn_callable_given.py
 25 45 class A:
 36 50 class Adder:
 89 64 print(twice(lambda n: n + 1, 5))
-96 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
-103 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
-110 70 e(lambda n: seen.append(-n), 6)
+97 65 print(t(add, 1), t(lambda n: n * 2, 3), t(Adder(4), 1), t(Adder(4).by, 1), t(abs, -3))
+105 66 print([join, 1][0](lambda s, x: s + str(x), ["a", "b"]))
+113 70 e(lambda n: seen.append(-n), 6)
 file dyn_callable_given.impl.cpp dyn_callable_given.py
 25 46 def m(self, n: int) -> int:
 47 47 return n * 3

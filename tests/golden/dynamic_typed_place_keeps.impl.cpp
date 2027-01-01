@@ -58,10 +58,10 @@ SNK_SMALL Int handed(Int k)
 // L34: def boxed(k):
 SNK_SMALL Int boxed(Int k)
 {
-    SNK_DEF("boxed", 34, Int);  SNK_ROOTS((py::stack<Box>) box_obj, (N*) b);
+    SNK_DEF("boxed", 34, Int);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    N* b = py::init(py::make<N>(), k + 20);  SNK_KEEP(b);
+    py::stack<Box> box_obj;
+    N* b = py::init(py::make<N>(), k + 20);  SNK_ROOTS(box_obj, b);
     return py::init_rooted(box_obj.make(), b)->o->n;
 }
 
@@ -125,9 +125,7 @@ void main()
     SNK_DEF("main", 51, void);
 
     list<N*> got = list<N*>::to_fill();
-    Int total = 0;
-            SNK_ROOTS(got, total, (Int) handed_1, (list<Int>) comp, (py::shadow::ErasedWide) held,
-                    (N*) o, (list<Int>) comp_2, (N*) o_2);
+    Int total = 0;  SNK_ROOTS(got, total, (Int) handed_1);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -146,19 +144,18 @@ void main()
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
     list<Int> comp = list<Int>::with_room(py::room_of(dynamic_typed_place_keeps::KEPT));
-            SNK_KEEP(comp);
     {
-        auto&& held = dynamic_typed_place_keeps::KEPT;  SNK_KEEP(held);
-        for (N* o : held) {  SNK_KEEP(o); SNK_GC_POLL(58);
+        auto held = dynamic_typed_place_keeps::KEPT;
+        for (N* o : held) {  SNK_GC_WITH(comp, held, o); SNK_POLL(58);
             comp.append(o->n);
         }
     }
-    list<Int> comp_2 = list<Int>::with_room(py::room_of(got));  SNK_KEEP(comp_2);
-    for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(got));
+    for (N* o_2 : got) {  SNK_GC_WITH(comp, comp_2, o_2); SNK_POLL(58);
         comp_2.append(o_2->n);
     }
             SNK_DROP(got);
-    py::print(total, comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(58);
+    py::print(total, comp, comp_2);  SNK_CHECK_GC(58);
 }
 
 // dynamic_typed_place_keeps.py's top, which the initialisation runs.
@@ -168,7 +165,7 @@ void snk_h_top()
 
     dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>::to_fill());
 
-    dynamic_typed_place_keeps::main();  SNK_CHECK_GC(61);
+    dynamic_typed_place_keeps::main();  SNK_CHECK(61);
 }
 
 // The module's initialisation (dynamic_typed_place_keeps.py's top): it runs once, at the first

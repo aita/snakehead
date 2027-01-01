@@ -23,9 +23,9 @@ constexpr const char* snk_file_ = "std_keyword.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) word_item_1, (str) word_1, (str) word_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) word_1, (str) word_3);
 
-    ::snk::keyword::snk_h_init();  SNK_GC();
+    ::snk::keyword::snk_h_init();
 
     py::print(::snk::keyword::kwlist);  SNK_CHECK_GC(4);
     py::print(::snk::keyword::softkwlist);  SNK_CHECK_GC(5);
@@ -43,7 +43,7 @@ void snk_h_top()
             };
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
-        for (str word_item_1 : held) {  SNK_KEEP(word_item_1); SNK_GC();
+        for (str word_item_1 : held) {  SNK_GC_WITH(word_item_1);
             std_keyword::word = word_item_1;  SNK_POLL(6);
             std_keyword::snk_h_set_word = true;
             // L7: print(word, keyword.iskeyword(word), keyword.issoftkeyword(word))

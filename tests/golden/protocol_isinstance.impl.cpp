@@ -66,7 +66,7 @@ SNK_SMALL void Box::init_(HasArea* item, HasArea* spare)
 // L44: def kind(self) -> str:
 SNK_SMALL str Box::kind()
 {
-    SNK_DEF("kind", 44, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("kind", 44, str);  SNK_ROOTS(this);
 
     if (py::is<Tile>(py::proto_object(this->item))) {
         return "tile";
@@ -79,7 +79,7 @@ SNK_SMALL str Box::kind()
                 "field 'item' of 'Box'", "side", false)), 48);  SNK_GC();
         str value_1 = py::format("side ",
                 py::narrowed_cast<Square, Object>(py::proto_object(this->item))->side);
-                SNK_KEEP(value_1); SNK_CHECK_GC(48);
+                SNK_CHECK(48); SNK_GC_WITH(value_1);
         return value_1;
     }
             SNK_GC();
@@ -159,9 +159,10 @@ SNK_SMALL bool same(HasArea* a, Square* b)
 // L87: def both(s: HasArea) -> str:
 SNK_SMALL str both(HasArea* s)
 {
-    SNK_DEF("both", 87, str);  SNK_ROOTS(s, (py::stack<HasArea_of<Dot*>>) hasarea_of_obj);
+    SNK_DEF("both", 87, str);
 
-    py::stack<HasArea_of<Dot*>> hasarea_of_obj;  SNK_KEEP(hasarea_of_obj);
+    py::stack<HasArea_of<Dot*>> hasarea_of_obj;
+            SNK_ROOTS(s, (py::stack<HasArea_of<Dot*>>) hasarea_of_obj);
     if (py::is<Tile>(py::proto_object(s)) || py::is<Dot>(py::proto_object(s))) {
         return "tile or dot";
     }
@@ -169,7 +170,7 @@ SNK_SMALL str both(HasArea* s)
     if (!py::is<Square>(py::proto_object(s))) {
         return "other";
     }
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(hasarea_of_obj);
     s = hasarea_of_obj.make(py::init(py::make<Dot>()));  SNK_KEEP(s); SNK_GC();
     return py::is<Dot>(py::proto_object(s)) ? str("a dot now") : str("?");
 }
@@ -178,119 +179,123 @@ SNK_SMALL str both(HasArea* s)
 void main()
 {
     SNK_DEF("main", 96, void);
-    SNK_ROOTS((py::stack<HasArea_of<Square*>>) hasarea_of_obj,
-            (py::stack<HasArea_of<Tile*>>) hasarea_of_obj_1,
-            (py::stack<HasArea_of<Dot*>>) hasarea_of_obj_2,
-            (py::stack<HasArea_of<Square*>>) hasarea_of_obj_3,
-            (py::stack<HasArea_of<Tile*>>) hasarea_of_obj_4,
-            (py::stack<HasArea_of<Dot*>>) hasarea_of_obj_5, (py::stack<Box>) box_obj,
-            (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3,
-            (py::stack<HasArea_of<Square*>>) hasarea_of_obj_6,
-            (py::stack<HasArea_of<Square*>>) hasarea_of_obj_7,
-            (py::stack<HasArea_of<Square*>>) hasarea_of_obj_8,
-            (py::stack<HasArea_of<Dot*>>) hasarea_of_obj_9,
-            (py::stack<HasArea_of<Tile*>>) hasarea_of_obj_10, (Square*) sq, (Int) side_1,
-            (Tile*) tile_1, (Int) side_2, (Int) side_3, (HasArea*) hasarea_of_1,
-            (HasArea*) hasarea_of_2, (Tile*) tile_2, (list<Int>) many_1, (str) pattern_1,
-            (Tile*) tile_3, (str) pattern_2, (str) pattern_3, (list<str>) comp, (Square*) square_1,
-            (Tile*) tile_4, (py::shadow::ErasedWide) held_2, (Square*) x, (str) kind_2, (Box*) box,
-            (Int) again_1, (Int) again_2, (Square*) square_2, (str) both_1, (str) both_2,
-            (Tile*) tile_5, (str) both_3, (HasArea*) hasarea_of_3, (HasArea*) hasarea_of_4,
-            (Tile*) tile_6, (list<HasArea*>) held, (HasArea*) h, (HasArea*) maybe);
 
-    py::stack<HasArea_of<Square*>> hasarea_of_obj;  SNK_KEEP(hasarea_of_obj);
-    py::stack<HasArea_of<Tile*>> hasarea_of_obj_1;  SNK_KEEP(hasarea_of_obj_1);
-    py::stack<HasArea_of<Dot*>> hasarea_of_obj_2;  SNK_KEEP(hasarea_of_obj_2);
-    py::stack<HasArea_of<Square*>> hasarea_of_obj_3;  SNK_KEEP(hasarea_of_obj_3);
-    py::stack<HasArea_of<Tile*>> hasarea_of_obj_4;  SNK_KEEP(hasarea_of_obj_4);
-    py::stack<HasArea_of<Dot*>> hasarea_of_obj_5;  SNK_KEEP(hasarea_of_obj_5);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
-    py::stack<HasArea_of<Square*>> hasarea_of_obj_6;  SNK_KEEP(hasarea_of_obj_6);
-    py::stack<HasArea_of<Square*>> hasarea_of_obj_7;  SNK_KEEP(hasarea_of_obj_7);
-    py::stack<HasArea_of<Square*>> hasarea_of_obj_8;  SNK_KEEP(hasarea_of_obj_8);
-    py::stack<HasArea_of<Dot*>> hasarea_of_obj_9;  SNK_KEEP(hasarea_of_obj_9);
-    py::stack<HasArea_of<Tile*>> hasarea_of_obj_10;  SNK_KEEP(hasarea_of_obj_10);
-    Square* sq = py::init_rooted(py::make<Square>(), 3);  SNK_KEEP(sq); SNK_CHECK_GC(97);
+    py::stack<HasArea_of<Square*>> hasarea_of_obj;
+    py::stack<HasArea_of<Tile*>> hasarea_of_obj_1;
+    py::stack<HasArea_of<Dot*>> hasarea_of_obj_2;
+    py::stack<HasArea_of<Square*>> hasarea_of_obj_3;
+    py::stack<HasArea_of<Tile*>> hasarea_of_obj_4;
+    py::stack<HasArea_of<Dot*>> hasarea_of_obj_5;
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+    py::stack<HasArea_of<Square*>> hasarea_of_obj_6;
+    py::stack<HasArea_of<Square*>> hasarea_of_obj_7;
+    py::stack<HasArea_of<Square*>> hasarea_of_obj_8;
+    py::stack<HasArea_of<Dot*>> hasarea_of_obj_9;
+    py::stack<HasArea_of<Tile*>> hasarea_of_obj_10;
+            SNK_ROOTS((py::stack<HasArea_of<Square*>>) hasarea_of_obj,
+                    (py::stack<HasArea_of<Tile*>>) hasarea_of_obj_1,
+                    (py::stack<HasArea_of<Dot*>>) hasarea_of_obj_2,
+                    (py::stack<HasArea_of<Square*>>) hasarea_of_obj_3,
+                    (py::stack<HasArea_of<Tile*>>) hasarea_of_obj_4,
+                    (py::stack<HasArea_of<Dot*>>) hasarea_of_obj_5, (py::stack<Box>) box_obj,
+                    (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
+                    (py::stack<Box>) box_obj_3, (py::stack<HasArea_of<Square*>>) hasarea_of_obj_6,
+                    (py::stack<HasArea_of<Square*>>) hasarea_of_obj_7,
+                    (py::stack<HasArea_of<Square*>>) hasarea_of_obj_8,
+                    (py::stack<HasArea_of<Dot*>>) hasarea_of_obj_9,
+                    (py::stack<HasArea_of<Tile*>>) hasarea_of_obj_10, (Square*) sq, (Int) side_1,
+                    (HasArea*) hasarea_of_1, (HasArea*) hasarea_of_2, (Tile*) tile_2,
+                    (list<Int>) many_1, (str) pattern_1, (Tile*) tile_3, (str) pattern_2,
+                    (list<str>) comp, (Square*) square_1, (Tile*) tile_4,
+                    (py::shadow::ErasedWide) held_2, (Square*) x, (Int) again_1, (Int) again_2,
+                    (Square*) square_2, (str) both_1, (str) both_2, (Tile*) tile_5,
+                    (HasArea*) hasarea_of_3, (HasArea*) hasarea_of_4, (list<HasArea*>) held,
+                    (HasArea*) h, (HasArea*) maybe);
+    Square* sq = py::init_rooted(py::make<Square>(), 3);
+            SNK_KEEP(sq); SNK_CHECK(97); SNK_KEEP(hasarea_of_obj);
     // L98: print(side(sq), side(Tile(4)), side(Dot()))
     Int side_1 = protocol_isinstance::side(hasarea_of_obj.make(sq));
             SNK_KEEP(side_1); SNK_CHECK_GC(98);
-    Tile* tile_1 = py::init_rooted(py::make<Tile>(), 4);  SNK_KEEP(tile_1); SNK_CHECK_GC(98);
+    Tile* tile_1 = py::init_rooted(py::make<Tile>(), 4);  SNK_CHECK(98); SNK_KEEP(hasarea_of_obj_1);
     Int side_2 = protocol_isinstance::side(hasarea_of_obj_1.make(tile_1));
-            SNK_KEEP(side_2); SNK_DROP(tile_1); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(side_2); SNK_KEEP(hasarea_of_obj_2);
     Int side_3 = protocol_isinstance::side(hasarea_of_obj_2.make(py::init(py::make<Dot>())));
-            SNK_KEEP(side_3); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(side_2, side_3);
     py::print(side_1, side_2, side_3);  SNK_CHECK_GC(98);
     // L99: print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
     HasArea* hasarea_of_1 = py::make<HasArea_of<Square*>>(sq);  SNK_KEEP(hasarea_of_1);
     HasArea* hasarea_of_2 = py::make<HasArea_of<Dot*>>(py::init(py::make<Dot>()));
             SNK_KEEP(hasarea_of_2);
-    Tile* tile_2 = py::init_rooted(py::make<Tile>(), 7);  SNK_KEEP(tile_2); SNK_CHECK_GC(99);
+    Tile* tile_2 = py::init_rooted(py::make<Tile>(), 7);  SNK_KEEP(tile_2); SNK_CHECK(99);
     list<Int> many_1 = protocol_isinstance::many(
             tuple_of<HasArea*>{hasarea_of_1, hasarea_of_2, py::make<HasArea_of<Tile*>>(tile_2)});
             SNK_KEEP(many_1); SNK_DROP(hasarea_of_1, hasarea_of_2, tile_2); SNK_CHECK(99);
+            SNK_KEEP(hasarea_of_obj_3);
     str pattern_1 = protocol_isinstance::pattern(hasarea_of_obj_3.make(sq));
             SNK_KEEP(pattern_1); SNK_CHECK_GC(99);
-    Tile* tile_3 = py::init_rooted(py::make<Tile>(), 1);  SNK_KEEP(tile_3); SNK_CHECK_GC(99);
+    Tile* tile_3 = py::init_rooted(py::make<Tile>(), 1);
+            SNK_KEEP(tile_3); SNK_CHECK(99); SNK_KEEP(hasarea_of_obj_4);
     str pattern_2 = protocol_isinstance::pattern(hasarea_of_obj_4.make(tile_3));
-            SNK_KEEP(pattern_2); SNK_DROP(tile_3); SNK_CHECK_GC(99);
+            SNK_KEEP(pattern_2); SNK_DROP(tile_3); SNK_CHECK_GC(99); SNK_KEEP(hasarea_of_obj_5);
     str pattern_3 = protocol_isinstance::pattern(hasarea_of_obj_5.make(py::init(py::make<Dot>())));
-            SNK_KEEP(pattern_3); SNK_CHECK_GC(99);
+            SNK_CHECK(99); SNK_GC_WITH(pattern_3);
     py::print(many_1, pattern_1, pattern_2, pattern_3);
-            SNK_DROP(many_1, pattern_1, pattern_2, pattern_3); SNK_CHECK_GC(99);
+            SNK_DROP(many_1, pattern_1, pattern_2); SNK_CHECK_GC(99);
     // L100: print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-    Square* square_1 = py::init_rooted(py::make<Square>(), 5);
-            SNK_KEEP(square_1); SNK_CHECK_GC(100);
-    Tile* tile_4 = py::init_rooted(py::make<Tile>(), 6);  SNK_KEEP(tile_4); SNK_CHECK_GC(100);
+    Square* square_1 = py::init_rooted(py::make<Square>(), 5);  SNK_KEEP(square_1); SNK_CHECK(100);
+    Tile* tile_4 = py::init_rooted(py::make<Tile>(), 6);  SNK_KEEP(tile_4); SNK_CHECK(100);
     {
         auto&& held_2 = list<Square*>{square_1, tile_4};  SNK_KEEP(held_2);
-        for (Square* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(100);
+        for (Square* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(100); SNK_KEEP(box_obj);
             str kind_1 = py::init(box_obj.make(), py::make<HasArea_of<Square*>>(x),
                     nullptr)->kind();  SNK_CHECK(100);
             comp.append(kind_1);
         }
     }
+            SNK_KEEP(box_obj_1);
     str kind_2 = py::init(box_obj_1.make(), py::make<HasArea_of<Dot*>>(py::init(py::make<Dot>())),
-            py::make<HasArea_of<Square*>>(sq))->kind();  SNK_KEEP(kind_2); SNK_CHECK_GC(100);
-    py::print(comp, kind_2);  SNK_DROP(kind_2, comp); SNK_CHECK_GC(100);
+            py::make<HasArea_of<Square*>>(sq))->kind();  SNK_CHECK(100); SNK_GC_WITH(kind_2);
+    py::print(comp, kind_2);  SNK_DROP(comp); SNK_CHECK_GC(100); SNK_KEEP(box_obj_2);
     Box* box = py::init(box_obj_2.make(), py::make<HasArea_of<Dot*>>(py::init(py::make<Dot>())),
-            py::make<HasArea_of<Square*>>(sq));  SNK_KEEP(box); SNK_GC();
+            py::make<HasArea_of<Square*>>(sq));  SNK_GC();
     // L102: print(box.spare_side(), sq.side, Box(sq, None).spare_side())
-    std::int64_t spare_side_1 = box->spare_side();  SNK_DROP(box); SNK_CHECK(102);
-    std::int64_t snk_u = sq->side;
+    std::int64_t spare_side_1 = box->spare_side();  SNK_CHECK(102);
+    std::int64_t snk_u = sq->side;  SNK_KEEP(box_obj_3);
     std::int64_t spare_side_2 = py::init(box_obj_3.make(), py::make<HasArea_of<Square*>>(sq),
             nullptr)->spare_side();  SNK_CHECK_GC(102);
     py::print(spare_side_1, snk_u, spare_side_2);  SNK_CHECK_GC(102);
     // L103: print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
     Int again_1 = protocol_isinstance::again<Square*>(sq);  SNK_KEEP(again_1); SNK_CHECK(103);
     Int again_2 = protocol_isinstance::again<Dot*>(py::init(py::make<Dot>()));
-            SNK_KEEP(again_2); SNK_CHECK(103);
+            SNK_KEEP(again_2); SNK_CHECK(103); SNK_KEEP(hasarea_of_obj_6);
     bool snk_u_1 = protocol_isinstance::same(hasarea_of_obj_6.make(sq), sq);  SNK_GC();
     Square* square_2 = py::init_rooted(py::make<Square>(), 4);
-            SNK_KEEP(square_2); SNK_CHECK_GC(103);
+            SNK_KEEP(square_2); SNK_CHECK(103); SNK_KEEP(hasarea_of_obj_7);
     py::print(again_1, again_2, snk_u_1,
             protocol_isinstance::same(hasarea_of_obj_7.make(square_2), sq));
-            SNK_DROP(square_2); SNK_CHECK_GC(103);
+            SNK_DROP(square_2); SNK_CHECK_GC(103); SNK_KEEP(hasarea_of_obj_8);
     // L104: print(both(sq), both(Dot()), both(Tile(2)))
     str both_1 = protocol_isinstance::both(hasarea_of_obj_8.make(sq));
-            SNK_KEEP(both_1); SNK_CHECK_GC(104);
+            SNK_KEEP(both_1); SNK_CHECK_GC(104); SNK_KEEP(hasarea_of_obj_9);
     str both_2 = protocol_isinstance::both(hasarea_of_obj_9.make(py::init(py::make<Dot>())));
             SNK_KEEP(both_2); SNK_CHECK_GC(104);
-    Tile* tile_5 = py::init_rooted(py::make<Tile>(), 2);  SNK_KEEP(tile_5); SNK_CHECK_GC(104);
+    Tile* tile_5 = py::init_rooted(py::make<Tile>(), 2);
+            SNK_KEEP(tile_5); SNK_CHECK(104); SNK_KEEP(hasarea_of_obj_10);
     str both_3 = protocol_isinstance::both(hasarea_of_obj_10.make(tile_5));
-            SNK_KEEP(both_3); SNK_DROP(tile_5); SNK_CHECK_GC(104);
-    py::print(both_1, both_2, both_3);  SNK_DROP(both_1, both_2, both_3); SNK_CHECK_GC(104);
+            SNK_DROP(tile_5); SNK_CHECK(104); SNK_GC_WITH(both_3);
+    py::print(both_1, both_2, both_3);  SNK_DROP(both_1, both_2); SNK_CHECK_GC(104);
     // L105: held: list[HasArea] = [sq, Dot(), Tile(8)]
     HasArea* hasarea_of_3 = py::make<HasArea_of<Square*>>(sq);
             SNK_KEEP(hasarea_of_3); SNK_DROP(sq);
     HasArea* hasarea_of_4 = py::make<HasArea_of<Dot*>>(py::init(py::make<Dot>()));
             SNK_KEEP(hasarea_of_4);
-    Tile* tile_6 = py::init_rooted(py::make<Tile>(), 8);  SNK_KEEP(tile_6); SNK_CHECK_GC(105);
+    Tile* tile_6 = py::init_rooted(py::make<Tile>(), 8);  SNK_CHECK(105);
     list<HasArea*> held{hasarea_of_3, hasarea_of_4, py::make<HasArea_of<Tile*>>(tile_6)};
-            SNK_KEEP(held); SNK_DROP(hasarea_of_3, hasarea_of_4, tile_6);
+            SNK_KEEP(held); SNK_DROP(hasarea_of_3, hasarea_of_4);
     for (HasArea* h : held) {  SNK_KEEP(h); SNK_GC_POLL(106);
         if (py::is<Square>(py::proto_object(h)) &&
                 static_cast<Square*>(py::proto_object(h))->side > 2) {
@@ -308,7 +313,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_isinstance::main();  SNK_CHECK_GC(113);
+    protocol_isinstance::main();  SNK_CHECK(113);
 }
 
 // The module's initialisation (protocol_isinstance.py's top): it runs once, at the first import of

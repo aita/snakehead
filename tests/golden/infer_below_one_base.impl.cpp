@@ -153,17 +153,15 @@ void snk_h_top()
     // L38: print(pick(True, 2), pick(False, 5), ret(True).area(), ret(False).area())
     Int pick_1 = infer_below_one_base::pick(true, 2);  SNK_CHECK(38);
     Int pick_2 = infer_below_one_base::pick(false, 5);  SNK_CHECK(38);
-            SNK_ROOTS(pick_1, pick_2, (Square*) ret_1, (Int) snk_u, (Square*) ret_2,
-                    (py::shadow::ErasedWide) held, (std::pair<str, Shape*>) item39_4,
-                    (Scene*) scene_1, (Int) mixed_1, (Int) snk_u_1, (list<Int>) comp,
-                    (py::shadow::ErasedWide) held_2, (A*) i, (Int) snk_u_2, (Int) snk_u_3);
-    Square* ret_1 = infer_below_one_base::ret(true);  SNK_KEEP(ret_1); SNK_CHECK_GC(38);
-    Int snk_u = ret_1->area();  SNK_KEEP(snk_u); SNK_DROP(ret_1);
+            SNK_ROOTS(pick_1, pick_2, (Int) snk_u, (Square*) ret_2, (py::shadow::ErasedWide) held,
+                    (Int) mixed_1, (Int) snk_u_1, (list<Int>) comp, (Int) snk_u_2, (Int) snk_u_3);
+    Square* ret_1 = infer_below_one_base::ret(true);  SNK_CHECK(38);
+    Int snk_u = ret_1->area();  SNK_KEEP(snk_u);
     Square* ret_2 = infer_below_one_base::ret(false);  SNK_KEEP(ret_2); SNK_CHECK(38);
     py::print(pick_1, pick_2, snk_u, ret_2->area());  SNK_DROP(ret_2); SNK_CHECK_GC(38);
     {
         auto&& held = infer_below_one_base::table.items();  SNK_KEEP(held); SNK_GC();
-        for (std::pair<str, Shape*> item39_4 : held) {  SNK_KEEP(item39_4); SNK_GC_POLL(39);
+        for (std::pair<str, Shape*> item39_4 : held) {  SNK_GC_WITH(item39_4); SNK_POLL(39);
             // L39: for k, v in table.items():
             std::pair<str, Shape*> values_1 = item39_4;
             infer_below_one_base::k = py::stored_global<str>(values_1.first);
@@ -182,8 +180,8 @@ void snk_h_top()
     py::print(infer_below_one_base::nums);  SNK_CHECK_GC(43);
 
     // L91: s = Scene()
-    Scene* scene_1 = py::init_rooted(py::make<Scene>());  SNK_KEEP(scene_1); SNK_CHECK_GC(91);
-    infer_below_one_base::s = py::stored_global<Scene*>(scene_1);  SNK_DROP(scene_1); SNK_CHECK(91);
+    Scene* scene_1 = py::init_rooted(py::make<Scene>());  SNK_CHECK(91);
+    infer_below_one_base::s = py::stored_global<Scene*>(scene_1);  SNK_CHECK(91);
     infer_below_one_base::s->add(py::make<B>());
     infer_below_one_base::s->add(py::make<C>());
     infer_below_one_base::s->name("b", py::make<B>());  SNK_CHECK(94);
@@ -197,8 +195,8 @@ void snk_h_top()
     Int snk_u_1 = py::len(infer_below_one_base::s->items);  SNK_KEEP(snk_u_1);
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held_2 = infer_below_one_base::s->items;  SNK_KEEP(held_2);
-        for (A* i : held_2) {  SNK_KEEP(i); SNK_GC_POLL(99);
+        auto held_2 = infer_below_one_base::s->items;
+        for (A* i : held_2) {  SNK_GC_WITH(held_2, i); SNK_POLL(99);
             Int go_1 = i->go();
             comp.append(go_1);
         }

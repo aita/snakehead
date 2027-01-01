@@ -109,6 +109,7 @@ f 842 846 73 walk
 853 15 t = 0
 855 16 for x in h():
 857 17 t += x
+859 16 for x in h():
 860 18 return t
 f 850 861 14 total
 864 0 

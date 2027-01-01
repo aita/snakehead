@@ -134,40 +134,16 @@ list<Int> char_kinds(str text)
     //              kinds[1] += 1
     //          elif text[i] not in {" ", "\t"}:
     //              kinds[2] += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(text);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(text, kinds, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(61);
-            if (py::in_literals(text.unchecked(i_big_1.value()), "(", ")", "[")) {
+    std::int64_t i_stop_1 = py::len(text).value();  SNK_ROOTS(text, kinds);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(61);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (py::in_literals(text.unchecked(i), "(", ")", "[")) {
                 kinds.set_unchecked(0, kinds.unchecked(0) + 1);
-            } else if (py::in_literals(text.unchecked(i_big_1.value()), "+", "-")) {
+            } else if (py::in_literals(text.unchecked(i), "+", "-")) {
                 kinds.set_unchecked(1, kinds.unchecked(1) + 1);
-            } else if (!py::in_literals(text.unchecked(i_big_1.value()), " ", "\t")) {
+            } else if (!py::in_literals(text.unchecked(i), " ", "\t")) {
                 kinds.set_unchecked(2, kinds.unchecked(2) + 1);
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(61);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (py::in_literals(text.unchecked(i), "(", ")", "[")) {
-                    kinds.set_unchecked(0, kinds.unchecked(0) + 1);
-                } else if (py::in_literals(text.unchecked(i), "+", "-")) {
-                    kinds.set_unchecked(1, kinds.unchecked(1) + 1);
-                } else if (!py::in_literals(text.unchecked(i), " ", "\t")) {
-                    kinds.set_unchecked(2, kinds.unchecked(2) + 1);
-                }
             }
         }
     }
@@ -179,16 +155,16 @@ str caught(str w)
 {
     SNK_DEF("caught", 71, str);
 
-    str result = {};  SNK_ROOTS(w, result, (Int) tmp_1, (str) value_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L73: return "value " + str({"a": 10, "b": 20}[w])
-        Int tmp_1 = py::literal_item(w, "a", 10, "b", 20);  SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
-        str value_1 = py::format("value ", tmp_1);  SNK_KEEP(value_1); SNK_CHECK_GC(73);
+        Int tmp_1 = py::literal_item(w, "a", 10, "b", 20);  SNK_CHECK(73); SNK_GC_WITH(tmp_1);
+        str value_1 = py::format("value ", tmp_1);  SNK_CHECK(73); SNK_GC_WITH(value_1);
         result = value_1;  SNK_KEEP(result);
     } SNK_EXCEPT(KeyError, e) {
         // L75: return "KeyError " + str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(75);
-        result = "KeyError " + tmp_2;  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_2);
+        result = "KeyError " + tmp_2;  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -204,33 +180,32 @@ void snk_h_top()
     // L78: print([in_set(k) for k in range(8)], [in_list(k) for k in range(8)], in_set(10**20),
     //         in_set(-(10**30)))
     list<bool> comp = list<bool>::to_fill();
-            SNK_ROOTS(comp, (list<bool>) comp_2, (Int) item_1, (Int) item_2, (str) name_1,
-                    (str) name_2, (Optional<str>) maybe_1, (Optional<str>) maybe_2,
-                    (Optional<str>) maybe_3, (Int) twice_1, (Int) twice_2, (Optional<str>) snk_u_8,
-                    (str) tmp_3, (list<Int>) char_kinds_1, (str) caught_1, (str) caught_2,
-                    (py::shadow::ErasedWide) held, (str) w_item_1, (str) w_1, (str) w_2,
-                    (Optional<Int>) snk_u_13, (Optional<Int>) snk_u_14, (str) tmp_4, (Int) tmp_5,
-                    (str) print_arg2);
 
-    for (std::int64_t k_2 = 0; k_2 < 8; ) {  SNK_GC_POLL(78);
+    for (std::int64_t k_2 = 0; k_2 < 8; ) {  SNK_GC_WITH(comp); SNK_POLL(78);
 
         const std::int64_t k_end_1 = py::range_block_end(k_2, 8, 1);
-        for (; k_2 < k_end_1; k_2++) {  SNK_GC();
+        for (; k_2 < k_end_1; k_2++) {  SNK_GC_WITH(comp);
 
             comp.append(literals_looked_into::in_set(py::small(k_2)));
         }
     }
 
-    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();
 
-    for (std::int64_t k_3 = 0; k_3 < 8; ) {  SNK_GC_POLL(78);
+    for (std::int64_t k_3 = 0; k_3 < 8; ) {  SNK_GC_WITH(comp, comp_2); SNK_POLL(78);
 
         const std::int64_t k_end_1_2 = py::range_block_end(k_3, 8, 1);
-        for (; k_3 < k_end_1_2; k_3++) {  SNK_GC();
+        for (; k_3 < k_end_1_2; k_3++) {  SNK_GC_WITH(comp, comp_2);
 
             comp_2.append(literals_looked_into::in_list(k_3));
         }
     }
+            SNK_ROOTS(comp, comp_2, (Int) item_1, (Int) item_2, (str) name_1, (str) name_2,
+                    (Optional<str>) maybe_1, (Optional<str>) maybe_2, (Optional<str>) maybe_3,
+                    (Int) twice_1, (Int) twice_2, (Optional<str>) snk_u_8, (str) tmp_3,
+                    (str) caught_1, (str) caught_2, (py::shadow::ErasedWide) held,
+                    (Optional<Int>) snk_u_13, (Optional<Int>) snk_u_14, (str) tmp_4,
+                    (str) print_arg2);
 
     py::print(comp, comp_2,
             literals_looked_into::in_set((
@@ -294,10 +269,9 @@ void snk_h_top()
     py::print(snk_u_9, snk_u_10, tmp_3);  SNK_CHECK_GC(83);
     // L84: print(char_kinds("(a + b) - [c]\t"))
     list<Int> char_kinds_1 = literals_looked_into::char_kinds("(a + b) - [c]\t");
-            SNK_KEEP(char_kinds_1);
             SNK_DROP(maybe_1, maybe_2, maybe_3, name_1, name_2, comp_2, comp, snk_u_8);
-            SNK_DROP(tmp_3); SNK_CHECK_GC(84);
-    py::print(char_kinds_1);  SNK_DROP(char_kinds_1); SNK_CHECK_GC(84);
+            SNK_DROP(tmp_3); SNK_CHECK(84); SNK_GC_WITH(char_kinds_1);
+    py::print(char_kinds_1);  SNK_CHECK_GC(84);
     // L85: print(caught("a"), caught("zz"), caught(""))
     str caught_1 = literals_looked_into::caught("a");  SNK_KEEP(caught_1); SNK_CHECK(85);
     str caught_2 = literals_looked_into::caught("zz");  SNK_KEEP(caught_2); SNK_CHECK(85);
@@ -305,26 +279,24 @@ void snk_h_top()
     py::print(caught_1, caught_2, caught_3);  SNK_DROP(caught_1, caught_2); SNK_CHECK_GC(85);
     {
         auto&& held = list<str>{"one", "two"};  SNK_KEEP(held);
-        for (str w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
+        for (str w_item_1 : held) {  SNK_GC_WITH(w_item_1);
             literals_looked_into::w = w_item_1;  SNK_POLL(86);
             literals_looked_into::snk_h_set_w = true;
             // L87: if w in {"one"}:
             //          print("just one")
             //      elif w not in {"three": 3, "four": 4}:
             //          print("neither")
-            str w_1 = literals_looked_into::w;  SNK_KEEP(w_1);
+            str w_1 = literals_looked_into::w;
             if (py::in_literals(w_1, "one")) {
                 py::print("just one");
             } else {
                 // L89: elif w not in {"three": 3, "four": 4}:
                 //          print("neither")
-                str w_2 = literals_looked_into::w;  SNK_KEEP(w_2);
+                str w_2 = literals_looked_into::w;
                 if (!py::in_literals(w_2, "three", "four")) {
                     py::print("neither");
                 }
-                        SNK_DROP(w_2);
             }
-                    SNK_DROP(w_1);
         }
     }
     SNK_TRY {
@@ -355,7 +327,7 @@ void snk_h_top()
     SNK_TRY {
         // L101: print({"a": 1, "it's": 2}["missing"])
         Int tmp_5 = py::literal_item("missing", "a", 1, "it's", 2);
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(101);
+                SNK_CHECK(101); SNK_GC_WITH(tmp_5);
         py::print(tmp_5);  SNK_CHECK_GC(101);
     } SNK_EXCEPT(KeyError, e) {
         // L103: print("KeyError", e, repr(e))

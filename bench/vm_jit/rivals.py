@@ -60,7 +60,7 @@ def pyperformance(b: mir.Bench, aot: dict[str, mir.fetch.Snakehead], name: str) 
     ways = {"JIT": ([b.shvm, str(image), "--values"], at, env), "MIR": ([b.shvm, str(image), "--values"], at, {**env, **mir.WAYS["MIR"]})}
     if aot:
         way, out = aot["Snakehead"], b.pyperformance.OUT / "snakehead" / name
-        b.pyperformance.run(way.build(source, out, "--dynamic"), "does not build")
+        b.pyperformance.run(way.build(source, out, "--mode=python"), "does not build")
         ways["C++"] = ([*way.command(source, out), "--values"], at, env)
     ways["PyPy"] = ([mir.fetch.pypy() or "pypy3", "-B", str(source), "--values"], at, env)
     return ways

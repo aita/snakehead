@@ -47,11 +47,10 @@ void main()
 {
     SNK_DEF("main", 20, void);
     SNK_ROOTS((set<Int>) snk_u, (set<Int>) snk_u_1, (set<Int>) snk_u_2, (set<Int>) tmp_1,
-            (set<Int>) s, (str) tmp_2, (str) tmp_3, (str) value_1, (list<Int>) tmp_4,
-            (set<Int>) tmp_5, (set<Int>) tmp_6, (dict<Int, str>) d, (set<Int>) tmp_7,
-            (set<Int>) tmp_8, (dict<Int, set<Int>>) comp, (Int) k_2, (frozenset<Int>) f,
-            (set<Int>) tmp_9, (frozenset<Int>) e, (str) tmp_10, (set<Int>) comp_2,
-            (set<str>) tmp_11, (set<Int>) comp_3, (set<std::variant<Int, str, std::monostate>>) u);
+            (set<Int>) s, (str) tmp_2, (str) tmp_3, (list<Int>) tmp_4, (set<Int>) tmp_5,
+            (dict<Int, str>) d, (set<Int>) tmp_7, (frozenset<Int>) f, (set<Int>) tmp_9,
+            (frozenset<Int>) e, (str) tmp_10, (set<Int>) comp_2, (set<str>) tmp_11,
+            (set<Int>) comp_3, (set<std::variant<Int, str, std::monostate>>) u);
 
     // L21: print(
     //          {3, 1, 2}, {33, 1, 65, 17}, {1, 2, 3, 4, 17}, set([1, 2, 3, 4, 17]), {-1, -2, 5}
@@ -69,8 +68,8 @@ void main()
     // L26: print(s, str(s), repr(s), f"{s}")
     str tmp_2 = str(repr_text(s));  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
     str tmp_3 = str(repr_text(s));  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-    str value_1 = py::format(s);  SNK_KEEP(value_1); SNK_CHECK_GC(26);
-    py::print(s, tmp_2, tmp_3, value_1);  SNK_DROP(tmp_2, tmp_3, value_1); SNK_CHECK_GC(26);
+    str value_1 = py::format(s);  SNK_CHECK(26); SNK_GC_WITH(value_1);
+    py::print(s, tmp_2, tmp_3, value_1);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(26);
     std::int64_t i;
     for (std::int64_t i = 0; i < 200; i += 7) {  SNK_GC();
         s.add(py::mod64(i * 37, 101));
@@ -87,8 +86,8 @@ void main()
     list<Int> tmp_4 = s.sorted();  SNK_KEEP(tmp_4); SNK_GC();
     set<Int> tmp_5 = py::set_of(s);  SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
     bool snk_u_3 = py::py_eq(tmp_4, tmp_5.sorted());  SNK_DROP(tmp_4, tmp_5); SNK_GC();
-    set<Int> tmp_6 = py::set_of(s);  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
-    py::print(s, snk_u_3, tmp_6);  SNK_DROP(s, tmp_6); SNK_CHECK_GC(35);
+    set<Int> tmp_6 = py::set_of(s);  SNK_CHECK(35); SNK_GC_WITH(tmp_6);
+    py::print(s, snk_u_3, tmp_6);  SNK_DROP(s); SNK_CHECK_GC(35);
     py::print(py::set_constant<double>({1.5, 2.0, -0.0, 1e300}),
             py::set_constant<bool>({true, false, true}),
             py::set_constant<str>({"b", "a", "cc", "é"}),
@@ -106,13 +105,13 @@ void main()
             {24, "e"}};  SNK_KEEP(d);
     // L49: print(set(d), set(d.keys()), {k: {k, k + 1} for k in d})
     set<Int> tmp_7 = py::set_of_keys(d.keys_view().list());  SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
-    set<Int> tmp_8 = py::set_of(d.keys_view().list());  SNK_KEEP(tmp_8); SNK_CHECK_GC(49);
-    dict<Int, set<Int>> comp;  SNK_KEEP(comp);
-    for (Int k_2 : d) {  SNK_KEEP(k_2); SNK_GC_POLL(49);
+    set<Int> tmp_8 = py::set_of(d.keys_view().list());  SNK_CHECK(49); SNK_GC_WITH(tmp_8);
+    dict<Int, set<Int>> comp;
+    for (Int k_2 : d) {  SNK_GC_WITH(tmp_8, comp, k_2); SNK_POLL(49);
         comp.set(k_2, set<Int>{k_2, k_2 + 1});
     }
             SNK_DROP(d); SNK_CHECK(49);
-    py::print(tmp_7, tmp_8, comp);  SNK_DROP(comp, tmp_7, tmp_8); SNK_CHECK_GC(49);
+    py::print(tmp_7, tmp_8, comp);  SNK_DROP(tmp_7); SNK_CHECK_GC(49);
     frozenset<Int> f = py::frozenset_of(list<Int>{3, 40, 8, 16, 24, 1});  SNK_KEEP(f); SNK_GC();
     // L51: print(
     //          f,
@@ -172,7 +171,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    set_text::main();  SNK_CHECK_GC(68);
+    set_text::main();  SNK_CHECK(68);
 }
 
 // The module's initialisation (set_text.py's top): it runs once, at the first import of the module

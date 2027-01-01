@@ -212,6 +212,7 @@ Any shown(Any f, tuple_of<Any> _dyn_args);
 
 // L40: def growing(one):
 struct growing_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<list<Any>>* operator()(list<Any> one);
 
     void trace_fields(py::Tracer&) const;
@@ -228,6 +229,7 @@ SNK_SMALL Any bound(Any it);
 
 // L73: def ends():
 struct ends_closure_1 {
+    static constexpr bool made_anew = true;
     Generator<Any, Any, Any>* operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -238,7 +240,7 @@ void steps();
 
 // L101: lambda:
 struct lambda_closure_2 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -247,7 +249,7 @@ struct lambda_closure_2 {
 
 // L101: lambda:
 struct lambda_closure_3 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -256,7 +258,7 @@ struct lambda_closure_3 {
 
 // L101: lambda:
 struct lambda_closure_4 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -265,7 +267,7 @@ struct lambda_closure_4 {
 
 // L101: lambda:
 struct lambda_closure_5 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -274,7 +276,7 @@ struct lambda_closure_5 {
 
 // L102: lambda:
 struct lambda_closure_6 {
-    py::Cell<Any>* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -283,7 +285,7 @@ struct lambda_closure_6 {
 
 // L103: lambda:
 struct lambda_closure_7 {
-    py::Cell<Any>* o;
+    Any o;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -291,6 +293,7 @@ struct lambda_closure_7 {
 
 // L104: est = lambda *a:
 struct _snk_lambda_104_13_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()(tuple_of<Any> _dyn_a);
 
     void trace_fields(py::Tracer&) const;
@@ -298,6 +301,7 @@ struct _snk_lambda_104_13_closure_8 {
 
 // L107: def given(o):
 struct given_closure_9 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any o);
 
     void trace_fields(py::Tracer&) const;
@@ -311,6 +315,7 @@ void slices();
 
 // L138: lambda:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -321,7 +326,7 @@ void lookups();
 
 // L144: lambda:
 struct lambda_closure_11 {
-    py::Cell<Any>* s;
+    Any s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -332,6 +337,7 @@ void finds();
 
 // L150: lambda t:
 struct lambda_closure_12 {
+    static constexpr bool made_anew = true;
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
@@ -339,6 +345,7 @@ struct lambda_closure_12 {
 
 // L154: lambda p:
 struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
     str operator()(std::pair<str, Int> p);
 
     void trace_fields(py::Tracer&) const;

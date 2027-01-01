@@ -44,17 +44,17 @@ void Parser::fail(str why)
 // L24: def number(self) -> int:
 SNK_SMALL Int Parser::number()
 {
-    SNK_DEF("number", 24, Int);  SNK_ROOTS(this, (Int) tmp_1);
+    SNK_DEF("number", 24, Int);  SNK_ROOTS(this);
 
     if (this->text.isdigit_()) {
         // L26: return int(self.text)
-        Int tmp_1 = py::parse_int(this->text);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+        Int tmp_1 = py::parse_int(this->text);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
             SNK_GC();
     fail(py::format("no number: ", this->text));  SNK_CHECK_GC(27);
     py::raise_assertion(str("a function that never returns came back"));  SNK_CHECK_GC(27);
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -165,22 +165,22 @@ list<str> old(list<Int> a, dict<str, Int> b, tuple_of<Int> c, set<Int> d, const 
         frozenset<Int> g, str h)
 {
     SNK_DEF("old", 39, list<str>);
-    SNK_ROOTS(a, b, c, d, g, h, (py::stack<Parser>) parser_obj, (Parser*) tcall_value, (Int) tmp_1,
-            (Int) item_1, (str) tmp_2, (const py::Descriptor*) tcall_type, (str) tcall_arg0);
 
-    py::stack<Parser> parser_obj;  SNK_KEEP(parser_obj);
-    Parser* tcall_value;
+    py::stack<Parser> parser_obj;
+    Parser* tcall_value = nullptr;
     // L40: return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
-    Int tmp_1 = py::len(a);  SNK_KEEP(tmp_1);
+    Int tmp_1 = py::len(a);
     Int item_1{};
-    SNK_REQUIRE(b.item("a", item_1), 40);  SNK_KEEP(item_1);
+    SNK_REQUIRE(b.item("a", item_1), 40);
+            SNK_ROOTS(a, b, c, d, g, h, (py::stack<Parser>) parser_obj, tcall_value, tmp_1, item_1,
+                    (str) tmp_2, (const py::Descriptor*) tcall_type, (str) tcall_arg0);
     str tmp_2 =
             py::to_str(
             py::own::add<1>(py::own::add<1>(py::own::add<1>(tmp_1 + item_1, py::len(c)),
             py::len(d)), py::len(g)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
     const py::Descriptor* tcall_type = e;  SNK_KEEP(tcall_type);
     str tcall_arg0 = "1";  SNK_KEEP(tcall_arg0);
-    if (tcall_type == &Parser::descriptor) {
+    if (tcall_type == &Parser::descriptor) {  SNK_KEEP(parser_obj);
         tcall_value = py::init(parser_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
@@ -220,19 +220,17 @@ SNK_SMALL bool some(std::variant<Int, str, std::monostate> x)
 void main()
 {
     SNK_DEF("main", 69, void);
-    SNK_ROOTS((py::stack<Parser>) parser_obj, (py::stack<Parser>) parser_obj_1,
-            (py::stack<Row>) row_obj, (Int) positive_1, (Int) number_1,
-            (py::shadow::ErasedWide) held, (Optional<Int>) x, (list<str>) old_1, (list<Int>) comp,
-            (Int) elt, (typing_names::numbers*) numbers_1, (Row*) row);
 
-    py::stack<Parser> parser_obj;  SNK_KEEP(parser_obj);
-    py::stack<Parser> parser_obj_1;  SNK_KEEP(parser_obj_1);
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
+    py::stack<Parser> parser_obj;
+    py::stack<Parser> parser_obj_1;
+    py::stack<Row> row_obj;
     // L70: print(positive(3), Parser("12").number())
-    Int positive_1 = typing_names::positive(Optional<Int>{py::some, 3});
-            SNK_KEEP(positive_1); SNK_CHECK(70);
+    Int positive_1 = typing_names::positive(Optional<Int>{py::some, 3});  SNK_CHECK(70);
+            SNK_ROOTS(parser_obj, (py::stack<Parser>) parser_obj_1, (py::stack<Row>) row_obj,
+                    positive_1, (py::shadow::ErasedWide) held, (Optional<Int>) x, (list<str>) old_1,
+                    (list<Int>) comp, (Int) elt, (typing_names::numbers*) numbers_1);
     Int number_1 = py::init(parser_obj.make(), "12")->number();
-            SNK_KEEP(number_1); SNK_CHECK_GC(70);
+            SNK_CHECK(70); SNK_GC_WITH(number_1);
     py::print(positive_1, number_1);  SNK_CHECK_GC(70);
     {
         auto&& held = list<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, -1}};
@@ -248,6 +246,7 @@ void main()
         }
     }
     SNK_TRY {
+                SNK_KEEP(parser_obj_1);
         py::init(parser_obj_1.make(), "x")->number();  SNK_CHECK_GC(77);
     } SNK_EXCEPT(py::SyntaxError, e) {
         py::print("SyntaxError", py::text_of_exception(e));  SNK_CHECK_GC(79);
@@ -279,9 +278,9 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(numbers_1); SNK_CHECK(83);
-    py::print(n, comp);  SNK_DROP(comp); SNK_CHECK_GC(83);
-    Row* row = row_obj.make(py::KeyOrder<2>{0, 1}, 1, "x");  SNK_KEEP(row); SNK_GC();
-    py::print(row->a);  SNK_DROP(row); SNK_CHECK_GC(85);
+    py::print(n, comp);  SNK_DROP(comp); SNK_CHECK_GC(83); SNK_KEEP(row_obj);
+    Row* row = row_obj.make(py::KeyOrder<2>{0, 1}, 1, "x");  SNK_GC();
+    py::print(row->a);  SNK_CHECK_GC(85);
 }
 
 // typing_names.py's top, which the initialisation runs.
@@ -289,7 +288,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    typing_names::main();  SNK_CHECK_GC(88);
+    typing_names::main();  SNK_CHECK(88);
 }
 
 // The module's initialisation (typing_names.py's top): it runs once, at the first import of the

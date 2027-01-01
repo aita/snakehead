@@ -232,17 +232,17 @@ template <class T> void Random::shuffle(list<T> x)
     //           # pick an element in x[:i+1] with which to exchange x[i]
     //           j = self._randbelow(i + 1)
     //           x[i], x[j] = x[j], x[i]
-    Int tmp_1 = py::len(x);  SNK_CHECK(369);
-            SNK_ROOTS_IN(py::ctx(), this, x, tmp_1, (py::shadow::ErasedWide) held);
+    Int tmp_1 = py::len(x);  SNK_CHECK(369);  SNK_ROOTS_IN(py::ctx(), this, x, tmp_1);
     for (std::int64_t i = tmp_1.value() - 1; i > 0; i--) {
         Int j = _randbelow(py::small(i + 1));  SNK_CHECK(371);
         // L372: x[i], x[j] = x[j], x[i]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(x.item(j, item_1), 372);
+        T unpacked372 = item_1;
+        // L372: x[i], x[j] = x[j], x[i]
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(x.item(i, item_2), 372);
-        auto held = std::pair<T, T>{item_1, item_2};  SNK_KEEP(held);
-        auto& [unpacked372, unpacked372_2] = held;
+        T unpacked372_2 = item_2;
         x.set_unchecked(i, unpacked372);  SNK_CHECK(369);
         x.set(j, unpacked372_2);  SNK_CHECK(369);
     }
@@ -346,7 +346,10 @@ export namespace snk::random {
 
 // L81: def random() -> float:
 // random() -> x in the interval [0, 1).
-SNK_SMALL double random();
+inline SNK_SMALL double random()
+{
+    return py::random::random();
+}
 
 }  // namespace snk::random
 

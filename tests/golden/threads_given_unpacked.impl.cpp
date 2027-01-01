@@ -42,8 +42,8 @@ void second(std::pair<Int, fn<void()>> pair)
     SNK_DEF_RECURSIVE("second", 19, void);
 
     auto held = pair;
-    auto& [n, f] = held;  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
-    if (n > 0) {
+    auto& [n, f] = held;
+    if (n > 0) {  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
         f();  SNK_CHECK_GC(22);
     }
 }
@@ -51,10 +51,9 @@ void second(std::pair<Int, fn<void()>> pair)
 // threads_given_unpacked.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<void()>) _call1_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_unpacked::SEEN,
             py::stored_global<list<str>>(list<str>::to_fill()));
@@ -70,11 +69,9 @@ void snk_h_top()
             SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "second");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(26);
+            Optional<str>{py::nothing}, "second");  SNK_DROP(_call1_1); SNK_CHECK(26);
     py::store_global(threads_given_unpacked::t,
-            py::stored_own_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(26);
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(26);
     py::load_own_global(threads_given_unpacked::t)->start();  SNK_CHECK(27);
     py::load_own_global(threads_given_unpacked::t)->join(Optional<double>{py::nothing});
             SNK_CHECK(28);

@@ -39,8 +39,8 @@ f 97 103 42 scaled
 105 48 @scaled
 107 51 return x + k
 111 41 def outer(k: int) -> int:
-115 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
-117 48 @scaled
+117 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
+119 48 @scaled
 120 49 @counted
 124 48 @scaled
 129 53 return inner(1) + inner(2)

@@ -39,18 +39,18 @@ f 142 153 45 prop
 f 157 168 54 same
 171 25 cur: N | None = None
 177 62 g = gen()
-182 63 print(next(g))
-184 64 cur = None
-185 65 try:
-187 66 print(next(g))
-l 186 189
-191 68 print(e)
-l 190 193
-194 69 for f in [text, prop, same]:
-200 70 try:
-202 71 print(f())
-l 201 205
-207 73 print(e)
-l 206 209
-f 172 212 1 <module>
-216 25 cur: N | None = None
+181 63 print(next(g))
+183 64 cur = None
+184 65 try:
+186 66 print(next(g))
+l 185 188
+190 68 print(e)
+l 189 192
+193 69 for f in [text, prop, same]:
+199 70 try:
+201 71 print(f())
+l 200 204
+206 73 print(e)
+l 205 208
+f 172 211 1 <module>
+215 25 cur: N | None = None
