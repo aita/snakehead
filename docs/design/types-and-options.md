@@ -141,7 +141,7 @@ All rows but "what it is" and the last are **[Decided]** (lines 2 to 4 and 6 to 
 
 - **[Decided]** The modes are part of the language's specification and are named `snakehead` and `python`. A module has its mode; what a build says is only the default for code that says none.
 - **In the module**: the comment `# snakehead: mode=python` (or `mode=snakehead`) among its first lines. It is the place of record: a file read alone says what language it is in.
-- **For files that say nothing**: `module("legacy.*", mode="python")` in the project file for the modules it names, then `build(mode=)`, then `--mode` of `check`, `build`, `run`, `vm`, `vm --module`,
+- **For files that say nothing**: `mode = "python"` in an `[[overrides]]` of the project file (`snakehead.toml`), for the modules its `module` names, then `mode` in `[build]`, then `--mode` of `check`, `build`, `run`, `vm`, `vm --module`,
   `test` and `prebuild`, then the default, **`snakehead`**. None of these can contradict a file.
 - **The REPL**: `repl --mode=...`, and **`python`** where nothing is said: the prompt is where names are bound again by hand. What is typed is a module of that mode; `repl --typed` is `--mode=snakehead`.
   **[Decided]** A source that the REPL imports directly and that says no mode in its text is taken in the REPL's mode (the project file, where it names the module, comes first, as above).
@@ -302,13 +302,16 @@ use or by `snakehead prebuild --objects`, and shared by all programs; for **rele
 
 ### 10.5 How a build is said
 
-The project file states three kinds of thing, one call each:
+The project file is TOML: `snakehead.toml`, or `[tool.snakehead]` of a `pyproject.toml` (`claude/05-options`, its `docs/options.md`). Its tables that matter here are
+below; sections 2, 3 and 11 name the calls of the file it replaces, `snakehead.build`. `mode` takes the place of its `dynamic`.
 
-| Call | Says | Takes |
+| Table | Says | Takes |
 |---|---|---|
-| `build(...)` | the program: its first file, what it is built as, the default mode, the meaning options, the profile's defaults, the host | `main=`, `kind=`, `pack=`, `mode=`, `int=`, `threads=`, `release=`, `gc=`, `register=`, `refuse=`, `host_threads=`, `host_shares=`, `host_enters=`, ... |
-| `module("kit.io", "plugins.*", ...)` | for the modules named: the default mode, and the diagnostics (`pedantic=`, `warnings=`) | in place of the lists in `dynamic=`, `open_containers=`, `ignore_hints=`, and of `warnings(...)` |
-| `paths=`, as now | where libraries in source are found | |
+| `[build]` | what the program is built as and what its code means, the default mode among it | `mode`, `int`, `threads`, `gc`, `profile`, `pack`, `paths`, ... |
+| `[bin.NAME]` | a program of the project: its first file, and keys that win over `[build]`'s | `path`, and the keys of `[build]` |
+| `[[overrides]]` | for the modules that its `module` names (`["kit.io", "plugins.*"]`): the default mode, and the diagnostics | `module`, `mode`, `lints`; in place of the lists in `dynamic=`, `open_containers=`, `ignore_hints=` |
+| `[lints]` | the levels of the diagnostics, for the program | `pedantic`, a level for each tag |
+| `[host]`, `[exports]`, `[load]` | the host, and what it and loaded modules reach | what `register=`, `refuse=`, `host_threads=`, `host_shares=`, `host_enters=` said |
 
 - For options (not the mode) the order is as now: command line, the module's comment, the project file, the default.
 - Proposed: **`libs=` becomes `c-libs=`** and **`modules` / `no-modules` become `cxx-modules=on|off`**, so that "library" and "module" mean Python's everywhere.
