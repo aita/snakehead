@@ -38,12 +38,14 @@ COMPLEX = {"builtins_more.py", "features_operators.py", "float_pow_last_digit.py
 OWN_MODULES = {"std_colorsys.py", "std_random.py"}
 # (written in another way that does the same: a class again for each kind of contents (docs/design/flow-types.md, section 20), a default that is
 # a constant's name as its value, `except*` by a list of classes)
-REWRITTEN = {"exception_groups.py", "fields_and_defaults.py"}
+REWRITTEN = {"exception_groups.py", "fields_and_defaults.py", "protocol_property.py"}
 # (the name of a type alias is a value too, as in CPython; cast() says nothing of a value)
 TYPES_AS_VALUES = {"features_match_aliases.py", "features_structural.py", "type_statement.py", "typing_cast.py"}
 # (a number that the library gives typed code as a float, and a module in python mode as it was given)
 AS_GIVEN = {"std_subprocess.py", "std_subprocess_timeout.py"}
 OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN | TYPES_AS_VALUES | AS_GIVEN
+# (a fixed width as a hint changes what is computed, so python mode refuses it: tests/rejects/python_mode_fixed_width.py)
+REFUSED = "is a hint that changes what is computed"
 # (the numbers of variables and statements start where the runs of the inference before left them; a module's mode is the marker itself)
 NUMBERS = re.compile(rb'"id":\d+|"mode":"(?:python|snakehead)"')
 
@@ -60,6 +62,8 @@ def check(path: Path) -> tuple[str, str]:
     if plain.returncode:
         return "left out", ""
     marked = hir(path, "--mode=python")
+    if marked.returncode and REFUSED in marked.stderr.decode(errors="replace"):
+        return "left out", ""
     if marked.returncode:
         return "FAIL", "refused with the marker: " + marked.stderr.decode(errors="replace").strip()
     same = plain.stdout == marked.stdout or NUMBERS.sub(b"", plain.stdout) == NUMBERS.sub(b"", marked.stdout)
