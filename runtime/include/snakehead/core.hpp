@@ -1144,6 +1144,9 @@ SNAKEHEAD_COLD void shade_value(T v)
 template <class T>
 SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
+    // (a number or an Enum member refers to nothing: no test, which would also keep a loop from holding its list's items in a register)
+    if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T>)
+        return v;
     if constexpr (std::is_pointer_v<T> && std::is_object_v<std::remove_pointer_t<T>>) {
         if constexpr (std::is_base_of_v<Object, std::remove_cv_t<std::remove_pointer_t<T>>>)
             snakehead::gc::shade_ref(v);
