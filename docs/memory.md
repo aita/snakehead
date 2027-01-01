@@ -963,7 +963,7 @@ once, a compiler or a checker: a checker took 0.7 times the default collector's 
   finalizer, generators, closures and tracebacks. Everything else that is young and reached is copied, and the field it was reached through is changed
   (`Tracer::edge`, as for the mini collector's compaction).
 - **A collection of the young** begins at the roots and at the old objects that were stored into since the last one. It is due every 8 MiB (`SNAKEHEAD_GC_NURSERY`, in
-  MiB; 0 turns generations off), and done at once, in some milliseconds. For short pauses take the default collector.
+  MiB; 0 turns generations off), and done at once: the program stands still for some milliseconds (the longest seen: 14 ms). For short pauses take the default collector.
 - **One of the whole heap** moves nothing and is in steps, of 0.1 ms. It comes once what lives is three times what it was after the last, or three
   times 8 MiB where that was less (`SNAKEHEAD_GC_OLD_FROM`). What is made while its mark is under way is not marked, or it would be old before its time:
   it comes from pages the sweep passes by, and is traced once it is built.
