@@ -380,12 +380,32 @@ let collects = calls_but (fun g -> match reach_of g with Quiet | Room -> true | 
 let bulk = calls_but (fun g -> match reach_of g with Quiet | Steps -> true | Room | Bulk -> false)
 
 (* Whether the text [s] has the name [x] in it, as a whole word. *)
+(* Code as text without what is in its string literals, where a word is no name (text with a raw one, or a quote as a character, stays) *)
+let unquoted s =
+  let n = String.length s in
+  let rec odd i = i + 1 < n && ((s.[i + 1] = '"' && (s.[i] = 'R' || s.[i] = '\'')) || odd (i + 1)) in
+  if not (Lazy.force moving && String.contains s '"') || odd 0 then s
+  else begin
+    let b = Buffer.create n in
+    let rec code i = if i < n then begin Buffer.add_char b s.[i]; if s.[i] = '"' then text (i + 1) else code (i + 1) end
+    and text i =
+      if i < n then match s.[i] with
+        | '\\' -> text (i + 2)
+        | '"' -> Buffer.add_char b '"'; code (i + 1)
+        | _ -> text (i + 1) in
+    code 0;
+    Buffer.contents b
+  end
+
 let mentions x s =
+  let s = unquoted s in
   let n = String.length s and m = String.length x in
   let word c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false in
+  (* (after :: it is a name of a namespace or a class: snakehead::fn<bool()> has no local fn in it) *)
+  let qualified i = Lazy.force moving && i > 1 && s.[i - 1] = ':' && s.[i - 2] = ':' in
   let rec at i =
     i + m <= n
-    && ((String.sub s i m = x && (i = 0 || not (word s.[i - 1])) && (i + m = n || not (word s.[i + m]))) || at (i + 1)) in
+    && ((String.sub s i m = x && (i = 0 || not (word s.[i - 1] || qualified i)) && (i + m = n || not (word s.[i + m]))) || at (i + 1)) in
   m > 0 && at 0
 
 (* The members of the class of the method being lowered (frame): the C++ writes one of the object's own as its
@@ -974,16 +994,19 @@ let in_words s =
   match Hashtbl.find_opt words_of s with
   | Some r -> r
   | None ->
+    let whole = s in
+    let s = unquoted s in
     let n = String.length s in
     let rec from i =
       if i >= n then []
       else begin
         let j = ref i in
         while !j < n && Syntax.Lexer.is_ident_char s.[!j] do incr j done;
-        if !j > i then String.sub s i (!j - i) :: from (!j + 1) else from (!j + 1)
+        if !j > i && not (Lazy.force moving && i > 1 && s.[i - 1] = ':' && s.[i - 2] = ':') then String.sub s i (!j - i) :: from (!j + 1)
+        else from (!j + 1)
       end in
-    let r = (opaque s, from 0) in
-    Hashtbl.replace words_of s r;
+    let r = (opaque whole, from 0) in
+    Hashtbl.replace words_of whole r;
     r
 
 let mentions_in (es : C.expr list) =
@@ -1070,7 +1093,10 @@ let read_after_points ~(all : Names.t) (body : C.stmt list) : C.stmt list * (int
     | C.Switch _ | C.Case _ -> raise Framed
     | _ -> x in
   let body = List.map number body in
-  let of_mentions m = if m.any then all else Names.inter all m.names in
+  (* (text that holds a call reads the locals that it names, and they are in [names]; a local that it reaches through a reference
+     is given whatever is read: [always] of points_given. So no safe point of the moving collector is given a local that is in no
+     slot and read no more, which may have moved.) *)
+  let of_mentions m = if m.any && not (Lazy.force moving) then all else Names.inter all m.names in
   let own x f = Names.union f (of_mentions (mentions_in (own_exprs x))) in
   let recording = ref true and rounds = ref [] in
   (* what is read past a block, of which the block's own locals are none: text that the lowering wrote may mention anything *)
@@ -1488,7 +1514,7 @@ module Moves = struct
   let runs_keys = [ "snakehead::sorted_by"; "snakehead::min_by"; "snakehead::max_by"; "snakehead::list_min_by"; "snakehead::list_max_by";
                     "snakehead::print_in_turn"; "snakehead::print_in_turn_with"; "snakehead::print_stderr_in_turn_with" ]
 
-  type state = { stale : Names.t; kept : Names.t; unset : Names.t (* declared, and given no value yet *) }
+  type state = { stale : Names.t; kept : Names.t; unset : Names.t (* declared and given no value yet, or nullptr *) }
 
   let join a b = match a, b with
     | None, s | s, None -> s
@@ -1682,6 +1708,9 @@ module Moves = struct
           | C.Call (C.Id f, _) when starts unroot_fn f ->
             (match Hashtbl.find_opt slot_names (number unroot_fn f) with Some n -> { s with kept = Names.remove n s.kept } | None -> s)
           | _ -> s) s es) in
+    let null = function C.Id "nullptr" -> true | _ -> false in
+    (* (what refers to no object is never stale) *)
+    let of_nothing = function C.NoInit | C.Brace [] -> true | C.Eq e -> null e | _ -> false in
     let declare t name (i : C.init) s =
       if starts "snakehead::RangeLoop" (String.trim t) then Hashtbl.replace ranges name ();
       let es = init_exprs i in
@@ -1704,7 +1733,7 @@ module Moves = struct
       else match String.contains t '&', es with
         | true, [ C.Id v ] when Hashtbl.mem vars v && not (is_held name) -> s   (* (another name of a local) *)
         | _ -> Hashtbl.replace vars name ();
-          { stale = Names.remove name s.stale; kept = Names.remove name s.kept; unset = if i = C.NoInit then Names.add name s.unset else Names.remove name s.unset } in
+          { stale = Names.remove name s.stale; kept = Names.remove name s.kept; unset = if of_nothing i then Names.add name s.unset else Names.remove name s.unset } in
     let breaks = ref None and continues = ref None in
     let rec block (s : state option) xs =
       let out = List.fold_left stmt s xs in
@@ -1726,7 +1755,7 @@ module Moves = struct
         | Some s2 ->
           let s2 = after s2 in
           let next = Option.get (join (Some s) (Some s2)) in
-          if n < 6 && not (Names.equal next.stale s.stale && Names.equal next.kept s.kept) then go next (n + 1) in
+          if n < 6 && not (Names.equal next.stale s.stale && Names.equal next.kept s.kept && Names.equal next.unset s.unset) then go next (n + 1) in
       go s 0;
       breaks := fst outer; continues := snd outer;
       !exit
@@ -1739,6 +1768,8 @@ module Moves = struct
         let s = declare t name i s in
         Some (List.fold_left (fun s n -> { s with kept = Names.add n s.kept }) s (List.filter (fun n -> n = name) (List.fold_left rooted [] (init_exprs i))))
       | C.ExprS (C.Call (C.Id f, _)) when starts "SNK_" f -> Some s   (* (the frame's declaration) *)
+      | C.ExprS (C.Bin ("=", C.Id n, e)) when null e && Hashtbl.mem vars n ->
+        Some (noted { stale = Names.remove n s.stale; kept = Names.remove n s.kept; unset = Names.add n s.unset })
       | C.ExprS e -> Some (run s [ e ])
       | C.Return e -> ignore (run s (Option.to_list e)); None
       | C.If (c, a, d) -> let s = run s [ c ] in join (block (Some s) a) (block (Some s) d)
@@ -2166,6 +2197,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
       let clears = m = Live && context = "" && not (Semantic.Ffi.program_uses ()) in
       let referred =
         let acc = Hashtbl.create 4 in
+        let mentioned v m = if Lazy.force moving then Names.mem v m.names else mentioned v m in
         let rec go (xs : C.stmt list) = List.iter (fun (x : C.stmt) ->
             (match x.st with
              | C.Decl (_, n, C.Eq (C.Id v)) when is_held v && n <> "" && n.[0] = '[' -> ()   (* (its parts: mentions of it) *)
