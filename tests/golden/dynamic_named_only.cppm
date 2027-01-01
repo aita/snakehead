@@ -130,6 +130,7 @@ SNK_SMALL Int last(list<Int> xs);
 
 // L88: t.key
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any snk_h_key);
 
     void trace_fields(py::Tracer&) const;

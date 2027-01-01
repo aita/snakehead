@@ -46,9 +46,7 @@ bytes pattern(std::int64_t n, std::int64_t seed)
 bool there_and_back(bytes data)
 {
     SNK_DEF("there_and_back", 15, bool);
-    SNK_ROOTS(data, (Int) little, (Int) big, (Int) low, (Int) high, (bytes) tmp_1, (Int) tmp_2,
-            (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5, (bytes) tmp_6, (bytes) tmp_7,
-            (bytes) tmp_8, (bytes) tmp_9, (bytes) value_1);
+    SNK_ROOTS(data, (Int) little, (Int) big, (Int) low, (Int) high, (bytes) tmp_7);
 
     Int little = py::int_from_bytes(data, "little", false);  SNK_KEEP(little); SNK_CHECK_GC(16);
     Int big = py::int_from_bytes(data, "big", false);  SNK_KEEP(big); SNK_CHECK_GC(17);
@@ -67,32 +65,31 @@ bool there_and_back(bytes data)
     //          and high.to_bytes(size + 9, "big", signed=True) == (b"\xff" if high < 0 else b"\0")
     //         * 9 + data
     //      )
-    bytes tmp_1 = data.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    Int tmp_2 = py::int_from_bytes(tmp_1, "big", false);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+    bytes tmp_1 = data.slice(nullptr, nullptr, -1);  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::int_from_bytes(tmp_1, "big", false);  SNK_CHECK(22); SNK_GC_WITH(tmp_2);
     bool and_1 = little ==
             tmp_2;
     if (and_1) {
         bytes tmp_3 = py::int_to_bytes(little, size, "little", false);
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+                SNK_CHECK(23); SNK_GC_WITH(tmp_3);
         and_1 =
-                tmp_3 == data;  SNK_DROP(tmp_3);
+                tmp_3 == data;
     }
     if (and_1) {
-        bytes tmp_4 = py::int_to_bytes(big, size, "big", false);  SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
+        bytes tmp_4 = py::int_to_bytes(big, size, "big", false);  SNK_CHECK(24); SNK_GC_WITH(tmp_4);
         and_1 =
-                tmp_4 == data;  SNK_DROP(tmp_4);
+                tmp_4 == data;
     }
     if (and_1) {
         bytes tmp_5 = py::int_to_bytes(low, size, "little", true);
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(25);
+                SNK_CHECK(25); SNK_GC_WITH(tmp_5);
         and_1 =
-                tmp_5 == data;  SNK_DROP(tmp_5);
+                tmp_5 == data;
     }
     if (and_1) {
-        bytes tmp_6 = py::int_to_bytes(high, size, "big", true);  SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
+        bytes tmp_6 = py::int_to_bytes(high, size, "big", true);  SNK_CHECK(26); SNK_GC_WITH(tmp_6);
         and_1 =
-                tmp_6 == data;  SNK_DROP(tmp_6);
+                tmp_6 == data;
     }
     if (and_1) {
         and_1 =
@@ -105,18 +102,18 @@ bool there_and_back(bytes data)
     if (and_1) {
         bytes tmp_7 = py::int_to_bytes(big, size + 9, "big", false);
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(29);
-        bytes tmp_8 = bytes::of_count(9);  SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
+        bytes tmp_8 = bytes::of_count(9);  SNK_CHECK(29); SNK_GC_WITH(tmp_8);
         and_1 =
                 tmp_7 ==
-                tmp_8 + data;  SNK_DROP(tmp_7, tmp_8); SNK_GC();
+                tmp_8 + data;  SNK_DROP(tmp_7); SNK_GC();
     }
     if (and_1) {
         bytes tmp_9 = py::int_to_bytes(high, size + 9, "big", true);
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(30);
+                SNK_CHECK(30); SNK_GC_WITH(tmp_9);
         bytes value_1 = (high < 0 ? py::bytes_literal<"\377">() : py::bytes_literal<"\000">()) * 9;
-                SNK_KEEP(value_1); SNK_CHECK_GC(21);
+                SNK_CHECK(21); SNK_GC_WITH(tmp_9, value_1);
         and_1 =
-                tmp_9 == value_1 + data;  SNK_DROP(tmp_9, value_1); SNK_GC();
+                tmp_9 == value_1 + data;  SNK_GC();
     }
     return and_1;
 }
@@ -125,9 +122,6 @@ bool there_and_back(bytes data)
 void edges()
 {
     SNK_DEF("edges", 34, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) bits, (Int) lshift_1, (Int) lshift_2,
-            (Int) lshift_3, (py::shadow::ErasedWide) held_2, (Int) n,
-            (py::shadow::ErasedWide) held_3, (Int) v, (Int) size, (bytes) little, (bytes) tmp_2);
 
     {
         auto&& held = [] {
@@ -149,7 +143,12 @@ void edges()
                 240,
             };
             return py::of_rows<list<Int>>(snk_rows_);
-        }();  SNK_KEEP(held);
+        }();
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) bits, (Int) lshift_1, (Int) lshift_2,
+                        (Int) lshift_3, (py::shadow::ErasedWide) held_2, (Int) n,
+                        (py::shadow::ErasedWide) held_3, (Int) v, (Int) size, (bytes) little,
+                        (bytes) tmp_2);
+                SNK_KEEP(held);
         for (Int bits : held) {  SNK_KEEP(bits); SNK_GC_POLL(35);
             // L36: for n in [(1 << bits) - 1, 1 << bits, (1 << bits) + 1]:
             //          for v in [n, -n]:
@@ -206,12 +205,12 @@ void edges()
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj, (bytes) tmp_1, (bytes) tmp_2,
-            (bytes) tmp_3, (bytes) data, (Int) snk_u, (bytes) randbytes_1, (str) snk_u_1,
-            (::snk::random::Random*) own, (bytes) randbytes_2);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
-    int_bytes_large::edges();  SNK_CHECK_GC(47);
+    py::stack<::snk::random::Random> random_obj;
+            SNK_ROOTS((py::stack<::snk::random::Random>) random_obj, (bytes) tmp_1, (bytes) tmp_2,
+                    (bytes) tmp_3, (bytes) data, (Int) snk_u, (bytes) randbytes_1, (str) snk_u_1,
+                    (bytes) randbytes_2);
+    int_bytes_large::edges();  SNK_CHECK(47);
     // L48: print(all(there_and_back(pattern(n, n + 1)) for n in range(60)))
     bool comp = true;
     for (std::int64_t n = 0; n < 60; n++) {  SNK_GC_POLL(48);
@@ -233,7 +232,7 @@ void main()
             SNK_CHECK_GC(49);
     py::print(there_and_back_2, there_and_back_3, there_and_back_4);  SNK_GC();
     // L50: print(there_and_back(b"\x80" + bytes(100)), there_and_back(bytes(100) + b"\x80"))
-    bytes tmp_1 = py::bytes_literal<"\200">();  SNK_KEEP(tmp_1); SNK_GC();
+    bytes tmp_1 = py::bytes_literal<"\200">();  SNK_KEEP(tmp_1);
     bytes tmp_2 = bytes::of_count(100);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
     bool there_and_back_5 = int_bytes_large::there_and_back(tmp_1 + tmp_2);
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(50);
@@ -253,12 +252,12 @@ void main()
     bytes randbytes_1 = ::snk::random::randbytes(5);  SNK_KEEP(randbytes_1); SNK_CHECK(54);
     str snk_u_1 = randbytes_1.hex();  SNK_KEEP(snk_u_1); SNK_DROP(randbytes_1); SNK_GC();
     Int getrandbits_2 = ::snk::random::getrandbits(70);  SNK_CHECK(54);
-    py::print(snk_u, snk_u_1, getrandbits_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(54);
+    py::print(snk_u, snk_u_1, getrandbits_2);
+            SNK_DROP(snk_u_1); SNK_CHECK_GC(54); SNK_KEEP(random_obj);
     ::snk::random::Random* own = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 12});
-            SNK_KEEP(own); SNK_CHECK_GC(55);
+            SNK_CHECK_GC(55);
     // L56: print(own.randbytes(200000) == data)
-    bytes randbytes_2 = own->randbytes(200000);
-            SNK_KEEP(randbytes_2); SNK_DROP(own); SNK_CHECK(56);
+    bytes randbytes_2 = own->randbytes(200000);  SNK_KEEP(randbytes_2); SNK_CHECK(56);
     py::print(randbytes_2 == data);  SNK_DROP(data, randbytes_2); SNK_GC();
 }
 
@@ -267,7 +266,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::random::snk_h_init();  SNK_CHECK(3);
 
     int_bytes_large::main();  SNK_CHECK(59);
 }

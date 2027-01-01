@@ -47,15 +47,17 @@ bool K::eq_(K* o)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (Int) m,
-            (py::shadow::ErasedWide) held_3, (Int) spread, (set<K*>) comp,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) mod_1, (Int) mod_2, (set<K*>) s,
-            (set<K*>) comp_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (Int) mod_3,
-            (Int) mod_4, (set<K*>) t, (set<K*>) comp_3, (py::RangeLoop<true>) i_range_1_3,
-            (Int) i_big_1_3, (Int) mod_5, (Int) mod_6);
 
     {
-        auto&& held = list<Int>{15, 16, 17, 24, 33};  SNK_KEEP(held);
+        auto&& held = list<Int>{15, 16, 17, 24, 33};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2,
+                        (Int) m, (py::shadow::ErasedWide) held_3, (Int) spread, (set<K*>) comp,
+                        (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) mod_1, (Int) mod_2,
+                        (set<K*>) s, (set<K*>) comp_2, (py::RangeLoop<true>) i_range_1_2,
+                        (Int) i_big_1_2, (Int) mod_3, (Int) mod_4, (set<K*>) t, (set<K*>) comp_3,
+                        (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3, (Int) mod_5,
+                        (Int) mod_6);
+                SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(22);
             {
                 auto&& held_2 = list<Int>{2, 3, 4};  SNK_KEEP(held_2);
@@ -197,7 +199,7 @@ void snk_h_top()
 
     set_difference_sizes::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
-    set_difference_sizes::main();  SNK_CHECK_GC(37);
+    set_difference_sizes::main();  SNK_CHECK(37);
 }
 
 // The module's initialisation (set_difference_sizes.py's top): it runs once, at the first import of

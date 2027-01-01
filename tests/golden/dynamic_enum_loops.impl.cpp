@@ -85,8 +85,8 @@ list<str> S_names()
 {
     SNK_DEF("S_names", 13, list<str>);
 
-    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (S) m);
-    {
+    list<str> comp = list<str>::to_fill();
+    {  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (S) m);
         auto&& held = enum_members_(S{});  SNK_KEEP(held); SNK_GC();
         for (S m : held) {  SNK_KEEP(m); SNK_GC_POLL(14);
             comp.append(str(enum_name_(m)));
@@ -99,17 +99,16 @@ list<str> S_names()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (S) s_item_1, (S) s_2, (S) s_3, (list<str>) comp,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (S) s_2, (S) s_3, (list<str>) comp,
             (py::shadow::ErasedWide) held_2, (S) s, (dict<S, str>) comp_2,
             (py::shadow::ErasedWide) held_3, (S) s_4, (list<str>) comp_3, (str) elt,
             (dynamic_enum_loops::gen*) gen_1, (list<std::pair<str, str>>) comp_4,
-            (py::shadow::ErasedWide) held_4, (S) a, (py::shadow::ErasedWide) held_5, (S) b,
-            (py::shadow::ErasedWide) held_6);
+            (py::shadow::ErasedWide) held_4, (S) a, (py::shadow::ErasedWide) held_5, (S) b);
 
     {
         auto&& held = enum_members_(S{});  SNK_KEEP(held); SNK_GC();
 
-        for (S s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
+        for (S s_item_1 : held) {  SNK_GC_WITH(s_item_1);
             dynamic_enum_loops::s = s_item_1;  SNK_POLL(22);
 
 
@@ -168,7 +167,7 @@ void snk_h_top()
     }
     bool comp_5 = false;
     {
-        auto&& held_6 = enum_members_(S{});  SNK_KEEP(held_6); SNK_GC();
+        auto held_6 = enum_members_(S{});  SNK_GC_WITH(held_6);
         for (S s_5 : held_6) {  SNK_POLL(29);
             if (s_5 == S::A) {
                 comp_5 = true;

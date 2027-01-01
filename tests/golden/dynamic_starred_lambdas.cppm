@@ -99,6 +99,7 @@ SNK_SMALL Any dflt(Any cb = Any::of_type(&py::dyn::omitted));
 // L12: append(lambda *a: (i, a)) print([q(0) for q in fs]) d = {"a": lambda *a, **k: len(a) +
 //         len(k), "b": lambda x: x} print(d["a"](1, 2, z=3), d["b"](5)) if (lambda *a: a)():
 struct _snk_lambda_12_29_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(tuple_of<Any> _dyn_a);
 
     void trace_fields(py::Tracer&) const;
@@ -106,6 +107,7 @@ struct _snk_lambda_12_29_closure_0 {
 
 // L14: lambda x:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;

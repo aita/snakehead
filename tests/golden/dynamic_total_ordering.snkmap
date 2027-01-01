@@ -14,48 +14,48 @@ f 36 73 8 __eq__
 f 77 92 9 __lt__
 95 6 class V:
 f 96 137 6 __gt__
-f 141 186 6 __le__
-f 190 225 6 __ge__
-228 15 def __init__(self, n): self.n = n
-234 16 def __eq__(self, o): return self.n == o.n
-f 235 261 16 __eq__
-264 17 def __ge__(self, o): return self.n >= o.n
-270 14 class W:
-f 271 312 14 __le__
-f 316 360 14 __gt__
-f 364 399 14 __lt__
-401 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
-f 402 410 10 <lambda>
-413 3 from functools import total_ordering
-429 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
-483 11 try: V(1) >= 3
-l 484 489
-491 12 except TypeError as e: print(e)
-l 490 493
-495 18 print(W(1) < W(2), W(2) <= W(2), W(3) > W(3))
-f 414 505 1 <module>
-509 3 from functools import total_ordering
-g 564
-565 3 from functools import total_ordering
+f 141 185 6 __le__
+f 189 224 6 __ge__
+227 15 def __init__(self, n): self.n = n
+233 16 def __eq__(self, o): return self.n == o.n
+f 234 260 16 __eq__
+263 17 def __ge__(self, o): return self.n >= o.n
+269 14 class W:
+f 270 311 14 __le__
+f 315 358 14 __gt__
+f 362 398 14 __lt__
+400 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
+f 401 409 10 <lambda>
+412 3 from functools import total_ordering
+426 10 print(V(1) < V(2), V(1) >= V(2), V(2) > V(1), V(1) <= V(1), max(V(1), V(3)).p, sorted([V(3), V(1)])[0].p)
+480 11 try: V(1) >= 3
+l 481 486
+488 12 except TypeError as e: print(e)
+l 487 490
+492 18 print(W(1) < W(2), W(2) <= W(2), W(3) > W(3))
+f 413 502 1 <module>
+506 3 from functools import total_ordering
+g 561
+562 3 from functools import total_ordering
+g 565
+566 3 from functools import total_ordering
 g 568
 569 3 from functools import total_ordering
-g 571
-572 3 from functools import total_ordering
+g 573
+574 3 from functools import total_ordering
 g 576
 577 3 from functools import total_ordering
 g 579
 580 3 from functools import total_ordering
-g 582
-583 3 from functools import total_ordering
-g 607
-608 3 from functools import total_ordering
+g 604
+605 3 from functools import total_ordering
+g 608
+609 3 from functools import total_ordering
 g 611
 612 3 from functools import total_ordering
-g 614
-615 3 from functools import total_ordering
+g 615
+616 3 from functools import total_ordering
 g 618
 619 3 from functools import total_ordering
 g 621
 622 3 from functools import total_ordering
-g 624
-625 3 from functools import total_ordering

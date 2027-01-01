@@ -41,19 +41,19 @@ SNK_SMALL str rep(str s, Int n)
 // L9: def grow(xs: list[int], n: int) -> list[int]:
 SNK_SMALL list<Int> grow(list<Int> xs, Int n)
 {
-    SNK_DEF("grow", 9, list<Int>);  SNK_ROOTS(xs, n);
+    SNK_DEF("grow", 9, list<Int>);
 
-    xs *= n;  SNK_KEEP(xs); SNK_DROP(n); SNK_CHECK_GC(10);
+    xs *= n;  SNK_CHECK(10); SNK_GC_WITH(xs);
     return xs;
 }
 
 // L14: def saug(s: str, n: int) -> str:
 str saug(str s, Int n)
 {
-    SNK_DEF("saug", 14, str);  SNK_ROOTS(s, n, (str) r_1);
+    SNK_DEF("saug", 14, str);  SNK_ROOTS(s);
 
     SNK_TRY {
-        str r_1 = s * n;  SNK_KEEP(r_1); SNK_CHECK_GC(16);
+        str r_1 = s * n;  SNK_CHECK(16); SNK_GC_WITH(r_1);
         s = r_1;  SNK_KEEP(s);
     } SNK_EXCEPT(OverflowError, e) {
         py::print("s", s, py::text_of_exception(e));  SNK_CHECK_GC(18);
@@ -255,7 +255,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    runtime_errors_caught::main();  SNK_CHECK_GC(118);
+    runtime_errors_caught::main();  SNK_CHECK(118);
 }
 
 // The module's initialisation (runtime_errors_caught.py's top): it runs once, at the first import

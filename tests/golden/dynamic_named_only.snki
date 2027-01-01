@@ -5,8 +5,8 @@ class Tool: heap
   field n: Any
   field log: Any
   def __init__(n: Any) -> None: may raise RecursionError; may allocate; escapes n
-  def by_str(x: Any) -> Any: may raise RecursionError; noalloc; escapes x
-  def by_caller(x: Any) -> Any: may raise RecursionError; noalloc; escapes x
+  def by_str(x: Any) -> str: noalloc; escapes x
+  def by_caller(x: Any) -> str: noalloc; escapes x
   def size() -> Any: noalloc
   def $set_size(v: Any) -> None: noalloc; escapes v
   def key(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
@@ -19,8 +19,9 @@ class Tool: heap
   def nor_that(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
 class Sub(Tool): heap
   def hook() -> str: may raise RecursionError; noalloc
+def unused(x: Any) -> None: may raise RecursionError; may allocate; escapes x
 def handler(x: int) -> int: may raise ValueError, RecursionError; may allocate; escapes x
 def last(xs: list[int]) -> int: noalloc
 def $init() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
 def $start() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
-cpp-interface 9487c0bf6365d87d3178f1a06015ab67
+cpp-interface 6e3573a739ab41d481ac1c64462aa143

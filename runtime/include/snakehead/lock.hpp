@@ -7,7 +7,7 @@
 // container, and each read and store of a field, is atomic, as in CPython. An object that is not
 // promoted is reached by one thread and takes no lock: Locked asks the collector for the
 // object's lock byte (snakehead::gc::lock_byte), which only a promoted one has. In any other
-// program, and under --threads=racy (SNAKEHEAD_THREADS_RACY, T2), Locked is empty and a field is
+// program, and under threads = "racy" (SNAKEHEAD_THREADS_RACY, T2), Locked is empty and a field is
 // read as it is.
 //
 // The rule of a lock: while a Locked lives, no user code runs, nothing is raised, no safe point is passed, and no other lock is
@@ -293,7 +293,7 @@ inline void drop_held_locks() noexcept
         me.owner->in[--me.depth].store(nullptr, std::memory_order_release);
 #endif
 }
-// Under --threads=racy the program keeps its own threads apart, and the collector alone has to be kept out of
+// Under threads = "racy" the program keeps its own threads apart, and the collector alone has to be kept out of
 // a change: an operation that changes a container asks this in place of "may another thread reach it", and is the plain
 // one but while a shared cycle marks. (That begins and ends in a stop, and no thread stops inside an operation, so
 // the answer holds to the operation's end. An operation that only reads asks nothing: the collector only reads too.)
@@ -528,7 +528,7 @@ using LockedPairWrite = LockedPair;
 // How the program is built with threads, for the linker: names that say it, as of the int's size (int.hpp), which
 // the runtime defines (core.cpp) and each object of the header form refers to. A host's library
 // compiled another way would lay out a list, or take an object's lock, as the rest of the program does not.
-// (the texts hold no comma: a linker option's value on Windows, which link.exe refuses with one)
+// (the texts hold no comma and no '=': a linker option's value on Windows, which link.exe refuses with one, and MSVC ignores with the other)
 #if defined(SNAKEHEAD_NO_MODULES) && !defined(SNAKEHEAD_MCU)
 #if !defined(SNAKEHEAD_THREADS)
 #define SNAKEHEAD_THREADS_NAME snakehead_program_does_not_import_threading
@@ -538,10 +538,10 @@ using LockedPairWrite = LockedPair;
 #define SNAKEHEAD_THREADS_TEXT "threading is imported but no thread started"
 #elif defined(SNAKEHEAD_THREADS_RACY)
 #define SNAKEHEAD_THREADS_NAME snakehead_option_threads_racy
-#define SNAKEHEAD_THREADS_TEXT "--threads=racy"
+#define SNAKEHEAD_THREADS_TEXT "threads = \"racy\""
 #else
 #define SNAKEHEAD_THREADS_NAME snakehead_option_threads_atomic
-#define SNAKEHEAD_THREADS_TEXT "--threads=atomic"
+#define SNAKEHEAD_THREADS_TEXT "threads = \"atomic\""
 #endif
 #if defined(SNAKEHEAD_HOST_KEEPS)
 #define SNAKEHEAD_SHARES_NAME snakehead_build_without_host_shares
@@ -555,9 +555,16 @@ extern "C" const char SNAKEHEAD_THREADS_NAME;
 extern "C" const char SNAKEHEAD_SHARES_NAME;
 #endif
 #if defined(_MSC_VER)
-#pragma detect_mismatch("snakehead --threads", SNAKEHEAD_THREADS_TEXT)
+#if defined(SNAKEHEAD_VM_EMBEDDED)   // (as the int's: int.hpp)
+#define SNAKEHEAD_THREADS_CHECK "snakehead_vm threads"
+#define SNAKEHEAD_SHARES_CHECK "snakehead_vm shares in [host]"
+#else
+#define SNAKEHEAD_THREADS_CHECK "snakehead threads"
+#define SNAKEHEAD_SHARES_CHECK "snakehead shares in [host]"
+#endif
+#pragma detect_mismatch(SNAKEHEAD_THREADS_CHECK, SNAKEHEAD_THREADS_TEXT)
 #if defined(SNAKEHEAD_THREADS)
-#pragma detect_mismatch("snakehead shares in [host]", SNAKEHEAD_SHARES_TEXT)
+#pragma detect_mismatch(SNAKEHEAD_SHARES_CHECK, SNAKEHEAD_SHARES_TEXT)
 #endif
 #else
 #if defined(__ELF__) && defined(__has_attribute)

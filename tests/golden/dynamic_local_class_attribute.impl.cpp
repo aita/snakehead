@@ -105,9 +105,9 @@ void written()
 // dynamic_local_class_attribute.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1, (Any) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) module_1);
 
-    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(3);
     dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name = false;
@@ -116,8 +116,8 @@ void snk_h_top()
     Any module_1 = py::box(str("__main__"));  SNK_KEEP(module_1); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("written")), Any(), py::box(str("written.<locals>.Said")),
-            py::box(str("said"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(3);
-    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1, tmp_1); SNK_CHECK(3);
+            py::box(str("said"))});  SNK_CHECK(3); SNK_GC_WITH(tmp_1);
+    ::snk::_dyn_docs::note(module_1, tmp_1);  SNK_DROP(module_1); SNK_CHECK(3);
     dynamic_local_class_attribute::snk_u_Zudyncls_writtenZpZflocalsZgZpSaidZd_name =
             py::stored_global<Any>(py::box(str("a")));  SNK_GC();
     dynamic_local_class_attribute::snk_h_set_Zudyncls_writtenZpZflocalsZgZpSaidZd_name = true;

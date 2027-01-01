@@ -15,7 +15,7 @@ program with hints is the original and its hints, no more ([bench/ORIGINALS.md](
 ## 1. The gap, split
 
 Times, ms an iteration **[m]**. "typed" = the typed copy; "64-bit" = the typed copy
-with `--int native`, the upper bound of what ranges can give.
+with `int = "native"`, the upper bound of what ranges can give.
 
 | program | hint-free | typed | typed, 64-bit | PyPy | Node | Java | C++ |
 |---|---:|---:|---:|---:|---:|---:|---:|

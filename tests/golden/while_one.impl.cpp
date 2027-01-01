@@ -32,7 +32,7 @@ Int past(Int n)
             return n;
         }
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // L12: def halved(n: int) -> int:
@@ -40,15 +40,15 @@ Int halved(Int n)
 {
     SNK_DEF("halved", 12, Int);
 
-    bool broke13_4 = false;  SNK_ROOTS(n);
-    while (true) {  SNK_GC_POLL(13);
+    bool broke13_4 = false;
+    while (true) {  SNK_GC_WITH(n); SNK_POLL(13);
         if (static_cast<std::int64_t>(n.low_bits() & 1ULL) != 0) {
             broke13_4 = true;
             break;
         }
-        n = py::floordiv(n, Int(2));  SNK_KEEP(n);
+        n = py::floordiv(n, Int(2));
     }
-    if (!broke13_4) {
+    if (!broke13_4) {  SNK_ROOTS(n);
         py::print("never here");  SNK_GC();
     }
     return n;
@@ -85,7 +85,7 @@ void snk_h_top()
 
     // L36: print(past(1), halved(24), bound(), never())
 
-    Int past_1 = while_one::past(1);  SNK_KEEP(past_1); SNK_CHECK_GC(36);
+    Int past_1 = while_one::past(1);  SNK_KEEP(past_1); SNK_CHECK(36);
     Int halved_1 = while_one::halved(24);  SNK_CHECK(36);
     str bound_1 = while_one::bound();  SNK_CHECK(36);
     str never_1 = while_one::never();  SNK_CHECK(36);

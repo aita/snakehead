@@ -28,14 +28,13 @@ constexpr const char* snk_file_ = "dynamic_collections_int_float.py";
 // L29: def __init__(self, size):
 SNK_SMALL void Window::init_(Int size)
 {
-    SNK_DEF("__init__", 29, void);
-    SNK_ROOTS(this, size, (::snk::_dyn_collections::deque*) deque_1);
+    SNK_DEF("__init__", 29, void);  SNK_ROOTS(this, size);
 
     // L30: self.items = deque([0.5], maxlen=size)
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(0.5)}), py::box(size));
-            SNK_KEEP(deque_1); SNK_DROP(size); SNK_CHECK_GC(30);
+            SNK_DROP(size); SNK_CHECK(30); SNK_GC_WITH(deque_1);
     this->items = deque_1;
 }
 
@@ -50,15 +49,14 @@ void Window::add(Int v)
 // L35: def start(self, values):
 SNK_SMALL void Window::start(list<Int> values)
 {
-    SNK_DEF("start", 35, void);
-    SNK_ROOTS(this, values, (Any) tmp_1, (::snk::_dyn_collections::deque*) deque_1);
+    SNK_DEF("start", 35, void);  SNK_ROOTS(this, values, (Any) tmp_1);
 
     // L36: self.items = deque(values)
     Any tmp_1 = py::dyn::box_list(values, "list[int]");
             SNK_KEEP(tmp_1); SNK_DROP(values); SNK_CHECK_GC(36);
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), tmp_1, Any());
-            SNK_KEEP(deque_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+            SNK_DROP(tmp_1); SNK_CHECK(36); SNK_GC_WITH(deque_1);
     this->items = deque_1;
 }
 
@@ -119,10 +117,9 @@ void snk_h_top()
                     (Any) aug_item58_0, (str) _str_4,
                     (::snk::_dyn_collections::OrderedDict*) ordereddict_1, (Any) items_1,
                     (Any) held64, (Any) held64_2, (::snk::_dyn_collections::Counter*) counter_1,
-                    (Any) aug_item66_0, (str) _str_5, (Any) tmp_10,
-                    (::snk::_dyn_collections::ChainMap*) chainmap_1, (Any) print_arg0_3,
+                    (Any) aug_item66_0, (str) _str_5, (Any) tmp_10, (Any) print_arg0_3,
                     (::snk::_dyn_collections::ChainMap*) print_arg1_3);
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();
     dynamic_collections_int_float::q = py::stored_global<Any>(py::dyn::unbound());
 
     // L5: q = deque()
@@ -236,8 +233,7 @@ void snk_h_top()
     py::print(_str_1);  SNK_CHECK_GC(25);
 
     // L39: w = Window(2)
-    Window* window_1 = py::init_rooted(py::make<Window>(), 2);
-            SNK_KEEP(window_1); SNK_CHECK_GC(39);
+    Window* window_1 = py::init_rooted(py::make<Window>(), 2);  SNK_KEEP(window_1); SNK_CHECK(39);
     dynamic_collections_int_float::w = py::stored_global<Window*>(window_1);  SNK_CHECK(39);
     dynamic_collections_int_float::w->add(1);  SNK_CHECK(40);
     dynamic_collections_int_float::w->add(2);  SNK_CHECK(41);
@@ -250,7 +246,7 @@ void snk_h_top()
     py::print(_str_3);  SNK_CHECK_GC(44);
 
     // L46: dist = defaultdict(lambda: float("inf"))
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -377,10 +373,9 @@ void snk_h_top()
             SNK_DROP(tmp_9, window_1); SNK_CHECK_GC(68);
     ::snk::_dyn_collections::ChainMap* chainmap_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::ChainMap>(), tuple_of<Any>{tmp_10});
-            SNK_KEEP(chainmap_1); SNK_DROP(tmp_10); SNK_CHECK_GC(68);
+            SNK_DROP(tmp_10); SNK_CHECK(68);
     dynamic_collections_int_float::m =
-            py::stored_global<::snk::_dyn_collections::ChainMap*>(chainmap_1);
-            SNK_DROP(chainmap_1); SNK_CHECK(68);
+            py::stored_global<::snk::_dyn_collections::ChainMap*>(chainmap_1);  SNK_CHECK(68);
     dynamic_collections_int_float::m->snk_u_ZuZusetitem_Zu(py::box(str("b")), py::box(Int(2)));
             SNK_CHECK_GC(69);
     // L70: print(m["b"], m)

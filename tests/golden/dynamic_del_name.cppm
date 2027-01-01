@@ -105,11 +105,10 @@ template <> inline Any targets<std::pair<Int, Int>>(list<std::pair<Int, Int>> pa
     Any seen = py::dyn::unbound();
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
-            SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_4,
-                    (str) tmp_5);
-    seen = py::box(list<Any>::to_fill());  SNK_KEEP(seen); SNK_GC();
+    seen = py::box(list<Any>::to_fill());  SNK_GC_WITH(pairs, seen, a, b);
+            SNK_ROOTS(pairs, seen, a, b, (Any) tmp_1, (Any) tmp_4, (str) tmp_5);
     // L51: for a, b in pairs:
-    for (auto held : pairs) {  SNK_KEEP(held); SNK_GC();
+    for (auto held : pairs) {  SNK_GC_WITH(held);
         auto& [_dyn_a_51_4, _dyn_b_51_4] = held;  SNK_POLL(51);
         a = py::box(_dyn_a_51_4);  SNK_KEEP(a);
         b = py::box(_dyn_b_51_4);  SNK_KEEP(b);
@@ -147,11 +146,10 @@ template <> inline Any targets<std::pair<str, str>>(list<std::pair<str, str>> pa
     Any seen = py::dyn::unbound();
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
-            SNK_ROOTS(pairs, seen, a, b, (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_4,
-                    (str) tmp_5);
-    seen = py::box(list<Any>::to_fill());  SNK_KEEP(seen); SNK_GC();
+    seen = py::box(list<Any>::to_fill());  SNK_GC_WITH(pairs, seen, a, b);
+            SNK_ROOTS(pairs, seen, a, b, (Any) tmp_1, (Any) tmp_4, (str) tmp_5);
     // L51: for a, b in pairs:
-    for (auto held : pairs) {  SNK_KEEP(held); SNK_GC();
+    for (auto held : pairs) {  SNK_GC_WITH(held);
         auto& [_dyn_a_51_4, _dyn_b_51_4] = held;  SNK_POLL(51);
         a = py::box(_dyn_a_51_4);  SNK_KEEP(a);
         b = py::box(_dyn_b_51_4);  SNK_KEEP(b);

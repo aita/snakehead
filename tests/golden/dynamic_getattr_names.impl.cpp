@@ -30,11 +30,11 @@ SNK_SMALL void O::init_()
 // L7: def f(o, name, getattr):
 SNK_SMALL Any f(O* o, str name, fn<std::pair<str, Int>(O*, str)> getattr)
 {
-    SNK_DEF("f", 7, Any);  SNK_ROOTS(getattr, (std::pair<str, Int>) result_1);
+    SNK_DEF("f", 7, Any);  SNK_ROOTS(getattr);
 
     // L7: return getattr(o, name)
     std::pair<str, Int> result_1 = getattr(o, name);
-            SNK_KEEP(result_1); SNK_DROP(getattr); SNK_CHECK_GC(7);
+            SNK_DROP(getattr); SNK_CHECK(7); SNK_GC_WITH(result_1);
     return py::box(result_1);
 }
 
@@ -46,22 +46,24 @@ str getattr_closure_4::operator()(O* o, str n)
 // L9: def g(o, name):
 Any g(O* o, str name)
 {
-    SNK_DEF("g", 9, Any);
+    SNK_DEF("g", 9, Any);  SNK_ROOTS(o, name, (fn<str(O*, str)>) getattr);
 
-    fn<str(O*, str)> getattr = getattr_closure_4{};  SNK_ROOTS(getattr, (str) result_1);
+    fn<str(O*, str)> getattr = fn<str(O*, str)>::anew(getattr_closure_4{});
+            SNK_KEEP(getattr); SNK_GC();
     // L11: return getattr(o, name)
-    str result_1 = getattr(o, name);  SNK_KEEP(result_1); SNK_DROP(getattr); SNK_CHECK_GC(11);
+    str result_1 = getattr(o, name);
+            SNK_DROP(getattr, name, o); SNK_CHECK(11); SNK_GC_WITH(result_1);
     return py::box(result_1);
 }
 
 // L13: def h(o, name):
 SNK_SMALL Any h(Any o, Any name)
 {
-    SNK_DEF("h", 13, Any);  SNK_ROOTS(o, name, (Any) tmp_1);
+    SNK_DEF("h", 13, Any);  SNK_ROOTS(o, name);
 
     // L13: return getattr(o, name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {o, name});
-            SNK_KEEP(tmp_1); SNK_DROP(name, o); SNK_CHECK_GC(13);
+            SNK_DROP(name, o); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -72,16 +74,15 @@ Int snk_h_ov200_h(O* o, str name)
 }
 
 // L13: def h(o, name):
-Int snk_h_ov250_h(O* o, str name)
+Any snk_h_ov250_h(O* o, str name)
 {
-    SNK_DEF("h", 13, Int);
+    SNK_DEF("h", 13, Any);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o, (Any) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o);
     // L13: return getattr(o, name)
     Any tmp_1 = py::dyn::getattr(site_x_1, py::box(o));
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(13);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
-    return tmp_2;
+            SNK_DROP(o); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 Any lambda_closure_5::operator()(Any o, Any n)
@@ -90,14 +91,14 @@ Any lambda_closure_5::operator()(Any o, Any n)
 }
 
 // L15: def k(o, name):
-list<str> k(O* o, str name)
+list<Any> k(O* o, str name)
 {
-    SNK_DEF("k", 15, list<str>);
+    SNK_DEF("k", 15, list<Any>);
 
-    list<str> comp = list<str>::to_fill();
+    list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(o, name, comp, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) getattr);
     // L15: [getattr(o, name) for getattr in (lambda o, n: n,)]
-    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_5{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_5{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"k.<locals>.<lambda>", ps, 2}; return &info;
@@ -109,8 +110,7 @@ list<str> k(O* o, str name)
         for (Any getattr : held) {  SNK_KEEP(getattr); SNK_GC_POLL(15);
             // L15: [getattr(o, name) for getattr in (lambda o, n: n,)]
             Any tmp_2 = py::dyn::call(getattr, {py::box(o), py::box(name)});  SNK_CHECK(15);
-            str tmp_3 = py::unbox_str(tmp_2, nullptr);  SNK_CHECK(15);
-            comp.append(tmp_3);
+            comp.append(tmp_2);  SNK_CHECK(15);
         }
     }
     return comp;
@@ -139,29 +139,32 @@ std::pair<str, Int> lambda_closure_3::operator()(O* o, str n)
 // dynamic_getattr_names.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<O>) o_obj, (Int) snk_u);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<O> o_obj;  SNK_KEEP(o_obj);
+    py::stack<O> o_obj;
     dynamic_getattr_names::snk_u_Zudyncls_OZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_names::snk_u_Zudyncls_OZd_x = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
     // L8: print(f(O(), "a", lambda o, n: (n, 0)))
     O* o = py::init(py::make<O>());
-    fn<std::pair<str, Int>(O*, str)> getattr = lambda_closure_3{};
-    Any f_1 = dynamic_getattr_names::f(o, "a", getattr);  SNK_CHECK(8);
+            SNK_ROOTS((py::stack<O>) o_obj, o, (Int) held14, (Any) held14_2, (list<Any>) k_1);
+    fn<std::pair<str, Int>(O*, str)> getattr =
+            fn<std::pair<str, Int>(O*, str)>::anew(lambda_closure_3{});  SNK_GC_WITH(getattr);
+    Any f_1 = dynamic_getattr_names::f(o, "a", getattr);  SNK_DROP(o); SNK_CHECK(8);
     py::print(f_1);  SNK_CHECK_GC(8);
     // L12: print(g(O(), "a"))
     Any g_1 = dynamic_getattr_names::g(py::init(py::make<O>()), "a");  SNK_CHECK(12);
-    py::print(g_1);  SNK_CHECK_GC(12);
+    py::print(g_1);  SNK_CHECK_GC(12); SNK_KEEP(o_obj);
     // L14: print(h(O(), "a"), h(O(), "x"))
-    Int snk_u = dynamic_getattr_names::snk_h_ov200_h(py::init(o_obj.make()), "a");
-            SNK_KEEP(snk_u); SNK_GC();
-    Int ov250_h_1 = dynamic_getattr_names::snk_h_ov250_h(py::init(py::make<O>()), "x");
-            SNK_CHECK(14);
-    py::print(snk_u, ov250_h_1);  SNK_CHECK_GC(14);
+    Int held14 = dynamic_getattr_names::snk_h_ov200_h(py::init(o_obj.make()), "a");
+            SNK_KEEP(held14); SNK_GC();
+    Any held14_2 = dynamic_getattr_names::snk_h_ov250_h(py::init(py::make<O>()), "x");
+            SNK_KEEP(held14_2); SNK_CHECK(14);
+    py::print_in_turn(held14, held14_2);  SNK_DROP(held14_2); SNK_CHECK_GC(14);
     // L16: print(k(O(), "a"))
-    list<str> k_1 = dynamic_getattr_names::k(py::init(py::make<O>()), "a");  SNK_CHECK(16);
-    py::print(k_1);  SNK_CHECK_GC(16);
+    list<Any> k_1 = dynamic_getattr_names::k(py::init(py::make<O>()), "a");
+            SNK_KEEP(k_1); SNK_CHECK(16);
+    py::print(py::box(k_1));  SNK_DROP(k_1); SNK_CHECK_GC(16);
 }
 
 // The module's initialisation (dynamic_getattr_names.py's top): it runs once, at the first import
@@ -197,6 +200,7 @@ void snk_h_start()
 void O::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(O, "O", "__main__");
@@ -229,7 +233,8 @@ static const py::dyn::Field snk_dyn_O_attrs_[] = {
         &dynamic_getattr_names::snk_u_Zudyncls_OZd_x},
 };
 static const py::dyn::ClassTable snk_dyn_O_{&O::descriptor, snk_dyn_O_fields_, 1,
-        snk_dyn_O_methods_, 1, snk_dyn_O_attrs_, 1, nullptr, nullptr, 0,
+        snk_dyn_O_methods_, 1, snk_dyn_O_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<O*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<O>()))); },
         "O.__init__", 0, nullptr, 0, &py::dyn::clone_object<O>};

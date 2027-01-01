@@ -767,16 +767,21 @@ enum class Given : std::uint8_t {
     Back,     // it changes it and does not keep it: as Hold, and give_back puts the items into the old one
     Refuse,   // it changes it, and more: a TypeError here
     Bytes,    // no list: a standard function's `data: bytes`, which takes the bytes of what holds bytes, as they are now
+    Loop,     // the copy of a loop that is written for a list of such items (Typed_loops): it reads and changes it, and none of the program's code runs meanwhile
 };
 template <class T>
 void lend_all(const Any& a, const T& typed, Given how);
 template <bool OrNone, class T>
 T given_item(const Any& x)
 {
-    T v{};
-    (void)item_as<OrNone>(x, v);
-    lend_all(x, v, Given::Keep);
-    return v;
+    if constexpr (std::is_same_v<T, Any>) {
+        return x;
+    } else {
+        T v{};
+        (void)item_as<OrNone>(x, v);
+        lend_all(x, v, Given::Keep);
+        return v;
+    }
 }
 template <bool OrNone, class T>
 struct ListOf {
@@ -796,10 +801,17 @@ struct ListOf {
             out.append(boxed(x));
         return box(out);
     }
-    static bool fits(const Any& x)
+    static bool item_as_one(const Any& x)
     {
         T v{};
         return item_as<OrNone>(x, v);
+    }
+    static bool fits(const Any& x)
+    {
+        if constexpr (std::is_same_v<T, Any>)   // (a list of Anys that was a typed one: loosen)
+            return true;
+        else
+            return item_as_one(x);
     }
     static void set(Object* of, std::size_t i, const Any& x)
     {
@@ -825,13 +837,44 @@ template <bool OrNone, class T>
 constexpr ListKind kind_of_list()
 {
     using L = ListOf<OrNone, T>;
-    if constexpr (ItemOfAny<T>)
+    if constexpr (ItemOfAny<T> || std::is_same_v<T, Any>)
         return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, &L::fits, &L::set, &L::append, &L::splice};
     else
         return {&ListObject<T>::descriptor, &L::size, &L::read, &L::slice, &L::erase, nullptr, nullptr, nullptr, nullptr};
 }
 template <bool OrNone, class T>
 inline constexpr ListKind list_kind = kind_of_list<OrNone, T>();
+// What is done most with a list that typed_list_of made, at the place, where it is one of ints, floats or strs, typed code does not hold it
+// and no other thread reaches it; else false or null: the list's ListKind does it, or says what is wrong.
+template <class T>
+inline constexpr FieldList::Plain plain_of = std::is_same_v<T, Int> ? FieldList::Ints : std::is_same_v<T, double> ? FieldList::Floats : std::is_same_v<T, str> ? FieldList::Strs : FieldList::Other;
+template <class T>
+SNAKEHEAD_INLINE bool plain_is(const FieldList* f) { return f->plain == plain_of<T> && !snakehead::detail::shared_now(f->of); }
+template <class T>
+SNAKEHEAD_INLINE ListObject<T>& plain_items(const FieldList* f) { return *static_cast<ListObject<T>*>(f->of); }
+template <class T>
+SNAKEHEAD_INLINE ListObject<T>* plain_list(const FieldList* f) { return plain_is<T>(f) ? &plain_items<T>(f) : nullptr; }
+SNAKEHEAD_INLINE bool plain_length(const FieldList* f, std::int64_t& n)
+{
+    if (plain_is<Int>(f))
+        n = static_cast<std::int64_t>(plain_items<Int>(f).items.size());
+    else if (plain_is<double>(f))
+        n = static_cast<std::int64_t>(plain_items<double>(f).items.size());
+    else if (plain_is<str>(f))
+        n = static_cast<std::int64_t>(plain_items<str>(f).items.size());
+    else
+        return false;
+    return true;
+}
+// (item i of one whose length was asked, i within it)
+SNAKEHEAD_INLINE Any plain_part(const FieldList* f, std::int64_t i)
+{
+    if (f->plain == FieldList::Ints)
+        return Any::of_int(static_cast<const ListObject<Int>*>(f->of)->items.begin()[i]);
+    if (f->plain == FieldList::Floats)
+        return Any::of_float(static_cast<const ListObject<double>*>(f->of)->items.begin()[i]);
+    return Any::of_object(&StrObject::descriptor, static_cast<const ListObject<str>*>(f->of)->items.begin()[i].object());
+}
 // ... a typed list that typed code holds too: the list itself (OrNone: its items may be None), its
 // type as it is written
 template <bool OrNone, class T>
@@ -1350,6 +1393,13 @@ void give_back(const Any& a, const Any& typed);
 // the operation is at, not for those of the code it calls, which may hold the list. levels: 1, the list alone; 2, the
 // lists in it too, and so on; -1, each list that the operation converts (rows += [[1], [2]]), -2, and those in it.
 Any hand(Any x, Int levels);
+// The lists of dynamic code whose items a hint says, where a loaded module may set the name to a list of its own (Typed_loops): whether x holds a typed one
+// by reference, of ints, floats, bools or strs (1 to 4); and x, a list that nothing else has, as such a one where each of its items is just that
+bool holds_list(Any x, Int items);
+Any typed_list_of(Any x, Int items);
+// A typed list of typed_list_of's that no typed code holds (FieldList::loose; any other stays as it is) as a list of Anys from now on, for all
+// that have it: where a value of another type goes in, and where typed code takes it as a list of another type
+void loosen(const Any& a);
 Any handed_over(Any r);
 // (of both engines, whose levels of calls are numbers of their own)
 void hand_list(const Object* list, int levels, std::int64_t at);
@@ -1361,6 +1411,11 @@ struct HandedItems {
     explicit HandedItems(int levels);
     ~HandedItems();
 };
+inline void held(FieldList* f)   // (typed code holds the list from now on)
+{
+    f->loose = false;
+    f->plain = FieldList::Other;
+}
 template <class T>
 struct Lending {
     static void of(const Any&, const T&, Given) {}
@@ -1392,6 +1447,7 @@ struct Lending<list<T>> {
         if (typed.object() == nullptr || !any_is_list(a))   // (None)
             return;
         if (typed_list<T>(a) == typed.object()) {   // the list itself
+            held(static_cast<FieldList*>(a.object()));
             if (how == Given::Back || how == Given::Refuse)
                 (void)changing_typed(typed.object());
             return;
@@ -1451,9 +1507,18 @@ struct Lending<std::variant<Ts...>> {
     }
 };
 // a converted by f, and lent
+template <class T>
+void loosen_for(const Any& a, std::type_identity<list<T>>)
+{
+    if (a.type() == &FieldList::descriptor && typed_list<T>(a) == nullptr) [[unlikely]]
+        loosen(a);
+}
+inline void loosen_for(const Any&, ...) {}
 template <Given How, class F>
 auto given(const Any& a, F&& f)
 {
+    if constexpr (How != Given::Read && How != Given::Hold)
+        loosen_for(a, std::type_identity<std::remove_cvref_t<decltype(f(a))>>{});
     const auto typed = f(a);
     lend_all(a, typed, How);
     return typed;
@@ -2567,15 +2632,95 @@ SNAKEHEAD_INLINE bool quick_square(const Any& a, Any& out)
     out = Any::of_float(r);
     return quick_finite(r);
 }
-// the items of a list or a tuple of dynamic code
+// the items of a list or a tuple of dynamic code, or of a typed list by reference
 SNAKEHEAD_INLINE bool quick_length(const Any& a, std::int64_t& n)
 {
     if (a.type() != &tuple_type && (a.type() != &ListObject<Any>::descriptor || is_lent(a.object_unchecked()) || watching_lists)) [[unlikely]]
-        return false;
+        return a.type() == &FieldList::descriptor && !watching_lists && plain_length(static_cast<const FieldList*>(a.object_unchecked()), n);
     n = static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
     return true;
 }
-SNAKEHEAD_INLINE const Any& quick_part(const Any& a, std::int64_t i) { return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i]; }
+SNAKEHEAD_INLINE Any quick_part(const Any& a, std::int64_t i)
+{
+    if (a.type() == &FieldList::descriptor) [[unlikely]]
+        return plain_part(static_cast<const FieldList*>(a.object_unchecked()), i);
+    return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i];
+}
+// The changes of such a list (not of a tuple), each after the test that it can be made: v goes in as it is, and there is room for one more
+SNAKEHEAD_INLINE bool quick_own(const Any& a) { return a.type() == &ListObject<Any>::descriptor && a.object_unchecked()->type == &ListObject<Any>::gc_type && !snakehead::detail::shared_now(a.object_unchecked()); }
+SNAKEHEAD_INLINE const FieldList* quick_field(const Any& a) { return static_cast<const FieldList*>(a.object_unchecked()); }
+template <class T>
+SNAKEHEAD_INLINE list<T> quick_of(const Any& a) { return list<T>::of_object(static_cast<ListObject<T>*>(quick_field(a)->of)); }
+// (an index from the front alone)
+SNAKEHEAD_INLINE bool quick_can_put(const Any& a, std::int64_t at, const Any& v)
+{
+    const auto i = static_cast<std::uint64_t>(at);
+    if (a.type() != &FieldList::descriptor)
+        return quick_own(a) && i < static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size();
+    const FieldList* const f = quick_field(a);
+    return v.type() == &int_type ? two_small(v, v) && plain_is<Int>(f) && i < plain_items<Int>(f).items.size()
+        : v.type() == &float_type ? plain_is<double>(f) && i < plain_items<double>(f).items.size()
+        : v.type() == &StrObject::descriptor && plain_is<str>(f) && i < plain_items<str>(f).items.size();
+}
+SNAKEHEAD_INLINE void quick_put(const Any& a, std::int64_t at, const Any& v)
+{
+    const auto i = static_cast<std::size_t>(at);
+    if (a.type() != &FieldList::descriptor)
+        (void)list<Any>::of_object(static_cast<ListObject<Any>*>(a.object_unchecked())).store_element(at, v);
+    else if (v.type() == &int_type)
+        plain_items<Int>(quick_field(a)).items.in_place(i) = v.int_value();
+    else if (v.type() == &float_type)
+        plain_items<double>(quick_field(a)).items.in_place(i) = v.float_value();
+    else
+        quick_of<str>(a).set(Int(at), str::of_object(static_cast<StrObject*>(v.object_unchecked())));
+}
+SNAKEHEAD_INLINE bool quick_has_room(const Any& a, const Any& v)
+{
+    if (a.type() != &FieldList::descriptor)
+        return quick_own(a) && !static_cast<ListObject<Any>*>(a.object_unchecked())->items.shown_full();
+    const FieldList* const f = quick_field(a);
+    return v.type() == &int_type ? two_small(v, v) && plain_is<Int>(f) && !plain_items<Int>(f).items.shown_full()
+        : v.type() == &float_type ? plain_is<double>(f) && !plain_items<double>(f).items.shown_full()
+        : v.type() == &StrObject::descriptor && plain_is<str>(f) && !plain_items<str>(f).items.shown_full();
+}
+SNAKEHEAD_INLINE void quick_push(const Any& a, const Any& v)
+{
+    if (a.type() != &FieldList::descriptor)
+        list<Any>::of_object(static_cast<ListObject<Any>*>(a.object_unchecked())).append(v);
+    else if (v.type() == &int_type)
+        quick_of<Int>(a).append(v.int_value());
+    else if (v.type() == &float_type)
+        quick_of<double>(a).append(v.float_value());
+    else
+        quick_of<str>(a).append(str::of_object(static_cast<StrObject*>(v.object_unchecked())));
+}
+// the last item, where there is one; quick_drop takes it from the list
+SNAKEHEAD_INLINE bool quick_last(const Any& a, Any& out)
+{
+    std::int64_t n = 0;
+    if (a.type() == &FieldList::descriptor) {
+        const FieldList* const f = quick_field(a);
+        if (!plain_length(f, n) || n == 0)
+            return false;
+        out = plain_part(f, n - 1);
+        return true;
+    }
+    if (!quick_own(a) || (n = static_cast<std::int64_t>(static_cast<ListObject<Any>*>(a.object_unchecked())->items.size())) == 0)
+        return false;
+    out = static_cast<ListObject<Any>*>(a.object_unchecked())->items.begin()[n - 1];
+    return true;
+}
+SNAKEHEAD_INLINE void quick_drop(const Any& a)
+{
+    if (a.type() != &FieldList::descriptor)
+        (void)list<Any>::of_object(static_cast<ListObject<Any>*>(a.object_unchecked())).pop();
+    else if (quick_field(a)->plain == FieldList::Ints)
+        (void)quick_of<Int>(a).pop();
+    else if (quick_field(a)->plain == FieldList::Floats)
+        (void)quick_of<double>(a).pop();
+    else
+        (void)quick_of<str>(a).pop();
+}
 // a small int in a list or a tuple of ints, strs and Nones
 bool quick_contains(const Any& x, const Any& c, bool& out);
 // == of two values that are no objects of the program's: 0, 1, or -1 where it can not say. (By value, and with no place for the
@@ -2760,6 +2905,7 @@ struct Answer {
     const char* name;
     Answer* next;
     bool of_tuple = false;      // the class is a NamedTuple
+    bool puts = false;          // a property with a setter, which a store runs (field->put)
 };
 extern const Answer no_answer;   // of a type that no value has
 extern const Descriptor no_type;   // such a type (None's is null)
@@ -3351,8 +3497,11 @@ inline Any setattr_value(const Site& s, Any o, Any v)   // setattr(o, name, v), 
 }
 inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
+bool setitem_plain(Any a, Any key, Any v);   // of a typed list by reference (plain_list); false: setitem_other
 inline void setitem(Any a, Any key, Any v)
 {
+    if (a.type() == &FieldList::descriptor && setitem_plain(a, key, v)) [[unlikely]]
+        return;
     if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
         if (Any* const p = item_of<true>(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
             *p = v;
@@ -3447,6 +3596,17 @@ public:
                 return true;
             }
         }
+        else if (of_ == Of::typed) {
+            const auto* const f = static_cast<const FieldList*>(over_.object_unchecked());
+            if (plain_is<Int>(f) && static_cast<std::uint64_t>(at_) < plain_items<Int>(f).items.size()) [[likely]] {
+                out = Any::of_int(plain_items<Int>(f).items.begin()[at_++]);
+                return true;
+            }
+            if (const Any v = typed_next(); !v.is_none()) {
+                out = v;
+                return true;
+            }
+        }
         Any one;   // (`out` in a register, not a place that step() is given)
         if (!step(one))
             return false;
@@ -3460,13 +3620,14 @@ public:
     }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs, items };
+    enum class Of : std::uint8_t { nothing, sequence, typed, set, range, iterator, pairs, items };
     friend Loop loop_apart(Any v);
     friend Loop loop(Any v);
     friend Loop loop_other(Any v);
     template <class A, class B>
     friend Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to);
     bool step(Any& out);
+    Any typed_next();   // of a list of ints, floats or strs, by its value; None: step() asks
     Any pair_;                // (loop_apart) the pair of a dict's items, one for all steps
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)

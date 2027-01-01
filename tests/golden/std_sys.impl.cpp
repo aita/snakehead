@@ -72,7 +72,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+    ::snk::snakehead_sys::snk_h_init();
 
     std_sys::main();  SNK_CHECK(26);
 }

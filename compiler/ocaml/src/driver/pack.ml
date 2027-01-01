@@ -4,6 +4,8 @@
    squashfs of the AppDir: the program, its desktop entry and icon, the libraries of snakehead.ffi.
    Or as an .app, macOS' directory of the same; what is made has not been run on a Mac. *)
 
+module Unix = Host_unix
+
 let write path data = Out_channel.with_open_bin path (fun oc -> output_string oc data)
 let read path = In_channel.with_open_bin path In_channel.input_all
 
@@ -13,7 +15,7 @@ let rec remove path =
   | _ -> Unix.unlink path
   | exception Unix.Unix_error (Unix.ENOENT, _, _) -> ()
 
-let copy ?(mode = 0o644) src dst =
+let copy ?(mode : int = 0o644) src dst =
   write dst (read src);
   Unix.chmod dst mode
 
@@ -54,7 +56,7 @@ let runtime ~cpu ~scratch =
       Toolchain.mkdir_p dir;
       let missing why = failwith (Printf.sprintf "AppImage's runtime could not be fetched (%s): put %s where SNAKEHEAD_APPIMAGE_RUNTIME names it" why url) in
       let part = Printf.sprintf "%s.%d" file (Unix.getpid ()) in
-      prerr_endline ("note: fetching AppImage's runtime, once: " ^ url);
+      Syntax.Diag.notice ("note: fetching AppImage's runtime, once: " ^ url);
       (match Toolchain.run "curl" [ "--fail"; "--silent"; "--show-error"; "--location"; "--output"; part; url ] with
        | 0 -> ()
        | n -> remove part; missing (Printf.sprintf "curl: exit status %d" n)
@@ -113,14 +115,19 @@ let needed s =
 (* A shared library by its file's name: x.so, x.so.1.2, x.dylib, x.tbd *)
 let is_shared f =
   let f = Filename.basename f in
-  List.exists (Filename.check_suffix f) [ ".so"; ".dylib"; ".tbd" ] || Str.string_match (Str.regexp ".*\\.so\\(\\.[0-9]+\\)+$") f 0
+  List.exists (Filename.check_suffix f) [ ".so"; ".dylib"; ".tbd" ] || (* (libx.so.1.2) *)
+     (let rec numbered f = match String.rindex_opt f '.' with
+         | Some i when i + 1 < String.length f && Syntax.Find.run Syntax.Find.digit f (i + 1) = String.length f ->
+           let rest = String.sub f 0 i in Filename.check_suffix rest ".so" || numbered rest
+         | _ -> false in
+      numbered f)
 
 (* What the linker found by name in libraries in [host] and the system where [out] runs must have *)
 let note_needed ~out ~libraries data =
   let beside = List.map Filename.basename libraries in
   match List.filter (fun l -> not (List.mem (Filename.basename l) beside)) (needed data) with
   | [] -> ()
-  | ls -> prerr_endline (Printf.sprintf "note: %s needs %s where it runs, which %s not in it" out (String.concat ", " ls) (if List.length ls = 1 then "is" else "are"))
+  | ls -> Syntax.Diag.notice (Printf.sprintf "note: %s needs %s where it runs, which %s not in it" out (String.concat ", " ls) (if List.length ls = 1 then "is" else "are"))
 
 (* -- .AppImage --------------------------------------------------------------------------- *)
 
@@ -232,7 +239,7 @@ let appimage ~runtime_dir ~notices ~(project : Semantic.Project.t) ~dir ~program
   Unix.chmod part 0o755;
   Sys.rename part out;
   (match List.fold_left (fun acc f -> max acc (glibc_of (read f))) (glibc_of data) libraries with
-   | Some v -> prerr_endline (Printf.sprintf "note: %s needs glibc 2.%d or later where it runs: to serve older systems, build on the oldest of them" out v)
+   | Some v -> Syntax.Diag.notice (Printf.sprintf "note: %s needs glibc 2.%d or later where it runs: to serve older systems, build on the oldest of them" out v)
    | None -> ());
   note_needed ~out ~libraries data;
   out
@@ -313,6 +320,6 @@ let app ~notices ~(project : Semantic.Project.t) ~dir ~program ~libraries exe =
   let codesign = "/usr/bin/codesign" in
   let sign f = Toolchain.run ~quiet:true codesign [ "--force"; "--sign"; "-"; f ] = 0 in
   if not (Sys.file_exists codesign) then
-    prerr_endline (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --deep --sign - %s" out (Filename.quote out))
+    Syntax.Diag.notice (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --deep --sign - %s" out (Filename.quote out))
   else if not (List.for_all sign (libraries @ [ out ])) then failwith (Printf.sprintf "codesign could not sign %s" out);
   out

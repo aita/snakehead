@@ -123,6 +123,7 @@ SNK_SMALL Any plain(Any x);
 
 // L52: def plain(y):
 struct plain_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()(Any y);
 
     void trace_fields(py::Tracer&) const;
@@ -133,6 +134,7 @@ Any outer();
 
 // L46: lambda e:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any e);
 
     void trace_fields(py::Tracer&) const;
@@ -140,6 +142,7 @@ struct lambda_closure_0 {
 
 // L46: lambda e:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any e);
 
     void trace_fields(py::Tracer&) const;

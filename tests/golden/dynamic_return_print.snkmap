@@ -3,15 +3,15 @@ file dynamic_return_print.cppm dynamic_return_print.py
 30 5 class S:
 47 11 class T:
 69 19 def g(k):
-78 20 x = print("g", k, T())
-82 21 if k: return print("g", k, T())
-90 22 return x, [print(k, k)], x is None
-f 70 94 19 g
-96 19 def g(k):
-105 20 x = print("g", k, T())
-111 21 if k: return print("g", k, T())
-120 22 return x, [print(k, k)], x is None
-f 97 124 19 g
+76 20 x = print("g", k, T())
+80 21 if k: return print("g", k, T())
+88 22 return x, [print(k, k)], x is None
+f 70 92 19 g
+94 19 def g(k):
+101 20 x = print("g", k, T())
+106 21 if k: return print("g", k, T())
+114 22 return x, [print(k, k)], x is None
+f 95 118 19 g
 file dynamic_return_print.impl.cpp dynamic_return_print.py
 24 6 def __setitem__(self, k, v): return print("s", k)
 f 25 30 6 __setitem__

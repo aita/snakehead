@@ -119,7 +119,7 @@ void plain(Any base);
 
 // L177: lambda n, size, total:
 struct lambda_closure_0 {
-    py::Cell<Any>* seen;
+    Any seen;
     Any operator()(Any n, Any size, Any total);
 
     void trace_fields(py::Tracer& t) const;

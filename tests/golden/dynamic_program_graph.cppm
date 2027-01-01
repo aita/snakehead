@@ -8,46 +8,18 @@
 // Shortest paths and the containers of collections without hints.
 module;
 
-#include <string>
 #include <tuple>
-#include <type_traits>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_program_graph;
 
 import snakehead;
-import _dyn_collections;
 
 namespace snk::dynamic_program_graph {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dynamic_program_graph
 
@@ -57,16 +29,17 @@ export namespace snk::dynamic_program_graph {
 struct Graph : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<::snk::_dyn_collections::defaultdict> adj{};
+    Any adj{};
+    Any dyn_attrs_{};
 
     // L5: def __init__(self, edges):
-    void init_(list<std::tuple<str, str, std::variant<double, Int>>> edges);
+    void init_(Any edges);
 
     // L8: def dijkstra(self, s):
-    std::pair<Any, Any> dijkstra(str s);
+    Any dijkstra(Any s);
 
     // L17: def path(self, s, t):
-    Any path(str s, str t);
+    Any path(Any s, Any t);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -76,12 +49,17 @@ struct Graph : Object {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
-    std::variant<Int, str> y{};
+    Any x{};
+    Any y{};
     py::dyn::KeptHash hash_kept_{};   // its hash, once it is asked for
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, std::variant<Int, str> y);
+    void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L26: P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(),
     //         p._replace(x=5), p[0], P._fields, P._make([3, 4]))
@@ -93,21 +71,21 @@ struct P : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::pair<Int, std::variant<Int, str>> as_tuple_(const P* o) { return {o->x, o->y}; }
+inline std::pair<Any, Any> as_tuple_(const P* o) { return {o->x, o->y}; }
 
+inline Any g{};
+inline Any c{};
+inline Any od{};
 inline Any snk_u_Zudyncls_PZd_Zufields{};
-inline Graph* g{};
-inline ::snk::_dyn_collections::Counter* c{};
-inline ::snk::_dyn_collections::OrderedDict* od{};
-inline P* p{};
+inline Any p{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
     py::trace(tracer, g);
     py::trace(tracer, c);
     py::trace(tracer, od);
+    py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
     py::trace(tracer, p);
 }
 

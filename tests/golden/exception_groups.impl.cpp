@@ -39,17 +39,16 @@ SNK_SMALL void Bad::init_(Int code)
 void collect(list<Exception*> errors)
 {
     SNK_DEF("collect", 9, void);
-    SNK_ROOTS(errors, (Any) message, (Any) tmp_1,
-            (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_1);
 
     if (py::len(errors) != 0) {
         // L11: raise ExceptionGroup("several", errors)
-        Any message = py::box(str("several"));  SNK_KEEP(message); SNK_GC();
+        Any message = py::box(str("several"));  SNK_GC_WITH(errors, message);
+                SNK_ROOTS(errors, message, (Any) tmp_1);
         Any tmp_1 = py::dyn::box_list(errors, "list[Exception]");
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+                SNK_KEEP(tmp_1); SNK_DROP(errors); SNK_CHECK_GC(11);
         ::snk::snakehead_groups::ExceptionGroup* exceptiongroup_1 =
                 py::init_rooted(py::make<::snk::snakehead_groups::ExceptionGroup>(), message,
-                tmp_1);  SNK_KEEP(exceptiongroup_1); SNK_DROP(message, tmp_1); SNK_CHECK_GC(11);
+                tmp_1);  SNK_CHECK(11);
         SNK_RAISE(exceptiongroup_1, 11);
     }
 }
@@ -73,18 +72,16 @@ Any lambda_closure_3::operator()(Any _snk_x_1)
 Int work(list<Exception*> errors)
 {
     SNK_DEF("work", 12, Int);
-    SNK_ROOTS(errors, (py::stack<::snk::snakehead_groups::Star>) star_obj, (Int) n,
-            (::snk::snakehead_groups::Star*) _snk_star_1, (Any) tmp_1,
-            (list<BaseException*>) exceptions_1, (BaseException*) x, (Any) tmp_2, (str) message_1,
-            (Int) snk_u, (str) _repr_1);
 
-    py::stack<::snk::snakehead_groups::Star> star_obj;  SNK_KEEP(star_obj);
-    Int n = 0;  SNK_KEEP(n);
+    py::stack<::snk::snakehead_groups::Star> star_obj;
+    Int n = 0;
+            SNK_ROOTS(errors, (py::stack<::snk::snakehead_groups::Star>) star_obj, n, (Any) tmp_1,
+                    (str) message_1, (Int) snk_u, (str) _repr_1);
     SNK_TRY {
-        exception_groups::collect(errors);  SNK_CHECK_GC(15);
+        exception_groups::collect(errors);  SNK_CHECK(15);
     } SNK_EXCEPT(BaseException) {
-        ::snk::snakehead_groups::Star* _snk_star_1 = py::init_rooted(star_obj.make());
-                SNK_KEEP(_snk_star_1); SNK_GC();
+                SNK_KEEP(star_obj);
+        ::snk::snakehead_groups::Star* _snk_star_1 = py::init_rooted(star_obj.make());  SNK_GC();
         SNK_TRY {
         } SNK_EXCEPT(Bad) {
         } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
@@ -112,12 +109,12 @@ Int work(list<Exception*> errors)
                     // L17: for x in e.exceptions:
                     //          if isinstance(x, Bad): n += x.code
                     //          elif isinstance(x, ExceptionGroup): n += 100 * len(x.exceptions)
-                    list<BaseException*> exceptions_1 = e->exceptions();
-                            SNK_KEEP(exceptions_1); SNK_CHECK(17);
-                    for (BaseException* x : exceptions_1) {  SNK_KEEP(x); SNK_POLL(17);
-                        if (py::is<Bad>(x)) {  SNK_GC();
+                    list<BaseException*> exceptions_1 = e->exceptions();  SNK_CHECK(17);
+                    for (BaseException* x : exceptions_1) {  SNK_POLL(17);
+                        if (py::is<Bad>(x)) {  SNK_GC_WITH(exceptions_1, x);
                             n = py::own::add<1>(n, static_cast<Bad*>(x)->code);  SNK_KEEP(n);
-                        } else if (py::is<::snk::snakehead_groups::ExceptionGroup>(x)) {  SNK_GC();
+                        } else if (py::is<::snk::snakehead_groups::ExceptionGroup>(x)) {
+                                    SNK_GC_WITH(exceptions_1, x);
                             list<BaseException*> exceptions_2 =
                                     static_cast<::snk::snakehead_groups::ExceptionGroup*>(
                                     x)->exceptions();  SNK_CHECK(19);
@@ -125,7 +122,6 @@ Int work(list<Exception*> errors)
                                     SNK_KEEP(n);
                         }
                     }
-                            SNK_DROP(exceptions_1);
                 } SNK_END_TRY
             } SNK_EXCEPT(BaseException, _snk_left_1) {
                 _snk_star_1->failed(py::box(_snk_left_1));  SNK_CHECK_GC(16);
@@ -143,8 +139,8 @@ Int work(list<Exception*> errors)
                 static constexpr py::dyn::FuncInfo info{"work.<locals>.<lambda>", ps, 1};
                 return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
-        bool takes_those_2 = _snk_star_1->takes_those(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(20);
+                });  SNK_DROP(tmp_1); SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        bool takes_those_2 = _snk_star_1->takes_those(tmp_2);  SNK_CHECK(20);
         if (takes_those_2) {
             SNK_TRY {
                 SNK_TRY {
@@ -171,7 +167,7 @@ Int work(list<Exception*> errors)
         //          for x in e.exceptions:
         //              if isinstance(x, Bad): n += x.code
         //              elif isinstance(x, ExceptionGroup): n += 100 * len(x.exceptions)
-        bool ends_1 = _snk_star_1->ends();  SNK_DROP(_snk_star_1); SNK_CHECK(16);
+        bool ends_1 = _snk_star_1->ends();  SNK_CHECK(16);
         if (ends_1) {
             // L16: except* Bad as e:
             //          for x in e.exceptions:
@@ -240,43 +236,41 @@ void snk_h_top()
             (::snk::snakehead_groups::BaseExceptionGroup*) a_1,
             (::snk::snakehead_groups::BaseExceptionGroup*) a_2, (str) print_arg0,
             (::snk::snakehead_groups::BaseExceptionGroup*) print_arg1, (str) print_arg2,
-            (Any) tmp_4, (BaseException*) first_2, (str) tmp_5, (str) f_1, (Any) message_1,
-            (Any) exceptions_2, (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_2,
-            (str) f_2, (Any) message_2, (Any) exceptions_3, (Mine*) mine_1, (str) f_3,
-            (::snk::snakehead_groups::Star*) _snk_star_2_1, (Any) tmp_6,
+            (BaseException*) first_2, (str) f_1, (Any) message_1, (Any) exceptions_2,
+            (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_2, (str) f_2, (Any) message_2,
+            (Any) exceptions_3, (Mine*) mine_1, (str) f_3,
+            (::snk::snakehead_groups::Star*) _snk_star_2_1,
             (::snk::snakehead_groups::Star*) _snk_star_2_2,
-            (::snk::snakehead_groups::Star*) _snk_star_2_3, (BaseException*) w_3, (str) tmp_7,
-            (Any) message_3, (Any) tmp_8, (Any) tmp_9, (Any) exceptions_4,
-            (::snk::snakehead_groups::ExceptionGroup*) exceptiongroup_3, (Any) message_4,
-            (Any) exceptions_5);
+            (::snk::snakehead_groups::Star*) _snk_star_2_3, (BaseException*) w_3, (Any) message_3,
+            (Any) exceptions_4);
 
-    ::snk::snakehead_groups::snk_h_init();  SNK_GC();
+    ::snk::snakehead_groups::snk_h_init();
     ::snk::traceback::snk_h_init();
     // L26: print(work([]), work([Bad(1), Bad(2)]), work([Bad(1), ValueError("v"),
     //         ExceptionGroup("in", [Bad(5), TypeError()])]))
     Int work_1 = exception_groups::work(list<Exception*>::to_fill());
             SNK_KEEP(work_1); SNK_CHECK(26);
-    Bad* bad_1 = py::init_rooted(py::make<Bad>(), 1);  SNK_KEEP(bad_1); SNK_CHECK_GC(26);
-    Bad* bad_2 = py::init_rooted(py::make<Bad>(), 2);  SNK_KEEP(bad_2); SNK_CHECK_GC(26);
+    Bad* bad_1 = py::init_rooted(py::make<Bad>(), 1);  SNK_KEEP(bad_1); SNK_CHECK(26);
+    Bad* bad_2 = py::init_rooted(py::make<Bad>(), 2);  SNK_KEEP(bad_2); SNK_CHECK(26);
     Int work_2 = exception_groups::work(list<Exception*>{bad_1, bad_2});
             SNK_KEEP(work_2); SNK_CHECK(26);
-    Bad* bad_3 = py::init_rooted(py::make<Bad>(), 1);  SNK_KEEP(bad_3); SNK_CHECK_GC(26);
+    Bad* bad_3 = py::init_rooted(py::make<Bad>(), 1);  SNK_KEEP(bad_3); SNK_CHECK(26);
     ValueError* tmp_1 = py::exception_with<ValueError>(py::box(str("v")));
             SNK_KEEP(tmp_1); SNK_GC();
     Any message = py::box(str("in"));  SNK_KEEP(message); SNK_GC();
-    Bad* bad_4 = py::init_rooted(py::make<Bad>(), 5);  SNK_KEEP(bad_4); SNK_CHECK_GC(26);
+    Bad* bad_4 = py::init_rooted(py::make<Bad>(), 5);  SNK_KEEP(bad_4); SNK_CHECK(26);
     Any tmp_2 = py::box(bad_4);  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(py::exception_with<TypeError>());  SNK_KEEP(tmp_3); SNK_GC();
     Any exceptions = py::box(list<Any>{tmp_2, tmp_3});  SNK_KEEP(exceptions); SNK_GC();
     ::snk::snakehead_groups::ExceptionGroup* exceptiongroup_1 =
             py::init_rooted(py::make<::snk::snakehead_groups::ExceptionGroup>(), message,
-            exceptions);  SNK_KEEP(exceptiongroup_1); SNK_CHECK_GC(26);
+            exceptions);  SNK_KEEP(exceptiongroup_1); SNK_CHECK(26);
     Int work_3 = exception_groups::work(list<Exception*>{bad_3, tmp_1, exceptiongroup_1});
             SNK_KEEP(work_3); SNK_CHECK(26);
     py::print(work_1, work_2, work_3);  SNK_CHECK_GC(26);
     SNK_TRY {
         // L28: work([Bad(1), KeyError("k")])
-        Bad* bad_5 = py::init_rooted(py::make<Bad>(), 1);  SNK_KEEP(bad_5); SNK_CHECK_GC(28);
+        Bad* bad_5 = py::init_rooted(py::make<Bad>(), 1);  SNK_KEEP(bad_5); SNK_CHECK(28);
         exception_groups::work(list<Exception*>{bad_5,
                 py::exception_with<KeyError>(py::box(str("k")))});
                 SNK_DROP(bad_5); SNK_CHECK_GC(28);
@@ -319,9 +313,9 @@ void snk_h_top()
                  static constexpr py::dyn::Param ps[] = {{"e", 0, false}};
                 static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_4); SNK_DROP(_repr_1, a_1, values_1); SNK_CHECK_GC(33);
+                });  SNK_DROP(_repr_1, a_1, values_1); SNK_CHECK(33); SNK_GC_WITH(tmp_4);
         ::snk::snakehead_groups::BaseExceptionGroup* _snk_typed_subgroup_1 =
-                g->_snk_typed_subgroup(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(33);
+                g->_snk_typed_subgroup(tmp_4);  SNK_CHECK(33);
         exception_groups::c = py::stored_global<::snk::snakehead_groups::BaseExceptionGroup*>(
                 _snk_typed_subgroup_1);  SNK_CHECK(33);
         exception_groups::snk_h_set_c = true;
@@ -356,8 +350,8 @@ void snk_h_top()
                 value_1 = _str_1;
             } else {
                 BaseException* first_3 = exception_groups::first;
-                str tmp_5 = py::exception_own_str(first_3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
-                value_1 = tmp_5;  SNK_DROP(tmp_5);
+                str tmp_5 = py::exception_own_str(first_3);  SNK_CHECK(36); SNK_GC_WITH(tmp_5);
+                value_1 = tmp_5;
             }
             str print_text1 = value_1;
             py::print(print_text1);  SNK_CHECK_GC(36);
@@ -372,13 +366,13 @@ void snk_h_top()
             SNK_KEEP(exceptions_2); SNK_GC();
     ::snk::snakehead_groups::ExceptionGroup* exceptiongroup_2 =
             py::init_rooted(py::make<::snk::snakehead_groups::ExceptionGroup>(), message_1,
-            exceptions_2);  SNK_KEEP(exceptiongroup_2); SNK_CHECK_GC(41);
+            exceptions_2);  SNK_KEEP(exceptiongroup_2); SNK_CHECK(41);
     str f_2 = exception_groups::f(exceptiongroup_2);  SNK_KEEP(f_2); SNK_CHECK(41);
     Any message_2 = py::box(str("m"));  SNK_KEEP(message_2); SNK_GC();
     Any exceptions_3 = py::box(list<Any>{py::box(py::exception_with<ValueError>())});
             SNK_KEEP(exceptions_3); SNK_GC();
     Mine* mine_1 = py::init_rooted(py::make<Mine>(), message_2, exceptions_3);
-            SNK_KEEP(mine_1); SNK_CHECK_GC(41);
+            SNK_KEEP(mine_1); SNK_CHECK(41);
     str f_3 = exception_groups::f(mine_1);  SNK_KEEP(f_3); SNK_CHECK(41);
     py::print(f_1, f_2, f_3);  SNK_CHECK_GC(41);
     SNK_TRY {
@@ -388,7 +382,7 @@ void snk_h_top()
         } SNK_EXCEPT(BaseException) {
             exception_groups::_snk_star_2 =
                     py::stored_global<::snk::snakehead_groups::Star*>(
-                    py::init_rooted(py::make<::snk::snakehead_groups::Star>()));  SNK_GC();
+                    py::init_rooted(py::make<::snk::snakehead_groups::Star>()));
             exception_groups::snk_h_set_Zusnk_star_2 = true;
             SNK_TRY {
             } SNK_EXCEPT(Stop) {
@@ -403,9 +397,9 @@ void snk_h_top()
                      static constexpr py::dyn::Param ps[] = {{"_snk_x_2", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0]); });  SNK_KEEP(tmp_6); SNK_CHECK_GC(45);
+                     return f(a[0]); });  SNK_CHECK(45); SNK_GC_WITH(tmp_6);
             bool takes_those_1 = _snk_star_2_1->takes_those(tmp_6);
-                    SNK_DROP(_snk_star_2_1, tmp_6); SNK_CHECK(45);
+                    SNK_DROP(_snk_star_2_1); SNK_CHECK(45);
             if (takes_those_1) {
                 SNK_TRY {
                     SNK_TRY {
@@ -464,8 +458,8 @@ void snk_h_top()
                 value_2 = _repr_3;
             } else {
                 BaseException* w_4 = exception_groups::w;
-                str tmp_7 = py::exception_own_repr(w_4);  SNK_KEEP(tmp_7); SNK_CHECK_GC(50);
-                value_2 = tmp_7;  SNK_DROP(tmp_7);
+                str tmp_7 = py::exception_own_repr(w_4);  SNK_CHECK(50); SNK_GC_WITH(tmp_7);
+                value_2 = tmp_7;
             }
             py::print(value_2);  SNK_CHECK_GC(50);
         }
@@ -475,23 +469,19 @@ void snk_h_top()
             SNK_DROP(mine_1, tmp_1, tmp_2, tmp_3); SNK_PASS();
     // L52: print(h(ExceptionGroup("q", [ValueError(), ValueError()])))
     Any message_3 = py::box(str("q"));  SNK_KEEP(message_3); SNK_GC();
-    Any tmp_8 = py::box(py::exception_with<ValueError>());  SNK_KEEP(tmp_8); SNK_GC();
-    Any tmp_9 = py::box(py::exception_with<ValueError>());  SNK_KEEP(tmp_9); SNK_GC();
-    Any exceptions_4 = py::box(list<Any>{tmp_8, tmp_9});
-            SNK_KEEP(exceptions_4); SNK_DROP(tmp_8, tmp_9); SNK_GC();
+    Any tmp_8 = py::box(py::exception_with<ValueError>());  SNK_GC_WITH(tmp_8);
+    Any tmp_9 = py::box(py::exception_with<ValueError>());  SNK_GC_WITH(tmp_8, tmp_9);
+    Any exceptions_4 = py::box(list<Any>{tmp_8, tmp_9});  SNK_KEEP(exceptions_4); SNK_GC();
     ::snk::snakehead_groups::ExceptionGroup* exceptiongroup_3 =
             py::init_rooted(py::make<::snk::snakehead_groups::ExceptionGroup>(), message_3,
-            exceptions_4);
-            SNK_KEEP(exceptiongroup_3); SNK_DROP(exceptions_4, message_3); SNK_CHECK_GC(52);
-    std::int64_t h_1 = exception_groups::h(exceptiongroup_3);
-            SNK_DROP(exceptiongroup_3); SNK_CHECK(52);
+            exceptions_4);  SNK_DROP(exceptions_4, message_3); SNK_CHECK(52);
+    std::int64_t h_1 = exception_groups::h(exceptiongroup_3);  SNK_CHECK(52);
     py::print(h_1);  SNK_CHECK_GC(52);
     // L53: b2 = BaseExceptionGroup("z", [ValueError()])
-    Any message_4 = py::box(str("z"));  SNK_KEEP(message_4); SNK_GC();
+    Any message_4 = py::box(str("z"));  SNK_GC_WITH(message_4);
     Any exceptions_5 = py::box(list<Any>{py::box(py::exception_with<ValueError>())});
-            SNK_KEEP(exceptions_5); SNK_GC();
-    Any make_group_1 = ::snk::snakehead_groups::make_group(message_4, exceptions_5);
-            SNK_DROP(exceptions_5, message_4); SNK_CHECK(53);
+            SNK_GC_WITH(message_4, exceptions_5);
+    Any make_group_1 = ::snk::snakehead_groups::make_group(message_4, exceptions_5);  SNK_CHECK(53);
     exception_groups::b2 = py::stored_global<Any>(make_group_1);  SNK_CHECK(53);
     py::print(py::any_is_object<::snk::snakehead_groups::ExceptionGroup>(exception_groups::b2));
             SNK_GC();

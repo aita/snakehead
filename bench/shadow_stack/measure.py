@@ -46,9 +46,9 @@ def build(name, src, proj, mode):
     out = BUILD / f"{name}-{mode}"
     env = dict(os.environ, SNAKEHEAD_NO_CACHE="1")
     env["SNAKEHEAD_SHADOW_STACK"] = mode
-    cmd = [str(SNK), "build", str(src), "--cc", "clang", "--release", "--no-debug", "--build-dir", str(out)]
+    cmd = [str(SNK), "build", str(src), "--cc", "clang", "--release", '--config=profile.release.debug="none"', "--build-dir", str(out)]
     if proj:
-        cmd += ["--project", str(proj)]
+        cmd += ["--manifest-path", str(proj)]
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=ROOT)
     if r.returncode:
         sys.exit(f"build {name} {mode}:\n{r.stdout}\n{r.stderr}")

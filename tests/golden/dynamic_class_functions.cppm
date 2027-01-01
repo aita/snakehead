@@ -82,6 +82,10 @@ struct I : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a = 0);
+    inline void init_fresh_(Int a = 0)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+    }
 
     // L42: def twice(self):
     SNK_SMALL Int twice();
@@ -111,6 +115,7 @@ Any reads(Any c, Any o);
 
 // L71: lambda o:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any o);
 
     void trace_fields(py::Tracer&) const;
@@ -118,6 +123,7 @@ struct lambda_closure_0 {
 
 // L71: lambda o:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any o);
 
     void trace_fields(py::Tracer&) const;

@@ -138,12 +138,12 @@ bool Raising::eq_(K* other)
 // L63: def __init__(self, n: int | None) -> None:
 SNK_SMALL void Caught::init_(Optional<Int> n)
 {
-    SNK_DEF("__init__", 63, void);  SNK_ROOTS(this, (Raising*) raising_1);
+    SNK_DEF("__init__", 63, void);  SNK_ROOTS(this);
 
     K::init_(n);  SNK_CHECK_GC(64);
     // L65: self.inner = Raising(1)
     Raising* raising_1 = py::init_rooted(py::make<Raising>(), Optional<Int>{py::some, 1});
-            SNK_KEEP(raising_1); SNK_CHECK_GC(65);
+            SNK_CHECK(65);
     this->inner = raising_1;
 }
 
@@ -152,7 +152,7 @@ bool Caught::eq_(K* other)
 {
     SNK_DEF("__eq__", 67, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     SNK_TRY {
         // L69: print(self.inner == self.inner)
         bool eq_1 = py::asked<false>(this->inner, this->inner,
@@ -160,8 +160,8 @@ bool Caught::eq_(K* other)
         py::print(eq_1);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L71: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(71);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(71);
     } SNK_END_TRY
     return true;
 }
@@ -192,7 +192,7 @@ bool Late::eq_(K* other)
     SNK_DEF("__eq__", 83, bool);
 
     py::Unrooted unrooted_;
-    bool result = false;  SNK_ROOTS(this, other);
+    bool result = false;  SNK_ROOTS(this);
     SNK_TRY {
         result = py::decline();
     } SNK_FINALLY {
@@ -217,9 +217,9 @@ void Late::checked()
     SNK_TRY {
         // L93: print(Raising(1) == Raising(1))
         Raising* raising_1 = py::init_rooted(py::make<Raising>(), Optional<Int>{py::some, 1});
-                SNK_KEEP(raising_1); SNK_CHECK_GC(93);
+                SNK_KEEP(raising_1); SNK_CHECK(93);
         Raising* raising_2 = py::init_rooted(py::make<Raising>(), Optional<Int>{py::some, 1});
-                SNK_KEEP(raising_2); SNK_CHECK_GC(93);
+                SNK_KEEP(raising_2); SNK_CHECK(93);
         bool eq_1 = py::asked<false>(raising_1, raising_2,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
                 SNK_DROP(raising_1, raising_2); SNK_CHECK_GC(93);
@@ -242,9 +242,9 @@ void main()
 
     // L99: a: list[K] = [L(None), L(None)]
     L* l_1 = py::init_rooted(py::make<L>(), Optional<Int>{py::nothing});
-            SNK_KEEP(l_1); SNK_CHECK_GC(99);
+            SNK_KEEP(l_1); SNK_CHECK(99);
     L* l_2 = py::init_rooted(py::make<L>(), Optional<Int>{py::nothing});
-            SNK_KEEP(l_2); SNK_CHECK_GC(99);
+            SNK_KEEP(l_2); SNK_CHECK(99);
     list<K*> a{l_1, l_2};  SNK_KEEP(a);
     // L100: print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
     bool eq_1 = py::asked<false>(a.unchecked(0), a.unchecked(1),
@@ -255,11 +255,11 @@ void main()
     py::print(eq_1, ne_1, tmp_1);  SNK_GC();
     // L101: t: list[K] = [Tried(None), Tried(None), Tried(1)]
     Tried* tried_1 = py::init_rooted(py::make<Tried>(), Optional<Int>{py::nothing});
-            SNK_KEEP(tried_1); SNK_CHECK_GC(101);
+            SNK_KEEP(tried_1); SNK_CHECK(101);
     Tried* tried_2 = py::init_rooted(py::make<Tried>(), Optional<Int>{py::nothing});
-            SNK_KEEP(tried_2); SNK_CHECK_GC(101);
+            SNK_KEEP(tried_2); SNK_CHECK(101);
     Tried* tried_3 = py::init_rooted(py::make<Tried>(), Optional<Int>{py::some, 1});
-            SNK_KEEP(tried_3); SNK_CHECK_GC(101);
+            SNK_KEEP(tried_3); SNK_CHECK(101);
     list<K*> t{tried_1, tried_2, tried_3};  SNK_KEEP(t);
     // L102: print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
     bool eq_2 = py::asked<false>(t.unchecked(0), t.unchecked(0),
@@ -273,9 +273,9 @@ void main()
     py::print(eq_2, eq_3, eq_4, ne_2);  SNK_GC();
     // L103: u: list[K] = [Told(None), Told(None)]
     Told* told_1 = py::init_rooted(py::make<Told>(), Optional<Int>{py::nothing});
-            SNK_KEEP(told_1); SNK_CHECK_GC(103);
+            SNK_KEEP(told_1); SNK_CHECK(103);
     Told* told_2 = py::init_rooted(py::make<Told>(), Optional<Int>{py::nothing});
-            SNK_KEEP(told_2); SNK_CHECK_GC(103);
+            SNK_KEEP(told_2); SNK_CHECK(103);
     list<K*> u{told_1, told_2};  SNK_KEEP(u);
     // L104: print(u[0] == u[0], u[0] == u[1], u[0] in u)
     bool eq_5 = py::asked<false>(u.unchecked(0), u.unchecked(0),
@@ -292,9 +292,9 @@ void main()
     py::print(eq_5, eq_6, tmp_2);  SNK_GC();
     // L105: c: list[K] = [Caught(1), Caught(2)]
     Caught* caught_1 = py::init_rooted(py::make<Caught>(), Optional<Int>{py::some, 1});
-            SNK_KEEP(caught_1); SNK_CHECK_GC(105);
+            SNK_KEEP(caught_1); SNK_CHECK(105);
     Caught* caught_2 = py::init_rooted(py::make<Caught>(), Optional<Int>{py::some, 2});
-            SNK_KEEP(caught_2); SNK_CHECK_GC(105);
+            SNK_KEEP(caught_2); SNK_CHECK(105);
     list<K*> c{caught_1, caught_2};  SNK_KEEP(c);
     // L106: print(c[0] == c[1], c[0] != c[1])
     bool eq_7 = py::asked<false>(c.unchecked(0), c.unchecked(1),
@@ -304,9 +304,9 @@ void main()
     py::print(eq_7, ne_3);  SNK_GC();
     // L107: f: list[K] = [Late(None), Late(1)]
     Late* late_1 = py::init_rooted(py::make<Late>(), Optional<Int>{py::nothing});
-            SNK_KEEP(late_1); SNK_CHECK_GC(107);
+            SNK_KEEP(late_1); SNK_CHECK(107);
     Late* late_2 = py::init_rooted(py::make<Late>(), Optional<Int>{py::some, 1});
-            SNK_KEEP(late_2); SNK_CHECK_GC(107);
+            SNK_KEEP(late_2); SNK_CHECK(107);
     list<K*> f{late_1, late_2};  SNK_KEEP(f);
     // L108: print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
     bool eq_8 = py::asked<false>(f.unchecked(0), f.unchecked(0),
@@ -327,11 +327,11 @@ void main()
     py::print(eq_8, eq_9, ne_4, tmp_3);  SNK_GC();
     // L109: b: list[K] = [Branch(None), Branch(7), K(None)]
     Branch* branch_1 = py::init_rooted(py::make<Branch>(), Optional<Int>{py::nothing});
-            SNK_KEEP(branch_1); SNK_CHECK_GC(109);
+            SNK_KEEP(branch_1); SNK_CHECK(109);
     Branch* branch_2 = py::init_rooted(py::make<Branch>(), Optional<Int>{py::some, 7});
-            SNK_KEEP(branch_2); SNK_CHECK_GC(109);
+            SNK_KEEP(branch_2); SNK_CHECK(109);
     K* k_1 = py::init_rooted(py::make<K>(), Optional<Int>{py::nothing});
-            SNK_KEEP(k_1); SNK_CHECK_GC(109);
+            SNK_KEEP(k_1); SNK_CHECK(109);
     list<K*> b{branch_1, branch_2, k_1};  SNK_KEEP(b);
     // L110: print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
     bool eq_10 = py::asked<false>(b.unchecked(0), b.unchecked(1),
@@ -354,7 +354,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_declined_finally::main();  SNK_CHECK_GC(113);
+    eq_declined_finally::main();  SNK_CHECK(113);
 }
 
 // The module's initialisation (eq_declined_finally.py's top): it runs once, at the first import of

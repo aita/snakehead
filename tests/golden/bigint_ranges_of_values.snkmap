@@ -3,27 +3,27 @@ file bigint_ranges_of_values.cppm bigint_ranges_of_values.py
 file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
 25 3 def show(what: int) -> None:
 29 4 big = 2**70
-35 5 try:
-36 6 if what == 0:
-38 7 print(bytes([1, big]))
-40 8 elif what == 1:
-42 9 print(bytearray([-big]))
-47 10 elif what == 2:
-48 11 b = bytearray(b"ab")
-49 12 b[0] = big
-50 13 elif what == 3:
-52 14 print(int("12", big))
-54 15 elif what == 4:
-56 16 print(int("12", -big))
-58 17 elif what == 5:
-60 18 print(big in b"ab")
-63 20 b = bytearray()
-64 21 b.append(big)
-l 36 67
-68 23 print(what, e)
-l 68 69
-f 26 70 3 show
-73 26 for i in range(7):
-85 27 show(i)
-f 74 89 1 <module>
-93 26 for i in range(7):
+33 5 try:
+34 6 if what == 0:
+36 7 print(bytes([1, big]))
+38 8 elif what == 1:
+40 9 print(bytearray([-big]))
+45 10 elif what == 2:
+46 11 b = bytearray(b"ab")
+47 12 b[0] = big
+48 13 elif what == 3:
+50 14 print(int("12", big))
+52 15 elif what == 4:
+54 16 print(int("12", -big))
+56 17 elif what == 5:
+58 18 print(big in b"ab")
+61 20 b = bytearray()
+62 21 b.append(big)
+l 34 65
+66 23 print(what, e)
+l 66 67
+f 26 68 3 show
+71 26 for i in range(7):
+83 27 show(i)
+f 72 87 1 <module>
+91 26 for i in range(7):

@@ -23,4 +23,4 @@ class defaultdict: heap
   def __eq__(other: defaultdict[K, V]) -> bool: noalloc
   def __or__(value: dict[K, V]) -> defaultdict[K, V]: may raise ValueError; may allocate; escapes value
   def __ior__(value: dict[K, V]) -> defaultdict[K, V]: may allocate; escapes self, value
-cpp-interface dbe32ce1bfaaed4a95bbe790b4aa2ffe
+cpp-interface b9cb34dc2644a3100e118ae84f9f5022

@@ -11,7 +11,8 @@
 
    Lemma (nothing is done before the last test). What the quick way does before its end is to read and to compute in locals of its own; what it
    is to store waits (the [stores]), and is stored after the last test, right before it returns. So where it leaves, nothing has happened, and the
-   body gives its own value, exception and traceback. No code of the program's runs in it, no collection and no other thread's: what
+   body gives its own value, exception and traceback. A list that it changes waits so too ([changes]), and after that no list is read: which the
+   changed one may be. No code of the program's runs in it, no collection and no other thread's: what
    was read once holds to the end.
 
    A way of the function that is not of this kind (a print, a raise, a call of what is unknown) is where it leaves, too. Not in a
@@ -55,6 +56,7 @@ type env = {
   doubles : (C.expr * C.expr) list;   (* Anys whose value was read as a double *)
   facts : (C.expr * value) list;   (* fields read, and Anys whose class or kind was tested *)
   stores : store list;   (* the last first *)
+  changes : C.stmt list;   (* ... and what it does to lists of dynamic code, which cannot fail once their tests have passed *)
   counted : int;   (* the activations that count, around this one *)
   nested : int;
   cost : int;   (* what this way has cost so far *)
@@ -101,8 +103,15 @@ let tick st env n =
   if st.total > st.most then raise Large;
   { env with cost = env.cost + n }
 
+(* No list is read once one is to change *)
+let unchanged env (c : C.expr) = match c with
+  | C.Call (C.Id ("snakehead::dyn::quick_length" | "snakehead::dyn::quick_part" | "snakehead::dyn::quick_size" | "snakehead::dyn::quick_item" | "snakehead::dyn::quick_truth"
+                 | "snakehead::dyn::quick_contains" | "snakehead::dyn::quick_same" | "snakehead::dyn::quick_can_put" | "snakehead::dyn::quick_has_room" | "snakehead::dyn::quick_last"), _) when env.changes <> [] -> raise No
+  | _ -> ()
+
 (* A local of the quick way's *)
 let hold st env ty stem (c : C.expr) k =
+  unchanged env c;
   let env = tick st env 1 in
   let n = fresh st.fx stem in
   let rest = k env (id n) in
@@ -116,12 +125,14 @@ let pointer st env k stem c next =
 
 (* It leaves where [bad] *)
 let test st env (bad : C.expr) k =
+  (match bad with C.Un ("!", c) -> unchanged env c | _ -> ());
   let env = tick st env 1 in
   let rest = k env in
   (match env.leave with [ one ] -> line (C.Check (bad, one)) | several -> line (C.If (bad, several, []))) :: rest
 
 (* What a function of the runtime's gives in its last argument, where it can *)
 let given st env ty zero stem f args k =
+  unchanged env (C.Call (f, args));
   let n = fresh st.fx stem in
   let rest = test st env (C.Un ("!", C.Call (f, args @ [ id n ]))) (fun env -> k env (id n)) in
   line (C.Decl (ty, n, C.Eq (id zero))) :: rest
@@ -297,6 +308,11 @@ and as_type st env (t : ty) (v : value) : C.expr =
   | _ -> raise No
 
 (* -- numbers ---------------------------------------------------------------------- *)
+
+let change env f args k = k { env with changes = line (C.ExprS (dyn f args)) :: env.changes }
+(* (only where a loaded module may have the program's lists: elsewhere a list has its type) *)
+let changes_here st = !Semantic.Dropped_hints.lists_dropped && not (Semantic.Stdmods.is_std_module st.mine.mod_name)
+let no_class_has name = match Known_classes.families name with None | Some [] -> true | Some _ -> false
 
 let sign = function A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | _ -> raise No
 let verb = function A.Add -> "quick_add" | A.Sub -> "quick_sub" | A.Mult -> "quick_mul" | _ -> raise No
@@ -929,6 +945,25 @@ and builtin st env (x : expr) (b : builtin) args k =
          | Dyn c, Omitted -> boo (dyn "is_omitted" [ c ])
          | _, Omitted | Omitted, _ -> boo (id "false")
          | _ -> raise No))
+     (* the changes of a list: what it has room for, and takes as it is *)
+     | "setitem", _, [ o; i; v ] when x.ty = TNone && changes_here st -> eval st env o (fun env o -> eval st env i (fun env i -> eval st env v (fun env v ->
+         match known env o, known env i with
+         | Dyn c, Num i ->
+           st.worth <- true;
+           let v = any st env v in
+           test st env (C.Un ("!", dyn "quick_can_put" [ c; i; v ])) (fun env -> change env "quick_put" [ c; i; v ] (fun env -> k env Nil))
+         | _ -> raise No)))
+     | "callmethod", "append", [ o; v ] when changes_here st && no_class_has "append" -> eval st env o (fun env o -> eval st env v (fun env v -> match known env o with
+         | Dyn c ->
+           st.worth <- true;
+           let v = any st env v in
+           test st env (C.Un ("!", dyn "quick_has_room" [ c; v ])) (fun env -> change env "quick_push" [ c; v ] (fun env -> k env Nil))
+         | _ -> raise No))
+     | "callmethod", "pop", [ o ] when changes_here st && no_class_has "pop" -> eval st env o (fun env o -> match known env o with
+         | Dyn c ->
+           st.worth <- true;
+           any_given st env "item" (id "snakehead::dyn::quick_last") [ c ] (fun env v -> change env "quick_drop" [ c ] (fun env -> k env v))
+         | _ -> raise No)
      | "callmethod", name, o :: args when not (String.contains name '/') ->
        eval st env o (fun env o -> each st env args (fun env args -> by_name st env o name args k))
      | "getattr", name, [ o ] -> eval st env o (fun env o -> by_field st env o name (fun env o -> read st env o name k))
@@ -1032,7 +1067,10 @@ and run st env (body : stmt list) : C.stmt list =
       eval st env x (fun env x -> arith st env op old x (fun env value -> assign env v value go))
     | Unpack (vs, x) -> eval st env x (fun env value -> match value with
         | Tup values when List.length values = List.length vs ->
-          List.fold_right2 (fun v value next env -> assign env v value next) vs values go env
+          let rec each vs values env = match vs, values with
+            | v :: vs, value :: values -> assign env v value (each vs values)
+            | _ -> go env in
+          each vs values env
         | _ -> raise No)
     | ExprStmt { e = Str _ | None_; _ } -> go env
     | ExprStmt x -> eval st env x (fun env _ -> go env)
@@ -1170,7 +1208,7 @@ and loop st env ~var ?test:while_ body go head element =
     let start = { env with vars = List.filter (fun (n, _) -> not (List.exists (fun (v : var) -> v.vid = n) assigned)) env.vars } in
     let start = match var with Some v -> { start with vars = without start.vars v } | None -> start in
     let keep how (before : env) (e : env) =
-      if List.length e.stores <> List.length env.stores
+      if List.length e.stores <> List.length env.stores || e.changes != env.changes
          || List.exists (fun (n, fields) -> match List.assoc_opt n e.heap with Some now -> now != fields | None -> true) env.heap then raise No;
       List.filter_map (fun ((v : var), n, _, _, kind) ->
           match List.assoc_opt v.vid e.vars with
@@ -1219,17 +1257,20 @@ let finish ?(machine = false) t st env (v : value) ~(how : C.expr option -> C.st
   (* (a field stored twice in one object: the last alone) *)
   let rec last seen = function
     | [] -> []
-    | Kept s :: more when List.exists (fun (obj, fld) -> obj = s.obj && fld == s.fld) seen -> last seen more
-    | (Kept s as one) :: more -> one :: last ((s.obj, s.fld) :: seen) more
-    | one :: more -> one :: last seen more in
+    | one :: more ->
+      (match one with
+       | Kept s ->
+         let obj = s.obj and fld = s.fld in
+         if List.exists (fun (o, f) -> o = obj && f == fld) seen then last seen more else one :: last ((obj, fld) :: seen) more
+       | Put _ -> one :: last seen more) in
   let stores = List.rev_map (function
       | Kept { obj; fld; machine = true; what = Num n } -> line (C.ExprS (C.Bin ("=", C.Arrow (obj, Semantic.Names.cpp fld.fname), n)))
       | Kept s ->
         line (C.ExprS (C.Call (id (Printf.sprintf "snakehead::quick_store<%s>" (cty s.fld.fty)),
                                [ s.obj; C.Arrow (s.obj, Semantic.Names.cpp s.fld.fname); as_type st env s.fld.fty s.what ])))
-      | Put s -> line (C.ExprS (dyn (Printf.sprintf "quick_put<%s>" (cty s.elem)) [ s.list; s.at; as_type st env s.elem s.what ]))) (last [] env.stores) in
+      | Put p -> line (C.ExprS (dyn (Printf.sprintf "quick_put<%s>" (cty p.elem)) [ p.list; p.at; as_type st env p.elem p.what ]))) (last [] env.stores) in
   (* (an object made for the result is made after what was stored, and reads none of it) *)
-  stores @ how result
+  List.rev env.changes @ stores @ how result
 
 let allowed () = !Quick.enabled && !Syntax.Int_mode.bigint && not (!Syntax.Threads.on || !Semantic.Relations.host_threads || !host_trace)
 
@@ -1240,7 +1281,7 @@ let state fx (m : module_) ~global ~outer ~most ~kinds ~counted =
   { fx; mine = m; floats = kinds <> Any_numbers; reals = kinds = Reals; global; outer; most; total = 0; depth = counted; ends = 0; worth = false; numbers = false; makes = false; puts = false; partly = false; ids = 0; ending = false; placed = [] }
 
 let around ?self ~counted ret =
-  { self; vars = []; heap = []; doubles = []; facts = []; stores = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret; next = None; out = None }
+  { self; vars = []; heap = []; doubles = []; facts = []; stores = []; changes = []; counted; nested = 0; cost = 0; leave = [ line C.Break ]; looping = false; ret; next = None; out = None }
 
 (* The code for floats, and that for any numbers where there are any; each runs while [unfinished] *)
 let ways ~unfinished (one : kinds -> (st * C.stmt list) option) : C.stmt list =

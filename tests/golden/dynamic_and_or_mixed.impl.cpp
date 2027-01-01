@@ -49,7 +49,7 @@ Any both(std::variant<Int, str> a, Optional<double> b, Any c)
     Any boolops = boolop;  SNK_KEEP(boolops); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolops);  SNK_CHECK(12);
     if (!tmp_2) {
-        boolops = dynamic_and_or_mixed::told("c", c);  SNK_KEEP(boolops); SNK_CHECK(12);
+        boolops = dynamic_and_or_mixed::told("c", c);  SNK_CHECK(12);
     }
     return boolops;
 }
@@ -73,7 +73,7 @@ Any either(std::variant<Int, str> a, Optional<double> b, Any c)
     Any boolop_2 = boolop;  SNK_KEEP(boolop_2); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(16);
     if (tmp_2) {
-        boolop_2 = dynamic_and_or_mixed::told("c", c);  SNK_KEEP(boolop_2); SNK_CHECK(16);
+        boolop_2 = dynamic_and_or_mixed::told("c", c);  SNK_CHECK(16);
     }
     return boolop_2;
 }
@@ -84,8 +84,7 @@ Any nested(std::variant<Int, str> a, Optional<double> b, Any c, Int d)
     SNK_DEF("nested", 19, Any);
     SNK_ROOTS(a, c, d, (Any) boolop, (Any) boolops, (Any) boolop_2, (Any) x, (Any) boolop_3,
             (Any) boolop_4, (Any) boolop_5, (Any) boolops_2, (Any) y, (Any) boolop_6,
-            (Any) boolops_3, (Any) boolop_7, (Any) boolops_4, (Any) boolop_8, (Any) boolops_5,
-            (Any) z);
+            (Any) boolops_3, (Any) boolop_7, (Any) boolops_4, (Any) boolop_8, (Any) boolops_5);
 
     // L20: x = a and b or c and d
     Any boolop = std::visit([](const auto& v) { return py::box(v); }, a);
@@ -168,10 +167,7 @@ Any nested(std::variant<Int, str> a, Optional<double> b, Any c, Int d)
         boolops_5 = std::visit([](const auto& v) { return py::box(v); }, a);
                 SNK_KEEP(boolops_5); SNK_GC();
     }
-            SNK_DROP(a, c, d, boolop, boolop_4, boolop_3, boolop_8, boolop_7);
-            SNK_DROP(boolop_6, boolops, boolops_2, boolops_4);
     Any z = list<Any>{boolops_3, boolops_5}.unchecked(1);
-            SNK_KEEP(z); SNK_DROP(boolops_5, boolops_3);
     return py::box(std::tuple<Any, Any, Any>{x, y, z});
 }
 
@@ -215,7 +211,7 @@ void snk_h_top()
                     (std::variant<Int, str>) tmp_4, (Any) b_2, (Any) tmp_5,
                     (Optional<double>) tmp_6, (Any) c_2, (Any) held33_2, (Any) a_3,
                     (std::variant<Int, str>) tmp_7, (Any) b_3, (Any) held33_3, (Any) held34,
-                    (Any) held34_2, (Any) tmp_10, (Any) held34_3);
+                    (Any) held34_2, (Any) held34_3);
 
     {
         auto&& held = list<Any>{py::box(Int(0)), py::box(str("x"))};  SNK_KEEP(held); SNK_GC();
@@ -323,9 +319,8 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"kind", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(34);
-    Any held34_3 = dynamic_and_or_mixed::kind(tmp_10);
-            SNK_KEEP(held34_3); SNK_DROP(tmp_10); SNK_CHECK(34);
+            SNK_CHECK(34); SNK_GC_WITH(tmp_10);
+    Any held34_3 = dynamic_and_or_mixed::kind(tmp_10);  SNK_KEEP(held34_3); SNK_CHECK(34);
     py::print_in_turn(held34, held34_2, held34_3);
             SNK_DROP(held34_2, held34_3, held34); SNK_CHECK_GC(34);
 }

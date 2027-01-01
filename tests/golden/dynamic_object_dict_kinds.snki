@@ -19,8 +19,8 @@ class SL: heap
   field a: Any
   def __init__() -> None: may raise RecursionError; noalloc
 class Child(SL): heap
-  field c: int
+  field c: Any
   def __init__() -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
-cpp-interface c456b343e815e81bd7ef16b69026b9e0
+cpp-interface e96884fbd4e554d03fc407f0847e1d98

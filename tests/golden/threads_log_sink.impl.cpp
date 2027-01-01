@@ -44,7 +44,7 @@ SNK_SMALL void work()
                 16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
         if (made_16_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_16_32_, "threads_log_sink", 30, "from a thread",
-                    "threads_log_sink.py", 16, "work");  SNK_GC();
+                    "threads_log_sink.py", 16, "work");
         }
                 SNK_DROP(made_16_32_);
     }
@@ -59,7 +59,7 @@ void main()
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, threads_log_sink::sink,
             Optional<list<str>>{py::nothing}, Optional<dict<str, Any>>{py::nothing});
-            SNK_CHECK_GC(20);
+            SNK_CHECK(20);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(21);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -83,7 +83,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(5);
 

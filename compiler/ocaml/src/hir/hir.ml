@@ -168,6 +168,7 @@ and cls = {
           __repr__, where it has no __format__: object.__format__, which is str(self) for an
           empty spec. In no method list; written once called ([dfmt_used]) *)
   mutable dfmt_used : bool;
+  mutable mark : int;  (** of no meaning but to the function that is joining sets of classes ([new_mark]) *)
 }
 
 (* What a class statement declares besides a plain class or dataclass (COMPILER.md, "Structural
@@ -303,6 +304,8 @@ and func = {
   mutable mono : (ty list * func) list;
       (** a constrained generic function checked once per combination of its constraints (each
           a function of those types, emitted as an explicit specialisation); empty otherwise *)
+  mutable keyed : string * string * Syntax.Ast.loc * string;
+      (** what [func_key] made of it, after the module, the name and the place it made it of: a copy with others has one of its own *)
 }
 
 and extern = { cpp : string; reenters : bool; allocates : bool  (** @allocates: on the script heap *) }
@@ -432,6 +435,7 @@ and lent =
   | LBack  (** it changes it and does not keep it: as LHold, and give_back puts the items into the old one *)
   | LRefuse  (** it changes it, and more: a TypeError where it is given *)
   | LBytes  (** no list: a standard function's `data: bytes`, which takes what holds bytes, as they are at the call *)
+  | LLoop  (** the copy of a loop that is written for a list of such items (Typed_loops): it reads and changes it, and no code of the program's runs meanwhile *)
 
 and bkind =
   | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)
@@ -875,8 +879,16 @@ let exception_sites : (int, exception_args) Hashtbl.t = Hashtbl.create 16
 
 (* Keys of functions and methods in the analyses' tables: closures may share a name, not a
    place; two modules may have a function or class of one name. *)
-let func_key (f : func) = Printf.sprintf "f:%s:%s:%d:%d" f.fmod f.name f.floc_.line f.floc_.col
-let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m.mname
+let func_key (f : func) =
+  let md, name, loc, key = f.keyed in
+  if key <> "" && loc.line = f.floc_.line && loc.col = f.floc_.col && String.equal name f.name && String.equal md f.fmod then key
+  else begin
+    let key = String.concat ":" [ "f"; f.fmod; f.name; string_of_int f.floc_.line; string_of_int f.floc_.col ] in
+    f.keyed <- (f.fmod, f.name, f.floc_, key);
+    key
+  end
+let not_keyed = ("", "", Syntax.Ast.no_loc, "")
+let meth_key (m : meth) = String.concat "" [ "m:"; m.mcls.cmod; ":"; m.mcls.cname; "."; m.mname ]
 
 (* The built-in exception groups, classes of stdlib/snakehead_groups.py (Syntax.Except_star). ExceptionGroup has a second base, as no
    other class has: it is an Exception *)
@@ -1040,6 +1052,10 @@ let or_none = function
 
 (* (a `T | Any` is the type a `T | None` is: mypy takes either for the other, inside a container
    too, and they are held alike) *)
+(* A number that no class has as its mark yet: the classes that are given it are those of one set, until the next is asked for *)
+let last_mark = ref 0
+let new_mark () = incr last_mark; !last_mark
+
 let rec equal_ty a b =
   match (a, b) with
   | TMaybe x, _ -> equal_ty (or_none x) b
@@ -1619,9 +1635,23 @@ let closure_qualnames (m : module_) : (func * string) list =
         | IFunc f -> [ (f.body, fun () -> written f.name f.floc_) ]
         | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ written me.mname me.mloc)) k.methods
         | _ -> []) m.items in
+  (* what holds each closure, the first in the list: every body is walked once, and not once for each closure *)
+  let holders bodies =
+    let first : (string, func * int) Hashtbl.t = Hashtbl.create 64 in
+    List.iteri (fun i (maker, body) ->
+        let expr (x : expr) = match x.e with
+          | Closure g when not (match maker with Some m -> m == g | None -> false) ->
+            let k = func_key g in
+            if not (List.exists (fun (h, _) -> h == g) (Hashtbl.find_all first k)) then Hashtbl.add first k (g, i)
+          | _ -> () in
+        List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) body) bodies;
+    fun (c : func) -> Option.map snd (List.find_opt (fun (h, _) -> h == c) (Hashtbl.find_all first (func_key c))) in
+  let inner_ = Array.of_list inner and outers_ = Array.of_list outers in
+  let holder_inner = holders (List.map (fun (g : func) -> (Some g, g.body)) inner)
+  and holder_outer = holders (List.map (fun (body, _) -> (None, body)) outers) in
   let memo = ref [] in
   let rec qual (c : func) =
-    let around = lazy (List.find_opt (fun (g : func) -> g != c && holds g.body c) inner) in
+    let around = lazy (Option.map (fun i -> inner_.(i)) (holder_inner c)) in
     match List.assq_opt c !memo with
     | Some q -> q
     (* (a lambda inside the one that holds its defaults: that one's name) *)
@@ -1632,8 +1662,8 @@ let closure_qualnames (m : module_) : (func * string) list =
           match Lazy.force around with
           | Some g -> Some (qual g)
           | None -> (
-              match List.find_opt (fun (body, _) -> holds body c) outers with
-              | Some (_, name) -> Some (name ())
+              match holder_outer c with
+              | Some i -> Some (snd outers_.(i) ())
               | None -> Option.map (fun (o : func) -> written o.name o.floc_) (List.assq_opt c m.closures)) in
         (* (one made at the module's top, in no function: by its name alone, or a class attribute's of dynamic code by its class) *)
         let of_class () =

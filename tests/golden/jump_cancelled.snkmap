@@ -101,55 +101,55 @@ l 672 674
 678 69 return n
 f 653 679 57 loop_break
 682 82 def with_return() -> int:
-690 83 for i in range(2):
-693 84 with Swallow():
-696 85 try:
-697 86 if i < 5:
-698 87 return i
-l 697 702
-703 89 fail()
-l 703 704
-705 85 try:
-l 695 707
-711 84 with Swallow():
-714 90 print("after with", i)
-717 91 return 9
-f 683 718 82 with_return
-721 94 def with_break() -> int:
-727 95 n = 0
-728 96 for i in range(3):
-730 97 with Swallow():
-733 98 try:
-734 99 n += 1
-735 100 if i < 5:
-736 101 break
-l 734 739
-740 103 fail()
-l 740 741
-742 98 try:
-l 732 744
-748 97 with Swallow():
-752 104 return n
-f 722 753 94 with_break
-756 131 def main() -> None:
-761 132 for g in gen():
-767 133 print("gen", g)
-l 766 770
-l 771 772
-773 134 for g in gen_continue():
-777 135 print("gen_continue", g)
-l 776 780
-l 781 782
-784 136 print("plain", plain())
-787 137 print("loop_break", loop_break())
-790 138 print("with_return", with_return())
-793 139 print("with_break", with_break())
-795 140 for g in gen_with():
-799 141 print("gen_with", g)
-l 798 802
-l 803 804
-805 142 for g in gen_with_continue():
-809 143 print("gen_with_continue", g)
-l 808 812
-l 813 814
-f 757 815 131 main
+689 83 for i in range(2):
+692 84 with Swallow():
+695 85 try:
+696 86 if i < 5:
+697 87 return i
+l 696 701
+702 89 fail()
+l 702 703
+704 85 try:
+l 694 706
+710 84 with Swallow():
+713 90 print("after with", i)
+716 91 return 9
+f 683 717 82 with_return
+720 94 def with_break() -> int:
+725 95 n = 0
+726 96 for i in range(3):
+728 97 with Swallow():
+731 98 try:
+732 99 n += 1
+733 100 if i < 5:
+734 101 break
+l 732 737
+738 103 fail()
+l 738 739
+740 98 try:
+l 730 742
+746 97 with Swallow():
+750 104 return n
+f 721 751 94 with_break
+754 131 def main() -> None:
+759 132 for g in gen():
+765 133 print("gen", g)
+l 764 768
+l 769 770
+771 134 for g in gen_continue():
+775 135 print("gen_continue", g)
+l 774 778
+l 779 780
+782 136 print("plain", plain())
+785 137 print("loop_break", loop_break())
+788 138 print("with_return", with_return())
+791 139 print("with_break", with_break())
+793 140 for g in gen_with():
+797 141 print("gen_with", g)
+l 796 800
+l 801 802
+803 142 for g in gen_with_continue():
+807 143 print("gen_with_continue", g)
+l 806 810
+l 811 812
+f 755 813 131 main

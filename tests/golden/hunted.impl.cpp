@@ -241,35 +241,31 @@ void narrowed_updates()
     SNK_DEF("narrowed_updates", 28, void);
 
     Optional<Int> v = Optional<Int>{py::some, 4};
-            SNK_ROOTS(v, (std::variant<Int, str>) w, (std::variant<Int, str>) u,
-                    (Optional<double>) f);
     if (v != none) {
-        v = Optional<Int>{py::some, *v + 1};  SNK_KEEP(v); SNK_GC();
-        v = Optional<Int>{py::some, *v * 3};  SNK_KEEP(v); SNK_GC();
+        v = Optional<Int>{py::some, *v + 1};
+        v = Optional<Int>{py::some, *v * 3};
     }
-    std::variant<Int, str> w = std::variant<Int, str>{std::in_place_index<1>, "a"};  SNK_KEEP(w);
+    std::variant<Int, str> w = std::variant<Int, str>{std::in_place_index<1>, "a"};
     if (w.index() == 1) {
         w = std::variant<Int, str>{std::in_place_index<1>, *std::get_if<1>(&w) + "é"};
-                SNK_KEEP(w); SNK_GC();
+                SNK_GC_WITH(v, w);
     } else {
         w = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&w) - 1};
-                SNK_KEEP(w); SNK_GC();
     }
-    std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<0>, 4};  SNK_KEEP(u);
+    std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<0>, 4};
     if (u.index() == 0) {
         u = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&u) + 1};
-                SNK_KEEP(u); SNK_GC();
         u = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&u) * 2};
-                SNK_KEEP(u); SNK_GC();
     }
-    Optional<double> f = Optional<double>{py::nothing};  SNK_KEEP(f);
+    Optional<double> f = Optional<double>{py::nothing};
     for (std::int64_t i = 0; i < 3; i++) {
-        if (f == none) {  SNK_GC();
-            f = Optional<double>{py::some, 0.5};  SNK_KEEP(f);
-        } else {  SNK_GC();
-            f = Optional<double>{py::some, *f + static_cast<double>(i)};  SNK_KEEP(f);
+        if (f == none) {  SNK_GC_WITH(v, w, u);
+            f = Optional<double>{py::some, 0.5};
+        } else {  SNK_GC_WITH(v, w, u, f);
+            f = Optional<double>{py::some, *f + static_cast<double>(i)};
         }
     }
+            SNK_ROOTS(v, w, u, f);
     py::print(hunted::union_text_(v), hunted::union_text_(w), hunted::union_text_(u),
             hunted::union_text_(f));  SNK_DROP(f, u, v, w); SNK_CHECK_GC(51);
 }
@@ -287,29 +283,28 @@ SNK_SMALL std::int64_t drop(list<Item*> xs, Item* x)
 void removed_between_reads()
 {
     SNK_DEF("removed_between_reads", 59, void);
-    SNK_ROOTS((list<Item*>) xs, (Int) snk_u, (Int) tmp_1, (Int) t, (Int) tmp_4);
 
-    list<Item*> xs{py::init_rooted(py::make<Item>(), 1), py::init_rooted(py::make<Item>(), 2),
-            py::init_rooted(py::make<Item>(), 3), py::init_rooted(py::make<Item>(), 4)};
-            SNK_KEEP(xs); SNK_GC();
+    list<Item*> xs{py::init_fresh(py::make<Item>(), 1), py::init_fresh(py::make<Item>(), 2),
+            py::init_fresh(py::make<Item>(), 3), py::init_fresh(py::make<Item>(), 4)};
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
-    Int snk_u = py::len(xs);  SNK_KEEP(snk_u);
-    std::int64_t drop_1 = hunted::drop(xs, py::init_rooted(py::make<Item>(), 2));  SNK_CHECK_GC(64);
+    Int snk_u = py::len(xs);
+    std::int64_t drop_1 = hunted::drop(xs, py::init_fresh(py::make<Item>(), 2));  SNK_CHECK(64);
+            SNK_ROOTS(xs, snk_u, (Int) t, (Int) tmp_4);
     py::print(snk_u, drop_1, py::len(xs));  SNK_CHECK_GC(64);
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     Item* item_1 = nullptr;
     SNK_REQUIRE(xs.item(-1, item_1), 65);
-    Int tmp_1 = item_1->v;  SNK_KEEP(tmp_1);
-    std::int64_t drop_2 = hunted::drop(xs, py::init_rooted(py::make<Item>(), 4));  SNK_CHECK_GC(65);
+    Int tmp_1 = item_1->v;
+    std::int64_t drop_2 = hunted::drop(xs, py::init_fresh(py::make<Item>(), 4));  SNK_CHECK(65);
     Int tmp_2 = tmp_1 + py::small(drop_2 * 100);
     Item* item_2 = nullptr;
     SNK_REQUIRE(xs.item(-1, item_2), 65);
     Int tmp_3 = item_2->v * 10000;
     Int t = py::own::add<3>(tmp_2, tmp_3);  SNK_KEEP(t);
     // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
-    Int tmp_4 = py::py_index(xs, py::init_rooted(py::make<Item>(), 3));
+    Int tmp_4 = py::py_index(xs, py::init_fresh(py::make<Item>(), 3));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
-    py::print(t, tmp_4, py::py_count(xs, py::init_rooted(py::make<Item>(), 1)));
+    py::print(t, tmp_4, py::py_count(xs, py::init_fresh(py::make<Item>(), 1)));
             SNK_DROP(xs); SNK_CHECK_GC(66);
 }
 
@@ -402,21 +397,20 @@ void smallest_int()
 void flag_updates()
 {
     SNK_DEF("flag_updates", 106, void);
-    SNK_ROOTS((py::stack<Perms>) perms_obj, (Perm) x, (Perms*) o, (Bits) g);
 
-    py::stack<Perms> perms_obj;  SNK_KEEP(perms_obj);
-    Perm x = Perm::R;  SNK_KEEP(x);
-    x = x | Perm::X;  SNK_KEEP(x);
+    py::stack<Perms> perms_obj;
+    Perm x = Perm::R;
+    x = x | Perm::X;  SNK_ROOTS((py::stack<Perms>) perms_obj, x, (Bits) g);
     x = x & enum_invert_(Perm::R);  SNK_KEEP(x); SNK_GC();
-    x = x ^ Perm::W;  SNK_KEEP(x);
-    Perms* o = py::init_rooted(perms_obj.make());  SNK_KEEP(o); SNK_CHECK_GC(113);
+    x = x ^ Perm::W;  SNK_KEEP(x, perms_obj);
+    Perms* o = py::init_rooted(perms_obj.make());  SNK_CHECK_GC(113);
     o->p = o->p | Perm::W;
     // L115: o.all[1] ^= Perm.W | Perm.X
     list<Perm> target_1 = o->all;
     Perm item_1{};
     SNK_REQUIRE(target_1.item(1, item_1), 115);
     SNK_REQUIRE(target_1.put(1, item_1 ^ (Perm::W | Perm::X)), 115);
-    Bits g = Bits::ONE;  SNK_KEEP(g);
+    Bits g = Bits::ONE;
     g = g | Bits::TWO;  SNK_KEEP(g);
     // L118: g |= 4
     std::int64_t member_1 = enum_index_(Bits{}, 4);  SNK_GC();
@@ -426,19 +420,16 @@ void flag_updates()
     }
     Bits tmp_1 = static_cast<Bits>(member_1);  SNK_CHECK(118);
     g = g | tmp_1;  SNK_KEEP(g);
-    py::print(x, o->p, o->all, g, enum_value_(g));  SNK_DROP(g, o, x); SNK_CHECK_GC(119);
+    py::print(x, o->p, o->all, g, enum_value_(g));  SNK_DROP(g, x); SNK_CHECK_GC(119);
 }
 
 // L128: def narrowed_in_values() -> None:
 void narrowed_in_values()
 {
     SNK_DEF("narrowed_in_values", 128, void);
-    SNK_ROOTS((Link*) lst, (std::variant<Int, str>) m, (list<Link*>) ns, (list<bool>) comp,
-            (Link*) n);
 
-    Link* lst = py::init_rooted(py::make<Link>(), 1,
-            py::init_rooted(py::make<Link>(), 2, py::init_rooted(py::make<Link>(), 3, nullptr)));
-            SNK_KEEP(lst); SNK_GC();
+    Link* lst = py::init_fresh(py::make<Link>(), 1,
+            py::init_fresh(py::make<Link>(), 2, py::init_fresh(py::make<Link>(), 3, nullptr)));
     // L132: a = lst.nxt is not None and lst.nxt.v == 2
     bool and_1 = lst->nxt != none;
     if (and_1) {
@@ -446,7 +437,8 @@ void narrowed_in_values()
         and_1 = py::not_none(lst->nxt)->v == 2;
     }
     bool a = and_1;
-    std::variant<Int, str> m = std::variant<Int, str>{std::in_place_index<1>, "x"};  SNK_KEEP(m);
+    std::variant<Int, str> m = std::variant<Int, str>{std::in_place_index<1>, "x"};
+            SNK_ROOTS(lst, m, (list<bool>) comp);
     bool b = m.index() == 1 && (*std::get_if<1>(&m)).upper() == "X";  SNK_GC();
     // L135: c = lst.nxt is None or lst.nxt.v > 5
     bool or_1 = lst->nxt == none;
@@ -455,14 +447,13 @@ void narrowed_in_values()
         or_1 = py::not_none(lst->nxt)->v > 5;
     }
     bool c = or_1;
-    list<Link*> ns{lst, lst->nxt, nullptr};  SNK_KEEP(ns); SNK_DROP(lst);
+    list<Link*> ns{lst, lst->nxt, nullptr};  SNK_DROP(lst);
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) ==
     //         1)
     list<bool> comp = list<bool>::with_room(py::room_of(ns));  SNK_KEEP(comp);
-    for (Link* n : ns) {  SNK_KEEP(n); SNK_GC_POLL(137);
+    for (Link* n : ns) {  SNK_GC_WITH(ns, n); SNK_POLL(137);
         comp.append(n != none && n->v > 1);
     }
-            SNK_DROP(ns);
     py::print(a, b, c, comp, m.index() == 0 || py::len(*std::get_if<1>(&m)) == 1);
             SNK_DROP(m, comp); SNK_GC();
 }
@@ -484,11 +475,11 @@ SNK_SMALL Shade* maybe_shade(std::int64_t k)
 void subclass_branches()
 {
     SNK_DEF("subclass_branches", 162, void);
-    SNK_ROOTS((py::stack<Light>) light_obj, (py::stack<Dark>) dark_obj, (Shade*) b, (Shade*) p,
-            (str) name_1, (list<str>) comp, (str) value_1);
 
-    py::stack<Light> light_obj;  SNK_KEEP(light_obj);
-    py::stack<Dark> dark_obj;  SNK_KEEP(dark_obj);
+    py::stack<Light> light_obj;
+    py::stack<Dark> dark_obj;
+            SNK_ROOTS(light_obj, dark_obj, (Shade*) b, (Shade*) p, (str) name_1, (list<str>) comp,
+                    (str) value_1);
     Shade* b = py::len("x") == 1 ? static_cast<Shade*>(light_obj.make())
             : static_cast<Shade*>(dark_obj.make());  SNK_KEEP(b); SNK_GC();
     Shade* p = hunted::maybe_shade(2);  SNK_KEEP(p);
@@ -503,7 +494,7 @@ void subclass_branches()
             comp.append(name_2);
         }
     }
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (p != none) {
         str name_3 = p->name();
         value_1 = name_3;  SNK_KEEP(value_1);
@@ -553,7 +544,7 @@ void empty_into_unions()
 
     Tree* t = py::init(py::make<Tree>(), "r");
             SNK_ROOTS(t, (Optional<list<Int>>) xs, (std::variant<Int, list<str>>) ys);
-    t->reset();  SNK_CHECK_GC(202);
+    t->reset();  SNK_CHECK(202);
     Optional<list<Int>> xs = Optional<list<Int>>{py::some, list<Int>::to_fill()};  SNK_KEEP(xs);
     std::variant<Int, list<str>> ys =
             std::variant<Int, list<str>>{std::in_place_index<1>, list<str>{"q"}};  SNK_KEEP(ys);
@@ -562,7 +553,7 @@ void empty_into_unions()
     if (and_1) {
         SNK_REQUIRE(py::holds_member<0>(t->kids, "field 'kids' of 'Tree'", "list", "list|NoneType"),
                 205);
-        and_1 = py::len(*t->kids) == 0;  SNK_GC();
+        and_1 = py::len(*t->kids) == 0;
     }
     py::print(and_1, hunted::union_text_(t->tags), hunted::union_text_(xs),
             hunted::union_text_(ys));  SNK_DROP(t, xs, ys); SNK_CHECK_GC(205);
@@ -620,20 +611,20 @@ void converted_with_spec()
 void self_holding_dataclass()
 {
     SNK_DEF("self_holding_dataclass", 232, void);
-    SNK_ROOTS((py::stack<Twig>) twig_obj, (py::stack<Twig>) twig_obj_1, (Twig*) a, (Twig*) b,
-            (Int) print_arg3);
 
-    py::stack<Twig> twig_obj;  SNK_KEEP(twig_obj);
-    py::stack<Twig> twig_obj_1;  SNK_KEEP(twig_obj_1);
-    Twig* a = py::init_rooted(twig_obj.make(), 0,
-            list<Twig*>{py::init_rooted(py::make<Twig>(), 1, list<Twig*>::to_fill()),
-            py::init_rooted(py::make<Twig>(), 2,
-            list<Twig*>{py::init_rooted(py::make<Twig>(), 3, list<Twig*>::to_fill())})});
-            SNK_KEEP(a); SNK_GC();
-    Twig* b = py::init_rooted(twig_obj_1.make(), 0,
-            list<Twig*>{py::init_rooted(py::make<Twig>(), 1, list<Twig*>::to_fill()),
-            py::init_rooted(py::make<Twig>(), 2,
-            list<Twig*>{py::init_rooted(py::make<Twig>(), 3, list<Twig*>::to_fill())})});
+    py::stack<Twig> twig_obj;
+    py::stack<Twig> twig_obj_1;
+            SNK_ROOTS(twig_obj, (py::stack<Twig>) twig_obj_1, (Twig*) a, (Twig*) b,
+                    (Int) print_arg3);
+    Twig* a = py::init_fresh(twig_obj.make(), 0,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()),
+            py::init_fresh(py::make<Twig>(), 2,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>::to_fill())})});
+            SNK_KEEP(a); SNK_GC(); SNK_KEEP(twig_obj_1);
+    Twig* b = py::init_fresh(twig_obj_1.make(), 0,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()),
+            py::init_fresh(py::make<Twig>(), 2,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>::to_fill())})});
             SNK_KEEP(b); SNK_GC();
     // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
     bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(237);
@@ -642,7 +633,7 @@ void self_holding_dataclass()
     SNK_REQUIRE(a->kids.item(1, item_1), 237);
     bool print_arg2 = py::py_contains(b->kids, item_1);  SNK_CHECK_GC(237);
     Int print_arg3 = py::py_count(b->kids,
-            py::init_rooted(py::make<Twig>(), 1, list<Twig*>::to_fill()));
+            py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()));
             SNK_KEEP(print_arg3); SNK_CHECK_GC(237);
     py::print(py::text_of(a), print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(237);
     // L238: b.kids[1].kids[0].v = 4
@@ -652,7 +643,7 @@ void self_holding_dataclass()
     SNK_REQUIRE(item_2->kids.item(0, item_3), 238);
     item_3->v = 4;
     // L239: print(a == b, a != b)
-    bool eq_2 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(239);
+    bool eq_2 = a->eq_(b);  SNK_CHECK(239);
     bool ne_1 = !a->eq_(b);  SNK_DROP(a, b); SNK_CHECK(239);
     py::print(eq_2, ne_1);  SNK_GC();
 }
@@ -665,7 +656,7 @@ void none_sent()
     Generator<Int, Optional<Int>, py::NoneType>* g = py::make<hunted::accumulate>();
     Generator<Int, Optional<Int>, py::NoneType>* h = py::make<hunted::accumulate_twice>();
             SNK_ROOTS(g, h, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
-                    (Int) tmp_6, (Int) tmp_7, (Int) tmp_8);
+                    (Int) tmp_6, (Int) tmp_7);
     // L261: print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4),
     //         next(h))
     Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(261);
@@ -675,7 +666,7 @@ void none_sent()
     Int tmp_5 = py::next_or_stop(g);  SNK_KEEP(tmp_5); SNK_DROP(g); SNK_CHECK_GC(261);
     Int tmp_6 = py::next_or_stop(h);  SNK_KEEP(tmp_6); SNK_CHECK_GC(261);
     Int tmp_7 = py::send(h, Optional<Int>{py::some, 4});  SNK_KEEP(tmp_7); SNK_CHECK_GC(261);
-    Int tmp_8 = py::next_or_stop(h);  SNK_KEEP(tmp_8); SNK_DROP(h); SNK_CHECK_GC(261);
+    Int tmp_8 = py::next_or_stop(h);  SNK_DROP(h); SNK_CHECK(261); SNK_GC_WITH(tmp_8);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);  SNK_CHECK_GC(261);
 }
 
@@ -709,13 +700,12 @@ list<list<Int>> triangle(std::int64_t n)
 // L272: def negative_literal_index() -> None:
 SNK_SMALL void negative_literal_index()
 {
-    SNK_DEF("negative_literal_index", 272, void);
-    SNK_ROOTS((list<list<Int>>) triangle_1, (list<Int>) item_1, (Int) item_3);
+    SNK_DEF("negative_literal_index", 272, void);  SNK_ROOTS((list<Int>) item_1, (Int) item_3);
 
     // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-    list<list<Int>> triangle_1 = hunted::triangle(6);  SNK_KEEP(triangle_1); SNK_CHECK_GC(277);
+    list<list<Int>> triangle_1 = hunted::triangle(6);  SNK_CHECK(277);
     list<Int> item_1 = py::unfilled<list<Int>>();
-    SNK_REQUIRE(triangle_1.item(-1, item_1), 277);  SNK_KEEP(item_1); SNK_DROP(triangle_1);
+    SNK_REQUIRE(triangle_1.item(-1, item_1), 277);  SNK_KEEP(item_1);
     list<list<Int>> triangle_2 = hunted::triangle(60);  SNK_CHECK(277);
     list<Int> item_2 = py::unfilled<list<Int>>();
     SNK_REQUIRE(triangle_2.item(-1, item_2), 277);
@@ -732,13 +722,12 @@ SNK_SMALL void negative_literal_index()
 // L280: def constant_indexes() -> None:
 SNK_SMALL void constant_indexes()
 {
-    SNK_DEF("constant_indexes", 280, void);
-    SNK_ROOTS((list<list<Int>>) triangle_1, (list<Int>) item_1, (Int) item_3);
+    SNK_DEF("constant_indexes", 280, void);  SNK_ROOTS((list<Int>) item_1, (Int) item_3);
 
     // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-    list<list<Int>> triangle_1 = hunted::triangle(5);  SNK_KEEP(triangle_1); SNK_CHECK_GC(282);
+    list<list<Int>> triangle_1 = hunted::triangle(5);  SNK_CHECK(282);
     list<Int> item_1 = py::unfilled<list<Int>>();
-    SNK_REQUIRE(triangle_1.item(1 + 1, item_1), 282);  SNK_KEEP(item_1); SNK_DROP(triangle_1);
+    SNK_REQUIRE(triangle_1.item(1 + 1, item_1), 282);  SNK_KEEP(item_1);
     list<list<Int>> triangle_2 = hunted::triangle(5);  SNK_CHECK(282);
     list<Int> item_2 = py::unfilled<list<Int>>();
     SNK_REQUIRE(triangle_2.item(0 - 1, item_2), 282);
@@ -757,7 +746,7 @@ void main()
 {
     SNK_DEF("main", 285, void);
 
-    hunted::narrowed_updates();  SNK_CHECK_GC(286);
+    hunted::narrowed_updates();  SNK_CHECK(286);
     hunted::removed_between_reads();  SNK_CHECK(287);
     hunted::repeated_text();  SNK_CHECK(288);
     hunted::zero_padding();  SNK_CHECK(289);

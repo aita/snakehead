@@ -77,12 +77,13 @@ bool GeneratorContextManagerNone_::exit_(const py::Descriptor*, BaseException* v
 
     py::Unrooted unrooted_;
     bool result = false;
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this);
-    if (value == none) {
+    bool returning = false;
+    if (value == none) {  SNK_ROOTS_IN(py::ctx(), this);
         // L123: return self._finish()
         bool _finish_1 = _finish();  SNK_CHECK(123);
         return _finish_1;
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     SNK_TRY {
         py::throw_into(this->gen, value);  SNK_CHECK(125);
     } SNK_EXCEPT(StopIteration, exc) {

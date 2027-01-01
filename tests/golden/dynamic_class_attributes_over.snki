@@ -10,8 +10,8 @@ class R(P): heap
 def of(o: Any) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
 class T(Q): heap
 class Set: heap
-  def a() -> int: noalloc
-  def $set_a(v: int) -> None: may raise ValueError, RecursionError; noalloc
+  def a() -> Any: may raise RecursionError; noalloc
+  def $set_a(v: Any) -> None: may raise UnicodeEncodeError, RecursionError; may allocate
 class Plain(Set): heap
 class Body(Set): heap
 def store(o: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
@@ -27,4 +27,4 @@ class S: heap
   field a: Any
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 43a579813f0c5f4d598c714b06af6b14
+cpp-interface c558aaf8b2327590660ba34498aafc94

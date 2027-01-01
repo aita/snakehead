@@ -14,10 +14,10 @@ file dynamic_generic_base.impl.cpp dynamic_generic_base.py
 37 23 return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
 f 31 46 22 f
 49 26 print(f(B()), f(C()), B().w())
-f 50 64 1 <module>
-g 115
-116 26 print(f(B()), f(C()), B().w())
-g 118
-119 26 print(f(B()), f(C()), B().w())
-g 130
-131 26 print(f(B()), f(C()), B().w())
+f 50 62 1 <module>
+g 113
+114 26 print(f(B()), f(C()), B().w())
+g 116
+117 26 print(f(B()), f(C()), B().w())
+g 128
+129 26 print(f(B()), f(C()), B().w())

@@ -24,12 +24,12 @@ constexpr const char* snk_file_ = "dynamic_wraps_names_read.py";
 
 Any _decorated_inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("inner", 6, Any);  SNK_ROOTS(_dyn_k, (Any) a, (Any) k);
+    SNK_DEF("inner", 6, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);  SNK_ROOTS(a);
     // L9: return f(*a, **k)
-    Any tmp_1 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(9);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(9);
     Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(9);
     return tmp_2;
 }
@@ -41,7 +41,7 @@ Any log(Any f)
 
     Any inner = py::dyn::unbound();
     fn<Any(tuple_of<Any>, dict<str, Any>)> _decorated_inner = _decorated_inner_closure_0{f};
-            SNK_ROOTS(f, inner, _decorated_inner, (Any) wraps_1, (Any) tmp_1);
+            SNK_ROOTS(f, inner, _decorated_inner, (Any) wraps_1);
     // L6: functools.wraps(f)
     Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
             SNK_KEEP(wraps_1); SNK_CHECK_GC(6);
@@ -53,8 +53,8 @@ Any log(Any f)
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_1); SNK_DROP(_decorated_inner, f); SNK_CHECK_GC(6);
-    inner = py::dyn::call(wraps_1, {tmp_1});  SNK_KEEP(inner); SNK_CHECK(6);
+            SNK_DROP(_decorated_inner, f); SNK_CHECK(6); SNK_GC_WITH(tmp_1);
+    inner = py::dyn::call(wraps_1, {tmp_1});  SNK_CHECK(6);
     return inner;
 }
 
@@ -63,15 +63,14 @@ Any _decorated_w_closure_1::operator()(tuple_of<Any> _dyn_a)
     SNK_DEF("w", 13, Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(_dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, a);
+            SNK_ROOTS(_dyn_a, a, (Any) tmp_1, (Any) tmp_2);
     // L14: return f.__name__, f(*a)
     Any tmp_1 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_1); SNK_CHECK(14);
     Any tmp_2 = py::dyn::positional_of(a);  SNK_KEEP(tmp_2); SNK_CHECK(14);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(14);
-    Any tmp_4 = py::dyn::call_spread(f, tmp_2, tmp_3);
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(14);
+            SNK_DROP(_dyn_a, a); SNK_CHECK(14); SNK_GC_WITH(tmp_3);
+    Any tmp_4 = py::dyn::call_spread(f, tmp_2, tmp_3);  SNK_CHECK(14);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_4});
 }
 
@@ -82,7 +81,7 @@ Any pr(Any f)
 
     Any w = py::dyn::unbound();
     fn<Any(tuple_of<Any>)> _decorated_w = _decorated_w_closure_1{f};
-            SNK_ROOTS(f, w, _decorated_w, (Any) wraps_1, (Any) tmp_1);
+            SNK_ROOTS(f, w, _decorated_w, (Any) wraps_1);
     // L13: functools.wraps(f)
     Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
             SNK_KEEP(wraps_1); SNK_CHECK_GC(13);
@@ -92,8 +91,8 @@ Any pr(Any f)
             static constexpr py::dyn::FuncInfo info{"pr.<locals>.w", ps, 1}; return &info; }(),
             [](const fn<Any(tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-            return f(a0_); });  SNK_KEEP(tmp_1); SNK_DROP(_decorated_w, f); SNK_CHECK_GC(13);
-    w = py::dyn::call(wraps_1, {tmp_1});  SNK_KEEP(w); SNK_CHECK(13);
+            return f(a0_); });  SNK_DROP(_decorated_w, f); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+    w = py::dyn::call(wraps_1, {tmp_1});  SNK_CHECK(13);
     return w;
 }
 
@@ -112,8 +111,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_name_2{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) pr_1, (Any) held18, (Any) tmp_2, (str) held18_2,
                     (Any) tmp_3, (Any) held18_3, (list<Any>) comp, (Any) tmp_4, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) c, (Any) held18_4);
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(4);
+                    (py::shadow::ErasedWide) held, (Any) held18_4);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     dynamic_wraps_names_read::one = py::stored_global<Any>(py::dyn::unbound());
     // L16: pr
     Any tmp_1 =
@@ -150,7 +149,7 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_DROP(pr_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);
     {
         auto&& held = list<Any>{tmp_4, tmp_5};  SNK_KEEP(held);
-        for (Any c : held) {  SNK_KEEP(c); SNK_GC_POLL(18);
+        for (Any c : held) {  SNK_GC_WITH(c); SNK_POLL(18);
             Any tmp_6 = py::dyn::getattr(site_name_2, c);  SNK_CHECK(18);
             comp.append(tmp_6);  SNK_CHECK(18);
         }

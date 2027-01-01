@@ -38,6 +38,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L16: P = namedtuple("P", "x y") p = P(1, 2) print(p*1 is p, p[:] is p, p+() is p, p*1, p[:],
     //         type(p*1).__name__, type(p[:]).__name__, type(p+()).__name__, type(()+p).__name__)

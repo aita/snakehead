@@ -112,6 +112,7 @@ void tries(Any h, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
 // L41: (i for i in t)
 struct _genexpr_41_106_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

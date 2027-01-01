@@ -130,10 +130,10 @@ using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Ite
 // L641: def value_decode(self, val: Any) -> Any:
 SNK_SMALL Any SimpleCookie::value_decode(Any val)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), val, (Any) _unquote_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), val);
 
     // L642: return _unquote(val), val
-    Any _unquote_1 = cookies::_unquote(val);  SNK_KEEP(_unquote_1); SNK_CHECK(642);
+    Any _unquote_1 = cookies::_unquote(val);  SNK_CHECK(642);
     return py::box(std::pair<Any, Any>{_unquote_1, val});
 }
 
@@ -142,12 +142,12 @@ SNK_SMALL Any SimpleCookie::value_encode(Any val)
 {
     SNK_LIB_FRAME(Any);
 
-    Any strval = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), val, strval, (Any) _quote_1);
+    Any strval = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), val, strval);
     // L645: strval = str(val)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(val));  SNK_CHECK(645);
     strval = py::box(tmp_1);  SNK_KEEP(strval);
     // L646: return strval, _quote(strval)
-    Any _quote_1 = cookies::_quote(strval);  SNK_KEEP(_quote_1); SNK_CHECK(646);
+    Any _quote_1 = cookies::_quote(strval);  SNK_CHECK(646);
     return py::box(std::pair<Any, Any>{strval, _quote_1});
 }
 
@@ -325,8 +325,7 @@ Any Mapping_::get(Any key, Any default_)
     // L230: return self._snk_items.get(key, default)
     Any tmp_1 = py::dyn::is_a_plainly<Mapping_>(this->_snk_items)
             ? py::dyn::as_a<Mapping_>(this->_snk_items)->get(key, default_)
-            : py::dyn::callmethod(site_get_1, this->_snk_items, {key, default_});
-            SNK_KEEP(key, default_); SNK_CHECK(230);
+            : py::dyn::callmethod(site_get_1, this->_snk_items, {key, default_});  SNK_CHECK(230);
     return tmp_1;
 }
 
@@ -355,7 +354,7 @@ list<Any> Mapping_::values()
         Any tmp_1 = py::dyn::getitem(this->_snk_items, k);  SNK_CHECK(236);
         comp.append(tmp_1);  SNK_CHECK(236);
     }
-            SNK_KEEP(k); SNK_CHECK(236);
+            SNK_CHECK(236);
     return comp;
 }
 
@@ -365,15 +364,15 @@ list<Any> Mapping_::items()
     SNK_LIB_FRAME(list<Any>);
 
     list<Any> comp = list<Any>::to_fill();
-    Any k;  SNK_ROOTS_IN(py::ctx(), this, comp, k, (py::dyn::Loop) loop_1, (Any) tmp_1);
+    Any k;  SNK_ROOTS_IN(py::ctx(), this, comp, k, (py::dyn::Loop) loop_1);
     // L239: [(k, self._snk_items[k]) for k in self._snk_items]
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_items);  SNK_KEEP(loop_1); SNK_CHECK(239);
     while (loop_1.next(k)) {  SNK_KEEP(k);
         // L239: [(k, self._snk_items[k]) for k in self._snk_items]
-        Any tmp_1 = py::dyn::getitem(this->_snk_items, k);  SNK_KEEP(tmp_1); SNK_CHECK(239);
-        comp.append(py::box(std::pair<Any, Any>{k, tmp_1}));  SNK_DROP(tmp_1); SNK_CHECK(239);
+        Any tmp_1 = py::dyn::getitem(this->_snk_items, k);  SNK_CHECK(239);
+        comp.append(py::box(std::pair<Any, Any>{k, tmp_1}));  SNK_CHECK(239);
     }
-            SNK_KEEP(k); SNK_CHECK(239);
+            SNK_CHECK(239);
     return comp;
 }
 
@@ -387,8 +386,7 @@ Any Mapping_::pop(Any key, Any default_)
     // L242: return self._snk_items.pop(key, default)
     Any tmp_1 = py::dyn::is_a_plainly<Mapping_>(this->_snk_items)
             ? py::dyn::as_a<Mapping_>(this->_snk_items)->pop(key, default_)
-            : py::dyn::callmethod(site_pop_1, this->_snk_items, {key, default_});
-            SNK_KEEP(key, default_); SNK_CHECK(242);
+            : py::dyn::callmethod(site_pop_1, this->_snk_items, {key, default_});  SNK_CHECK(242);
     return tmp_1;
 }
 
@@ -425,7 +423,7 @@ void Morsel::init_()
         k = _dyn_k_292_8;  SNK_KEEP(k);
         py::dyn::setitem(this->_snk_items, k, py::box(str("")));  SNK_CHECK(293);
     }
-            SNK_KEEP(_dyn_k_292_8); SNK_CHECK(292);
+            SNK_CHECK(292);
 }
 
 // L296: def key(self) -> Any:
@@ -648,14 +646,13 @@ void Morsel::update(Any values)
     Any key = py::dyn::unbound();
     Any val = py::dyn::unbound();
     Any item340_12;
-            SNK_ROOTS_IN(py::ctx(), this, values, key, val, item340_12, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), this, values, key, val, item340_12, (py::dyn::Loop) loop_1);
     // L340: for key, val in values.items():
     //           self[key] = val
     Any tmp_1 = py::dyn::callmethod(site_items_1, values, {});  SNK_CHECK(340);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(340);
     while (loop_1.next(item340_12)) {  SNK_KEEP(item340_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item340_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item340_12, 2));
         auto& [_dyn_key_340_8, _dyn_val_340_8] = held;  SNK_CHECK(340);
         key = _dyn_key_340_8;  SNK_KEEP(key);
         val = _dyn_val_340_8;  SNK_KEEP(val);
@@ -663,7 +660,7 @@ void Morsel::update(Any values)
         str tmp_2 = py::dyn::to_str(key);  SNK_CHECK(341);
         snk_u_ZuZusetitem_Zu(tmp_2, val);  SNK_CHECK(341);
     }
-            SNK_KEEP(item340_12); SNK_CHECK(340);
+            SNK_CHECK(340);
 }
 
 // L343: def isReservedKey(self, K: str) -> bool:
@@ -750,9 +747,9 @@ str Morsel::repr_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_3, (str) tmp_4);
     // L366: return "<%s: %s>" % (self.__class__.__name__, self.OutputString())
     Any tmp_1 = py::box(this);  SNK_CHECK(366);
+            SNK_ROOTS_IN(py::ctx(), this, (Any) tmp_3, (str) tmp_4);
     Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_CHECK(366);
     Any tmp_3 = py::dyn::getattr(site_name_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(366);
     str tmp_4 = py::dyn::as_str(py::dyn::str_text(tmp_3));
@@ -826,13 +823,13 @@ str Morsel::OutputString(Any attrs)
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
     Any name = py::dyn::unbound();
+    result = py::box(list<Any>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, attrs, result, key, value, name, (Any) tmp_1, (str) tmp_2,
                     (str) tmp_3, (Any) _dyn_key_395_8, (py::dyn::Loop) loop_1, (Any) tmp_8,
                     (str) tmp_9, (str) formatdate_1, (Any) tmp_13, (Any) tmp_16, (str) tmp_17,
                     (Any) _quote_1, (str) tmp_18, (Any) tmp_21, (str) tmp_22, (str) tmp_23);
-    result = py::box(list<Any>::to_fill());  SNK_KEEP(result);
-
     // L390: result.append("%s=%s" % (self._key, self._coded_value))
+
     Any tmp_1 = py::dyn::method_there(site_append_1, result);  SNK_KEEP(tmp_1); SNK_CHECK(390);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(this->_key));  SNK_KEEP(tmp_2); SNK_CHECK(390);
     str tmp_3 = py::dyn::as_str(py::dyn::str_text(this->_coded_value));
@@ -1004,8 +1001,6 @@ void BaseCookie::init_(Any input)
 // Override this function to modify the behavior of cookies.
 Any BaseCookie::value_decode(Any val)
 {
-    SNK_ROOTS_IN(py::ctx(), val);
-
     return py::box(std::pair<Any, Any>{val, val});
 }
 
@@ -1017,7 +1012,7 @@ Any BaseCookie::value_encode(Any val)
     Any strval = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), val, strval);
     // L510: strval = str(val)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(val));  SNK_CHECK(510);
-    strval = py::box(tmp_1);  SNK_KEEP(strval);
+    strval = py::box(tmp_1);
     return py::box(std::pair<Any, Any>{strval, strval});
 }
 
@@ -1071,7 +1066,7 @@ list<Morsel*> BaseCookie::values()
         Morsel* tmp_2 = py::dyn::to_object<Morsel>(tmp_1, false);  SNK_CHECK(520);
         comp.append(tmp_2);  SNK_CHECK(520);
     }
-            SNK_KEEP(k); SNK_CHECK(520);
+            SNK_CHECK(520);
     return comp;
 }
 
@@ -1091,7 +1086,7 @@ list<std::pair<str, Morsel*>> BaseCookie::items()
         Morsel* tmp_3 = py::dyn::to_object<Morsel>(tmp_2, false);  SNK_CHECK(523);
         comp.append(std::pair<str, Morsel*>{tmp_1, tmp_3});  SNK_DROP(tmp_1); SNK_CHECK(523);
     }
-            SNK_KEEP(k); SNK_CHECK(523);
+            SNK_CHECK(523);
     return comp;
 }
 
@@ -1145,10 +1140,10 @@ str BaseCookie::output(Any attrs, str header, str sep)
     Any result = py::dyn::unbound();
     Any key = py::dyn::unbound();
     Any value_output = py::dyn::unbound();
+    result = py::box(list<Any>::to_fill());
+    Any _dyn_key_545_8;
             SNK_ROOTS_IN(py::ctx(), this, attrs, header, sep, result, key, value_output,
-                    (Any) _dyn_key_545_8, (py::dyn::Loop) loop_1, (Any) tmp_2);
-    result = py::box(list<Any>::to_fill());  SNK_KEEP(result);
-    Any _dyn_key_545_8;  SNK_KEEP(_dyn_key_545_8);
+                    _dyn_key_545_8, (py::dyn::Loop) loop_1, (Any) tmp_2);
     // L545: for key in sorted(self._snk_items):
     //           value_output = self._snk_items[key].output(attrs, header)
     //           if _has_control_character(value_output):
@@ -1207,10 +1202,10 @@ str BaseCookie::repr_()
     static constinit const py::dyn::Site site_join_1{"join"};
     Any shown = py::dyn::unbound();
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, shown, key, (Any) _dyn_key_557_8, (py::dyn::Loop) loop_1,
+    shown = py::box(list<Any>::to_fill());
+    Any _dyn_key_557_8;
+            SNK_ROOTS_IN(py::ctx(), this, shown, key, _dyn_key_557_8, (py::dyn::Loop) loop_1,
                     (Any) tmp_2, (str) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) tmp_8, (str) tmp_9);
-    shown = py::box(list<Any>::to_fill());  SNK_KEEP(shown);
-    Any _dyn_key_557_8;  SNK_KEEP(_dyn_key_557_8);
     // L557: for key in sorted(self._snk_items):
     //           shown.append("%s=%s" % (key, repr(self._snk_items[key].value)))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->_snk_items});  SNK_CHECK(557);
@@ -1249,10 +1244,10 @@ str BaseCookie::js_output(Any attrs)
     static constinit const py::dyn::Site site_join_1{"join"};
     Any result = py::dyn::unbound();
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, attrs, result, key, (Any) _dyn_key_564_8,
+    result = py::box(list<Any>::to_fill());
+    Any _dyn_key_564_8;
+            SNK_ROOTS_IN(py::ctx(), this, attrs, result, key, _dyn_key_564_8,
                     (py::dyn::Loop) loop_1, (Any) tmp_2, (Any) tmp_3);
-    result = py::box(list<Any>::to_fill());  SNK_KEEP(result);
-    Any _dyn_key_564_8;  SNK_KEEP(_dyn_key_564_8);
     // L564: for key in sorted(self._snk_items):
     //           result.append(self._snk_items[key].js_output(attrs))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->_snk_items});  SNK_CHECK(564);
@@ -1286,7 +1281,7 @@ void BaseCookie::load(Any rawdata)
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, rawdata, key, value, (Any) item577_16,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
+                    (py::dyn::Loop) loop_1);
     if (py::dyn::is_str(rawdata)) {
         snk_u_ZuBaseCookie_Zuparse_string(rawdata);  SNK_CHECK(575);
     } else {
@@ -1296,7 +1291,7 @@ void BaseCookie::load(Any rawdata)
         Any tmp_1 = py::dyn::callmethod(site_items_1, rawdata, {});  SNK_CHECK(577);
         py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(577);
         while (loop_1.next(item577_16)) {  SNK_KEEP(item577_16);
-            auto held = py::dyn::as_pair(py::dyn::unpacked(item577_16, 2));  SNK_KEEP(held);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item577_16, 2));
             auto& [_dyn_key_577_12, _dyn_value_577_12] = held;  SNK_CHECK(577);
             key = _dyn_key_577_12;  SNK_KEEP(key);
             value = _dyn_value_577_12;  SNK_KEEP(value);
@@ -1304,7 +1299,7 @@ void BaseCookie::load(Any rawdata)
             str tmp_2 = py::dyn::to_str(key);  SNK_CHECK(578);
             snk_u_ZuZusetitem_Zu(tmp_2, value);  SNK_CHECK(578);
         }
-                SNK_KEEP(item577_16); SNK_CHECK(577);
+                SNK_CHECK(577);
     }
 }
 
@@ -1332,16 +1327,14 @@ void BaseCookie::snk_u_ZuBaseCookie_Zuparse_string(Any text)
     Any attribute = py::dyn::unbound();
     Any rval = py::dyn::unbound();
     Any cval = py::dyn::unbound();
+    i = py::box(Int(0));
+    parsed_items = py::box(list<Any>::to_fill());
+    morsel_seen = py::box(false);
             SNK_ROOTS_IN(py::ctx(), this, text, i, parsed_items, morsel_seen, found, key, value,
-                    lower, M, attribute, rval, cval, (Int) tmp_1,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) tmp_3, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_12, (Any) tmp_13, (Any) _unquote_1, (Any) tmp_14,
-                    (Any) tmp_15, (Any) value_decode_1, (Any) item624_12, (py::dyn::Loop) loop_1,
-                    (std::tuple<Any, Any, Any>) held);
-    i = py::box(Int(0));  SNK_KEEP(i);
-    parsed_items = py::box(list<Any>::to_fill());  SNK_KEEP(parsed_items);
-    morsel_seen = py::box(false);  SNK_KEEP(morsel_seen);
-
+                    lower, M, attribute, rval, cval, (Int) tmp_1, (Any) tmp_3, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_12, (Any) tmp_13, (Any) _unquote_1,
+                    (Any) tmp_14, (Any) tmp_15, (Any) value_decode_1, (Any) item624_12,
+                    (py::dyn::Loop) loop_1);
     // L588: while i < len(text):
     //           # Start looking for a cookie
     //           found = _next_pair(text, i)
@@ -1375,6 +1368,7 @@ void BaseCookie::snk_u_ZuBaseCookie_Zuparse_string(Any text)
     //           else:
     //               # Invalid cookie string
     //               return
+
     while (true) {
         Int tmp_1 = py::dyn::len(text);  SNK_KEEP(tmp_1); SNK_CHECK(588);
         bool tmp_2 = py::dyn::lt(i, py::box(tmp_1));  SNK_CHECK(588);
@@ -1388,10 +1382,10 @@ void BaseCookie::snk_u_ZuBaseCookie_Zuparse_string(Any text)
         std::tuple<Any, Any, Any> values_1 =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(found, 3));
-                SNK_KEEP(values_1); SNK_CHECK(594);
+                SNK_CHECK(594);
         key = std::get<0>(values_1);  SNK_KEEP(key);
         value = std::get<1>(values_1);  SNK_KEEP(value);
-        i = std::get<2>(values_1);  SNK_KEEP(i); SNK_DROP(values_1);
+        i = std::get<2>(values_1);  SNK_KEEP(i);
         lower = py::dyn::callmethod(site_lower_1, key, {});  SNK_KEEP(lower); SNK_CHECK(595);
         bool value_1;
         bool quick_1 = false;
@@ -1518,7 +1512,6 @@ void BaseCookie::snk_u_ZuBaseCookie_Zuparse_string(Any text)
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item624_12, 3));
-                SNK_KEEP(held);
         auto& [_dyn_attribute_624_8, _dyn_key_624_8, _dyn_value_624_8] = held;  SNK_CHECK(624);
         attribute = _dyn_attribute_624_8;  SNK_KEEP(attribute);
         key = _dyn_key_624_8;  SNK_KEEP(key);
@@ -1542,7 +1535,7 @@ void BaseCookie::snk_u_ZuBaseCookie_Zuparse_string(Any text)
             M = py::dyn::getitem(this->_snk_items, key);  SNK_KEEP(M); SNK_CHECK(630);
         }
     }
-            SNK_KEEP(item624_12); SNK_CHECK(624);
+            SNK_CHECK(624);
 }
 
 }  // namespace snk::http::cookies
@@ -1570,7 +1563,7 @@ Any _all_of(Any text, Any allowed)
             return py::box(false);
         }
     }
-            SNK_KEEP(_dyn_c_138_4); SNK_DROP(loop_1); SNK_CHECK(138);
+            SNK_CHECK(138);
     return py::box(true);
 }
 
@@ -1586,14 +1579,13 @@ Any _is_legal_key(Any text)
             break;
         return py::box(size_1 > 0);
     }
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), text, (Int) tmp_1, (Any) boolop);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), text, (Any) boolop);
     // L145: return len(text) > 0 and _all_of(text, _LEGAL)
-    Int tmp_1 = py::dyn::len(text);  SNK_KEEP(tmp_1); SNK_CHECK(145);
+    Int tmp_1 = py::dyn::len(text);  SNK_CHECK(145);
     Any boolop = py::box(tmp_1 > 0);  SNK_KEEP(boolop);
     bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(145);
     if (tmp_2) {
-        boolop = cookies::_all_of(text, py::box(cookies::LEGAL_));
-                SNK_KEEP(boolop); SNK_CHECK(145);
+        boolop = cookies::_all_of(text, py::box(cookies::LEGAL_));  SNK_CHECK(145);
     }
     return boolop;
 }
@@ -1602,13 +1594,13 @@ Any _is_legal_key(Any text)
 Any _has_control_character(tuple_of<Any> _dyn_values)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), _dyn_values, (Any) values, (Any) v, (Any) c, (Any) _dyn_v_152_4,
-            (py::dyn::Loop) loop_1, (str) tmp_1, (py::shadow::ErasedWide) held);
 
-    Any values = py::box(_dyn_values);  SNK_KEEP(values);
-    Any v = py::dyn::unbound();  SNK_KEEP(v);
-    Any c = py::dyn::unbound();  SNK_KEEP(c);
-    Any _dyn_v_152_4;  SNK_KEEP(_dyn_v_152_4);
+    Any values = py::box(_dyn_values);
+    Any v = py::dyn::unbound();
+    Any c = py::dyn::unbound();
+    Any _dyn_v_152_4;
+            SNK_ROOTS_IN(py::ctx(), _dyn_values, values, v, c, _dyn_v_152_4, (py::dyn::Loop) loop_1,
+                    (str) tmp_1, (py::shadow::ErasedWide) held);
     // L152: for v in values:
     //           for c in str(v):
     //               if c < " " or c == "\x7f":
@@ -1662,7 +1654,7 @@ Any _has_control_character(tuple_of<Any> _dyn_values)
             }
         }
     }
-            SNK_KEEP(_dyn_v_152_4); SNK_DROP(loop_1); SNK_CHECK(152);
+            SNK_CHECK(152);
     return py::box(false);
 }
 
@@ -2327,8 +2319,7 @@ Any _date_end(Any text, Any i)
                 }
                 if (!quick_5) {
                     Any tmp_29 = py::dyn::add(at, n);  SNK_KEEP(tmp_29); SNK_CHECK(446);
-                    Any tmp_30 = py::dyn::add(tmp_29, py::box(Int(13)));
-                            SNK_DROP(tmp_29); SNK_CHECK(446);
+                    Any tmp_30 = py::dyn::add(tmp_29, py::box(Int(13)));  SNK_CHECK(446);
                     value_6 = tmp_30;  SNK_CHECK(446);
                 }
                 return value_6;
@@ -2356,8 +2347,7 @@ Any _next_pair(Any text, Any i)
             SNK_ROOTS_IN(py::ctx(), text, i, start, end, j, ends, k, after, (Int) tmp_1,
                     (Int) tmp_5, (Any) tmp_7, (Int) tmp_10, (Any) tmp_12, (Int) tmp_14,
                     (Any) tmp_16, (Any) tmp_18, (Int) tmp_21, (Any) tmp_23, (Int) tmp_26,
-                    (Any) _dyn_k_474_12, (py::dyn::Loop) loop_1, (Any) tmp_31, (Any) tmp_32,
-                    (Any) tmp_34);
+                    (Any) _dyn_k_474_12, (py::dyn::Loop) loop_1, (Any) tmp_31, (Any) tmp_34);
     start = cookies::_past_spaces(text, i);  SNK_KEEP(start); SNK_CHECK(452);
     end = start;  SNK_KEEP(end);
     // L454: while end < len(text) and text[end] in _KEY:
@@ -2612,8 +2602,7 @@ Any _next_pair(Any text, Any i)
                     // L477: return text[start:end], text[j:k], after
                     Any tmp_31 = py::dyn::getslice(text, start, end, Any());
                             SNK_KEEP(tmp_31); SNK_CHECK(477);
-                    Any tmp_32 = py::dyn::getslice(text, j, k, Any());
-                            SNK_KEEP(tmp_32); SNK_CHECK(477);
+                    Any tmp_32 = py::dyn::getslice(text, j, k, Any());  SNK_CHECK(477);
                     return py::box(std::tuple<Any, Any, Any>{tmp_31, tmp_32, after});
                 }
             }

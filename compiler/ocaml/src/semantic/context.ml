@@ -55,13 +55,13 @@ let builtin_class name base =
     printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None; cself = false; selfty = None;
     deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; moved = []; finals = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false;
-    ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false }
+    ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false; mark = 0 }
 
 (* A function record, before its body is checked. *)
 let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(captures = []) ?captures_self ?(body = []) ?fcname ~fmod ~name ~fsig
     ~floc fast =
   { name; fsig; body; floc_ = floc; fdoc; fast; generator; raises = []; fails; extern; noalloc; noraise; unsafe = None; captures;
-    captures_self; fmod; fcname; mono = [] }
+    captures_self; fmod; fcname; mono = []; keyed = not_keyed }
 
 (* A function's C++ name (unqualified) *)
 let func_cname (f : func) =

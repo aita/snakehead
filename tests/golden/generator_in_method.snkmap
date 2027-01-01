@@ -17,8 +17,8 @@ l 43 47
 l 48 49
 f 33 51 10 items
 54 15 def below(self) -> list[int]:
-58 16 def g(start: int) -> Iterator[int]:
-61 20 return [x for x in g(0)] + [x for x in g(1)]
+59 16 def g(start: int) -> Iterator[int]:
+64 20 return [x for x in g(0)] + [x for x in g(1)]
 l 69 73
 l 74 75
 l 81 85

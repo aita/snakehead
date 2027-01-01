@@ -9,9 +9,9 @@
 //         outside.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_class_constant_defaults;
@@ -26,28 +26,54 @@ using py::Any, py::Int, py::Object, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_class_constant_defaults.py";
 
 // L10: def go(self, xs, how=FIRST, n=n):
-Any Search::go(std::variant<list<Int>, str> xs, Any how, Any n)
+Any Search::go(Any xs, Any how, Any n)
 {
-    SNK_DEF("go", 10, Any);
-    SNK_ROOTS(this, xs, how, n, (Any) value_2, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any _dyncls_Search_FIRST_1 =
+                    dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST;
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(how, _dyncls_Search_FIRST_1, is_1))
+                break;
+            if (is_1) {
+                std::int64_t size_1 = 0;
+                if (!py::dyn::quick_length(xs, size_1))
+                    break;
+                std::int64_t at_1 = 0;
+                if (!py::quick_index(0, size_1, at_1))
+                    break;
+                const Any item_1 = py::dyn::quick_part(xs, at_1);
+                return py::box(std::tuple<Any, Any, Any>{item_1, how, n});
+            }
+            std::int64_t n_1 = 0;
+            if (!py::quick_sub(0, 1, n_1))
+                break;
+            std::int64_t size_2 = 0;
+            if (!py::dyn::quick_length(xs, size_2))
+                break;
+            std::int64_t at_2 = 0;
+            if (!py::quick_index(n_1, size_2, at_2))
+                break;
+            const Any item_2 = py::dyn::quick_part(xs, at_2);
+            return py::box(std::tuple<Any, Any, Any>{item_2, how, n});
+        }
+    }
+    static constexpr py::Function fn_{"go", snk_file_, 10};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(xs, how, n);
     // L11: return xs[0] if how == Search.FIRST else xs[-1], how, n
     bool tmp_1 = py::dyn::eq(how, dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST);
             SNK_CHECK_GC(11);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_1;
     if (tmp_1) {
-        Any tmp_2 = py::dyn::boxed(xs);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        Any tmp_3 = py::dyn::getitem(tmp_2, py::box(Int(0)));
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
-        value_2 = tmp_3;  SNK_KEEP(value_2); SNK_DROP(tmp_3);
+        Any tmp_2 = py::dyn::getitem(xs, py::box(Int(0)));  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+        value_1 = tmp_2;
     } else {
-        Any tmp_4 = py::dyn::boxed(xs);  SNK_KEEP(tmp_4); SNK_CHECK_GC(11);
-        Any tmp_5 = py::dyn::getitem(tmp_4, py::box(Int(-1)));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(11);
-        value_2 = tmp_5;  SNK_KEEP(value_2); SNK_DROP(tmp_5);
+        Any tmp_3 = py::dyn::getitem(xs, py::box(Int(-1)));  SNK_CHECK(11); SNK_GC_WITH(tmp_3);
+        value_1 = tmp_3;
     }
-            SNK_DROP(xs);
-    return py::box(std::tuple<Any, Any, Any>{value_2, how, n});
+    return py::box(std::tuple<Any, Any, Any>{value_1, how, n});
 }
 
 // L15: def again(self, n=n, how=how):
@@ -69,6 +95,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    static constinit const py::dyn::Site site_go_1{"go"};
+    static constinit const py::dyn::Site site_go_2{"go"};
+    static constinit const py::dyn::Site site_go_3{"go"};
+    static constinit const py::dyn::Site site_again_1{"again"};
+    static constinit const py::dyn::Site site_again_2{"again"};
+    static constinit const py::dyn::Site site_again_3{"again"};
     static constinit const py::dyn::Site site_n_1{"n"};
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST =
             py::stored_global<Any>(py::dyn::unbound());
@@ -78,13 +110,14 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) held24, (Any) held24_2, (Any) held24_3, (Any) again_1, (Any) again_2,
-                    (std::pair<Int, str>) snk_u, (Int) tmp_1, (Any) again_3,
-                    (std::pair<Int, str>) snk_u_1, (Any) tmp_2, (Int) tmp_3);
+    dynamic_class_constant_defaults::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_FIRST =
             py::stored_global<Any>(py::box(str("first")));  SNK_GC();
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_LAST =
             py::stored_global<Any>(py::box(str("last")));  SNK_GC();
+            SNK_ROOTS((Any) held24, (Any) tmp_1, (Any) held24_2, (Any) held24_3, (Any) held25,
+                    (Any) held25_2, (std::pair<Int, str>) held25_3, (Any) held25_4, (Any) held27,
+                    (std::pair<Int, str>) held27_2, (Any) held27_3);
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_how = py::stored_global<Any>(Any());
             SNK_GC();
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n =
@@ -93,39 +126,42 @@ void snk_h_top()
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n =
             py::stored_global<Any>(py::box(Int(2)));  SNK_GC();
 
-    dynamic_class_constant_defaults::s = py::stored_global<Search*>(py::make<Search>());
+    dynamic_class_constant_defaults::s = py::stored_global<Any>(py::box(py::make<Search>()));
+            SNK_GC();
     // L24: print(s.go([1, 2, 3]), s.go([1, 2, 3], Search.LAST), s.go("ab", n=5))
-    Any held24 = dynamic_class_constant_defaults::s->go(
-            std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{1, 2, 3}},
-            py::box(str("first")), py::box(Int(1)));  SNK_KEEP(held24); SNK_CHECK_GC(24);
-    Any held24_2 = dynamic_class_constant_defaults::s->go(
-            std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{1, 2, 3}},
-            dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_LAST, py::box(Int(1)));
+    Any held24 = py::dyn::callmethod(site_go_1, dynamic_class_constant_defaults::s,
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
+            SNK_KEEP(held24); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::method_there(site_go_2, dynamic_class_constant_defaults::s);
+            SNK_KEEP(tmp_1); SNK_CHECK(24);
+    Any held24_2 = py::dyn::callmethod(site_go_3, tmp_1,
+            {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
+            dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_LAST});
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
-    Any held24_3 = dynamic_class_constant_defaults::s->go(
-            std::variant<list<Int>, str>{std::in_place_index<1>, "ab"}, py::box(str("first")),
-            py::box(Int(5)));  SNK_KEEP(held24_3); SNK_CHECK_GC(24);
+    Any held24_3 = py::dyn::run(py::dyn::Op(36), "go/n",
+            {dynamic_class_constant_defaults::s, py::box(str("ab")), py::box(Int(5))});
+            SNK_KEEP(held24_3); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
     py::print_in_turn(held24, held24_2, held24_3);
             SNK_DROP(held24_2, held24_3, held24); SNK_CHECK_GC(24);
     // L25: print(s.again(), s.again("x"), Search.plain(), Search.n)
-    Any again_1 = dynamic_class_constant_defaults::s->again(py::box(Int(2)), Any());
-            SNK_KEEP(again_1); SNK_CHECK_GC(25);
-    Any again_2 = dynamic_class_constant_defaults::s->again(py::box(str("x")), Any());
-            SNK_KEEP(again_2); SNK_CHECK_GC(25);
-    std::pair<Int, str> snk_u = Search::plain(2, "last");  SNK_KEEP(snk_u);
-    Int tmp_1 = py::unbox_int(dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n, nullptr);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-    py::print(again_1, again_2, snk_u, tmp_1);  SNK_DROP(again_1, again_2, snk_u); SNK_CHECK_GC(25);
+    Any held25 = py::dyn::callmethod(site_again_1, dynamic_class_constant_defaults::s, {});
+            SNK_KEEP(held25); SNK_CHECK(25);
+    Any held25_2 = py::dyn::callmethod(site_again_2, dynamic_class_constant_defaults::s,
+            {py::box(str("x"))});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
+    std::pair<Int, str> held25_3 = Search::plain(2, "last");  SNK_KEEP(held25_3);
+    Any held25_4 = dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n;  SNK_KEEP(held25_4);
+    py::print_in_turn(held25, held25_2, held25_3, held25_4);
+            SNK_DROP(held25_2, held25_3, held25_4, held25); SNK_CHECK_GC(25);
     dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n =
             py::stored_global<Any>(py::box(Int(9)));  SNK_GC();
     // L27: print(s.again(), Search.plain(), s.n)
-    Any again_3 = dynamic_class_constant_defaults::s->again(py::box(Int(2)), Any());
-            SNK_KEEP(again_3); SNK_CHECK_GC(27);
-    std::pair<Int, str> snk_u_1 = Search::plain(2, "last");  SNK_KEEP(snk_u_1);
-    Any tmp_2 = py::dyn::getattr(site_n_1, py::box(dynamic_class_constant_defaults::s));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(27);
-    py::print(again_3, snk_u_1, tmp_3);  SNK_DROP(again_3, snk_u_1); SNK_CHECK_GC(27);
+    Any held27 = py::dyn::callmethod(site_again_3, dynamic_class_constant_defaults::s, {});
+            SNK_KEEP(held27); SNK_CHECK(27);
+    std::pair<Int, str> held27_2 = Search::plain(2, "last");  SNK_KEEP(held27_2);
+    Any held27_3 = py::dyn::getattr(site_n_1, dynamic_class_constant_defaults::s);
+            SNK_KEEP(held27_3); SNK_CHECK(27);
+    py::print_in_turn(held27, held27_2, held27_3);
+            SNK_DROP(held27_2, held27_3, held27); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (dynamic_class_constant_defaults.py's top): it runs once, at the
@@ -159,19 +195,23 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Search::trace_fields(py::Tracer&) const {}
+void Search::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
-const py::GcType Search::gc_type{sizeof(Search), nullptr, nullptr, false, 0, &Search::descriptor};
-const py::Descriptor Search::descriptor{"Search", nullptr, &Search::gc_type, "__main__",
-        py::type_id("__main__", "Search"), py::Kind::Class, py::DescFlags::identity_eq,
-        py::object_offset_of<Search>};
+SNK_CLASS_TABLES(Search, "Search", "__main__");
 // the names of class Search for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Search_params0_[] =
         {{"xs", 0, false}, {"how", 0, true}, {"n", 0, true}};
 static const py::dyn::Param snk_dyn_Search_params1_[] = {{"n", 0, true}, {"how", 0, true}};
 static const py::dyn::Param snk_dyn_Search_params2_[] = {{"n", 0, true}, {"how", 2, true}};
 static const py::dyn::Method snk_dyn_Search_methods_[] = {
-    {"go", snk_dyn_Search_params0_, 3, nullptr},
+    {"go", snk_dyn_Search_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("first"))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(Int(1))) : a[2]);
+        if (py::raised()) return Any(); return static_cast<Search*>(o)->go(a[0], a1_, a2_); }},
     {"again", snk_dyn_Search_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(2))) : a[0]);
@@ -211,7 +251,8 @@ static const py::dyn::Field snk_dyn_Search_attrs_[] = {
         &dynamic_class_constant_defaults::snk_u_Zudyncls_SearchZd_n},
 };
 static const py::dyn::ClassTable snk_dyn_Search_{&Search::descriptor, nullptr, 0,
-        snk_dyn_Search_methods_, 3, snk_dyn_Search_attrs_, 4, nullptr, nullptr, 0,
+        snk_dyn_Search_methods_, 3, snk_dyn_Search_attrs_, 4,
+        [](Object* o) -> Any* { return &static_cast<Search*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Search>())); }, "Search", 0, nullptr, 0,
         &py::dyn::clone_object<Search>, false, &py::dyn::class_itself<Search>};

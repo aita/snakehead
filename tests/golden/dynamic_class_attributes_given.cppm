@@ -141,6 +141,7 @@ struct Model_4;
 
 // L53: lambda self, x:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, Any x);
     void trace_fields(py::Tracer&) const;
 };

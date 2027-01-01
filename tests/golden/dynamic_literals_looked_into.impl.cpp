@@ -39,11 +39,11 @@ SNK_SMALL Int Loud::hash_()
 {
     SNK_DEF("__hash__", 11, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     py::print_with(" ", " ", "hash");  SNK_GC();
     // L13: return hash(self.h)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->h});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+            SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(13);
     return tmp_2;
 }
@@ -53,11 +53,11 @@ SNK_SMALL bool Loud::eq_(Any other)
 {
     SNK_DEF("__eq__", 15, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L16: print("eq", repr(other), end=" ")
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(other));
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(16);
-    py::print_with(" ", " ", "eq", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+            SNK_DROP(other); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+    py::print_with(" ", " ", "eq", tmp_1);  SNK_CHECK_GC(16);
     return this->equal;
 }
 
@@ -160,25 +160,23 @@ str attempt(Any f, tuple_of<Any> _dyn_args)
     SNK_DEF("attempt", 58, str);
 
     str result = {};
-            SNK_ROOTS(f, _dyn_args, result, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (str) tmp_5, (str) tmp_6);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, result, args);
+            SNK_ROOTS(f, _dyn_args, result, args, (Any) tmp_1, (Any) tmp_3, (str) tmp_5);
     SNK_TRY {
         // L60: return repr(f(*args))
         Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(60);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
+                SNK_CHECK(60); SNK_GC_WITH(tmp_2);
         Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(60);
+                SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK(60);
         str tmp_4 = py::dyn::as_str(py::dyn::repr_text(tmp_3));  SNK_CHECK(60);
         result = tmp_4;  SNK_KEEP(result);
     } SNK_EXCEPT(Exception, e) {
         // L62: return type(e).__name__ + ": " + str(e)
         str tmp_5 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_5); SNK_GC();
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(62);
-        result = py::format(tmp_5, ": ", tmp_6);
-                SNK_KEEP(result); SNK_DROP(tmp_5, tmp_6); SNK_GC();
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(62); SNK_GC_WITH(tmp_6);
+        result = py::format(tmp_5, ": ", tmp_6);  SNK_KEEP(result); SNK_DROP(tmp_5); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -198,33 +196,32 @@ std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>> orde
     SNK_DEF("order", 78,
             std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>>);
 
+    py::stack<py::fn_object<fn<str(str)>, note_closure_0>> note_frame;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
-    fn<str(str)> note = note_closure_0{log};
-            SNK_ROOTS(log, note, (str) result_1, (Any) tmp_1, (Any) tmp_2, (str) result_2,
-                    (str) result_3, (Any) tmp_3, (std::variant<Int, str>) b, (str) result_4,
-                    (Any) tmp_4, (std::variant<Int, str>) c);
-    // L83: a = note("n") in {"n", "m"}
+            SNK_ROOTS(log, note_frame, (str) result_1, (Any) tmp_2, (str) result_2, (str) result_3,
+                    (std::variant<Int, str>) b, (str) result_4);
+    fn<str(str)> note = py::in_frame(note_frame.make(note_closure_0{log}));
 
+    // L83: a = note("n") in {"n", "m"}
     str result_1 = note("n");  SNK_KEEP(result_1); SNK_CHECK_GC(83);
     bool a = py::in_literals(result_1, "n", "m");  SNK_GC();
     // L84: b = {"n": 1}.get(note("q"), note("other"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("n")), py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(84);
-    Any tmp_2 = py::dyn::method_there(site_get_1, tmp_1);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(84);
+            SNK_DROP(result_1); SNK_CHECK(84); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::method_there(site_get_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(84);
     str result_2 = note("q");  SNK_KEEP(result_2); SNK_CHECK_GC(84);
     str result_3 = note("other");  SNK_KEEP(result_3); SNK_CHECK_GC(84);
     Any tmp_3 = py::dyn::callmethod(site_get_2, tmp_2, {py::box(result_2), py::box(result_3)});
-            SNK_KEEP(tmp_3); SNK_DROP(result_2, result_3, tmp_2); SNK_CHECK_GC(84);
+            SNK_DROP(result_2, result_3, tmp_2); SNK_CHECK(84); SNK_GC_WITH(tmp_3);
     std::variant<Int, str> b = py::dyn::to_union<std::variant<Int, str>>(tmp_3, "int | str");
-            SNK_KEEP(b); SNK_DROP(tmp_3); SNK_CHECK_GC(84);
+            SNK_KEEP(b); SNK_CHECK_GC(84);
     // L85: c = {"n": 1, "z": "end"}[note("z")]
-    str result_4 = note("z");  SNK_KEEP(result_4); SNK_DROP(note); SNK_CHECK_GC(85);
+    str result_4 = note("z");  SNK_KEEP(result_4); SNK_CHECK_GC(85);
     Any tmp_4 = py::dyn::literal_item(py::box(result_4), "n", 1, "z", "end");
-            SNK_KEEP(tmp_4); SNK_DROP(result_4); SNK_CHECK_GC(85);
+            SNK_DROP(result_4); SNK_CHECK(85); SNK_GC_WITH(tmp_4);
     std::variant<Int, str> c = py::dyn::to_union<std::variant<Int, str>>(tmp_4, "int | str");
-            SNK_KEEP(c); SNK_DROP(tmp_4); SNK_CHECK_GC(85);
+            SNK_CHECK(85); SNK_GC_WITH(c);
     return {a, b, c, log};
 }
 
@@ -235,34 +232,36 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
-                    (py::shadow::ErasedWide) held, (Any) f_item_1, (Any) held67, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held_2, (Any) v, (str) attempt_1, (Any) held67_2,
-                    (list<Any>) comp_2, (py::shadow::ErasedWide) held_3, (Any) v_2, (str) attempt_2,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-                    (py::shadow::ErasedWide) held_4, (Any) bad_item_1, (list<Any>) comp_3,
-                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (py::shadow::ErasedWide) held_5, (Any) f_5, (Any) bad_1, (str) attempt_3,
-                    (Any) tmp_31, (str) attempt_4, (Any) tmp_32, (Any) tmp_33, (str) attempt_5,
-                    (Loud*) loud_1, (Loud*) loud_2, (Loud*) loud_3, (Loud*) loud_4,
-                    (py::shadow::ErasedWide) held_6, (Loud*) loud_item_1, (Any) tmp_34,
-                    (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (py::shadow::ErasedWide) held_7,
-                    (Any) f_item_2), ((Any) tmp_38, (Any) f_4, (Any) tmp_39, (Any) held75,
-                    (Any) held75_2, (Any) held75_3));
+    dynamic_literals_looked_into::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_literals_looked_into::snk_h_set_f = false;
+    dynamic_literals_looked_into::bad = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_literals_looked_into::snk_h_set_bad = false;
+
     // L65: values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if",
     //         float("nan"), -4]
-
-    Any tmp_1 = py::box(str("if"));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(str("n"));  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(str("e"));  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(Int(3));  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::box(Int(7));  SNK_KEEP(tmp_5); SNK_GC();
-    Any tmp_6 = py::box(3.0);  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::box(7.0);  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::box(true);  SNK_KEEP(tmp_8); SNK_GC();
+    Any tmp_1 = py::box(str("if"));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(str("n"));  SNK_GC_WITH(tmp_1, tmp_2);
+    Any tmp_3 = py::box(str("e"));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+    Any tmp_4 = py::box(Int(3));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
+    Any tmp_5 = py::box(Int(7));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+    Any tmp_6 = py::box(3.0);  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+    Any tmp_7 = py::box(7.0);  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+    Any tmp_8 = py::box(true);  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
+            SNK_ROOTS_GROUPS((tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) tmp_21, (py::shadow::ErasedWide) held, (Any) held67, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held_2, (Any) v, (Any) held67_2, (list<Any>) comp_2,
+                    (py::shadow::ErasedWide) held_3, (Any) v_2, (Any) tmp_23, (Any) tmp_24,
+                    (Any) tmp_25, (Any) tmp_26, (py::shadow::ErasedWide) held_4,
+                    (Any) _dyn_bad_69_0_item_1, (Any) _dyn_bad_69_0_1, (list<Any>) comp_3,
+                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
+                    (py::shadow::ErasedWide) held_5, (Any) bad_1, (str) attempt_3, (Any) tmp_31,
+                    (str) attempt_4, (Any) tmp_32, (Any) tmp_33, (str) attempt_5, (Loud*) loud_1,
+                    (Loud*) loud_2, (Loud*) loud_3, (Loud*) loud_4, (py::shadow::ErasedWide) held_6,
+                    (Loud*) loud_item_1, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37,
+                    (py::shadow::ErasedWide) held_7, (Any) tmp_38, (Any) tmp_39, (Any) held75,
+                    (Any) held75_2), ((Any) held75_3));
     Any tmp_9 = Any();  SNK_KEEP(tmp_9); SNK_GC();
     Any tmp_10 = py::box(str(""));  SNK_KEEP(tmp_10); SNK_GC();
     Any tmp_11 = py::box(str("for"));  SNK_KEEP(tmp_11); SNK_GC();
@@ -334,8 +333,11 @@ void snk_h_top()
             SNK_KEEP(tmp_21); SNK_CHECK_GC(66);
     {
         auto&& held = list<Any>{tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21};  SNK_KEEP(held);
-        for (Any f_item_1 : held) {  SNK_KEEP(f_item_1); SNK_GC();
-            dynamic_literals_looked_into::f = f_item_1;  SNK_POLL(66);
+        for (Any _dyn_f_66_0_item_1 : held) {  SNK_GC_WITH(_dyn_f_66_0_item_1);
+            dynamic_literals_looked_into::_dyn_f_66_0 = _dyn_f_66_0_item_1;  SNK_POLL(66);
+            dynamic_literals_looked_into::snk_h_set_Zudyn_f_66_0 = true;
+            Any _dyn_f_66_0_1 = dynamic_literals_looked_into::_dyn_f_66_0;
+            dynamic_literals_looked_into::f = py::stored_global<Any>(_dyn_f_66_0_1);
             dynamic_literals_looked_into::snk_h_set_f = true;
             // L67: print(f.__name__, [attempt(f, v) for v in values])
             Any f_1 = dynamic_literals_looked_into::f;
@@ -347,8 +349,8 @@ void snk_h_top()
                 for (Any v : held_2) {  SNK_KEEP(v); SNK_GC_POLL(67);
                     Any f_2 = dynamic_literals_looked_into::f;
                     str attempt_1 = dynamic_literals_looked_into::attempt(f_2, tuple_of<Any>{v});
-                            SNK_KEEP(attempt_1); SNK_CHECK(67);
-                    comp.append(py::box(attempt_1));  SNK_DROP(attempt_1); SNK_CHECK(67);
+                            SNK_CHECK(67);
+                    comp.append(py::box(attempt_1));  SNK_CHECK(67);
                 }
             }
             Any held67_2 = py::box(comp);  SNK_KEEP(held67_2); SNK_DROP(comp);
@@ -370,8 +372,8 @@ void snk_h_top()
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0], a[1]); });  SNK_CHECK(68);
             str attempt_2 = dynamic_literals_looked_into::attempt(tmp_22, tuple_of<Any>{v_2, v_2});
-                    SNK_KEEP(attempt_2); SNK_CHECK(68);
-            comp_2.append(py::box(attempt_2));  SNK_DROP(attempt_2); SNK_CHECK(68);
+                    SNK_CHECK(68);
+            comp_2.append(py::box(attempt_2));  SNK_CHECK(68);
         }
     }
     py::print(py::box(comp_2));  SNK_CHECK_GC(68);
@@ -384,8 +386,12 @@ void snk_h_top()
     Any tmp_26 = py::box(py::make<Broken>());  SNK_KEEP(tmp_26); SNK_CHECK_GC(69);
     {
         auto&& held_4 = list<Any>{tmp_23, tmp_24, tmp_25, tmp_26};  SNK_KEEP(held_4);
-        for (Any bad_item_1 : held_4) {  SNK_KEEP(bad_item_1); SNK_GC();
-            dynamic_literals_looked_into::bad = bad_item_1;  SNK_POLL(69);
+        for (Any _dyn_bad_69_0_item_1 : held_4) {  SNK_KEEP(_dyn_bad_69_0_item_1); SNK_GC();
+            dynamic_literals_looked_into::_dyn_bad_69_0 = _dyn_bad_69_0_item_1;  SNK_POLL(69);
+            dynamic_literals_looked_into::snk_h_set_Zudyn_bad_69_0 = true;
+            Any _dyn_bad_69_0_1 = dynamic_literals_looked_into::_dyn_bad_69_0;
+                    SNK_KEEP(_dyn_bad_69_0_1);
+            dynamic_literals_looked_into::bad = py::stored_global<Any>(_dyn_bad_69_0_1);
             dynamic_literals_looked_into::snk_h_set_bad = true;
             // L70: print([attempt(f, bad).replace("__main__.", "") for f in (in_set, in_dict, item,
             //         get)])
@@ -424,10 +430,11 @@ void snk_h_top()
                     [](
                     const fn<std::variant<Int, str, std::monostate>(
                     Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return py::dyn::boxed(f(a[0])); });  SNK_KEEP(tmp_30); SNK_CHECK(70);
+                     return py::dyn::boxed(f(a[0])); });
+                    SNK_KEEP(tmp_30); SNK_DROP(_dyn_bad_69_0_1); SNK_CHECK(70);
             {
                 auto&& held_5 = list<Any>{tmp_27, tmp_28, tmp_29, tmp_30};  SNK_KEEP(held_5);
-                for (Any f_5 : held_5) {  SNK_KEEP(f_5); SNK_GC_POLL(70);
+                for (Any f_5 : held_5) {  SNK_GC_WITH(f_5); SNK_POLL(70);
                     Any bad_1 = dynamic_literals_looked_into::bad;  SNK_KEEP(bad_1);
                     str attempt_3 = dynamic_literals_looked_into::attempt(f_5,
                             tuple_of<Any>{bad_1});
@@ -519,18 +526,21 @@ void snk_h_top()
                      return py::dyn::boxed(f(a[0])); });  SNK_KEEP(tmp_37); SNK_CHECK(73);
             {
                 auto&& held_7 = list<Any>{tmp_34, tmp_35, tmp_36, tmp_37};  SNK_KEEP(held_7);
-                for (Any f_item_2 : held_7) {  SNK_KEEP(f_item_2); SNK_GC();
-                    dynamic_literals_looked_into::f = f_item_2;  SNK_POLL(73);
+                for (Any _dyn_f_73_4_item_1 : held_7) {  SNK_GC_WITH(_dyn_f_73_4_item_1);
+                    dynamic_literals_looked_into::_dyn_f_73_4 = _dyn_f_73_4_item_1;  SNK_POLL(73);
+                    dynamic_literals_looked_into::snk_h_set_Zudyn_f_73_4 = true;
+                    Any _dyn_f_73_4_1 = dynamic_literals_looked_into::_dyn_f_73_4;
+                    dynamic_literals_looked_into::f = py::stored_global<Any>(_dyn_f_73_4_1);
                     dynamic_literals_looked_into::snk_h_set_f = true;
                     // L74: print(f.__name__, attempt(f, loud))
                     Any f_3 = dynamic_literals_looked_into::f;
                     Any tmp_38 = py::dyn::getattr(site_name_2, f_3);
                             SNK_KEEP(tmp_38); SNK_CHECK(74);
-                    Any f_4 = dynamic_literals_looked_into::f;  SNK_KEEP(f_4);
+                    Any f_4 = dynamic_literals_looked_into::f;
                     Loud* loud_5 = dynamic_literals_looked_into::loud;
                     Any tmp_39 = py::box(loud_5);  SNK_KEEP(tmp_39); SNK_CHECK(74);
                     str attempt_6 = dynamic_literals_looked_into::attempt(f_4,
-                            tuple_of<Any>{tmp_39});  SNK_DROP(f_4, tmp_39); SNK_CHECK(74);
+                            tuple_of<Any>{tmp_39});  SNK_DROP(tmp_39); SNK_CHECK(74);
                     py::print(tmp_38, attempt_6);  SNK_DROP(tmp_38); SNK_CHECK(74);
                 }
             }
@@ -576,13 +586,12 @@ void snk_h_init()
     }
 }
 
-// L65: values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if",
-//         float("nan"), -4] for f in (in_set, in_list, not_in_list, in_dict, item, get):
+// L0: class Loud:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_literals_looked_into::snk_h_init();  SNK_CHECK(65);
+    dynamic_literals_looked_into::snk_h_init();  SNK_CHECK(0);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

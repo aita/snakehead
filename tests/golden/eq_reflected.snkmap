@@ -7,7 +7,7 @@ file eq_reflected.cppm eq_reflected.py
 121 45 class Left:
 138 54 class Right(Left):
 147 59 class Holder:
-162 63 class Entry(TypedDict):
+166 63 class Entry(TypedDict):
 file eq_reflected.impl.cpp eq_reflected.py
 g 35
 41 15 def __init__(self, v: int) -> None:
@@ -42,55 +42,55 @@ f 138 146 67 same
 154 72 return x != y
 f 150 158 71 differ
 161 75 def main() -> None:
-180 76 b1: Base = Base(1)
-181 77 b2: Base = Base(2)
-182 78 s: Base = Sub(3)
-183 79 n: Base = Ne(4)
-184 80 d: Base = Deep(5)
-185 81 print("b1 == s")
-187 82 print(b1 == s)
-190 83 print("s == b1")
-192 84 print(s == b1)
-195 85 print("b1 != s")
-197 86 print(b1 != s)
-200 87 print("b1 != n")
-202 88 print(b1 != n)
-205 89 print("n != b1")
-207 90 print(n != b1)
-210 91 print("b1 == b2")
-212 92 print(b1 == b2)
-215 93 print("s == d")
-217 94 print(s == d)
-221 95 print("d == s")
-223 96 print(d == s)
-227 97 print("same")
-229 98 print(same(b1, s), same(b2, b1))
-232 99 print("differ")
-234 100 print(differ(b1, n), differ(b1, b2))
-237 101 print("b1 == Sub(6)")
-239 102 print(b1 == Sub(6))
-243 103 print("in a list")
-245 104 print(s in [b1], b1 in [s], b2 in [b1])
-249 105 xs = [b1, b2]
-250 106 print("index, count")
-252 107 print(xs.index(Base(2)), xs.count(s))
-256 108 print("in a set")
-258 109 print(s in {b1}, b1 in {s})
-263 110 print("in a dict")
-265 111 print(s in {b1: 1}, {b1: 1}.get(s))
-270 112 print("list ==")
-272 113 print([b1] == [s], [s] == [b1])
-275 114 print("dataclass field")
-277 115 print(Holder(b1) == Holder(s))
-280 116 print("TypedDict field")
-281 117 e1: Entry = {"b": b1}
-282 118 e2: Entry = {"b": s}
-284 119 print(e1 == e2)
-286 120 print("inherited, not symmetric")
-287 121 lo = Left(1)
-288 122 hi: Left = Right(2)
-290 123 print(lo == hi, hi == lo, lo != hi, hi == Right(3))
-305 124 print(hi in [lo], lo in [hi], [lo].count(hi))
-f 162 310 75 main
-313 127 main()
-f 314 318 1 <module>
+173 76 b1: Base = Base(1)
+174 77 b2: Base = Base(2)
+175 78 s: Base = Sub(3)
+182 79 n: Base = Ne(4)
+183 80 d: Base = Deep(5)
+184 81 print("b1 == s")
+186 82 print(b1 == s)
+189 83 print("s == b1")
+191 84 print(s == b1)
+194 85 print("b1 != s")
+196 86 print(b1 != s)
+199 87 print("b1 != n")
+201 88 print(b1 != n)
+204 89 print("n != b1")
+206 90 print(n != b1)
+209 91 print("b1 == b2")
+211 92 print(b1 == b2)
+214 93 print("s == d")
+216 94 print(s == d)
+220 95 print("d == s")
+222 96 print(d == s)
+226 97 print("same")
+228 98 print(same(b1, s), same(b2, b1))
+231 99 print("differ")
+233 100 print(differ(b1, n), differ(b1, b2))
+236 101 print("b1 == Sub(6)")
+238 102 print(b1 == Sub(6))
+242 103 print("in a list")
+244 104 print(s in [b1], b1 in [s], b2 in [b1])
+248 105 xs = [b1, b2]
+249 106 print("index, count")
+251 107 print(xs.index(Base(2)), xs.count(s))
+255 108 print("in a set")
+257 109 print(s in {b1}, b1 in {s})
+262 110 print("in a dict")
+264 111 print(s in {b1: 1}, {b1: 1}.get(s))
+269 112 print("list ==")
+271 113 print([b1] == [s], [s] == [b1])
+274 114 print("dataclass field")
+276 115 print(Holder(b1) == Holder(s))
+279 116 print("TypedDict field")
+280 117 e1: Entry = {"b": b1}
+281 118 e2: Entry = {"b": s}
+283 119 print(e1 == e2)
+285 120 print("inherited, not symmetric")
+286 121 lo = Left(1)
+287 122 hi: Left = Right(2)
+289 123 print(lo == hi, hi == lo, lo != hi, hi == Right(3))
+304 124 print(hi in [lo], lo in [hi], [lo].count(hi))
+f 162 309 75 main
+312 127 main()
+f 313 317 1 <module>

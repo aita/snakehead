@@ -583,7 +583,7 @@ let touched (known : place Keys.t) ((params : param list), (b : stmt list)) =
    that does not run, and is as if it were given zero: every body is looked at in the end *)
 let solve ?(steps = Named.empty) ?(awaited = Named.empty) ~follow (first : place Keys.t) all : place Keys.t =
   let zero = { settled = R.point B.zero; held = R.point B.zero } in
-  let writers = List.filter_map (fun body -> match touched (Named.fold (fun k -> Keys.add k zero) awaited first) body with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
+  let writers = List.filter_map (fun body -> match touched (Named.fold (fun k known -> Keys.add k zero known) awaited first) body with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
   (* each body's stores, as long as the places that it names say what they did *)
   let last = List.map (fun (((params, _) as body), names) ->
       (body, names, List.filter (fun k -> Named.mem k awaited) (List.filter_map (fun (p : param) -> owner p.pvar) params), ref None)) writers in
@@ -620,7 +620,7 @@ let solve ?(steps = Named.empty) ?(awaited = Named.empty) ~follow (first : place
     if not early && Keys.equal ( = ) next known then
       if Named.is_empty left then known
       else begin
-        let zeros = Named.fold (fun k -> Keys.add k zero) left in
+        let zeros known = Named.fold (fun k known -> Keys.add k zero known) left known in
         waiting := Named.empty;
         first := zeros !first;
         grow (turn + 1) (zeros next)
@@ -731,9 +731,9 @@ let allocations (p : program) =
 let evidence (p : program) : (key * R.range) list * store list =
   let all = bodies p in
   let first = List.filter_map (fun (k, r) -> match r with Ok r when Keys.mem k !proven -> Some (k, r) | _ -> None) (fields p all) in
-  let alone = Keys.map (fun r -> { settled = r; held = r }) in
+  let alone ranges = Keys.map (fun r -> { settled = r; held = r }) ranges in
   let known = Keys.union (fun _ a _ -> Some a) !proven (Keys.union (fun _ a _ -> Some a) (alone !counters) (alone !params)) in
-  let steps = Keys.fold (fun k _ -> Named.add k) !counters !stepped in
+  let steps = Keys.fold (fun k _ steps -> Named.add k steps) !counters !stepped in
   let found = ref [] in
   let mark at into what = if Keys.mem into !proven then found := { at; into; what } :: !found in
   List.iter (fun body -> ignore (written ~mark ~steps ~follow:(follow ()) known body)) all;

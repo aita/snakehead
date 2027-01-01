@@ -44,7 +44,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L18: print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
-    Node* made_1 = isinstance_evaluated::made(1);  SNK_CHECK(18); SNK_GC_WITH(made_1);
+    Node* made_1 = isinstance_evaluated::made(1);  SNK_CHECK(18);
     bool snk_u = made_1 != none;
     Node* made_2 = isinstance_evaluated::made(2);  SNK_CHECK(18);
     bool snk_u_1 = py::is<Leaf>(made_2);

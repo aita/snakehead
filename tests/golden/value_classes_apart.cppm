@@ -155,40 +155,17 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(std::int
     //              old = self.values[i]
     //              self.values[i] = value
     //              return Found(False, None, old)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(this->nodes);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(this, value, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(this, value, i_range_1, i_big_1); SNK_POLL(25);
-            if (this->nodes.unchecked(i_big_1.value())->n == n) {
+    std::int64_t i_stop_1 = py::len(this->nodes).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(this, value); SNK_POLL(25);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {
+            if (this->nodes.unchecked(i)->n == n) {  SNK_GC_WITH(this, value);
                 // L27: old = self.values[i]
                 T item_1 = py::unfilled<T>();
-                SNK_REQUIRE(this->values.item(i_big_1, item_1), 27);
+                SNK_REQUIRE(this->values.item(i, item_1), 27);
                 T old = item_1;
-                this->values.set_unchecked(i_big_1.value(), value);
+                this->values.set_unchecked(i, value);
                 return {false, none, py::some_of<T>(old)};
-            }
-        }
-                SNK_GC_WITH(this, value);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, value); SNK_POLL(25);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (this->nodes.unchecked(i)->n == n) {  SNK_GC_WITH(this, value);
-                    // L27: old = self.values[i]
-                    T item_2 = py::unfilled<T>();
-                    SNK_REQUIRE(this->values.item(i, item_2), 27);
-                    T old = item_2;
-                    this->values.set_unchecked(i, value);
-                    return {false, none, py::some_of<T>(old)};
-                }
             }
         }
     }
@@ -201,9 +178,9 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(std::int
 // L35: def put(self, n: int, value: T) -> T | None:
 template <class T> SNK_SMALL Optional<T> Table<T>::put(std::int64_t n, T value)
 {
-    SNK_DEF("put", 35, Optional<T>);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) node);
+    SNK_DEF("put", 35, Optional<T>);  SNK_ROOTS(this, (Node*) node);
 
-    auto held = _find(n, value);  SNK_KEEP(held); SNK_GC();
+    auto held = _find(n, value);  SNK_GC_WITH(held);
     auto& [snk_u_foundZdnew, snk_u_foundZdnode, snk_u_foundZdold] = held;  SNK_CHECK(36);
     if (!snk_u_foundZdnew) {
         return snk_u_foundZdold;
@@ -250,6 +227,12 @@ struct Split : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str head, list<str> rest, double weight = 0.5);
+    inline void init_fresh_(str head, list<str> rest, double weight = 0.5)
+    {
+        this->head = py::stored_fresh<str>(this, head);
+        this->rest = py::stored_fresh<list<str>>(this, rest);
+        this->weight = weight;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -324,6 +307,11 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int rank, str name = "x");
+    inline void init_fresh_(Int rank, str name = "x")
+    {
+        this->rank = py::stored_fresh<Int>(this, rank);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Item* snk_h_other) const;
@@ -353,6 +341,11 @@ struct Measure : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n, double w);
+    inline void init_fresh_(Int n, double w)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+        this->w = w;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Measure* snk_h_other) const;
@@ -369,6 +362,10 @@ struct ById : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -382,6 +379,10 @@ struct Listed : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<Int> xs);
+    inline void init_fresh_(list<Int> xs)
+    {
+        this->xs = py::stored_fresh<list<Int>>(this, xs);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Listed* snk_h_other) const;
@@ -398,6 +399,10 @@ struct Own : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // L185: def __eq__(self, o: object) -> bool:
     SNK_SMALL bool eq_(Own* o);

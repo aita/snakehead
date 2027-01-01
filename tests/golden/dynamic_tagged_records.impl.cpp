@@ -41,10 +41,8 @@ Any ops(Int n)
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_append_5{"append"};
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(n, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     out_ = py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("bg")), py::box(1.5)})});
-            SNK_KEEP(out_); SNK_GC();
+            SNK_GC_WITH(n, out_);
     // L8: for i in range(n):
     //         if i % 3 == 0:
     //             out.append(("line", i, i + 1, "red"))
@@ -53,15 +51,17 @@ Any ops(Int n)
     //         else:
     //             out.append(("box", [i, i], (i, b"x")))
     Int i_from_1 = Int(0);
-    Int i_to_1 = n;  SNK_DROP(n);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, out_, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS(out_, i_range_1, i_big_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                        (Any) tmp_4);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(8);
             if (i_big_1 % 3 == 0) {
@@ -121,7 +121,7 @@ SNK_SMALL Any box(Any p, std::pair<Int, bytes> q)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(p, q, (Any) tmp_1);
     // L21: p.append(q[0])
-    Any tmp_1 = py::dyn::method_there(site_append_1, p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    Any tmp_1 = py::dyn::method_there(site_append_1, p);  SNK_KEEP(tmp_1); SNK_CHECK(21);
     py::dyn::callmethod(site_append_2, tmp_1, {py::box(std::get<0>(q))});
             SNK_DROP(tmp_1); SNK_CHECK_GC(21);
     return py::box(std::pair<Any, Any>{p, py::box(std::get<1>(q))});
@@ -215,27 +215,28 @@ void draw(Any xs)
 // L35: def one(op):
 SNK_SMALL Int one(std::tuple<str, std::variant<Int, str>, std::variant<Int, str>> op)
 {
-    SNK_DEF("one", 35, Int);  SNK_ROOTS(op, (str) k, (Any) tmp_1, (Int) tmp_2);
+    SNK_DEF("one", 35, Int);
 
-    str k = std::get<0>(op);  SNK_KEEP(k); SNK_GC();
+    str k = std::get<0>(op);
     if (k != "line") {
         return 3;
     }
+            SNK_ROOTS(op, k);
     // L39: return op[1] + op[2]
     Any tmp_1 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, std::get<1>(op)),
             std::visit([](const auto& v) { return py::box(v); }, std::get<2>(op)));
-            SNK_KEEP(tmp_1); SNK_DROP(k, op); SNK_CHECK_GC(39);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+            SNK_DROP(k, op); SNK_CHECK(39); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(39); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_0::operator()(Any e)
 {
-    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS(e, (Any) tmp_1);
+    SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS(e);
 
     // L53: -e[0]
     Any tmp_1 = py::dyn::getitem(e, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(e); SNK_CHECK_GC(53);
+            SNK_DROP(e); SNK_CHECK(53); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::neg(tmp_1);  SNK_CHECK(53);
     return tmp_2;
 }
@@ -252,23 +253,22 @@ list<Int> mixed(Int n)
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
     Any vis = py::dyn::unbound();
-            SNK_ROOTS(n, vis, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (list<Int>) r, (Any) item55_8, (py::dyn::Loop) loop_1,
-                    (std::tuple<Any, Any, Any, Any>) held, (Any) tmp_8, (str) u, (Any) held61);
-    vis = py::box(list<Any>::to_fill());  SNK_KEEP(vis); SNK_GC();
+    vis = py::box(list<Any>::to_fill());  SNK_GC_WITH(n, vis);
     // L47: for i in range(n):
     //          if i % 2:
     //              vis.append((i * 0.5, 0, [1, 2, i], 1.5))
     //          else:
     //              vis.append((i * 1.5, 3, "s%d" % i, 2.5))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+            SNK_ROOTS(n, vis, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (list<Int>) r, (Any) item55_8, (py::dyn::Loop) loop_1,
+                    (std::tuple<Any, Any, Any, Any>) held, (Any) tmp_8, (str) u, (Any) held61);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -310,7 +310,7 @@ list<Int> mixed(Int n)
             py::box(std::tuple<Any, Any, Any, Any>{py::box(9.5), py::box(Int(-1)), Any(),
             py::box(0.5)})});  SNK_CHECK_GC(52);
     // L53: vis.sort(key=lambda e: -e[0])
-    Any tmp_6 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+    Any tmp_6 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"e", 0, false}};
             static constexpr py::dyn::FuncInfo info{"mixed.<locals>.<lambda>", ps, 1}; return &info;
@@ -376,7 +376,7 @@ SNK_SMALL std::pair<bool, bool> both(Any xs, Any ys)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};  SNK_ROOTS(xs, ys, (Any) put);
-    Any put = py::dyn::getattr(site_append_1, xs);  SNK_KEEP(put); SNK_CHECK_GC(70);
+    Any put = py::dyn::getattr(site_append_1, xs);  SNK_KEEP(put); SNK_CHECK(70);
     py::dyn::call(put, {py::box(Int(1))});  SNK_CHECK_GC(71);
     // L72: return put == xs.append, put == ys.append
     Any tmp_1 = py::dyn::getattr(site_append_2, xs);  SNK_DROP(xs); SNK_CHECK(72);
@@ -417,13 +417,12 @@ void snk_h_top()
         dynamic_tagged_records::x = py::stored_global<std::variant<Int, str>>(
                 std::variant<Int, str>{std::in_place_index<1>, "a"});
     }
-            SNK_ROOTS((Any) ops_1, (Int) one_1, (Int) one_2, (std::pair<bool, bool>) both_1,
-                    (std::variant<double, Int>) folded_1, (py::shadow::ErasedWide) held,
-                    (list<Any>) bad_item_1, (list<Any>) bad_1,
+            SNK_ROOTS((Int) one_1, (Int) one_2, (std::variant<double, Int>) folded_1,
+                    (py::shadow::ErasedWide) held, (list<Any>) bad_1,
                     (std::variant<double, Int>) folded_2);
     // L43: draw(ops(7))
-    Any ops_1 = dynamic_tagged_records::ops(7);  SNK_KEEP(ops_1); SNK_CHECK_GC(43);
-    dynamic_tagged_records::draw(ops_1);  SNK_DROP(ops_1); SNK_CHECK(43);
+    Any ops_1 = dynamic_tagged_records::ops(7);  SNK_CHECK(43);
+    dynamic_tagged_records::draw(ops_1);  SNK_CHECK(43);
     // L44: print(one(("line", 1, 2)), one(("text", "a", "b")), x)
     Int one_1 = dynamic_tagged_records::one(
             std::tuple<str, std::variant<Int, str>, std::variant<Int, str>>{"line",
@@ -441,8 +440,8 @@ void snk_h_top()
 
     // L82: print(both([], []))
     std::pair<bool, bool> both_1 = dynamic_tagged_records::both(py::box(list<Any>::to_fill()),
-            py::box(list<Any>::to_fill()));  SNK_KEEP(both_1); SNK_CHECK_GC(82);
-    py::print(both_1);  SNK_DROP(both_1); SNK_GC();
+            py::box(list<Any>::to_fill()));  SNK_CHECK(82); SNK_GC_WITH(both_1);
+    py::print(both_1);  SNK_GC();
     // L83: print(folded([1, 2, 7]))
     std::variant<double, Int> folded_1 =
             dynamic_tagged_records::folded(
@@ -452,7 +451,7 @@ void snk_h_top()
     {
         auto&& held = list<list<Any>>{list<Any>{py::box(Int(1)), py::box(2.5)},
                 list<Any>{py::box(Int(1)), py::box(str("a"))}};  SNK_KEEP(held); SNK_GC();
-        for (list<Any> bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (list<Any> bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             dynamic_tagged_records::bad = bad_item_1;  SNK_POLL(84);
             dynamic_tagged_records::snk_h_set_bad = true;
             SNK_TRY {

@@ -257,8 +257,8 @@
 #define SNK_DROP(...) SNK_COUNTED_(SNK_D, __VA_ARGS__)
 #define SNK_COUNTED_(M, ...) SNK_CAT_(M, SNK_NINTH_(__VA_ARGS__, 8_, 7_, 6_, 5_, 4_, 3_, 2_, 1_, ))(__VA_ARGS__)
 #define SNK_NINTH_(A, B, C, D, E, F, G, H, N, ...) N
-#define SNK_K1_(X) static_cast<void>(snakehead::shadow::root<snk_k_::k##X>(snk_roots_, X))
-#define SNK_D1_(X) snakehead::shadow::unroot<snk_k_::k##X>(snk_roots_)
+#define SNK_K1_(X) static_cast<void>(snakehead::shadow::root_in<snk_k_::k##X>(snk_roots_, snk_roots_, X))
+#define SNK_D1_(X) snakehead::shadow::unroot_in<snk_k_::k##X>(snk_roots_, snk_roots_)
 #define SNK_K2_(X, ...) SNK_K1_(X), SNK_K1_(__VA_ARGS__)
 #define SNK_K3_(X, ...) SNK_K1_(X), SNK_K2_(__VA_ARGS__)
 #define SNK_K4_(X, ...) SNK_K1_(X), SNK_K3_(__VA_ARGS__)
@@ -275,11 +275,11 @@
 #define SNK_D8_(X, ...) SNK_D1_(X), SNK_D7_(__VA_ARGS__)
 
 // A value into the slot of that name; it is the macro's value.
-#define SNK_KEEP_AS(name, ...) snakehead::shadow::root<snk_k_::k##name>(snk_roots_, __VA_ARGS__)
+#define SNK_KEEP_AS(name, ...) snakehead::shadow::root_in<snk_k_::k##name>(snk_roots_, snk_roots_, __VA_ARGS__)
 // A range() loop's counter after its step: into its slot only past the small ints.
-#define SNK_KEEP_MOVED(name) snakehead::shadow::root_moved<snk_k_::k##name>(snk_roots_, name)
+#define SNK_KEEP_MOVED(name) snakehead::shadow::root_moved_in<snk_k_::k##name>(snk_roots_, name)
 
-// In a function without a frame, a safe point is given the references that are used after it: they go into a frame
+// A safe point is given the references that are used after it and have no slot: they go into a frame
 // only if a collection runs. _BIG: after an int operator, for a result that is a big int (its first argument).
 #define SNK_GC_WITH(...) snakehead::shadow::safe_point_with(__VA_ARGS__)
 #define SNK_GC_BIG(made) snakehead::shadow::safe_point_big(made)

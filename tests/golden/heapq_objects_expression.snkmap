@@ -6,121 +6,121 @@ file heapq.cppm ../../stdlib/heapq.py
 65 38 def heappop[T: Ordered](heap: list[T], /) -> T:
 69 40 if len(heap) == 0:
 71 41 raise IndexError("index out of range")  # CPython's _heapq message
-73 42 lastelt = heap.pop()
-74 43 if heap:
-75 44 returnitem = heap[0]
-76 45 heap[0] = lastelt
-77 46 _siftup(heap, 0)
-78 47 return returnitem
-80 48 return lastelt
-93 51 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
-97 62 if len(heap) == 0:
-99 63 raise IndexError("index out of range")  # CPython's _heapq message
-101 64 returnitem = heap[0]
-102 65 heap[0] = item
-103 66 _siftup(heap, 0)
-104 67 return returnitem
-112 70 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
-116 76 if heap and heap[0] < item:
-118 77 returnitem = heap[0]
-121 78 heap[0] = item
-122 79 _siftup(heap, 0)
-123 80 return returnitem
-125 81 return item
-130 84 def heapify[T: Ordered](heap: list[T], /) -> None:
-134 86 n = len(heap)
-137 87 for i in reversed(range(n // 2)):
-143 88 _siftup(heap, i)
-152 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-157 290 newitem = heap[pos]
-160 291 while pos > startpos:
-161 292 parentpos = (pos - 1) >> 1
-163 293 parent = heap[parentpos]
-166 294 if newitem < parent:
-167 295 heap[pos] = parent
-168 296 pos = parentpos
-169 297 continue
-171 298 break
-173 299 heap[pos] = newitem
-177 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-181 303 endpos = len(heap)
-182 304 startpos = pos
-184 305 newitem = heap[pos]
-187 306 childpos = 2 * pos + 1
-188 307 while childpos < endpos:
-189 308 rightpos = childpos + 1
-192 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-198 310 childpos = rightpos
-202 311 heap[pos] = heap[childpos]
-205 312 pos = childpos
-206 313 childpos = 2 * pos + 1
-208 314 heap[pos] = newitem
-209 315 _siftdown(heap, startpos, pos)
-217 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
-221 397 heap.append(item)
-222 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
-227 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
-231 402 if len(heap) == 0:
-233 403 raise IndexError("index out of range")  # CPython's _heapq message
-235 404 lastelt = heap.pop()
-236 405 if heap:
-237 406 returnitem = heap[0]
-238 407 heap[0] = lastelt
-239 408 _siftup_objects(heap, 0, less)
-240 409 return returnitem
-242 410 return lastelt
-246 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-250 414 if len(heap) == 0:
-252 415 raise IndexError("index out of range")  # CPython's _heapq message
-254 416 returnitem = heap[0]
-255 417 heap[0] = item
-256 418 _siftup_objects(heap, 0, less)
-257 419 return returnitem
-261 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-272 423 if heap and less(heap[0], item):
-275 424 if len(heap) == 0:
-277 425 raise IndexError("index out of range")  # emptied by the comparison
-279 426 returnitem = heap[0]
-280 427 heap[0] = item
-281 428 _siftup_objects(heap, 0, less)
-282 429 return returnitem
-285 430 return item
-289 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
-293 434 n = len(heap)
-296 435 for i in reversed(range(n // 2)):
-302 436 _siftup_objects(heap, i, less)
-308 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
-312 444 size = len(heap)
-314 445 if pos >= size:
-316 446 raise IndexError("index out of range")
-318 447 while pos > startpos:
-319 448 parentpos = (pos - 1) >> 1
-321 449 before = less(heap[pos], heap[parentpos])
-325 450 if len(heap) != size:
-327 451 raise RuntimeError("list changed size during iteration")
-330 452 if not before:
-331 453 break
-333 454 parent = heap[parentpos]
-334 455 heap[parentpos] = heap[pos]
-335 456 heap[pos] = parent
-336 457 pos = parentpos
-341 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-345 461 endpos = len(heap)
-346 462 startpos = pos
-348 463 if pos >= endpos:
-350 464 raise IndexError("index out of range")
-352 465 while pos < endpos >> 1:
-353 466 childpos = 2 * pos + 1
-354 467 if childpos + 1 < endpos:
-357 468 if not less(heap[childpos], heap[childpos + 1]):
-362 469 childpos += 1
-364 470 if len(heap) != endpos:
-366 471 raise RuntimeError("list changed size during iteration")
-371 472 child = heap[childpos]
-374 473 heap[childpos] = heap[pos]
-375 474 heap[pos] = child
-376 475 pos = childpos
-378 476 _siftdown_objects(heap, startpos, pos, less)
+74 42 lastelt = heap.pop()
+75 43 if heap:
+76 44 returnitem = heap[0]
+77 45 heap[0] = lastelt
+78 46 _siftup(heap, 0)
+79 47 return returnitem
+81 48 return lastelt
+94 51 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
+98 62 if len(heap) == 0:
+100 63 raise IndexError("index out of range")  # CPython's _heapq message
+102 64 returnitem = heap[0]
+103 65 heap[0] = item
+104 66 _siftup(heap, 0)
+105 67 return returnitem
+113 70 def heappushpop[T: Ordered](heap: list[T], item: T, /) -> T:
+117 76 if heap and heap[0] < item:
+119 77 returnitem = heap[0]
+122 78 heap[0] = item
+123 79 _siftup(heap, 0)
+124 80 return returnitem
+126 81 return item
+131 84 def heapify[T: Ordered](heap: list[T], /) -> None:
+135 86 n = len(heap)
+138 87 for i in reversed(range(n // 2)):
+144 88 _siftup(heap, i)
+153 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+158 290 newitem = heap[pos]
+161 291 while pos > startpos:
+162 292 parentpos = (pos - 1) >> 1
+164 293 parent = heap[parentpos]
+167 294 if newitem < parent:
+168 295 heap[pos] = parent
+169 296 pos = parentpos
+170 297 continue
+172 298 break
+174 299 heap[pos] = newitem
+178 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+182 303 endpos = len(heap)
+183 304 startpos = pos
+185 305 newitem = heap[pos]
+188 306 childpos = 2 * pos + 1
+189 307 while childpos < endpos:
+190 308 rightpos = childpos + 1
+193 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+199 310 childpos = rightpos
+203 311 heap[pos] = heap[childpos]
+206 312 pos = childpos
+207 313 childpos = 2 * pos + 1
+209 314 heap[pos] = newitem
+210 315 _siftdown(heap, startpos, pos)
+218 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+222 397 heap.append(item)
+223 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
+228 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+232 402 if len(heap) == 0:
+234 403 raise IndexError("index out of range")  # CPython's _heapq message
+237 404 lastelt = heap.pop()
+238 405 if heap:
+239 406 returnitem = heap[0]
+240 407 heap[0] = lastelt
+241 408 _siftup_objects(heap, 0, less)
+242 409 return returnitem
+244 410 return lastelt
+248 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+252 414 if len(heap) == 0:
+254 415 raise IndexError("index out of range")  # CPython's _heapq message
+256 416 returnitem = heap[0]
+257 417 heap[0] = item
+258 418 _siftup_objects(heap, 0, less)
+259 419 return returnitem
+263 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+274 423 if heap and less(heap[0], item):
+277 424 if len(heap) == 0:
+279 425 raise IndexError("index out of range")  # emptied by the comparison
+281 426 returnitem = heap[0]
+282 427 heap[0] = item
+283 428 _siftup_objects(heap, 0, less)
+284 429 return returnitem
+287 430 return item
+291 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+295 434 n = len(heap)
+298 435 for i in reversed(range(n // 2)):
+304 436 _siftup_objects(heap, i, less)
+310 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+314 444 size = len(heap)
+315 445 if pos >= size:
+317 446 raise IndexError("index out of range")
+320 447 while pos > startpos:
+321 448 parentpos = (pos - 1) >> 1
+323 449 before = less(heap[pos], heap[parentpos])
+327 450 if len(heap) != size:
+329 451 raise RuntimeError("list changed size during iteration")
+332 452 if not before:
+333 453 break
+335 454 parent = heap[parentpos]
+336 455 heap[parentpos] = heap[pos]
+337 456 heap[pos] = parent
+338 457 pos = parentpos
+343 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+347 461 endpos = len(heap)
+348 462 startpos = pos
+349 463 if pos >= endpos:
+351 464 raise IndexError("index out of range")
+354 465 while pos < endpos >> 1:
+355 466 childpos = 2 * pos + 1
+356 467 if childpos + 1 < endpos:
+359 468 if not less(heap[childpos], heap[childpos + 1]):
+364 469 childpos += 1
+366 470 if len(heap) != endpos:
+368 471 raise RuntimeError("list changed size during iteration")
+373 472 child = heap[childpos]
+376 473 heap[childpos] = heap[pos]
+377 474 heap[pos] = child
+378 475 pos = childpos
+380 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file heapq_objects_expression.cppm heapq_objects_expression.py
 25 6 class V:

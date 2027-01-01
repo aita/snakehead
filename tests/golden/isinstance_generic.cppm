@@ -171,6 +171,10 @@ struct Leaf : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T v);
+    inline void init_fresh_(T v)
+    {
+        this->v = py::stored_fresh<T>(this, v);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -203,6 +207,12 @@ struct Node : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<Leaf<T>*, Node<T>*> left, std::variant<Leaf<T>*, Node<T>*> right);
+    inline void init_fresh_(std::variant<Leaf<T>*, Node<T>*> left,
+            std::variant<Leaf<T>*, Node<T>*> right)
+    {
+        this->left = py::stored_fresh<std::variant<Leaf<T>*, Node<T>*>>(this, left);
+        this->right = py::stored_fresh<std::variant<Leaf<T>*, Node<T>*>>(this, right);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

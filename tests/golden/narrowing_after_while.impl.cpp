@@ -131,11 +131,12 @@ Int length(Node* n)
 {
     SNK_DEF("length", 44, Int);
 
-    Int k = 0;  SNK_ROOTS(n, k);
-    while (n != none) {  SNK_GC_POLL(46);
-        k = py::own::add<1>(k, Int(1));  SNK_KEEP(k);
-        n = n->next;  SNK_KEEP(n);
+    Int k = 0;
+    while (n != none) {  SNK_GC_WITH(n, k); SNK_POLL(46);
+        k = py::own::add<1>(k, Int(1));
+        n = n->next;
     }
+            SNK_ROOTS(n, k);
     py::print(n == none);  SNK_DROP(n); SNK_GC();
     return k;
 }
@@ -143,7 +144,7 @@ Int length(Node* n)
 // L53: def broken(v: int | str) -> str:
 str broken(std::variant<Int, str> v)
 {
-    SNK_DEF("broken", 53, str);  SNK_ROOTS(v, (str) tmp_2);
+    SNK_DEF("broken", 53, str);  SNK_ROOTS(v);
 
     while (v.index() == 0) {  SNK_GC_POLL(54);
         if (*std::get_if<0>(&v) > 5) {
@@ -161,7 +162,7 @@ str broken(std::variant<Int, str> v)
     }
     // L58: return str(v)
     str tmp_2 = str(narrowing_after_while::union_text_(v));
-            SNK_KEEP(tmp_2); SNK_DROP(v); SNK_CHECK_GC(58);
+            SNK_DROP(v); SNK_CHECK(58); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -187,15 +188,14 @@ Int taken(list<Optional<Int>> xs)
 {
     SNK_DEF("taken", 70, Int);
 
-    Optional<Int> x;  SNK_ROOTS(xs, x);
+    Optional<Int> x;  SNK_ROOTS(xs);
     // L71: while (x := xs.pop()) is None:
     //          pass
     while (true) {  SNK_GC();
-        x = xs.pop();  SNK_KEEP(x); SNK_CHECK(71);
+        x = xs.pop();  SNK_CHECK(71);
         if (!(x == none))
             break;  SNK_POLL(71);
     }
-            SNK_DROP(xs);
     return *x + 1;
 }
 
@@ -215,30 +215,31 @@ Int two(Optional<Int> a, Optional<Int> b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (str) last_1, (str) last_2,
-            (str) told_1, (str) told_2, (Int) length_1, (str) broken_1, (str) broken_2,
-            (str) inner_1, (Int) taken_1, (Int) two_1, (Int) two_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (str) last_1,
+                    (str) last_2, (str) told_1, (str) told_2, (str) broken_1, (str) broken_2,
+                    (str) inner_1, (Int) taken_1, (Int) two_1, (Int) two_2);
     // L83: print(last(1), last("a"), told(3), told("b"), first_big(None), first_big(Node(1,
     //         Node(5))), length(Node(1, Node(2))))
+
     str last_1 = narrowing_after_while::last(std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_KEEP(last_1); SNK_CHECK_GC(83);
+            SNK_KEEP(last_1); SNK_CHECK(83);
     str last_2 = narrowing_after_while::last(std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_KEEP(last_2); SNK_CHECK(83);
     str told_1 = narrowing_after_while::told(std::variant<Int, str>{std::in_place_index<0>, 3});
             SNK_KEEP(told_1); SNK_CHECK(83);
     str told_2 = narrowing_after_while::told(std::variant<Int, str>{std::in_place_index<1>, "b"});
             SNK_KEEP(told_2); SNK_CHECK(83);
-    std::int64_t first_big_1 = narrowing_after_while::first_big(nullptr);  SNK_CHECK(83);
+    std::int64_t first_big_1 = narrowing_after_while::first_big(nullptr);
+            SNK_CHECK(83); SNK_KEEP(node_obj);
     std::int64_t first_big_2 = narrowing_after_while::first_big(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 5, nullptr)));
-            SNK_CHECK_GC(83);
+            SNK_CHECK_GC(83); SNK_KEEP(node_obj_1);
     Int length_1 = narrowing_after_while::length(
             py::init(node_obj_1.make(), 1, py::init(py::make<Node>(), 2, nullptr)));
-            SNK_KEEP(length_1); SNK_CHECK_GC(83);
+            SNK_CHECK(83); SNK_GC_WITH(length_1);
     py::print(last_1, last_2, told_1, told_2, first_big_1, first_big_2, length_1);
             SNK_DROP(last_1, last_2, told_1, told_2); SNK_CHECK_GC(83);
     // L84: print(broken(1), broken(9), inner(3), taken([4, 5, None]), two(None, 3), two(3, 4),

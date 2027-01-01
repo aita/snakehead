@@ -71,15 +71,15 @@ void print_(tuple_of<Any> _dyn_args, Any sep, Any end, Any file, Any flush)
     static constinit const py::dyn::Site site_write_3{"write"};
     static constinit const py::dyn::Site site_write_4{"write"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-            SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, file, flush, (Any) args, (Any) between,
-                    (Any) last, (Any) first, (Any) a, (Any) _print_texts_1, (Any) _dyn_a_112_4,
-                    (py::dyn::Loop) loop_1, (Any) tmp_4, (str) tmp_5);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any between = py::dyn::unbound();  SNK_KEEP(between);
-    Any last = py::dyn::unbound();  SNK_KEEP(last);
-    Any first = py::dyn::unbound();  SNK_KEEP(first);
-    Any a = py::dyn::unbound();  SNK_KEEP(a);
+    Any args = py::box(_dyn_args);
+    Any between = py::dyn::unbound();
+    Any last = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, sep, end, file, flush, args, between, last, first, a,
+                    (Any) _print_texts_1, (Any) _dyn_a_112_4, (py::dyn::Loop) loop_1, (Any) tmp_4,
+                    (str) tmp_5);
     // L110: between, last = _print_texts(sep, end)
     Any _print_texts_1 = _dyn_builtins::_print_texts(sep, end);
             SNK_KEEP(_print_texts_1); SNK_CHECK(110);

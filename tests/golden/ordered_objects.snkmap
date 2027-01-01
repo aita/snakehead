@@ -4,44 +4,44 @@ file bisect.cppm ../../stdlib/bisect.py
 62 38 if lo < 0:
 64 39 raise ValueError("lo must be non-negative")
 66 40 end = len(a) if hi is None or hi == -1 else hi
-67 41 while lo < end:
-68 42 mid = (lo + end) // 2
-73 43 if x < a[mid]:
-77 44 end = mid
-79 46 lo = mid + 1
-82 47 return lo
-98 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-103 64 if lo < 0:
-105 65 raise ValueError("lo must be non-negative")
-107 66 end = len(a) if hi is None or hi == -1 else hi
-108 67 while lo < end:
-109 68 mid = (lo + end) // 2
-114 69 if a[mid] < x:
-118 70 lo = mid + 1
-120 72 end = mid
-123 73 return lo
-139 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-145 120 return bisect_right(a, x, lo, hi)
-151 138 def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
-156 139 if lo < 0:
-158 140 raise ValueError("lo must be non-negative")
-160 141 end = len(a) if hi is None or hi == -1 else hi
-161 142 while lo < end:
-162 143 mid = (lo + end) // 2
-167 144 if less(x, a[mid]):
-171 145 end = mid
-173 147 lo = mid + 1
-176 148 return lo
-181 151 def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
-186 152 if lo < 0:
-188 153 raise ValueError("lo must be non-negative")
-190 154 end = len(a) if hi is None or hi == -1 else hi
-191 155 while lo < end:
-192 156 mid = (lo + end) // 2
-197 157 if less(a[mid], x):
-201 158 lo = mid + 1
-203 160 end = mid
-206 161 return lo
+68 41 while lo < end:
+69 42 mid = (lo + end) // 2
+74 43 if x < a[mid]:
+78 44 end = mid
+80 46 lo = mid + 1
+83 47 return lo
+99 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+104 64 if lo < 0:
+106 65 raise ValueError("lo must be non-negative")
+108 66 end = len(a) if hi is None or hi == -1 else hi
+110 67 while lo < end:
+111 68 mid = (lo + end) // 2
+116 69 if a[mid] < x:
+120 70 lo = mid + 1
+122 72 end = mid
+125 73 return lo
+141 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+147 120 return bisect_right(a, x, lo, hi)
+153 138 def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
+158 139 if lo < 0:
+160 140 raise ValueError("lo must be non-negative")
+162 141 end = len(a) if hi is None or hi == -1 else hi
+164 142 while lo < end:
+165 143 mid = (lo + end) // 2
+170 144 if less(x, a[mid]):
+174 145 end = mid
+176 147 lo = mid + 1
+179 148 return lo
+184 151 def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
+189 152 if lo < 0:
+191 153 raise ValueError("lo must be non-negative")
+193 154 end = len(a) if hi is None or hi == -1 else hi
+195 155 while lo < end:
+196 156 mid = (lo + end) // 2
+201 157 if less(a[mid], x):
+205 158 lo = mid + 1
+207 160 end = mid
+210 161 return lo
 file bisect.impl.cpp ../../stdlib/bisect.py
 file operator_.cppm ../../stdlib/operator.py
 41 26 def lt[T: Ordered](a: T, b: T, /) -> bool:
@@ -54,55 +54,55 @@ file ordered_objects.cppm ordered_objects.py
 62 34 class Beta(Version):
 76 44 class Strict:
 104 70 class Card:
-138 75 class Point(NamedTuple):
-169 110 class Sorted[T: Ordered]:
-188 111 def __init__(self) -> None:
-192 112 self.items: list[T] = []
-f 189 193 111 __init__
-196 114 def add(self, x: T) -> None:
-200 115 i = len(self.items)
-203 116 while i > 0 and x < self.items[i - 1]:
-213 117 i -= 1
-215 118 self.items.insert(i, x)
-f 197 216 114 add
-219 120 def top(self) -> T:
-224 121 return largest(self.items)
-f 220 226 120 top
-240 124 class Range[T: Ordered]:
-257 125 def __init__(self, lo: T, hi: T) -> None:
-259 126 self.lo = lo
-260 127 self.hi = hi
-264 129 def has(self, x: T) -> bool:
-269 130 return self.lo <= x < self.hi
-f 265 276 129 has
-291 80 def largest[T: Ordered](xs: list[T]) -> T:
-296 81 best = xs[0]
-299 82 for x in xs:
-302 83 if best < x:
-304 84 best = x
-307 85 return best
-f 292 308 80 largest
-311 89 return largest_by(xs, lambda a, b: a > b)
-f 319 325 89 <lambda>
-330 88 def smallest[T: Ordered](xs: list[T]) -> T:
-335 89 return largest_by(xs, lambda a, b: a > b)
-f 331 338 88 smallest
-341 92 def largest_by[T: Ordered](xs: list[T], before: Callable[[T, T], bool]) -> T:
-346 93 best = xs[0]
-349 94 for x in xs[1:]:
-355 95 if before(best, x):
-357 96 best = x
-361 97 return best
-f 342 362 92 largest_by
-365 100 def clamp[T: Ordered](x: T, lo: T, hi: T) -> T:
-371 101 if x <= lo:
-373 102 return lo
-376 103 return hi if x >= hi else x
-f 366 378 100 clamp
-381 106 def same[T: Ordered](a: T, b: T) -> tuple[bool, bool]:
-385 107 return a == b, a != b
-f 382 386 106 same
-389 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
+143 75 class Point(NamedTuple):
+174 110 class Sorted[T: Ordered]:
+193 111 def __init__(self) -> None:
+197 112 self.items: list[T] = []
+f 194 198 111 __init__
+201 114 def add(self, x: T) -> None:
+205 115 i = len(self.items)
+208 116 while i > 0 and x < self.items[i - 1]:
+218 117 i -= 1
+220 118 self.items.insert(i, x)
+f 202 221 114 add
+224 120 def top(self) -> T:
+229 121 return largest(self.items)
+f 225 231 120 top
+245 124 class Range[T: Ordered]:
+262 125 def __init__(self, lo: T, hi: T) -> None:
+264 126 self.lo = lo
+265 127 self.hi = hi
+269 129 def has(self, x: T) -> bool:
+274 130 return self.lo <= x < self.hi
+f 270 281 129 has
+296 80 def largest[T: Ordered](xs: list[T]) -> T:
+301 81 best = xs[0]
+304 82 for x in xs:
+307 83 if best < x:
+309 84 best = x
+312 85 return best
+f 297 313 80 largest
+316 89 return largest_by(xs, lambda a, b: a > b)
+f 324 330 89 <lambda>
+335 88 def smallest[T: Ordered](xs: list[T]) -> T:
+340 89 return largest_by(xs, lambda a, b: a > b)
+f 336 342 88 smallest
+345 92 def largest_by[T: Ordered](xs: list[T], before: Callable[[T, T], bool]) -> T:
+350 93 best = xs[0]
+353 94 for x in xs[1:]:
+360 95 if before(best, x):
+362 96 best = x
+366 97 return best
+f 346 367 92 largest_by
+370 100 def clamp[T: Ordered](x: T, lo: T, hi: T) -> T:
+376 101 if x <= lo:
+378 102 return lo
+381 103 return hi if x >= hi else x
+f 371 383 100 clamp
+386 106 def same[T: Ordered](a: T, b: T) -> tuple[bool, bool]:
+390 107 return a == b, a != b
+f 387 391 106 same
+394 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
 file ordered_objects.impl.cpp ordered_objects.py
 25 14 def __init__(self, n: int, name: str = "") -> None:
 27 15 self.n = n
@@ -160,29 +160,29 @@ g 225
 f 279 292 148 <lambda>
 f 295 308 148 <lambda>
 311 133 def main() -> None:
-347 134 print(largest([1, 3, 2]), largest(["a", "c", "b"]), largest([1.5, 0.5]))
-353 135 print(largest([Version(1), Version(5), Version(3)]).n, smallest([Version(4), Version(2)]).n)
-364 136 print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
-373 137 print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"), Card(2, "a"), Card(3, "a")))
-386 138 print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"), Card(1, "a")), same(Point(1, 2), Point(1, 2)))
-398 139 mixed: list[Version] = [Version(2, "v"), Beta(2, "b"), Version(1, "w")]
-401 140 print(largest(mixed).name, smallest(mixed).name)
-406 141 s: Sorted[Version] = Sorted()
-407 142 for n in [3, 1, 2]:
-410 143 s.add(Version(n))
-414 144 print([v.n for v in s.items], s.top().n)
-424 145 print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
+332 134 print(largest([1, 3, 2]), largest(["a", "c", "b"]), largest([1.5, 0.5]))
+351 135 print(largest([Version(1), Version(5), Version(3)]).n, smallest([Version(4), Version(2)]).n)
+362 136 print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
+371 137 print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"), Card(2, "a"), Card(3, "a")))
+384 138 print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"), Card(1, "a")), same(Point(1, 2), Point(1, 2)))
+396 139 mixed: list[Version] = [Version(2, "v"), Beta(2, "b"), Version(1, "w")]
+399 140 print(largest(mixed).name, smallest(mixed).name)
+404 141 s: Sorted[Version] = Sorted()
+405 142 for n in [3, 1, 2]:
+408 143 s.add(Version(n))
+412 144 print([v.n for v in s.items], s.top().n)
+423 145 print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
 431 146 print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1, "a"), Card(1, "c")).has(Card(1, "b")))
-439 147 vs = [Version(1), Version(3), Version(5)]
-442 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
-451 149 for xs in [[Strict(1), Strict(2)], [Strict(1), Strict(-2)]]:
-457 150 try:
-459 151 print(largest(xs).n)
-l 458 462
-463 153 print("raised", e)
-l 463 464
-f 312 467 133 main
-470 4 import bisect
-474 156 main()
-f 471 475 1 <module>
-479 4 import bisect
+440 147 vs = [Version(1), Version(3), Version(5)]
+443 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
+452 149 for xs in [[Strict(1), Strict(2)], [Strict(1), Strict(-2)]]:
+458 150 try:
+460 151 print(largest(xs).n)
+l 459 463
+464 153 print("raised", e)
+l 464 465
+f 312 468 133 main
+471 4 import bisect
+475 156 main()
+f 472 476 1 <module>
+480 4 import bisect

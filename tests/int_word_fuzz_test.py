@@ -237,7 +237,7 @@ def one(seed: int, size: str, args: argparse.Namespace, root: Path) -> str | Non
         return f"{at}: CPython failed\n{want.stderr[-800:]}"
     flags = os.environ.get("SNAKEHEAD_CLANG_FLAGS", "")
     env = {} if args.plain or "clang" not in args.cc else {"SNAKEHEAD_CLANG_FLAGS": f"{flags} {SANITIZE}".strip()}
-    got = run([str(SNAKEHEAD), "run", "--native", str(src), "--cc", args.cc, "--build-dir", str(d / "build"), "--cpython-diff-warnings=off", *(["--release"] if args.release else []), "--int", size], **env)
+    got = run([str(SNAKEHEAD), "run", "--native", str(src), "--cc", args.cc, "--build-dir", str(d / "build"), '--config=lints.cpython-diff="off"', *(["--release"] if args.release else []), f"--config=build.int={size if size.isdigit() else repr(size)}"], **env)
     for i, (w, g) in enumerate(zip(want.stdout.splitlines(), got.stdout.splitlines())):
         if w != g:
             return f"{at}: line {i + 1} of the output: CPython {w!r}, Snakehead {g!r} ({src})"

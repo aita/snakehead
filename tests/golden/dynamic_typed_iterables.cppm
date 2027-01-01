@@ -130,6 +130,7 @@ export namespace snk::dynamic_typed_iterables {
 
 // L35: (x for x in xs)
 struct _genexpr_35_21_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

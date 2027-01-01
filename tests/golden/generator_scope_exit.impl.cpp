@@ -139,7 +139,7 @@ void main()
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(20);
         break;
     }
-            SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK_GC(20);
+            SNK_KEEP(x); SNK_DROP(generator_1); SNK_CHECK(20);
     py::print("after loop");  SNK_GC();
 }
 
@@ -148,7 +148,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_scope_exit::main();  SNK_CHECK_GC(26);
+    generator_scope_exit::main();  SNK_CHECK(26);
     py::print("module end");  SNK_GC();
 }
 

@@ -68,6 +68,10 @@ struct Name : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str text);
+    inline void init_fresh_(str text)
+    {
+        this->text = py::stored_fresh<str>(this, text);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -129,10 +133,9 @@ template <class T> list<T> read_all(fn<T(str)> parse, str text)
     SNK_DEF("read_all", 23, list<T>);
 
     list<T> comp = list<T>::to_fill();
-            SNK_ROOTS(parse, text, comp, (py::shadow::ErasedWide) held, (str) x);
-    {
+    {  SNK_ROOTS(parse, text, comp, (py::shadow::ErasedWide) held);
         auto&& held = text.split();  SNK_KEEP(held); SNK_GC();
-        for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(24);
+        for (str x : held) {  SNK_GC_WITH(x); SNK_POLL(24);
             // L24: [parse(x) for x in text.split()]
             T result_1 = parse(x);  SNK_CHECK(24);
             comp.append(result_1);
@@ -147,8 +150,7 @@ template <class T> SNK_SMALL T best(str text, fn<T(str)> parse)
     SNK_DEF("best", 27, T);
 
     // L28: return max(read_all(parse, text))
-    list<T> read_all_1 = type_as_function::read_all<T>(parse, text);
-            SNK_CHECK(28); SNK_GC_WITH(read_all_1);
+    list<T> read_all_1 = type_as_function::read_all<T>(parse, text);  SNK_CHECK(28);
     T tmp_1 = py::list_max(read_all_1);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
@@ -158,8 +160,8 @@ template <class S, class T> list<T> convert(list<S> xs, fn<T(S)> f)
 {
     SNK_DEF("convert", 31, list<T>);
 
-    list<T> comp = list<T>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp, (S) x);
-    for (S x : xs) {  SNK_KEEP(x); SNK_GC_POLL(32);
+    list<T> comp = list<T>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, comp);
+    for (S x : xs) {  SNK_GC_WITH(x); SNK_POLL(32);
         // L32: [f(x) for x in xs]
         T result_1 = f(x);  SNK_CHECK(32);
         comp.append(result_1);
@@ -174,8 +176,8 @@ template <class S, class T> SNK_SMALL T first(fn<T(S)> f, list<S> xs)
 
     // L36: return f(xs[0])
     S item_1 = py::unfilled<S>();
-    SNK_REQUIRE(xs.item(0, item_1), 36);  SNK_ROOTS(f, (T) result_1);
-    T result_1 = f(item_1);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(36);
+    SNK_REQUIRE(xs.item(0, item_1), 36);  SNK_ROOTS(f);
+    T result_1 = f(item_1);  SNK_DROP(f); SNK_CHECK(36); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -193,11 +195,11 @@ template <class T> SNK_SMALL Optional<T> maybe(str text, fn<T(str)> f)
     SNK_DEF("maybe", 43, Optional<T>);
 
     // L44: return None if f is None else f(text)
-    Optional<T> value_1 = py::unset<Optional<T>>();  SNK_ROOTS(f, (T) result_1);
+    Optional<T> value_1 = py::unset<Optional<T>>();
     if (f == none) {
         value_1 = py::none_of<T>();
-    } else {
-        T result_1 = f(text);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
+    } else {  SNK_ROOTS(f);
+        T result_1 = f(text);  SNK_DROP(f); SNK_CHECK(44); SNK_GC_WITH(result_1);
         value_1 = py::some_of<T>(result_1);
     }
     return value_1;

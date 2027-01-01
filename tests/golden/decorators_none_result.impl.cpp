@@ -72,7 +72,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    decorators_none_result::say("a");  SNK_CHECK_GC(31);
+    decorators_none_result::say("a");  SNK_CHECK(31);
     decorators_none_result::say("b");  SNK_CHECK(32);
 }
 

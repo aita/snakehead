@@ -86,6 +86,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, K* k);
+    inline void init_fresh_(Int x, K* k)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->k.fresh(k);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

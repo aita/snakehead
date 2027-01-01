@@ -50,7 +50,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    sorted_set_kinds::main();  SNK_CHECK_GC(17);
+    sorted_set_kinds::main();  SNK_CHECK(17);
 }
 
 // The module's initialisation (sorted_set_kinds.py's top): it runs once, at the first import of the

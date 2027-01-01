@@ -8,19 +8,19 @@ file dynamic_bool_in_union.impl.cpp dynamic_bool_in_union.py
 36 11 def kind(v: int | float | None) -> str:
 40 12 if v is None:
 41 13 return "None"
-44 14 if isinstance(v, int):
-46 15 return f"int {v * 2}"
+43 14 if isinstance(v, int):
+45 15 return f"int {v * 2}"
 50 16 return f"float {v}"
 f 37 51 11 kind
 54 19 def many(vs, n):
 58 20 total = 0
 62 21 for _ in range(n):
-75 22 for v in vs:
-77 23 total += after(v)
-85 24 return total
-f 55 86 19 many
-89 27 for x in [1, True, False]:
-106 28 print(after(x), kind(x))
-124 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
-f 90 136 1 <module>
-140 27 for x in [1, True, False]:
+74 22 for v in vs:
+76 23 total += after(v)
+84 24 return total
+f 55 85 19 many
+88 27 for x in [1, True, False]:
+105 28 print(after(x), kind(x))
+123 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
+f 89 135 1 <module>
+139 27 for x in [1, True, False]:

@@ -36,11 +36,11 @@ SNK_SMALL void Log::init_(str name, tuple_of<Any> _dyn_parts)
 // L28: def add(self, *parts):
 SNK_SMALL Int Log::add(tuple_of<Any> _dyn_parts)
 {
-    SNK_DEF("add", 28, Int);  SNK_ROOTS(this, (Any) parts);
+    SNK_DEF("add", 28, Int);
 
-    Any parts = py::box(_dyn_parts);  SNK_KEEP(parts); SNK_GC();
+    Any parts = py::box(_dyn_parts);  SNK_GC_WITH(this, _dyn_parts, parts);  SNK_ROOTS(this);
     // L29: self.parts = self.parts + parts
-    Any tmp_1 = py::dyn::add(this->parts, parts);  SNK_DROP(parts); SNK_CHECK(29);
+    Any tmp_1 = py::dyn::add(this->parts, parts);  SNK_CHECK(29);
     this->parts = py::stored<Any>(this, tmp_1);
     // L30: return len(self.parts)
     Int tmp_2 = py::dyn::len(this->parts);  SNK_CHECK(30);
@@ -50,13 +50,13 @@ SNK_SMALL Int Log::add(tuple_of<Any> _dyn_parts)
 // L6: def tries(f, *a):
 SNK_SMALL Any tries(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tries", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("tries", 6, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);  SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1);
     // L7: return f(*a)
     Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(7);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(7);
+            SNK_DROP(_dyn_a, a); SNK_CHECK(7); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_CHECK(7);
     return tmp_3;
 }
@@ -67,10 +67,10 @@ str named(std::variant<Int, str> first, tuple_of<Any> rest, str sep, dict<str, A
     SNK_DEF("named", 10, str);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(first, rest, sep, _dyn_more, (Any) more, (str) tmp_1, (list<str>) tmp_2,
-                    (list<str>) comp, (Any) r, (str) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) tmp_7);
 
-    Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(first, rest, sep, _dyn_more, more);
+            SNK_ROOTS(first, rest, sep, _dyn_more, more, (str) tmp_1, (list<str>) tmp_2,
+                    (list<str>) comp, (Any) r, (str) tmp_4, (Any) tmp_5, (Any) tmp_6);
     // L11: return sep.join([str(first)] + [str(r) for r in rest]) + str(sorted(more.items()))
     str tmp_1 = str(dynamic_packed_arguments::union_text_(first));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
@@ -85,8 +85,7 @@ str named(std::variant<Int, str> first, tuple_of<Any> rest, str sep, dict<str, A
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_5});
             SNK_KEEP(tmp_6); SNK_DROP(_dyn_more, first, more, rest, sep, comp, tmp_1, tmp_2);
             SNK_DROP(tmp_5); SNK_CHECK_GC(11);
-    str tmp_7 = py::dyn::as_str(py::dyn::str_text(tmp_6));
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(11);
+    str tmp_7 = py::dyn::as_str(py::dyn::str_text(tmp_6));  SNK_CHECK(11);
     return tmp_4 + tmp_7;
 }
 
@@ -113,12 +112,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_packed_arguments::xs = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) held34, (Any) held34_2, (Any) tmp_2, (Any) held34_3,
-                    (Any) tmp_3, (Any) held34_4, (str) named_1, (str) named_2, (str) named_3,
-                    (Int) total_1, (Log*) log_1, (Int) add_1, (Int) add_2);
 
     dynamic_packed_arguments::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
+            SNK_ROOTS((Any) tmp_1, (Any) held34, (Any) held34_2, (Any) held34_3, (Any) tmp_3,
+                    (Any) held34_4, (str) named_1, (str) named_2, (Int) add_1);
     // L34: print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_packed_arguments::two>,
@@ -139,10 +137,9 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"obj", 1, false}};
             static constexpr py::dyn::FuncInfo info{"<built-in>len", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
+            SNK_DROP(tmp_1); SNK_CHECK(34); SNK_GC_WITH(tmp_2);
     Any held34_3 = dynamic_packed_arguments::tries(tmp_2,
-            tuple_of<Any>{dynamic_packed_arguments::xs});
-            SNK_KEEP(held34_3); SNK_DROP(tmp_2); SNK_CHECK(34);
+            tuple_of<Any>{dynamic_packed_arguments::xs});  SNK_KEEP(held34_3); SNK_CHECK(34);
     Any tmp_3 = py::box(&py::list_type);  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
     Any held34_4 = dynamic_packed_arguments::tries(tmp_3, tuple_of<Any>());
             SNK_KEEP(held34_4); SNK_DROP(tmp_3); SNK_CHECK_GC(34);
@@ -157,23 +154,23 @@ void snk_h_top()
     str named_3 = dynamic_packed_arguments::named(
             std::variant<Int, str>{std::in_place_index<1>, "x"}, tuple_of<Any>{py::box(Int(3))},
             "-", dict<str, Any>{{"k", py::box(Int(1))}, {"j", Any()}});
-            SNK_KEEP(named_3); SNK_CHECK_GC(35);
-    py::print(named_1, named_2, named_3);  SNK_DROP(named_1, named_2, named_3); SNK_CHECK_GC(35);
+            SNK_CHECK(35); SNK_GC_WITH(named_3);
+    py::print(named_1, named_2, named_3);  SNK_DROP(named_1, named_2); SNK_CHECK_GC(35);
     // L36: print(total(1), total(1, 2, 3))
     Int total_1 = dynamic_packed_arguments::total(1, tuple_of<Int>());
-            SNK_KEEP(total_1); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(total_1);
     Int total_2 = dynamic_packed_arguments::total(1, tuple_of<Int>{2, 3});  SNK_CHECK(36);
     py::print(total_1, total_2);  SNK_CHECK_GC(36);
     // L37: log = Log("a", 1, "two")
     Log* log_1 = py::init(py::make<Log>(), "a",
             tuple_of<Any>{py::box(Int(1)), py::box(str("two"))});
-            SNK_KEEP(log_1); SNK_CHECK_GC(37);
-    dynamic_packed_arguments::log = py::stored_global<Log*>(log_1);  SNK_DROP(log_1); SNK_CHECK(37);
+            SNK_CHECK(37); SNK_GC_WITH(log_1);
+    dynamic_packed_arguments::log = py::stored_global<Log*>(log_1);  SNK_CHECK(37);
     // L38: print(log.add(), log.add(3, None), log.parts, log.name)
     Int add_1 = dynamic_packed_arguments::log->add(tuple_of<Any>());
             SNK_KEEP(add_1); SNK_CHECK_GC(38);
     Int add_2 = dynamic_packed_arguments::log->add(tuple_of<Any>{py::box(Int(3)), Any()});
-            SNK_KEEP(add_2); SNK_CHECK_GC(38);
+            SNK_CHECK(38); SNK_GC_WITH(add_2);
     py::print(add_1, add_2, dynamic_packed_arguments::log->parts,
             dynamic_packed_arguments::log->name);  SNK_CHECK_GC(38);
 }

@@ -6,22 +6,22 @@ file dynamic_hasattr_every.cppm dynamic_hasattr_every.py
 65 19 def numbers():
 88 23 def shown(o, names):
 95 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 91 135 23 shown
-137 23 def shown(o, names):
-143 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 139 177 23 shown
-179 23 def shown(o, names):
-185 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 181 217 23 shown
-219 23 def shown(o, names):
-225 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 221 259 23 shown
-261 23 def shown(o, names):
-267 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 263 299 23 shown
-301 23 def shown(o, names):
-306 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
-f 302 335 23 shown
+f 91 133 23 shown
+135 23 def shown(o, names):
+141 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 137 174 23 shown
+176 23 def shown(o, names):
+182 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 178 213 23 shown
+215 23 def shown(o, names):
+221 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 217 252 23 shown
+254 23 def shown(o, names):
+260 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 256 290 23 shown
+292 23 def shown(o, names):
+297 24 print([n for n in names if hasattr(o, n)], [n for n in names if not hasattr(o, n)])
+f 293 326 23 shown
 file dynamic_hasattr_every.impl.cpp dynamic_hasattr_every.py
 25 7 def m(self):
 27 8 return 1

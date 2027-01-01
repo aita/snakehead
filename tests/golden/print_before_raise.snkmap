@@ -20,20 +20,20 @@ f 56 61 17 ev
 69 24 return n
 f 65 70 22 out
 73 27 for args in [(1, 2), (1, 0), (0, 1)]:
-91 28 a, b = X(args[0]), X(args[1])
-100 29 for k in range(5):
-105 30 try:
-116 31 if k == 0:
-119 32 print("a", a, "b", b, "c")
-135 33 elif k == 1:
-138 34 print("a", 1, a, b, sep="-", end="!\n")
-153 35 elif k == 2:
-156 36 print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
-177 37 elif k == 3:
-180 38 print(a, b, file=sys.stdout)
-188 40 print(f"{a}{b}", b)
-l 106 201
-202 42 print("|", e)
-l 202 203
-f 74 208 1 <module>
-212 27 for args in [(1, 2), (1, 0), (0, 1)]:
+92 28 a, b = X(args[0]), X(args[1])
+101 29 for k in range(5):
+106 30 try:
+117 31 if k == 0:
+120 32 print("a", a, "b", b, "c")
+136 33 elif k == 1:
+139 34 print("a", 1, a, b, sep="-", end="!\n")
+154 35 elif k == 2:
+157 36 print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
+178 37 elif k == 3:
+181 38 print(a, b, file=sys.stdout)
+189 40 print(f"{a}{b}", b)
+l 107 205
+206 42 print("|", e)
+l 206 207
+f 74 212 1 <module>
+216 27 for args in [(1, 2), (1, 0), (0, 1)]:

@@ -163,4 +163,4 @@ class StrEnum(Enum): heap
   def translate(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes _dyn_args, _dyn_kwds
   def upper(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes _dyn_args, _dyn_kwds
   def zfill(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes _dyn_args, _dyn_kwds
-cpp-interface 027baf1f45617028ee89d91dba8265d2
+cpp-interface f0e439d5714804754ec835546cf9af04

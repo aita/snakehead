@@ -26,7 +26,7 @@ Int load()
 {
     SNK_DEF("load", 7, Int);
 
-    ::snk::pc::a::snk_h_init();  SNK_CHECK_GC(8);
+    ::snk::pc::a::snk_h_init();  SNK_CHECK(8);
     if (::snk::pc::a::snk_h_at <= 4) {
         // L8:     from pc.a import LIMIT
         SNK_RAISE(py::exception_with<ImportError>(
@@ -71,7 +71,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::pc::a::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::pc::a::snk_h_init();  SNK_CHECK(2);
 
     py::print("b: start");  SNK_GC();
 

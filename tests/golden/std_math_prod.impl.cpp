@@ -49,18 +49,12 @@ void snk_h_top()
     list<Int> from2_product{1, 2, 3};
 
     Int total1_product = 1;
-            SNK_ROOTS(from2_product, total1_product, (list<Int>) comp, (list<Int>) from6_product,
-                    (Int) total5_product, (list<Int>) from8_product, (Int) total7_product,
-                    (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x,
-                    (list<Int>) from12_product, (Int) total11_product, (list<Int>) from16_product,
-                    (Int) total15_product);
 
     for (Int now1_product : from2_product) {  SNK_POLL(10);
 
         total1_product = total1_product * now1_product;
-                SNK_KEEP(total1_product); SNK_GC_BIG(total1_product);
+                SNK_GC_BIG_WITH(total1_product, from2_product, total1_product);
     }
-            SNK_DROP(from2_product);
 
     list<double> from4_product{1.5, 2.0};
 
@@ -70,30 +64,29 @@ void snk_h_top()
 
         total3_product = total3_product * now3_product;
     }
+            SNK_ROOTS(total1_product, (Int) total5_product, (Int) total7_product);
 
-    list<Int> comp = py::range_list(1, 25, 1);  SNK_KEEP(comp); SNK_GC();
+    list<Int> comp = py::range_list(1, 25, 1);  SNK_GC_WITH(comp);
 
-    list<Int> from6_product = comp;  SNK_KEEP(from6_product); SNK_DROP(comp);
+    list<Int> from6_product = comp;
 
     Int total5_product = 1;  SNK_KEEP(total5_product);
 
     for (Int now5_product : from6_product) {  SNK_POLL(10);
 
         total5_product = total5_product * now5_product;
-                SNK_KEEP(total5_product); SNK_GC_BIG(total5_product);
+                SNK_KEEP(total5_product); SNK_GC_BIG_WITH(total5_product, from6_product);
     }
-            SNK_DROP(from6_product);
 
-    list<Int> from8_product{2, 3};  SNK_KEEP(from8_product);
+    list<Int> from8_product{2, 3};
 
     Int total7_product = 4;  SNK_KEEP(total7_product);
 
     for (Int now7_product : from8_product) {  SNK_POLL(10);
 
         total7_product = total7_product * now7_product;
-                SNK_KEEP(total7_product); SNK_GC_BIG(total7_product);
+                SNK_KEEP(total7_product); SNK_GC_BIG_WITH(total7_product, from8_product);
     }
-            SNK_DROP(from8_product);
 
     list<double> from10_product{2.0};
 
@@ -108,35 +101,33 @@ void snk_h_top()
     py::print(total1_product, total3_product, total5_product, total7_product, total9_product,
             total_1);  SNK_CHECK_GC(10);
     // L11: print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();
     {
-        auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(11);
+        auto held = list<Int>{1, 2, 3};
+        for (Int x : held) {  SNK_GC_WITH(comp_2, held, x); SNK_POLL(11);
             comp_2.append(x * x);
         }
     }
-    list<Int> from12_product = comp_2;  SNK_KEEP(from12_product); SNK_DROP(comp_2);
+    list<Int> from12_product = comp_2;
 
-    Int total11_product = 1;  SNK_KEEP(total11_product);
+    Int total11_product = 1;
     for (Int now11_product : from12_product) {  SNK_POLL(11);
         total11_product = total11_product * now11_product;
-                SNK_KEEP(total11_product); SNK_GC_BIG(total11_product);
+                SNK_GC_BIG_WITH(total11_product, from12_product, total11_product);
     }
-            SNK_DROP(from12_product);
     list<double> from14_product{0.5, 4.0};
 
     double total13_product = 1.0;
     for (double now13_product : from14_product) {  SNK_POLL(11);
         total13_product = total13_product * now13_product;
     }
-    list<Int> from16_product{1, 1, 0};  SNK_KEEP(from16_product);
+    list<Int> from16_product{1, 1, 0};
 
-    Int total15_product = 1;  SNK_KEEP(total15_product);
+    Int total15_product = 1;
     for (Int now15_product : from16_product) {  SNK_POLL(11);
         total15_product = total15_product * now15_product;
-                SNK_KEEP(total15_product); SNK_GC_BIG(total15_product);
+                SNK_GC_BIG_WITH(total15_product, total11_product, from16_product, total15_product);
     }
-            SNK_DROP(from16_product);
     py::print(total11_product, total13_product, total15_product);  SNK_CHECK_GC(11);
 }
 

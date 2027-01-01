@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file time.cppm ../../stdlib/time.py
+40 23 def perf_counter() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 23 def perf_counter() -> float:
 file set_of_objects_hashes.cppm set_of_objects_hashes.py
 29 8 class Known:
 46 14 class Fields:
@@ -19,7 +19,7 @@ f 53 57 22 __hash__
 60 25 def __eq__(self, o: object) -> bool:
 62 26 return isinstance(o, Hashed) and o.n == self.n
 66 29 def main() -> None:
-77 30 n = 50000
+72 30 n = 50000
 78 31 start = time.perf_counter()
 79 32 items = [Known(i) for i in range(n)]
 87 33 known = {k for k in items}

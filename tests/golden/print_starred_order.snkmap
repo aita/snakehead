@@ -18,15 +18,15 @@ f 43 51 2 bump
 f 62 67 16 inc
 70 8 b = [0]
 76 9 print(b, *bump(b))
-125 10 xs = [1, 2]
-127 11 print(*xs, end=end(xs))
-148 12 print("a", *xs, *bump(xs), sep=", ", end=end(xs))
-188 19 c = C(1)
-190 20 print(c, *inc(c), c)
-219 21 print(*range(3), sep="")
-229 22 t = ("a", "b")
-231 23 print(*t, end=end(xs), sep="-")
-255 24 print(*{"k": 1}, *(1, 2), 1.5, None)
-292 25 print(*"abc", sep=end(xs))
-f 71 311 1 <module>
-315 8 b = [0]
+110 10 xs = [1, 2]
+112 11 print(*xs, end=end(xs))
+133 12 print("a", *xs, *bump(xs), sep=", ", end=end(xs))
+172 19 c = C(1)
+174 20 print(c, *inc(c), c)
+202 21 print(*range(3), sep="")
+212 22 t = ("a", "b")
+214 23 print(*t, end=end(xs), sep="-")
+236 24 print(*{"k": 1}, *(1, 2), 1.5, None)
+275 25 print(*"abc", sep=end(xs))
+f 71 294 1 <module>
+298 8 b = [0]

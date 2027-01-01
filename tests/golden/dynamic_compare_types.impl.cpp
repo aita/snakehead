@@ -75,7 +75,7 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> f(Any a, Any b)
     SNK_FRAME(std::tuple<bool, bool, bool, bool>);
     SNK_ENTER();  SNK_ROOTS(a, b);
     // L19: return a == b, a != b, b == a, b != a
-    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(19);
+    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(19);
     bool tmp_2 = py::dyn::ne(a, b);  SNK_CHECK(19);
     bool tmp_3 = py::dyn::eq(b, a);  SNK_CHECK(19);
     bool tmp_4 = py::dyn::ne(b, a);  SNK_CHECK(19);
@@ -101,7 +101,7 @@ SNK_SMALL std::pair<bool, bool> g(Any a, Any b)
     SNK_FRAME(std::pair<bool, bool>);
     SNK_ENTER();  SNK_ROOTS(a, b);
     // L44: return a != b, b != a
-    bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK_GC(44);
+    bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK(44);
     bool tmp_2 = py::dyn::ne(b, a);  SNK_CHECK(44);
     return {tmp_1, tmp_2};
 }
@@ -125,7 +125,7 @@ SNK_SMALL std::tuple<bool, bool, bool, bool> h(Any a, Any b)
     SNK_FRAME(std::tuple<bool, bool, bool, bool>);
     SNK_ENTER();  SNK_ROOTS(a, b);
     // L63: return a != b, b != a, a == b, b == a
-    bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK_GC(63);
+    bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK(63);
     bool tmp_2 = py::dyn::ne(b, a);  SNK_CHECK(63);
     bool tmp_3 = py::dyn::eq(a, b);  SNK_CHECK(63);
     bool tmp_4 = py::dyn::eq(b, a);  SNK_CHECK(63);
@@ -148,8 +148,7 @@ void snk_h_top()
             (std::pair<bool, bool>) g_2, (std::pair<bool, bool>) g_3, (Any) a, (Any) tmp_6,
             (std::pair<bool, bool>) g_4, (std::pair<bool, bool>) g_5, (std::pair<bool, bool>) g_6,
             (std::pair<bool, bool>) g_7, (std::tuple<bool, bool, bool, bool>) h_1, (Any) a_1,
-            (Any) tmp_7, (std::tuple<bool, bool, bool, bool>) h_2,
-            (std::tuple<bool, bool, bool, bool>) h_3);
+            (std::tuple<bool, bool, bool, bool>) h_2);
 
     // L22: print(
     //          f(A, C()),
@@ -257,16 +256,16 @@ void snk_h_top()
             SNK_KEEP(h_1); SNK_CHECK_GC(66);
     Any a_1 = py::box(py::make<N2>());  SNK_KEEP(a_1); SNK_GC();
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
-            SNK_KEEP(tmp_7); SNK_DROP(a, f_1, f_10, f_11, f_12, f_2, f_3, f_4);
+            SNK_DROP(a, f_1, f_10, f_11, f_12, f_2, f_3, f_4);
             SNK_DROP(f_5, f_6, f_7, f_8, f_9, g_1, g_2, g_3);
             SNK_DROP(g_4, g_5, g_6, g_7, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_5, tmp_6);
-            SNK_CHECK_GC(66);
+            SNK_CHECK(66); SNK_GC_WITH(tmp_7);
     std::tuple<bool, bool, bool, bool> h_2 = dynamic_compare_types::h(a_1, tmp_7);
-            SNK_KEEP(h_2); SNK_DROP(a_1, tmp_7); SNK_CHECK(66);
+            SNK_KEEP(h_2); SNK_DROP(a_1); SNK_CHECK(66);
     std::tuple<bool, bool, bool, bool> h_3 =
             dynamic_compare_types::h(py::box(&A2::descriptor), py::box(py::make<N2>()));
-            SNK_KEEP(h_3); SNK_CHECK_GC(66);
-    py::print(h_1, h_2, h_3);  SNK_DROP(h_1, h_2, h_3); SNK_GC();
+            SNK_CHECK(66); SNK_GC_WITH(h_3);
+    py::print(h_1, h_2, h_3);  SNK_DROP(h_1, h_2); SNK_GC();
 }
 
 // The module's initialisation (dynamic_compare_types.py's top): it runs once, at the first import

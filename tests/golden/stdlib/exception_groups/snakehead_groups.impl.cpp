@@ -126,7 +126,7 @@ bool Star::_snk_take(Any by_class, Any types)
     e = this->rest;
             SNK_ROOTS_IN(py::ctx(), this, by_class, types, e, taken, pair, (Any) value_1,
                     (BaseExceptionGroup*) tmp_5, (BaseExceptionGroup*) tmp_7, (str) tmp_8,
-                    (str) tmp_9, (BaseExceptionGroup*) tmp_11, (str) tmp_12, (str) value_3);
+                    (str) tmp_9, (BaseExceptionGroup*) tmp_11, (str) tmp_12);
     if (e.is_none()) {
         return false;
     }
@@ -202,7 +202,7 @@ bool Star::_snk_take(Any by_class, Any types)
                     SNK_KEEP(tmp_12); SNK_DROP(tmp_11);
             Int tmp_13 = py::dyn::len(pair);  SNK_CHECK(208);
             str value_3 = py::format(tmp_12, ".split must return a 2-tuple, got tuple of size ",
-                    tmp_13);  SNK_KEEP(value_3); SNK_DROP(tmp_12); SNK_CHECK(208);
+                    tmp_13);  SNK_CHECK(208);
             SNK_RAISE(py::exception_with<TypeError>(py::box(value_3)), 208);
         }
         taken = py::dyn::getitem(pair, py::box(Int(0)));  SNK_KEEP(taken); SNK_CHECK(209);
@@ -238,7 +238,7 @@ SNK_SMALL bool Star::ends()
 {
     SNK_LIB_FRAME(bool);
 
-    Any left = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, left);
+    Any left = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, (Any) left);
     left = _snk_left();  SNK_KEEP(left); SNK_CHECK(224);
     if (left.is_none()) {
         return false;
@@ -255,18 +255,17 @@ Any Star::_snk_left()
 {
     SNK_LIB_FRAME(Any);
 
-    py::Cell<Any>* kept = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any whole = py::dyn::unbound();
     Any raised = py::dyn::unbound();
-    kept->value = py::stored<Any>(kept, py::dyn::unbound());
+    Any kept = py::dyn::unbound();
     Any e = py::dyn::unbound();
     Any again = py::dyn::unbound();
     whole = this->whole;
-            SNK_ROOTS_IN(py::ctx(), this, kept, whole, raised, e, again, (Any) _dyn_e_236_8,
-                    (Any) tmp_3, (Any) tmp_4, (py::dyn::Loop) loop_1, (BaseException*) tmp_5,
-                    (BaseExceptionGroup*) tmp_6, (Any) value_3, (Any) types, (Any) tmp_8,
+            SNK_ROOTS_IN(py::ctx(), this, whole, (Any) raised, (Any) kept, e, again,
+                    (Any) _dyn_e_236_8, (Any) tmp_3, (Any) tmp_4, (py::dyn::Loop) loop_1,
+                    (BaseException*) tmp_5, (Any) value_2, (Any) value_3, (Any) types, (Any) tmp_8,
                     (Any) _split_1);
     if (!py::any_is_object<BaseExceptionGroup>(whole)) {
         // L233: return self.raised[0] if self.raised else self.rest
@@ -281,7 +280,7 @@ Any Star::_snk_left()
         return value_1;
     }
     raised = py::box(list<Any>::to_fill());  SNK_KEEP(raised);
-    kept->value = py::stored<Any>(kept, py::box(list<Any>::to_fill()));
+    kept = py::box(list<Any>::to_fill());  SNK_KEEP(kept);
     Any _dyn_e_236_8;  SNK_KEEP(_dyn_e_236_8);
     // L236: for e in [*self.raised, self.rest]:
     //           if e is None:
@@ -307,37 +306,52 @@ Any Star::_snk_left()
         BaseException* tmp_5 = py::dyn::to_object<BaseException>(e, false);
                 SNK_KEEP(tmp_5); SNK_CHECK(239);
         BaseExceptionGroup* tmp_6 = py::unbox_object<BaseExceptionGroup>(whole, nullptr);
-                SNK_KEEP(tmp_6); SNK_CHECK(239);
+                SNK_CHECK(239);
         if (py::same_metadata(tmp_5, tmp_6)) {
-            snakehead_groups::_leaves(e, kept->value);  SNK_CHECK(240);
+            snakehead_groups::_leaves(e, kept);  SNK_CHECK(240);
         } else {
             py::dyn::callmethod(site_append_1, raised, {e});  SNK_CHECK(242);
         }
-                SNK_DROP(tmp_5, tmp_6);
+                SNK_DROP(tmp_5);
     }
             SNK_KEEP(_dyn_e_236_8); SNK_CHECK(236);
-    // L243: again = _split(whole, False, lambda e: id(e) in kept, False)[0] if kept else None
-    bool tmp_7 = py::dyn::truth(kept->value);  SNK_CHECK(243);
-    Any value_3;  SNK_KEEP(value_3);
-    if (tmp_7) {
-        Any types = py::box(false);  SNK_KEEP(types);
-        Any tmp_8 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{kept}),
-                []() -> const py::dyn::FuncInfo* {
-                 static constexpr py::dyn::Param ps[] = {{"e", 0, false}};
-                static constexpr py::dyn::FuncInfo info{"Star._snk_left.<locals>.<lambda>", ps, 1};
-                return &info; }(),
-                [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_8); SNK_CHECK(243);
-        Any _split_1 = snakehead_groups::_split(whole, types, tmp_8, py::box(false));
-                SNK_KEEP(_split_1); SNK_DROP(tmp_8, types); SNK_CHECK(243);
-        Any tmp_9 = py::dyn::getitem(_split_1, py::box(Int(0)));
-                SNK_DROP(_split_1); SNK_CHECK(243);
-        value_3 = tmp_9;  SNK_KEEP(value_3);
-    } else {
-        value_3 = Any();  SNK_KEEP(value_3);
+    Any value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_1 = false;
+        if (!py::dyn::quick_truth(kept, is_1))
+            break;
+        if (is_1)
+            break;
+        value_2 = Any();
+        quick_2 = true;
+        break;
+    }
+            SNK_KEEP(value_2);
+    if (!quick_2) {
+        bool tmp_7 = py::dyn::truth(kept);  SNK_CHECK(243);
+        Any value_3;  SNK_KEEP(value_3);
+        if (tmp_7) {
+            Any types = py::box(false);  SNK_KEEP(types);
+            Any tmp_8 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{kept}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::Param ps[] = {{"e", 0, false}};
+                    static constexpr py::dyn::FuncInfo info{"Star._snk_left.<locals>.<lambda>", ps,
+                    1}; return &info; }(),
+                    [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                     return f(a[0]); });  SNK_KEEP(tmp_8); SNK_CHECK(243);
+            Any _split_1 = snakehead_groups::_split(whole, types, tmp_8, py::box(false));
+                    SNK_KEEP(_split_1); SNK_DROP(tmp_8, types); SNK_CHECK(243);
+            Any tmp_9 = py::dyn::getitem(_split_1, py::box(Int(0)));
+                    SNK_DROP(_split_1); SNK_CHECK(243);
+            value_3 = tmp_9;
+        } else {
+            value_3 = Any();
+        }
+        value_2 = value_3;  SNK_DROP(value_3);
     }
             SNK_DROP(_dyn_e_236_8, e, kept, loop_1, tmp_3, tmp_4, whole);
-    again = value_3;  SNK_KEEP(again); SNK_DROP(value_3);
+    again = value_2;  SNK_KEEP(again); SNK_DROP(value_2);
     // L244: if not raised:
     //           return again
     bool tmp_10 = py::dyn::truth(raised);  SNK_CHECK(244);
@@ -394,8 +408,9 @@ void BaseExceptionGroup::init_(Any message, Any exceptions)
     Any item = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, message, exceptions, given, only, i, item, (str) value_1,
                     (str) tmp_2, (Int) tmp_8, (list<BaseException*>) items, (Int) count34_23,
-                    (Any) counted34_23, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (str) tmp_9, (str) tmp_12, (str) tmp_13, (str) value_2, (str) value_3);
+                    (Any) counted34_23, (py::dyn::Loop) loop_1, (Any) _dyn_i_34_8,
+                    (Any) _dyn_item_34_8, (str) tmp_9, (str) tmp_12, (str) tmp_13, (str) value_2,
+                    (str) value_3);
     py::set_exception_args(this, message, exceptions);
     if (!py::any_is_str(message)) {
         // L26: given = "None" if message is None else type(message).__name__
@@ -470,8 +485,8 @@ void BaseExceptionGroup::init_(Any message, Any exceptions)
     //          items.append(item)
     py::dyn::Loop loop_1 = py::dyn::loop(exceptions);  SNK_KEEP(loop_1); SNK_CHECK(34);
     while (loop_1.next(counted34_23)) {  SNK_KEEP(counted34_23);
-        auto held = std::pair<Any, Any>{py::box(count34_23), counted34_23};  SNK_KEEP(held);
-        auto& [_dyn_i_34_8, _dyn_item_34_8] = held;
+        Any _dyn_i_34_8 = py::box(count34_23);  SNK_KEEP(_dyn_i_34_8);
+        Any _dyn_item_34_8 = counted34_23;  SNK_KEEP(_dyn_item_34_8);
         count34_23 += 1;  SNK_KEEP(count34_23);
         i = _dyn_i_34_8;  SNK_KEEP(i);
         item = _dyn_item_34_8;  SNK_KEEP(item);
@@ -483,6 +498,7 @@ void BaseExceptionGroup::init_(Any message, Any exceptions)
                     py::box(py::format("Item ", tmp_9,
                     " of second argument (exceptions) is not an exception"))), 36);
         }
+                SNK_DROP(_dyn_i_34_8, _dyn_item_34_8);
         if (!py::any_is_object<Exception>(item)) {
             only = py::box(false);  SNK_KEEP(only);
         }
@@ -521,17 +537,17 @@ void BaseExceptionGroup::init_(Any message, Any exceptions)
     //         isinstance(exceptions, tuple) else repr(exceptions)
     str value_2;  SNK_KEEP(value_2);
     if (py::any_is_list(exceptions)) {
-        value_2 = "[";  SNK_KEEP(value_2);
+        value_2 = "[";
     } else {
         bool tmp_14 = py::dyn::is_tuple_value(exceptions);  SNK_CHECK(47);
         str value_3;  SNK_KEEP(value_3);
         if (tmp_14) {
-            value_3 = "(";  SNK_KEEP(value_3);
+            value_3 = "(";
         } else {
             str tmp_15 = py::dyn::as_str(py::dyn::repr_text(exceptions));  SNK_CHECK(47);
-            value_3 = tmp_15;  SNK_KEEP(value_3);
+            value_3 = tmp_15;
         }
-        value_2 = value_3;  SNK_KEEP(value_2);
+        value_2 = value_3;
     }
     py::set_field(this, &BaseExceptionGroup::_snk_given, &BaseExceptionGroup::fields_set_, 2) =
             py::stored<str>(this, value_2);
@@ -580,7 +596,7 @@ Any BaseExceptionGroup::split(Any condition)
 {
     SNK_LIB_FRAME(Any);
 
-    Any types = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, condition, types);
+    Any types = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, condition, (Any) types);
     // L63: types = _is_types(condition)
     bool _is_types_1 = snakehead_groups::_is_types(condition);  SNK_CHECK(63);
     types = py::box(_is_types_1);  SNK_KEEP(types);
@@ -596,7 +612,7 @@ Any BaseExceptionGroup::subgroup(Any condition)
     SNK_LIB_FRAME(Any);
 
     Any types = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, condition, types, (Any) _split_1);
+            SNK_ROOTS_IN(py::ctx(), this, condition, (Any) types, (Any) _split_1);
     // L67: types = _is_types(condition)
     bool _is_types_1 = snakehead_groups::_is_types(condition);  SNK_CHECK(67);
     types = py::box(_is_types_1);  SNK_KEEP(types);
@@ -616,7 +632,7 @@ std::pair<BaseExceptionGroup*, BaseExceptionGroup*> BaseExceptionGroup::_snk_typ
 
     Any taken = py::dyn::unbound();
     Any left = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, left, (Any) split_1, (BaseExceptionGroup*) a);
+            SNK_ROOTS_IN(py::ctx(), this, (Any) left, (Any) split_1, (BaseExceptionGroup*) a);
     // L72: taken, left = self.split(condition)
     Any split_1 = split(condition);  SNK_KEEP(split_1); SNK_CHECK(72);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(split_1, 2));
@@ -650,15 +666,15 @@ str BaseExceptionGroup::str_()
     Any n = py::dyn::unbound();
     // L82: n = len(self._snk_exceptions)
     SNK_REQUIRE(py::field_set_ok(this, &BaseExceptionGroup::fields_set_, 1, "_snk_exceptions"), 82);
-            SNK_ROOTS_IN(py::ctx(), this, n, (str) tmp_1, (str) tmp_2, (str) tmp_4);
     n =
             py::box(
             py::len(py::get_field(this, &BaseExceptionGroup::_snk_exceptions,
-            &BaseExceptionGroup::fields_set_, 1, "_snk_exceptions")));  SNK_KEEP(n);
+            &BaseExceptionGroup::fields_set_, 1, "_snk_exceptions")));
     // L83: return f"{self._snk_message} ({n} sub-exception{'' if n == 1 else 's'})"
     SNK_REQUIRE(py::field_set_ok(this, &BaseExceptionGroup::fields_set_, 0, "_snk_message"), 83);
     str tmp_1 = py::get_field(this, &BaseExceptionGroup::_snk_message,
-            &BaseExceptionGroup::fields_set_, 0, "_snk_message");  SNK_KEEP(tmp_1);
+            &BaseExceptionGroup::fields_set_, 0, "_snk_message");
+            SNK_ROOTS_IN(py::ctx(), this, n, tmp_1, (str) tmp_2, (str) tmp_4);
     str tmp_2 = py::dyn::as_str(py::dyn::plain_text(n));  SNK_KEEP(tmp_2); SNK_CHECK(83);
     bool tmp_3 = py::dyn::eq(n, py::box(Int(1)));  SNK_CHECK(83);
     str tmp_4 = tmp_3 ? "" : "s";  SNK_KEEP(tmp_4);
@@ -675,7 +691,7 @@ str BaseExceptionGroup::repr_()
     // L86: texts = ", ".join([repr(e) for e in self._snk_exceptions])
     list<str> comp = list<str>::to_fill();
     SNK_REQUIRE(py::field_set_ok(this, &BaseExceptionGroup::fields_set_, 1, "_snk_exceptions"), 86);
-            SNK_ROOTS(this, texts, comp, (py::shadow::ErasedWide) held, (BaseException*) e,
+            SNK_ROOTS(this, (Any) texts, comp, (py::shadow::ErasedWide) held, (BaseException*) e,
                     (Any) tmp_2, (Any) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6);
     {
         auto&& held = py::get_field(this, &BaseExceptionGroup::_snk_exceptions,
@@ -754,7 +770,7 @@ Any lambda_closure_0::operator()(Any e)
 
     // L243: id(e) in kept
     Any tmp_1 = py::dyn::id_of(e);  SNK_CHECK(243);
-    bool tmp_2 = py::dyn::is_in(tmp_1, kept->value);  SNK_CHECK(243);
+    bool tmp_2 = py::dyn::is_in(tmp_1, kept);  SNK_CHECK(243);
     return py::box(tmp_2);
 }
 
@@ -781,7 +797,7 @@ Any make_group(Any message, Any exceptions)
                 BaseExceptionGroup* baseexceptiongroup_1 =
                         py::init_rooted(py::make<BaseExceptionGroup>(), message, exceptions);
                         SNK_CHECK(105);
-                result = py::box(baseexceptiongroup_1);  SNK_KEEP(result);
+                result = py::box(baseexceptiongroup_1);
                 returning = true;
                 return;
             }
@@ -794,8 +810,7 @@ Any make_group(Any message, Any exceptions)
         return result;  SNK_DROP(result);
     // L108: return ExceptionGroup(message, exceptions)
     ExceptionGroup* exceptiongroup_1 =
-            py::init_rooted(py::make<ExceptionGroup>(), message, exceptions);
-            SNK_DROP(exceptions, message); SNK_CHECK(108);
+            py::init_rooted(py::make<ExceptionGroup>(), message, exceptions);  SNK_CHECK(108);
     return py::box(exceptiongroup_1);
 }
 
@@ -914,8 +929,7 @@ Any _split(Any e, Any types, Any condition, Any with_rest)
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
             SNK_ROOTS(e, types, condition, with_rest, taken, left, item, a, b, (Any) value_1,
-                    (BaseExceptionGroup*) tmp_5, (list<BaseException*>) exceptions_1,
-                    (BaseException*) _dyn_item_140_4, (Any) _split_1, (Any) _part_1, (Any) _part_2);
+                    (list<BaseException*>) exceptions_1, (Any) _split_1, (Any) _part_1);
     // L134: if (isinstance(e, condition) if types else condition(e)):
     //           return e, None
     bool tmp_1 = py::dyn::truth(types);  SNK_CHECK_GC(134);
@@ -926,7 +940,7 @@ Any _split(Any e, Any types, Any condition, Any with_rest)
         value_1 = py::box(tmp_2);  SNK_KEEP(value_1); SNK_GC();
     } else {
         Any tmp_3 = py::dyn::call(condition, {e});  SNK_CHECK(134);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+        value_1 = tmp_3;
     }
     bool tmp_4 = py::dyn::truth(value_1);  SNK_DROP(value_1); SNK_CHECK(134);
     if (tmp_4) {
@@ -945,11 +959,11 @@ Any _split(Any e, Any types, Any condition, Any with_rest)
     //           if with_rest and b is not None:
     //               left.append(b)
     BaseExceptionGroup* tmp_5 = py::unbox_object<BaseExceptionGroup>(e, nullptr);
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(140);
+            SNK_CHECK(140); SNK_GC_WITH(tmp_5);
     list<BaseException*> exceptions_1 = tmp_5->exceptions();
-            SNK_KEEP(exceptions_1); SNK_DROP(tmp_5); SNK_CHECK(140);
+            SNK_KEEP(exceptions_1); SNK_CHECK(140);
     for (BaseException* _dyn_item_140_4 : exceptions_1) {
-                SNK_KEEP(_dyn_item_140_4); SNK_GC_POLL(140);
+                SNK_GC_WITH(_dyn_item_140_4); SNK_POLL(140);
         item = py::box(_dyn_item_140_4);  SNK_KEEP(item);
         // L141: a, b = _split(item, types, condition, with_rest)
         Any _split_1 = snakehead_groups::_split(item, types, condition, with_rest);
@@ -972,8 +986,7 @@ Any _split(Any e, Any types, Any condition, Any with_rest)
     // L146: return _part(e, taken), _part(e, left)
     Any _part_1 = snakehead_groups::_part(e, taken);
             SNK_KEEP(_part_1); SNK_DROP(taken); SNK_CHECK(146);
-    Any _part_2 = snakehead_groups::_part(e, left);
-            SNK_KEEP(_part_2); SNK_DROP(e, left); SNK_CHECK(146);
+    Any _part_2 = snakehead_groups::_part(e, left);  SNK_CHECK(146);
     return py::box(std::pair<Any, Any>{_part_1, _part_2});
 }
 
@@ -998,9 +1011,9 @@ BaseException* _rest_of(BaseException* group, fn<bool(BaseException*)> taken)
         Any split_1 = static_cast<BaseExceptionGroup*>(group)->split(tmp_1);
                 SNK_KEEP(split_1); SNK_DROP(tmp_1); SNK_CHECK(150);
         Any tmp_2 = py::dyn::getitem(split_1, py::box(Int(1)));  SNK_DROP(split_1); SNK_CHECK(150);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_2 = tmp_2;
     } else {
-        value_2 = Any();  SNK_KEEP(value_2);
+        value_2 = Any();
     }
             SNK_DROP(group, taken);
     BaseException* rest = py::dyn::to_object<BaseException>(value_2, true);  SNK_CHECK(150);
@@ -1014,7 +1027,7 @@ Any _part(Any group, Any items)
 
     static constinit const py::dyn::Site site_derive_1{"derive"};
     Any part = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), group, items, part, (BaseException*) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), group, items, (Any) part, (BaseException*) tmp_2);
     // L156: if not items:
     //           return None
     bool tmp_1 = py::dyn::truth(items);  SNK_CHECK(156);
@@ -1047,19 +1060,17 @@ void _leaves(Any e, Any found)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any item = py::dyn::unbound();
-            SNK_ROOTS(e, found, item, (BaseExceptionGroup*) tmp_1,
-                    (list<BaseException*>) exceptions_1, (BaseException*) _dyn_item_167_8,
-                    (Any) tmp_2);
+            SNK_ROOTS(e, found, (list<BaseException*>) exceptions_1, (Any) tmp_2);
     if (py::any_is_object<BaseExceptionGroup>(e)) {
         // L167: for item in e.exceptions:
         //           _leaves(item, found)
         BaseExceptionGroup* tmp_1 = py::unbox_object<BaseExceptionGroup>(e, nullptr);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(167);
+                SNK_CHECK(167); SNK_GC_WITH(tmp_1);
         list<BaseException*> exceptions_1 = tmp_1->exceptions();
-                SNK_KEEP(exceptions_1); SNK_DROP(tmp_1); SNK_CHECK(167);
+                SNK_KEEP(exceptions_1); SNK_CHECK(167);
         for (BaseException* _dyn_item_167_8 : exceptions_1) {
-                    SNK_KEEP(_dyn_item_167_8); SNK_GC_POLL(167);
-            item = py::box(_dyn_item_167_8);  SNK_KEEP(item);
+                    SNK_GC_WITH(_dyn_item_167_8); SNK_POLL(167);
+            item = py::box(_dyn_item_167_8);
             snakehead_groups::_leaves(item, found);  SNK_CHECK(168);
         }
                 SNK_DROP(exceptions_1);
@@ -1070,7 +1081,7 @@ void _leaves(Any e, Any found)
         Any tmp_3 = py::dyn::id_of(e);  SNK_CHECK(170);
         py::dyn::callmethod(site_append_2, tmp_2, {tmp_3});  SNK_DROP(tmp_2); SNK_CHECK(170);
     }
-            SNK_DROP(e, found, item); SNK_GC();
+            SNK_DROP(e, found); SNK_GC();
 }
 
 }  // namespace snk::snakehead_groups

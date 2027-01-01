@@ -154,9 +154,8 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "b"});  SNK_CHECK(66);
     bool same_5 = union_operations::same(std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<0>, 3});  SNK_CHECK(66);
-            SNK_ROOTS((list<std::variant<Int, str, std::monostate>>) keys, (list<str>) comp,
-                    (std::variant<Int, str, std::monostate>) k, (std::variant<Color, Int>) shade,
-                    (std::variant<bool, str>) flag, (Counter*) c, (Tagged*) a);
+            SNK_ROOTS((std::variant<Color, Int>) shade, (std::variant<bool, str>) flag,
+                    (Counter*) c, (Tagged*) a);
     py::print(same_1, same_2, same_3, same_4, same_5);  SNK_GC();
     list<std::variant<Int, str, std::monostate>> keys{
             std::variant<Int, str, std::monostate>{std::in_place_index<2>},
@@ -164,15 +163,15 @@ void main()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "zero"},
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "1"},
-            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5}};  SNK_KEEP(keys);
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5}};
     // L68: print([describe(k) for k in keys])
-    list<str> comp = list<str>::with_room(py::room_of(keys));  SNK_KEEP(comp);
-    for (std::variant<Int, str, std::monostate> k : keys) {  SNK_KEEP(k); SNK_GC_POLL(68);
+    list<str> comp = list<str>::with_room(py::room_of(keys));
+    for (std::variant<Int, str, std::monostate> k : keys) {
+                SNK_GC_WITH(keys, comp, k); SNK_POLL(68);
         str describe_1 = union_operations::describe(k);  SNK_CHECK(68);
         comp.append(describe_1);
     }
-            SNK_DROP(keys);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(68);
+    py::print(comp);  SNK_CHECK_GC(68);
     std::variant<Color, Int> shade = std::variant<Color, Int>{std::in_place_index<0>, Color::RED};
             SNK_KEEP(shade);
     py::print(shade == std::variant<Color, Int>{std::in_place_index<0>, Color::RED},
@@ -202,24 +201,24 @@ void main()
     str drop_first_2 = c->drop_first();  SNK_CHECK(84);
     str drop_first_3 = c->drop_first();  SNK_DROP(c); SNK_CHECK(84);
     py::print(drop_first_1, drop_first_2, drop_first_3);  SNK_CHECK_GC(84);
-    Tagged* a = py::init_rooted(py::make<Tagged>(),
+    Tagged* a = py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
-            std::variant<Int, str>{std::in_place_index<1>, "x"}});  SNK_KEEP(a); SNK_GC();
+            std::variant<Int, str>{std::in_place_index<1>, "x"}});  SNK_KEEP(a);
     py::print(
-            a->eq_(py::init_rooted(py::make<Tagged>(),
+            a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
-            a->eq_(py::init_rooted(py::make<Tagged>(),
+            a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "1"},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
-            a->eq_(py::init_rooted(py::make<Tagged>(),
+            a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<1>, "1"},
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
-            !a->eq_(py::init_rooted(py::make<Tagged>(),
+            !a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<2>},
             list<std::variant<Int, str>>::to_fill())));  SNK_DROP(a); SNK_GC();
 }

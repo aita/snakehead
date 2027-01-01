@@ -109,7 +109,7 @@ void pops()
         return py::constant_of_rows<set<Int>>(snk_rows_);
     }();
             SNK_ROOTS(s, (Any) tmp_1, (Any) held8, (Any) tmp_2, (Any) held8_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) held19);
+                    (Any) tmp_4, (Any) tmp_6, (Any) held19);
     py::print(s);  SNK_CHECK_GC(7);
     // L8: print(s.pop(), s.pop(), s)
     Any tmp_1 = py::dyn::boxed(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
@@ -131,17 +131,16 @@ void pops()
     }
     SNK_TRY {
         // L15: s.pop()
-        Any tmp_7 = py::dyn::boxed(s);  SNK_KEEP(tmp_7); SNK_CHECK_GC(15);
-        py::dyn::callmethod(site_pop_5, tmp_7, {});  SNK_DROP(tmp_7); SNK_CHECK(15);
+        Any tmp_7 = py::dyn::boxed(s);  SNK_CHECK(15); SNK_GC_WITH(tmp_7);
+        py::dyn::callmethod(site_pop_5, tmp_7, {});  SNK_CHECK(15);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KE", py::text_of_exception(e));  SNK_CHECK_GC(17);
     } SNK_END_TRY
     s.add(4);  SNK_GC();
     // L19: print(s, s.pop(), s)
     Any tmp_8 = py::dyn::boxed(s);
-            SNK_KEEP(tmp_8); SNK_DROP(held8, held8_2, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(19);
-    Any held19 = py::dyn::callmethod(site_pop_6, tmp_8, {});
-            SNK_KEEP(held19); SNK_DROP(tmp_8); SNK_CHECK(19);
+            SNK_DROP(held8, held8_2, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(19); SNK_GC_WITH(tmp_8);
+    Any held19 = py::dyn::callmethod(site_pop_6, tmp_8, {});  SNK_KEEP(held19); SNK_CHECK(19);
     py::print_in_turn(s, held19, s);  SNK_DROP(s, held19); SNK_CHECK_GC(19);
 }
 
@@ -173,8 +172,7 @@ void updates()
     Any s = py::dyn::unbound();
             SNK_ROOTS(s, (Any) tmp_1, (Any) snk_u, (Any) snk_u_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) held35, (Any) held35_2, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (Any) tmp_13);
+                    (Any) held35, (Any) held35_2, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(5)), py::box(Int(3)), py::box(Int(17)), py::box(Int(9)), py::box(Int(33)),
             py::box(Int(1)), py::box(Int(100)), py::box(Int(-1)), py::box(Int(-7))});
@@ -236,11 +234,11 @@ void updates()
             SNK_KEEP(tmp_12); SNK_CHECK(37);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(8)), py::box(Int(1)), py::box(Int(9)), py::box(Int(2))});
-            SNK_KEEP(tmp_13);
             SNK_DROP(held35, held35_2, snk_u, snk_u_1, tmp_1, tmp_10, tmp_11, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(37);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(37);
+            SNK_GC_WITH(tmp_13);
     py::dyn::callmethod(site_intersection_update_3, tmp_12, {tmp_13});
-            SNK_DROP(tmp_12, tmp_13); SNK_CHECK(37);
+            SNK_DROP(tmp_12); SNK_CHECK(37);
     py::print(s);  SNK_CHECK_GC(38);
     py::dyn::callmethod(site_intersection_update_4, s, {});  SNK_CHECK(39);
     py::dyn::callmethod(site_difference_update_5, s, {});  SNK_CHECK(40);
@@ -269,14 +267,14 @@ void raises()
             "symmetric_difference_update"};
     Any s = py::dyn::unbound();
             SNK_ROOTS(s, (fn<Iterator<Int>*()>) some, (Any) change, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) change_item_1,
-                    (Iterator<Int>*) result_1, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held_2, (Any) change_item_2);
+                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Iterator<Int>*) result_1,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (py::shadow::ErasedWide) held_2);
     s = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});  SNK_KEEP(s); SNK_CHECK_GC(45);
     py::print(s);  SNK_CHECK_GC(46);
 
-    fn<Iterator<Int>*()> some = some_closure_0{};  SNK_KEEP(some);
+    fn<Iterator<Int>*()> some = fn<Iterator<Int>*()>::anew(some_closure_0{});
+            SNK_KEEP(some); SNK_GC();
     Any change;  SNK_KEEP(change);
 
     // L52: for change in (s.intersection_update, s.symmetric_difference_update,
@@ -292,7 +290,7 @@ void raises()
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3};  SNK_KEEP(held);
 
-        for (Any change_item_1 : held) {  SNK_KEEP(change_item_1); SNK_GC();
+        for (Any change_item_1 : held) {  SNK_GC_WITH(change_item_1);
             change = change_item_1;  SNK_KEEP(change); SNK_POLL(52);
 
             SNK_TRY {
@@ -320,7 +318,7 @@ void raises()
             SNK_KEEP(tmp_7); SNK_CHECK(57);
     {
         auto&& held_2 = list<Any>{tmp_5, tmp_6, tmp_7};  SNK_KEEP(held_2);
-        for (Any change_item_2 : held_2) {  SNK_KEEP(change_item_2); SNK_GC();
+        for (Any change_item_2 : held_2) {  SNK_GC_WITH(change_item_2);
             change = change_item_2;  SNK_KEEP(change); SNK_POLL(57);
             SNK_TRY {
                 py::dyn::call(change, {py::box(list<Any>{py::box(list<Any>{py::box(Int(1))})})});
@@ -403,7 +401,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_typed_set_changes::pops();  SNK_CHECK_GC(75);
+    dynamic_typed_set_changes::pops();  SNK_CHECK(75);
     dynamic_typed_set_changes::updates();  SNK_CHECK(76);
     dynamic_typed_set_changes::raises();  SNK_CHECK(77);
     dynamic_typed_set_changes::texts();  SNK_CHECK(78);

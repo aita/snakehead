@@ -6,15 +6,15 @@ file dict_keys_taken.impl.cpp dict_keys_taken.py
 f 24 31 6 <lambda>
 34 4 def main() -> None:
 38 5 d: dict[str, int] = {"b": 1, "a": 2, "c": 0}
-45 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
-53 7 print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
-61 8 ks = list(d)
-62 9 d["z"] = 9
-63 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
-64 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
-66 12 print(sorted(e), max(e), list(e))
-69 13 empty: dict[int, int] = {}
-70 14 print(list(empty), sorted(empty))
-f 35 72 4 main
-75 17 main()
-f 76 80 1 <module>
+44 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
+51 7 print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
+59 8 ks = list(d)
+60 9 d["z"] = 9
+61 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
+62 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
+64 12 print(sorted(e), max(e), list(e))
+67 13 empty: dict[int, int] = {}
+68 14 print(list(empty), sorted(empty))
+f 35 70 4 main
+73 17 main()
+f 74 78 1 <module>

@@ -92,6 +92,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b);
+    inline void init_fresh_(Int a, Int b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Int>(this, b);
+    }
 
     // L48: def total(self):
     SNK_SMALL Int total();
@@ -124,6 +129,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L57: Point = namedtuple("Point", "x y") def attempt(f, *args):
     SNK_SMALL str repr_();

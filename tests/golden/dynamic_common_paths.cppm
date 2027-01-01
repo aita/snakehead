@@ -81,6 +81,8 @@ struct Node : Object {
 
 inline Any part{};
 inline bool snk_h_set_part{};
+inline Any _dyn_part_158_0{};
+inline bool snk_h_set_Zudyn_part_158_0{};
 
 // L18: def numbers(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -169,10 +171,10 @@ struct given_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_default_1{"default"};
+    static inline constinit const py::dyn::Site site_default_2{"default"};
     static inline constinit const py::dyn::Site site_named_1{"named"};
     static inline constinit const py::dyn::Site site_rest_1{"rest"};
-    Calls* o = nullptr;
-    Any default_1;
+    Any o;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -184,8 +186,9 @@ struct given_gen final : Generator<Any, py::NoneType, py::NoneType> {
     Any tmp_9;
     Any tmp_10;
     Any tmp_11;
+    Any tmp_12;
 
-    explicit given_gen(Calls* o);
+    explicit given_gen(Any o);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -209,6 +212,7 @@ Any shown(Any f, tuple_of<Any> _dyn_args);
 
 // L40: def growing(one):
 struct growing_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<list<Any>>* operator()(list<Any> one);
 
     void trace_fields(py::Tracer&) const;
@@ -225,6 +229,7 @@ SNK_SMALL Any bound(Any it);
 
 // L73: def ends():
 struct ends_closure_1 {
+    static constexpr bool made_anew = true;
     Generator<Any, Any, Any>* operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -235,7 +240,7 @@ void steps();
 
 // L101: lambda:
 struct lambda_closure_2 {
-    Calls* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -244,7 +249,7 @@ struct lambda_closure_2 {
 
 // L101: lambda:
 struct lambda_closure_3 {
-    Calls* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -253,7 +258,7 @@ struct lambda_closure_3 {
 
 // L101: lambda:
 struct lambda_closure_4 {
-    Calls* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -262,7 +267,7 @@ struct lambda_closure_4 {
 
 // L101: lambda:
 struct lambda_closure_5 {
-    Calls* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -271,7 +276,7 @@ struct lambda_closure_5 {
 
 // L102: lambda:
 struct lambda_closure_6 {
-    Calls* o;
+    Any o;
     py::Cell<Any>* xs;
     Any operator()();
 
@@ -280,7 +285,7 @@ struct lambda_closure_6 {
 
 // L103: lambda:
 struct lambda_closure_7 {
-    Calls* o;
+    Any o;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -288,6 +293,7 @@ struct lambda_closure_7 {
 
 // L104: est = lambda *a:
 struct _snk_lambda_104_13_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()(tuple_of<Any> _dyn_a);
 
     void trace_fields(py::Tracer&) const;
@@ -295,7 +301,8 @@ struct _snk_lambda_104_13_closure_8 {
 
 // L107: def given(o):
 struct given_closure_9 {
-    Iterator<Any>* operator()(Calls* o);
+    static constexpr bool made_anew = true;
+    Iterator<Any>* operator()(Any o);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -308,6 +315,7 @@ void slices();
 
 // L138: lambda:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -318,7 +326,7 @@ void lookups();
 
 // L144: lambda:
 struct lambda_closure_11 {
-    py::Cell<Any>* s;
+    Any s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -329,13 +337,15 @@ void finds();
 
 // L150: lambda t:
 struct lambda_closure_12 {
-    str operator()(str t);
+    static constexpr bool made_anew = true;
+    Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L154: lambda p:
 struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
     str operator()(std::pair<str, Int> p);
 
     void trace_fields(py::Tracer&) const;
@@ -348,6 +358,7 @@ void orders();
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, part);
+    py::trace(tracer, _dyn_part_158_0);
 }
 
 // dynamic_common_paths.py's top, which the initialisation runs.

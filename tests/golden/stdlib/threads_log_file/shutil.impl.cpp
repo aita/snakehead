@@ -1692,19 +1692,19 @@ namespace snk::shutil {
 void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool ignore_errors,
         fn<void(fn<void(str)>, str, BaseException*)> onexc)
 {
-    SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(path, onexc, (bytes) encode_path_1, (Int) n, (bytes) taken_1, (list<bytes>) tmp_1,
-            (bytes) note, (str) what, (Int) space, (str) failed, (str) tmp_2, (Int) tmp_3,
-            (OSError*) e, (Int) tmp_5, (Int) tmp_7);
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS_IN(py::ctx(), path, onexc, (bytes) encode_path_1, (Int) n, (bytes) taken_1,
+            (list<bytes>) tmp_1, (bytes) note, (str) what, (Int) space, (str) failed, (str) tmp_2,
+            (Int) tmp_3, (OSError*) e, (Int) tmp_5, (Int) tmp_7);
 
     // L314: n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not
     //         None else 0)
     bytes encode_path_1 = ::snk::snakehead_files::encode_path(::snk::snakehead_files::fspath(path));
-            SNK_KEEP(encode_path_1); SNK_CHECK_GC(314);
+            SNK_KEEP(encode_path_1); SNK_CHECK(314);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_rmtree_,
             py::ffi::of_bytes(encode_path_1), ignore_errors || onexc != none ? Int(1) : Int(0)));
-            SNK_KEEP(n); SNK_CHECK_GC(314);
+            SNK_KEEP(n); SNK_CHECK(314);
     if (n < 0) {
         // L316: raise os_error(n)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(316);
@@ -1743,9 +1743,9 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
     //           onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
     bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_KEEP(taken_1); SNK_CHECK(319);
     list<bytes> tmp_1 = taken_1.split(py::bytes_literal<"\000">());
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(319);
-    for (bytes note : tmp_1) {  SNK_KEEP(note); SNK_GC();
-        bool continuing = false;  SNK_POLL(319);
+            SNK_KEEP(tmp_1); SNK_CHECK(319);
+    for (bytes note : tmp_1) {  SNK_KEEP(note);
+        bool continuing = false;
         if (py::len(note) == 0) {
             continue;
         }

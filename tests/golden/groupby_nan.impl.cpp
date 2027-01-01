@@ -30,19 +30,16 @@ list<Int> sizes(list<double> xs)
     list<Int> comp = list<Int>::to_fill();
     std::pair<double, Iterator<double>*> item8_29;
             SNK_ROOTS(xs, comp, item8_29,
-                    (Iterator<std::pair<double, Iterator<double>*>>*) groupby_1,
                     (Iterator<std::pair<double, Iterator<double>*>>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Int) len_of_comp,
-                    (Iterator<double>*) generator_2);
+                    (Int) len_of_comp, (Iterator<double>*) generator_2);
     // L8: [len(list(g)) for _, g in itertools.groupby(xs)]
     Iterator<std::pair<double, Iterator<double>*>>* groupby_1 =
             ::snk::itertools::groupby<double>(py::iter_list(xs), nullptr);
-            SNK_KEEP(groupby_1); SNK_DROP(xs); SNK_GC();
-    Iterator<std::pair<double, Iterator<double>*>>* generator_1 = groupby_1;
-            SNK_KEEP(generator_1); SNK_DROP(groupby_1);
+            SNK_DROP(xs); SNK_GC_WITH(groupby_1);
+    Iterator<std::pair<double, Iterator<double>*>>* generator_1 = groupby_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(item8_29)) {  SNK_KEEP(item8_29); SNK_GC_POLL(8);
-            auto held = item8_29;  SNK_KEEP(held);
+            auto held = item8_29;
             auto& [ZuZu8_11, g] = held;
             // L8: [len(list(g)) for _, g in itertools.groupby(xs)]
             Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
@@ -54,7 +51,6 @@ list<Int> sizes(list<double> xs)
                     SNK_DROP(generator_2); SNK_CHECK(8);
             comp.append(len_of_comp);
         }
-                SNK_KEEP(item8_29);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(8);
@@ -77,23 +73,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<Int>) sizes_1, (list<Int>) sizes_2,
             (list<std::pair<double, list<double>>>) comp,
-            (std::pair<double, Iterator<double>*>) item12_24, (Iterator<double>*) iterable,
+            (std::pair<double, Iterator<double>*>) item12_24,
             (Iterator<std::pair<double, Iterator<double>*>>*) generator_1,
             (py::shadow::ErasedWide) held, (list<double>) comp_2, (Iterator<double>*) generator_2,
             (list<Int>) comp_3,
             (std::pair<std::pair<double, Int>, Iterator<std::pair<double, Int>>*>) item13_24,
             (
             Iterator<std::pair<std::pair<double, Int>,
-            Iterator<std::pair<double, Int>>*>>*) groupby_2,
-            (
-            Iterator<std::pair<std::pair<double, Int>,
-            Iterator<std::pair<double, Int>>*>>*) generator_3, (py::shadow::ErasedWide) held_2,
-            (Int) len_of_comp, (std::pair<double, Int>) elt_2,
-            (Iterator<std::pair<double, Int>>*) generator_4, (list<double>) comp_4,
-            (std::pair<double, Iterator<double>*>) item14_13,
-            (Iterator<std::pair<double, Iterator<double>*>>*) groupby_3,
-            (Iterator<std::pair<double, Iterator<double>*>>*) generator_5,
-            (py::shadow::ErasedWide) held_3);
+            Iterator<std::pair<double, Int>>*>>*) generator_3, (Int) len_of_comp,
+            (std::pair<double, Int>) elt_2, (Iterator<std::pair<double, Int>>*) generator_4,
+            (list<double>) comp_4, (std::pair<double, Iterator<double>*>) item14_13,
+            (Iterator<std::pair<double, Iterator<double>*>>*) generator_5);
 
     // L10: nan = float("nan")
 
@@ -112,11 +102,10 @@ void snk_h_top()
             SNK_KEEP(comp);
     std::pair<double, Iterator<double>*> item12_24;  SNK_KEEP(item12_24);
     Iterator<double>* iterable = py::iter_list(
-            list<double>{1.5, groupby_nan::nan, groupby_nan::nan, 2.0});
-            SNK_KEEP(iterable); SNK_GC();
+            list<double>{1.5, groupby_nan::nan, groupby_nan::nan, 2.0});  SNK_GC_WITH(iterable);
     fn<double(double)> key = lambda_closure_1{};
     Iterator<std::pair<double, Iterator<double>*>>* groupby_1 =
-            ::snk::itertools::groupby<double>(iterable, key);  SNK_DROP(iterable);
+            ::snk::itertools::groupby<double>(iterable, key);
     Iterator<std::pair<double, Iterator<double>*>>* generator_1 = groupby_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(item12_24)) {  SNK_KEEP(item12_24); SNK_GC_POLL(12);
@@ -131,7 +120,6 @@ void snk_h_top()
                     SNK_DROP(generator_2); SNK_CHECK(12);
             comp.append(std::pair<double, list<double>>{k, comp_2});  SNK_DROP(comp_2);
         }
-                SNK_KEEP(item12_24);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, item12_24); SNK_CHECK(12);
@@ -144,12 +132,12 @@ void snk_h_top()
             ::snk::itertools::groupby<std::pair<double, Int>>(
             py::iter_list(list<std::pair<double, Int>>{std::pair<double, Int>{groupby_nan::nan, 1},
             std::pair<double, Int>{groupby_nan::nan, 1},
-            std::pair<double, Int>{groupby_nan::nan, 2}}), nullptr);  SNK_KEEP(groupby_2); SNK_GC();
+            std::pair<double, Int>{groupby_nan::nan, 2}}), nullptr);  SNK_GC_WITH(groupby_2);
     Iterator<std::pair<std::pair<double, Int>, Iterator<std::pair<double, Int>>*>>* generator_3 =
-            groupby_2;  SNK_KEEP(generator_3); SNK_DROP(groupby_2);
+            groupby_2;  SNK_KEEP(generator_3);
     SNK_TRY {
         while (generator_3->next(item13_24)) {  SNK_KEEP(item13_24); SNK_GC_POLL(13);
-            auto held_2 = item13_24;  SNK_KEEP(held_2);
+            auto held_2 = item13_24;
             auto& [ZuZu13_6, g_2] = held_2;
             Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
             std::pair<double, Int> elt_2;  SNK_KEEP(elt_2);
@@ -160,7 +148,6 @@ void snk_h_top()
                     SNK_DROP(generator_4, elt_2); SNK_CHECK(13);
             comp_3.append(len_of_comp);
         }
-                SNK_KEEP(item13_24);
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, item13_24); SNK_CHECK(13);
@@ -171,16 +158,14 @@ void snk_h_top()
     Iterator<std::pair<double, Iterator<double>*>>* groupby_3 =
             ::snk::itertools::groupby<double>(
             py::iter_list(list<double>{groupby_nan::nan, groupby_nan::nan, 2.0}), nullptr);
-            SNK_KEEP(groupby_3); SNK_GC();
-    Iterator<std::pair<double, Iterator<double>*>>* generator_5 = groupby_3;
-            SNK_KEEP(generator_5); SNK_DROP(groupby_3);
+            SNK_GC_WITH(groupby_3);
+    Iterator<std::pair<double, Iterator<double>*>>* generator_5 = groupby_3;  SNK_KEEP(generator_5);
     SNK_TRY {
         while (generator_5->next(item14_13)) {  SNK_KEEP(item14_13); SNK_GC_POLL(14);
-            auto held_3 = item14_13;  SNK_KEEP(held_3);
+            auto held_3 = item14_13;
             auto& [k_2, ZuZu14_6] = held_3;
             comp_4.append(k_2);
         }
-                SNK_KEEP(item14_13);
     } SNK_FINALLY {
         py::close_generator(generator_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_5, item14_13); SNK_CHECK(14);

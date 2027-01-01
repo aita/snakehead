@@ -72,11 +72,11 @@ Report* report(std::int64_t n)
                     SNK_CHECK(29);
             value_1 = static_cast<Report*>(late_1);
         }
-        result = value_1;  SNK_KEEP(result);
+        result = value_1;
         returning = true;
     } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
+        return result;
     // L30: raise AssertionError
     SNK_RAISE(py::exception_with<AssertionError>(), 30);
 }
@@ -104,14 +104,12 @@ list<str> names(py::Traceback* tb)
 {
     SNK_DEF("names", 42, list<str>);
 
-    list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(comp, (list<::snk::traceback::FrameSummary*>) extract_tb_1,
-                    (::snk::traceback::FrameSummary*) frame);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp);
     // L43: [frame.name for frame in traceback.extract_tb(tb)]
     list<::snk::traceback::FrameSummary*> extract_tb_1 =
-            ::snk::traceback::extract_tb(tb, Optional<Int>{py::nothing});
-            SNK_KEEP(extract_tb_1); SNK_CHECK_GC(43);
-    for (::snk::traceback::FrameSummary* frame : extract_tb_1) {  SNK_KEEP(frame); SNK_GC_POLL(43);
+            ::snk::traceback::extract_tb(tb, Optional<Int>{py::nothing});  SNK_CHECK(43);
+    for (::snk::traceback::FrameSummary* frame : extract_tb_1) {
+                SNK_GC_WITH(extract_tb_1, frame); SNK_POLL(43);
         comp.append(frame->name);
     }
     return comp;
@@ -123,8 +121,8 @@ void main()
     SNK_DEF("main", 46, void);
 
     list<Report*> comp = list<Report*>::to_fill();
-            SNK_ROOTS(comp, (list<Report*>) reports, (Report*) r, (Report*) r_2, (set<str>) comp_2,
-                    (Report*) r_3, (list<str>) names_1);
+            SNK_ROOTS(comp, (list<Report*>) reports, (set<str>) comp_2, (Report*) r_3,
+                    (list<str>) names_1);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(47);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -135,9 +133,9 @@ void main()
     }
     list<Report*> reports = comp;  SNK_KEEP(reports); SNK_DROP(comp);
     // L48: print(churn(200000))
-    std::int64_t churn_1 = traceback_field::churn(200000);  SNK_CHECK_GC(48);
+    std::int64_t churn_1 = traceback_field::churn(200000);  SNK_CHECK(48);
     py::print(churn_1);  SNK_CHECK_GC(48);
-    for (Report* r : reports) {  SNK_KEEP(r); SNK_GC_POLL(49);
+    for (Report* r : reports) {  SNK_GC_WITH(r); SNK_POLL(49);
         // L50: r.tb = reports[(int(r.at * 2) + 1) % 50].tb
         Int tmp_1 = py::to_int(r->at * 2.0);  SNK_CHECK(50);
         Report* item_1 = nullptr;
@@ -151,7 +149,7 @@ void main()
     //         reports}))
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
-    for (Report* r_2 : reports) {  SNK_KEEP(r_2); SNK_GC_POLL(52);
+    for (Report* r_2 : reports) {  SNK_GC_WITH(r_2); SNK_POLL(52);
         double item_of_comp = r_2->at;
         double next_of_comp = sum_of_comp + item_of_comp;
         if (py::abs(sum_of_comp) >= py::abs(item_of_comp)) {
@@ -180,7 +178,7 @@ void snk_h_top()
 
     ::snk::traceback::snk_h_init();
 
-    traceback_field::main();  SNK_CHECK_GC(55);
+    traceback_field::main();  SNK_CHECK(55);
 }
 
 // The module's initialisation (traceback_field.py's top): it runs once, at the first import of the

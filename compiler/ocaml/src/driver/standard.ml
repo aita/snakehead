@@ -3,10 +3,12 @@
    (Semantic.Given_std; docs/design/loading.md, 3): made by this compiler, once for each version of it and of stdlib/, and
    kept in the user's cache. SNAKEHEAD_STANDARD_IMAGE names one that is there already, and a release brings its own (tools/dist.py). *)
 
+module Unix = Host_unix
+
 (* The name by which `snakehead build --lib --vm` knows it *)
 let name = "<standard>"
 
-(* (an int of a fixed size: --int) *)
+(* (an int of a fixed size: int in [build]) *)
 let size () = if !Syntax.Int_mode.bigint then "" else "-int" ^ string_of_int !Syntax.Int_mode.bits
 
 let key () =
@@ -39,9 +41,9 @@ let path = lazy (
     let file = Filename.concat dir "standard.shbc" in
     Toolchain.with_lock dir (fun () ->
         if not (Sys.file_exists file) then begin
-          prerr_endline "note: compiling the standard library for the modules that programs load, once";
+          Syntax.Diag.notice "note: compiling the standard library for the modules that programs load, once";
           let made = file ^ ".new" in
-          let argv = [| Sys.executable_name; "build"; "--lib"; "--vm"; name; "-o"; made; "--int"; (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits) |] in
+          let argv = [| Sys.executable_name; "build"; "--lib"; "--vm"; name; "-o"; made; "--config"; "build.int=" ^ (if !Syntax.Int_mode.bigint then "\"big\"" else string_of_int !Syntax.Int_mode.bits) |] in
           let pid = Unix.create_process Sys.executable_name argv Unix.stdin Unix.stderr Unix.stderr in
           match Unix.waitpid [] pid with
           | _, Unix.WEXITED 0 -> Sys.rename made file

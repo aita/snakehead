@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import os
 import plistlib
+import platform
 import re
 import shutil
 import subprocess
@@ -186,15 +187,16 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
         home, snakehead = placed.home, placed.exe
         before = tree(home)
 
-        for f in ("README.md", *(() if placed.form == "deb" else ("LICENSE", "THIRD-PARTY-NOTICES.txt")), "snakehead-release.txt", f"bin/snakehead{EXE}", f"bin/shvm{EXE}", "lib/standard.shbc", "lib/library-cpp/typed/made", "runtime/LICENSE-CPYTHON", "runtime/LICENSE-UNICODE",
+        for f in ("README.md", *(() if placed.form == "deb" else ("LICENSE", "THIRD-PARTY-NOTICES.txt")), "snakehead-release.txt", f"bin/snakehead{EXE}", "lib/standard.shbc", "lib/library-cpp/typed/made", "runtime/LICENSE-CPYTHON", "runtime/LICENSE-UNICODE",
                   "runtime/THIRD-PARTY-NOTICES.txt", "runtime/modules/snakehead.cppm", "runtime/vm/build.py", "stdlib/LICENSE-CPYTHON", "stdlib/heapq.py", "cpython-compat/snakehead/types.py"):
             expect(f in before, f"it has {f}")
+        expect(f"lib/shvm{EXE}" in before and f"bin/shvm{EXE}" not in before, "the compiler has the VM in itself: shvm is there for the bundles alone")
         expect(not [f for f in before if re.match(r"runtime/(tests|bench)/|.*__pycache__", f)], "it has no tests")
         readme = (home / "README.md").read_text(encoding="utf-8")
         expect(re.search(r"\{\w*\}", readme) is None, "README.md is filled in")
         notices = (next((top / "unpacked/usr/share/doc").glob("*/copyright")) if placed.form == "deb" else home / "THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
         about = dict(line.split(" ", 1) for line in (home / "snakehead-release.txt").read_text(encoding="utf-8").splitlines())
-        wanted = ["CPython", "Unicode Character Database", "HACL*", *(["OCaml", "Yojson"] if about["front"] == "ocaml" else [])]
+        wanted = ["CPython", "Unicode Character Database", "HACL*", *(["OCaml"] if about["front"] == "ocaml" else ["OCaml's standard library"])]
         expect(all(f"{'=' * 78}\n{w}" in notices for w in wanted), f"the notices of {', '.join(wanted)}")
 
         work = top / "work"
@@ -218,18 +220,29 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
             return r.returncode, r.stdout, r.stderr
 
         def expect_run(what: str, got: tuple[int, str, str], out: str = PRINTS) -> None:
-            expect(got[0] == 0 and got[1] == out, what + ("" if got[0] == 0 and got[1] == out else f": exit status {got[0]}\n{got[1][-1500:]}{got[2][-1500:]}"))
+            expect(got[0] == 0 and got[1] == out, what + ("" if got[0] == 0 and got[1] == out else f": exit status {got[0]}\n{got[1][-1500:]}{got[2][:1500]}\n[...]\n{got[2][-1500:]}"))
 
         expect_run("--version", run("--version"), f"snakehead {about['version']}\n")
         got = run("check", "program.py")
         expect(got[0] == 0, f"check: {got[0]} {got[2][-500:]}")
         expect_run("run, with no compiler and no Python", run("run", "program.py"))
+        expect(any(f.startswith("lib/library-checked/") for f in before), "it has what the compiler made of the standard modules")
+        again = sorted(p.name for p in (top / "user" / "cache" / "snakehead" / "library").glob("*/*") if p.name != "used")
+        expect(not again, f"and makes none of it again: {again[:5]}")
         (work / "images").mkdir()
         got = run("build", "--lib", "--vm", "program_part.py", "-o", "images/program_part.shbc")
         expect(got[0] == 0, f"build --lib --vm: {got[0]} {got[2][-500:]}")
         got = run("run", "loads.py")
         expect_run("a program that loads a module, on the VM", got, "42\n")
         expect("compiling the standard library" not in got[2], "and the release has the standard modules compiled")
+        if not WINDOWS:
+            got = run("run", "program.py", env={**bare, "SNAKEHEAD_VM_JIT": "stats,1"})
+            expect(got[:2] == (0, PRINTS) and re.search(r"jit: [1-9]\d* functions", got[2]) is not None, f"the VM has its JIT: {got[2][-300:]!r}")
+        if sys.platform == "linux" and platform.machine() == "x86_64":
+            # (MIR's JIT, off unless a run asks for it; its compiler is waited for, as the program is short)
+            got = run("run", "program.py", env={**bare, "SNAKEHEAD_VM_JIT": "1", "SNAKEHEAD_VM_MIR": "1,wait,stats"})
+            expect(got[:2] == (0, PRINTS) and re.search(r"mir: [1-9]\d* loops compiled", got[2]) is not None, f"and MIR's: {got[2][-300:]!r}")
+            expect("mir:" not in run("run", "program.py", env={**bare, "SNAKEHEAD_VM_JIT": "stats,1"})[2], "which is off by itself")
         got = run("repl", given="print(6 * 7)\n")
         expect(got[0] == 0 and "42" in got[1], f"repl: {got[0]} {got[1][-300:]!r} {got[2][-500:]}")
         got = run("test", "test_program.py")
@@ -285,7 +298,7 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
             expect_run("a compiled program that loads a module", run("run", "loads.py", "--native", "--cc", "clang", *jobs, env=clean), "42\n")
             expect_run("run from inside another Snakehead's tree", run("run", "program.py", "--native", "--cc", "clang", *jobs, env=clean, cwd=other))
             # (python: the one that runs this)
-            expect_run("a VM of its own options is built in the user's cache", run("run", "program.py", "--gc", "mini", env={**clean, "PYTHON": sys.executable}))
+            expect_run("a VM of its own options is built in the user's cache", run("run", "program.py", '--config=build.gc="mini"', env={**clean, "PYTHON": sys.executable}))
             expect(any(p for p in (top / "user" / "cache").rglob(f"shvm{EXE}")), "and is there")
             if sys.platform == "linux":   # (the release's VM loads bytecode alone)
                 (work / "native").mkdir()
@@ -296,7 +309,7 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
                 (work / "native" / "compiled.py").unlink()
                 own = run("run", "compiles.py", env=clean)
                 expect(own[0] != 0 and "native = true there builds one that has" in own[2], f"the release's VM says that it does not load that: {own}")
-                expect_run("a VM that loads it is built in the user's cache", run("run", "compiles.py", "--project", "compiles.toml", env={**clean, "PYTHON": sys.executable}), "43\n")
+                expect_run("a VM that loads it is built in the user's cache", run("run", "compiles.py", "--manifest-path", "compiles.toml", env={**clean, "PYTHON": sys.executable}), "43\n")
 
         after = tree(home)
         expect(after == before, f"no file of the release changed: {sorted(set(after.items()) ^ set(before.items()))[:6]}")

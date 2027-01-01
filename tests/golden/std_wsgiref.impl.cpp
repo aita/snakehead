@@ -162,13 +162,12 @@ void Quiet::snk_h_own_11_log_message_Quiet(Any format, tuple_of<Any> _dyn_args)
     static constinit const py::dyn::Site site_logged_1{"logged"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, format, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(this, format, _dyn_args, args);
+            SNK_ROOTS(this, format, _dyn_args, args, (Any) tmp_2);
     // L16: self.logged.append(format % args)
-    Any tmp_1 = py::dyn::getattr(site_logged_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-    Any tmp_2 = py::dyn::method_there(site_append_1, tmp_1);
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(16);
+    Any tmp_1 = py::dyn::getattr(site_logged_1, py::box(this));  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::method_there(site_append_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(16);
     Any tmp_3 = py::dyn::mod(format, args);  SNK_CHECK(16);
     py::dyn::callmethod(site_append_2, tmp_2, {tmp_3});  SNK_CHECK(16);
 }
@@ -213,11 +212,9 @@ Any app(Any environ_, Any start_response)
 
     static constinit const py::dyn::Site site_read_1{"read"};
     static constinit const py::dyn::Site site_read_2{"read"};
-            SNK_ROOTS(environ_, start_response, (Any) path, (Any) tmp_2, (Any) tmp_4, (Any) write,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Int) tmp_10, (Any) data, (Any) snk_u,
-                    (Any) tmp_11, (Any) snk_u_1, (Any) tmp_13, (list<Any>) comp,
-                    (py::shadow::ErasedWide) held, (str) k, (list<Any>) shown, (Any) tmp_15,
-                    (str) tmp_16, (bytes) tmp_17);
+            SNK_ROOTS(environ_, start_response, (Any) path, (Any) write, (Any) tmp_8, (Int) tmp_10,
+                    (Any) data, (Any) snk_u, (Any) tmp_11, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (str) k, (list<Any>) shown);
     Any path = py::dyn::getitem(environ_, py::box(str("PATH_INFO")));
             SNK_KEEP(path); SNK_CHECK_GC(38);
     // L39: if path == "/gen":
@@ -230,8 +227,8 @@ Any app(Any environ_, Any start_response)
                 {py::box(str("200 OK")),
                 py::dyn::hand(py::dyn::box_copy(
                 list<std::pair<str, str>>{std::pair<str, str>{"Content-Type", "text/plain"}}), 1)});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
-        py::dyn::handed_over(tmp_2);  SNK_DROP(tmp_2); SNK_GC();
+                SNK_CHECK(40); SNK_GC_WITH(tmp_2);
+        py::dyn::handed_over(tmp_2);  SNK_GC();
         return py::box(py::init(py::make<Closing>(),
                 py::box(list<Any>{py::box(py::bytes_literal<"one,">()),
                 py::box(py::bytes_literal<"two">())})));
@@ -249,8 +246,8 @@ Any app(Any environ_, Any start_response)
                 {py::box(str("200 OK")),
                 py::dyn::hand(py::dyn::box_copy(
                 list<std::pair<str, str>>{std::pair<str, str>{"Content-Type", "text/plain"},
-                std::pair<str, str>{"X-Mine", "yes"}}), 1)});  SNK_KEEP(tmp_4); SNK_CHECK_GC(43);
-        Any write = py::dyn::handed_over(tmp_4);  SNK_KEEP(write); SNK_DROP(tmp_4); SNK_GC();
+                std::pair<str, str>{"X-Mine", "yes"}}), 1)});  SNK_CHECK(43); SNK_GC_WITH(tmp_4);
+        Any write = py::dyn::handed_over(tmp_4);  SNK_KEEP(write); SNK_GC();
         py::dyn::call(write, {py::box(py::bytes_literal<"written ">())});  SNK_CHECK_GC(44);
         return py::box(list<Any>{py::box(py::bytes_literal<"and given">())});
     }
@@ -269,12 +266,11 @@ Any app(Any environ_, Any start_response)
     if (tmp_6) {
         // L49: data = environ["wsgi.input"].read(int(environ["CONTENT_LENGTH"]))
         Any tmp_7 = py::dyn::getitem(environ_, py::box(str("wsgi.input")));
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
-        Any tmp_8 = py::dyn::method_there(site_read_1, tmp_7);
-                SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(49);
+                SNK_CHECK(49); SNK_GC_WITH(tmp_7);
+        Any tmp_8 = py::dyn::method_there(site_read_1, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(49);
         Any tmp_9 = py::dyn::getitem(environ_, py::box(str("CONTENT_LENGTH")));
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(49);
-        Int tmp_10 = py::dyn::whole_of(tmp_9);  SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(49);
+                SNK_CHECK(49); SNK_GC_WITH(tmp_9);
+        Int tmp_10 = py::dyn::whole_of(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(49);
         Any data = py::dyn::callmethod(site_read_2, tmp_8, {py::box(tmp_10)});
                 SNK_KEEP(data); SNK_DROP(tmp_8); SNK_CHECK_GC(49);
         // L50: start_response("201 Created", [("Content-Type", environ["CONTENT_TYPE"])])
@@ -284,13 +280,13 @@ Any app(Any environ_, Any start_response)
         Any snk_u_1 =
                 py::dyn::hand(py::dyn::box_copy(
                 list<std::pair<str, Any>>{std::pair<str, Any>{"Content-Type", tmp_11}}), 1);
-                SNK_KEEP(snk_u_1); SNK_DROP(tmp_11); SNK_GC();
+                SNK_DROP(tmp_11); SNK_GC_WITH(snk_u_1);
         Any tmp_12 = py::dyn::call(start_response, {snk_u, snk_u_1});
-                SNK_DROP(snk_u, snk_u_1); SNK_CHECK(50);
+                SNK_DROP(snk_u); SNK_CHECK(50);
         py::dyn::handed_over(tmp_12);  SNK_GC();
         // L51: return [data[::-1]]
         Any tmp_13 = py::dyn::getslice(data, Any(), Any(), py::box(Int(-1)));
-                SNK_KEEP(tmp_13); SNK_CHECK_GC(51);
+                SNK_CHECK(51); SNK_GC_WITH(tmp_13);
         return py::box(list<Any>{tmp_13});
     }
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
@@ -322,12 +318,12 @@ Any app(Any environ_, Any start_response)
             {py::box(str("200 OK")),
             py::dyn::hand(py::dyn::box_copy(
             list<std::pair<str, str>>{std::pair<str, str>{"Content-Type",
-            "text/plain; charset=utf-8"}}), 1)});  SNK_KEEP(tmp_15); SNK_CHECK_GC(53);
-    py::dyn::handed_over(tmp_15);  SNK_DROP(tmp_15); SNK_GC();
+            "text/plain; charset=utf-8"}}), 1)});  SNK_CHECK(53); SNK_GC_WITH(tmp_15);
+    py::dyn::handed_over(tmp_15);  SNK_GC();
     // L54: return [repr(shown).encode()]
     str tmp_16 = py::dyn::as_str(py::dyn::repr_text(py::box(shown)));
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(54);
-    bytes tmp_17 = py::encode_utf8(tmp_16);  SNK_KEEP(tmp_17); SNK_DROP(tmp_16); SNK_CHECK_GC(54);
+            SNK_CHECK(54); SNK_GC_WITH(tmp_16);
+    bytes tmp_17 = py::encode_utf8(tmp_16);  SNK_CHECK(54); SNK_GC_WITH(tmp_17);
     return py::box(list<Any>{py::box(tmp_17)});
 }
 
@@ -337,8 +333,7 @@ void ask(Int port, str method, str path, Optional<bytes> body, Any headers)
     SNK_DEF("ask", 57, void);
     SNK_ROOTS(port, method, path, body, headers, (::snk::http::client::HTTPConnection*) c,
             (Any) body_1, (Any) boolop, (::snk::http::client::HTTPResponse*) r, (Int) held61,
-            (str) held61_2, (list<Any>) comp, (list<std::pair<str, str>>) getheaders_1,
-            (py::shadow::ErasedWide) held, (Any) held61_3, (bytes) held61_4);
+            (str) held61_2, (list<Any>) comp, (Any) held61_3, (bytes) held61_4);
 
     ::snk::http::client::HTTPConnection* c =
             py::init_rooted(py::make<::snk::http::client::HTTPConnection>(), "127.0.0.1",
@@ -352,7 +347,7 @@ void ask(Int port, str method, str path, Optional<bytes> body, Any headers)
     Any boolop = headers;  SNK_KEEP(boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(59);
     if (!tmp_1) {
-        boolop = py::dyn::empty_dict();  SNK_KEEP(boolop); SNK_CHECK(59);
+        boolop = py::dyn::empty_dict();  SNK_CHECK(59);
     }
     c->request(method, path, body_1, boolop, false);
             SNK_DROP(body_1, method, path, boolop); SNK_CHECK(59);
@@ -362,15 +357,14 @@ void ask(Int port, str method, str path, Optional<bytes> body, Any headers)
     Int held61 = py::load(r->status);  SNK_KEEP(held61);
     str held61_2 = py::load(r->reason);  SNK_KEEP(held61_2);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    list<std::pair<str, str>> getheaders_1 = r->getheaders();
-            SNK_KEEP(getheaders_1); SNK_CHECK(61);
-    for (auto held : getheaders_1) {  SNK_KEEP(held); SNK_GC();
-        auto& [k, v_2] = held;  SNK_POLL(61);
+    list<std::pair<str, str>> getheaders_1 = r->getheaders();  SNK_CHECK(61);
+    for (auto held : getheaders_1) {  SNK_GC_WITH(getheaders_1, held);
+        auto& [k, v_2] = held;
+        SNK_REQUIRE(SNK_POLLED_WITH(getheaders_1, held), 61);
         if (k != "Date" && k != "Server") {
             comp.append(py::box(std::pair<Any, Any>{py::box(k), py::box(v_2)}));  SNK_CHECK(61);
         }
     }
-            SNK_DROP(getheaders_1);
     Any held61_3 = py::box(comp);  SNK_KEEP(held61_3); SNK_DROP(comp); SNK_GC();
     bytes held61_4 = r->read(Optional<Int>{py::some, -1});  SNK_KEEP(held61_4); SNK_CHECK(61);
     py::print_in_turn(held61, held61_2, held61_3, held61_4);
@@ -400,8 +394,8 @@ void server()
                     (::snk::wsgiref::simple_server::WSGIServer*) _dyn_as_66_91, (Any) tmp_2,
                     (fn<void()>) tmp_3, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
                     (Int) tmp_4, (Any) tmp_5, (Int) tmp_6, (Int) tmp_7, (Int) tmp_8,
-                    (Optional<bytes>) body, (Any) tmp_9, (Int) tmp_10, (Any) tmp_11,
-                    (Optional<Int>) port, (::snk::http::client::HTTPConnection*) c,
+                    (Optional<bytes>) body, (Any) tmp_9, (Int) tmp_10, (Optional<Int>) port,
+                    (::snk::http::client::HTTPConnection*) c,
                     (::snk::http::client::HTTPResponse*) getresponse_1, (bytes) read_1, (str) text,
                     (str) item_1, (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_14,
                     (str) getvalue_1, (str) item_2);
@@ -453,8 +447,7 @@ void server()
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(67);
         fn<void()> _call0_1 = ::snk::threading::_call0<bool>(tmp_3, false);  SNK_KEEP(_call0_1);
         ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(),
-                _call0_1, Optional<str>{py::nothing}, "serve_forever");
-                SNK_KEEP(t); SNK_CHECK_GC(67);
+                _call0_1, Optional<str>{py::nothing}, "serve_forever");  SNK_KEEP(t); SNK_CHECK(67);
         t->start();  SNK_CHECK(68);
         // L69: ask(s.server_port, "GET", "/a%20b?q=1", headers={"X-A": "v"})
         Int tmp_4 = py::dyn::attr_as<Int>(site_server_port_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(69);
@@ -473,7 +466,7 @@ void server()
         // L72: ask(s.server_port, "POST", "/body", b"12345", {"Content-Type": "text/x"})
         Int tmp_8 = py::dyn::attr_as<Int>(site_server_port_4, s);  SNK_KEEP(tmp_8); SNK_CHECK(72);
         Optional<bytes> body = Optional<bytes>{py::some, py::bytes_literal<"12345">()};
-                SNK_KEEP(body); SNK_GC();
+                SNK_KEEP(body);
         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of",
                 {py::box(str("Content-Type")), py::box(str("text/x"))});
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(72);
@@ -492,9 +485,9 @@ void server()
                 static constexpr py::dyn::FuncInfo info{"demo_app", ps, 2}; return &info; }(),
                 [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                  return f(a[0], a[1]); });
-                SNK_KEEP(tmp_11); SNK_DROP(_call0_1, body, tmp_2, tmp_3, tmp_5, tmp_9);
-                SNK_CHECK_GC(74);
-        py::dyn::callmethod(site_set_app_1, s, {tmp_11});  SNK_DROP(tmp_11); SNK_CHECK(74);
+                SNK_DROP(_call0_1, body, tmp_2, tmp_3, tmp_5, tmp_9); SNK_CHECK(74);
+                SNK_GC_WITH(tmp_11);
+        py::dyn::callmethod(site_set_app_1, s, {tmp_11});  SNK_CHECK(74);
         // L75: c = http.client.HTTPConnection("127.0.0.1", s.server_port)
         Int tmp_12 = py::dyn::attr_as<Int>(site_server_port_6, s);  SNK_CHECK(75);
         Optional<Int> port = Optional<Int>{py::some, tmp_12};  SNK_KEEP(port);
@@ -557,15 +550,14 @@ Any lambda_closure_0::operator()(Any e, Any start)
     SNK_DEF("<lambda>", 93, Any);
 
     static constinit const py::dyn::Site site_read_1{"read"};
-            SNK_ROOTS(e, start, (Any) tmp_1, (Any) boolop, (Any) boolops, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+            SNK_ROOTS(e, start, (Any) boolop, (Any) boolops, (Any) tmp_4, (Any) tmp_5);
     // L93: [start("200 OK", [("A", "b")]) and b"" or b"", b"x", e["wsgi.input"].read(2)]
     Any tmp_1 = py::dyn::call(start,
             {py::box(str("200 OK")),
             py::dyn::hand(py::dyn::box_copy(
             list<std::pair<str, str>>{std::pair<str, str>{"A", "b"}}), 1)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
-    Any boolop = py::dyn::handed_over(tmp_1);  SNK_KEEP(boolop); SNK_DROP(tmp_1); SNK_GC();
+            SNK_CHECK(93); SNK_GC_WITH(tmp_1);
+    Any boolop = py::dyn::handed_over(tmp_1);  SNK_KEEP(boolop); SNK_GC();
     bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(93);
     if (tmp_2) {
         boolop = py::box(py::bytes_literal<"">());  SNK_KEEP(boolop); SNK_GC();
@@ -578,7 +570,7 @@ Any lambda_closure_0::operator()(Any e, Any start)
     Any tmp_4 = py::box(py::bytes_literal<"x">());  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::dyn::getitem(e, py::box(str("wsgi.input")));  SNK_KEEP(tmp_5); SNK_CHECK_GC(93);
     Any tmp_6 = py::dyn::callmethod(site_read_1, tmp_5, {py::box(Int(2))});
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(93);
+            SNK_DROP(tmp_5); SNK_CHECK(93); SNK_GC_WITH(tmp_6);
     return py::box(list<Any>{boolops, tmp_4, tmp_6});
 }
 
@@ -596,10 +588,10 @@ void handler()
                     (Any) stdout_1, (Any) stderr_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6);
     ::snk::io::BytesIO* out_ = py::init_rooted(py::make<::snk::io::BytesIO>(),
-            py::bytes_literal<"">());  SNK_KEEP(out_); SNK_GC();
+            py::bytes_literal<"">());  SNK_KEEP(out_);
     ::snk::io::StringIO* err = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(err); SNK_CHECK_GC(88);
+            SNK_KEEP(err); SNK_CHECK(88);
     environ_ = py::dyn::empty_dict();  SNK_KEEP(environ_); SNK_CHECK(89);
     ::snk::wsgiref::util::setup_testing_defaults(environ_);  SNK_CHECK(90);
     ::snk::wsgiref::handlers::SimpleHandler* h =
@@ -609,7 +601,7 @@ void handler()
     py::dyn::setattr(site_origin_server_1, py::box(h), py::box(false));  SNK_CHECK_GC(92);
     // L93: h.run(lambda e, start: [start("200 OK", [("A", "b")]) and b"" or b"", b"x",
     //         e["wsgi.input"].read(2)])
-    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"e", 0, false}, {"start", 0, false}};
             static constexpr py::dyn::FuncInfo info{"handler.<locals>.<lambda>", ps, 2};
@@ -765,7 +757,7 @@ void helpers()
 
     Any env = py::dyn::unbound();
             SNK_ROOTS(env, (str) application_uri_1, (str) request_uri_1, (str) request_uri_2,
-                    (Any) name, (str) held117, (Any) held117_2, (Any) held117_3, (Any) tmp_2,
+                    (Any) name, (str) held117, (Any) held117_2, (Any) held117_3,
                     (str) guess_scheme_1, (str) guess_scheme_2, (list<Any>) comp, (Any) x,
                     (py::dyn::Loop) loop_1);
     env = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -803,10 +795,10 @@ void helpers()
     //         util.is_hop_by_hop("TE"), util.is_hop_by_hop("X"))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("HTTPS")), py::box(str("on"))});
-            SNK_KEEP(tmp_2); SNK_DROP(application_uri_1, request_uri_1, request_uri_2);
-            SNK_CHECK_GC(120);
+            SNK_DROP(application_uri_1, request_uri_1, request_uri_2); SNK_CHECK(120);
+            SNK_GC_WITH(tmp_2);
     str guess_scheme_1 = ::snk::wsgiref::util::guess_scheme(tmp_2);
-            SNK_KEEP(guess_scheme_1); SNK_DROP(tmp_2); SNK_CHECK(120);
+            SNK_KEEP(guess_scheme_1); SNK_CHECK(120);
     Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(120);
     str guess_scheme_2 = ::snk::wsgiref::util::guess_scheme(tmp_3);
             SNK_KEEP(guess_scheme_2); SNK_CHECK(120);
@@ -832,17 +824,17 @@ Any answer_closure_1::operator()(Any environ_, Any start_response)
 {
     SNK_DEF("answer", 125, Any);  SNK_ROOTS(environ_, start_response);
 
-    py::dyn::call(start_response, {py::box(status), given});  SNK_CHECK_GC(126);
+    py::dyn::call(start_response, {status, given});  SNK_CHECK_GC(126);
     return result;
 }
 
 // L124: def answering(status, given, result):
-Any answering(str status, Any given, Any result)
+Any answering(Any status, Any given, Any result)
 {
     SNK_DEF("answering", 124, Any);
 
     fn<Any(Any, Any)> answer = answer_closure_1{status, given, result};
-            SNK_ROOTS(status, given, result, answer, (Any) tmp_1);
+            SNK_ROOTS(status, given, result, answer);
     // L129: return answer
 
     Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(answer),
@@ -852,13 +844,13 @@ Any answering(str status, Any given, Any result)
             static constexpr py::dyn::FuncInfo info{"answering.<locals>.answer", ps, 2};
             return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_DROP(status); SNK_CHECK_GC(129);
+             return f(a[0], a[1]); });  SNK_CHECK(129); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any start_closure_2::operator()(Any status, Any headers, Any exc_info)
 {
-    SNK_DEF("start", 136, Any);  SNK_ROOTS(status, headers, exc_info, (Any) tmp_1);
+    SNK_DEF("start", 136, Any);  SNK_ROOTS(status, headers, exc_info);
 
     // L137: return print
     Any tmp_1 =
@@ -878,7 +870,7 @@ Any start_closure_2::operator()(Any status, Any headers, Any exc_info)
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
             const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<Any>(py::box(false)) : a[4]);
             if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_, a4_); return Any(); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(137);
+            SNK_CHECK(137); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -889,18 +881,20 @@ void invalid()
 
     static constinit const py::dyn::Site site_close_1{"close"};
     Any env = py::dyn::unbound();
+    Any status = py::dyn::unbound();
     Any given = py::dyn::unbound();
     Any result = py::dyn::unbound();
     Any found = py::dyn::unbound();
-            SNK_ROOTS(env, given, result, found, (fn<Any(Any, Any, Any)>) start,
+            SNK_ROOTS(env, status, given, result, found, (fn<Any(Any, Any, Any)>) start,
                     (list<std::tuple<Any, Any, Any>>) cases, (std::tuple<Any, Any, Any>) held,
-                    (Any) tmp_1, (str) tmp_2, (Any) answering_1, (Any) validator_1, (Any) tmp_3,
-                    (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1);
+                    (Any) answering_1, (Any) validator_1, (Any) tmp_1, (list<Any>) comp, (Any) x,
+                    (py::dyn::Loop) loop_1);
     env = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("QUERY_STRING")), py::box(str(""))});  SNK_KEEP(env); SNK_CHECK_GC(133);
     ::snk::wsgiref::util::setup_testing_defaults(env);  SNK_CHECK(134);
 
-    fn<Any(Any, Any, Any)> start = start_closure_2{};  SNK_KEEP(start);
+    fn<Any(Any, Any, Any)> start = fn<Any(Any, Any, Any)>::anew(start_closure_2{});
+            SNK_KEEP(start); SNK_GC();
 
     list<std::tuple<Any, Any, Any>> cases{
             std::tuple<Any, Any, Any>{py::box(str("200 OK")),
@@ -937,20 +931,19 @@ void invalid()
             py::box(py::bytes_literal<"bytes">())}};  SNK_KEEP(cases); SNK_GC();
     // L142: for status, given, result in cases:
     for (std::tuple<Any, Any, Any> held : cases) {  SNK_KEEP(held); SNK_GC();
-        auto& [status, _dyn_given_142_4, _dyn_result_142_4] = held;  SNK_POLL(142);
+        auto& [_dyn_status_142_4, _dyn_given_142_4, _dyn_result_142_4] = held;  SNK_POLL(142);
+        status = _dyn_status_142_4;  SNK_KEEP(status);
         given = _dyn_given_142_4;  SNK_KEEP(given);
         result = _dyn_result_142_4;  SNK_KEEP(result);
         SNK_TRY {
             // L144: found = validator(answering(status, given, result))(dict(env), start)
-            Any tmp_1 = py::dyn::exact_str(status);  SNK_KEEP(tmp_1); SNK_CHECK(144);
-            str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(144);
-            Any answering_1 = std_wsgiref::answering(tmp_2, given, result);
+            Any answering_1 = std_wsgiref::answering(status, given, result);
                     SNK_KEEP(answering_1); SNK_CHECK(144);
             Any validator_1 = ::snk::wsgiref::validate::validator(answering_1);
                     SNK_KEEP(validator_1); SNK_CHECK(144);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict", {env});
-                    SNK_KEEP(tmp_3); SNK_CHECK(144);
-            Any tmp_4 = py::dyn::function(fn<Any(Any, Any, Any)>(start),
+            Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {env});
+                    SNK_KEEP(tmp_1); SNK_CHECK(144);
+            Any tmp_2 = py::dyn::function(fn<Any(Any, Any, Any)>(start),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] =
                     {{"status", 0, false}, {"headers", 0, false}, {"exc_info", 0, true}};
@@ -959,10 +952,10 @@ void invalid()
                     [](const fn<Any(Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
                     if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
-                    SNK_DROP(answering_1, tmp_1, tmp_2); SNK_CHECK(144);
-            Any tmp_5 = py::dyn::call(validator_1, {tmp_3, tmp_4});
-                    SNK_DROP(tmp_3, validator_1); SNK_CHECK(144);
-            found = tmp_5;  SNK_KEEP(found);
+                    SNK_DROP(answering_1); SNK_CHECK(144);
+            Any tmp_3 = py::dyn::call(validator_1, {tmp_1, tmp_2});
+                    SNK_DROP(tmp_1, validator_1); SNK_CHECK(144);
+            found = tmp_3;  SNK_KEEP(found);
             SNK_TRY {
                 // L146: print([x for x in found])
                 list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
@@ -985,9 +978,9 @@ void invalid()
 // std_wsgiref.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((::snk::io::StringIO*) stringio_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::http::snk_h_init();
     ::snk::http::client::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_enums_http::snk_h_init();  SNK_CHECK(3);
@@ -1005,9 +998,9 @@ void snk_h_top()
     // L34: errors = io.StringIO()
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(34);
+            Optional<str>{py::some, "\n"});  SNK_CHECK(34);
     py::store_global(std_wsgiref::errors, py::stored_global<::snk::io::StringIO*>(stringio_1));
-            SNK_DROP(stringio_1); SNK_CHECK(34);
+            SNK_CHECK(34);
 
     py::store_global(std_wsgiref::snk_h_set_errors, true);
 

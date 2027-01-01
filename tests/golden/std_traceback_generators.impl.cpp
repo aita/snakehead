@@ -203,26 +203,24 @@ list<Int> lines(py::Traceback* tb)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<BadEnter>) badenter_obj, (Int) v, (std_traceback_generators::gen*) gen_1,
-            (list<Int>) lines_1, (std_traceback_generators::gen2*) gen2_1, (list<Int>) lines_2,
-            (Iterator<Int>*) g, (Int) tmp_1, (Int) tmp_2, (list<Int>) lines_3,
-            (py::shadow::ErasedWide) held, (list<Int>) lines_4, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (list<Int>) lines_5);
 
-    py::stack<BadEnter> badenter_obj;  SNK_KEEP(badenter_obj);
-    Int v;  SNK_KEEP(v);
+    py::stack<BadEnter> badenter_obj;
+    Int v;
+            SNK_ROOTS((py::stack<BadEnter>) badenter_obj, v, (std_traceback_generators::gen*) gen_1,
+                    (std_traceback_generators::gen2*) gen2_1, (Iterator<Int>*) g,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     SNK_TRY {
         std_traceback_generators::gen* gen_1 = py::make<std_traceback_generators::gen>(0);
                 SNK_KEEP(gen_1);
         while (gen_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(44);
             py::print(v);  SNK_CHECK(45);
         }
-                SNK_KEEP(v); SNK_DROP(gen_1); SNK_CHECK_GC(44);
+                SNK_KEEP(v); SNK_DROP(gen_1); SNK_CHECK(44);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L47: print(lines(e.__traceback__))
         list<Int> lines_1 = std_traceback_generators::lines(py::exception_traceback_read(e));
-                SNK_KEEP(lines_1); SNK_CHECK_GC(47);
-        py::print(lines_1);  SNK_DROP(lines_1); SNK_CHECK_GC(47);
+                SNK_CHECK(47); SNK_GC_WITH(lines_1);
+        py::print(lines_1);  SNK_CHECK_GC(47);
     } SNK_END_TRY
     SNK_TRY {
         std_traceback_generators::gen2* gen2_1 = py::make<std_traceback_generators::gen2>(0);
@@ -230,26 +228,26 @@ void main()
         while (gen2_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(49);
             py::print(v);  SNK_CHECK(50);
         }
-                SNK_KEEP(v); SNK_DROP(gen2_1); SNK_CHECK_GC(49);
+                SNK_KEEP(v); SNK_DROP(gen2_1); SNK_CHECK(49);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L52: print(lines(e.__traceback__))
         list<Int> lines_2 = std_traceback_generators::lines(py::exception_traceback_read(e));
-                SNK_KEEP(lines_2); SNK_CHECK_GC(52);
-        py::print(lines_2);  SNK_DROP(lines_2); SNK_CHECK_GC(52);
+                SNK_CHECK(52); SNK_GC_WITH(lines_2);
+        py::print(lines_2);  SNK_CHECK_GC(52);
     } SNK_END_TRY
     Iterator<Int>* g = py::make<std_traceback_generators::gen>(0);  SNK_KEEP(g);
     SNK_TRY {
         // L55: print(next(g))
-        Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+        Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(55);
         // L56: print(next(g))
-        Int tmp_2 = py::next_or_stop(g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+        Int tmp_2 = py::next_or_stop(g);  SNK_CHECK(56); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(56);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L58: print(lines(e.__traceback__))
         list<Int> lines_3 = std_traceback_generators::lines(py::exception_traceback_read(e));
-                SNK_KEEP(lines_3); SNK_CHECK_GC(58);
-        py::print(lines_3);  SNK_DROP(lines_3); SNK_CHECK_GC(58);
+                SNK_CHECK(58); SNK_GC_WITH(lines_3);
+        py::print(lines_3);  SNK_CHECK_GC(58);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     SNK_TRY {
         {
@@ -265,8 +263,8 @@ void main()
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L63: print(lines(e.__traceback__))
         list<Int> lines_4 = std_traceback_generators::lines(py::exception_traceback_read(e));
-                SNK_KEEP(lines_4); SNK_CHECK_GC(63);
-        py::print(lines_4);  SNK_DROP(lines_4); SNK_CHECK_GC(63);
+                SNK_CHECK(63); SNK_GC_WITH(lines_4);
+        py::print(lines_4);  SNK_CHECK_GC(63);
     } SNK_END_TRY
     {
         auto&& held_2 = py::make<Guard>();  SNK_KEEP(held_2);
@@ -276,8 +274,8 @@ void main()
     }
             SNK_PASS();
     SNK_TRY {
-        {
-            auto&& held_3 = badenter_obj.make();  SNK_KEEP(held_3); SNK_GC();
+        {  SNK_KEEP(badenter_obj);
+            auto&& held_3 = badenter_obj.make();  SNK_GC();
             SNK_WITH(held_3, 67, BadEnter*) {
                 py::print("no");  SNK_GC();
             } SNK_END_WITH
@@ -286,8 +284,8 @@ void main()
     } SNK_EXCEPT(RuntimeError, e) {
         // L70: print(lines(e.__traceback__))
         list<Int> lines_5 = std_traceback_generators::lines(py::exception_traceback_read(e));
-                SNK_KEEP(lines_5); SNK_CHECK_GC(70);
-        py::print(lines_5);  SNK_DROP(lines_5); SNK_CHECK_GC(70);
+                SNK_CHECK(70); SNK_GC_WITH(lines_5);
+        py::print(lines_5);  SNK_CHECK_GC(70);
     } SNK_END_TRY
 }
 
@@ -296,7 +294,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    std_traceback_generators::main();  SNK_CHECK_GC(73);
+    std_traceback_generators::main();  SNK_CHECK(73);
 }
 
 // The module's initialisation (std_traceback_generators.py's top): it runs once, at the first

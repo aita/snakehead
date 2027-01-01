@@ -194,9 +194,9 @@ void main()
                     (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_2,
                     (list<Int>) comp_3, (Int) elt_3, (Iterator<Int>*) generator_3, (Int) tmp_4,
                     (Int) v, (Iterator<Int>*) generator_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
-                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt,
-                    (Any) snk_u_4, (Any) tmp_8, (Any) tmp_9, (Iterator<Int>*) k, (list<Int>) comp_4,
-                    (Int) elt_5, (Iterator<Int>*) generator_5, (list<Int>) comp_5, (Int) elt_6,
+                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) asked1_elt, (Any) snk_u_4,
+                    (Any) tmp_8, (Iterator<Int>*) k, (list<Int>) comp_4, (Int) elt_5,
+                    (Iterator<Int>*) generator_5, (list<Int>) comp_5, (Int) elt_6,
                     (Iterator<Int>*) generator_6, (list<Int>) comp_6, (Int) elt_7,
                     (Iterator<Int>*) generator_7);
     Iterator<Int>* tmp_1 = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
@@ -254,7 +254,7 @@ void main()
     // L42: print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     list<Int> from2_elt{1, 2, 3, 4};  SNK_KEEP(from2_elt);
-    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+    for (Int now1_elt : from2_elt) {  SNK_GC_WITH(now1_elt);
         bool breaking = false;  SNK_POLL(42);
         Int asked1_elt;  SNK_KEEP(asked1_elt);
         SNK_TRY {
@@ -280,11 +280,10 @@ void main()
             return py::box(f(a0_)); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_8, py::box(list<Any>{py::box(Int(3)), py::box(Int(2))})});
-            SNK_KEEP(tmp_9);
             SNK_DROP(generator_1, generator_2, generator_3, generator_4, m, comp, comp_2, comp_3);
             SNK_DROP(from2_elt, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_8); SNK_CHECK_GC(42);
-    bool tmp_10 = py::dyn::is_in(snk_u_4, tmp_9);  SNK_DROP(snk_u_4, tmp_9); SNK_CHECK(42);
+            SNK_DROP(tmp_8); SNK_CHECK(42); SNK_GC_WITH(tmp_9);
+    bool tmp_10 = py::dyn::is_in(snk_u_4, tmp_9);  SNK_DROP(snk_u_4); SNK_CHECK(42);
     py::print(sum_of_comp, tmp_10);  SNK_CHECK_GC(42);
     Iterator<Int>* k = py::filter_iter(dynamic_map_function_stops::keep,
             py::iter_list(list<Int>{1, 2, 3, 4, 6, 7}));  SNK_KEEP(k); SNK_CHECK_GC(43);
@@ -318,7 +317,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_map_function_stops::main();  SNK_CHECK_GC(47);
+    dynamic_map_function_stops::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (dynamic_map_function_stops.py's top): it runs once, at the first

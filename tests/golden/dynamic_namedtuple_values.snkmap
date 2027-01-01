@@ -16,65 +16,65 @@ file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 87 27 def __repr__(self):
 93 28 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
 100 30 def __eq__(self, other):
-107 31 if not isinstance(other, slice):
-109 32 return NotImplemented
-114 33 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
-129 35 def __hash__(self):
-135 36 return hash((self.start, self.stop, self.step))
-143 38 def indices(self, length, /):
-147 40 if length < 0:
-159 41 raise ValueError("length should not be negative")
-163 42 step = 1 if self.step is None else _index(self.step)
-173 43 if step == 0:
-176 44 raise ValueError("slice step cannot be zero")
-179 45 lower = -1 if step < 0 else 0
-181 46 upper = length - 1 if step < 0 else length
-222 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-228 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-233 49 return start, stop, step
-237 51 def _snk_get(self, of, /):
-242 52 return of[self.start:self.stop:self.step]
-247 54 def _snk_set(self, of, values, /):
-251 55 of[self.start:self.stop:self.step] = values
-255 57 def _snk_del(self, of, /):
-259 58 del of[self.start:self.stop:self.step]
-267 61 def _index(x):
-272 62 if isinstance(x, int):
-273 63 return x
-277 64 if hasattr(x, "__index__"):
-282 65 return x.__index__()
-287 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
-293 69 def _bound(x, length, lower, upper, default):
-297 70 if x is None:
-299 71 return default
-302 72 at = _index(x)
-305 73 if at < 0:
-308 74 return max(at + length, lower)
-314 75 return min(at, upper)
-323 0 
-335 8 _none_given = object()
-338 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
-343 12 __slots__ = ("start", "stop", "step")
-351 0 
-g 397
-g 405
-g 408
-g 411
-g 414
-g 417
-g 420
-g 423
+106 31 if not isinstance(other, slice):
+108 32 return NotImplemented
+113 33 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+127 35 def __hash__(self):
+133 36 return hash((self.start, self.stop, self.step))
+141 38 def indices(self, length, /):
+145 40 if length < 0:
+157 41 raise ValueError("length should not be negative")
+161 42 step = 1 if self.step is None else _index(self.step)
+171 43 if step == 0:
+174 44 raise ValueError("slice step cannot be zero")
+177 45 lower = -1 if step < 0 else 0
+179 46 upper = length - 1 if step < 0 else length
+220 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+226 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+230 49 return start, stop, step
+234 51 def _snk_get(self, of, /):
+239 52 return of[self.start:self.stop:self.step]
+244 54 def _snk_set(self, of, values, /):
+248 55 of[self.start:self.stop:self.step] = values
+252 57 def _snk_del(self, of, /):
+256 58 del of[self.start:self.stop:self.step]
+264 61 def _index(x):
+269 62 if isinstance(x, int):
+270 63 return x
+275 64 if hasattr(x, "__index__"):
+280 65 return x.__index__()
+284 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+290 69 def _bound(x, length, lower, upper, default):
+294 70 if x is None:
+297 71 return default
+300 72 at = _index(x)
+303 73 if at < 0:
+306 74 return max(at + length, lower)
+312 75 return min(at, upper)
+321 0 
+333 8 _none_given = object()
+336 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+341 12 __slots__ = ("start", "stop", "step")
+349 0 
+g 395
+g 403
+g 406
+g 409
+g 412
+g 415
+g 418
+g 421
 file dynamic_namedtuple_values.cppm dynamic_namedtuple_values.py
 27 8 class P(NamedTuple):
-46 14 class Q:
-76 59 tryit(lambda: mk(1)[2])
-84 60 tryit(lambda: mk(1).c)
-92 61 tryit(lambda: mk(1) + [1])
-100 62 tryit(lambda: mk(1) < 3)
-108 63 tryit(lambda: q["a"])
-116 64 tryit(lambda: mq(1, []) < mk(1))
-125 65 tryit(lambda: hash(q))
-133 71 tryit(lambda: isinstance(mk(1), tuple))
+51 14 class Q:
+81 59 tryit(lambda: mk(1)[2])
+89 60 tryit(lambda: mk(1).c)
+97 61 tryit(lambda: mk(1) + [1])
+105 62 tryit(lambda: mk(1) < 3)
+113 63 tryit(lambda: q["a"])
+121 64 tryit(lambda: mq(1, []) < mk(1))
+130 65 tryit(lambda: hash(q))
+138 71 tryit(lambda: isinstance(mk(1), tuple))
 file dynamic_namedtuple_values.impl.cpp dynamic_namedtuple_values.py
 35 8 class P(NamedTuple):
 f 36 48 8 __repr__
@@ -92,97 +92,97 @@ f 113 137 25 __getitem__
 156 29 return len(self.items)
 f 141 158 28 __len__
 161 32 def tryit(f, *a, **k):
-169 33 try:
-172 34 r = f(*a, **k)
-l 171 175
-177 36 r = (type(e).__name__, str(e))
-l 176 181
-182 37 print(r)
-183 38 return r
-f 162 184 32 tryit
-186 59 tryit(lambda: mk(1)[2])
-f 187 195 59 <lambda>
-197 60 tryit(lambda: mk(1).c)
-f 198 206 60 <lambda>
-208 61 tryit(lambda: mk(1) + [1])
-f 209 217 61 <lambda>
-219 62 tryit(lambda: mk(1) < 3)
-f 220 227 62 <lambda>
-229 63 tryit(lambda: q["a"])
-f 230 236 63 <lambda>
-238 64 tryit(lambda: mq(1, []) < mk(1))
-f 239 248 64 <lambda>
-250 65 tryit(lambda: hash(q))
-f 251 258 65 <lambda>
-260 71 tryit(lambda: isinstance(mk(1), tuple))
-f 261 268 71 <lambda>
-271 41 def main():
-317 42 mk, mq = [P, Q]
-322 43 MK = mk
-324 44 q = mq(1, [])
-328 45 q += [1, 2]
-332 46 q += (3,)
-337 47 print(q, 3 in q, q[-1], len(q), bool(mq(2, [])), list(q), max(mq(1, []), mq(3, []), mq(2, [])))
-358 48 d = {"p": mk(1, [q]), "q": q}
-362 49 a, (b,) = d["p"]
-370 50 b += "xy"
-372 51 print(a, b, d["p"].b[0] is d["q"], d["q"].items)
-386 52 print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)], mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
-419 53 print(sorted([mk(2, 1), (1, 5), mk(1, 4)]), mk(*[1, "b"]), mk(**{"a": 1, "b": 2}), len(mk(1)), 1 in mk(1))
-442 54 print("%s %s" % mk(1, 2), "{0.a}{0}".format(mk(1, 2)), f"{mk(1, 2)!s:>12}|")
-456 55 tryit(MK)
-457 56 tryit(MK, 1, 2, 3)
-460 57 tryit(MK, 1, a=2)
-462 58 tryit(MK, 1, c=2)
-465 59 tryit(lambda: mk(1)[2])
-g 469
-470 59 tryit(lambda: mk(1)[2])
-473 60 tryit(lambda: mk(1).c)
-g 477
-478 60 tryit(lambda: mk(1).c)
-481 61 tryit(lambda: mk(1) + [1])
-g 485
-486 61 tryit(lambda: mk(1) + [1])
-489 62 tryit(lambda: mk(1) < 3)
-g 493
-494 62 tryit(lambda: mk(1) < 3)
-497 63 tryit(lambda: q["a"])
-g 501
-502 63 tryit(lambda: q["a"])
-505 64 tryit(lambda: mq(1, []) < mk(1))
-g 509
-510 64 tryit(lambda: mq(1, []) < mk(1))
-513 65 tryit(lambda: hash(q))
-g 517
-518 65 tryit(lambda: hash(q))
-521 66 tryit(mk(1)._replace, a=9, b=8)
-526 67 tryit(mk(1)._replace, z=9)
-531 68 tryit(mk(1, 2)._asdict)
-536 69 tryit(mk(1, 2).index, 2)
-542 70 tryit(mk(1, 2).index, 7)
-548 71 tryit(lambda: isinstance(mk(1), tuple))
-g 552
-553 71 tryit(lambda: isinstance(mk(1), tuple))
-557 72 print(list(zip(mk(1, 2), mk(3, 4))), [*mk(1, 2)], {**mk(1, 2)._asdict()}, dict([mk(6, "v")]), set(mk(1, 1)), tuple(mk(1, 2)), type(tuple(mk(1, 2))).__name__)
-594 73 r = mk(1, 2)._replace
-599 74 print(r(a=5), r.__name__, hasattr(mk(1), "_asdict"), getattr(mk(1), "_other", None), list(map(mk(1, 1).count, [1, 2])))
-631 75 x, y = mk(7, 8)
-636 76 for i, (m, n) in enumerate([mk(1, 2), mk(3, 4)]):
-652 77 print(i, m, n, x, y)
-f 272 656 41 main
-659 4 from dataclasses import dataclass, field
-664 0 
-667 8 class P(NamedTuple):
-671 80 main()
-f 660 673 1 <module>
-677 4 from dataclasses import dataclass, field
-g 776
-777 4 from dataclasses import dataclass, field
-g 812
-813 4 from dataclasses import dataclass, field
-g 815
-816 4 from dataclasses import dataclass, field
-g 818
-819 4 from dataclasses import dataclass, field
-g 821
-822 4 from dataclasses import dataclass, field
+168 33 try:
+171 34 r = f(*a, **k)
+l 170 174
+176 36 r = (type(e).__name__, str(e))
+l 175 180
+181 37 print(r)
+182 38 return r
+f 162 183 32 tryit
+185 59 tryit(lambda: mk(1)[2])
+f 186 194 59 <lambda>
+196 60 tryit(lambda: mk(1).c)
+f 197 205 60 <lambda>
+207 61 tryit(lambda: mk(1) + [1])
+f 208 216 61 <lambda>
+218 62 tryit(lambda: mk(1) < 3)
+f 219 226 62 <lambda>
+228 63 tryit(lambda: q["a"])
+f 229 235 63 <lambda>
+237 64 tryit(lambda: mq(1, []) < mk(1))
+f 238 247 64 <lambda>
+249 65 tryit(lambda: hash(q))
+f 250 256 65 <lambda>
+258 71 tryit(lambda: isinstance(mk(1), tuple))
+f 259 266 71 <lambda>
+269 41 def main():
+314 42 mk, mq = [P, Q]
+319 43 MK = mk
+320 44 q = mq(1, [])
+322 45 q += [1, 2]
+324 46 q += (3,)
+327 47 print(q, 3 in q, q[-1], len(q), bool(mq(2, [])), list(q), max(mq(1, []), mq(3, []), mq(2, [])))
+347 48 d = {"p": mk(1, [q]), "q": q}
+351 49 a, (b,) = d["p"]
+359 50 b += "xy"
+361 51 print(a, b, d["p"].b[0] is d["q"], d["q"].items)
+375 52 print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)], mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])
+408 53 print(sorted([mk(2, 1), (1, 5), mk(1, 4)]), mk(*[1, "b"]), mk(**{"a": 1, "b": 2}), len(mk(1)), 1 in mk(1))
+431 54 print("%s %s" % mk(1, 2), "{0.a}{0}".format(mk(1, 2)), f"{mk(1, 2)!s:>12}|")
+445 55 tryit(MK)
+446 56 tryit(MK, 1, 2, 3)
+449 57 tryit(MK, 1, a=2)
+451 58 tryit(MK, 1, c=2)
+454 59 tryit(lambda: mk(1)[2])
+g 458
+459 59 tryit(lambda: mk(1)[2])
+462 60 tryit(lambda: mk(1).c)
+g 466
+467 60 tryit(lambda: mk(1).c)
+470 61 tryit(lambda: mk(1) + [1])
+g 474
+475 61 tryit(lambda: mk(1) + [1])
+478 62 tryit(lambda: mk(1) < 3)
+g 482
+483 62 tryit(lambda: mk(1) < 3)
+486 63 tryit(lambda: q["a"])
+g 490
+491 63 tryit(lambda: q["a"])
+494 64 tryit(lambda: mq(1, []) < mk(1))
+g 498
+499 64 tryit(lambda: mq(1, []) < mk(1))
+502 65 tryit(lambda: hash(q))
+g 506
+507 65 tryit(lambda: hash(q))
+510 66 tryit(mk(1)._replace, a=9, b=8)
+515 67 tryit(mk(1)._replace, z=9)
+520 68 tryit(mk(1, 2)._asdict)
+525 69 tryit(mk(1, 2).index, 2)
+531 70 tryit(mk(1, 2).index, 7)
+537 71 tryit(lambda: isinstance(mk(1), tuple))
+g 541
+542 71 tryit(lambda: isinstance(mk(1), tuple))
+546 72 print(list(zip(mk(1, 2), mk(3, 4))), [*mk(1, 2)], {**mk(1, 2)._asdict()}, dict([mk(6, "v")]), set(mk(1, 1)), tuple(mk(1, 2)), type(tuple(mk(1, 2))).__name__)
+583 73 r = mk(1, 2)._replace
+588 74 print(r(a=5), r.__name__, hasattr(mk(1), "_asdict"), getattr(mk(1), "_other", None), list(map(mk(1, 1).count, [1, 2])))
+620 75 x, y = mk(7, 8)
+625 76 for i, (m, n) in enumerate([mk(1, 2), mk(3, 4)]):
+642 77 print(i, m, n, x, y)
+f 270 646 41 main
+649 4 from dataclasses import dataclass, field
+654 0 
+657 8 class P(NamedTuple):
+661 80 main()
+f 650 663 1 <module>
+667 4 from dataclasses import dataclass, field
+g 766
+767 4 from dataclasses import dataclass, field
+g 802
+803 4 from dataclasses import dataclass, field
+g 805
+806 4 from dataclasses import dataclass, field
+g 808
+809 4 from dataclasses import dataclass, field
+g 811
+812 4 from dataclasses import dataclass, field

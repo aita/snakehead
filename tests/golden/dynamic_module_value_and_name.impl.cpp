@@ -29,9 +29,10 @@ Any _snk_module_math(str n)
 {
     SNK_DEF("_snk_module_math", 4, Any);
 
-    ::snk::math::snk_h_init();  SNK_CHECK(4);  SNK_ROOTS(n, (Any) tmp_1);
-    if (n == "sqrt") {
+    ::snk::math::snk_h_init();  SNK_CHECK(4);
+    if (n == "sqrt") {  SNK_ROOTS(n);
         // L10000001:
+
         Any tmp_1 =
                 py::dyn::module_function<py::dyn::FunctionTag<&dynamic_module_value_and_name::snk_h_called_sqrt_of_math>,
                 fn<Any(Any)>>(dynamic_module_value_and_name::snk_h_called_sqrt_of_math,
@@ -39,7 +40,7 @@ Any _snk_module_math(str n)
                  static constexpr py::dyn::Param ps[] = {{"x", 1, false}};
                 static constexpr py::dyn::FuncInfo info{"sqrt", ps, 1}; return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_1); SNK_CHECK_GC(10000001);
+                });  SNK_CHECK(10000001); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
     if (n == "acos" || n == "acosh" || n == "asin" || n == "asinh" || n == "atan" || n == "atan2" ||
@@ -58,12 +59,13 @@ Any _snk_module_math(str n)
             n == "_floor" || n == "_frexp_exponent" || n == "_frexp_mantissa" || n == "_gcd2" ||
             n == "_ln" || n == "_log" || n == "_log10" || n == "_log2" || n == "_log_by" ||
             n == "_log_int" || n == "_modf_fraction" || n == "_modf_integer" || n == "_nextafter" ||
-            n == "_nextafter_steps" || n == "_trunc" || n == "_vector_norm") {
+            n == "_nextafter_steps" || n == "_trunc" || n == "_vector_norm") {  SNK_ROOTS(n);
         // L4: import json
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("a module that is a value does not give the name ", n,
                 ": it is private, a module, or nowhere written in the program"))), 4);
     }
+            SNK_ROOTS(n);
     // L4: import json
     SNK_RAISE(py::exception_with<AttributeError>(
             py::box(py::format("module 'math' has no attribute '", n, "'"))), 4);
@@ -100,7 +102,7 @@ SNK_SMALL Any names(Any x)
     SNK_DEF("names", 15, Any);
 
     // L15: return x.__module__
-    Any module_of_1 = ::snk::_dyn_docs::module_of(x);  SNK_CHECK(15); SNK_GC_WITH(module_of_1);
+    Any module_of_1 = ::snk::_dyn_docs::module_of(x);  SNK_CHECK(15);
     return module_of_1;
 }
 
@@ -115,7 +117,7 @@ Any snk_h_called_sqrt_of_math(Any x)
 
     // L10000001:
 
-    Any tmp_1 = py::box(py::dyn::real_value(x));  SNK_DROP(x); SNK_CHECK(10000001);
+    Any tmp_1 = py::box(py::dyn::real_value(x));  SNK_CHECK(10000001);
     double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(10000001);
     double tmp_3 = py::math::sqrt(tmp_2);  SNK_CHECK(10000001);
     return py::box(tmp_3);
@@ -134,10 +136,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_sqrt_1{"sqrt"};
             SNK_ROOTS((Any) module_1, (Any) tmp_1, (Any) name, (Any) tmp_2, (Any) module_of_1,
                     (Any) name_1, (Any) tmp_3, (Any) module_of_2, (py::shadow::ErasedWide) held,
-                    (Any) m_item_1, (Any) m_1, (Any) held19, (Any) tmp_5, (Any) held19_2,
-                    (Any) held19_3, (Any) name_2, (Any) tmp_6, (Any) module_of_3, (Any) tmp_7,
-                    (Any) held19_4);
-    ::snk::_dyn_modules::snk_h_init();  SNK_CHECK_GC(4);
+                    (Any) m_1, (Any) held19, (Any) tmp_5, (Any) held19_2, (Any) held19_3,
+                    (Any) name_2, (Any) tmp_6, (Any) tmp_7, (Any) held19_4);
+    ::snk::_dyn_modules::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(4);
     ::snk::json::snk_h_init();  SNK_CHECK(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
@@ -176,7 +177,7 @@ void snk_h_top()
     {
         auto&& held = list<Any>{module_of_1, module_of_2};  SNK_KEEP(held);
 
-        for (Any m_item_1 : held) {  SNK_KEEP(m_item_1); SNK_GC();
+        for (Any m_item_1 : held) {  SNK_GC_WITH(m_item_1);
             dynamic_module_value_and_name::m = m_item_1;  SNK_POLL(18);
 
 
@@ -216,9 +217,8 @@ void snk_h_top()
             SNK_KEEP(tmp_6); SNK_DROP(module_1, name, name_1, tmp_1, tmp_2, tmp_3, tmp_5);
             SNK_CHECK_GC(19);
     Any module_of_3 = ::snk::_dyn_modules::module_of(name_2, tmp_6, py::box(false));
-            SNK_KEEP(module_of_3); SNK_DROP(name_2, tmp_6); SNK_CHECK_GC(19);
-    Any tmp_7 = py::dyn::getattr(site_sqrt_1, module_of_3);
-            SNK_KEEP(tmp_7); SNK_DROP(module_of_3); SNK_CHECK(19);
+            SNK_DROP(name_2, tmp_6); SNK_CHECK(19); SNK_GC_WITH(module_of_3);
+    Any tmp_7 = py::dyn::getattr(site_sqrt_1, module_of_3);  SNK_KEEP(tmp_7); SNK_CHECK(19);
     Any held19_4 = py::dyn::call(tmp_7, {py::box(Int(9))});
             SNK_KEEP(held19_4); SNK_DROP(tmp_7); SNK_CHECK_GC(19);
     py::print_in_turn(held19, held19_2, held19_3, held19_4);

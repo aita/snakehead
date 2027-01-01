@@ -226,13 +226,17 @@ TEST(promoted_while_grey_is_not_traced_by_its_region)
             Thing *o = make(&counted);
             Thing *x = make();
             CHECK(set(o, 0, x) == Access::ok);
-            Thing *chain = nullptr;   /* (more than a step's, traced first) */
-            for (int i = 0; i < 100000; ++i) {
-                Thing *next = make();
-                CHECK(set(next, 0, chain) == Access::ok);
-                chain = next;
+            /* (more than a step's, traced first: as many chains as a drain takes ahead of tracing them) */
+            a->locals = {o};
+            for (int k = 0; k < 16; ++k) {
+                Thing *chain = nullptr;
+                for (int i = 0; i < 100000 / 16; ++i) {
+                    Thing *next = make();
+                    CHECK(set(next, 0, chain) == Access::ok);
+                    chain = next;
+                }
+                a->locals.push_back(chain);
             }
-            a->locals = {o, chain};
             for (int i = 0; i < 1000; ++i)   /* (what was allocated is behind, and a step short) */
                 CHECK(gc::collect_step() == Status::ok);
             traces.store(0);

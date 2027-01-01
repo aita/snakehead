@@ -64,7 +64,7 @@ SNK_SMALL Own* Own::snk_u_ZuZurmul_Zu(Any o)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L32: SE.A + 1
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
@@ -72,26 +72,26 @@ Any lambda_closure_0::operator()()
     Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+            SNK_DROP(tmp_1); SNK_CHECK(32); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L32: SE.A + None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
             py::FaultKind::NameError, "name '_dyncls_SE$_A' is not defined"), 32);  SNK_GC();
     Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    Any tmp_2 = py::dyn::add(tmp_1, Any());  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    Any tmp_2 = py::dyn::add(tmp_1, Any());  SNK_DROP(tmp_1); SNK_CHECK(32); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L32: SE.A * "a"
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_A,
@@ -99,20 +99,20 @@ Any lambda_closure_2::operator()()
     Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_SEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
     Any tmp_2 = py::dyn::mul(tmp_1, py::box(str("a")));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+            SNK_DROP(tmp_1); SNK_CHECK(32); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 32, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L32: IE.A * None
     SNK_REQUIRE(py::var_is_set(dynamic_enum_reflected::snk_h_set_Zudyncls_IEZd_A,
             py::FaultKind::NameError, "name '_dyncls_IE$_A' is not defined"), 32);  SNK_GC();
     Any tmp_1 = py::box(dynamic_enum_reflected::snk_u_Zudyncls_IEZd_A);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    Any tmp_2 = py::dyn::mul(tmp_1, Any());  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+    Any tmp_2 = py::dyn::mul(tmp_1, Any());  SNK_DROP(tmp_1); SNK_CHECK(32); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -142,8 +142,8 @@ void snk_h_top()
                     (Any) tmp_29), ((Any) held31_8, (SE*) _dyncls_SE_A_7, (Any) tmp_30,
                     (IE*) _dyncls_IE_A_7, (Any) tmp_31, (Any) held31_9, (IE*) _dyncls_IE_A_8,
                     (Any) tmp_32, (Any) held31_10, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
-                    (Any) tmp_36, (py::shadow::ErasedWide) held_2, (Any) f_item_1));
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(4);
+                    (Any) tmp_36, (py::shadow::ErasedWide) held_2));
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     dynamic_enum_reflected::snk_u_Zudyncls_SEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_enum_reflected::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = false;
@@ -302,22 +302,22 @@ void snk_h_top()
     //              print(f())
     //          except TypeError as e:
     //              print(e)
-    Any tmp_33 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_33 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_33); SNK_CHECK_GC(32);
-    Any tmp_34 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_34 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_34); SNK_CHECK_GC(32);
-    Any tmp_35 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_35 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_35); SNK_CHECK_GC(32);
-    Any tmp_36 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_36 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
@@ -333,7 +333,7 @@ void snk_h_top()
             SNK_DROP(tmp_31, tmp_32, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(32);
     {
         auto&& held_2 = list<Any>{tmp_33, tmp_34, tmp_35, tmp_36};  SNK_KEEP(held_2);
-        for (Any f_item_1 : held_2) {  SNK_KEEP(f_item_1); SNK_GC();
+        for (Any f_item_1 : held_2) {  SNK_GC_WITH(f_item_1);
             dynamic_enum_reflected::f = f_item_1;  SNK_POLL(32);
             dynamic_enum_reflected::snk_h_set_f = true;
             SNK_TRY {

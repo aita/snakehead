@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* The header form (snakehead build --cxx-modules=off, cxx-modules = false in [build]): a module's C++ as an
+(* The header form (cxx-modules = false in [build]): a module's C++ as an
    ordinary header and source instead of a C++20 module.
 
    The header (`m.hpp`, `#pragma once`) holds what a file including it compiles or names: the
@@ -351,6 +351,38 @@ let entry_point (f : file) ~header_name ~closure : file =
   let first = match f.header with l :: _ -> l | [] -> "" in
   let first = match String.index_opt first ')' with Some k -> String.sub first 0 (k + 1) ^ "." | None -> first in
   { f with header = [ first ]; imports = []; local_includes = closure @ [ header_name ] }
+
+(* -- a source in parts ------------------------------------------------------------------------- *)
+
+(* A source of more text than this is several: its compiler holds a unit whole, and compiles units at once. (The tests lower
+   it, so that small programs are in parts too.) *)
+let part_size = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_PART_SIZE") int_of_string_opt) ~default:2_500_000
+
+(* The parts of a module's source (m.cpp, m.2.cpp, ...). It has definitions alone, whose declarations are in the header: any
+   function may start a part. The declarations it has all the same, of C functions (Ffi_cpp), each part has. What stands outside the module's namespace stays in the first. *)
+let parts (source : file) : file list =
+  let size = List.fold_left (fun n d -> n + Spelling.text_size d) 0 source.decls in
+  if size <= part_size then [ source ]
+  else begin
+    let limit = size / (1 + (size / part_size)) + 1 in
+    (* (a function goes with the comment and the blank line before it) *)
+    let rec chunks acc part n = function
+      | [] -> List.rev (if part = [] then acc else List.rev part :: acc)
+      | DBlank :: rest when n >= limit && (match part with DFunc _ :: _ -> true | _ -> false) -> chunks (List.rev part :: acc) [] 0 rest
+      | d :: rest -> chunks acc (d :: part) (n + Spelling.text_size d) rest in
+    let inside = List.filter_map (function DNamespace (n, e, ds) -> Some (n, e, ds, List.fold_left (fun n d -> n + Spelling.text_size d) 0 ds) | _ -> None) source.decls in
+    match List.sort (fun (_, _, _, a) (_, _, _, b) -> compare b a) inside with
+    | [] -> [ source ]
+    | (name, exported, all, _) :: _ ->
+      match chunks [] [] 0 all with
+      | [] -> [ source ]
+      | first :: rest ->
+        { source with decls = List.map (function DNamespace (_, _, ds) when ds == all -> DNamespace (name, exported, first) | d -> d) source.decls }
+        :: List.map (fun ds ->
+            let declared = List.filter (function DText t -> String.starts_with ~prefix:"extern " t | _ -> false) all in
+            let ds = List.filter (fun d -> not (List.memq d declared)) ds in
+            { source with decls = [ DNamespace (name, exported, declared @ ds) ] }) rest
+  end
 
 (* -- what a header need not say ---------------------------------------------------------------- *)
 

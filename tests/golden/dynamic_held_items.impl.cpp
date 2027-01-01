@@ -64,7 +64,7 @@ list<std::variant<double, Int>> Holder::row(std::variant<Int, str> i)
 {
     SNK_DEF("row", 16, list<std::variant<double, Int>>);
     SNK_ROOTS(this, i, (list<list<std::variant<double, Int>>>) tmp_1, (Any) part_index,
-            (Int) value_1, (Any) tmp_3);
+            (Int) value_1);
 
     // L17: return self.rows[i]
     SNK_REQUIRE(py::not_none_or(this->rows, "'NoneType' object is not subscriptable"), 17);
@@ -75,14 +75,13 @@ list<std::variant<double, Int>> Holder::row(std::variant<Int, str> i)
     Int value_1;  SNK_KEEP(value_1);
     if (py::any_is_int(part_index)) {
         Int tmp_2 = py::dyn::to_int(part_index);  SNK_CHECK(17);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "seq_index", {part_index, py::box(str("list"))});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
-        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(17);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+                SNK_CHECK(17); SNK_GC_WITH(tmp_3);
+        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(17);
+        value_1 = tmp_4;
     }
-            SNK_DROP(i, part_index); SNK_GC();
     Int part_index_result = value_1;
     list<std::variant<double, Int>> item_1 = py::unfilled<list<std::variant<double, Int>>>();
     SNK_REQUIRE(tmp_1.item(part_index_result, item_1), 17);
@@ -106,8 +105,7 @@ list<std::variant<double, Int>> Holder::name(std::variant<Int, str> k)
 {
     SNK_DEF("name", 19, list<std::variant<double, Int>>);
     SNK_ROOTS(this, k, (dict<str, list<std::variant<double, Int>>>) part_looked_in,
-            (Any) part_looked_up, (str) value_1, (list<Any>) comp, (str) part_key_20_26,
-            (Any) tmp_2);
+            (Any) part_looked_up, (str) value_1, (list<Any>) comp);
 
     // L20: return self.names[k]
     SNK_REQUIRE(py::not_none_or(this->names, "'NoneType' object is not subscriptable"), 20);
@@ -122,15 +120,15 @@ list<std::variant<double, Int>> Holder::name(std::variant<Int, str> k)
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-        for (str part_key_20_26 : part_looked_in) {  SNK_KEEP(part_key_20_26); SNK_GC_POLL(20);
+        for (str part_key_20_26 : part_looked_in) {  SNK_GC_WITH(part_key_20_26); SNK_POLL(20);
             comp.append(
                     py::box(std::pair<Any, Any>{py::box(part_key_20_26), py::box(part_key_20_26)}));
                     SNK_CHECK(20);
         }
                 SNK_CHECK(20);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
-                SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(20);
-        Any tmp_3 = py::dyn::getitem(tmp_2, part_looked_up);  SNK_DROP(tmp_2); SNK_CHECK(20);
+                SNK_DROP(comp); SNK_CHECK(20); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::dyn::getitem(tmp_2, part_looked_up);  SNK_CHECK(20);
         str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(20);
         value_1 = tmp_4;  SNK_KEEP(value_1);
     }
@@ -149,10 +147,10 @@ SNK_SMALL list<std::variant<double, Int>> either(Holder* h, bool which, std::var
     // L24: return h.row(k) if which else h.name(k)
     list<std::variant<double, Int>> value_2 = py::unset<list<std::variant<double, Int>>>();
     if (which) {
-        list<std::variant<double, Int>> row_1 = h->row(k);  SNK_CHECK(24); SNK_GC_WITH(row_1);
+        list<std::variant<double, Int>> row_1 = h->row(k);  SNK_CHECK(24);
         value_2 = row_1;
     } else {
-        list<std::variant<double, Int>> name_1 = h->name(k);  SNK_CHECK(24); SNK_GC_WITH(name_1);
+        list<std::variant<double, Int>> name_1 = h->name(k);  SNK_CHECK(24);
         value_2 = name_1;
     }
     return value_2;
@@ -164,7 +162,7 @@ void main()
     SNK_DEF("main", 27, void);
 
     Holder* h = py::init(py::make<Holder>());
-            SNK_ROOTS(h, (str) tmp_1, (py::shadow::ErasedWide) held, (Any) item34_8,
+            SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Any) item34_8,
                     (py::shadow::ErasedWide) held_2, (list<std::variant<double, Int>>) r,
                     (Optional<list<list<std::variant<double, Int>>>>) snk_u,
                     (Optional<dict<str, list<std::variant<double, Int>>>>) snk_u_1);
@@ -172,10 +170,10 @@ void main()
         h->snk_h_ov200_row(0);  SNK_CHECK(30);
     } SNK_EXCEPT(TypeError, e) {
         // L32: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(32);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(32);
     } SNK_END_TRY
-    h->fill();  SNK_CHECK_GC(33);
+    h->fill();  SNK_CHECK(33);
     {
         auto&& held = list<Any>{py::box(std::pair<Any, Any>{py::box(true), py::box(Int(0))}),
                 py::box(std::pair<Any, Any>{py::box(false), py::box(str("a"))}),
@@ -218,7 +216,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_held_items::main();  SNK_CHECK_GC(41);
+    dynamic_held_items::main();  SNK_CHECK(41);
 }
 
 // The module's initialisation (dynamic_held_items.py's top): it runs once, at the first import of

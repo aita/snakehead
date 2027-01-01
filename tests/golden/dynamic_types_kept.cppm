@@ -226,11 +226,11 @@ template <class T, class U> SNK_SMALL Any smaller(T a, U b);
 
 template <> inline Any smaller<Int, double>(Int a, double b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a, (Any) tmp_1);
+    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a);
 
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(17);
+            SNK_DROP(a); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -258,10 +258,10 @@ template <> inline Any smaller<Int, bool>(Int a, bool b)
     }
     static constexpr py::Function fn_{"smaller", snk_file_, 16};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(a, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(a);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(17);
+            SNK_DROP(a); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -282,10 +282,10 @@ template <> inline Any smaller<Int, str>(Int a, str b)
     }
     static constexpr py::Function fn_{"smaller", snk_file_, 16};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(a, b);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(17);
+            SNK_DROP(a, b); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -315,10 +315,10 @@ template <> inline Any smaller<bool, Int>(bool a, Int b)
     }
     static constexpr py::Function fn_{"smaller", snk_file_, 16};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(b, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(b);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(17);
+            SNK_DROP(b); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -356,20 +356,20 @@ template <> inline Any smaller<bool, str>(bool a, str b)
     }
     static constexpr py::Function fn_{"smaller", snk_file_, 16};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(b, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(b);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(17);
+            SNK_DROP(b); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 template <> inline Any smaller<str, double>(str a, double b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a, (Any) tmp_1);
+    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(a);
 
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(17);
+            SNK_DROP(a); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -390,10 +390,10 @@ template <> inline Any smaller<str, Int>(str a, Int b)
     }
     static constexpr py::Function fn_{"smaller", snk_file_, 16};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(a, b);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(17);
+            SNK_DROP(a, b); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -411,10 +411,10 @@ template <> inline Any smaller<str, bool>(str a, bool b)
     }
     static constexpr py::Function fn_{"smaller", snk_file_, 16};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(a, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(a);
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a); SNK_CHECK_GC(17);
+            SNK_DROP(a); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -434,11 +434,11 @@ template <> inline Any smaller<double, double>(double a, double b)
 
 template <> inline Any smaller<double, Int>(double a, Int b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(b, (Any) tmp_1);
+    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(b);
 
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(17);
+            SNK_DROP(b); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -453,11 +453,11 @@ template <> inline Any smaller<double, bool>(double a, bool b)
 
 template <> inline Any smaller<double, str>(double a, str b)
 {
-    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(b, (Any) tmp_1);
+    SNK_DEF("smaller", 16, Any);  SNK_ROOTS(b);
 
     // L17: return min(a, b)
     Any tmp_1 = py::dyn::lesser(py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(b); SNK_CHECK_GC(17);
+            SNK_DROP(b); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

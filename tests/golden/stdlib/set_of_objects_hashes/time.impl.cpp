@@ -24,18 +24,3 @@ module;
 module time;
 
 import snakehead;
-
-namespace snk::time {
-
-namespace py = snakehead;
-
-// L23: def perf_counter() -> float:
-// perf_counter() -> float
-//
-// Performance counter for benchmarking.
-SNK_SMALL double perf_counter()
-{
-    return py::time::perf_counter();
-}
-
-}  // namespace snk::time

@@ -421,10 +421,10 @@ void main()
     SNK_DEF("main", 47, void);
 
     dict<Int, str> e = dict<Int, str>{{1, "a"}, {2, "b"}};
-            SNK_ROOTS(e, (str) v, (dict_changed_in_generators::gen*) gen_1, (str) tmp_1,
-                    (Iterator<Int>*) keys_1, (Iterator<Int>*) items_1, (Iterator<Int>*) pairs_1,
+            SNK_ROOTS(e, (str) v, (dict_changed_in_generators::gen*) gen_1, (Iterator<Int>*) keys_1,
+                    (Iterator<Int>*) items_1, (Iterator<Int>*) pairs_1,
                     (py::shadow::ErasedWide) held, (Iterator<Int>*) g, (Int) n, (Int) k,
-                    (Iterator<Int>*) generator_1, (str) tmp_2, (list<Int>) comp, (Int) elt,
+                    (Iterator<Int>*) generator_1, (list<Int>) comp, (Int) elt,
                     (dict_changed_in_generators::keys*) keys_2);
     SNK_TRY {
         str v;  SNK_KEEP(v);
@@ -434,11 +434,11 @@ void main()
             py::print(v);  SNK_CHECK(51);
             e.set(py::len(e).value() + 5, "c");
         }
-                SNK_DROP(gen_1, v); SNK_CHECK_GC(50);
+                SNK_DROP(gen_1, v); SNK_CHECK(50);
     } SNK_EXCEPT(RuntimeError, x) {
         // L54: print(x)
-        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+        str tmp_1 = py::exception_str(x);  SNK_CHECK(54); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(54);
     } SNK_END_TRY
     // L55: for g in (keys(e), items(e), pairs(e)):
     //          n = 0
@@ -476,11 +476,11 @@ void main()
         }
     }
     SNK_TRY {
-        dict_changed_in_generators::walks(e);  SNK_CHECK_GC(65);
+        dict_changed_in_generators::walks(e);  SNK_CHECK(65);
     } SNK_EXCEPT(RuntimeError, x) {
         // L67: print(x)
-        str tmp_2 = py::exception_str(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(67);
+        str tmp_2 = py::exception_str(x);  SNK_CHECK(67); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(67);
     } SNK_END_GUARD  SNK_DROP(e); SNK_PASS();
     // L68: print(list(keys({1: "x", 2: "y"})))
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
@@ -491,7 +491,7 @@ void main()
     while (keys_2->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(68);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(keys_2); SNK_CHECK_GC(68);
+            SNK_KEEP(elt); SNK_DROP(keys_2); SNK_CHECK(68);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(68);
 }
 
@@ -500,7 +500,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_changed_in_generators::main();  SNK_CHECK_GC(71);
+    dict_changed_in_generators::main();  SNK_CHECK(71);
 }
 
 // The module's initialisation (dict_changed_in_generators.py's top): it runs once, at the first

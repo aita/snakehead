@@ -23,11 +23,11 @@ constexpr const char* snk_file_ = "quick_loops_names.py";
 // L22: def __init__(self) -> None:
 SNK_SMALL void Held::init_()
 {
-    SNK_DEF("__init__", 22, void);  SNK_ROOTS(this, (py::array<double>) tmp_1);
+    SNK_DEF("__init__", 22, void);  SNK_ROOTS(this);
 
     // L23: self.data = array("d", [1.0, 2.0, 3.0, 4.0])
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{1.0, 2.0, 3.0, 4.0});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     this->data = py::stored<py::array<double>>(this, tmp_1);
 }
 
@@ -200,7 +200,7 @@ void snk_h_top()
     quick_loops_names::summed(quick_loops_names::xs, 0.5, 0.25, 0.125, 6);  SNK_CHECK(35);
     py::print(py::array_tolist(quick_loops_names::xs));  SNK_GC();
     // L37: h = Held()
-    Held* held_1 = py::init_rooted(py::make<Held>());  SNK_CHECK(37); SNK_GC_WITH(held_1);
+    Held* held_1 = py::init_rooted(py::make<Held>());  SNK_CHECK(37);
     quick_loops_names::h = py::stored_global<Held*>(held_1);  SNK_CHECK(37);
     quick_loops_names::h->add(0.5, 3.0);  SNK_CHECK(38);
     py::print(py::array_tolist(quick_loops_names::h->data));  SNK_GC();

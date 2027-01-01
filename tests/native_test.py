@@ -179,7 +179,7 @@ class Checks:
 
     def built(self, program: str, mode: str, library: str, licence: str, output: list[str], shared: bool, inside: bool) -> None:
         out = self.tmp / ("build-" + program + "-" + mode)
-        r = self.run("build", program, "--cc", self.cc, f"--c-libs={mode}", "--build-dir", str(out))
+        r = self.run("build", program, "--cc", self.cc, f'--config=build.c-libs="{mode}"', "--build-dir", str(out))
         if r.returncode != 0:
             self.check(f"{program} --c-libs={mode} builds", False, r.stdout + r.stderr)
             return
@@ -191,7 +191,7 @@ class Checks:
         self.check(f"{program} --c-libs={mode}: {'needs' if shared else 'does not need'} {library}", (library in needed) == shared, needed)
         notices = (exe.parent / "THIRD-PARTY-NOTICES.txt").read_text()
         self.check(f"{program} --c-libs={mode}: THIRD-PARTY-NOTICES.txt", (licence in notices) == inside)
-        again = self.run("build", program, "--cc", self.cc, f"--c-libs={mode}", "--build-dir", str(out), "--explain")
+        again = self.run("build", program, "--cc", self.cc, f'--config=build.c-libs="{mode}"', "--build-dir", str(out), "-v")
         self.check(f"{program} --c-libs={mode}: a second build does nothing", "compile" not in again.stdout and "link" not in again.stdout
                    and (exe.parent / "THIRD-PARTY-NOTICES.txt").read_text() == notices, again.stdout + again.stderr)
 
@@ -209,11 +209,11 @@ class Checks:
             (here / "zlib.pc").write_text(f"Name: zlib\nDescription: zlib\nVersion: 1\nLibs: {libs}\nCflags:\n")
             for mode in ("auto", "system"):
                 out = self.tmp / "build-pc"
-                r = self.run("run", "--native", "app.py", "--cc", self.cc, f"--c-libs={mode}", "--build-dir", str(out), env=env)
+                r = self.run("run", "--native", "app.py", "--cc", self.cc, f'--config=build.c-libs="{mode}"', "--build-dir", str(out), env=env)
                 notices = "".join(f.read_text() for f in out.rglob("THIRD-PARTY-NOTICES.txt"))
-                self.check(f"--c-libs={mode} with a zlib.pc of {libs.split()[-1][-6:]}, a static library: its notice is in the program and beside it",
+                self.check(f'--config=build.c-libs="{mode} with a zlib.pc of {libs.split()[-1][-6:]}, a static library: its notice is in the program and beside it"',
                            r.stdout.split()[-1:] == ["True"] and "Jean-loup Gailly" in notices, r.stdout + r.stderr)
-        build = ("build", "app.py", "--cc", self.cc, "--build-dir", str(out), "--explain")
+        build = ("build", "app.py", "--cc", self.cc, "--build-dir", str(out), "-v")
         self.run(*build, env=env)
         same = self.run(*build, env=env).stdout
         (self.tmp / "extra.c").write_text("int another_version;\n")
@@ -225,7 +225,7 @@ class Checks:
     def one_directory(self) -> None:
         """Programs built into one directory have one notices file."""
         for program in ("app.py", "plain.py", "db.py", "plain.py"):
-            self.run("build", program, "--cc", self.cc, "--c-libs=static", "--build-dir", "build-one")
+            self.run("build", program, "--cc", self.cc, '--config=build.c-libs="static"', "--build-dir", "build-one")
         notices = "".join(f.read_text() for f in (self.tmp / "build-one").rglob("THIRD-PARTY-NOTICES.txt"))
         self.check("programs in one directory: the notices of all of them", "Jean-loup Gailly" in notices and "May you find forgiveness" in notices)
 
@@ -239,7 +239,7 @@ class Checks:
         store = self.tmp / "cache-damaged"
         (store / "native").mkdir(parents=True)
         (store / "native" / ARCHIVE).write_bytes(b"half of it")
-        r = self.run("run", "--native", "app.py", "--cc", self.cc, "--c-libs=source", "--build-dir", "b5", env={"SNAKEHEAD_CACHE_DIR": str(store), "SNAKEHEAD_NATIVE_SOURCES": ""})
+        r = self.run("run", "--native", "app.py", "--cc", self.cc, '--config=build.c-libs="source"', "--build-dir", "b5", env={"SNAKEHEAD_CACHE_DIR": str(store), "SNAKEHEAD_NATIVE_SOURCES": ""})
         self.check("a damaged archive in the cache is fetched again", r.returncode == 0 and "note: fetching zlib" in r.stderr, r.stdout + r.stderr)
 
 
@@ -274,14 +274,14 @@ def main() -> int:
         c.static_by_pkg_config()
         c.one_directory()
         c.handles()
-        r = c.run("run", "--native", "hash.py", "--cc", args.cc, "--c-libs=system")
+        r = c.run("run", "--native", "hash.py", "--cc", args.cc, '--config=build.c-libs="system"')
         c.check("hashlib's library is in the repository: nothing to find, its licence in the program",
                 r.returncode == 0 and r.stdout.split() == [hashlib.sha256(b"abc").hexdigest(), "True"], r.stdout + r.stderr)
         if args.fetch:
             c.damaged_cache()
 
         # nothing there
-        r = c.run("build", "app.py", "--cc", args.cc, "--c-libs=system", "--build-dir", "b1", env=c.nothing)
+        r = c.run("build", "app.py", "--cc", args.cc, '--config=build.c-libs="system"', "--build-dir", "b1", env=c.nothing)
         c.check("no library: an error at the import, that says what to install",
                 r.returncode == 1 and r.stderr.startswith("app.py:1:8: error: import of zlib: the library zlib was not found: install it (")
                 and "zlib1g-dev" in r.stderr, r.stderr)
@@ -296,14 +296,14 @@ def main() -> int:
         c.check("no library and no sources: what to install, or where to put the archive",
                 r.returncode == 1 and "could not be fetched" in r.stderr and ARCHIVE in r.stderr, r.stderr)
         (empty / ARCHIVE).write_bytes(b"something else")
-        r = c.run("build", "app.py", "--cc", args.cc, "--c-libs=source", "--build-dir", "b3",
+        r = c.run("build", "app.py", "--cc", args.cc, '--config=build.c-libs="source"', "--build-dir", "b3",
                   env={"SNAKEHEAD_NATIVE_SOURCES": str(empty), "SNAKEHEAD_CACHE_DIR": str(Path(tmp) / "cache")})
         c.check("another archive: refused", r.returncode == 1 and "its SHA-256 is" in r.stderr, r.stderr)
         r = c.run("check", "app.py", env=c.nothing)
         c.check("check needs no library", r.returncode == 0, r.stderr)
 
         # a program without the module: no word of zlib
-        r = c.run("run", "--native", "plain.py", "--cc", args.cc, "--build-dir", "b4", "--explain", env={"PKG_CONFIG_LIBDIR": str(empty)})
+        r = c.run("run", "--native", "plain.py", "--cc", args.cc, "--build-dir", "b4", "-v", env={"PKG_CONFIG_LIBDIR": str(empty)})
         c.check("a program without zlib is built without it", r.returncode == 0 and "plain" in r.stdout and "zlib" not in r.stdout + r.stderr,
                 r.stdout + r.stderr)
 

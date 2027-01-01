@@ -61,6 +61,10 @@ struct Num : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int value);
+    inline void init_fresh_(Int value)
+    {
+        this->value = py::stored_fresh<Int>(this, value);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -91,6 +95,17 @@ struct Neg : Object {
     void init_(std::variant<Neg*, Num*, std::monostate> of, tuple_of<std::variant<Neg*, Num*>> more,
             std::pair<Num*, Int> pair, tuple_of<Int> plain, Optional<tuple_of<Num*>> maybe,
             std::variant<Num*, Int, str, std::monostate> mixed);
+    inline void init_fresh_(std::variant<Neg*, Num*, std::monostate> of,
+            tuple_of<std::variant<Neg*, Num*>> more, std::pair<Num*, Int> pair, tuple_of<Int> plain,
+            Optional<tuple_of<Num*>> maybe, std::variant<Num*, Int, str, std::monostate> mixed)
+    {
+        this->of = py::stored_fresh<std::variant<Neg*, Num*, std::monostate>>(this, of);
+        this->more = py::stored_fresh<tuple_of<std::variant<Neg*, Num*>>>(this, more);
+        this->pair = py::stored_fresh<std::pair<Num*, Int>>(this, pair);
+        this->plain = py::stored_fresh<tuple_of<Int>>(this, plain);
+        this->maybe = py::stored_fresh<Optional<tuple_of<Num*>>>(this, maybe);
+        this->mixed = py::stored_fresh<std::variant<Num*, Int, str, std::monostate>>(this, mixed);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

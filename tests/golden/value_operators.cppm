@@ -8,7 +8,6 @@
 //         reflected.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module value_operators;

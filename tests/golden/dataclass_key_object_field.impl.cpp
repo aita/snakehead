@@ -57,9 +57,9 @@ bool K::eq_(K* other)
 {
     SNK_DEF("__eq__", 13, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     // L14: LOG.append(f"eq{self.n}")
-    str value_1 = py::format("eq", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("eq", this->n);  SNK_CHECK(14); SNK_GC_WITH(value_1);
     dataclass_key_object_field::LOG.append(value_1);
     return this->n == other->n;
 }
@@ -69,9 +69,9 @@ Int K::hash_()
 {
     SNK_DEF("__hash__", 17, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L18: LOG.append(f"hash{self.n}")
-    str value_1 = py::format("hash", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    str value_1 = py::format("hash", this->n);  SNK_CHECK(18); SNK_GC_WITH(value_1);
     dataclass_key_object_field::LOG.append(value_1);
     return 1;
 }
@@ -80,69 +80,68 @@ Int K::hash_()
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<F>) f_obj, (py::stack<F>) f_obj_1, (py::stack<G>) g_obj,
-            (py::stack<G>) g_obj_1, (K*) a, (K*) b, (set<F*>) s, (dict<F*, Int>) d, (set<F*>) tmp_3,
-            (set<F*>) tmp_4, (set<F*>) tmp_6, (set<F*>) tmp_7, (F*) snk_u, (set<F*>) tmp_9,
-            (set<G*>) comp, (set<G*>) many, (Int) tmp_11);
 
-    py::stack<F> f_obj;  SNK_KEEP(f_obj);
-    py::stack<F> f_obj_1;  SNK_KEEP(f_obj_1);
-    py::stack<G> g_obj;  SNK_KEEP(g_obj);
-    py::stack<G> g_obj_1;  SNK_KEEP(g_obj_1);
-    K* a = py::init(py::make<K>(), 1);  SNK_KEEP(a);
-    K* b = py::init(py::make<K>(), 2);  SNK_KEEP(b);
-    set<F*> s = set<F*>{py::init_rooted(py::make<F>(), a), py::init_rooted(py::make<F>(), b)};
-            SNK_KEEP(s); SNK_CHECK_GC(36);
+    py::stack<F> f_obj;
+    py::stack<F> f_obj_1;
+    py::stack<G> g_obj;
+    py::stack<G> g_obj_1;
+    K* a = py::init(py::make<K>(), 1);
+    K* b = py::init(py::make<K>(), 2);
+    set<F*> s = set<F*>{py::init_fresh(py::make<F>(), a), py::init_fresh(py::make<F>(), b)};
+            SNK_CHECK(36);
     // L37: print(len(s), LOG)
     Int tmp_1 = py::len(s);  SNK_CHECK(37);
+            SNK_ROOTS((py::stack<F>) f_obj, (py::stack<F>) f_obj_1, (py::stack<G>) g_obj,
+                    (py::stack<G>) g_obj_1, a, b, s, (set<F*>) tmp_9, (set<G*>) comp,
+                    (set<G*>) many, (Int) tmp_11);
     py::print(tmp_1, dataclass_key_object_field::LOG);  SNK_CHECK_GC(37);
     dataclass_key_object_field::LOG.clear();  SNK_GC();
-    dict<F*, Int> d = dict<F*, Int>{{py::init_rooted(py::make<F>(), a), 1},
-            {py::init_rooted(py::make<F>(), b), 2}};  SNK_KEEP(d); SNK_CHECK_GC(39);
+    dict<F*, Int> d = dict<F*, Int>{{py::init_fresh(py::make<F>(), a), 1},
+            {py::init_fresh(py::make<F>(), b), 2}};  SNK_CHECK(39);
     // L40: print(len(d), LOG)
-    Int tmp_2 = py::len(d);  SNK_DROP(d); SNK_CHECK(40);
+    Int tmp_2 = py::len(d);  SNK_CHECK(40);
     py::print(tmp_2, dataclass_key_object_field::LOG);  SNK_CHECK_GC(40);
     dataclass_key_object_field::LOG.clear();  SNK_GC();
     // L42: print(s == {F(b)}, LOG)
-    set<F*> tmp_3 = set<F*>{py::init_rooted(py::make<F>(), b)};  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    bool value_1 = py::py_eq(s, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(42);
+    set<F*> tmp_3 = set<F*>{py::init_fresh(py::make<F>(), b)};  SNK_CHECK(42);
+    bool value_1 = py::py_eq(s, tmp_3);  SNK_CHECK_GC(42);
     py::print(value_1, dataclass_key_object_field::LOG);  SNK_CHECK_GC(42);
     dataclass_key_object_field::LOG.clear();  SNK_GC();
     // L44: print(len({F(a), F(b)}), LOG)
-    set<F*> tmp_4 = set<F*>{py::init_rooted(py::make<F>(), a), py::init_rooted(py::make<F>(), b)};
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(44);
-    Int tmp_5 = py::len(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(44);
+    set<F*> tmp_4 = set<F*>{py::init_fresh(py::make<F>(), a), py::init_fresh(py::make<F>(), b)};
+            SNK_CHECK(44);
+    Int tmp_5 = py::len(tmp_4);  SNK_CHECK(44);
     py::print(tmp_5, dataclass_key_object_field::LOG);  SNK_CHECK_GC(44);
     dataclass_key_object_field::LOG.clear();  SNK_GC();
     // L46: print({F(a), F(b)} == {F(b)}, LOG)
-    set<F*> tmp_6 = set<F*>{py::init_rooted(py::make<F>(), a), py::init_rooted(py::make<F>(), b)};
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-    set<F*> tmp_7 = set<F*>{py::init_rooted(py::make<F>(), b)};  SNK_KEEP(tmp_7); SNK_CHECK_GC(46);
-    bool value_2 = py::py_eq(tmp_6, tmp_7);  SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(46);
+    set<F*> tmp_6 = set<F*>{py::init_fresh(py::make<F>(), a), py::init_fresh(py::make<F>(), b)};
+            SNK_CHECK(46);
+    set<F*> tmp_7 = set<F*>{py::init_fresh(py::make<F>(), b)};  SNK_CHECK(46);
+    bool value_2 = py::py_eq(tmp_6, tmp_7);  SNK_CHECK_GC(46);
     py::print(value_2, dataclass_key_object_field::LOG);  SNK_CHECK_GC(46);
-    dataclass_key_object_field::LOG.clear();  SNK_GC();
+    dataclass_key_object_field::LOG.clear();  SNK_GC(); SNK_KEEP(f_obj);
     // L48: print(F(a) in s, F(b) in {F(a)}, LOG)
-    bool tmp_8 = s.contains(py::init_rooted(f_obj.make(), a));  SNK_DROP(s); SNK_CHECK_GC(48);
-    F* snk_u = py::init_rooted(f_obj_1.make(), b);  SNK_KEEP(snk_u); SNK_DROP(b); SNK_GC();
-    set<F*> tmp_9 = set<F*>{py::init_rooted(py::make<F>(), a)};  SNK_KEEP(tmp_9); SNK_CHECK_GC(48);
-    bool tmp_10 = tmp_9.contains(snk_u);  SNK_DROP(snk_u, tmp_9); SNK_CHECK_GC(48);
+    bool tmp_8 = s.contains(py::init_fresh(f_obj.make(), a));
+            SNK_DROP(s); SNK_CHECK_GC(48); SNK_KEEP(f_obj_1);
+    F* snk_u = py::init_fresh(f_obj_1.make(), b);  SNK_DROP(b); SNK_GC_WITH(snk_u);
+    set<F*> tmp_9 = set<F*>{py::init_fresh(py::make<F>(), a)};  SNK_KEEP(tmp_9); SNK_CHECK(48);
+    bool tmp_10 = tmp_9.contains(snk_u);  SNK_DROP(tmp_9); SNK_CHECK_GC(48);
     py::print(tmp_8, tmp_10, dataclass_key_object_field::LOG);  SNK_CHECK_GC(48);
     set<G*> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2000; ) {  SNK_GC_POLL(49);
         const std::int64_t i_end_1 = py::range_block_end(i, 2000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.add(py::init_rooted(py::make<G>(), py::small(i),
-                    py::init_rooted(py::make<F>(), a)));  SNK_CHECK(49);
+            comp.add(py::init_fresh(py::make<G>(), py::small(i), py::init_fresh(py::make<F>(), a)));
+                    SNK_CHECK(49);
         }
     }
     set<G*> many = comp;  SNK_KEEP(many); SNK_DROP(comp);
     // L50: print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-    Int tmp_11 = py::len(many);  SNK_KEEP(tmp_11); SNK_CHECK(50);
-    bool tmp_12 =
-            many.contains(py::init_rooted(g_obj.make(), 3, py::init_rooted(py::make<F>(), a)));
-            SNK_CHECK_GC(50);
+    Int tmp_11 = py::len(many);  SNK_KEEP(tmp_11); SNK_CHECK(50); SNK_KEEP(g_obj);
+    bool tmp_12 = many.contains(py::init_fresh(g_obj.make(), 3, py::init_fresh(py::make<F>(), a)));
+            SNK_CHECK_GC(50); SNK_KEEP(g_obj_1);
     bool tmp_13 =
-            many.contains(py::init_rooted(g_obj_1.make(), -1, py::init_rooted(py::make<F>(), a)));
+            many.contains(py::init_fresh(g_obj_1.make(), -1, py::init_fresh(py::make<F>(), a)));
             SNK_DROP(a, many); SNK_CHECK_GC(50);
     py::print(tmp_11, tmp_12, tmp_13);  SNK_GC();
 }
@@ -154,7 +153,7 @@ void snk_h_top()
 
     dataclass_key_object_field::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
-    dataclass_key_object_field::main();  SNK_CHECK_GC(53);
+    dataclass_key_object_field::main();  SNK_CHECK(53);
 }
 
 // The module's initialisation (dataclass_key_object_field.py's top): it runs once, at the first

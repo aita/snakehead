@@ -27,7 +27,7 @@ These programs are not originals but were written here after others' ([ORIGINALS
 
 - **C++:** `clang++ -std=c++20 -ffp-contract=off` at `-O2` and at `-O3`, the level of the release profile. The C and Rust versions in
   `tools/bench_drafts/langs` are not run here.
-- **Snakehead:** `snakehead build --cc clang --release --no-debug` (the release profile: `-O3`,
+- **Snakehead:** `snakehead build --cc clang --release --config 'profile.release.debug="none"'` (the release profile: `-O3`,
   ThinLTO with lld).
 - **CPython:** the same `.py` file.
 - **Times** are the program's own, printed on its stderr (the work, not process start).
@@ -72,7 +72,7 @@ The other directories: `bench/collections/` and `bench/files/` time `deque` and 
 `bench/threads/operations.py` times single operations on shared containers;
 `bench/threads/measure.py` measures a machine's threads in one command: how they scale and how long the collector stops them.
 `bench/relations/` measures what proofs about indexes save (docs/design/relations.md); `bench/threads/` how long the
-collector stops threads (docs/memory.md, "The pauses of threads"); `bench/loading/` calls of a loaded module's functions; `bench/vm_jit/` the VM's JIT
+collector stops threads (docs/memory.md, "The pauses of threads"); `bench/loading/` calls of a loaded module's functions, and lists of a program that loads modules; `bench/vm_jit/` the VM's JIT
 (docs/design/jit.md); `bench/selfhost.py` the port of the C++ printer (docs/design/self-hosting.md).
 
 ## Code without hints, against PyPy
@@ -110,7 +110,7 @@ Figures of 2026-12-31: `claude/05-next` at 4d79e83ae. A virtual machine with Lin
 PyPy 3.11 (7.3.23), CPython 3.14.6, node 22, ruby 3.3.6.
 
 The ways of running Snakehead: as built from the code without hints; `typed`, the same program with type hints
-(`bench/awfy/typed.py`); `no-bigint`, without hints and with `--int=native`, so ints are 64 bits and wrap; the register
+(`bench/awfy/typed.py`); `no-bigint`, without hints and with `int = "native"`, so ints are 64 bits and wrap; the register
 VM with and without its JIT.
 
 duum, frames a second at 320x200, three runs in turns:

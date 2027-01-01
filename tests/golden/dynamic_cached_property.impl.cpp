@@ -10,7 +10,6 @@ module;
 
 #include <cstddef>
 #include <cstdint>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_cached_property;
@@ -27,24 +26,21 @@ using py::Any, py::Int, py::Object, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_cached_property.py";
 
 // L10: def __init__(self, x):
-void A::init_(std::variant<Int, str> x)
+void A::init_(Any x)
 {
-    SNK_DEF("__init__", 10, void);
-
-    this->x = py::stored<Any>(this, std::visit([](const auto& v) { return py::box(v); }, x));
+    this->x = py::stored<Any>(this, x);
 }
 
 // L12: def v(self):
-Any A::_snk_compute_v()
+list<Any> A::_snk_compute_v()
 {
-    SNK_DEF("_snk_compute_v", 12, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("_snk_compute_v", 12, list<Any>);  SNK_ROOTS(this);
 
     // L13: A.n += 1; return [self.x, A.n]
     Any tmp_1 = py::dyn::iadd(dynamic_cached_property::snk_u_Zudyncls_AZd_n, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(13);
-    return py::box(list<Any>{this->x, dynamic_cached_property::snk_u_Zudyncls_AZd_n});
+            SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+    dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
+    return list<Any>{this->x, dynamic_cached_property::snk_u_Zudyncls_AZd_n};
 }
 
 // L11: functools.cached_property def v(self):
@@ -55,20 +51,21 @@ Any A::v()
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_2{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_3{"_snk_cached_v"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) _snk_compute_v_1, (Any) tmp_3);
+            SNK_ROOTS(this, (Any) snk_u);
     // L11: functools.cached_property
     Any tmp_1 = py::box(py::dyn::hasattr_of(site_snk_cached_v_1, py::box(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(11);
+            SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(11);
     if (!tmp_2) {
         // L11: functools.cached_property
-        Any _snk_compute_v_1 = _snk_compute_v();  SNK_KEEP(_snk_compute_v_1); SNK_CHECK(11);
-        py::dyn::setattr(site_snk_cached_v_2, py::box(this), _snk_compute_v_1);
-                SNK_DROP(_snk_compute_v_1); SNK_CHECK_GC(11);
+        list<Any> _snk_compute_v_1 = _snk_compute_v();  SNK_CHECK(11);
+        Any snk_u = py::box(_snk_compute_v_1);  SNK_KEEP(snk_u); SNK_GC();
+        py::dyn::setattr(site_snk_cached_v_2, py::box(this), snk_u);
+                SNK_DROP(snk_u); SNK_CHECK_GC(11);
     }
     // L11: functools.cached_property
     Any tmp_3 = py::dyn::getattr(site_snk_cached_v_3, py::box(this));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -89,13 +86,11 @@ Any g(Any n)
 
     Int r = 1;
     // L5: for i in range(2, n + 1): r *= i
-    Int i_from_1 = Int(2);
-            SNK_ROOTS(n, r, i_from_1, (Any) tmp_1, (Any) tmp_2, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+    Int i_from_1 = Int(2);  SNK_ROOTS(n, r, i_from_1, (Any) tmp_1);
     Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(5);
     Any tmp_2 = py::box(py::dyn::index_value(tmp_1));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(5);
-    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(5);
+            SNK_DROP(tmp_1); SNK_CHECK(5); SNK_GC_WITH(tmp_2);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(5);
     Int i_to_1 = tmp_3;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
@@ -103,10 +98,9 @@ Any g(Any n)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(5);
+                SNK_GC_WITH(i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(5);
             r *= i_big_1;  SNK_KEEP(r);
         }
                 SNK_GC();
@@ -125,29 +119,26 @@ Any g(Any n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held14, (Any) v_1, (Any) held14_3, (Int) held14_4, (Any) held15,
+    SNK_ROOTS((Any) held14, (Any) v_1, (Any) held14_3, (Any) held14_4, (Any) held15,
             (Any) object_dict_1, (Any) held15_2);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::box(Int(0)));
             SNK_GC();
-    // L14: a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
-    A* a_1 = py::init(py::make<A>(), std::variant<Int, str>{std::in_place_index<1>, "q"});
-            SNK_CHECK(14);
-    dynamic_cached_property::a = py::stored_global<A*>(a_1);  SNK_CHECK(14);
+    dynamic_cached_property::a = py::stored_global<A*>(py::init(py::make<A>(), py::box(str("q"))));
+            SNK_GC();
+    // L14: print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
     Any held14 = dynamic_cached_property::a->v();  SNK_KEEP(held14); SNK_CHECK(14);
     Any v_1 = dynamic_cached_property::a->v();  SNK_KEEP(v_1); SNK_CHECK(14);
     Any v_2 = dynamic_cached_property::a->v();  SNK_CHECK(14);
     bool held14_2 = py::dyn::is_same(v_1, v_2);  SNK_DROP(v_1); SNK_CHECK_GC(14);
     Any held14_3 = dynamic_cached_property::a->v();  SNK_KEEP(held14_3); SNK_CHECK(14);
-    Int held14_4 = py::unbox_int(dynamic_cached_property::snk_u_Zudyncls_AZd_n, nullptr);
-            SNK_KEEP(held14_4); SNK_CHECK_GC(14);
+    Any held14_4 = dynamic_cached_property::snk_u_Zudyncls_AZd_n;  SNK_KEEP(held14_4);
     py::print_in_turn(held14, held14_2, held14_3, held14_4);
-            SNK_DROP(held14, held14_3); SNK_CHECK_GC(14);
-    A* a_2 = py::init(py::make<A>(), std::variant<Int, str>{std::in_place_index<0>, 2});
-            SNK_CHECK(14);
-    dynamic_cached_property::b = py::stored_global<A*>(a_2);  SNK_CHECK(14);
+            SNK_DROP(held14, held14_3, held14_4); SNK_CHECK_GC(14);
+    dynamic_cached_property::b = py::stored_global<A*>(py::init(py::make<A>(), py::box(Int(2))));
+            SNK_GC();
     Any v_3 = dynamic_cached_property::b->v();  SNK_CHECK(14);
     py::print(v_3);  SNK_CHECK_GC(14);
     dynamic_cached_property::a->snk_h_set_v(py::box(Int(5)));  SNK_CHECK_GC(15);
@@ -208,12 +199,11 @@ static const py::dyn::Field snk_dyn_A_fields_[] = {
 static const py::dyn::Param snk_dyn_A_params0_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_A_methods_[] = {
     {"__init__", snk_dyn_A_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
-        if (py::raised()) return Any(); static_cast<A*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->init_(a[0]);
+        return Any(); }},
     {"_snk_compute_v", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<A*>(o)->_snk_compute_v(); }},
+         return py::box(static_cast<A*>(o)->_snk_compute_v()); }},
 };
 static const py::dyn::Field snk_dyn_A_attrs_[] = {
     {"v", [](Object* o) -> Any { return static_cast<A*>(o)->v(); }, &py::dyn::property_set, false,
@@ -229,9 +219,7 @@ static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1
         snk_dyn_A_methods_, 2, snk_dyn_A_attrs_, 2,
         [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a0_))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0]))); },
         "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
 static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 

@@ -25,28 +25,43 @@ export namespace snk::_snakehead_pickle {
 
 // L14: def classes() -> Any:
 // The program's classes, and on the register VM those of its library too
-SNK_SMALL Any classes();
+inline SNK_SMALL Any classes()
+{
+    return py::pickle::classes();
+}
 
 // L19: def blank(cls: Any, /) -> Any:
 // An object of the class with no field set: it is to be reached by no code of the program before
 //         they are.
 // None: none can be made
-SNK_SMALL Any blank(Any cls);
+inline SNK_SMALL Any blank(Any cls)
+{
+    return py::pickle::blank(cls);
+}
 
 // L25: def facts(cls: Any, /) -> Any:
 // [what the class is, its special methods in a str, its and its bases' modules in another, in a
 //         third what of its fields typed
 // code holds in a form of its own ("name:what;", snakehead::dyn::PickledClass::held), then a name
 //         and whether every object has it for each field]
-SNK_SMALL Any facts(Any cls);
+inline SNK_SMALL Any facts(Any cls)
+{
+    return py::pickle::facts(cls);
+}
 
 // L31: def plain_dumps(obj: Any, protocol: int, modules: str, /) -> Any:
 // dumps() of a value of the built-in types and the plain classes of the program's modules alone, of
 //         protocol 4 or 5. None: another value
-SNK_SMALL Any plain_dumps(Any obj, Int protocol, str modules);
+inline SNK_SMALL Any plain_dumps(Any obj, Int protocol, str modules)
+{
+    return py::pickle::plain_dumps(obj, protocol, modules);
+}
 
 // L36: def plain_loads(data: bytes, modules: str, /) -> Any:
 // [loads() of the stream of such a value]. None: another stream, or one with a fault
-SNK_SMALL Any plain_loads(bytes data, str modules);
+inline SNK_SMALL Any plain_loads(bytes data, str modules)
+{
+    return py::pickle::plain_loads(data, modules);
+}
 
 }  // namespace snk::_snakehead_pickle

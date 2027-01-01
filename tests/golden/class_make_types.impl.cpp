@@ -55,33 +55,33 @@ SNK_SMALL void Tag::init_(std::variant<Int, str, std::monostate> value, Animal* 
 // L23: def of(cls, value: int | str | None) -> "Tag":
 SNK_SMALL Tag* Tag::of(std::variant<Int, str, std::monostate> value)
 {
-    SNK_DEF("of", 23, Tag*);  SNK_ROOTS(this, (Tag*) new_0_Tag);
+    SNK_DEF("of", 23, Tag*);  SNK_ROOTS(this);
 
     // L24: return cls(value)
-    Tag* new_0_Tag = snk_h_new_0_Tag_1(value);  SNK_KEEP(new_0_Tag); SNK_CHECK_GC(24);
+    Tag* new_0_Tag = snk_h_new_0_Tag_1(value);  SNK_CHECK(24); SNK_GC_WITH(new_0_Tag);
     return new_0_Tag;
 }
 
 // L27: def held(cls, value: int | str | None, animal: Animal | None) -> "Tag":
 SNK_SMALL Tag* Tag::held(std::variant<Int, str, std::monostate> value, Animal* animal)
 {
-    SNK_DEF("held", 27, Tag*);  SNK_ROOTS(this, (Tag*) new_0_Tag_1_animal_1);
+    SNK_DEF("held", 27, Tag*);  SNK_ROOTS(this);
 
     // L28: return cls(value, animal=animal)
     Tag* new_0_Tag_1_animal_1 = snk_h_new_0_Tag_1_animal(value, animal);
-            SNK_KEEP(new_0_Tag_1_animal_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(new_0_Tag_1_animal_1);
     return new_0_Tag_1_animal_1;
 }
 
 // L31: def scaled(cls, n: int) -> "Tag":
 SNK_SMALL Tag* Tag::scaled(Int n)
 {
-    SNK_DEF("scaled", 31, Tag*);  SNK_ROOTS(this, n, (Tag*) new_0_Tag);
+    SNK_DEF("scaled", 31, Tag*);  SNK_ROOTS(this, n);
 
     // L32: return cls(n, None, n * 2)
     Tag* new_0_Tag = snk_h_new_0_Tag_3(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, n}, nullptr, n * 2);
-            SNK_KEEP(new_0_Tag); SNK_DROP(n); SNK_CHECK_GC(32);
+            SNK_DROP(n); SNK_CHECK(32); SNK_GC_WITH(new_0_Tag);
     return new_0_Tag;
 }
 
@@ -98,11 +98,11 @@ SNK_SMALL str Tag::show()
     } else {
         value_1 = Int(0);
     }
-    std::int64_t legs = value_1.value();  SNK_ROOTS(this, (str) value_2);
+    std::int64_t legs = value_1.value();  SNK_ROOTS(this);
     // L36: return f"{type(self).__name__} {self.value} {legs} {self.scale}"
     str value_2 = py::format(py::type_attr_name(py::type_of(this)), " ",
             class_make_types::union_text_(this->value), " ", legs, " ", this->scale);
-            SNK_KEEP(value_2); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(value_2);
     return value_2;
 }
 
@@ -144,32 +144,35 @@ SNK_SMALL void Text::init_(str value, Animal* animal, Int scale)
 // L39: class Text(Tag):
 Tag* Text::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0)
 {
-    SNK_LIB_DEF(Tag*);  SNK_ROOTS(this, maker_arg0, (Text*) text_1);
+    SNK_LIB_DEF(Tag*);
 
-    if (maker_arg0.index() == 0) {
+    if (maker_arg0.index() == 0) {  SNK_ROOTS(this, maker_arg0);
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
         //              super().__init__(value + "!", animal, scale)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Text.__init__() argument 1 must be str, not int"))), 39);
     }
 
-    if (maker_arg0 == none) {
+    if (maker_arg0 == none) {  SNK_ROOTS(this, maker_arg0);
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
         //              super().__init__(value + "!", animal, scale)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Text.__init__() argument 1 must be str, not None"))), 39);
     }
-
+            SNK_ROOTS(maker_arg0);
     // L39: class Text(Tag):
     //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
     //         None:
     //              super().__init__(value + "!", animal, scale)
+
     Text* text_1 = py::init_rooted(py::make<Text>(), *std::get_if<1>(&maker_arg0), nullptr, 5);
-            SNK_KEEP(text_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(39);
+            SNK_DROP(maker_arg0); SNK_CHECK(39); SNK_GC_WITH(text_1);
     return text_1;
 }
 
@@ -177,32 +180,35 @@ Tag* Text::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0)
 Tag* Text::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> maker_arg0,
         Animal* maker_arg1)
 {
-    SNK_LIB_DEF(Tag*);  SNK_ROOTS(this, maker_arg0, maker_arg1, (Text*) text_1);
+    SNK_LIB_DEF(Tag*);
 
-    if (maker_arg0.index() == 0) {
+    if (maker_arg0.index() == 0) {  SNK_ROOTS(this, maker_arg0, maker_arg1);
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
         //              super().__init__(value + "!", animal, scale)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Text.__init__() argument 1 must be str, not int"))), 39);
     }
 
-    if (maker_arg0 == none) {
+    if (maker_arg0 == none) {  SNK_ROOTS(this, maker_arg0, maker_arg1);
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
         //              super().__init__(value + "!", animal, scale)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Text.__init__() argument 1 must be str, not None"))), 39);
     }
-
+            SNK_ROOTS(maker_arg0, maker_arg1);
     // L39: class Text(Tag):
     //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
     //         None:
     //              super().__init__(value + "!", animal, scale)
+
     Text* text_1 = py::init_rooted(py::make<Text>(), *std::get_if<1>(&maker_arg0), maker_arg1, 5);
-            SNK_KEEP(text_1); SNK_DROP(maker_arg0, maker_arg1); SNK_CHECK_GC(39);
+            SNK_DROP(maker_arg0, maker_arg1); SNK_CHECK(39); SNK_GC_WITH(text_1);
     return text_1;
 }
 
@@ -210,33 +216,36 @@ Tag* Text::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> maker
 Tag* Text::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0, Animal* maker_arg1,
         Int maker_arg2)
 {
-    SNK_LIB_DEF(Tag*);  SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2, (Text*) text_1);
+    SNK_LIB_DEF(Tag*);
 
-    if (maker_arg0.index() == 0) {
+    if (maker_arg0.index() == 0) {  SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2);
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
         //              super().__init__(value + "!", animal, scale)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Text.__init__() argument 1 must be str, not int"))), 39);
     }
 
-    if (maker_arg0 == none) {
+    if (maker_arg0 == none) {  SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2);
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
         //              super().__init__(value + "!", animal, scale)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Text.__init__() argument 1 must be str, not None"))), 39);
     }
-
+            SNK_ROOTS(maker_arg0, maker_arg1, maker_arg2);
     // L39: class Text(Tag):
     //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
     //         None:
     //              super().__init__(value + "!", animal, scale)
+
     Text* text_1 = py::init_rooted(py::make<Text>(), *std::get_if<1>(&maker_arg0), maker_arg1,
             maker_arg2);
-            SNK_KEEP(text_1); SNK_DROP(maker_arg0, maker_arg1, maker_arg2); SNK_CHECK_GC(39);
+            SNK_DROP(maker_arg0, maker_arg1, maker_arg2); SNK_CHECK(39); SNK_GC_WITH(text_1);
     return text_1;
 }
 
@@ -254,26 +263,28 @@ SNK_SMALL void Number::init_(Optional<Int> value, Bird* animal, Int scale)
 // L44: class Number(Tag):
 Tag* Number::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0)
 {
-    SNK_LIB_DEF(Tag*);  SNK_ROOTS(this, maker_arg0, (Number*) number_1);
+    SNK_LIB_DEF(Tag*);
 
-    if (maker_arg0.index() == 1) {
+    if (maker_arg0.index() == 1) {  SNK_ROOTS(this, maker_arg0);
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
         //              wings = animal.wings if animal is not None else 0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Number.__init__() argument 1 must be int | None, not str"))), 44);
     }
-
+            SNK_ROOTS(maker_arg0);
     // L44: class Number(Tag):
     //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) ->
     //         None:
     //              wings = animal.wings if animal is not None else 0
     //              super().__init__(-value if value is not None else None, animal, scale + wings)
+
     Number* number_1 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
-            nullptr, 3);  SNK_KEEP(number_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(44);
+            nullptr, 3);  SNK_DROP(maker_arg0); SNK_CHECK(44); SNK_GC_WITH(number_1);
     return number_1;
 }
 
@@ -282,48 +293,51 @@ Tag* Number::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> mak
         Animal* maker_arg1)
 {
     SNK_LIB_DEF(Tag*);
-    SNK_ROOTS(this, maker_arg0, maker_arg1, (Number*) number_1, (Number*) number_2);
 
-    if (maker_arg0.index() == 1) {
+    if (maker_arg0.index() == 1) {  SNK_ROOTS(this, maker_arg0, maker_arg1);
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
         //              wings = animal.wings if animal is not None else 0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Number.__init__() argument 1 must be int | None, not str"))), 44);
     }
 
-    if (maker_arg1 == none) {
+    if (maker_arg1 == none) {  SNK_ROOTS(maker_arg0, (Number*) number_1);
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
         //              wings = animal.wings if animal is not None else 0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
+
         Number* number_1 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
                 nullptr, 3);  SNK_KEEP(number_1); SNK_CHECK_GC(44);
         return number_1;
     }
 
-    if (py::is<Bird>(maker_arg1)) {
+    if (py::is<Bird>(maker_arg1)) {  SNK_ROOTS(maker_arg0, maker_arg1, (Number*) number_2);
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
         //              wings = animal.wings if animal is not None else 0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
+
         Number* number_2 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
                 static_cast<Bird*>(maker_arg1), 3);  SNK_KEEP(number_2); SNK_CHECK_GC(44);
         return number_2;
     }
-
+            SNK_ROOTS(this, maker_arg0, maker_arg1);
     // L44: class Number(Tag):
     //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) ->
     //         None:
     //              wings = animal.wings if animal is not None else 0
     //              super().__init__(-value if value is not None else None, animal, scale + wings)
+
     SNK_RAISE(py::exception_with<TypeError>(
             py::box("Number.__init__() argument 'animal' must be Bird | None, not " +
             py::type_attr_name(py::type_of(maker_arg1)))), 44);
@@ -334,48 +348,52 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
         Animal* maker_arg1, Int maker_arg2)
 {
     SNK_LIB_DEF(Tag*);
-    SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2, (Number*) number_1, (Number*) number_2);
 
-    if (maker_arg0.index() == 1) {
+    if (maker_arg0.index() == 1) {  SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2);
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
         //              wings = animal.wings if animal is not None else 0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
+
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("Number.__init__() argument 1 must be int | None, not str"))), 44);
     }
 
-    if (maker_arg1 == none) {
+    if (maker_arg1 == none) {  SNK_ROOTS(maker_arg0, maker_arg2, (Number*) number_1);
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
         //              wings = animal.wings if animal is not None else 0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
+
         Number* number_1 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
                 nullptr, maker_arg2);  SNK_KEEP(number_1); SNK_CHECK_GC(44);
         return number_1;
     }
 
     if (py::is<Bird>(maker_arg1)) {
+                SNK_ROOTS(maker_arg0, maker_arg1, maker_arg2, (Number*) number_2);
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
         //              wings = animal.wings if animal is not None else 0
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
+
         Number* number_2 = py::init(py::make<Number>(), py::union_cast<Optional<Int>>(maker_arg0),
                 static_cast<Bird*>(maker_arg1), maker_arg2);  SNK_KEEP(number_2); SNK_CHECK_GC(44);
         return number_2;
     }
-
+            SNK_ROOTS(this, maker_arg0, maker_arg1, maker_arg2);
     // L44: class Number(Tag):
     //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) ->
     //         None:
     //              wings = animal.wings if animal is not None else 0
     //              super().__init__(-value if value is not None else None, animal, scale + wings)
+
     SNK_RAISE(py::exception_with<TypeError>(
             py::box("Number.__init__() argument 2 must be Bird | None, not " +
             py::type_attr_name(py::type_of(maker_arg1)))), 44);
@@ -488,11 +506,11 @@ Tag* Listed::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
 // L57: def of(cls, text: str) -> "Problem":
 SNK_SMALL Problem* Problem::of(str text)
 {
-    SNK_DEF("of", 57, Problem*);  SNK_ROOTS(this, text, (Problem*) new_2_Problem);
+    SNK_DEF("of", 57, Problem*);  SNK_ROOTS(this, text);
 
     // L58: return cls(text)
     Problem* new_2_Problem = snk_h_new_2_Problem_1(py::box(text));
-            SNK_KEEP(new_2_Problem); SNK_DROP(text); SNK_CHECK_GC(58);
+            SNK_DROP(text); SNK_CHECK(58); SNK_GC_WITH(new_2_Problem);
     return new_2_Problem;
 }
 
@@ -513,7 +531,7 @@ SNK_SMALL void Named::init_(str name)
 // L61: class Named(Problem):
 Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
 {
-    SNK_LIB_DEF(Problem*);  SNK_ROOTS(this, maker_arg0, (str) tmp_1, (Named*) named_1);
+    SNK_LIB_DEF(Problem*);  SNK_ROOTS(this, maker_arg0, (str) tmp_1);
 
     if (!py::any_is_str(maker_arg0)) {
         if (maker_arg0.is_none()) {
@@ -532,7 +550,6 @@ Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("Named.__init__() argument 1 must be str, not bool"))), 61);
         }
-                SNK_GC();
 
         if (py::any_is_int(maker_arg0)) {
             // L61: class Named(Problem):
@@ -541,7 +558,6 @@ Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("Named.__init__() argument 1 must be str, not int"))), 61);
         }
-                SNK_GC();
 
         if (py::any_is_float(maker_arg0)) {
             // L61: class Named(Problem):
@@ -566,8 +582,7 @@ Problem* Named::snk_h_new_2_Problem_1(Any maker_arg0)
     //              super().__init__("named " + name)
     str tmp_1 = py::unbox_str(maker_arg0, nullptr);
             SNK_KEEP(tmp_1); SNK_DROP(maker_arg0); SNK_CHECK_GC(61);
-    Named* named_1 = py::init_rooted(py::make<Named>(), tmp_1);
-            SNK_KEEP(named_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+    Named* named_1 = py::init_rooted(py::make<Named>(), tmp_1);  SNK_CHECK(61);
     return named_1;
 }
 
@@ -576,12 +591,12 @@ str tried(Tag* kind, std::variant<Int, str, std::monostate> value)
 {
     SNK_DEF("tried", 66, str);
 
-    str result = {};  SNK_ROOTS(kind, value, result, (Tag*) of_1);
+    str result = {};  SNK_ROOTS(kind, result, (Tag*) of_1);
     SNK_TRY {
         // L68: return kind.of(value).show()
-        Tag* of_1 = kind->of(value);  SNK_KEEP(of_1); SNK_CHECK_GC(68);
+        Tag* of_1 = kind->of(value);  SNK_KEEP(of_1); SNK_CHECK(68);
         str show_1 = of_1->show();  SNK_CHECK(68);
-        result = show_1;  SNK_KEEP(result);
+        result = show_1;
     } SNK_EXCEPT(TypeError) {
         result = py::type_attr_name(py::type_of(kind)) + " refuses";  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
@@ -596,34 +611,30 @@ void snk_h_top()
     // L73: kinds: list[Tag] = [Tag(0), Text("t"), Number(1), Listed([1, 2])]
     Tag* tag_1 = py::init(py::make<Tag>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 0}, nullptr, 1);
-            SNK_ROOTS(tag_1, (Text*) text_1, (py::shadow::ErasedWide) held, (Tag*) kind_item_1,
-                    (py::shadow::ErasedWide) held_3,
-                    (std::variant<Int, str, std::monostate>) value_item_1, (str) tried_2,
-                    (py::shadow::ErasedWide) held_4, (Tag*) kind_item_2, (Tag*) kind_2,
-                    (Tag*) kind_3, (Bird*) bird_1, (Tag*) held_1, (Tag*) kind_4, (Tag*) kind_5,
-                    (Tag*) held_2, (Tag*) item_3, (Tag*) scaled_1, (str) show_3, (Tag*) item_4,
-                    (Tag*) scaled_2, (Problem*) problem_1, (Named*) named_1,
-                    (py::shadow::ErasedWide) held_5, (Problem*) p_item_1, (Problem*) p_1);
-    Text* text_1 = py::init_rooted(py::make<Text>(), "t", nullptr, 5);
-            SNK_KEEP(text_1); SNK_CHECK_GC(73);
+            SNK_ROOTS(tag_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_3,
+                    (str) tried_2, (py::shadow::ErasedWide) held_4, (Tag*) kind_2, (Tag*) kind_3,
+                    (Bird*) bird_1, (Tag*) held_1, (Tag*) kind_4, (Tag*) kind_5, (Tag*) held_2,
+                    (Tag*) item_3, (Tag*) scaled_1, (str) show_3, (Tag*) item_4, (Tag*) scaled_2,
+                    (Problem*) problem_1, (py::shadow::ErasedWide) held_5, (Problem*) p_1);
+    Text* text_1 = py::init_rooted(py::make<Text>(), "t", nullptr, 5);  SNK_CHECK(73);
     Number* number_1 = py::init(py::make<Number>(), Optional<Int>{py::some, 1}, nullptr, 3);
             SNK_CHECK(73);
     Listed* listed_1 = py::init(py::make<Listed>(), list<Int>{1, 2}, nullptr, 1);  SNK_CHECK(73);
     class_make_types::kinds = py::stored_global<list<Tag*>>(
-            list<Tag*>{tag_1, text_1, number_1, listed_1});  SNK_DROP(tag_1, text_1);
+            list<Tag*>{tag_1, text_1, number_1, listed_1});  SNK_DROP(tag_1);
     class_make_types::values = py::stored_global<list<std::variant<Int, str, std::monostate>>>(
             list<std::variant<Int, str, std::monostate>>{
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "s"}});
     {
         auto&& held = class_make_types::kinds;  SNK_KEEP(held);
-        for (Tag* kind_item_1 : held) {  SNK_KEEP(kind_item_1); SNK_GC();
+        for (Tag* kind_item_1 : held) {  SNK_GC_WITH(kind_item_1);
             class_make_types::kind = kind_item_1;  SNK_POLL(75);
             class_make_types::snk_h_set_kind = true;
             {
                 auto&& held_3 = class_make_types::values;  SNK_KEEP(held_3);
                 for (std::variant<Int, str, std::monostate> value_item_1 : held_3) {
-                            SNK_KEEP(value_item_1); SNK_GC();
+                            SNK_GC_WITH(value_item_1);
                     class_make_types::value = value_item_1;  SNK_POLL(76);
                     class_make_types::snk_h_set_value = true;
                     // L77: print(tried(kind, value))
@@ -648,7 +659,7 @@ void snk_h_top()
     py::print(tried_2, tried_3);  SNK_DROP(tried_2); SNK_CHECK_GC(78);
     {
         auto&& held_4 = class_make_types::kinds.slice(0, 3);  SNK_KEEP(held_4); SNK_GC();
-        for (Tag* kind_item_2 : held_4) {  SNK_KEEP(kind_item_2); SNK_GC();
+        for (Tag* kind_item_2 : held_4) {  SNK_GC_WITH(kind_item_2);
             class_make_types::kind = kind_item_2;  SNK_POLL(79);
             class_make_types::snk_h_set_kind = true;
             // L80: print(kind.held("a" if type(kind) is not Number else 7, Bird()).show())
@@ -685,12 +696,12 @@ void snk_h_top()
     // L83: problems: list[Problem] = [Problem("p"), Named("n")]
     Problem* problem_1 = py::exception_with<Problem>(py::box(str("p")));
             SNK_KEEP(problem_1); SNK_GC();
-    Named* named_1 = py::init_rooted(py::make<Named>(), "n");  SNK_KEEP(named_1); SNK_CHECK_GC(83);
+    Named* named_1 = py::init_rooted(py::make<Named>(), "n");  SNK_CHECK(83);
     class_make_types::problems = py::stored_global<list<Problem*>>(
-            list<Problem*>{problem_1, named_1});  SNK_DROP(named_1, problem_1);
+            list<Problem*>{problem_1, named_1});  SNK_DROP(problem_1);
     {
         auto&& held_5 = class_make_types::problems;  SNK_KEEP(held_5);
-        for (Problem* p_item_1 : held_5) {  SNK_KEEP(p_item_1); SNK_GC();
+        for (Problem* p_item_1 : held_5) {  SNK_GC_WITH(p_item_1);
             class_make_types::p = p_item_1;  SNK_POLL(84);
             class_make_types::snk_h_set_p = true;
             // L85: print(repr(p.of("x")))

@@ -23,6 +23,8 @@ using py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 export namespace snk::registry {
 
+inline constexpr const char* snk_file_ = "registry.py";
+
 // L4: class Player:
 struct Player : Object {
     static const py::GcType gc_type;
@@ -42,10 +44,23 @@ inline Player* HERO{};
 inline Int FIRST{};
 
 // L10: def log(what: str) -> int:
-SNK_SMALL std::int64_t log(str what);
+inline SNK_SMALL std::int64_t log(str what)
+{
+    registry::EVENTS.append(what);
+    return py::len(registry::EVENTS).value();
+}
 
 // L23: def bump() -> None:
-SNK_SMALL void bump();
+inline SNK_SMALL void bump()
+{
+    SNK_DEF_LEAF("bump", 23, void);
+
+    // L24: items.append(len(items) + LEVELS[2])
+    Int tmp_1 = py::len(registry::items);
+    Int item_1{};
+    SNK_REQUIRE(registry::LEVELS.item(2, item_1), 24);
+    registry::items.append(tmp_1 + item_1);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

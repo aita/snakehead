@@ -6,4 +6,4 @@ def bisect_right(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> Any: may raise T
 def bisect_left(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes a, x, lo, hi, key
 def bisect(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes a, x, lo, hi, key
 def insort(a: Any, x: Any, lo: Any, hi: Any, key: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes a, x, lo, hi, key
-cpp-interface 1697f5fe965a86e47dd9c62a4ea8e7e4
+cpp-interface dfca8ea2435877ab66b3678ad379de47

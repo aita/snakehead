@@ -16,9 +16,9 @@ class K: heap
 def _snk_function_dynamic_decorated_attributes_L_snk_as___repr__() -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def _snk_function_dynamic_decorated_attributes_L_snk_as_bad() -> Any: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class L: heap
-  def _snk_plain_dynamic_decorated_attributes_L_snk_as___repr__() -> str: noalloc
-  def _snk_plain_dynamic_decorated_attributes_L_snk_as_bad() -> float: may raise ZeroDivisionError; noalloc
+  def _snk_plain_dynamic_decorated_attributes_L_snk_as___repr__() -> Any: may raise RecursionError; noalloc
+  def _snk_plain_dynamic_decorated_attributes_L_snk_as_bad() -> Any: may raise ZeroDivisionError, RecursionError; noalloc
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 7e18b773d7a0edcc5a04969c79c4ae67
+cpp-interface 6eb9bb513d0e2b9fecf7937a0b858685

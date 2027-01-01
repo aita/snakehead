@@ -30,11 +30,11 @@ constexpr const char* snk_file_ = "unicode.py";
 // L14: def mix(h: int, s: str) -> int:
 std::int64_t mix(Int h, str s)
 {
-    SNK_DEF("mix", 14, std::int64_t);  SNK_ROOTS(h, s, (py::shadow::ErasedWide) held, (str) ch);
+    SNK_DEF("mix", 14, std::int64_t);
 
-    {
-        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
-        for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(15);
+    {  SNK_ROOTS(h, s);
+        auto held = s.each_char();  SNK_GC_WITH(held);
+        for (str ch : held) {  SNK_GC_WITH(held, ch); SNK_POLL(15);
             // L16: h = (h * 131 + ord(ch)) % MODULUS
             Int tmp_1 = py::ord(ch);  SNK_CHECK(16);
             h = py::own::mod<1>(py::own::add<1>(h * 131, tmp_1), Int(MODULUS));  SNK_KEEP(h);
@@ -46,14 +46,14 @@ std::int64_t mix(Int h, str s)
 // L20: def flags(s: str) -> int:
 Int flags(str s)
 {
-    SNK_DEF("flags", 20, Int);  SNK_ROOTS(s, (list<bool>) bits, (Int) n);
+    SNK_DEF("flags", 20, Int);  SNK_ROOTS(s);
 
     list<bool> bits{s.isalpha_(), s.isdigit_(), s.isdecimal_(), s.isnumeric_(), s.isalnum_(),
             s.isupper_(), s.islower_(), s.istitle_(), s.isspace_(), s.isprintable_(),
-            s.isidentifier_(), s.isascii_()};  SNK_KEEP(bits); SNK_DROP(s); SNK_GC();
-    Int n = 0;  SNK_KEEP(n);
-    for (bool b : bits) {  SNK_GC_POLL(24);
-        py::replace(n, py::own::add<1>(n * 2, b ? Int(1) : Int(0)));  SNK_KEEP(n);
+            s.isidentifier_(), s.isascii_()};  SNK_DROP(s); SNK_GC_WITH(bits);
+    Int n = 0;
+    for (bool b : bits) {  SNK_GC_WITH(bits, n); SNK_POLL(24);
+        py::replace(n, py::own::add<1>(n * 2, b ? Int(1) : Int(0)));
     }
     return n;
 }
@@ -66,12 +66,10 @@ std::int64_t block(Int start, Int stop)
     std::int64_t h = 0;
     Int c_from_1 = start;
     Int c_to_1 = stop;
-            SNK_ROOTS((py::RangeLoop<true>) c_range_1, (Int) c, (str) ch,
-                    (py::shadow::ErasedWide) held, (str) s);
     py::RangeLoop<true> c_range_1 = py::RangeLoop<true>(c_from_1, c_to_1, 1);
-            SNK_KEEP(c_range_1); SNK_GC();
+            SNK_GC_WITH(start, stop, c_from_1, c_to_1, c_range_1);
     {
-        Int c;  SNK_KEEP(c);
+        Int c;  SNK_ROOTS(c_range_1, c, (str) ch, (py::shadow::ErasedWide) held, (str) s);
         for (; c_range_1.next(c); ) {  SNK_KEEP(c); SNK_KEEP_MOVED(c_range_1); SNK_GC_POLL(31);
             str ch = py::chr(c);  SNK_KEEP(ch); SNK_CHECK(32);
             {
@@ -260,9 +258,7 @@ void main()
             125280,
         };
         return py::of_rows<list<Int>>(snk_rows_);
-    }();
-            SNK_ROOTS(words, digits, starts, stops, (str) w, (Int) flags_1, (str) d,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) snk_u_5, (Int) snk_u_6);
+    }();  SNK_ROOTS(words, digits, starts, stops, (str) w, (Int) flags_1, (str) d, (Int) snk_u_5);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
         py::print(py::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(),
                 w.casefold());  SNK_CHECK(68);
@@ -295,35 +291,15 @@ void main()
     py::print(py::repr(" ­ ​󰀀͸﷐ é ✓ 字"));  SNK_GC();
     // L77: for k in range(len(starts)):
     //          print(starts[k], block(starts[k], stops[k]))
-    Int k_from_1 = Int(0);
-    Int k_to_1 = py::len(starts);
-    std::int64_t k_a_1 = 0;
-    std::int64_t k_b_1 = 0;
-    bool k_cut_1 = false;
-    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-    if (k_cut_1) {
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1); SNK_GC();
-        Int k_big_1;  SNK_KEEP(k_big_1);
-        for (; k_range_1.next(k_big_1); ) {
-                    SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(77);
+    std::int64_t k_stop_1 = py::len(starts).value();
+    for (std::int64_t k = 0; k < k_stop_1; ) {  SNK_GC_POLL(77);
+        const std::int64_t k_end_1 = py::range_block_end(k, k_stop_1, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
             // L78: print(starts[k], block(starts[k], stops[k]))
-            Int snk_u_5 = starts.unchecked(k_big_1.value());  SNK_KEEP(snk_u_5);
-            std::int64_t block_1 = unicode::block(starts.unchecked(k_big_1.value()),
-                    stops.unchecked(k_big_1.value()));  SNK_CHECK(78);
+            Int snk_u_5 = starts.unchecked(k);  SNK_KEEP(snk_u_5);
+            std::int64_t block_1 = unicode::block(starts.unchecked(k), stops.unchecked(k));
+                    SNK_CHECK(78);
             py::print(snk_u_5, block_1);  SNK_CHECK(78);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(77);
-            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
-            for (; k < k_end_1; k++) {  SNK_GC();
-                // L78: print(starts[k], block(starts[k], stops[k]))
-                Int snk_u_6 = starts.unchecked(k);  SNK_KEEP(snk_u_6);
-                std::int64_t block_2 = unicode::block(starts.unchecked(k), stops.unchecked(k));
-                        SNK_CHECK(78);
-                py::print(snk_u_6, block_2);  SNK_CHECK(78);
-            }
         }
     }
 }

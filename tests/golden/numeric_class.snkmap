@@ -3,21 +3,21 @@ file numeric_class.cppm numeric_class.py
 28 8 class Vec[T: Numeric]:
 g 64
 83 46 class Body[T: Numeric]:
-g 116
-g 132
-151 58 class Grid:
-288 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
-292 64 out = zero
-293 65 for v in vs:
-294 66 out = out + v
-296 67 return out
-f 289 297 63 total
-299 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
-303 64 out = zero
-304 65 for v in vs:
-305 66 out = out + v
-307 67 return out
-f 300 308 63 total
+g 122
+g 138
+157 58 class Grid:
+294 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
+298 64 out = zero
+299 65 for v in vs:
+300 66 out = out + v
+302 67 return out
+f 295 303 63 total
+305 63 def total[T: Numeric](vs: list[Vec[T]], zero: Vec[T]) -> Vec[T]:
+309 64 out = zero
+310 65 for v in vs:
+311 66 out = out + v
+313 67 return out
+f 306 314 63 total
 file numeric_class.impl.cpp numeric_class.py
 22 59 def __init__(self) -> None:
 26 60 self.cells: list[Vec[u8]] = [Vec(u8(1), u8(2))]
@@ -188,26 +188,26 @@ f 503 509 54 push
 517 55 return self.speed.scale(self.mass)
 f 513 520 54 push
 523 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
-546 71 c = Vec(i8(100), i8(-100))
-561 73 a + a,
-563 74 b - b,
-565 75 -a,
-567 76 a.scale(3),
-568 77 b.dot(b),
-569 78 a.twice(),
-570 79 a == a,
-571 80 a == Vec(1, 3),
-572 81 a.x,
-573 82 b.longer(b.twice()),
-575 72 print(
-580 84 print(c + c, c.twice(), c.dot(c), -c)
-590 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
-593 86 p.step()
-594 87 p.step()
-596 88 print(p.at, p.push(), p)
-601 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
-607 90 q.step()
-609 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
-620 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
-f 524 633 1 <module>
-637 70 a, b = Vec(1, 2), Vec(1.5, 2.5)
+537 71 c = Vec(i8(100), i8(-100))
+562 73 a + a,
+564 74 b - b,
+566 75 -a,
+568 76 a.scale(3),
+569 77 b.dot(b),
+570 78 a.twice(),
+571 79 a == a,
+572 80 a == Vec(1, 3),
+573 81 a.x,
+574 82 b.longer(b.twice()),
+576 72 print(
+581 84 print(c + c, c.twice(), c.dot(c), -c)
+591 85 p = Body(Vec(0.0, 0.0), Vec(1.0, 0.5), 2.0)
+594 86 p.step()
+595 87 p.step()
+597 88 print(p.at, p.push(), p)
+602 89 q = Body(Vec(i32(2**31 - 1), i32(0)), Vec(i32(1), i32(1)), i32(3))
+608 90 q.step()
+610 91 print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
+622 92 print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
+f 524 635 1 <module>
+639 70 a, b = Vec(1, 2), Vec(1.5, 2.5)

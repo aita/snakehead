@@ -77,6 +77,7 @@ SNK_SMALL Any function(Any self, Any x = py::box(Int(1)));
 
 // L11: lambda self:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self);
 
     void trace_fields(py::Tracer&) const;

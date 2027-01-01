@@ -43,9 +43,9 @@ SNK_SMALL str Item::repr_()
 {
     SNK_DEF("__repr__", 13, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L14: return f"Item({self.n})"
-    str value_1 = py::format("Item(", this->n, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(14);
+    str value_1 = py::format("Item(", this->n, ")");  SNK_CHECK(14); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -194,13 +194,13 @@ void run(Base* b)
     //          b.size,
     //      )
     Item* print_arg0 = b->ident(py::init(py::make<Item>(), 1));
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(40);
+            SNK_KEEP(print_arg0); SNK_CHECK(40);
     Int print_arg1 = b->count(2, 1);  SNK_KEEP(print_arg1); SNK_CHECK(41);
     Int print_arg2 = b->count(2, 5);  SNK_KEEP(print_arg2); SNK_CHECK(42);
     Int print_arg3 = b->count(2, 7);  SNK_KEEP(print_arg3); SNK_CHECK(43);
     str print_arg4 = b->name(nullptr);  SNK_KEEP(print_arg4); SNK_CHECK(44);
     Optional<Int> print_arg5 = b->maybe(1.5);  SNK_KEEP(print_arg5); SNK_CHECK(45);
-    Int print_arg6 = b->size();  SNK_KEEP(print_arg6);
+    Int print_arg6 = b->size();  SNK_KEEP(print_arg6); SNK_CHECK(46);
     str print_text0 = print_arg0->str_();
             SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(39);
     py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4,
@@ -214,19 +214,19 @@ str named(Base* b)
 {
     SNK_DEF("named", 51, str);
 
-    str result = {};  SNK_ROOTS(b, result, (str) name_1, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(b, result);
     SNK_TRY {
         // L53: return b.name(Item(4))
-        str name_1 = b->name(py::init(py::make<Item>(), 4));  SNK_KEEP(name_1); SNK_CHECK_GC(53);
+        str name_1 = b->name(py::init(py::make<Item>(), 4));  SNK_CHECK(53);
         result = name_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L55: return f"TypeError {e}"
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
-        result = py::format("TypeError ", tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
+        result = py::format("TypeError ", tmp_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L57: return f"ValueError {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-        result = py::format("ValueError ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(57); SNK_GC_WITH(tmp_2);
+        result = py::format("ValueError ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -235,13 +235,14 @@ str named(Base* b)
 SNK_SMALL void show(T* t)
 {
     SNK_DEF("show", 94, void);
+    SNK_ROOTS(t, (Optional<Int>) off_1, (Any) f_1, (std::pair<Int, str>) pair_1,
+            (list<str>) names_1);
 
     // L95: print(t.off(), t.f(2) is None, t.pair(3), t.names())
-    Optional<Int> off_1 = t->off();  SNK_CHECK(95);
-    Any f_1 = t->f(2);  SNK_CHECK(95);
-            SNK_ROOTS(t, off_1, f_1, (std::pair<Int, str>) pair_1, (list<str>) names_1);
+    Optional<Int> off_1 = t->off();  SNK_KEEP(off_1); SNK_CHECK(95);
+    Any f_1 = t->f(2);  SNK_KEEP(f_1); SNK_CHECK(95);
     bool snk_u = f_1.is_none();  SNK_DROP(f_1); SNK_GC();
-    std::pair<Int, str> pair_1 = t->pair(3);  SNK_KEEP(pair_1);
+    std::pair<Int, str> pair_1 = t->pair(3);  SNK_KEEP(pair_1); SNK_CHECK(95);
     list<str> names_1 = t->names();  SNK_KEEP(names_1); SNK_DROP(t); SNK_CHECK(95);
     py::print(bases::union_text_(off_1), snk_u, pair_1, names_1);
             SNK_DROP(names_1, off_1, pair_1); SNK_CHECK_GC(95);
@@ -268,7 +269,7 @@ void same(U* a, U* b)
         bool eq_1 = py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
                 SNK_CHECK_GC(100);
         bool held100 = eq_1;
-        Int _hash_1 = a->hash_();
+        Int _hash_1 = a->hash_();  SNK_CHECK(100);
         Int held100_2 = py::hash_result(_hash_1);  SNK_KEEP(held100_2); SNK_GC();
         list<U*> held100_3{a, b};  SNK_KEEP(held100_3);
         dict<U*, Int> held100_4 = dict<U*, Int>{{a, 1}};  SNK_KEEP(held100_4); SNK_CHECK(100);

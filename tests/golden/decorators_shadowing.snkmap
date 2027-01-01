@@ -128,7 +128,7 @@ f 269 275 79 limit
 314 151 return x + 1
 318 149 @opt(None)
 322 70 if pre is not None:
-325 71 print(pre.upper())
+324 71 print(pre.upper())
 327 72 return f(x)
 f 319 328 149 inner
 335 148 @opt("a")
@@ -185,17 +185,17 @@ f 491 495 108 show
 515 115 print(t)
 f 499 518 179 wrapper
 521 123 @times(5)
-540 128 @lam(7)
-547 133 @comp(100)
-554 138 @shadow
-559 143 @caught(3)
-566 149 @opt(None)
-569 148 @opt("a")
-572 154 @limit(0)
-576 159 @limit(2, scale=2.5)
-581 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
-591 175 print(caught_one(1))
-593 176 say("hi")
-595 184 bye("bye")
-f 522 596 1 <module>
-600 123 @times(5)
+539 128 @lam(7)
+546 133 @comp(100)
+553 138 @shadow
+558 143 @caught(3)
+564 149 @opt(None)
+567 148 @opt("a")
+570 154 @limit(0)
+574 159 @limit(2, scale=2.5)
+579 174 print(a(1), b(1), c(1), d(1), e(1), g(1), h(7), two("x"))
+589 175 print(caught_one(1))
+591 176 say("hi")
+593 184 bye("bye")
+f 522 594 1 <module>
+598 123 @times(5)

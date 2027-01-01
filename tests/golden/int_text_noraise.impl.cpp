@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module int_text_noraise;
@@ -53,7 +52,7 @@ SNK_SMALL str fixed(std::int64_t n, bool b, double x)
 // L18: def ranged(n: int) -> str:
 SNK_SMALL str ranged(Int n)
 {
-    SNK_DEF("ranged", 18, str);  SNK_ROOTS(n, (str) tmp_1);
+    SNK_DEF("ranged", 18, str);  SNK_ROOTS(n);
 
     if ((-std::int64_t{9223372036854775807} - 1) <= n &&
             n <
@@ -61,7 +60,7 @@ SNK_SMALL str ranged(Int n)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())) {
         // L20: return str(n)
-        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        str tmp_1 = py::to_str(n);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
             SNK_DROP(n); SNK_GC();
@@ -74,14 +73,14 @@ str caught(Int n)
 {
     SNK_DEF("caught", 25, str);
 
-    str result = {};  SNK_ROOTS(n, result, (str) value_1);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L27: return f"<{n}>"
-        str value_1 = py::format("<", n, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(27);
-        result = value_1;  SNK_KEEP(result); SNK_DROP(value_1);
+        str value_1 = py::format("<", n, ">");  SNK_CHECK(27); SNK_GC_WITH(value_1);
+        result = value_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError) {
         result = "too long";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -90,16 +89,17 @@ str caught(Int n)
 Int counted(std::int64_t k)
 {
     SNK_DEF("counted", 33, Int);
-    SNK_ROOTS((py::stack<D>) d_obj, (D*) print_arg0, (list<std::int64_t>) print_arg1);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<D> d_obj;
     std::int64_t t = 0;
+            SNK_ROOTS((py::stack<D>) d_obj, (D*) print_arg0, (list<std::int64_t>) print_arg1);
     for (std::int64_t i = 0; i < 10; i++) {  SNK_GC();
         py::print_with(" ", " ", i);
         t += py::len(py::to_str(Int(i))).value();
     }
+            SNK_KEEP(d_obj);
     // L38: print(D(k, "a"), [k])
-    D* print_arg0 = py::init_rooted(d_obj.make(), k, "a");  SNK_KEEP(print_arg0); SNK_GC();
+    D* print_arg0 = py::init_fresh(d_obj.make(), k, "a");  SNK_KEEP(print_arg0); SNK_GC();
     list<std::int64_t> print_arg1{k};  SNK_KEEP(print_arg1);
     py::print(py::text_of(print_arg0), print_arg1);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(38);
@@ -110,16 +110,15 @@ Int counted(std::int64_t k)
 // L53: def bounded(n: int, xs: list[int], s: str) -> None:
 void bounded(Int n, list<Int> xs, str s)
 {
-    SNK_DEF("bounded", 53, void);
-    SNK_ROOTS(n, xs, s, (Int) counted55_16, (py::shadow::ErasedWide) held);
+    SNK_DEF("bounded", 53, void);  SNK_ROOTS(n, xs, s, (Int) i, (Int) x);
 
     py::print(py::format_int(n, "x").slice(0, 5), py::format_int(n, "#b").slice(0, 5),
             py::format_int(n, "#x").slice(0, 5), xs.count(1), s.find("b"));
             SNK_DROP(s); SNK_CHECK_GC(54);
     std::int64_t count55_16 = 1;
-    for (Int counted55_16 : xs) {  SNK_KEEP(counted55_16); SNK_GC_POLL(55);
-        auto held = std::pair<Int, Int>{count55_16, counted55_16};  SNK_KEEP(held);
-        auto& [i, x] = held;
+    for (Int counted55_16 : xs) {  SNK_GC_WITH(counted55_16); SNK_POLL(55);
+        Int i = py::small(count55_16);  SNK_KEEP(i);
+        Int x = counted55_16;  SNK_KEEP(x);
         count55_16 += 1;
         py::print(i, i.value() + 1, x == n);  SNK_CHECK(56);
     }
@@ -141,7 +140,7 @@ void snk_h_top()
     //          counted(i64(2)),
     //      )
     str fixed_1 = int_text_noraise::fixed(static_cast<std::int64_t>(3), true, 1.5);
-            SNK_KEEP(fixed_1); SNK_CHECK_GC(43);
+            SNK_KEEP(fixed_1); SNK_CHECK(43);
     str ranged_1 = int_text_noraise::ranged(7);  SNK_KEEP(ranged_1); SNK_CHECK(44);
     str ranged_2 = int_text_noraise::ranged(
             (

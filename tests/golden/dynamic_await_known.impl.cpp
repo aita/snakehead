@@ -1455,13 +1455,13 @@ Generator<Any, Any, Any>* Wait::snk_u_ZuZuawait_Zu()
 // L19: async def plain(a, b):
 SNK_SMALL Any plain(Int a, Int b)
 {
-    SNK_DEF("plain", 19, Any);  SNK_ROOTS(a, b, (Any) gen);
+    SNK_DEF("plain", 19, Any);  SNK_ROOTS(a, b);
 
     // L19: async def plain(a, b):
     //          return a, b
 
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_plain>(py::box(a), b));
-            SNK_KEEP(gen); SNK_DROP(a, b); SNK_GC();
+            SNK_DROP(a, b); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("plain"))));
 }
@@ -1469,15 +1469,16 @@ SNK_SMALL Any plain(Int a, Int b)
 // L23: async def given(a, b=2, *more, key=3):
 SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key)
 {
-    SNK_DEF("given", 23, Any);  SNK_ROOTS(a, b, key, (Any) more, (Any) gen);
+    SNK_DEF("given", 23, Any);
 
-    Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
-
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(a, b, _dyn_more, key, more);
+            SNK_ROOTS(a, b, key, more);
     // L23: async def given(a, b=2, *more, key=3):
     //          return a, b, more, key
+
     Any gen = py::dyn::from_generator(
             py::make<dynamic_await_known::_dyn_co_given>(a, b, more, key));
-            SNK_KEEP(gen); SNK_DROP(a, b, key, more); SNK_GC();
+            SNK_DROP(a, b, key, more); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("given"))));
 }
@@ -1485,13 +1486,13 @@ SNK_SMALL Any given(Int a, Int b, tuple_of<Any> _dyn_more, Int key)
 // L27: async def later(a, b=5):
 SNK_SMALL Any later(Int a, Int b)
 {
-    SNK_DEF("later", 27, Any);  SNK_ROOTS(a, b, (Any) gen);
+    SNK_DEF("later", 27, Any);  SNK_ROOTS(a, b);
 
     // L27: async def later(a, b=5):
     //          return a - b
 
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_later>(a, b));
-            SNK_KEEP(gen); SNK_DROP(a, b); SNK_GC();
+            SNK_DROP(a, b); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("later"))));
 }
@@ -1499,13 +1500,13 @@ SNK_SMALL Any later(Int a, Int b)
 // L31: async def replaced(n):
 SNK_SMALL Any replaced(Int n)
 {
-    SNK_DEF("replaced", 31, Any);  SNK_ROOTS(n, (Any) gen);
+    SNK_DEF("replaced", 31, Any);  SNK_ROOTS(n);
 
     // L31: async def replaced(n):
     //          return "first", n
 
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_replaced>(n));
-            SNK_KEEP(gen); SNK_DROP(n); SNK_GC();
+            SNK_DROP(n); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("replaced"))));
 }
@@ -1513,13 +1514,13 @@ SNK_SMALL Any replaced(Int n)
 // L35: async def tells(n):
 SNK_SMALL Any tells(Int n)
 {
-    SNK_DEF("tells", 35, Any);  SNK_ROOTS(n, (Any) gen);
+    SNK_DEF("tells", 35, Any);  SNK_ROOTS(n);
 
     // L35: async def tells(n):
     //          return "tells", n
 
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_tells>(n));
-            SNK_KEEP(gen); SNK_DROP(n); SNK_GC();
+            SNK_DROP(n); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("tells"))));
 }
@@ -1543,7 +1544,7 @@ SNK_SMALL Any calls()
 // L45: async def order(log):
 SNK_SMALL Any order(Any log)
 {
-    SNK_DEF("order", 45, Any);  SNK_ROOTS(log, (Any) gen);
+    SNK_DEF("order", 45, Any);  SNK_ROOTS(log);
 
     // L45: async def order(log):
     //          def say(x):
@@ -1554,7 +1555,7 @@ SNK_SMALL Any order(Any log)
     //          return first, await plain(await ask("x"), say(3)), log
 
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_order>(log));
-            SNK_KEEP(gen); SNK_DROP(log); SNK_GC();
+            SNK_DROP(log); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("order"))));
 }
@@ -1562,13 +1563,13 @@ SNK_SMALL Any order(Any log)
 // L54: async def parameter(tells):
 SNK_SMALL Any parameter(Any tells)
 {
-    SNK_DEF("parameter", 54, Any);  SNK_ROOTS(tells, (Any) gen);
+    SNK_DEF("parameter", 54, Any);  SNK_ROOTS(tells);
 
     // L54: async def parameter(tells):
     //          return await tells(1)
 
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_parameter>(tells));
-            SNK_KEEP(gen); SNK_DROP(tells); SNK_GC();
+            SNK_DROP(tells); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("parameter"))));
 }
@@ -1592,7 +1593,7 @@ SNK_SMALL Any looped()
 // L65: async def raises(n):
 SNK_SMALL Any raises(Int n)
 {
-    SNK_DEF("raises", 65, Any);  SNK_ROOTS(n, (Any) gen);
+    SNK_DEF("raises", 65, Any);  SNK_ROOTS(n);
 
     // L65: async def raises(n):
     //          if n == 0:
@@ -1603,7 +1604,7 @@ SNK_SMALL Any raises(Int n)
     //              print("left", n)
 
     Any gen = py::dyn::from_generator(py::make<dynamic_await_known::_dyn_co_raises>(n));
-            SNK_KEEP(gen); SNK_DROP(n); SNK_GC();
+            SNK_DROP(n); SNK_GC_WITH(gen);
     return py::box(py::init(py::make<::snk::_dyn_coroutines::coroutine>(), gen,
             py::box(str("raises"))));
 }
@@ -1635,9 +1636,8 @@ Any drive(Any coro, Any answers)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(coro, answers, result, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) asked, (Any) value, (Any) tmp_5,
-                    (Any) tmp_7, (str) tmp_8);
+            SNK_ROOTS(coro, answers, result, (Any) tmp_2, (Any) tmp_3, (Any) asked, (Any) value,
+                    (Any) tmp_5, (Any) tmp_7);
     // L81: ()
 
     bool tmp_1 = py::dyn::is_omitted(answers);  SNK_CHECK_GC(81);
@@ -1648,12 +1648,12 @@ Any drive(Any coro, Any answers)
     Any tmp_2 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {answers});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(82);
+            SNK_CHECK(82); SNK_GC_WITH(tmp_4);
     std::tuple<Any, Any, Any> values_1 = std::tuple<Any, Any, Any>{tmp_2, tmp_3, tmp_4};
-            SNK_KEEP(values_1); SNK_DROP(tmp_2, tmp_3, tmp_4);
-    Any asked = std::get<0>(values_1);  SNK_KEEP(asked); SNK_GC();
-    Any value = std::get<1>(values_1);  SNK_KEEP(value); SNK_GC();
-    answers = std::get<2>(values_1);  SNK_KEEP(answers); SNK_DROP(values_1); SNK_GC();
+            SNK_DROP(tmp_2, tmp_3);
+    Any asked = std::get<0>(values_1);  SNK_KEEP(asked);
+    Any value = std::get<1>(values_1);  SNK_KEEP(value);
+    answers = std::get<2>(values_1);  SNK_KEEP(answers);
     while (true) {  SNK_GC_POLL(83);
         SNK_TRY {
             // L85: asked.append(coro.send(value))
@@ -1666,8 +1666,7 @@ Any drive(Any coro, Any answers)
                     : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
                     coro)
                     ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(coro)->send(
-                    value) : py::dyn::callmethod(site_send_1, coro, {value});
-                    SNK_KEEP(value); SNK_CHECK(85);
+                    value) : py::dyn::callmethod(site_send_1, coro, {value});  SNK_CHECK(85);
             py::dyn::callmethod(site_append_2, tmp_5, {tmp_6});  SNK_DROP(tmp_5); SNK_CHECK(85);
         } SNK_EXCEPT(StopIteration, e) {
             result = py::box(std::pair<Any, Any>{py::exception_value(e), asked});  SNK_KEEP(result);
@@ -1675,9 +1674,9 @@ Any drive(Any coro, Any answers)
         } SNK_EXCEPT_OF(Exception, (ValueError, TypeError), e) {
             // L89: return type(e).__name__, str(e)
             Any tmp_7 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_7);
-            str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK(89);
+            str tmp_8 = py::exception_str(e);  SNK_CHECK(89);
             result = py::box(std::pair<Any, Any>{tmp_7, py::box(tmp_8)});
-                    SNK_KEEP(result); SNK_DROP(tmp_7, tmp_8);
+                    SNK_KEEP(result); SNK_DROP(tmp_7);
             returning = true;
         } SNK_END_TRY
         if (returning)
@@ -1705,7 +1704,7 @@ void snk_h_top()
                     (Any) drive_5, (Any) thrown_1, (Any) held99, (Any) tmp_2, (Any) held99_2,
                     (Any) tmp_3, (Any) thrown_2, (Any) tmp_4, (Any) plain_1, (str) held105,
                     (Any) held105_2);
-    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK_GC(0);
+    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK(0);
     dynamic_await_known::snk_u_Zudyndef_driveZd_answers =
             py::stored_global<Any>(py::dyn::unbound());
 

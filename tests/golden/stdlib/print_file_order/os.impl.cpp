@@ -1641,7 +1641,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, str> name, Int mod
         std::pair<str, str> values_1 = os::path::split(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, head});
                 SNK_CHECK(111);
-        head = values_1.first;  SNK_KEEP(held);
+        head = values_1.first;
         tail = values_1.second;  SNK_KEEP(held);
     }
     // L112: if head and tail and not path.exists(head):
@@ -1706,15 +1706,6 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(374);
         SNK_RAISE(path_error_1, 374);
     }
-}
-
-// L377: def remove(path: StrPath) -> None:
-// Remove a file (same as unlink()).
-SNK_SMALL void remove(std::variant<::snk::snakehead_files::PathLike*, str> path)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), path);
-
-    os::unlink(path);  SNK_CHECK(379);
 }
 
 // L533: def write(fd: int, data: bytes, /) -> int:

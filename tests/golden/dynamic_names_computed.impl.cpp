@@ -87,7 +87,7 @@ void snk_h_top()
 
     // L25: b = Board()
 
-    Board* board_1 = py::init_rooted(py::make<Board>());  SNK_KEEP(board_1); SNK_CHECK_GC(25);
+    Board* board_1 = py::init_rooted(py::make<Board>());  SNK_KEEP(board_1); SNK_CHECK(25);
     dynamic_names_computed::b = py::stored_global<Board*>(board_1);  SNK_CHECK(25);
     // L26: print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
     std::variant<Int, str, std::monostate> run_1 =

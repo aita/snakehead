@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -54,7 +54,16 @@ inline Int COMB_SMALL_{};
 
 // L181: def pow(x: float, y: float, /) -> float:
 // Return x**y (x to the power of y).
-SNK_SMALL double pow(double x, double y);
+inline SNK_SMALL double pow(double x, double y)
+{
+    SNK_LIB_FRAME(double);
+
+    // L181: def pow(x: float, y: float, /) -> float:
+    //           """Return x**y (x to the power of y)."""
+    //           ...
+    double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
+    return tmp_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

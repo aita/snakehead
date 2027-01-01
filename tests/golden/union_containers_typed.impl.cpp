@@ -158,13 +158,13 @@ void snk_h_top()
             (Optional<set<E>>) j_1, (Optional<list<Optional<E>>>) k_1,
             (Optional<list<Optional<E>>>) k_2, (Optional<list<bool>>) m_1,
             (Optional<std::pair<list<E>, bool>>) o_1, (Optional<std::pair<list<E>, bool>>) o_2,
-            (Optional<std::pair<list<E>, bool>>) o_3, (py::shadow::ErasedWide) held,
-            (std::pair<Int, str>) x_item_1, (Int) snk_u_10, (std::pair<Int, str>) x_2, (E) item_1);
+            (Optional<std::pair<list<E>, bool>>) o_3, (py::shadow::ErasedWide) held, (Int) snk_u_10,
+            (std::pair<Int, str>) x_2, (E) item_1);
 
     // L70: print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])
 
     Optional<list<std::pair<Int, str>>> a_1 = union_containers_typed::a(3);
-            SNK_KEEP(a_1); SNK_CHECK_GC(70);
+            SNK_KEEP(a_1); SNK_CHECK(70);
     Optional<list<std::pair<Int, str>>> a_2 = union_containers_typed::a(0);
             SNK_KEEP(a_2); SNK_CHECK(70);
     Optional<list<std::pair<Int, str>>> a_3 = union_containers_typed::a(3);
@@ -272,7 +272,7 @@ void snk_h_top()
             py::py_eq(o_2, o_3));  SNK_DROP(k_1, m_1, o_1, o_2, o_3); SNK_CHECK_GC(83);
     {
         auto&& held = list<std::pair<Int, str>>{std::pair<Int, str>{3, "a"}};  SNK_KEEP(held);
-        for (std::pair<Int, str> x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (std::pair<Int, str> x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             union_containers_typed::x = x_item_1;  SNK_POLL(84);
             union_containers_typed::snk_h_set_x = true;
             // L85: print(x[0] + 1, x[1])
@@ -288,7 +288,7 @@ void snk_h_top()
     if (union_containers_typed::bb != none) {
         // L88: print(bb[0], bb[0] is E.B)
         E item_1{};
-        SNK_REQUIRE((*union_containers_typed::bb).item(0, item_1), 88);  SNK_KEEP(item_1); SNK_GC();
+        SNK_REQUIRE((*union_containers_typed::bb).item(0, item_1), 88);  SNK_KEEP(item_1);
         py::print(item_1, (*union_containers_typed::bb).unchecked(0) == E::B);
                 SNK_DROP(item_1); SNK_GC();
     }

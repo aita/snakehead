@@ -190,10 +190,10 @@ class array {
     static_assert(std::is_same_v<T, Int> || std::is_same_v<T, double>);
 
 public:
-    inline array() : o_(nullptr) {}
+    inline constexpr array() : o_(nullptr) {}
     // array(code): empty (the compiler has checked the typecode against T)
     static inline array of_code(char code) { return array(detail::array_make(code), 0); }
-    static inline array of_object(ArrayObject* o) { return array(o, 0); }
+    static inline constexpr array of_object(ArrayObject* o) { return array(o, 0); }
     // array(code, xs)
     SNAKEHEAD_INLINE static array of_list(char code, const list<T>& xs)
     {
@@ -514,7 +514,7 @@ public:
 #endif
 
 private:
-    inline array(ArrayObject* o, int) : o_(o) {}
+    inline constexpr array(ArrayObject* o, int) : o_(o) {}
     template <class U>
     friend class array;
 

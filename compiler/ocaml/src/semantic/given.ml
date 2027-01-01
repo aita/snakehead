@@ -300,7 +300,7 @@ let fix (p : program) =
   Hashtbl.reset fixed;
   let set (ps : param list) lents = List.map2 (fun (q : param) l -> (q.pvar.vid, l)) ps lents in
   (* (an instance's parameters may be the function's own variables: the one that says the most then) *)
-  let rank = function LRead -> 0 | LBytes -> 5 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 in
+  let rank = function LRead -> 0 | LBytes -> 5 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 | LLoop -> 0 in
   List.concat_map (fun (f : func) -> enter_mod f.fmod; set f.fsig.params (func_lents f)) (program_funcs p)
   @ List.concat_map (fun (m : meth) -> enter_mod m.mcls.cmod; set m.msig.params (meth_lents m)) (program_meths p)
   |> List.iter (fun (v, l) -> match Hashtbl.find_opt fixed v with

@@ -74,9 +74,7 @@ void main()
     Int cycles = ::snk::_snakehead_heap::heap_info().shared_collections;
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(cycles, comp, (fn<void()>) _call0_1,
-                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (Int) before);
+                    (list<::snk::threading::Thread*>) threads, (Int) before);
     for (std::int64_t ZuZu36_14 = 0; ZuZu36_14 < 3; ) {  SNK_GC_POLL(36);
         const std::int64_t ZuZu36_14_end_1 = py::range_block_end(ZuZu36_14, 3, 1);
         for (; ZuZu36_14 < ZuZu36_14_end_1; ZuZu36_14++) {  SNK_GC();
@@ -90,16 +88,18 @@ void main()
         }
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(37);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 37);
         t->start();  SNK_CHECK(38);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(39);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 39);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(40);
     }
-            SNK_DROP(t, threads);
+            SNK_DROP(threads);
     py::print(py::load_global(gc_threads::seen),
             ::snk::_snakehead_heap::heap_info().shared_collections == cycles);  SNK_GC();
     Int before = ::snk::_snakehead_heap::heap_info().collections;  SNK_KEEP(before);
@@ -118,7 +118,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(gc_threads::shared, py::stored_global<list<Node*>>(list<Node*>::to_fill()));
     py::store_global(gc_threads::lock,

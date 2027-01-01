@@ -7,6 +7,8 @@
    names that the program's linker keeps for it, and shares the layouts, the inline functions and the templates of its headers. So the two are
    compiled by the same compiler with the same options from the same runtime, which the key says that each has in it. *)
 
+module Unix = Host_unix
+
 (* The system's own name for a library, which CPython takes for no module (docs/design/libraries.md, 5.2); as runtime/vm/loading.inc has it *)
 let file_name name = if Sys.win32 then name ^ ".dll" else if Lazy.force Toolchain.elf then "lib" ^ name ^ ".so" else "lib" ^ name ^ ".dylib"
 
@@ -17,9 +19,9 @@ let mark = "\nsnakehead-module-key\n"
 let key_of path =
   if not (Sys.file_exists path) then None else
     let text = In_channel.with_open_bin path In_channel.input_all in
-    match Str.search_forward (Str.regexp_string mark) text 0 with
-    | exception Not_found -> None
-    | at -> let from = at + String.length mark in
+    match Syntax.Find.first mark text 0 with
+    | None -> None
+    | Some at -> let from = at + String.length mark in
       Some (String.split_on_char '\n' (String.sub text from (String.index_from text from '\000' - from)) |> List.filter (fun l -> not (String.starts_with ~prefix:"source " l)))
 
 (* What stands in the way of the library of [name] in [dir]: on Linux CPython would take it for the module lib[name]; and a library that is not
@@ -35,9 +37,9 @@ let check_place ~dir name =
                       path (Filename.concat dir f) other)) [ other ^ ".py"; other ];
   if Sys.file_exists path then
     let text = In_channel.with_open_bin path In_channel.input_all in
-    match Str.search_forward (Str.regexp_string mark) text 0 with
-    | _ -> ()
-    | exception Not_found -> failwith (Printf.sprintf "build --lib: %s is there already, and is no library of Snakehead's: it is not written over" path)
+    match Syntax.Find.first mark text 0 with
+    | Some _ -> ()
+    | None -> failwith (Printf.sprintf "build --lib: %s is there already, and is no library of Snakehead's: it is not written over" path)
 
 (* What a module's units are compiled with beside a program's. The state of a thread is the program's (errors.hpp, gc.hpp: SNAKEHEAD_NATIVE_MODULE),
    which was there when the thread began: reached without a call *)
@@ -50,7 +52,7 @@ let check (t : Toolchain.t) ~modules =
    | Clang _ | Gcc _ -> ());
   if not (Lazy.force Toolchain.elf) then no "are for Linux alone yet: a program loads bytecode here (snakehead build --lib --vm)";
   if modules then no "are not built as C++ modules (--no-modules)";
-  if t.static_cxx then no "need the C++ standard library that the program shares with them: not with --static-cxx"
+  if t.static_cxx then no "need the C++ standard library that the program shares with them: not with static-cxx = true in [build]"
 
 let supported t ~modules = match check t ~modules with () -> true | exception Failure _ -> false
 
@@ -62,7 +64,7 @@ let version = ref "?"
 (* What the two must agree on, a line for each: "NAME VALUE" (runtime/vm/native.cpp compares them, and says which differ). Not the profile, the
    optimisation or the debug information: they change no layout, so a module made with the dev profile is one for a release program too, and for
    the VM, whose Context has more at its end alone. [checks]: the runtime's debug checks, which only stop a program that breaks a rule: a module without
-   them goes with either program, one with them (--debug-checks) with a program that has them *)
+   them goes with either program, one with them (debug-checks) with a program that has them *)
 let key (t : Toolchain.t) ~checks ~runtime =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
   let compiler = match String.split_on_char '\n' (try Toolchain.capture compiler [ "--version" ] with Failure _ | Sys_error _ | Unix.Unix_error _ -> "") with l :: _ -> String.trim l | [] -> "" in
@@ -83,7 +85,7 @@ let key (t : Toolchain.t) ~checks ~runtime =
                        "flags " ^ flags;
                        "runtime " ^ digest runtime ] ^ "\n"
 
-(* What the processor must have for the module's code, as the compiler says it by its macros (--cpu): the last line of the module's key, but for its sources' digest *)
+(* What the processor must have for the module's code, as the compiler says it by its macros (cpu in [profile.NAME]): the last line of the module's key, but for its sources' digest *)
 let cpu_line =
   let features = [ ("SSE3", "sse3"); ("SSSE3", "ssse3"); ("SSE4_1", "sse4.1"); ("SSE4_2", "sse4.2"); ("POPCNT", "popcnt"); ("AVX", "avx"); ("AVX2", "avx2"); ("BMI", "bmi"); ("BMI2", "bmi2");
                    ("FMA", "fma"); ("F16C", "f16c"); ("LZCNT", "lzcnt"); ("MOVBE", "movbe"); ("AVX512F", "avx512f"); ("AVX512CD", "avx512cd"); ("AVX512BW", "avx512bw"); ("AVX512DQ", "avx512dq");

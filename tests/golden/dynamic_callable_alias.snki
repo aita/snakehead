@@ -7,4 +7,4 @@ def $ov200_kind(x: list[int]) -> str: may raise TypeError, AttributeError, Value
 def $ov250_kind(x: int) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException; may allocate
-cpp-interface 43d665cb2c7b3757c5221e4ad3f5b5b6
+cpp-interface 7517a2f44a7233560fff363b72c9086f

@@ -33,9 +33,10 @@ SNK_SMALL void Board::init_(std::int64_t n)
 // L13: def fill(self) -> int:
 SNK_SMALL Int Board::fill()
 {
-    SNK_DEF("fill", 13, Int);  SNK_ROOTS(this);
+    SNK_DEF("fill", 13, Int);
 
-    this->cells = py::stored<list<Int>>(this, list<Int>::filled(8, 0));  SNK_GC();
+    this->cells = py::stored<list<Int>>(this, list<Int>::filled(8, 0));  SNK_GC_WITH(this);
+            SNK_ROOTS(this);
     walk(0);  SNK_CHECK(15);
     return py::list_sum(this->cells);
 }
@@ -62,19 +63,18 @@ str Board::short_()
     SNK_DEF("short", 26, str);
 
     str result = {};
-    this->cells = py::stored<list<Int>>(this, list<Int>{1, 2, 3});
-            SNK_ROOTS(this, result, (Int) tmp_1, (str) value_1, (str) tmp_2);
+    this->cells = py::stored<list<Int>>(this, list<Int>{1, 2, 3});  SNK_ROOTS(this, result);
     SNK_TRY {
         // L29: return str(self.pick(2)) + str(self.pick(3))
         Int pick_1 = pick(2);  SNK_CHECK(29);
-        Int tmp_1 = py::int_text(pick_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+        Int tmp_1 = py::int_text(pick_1);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
         Int pick_2 = pick(3);  SNK_CHECK(29);
-        str value_1 = py::format(tmp_1, pick_2);  SNK_KEEP(value_1); SNK_CHECK_GC(29);
+        str value_1 = py::format(tmp_1, pick_2);  SNK_CHECK(29); SNK_GC_WITH(value_1);
         result = value_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L31: return f"short: {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-        result = py::format("short: ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(31); SNK_GC_WITH(tmp_2);
+        result = py::format("short: ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -134,18 +134,17 @@ str Board::swap()
     SNK_DEF("swap", 52, str);
 
     str result = {};
-    this->other = py::stored<list<Int>>(this, list<Int>{5, 6, 7});
-            SNK_ROOTS(this, result, (str) tmp_1, (str) tmp_2);
+    this->other = py::stored<list<Int>>(this, list<Int>{5, 6, 7});  SNK_ROOTS(this, result);
     renew();  SNK_CHECK_GC(54);
     SNK_TRY {
         // L56: return str(self.late(2))
         Int late_1 = late(2);  SNK_CHECK(56);
-        str tmp_1 = py::to_str(late_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+        str tmp_1 = py::to_str(late_1);  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L58: return f"swap: {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(58);
-        result = py::format("swap: ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(58); SNK_GC_WITH(tmp_2);
+        result = py::format("swap: ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -184,16 +183,16 @@ str Pair::run()
     str result = {};
     this->xs = py::stored<list<Int>>(this, list<Int>{1, 2, 3, 4});
     this->ys = py::stored<list<Int>>(this, this->xs);
-    cut();  SNK_CHECK(76);  SNK_ROOTS(this, result, (str) tmp_1, (str) tmp_2);
+    cut();  SNK_CHECK(76);  SNK_ROOTS(result);
     SNK_TRY {
         // L78: return str(self.last(3))
         Int last_1 = last(3);  SNK_CHECK(78);
-        str tmp_1 = py::to_str(last_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+        str tmp_1 = py::to_str(last_1);  SNK_CHECK(78); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L80: return f"alias: {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
-        result = py::format("alias: ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_2);
+        result = py::format("alias: ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -290,19 +289,19 @@ str shrunk(list<Int> xs)
 {
     SNK_DEF("shrunk", 110, str);
 
-    str result = {};  SNK_ROOTS(xs, result, (Int) first, (Int) item_1, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(xs, result, (Int) first, (Int) item_1);
     SNK_TRY {
         Int first = xs.unchecked(2);  SNK_KEEP(first);
         xs.erase_slice(1, nullptr);  SNK_CHECK_GC(113);
         // L114: return str(first + xs[2])
         Int item_1{};
         SNK_REQUIRE(xs.item(2, item_1), 114);  SNK_KEEP(item_1);
-        str tmp_1 = py::to_str(first + item_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+        str tmp_1 = py::to_str(first + item_1);  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L116: return f"shrunk: {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(116);
-        result = py::format("shrunk: ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(116); SNK_GC_WITH(tmp_2);
+        result = py::format("shrunk: ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -330,10 +329,10 @@ Int halves(list<Int> xs)
     SNK_DEF_RECURSIVE("halves", 123, Int);
 
     // L124: return halves(xs[: len(xs) // 2]) + xs[1] if len(xs) > 1 else xs[0]
-    Int value_1;  SNK_ROOTS(xs, (Int) halves_1);
-    if (py::len(xs) > 1) {
+    Int value_1;
+    if (py::len(xs) > 1) {  SNK_ROOTS(xs);
         Int halves_1 = entry_lengths::halves(xs.slice(0, py::floordiv64(py::len(xs).value(), 2)));
-                SNK_KEEP(halves_1); SNK_CHECK_GC(124);
+                SNK_CHECK(124); SNK_GC_WITH(halves_1);
         value_1 = halves_1 + xs.unchecked(1);
     } else {
         value_1 = xs.unchecked(0);
@@ -358,16 +357,16 @@ str of(Base* b, list<Int> xs)
 {
     SNK_DEF("of", 142, str);
 
-    str result = {};  SNK_ROOTS(b, xs, result, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L144: return str(b.get(xs))
         Int get_1 = b->get(xs);  SNK_CHECK(144);
-        str tmp_1 = py::to_str(get_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(144);
+        str tmp_1 = py::to_str(get_1);  SNK_CHECK(144); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L146: return f"of: {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(146);
-        result = py::format("of: ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(146); SNK_GC_WITH(tmp_2);
+        result = py::format("of: ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -389,17 +388,16 @@ str apply(list<Int> xs)
     SNK_DEF("apply", 154, str);
 
     str result = {};
-    fn<Int(list<Int>)> f = entry_lengths::second;
-            SNK_ROOTS(xs, result, f, (Int) result_1, (str) tmp_1, (str) tmp_2);
+    fn<Int(list<Int>)> f = entry_lengths::second;  SNK_ROOTS(result, f);
     SNK_TRY {
         // L157: return str(f(xs))
-        Int result_1 = f(xs);  SNK_KEEP(result_1); SNK_CHECK_GC(157);
-        str tmp_1 = py::to_str(result_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(157);
+        Int result_1 = f(xs);  SNK_CHECK(157); SNK_GC_WITH(result_1);
+        str tmp_1 = py::to_str(result_1);  SNK_CHECK(157); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L159: return f"apply: {e}"
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(159);
-        result = py::format("apply: ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(159); SNK_GC_WITH(tmp_2);
+        result = py::format("apply: ", tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -416,13 +414,13 @@ Int countdown(std::int64_t n, std::int64_t by)
     SNK_DEF_RECURSIVE("countdown", 167, Int);
 
     // L168: return 0 if n == 0 else n % by + countdown(n - 1, by)
-    Int value_1;  SNK_ROOTS(value_1, (Int) countdown_1);
+    Int value_1;
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
-    } else {
+        value_1 = Int(0);
+    } else {  SNK_ROOTS(value_1);
         Int countdown_1 = entry_lengths::countdown(py::counted_to(n - 1, "countdown(n)"), by);
-                SNK_KEEP(countdown_1); SNK_CHECK_GC(168);
-        value_1 = py::small(py::mod64(n, by)) + countdown_1;  SNK_KEEP(value_1);
+                SNK_CHECK(168); SNK_GC_WITH(countdown_1);
+        value_1 = py::small(py::mod64(n, by)) + countdown_1;
     }
     return value_1;
 }
@@ -431,20 +429,20 @@ Int countdown(std::int64_t n, std::int64_t by)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Base>) base_obj, (py::stack<Below>) below_obj,
-            (py::stack<Base>) base_obj_1, (Board*) board_1, (Int) fill_1, (Int) snk_u,
-            (str) short_1, (str) drain_1, (str) run_1, (Int) total_1, (Int) total_2, (Int) snk_u_1,
-            (Int) snk_u_2, (str) shrunk_1, (Int) through_1, (str) of_1, (str) of_2, (str) of_3,
-            (str) apply_1);
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Base> base_obj;  SNK_KEEP(base_obj);
-    py::stack<Below> below_obj;  SNK_KEEP(below_obj);
-    py::stack<Base> base_obj_1;  SNK_KEEP(base_obj_1);
-
+    py::stack<Pair> pair_obj;
+    py::stack<Base> base_obj;
+    py::stack<Below> below_obj;
+    py::stack<Base> base_obj_1;
+            SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Base>) base_obj,
+                    (py::stack<Below>) below_obj, (py::stack<Base>) base_obj_1, (Int) fill_1,
+                    (Int) snk_u, (str) short_1, (str) drain_1, (Int) total_1, (Int) total_2,
+                    (Int) ends_1, (Int) ends_2, (str) shrunk_1, (Int) through_1, (str) of_1,
+                    (str) of_2, (str) of_3, (str) apply_1);
     // L171: b = Board(3)
-    Board* board_1 = py::init_rooted(py::make<Board>(), 3);  SNK_KEEP(board_1); SNK_CHECK_GC(171);
-    entry_lengths::b = py::stored_global<Board*>(board_1);  SNK_DROP(board_1); SNK_CHECK(171);
+
+    Board* board_1 = py::init_rooted(py::make<Board>(), 3);  SNK_CHECK(171);
+    entry_lengths::b = py::stored_global<Board*>(board_1);  SNK_CHECK(171);
     // L172: print(b.fill(), b.moves, b.short(), b.drain(), b.swap())
     Int fill_1 = entry_lengths::b->fill();  SNK_KEEP(fill_1); SNK_CHECK(172);
     Int snk_u = entry_lengths::b->moves;  SNK_KEEP(snk_u);
@@ -452,20 +450,20 @@ void snk_h_top()
     str drain_1 = entry_lengths::b->drain();  SNK_KEEP(drain_1); SNK_CHECK(172);
     str swap_1 = entry_lengths::b->swap();  SNK_CHECK(172);
     py::print(fill_1, snk_u, short_1, drain_1, swap_1);
-            SNK_DROP(drain_1, short_1); SNK_CHECK_GC(172);
+            SNK_DROP(drain_1, short_1); SNK_CHECK_GC(172); SNK_KEEP(pair_obj);
     // L173: print(Pair([1]).run())
-    str run_1 = py::init(pair_obj.make(), list<Int>{1})->run();  SNK_KEEP(run_1); SNK_CHECK_GC(173);
-    py::print(run_1);  SNK_DROP(run_1); SNK_CHECK_GC(173);
+    str run_1 = py::init(pair_obj.make(), list<Int>{1})->run();  SNK_CHECK(173); SNK_GC_WITH(run_1);
+    py::print(run_1);  SNK_CHECK_GC(173);
     // L174: print(total([1, 2, 3], 3), total([1, 2, 3, 4, 5], 2), ends([7]), ends([1, 2, 3]),
     //         grown([1, 2, 3]), at([1, 2, 3, 4], 1))
     Int total_1 = entry_lengths::total(list<Int>{1, 2, 3}, 3);  SNK_KEEP(total_1); SNK_CHECK(174);
     Int total_2 = entry_lengths::total(list<Int>{1, 2, 3, 4, 5}, 2);
             SNK_KEEP(total_2); SNK_CHECK(174);
-    Int snk_u_1 = entry_lengths::ends(list<Int>{7});  SNK_KEEP(snk_u_1);
-    Int snk_u_2 = entry_lengths::ends(list<Int>{1, 2, 3});  SNK_KEEP(snk_u_2);
+    Int ends_1 = entry_lengths::ends(list<Int>{7});  SNK_KEEP(ends_1); SNK_CHECK(174);
+    Int ends_2 = entry_lengths::ends(list<Int>{1, 2, 3});  SNK_KEEP(ends_2); SNK_CHECK(174);
     Int grown_1 = entry_lengths::grown(list<Int>{1, 2, 3});  SNK_CHECK(174);
     Int at_1 = entry_lengths::at(list<Int>{1, 2, 3, 4}, 1);  SNK_CHECK(174);
-    py::print(total_1, total_2, snk_u_1, snk_u_2, grown_1, at_1);  SNK_CHECK_GC(174);
+    py::print(total_1, total_2, ends_1, ends_2, grown_1, at_1);  SNK_CHECK_GC(174);
     SNK_TRY {
         // L176: print(total([1], 2))
         Int total_3 = entry_lengths::total(list<Int>{1}, 2);  SNK_CHECK(176);
@@ -490,13 +488,14 @@ void snk_h_top()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }());  SNK_CHECK(179);
-    py::print(shrunk_1, through_1, halves_1);  SNK_DROP(shrunk_1); SNK_CHECK_GC(179);
+    py::print(shrunk_1, through_1, halves_1);
+            SNK_DROP(shrunk_1); SNK_CHECK_GC(179); SNK_KEEP(base_obj);
     // L180: print(of(Base(), [1, 2, 3, 4]), of(Below(), [1, 2, 3, 4]), of(Base(), [1, 2]),
     //         apply([1, 2]), apply([1]))
     str of_1 = entry_lengths::of(base_obj.make(), list<Int>{1, 2, 3, 4});
-            SNK_KEEP(of_1); SNK_CHECK_GC(180);
+            SNK_KEEP(of_1); SNK_CHECK_GC(180); SNK_KEEP(below_obj);
     str of_2 = entry_lengths::of(below_obj.make(), list<Int>{1, 2, 3, 4});
-            SNK_KEEP(of_2); SNK_CHECK_GC(180);
+            SNK_KEEP(of_2); SNK_CHECK_GC(180); SNK_KEEP(base_obj_1);
     str of_3 = entry_lengths::of(base_obj_1.make(), list<Int>{1, 2});
             SNK_KEEP(of_3); SNK_CHECK_GC(180);
     str apply_1 = entry_lengths::apply(list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(180);
@@ -504,10 +503,10 @@ void snk_h_top()
     py::print(of_1, of_2, of_3, apply_1, apply_2);
             SNK_DROP(apply_1, of_1, of_2, of_3); SNK_CHECK_GC(180);
     // L181: print(parts(17, 5), parts(9, 2), countdown(9, 4))
-    std::int64_t snk_u_3 = entry_lengths::parts(17, 5);
-    std::int64_t snk_u_4 = entry_lengths::parts(9, 2);
+    std::int64_t parts_1 = entry_lengths::parts(17, 5);  SNK_CHECK(181);
+    std::int64_t parts_2 = entry_lengths::parts(9, 2);  SNK_CHECK(181);
     Int countdown_1 = entry_lengths::countdown(9, 4);  SNK_CHECK(181);
-    py::print(snk_u_3, snk_u_4, countdown_1);  SNK_CHECK_GC(181);
+    py::print(parts_1, parts_2, countdown_1);  SNK_CHECK_GC(181);
 }
 
 // The module's initialisation (entry_lengths.py's top): it runs once, at the first import of the

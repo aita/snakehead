@@ -79,7 +79,7 @@ Any groupby::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);
 
-    Any group = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, group, (_grouper*) chained281_8);
+    Any group = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this);
     this->_snk_group = py::stored<Any>(this, Any());
     // L278: while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_now
     //         in (self._snk_target,)):
@@ -104,9 +104,8 @@ Any groupby::snk_u_ZuZunext_Zu()
     }
     this->_snk_target = py::stored<Any>(this, this->_snk_now);
     _grouper* chained281_8 = py::init(py::make<_grouper>(), py::box(this), this->_snk_target);
-            SNK_KEEP(chained281_8);
     this->_snk_group = py::stored<Any>(this, py::box(chained281_8));
-    group = py::box(chained281_8);  SNK_KEEP(group); SNK_DROP(chained281_8);
+    group = py::box(chained281_8);
     return py::box(std::pair<Any, Any>{this->_snk_now, group});
 }
 

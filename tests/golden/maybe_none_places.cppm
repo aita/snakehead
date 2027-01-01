@@ -72,6 +72,11 @@ struct K : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Optional<str> t);
+    inline void init_fresh_(Int a, Optional<str> t)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->t = py::stored_fresh<Optional<str>>(this, t);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -97,6 +102,11 @@ struct N : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Optional<str> t);
+    inline void init_fresh_(Int a, Optional<str> t)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->t = py::stored_fresh<Optional<str>>(this, t);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

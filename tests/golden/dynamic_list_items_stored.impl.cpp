@@ -115,10 +115,11 @@ Any tree(Int depth)
 {
     SNK_DEF_RECURSIVE("tree", 39, Any);
 
-    Any kids = py::dyn::unbound();  SNK_ROOTS(depth, kids, (Any) tree_1);
+    Any kids = py::dyn::unbound();
     if (depth == 0) {
         return py::box(list<Any>{py::box(depth)});
     }
+            SNK_ROOTS(depth, (Any) kids, (Any) tree_1);
     kids = py::box(list<Any>::filled(3, Any()));  SNK_KEEP(kids); SNK_GC();
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(44);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
@@ -164,10 +165,9 @@ void main()
 
     Any xs = py::dyn::unbound();
     Any same = py::dyn::unbound();
-            SNK_ROOTS(xs, same, (Int) fill_1, (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1,
-                    (Node*) tmp_1, (std::tuple<Int, Int, Int>) t, (Int) tmp_2, (Int) snk_u,
-                    (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Any) tmp_3, (Int) tmp_5,
-                    (Int) count_1, (Any) tmp_7, (Any) tmp_9);
+            SNK_ROOTS((Any) xs, same, (Int) fill_1, (list<Any>) comp, (Any) x,
+                    (py::dyn::Loop) loop_1, (std::tuple<Int, Int, Int>) t, (Int) tmp_2, (Int) snk_u,
+                    (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Int) count_1);
     xs = py::box(list<Any>::filled(8, Any()));  SNK_KEEP(xs); SNK_GC();
     // L58: print(fill(xs, 8))
     Int fill_1 = dynamic_list_items_stored::fill(xs, 8);  SNK_KEEP(fill_1); SNK_CHECK(58);
@@ -179,8 +179,8 @@ void main()
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(59);
         Any value_1;
         if (py::any_is_object<Node>(x)) {
-            Node* tmp_1 = py::unbox_object<Node>(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(59);
-            value_1 = py::box(tmp_1->k);  SNK_DROP(tmp_1);
+            Node* tmp_1 = py::unbox_object<Node>(x, nullptr);  SNK_CHECK(59);
+            value_1 = py::box(tmp_1->k);
         } else {
             value_1 = x;
         }
@@ -196,14 +196,14 @@ void main()
     Int snk_u = py::len("abc");  SNK_KEEP(snk_u);
     Int snk_u_1 = py::len(dict<Int, Int>{{1, 2}});  SNK_KEEP(snk_u_1);
     Int snk_u_2 = py::len(set<Int>{1, 2});  SNK_KEEP(snk_u_2);
-    Int snk_u_3 = py::len(py::bytes_literal<"ab">());  SNK_KEEP(snk_u_3); SNK_GC();
+    Int snk_u_3 = py::len(py::bytes_literal<"ab">());  SNK_KEEP(snk_u_3);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
-            SNK_KEEP(tmp_3); SNK_DROP(loop_1, comp, x, t); SNK_CHECK_GC(62);
-    Int tmp_4 = py::dyn::len(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(62);
+            SNK_DROP(loop_1, comp, x, t); SNK_CHECK(62); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::dyn::len(tmp_3);  SNK_CHECK(62);
     py::print(3, tmp_2, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_4, 0, 0);  SNK_CHECK_GC(62);
     SNK_TRY {
         // L64: print(len(5))
-        Int tmp_5 = py::dyn::len(py::box(Int(5)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(64);
+        Int tmp_5 = py::dyn::len(py::box(Int(5)));  SNK_CHECK(64); SNK_GC_WITH(tmp_5);
         py::print(tmp_5);  SNK_CHECK_GC(64);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(66);
@@ -217,11 +217,11 @@ void main()
     same = xs;  SNK_KEEP(same);
     py::dyn::setitem(same, py::box(Int(5)), xs);  SNK_CHECK_GC(69);
     // L70: print(same[5] is xs, len(same[5]))
-    Any tmp_7 = py::dyn::getitem(same, py::box(Int(5)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(70);
-    bool tmp_8 = py::dyn::is_same(tmp_7, xs);  SNK_DROP(tmp_7, xs); SNK_CHECK_GC(70);
+    Any tmp_7 = py::dyn::getitem(same, py::box(Int(5)));  SNK_CHECK(70); SNK_GC_WITH(tmp_7);
+    bool tmp_8 = py::dyn::is_same(tmp_7, xs);  SNK_DROP(xs); SNK_CHECK_GC(70);
     Any tmp_9 = py::dyn::getitem(same, py::box(Int(5)));
-            SNK_KEEP(tmp_9); SNK_DROP(same); SNK_CHECK_GC(70);
-    Int tmp_10 = py::dyn::len(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(70);
+            SNK_DROP(same); SNK_CHECK(70); SNK_GC_WITH(tmp_9);
+    Int tmp_10 = py::dyn::len(tmp_9);  SNK_CHECK(70);
     py::print(tmp_8, tmp_10);  SNK_CHECK_GC(70);
 }
 
@@ -230,7 +230,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_list_items_stored::main();  SNK_CHECK_GC(73);
+    dynamic_list_items_stored::main();  SNK_CHECK(73);
 }
 
 // The module's initialisation (dynamic_list_items_stored.py's top): it runs once, at the first

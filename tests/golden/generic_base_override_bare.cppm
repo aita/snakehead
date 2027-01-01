@@ -145,10 +145,10 @@ template <class K, class V> str Pairs<K, V>::shown(K key, V value)
 // L36: def text(self, key: K, value: V) -> str:
 template <class K, class V> SNK_SMALL str Pairs<K, V>::text(K key, V value)
 {
-    SNK_DEF("text", 36, str);  SNK_ROOTS(this, (str) shown_1);
+    SNK_DEF("text", 36, str);  SNK_ROOTS(this);
 
     // L37: return "<" + self.shown(key, value) + ">"
-    str shown_1 = shown(key, value);  SNK_KEEP(shown_1); SNK_CHECK_GC(37);
+    str shown_1 = shown(key, value);  SNK_CHECK(37); SNK_GC_WITH(shown_1);
     return py::format("<", shown_1, ">");
 }
 

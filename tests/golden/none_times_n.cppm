@@ -104,46 +104,26 @@ template <class T> void Slots<T>::add(T x)
         items = Optional<list<Optional<T>>>{py::some,
                 list<Optional<T>>::filled(2, py::none_of<T>())};  SNK_GC_WITH(this, x, items);
         this->items = py::stored<Optional<list<Optional<T>>>>(this, items);
-    } else {
-        if (py::small(this->used) == py::len(*items)) {
-            // L16: more: list[T | None] = [None] * (2 * len(items))
-            list<Optional<T>> value_1 = list<Optional<T>>::filled(2 * py::len(*items).value(),
-                    py::none_of<T>());  SNK_CHECK(16); SNK_GC_WITH(this, x, items, value_1);
-            list<Optional<T>> more = value_1;
-            // L17: for i in range(len(items)):
-            //          more[i] = items[i]
-            Int i_from_1 = Int(0);
-            Int i_to_1 = py::len(*items);  SNK_GC_WITH(this, x, items, more, i_from_1, i_to_1);
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_GC_WITH(this, x, items, more, i_range_1);
-                Int i_big_1;
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_GC_WITH(this, x, items, more, i_range_1, i_big_1); SNK_POLL(17);
-                    more.set_unchecked(i_big_1.value(), (*items).unchecked(i_big_1.value()));
-                }
-                        SNK_GC_WITH(this, x, items, more);
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                            SNK_GC_WITH(this, x, items, more); SNK_POLL(17);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC_WITH(this, x, items, more);
-                        more.set_unchecked(i, (*items).unchecked(i));
-                    }
-                }
+    } else if (py::small(this->used) == py::len(*items)) {
+        // L16: more: list[T | None] = [None] * (2 * len(items))
+        list<Optional<T>> value_1 = list<Optional<T>>::filled(2 * py::len(*items).value(),
+                py::none_of<T>());  SNK_CHECK(16); SNK_GC_WITH(this, x, items, value_1);
+        list<Optional<T>> more = value_1;
+        // L17: for i in range(len(items)):
+        //          more[i] = items[i]
+        std::int64_t i_stop_1 = py::len(*items).value();
+        for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_POLL(17);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+            for (; i < i_end_1; i++) {
+                more.set_unchecked(i, (*items).unchecked(i));
             }
-            list<Optional<T>> chained19_12 = more;
-            this->items = py::stored<Optional<list<Optional<T>>>>(this,
-                    Optional<list<Optional<T>>>{py::some, chained19_12});
-            items = Optional<list<Optional<T>>>{py::some, chained19_12};
         }
-                SNK_GC_WITH(this, x, items);
+        list<Optional<T>> chained19_12 = more;
+        this->items = py::stored<Optional<list<Optional<T>>>>(this,
+                Optional<list<Optional<T>>>{py::some, chained19_12});
+        items = Optional<list<Optional<T>>>{py::some, chained19_12};
     }
-    SNK_REQUIRE((*items).put(this->used, py::some_of<T>(x)), 20);  SNK_GC_WITH(this);
+    SNK_REQUIRE((*items).put(this->used, py::some_of<T>(x)), 20);
     this->used = py::counted(this->used, 1, "Slots.used");
 }
 

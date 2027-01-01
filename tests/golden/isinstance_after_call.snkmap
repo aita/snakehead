@@ -41,9 +41,9 @@ file isinstance_after_call.impl.cpp isinstance_after_call.py
 102 53 def swap() -> None:
 104 55 v = "s" if isinstance(v, int) else 1
 110 52 def shared(v: int | str) -> str:
-116 53 def swap() -> None:
-118 57 if isinstance(v, int):
-119 58 return "int"
+117 53 def swap() -> None:
+119 57 if isinstance(v, int):
+120 58 return "int"
 122 59 swap()
 123 60 if isinstance(v, str):
 124 61 return "str"

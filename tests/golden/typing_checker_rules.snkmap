@@ -23,31 +23,31 @@ f 71 82 34 stop
 94 55 RATE += 1
 95 56 return RATE
 100 59 def types(a: int | str, b: list[str] | None, c: dict[str, tuple[int, ...]], mode: Literal["r", "w"], d: Any) -> None:
-110 61 if isinstance(a, int):
-111 62 assert_type(a, int)
-113 64 assert_type(a, str)
-116 66 if b is not None:
-117 67 assert_type(b, list[str])
-122 69 assert_type(c["k"], tuple[int, ...])
-126 72 assert_type(Box(1), Box[int])
-127 73 assert_type(Box("s").item, str)
-128 74 assert_type(size(1), int)
-131 75 assert_type(size("a"), str)
-134 76 assert_type((1, "a"), tuple[int, str])
-136 77 assert_type([len(k) for k in c], list[int])
-f 102 140 59 types
-143 12 NAMES: Final[list[str]] = ["a"]
-149 80 tour: Tour = {"name": "x", "members": ["a"], "shows": 2}
-151 81 tour["name"] = "y"
-152 82 tour["shows"] = tour["shows"] + 1
-154 83 NAMES.append("b")
-156 84 print(tour, RATE, NAMES, local(), twice("a"), twice(b"b"))
-163 85 types(1, None, {"k": (1, 2)}, "r", None)
-166 86 types("s", ["t"], {"k": ()}, "w", 1)
-170 87 try:
-171 88 stop(0)
-l 171 173
-175 90 print(e)
-l 174 177
-f 144 178 1 <module>
-182 12 NAMES: Final[list[str]] = ["a"]
+108 61 if isinstance(a, int):
+109 62 assert_type(a, int)
+111 64 assert_type(a, str)
+114 66 if b is not None:
+115 67 assert_type(b, list[str])
+119 69 assert_type(c["k"], tuple[int, ...])
+124 72 assert_type(Box(1), Box[int])
+125 73 assert_type(Box("s").item, str)
+126 74 assert_type(size(1), int)
+129 75 assert_type(size("a"), str)
+132 76 assert_type((1, "a"), tuple[int, str])
+134 77 assert_type([len(k) for k in c], list[int])
+f 102 138 59 types
+141 12 NAMES: Final[list[str]] = ["a"]
+147 80 tour: Tour = {"name": "x", "members": ["a"], "shows": 2}
+149 81 tour["name"] = "y"
+150 82 tour["shows"] = tour["shows"] + 1
+152 83 NAMES.append("b")
+154 84 print(tour, RATE, NAMES, local(), twice("a"), twice(b"b"))
+159 85 types(1, None, {"k": (1, 2)}, "r", None)
+162 86 types("s", ["t"], {"k": ()}, "w", 1)
+166 87 try:
+167 88 stop(0)
+l 167 169
+171 90 print(e)
+l 170 173
+f 142 174 1 <module>
+178 12 NAMES: Final[list[str]] = ["a"]

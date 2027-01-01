@@ -102,46 +102,46 @@ void main()
             SNK_ROOTS(counts, (Optional<Int>) missing, (Optional<Int>) found,
                     (dict<str, Box*>) boxes, (Box*) box, (dict<str, str>) names, (Optional<str>) a,
                     (dict<str, Point>) points, (Optional<Point>) p, (dict<str, list<Int>>) lists,
-                    (Optional<list<Int>>) l, (dict<str, Int>) d, (dict<str, Int>) e, (list<Int>) xs,
-                    (set<Int>) s, (list<Int>) snk_u, (set<Int>) tmp_1, (set<Int>) tmp_2,
-                    (list<Int>) snk_u_1, (set<Int>) tmp_3, (list<Int>) snk_u_2, (set<Int>) tmp_4,
-                    (set<Int>) comp, (Int) elt, (dict_methods::gen*) gen_1, (set<Int>) empty,
-                    (dict<str, Int>) ed, (dict<str, Int>) base, (dict<str, Int>) other);
+                    (Optional<list<Int>>) l, (dict<str, Int>) d, (list<Int>) xs, (set<Int>) s,
+                    (list<Int>) snk_u, (set<Int>) tmp_1, (set<Int>) tmp_2, (list<Int>) snk_u_1,
+                    (set<Int>) tmp_3, (list<Int>) snk_u_2, (set<Int>) tmp_4, (set<Int>) comp,
+                    (Int) elt, (dict_methods::gen*) gen_1, (set<Int>) empty, (dict<str, Int>) ed,
+                    (dict<str, Int>) base);
     py::print(dict_methods::union_text_(counts.get_or_none("a")),
             dict_methods::union_text_(counts.get_or_none("z")));  SNK_CHECK_GC(31);
     py::print(counts.keys_view().list(), counts.values_view().list());  SNK_CHECK_GC(33);
-    Optional<Int> missing = counts.get_or_none("z");  SNK_KEEP(missing); SNK_GC();
+    Optional<Int> missing = counts.get_or_none("z");  SNK_KEEP(missing);
     if (missing == none) {
         py::print("missing");  SNK_GC();
     }
             SNK_DROP(missing);
-    Optional<Int> found = counts.get_or_none("b");  SNK_KEEP(found); SNK_DROP(counts); SNK_GC();
+    Optional<Int> found = counts.get_or_none("b");  SNK_KEEP(found); SNK_DROP(counts);
     if (found != none) {
         py::print("found", *found + 10);  SNK_CHECK_GC(39);
     }
             SNK_DROP(found);
     dict<str, Box*> boxes = dict<str, Box*>{{"b", py::init(py::make<Box>(), 3)}};  SNK_KEEP(boxes);
-    Box* box = boxes.get_or_none("b");  SNK_KEEP(box); SNK_GC();
+    Box* box = boxes.get_or_none("b");  SNK_KEEP(box);
     if (box != none) {
         py::print(box->n);  SNK_CHECK_GC(44);
     }
             SNK_DROP(box);
     py::print(boxes.get_or_none("q") == none);  SNK_DROP(boxes); SNK_GC();
     dict<str, str> names = dict<str, str>{{"a", "x"}};  SNK_KEEP(names);
-    Optional<str> a = names.get_or_none("a");  SNK_KEEP(a); SNK_GC();
+    Optional<str> a = names.get_or_none("a");  SNK_KEEP(a);
     if (a != none) {
         py::print((*a).upper());  SNK_CHECK_GC(50);
     }
     py::print(names.get_or_none("z") == none);  SNK_DROP(names); SNK_GC();
     dict<str, Point> points = dict<str, Point>{{"p", Point{1, 2}}};  SNK_KEEP(points);
-    Optional<Point> p = points.get_or_none("p");  SNK_KEEP(p); SNK_GC();
+    Optional<Point> p = points.get_or_none("p");  SNK_KEEP(p);
     if (p != none) {
         py::print(*p);  SNK_CHECK_GC(55);
     }
             SNK_DROP(p);
     py::print(points.get_or_none("q") == none);  SNK_DROP(points); SNK_GC();
     dict<str, list<Int>> lists = dict<str, list<Int>>{{"l", list<Int>{1, 2}}};  SNK_KEEP(lists);
-    Optional<list<Int>> l = lists.get_or_none("l");  SNK_KEEP(l); SNK_GC();
+    Optional<list<Int>> l = lists.get_or_none("l");  SNK_KEEP(l);
     if (l != none) {
         py::print(*l, py::len(*l));  SNK_CHECK_GC(60);
     }
@@ -150,10 +150,10 @@ void main()
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};  SNK_KEEP(d);
     d.update(dict<str, Int>{{"b", 20}, {"c", 3}});  SNK_GC();
     py::print(d);  SNK_CHECK_GC(65);
-    dict<str, Int> e = d.copy();  SNK_KEEP(e); SNK_GC();
+    dict<str, Int> e = d.copy();  SNK_GC_WITH(e);
     e.set("a", 100);
     e.set("z", 9);
-    py::print(d, e);  SNK_DROP(d, e); SNK_CHECK_GC(70);
+    py::print(d, e);  SNK_DROP(d); SNK_CHECK_GC(70);
     list<Int> xs{3, 1, 2, 1};  SNK_KEEP(xs);
     set<Int> s = py::set_of(xs);  SNK_KEEP(s); SNK_CHECK_GC(73);
     py::print(s.sorted(), py::len(s));  SNK_CHECK_GC(74);
@@ -185,9 +185,9 @@ void main()
     py::print(empty.sorted(), py::len(empty), ed, py::len(ed));
             SNK_DROP(ed, empty); SNK_CHECK_GC(82);
     dict<str, Int> base = dict<str, Int>{{"a", 1}};  SNK_KEEP(base); SNK_DROP(a);
-    dict<str, Int> other = base.copy();  SNK_KEEP(other); SNK_GC();
+    dict<str, Int> other = base.copy();  SNK_GC_WITH(other);
     other.set("b", 2);
-    py::print(base, other);  SNK_DROP(base, other); SNK_CHECK_GC(87);
+    py::print(base, other);  SNK_DROP(base); SNK_CHECK_GC(87);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

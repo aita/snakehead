@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -60,16 +59,15 @@ SNK_SMALL void Data::init_()
 // L34: def new_node(n: int) -> Node:
 Node* new_node(std::int64_t n)
 {
-    SNK_DEF("new_node", 34, Node*);  SNK_ROOTS((Node*) node, (Node*) node_1);
+    SNK_DEF("new_node", 34, Node*);  SNK_ROOTS((Node*) node);
 
     Node* node = py::init_rooted(py::make<Node>(), n,
             py::init(py::make<Point>(), static_cast<double>(n) * 1.0,
-            static_cast<double>(n) * 2.0));  SNK_KEEP(node); SNK_CHECK_GC(35);
+            static_cast<double>(n) * 2.0));  SNK_KEEP(node); SNK_CHECK(35);
     // L36: node.next = Node(-n, Point(0.0, n * 1.0))
     Node* node_1 = py::init_rooted(py::make<Node>(), -n,
-            py::init(py::make<Point>(), 0.0, static_cast<double>(n) * 1.0));
-            SNK_KEEP(node_1); SNK_CHECK_GC(36);
-    py::store(node, node->next, node_1);  SNK_DROP(node_1);
+            py::init(py::make<Point>(), 0.0, static_cast<double>(n) * 1.0));  SNK_CHECK(36);
+    py::store(node, node->next, node_1);
     py::load(node->names).append(py::format("node ", n));  SNK_GC();
     return node;
 }
@@ -110,9 +108,9 @@ void look(Node* node)
     // L47: if node.names[0] != f"node {node.n}":
     //          WRONG.append("a name")
     str item_1{};
-    SNK_REQUIRE(py::load(node->names).item(0, item_1), 47);  SNK_ROOTS(node, item_1, (str) value_4);
+    SNK_REQUIRE(py::load(node->names).item(0, item_1), 47);  SNK_ROOTS(node, item_1);
     str value_4 = py::format("node ", py::load(node->n));
-            SNK_KEEP(value_4); SNK_DROP(node); SNK_CHECK_GC(47);
+            SNK_DROP(node); SNK_CHECK(47); SNK_GC_WITH(value_4);
     if (item_1 != value_4) {
         py::load_global(threads_republish::WRONG).append("a name");
     }
@@ -122,23 +120,24 @@ void look(Node* node)
 void read(Data* d)
 {
     SNK_DEF("read", 51, void);
-    SNK_ROOTS(d, (Node*) node, (py::shadow::ErasedWide) held, (Node*) node_item_1,
-            (py::shadow::ErasedWide) held_2, (Node*) maybe, (py::shadow::ErasedWide) held_3,
-            (list<Node*>) group, (Node*) node_item_2);
+    SNK_ROOTS(d, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3, (list<Node*>) group);
 
     while (!py::load_global(threads_republish::STOP)->is_set()) {  SNK_GC_POLL(52);
-        Node* node;
+        Node* node = nullptr;
         {
             auto held = py::load(d->nodes);  SNK_KEEP(held);
-            for (Node* node_item_1 : held) {  SNK_KEEP(node_item_1); SNK_GC();
-                node = node_item_1;  SNK_KEEP(node); SNK_POLL(53);
+            for (Node* node_item_1 : held) {  SNK_GC_WITH(node_item_1);
+                node = node_item_1;
+                SNK_REQUIRE(SNK_POLLED_WITH(node), 53);
                 threads_republish::look(node);  SNK_CHECK(54);
             }
         }
         {
             auto held_2 = py::load(d->maybe);  SNK_KEEP(held_2);
-            for (Node* maybe : held_2) {  SNK_KEEP(maybe); SNK_POLL(55);
-                if (maybe != none) {  SNK_GC();
+            for (Node* maybe : held_2) {
+                SNK_REQUIRE(SNK_POLLED_WITH(maybe), 55);
+                if (maybe != none) {  SNK_GC_WITH(maybe);
                     threads_republish::look(maybe);  SNK_CHECK(57);
                 }
             }
@@ -147,14 +146,13 @@ void read(Data* d)
             auto held_3 = py::load(d->groups);  SNK_KEEP(held_3);
             for (list<Node*> group : held_3) {  SNK_KEEP(group); SNK_GC_POLL(58);
                 py::ListNote group_own_1 = group.look();
-                for (Node* node_item_2 : group.each_asked(group_own_1)) {
-                            SNK_KEEP(node_item_2); SNK_GC();
-                    node = node_item_2;  SNK_KEEP(node); SNK_POLL(59);
+                for (Node* node_item_2 : group.each_asked(group_own_1)) {  SNK_GC_WITH(node_item_2);
+                    node = node_item_2;
+                    SNK_REQUIRE(SNK_POLLED_WITH(node), 59);
                     threads_republish::look(node);  SNK_CHECK(60);
                 }
             }
         }
-                SNK_DROP(node);
     }
 }
 
@@ -162,9 +160,7 @@ void read(Data* d)
 void renew(Data* d, std::int64_t rounds)
 {
     SNK_DEF("renew", 63, void);
-    SNK_ROOTS(d, (list<Node*>) kept, (py::shadow::ErasedWide) held, (Node*) counted66_23,
-            (py::shadow::ErasedWide) held_2, (Int) snk_u, (list<Node*>) comp, (Node*) counted73_94,
-            (py::shadow::ErasedWide) held_3, (list<list<Node*>>) comp_2, (Node*) new_node_3,
+    SNK_ROOTS(d, (list<Node*>) kept, (Int) snk_u, (list<Node*>) comp, (Int) i_2, (Node*) new_node_3,
             (Node*) item_1);
 
     for (std::int64_t r = 0; r < rounds; ) {  SNK_GC_POLL(64);
@@ -174,13 +170,13 @@ void renew(Data* d, std::int64_t rounds)
             std::int64_t count66_23 = 0;
             py::ListNote kept_own_1 = kept.look();
             {
-                auto held = py::load(d->nodes);  SNK_KEEP(held);
-                for (Node* counted66_23 : held) {  SNK_KEEP(counted66_23); SNK_GC_POLL(66);
-                    auto held_2 = std::pair<Int, Node*>{count66_23, counted66_23};
-                            SNK_KEEP(held_2);
-                    auto& [i, node] = held_2;
+                auto held = py::load(d->nodes);
+                for (Node* counted66_23 : held) {
+                    SNK_REQUIRE(SNK_POLLED_WITH(held, counted66_23), 66);
+                    Int i = py::small(count66_23);
+                    Node* node = counted66_23;
                     count66_23 += 1;
-                    if (py::mod64(i.value() + r, 5) != 0) {
+                    if (py::mod64(i.value() + r, 5) != 0) {  SNK_GC_WITH(held, node);
                         kept.append(node, py::Asked{kept_own_1});
                     }
                 }
@@ -198,9 +194,10 @@ void renew(Data* d, std::int64_t rounds)
             py::store(d, d->nodes, py::stored<list<Node*>>(d, kept));
             list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
             std::int64_t count73_94 = 0;
-            for (Node* counted73_94 : kept) {  SNK_KEEP(counted73_94); SNK_GC_POLL(73);
-                auto held_3 = std::pair<Int, Node*>{count73_94, counted73_94};  SNK_KEEP(held_3);
-                auto& [i_2, node_2] = held_3;
+            for (Node* counted73_94 : kept) {  SNK_GC_WITH(counted73_94);
+                SNK_REQUIRE(SNK_POLLED_WITH(counted73_94), 73);
+                Int i_2 = py::small(count73_94);  SNK_KEEP(i_2);
+                Node* node_2 = counted73_94;
                 count73_94 += 1;
                 // L73: [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in
                 //         enumerate(kept)]
@@ -220,14 +217,14 @@ void renew(Data* d, std::int64_t rounds)
                 comp.append(value_1);
             }
             py::store(d, d->maybe, py::stored<list<Node*>>(d, comp));  SNK_DROP(comp);
-            list<list<Node*>> comp_2 = list<list<Node*>>::to_fill();  SNK_KEEP(comp_2);
+            list<list<Node*>> comp_2 = list<list<Node*>>::to_fill();
             py::ListNote comp_own_1 = comp_2.look();
-            for (std::int64_t i_3 = 0; i_3 < 4; i_3++) {  SNK_GC();
+            for (std::int64_t i_3 = 0; i_3 < 4; i_3++) {  SNK_GC_WITH(comp_2);
                 // L74: [kept[i::4] for i in range(4)]
                 list<Node*> tmp_1 = kept.slice(i_3, nullptr, 4);  SNK_CHECK(74);
                 comp_2.append(tmp_1, py::Asked{comp_own_1});
             }
-            py::store(d, d->groups, py::stored<list<list<Node*>>>(d, comp_2));  SNK_DROP(comp_2);
+            py::store(d, d->groups, py::stored<list<list<Node*>>>(d, comp_2));
             // L75: d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
             Node* new_node_3 = threads_republish::new_node(r);  SNK_KEEP(new_node_3); SNK_CHECK(75);
             Node* item_1 = nullptr;
@@ -245,31 +242,27 @@ void renew(Data* d, std::int64_t rounds)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Data*) data_1, (fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1,
-            (list<str>) snk_u, (Int) snk_u_1, (Int) sum_of_comp, (py::shadow::ErasedWide) held,
-            (Node*) node);
+    SNK_ROOTS((fn<void()>) _call1_1, (list<str>) snk_u, (Int) snk_u_1, (Int) sum_of_comp,
+            (py::shadow::ErasedWide) held);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     // L29: DATA = Data()
-    Data* data_1 = py::init_rooted(py::make<Data>());  SNK_KEEP(data_1); SNK_CHECK_GC(29);
-    py::store_global(threads_republish::DATA, py::stored_global<Data*>(data_1));
-            SNK_DROP(data_1); SNK_CHECK(29);
+    Data* data_1 = py::init_rooted(py::make<Data>());  SNK_CHECK(29);
+    py::store_global(threads_republish::DATA, py::stored_global<Data*>(data_1));  SNK_CHECK(29);
     py::store_global(threads_republish::WRONG, py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_republish::STOP,
             py::stored_global<::snk::threading::Event*>(
-            py::init_rooted(py::make<::snk::threading::Event>())));  SNK_GC();
+            py::init_rooted(py::make<::snk::threading::Event>())));
 
     // L79: t = threading.Thread(target=read, args=(DATA,))
     fn<void()> _call1_1 = ::snk::threading::_call1<Data*>(threads_republish::read,
             py::load_global(threads_republish::DATA));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "read");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(79);
+            Optional<str>{py::nothing}, "read");  SNK_DROP(_call1_1); SNK_CHECK(79);
     py::store_global(threads_republish::t,
-            py::stored_own_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(79);
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(79);
     py::load_own_global(threads_republish::t)->start();  SNK_CHECK(80);
     threads_republish::renew(py::load_global(threads_republish::DATA), 300);  SNK_CHECK(81);
     py::load_global(threads_republish::STOP)->set();  SNK_CHECK(82);
@@ -283,7 +276,8 @@ void snk_h_top()
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     {
         auto held = py::load(py::load_global(threads_republish::DATA)->nodes);  SNK_KEEP(held);
-        for (Node* node : held) {  SNK_KEEP(node); SNK_POLL(84);
+        for (Node* node : held) {
+            SNK_REQUIRE(SNK_POLLED_WITH(node), 84);
             sum_of_comp += py::load(node->n);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }

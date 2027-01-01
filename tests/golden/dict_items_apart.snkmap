@@ -23,59 +23,61 @@ f 166 191 11 shared
 194 21 def whole(d):
 199 22 kept = []
 203 23 for p in d.items():
-207 24 kept.append(p)
-210 25 return kept
-f 195 211 21 whole
-214 28 def pairs(d):
-220 29 return [(a, b) for a, x in d.items() for b, y in d.items() if a != b]
-f 215 249 28 pairs
-252 38 def changed(d, how):
-259 39 seen = []
-262 40 try:
-273 41 for k, v in d.items():
-279 42 seen.append(k)
-280 43 if how == 0:
-282 44 d[len(d) + 100] = v
-284 45 elif how == 1:
-285 46 del d[k]
-286 47 elif len(seen) < 50:
-287 48 del d[k]
-289 49 d[k + "1"] = v
-l 263 294
-296 51 return (len(seen), str(e))
-l 295 301
-302 40 try:
-304 52 return seen
-f 253 305 38 changed
-308 55 def torn(d):
-317 56 try:
-321 57 for a, b, c in d.items():
-329 58 print(a, b, c)
-l 318 332
-334 60 return str(e)
-l 333 337
-338 56 try:
-f 309 341 55 torn
-343 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-f 344 350 75 <lambda>
-f 353 361 75 <lambda>
-f 364 370 75 <lambda>
-f 373 381 75 <lambda>
-f 384 393 75 <lambda>
-396 0 
-427 63 d = hide({"a": 1, (2, "b"): [3], 4.5: None, 7: {"x": 1}})
-443 64 print(shared(d))
-447 65 print(whole(d))
-451 66 print(pairs(d))
-454 67 print(list(steps(d)))
-459 68 print(torn(d), torn({}))
-465 69 for how in (0, 1, 2):
-471 70 print(changed(hide({"a": 1, "b": 2, "c": 3}), how))
-482 71 print([k for k, v in enumerate(d.items())], [(i, k) for i, (k, v) in enumerate(d.items())])
-515 72 t = hide({(i % 5, "x" * i): i for i in range(12)})
-526 73 print(t[(1, "x")], t.get((1, "x")), t.get((1, "y")), t.get((1, "y"), 5), (True, "x") in t, (1.0, "x") in t, (1, "x", 1) in t, (0, "") in t)
-555 74 for bad in ((1, [2]), [1], ({},)):
-572 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+206 24 kept.append(p)
+209 25 return kept
+f 195 210 21 whole
+213 28 def pairs(d):
+219 29 return [(a, b) for a, x in d.items() for b, y in d.items() if a != b]
+f 214 246 28 pairs
+249 38 def changed(d, how):
+256 39 seen = []
+259 40 try:
+270 41 for k, v in d.items():
+275 42 seen.append(k)
+276 43 if how == 0:
+278 44 d[len(d) + 100] = v
+280 45 elif how == 1:
+281 46 del d[k]
+282 47 elif len(seen) < 50:
+283 48 del d[k]
+285 49 d[k + "1"] = v
+l 260 290
+292 51 return (len(seen), str(e))
+l 291 297
+298 40 try:
+300 52 return seen
+f 250 301 38 changed
+304 55 def torn(d):
+313 56 try:
+317 57 for a, b, c in d.items():
+325 58 print(a, b, c)
+l 314 328
+330 60 return str(e)
+l 329 333
+334 56 try:
+f 305 337 55 torn
+339 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+f 340 346 75 <lambda>
+f 349 357 75 <lambda>
+f 360 366 75 <lambda>
+f 369 377 75 <lambda>
+f 380 388 75 <lambda>
+391 0 
+406 63 d = hide({"a": 1, (2, "b"): [3], 4.5: None, 7: {"x": 1}})
+437 64 print(shared(d))
+441 65 print(whole(d))
+445 66 print(pairs(d))
+448 67 print(list(steps(d)))
+453 68 print(torn(d), torn({}))
+459 69 for how in (0, 1, 2):
+465 70 print(changed(hide({"a": 1, "b": 2, "c": 3}), how))
+476 71 print([k for k, v in enumerate(d.items())], [(i, k) for i, (k, v) in enumerate(d.items())])
+510 72 t = hide({(i % 5, "x" * i): i for i in range(12)})
+521 73 print(t[(1, "x")], t.get((1, "x")), t.get((1, "y")), t.get((1, "y"), 5), (True, "x") in t, (1.0, "x") in t, (1, "x", 1) in t, (0, "") in t)
+550 74 for bad in ((1, [2]), [1], ({},)):
+566 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
+g 570
+571 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
 g 576
 577 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
 g 582
@@ -84,19 +86,17 @@ g 588
 589 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
 g 594
 595 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-g 600
-601 75 for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k: t.pop(k, 0), lambda k: t.setdefault(k, 1)):
-608 76 try:
-610 77 print(f(bad))
-l 609 614
-616 79 print(e)
-l 615 618
-623 80 try:
-624 81 del t[(9, 9)]
-l 624 626
-628 83 print("KeyError", e, e.args)
-l 627 632
-633 84 del t[(1, "x")]
-636 85 print(t.pop((2, "xx")), t.pop((2, "xx"), "gone"), len(t), list(t)[:3])
-f 397 654 1 <module>
-658 0 
+602 76 try:
+604 77 print(f(bad))
+l 603 608
+610 79 print(e)
+l 609 612
+617 80 try:
+618 81 del t[(9, 9)]
+l 618 620
+622 83 print("KeyError", e, e.args)
+l 621 626
+627 84 del t[(1, "x")]
+630 85 print(t.pop((2, "xx")), t.pop((2, "xx"), "gone"), len(t), list(t)[:3])
+f 392 648 1 <module>
+652 0 

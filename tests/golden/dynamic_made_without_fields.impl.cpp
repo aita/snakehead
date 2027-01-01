@@ -44,9 +44,9 @@ SNK_SMALL Shape* Shape::make()
     }
     static constexpr py::Function fn_{"make", snk_file_, 8};
     SNK_FRAME(Shape*);
-    SNK_ENTER();  SNK_ROOTS(this, (Shape*) new_0_Shape);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L9: return cls()
-    Shape* new_0_Shape = snk_h_new_0_Shape_0();  SNK_KEEP(new_0_Shape); SNK_CHECK_GC(9);
+    Shape* new_0_Shape = snk_h_new_0_Shape_0();  SNK_CHECK(9); SNK_GC_WITH(new_0_Shape);
     return new_0_Shape;
 }
 
@@ -158,10 +158,9 @@ void snk_h_top()
     list<Any> comp = list<Any>::with_room(py::room_of(dynamic_made_without_fields::kinds));
             SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (const py::Descriptor*) k, (Any) tmp_1,
                     (Any) held38, (list<Any>) comp_2, (py::shadow::ErasedWide) held_2,
-                    (const py::Descriptor*) k_2, (Any) tmp_3, (str) tmp_4, (Any) held38_2,
-                    (list<Any>) comp_3, (str) name_1, (Any) held39, (list<Any>) comp_4,
-                    (Shape*) pick_2, (Any) other_1, (str) tmp_5, (Any) held39_2, (Shape*) make_1,
-                    (Shape*) make_2);
+                    (const py::Descriptor*) k_2, (Any) tmp_3, (Any) held38_2, (list<Any>) comp_3,
+                    (Any) held39, (list<Any>) comp_4, (Shape*) pick_2, (Any) other_1,
+                    (Any) held39_2, (Shape*) make_1, (Shape*) make_2);
     {
         auto&& held = dynamic_made_without_fields::kinds;  SNK_KEEP(held);
         for (const py::Descriptor* k : held) {  SNK_KEEP(k); SNK_GC_POLL(38);
@@ -182,8 +181,8 @@ void snk_h_top()
             Any tmp_3 = py::dyn::callmethod(site_make_2, py::box(k_2), {});
                     SNK_KEEP(tmp_3); SNK_CHECK(38);
             str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_3}));
-                    SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(38);
-            comp_2.append(py::box(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(38);
+                    SNK_DROP(tmp_3); SNK_CHECK(38);
+            comp_2.append(py::box(tmp_4));  SNK_CHECK(38);
         }
     }
     Any held38_2 = py::box(comp_2);  SNK_KEEP(held38_2); SNK_GC();
@@ -195,8 +194,8 @@ void snk_h_top()
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
             Shape* pick_1 = dynamic_made_without_fields::pick(py::small(n));  SNK_CHECK(39);
-            str name_1 = pick_1->name();  SNK_KEEP(name_1);
-            comp_3.append(py::box(name_1));  SNK_DROP(name_1); SNK_CHECK(39);
+            str name_1 = pick_1->name();
+            comp_3.append(py::box(name_1));  SNK_CHECK(39);
         }
     }
     Any held39 = py::box(comp_3);  SNK_KEEP(held39); SNK_GC();
@@ -208,8 +207,8 @@ void snk_h_top()
                     SNK_KEEP(pick_2); SNK_CHECK(39);
             Any other_1 = pick_2->other();  SNK_KEEP(other_1); SNK_CHECK(39);
             str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {other_1}));
-                    SNK_KEEP(tmp_5); SNK_DROP(other_1, pick_2); SNK_CHECK(39);
-            comp_4.append(py::box(tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(39);
+                    SNK_DROP(other_1, pick_2); SNK_CHECK(39);
+            comp_4.append(py::box(tmp_5));  SNK_CHECK(39);
         }
     }
             SNK_DROP(comp_2, comp, comp_3, held38_2, held38);

@@ -50,7 +50,7 @@ str file(str name, str text)
             py::load_global(std_ssl::folder)},
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name}});
-            SNK_KEEP(path); SNK_DROP(name); SNK_GC();
+            SNK_KEEP(path); SNK_DROP(name);
     // L98: with open(path, "w") as f:
     //          f.write(text)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -73,13 +73,13 @@ str file(str name, str text)
 // An error's text without the place in _ssl.c, which only CPython has.
 SNK_SMALL str text(::snk::ssl::SSLError* e)
 {
-    SNK_DEF("text", 106, str);  SNK_ROOTS(e, (str) s, (str) value_1, (Int) tmp_1);
+    SNK_DEF("text", 106, str);  SNK_ROOTS(e, (str) s, (str) value_1);
 
-    str s = e->str_();  SNK_KEEP(s); SNK_CHECK_GC(108);
+    str s = e->str_();  SNK_KEEP(s); SNK_CHECK(108);
     // L109: s = s[: s.index(" (_ssl.c")] if " (_ssl.c" in s else s
     str value_1;  SNK_KEEP(value_1);
     if (s.contains(" (_ssl.c")) {
-        Int tmp_1 = s.index(" (_ssl.c");  SNK_KEEP(tmp_1); SNK_CHECK_GC(109);
+        Int tmp_1 = s.index(" (_ssl.c");  SNK_CHECK(109); SNK_GC_WITH(tmp_1);
         value_1 = s.slice(0, tmp_1);  SNK_KEEP(value_1); SNK_GC();
     } else {
         value_1 = s;  SNK_KEEP(value_1);
@@ -99,14 +99,13 @@ void show(Any f, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
     static constinit const py::dyn::Site site_reason_1{"reason"};
     static constinit const py::dyn::Site site_errno_1{"errno"};
     static constinit const py::dyn::Site site_strerror_1{"strerror"};
-            SNK_ROOTS(f, _dyn_args, _dyn_kwargs, (Any) args, (Any) kwargs, (Any) held115,
-                    (str) held117, (Any) tmp_2, (Any) held117_2, (str) held117_3, (Any) held117_4,
-                    (Any) held117_5, (str) held119, (Any) held119_2, (Any) held119_3,
-                    (str) print_arg0, (str) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, _dyn_kwargs, args);
 
-    Any kwargs = py::box(_dyn_kwargs);  SNK_KEEP(kwargs); SNK_GC();
+    Any kwargs = py::box(_dyn_kwargs);  SNK_GC_WITH(f, _dyn_args, _dyn_kwargs, args, kwargs);
+            SNK_ROOTS(f, _dyn_args, _dyn_kwargs, args, kwargs, (Any) held115, (str) held117,
+                    (Any) tmp_2, (Any) held117_2, (str) held117_3, (Any) held117_4, (Any) held117_5,
+                    (str) held119, (Any) held119_2, (Any) held119_3);
     SNK_TRY {
         // L115: print("ok", f(*args, **kwargs))
         Any tmp_1 = py::dyn::keywords_of(kwargs);  SNK_CHECK(115);
@@ -137,8 +136,8 @@ void show(Any f, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
                 SNK_DROP(held119, held119_2, held119_3); SNK_CHECK_GC(119);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, NotImplementedError), e) {
         // L121: print(type(e).__name__, e)
-        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(121);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_GC_WITH(print_arg0);
+        py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(121);
         // L121: print(type(e).__name__, e)
         str value_1;
         if (py::is<::snk::ssl::SSLError>(e)) {
@@ -147,8 +146,8 @@ void show(Any f, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
                     SNK_CHECK(121);
             value_1 = _str_1;
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(121);
-            value_1 = tmp_3;  SNK_DROP(tmp_3);
+            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(121); SNK_GC_WITH(tmp_3);
+            value_1 = tmp_3;
         }
         str print_text1 = value_1;
         py::print(print_text1);  SNK_CHECK_GC(121);
@@ -403,7 +402,7 @@ void contexts()
             SNK_KEEP(tmp_20); SNK_CHECK_GC(153);
     tuple_of<Any> _dyn_args = tuple_of<Any>{py::box(py::load_global(std_ssl::locked))};
             SNK_KEEP(_dyn_args); SNK_GC();
-    Any tmp_21 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_21 = py::dyn::function(fn<Any()>(fn<Any()>::anew(lambda_closure_0{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"contexts.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
@@ -492,9 +491,9 @@ Any contexts_of(dict<str, Any> _dyn_kw)
     SNK_DEF("contexts_of", 165, Any);
 
     static constinit const py::dyn::Site site_load_cert_chain_1{"load_cert_chain"};
-            SNK_ROOTS(_dyn_kw, (Any) kw, (::snk::ssl::SSLContext*) s, (::snk::ssl::SSLContext*) c);
 
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
+    Any kw = py::box(_dyn_kw);  SNK_GC_WITH(_dyn_kw, kw);
+            SNK_ROOTS(_dyn_kw, kw, (::snk::ssl::SSLContext*) s, (::snk::ssl::SSLContext*) c);
     ::snk::ssl::SSLContext* s = ::snk::ssl::create_default_context(
             ::snk::snakehead_tls::Purpose::CLIENT_AUTH, Any(), Any(), Any());
             SNK_KEEP(s); SNK_CHECK_GC(166);
@@ -516,8 +515,7 @@ void serve_closure_1::operator()()
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
             SNK_ROOTS((Any) tmp_1, (py::shadow::ErasedWide) held, (Any) _dyn_with_mgr_181_17,
-                    (Any) _dyn_with_got_181_17, (Any) t, (Any) attribute_of_6,
-                    (Any) attribute_value_6, (Any) value_1, (Any) tmp_3, (Any) tmp_4);
+                    (Any) _dyn_with_got_181_17, (Any) t, (Any) attribute_of_6, (Any) tmp_3);
     // L178: conn, _ = listener.accept()
     Any tmp_1 = py::dyn::callmethod(site_accept_1, py::box(listener), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(178);
@@ -547,9 +545,8 @@ void serve_closure_1::operator()()
                 Any attribute_value_6 = py::dyn::call(attribute_of_6,
                         {py::box(py::type_of(_dyn_with_e_181_17)), py::box(_dyn_with_e_181_17),
                         Any()});
-                        SNK_KEEP(attribute_value_6); SNK_DROP(attribute_of_6); SNK_CHECK_GC(181);
-                bool tmp_2 = py::dyn::truth(attribute_value_6);
-                        SNK_DROP(attribute_value_6); SNK_CHECK(181);
+                        SNK_DROP(attribute_of_6); SNK_CHECK(181); SNK_GC_WITH(attribute_value_6);
+                bool tmp_2 = py::dyn::truth(attribute_value_6);  SNK_CHECK(181);
                 if (!tmp_2) {
                     // L181: with s.wrap_socket(conn, server_side=True) as t:
                     //           if inside is not None:
@@ -571,18 +568,18 @@ void serve_closure_1::operator()()
         } else {
             // L189: out.append((type(e).__name__, text(e)) if isinstance(e, ssl.SSLError) else
             //         type(e).__name__)
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (py::is<::snk::ssl::SSLError>(e)) {
                 Any tmp_3 =
                         py::box(py::type_attr_name(
                         py::type_of(static_cast<::snk::ssl::SSLError*>(e))));
                         SNK_KEEP(tmp_3); SNK_GC();
                 str text_1 = std_ssl::text(static_cast<::snk::ssl::SSLError*>(e));  SNK_CHECK(189);
-                Any tmp_4 = py::box(text_1);  SNK_KEEP(tmp_4); SNK_GC();
+                Any tmp_4 = py::box(text_1);  SNK_GC_WITH(tmp_4);
                 value_1 = py::box(std::pair<Any, Any>{tmp_3, tmp_4});
-                        SNK_KEEP(value_1); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+                        SNK_DROP(tmp_3); SNK_GC_WITH(value_1);
             } else {
-                value_1 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(value_1); SNK_GC();
+                value_1 = py::box(py::type_attr_name(py::type_of(e)));  SNK_GC_WITH(value_1);
             }
             out_.append(value_1);  SNK_CHECK(189);
         }
@@ -609,8 +606,8 @@ void talk(Any s, Any c, Any name, Any inside, Any outside)
                     (Any) tmp_1, (::snk::socket::socket*) create_connection_1,
                     (::snk::socket::socket*) _dyn_as_194_69, (::snk::socket::socket*) raw,
                     (Any) _dyn_with_mgr_195_17, (Any) _dyn_with_got_195_17, (Any) tls,
-                    (Any) attribute_of_15, (Any) attribute_value_15, (str) held199, (str) held199_2,
-                    (Any) held199_3, (Any) held199_4, (Any) held199_5, (str) snk_u, (Any) held204);
+                    (Any) attribute_of_15, (str) held199, (str) held199_2, (Any) held199_3,
+                    (Any) held199_4, (Any) held199_5, (str) snk_u, (Any) held204);
     ::snk::socket::socket* listener =
             ::snk::socket::create_server(py::box(
             std::pair<Any, Any>{py::box(str("127.0.0.1")), py::box(Int(0))}), py::box(Int(2)),
@@ -621,7 +618,7 @@ void talk(Any s, Any c, Any name, Any inside, Any outside)
     // L191: t = threading.Thread(target=serve)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(serve, false);  SNK_KEEP(_call0_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "serve");  SNK_KEEP(t); SNK_CHECK_GC(191);
+            Optional<str>{py::nothing}, "serve");  SNK_KEEP(t); SNK_CHECK(191);
     t->start();  SNK_CHECK(192);
     SNK_TRY {
         // L194: with socket.create_connection(listener.getsockname(), 10) as raw:
@@ -658,10 +655,9 @@ void talk(Any s, Any c, Any name, Any inside, Any outside)
                     Any attribute_value_15 = py::dyn::call(attribute_of_15,
                             {py::box(py::type_of(_dyn_with_e_195_17)), py::box(_dyn_with_e_195_17),
                             Any()});
-                            SNK_KEEP(attribute_value_15); SNK_DROP(attribute_of_15);
-                            SNK_CHECK_GC(195);
-                    bool tmp_2 = py::dyn::truth(attribute_value_15);
-                            SNK_DROP(attribute_value_15); SNK_CHECK(195);
+                            SNK_DROP(attribute_of_15); SNK_CHECK(195);
+                            SNK_GC_WITH(attribute_value_15);
+                    bool tmp_2 = py::dyn::truth(attribute_value_15);  SNK_CHECK(195);
                     if (!tmp_2) {
                         // L195: with c.wrap_socket(raw, server_hostname=name) as tls:
                         //           if outside is not None:
@@ -893,8 +889,7 @@ Any lambda_closure_2::operator()(Any t)
     static constinit const py::dyn::Site site_version_1{"version"};
     static constinit const py::dyn::Site site_cipher_1{"cipher"};
     static constinit const py::dyn::Site site_get_channel_binding_1{"get_channel_binding"};
-            SNK_ROOTS(t, (Any) held245, (Any) tmp_1, (Any) held245_2, (Int) held245_3,
-                    (Any) part_none);
+            SNK_ROOTS(t, (Any) held245, (Any) tmp_1, (Any) held245_2, (Int) held245_3);
     // L245: print(t.version(), t.cipher()[1], len(t.get_channel_binding()))
     // L245: print(t.version(), t.cipher()[1], len(t.get_channel_binding()))
     Any held245 = py::dyn::callmethod(site_version_1, t, {});  SNK_KEEP(held245); SNK_CHECK_GC(245);
@@ -905,7 +900,7 @@ Any lambda_closure_2::operator()(Any t)
     Int held245_3 = py::dyn::len(tmp_2);  SNK_KEEP(held245_3); SNK_CHECK(245);
     py::print_in_turn(held245, held245_2, held245_3);
             SNK_DROP(held245, held245_2); SNK_CHECK_GC(245);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -913,13 +908,12 @@ Any lambda_closure_3::operator()(Any t)
 {
     SNK_DEF("<lambda>", 246, Any);
 
-    static constinit const py::dyn::Site site_version_1{"version"};
-            SNK_ROOTS(t, (Any) held246, (Any) part_none);
+    static constinit const py::dyn::Site site_version_1{"version"};  SNK_ROOTS(t, (Any) held246);
     // L246: print("by address", t.version())
     // L246: print("by address", t.version())
     Any held246 = py::dyn::callmethod(site_version_1, t, {});  SNK_KEEP(held246); SNK_CHECK_GC(246);
     py::print_in_turn("by address", held246);  SNK_DROP(held246); SNK_CHECK_GC(246);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -931,7 +925,7 @@ void unknown_closure_4::operator()(Any t)
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_getpeercert_1{"getpeercert"};
     static constinit const py::dyn::Site site_getpeercert_2{"getpeercert"};
-            SNK_ROOTS(t, (Any) held266, (Any) held266_2, (Any) tmp_1);
+            SNK_ROOTS(t, (Any) held266, (Any) held266_2);
     py::dyn::callmethod(site_sendall_1, t, {py::box(py::bytes_literal<"x">())});  SNK_CHECK_GC(265);
     // L266: print(t.recv(1), t.getpeercert(), len(t.getpeercert(True)) > 100)
     Any held266 = py::dyn::callmethod(site_recv_1, t, {py::box(Int(1))});
@@ -939,8 +933,8 @@ void unknown_closure_4::operator()(Any t)
     Any held266_2 = py::dyn::callmethod(site_getpeercert_1, t, {});
             SNK_KEEP(held266_2); SNK_CHECK(266);
     Any tmp_1 = py::dyn::callmethod(site_getpeercert_2, t, {py::box(true)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(266);
-    Int tmp_2 = py::dyn::len(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(266);
+            SNK_CHECK(266); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(266);
     bool held266_3 = tmp_2 > 100;
     py::print_in_turn(held266, held266_2, held266_3);
             SNK_DROP(held266, held266_2); SNK_CHECK_GC(266);
@@ -954,7 +948,7 @@ void who_closure_5::operator()(Any t, Any out_)
     static constinit const py::dyn::Site site_getpeercert_1{"getpeercert"};
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
             SNK_ROOTS(t, out_, (Any) attribute_of_2, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5);
+                    (Any) tmp_4);
     // L277: out.append(t.getpeercert()["subject"][2][0][1])
     Any attribute_of_2 = py::dyn::method_held(site_append_1, out_);
             SNK_KEEP(attribute_of_2); SNK_CHECK_GC(277);
@@ -967,9 +961,9 @@ void who_closure_5::operator()(Any t, Any out_)
     Any tmp_4 = py::dyn::getitem(tmp_3, py::box(Int(0)));
             SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(277);
     Any tmp_5 = py::dyn::getitem(tmp_4, py::box(Int(1)));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(277);
+            SNK_DROP(tmp_4); SNK_CHECK(277); SNK_GC_WITH(tmp_5);
     Any attribute_value_2 = py::dyn::call(attribute_of_2, {tmp_5});
-            SNK_DROP(attribute_of_2, tmp_5); SNK_CHECK(277);
+            SNK_DROP(attribute_of_2); SNK_CHECK(277);
     py::dyn::callmethod(site_sendall_1, t, {py::box(py::bytes_literal<"!">())});  SNK_CHECK_GC(278);
 }
 
@@ -977,17 +971,16 @@ Any lambda_closure_6::operator()(Any t)
 {
     SNK_DEF("<lambda>", 280, Any);
 
-    static constinit const py::dyn::Site site_recv_1{"recv"};
-            SNK_ROOTS(t, (Any) tmp_1, (Any) part_none);
+    static constinit const py::dyn::Site site_recv_1{"recv"};  SNK_ROOTS(t);
 
     // L280: print(t.recv(1))
     // L280: print(t.recv(1))
 
     Any tmp_1 = py::dyn::callmethod(site_recv_1, t, {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(280);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(280);
+            SNK_CHECK(280); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(280);
 
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -999,16 +992,16 @@ void plain_closure_7::operator()(Any t, Any out_)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
-            SNK_ROOTS(t, out_, (Any) r, (Any) attribute_of_3, (Any) tmp_1);
+            SNK_ROOTS(t, out_, (Any) r, (Any) attribute_of_3);
     Any r = py::dyn::callmethod(site_unwrap_1, t, {});  SNK_KEEP(r); SNK_CHECK_GC(289);
     // L290: out.append(r.recv(10))
     Any attribute_of_3 = py::dyn::method_held(site_append_1, out_);
             SNK_KEEP(attribute_of_3); SNK_CHECK(290);
     // L290: out.append(r.recv(10))
     Any tmp_1 = py::dyn::callmethod(site_recv_1, r, {py::box(Int(10))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(290);
+            SNK_CHECK(290); SNK_GC_WITH(tmp_1);
     Any attribute_value_3 = py::dyn::call(attribute_of_3, {tmp_1});
-            SNK_DROP(attribute_of_3, tmp_1); SNK_CHECK(290);
+            SNK_DROP(attribute_of_3); SNK_CHECK(290);
     py::dyn::callmethod(site_sendall_1, r, {py::box(py::bytes_literal<"plain too">())});
             SNK_CHECK_GC(291);
 }
@@ -1019,14 +1012,14 @@ void ends_closure_8::operator()(Any t)
 
     static constinit const py::dyn::Site site_unwrap_1{"unwrap"};
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
-    static constinit const py::dyn::Site site_recv_1{"recv"};  SNK_ROOTS(t, (Any) r, (Any) tmp_1);
+    static constinit const py::dyn::Site site_recv_1{"recv"};  SNK_ROOTS(t, (Any) r);
     Any r = py::dyn::callmethod(site_unwrap_1, t, {});  SNK_KEEP(r); SNK_CHECK_GC(294);
     py::dyn::callmethod(site_sendall_1, r, {py::box(py::bytes_literal<"plain">())});
             SNK_CHECK_GC(295);
     // L296: print(r.recv(20))
     Any tmp_1 = py::dyn::callmethod(site_recv_1, r, {py::box(Int(20))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(296);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(296);
+            SNK_CHECK(296); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(296);
 }
 
 void reads_closure_9::operator()()
@@ -1060,8 +1053,7 @@ void both_closure_10::operator()(Any t)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(reads, false);
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* r = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "reads");
-            SNK_KEEP(r); SNK_DROP(_call0_1); SNK_CHECK_GC(311);
+            Optional<str>{py::nothing}, "reads");  SNK_KEEP(r); SNK_DROP(_call0_1); SNK_CHECK(311);
     r->start();  SNK_CHECK(312);
     for (std::int64_t _ = 0; _ < 40; ) {  SNK_GC_POLL(313);
         const std::int64_t _end_1 = py::range_block_end(_, 40, 1);
@@ -1142,11 +1134,10 @@ Any lambda_closure_14::operator()(Any t, Any out_)
 {
     SNK_DEF("<lambda>", 348, Any);
 
-    static constinit const py::dyn::Site site_sendall_1{"sendall"};
-            SNK_ROOTS(t, out_, (Any) tmp_1);
+    static constinit const py::dyn::Site site_sendall_1{"sendall"};  SNK_ROOTS(t, out_);
     // L348: t.sendall(b"1")
     Any tmp_1 = py::dyn::callmethod(site_sendall_1, t, {py::box(py::bytes_literal<"1">())});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(348);
+            SNK_CHECK(348); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1193,7 +1184,6 @@ void main()
 {
     SNK_DEF("main", 238, void);
 
-    py::Cell<Any>* kept = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_set_alpn_protocols_1{"set_alpn_protocols"};
     static constinit const py::dyn::Site site_set_alpn_protocols_2{"set_alpn_protocols"};
     static constinit const py::dyn::Site site_maximum_version_1{"maximum_version"};
@@ -1215,8 +1205,9 @@ void main()
     static constinit const py::dyn::Site site_close_1{"close"};
     Any s = py::dyn::unbound();
     Any c = py::dyn::unbound();
+    py::Cell<Any>* kept = py::make<py::Cell<Any>>();
     py::store(kept->value, py::stored<Any>(kept, py::dyn::unbound()));
-            SNK_ROOTS_GROUPS((kept, s, c, (Any) contexts_of_1, (std::pair<Any, Any>) values_1,
+            SNK_ROOTS_GROUPS((s, c, kept, (Any) contexts_of_1, (std::pair<Any, Any>) values_1,
                     (Any) tmp_1, (Any) tmp_2, (Any) name, (Any) tmp_3, (Any) tmp_4, (Any) name_1,
                     (Any) inside, (Any) tmp_5, (Any) contexts_of_2, (std::pair<Any, Any>) values_2,
                     (Int) tmp_6, (::snk::ssl::SSLContext*) create_default_context_1, (Any) c_1,
@@ -1234,13 +1225,13 @@ void main()
                     (::snk::threading::Event*) gate, (fn<void(Any, Any)>) waits,
                     (fn<void(Any)>) late, (Any) tmp_17, (Any) tmp_18, (fn<void(Any)>) once,
                     (Any) contexts_of_7, (std::pair<Any, Any>) values_7, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) held349, (Any) tmp_22, (Int) held349_2, (Any) tmp_24,
-                    (Any) held349_3), ((::snk::socket::socket*) listener, (fn<void()>) rude,
-                    (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (Any) tmp_25,
+                    (Any) held349, (Int) held349_2, (Any) held349_3,
+                    (::snk::socket::socket*) listener, (fn<void()>) rude, (fn<void()>) _call0_1),
+                    ((::snk::threading::Thread*) t, (Any) tmp_25,
                     (::snk::socket::socket*) create_connection_1,
                     (::snk::socket::socket*) _dyn_as_368_61, (::snk::socket::socket*) raw,
                     (Any) tmp_26));
-    std_ssl::contexts();  SNK_CHECK_GC(239);
+    std_ssl::contexts();  SNK_CHECK(239);
     // L240: s, c = contexts_of()
     Any contexts_of_1 = std_ssl::contexts_of(dict<str, Any>());
             SNK_KEEP(contexts_of_1); SNK_CHECK_GC(240);
@@ -1280,7 +1271,7 @@ void main()
             static constexpr py::dyn::FuncInfo info{"echo", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
             return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(245);
-    Any tmp_4 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
+    Any tmp_4 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
@@ -1290,7 +1281,7 @@ void main()
     // L246: talk(s, c, "127.0.0.1", None, lambda t: print("by address", t.version()))
     Any name_1 = py::box(str("127.0.0.1"));  SNK_KEEP(name_1); SNK_GC();
     Any inside = Any();  SNK_KEEP(inside); SNK_GC();
-    Any tmp_5 = py::dyn::function(fn<Any(Any)>(lambda_closure_3{}),
+    Any tmp_5 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_3{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
@@ -1361,7 +1352,7 @@ void main()
             Any(), Any(), Any(), Any());  SNK_KEEP(_create_unverified_context_1); SNK_CHECK_GC(262);
     c = py::box(_create_unverified_context_1);  SNK_KEEP(c); SNK_GC();
 
-    fn<void(Any)> unknown = unknown_closure_4{};  SNK_KEEP(unknown);
+    fn<void(Any)> unknown = fn<void(Any)>::anew(unknown_closure_4{});  SNK_KEEP(unknown); SNK_GC();
 
     // L268: talk(s, c, None, echo, unknown)
     Any name_2 = Any();  SNK_KEEP(name_2); SNK_GC();
@@ -1394,7 +1385,7 @@ void main()
     py::dyn::callmethod(site_load_cert_chain_1, c, {py::box(py::load_global(std_ssl::client))});
             SNK_CHECK_GC(274);
 
-    fn<void(Any, Any)> who = who_closure_5{};  SNK_KEEP(who);
+    fn<void(Any, Any)> who = fn<void(Any, Any)>::anew(who_closure_5{});  SNK_KEEP(who); SNK_GC();
 
     // L280: talk(s, c, inside=who, outside=lambda t: print(t.recv(1)))
     Any tmp_11 = py::dyn::function(fn<void(Any, Any)>(who),
@@ -1403,7 +1394,7 @@ void main()
             static constexpr py::dyn::FuncInfo info{"main.<locals>.who", ps, 2}; return &info; }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
             return Any(); });  SNK_KEEP(tmp_11); SNK_CHECK_GC(280);
-    Any tmp_12 = py::dyn::function(fn<Any(Any)>(lambda_closure_6{}),
+    Any tmp_12 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_6{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"t", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
@@ -1425,9 +1416,10 @@ void main()
             SNK_CHECK_GC(284);
     std_ssl::talk(s, c, py::box(str("localhost")), Any(), Any());  SNK_CHECK_GC(285);
 
-    fn<void(Any, Any)> plain = plain_closure_7{};  SNK_KEEP(plain);
+    fn<void(Any, Any)> plain = fn<void(Any, Any)>::anew(plain_closure_7{});
+            SNK_KEEP(plain); SNK_GC();
 
-    fn<void(Any)> ends = ends_closure_8{};  SNK_KEEP(ends);
+    fn<void(Any)> ends = fn<void(Any)>::anew(ends_closure_8{});  SNK_KEEP(ends); SNK_GC();
 
     // L298: s, c = contexts_of()
     Any contexts_of_6 = std_ssl::contexts_of(dict<str, Any>());
@@ -1452,7 +1444,7 @@ void main()
             return Any(); });  SNK_KEEP(tmp_14); SNK_CHECK_GC(299);
     std_ssl::talk(s, c, py::box(str("localhost")), tmp_13, tmp_14);  SNK_CHECK_GC(299);
 
-    fn<void(Any)> both = both_closure_10{};  SNK_KEEP(both);
+    fn<void(Any)> both = fn<void(Any)>::anew(both_closure_10{});  SNK_KEEP(both); SNK_GC();
 
     // L318: talk(s, c, inside=echo, outside=both)
     Any tmp_15 = py::dyn::module_function<py::dyn::FunctionTag<&std_ssl::echo>, fn<void(Any, Any)>>(
@@ -1471,7 +1463,7 @@ void main()
     std_ssl::talk(s, c, py::box(str("localhost")), tmp_15, tmp_16);  SNK_CHECK_GC(318);
 
     ::snk::threading::Event* gate = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(gate); SNK_GC();
+            SNK_KEEP(gate);
 
     fn<void(Any, Any)> waits = waits_closure_11{gate};  SNK_KEEP(waits);
 
@@ -1504,7 +1496,7 @@ void main()
     s = values_7.first;  SNK_KEEP(s);
     c = values_7.second;  SNK_KEEP(c);
     // L348: talk(s, c, inside=lambda t, out: t.sendall(b"1"), outside=once)
-    Any tmp_19 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_14{}),
+    Any tmp_19 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_14{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"t", 0, false}, {"out", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 2}; return &info;
@@ -1528,17 +1520,15 @@ void main()
             SNK_DROP(tmp_19, tmp_20); SNK_CHECK_GC(348);
     // L349: print(kept[0].has_ticket, len(kept[0].id), kept[0].timeout)
     Any tmp_21 = py::dyn::getitem(py::load(kept->value), py::box(Int(0)));
-            SNK_KEEP(tmp_21); SNK_CHECK_GC(349);
-    Any held349 = py::dyn::getattr(site_has_ticket_1, tmp_21);
-            SNK_KEEP(held349); SNK_DROP(tmp_21); SNK_CHECK(349);
+            SNK_CHECK(349); SNK_GC_WITH(tmp_21);
+    Any held349 = py::dyn::getattr(site_has_ticket_1, tmp_21);  SNK_KEEP(held349); SNK_CHECK(349);
     Any tmp_22 = py::dyn::getitem(py::load(kept->value), py::box(Int(0)));
-            SNK_KEEP(tmp_22); SNK_CHECK_GC(349);
-    Any tmp_23 = py::dyn::getattr(site_id_1, tmp_22);  SNK_DROP(tmp_22); SNK_CHECK(349);
+            SNK_CHECK(349); SNK_GC_WITH(tmp_22);
+    Any tmp_23 = py::dyn::getattr(site_id_1, tmp_22);  SNK_CHECK(349);
     Int held349_2 = py::dyn::len(tmp_23);  SNK_KEEP(held349_2); SNK_CHECK(349);
     Any tmp_24 = py::dyn::getitem(py::load(kept->value), py::box(Int(0)));
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(349);
-    Any held349_3 = py::dyn::getattr(site_timeout_1, tmp_24);
-            SNK_KEEP(held349_3); SNK_DROP(tmp_24); SNK_CHECK(349);
+            SNK_CHECK(349); SNK_GC_WITH(tmp_24);
+    Any held349_3 = py::dyn::getattr(site_timeout_1, tmp_24);  SNK_KEEP(held349_3); SNK_CHECK(349);
     py::print_in_turn(held349, held349_2, held349_3);
             SNK_DROP(held349, held349_3); SNK_CHECK_GC(349);
 
@@ -1552,8 +1542,7 @@ void main()
     // L366: t = threading.Thread(target=rude)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(rude, false);  SNK_KEEP(_call0_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "rude");
-            SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(366);
+            Optional<str>{py::nothing}, "rude");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(366);
     t->start();  SNK_CHECK(367);
     // L368: with socket.create_connection(listener.getsockname()) as raw:
     //           show(c.wrap_socket, raw, server_hostname="localhost")
@@ -1580,9 +1569,9 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) file_1, (str) file_2, (str) file_3, (py::shadow::ErasedWide) held);
+    SNK_ROOTS((str) ca_value, (str) server_value, (str) locked_value);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(4);
     ::snk::io::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(4);
@@ -1610,24 +1599,22 @@ void snk_h_top()
             std::in_place_index<2>});  SNK_CHECK(93);
     py::store_global(std_ssl::folder, py::stored_global<str>(mkdtemp_1));  SNK_CHECK(93);
 
-    // L103: ca, server, locked, client = file("ca.pem", CA), file("server.pem", SERVER),
-    //         file("locked.pem", LOCKED), file("client.pem", CLIENT)
-    str file_1 = std_ssl::file("ca.pem", py::load_global(std_ssl::CA));
-            SNK_KEEP(file_1); SNK_CHECK(103);
-    str file_2 = std_ssl::file("server.pem", py::load_global(std_ssl::SERVER));
-            SNK_KEEP(file_2); SNK_CHECK(103);
-    str file_3 = std_ssl::file("locked.pem", py::load_global(std_ssl::LOCKED));
-            SNK_KEEP(file_3); SNK_CHECK(103);
-    str file_4 = std_ssl::file("client.pem", py::load_global(std_ssl::CLIENT));  SNK_CHECK(103);
-    auto held = std::tuple<str, str, str, str>{file_1, file_2, file_3, file_4};
-            SNK_KEEP(held); SNK_DROP(file_1, file_2, file_3);
-    auto& [ca_value, server_value, locked_value, client_value] = held;
+    str ca_value = std_ssl::file("ca.pem", py::load_global(std_ssl::CA));
+            SNK_KEEP(ca_value); SNK_CHECK(103);
+    str server_value = std_ssl::file("server.pem", py::load_global(std_ssl::SERVER));
+            SNK_KEEP(server_value); SNK_CHECK(103);
+    str locked_value = std_ssl::file("locked.pem", py::load_global(std_ssl::LOCKED));
+            SNK_KEEP(locked_value); SNK_CHECK(103);
+    str client_value = std_ssl::file("client.pem", py::load_global(std_ssl::CLIENT));
+            SNK_CHECK(103);
 
-    py::store_global(std_ssl::ca, py::stored_global<str>(ca_value));
+    py::store_global(std_ssl::ca, py::stored_global<str>(ca_value));  SNK_DROP(ca_value);
 
     py::store_global(std_ssl::server, py::stored_global<str>(server_value));
+            SNK_DROP(server_value);
 
     py::store_global(std_ssl::locked, py::stored_global<str>(locked_value));
+            SNK_DROP(locked_value);
 
     py::store_global(std_ssl::client, py::stored_global<str>(client_value));
 

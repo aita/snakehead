@@ -1,4 +1,4 @@
 # The counter test: a program against a host API from a header.
 
 [host]
-stubs = ["counter.snkstub"]
+stubs = ["counter.stubgen.py"]

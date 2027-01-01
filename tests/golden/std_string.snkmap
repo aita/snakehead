@@ -61,27 +61,27 @@ file string.impl.cpp ../../stdlib/string.py
 164 145 def substitute(self, mapping: dict[str, str] | None = None, /) -> str:
 168 148 if mapping is None:
 170 149 return self._substitute({}, False)
-174 150 return self._substitute(mapping, False)
-180 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
-184 154 if mapping is None:
-186 155 return self._substitute({}, True)
-190 156 return self._substitute(mapping, True)
-196 158 def is_valid(self) -> bool:
-200 160 i = 0
-201 161 n = len(self.template)
-203 162 while i < n:
-204 163 j = self.template.find("$", i)
-205 164 if j < 0:
-206 165 return True
-208 166 kind, _name, k = self._match(j + 1)
-210 167 if kind == "invalid":
-211 168 return False
-213 169 i = k
-215 170 return True
-220 172 def get_identifiers(self) -> list[str]:
-224 174 ids: list[str] = []
-225 175 i = 0
-226 176 n = len(self.template)
+175 150 return self._substitute(mapping, False)
+181 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+185 154 if mapping is None:
+187 155 return self._substitute({}, True)
+192 156 return self._substitute(mapping, True)
+198 158 def is_valid(self) -> bool:
+202 160 i = 0
+203 161 n = len(self.template)
+204 162 while i < n:
+205 163 j = self.template.find("$", i)
+206 164 if j < 0:
+207 165 return True
+209 166 kind, _name, k = self._match(j + 1)
+211 167 if kind == "invalid":
+212 168 return False
+214 169 i = k
+216 170 return True
+221 172 def get_identifiers(self) -> list[str]:
+225 174 ids: list[str] = []
+226 175 i = 0
+227 176 n = len(self.template)
 228 177 while i < n:
 229 178 j = self.template.find("$", i)
 230 179 if j < 0:
@@ -100,20 +100,20 @@ file std_string.cppm std_string.py
 file std_string.impl.cpp std_string.py
 0 52 main()
 29 10 def substitution() -> None:
-100 11 t = Template("$who likes ${what}")
-103 12 print(t.substitute({"who": "Ann", "what": "tea"}))
-108 13 print(t.safe_substitute({"who": "Ann"}), t.safe_substitute({"what": "tea"}))
-117 14 print(Template("").substitute(), Template("no placeholders")
-123 15 .substitute(), Template("no placeholders").safe_substitute())
-126 14 print(Template("").substitute(), Template("no placeholders")
-127 15 .substitute(), Template("no placeholders").safe_substitute())
-130 16 print(Template("$a$b$a").substitute({"a": "x", "b": "y"}))
-135 17 print(Template("${a}${b}").substitute({"a": "1", "b": "2"}))
-141 18 print(Template("$$").substitute(), Template("$$$a").substitute({"a": "v"}),
-147 19 Template("$$$").safe_substitute(), Template("a$$b").substitute())
-153 18 print(Template("$$").substitute(), Template("$$$a").substitute({"a": "v"}),
-154 19 Template("$$$").safe_substitute(), Template("a$$b").substitute())
-159 21 print(Template("$_a1_2").substitute({"_a1_2": "u"}), Template("$A").substitute({"A": "upper"}))
+98 11 t = Template("$who likes ${what}")
+100 12 print(t.substitute({"who": "Ann", "what": "tea"}))
+105 13 print(t.safe_substitute({"who": "Ann"}), t.safe_substitute({"what": "tea"}))
+114 14 print(Template("").substitute(), Template("no placeholders")
+120 15 .substitute(), Template("no placeholders").safe_substitute())
+123 14 print(Template("").substitute(), Template("no placeholders")
+124 15 .substitute(), Template("no placeholders").safe_substitute())
+128 16 print(Template("$a$b$a").substitute({"a": "x", "b": "y"}))
+133 17 print(Template("${a}${b}").substitute({"a": "1", "b": "2"}))
+139 18 print(Template("$$").substitute(), Template("$$$a").substitute({"a": "v"}),
+145 19 Template("$$$").safe_substitute(), Template("a$$b").substitute())
+151 18 print(Template("$$").substitute(), Template("$$$a").substitute({"a": "v"}),
+152 19 Template("$$$").safe_substitute(), Template("a$$b").substitute())
+158 21 print(Template("$_a1_2").substitute({"_a1_2": "u"}), Template("$A").substitute({"A": "upper"}))
 169 22 print(Template("$aé").substitute({"a": "X"}), Template("$a1b2").substitute({"a1b2": "digits"}))
 179 23 print(Template("${ä}").safe_substitute(), Template("$1").safe_substitute(),
 185 24 Template("${1}").safe_substitute(), Template("${}").safe_substitute())
@@ -122,24 +122,24 @@ file std_string.impl.cpp std_string.py
 199 26 print(Template("$").safe_substitute(), Template("${").safe_substitute(),
 205 27 Template("${x").safe_substitute(), Template("${x!r}").safe_substitute(),
 211 28 Template("a$b$").safe_substitute({"b": "B"}), Template("$é").safe_substitute())
-217 26 print(Template("$").safe_substitute(), Template("${").safe_substitute(),
-218 27 Template("${x").safe_substitute(), Template("${x!r}").safe_substitute(),
-220 28 Template("a$b$").safe_substitute({"b": "B"}), Template("$é").safe_substitute())
-226 30 print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
-232 31 Template("$$$$").safe_substitute())
-235 30 print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
-236 31 Template("$$$$").safe_substitute())
-239 33 print(Template("plain").substitute(), Template("plain").safe_substitute())
-f 30 247 10 substitution
-250 36 def validity_and_ids() -> None:
-263 37 for text in ["", "plain", "$a", "${a}", "$$", "$$$a", "$_", "${_}", "$a1", "$A_b"]:
-282 38 print(text, Template(text).is_valid())
-286 39 for text in ["$", "a$", "$1", "$9x", "${", "${}", "${a", "${a!r}", "$ä", "${ä}", "$.x", "a\n$"]:
-307 40 print(text, Template(text).is_valid())
-311 41 for text in ["", "plain", "$a", "$a$b$a", "${a}${b}${a}", "$$$a", "$$a", "$a$$b",
-333 43 print(text, Template(text).get_identifiers())
-f 251 338 36 validity_and_ids
-341 46 def main() -> None:
-345 47 substitution()
-346 48 validity_and_ids()
-f 342 347 46 main
+218 26 print(Template("$").safe_substitute(), Template("${").safe_substitute(),
+219 27 Template("${x").safe_substitute(), Template("${x!r}").safe_substitute(),
+221 28 Template("a$b$").safe_substitute({"b": "B"}), Template("$é").safe_substitute())
+228 30 print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
+234 31 Template("$$$$").safe_substitute())
+237 30 print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
+238 31 Template("$$$$").safe_substitute())
+242 33 print(Template("plain").substitute(), Template("plain").safe_substitute())
+f 30 249 10 substitution
+252 36 def validity_and_ids() -> None:
+265 37 for text in ["", "plain", "$a", "${a}", "$$", "$$$a", "$_", "${_}", "$a1", "$A_b"]:
+284 38 print(text, Template(text).is_valid())
+288 39 for text in ["$", "a$", "$1", "$9x", "${", "${}", "${a", "${a!r}", "$ä", "${ä}", "$.x", "a\n$"]:
+309 40 print(text, Template(text).is_valid())
+313 41 for text in ["", "plain", "$a", "$a$b$a", "${a}${b}${a}", "$$$a", "$$a", "$a$$b",
+335 43 print(text, Template(text).get_identifiers())
+f 253 340 36 validity_and_ids
+343 46 def main() -> None:
+347 47 substitution()
+348 48 validity_and_ids()
+f 344 349 46 main

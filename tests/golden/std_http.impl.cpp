@@ -33,7 +33,7 @@ void show()
             (str) snk_u_3, (str) HTTPMethod_description_1, (::snk::http::HTTPStatus) ok,
             (Int) snk_u_8, (str) snk_u_9, (str) tmp_1, (str) HTTPStatus_phrase_2,
             (::snk::http::HTTPStatus) snk_u_10, (str) snk_u_11, (str) snk_u_12,
-            (dict<Int, str>) codes, (py::shadow::ErasedWide) held_3, (Int) bad, (str) tmp_3);
+            (dict<Int, str>) codes, (py::shadow::ErasedWide) held_3, (Int) bad);
 
     {
         auto&& held = [] {
@@ -234,8 +234,8 @@ void show()
         static_cast<void>(static_cast<::snk::http::HTTPMethod>(member_8));  SNK_CHECK(30);
     } SNK_EXCEPT(ValueError, e) {
         // L32: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(32);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(32);
     } SNK_END_TRY
 }
 
@@ -244,7 +244,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::http::snk_h_init();  SNK_GC();
+    ::snk::http::snk_h_init();
 
     std_http::show();  SNK_CHECK(35);
 }

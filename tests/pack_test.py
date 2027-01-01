@@ -204,7 +204,7 @@ class Test:
         subprocess.run(["clang", "--target=arm64-apple-macos11", "-c", "vm.c", "-o", "vm.o"], cwd=there, check=True)
         subprocess.run([linker, "-arch", "arm64", "-platform_version", "macos", "11.0", "11.0", "-adhoc_codesign", "vm.o", "libSystem.tbd", "-o", "vm"],
                        cwd=there, check=True)
-        b = self.build(there / "app.py", "--vm", "--standalone", "--pack=app", "--shvm", str(there / "vm"))
+        b = self.build(there / "app.py", "--vm", "--standalone", "--pack=app", f'--config=vm.path="{there / "vm"}"')
         made = "build/pack/bundle/Star & Chart.app"
         self.check(".app: the build", (b.returncode, b.stdout.splitlines()), (0, [made]))
         if b.returncode != 0:

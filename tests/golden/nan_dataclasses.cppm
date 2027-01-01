@@ -78,6 +78,11 @@ struct Opt : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Optional<double> y, std::variant<double, str> z);
+    inline void init_fresh_(Optional<double> y, std::variant<double, str> z)
+    {
+        this->y = y;
+        this->z = py::stored_fresh<std::variant<double, str>>(this, z);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Opt* snk_h_other) const;
@@ -94,6 +99,10 @@ struct Ref : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double x);
+    inline void init_fresh_(double x)
+    {
+        this->x = x;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Ref* snk_h_other) const;

@@ -29,13 +29,13 @@ Int down(std::int64_t n)
     SNK_DEF_RECURSIVE("down", 7, Int);
 
     // L8: return 0 if n == 0 else 1 + down(n - 1)
-    Int value_1;  SNK_ROOTS(value_1, (Int) down_1);
+    Int value_1;
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
-    } else {
+        value_1 = Int(0);
+    } else {  SNK_ROOTS(value_1);
         Int down_1 = recursion_limit::down(py::counted_to(n - 1, "down(n)"));
-                SNK_KEEP(down_1); SNK_CHECK_GC(8);
-        value_1 = 1 + down_1;  SNK_KEEP(value_1);
+                SNK_CHECK(8); SNK_GC_WITH(down_1);
+        value_1 = 1 + down_1;
     }
     return value_1;
 }

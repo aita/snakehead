@@ -209,12 +209,14 @@ let room_at indent = max 30 (width - indent)
 
 (* Where [text] may be broken so that its first line has at most [room] columns: the place where the rest starts. The
    one outside the most brackets, the last of those; an operator's and an opening bracket's count as further in than
-   a comma's, and so does one that leaves a short line. Without one that fits, the first past the room. *)
-let break_at ~room text =
-  let n = String.length text in
+   a comma's, and so does one that leaves a short line. Without one that fits, the first past the room. The text is the
+   one from [base] on, and the places are counted from there. *)
+let break_at ~room text base =
+  let n = String.length text - base in
+  let at i = text.[base + i] in
   let best = ref None and past = ref None in
   let depth = ref 0 and angles = ref 0 and quote = ref false and fin = ref false in
-  let is_at p s = p + String.length s <= n && String.sub text p (String.length s) = s in
+  let is_at p s = p + String.length s <= n && String.sub text (base + p) (String.length s) = s in
   (* [upto]: the end of the line; [from]: the start of the rest *)
   let place upto from cost =
     if upto > 0 && from < n && not (is_at from "[[") then
@@ -227,20 +229,20 @@ let break_at ~room text =
       else if !past = None then past := Some (0, upto, from) in
   let i = ref 0 in
   while not !fin && !i < n do
-    let c = text.[!i] in
+    let c = at !i in
     (if !quote then (if c = '\\' then incr i else if c = '"' then quote := false)
      else
        match c with
        | '"' -> quote := true
-       | '\'' when !i + 2 < n && text.[!i + 1] <> '\\' && text.[!i + 2] = '\'' -> i := !i + 2
-       | '\'' when !i + 3 < n && text.[!i + 1] = '\\' && text.[!i + 3] = '\'' -> i := !i + 3
+       | '\'' when !i + 2 < n && at (!i + 1) <> '\\' && at (!i + 2) = '\'' -> i := !i + 2
+       | '\'' when !i + 3 < n && at (!i + 1) = '\\' && at (!i + 3) = '\'' -> i := !i + 3
        | '(' | '{' | '[' ->
          incr depth;
          if c <> '[' then place (!i + 1) (!i + 1) 2
        | ')' | '}' | ']' -> decr depth
-       | '<' when !i > 0 && is_ident_char text.[!i - 1] -> incr angles
-       | '>' when !angles > 0 && text.[!i - 1] <> '-' -> decr angles
-       | (',' | ';') when !i + 1 < n && text.[!i + 1] = ' ' -> place (!i + 1) (!i + 2) 0
+       | '<' when !i > 0 && is_ident_char (at (!i - 1)) -> incr angles
+       | '>' when !angles > 0 && at (!i - 1) <> '-' -> decr angles
+       | (',' | ';') when !i + 1 < n && at (!i + 1) = ' ' -> place (!i + 1) (!i + 2) 0
        | ' ' ->
          if is_at !i " // " then (place !i (!i + 1) 0; fin := true)
          else if is_at !i " && " || is_at !i " || " then place (!i + 3) (!i + 4) 1
@@ -250,6 +252,8 @@ let break_at ~room text =
          else if is_at !i " < " || is_at !i " > " then place (!i + 2) (!i + 3) 2
          else if is_at !i " = " then place (!i + 2) (!i + 3) 3
        | _ -> ());
+    (* (past the room no place is better than one found: the rest of a long text is not read again for each of its lines) *)
+    if !i > room && (!best <> None || !past <> None) then fin := true;
     incr i
   done;
   match !best with Some (_, upto, from) -> Some (upto, from) | None -> Option.map (fun (_, upto, from) -> (upto, from)) !past
@@ -257,18 +261,18 @@ let break_at ~room text =
 let wrap ~indent text =
   let n = String.length text in
   let pad = String.make further ' ' in
-  let rec go ~first text =
-    let n = String.length text in
+  (* (the rest is not copied for each line: a table's text may have megabytes) *)
+  let rec go acc base =
+    let first = base = 0 in
+    let left = n - base in
+    let line k = let t = String.sub text base k in if first then t else pad ^ t in
     let room = room_at (indent + if first then 0 else further) in
-    let whole = if first then text else pad ^ text in
-    if n <= room || starts "//" text then [ whole ]
+    if left <= room || (left >= 2 && text.[base] = '/' && text.[base + 1] = '/') then List.rev (line left :: acc)
     else
-      match break_at ~room text with
-      | None -> [ whole ]
-      | Some (upto, from) ->
-        let line = String.sub text 0 upto in
-        (if first then line else pad ^ line) :: go ~first:false (String.sub text from (n - from)) in
-  if n <= room_at indent || starts "//" text || starts "#" text then [ text ] else go ~first:true text
+      match break_at ~room text base with
+      | None -> List.rev (line left :: acc)
+      | Some (upto, from) -> go (line upto :: acc) (base + from) in
+  if n <= room_at indent || starts "//" text || starts "#" text then [ text ] else go [] 0
 
 (* A comment's line, broken at a space where it is long. *)
 let wrap_comment ~indent text =
@@ -531,16 +535,17 @@ let rec behind ?(first = []) o ind src words =
 let roots_of (body : stmt list) =
   match body with
   | { st = ExprS (Call (Id "SNK_ROOTS", Id context :: types)); _ } :: rest ->
-    let types = Array.of_list (List.map (function Id t -> t | t -> expr t) types) in
+    (* (each type with the number of its slot: a function may have a frame in each of its branches) *)
+    let slots = List.map (function Index (Id t, Id k) -> (int_of_string k, t) | t -> invalid_arg ("Emit: a slot " ^ expr t)) types in
     let bare = Hashtbl.create 8 in
     let rec stores = function
       | ({ st = ExprS e; _ } : stmt) :: rest as all -> (
         match root_store e with
-        | Some (k, Id v) when local v = slot_name k && not (starts (shadow_ns ^ "Erased") types.(k)) -> Hashtbl.replace bare k (); stores rest
+        | Some (k, Id v) when local v = slot_name k && List.exists (fun (j, t) -> j = k && not (starts (shadow_ns ^ "Erased") t)) slots && not (Hashtbl.mem bare k) -> Hashtbl.replace bare k (); stores rest
         | _ -> all)
       | rest -> rest in
     let rest = stores rest in
-    let elements = List.mapi (fun k t -> if Hashtbl.mem bare k then slot_name k else "(" ^ t ^ ") " ^ slot_name k) (Array.to_list types) in
+    let elements = List.map (fun (k, t) -> if Hashtbl.mem bare k then slot_name k else "(" ^ t ^ ") " ^ slot_name k) slots in
     let rec groups = function
       | [] -> []
       | xs -> ("(" ^ String.concat ", " (List.filteri (fun i _ -> i < 64) xs) ^ ")") :: groups (List.filteri (fun i _ -> i >= 64) xs) in
@@ -812,7 +817,7 @@ let head_of (body : stmt list) =
 let rec func_body o ind (body : stmt list) =
   match body with
   (* (a large frame's: the whole body is a lambda's, whose head follows) *)
-  | ({ st = ExprS (Call (Id "SNK_LARGE_FRAME", _)); _ } as x) :: rest -> stmt o ind x; func_body o ind rest
+  | ({ st = ExprS (Call (Id ("SNK_LARGE_FRAME" | "SNK_LARGE_FRAME_DEV"), _)); _ } as x) :: rest -> stmt o ind x; func_body o ind rest
   | _ ->
   name_slots body;
   framed := List.exists (fun (x : stmt) -> match x.st with ExprS (Call (Id ("SNK_FRAME" | "SNK_LIB_FRAME"), _)) -> true | _ -> false) body;

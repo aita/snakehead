@@ -106,10 +106,9 @@ void f(C* c, Optional<Int> i, Optional<str> s, Optional<list<Int>> x,
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Data>) data_obj, (py::stack<Data>) data_obj_1);
 
-    py::stack<Data> data_obj;  SNK_KEEP(data_obj);
-    py::stack<Data> data_obj_1;  SNK_KEEP(data_obj_1);
+    py::stack<Data> data_obj;
+    py::stack<Data> data_obj_1;
 
     optional_equals_none::f(nullptr, Optional<Int>{py::nothing}, Optional<str>{py::nothing},
             Optional<list<Int>>{py::nothing}, Optional<std::pair<Int, C*>>{py::nothing},
@@ -123,10 +122,11 @@ void snk_h_top()
             Optional<std::pair<Int, C*>>{py::some, std::pair<Int, C*>{0, py::init(py::make<C>())}},
             Optional<double>{py::some, 1.5});  SNK_CHECK(58);
     optional_equals_none::classes(nullptr, Optional<Value>{py::nothing});  SNK_CHECK(59);
-    optional_equals_none::classes(py::init_rooted(data_obj.make(), 1, nullptr),
-            Optional<Value>{py::some, Value{0}});  SNK_CHECK_GC(60);
-    optional_equals_none::classes(py::init_rooted(data_obj_1.make(), 1,
-            py::init(py::make<Below>())), Optional<Value>{py::some, Value{1}});  SNK_CHECK_GC(61);
+            SNK_ROOTS(data_obj, (py::stack<Data>) data_obj_1);
+    optional_equals_none::classes(py::init_fresh(data_obj.make(), 1, nullptr),
+            Optional<Value>{py::some, Value{0}});  SNK_CHECK_GC(60); SNK_KEEP(data_obj_1);
+    optional_equals_none::classes(py::init_fresh(data_obj_1.make(), 1, py::init(py::make<Below>())),
+            Optional<Value>{py::some, Value{1}});  SNK_CHECK_GC(61);
 }
 
 // The module's initialisation (optional_equals_none.py's top): it runs once, at the first import of

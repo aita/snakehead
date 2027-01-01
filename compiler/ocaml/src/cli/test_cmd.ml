@@ -1,12 +1,15 @@
 (* SPDX-License-Identifier: MIT *)
 (* snakehead test PROGRAM [TESTS...]: the test files on the register VM, and what they test on it too, or with --native the
    release build's compiled C++ (docs/design/test-native.md; Driver.Tests). *)
+
+module Unix = Host_unix
+
 module Tests = Driver.Tests
 
 (* A file compiled to a module that is loaded, into the directory [out]; whether it compiled (what does not is said on stderr) *)
 let compile_module ?(quiet = false) ~(project : Semantic.Project.t) ~out (h : Tests.file) =
   Driver.Toolchain.mkdir_p out;
-  let options = (match project.pfile with Some p -> [ "--project"; p ] | None -> []) @ List.concat_map (fun (text, _) -> [ "--config"; text ]) !Semantic.Project.config in
+  let options = (match project.pfile with Some p -> [ "--manifest-path"; p ] | None -> []) @ List.concat_map (fun (text, _) -> [ "--config"; text ]) !Semantic.Project.config in
   let null = Unix.openfile (if Sys.win32 then "NUL" else "/dev/null") [ Unix.O_WRONLY ] 0 in
   let argv = Array.of_list ([ Sys.executable_name; "build"; "--lib"; "--vm"; "-X"; "for-tests"; h.path; "-o"; Filename.concat out (h.name ^ ".shbc") ] @ options) in
   let pid = Unix.create_process argv.(0) argv Unix.stdin null (if quiet then null else Unix.stderr) in
@@ -62,7 +65,7 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
       let where = match if f.whole <> None then f.whole else if f.hooks = Some "pytest_plugins" then Some "pytest_plugins: plugins are not supported by Snakehead's pytest yet" else broken with
         | Some why -> Error why
         | None when (not each) && List.mem_assoc f.name !seen ->
-          Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or give --each-file)" (List.assoc f.name !seen))
+          Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or write each-file = true in [test] of snakehead.toml)" (List.assoc f.name !seen))
         | None when f.syntax <> None -> Error ""
         | None -> Option.to_result ~none:"it does not compile as a module that is loaded" (compile ~project:t.project ~dir f helpers) in
       seen := (f.name, f.path) :: !seen;
@@ -71,7 +74,7 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
   let go files =
     let made = List.filter_map (fun (_, (c, where)) -> match where with Ok d -> Some (c, d) | Error _ -> None) conftests in
     Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options ~runs:t.runs ~tmp ~initial:t.initial ~conftests:made files));
-    Out_channel.with_open_bin running ignore;
+    Out_channel.with_open_bin running (fun oc -> output_string oc "");
     let exe, args = command in
     let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running; pytest ]) in
     if n = 130 then exit 130;

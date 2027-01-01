@@ -139,7 +139,7 @@ def without(source: str, line: int) -> str | None:
 
 
 ERROR = re.compile(r"^\S*?p\.py:(\d+):(\d+): error: (.*)$", re.M)
-FLAGS = ["--cpython-diff-warnings=error", "--cpython-may-diff-warnings=off", "--always-raises-warnings=off"]
+FLAGS = ['--config=lints.cpython-diff="error"', '--config=lints.cpython-may-diff="off"', '--config=lints.always-raises="off"']
 
 
 def accepted(source: str, folder: Path, command: list[str], result: Result, target: str) -> str | None:

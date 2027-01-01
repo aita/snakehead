@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file key_error_text.cppm key_error_text.py
 153 18 class Spot:
-178 23 class Named:
+183 23 class Named:
 file key_error_text.impl.cpp key_error_text.py
 g 38
 g 44
@@ -32,45 +32,45 @@ f 80 103 37 enums
 f 107 115 48 spots
 118 52 def deeper(n: int) -> int:
 122 53 xs = [n + i for i in range(20)]
-129 54 return sum(xs) if n == 0 else deeper(n - 1)
-f 119 138 52 deeper
-141 57 def objects() -> None:
-147 58 try:
-149 59 print(spots({Spot(1, "a"): 1}))
-l 148 153
-155 61 print(deeper(20))
-158 62 print(k, repr(k))
-l 154 160
-161 63 d = {Named("a"): 1}
-163 64 try:
-165 65 print(d.pop(Named("b")))
-l 164 167
-169 67 print(deeper(20))
-172 68 print(k)
-l 168 174
-175 69 s = {Spot(1, "a")}
-176 70 try:
-177 71 s.remove(Spot(3, "c"))
-l 177 178
-180 73 print(k)
-l 179 182
-f 142 183 57 objects
-186 76 def bytes_and_enum_tuples() -> None:
-192 77 b = {b"a": 1}
-193 78 try:
-195 79 print(b[b"\xff"])
-l 194 198
-200 81 print(k)
-l 199 202
-203 82 t = {(Color.RED, 1): 1}
-206 83 try:
-208 84 print(t[(Color.BLUE, 2)])
-l 207 211
-213 86 print(k)
-l 212 215
-f 187 216 76 bytes_and_enum_tuples
-219 89 enums({Color.RED: 1}, {Level.LOW: 1})
-225 90 objects()
-226 91 bytes_and_enum_tuples()
-f 220 227 1 <module>
-231 89 enums({Color.RED: 1}, {Level.LOW: 1})
+128 54 return sum(xs) if n == 0 else deeper(n - 1)
+f 119 137 52 deeper
+140 57 def objects() -> None:
+145 58 try:
+147 59 print(spots({Spot(1, "a"): 1}))
+l 146 150
+152 61 print(deeper(20))
+155 62 print(k, repr(k))
+l 151 157
+158 63 d = {Named("a"): 1}
+160 64 try:
+162 65 print(d.pop(Named("b")))
+l 161 164
+166 67 print(deeper(20))
+169 68 print(k)
+l 165 171
+172 69 s = {Spot(1, "a")}
+173 70 try:
+174 71 s.remove(Spot(3, "c"))
+l 174 175
+177 73 print(k)
+l 176 179
+f 141 180 57 objects
+183 76 def bytes_and_enum_tuples() -> None:
+187 77 b = {b"a": 1}
+188 78 try:
+190 79 print(b[b"\xff"])
+l 189 193
+195 81 print(k)
+l 194 197
+198 82 t = {(Color.RED, 1): 1}
+200 83 try:
+202 84 print(t[(Color.BLUE, 2)])
+l 201 205
+207 86 print(k)
+l 206 209
+f 184 210 76 bytes_and_enum_tuples
+213 89 enums({Color.RED: 1}, {Level.LOW: 1})
+219 90 objects()
+220 91 bytes_and_enum_tuples()
+f 214 221 1 <module>
+225 89 enums({Color.RED: 1}, {Level.LOW: 1})

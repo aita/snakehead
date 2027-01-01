@@ -69,6 +69,7 @@ The same evaluator makes a quick way
 **Lemma (nothing is done before the last test).** Until its end a quick way reads, and computes in locals of its own. What it is to store
 waits (`stores`), and is stored after the last test, right before it gives its value. So where it leaves, nothing has happened, and
 the body gives its own value, exception and traceback, from its start.
+So do the changes of a list of dynamic code, in the modules of a program that loads others (`changes`: `xs[i] = x`, `xs.append(x)` with room, `xs.pop()`), each tested to be one that cannot fail; no list is read after one, as it may be that list.
 
 **What was read once holds.** No code of the program's runs in a quick way, no collection and no other thread: a program with threads has none, and
 where a host or an interrupt waits (`quick_poll`) a loop leaves.
@@ -94,7 +95,7 @@ the common way too, so they take values, and a store shades its value from the p
 
 ## What it is for, and what not
 
-Off with `-X no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`), in a build for size, in a program with threads, and with `--int=native` (whose ints
+Off with `-X no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`), in a build for size, in a program with threads, and with `int = "native"` (whose ints
 wrap).
 
 **Tests**: `tests/quick_random_test.py` makes small functions and classes at random, with operands that leave at every place (big ints, bools, strs, None,

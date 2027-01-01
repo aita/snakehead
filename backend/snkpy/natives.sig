@@ -158,6 +158,7 @@ dyn.handed                 a>a
 dyn.has_vars               a>b
 dyn.heap_down              aiib>b
 dyn.heap_up                aib>b
+dyn.holds_list             ai>b
 dyn.known_vars             a>a
 dyn.module_is              as>b
 dyn.note_ordered           a>n
@@ -165,6 +166,7 @@ dyn.note_vars              a>n
 dyn.own_names              a>b
 dyn.set_vars               aa>b
 dyn.starmap                aa>a
+dyn.typed_list_of          ai>a
 dyn.zip_longest            aa>a
 encode_ascii               s>M        allocates raises
 encode_latin1              s>M        allocates raises

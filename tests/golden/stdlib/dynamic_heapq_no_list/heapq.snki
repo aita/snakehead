@@ -15,4 +15,4 @@ def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise Inde
 def _siftup[T](heap: list[T], pos: int) -> None: may raise IndexError, TypeError; may allocate
 def _siftdown_max[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError, TypeError; noalloc
 def _siftup_max[T](heap: list[T], pos: int) -> None: may raise IndexError, TypeError; may allocate
-cpp-interface 0faae89768e6d8ddaee4dccae90f61ec
+cpp-interface 114d80245024b56431722269b0e1b384

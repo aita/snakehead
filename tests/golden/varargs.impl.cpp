@@ -255,7 +255,7 @@ SNK_SMALL std::tuple<Int, Int, Int> stats(tuple_of<Int> xs)
 // L42: def rest(*xs: int) -> tuple[int, ...]:
 SNK_SMALL tuple_of<Int> rest(tuple_of<Int> xs)
 {
-    SNK_DEF("rest", 42, tuple_of<Int>);  SNK_ROOTS(xs);
+    SNK_DEF("rest", 42, tuple_of<Int>);
 
     return xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
 }
@@ -263,23 +263,22 @@ SNK_SMALL tuple_of<Int> rest(tuple_of<Int> xs)
 // L46: def every_other(*xs: str) -> tuple[str, ...]:
 SNK_SMALL tuple_of<str> every_other(tuple_of<str> xs)
 {
-    SNK_DEF("every_other", 46, tuple_of<str>);  SNK_ROOTS(xs, (tuple_of<str>) tmp_1);
+    SNK_DEF("every_other", 46, tuple_of<str>);
 
     // L47: return xs[::2]
-    tuple_of<str> tmp_1 = xs.slice(nullptr, nullptr, 2);
-            SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(47);
+    tuple_of<str> tmp_1 = xs.slice(nullptr, nullptr, 2);  SNK_CHECK(47); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L50: def forward(*xs: int) -> int:
 SNK_SMALL Int forward(tuple_of<Int> xs)
 {
-    SNK_DEF("forward", 50, Int);  SNK_ROOTS(xs, (Int) total_1, (Int) total_2);
+    SNK_DEF("forward", 50, Int);  SNK_ROOTS(xs, (Int) total_1);
 
     // L52: return total(*xs) + total(0, *xs, 100)
-    Int total_1 = varargs::total(xs);  SNK_KEEP(total_1); SNK_CHECK_GC(52);
+    Int total_1 = varargs::total(xs);  SNK_KEEP(total_1); SNK_CHECK(52);
     Int total_2 = varargs::total(tuple_of<Int>::of(0, py::spread(xs), 100));
-            SNK_KEEP(total_2); SNK_DROP(xs); SNK_CHECK_GC(52);
+            SNK_DROP(xs); SNK_CHECK(52); SNK_GC_WITH(total_2);
     return total_1 + total_2;
 }
 
@@ -289,8 +288,7 @@ list<str> counts(tuple_of<str> words)
     SNK_DEF("counts", 55, list<str>);
 
     list<str> comp = list<str>::to_fill();
-            SNK_ROOTS(words, comp, (py::shadow::ErasedWide) held, (str) w, (Int) tmp_1);
-    {
+    {  SNK_ROOTS(words, comp, (py::shadow::ErasedWide) held, (str) w, (Int) tmp_1);
         auto&& held = py::sorted(words, false);  SNK_KEEP(held); SNK_GC();
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(56);
             // L56: [f"{w}={words.count(w)}@{words.index(w)}" for w in sorted(words)]
@@ -317,11 +315,11 @@ SNK_SMALL Int pick(tuple_of<Int> xs, std::int64_t i)
 // L98: def point(x: int, y: int, z: int = 0) -> str:
 SNK_SMALL str point(Int x, Int y, Int z)
 {
-    SNK_DEF("point", 98, str);  SNK_ROOTS(x, y, z, (str) value_1);
+    SNK_DEF("point", 98, str);  SNK_ROOTS(x, y, z);
 
     // L99: return f"({x}, {y}, {z})"
     str value_1 = py::format("(", x, ", ", y, ", ", z, ")");
-            SNK_KEEP(value_1); SNK_DROP(x, y, z); SNK_CHECK_GC(99);
+            SNK_DROP(x, y, z); SNK_CHECK(99); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -356,17 +354,16 @@ void nested()
 {
     SNK_DEF("nested", 121, void);
 
-    std::int64_t base = 100;
+    py::stack<py::fn_object<fn<Int(tuple_of<Int>, Int)>, add_closure_0>> add_frame;
+    std::int64_t base = 100;  SNK_ROOTS(add_frame, (Int) result_1, (Int) result_2, (Int) result_3);
 
-    fn<Int(tuple_of<Int>, Int)> add = add_closure_0{base};
-            SNK_ROOTS(add, (Int) result_1, (Int) result_2, (Int) result_3, (Int) result_4);
+    fn<Int(tuple_of<Int>, Int)> add = py::in_frame(add_frame.make(add_closure_0{base}));
+
     // L127: print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
-
     Int result_1 = add(tuple_of<Int>(), Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(127);
     Int result_2 = add(tuple_of<Int>{1, 2}, Int(0));  SNK_KEEP(result_2); SNK_CHECK_GC(127);
     Int result_3 = add(tuple_of<Int>{1, 2}, Int(3));  SNK_KEEP(result_3); SNK_CHECK_GC(127);
-    Int result_4 = add(tuple_of<Int>{4, 5}, Int(0));
-            SNK_KEEP(result_4); SNK_DROP(add); SNK_CHECK_GC(127);
+    Int result_4 = add(tuple_of<Int>{4, 5}, Int(0));  SNK_CHECK(127); SNK_GC_WITH(result_4);
     py::print(result_1, result_2, result_3, result_4);  SNK_CHECK_GC(127);
 }
 
@@ -374,21 +371,21 @@ void nested()
 void main()
 {
     SNK_DEF("main", 130, void);
-    SNK_ROOTS((py::stack<Logger>) logger_obj, (Int) total_1, (Int) total_2, (list<Int>) nums,
-            (Int) total_4, (Int) total_5, (Int) total_6, (Int) total_7, (std::pair<Int, Int>) pair,
-            (Int) total_8, (str) describe_1, (str) describe_2, (std::tuple<Int, Int, Int>) stats_1,
-            (tuple_of<Int>) rest_1, (tuple_of<Int>) rest_2, (tuple_of<Int>) rest_3, (Int) forward_1,
-            (Int) forward_2, (Int) pick_1, (tuple_of<Int>) t, (Int) snk_u, (list<Int>) snk_u_1,
-            (list<Int>) snk_u_2, (list<Int>) comp, (Int) x, (Logger*) lg, (tuple_of<str>) snk_u_4,
-            (list<str>) comp_2, (str) s, (varargs::Logger_numbers*) Logger_numbers_1,
-            (list<Int>) comp_3, (Int) q, (varargs::squares*) squares_1, (list<Int>) comp_4,
-            (Int) q_2, (varargs::squares*) squares_2, (Int) biggest_1, (std::pair<Int, Int>) xy,
-            (std::tuple<Int, Int, Int>) xyz, (str) point_1, (str) point_2, (str) point_3,
-            (str) point_4, (str) head_tail_1, (str) head_tail_2, (str) head_tail_3,
-            (str) head_tail_4, (str) head_tail_5, (list<Base*>) shapes, (list<Int>) comp_5,
-            (Base*) b, (list<Int>) comp_6, (Base*) b_2);
 
-    py::stack<Logger> logger_obj;  SNK_KEEP(logger_obj);
+    py::stack<Logger> logger_obj;
+            SNK_ROOTS((py::stack<Logger>) logger_obj, (Int) total_1, (Int) total_2,
+                    (list<Int>) nums, (Int) total_4, (Int) total_5, (Int) total_6,
+                    (std::pair<Int, Int>) pair, (Int) total_8, (str) describe_1, (str) describe_2,
+                    (std::tuple<Int, Int, Int>) stats_1, (tuple_of<Int>) rest_1,
+                    (tuple_of<Int>) rest_2, (tuple_of<Int>) rest_3, (Int) forward_1, (Int) pick_1,
+                    (tuple_of<Int>) t, (Int) snk_u, (list<Int>) snk_u_1, (Logger*) lg,
+                    (tuple_of<str>) snk_u_4, (list<str>) comp_2, (str) s,
+                    (varargs::Logger_numbers*) Logger_numbers_1, (list<Int>) comp_3, (Int) q,
+                    (varargs::squares*) squares_1, (list<Int>) comp_4, (Int) q_2,
+                    (varargs::squares*) squares_2, (std::pair<Int, Int>) xy,
+                    (std::tuple<Int, Int, Int>) xyz, (str) point_1, (str) point_2, (str) point_3,
+                    (str) point_4, (str) head_tail_1, (str) head_tail_2, (str) head_tail_3,
+                    (str) head_tail_4);
     // L131: print(total(), total(1), total(1, 2, 3))
     Int total_1 = varargs::total(tuple_of<Int>());  SNK_KEEP(total_1); SNK_CHECK_GC(131);
     Int total_2 = varargs::total(tuple_of<Int>{1});  SNK_KEEP(total_2); SNK_CHECK(131);
@@ -403,7 +400,7 @@ void main()
     Int total_6 = varargs::total(tuple_of<Int>::of(py::spread(nums), 1));
             SNK_KEEP(total_6); SNK_CHECK_GC(133);
     Int total_7 = varargs::total(tuple_of<Int>::of(py::spread(nums), py::spread(nums)));
-            SNK_KEEP(total_7); SNK_CHECK_GC(133);
+            SNK_CHECK(133); SNK_GC_WITH(total_7);
     py::print(total_4, total_5, total_6, total_7);  SNK_CHECK_GC(133);
     std::pair<Int, Int> pair = std::pair<Int, Int>{7, 8};  SNK_KEEP(pair);
     // L135: print(total(*pair), total(*(1, 2, 3)))
@@ -445,7 +442,7 @@ void main()
             SNK_DROP(rest_1, rest_2, rest_3, stats_1); SNK_CHECK_GC(142);
     // L143: print(forward(1, 2), forward())
     Int forward_1 = varargs::forward(tuple_of<Int>{1, 2});  SNK_KEEP(forward_1); SNK_CHECK(143);
-    Int forward_2 = varargs::forward(tuple_of<Int>());  SNK_KEEP(forward_2); SNK_CHECK_GC(143);
+    Int forward_2 = varargs::forward(tuple_of<Int>());  SNK_CHECK(143); SNK_GC_WITH(forward_2);
     py::print(forward_1, forward_2);  SNK_CHECK_GC(143);
     // L144: print(counts("b", "a", "b", "c", "b"))
     list<str> counts_1 = varargs::counts(tuple_of<str>{"b", "a", "b", "c", "b"});  SNK_CHECK(144);
@@ -459,18 +456,17 @@ void main()
     // L147: print(t, len(t), list(t), sorted(t, reverse=True), 20 in t, [x * 2 for x in t])
     Int snk_u = py::len(t);  SNK_KEEP(snk_u);
     list<Int> snk_u_1 = t.copy();  SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> snk_u_2 = py::sorted(t, true);  SNK_KEEP(snk_u_2); SNK_GC();
-    bool snk_u_3 = t.contains(20);  SNK_GC();
-    list<Int> comp = list<Int>::with_room(py::room_of(t));  SNK_KEEP(comp);
-    for (Int x : t) {  SNK_KEEP(x); SNK_GC_POLL(147);
+    list<Int> snk_u_2 = py::sorted(t, true);  SNK_GC_WITH(snk_u_2);
+    bool snk_u_3 = t.contains(20);
+    list<Int> comp = list<Int>::with_room(py::room_of(t));
+    for (Int x : t) {  SNK_GC_WITH(snk_u_2, comp, x); SNK_POLL(147);
         comp.append(x * 2);
     }
-    py::print(t, snk_u, snk_u_1, snk_u_2, snk_u_3, comp);
-            SNK_DROP(comp, snk_u_1, snk_u_2, t); SNK_CHECK_GC(147);
+    py::print(t, snk_u, snk_u_1, snk_u_2, snk_u_3, comp);  SNK_DROP(snk_u_1, t); SNK_CHECK_GC(147);
     Logger* lg = py::init(py::make<Logger>(), "[x]", tuple_of<str>{"net", "io"});  SNK_KEEP(lg);
     lg->log(tuple_of<Part*>{py::init(py::make<Part>(), "hello"),
             py::init(py::make<Part>(), "world")}, 2);  SNK_CHECK(149);
-    lg->log(tuple_of<Part*>(), 0);  SNK_CHECK_GC(150);
+    lg->log(tuple_of<Part*>(), 0);  SNK_CHECK_GC(150); SNK_KEEP(logger_obj);
     // L151: print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)],
     //         [q for q in squares()])
     tuple_of<str> snk_u_4 = py::init(logger_obj.make(), "[y]", tuple_of<str>())->tags;
@@ -504,7 +500,7 @@ void main()
             SNK_DROP(comp_2, comp_3, comp_4, snk_u_4); SNK_CHECK_GC(151);
     // L152: print(biggest(3), biggest(3, 9, 4), biggest("pear", "apple", "zoo"))
     Int biggest_1 = varargs::biggest<Int>(3, tuple_of<Int>());
-            SNK_KEEP(biggest_1); SNK_CHECK_GC(152);
+            SNK_CHECK(152); SNK_GC_WITH(biggest_1);
     Int biggest_2 = varargs::biggest<Int>(3, tuple_of<Int>{9, 4});  SNK_CHECK(152);
     str biggest_3 = varargs::biggest<str>("pear", tuple_of<str>{"apple", "zoo"});  SNK_CHECK(152);
     py::print(biggest_1, biggest_2, biggest_3);  SNK_CHECK_GC(152);
@@ -515,11 +511,11 @@ void main()
     std::tuple<Int, Int, Int> xyz = std::tuple<Int, Int, Int>{1, 2, 3};  SNK_KEEP(xyz);
     // L157: print(point(*xy), point(*xyz), point(*xy, z=9), point(*(5, 6)), point(*[7, 8]))
     str point_1 = varargs::point(std::get<0>(xy), std::get<1>(xy), 0);
-            SNK_KEEP(point_1); SNK_CHECK_GC(157);
+            SNK_KEEP(point_1); SNK_CHECK(157);
     str point_2 = varargs::point(std::get<0>(xyz), std::get<1>(xyz), std::get<2>(xyz));
-            SNK_KEEP(point_2); SNK_CHECK_GC(157);
+            SNK_KEEP(point_2); SNK_CHECK(157);
     str point_3 = varargs::point(std::get<0>(xy), std::get<1>(xy), 9);
-            SNK_KEEP(point_3); SNK_CHECK_GC(157);
+            SNK_KEEP(point_3); SNK_CHECK(157);
     str point_4 = varargs::point(5, 6, 0);  SNK_KEEP(point_4); SNK_CHECK(157);
     str point_5 = varargs::point(7, 8, 0);  SNK_CHECK(157);
     py::print(point_1, point_2, point_3, point_4, point_5);
@@ -527,34 +523,32 @@ void main()
     // L158: print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy),
     //         head_tail(*[1]))
     str head_tail_1 = varargs::head_tail(std::get<0>(xy), tuple_of<Int>{std::get<1>(xy)});
-            SNK_KEEP(head_tail_1); SNK_CHECK_GC(158);
+            SNK_KEEP(head_tail_1); SNK_CHECK(158);
     str head_tail_2 = varargs::head_tail(std::get<0>(xyz),
             tuple_of<Int>{std::get<1>(xyz), std::get<2>(xyz)});
-            SNK_KEEP(head_tail_2); SNK_DROP(xyz); SNK_CHECK_GC(158);
+            SNK_KEEP(head_tail_2); SNK_DROP(xyz); SNK_CHECK(158);
     str head_tail_3 = varargs::head_tail(std::get<0>(xy),
             tuple_of<Int>::of(std::get<1>(xy), py::spread(nums)));
             SNK_KEEP(head_tail_3); SNK_DROP(nums); SNK_CHECK_GC(158);
     str head_tail_4 = varargs::head_tail(0, tuple_of<Int>::of(py::spread(xy)));
             SNK_KEEP(head_tail_4); SNK_DROP(xy); SNK_CHECK_GC(158);
     str head_tail_5 = varargs::head_tail(1, tuple_of<Int>());
-            SNK_KEEP(head_tail_5); SNK_CHECK_GC(158);
+            SNK_CHECK(158); SNK_GC_WITH(head_tail_5);
     py::print(head_tail_1, head_tail_2, head_tail_3, head_tail_4, head_tail_5);
-            SNK_DROP(head_tail_1, head_tail_2, head_tail_3, head_tail_4, head_tail_5);
-            SNK_CHECK_GC(158);
-    list<Base*> shapes{py::make<Base>(), py::make<Child>()};  SNK_KEEP(shapes);
+            SNK_DROP(head_tail_1, head_tail_2, head_tail_3, head_tail_4); SNK_CHECK_GC(158);
+    list<Base*> shapes{py::make<Base>(), py::make<Child>()};
     // L160: print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
-    list<Int> comp_5 = list<Int>::with_room(py::room_of(shapes));  SNK_KEEP(comp_5);
-    for (Base* b : shapes) {  SNK_KEEP(b); SNK_GC_POLL(160);
+    list<Int> comp_5 = list<Int>::with_room(py::room_of(shapes));
+    for (Base* b : shapes) {  SNK_GC_WITH(shapes, comp_5, b); SNK_POLL(160);
         Int area_1 = b->area(1);
         comp_5.append(area_1);
     }
-    list<Int> comp_6 = list<Int>::with_room(py::room_of(shapes));  SNK_KEEP(comp_6);
-    for (Base* b_2 : shapes) {  SNK_KEEP(b_2); SNK_GC_POLL(160);
+    list<Int> comp_6 = list<Int>::with_room(py::room_of(shapes));
+    for (Base* b_2 : shapes) {  SNK_GC_WITH(shapes, comp_5, comp_6, b_2); SNK_POLL(160);
         Int area_2 = b_2->area(3);
         comp_6.append(area_2);
     }
-            SNK_DROP(shapes);
-    py::print(comp_5, comp_6);  SNK_DROP(comp_5, comp_6); SNK_CHECK_GC(160);
+    py::print(comp_5, comp_6);  SNK_CHECK_GC(160);
     // L162: print(describe("order", float(order("ab")), float(order("cde")),
     //         scale=float(order("f"))))
     std::int64_t order_1 = varargs::order("ab");  SNK_CHECK(162);

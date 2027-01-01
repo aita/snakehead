@@ -2934,7 +2934,7 @@ void setup()
             (mockcore::Task*) s, (list<BaseException*>) seen_cancel, (mockcore::Task*) sw,
             (mockcore::Task*) st, (mockcore::Task*) q, (Score*) sc);
 
-    tasks::host_exceptions();  SNK_CHECK_GC(267);
+    tasks::host_exceptions();  SNK_CHECK(267);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::walker>());  SNK_CHECK_GC(268);
     mockcore::Task* f = py::host_call_allocating(mockcore::spawn, py::make<tasks::failing>(7));
             SNK_KEEP(f); SNK_CHECK_GC(269);
@@ -2977,7 +2977,7 @@ void setup()
     py::host_call_allocating(mockcore::spawn, py::make<tasks::waiter>("w-quick", q));
             SNK_DROP(q); SNK_CHECK_GC(290);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::spawner>());  SNK_CHECK_GC(291);
-    Score* sc = py::init_rooted(py::make<Score>());  SNK_KEEP(sc); SNK_CHECK_GC(292);
+    Score* sc = py::init_rooted(py::make<Score>());  SNK_KEEP(sc); SNK_CHECK(292);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::scorer>(sc));  SNK_CHECK_GC(293);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::meddler>(sc));
             SNK_DROP(sc); SNK_CHECK_GC(294);

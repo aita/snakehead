@@ -39,12 +39,7 @@ constexpr const char* snk_file_ = "compressed_unclosed.py";
 void drop(Int k, bool text)
 {
     SNK_DEF("drop", 14, void);
-    SNK_ROOTS(k, (str) value_1, (str) name, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) tmp_3,
-            (::snk::io::TextIOWrapper*) t,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_4,
+    SNK_ROOTS(k, (str) value_1, (str) name, (::snk::io::TextIOWrapper*) t,
             (::snk::io::BufferedWriter*) tmp_4, (::snk::io::BufferedWriter*) raw,
             (::snk::gzip::GzipFile*) g, (::snk::gzip::GzipFile*) f, (::snk::bz2::BZ2File*) b,
             (::snk::lzma::LZMAFile*) x);
@@ -69,8 +64,8 @@ void drop(Int k, bool text)
                     Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(17);
             ::snk::io::TextIOWrapper* tmp_1 =
                     py::overload_member<1>(open_1, "open", "TextIOWrapper",
-                    "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-            value_2 = tmp_1;  SNK_DROP(tmp_1);
+                    "GzipFile|TextIOWrapper");  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+            value_2 = tmp_1;
         } else {
             ::snk::io::TextIOWrapper* value_3;
             if (k == 1) {
@@ -81,8 +76,8 @@ void drop(Int k, bool text)
                         Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(17);
                 ::snk::io::TextIOWrapper* tmp_2 =
                         py::overload_member<1>(open_2, "open", "TextIOWrapper",
-                        "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-                value_3 = tmp_2;  SNK_DROP(tmp_2);
+                        "BZ2File|TextIOWrapper");  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+                value_3 = tmp_2;
             } else {
                 std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> open_3 =
                         ::snk::lzma::open(
@@ -93,8 +88,8 @@ void drop(Int k, bool text)
                         Optional<str>{py::nothing});  SNK_CHECK(17);
                 ::snk::io::TextIOWrapper* tmp_3 =
                         py::overload_member<1>(open_3, "open", "TextIOWrapper",
-                        "LZMAFile|TextIOWrapper");  SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
-                value_3 = tmp_3;  SNK_DROP(tmp_3);
+                        "LZMAFile|TextIOWrapper");  SNK_CHECK(17); SNK_GC_WITH(tmp_3);
+                value_3 = tmp_3;
             }
             value_2 = value_3;
         }
@@ -111,18 +106,18 @@ void drop(Int k, bool text)
                 ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                 std::in_place_index<2>, name + "x"}, "wb", -1, Optional<str>{py::nothing},
                 Optional<str>{py::nothing}, Optional<str>{py::nothing}, true);
-                SNK_KEEP(open_4); SNK_CHECK_GC(20);
+                SNK_CHECK(20); SNK_GC_WITH(open_4);
         ::snk::io::BufferedWriter* tmp_4 =
                 py::overload_member<2>(open_4, "open", "BufferedWriter",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                SNK_KEEP(tmp_4); SNK_DROP(open_4); SNK_CHECK_GC(20);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
         SNK_WITH(tmp_4, 20, ::snk::io::BufferedWriter* raw) {
                     SNK_KEEP(raw);
             ::snk::gzip::GzipFile* g = py::init_rooted(py::make<::snk::gzip::GzipFile>(),
                     std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<2>}, Optional<str>{py::some, "wb"}, 9, raw,
-                    Optional<double>{py::nothing});  SNK_KEEP(g); SNK_CHECK_GC(21);
-            g->write(py::bytes_literal<"in a file">());  SNK_CHECK_GC(22);
+                    Optional<double>{py::nothing});  SNK_KEEP(g); SNK_CHECK(21);
+            g->write(py::bytes_literal<"in a file">());  SNK_CHECK(22);
             g->close();  SNK_CHECK(23);
         } SNK_END_WITH  SNK_PASS();
         // L24: f = gzip.open(name, "wb")
@@ -133,7 +128,7 @@ void drop(Int k, bool text)
                 Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(24);
         ::snk::gzip::GzipFile* f = py::overload_member<0>(open_5, "open", "GzipFile",
                 "GzipFile|TextIOWrapper");  SNK_KEEP(f); SNK_CHECK_GC(24);
-        f->write(py::bytes_literal<"hello">());  SNK_CHECK_GC(25);
+        f->write(py::bytes_literal<"hello">());  SNK_CHECK(25);
     } else if (k == 1) {
         // L27: b = bz2.open(name, "wb")
         std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*> open_6 =
@@ -143,7 +138,7 @@ void drop(Int k, bool text)
                 Optional<str>{py::nothing}, Optional<str>{py::nothing});  SNK_CHECK(27);
         ::snk::bz2::BZ2File* b = py::overload_member<0>(open_6, "open", "BZ2File",
                 "BZ2File|TextIOWrapper");  SNK_KEEP(b); SNK_CHECK_GC(27);
-        b->write(py::bytes_literal<"hello">());  SNK_CHECK_GC(28);
+        b->write(py::bytes_literal<"hello">());  SNK_CHECK(28);
     } else {
         // L30: x = lzma.open(name, "wb")
         std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> open_7 =
@@ -155,7 +150,7 @@ void drop(Int k, bool text)
                 SNK_CHECK(30);
         ::snk::lzma::LZMAFile* x = py::overload_member<0>(open_7, "open", "LZMAFile",
                 "LZMAFile|TextIOWrapper");  SNK_KEEP(x); SNK_CHECK_GC(30);
-        x->write(py::bytes_literal<"hello">());  SNK_CHECK_GC(31);
+        x->write(py::bytes_literal<"hello">());  SNK_CHECK(31);
     }
 }
 
@@ -231,7 +226,7 @@ void snk_h_top()
     ::snk::bz2::snk_h_init();
             SNK_ROOTS((bytes) back_1, (::snk::gzip::GzipFile*) gzipfile_1,
                     (::snk::gzip::GzipFile*) g_1, (::snk::gzip::GzipFile*) g_2);
-    ::snk::gzip::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::gzip::snk_h_init();  SNK_CHECK(5);
     ::snk::lzma::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(8);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(9);
@@ -273,21 +268,21 @@ void snk_h_top()
         }
     }
     compressed_unclosed::out_ = py::stored_global<::snk::io::BytesIO*>(
-            py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">()));  SNK_GC();
+            py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">()));
     // L47: with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as g:
     //          g.write(b"abc")
     ::snk::gzip::GzipFile* gzipfile_1 =
             py::init_rooted(py::make<::snk::gzip::GzipFile>(),
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, Optional<str>{py::some, "wb"}, 9, compressed_unclosed::out_,
-            Optional<double>{py::some, 0.0});  SNK_KEEP(gzipfile_1); SNK_CHECK_GC(47);
+            Optional<double>{py::some, 0.0});  SNK_KEEP(gzipfile_1); SNK_CHECK(47);
     SNK_WITH(gzipfile_1, 47, ::snk::gzip::GzipFile* g_1) {
                 SNK_KEEP(g_1);
         compressed_unclosed::g = py::stored_global<::snk::gzip::GzipFile*>(g_1);
         compressed_unclosed::snk_h_set_g = true;
         // L48: g.write(b"abc")
         ::snk::gzip::GzipFile* g_2 = compressed_unclosed::g;  SNK_KEEP(g_2);
-        g_2->write(py::bytes_literal<"abc">());  SNK_DROP(g_2); SNK_CHECK_GC(48);
+        g_2->write(py::bytes_literal<"abc">());  SNK_DROP(g_2); SNK_CHECK(48);
     } SNK_END_WITH  SNK_PASS();
     // L49: print(gzip.decompress(out.getvalue()))
     bytes getvalue_1 = compressed_unclosed::out_->getvalue();  SNK_CHECK(49);

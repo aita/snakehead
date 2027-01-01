@@ -21,6 +21,9 @@ namespace py = snakehead;
 export namespace snk::template_ {
 
 // L1: def number() -> int:
-SNK_SMALL std::int64_t number();
+inline SNK_SMALL std::int64_t number()
+{
+    return 17;
+}
 
 }  // namespace snk::template_

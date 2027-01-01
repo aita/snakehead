@@ -52,10 +52,18 @@ let file = ref ""
 (* How every user error prints: "WHERE: error: MESSAGE", WHERE the file, line and column
    (file:line:col), the file alone for an error of the whole file (a no_loc one), or "snakehead"
    for one of no file (a missing toolchain, a bad option). *)
+(* Whether what is said of errors and warnings has colours: --color, or where the standard error is a terminal (Main) *)
+let painted = ref false
+let severity s = if !painted then (if s = "error" then "\027[1;31m" else "\027[1;33m") ^ s ^ ":\027[0m" else s ^ ":"
+
+(* A note of the command's own work, on the standard error ("note: ..."): not with --quiet *)
+let silent = ref false
+let notice text = if not !silent then prerr_endline text
+
 let format ~file (loc : Ast.loc) msg =
-  if loc = Ast.no_loc then Printf.sprintf "%s: error: %s" file msg else
+  if loc = Ast.no_loc then Printf.sprintf "%s: %s %s" file (severity "error") msg else
   let loc = Ast.written loc in
-  Printf.sprintf "%s:%d:%d: error: %s" file loc.line (loc.col + 1) msg
+  Printf.sprintf "%s:%d:%d: %s %s" file loc.line (loc.col + 1) (severity "error") msg
 
 (* -- warnings: compiled code that differs from CPython, or that is likely broken --------- *)
 
@@ -151,12 +159,18 @@ let mode_name = function As_error -> "error" | Warn -> "warn" | Off -> "off"
 let quiet = ref false
 let all_off () = quiet := true; command.modes <- List.map (fun k -> (k.tag, Off)) kinds
 
+(* The texts of the warnings as they were printed, the last first: a build keeps them, and says them again when nothing has
+   changed (Driver.Build) *)
+let said_texts : string list ref = ref []
+
 (* A warning of no tag, about a comment for the compiler: printed at once, once for a place *)
 let remarked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
 let remark ~file (loc : Ast.loc) text =
   if not (!quiet || Hashtbl.mem remarked (file, loc)) then begin
     Hashtbl.replace remarked (file, loc) ();
-    prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
+    let text = Printf.sprintf "%s:%d:%d: %s %s" file loc.line (loc.col + 1) (severity "warning") text in
+    said_texts := text :: !said_texts;
+    prerr_endline text
   end
 
 (* [once]: a cause that does not depend on the site (math's ulps, the hash of a str), printed once
@@ -187,9 +201,9 @@ let ignores_at file tag (loc : Ast.loc) =
   List.filter (fun i -> i.itag = tag && i.at.line = loc.line) (Option.value (Hashtbl.find_opt ignores file) ~default:[])
 let ignored_by (w : warning) = ignores_at w.wfile w.wtag w.wloc
 
-let format_warning ~severity (w : warning) =
+let format_warning ~severity:kind (w : warning) =
   let where = if w.wloc = Ast.no_loc then w.wfile else Printf.sprintf "%s:%d:%d" w.wfile w.wloc.line (w.wloc.col + 1) in
-  Printf.sprintf "%s: %s: %s: %s [%s]\n  hint: %s" where severity
+  Printf.sprintf "%s: %s %s: %s [%s]\n  hint: %s" where (severity kind)
     (kind_of w.wtag).heading w.what (tag_name w.wtag) w.hint
 
 (* The checked program's warnings, printed in the order of their files and places, after the
@@ -198,10 +212,6 @@ let format_warning ~severity (w : warning) =
 (* What a tool shows of a warning, or None to leave it out: the REPL shows only the chunk's, at
    its own lines. *)
 let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
-
-(* Whether the last flush had a warning to show: such a build is not left out as unchanged (Driver.Build),
-   so that its warnings are printed again. *)
-let warned = ref false
 
 (* A build of several kinds checks the program once for each: a warning printed for one is not
    printed for the next. The texts printed so far, when it is to be so. *)
@@ -257,11 +267,12 @@ let take_warnings ~judged ~default =
         | _ -> None) ws in
   ws
 
-let print_warning w =
-  let text = format_warning ~severity:"warning" w in
+let print_text text =
+  said_texts := text :: !said_texts;
   match !printed with
   | Some seen when Hashtbl.mem seen text -> ()
   | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+let print_warning w = print_text (format_warning ~severity:"warning" w)
 
 (* Whether the program is one that was loaded before (Front.load_program): what is to be said of it has been *)
 let said = ref false
@@ -274,7 +285,6 @@ let already_said f =
 let flush_warnings ?(judged = []) ~default () =
   if !said then warnings := [] else
   let ws = take_warnings ~judged ~default in
-  warned := ws <> [];
   let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
   List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w) ws;
   match List.rev errors with
@@ -284,7 +294,7 @@ let flush_warnings ?(judged = []) ~default () =
     file := first.wfile;
     let msg = format_warning ~severity:"error" first in
     (* as an Error: "WHERE: error: " is printed before the rest *)
-    let prefix = (if first.wloc = Ast.no_loc then first.wfile else Printf.sprintf "%s:%d:%d" first.wfile first.wloc.line (first.wloc.col + 1)) ^ ": error: " in
+    let prefix = (if first.wloc = Ast.no_loc then first.wfile else Printf.sprintf "%s:%d:%d" first.wfile first.wloc.line (first.wloc.col + 1)) ^ ": " ^ severity "error" ^ " " in
     raise (Error (first.wloc, String.sub msg (String.length prefix) (String.length msg - String.length prefix)))
 
 (* The warnings [f] gives, shown before the error of a program that does not compile, which they may explain *)

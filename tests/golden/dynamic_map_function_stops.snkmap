@@ -43,8 +43,8 @@ l 261 263
 l 264 265
 g 278
 279 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-289 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-292 44 print(list(k), list(k), list(k))
-f 185 314 32 main
-317 47 main()
-f 318 322 1 <module>
+288 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+291 44 print(list(k), list(k), list(k))
+f 185 313 32 main
+316 47 main()
+f 317 321 1 <module>

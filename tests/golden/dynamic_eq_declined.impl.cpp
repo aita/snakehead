@@ -76,7 +76,7 @@ void f(Any a, Any b)
     SNK_DEF("f", 33, void);  SNK_ROOTS(a, b);
 
     // L34: print(a == b, end=" | ")
-    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(34);
+    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(34);
     py::print_with(" ", " | ", tmp_1);  SNK_GC();
     // L35: print(b == a, end=" | ")
     bool tmp_2 = py::dyn::eq(b, a);  SNK_CHECK(35);
@@ -97,19 +97,19 @@ void f(Any a, Any b)
 void main()
 {
     SNK_DEF("main", 41, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (list<Any>) xs,
-            (Any) a, (Any) b);
 
     // L42: xs = [A(), B(), C(), D(), E(), 1, "s", None]
-    Any tmp_1 = py::box(py::make<A>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-    Any tmp_2 = py::box(py::make<B>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-    Any tmp_3 = py::box(py::make<C>());  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    Any tmp_4 = py::box(py::make<D>());  SNK_KEEP(tmp_4); SNK_CHECK_GC(42);
-    Any tmp_5 = py::box(py::make<E>());  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
+    Any tmp_1 = py::box(py::make<A>());  SNK_CHECK(42); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(py::make<B>());  SNK_CHECK(42); SNK_GC_WITH(tmp_1, tmp_2);
+    Any tmp_3 = py::box(py::make<C>());  SNK_CHECK(42); SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+    Any tmp_4 = py::box(py::make<D>());  SNK_CHECK(42); SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
+    Any tmp_5 = py::box(py::make<E>());
+            SNK_CHECK(42); SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, (list<Any>) xs, (Any) a);
     list<Any> xs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, py::box(Int(1)), py::box(str("s")), Any()};
             SNK_KEEP(xs); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_GC();
     for (Any a : xs) {  SNK_KEEP(a); SNK_GC_POLL(43);
-        for (Any b : xs) {  SNK_KEEP(b); SNK_GC_POLL(44);
+        for (Any b : xs) {  SNK_GC_WITH(b); SNK_POLL(44);
             dynamic_eq_declined::f(a, b);  SNK_CHECK(45);
         }
     }
@@ -120,7 +120,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_eq_declined::main();  SNK_CHECK_GC(48);
+    dynamic_eq_declined::main();  SNK_CHECK(48);
 }
 
 // The module's initialisation (dynamic_eq_declined.py's top): it runs once, at the first import of

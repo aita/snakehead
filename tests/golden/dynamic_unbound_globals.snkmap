@@ -24,54 +24,53 @@ f 82 89 29 get
 91 59 f = lambda: total
 f 92 99 59 <lambda>
 102 0 
-124 33 show(early)
-125 34 show(bump)
-126 35 show(get)
-128 36 config = {"a": 1, "b": [1, "x"]}
-134 37 count = 0
-138 38 count = 0.5
-142 39 show(early)
-143 40 show(bump)
-144 41 setit("m")
-145 42 show(get)
-146 43 setit(3)
-147 44 show(get)
-148 45 if len(sys.argv) > 9:
-149 46 made = None
-153 47 print(made)
-158 50 try:
-160 51 total += 1
-l 159 168
-170 53 print(e)
-l 169 172
-173 54 try:
-175 55 print([total for i in range(3)])
-l 174 183
-185 57 print(e)
-l 184 187
-188 58 try:
-190 59 f = lambda: total
-g 193
-194 59 f = lambda: total
-198 60 f()
-l 189 200
-202 62 print(e)
-l 201 204
-205 63 for k, total in [(1, 2), ("a", "b")]:
-224 64 print(k, total)
-228 65 total = total * 2
-235 66 print(k, total, f())
-244 67 while True:
-247 68 try:
-249 69 n = next(it)
-l 248 256
-258 71 it = iter([1, "a"])
-262 72 continue
-l 257 263
-264 74 break
-l 264 265
-266 68 try:
-271 75 print(n)
-277 76 print(n)
-f 103 281 1 <module>
-285 0 
+123 33 show(early)
+124 34 show(bump)
+125 35 show(get)
+127 36 config = {"a": 1, "b": [1, "x"]}
+133 37 count = 0
+137 38 count = 0.5
+141 39 show(early)
+142 40 show(bump)
+143 41 setit("m")
+144 42 show(get)
+145 43 setit(3)
+146 44 show(get)
+147 45 if len(sys.argv) > 9:
+148 46 made = None
+152 47 print(made)
+157 50 try:
+159 51 total += 1
+l 158 166
+168 53 print(e)
+l 167 170
+171 54 try:
+173 55 print([total for i in range(3)])
+l 172 181
+183 57 print(e)
+l 182 185
+186 58 try:
+188 59 f = lambda: total
+g 191
+196 60 f()
+l 187 198
+200 62 print(e)
+l 199 202
+203 63 for k, total in [(1, 2), ("a", "b")]:
+222 64 print(k, total)
+226 65 total = total * 2
+233 66 print(k, total, f())
+242 67 while True:
+245 68 try:
+247 69 n = next(it)
+l 246 254
+256 71 it = iter([1, "a"])
+260 72 continue
+l 255 261
+262 74 break
+l 262 263
+264 68 try:
+269 75 print(n)
+275 76 print(n)
+f 103 279 1 <module>
+283 0 

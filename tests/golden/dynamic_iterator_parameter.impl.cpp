@@ -103,11 +103,12 @@ Any lambda_closure_1::operator()(Any q)
 // L13: def f(xs: list[Any], it: Iterator[Any]) -> Any:
 Any f(list<Any> xs, Iterator<Any>* it)
 {
-    SNK_DEF("f", 13, Any);  SNK_ROOTS(xs, it, (Any) snk_u, (Any) tmp_1, (Any) ys, (Any) tmp_2);
+    SNK_DEF("f", 13, Any);
 
     // L14: ys = sorted(xs, key=lambda q: -q)
-    Any snk_u = py::box(xs);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
+    Any snk_u = py::box(xs);  SNK_GC_WITH(xs, it, snk_u);
+            SNK_ROOTS(xs, it, snk_u, (Any) tmp_1, (Any) ys);
+    Any tmp_1 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"q", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f.<locals>.<lambda>", ps, 1}; return &info;
@@ -116,7 +117,7 @@ Any f(list<Any> xs, Iterator<Any>* it)
     Any ys = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_1});
             SNK_KEEP(ys); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(14);
     // L15: return ys, next(it), xs
-    Any tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_DROP(it); SNK_CHECK_GC(15);
+    Any tmp_2 = py::next_or_stop(it);  SNK_DROP(it); SNK_CHECK(15); SNK_GC_WITH(tmp_2);
     return py::box(std::tuple<Any, Any, Any>{ys, tmp_2, py::box(xs)});
 }
 

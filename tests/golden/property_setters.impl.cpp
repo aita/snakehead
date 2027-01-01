@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module property_setters;
@@ -120,10 +119,10 @@ str Account::str_()
 // L54: def tags(self) -> list[str]:
 SNK_SMALL list<str> Account::tags()
 {
-    SNK_DEF("tags", 54, list<str>);  SNK_ROOTS(this, (list<str>) tmp_1);
+    SNK_DEF("tags", 54, list<str>);  SNK_ROOTS(this);
 
     // L55: return self.owner.split(",")
-    list<str> tmp_1 = this->owner.split(",");  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    list<str> tmp_1 = this->owner.split(",");  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -169,14 +168,13 @@ SNK_SMALL std::int64_t five()
 void main()
 {
     SNK_DEF("main", 80, void);
-    SNK_ROOTS((py::stack<Thermostat>) thermostat_obj, (py::stack<Limited>) limited_obj,
-            (Thermostat*) t, (list<Thermostat*>) both, (Thermostat*) b, (Limited*) lim,
-            (Account*) a, (Int) print_arg1, (list<str>) tags_1, (list<str>) print_arg1_2,
-            (py::shadow::ErasedWide) held);
 
-    py::stack<Thermostat> thermostat_obj;  SNK_KEEP(thermostat_obj);
-    py::stack<Limited> limited_obj;  SNK_KEEP(limited_obj);
-    Thermostat* t = py::init(thermostat_obj.make(), 20.0);  SNK_KEEP(t); SNK_CHECK_GC(81);
+    py::stack<Thermostat> thermostat_obj;
+    py::stack<Limited> limited_obj;
+            SNK_ROOTS(thermostat_obj, (py::stack<Limited>) limited_obj, (list<Thermostat*>) both,
+                    (Thermostat*) b, (Account*) a, (Int) print_arg1, (list<str>) tags_1,
+                    (list<str>) print_arg1_2);
+    Thermostat* t = py::init(thermostat_obj.make(), 20.0);  SNK_CHECK_GC(81);
     t->snk_h_set_celsius(25.0);  SNK_CHECK(82);
     // L83: t.celsius += 5.0
     double celsius_1 = t->celsius();  SNK_CHECK(83);
@@ -195,7 +193,7 @@ void main()
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(90);
     } SNK_END_TRY
     // L91: print(t.celsius)
-    double celsius_4 = t->celsius();  SNK_DROP(t); SNK_CHECK(91);
+    double celsius_4 = t->celsius();  SNK_CHECK(91);
     py::print(celsius_4);  SNK_GC();
     // L92: both: list[Thermostat] = [Thermostat(1.0), Limited(30.0)]
     Thermostat* thermostat_1 = py::init(py::make<Thermostat>(), 1.0);  SNK_CHECK(92);
@@ -208,13 +206,13 @@ void main()
         double celsius_5 = b->celsius();  SNK_CHECK(96);
         py::print(celsius_5, b->_c);
     }
-            SNK_DROP(both);
-    Limited* lim = py::init(limited_obj.make(), 80.0);  SNK_KEEP(lim); SNK_CHECK_GC(97);
+            SNK_DROP(both); SNK_KEEP(limited_obj);
+    Limited* lim = py::init(limited_obj.make(), 80.0);  SNK_CHECK_GC(97);
     // L98: print(lim.celsius, lim.raw)
     double celsius_6 = lim->celsius();  SNK_CHECK(98);
-    double raw_1 = lim->raw();  SNK_DROP(lim); SNK_CHECK(98);
+    double raw_1 = lim->raw();  SNK_CHECK(98);
     py::print(celsius_6, raw_1);  SNK_GC();
-    Account* a = py::init_rooted(py::make<Account>(), "ann", 0);  SNK_KEEP(a); SNK_GC();
+    Account* a = py::init_fresh(py::make<Account>(), "ann", 0);  SNK_KEEP(a);
     // L100: a.euros = five()
     std::int64_t five_1 = property_setters::five();  SNK_CHECK(100);
     a->snk_h_set_euros(py::small(five_1));
@@ -241,8 +239,8 @@ void main()
     py::print(py::text_of(a), print_arg1_2);  SNK_DROP(print_arg1_2); SNK_CHECK_GC(106);
     a->snk_h_set_euros(9);
     py::print(a->cents, a->euros(), true);  SNK_CHECK_GC(108);
-    auto held = std::pair<Int, str>{3, "carl"};  SNK_KEEP(held);
-    auto& [unpacked109, unpacked109_2] = held;
+    Int unpacked109 = 3;
+    str unpacked109_2 = "carl";
     a->snk_h_set_euros(unpacked109);
     a->owner = py::stored<str>(a, unpacked109_2);
     // L110: print(a)

@@ -59,17 +59,18 @@ SNK_SMALL void H::one(Never* p)
 // in_tuple_of_fields.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
-    py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
-
+    py::stack<H> h_obj;
+    py::stack<H> h_obj_1;  SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1);
     // L23: n = float("nan")
+
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(23);
     in_tuple_of_fields::n = tmp_1;  SNK_CHECK(23);
-    in_tuple_of_fields::o = py::stored_global<Never*>(py::make<Never>());
+    in_tuple_of_fields::o = py::stored_global<Never*>(py::make<Never>());  SNK_KEEP(h_obj);
     py::init(h_obj.make(), in_tuple_of_fields::n, in_tuple_of_fields::n,
-            in_tuple_of_fields::o)->one(in_tuple_of_fields::o);  SNK_CHECK_GC(25);
+            in_tuple_of_fields::o)->one(in_tuple_of_fields::o);
+            SNK_CHECK_GC(25); SNK_KEEP(h_obj_1);
     py::init(h_obj_1.make(), 1.0, 2.0, in_tuple_of_fields::o)->one(py::make<Never>());
             SNK_CHECK_GC(26);
 }

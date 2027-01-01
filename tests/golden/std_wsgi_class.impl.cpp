@@ -44,13 +44,13 @@ SNK_SMALL void App::init_(str name)
 SNK_SMALL list<bytes> App::snk_u_ZuZucall_Zu(dict<str, Any> environ_,
         fn<Any(str, list<std::pair<str, str>>)> start_response)
 {
-    SNK_DEF("__call__", 12, list<bytes>);  SNK_ROOTS(this, environ_, start_response, (bytes) tmp_1);
+    SNK_DEF("__call__", 12, list<bytes>);  SNK_ROOTS(this, environ_, start_response);
 
     start_response("201 Created",
             list<std::pair<str, str>>{std::pair<str, str>{"Content-Type", "text/plain"}});
             SNK_CHECK_GC(13);
     // L14: return [self.name.encode(), b"!"]
-    bytes tmp_1 = py::encode_utf8(py::load(this->name));  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    bytes tmp_1 = py::encode_utf8(py::load(this->name));  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return list<bytes>{tmp_1, py::bytes_literal<"!">()};
 }
 
@@ -62,8 +62,8 @@ void ask(Int port)
 {
     SNK_DEF("ask", 20, void);
     SNK_ROOTS(port, (::snk::http::client::HTTPConnection*) c,
-            (::snk::http::client::HTTPResponse*) r, (Int) snk_u, (Any) getheader_1,
-            (Optional<str>) tmp_1, (Any) getheader_2, (Optional<str>) tmp_2, (bytes) read_1);
+            (::snk::http::client::HTTPResponse*) r, (Int) snk_u, (Optional<str>) tmp_1,
+            (Optional<str>) tmp_2, (bytes) read_1);
 
     ::snk::http::client::HTTPConnection* c =
             py::init_rooted(py::make<::snk::http::client::HTTPConnection>(), "127.0.0.1",
@@ -73,13 +73,13 @@ void ask(Int port)
     ::snk::http::client::HTTPResponse* r = c->getresponse();  SNK_KEEP(r); SNK_CHECK(23);
     // L24: print(r.status, r.getheader("Content-Type"), r.getheader("Content-Length"), r.read())
     Int snk_u = py::load(r->status);  SNK_KEEP(snk_u);
-    Any getheader_1 = r->getheader("Content-Type", Any());  SNK_KEEP(getheader_1); SNK_CHECK_GC(24);
+    Any getheader_1 = r->getheader("Content-Type", Any());  SNK_CHECK(24); SNK_GC_WITH(getheader_1);
     Optional<str> tmp_1 = py::dyn::to_union<Optional<str>>(getheader_1, "str | None");
-            SNK_KEEP(tmp_1); SNK_DROP(getheader_1); SNK_CHECK_GC(24);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     Any getheader_2 = r->getheader("Content-Length", Any());
-            SNK_KEEP(getheader_2); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(getheader_2);
     Optional<str> tmp_2 = py::dyn::to_union<Optional<str>>(getheader_2, "str | None");
-            SNK_KEEP(tmp_2); SNK_DROP(getheader_2); SNK_CHECK_GC(24);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     bytes read_1 = r->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_1); SNK_CHECK(24);
     py::print(snk_u, std_wsgi_class::union_text_(tmp_1), std_wsgi_class::union_text_(tmp_2),
             read_1);  SNK_DROP(read_1, tmp_1, tmp_2); SNK_CHECK_GC(24);
@@ -153,7 +153,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::wsgiref::simple_server::snk_h_init();  SNK_CHECK(3);
     ::snk::wsgiref::validate::snk_h_init();
     ::snk::http::snk_h_init();

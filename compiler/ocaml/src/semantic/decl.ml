@@ -325,7 +325,7 @@ let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.hint) =
     | A.Constant A.None_ | A.Name (("int" | "float" | "bool" | "str" | "bytes" | "bytearray"), _) -> Some [ ann_ty menv (A.as_hint t) ]
     | A.Name (n, _) -> (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> Some [ TClass c ] | Some (GEnum en) -> Some [ TEnum en ] | _ -> None)
     | _ -> None
-  and all : 'a. ('a -> ty list option) -> 'a list -> ty list option = fun f xs ->
+  and all f xs =
     List.fold_left (fun got x -> match got, f x with Some a, Some b -> Some (a @ b) | _ -> None) (Some []) xs in
   let within xs ys = List.for_all (fun x -> List.exists (equal_ty x) ys) xs in
   let bare = match (match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } :: rest -> rest | b -> b) with
@@ -806,7 +806,7 @@ let enum_decl menv ~check_value (c : A.classdef) (s : A.stmt) : enum_ * (A.stmt 
         (* (a member is a machine integer, whatever the size of int) *)
         let held k =
           if Syntax.Int_mode.fits k then EInt k
-          else error v.loc "the Enum member %s is past the %d bits of an int (--int %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
+          else error v.loc "the Enum member %s is past the %d bits of an int (int = %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
         let past () = error v.loc "auto() passes the %d bits of an Enum member's value" (Syntax.Int_mode.word_bits ()) in
         let value =
           match v.desc with
@@ -2588,7 +2588,7 @@ let dynamic_instances classes =
                       | `Items_or_none name ->
                         let x = e (A.Name (p.pname, A.Made)) in
                         e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), special name [ x ]))
-                      | _ -> e (A.Name (p.pname, A.Made)) in
+                      | `Items (_ : string) | `Sequence | `Same -> e (A.Name (p.pname, A.Made)) in
                     if m.mname = "choice" then special "<at>" [ xs; own "_index_below" [] ]
                     else
                       let places = own (if m.mname = "sample" then "_sample_indices" else "_weighted") (List.map floats rest) in

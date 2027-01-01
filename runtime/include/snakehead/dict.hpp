@@ -2582,10 +2582,10 @@ public:
 
     // Its heap object, and a dict of one: how snakehead::Any holds a dict[str, Any].
     DictObject<K, V>* object() const { return o_; }
-    static dict of_object(DictObject<K, V>* o) { return dict(o, detail::Adopt{}); }
+    static constexpr dict of_object(DictObject<K, V>* o) { return dict(o, detail::Adopt{}); }
 
 private:
-    dict(DictObject<K, V>* o, detail::Adopt) : o_(o) {}
+    constexpr dict(DictObject<K, V>* o, detail::Adopt) : o_(o) {}
     // whether a key's __hash__ or __eq__ raised: the exception is pending
     static bool failed()
     {
@@ -3236,7 +3236,7 @@ public:
 
     // Its heap object, and a set of one (a global before its initialisation is null)
     SetObject<T>* object() const { return o_; }
-    static set of_object(SetObject<T>* o) { return set(o, detail::Adopt{}); }
+    static constexpr set of_object(SetObject<T>* o) { return set(o, detail::Adopt{}); }
 
 private:
     bool take_out(const T& item) const
@@ -3294,7 +3294,7 @@ private:
         op(o_->table, b.stable().o_->table);   // (b may be another thread's too)
     }
 
-    set(SetObject<T>* o, detail::Adopt) : o_(o) {}
+    constexpr set(SetObject<T>* o, detail::Adopt) : o_(o) {}
     SetObject<T>* o_;
 };
 
@@ -4141,7 +4141,7 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
 }
 
 // A u64 where a container of ints compares it (`m in xs`, d[m], d.get(m, v), xs.count(m),
-// s.discard(m)): looked up as the int that it is. Where an int is a word (--int), one that no int holds equals none, so the
+// s.discard(m)): looked up as the int that it is. Where an int is a word (int in [build]), one that no int holds equals none, so the
 // result is that of a missing key or element, as CPython gives; with an int of 32 bits an i64 and a u32 too.
 namespace detail {
 template <class M>

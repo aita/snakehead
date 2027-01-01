@@ -160,7 +160,7 @@ Int use_global(std::int64_t k)
     Node* n;
     // L31: if (cur := make(k)) is not None and (n := cur.next) is not None:
     //          return cur.v + n.v + cur.twice
-    Node* make_1 = assignment_expr_shared::make(py::small(k));  SNK_CHECK(31); SNK_GC_WITH(make_1);
+    Node* make_1 = assignment_expr_shared::make(py::small(k));  SNK_CHECK(31);
     assignment_expr_shared::cur = py::stored_global<Node*>(make_1);  SNK_CHECK(31);
     Node* bound_value31 = assignment_expr_shared::cur;
     if (bound_value31 != none) {
@@ -226,10 +226,10 @@ fn<Int()> cells(Int k_arg)
     py::Cell<Node*>* seen = py::make<py::Cell<Node*>>();
     seen->value = py::stored<Node*>(seen, nullptr);
 
-    fn<Int()> step = step_closure_0{seen, k};  SNK_ROOTS(k, seen, step, (Int) result_1);
+    fn<Int()> step = step_closure_0{seen, k};  SNK_ROOTS(k, seen, step);
     // L48: print(step(), seen is None, k)
 
-    Int result_1 = step();  SNK_KEEP(result_1); SNK_CHECK_GC(48);
+    Int result_1 = step();  SNK_CHECK(48); SNK_GC_WITH(result_1);
     py::print(result_1, seen->value == none, k->value);  SNK_DROP(k, seen); SNK_CHECK_GC(48);
     return step;
 }
@@ -261,22 +261,21 @@ str strings(list<str> words)
 {
     SNK_DEF("strings", 71, str);
 
-    str out_ = "";  SNK_ROOTS(words, out_, (str) w, (str) t, (str) keep);
-    for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(73);
-        str t;  SNK_KEEP(t);
+    str out_ = "";
+    for (str w : words) {  SNK_GC_WITH(words, out_, w); SNK_POLL(73);
+        str t;
         // L74: out += (t := w + "!") + t
-        t = w + "!";  SNK_KEEP(t);
-        out_ += t + t;  SNK_KEEP(out_); SNK_DROP(t);
+        t = w + "!";
+        out_ += t + t;
         // L75: if len(out := out + "-") > 12:
         //          out = (keep := out)[1:] + keep
         //          break
-        out_ = out_ + "-";  SNK_KEEP(out_);
+        out_ = out_ + "-";
         if (py::len(out_) > 12) {
-            str keep;  SNK_KEEP(keep);
+            str keep;
             // L76: out = (keep := out)[1:] + keep
-            keep = out_;  SNK_KEEP(keep);
+            keep = out_;
             out_ = keep.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()) + keep;
-                    SNK_KEEP(out_); SNK_DROP(keep);
             break;
         }
     }
@@ -315,30 +314,25 @@ Int bounds(list<Int> xs)
     SNK_DEF("bounds", 90, Int);
 
     Int t = 0;
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-            SNK_ROOTS(xs, t, (py::RangeLoop<true>) i_range_1, (Int) i, (str) tmp_1);
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_KEEP(i_range_1); SNK_GC();
-    {
-        Int i;  SNK_KEEP(i);
-        for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(92);
-            t = py::own::add<1>(t, xs.unchecked(i.value()));  SNK_KEEP(t);
+    for (std::int64_t i_i_1 = 0; i_i_1 < py::len(xs).value(); ) {  SNK_GC_WITH(xs, t); SNK_POLL(92);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, py::len(xs).value(), 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC_WITH(xs, t);
+            Int i = i_i_1;
+            t = py::own::add<1>(t, xs.unchecked(i.value()));
             // L94: if (i := i + 1) < len(xs):
             //          t += xs[i] * 10
-            i = py::small(i.value() + 1);  SNK_KEEP(i);
+            i = py::small(i.value() + 1);
             if (i < py::len(xs)) {
-                t = py::own::add<3>(t, xs.unchecked(i.value()) * 10);  SNK_KEEP(t);
+                t = py::own::add<3>(t, xs.unchecked(i.value()) * 10);
             }
         }
-                SNK_GC();
     }
     std::int64_t n = py::len(xs).value();
     std::int64_t j = 0;
-    while (j < n) {  SNK_GC_POLL(98);
+    while (j < n) {  SNK_GC_WITH(xs, t); SNK_POLL(98);
         // L99: t += xs[j] if (n := n - 1) > j else 0
         n = n - 1;
-        t = py::own::add<1>(t, n > j ? xs.unchecked(j) : Int(0));  SNK_KEEP(t);
+        t = py::own::add<1>(t, n > j ? xs.unchecked(j) : Int(0));
         j += 1;
     }
     // L101: if j < 3 and (j := 7) > 5:
@@ -348,7 +342,7 @@ Int bounds(list<Int> xs)
     //               print(e, j)
     if (j < 3) {
         j = 7;
-        if (j > 5) {
+        if (j > 5) {  SNK_ROOTS(t);
             SNK_TRY {
                 // L103: t += xs[j]
                 Int item_1{};
@@ -356,8 +350,8 @@ Int bounds(list<Int> xs)
                 t = py::own::add<1>(t, item_1);  SNK_KEEP(t);
             } SNK_EXCEPT(IndexError, e) {
                 // L105: print(e, j)
-                str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
-                py::print(tmp_1, j);  SNK_DROP(tmp_1); SNK_CHECK_GC(105);
+                str tmp_1 = py::exception_str(e);  SNK_CHECK(105); SNK_GC_WITH(tmp_1);
+                py::print(tmp_1, j);  SNK_CHECK_GC(105);
             } SNK_END_TRY
         }
     }
@@ -375,54 +369,47 @@ void held()
     Int tmp_1 = held_read111_10->v;
     a = py::init(py::make<Node>(), 2, nullptr);
     Int tmp_2 = a->v;
-            SNK_ROOTS(a, tmp_1, tmp_2, (list<Node*>) nodes, (list<Int>) comp, (Node*) n,
-                    (list<bool>) comp_2, (Node*) n_2, (list<Node*>) xs,
-                    (list<Node*>) held_read115_9, (list<Node*>) ys, (list<Int>) comp_3, (Node*) n_3,
-                    (dict<str, Node*>) names, (Node*) held_value118_23, (str) tmp_3,
-                    (list<std::pair<str, Int>>) comp_4, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3);
+            SNK_ROOTS(a, tmp_1, tmp_2, (dict<str, Node*>) names, (Node*) held_value118_23,
+                    (list<std::pair<str, Int>>) comp_4);
     py::print(py::own::add<1>(tmp_1 + tmp_2, a->v));  SNK_CHECK_GC(111);
     // L112: nodes = [a, (a := Node(3, Node(4))), a]
     Node* held_read112_13 = a;
     a = py::init(py::make<Node>(), 3, py::init(py::make<Node>(), 4, nullptr));  SNK_KEEP(a);
-    list<Node*> nodes{held_read112_13, a, a};  SNK_KEEP(nodes);
+    list<Node*> nodes{held_read112_13, a, a};
     // L113: print([n.v for n in nodes], [n.next is None for n in nodes])
-    list<Int> comp = list<Int>::with_room(py::room_of(nodes));  SNK_KEEP(comp);
-    for (Node* n : nodes) {  SNK_KEEP(n); SNK_GC_POLL(113);
+    list<Int> comp = list<Int>::with_room(py::room_of(nodes));
+    for (Node* n : nodes) {  SNK_GC_WITH(nodes, comp, n); SNK_POLL(113);
         comp.append(n->v);
     }
-    list<bool> comp_2 = list<bool>::with_room(py::room_of(nodes));  SNK_KEEP(comp_2);
-    for (Node* n_2 : nodes) {  SNK_KEEP(n_2); SNK_GC_POLL(113);
+    list<bool> comp_2 = list<bool>::with_room(py::room_of(nodes));
+    for (Node* n_2 : nodes) {  SNK_GC_WITH(nodes, comp, comp_2, n_2); SNK_POLL(113);
         comp_2.append(n_2->next == none);
     }
-            SNK_DROP(nodes);
-    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(113);
-    list<Node*> xs{py::init(py::make<Node>(), 5, nullptr)};  SNK_KEEP(xs);
+    py::print(comp, comp_2);  SNK_CHECK_GC(113);
+    list<Node*> xs{py::init(py::make<Node>(), 5, nullptr)};
     // L115: ys = xs + (xs := [Node(6), Node(7)]) + xs
-    list<Node*> held_read115_9 = xs;  SNK_KEEP(held_read115_9);
+    list<Node*> held_read115_9 = xs;
     xs = list<Node*>{py::init(py::make<Node>(), 6, nullptr),
-            py::init(py::make<Node>(), 7, nullptr)};  SNK_KEEP(xs);
-    list<Node*> ys = held_read115_9 + xs + xs;
-            SNK_KEEP(ys); SNK_DROP(held_read115_9, xs); SNK_GC();
+            py::init(py::make<Node>(), 7, nullptr)};
+    list<Node*> ys = held_read115_9 + xs + xs;  SNK_GC_WITH(ys);
     // L116: print([n.v for n in ys])
-    list<Int> comp_3 = list<Int>::with_room(py::room_of(ys));  SNK_KEEP(comp_3);
-    for (Node* n_3 : ys) {  SNK_KEEP(n_3); SNK_GC_POLL(116);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(ys));
+    for (Node* n_3 : ys) {  SNK_GC_WITH(ys, comp_3, n_3); SNK_POLL(116);
         comp_3.append(n_3->v);
     }
-            SNK_DROP(ys);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(116);
+    py::print(comp_3);  SNK_CHECK_GC(116);
     dict<str, Node*> names = dict<str, Node*>{{"a", a}};  SNK_KEEP(names);
     // L118: names[str(a.v)] = (a := Node(8))
     a = py::init(py::make<Node>(), 8, nullptr);  SNK_KEEP(a);
     Node* held_value118_23 = a;  SNK_KEEP(held_value118_23);
     // L118: names[str(a.v)] = (a := Node(8))
-    str tmp_3 = py::to_str(a->v);  SNK_KEEP(tmp_3); SNK_CHECK_GC(118);
-    names.set(tmp_3, held_value118_23);  SNK_DROP(held_value118_23, tmp_3);
+    str tmp_3 = py::to_str(a->v);  SNK_CHECK(118); SNK_GC_WITH(tmp_3);
+    names.set(tmp_3, held_value118_23);  SNK_DROP(held_value118_23);
     // L119: print([(k, n.v) for k, n in names.items()], a.v)
     list<std::pair<str, Int>> comp_4 = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp_4);
     {
-        auto&& held_2 = names.items();  SNK_KEEP(held_2); SNK_GC();
-        for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
+        auto held_2 = names.items();  SNK_GC_WITH(held_2);
+        for (auto held_3 : held_2) {  SNK_GC_WITH(held_2, held_3);
             auto& [k, n_4] = held_3;  SNK_POLL(119);
             comp_4.append(std::pair<str, Int>{k, n_4->v});
         }
@@ -434,12 +421,12 @@ void held()
 void main()
 {
     SNK_DEF("main", 122, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Int) use_global_1, (fn<Int()>) s, (Int) result_1,
-            (Int) result_2, (list<Int>) comp, (Int) elt, (assignment_expr_shared::chain*) chain_1,
-            (Int) deep_1, (Int) bounds_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    assignment_expr_shared::held();  SNK_CHECK_GC(123);
+    py::stack<Node> node_obj;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Int) use_global_1, (fn<Int()>) s, (Int) result_1,
+                    (list<Int>) comp, (Int) elt, (assignment_expr_shared::chain*) chain_1,
+                    (Int) bounds_1);
+    assignment_expr_shared::held();  SNK_CHECK(123);
     // L124: print(use_global(3), use_global(0), count)
     Int use_global_1 = assignment_expr_shared::use_global(3);
             SNK_KEEP(use_global_1); SNK_CHECK(124);
@@ -448,7 +435,7 @@ void main()
     fn<Int()> s = assignment_expr_shared::cells(2);  SNK_KEEP(s); SNK_CHECK(125);
     // L126: print(s(), s())
     Int result_1 = s();  SNK_KEEP(result_1); SNK_CHECK_GC(126);
-    Int result_2 = s();  SNK_KEEP(result_2); SNK_DROP(s); SNK_CHECK_GC(126);
+    Int result_2 = s();  SNK_DROP(s); SNK_CHECK(126); SNK_GC_WITH(result_2);
     py::print(result_1, result_2);  SNK_CHECK_GC(126);
     // L127: print(list(chain(Node(1, Node(2, Node(100))))))
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
@@ -461,12 +448,12 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(chain_1); SNK_CHECK(127);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(127);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(127); SNK_KEEP(node_obj);
     // L128: print(deep(Node(1, Node(2, Node(3, Node(4))))))
     Int deep_1 = assignment_expr_shared::deep(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 2,
             py::init(py::make<Node>(), 3, py::init(py::make<Node>(), 4, nullptr)))));
-            SNK_KEEP(deep_1); SNK_CHECK_GC(128);
+            SNK_CHECK(128); SNK_GC_WITH(deep_1);
     py::print(deep_1);  SNK_CHECK_GC(128);
     // L129: print(strings(["ab", "cd", "ef"]))
     str strings_1 = assignment_expr_shared::strings(list<str>{"ab", "cd", "ef"});  SNK_CHECK(129);

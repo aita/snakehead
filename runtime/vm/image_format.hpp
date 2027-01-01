@@ -47,6 +47,8 @@ inline const char* op_name(Op op) noexcept
 // What a list keeps its elements as
 enum ListKind : std::uint8_t { K_W, K_I, K_F, K_B, K_R, K_I8, K_U8, K_I16, K_U16, K_I32, K_U32, K_F32 };
 
+inline constexpr std::uint32_t any_list = 1u << 31;   // in LGETV's and LSETV's word: the list is an Any, and the rest a type
+
 enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN, T_FUNC, T_ANY,
                               T_TUPOF,  // tuple[T, ...]: a list of its items (a), shown and compared as a tuple
                               T_ENUM,   // an enum's member (an int: its position): a its name's const, b its kind (0

@@ -46,18 +46,13 @@ void main()
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         return;
     }
-            SNK_ROOTS(
-                    (
-                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_1,
-                    (::snk::io::TextIOWrapper*) f, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (str) abspath_1, (str) base,
-                    (py::shadow::ErasedWide) held_3, (str) p, (str) snk_u, (str) snk_u_1,
-                    (str) tmp_2, (Optional<Int>) part_operand, (str) strerror_1, (str) snk_u_2,
-                    (str) tmp_3, (Optional<Int>) part_operand_2, (str) strerror_2);
+            SNK_ROOTS((::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) abspath_1,
+                    (str) base, (py::shadow::ErasedWide) held_3, (str) p, (str) snk_u,
+                    (str) snk_u_1, (str) tmp_2, (str) strerror_1, (str) snk_u_2, (str) tmp_3,
+                    (str) strerror_2);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
-            std::in_place_index<1>, os_realpath::ROOT}, true, nullptr);  SNK_CHECK_GC(21);
+            std::in_place_index<1>, os_realpath::ROOT}, true, nullptr);  SNK_CHECK(21);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             os_realpath::ROOT + "/dir/deep"}, 511, false);  SNK_CHECK_GC(22);
     // L23: with open(ROOT + "/file", "w") as f:
@@ -67,11 +62,11 @@ void main()
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_index<2>, os_realpath::ROOT + "/file"}, "w", -1,
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
-            true);  SNK_KEEP(open_1); SNK_CHECK_GC(23);
+            true);  SNK_CHECK(23); SNK_GC_WITH(open_1);
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(23);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     SNK_WITH(tmp_1, 23, ::snk::io::TextIOWrapper* f) {
                 SNK_KEEP(f);
         f->write("x");  SNK_CHECK(24);
@@ -126,10 +121,8 @@ void main()
                 //         or 0), "..."), base))
                 str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1);
                 str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK(34);
-                Optional<Int> part_operand = py::os_error_errno(e);
-                        SNK_KEEP(part_operand); SNK_CHECK(34);
+                Optional<Int> part_operand = py::os_error_errno(e);  SNK_CHECK(34);
                 Int part_chosen = py::truthy(part_operand) ? *part_operand : Int(0);
-                        SNK_DROP(part_operand);
                 str strerror_1 = ::snk::os::strerror(part_chosen);
                         SNK_KEEP(strerror_1); SNK_CHECK(34);
                 str shown_3 = os_realpath::shown(tmp_2.replace(strerror_1, "..."), base);
@@ -152,10 +145,8 @@ void main()
                 //         shown(str(e).replace(os.strerror(e.errno or 0), "..."), base))
                 str snk_u_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_2);
                 str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK(38);
-                Optional<Int> part_operand_2 = py::os_error_errno(e);
-                        SNK_KEEP(part_operand_2); SNK_CHECK(38);
+                Optional<Int> part_operand_2 = py::os_error_errno(e);  SNK_CHECK(38);
                 Int part_chosen_2 = py::truthy(part_operand_2) ? *part_operand_2 : Int(0);
-                        SNK_DROP(part_operand_2);
                 str strerror_2 = ::snk::os::strerror(part_chosen_2);
                         SNK_KEEP(strerror_2); SNK_CHECK(38);
                 str shown_5 = os_realpath::shown(tmp_3.replace(strerror_2, "..."), base);
@@ -174,7 +165,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_sys::snk_h_init();  SNK_GC();
+    ::snk::snakehead_sys::snk_h_init();
     ::snk::io::snk_h_init();
 
     ::snk::os::snk_h_init();  SNK_CHECK(3);

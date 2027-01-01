@@ -48,11 +48,11 @@ str guarded(std::int64_t n)
 {
     SNK_DEF("guarded", 19, str);
 
-    str result = {};  SNK_ROOTS(result, (str) tmp_1);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L21: return str(work(n))
         std::int64_t work_1 = keyboard_interrupt::work(n);  SNK_CHECK(21);
-        str tmp_1 = py::to_str(Int(work_1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+        str tmp_1 = py::to_str(Int(work_1));  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Exception) {
         result = "caught by except Exception";  SNK_KEEP(result);
@@ -65,26 +65,24 @@ str guarded(std::int64_t n)
 // L28: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 28, void);
-    SNK_ROOTS((str) guarded_1, (str) snk_u, (Int) snk_u_1, (str) tmp_1, (str) guarded_2,
-            (str) tmp_2, (str) tmp_3);
+    SNK_DEF("main", 28, void);  SNK_ROOTS((str) snk_u, (Int) snk_u_1, (str) tmp_2, (str) tmp_3);
 
     SNK_TRY {
         // L30: print(guarded(10))
-        str guarded_1 = keyboard_interrupt::guarded(10);  SNK_KEEP(guarded_1); SNK_CHECK_GC(30);
-        py::print(guarded_1);  SNK_DROP(guarded_1); SNK_CHECK_GC(30);
+        str guarded_1 = keyboard_interrupt::guarded(10);  SNK_CHECK(30);
+        py::print(guarded_1);  SNK_CHECK_GC(30);
     } SNK_EXCEPT(KeyboardInterrupt, e) {
         // L32: print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e,
         //         BaseException), isinstance(e, Exception))
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         Int snk_u_1 = py::len(py::exception_args(e));  SNK_KEEP(snk_u_1); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_1);
         py::print("interrupted:", snk_u, snk_u_1, tmp_1, true, false);
-                SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
+                SNK_DROP(snk_u); SNK_CHECK_GC(32);
     } SNK_END_TRY
     // L33: print(guarded(2))
-    str guarded_2 = keyboard_interrupt::guarded(2);  SNK_KEEP(guarded_2); SNK_CHECK_GC(33);
-    py::print(guarded_2);  SNK_DROP(guarded_2); SNK_CHECK_GC(33);
+    str guarded_2 = keyboard_interrupt::guarded(2);  SNK_CHECK(33);
+    py::print(guarded_2);  SNK_CHECK_GC(33);
     SNK_TRY {
         // L35: raise KeyboardInterrupt
         SNK_RAISE(py::exception_with<KeyboardInterrupt>(), 35);
@@ -104,7 +102,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    keyboard_interrupt::main();  SNK_CHECK_GC(41);
+    keyboard_interrupt::main();  SNK_CHECK(41);
 }
 
 // The module's initialisation (keyboard_interrupt.py's top): it runs once, at the first import of

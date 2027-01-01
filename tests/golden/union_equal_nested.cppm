@@ -36,6 +36,12 @@ struct R : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<double, Int, std::monostate> v, list<std::variant<double, Int, str>> w);
+    inline void init_fresh_(std::variant<double, Int, std::monostate> v,
+            list<std::variant<double, Int, str>> w)
+    {
+        this->v = py::stored_fresh<std::variant<double, Int, std::monostate>>(this, v);
+        this->w = py::stored_fresh<list<std::variant<double, Int, str>>>(this, w);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const R* snk_h_other) const;

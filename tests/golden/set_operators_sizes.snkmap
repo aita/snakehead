@@ -20,60 +20,60 @@ f 37 179 13 numbers
 182 28 def words(n: int, start: int, step: int) -> set[str]:
 186 29 out: set[str] = set()
 189 30 for i in range(n):
-203 31 out.add(f"w{start + i * step}")
-218 32 return out
-f 183 219 28 words
-222 35 def pairs(n: int, start: int, step: int) -> set[tuple[int, str]]:
-226 36 out: set[tuple[int, str]] = set()
-229 37 for i in range(n):
-242 38 out.add((start + i * step, "x"))
-253 39 return out
-f 223 254 35 pairs
-257 42 def both(n: int, start: int, step: int) -> set[int | str]:
-261 43 out: set[int | str] = set()
-267 44 for i in range(n):
-281 45 if i % 3 == 0:
-283 46 out.add(f"{start + i * step}")
-288 48 out.add(start + i * step)
-297 45 if i % 3 == 0:
-299 46 out.add(f"{start + i * step}")
-304 48 out.add(start + i * step)
-310 49 return out
-f 258 311 42 both
-314 52 def main() -> None:
-334 53 for form in range(3):
-337 54 for n in SIZES:
-341 55 total = 0
-342 56 for k, m in enumerate(SIZES):
-354 57 start, step = [(0, 1), (n // 2, 1), (4096, 1), (3, 64), (-2, 1 << 33)][(k + n) % 5]
-362 58 a = numbers(n, 0, 1, form)
-364 59 b = numbers(m, start, step, (form + m) % 3)
-369 60 total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b | a}{b & a}{b - a}", total)
-378 61 x = frozenset(a)
-379 62 y = frozenset(b)
-381 63 total = mixed(f"{x | y}{x & y}{x - y}", total)
-386 64 kept = a
-387 65 a |= b
-389 66 total = mixed(f"{kept}", total)
-392 67 a &= b
-394 68 total = mixed(f"{kept}", total)
-399 69 print(form, n, total)
-404 70 for n in SIZES[:13]:
-408 71 total = 0
-409 72 for k, m in enumerate(SIZES[:13]):
-428 73 for start, step in [((n // 2, 1), (n, 2))[(k + n) % 2]]:
-442 74 s = words(n, 0, 1)
-444 75 t = words(m, start, step)
-446 76 total = mixed(f"{s | t}{s & t}{s - t}{t & s}", total)
-449 77 p = pairs(n, 0, 1)
-451 78 q = pairs(m, start, step)
-454 79 total = mixed(f"{p | q}{p & q}{p - q}{q & p}", total)
-461 80 u = both(n, 0, 1)
-463 81 v = both(m, start, step)
-467 82 total = mixed(f"{u | v}{u & v}{u - v}{v & u}", total)
-478 83 print("others", n, total)
-f 315 481 52 main
-484 10 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307, 308]
-509 86 main()
-f 485 510 1 <module>
-514 10 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307, 308]
+202 31 out.add(f"w{start + i * step}")
+217 32 return out
+f 183 218 28 words
+221 35 def pairs(n: int, start: int, step: int) -> set[tuple[int, str]]:
+225 36 out: set[tuple[int, str]] = set()
+228 37 for i in range(n):
+240 38 out.add((start + i * step, "x"))
+251 39 return out
+f 222 252 35 pairs
+255 42 def both(n: int, start: int, step: int) -> set[int | str]:
+259 43 out: set[int | str] = set()
+265 44 for i in range(n):
+277 45 if i % 3 == 0:
+279 46 out.add(f"{start + i * step}")
+284 48 out.add(start + i * step)
+293 45 if i % 3 == 0:
+295 46 out.add(f"{start + i * step}")
+300 48 out.add(start + i * step)
+306 49 return out
+f 256 307 42 both
+310 52 def main() -> None:
+329 53 for form in range(3):
+332 54 for n in SIZES:
+336 55 total = 0
+337 56 for k, m in enumerate(SIZES):
+349 57 start, step = [(0, 1), (n // 2, 1), (4096, 1), (3, 64), (-2, 1 << 33)][(k + n) % 5]
+357 58 a = numbers(n, 0, 1, form)
+359 59 b = numbers(m, start, step, (form + m) % 3)
+364 60 total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b | a}{b & a}{b - a}", total)
+373 61 x = frozenset(a)
+374 62 y = frozenset(b)
+376 63 total = mixed(f"{x | y}{x & y}{x - y}", total)
+381 64 kept = a
+382 65 a |= b
+384 66 total = mixed(f"{kept}", total)
+387 67 a &= b
+389 68 total = mixed(f"{kept}", total)
+394 69 print(form, n, total)
+399 70 for n in SIZES[:13]:
+403 71 total = 0
+404 72 for k, m in enumerate(SIZES[:13]):
+423 73 for start, step in [((n // 2, 1), (n, 2))[(k + n) % 2]]:
+437 74 s = words(n, 0, 1)
+439 75 t = words(m, start, step)
+441 76 total = mixed(f"{s | t}{s & t}{s - t}{t & s}", total)
+444 77 p = pairs(n, 0, 1)
+446 78 q = pairs(m, start, step)
+449 79 total = mixed(f"{p | q}{p & q}{p - q}{q & p}", total)
+456 80 u = both(n, 0, 1)
+458 81 v = both(m, start, step)
+462 82 total = mixed(f"{u | v}{u & v}{u - v}{v & u}", total)
+473 83 print("others", n, total)
+f 311 476 52 main
+479 10 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307, 308]
+504 86 main()
+f 480 505 1 <module>
+509 10 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307, 308]

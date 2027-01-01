@@ -29,23 +29,23 @@ constexpr const char* snk_file_ = "std_json_files.py";
 void main()
 {
     SNK_DEF("main", 8, void);
-    SNK_ROOTS((py::stack<::snk::pathlib::Path>) path_obj, (::snk::pathlib::Path*) p, (str) dumps_1,
-            (str) read_text_1, (Any) loads_1, (::snk::io::BufferedReader*) tmp_1,
-            (::snk::io::BufferedReader*) f, (list<Int>) comp, (bytes) line,
-            (::snk::io::BufferedReader_ZuZuiter_Zu*) BufferedReader_iter_1);
 
-    py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
+    py::stack<::snk::pathlib::Path> path_obj;
+            SNK_ROOTS(path_obj, (str) read_text_1, (Any) loads_1,
+                    (::snk::io::BufferedReader*) tmp_1, (::snk::io::BufferedReader*) f,
+                    (list<Int>) comp, (bytes) line,
+                    (::snk::io::BufferedReader_ZuZuiter_Zu*) BufferedReader_iter_1);
     ::snk::pathlib::Path* p = py::init_rooted(path_obj.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, "build/std_json_files.tmp"}});  SNK_KEEP(p); SNK_CHECK_GC(9);
+            std::in_place_index<2>, "build/std_json_files.tmp"}});  SNK_CHECK_GC(9);
     // L10: p.write_text(json.dumps([1, {"a": None}]), encoding="utf-8")
     str dumps_1 = ::snk::json::dumps(
             py::box(list<Any>{py::box(Int(1)), py::box(dict<str, Any>{{"a", Any()}})}), false, true,
             true, true, Any(), Any(), Any(), Any(), false, dict<str, Any>());
-            SNK_KEEP(dumps_1); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(dumps_1);
     p->write_text(dumps_1, Optional<str>{py::some, "utf-8"}, Optional<str>{py::nothing},
-            Optional<str>{py::nothing});  SNK_DROP(dumps_1); SNK_CHECK(10);
+            Optional<str>{py::nothing});  SNK_CHECK(10);
     // L11: print(json.loads(p.read_text(encoding="utf-8")) is not None, p.name)
     str read_text_1 = p->read_text(Optional<str>{py::some, "utf-8"}, Optional<str>{py::nothing},
             Optional<str>{py::nothing});  SNK_KEEP(read_text_1); SNK_CHECK(11);
@@ -86,7 +86,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
     ::snk::pathlib::snk_h_init();  SNK_CHECK(5);
 
     std_json_files::main();  SNK_CHECK(17);

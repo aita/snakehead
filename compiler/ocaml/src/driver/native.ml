@@ -4,6 +4,8 @@
    with the build's toolchain, or sources of a pinned version, fetched, checked and compiled here.
    A program that imports none of the modules never comes here. *)
 
+module Unix = Host_unix
+
 (* The library's own sources. With no [urls] they are in the repository: runtime/native/[top] (and its
    include/), of the library's revision [version]. *)
 type sources = {
@@ -147,7 +149,7 @@ let of_the_system l = l.header = "" && l.sources.files = []
 (* It is taken from the system alone *)
 let no_sources l = l.sources.urls = [] && l.sources.files = []
 
-(* --c-libs=MODE, or c-libs in [build] of snakehead.toml *)
+(* c-libs in [build] of snakehead.toml *)
 type mode = Auto | System | Static | Source
 
 let mode_of = function "auto" -> Some Auto | "system" -> Some System | "static" -> Some Static | "source" -> Some Source | _ -> None
@@ -190,9 +192,11 @@ let traced text =
   let files = List.filter_map (fun line ->
       let line = String.trim line in
       let line = if String.starts_with ~prefix:"(" line then String.sub line 1 (String.length line - 1) else line in
-      match Str.search_forward (Str.regexp "\\.a\\($\\|[()]\\)") line 0 with
-      | i -> Some (String.sub line 0 (i + 2))
-      | exception Not_found -> if line = "" then None else Some line) (String.split_on_char '\n' text) in
+      let rec archive i = match Syntax.Find.first ".a" line i with
+        | Some i when i + 2 = String.length line || line.[i + 2] = '(' || line.[i + 2] = ')' -> Some (String.sub line 0 (i + 2))
+        | Some i -> archive (i + 1)
+        | None -> if line = "" then None else Some line in
+      archive 0) (String.split_on_char '\n' text) in
   List.partition (fun f -> not (Filename.check_suffix f ".a")) (List.sort_uniq compare files)
 
 (* MSVC's NAME.lib, in the directories of LIB: its link has no trace *)
@@ -277,7 +281,7 @@ let archive l ~store =
     let rec fetch why = function
       | [] -> raise (Not_fetched why)
       | url :: rest ->
-        prerr_endline (Printf.sprintf "note: fetching %s %s (%s)" l.name s.version url);
+        Syntax.Diag.notice (Printf.sprintf "note: fetching %s %s (%s)" l.name s.version url);
         if Toolchain.run ~quiet:true ~silent:true curl [ "-q"; "--fail"; "--silent"; "--show-error"; "--location"; "--proto"; "=https"; "--connect-timeout"; "20"; "--speed-limit"; "1000"; "--speed-time"; "30"; "--stderr"; errors; "-o"; tmp; url ] = 0
         then ()
         else fetch (match String.split_on_char '\n' (try Syntax.Parse.read_file errors with Sys_error _ -> "") with e :: _ when e <> "" -> e | _ -> "curl failed") rest in
@@ -375,7 +379,7 @@ let find (toolchain : Toolchain.t) ~runtime ~mode ~cache ~dir l =
      | None -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l ""))
   | _, Source -> sources ()
   | _ when in_repository l -> sources ()
-  (* (a port is fetched by em++: not for --c-libs=system, nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
+  (* (a port is fetched by em++: not for c-libs = "system", nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
   | Toolchain.Emscripten _, (Auto | Static) when l.port <> [] && (match Sys.getenv_opt "SNAKEHEAD_NATIVE_SOURCES" with Some d -> d = "" | None -> true) ->
     { lib = l; cflags = l.port; libs = l.port; objects = []; archives = []; jobs = []; inside = true; identity = "port " ^ String.concat " " l.port }
   | _, System -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l "")
@@ -388,6 +392,6 @@ let notice_file ~runtime name = Filename.concat runtime ("native/" ^ name ^ "_no
 
 let notice ~runtime name =
   let t = String.concat "" (String.split_on_char '\r' (Syntax.Parse.read_file (notice_file ~runtime name))) in
-  let first = Str.search_forward (Str.regexp_string "R\"notice(") t 0 + 9 in
-  let last = Str.search_backward (Str.regexp_string ")notice\"") t (String.length t) in
+  let first = Option.get (Syntax.Find.first "R\"notice(" t 0) + 9 in
+  let last = Option.get (Syntax.Find.last ")notice\"" t) in
   String.sub t first (last - first)

@@ -3,8 +3,8 @@ file named_tuples.cppm named_tuples.py
 0 70 main()
 33 10 class Point(NamedTuple):
 67 18 class Person(NamedTuple):
-89 24 class Grade(NamedTuple):
-116 30 class Marked:
+95 24 class Grade(NamedTuple):
+127 30 class Marked:
 file named_tuples.impl.cpp named_tuples.py
 0 70 main()
 g 31
@@ -23,31 +23,31 @@ g 206
 218 35 def shift(p: Point, dx: int) -> Point:
 220 36 return p._replace(x=p.x + dx)
 224 39 def main() -> None:
-242 40 p = Point(3, -4)
-243 41 q = Point(1)
-244 42 print(p, q, p.norm1(), q.y)
-245 43 print(p[0], p[1], p[-1], len(p))
-246 44 x, y = p
-248 45 print(x + y)
-249 46 print(p == Point(3, -4), p != q, p < q, q < p, p <= p, q >= p, p > q)
-251 47 print(shift(p, 2), p._replace(y=9))
-252 48 points = [Point(2, 1), Point(1, 5), Point(2, 0)]
-253 49 total = 0
-254 50 for a, b in points:
-257 51 total += a * b
-260 52 print(total, Grade("math", 3) < Grade("math", 4), Grade("art", 9) > Grade("math", 1))
-264 53 seen: set[Point] = {p, Point(3, -4), q}
-265 54 print(len(seen), Point(1, 0) in seen)
-266 55 best: dict[Grade, str] = {Grade("art", 9): "top"}
-268 56 best[Grade("art", 9)] = "still top"
-269 57 print(best)
-270 58 ann = Person("Ann", 31, ["a"])
-272 59 ann.tags.append("b")
-273 60 print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
-276 61 older = ann._replace(age=32)
-278 62 print(older.age, len(older.tags), older == ann)
-280 63 m = Marked(Point(1, 2), 1)
-281 64 print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
-283 65 marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
-285 66 print(len(marks), Marked(Point(1, 0)) in marks)
-f 225 286 39 main
+235 40 p = Point(3, -4)
+236 41 q = Point(1)
+243 42 print(p, q, p.norm1(), q.y)
+244 43 print(p[0], p[1], p[-1], len(p))
+245 44 x, y = p
+247 45 print(x + y)
+248 46 print(p == Point(3, -4), p != q, p < q, q < p, p <= p, q >= p, p > q)
+250 47 print(shift(p, 2), p._replace(y=9))
+251 48 points = [Point(2, 1), Point(1, 5), Point(2, 0)]
+252 49 total = 0
+253 50 for a, b in points:
+256 51 total += a * b
+259 52 print(total, Grade("math", 3) < Grade("math", 4), Grade("art", 9) > Grade("math", 1))
+263 53 seen: set[Point] = {p, Point(3, -4), q}
+264 54 print(len(seen), Point(1, 0) in seen)
+265 55 best: dict[Grade, str] = {Grade("art", 9): "top"}
+267 56 best[Grade("art", 9)] = "still top"
+268 57 print(best)
+269 58 ann = Person("Ann", 31, ["a"])
+271 59 ann.tags.append("b")
+272 60 print(ann, ann[0], ann == Person("Ann", 31, ["a", "b"]))
+275 61 older = ann._replace(age=32)
+277 62 print(older.age, len(older.tags), older == ann)
+279 63 m = Marked(Point(1, 2), 1)
+280 64 print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
+282 65 marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
+284 66 print(len(marks), Marked(Point(1, 0)) in marks)
+f 225 285 39 main

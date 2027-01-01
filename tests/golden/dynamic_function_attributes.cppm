@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_function_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str;
+using py::Any, py::Int, py::Object;
 
 Any snk_h_called_floor_of_math(Any x);
 
@@ -44,18 +44,24 @@ struct snk_u_by_classZpZflocalsZgZpcounted : Object {
 };
 
 inline Any snk_u_Zudyn_attr_benchZddata{};
+inline Any snk_u_Zudyn_attr_benchZdruns{};
 inline Any snk_u_Zudyn_attr_fibZdcache{};
 inline bool snk_h_set_Zudyn_attr_fibZdcache{};
+inline Any snk_u_Zudyn_attr_countZdof{};
 inline Any snk_u_Zudyncls_HasZd_n{};
 inline bool snk_h_set_Zudyncls_HasZd_n{};
-inline Any snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data{};
-inline Int snk_u_Zudyn_attr_benchZdruns{};
-inline Optional<str> snk_u_Zudyn_attr_countZdof = Optional<str>{std::monostate{}};
-inline Int _snk_target_66_4{};
+inline Any _snk_target_66_4{};
 inline bool snk_h_set_Zusnk_target_66_4{};
-inline Int snk_u_Zudyn_attr_countZdn{};
+inline Any snk_u_Zudyn_attr_countZdn{};
 inline bool snk_h_set_Zudyn_attr_countZdn{};
-inline Int snk_u_Zudyn_attr_countedZddata{};
+inline Any snk_u_Zudyn_attr_countedZddata{};
+inline Any snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data{};
+inline Int snk_u_Zudyn_Zusnk_target_66_4_66_0{};
+inline bool snk_h_set_Zudyn_Zusnk_target_66_4_66_0{};
+
+}  // namespace snk::dynamic_function_attributes
+
+namespace snk::dynamic_function_attributes {
 
 // L0: """Attributes of a module's functions.""" def bench(n):
 Any snk_u_Zudyn_attr_benchZddataZdof(Any other = Any(), Any has_other = py::box(false),
@@ -81,18 +87,23 @@ Any snk_u_Zudyn_attr_countedZddataZdof(Any other = Any(), Any has_other = py::bo
 Any snk_u_Zudyn_attr_fibZdcacheZdof(Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
 
+}  // namespace snk::dynamic_function_attributes
+
+export namespace snk::dynamic_function_attributes {
+
 // L5: def bench(n):
-Any bench(Int n);
+Any bench(Any n);
 
 // L17: def fib(n):
-Any fib(Int n);
+Any fib(Any n);
 
 // L34: def count():
 Any count();
 
 // L46: def start(at):
 struct start_closure_0 {
-    void operator()(Int at);
+    static constexpr bool made_anew = true;
+    void operator()(Any at);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -101,10 +112,10 @@ struct start_closure_0 {
 Any outer();
 
 // L57: def shadowed(count):
-SNK_SMALL Any shadowed(Has* count);
+SNK_SMALL Any shadowed(Any count);
 
 // L71: def counted():
-SNK_SMALL Int counted();
+SNK_SMALL Any counted();
 
 // L78: def by_import():
 Any by_import();
@@ -127,14 +138,15 @@ export namespace snk::dynamic_function_attributes {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyn_attr_benchZddata);
-    py::trace(tracer, snk_u_Zudyn_attr_fibZdcache);
-    py::trace(tracer, snk_u_Zudyncls_HasZd_n);
-    py::trace(tracer, snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data);
     py::trace(tracer, snk_u_Zudyn_attr_benchZdruns);
+    py::trace(tracer, snk_u_Zudyn_attr_fibZdcache);
     py::trace(tracer, snk_u_Zudyn_attr_countZdof);
+    py::trace(tracer, snk_u_Zudyncls_HasZd_n);
     py::trace(tracer, _snk_target_66_4);
     py::trace(tracer, snk_u_Zudyn_attr_countZdn);
     py::trace(tracer, snk_u_Zudyn_attr_countedZddata);
+    py::trace(tracer, snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data);
+    py::trace(tracer, snk_u_Zudyn_Zusnk_target_66_4_66_0);
 }
 
 // dynamic_function_attributes.py's top, which the initialisation runs.

@@ -125,6 +125,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L50: Point = collections.namedtuple("Point", "x y") def refused(x):
     SNK_SMALL str repr_();
@@ -229,6 +234,7 @@ void own_memo();
 
 // L118: (i for i in [1])
 struct _genexpr_118_17_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

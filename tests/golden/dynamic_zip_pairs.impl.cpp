@@ -128,12 +128,12 @@ bool raising::next(Int& out)
 // L13: def pairs(a, b):
 SNK_SMALL Any pairs(Any a, Any b)
 {
-    SNK_DEF("pairs", 13, Any);  SNK_ROOTS(a, b, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("pairs", 13, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
 
     // L14: return list(zip(a, b))
-    Any tmp_1 = py::dyn::zip_of(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::zip_of(a, b);  SNK_KEEP(tmp_1); SNK_CHECK(14);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(a, b, tmp_1); SNK_CHECK_GC(14);
+            SNK_DROP(a, b, tmp_1); SNK_CHECK(14); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -144,6 +144,8 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
+    dynamic_zip_pairs::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_zip_pairs::snk_h_set_a = false;
     dynamic_zip_pairs::xs = py::stored_global<Any>(py::dyn::unbound());
     dynamic_zip_pairs::snk_u_Zudyncls_TwoZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) held17, (Any) held17_2, (Any) held17_3, (Any) tmp_1, (Any) tmp_2,
@@ -154,14 +156,12 @@ void snk_h_top()
                     (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_1,
                     (list<Int>) held19_2, (Any) a, (Any) tmp_3, (Any) held19_3,
                     (list<std::tuple<Int>>) comp_3, (list<Int>) from0_2_elt,
-                    (list<std::tuple<Int>>) held19_4, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (py::shadow::ErasedWide) held, (Any) item20_4, (Any) a_2, (Any) b, (str) tmp_8,
-                    (Any) tmp_9, (Any) tmp_10, (str) tmp_11, (Any) item34_4, (py::dyn::Loop) loop_1,
-                    (Any) tmp_14, (Any) a_3, (Any) a_4, (Any) b_2, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (py::shadow::ErasedWide) held_2,
-                    (Any) c_item_1, (std::tuple<bool, bool, bool>) same_1,
-                    (std::tuple<bool, bool, bool>) same_2);
+                    (list<std::tuple<Int>>) held19_4, (py::shadow::ErasedWide) held, (Any) item20_4,
+                    (Any) a_2, (Any) tmp_6, (Any) item34_4, (py::dyn::Loop) loop_1, (Any) tmp_11,
+                    (Any) a_3, (Any) a_4, (Any) b_2, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_2,
+                    (std::tuple<bool, bool, bool>) same_1, (std::tuple<bool, bool, bool>) same_2);
     // L17: print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x":
     //         1}), list(zip([1], [2], [3], [4], [5])))
 
@@ -268,27 +268,21 @@ void snk_h_top()
     }
     list<std::tuple<Int>> held19_4 = comp_3;  SNK_KEEP(held19_4);
     py::print_in_turn(held19, held19_2, held19_3, held19_4);  SNK_CHECK_GC(19);
-    // L20: for a, b in ((5, [1]), ([1], None)):
-    //          try:
-    //              print(pairs(a, b))
-    //          except TypeError as e:
-    //              print(e)
-    Any tmp_4 = py::box(Int(5));  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_5); SNK_CHECK_GC(20);
-    Any tmp_6 = py::box(std::pair<Any, Any>{tmp_4, tmp_5});  SNK_KEEP(tmp_6); SNK_GC();
     {
-        auto&& held =
-                list<Any>{tmp_6,
+        auto&& held = list<Any>{py::dyn::boxed(std::pair<Int, list<Int>>{5, list<Int>{1}}),
                 py::box(std::pair<Any, Any>{py::box(list<Any>{py::box(Int(1))}), Any()})};
                 SNK_KEEP(held); SNK_GC();
         for (Any item20_4 : held) {  SNK_KEEP(item20_4); SNK_GC_POLL(20);
             // L20: for a, b in ((5, [1]), ([1], None)):
             std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item20_4, 2));
                     SNK_CHECK(20);
-            dynamic_zip_pairs::a = py::stored_global<Any>(values_1.first);
+            dynamic_zip_pairs::_dyn_a_20_0 = py::stored_global<Any>(values_1.first);
             dynamic_zip_pairs::b = py::stored_global<Any>(values_1.second);
-            dynamic_zip_pairs::snk_h_set_a = true;
+            dynamic_zip_pairs::snk_h_set_Zudyn_a_20_0 = true;
             dynamic_zip_pairs::snk_h_set_b = true;
+            Any _dyn_a_20_0_1 = dynamic_zip_pairs::_dyn_a_20_0;
+            dynamic_zip_pairs::a = py::stored_global<Any>(_dyn_a_20_0_1);
+            dynamic_zip_pairs::snk_h_set_a = true;
             SNK_TRY {
                 // L22: print(pairs(a, b))
                 Any a_1 = dynamic_zip_pairs::a;
@@ -297,41 +291,40 @@ void snk_h_top()
                 py::print(pairs_1);  SNK_CHECK(22);
             } SNK_EXCEPT(TypeError, e) {
                 // L24: print(e)
-                str tmp_7 = py::exception_str(e);  SNK_CHECK(24);
-                py::print(tmp_7);  SNK_CHECK(24);
+                str tmp_4 = py::exception_str(e);  SNK_CHECK(24);
+                py::print(tmp_4);  SNK_CHECK(24);
             } SNK_END_TRY
         }
     }
     SNK_TRY {
         // L26: print(pairs([1, 2], raising()))
         Any a_2 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(a_2); SNK_GC();
-        Any b = py::dyn::from_iterator(py::make<dynamic_zip_pairs::raising>());
-                SNK_KEEP(b); SNK_GC();
-        Any pairs_2 = dynamic_zip_pairs::pairs(a_2, b);  SNK_DROP(a_2, b); SNK_CHECK(26);
+        Any b = py::dyn::from_iterator(py::make<dynamic_zip_pairs::raising>());  SNK_GC_WITH(b);
+        Any pairs_2 = dynamic_zip_pairs::pairs(a_2, b);  SNK_DROP(a_2); SNK_CHECK(26);
         py::print(pairs_2);  SNK_CHECK_GC(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(28);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(28);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     SNK_TRY {
         // L30: print(list(zip([1, 2], [3], strict=True)))
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "zip/strict",
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "zip/strict",
                 {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
                 py::box(list<Any>{py::box(Int(3))}), py::box(true)});
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(30);
-        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list", {tmp_9});
-                SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK_GC(30);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(30);
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(30);
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {tmp_6});
+                SNK_DROP(tmp_6); SNK_CHECK(30); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7);  SNK_CHECK_GC(30);
     } SNK_EXCEPT(ValueError, e) {
         // L32: print(e)
-        str tmp_11 = py::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(32);
-        py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(32);
+        str tmp_8 = py::exception_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(32);
     } SNK_END_GUARD
             SNK_DROP(generator_1, comp, comp_2, comp_3, from0_1_elt, from0_2_elt, from1_1_elt);
             SNK_DROP(from2_1_elt, from3_1_elt, from4_1_elt, held17_2, held17_3, held17_4, held17);
             SNK_DROP(held17_5, held19_2, held19_3, held19_4, held19, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5); SNK_PASS();
+            SNK_PASS();
     dynamic_zip_pairs::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
     Any item34_4;  SNK_KEEP(item34_4);
@@ -339,26 +332,29 @@ void snk_h_top()
     //          if len(xs) < 6:
     //              xs.append(a * 10)
     //          print(a, b, end=" ")
-    Any tmp_12 = py::dyn::zip_of(dynamic_zip_pairs::xs, dynamic_zip_pairs::xs);  SNK_CHECK(34);
-    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_12);  SNK_KEEP(loop_1); SNK_CHECK_GC(34);
+    Any tmp_9 = py::dyn::zip_of(dynamic_zip_pairs::xs, dynamic_zip_pairs::xs);  SNK_CHECK(34);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(34);
     while (loop_1.next(item34_4)) {  SNK_KEEP(item34_4); SNK_GC_POLL(34);
         // L34: for a, b in zip(xs, xs):
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item34_4, 2));
                 SNK_CHECK(34);
-        dynamic_zip_pairs::a = py::stored_global<Any>(values_2.first);
+        dynamic_zip_pairs::_dyn_a_34_0 = py::stored_global<Any>(values_2.first);
         dynamic_zip_pairs::b = py::stored_global<Any>(values_2.second);
-        dynamic_zip_pairs::snk_h_set_a = true;
+        dynamic_zip_pairs::snk_h_set_Zudyn_a_34_0 = true;
         dynamic_zip_pairs::snk_h_set_b = true;
+        Any _dyn_a_34_0_1 = dynamic_zip_pairs::_dyn_a_34_0;
+        dynamic_zip_pairs::a = py::stored_global<Any>(_dyn_a_34_0_1);
+        dynamic_zip_pairs::snk_h_set_a = true;
         // L35: if len(xs) < 6:
         //          xs.append(a * 10)
-        Int tmp_13 = py::dyn::len(dynamic_zip_pairs::xs);  SNK_CHECK(35);
-        if (tmp_13 < 6) {
+        Int tmp_10 = py::dyn::len(dynamic_zip_pairs::xs);  SNK_CHECK(35);
+        if (tmp_10 < 6) {
             // L36: xs.append(a * 10)
-            Any tmp_14 = py::dyn::method_there(site_append_1, dynamic_zip_pairs::xs);
-                    SNK_KEEP(tmp_14); SNK_CHECK(36);
+            Any tmp_11 = py::dyn::method_there(site_append_1, dynamic_zip_pairs::xs);
+                    SNK_KEEP(tmp_11); SNK_CHECK(36);
             Any a_3 = dynamic_zip_pairs::a;  SNK_KEEP(a_3);
-            Any tmp_15 = py::dyn::mul(a_3, py::box(Int(10)));  SNK_DROP(a_3); SNK_CHECK(36);
-            py::dyn::callmethod(site_append_2, tmp_14, {tmp_15});  SNK_DROP(tmp_14); SNK_CHECK(36);
+            Any tmp_12 = py::dyn::mul(a_3, py::box(Int(10)));  SNK_DROP(a_3); SNK_CHECK(36);
+            py::dyn::callmethod(site_append_2, tmp_11, {tmp_12});  SNK_DROP(tmp_11); SNK_CHECK(36);
         }
         // L37: print(a, b, end=" ")
         Any a_4 = dynamic_zip_pairs::a;  SNK_KEEP(a_4);
@@ -375,24 +371,24 @@ void snk_h_top()
     // L53: for c in ((1, 2), (1, 2.0), (1, "2"), (1,), (1, 2, 3), [1, 2], None, 3, Two(1, 2),
     //         (Odd(), Odd()), (True, 2), "ab"):
     //          print(same(1, 2, c), same(1.0, Odd(), c), same("1", b"2", c))
-    Any tmp_16 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(tmp_16); SNK_GC();
-    Any tmp_17 = py::box(std::pair<Int, double>{1, 2.0});  SNK_KEEP(tmp_17); SNK_GC();
-    Any tmp_18 = py::box(std::pair<Int, str>{1, "2"});  SNK_KEEP(tmp_18); SNK_GC();
-    Any tmp_19 = py::box(std::tuple<Int>{1});  SNK_KEEP(tmp_19); SNK_GC();
-    Any tmp_20 = py::box(std::tuple<Int, Int, Int>{1, 2, 3});  SNK_KEEP(tmp_20); SNK_GC();
-    Any tmp_21 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_21); SNK_CHECK_GC(53);
-    Any tmp_22 = Any();  SNK_KEEP(tmp_22); SNK_GC();
-    Any tmp_23 = py::box(Int(3));  SNK_KEEP(tmp_23); SNK_GC();
-    Any tmp_24 = py::box(py::init_rooted(py::make<Two>(), py::box(Int(1)), py::box(Int(2))));
-            SNK_KEEP(tmp_24); SNK_GC();
-    Any tmp_25 = py::box(std::pair<Odd*, Odd*>{py::make<Odd>(), py::make<Odd>()});
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(53);
+    Any tmp_13 = py::box(std::pair<Int, Int>{1, 2});  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_14 = py::box(std::pair<Int, double>{1, 2.0});  SNK_KEEP(tmp_14); SNK_GC();
+    Any tmp_15 = py::box(std::pair<Int, str>{1, "2"});  SNK_KEEP(tmp_15); SNK_GC();
+    Any tmp_16 = py::box(std::tuple<Int>{1});  SNK_KEEP(tmp_16); SNK_GC();
+    Any tmp_17 = py::box(std::tuple<Int, Int, Int>{1, 2, 3});  SNK_KEEP(tmp_17); SNK_GC();
+    Any tmp_18 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_18); SNK_CHECK_GC(53);
+    Any tmp_19 = Any();  SNK_KEEP(tmp_19); SNK_GC();
+    Any tmp_20 = py::box(Int(3));  SNK_KEEP(tmp_20); SNK_GC();
+    Any tmp_21 = py::box(py::init_fresh(py::make<Two>(), py::box(Int(1)), py::box(Int(2))));
+            SNK_KEEP(tmp_21); SNK_GC();
+    Any tmp_22 = py::box(std::pair<Odd*, Odd*>{py::make<Odd>(), py::make<Odd>()});
+            SNK_KEEP(tmp_22); SNK_CHECK_GC(53);
     {
-        auto&& held_2 = list<Any>{tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_22, tmp_23,
-                tmp_24, tmp_25, py::box(std::pair<bool, Int>{true, 2}), py::box(str("ab"))};
+        auto&& held_2 = list<Any>{tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20,
+                tmp_21, tmp_22, py::box(std::pair<bool, Int>{true, 2}), py::box(str("ab"))};
                 SNK_KEEP(held_2); SNK_GC();
 
-        for (Any c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
+        for (Any c_item_1 : held_2) {  SNK_GC_WITH(c_item_1);
             dynamic_zip_pairs::c = c_item_1;  SNK_POLL(53);
 
 
@@ -459,9 +455,13 @@ const py::Descriptor Two::descriptor{"Two", nullptr, &Two::gc_type, "__main__",
         py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>, 0, nullptr,
         nullptr, &py::detail::namedtuple_items<Two>};
 
-void Odd::trace_fields(py::Tracer&) const {}
+void Odd::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
-const py::GcType Odd::gc_type{sizeof(Odd), nullptr, nullptr, false, 0, &Odd::descriptor};
+const py::GcType Odd::gc_type{sizeof(Odd), &py::trace_object<Odd>, nullptr, false, 0,
+        &Odd::descriptor};
 const py::Descriptor Odd::descriptor{"Odd", nullptr, &Odd::gc_type, "__main__",
         py::type_id("__main__", "Odd"), py::Kind::Class, 0, py::object_offset_of<Odd>};
 
@@ -507,7 +507,7 @@ static const py::dyn::Method snk_dyn_Odd_methods_[] = {
          return py::box(static_cast<Odd*>(o)->eq_(a[0])); }},
 };
 static const py::dyn::ClassTable snk_dyn_Odd_{&Odd::descriptor, nullptr, 0, snk_dyn_Odd_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Odd*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Odd>())); }, "Odd", 0, nullptr, 0,
         &py::dyn::clone_object<Odd>};

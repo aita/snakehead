@@ -166,7 +166,7 @@ template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
         auto& [x, y] = held;
         comp.append(x * y);
     }
-    Int total_1 = numeric_bound::total<Int>(comp, zero);  SNK_CHECK(18); SNK_GC_WITH(total_1);
+    Int total_1 = numeric_bound::total<Int>(comp, zero);  SNK_CHECK(18);
     return total_1;
 }
 
@@ -196,7 +196,7 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
         auto& [x, y] = held;
         comp.append(py::fixed_mul<std::int8_t>(x, y));
     }
-    std::int8_t total_1 = numeric_bound::total<std::int8_t>(comp, zero);  SNK_CHECK_GC(18);
+    std::int8_t total_1 = numeric_bound::total<std::int8_t>(comp, zero);  SNK_CHECK(18);
     return total_1;
 }
 

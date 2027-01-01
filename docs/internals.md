@@ -522,6 +522,11 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   on the run (`--skip-unfetched`); the night's job, which a release has too, fails.
 - **A release's files.** `dist-linux`, `dist-arm64` and `dist-windows`, of the week's set and so of a release, run `tests/dist_test.py` and leave the files that it
   tried, never carried from another run; `dist-macos` runs by hand ([releases.md](releases.md#the-files)).
+- **The translation**: the job `translated`, on each push, has the compiler translated to Python and checked by Snakehead (`tools/self_host.py --check`).
+- **The compiler of a release** is the self-hosted one ([design/self-hosting-front.md](design/self-hosting-front.md)). ci.yml's job `self-host` builds it once for each system, an hour or more, where a run
+  has the jobs `dist-*` or `self-host` (`tests/self_host_test.py`, which compares it with the OCaml one). `CI-Jobs: release` and `full` have every test
+  run by it too, and a tag asks for that (`RELEASE_BY_SELF_HOST` in ci.py); `by-self-host` beside other words (`CI-Jobs: push by-self-host`) does the same. Results are carried between runs of one
+  compiler alone.
 - **The boards.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
   run, and the size of the smallest) is of the week's set, which a release has too.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several

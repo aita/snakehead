@@ -32,12 +32,28 @@ void P::init_(Int x, list<Int> ys, Any any, str z)
 }
 
 // L9: NamedTuple
+SNK_SMALL Any P::_make(Any iterable)
+{
+    SNK_DEF("_make", 9, Any);
+
+    const py::Descriptor* made = py::type_of(this);
+
+    // L9: NamedTuple
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(9);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(iterable, made); SNK_CHECK(9); SNK_GC_WITH(tmp_2);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(9);
+    return tmp_3;
+}
+
+// L9: NamedTuple
 SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 9, str);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4);
     // L9: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -46,7 +62,7 @@ SNK_SMALL str P::repr_()
     str tmp_4 = py::dyn::as_str(py::dyn::repr_text(this->any));  SNK_KEEP(tmp_4); SNK_CHECK(9);
     str value_1 = py::format(tmp_1, "(x=", tmp_2, ", ys=", tmp_3, ", any=", tmp_4, ", z=",
             py::repr(this->z), ")");
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(9);
+            SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK(9); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -59,10 +75,10 @@ void F::init_(P* p, P* q, Any d)
 }
 
 // L24: def __init__(self, v):
-SNK_SMALL void Box::init_(P* v)
+SNK_SMALL void Box::init_(Any v)
 {
-    this->v = v;
-    this->w = v;
+    this->v = py::stored<Any>(this, v);
+    this->w = py::stored<Any>(this, v);
 }
 
 // L29: def main():
@@ -84,22 +100,17 @@ void main()
     static constinit const py::dyn::Site site_v_3{"v"};
     static constinit const py::dyn::Site site_v_4{"v"};
     Any held = py::dyn::unbound();
-            SNK_ROOTS(held, (P*) p, (Any) copy_1, (Any) deepcopy_1, (py::shadow::ErasedWide) held_2,
-                    (str) tmp_3, (str) tmp_4, (Any) tmp_5, (Any) tmp_7, (Any) tmp_9, (F*) f,
-                    (Any) copy_2, (Any) deepcopy_2, (py::shadow::ErasedWide) held_3, (Any) held39,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) e, (P*) tmp_17,
-                    (P*) tmp_18, (P*) tmp_19, (P*) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
-                    (Any) x, (Any) deepcopy_3, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-                    (Any) tmp_27, (P*) tmp_28, (Any) tmp_29, (py::shadow::ErasedWide) held_4,
-                    (Any) item44_8, (py::shadow::ErasedWide) held_5, (str) print_arg0);
-    held = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(held); SNK_GC();
-    P* p = py::init_rooted(py::make<P>(), 1, list<Int>{2, 3}, held, "z");  SNK_KEEP(p); SNK_GC();
-    // L32: a, b = copy.copy(p), copy.deepcopy(p)
-    Any copy_1 = ::snk::copy::copy(py::box(p));  SNK_KEEP(copy_1); SNK_CHECK_GC(32);
-    Any deepcopy_1 = ::snk::copy::deepcopy(py::box(p), Any());
-            SNK_KEEP(deepcopy_1); SNK_CHECK_GC(32);
-    auto held_2 = std::pair<Any, Any>{copy_1, deepcopy_1};  SNK_KEEP(held_2);
-    auto& [a, b] = held_2;
+    held = py::box(list<Any>{py::box(Int(1))});  SNK_GC_WITH(held);
+    P* p = py::init_fresh(py::make<P>(), 1, list<Int>{2, 3}, held, "z");
+            SNK_ROOTS(held, p, (Any) a, (Any) b, (str) tmp_3, (str) tmp_4, (Any) tmp_5, (Any) tmp_7,
+                    (Any) tmp_9, (F*) f, (Any) c, (Any) g, (Any) held39, (Any) tmp_10, (Any) tmp_11,
+                    (Any) tmp_13, (Any) tmp_14, (Any) e, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) x,
+                    (Any) deepcopy_1, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) tmp_29, (Any) tmp_30, (py::shadow::ErasedWide) held_2, (Any) item44_8,
+                    (py::shadow::ErasedWide) held_3, (str) print_arg0);
+    Any a = ::snk::copy::copy(py::box(p));  SNK_KEEP(a); SNK_CHECK_GC(32);
+    Any b = ::snk::copy::deepcopy(py::box(p), Any());  SNK_KEEP(b); SNK_CHECK_GC(32);
     py::dyn::callmethod(site_append_1, held, {py::box(Int(4))});  SNK_CHECK_GC(33);
     py::print_in_turn(p, a, b);  SNK_CHECK_GC(34);
     // L35: print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any
@@ -119,13 +130,9 @@ void main()
     // L36: f = F(p, p, {"k": 1})
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(36);
-    F* f = py::init_rooted(py::make<F>(), p, p, tmp_9);  SNK_KEEP(f); SNK_GC();
-    // L37: c, g = copy.copy(f), copy.deepcopy(f)
-    Any copy_2 = ::snk::copy::copy(py::box(f));  SNK_KEEP(copy_2); SNK_CHECK_GC(37);
-    Any deepcopy_2 = ::snk::copy::deepcopy(py::box(f), Any());
-            SNK_KEEP(deepcopy_2); SNK_CHECK_GC(37);
-    auto held_3 = std::pair<Any, Any>{copy_2, deepcopy_2};  SNK_KEEP(held_3);
-    auto& [c, g] = held_3;
+    F* f = py::init_fresh(py::make<F>(), p, p, tmp_9);  SNK_KEEP(f);
+    Any c = ::snk::copy::copy(py::box(f));  SNK_KEEP(c); SNK_CHECK_GC(37);
+    Any g = ::snk::copy::deepcopy(py::box(f), Any());  SNK_KEEP(g); SNK_CHECK_GC(37);
     py::dyn::callmethod(site_append_2, held, {py::box(Int(5))});  SNK_CHECK_GC(38);
     // L39: print(f, c, g)
     Any held39 = py::box(f);  SNK_KEEP(held39); SNK_GC();
@@ -145,46 +152,45 @@ void main()
     bool tmp_15 = py::dyn::eq(c, py::box(f));  SNK_CHECK_GC(40);
     bool tmp_16 = py::dyn::eq(g, py::box(f));  SNK_CHECK_GC(40);
     py::print(tmp_12, snk_u_1, snk_u_2, tmp_15, tmp_16);  SNK_GC();
-    Any e = ::snk::copy::deepcopy(py::box(py::init(py::make<Box>(), p)), Any());
+    Any e = ::snk::copy::deepcopy(py::box(py::init(py::make<Box>(), py::box(p))), Any());
             SNK_KEEP(e); SNK_CHECK_GC(41);
     // L42: print(e.v, e.v is e.w, e.v is p)
-    P* tmp_17 = py::dyn::is_exactly<Box>(e) ? static_cast<P*>(py::dyn::as_a<Box>(e)->v)
-            : py::dyn::object_attr<P>(site_v_1, e, false);  SNK_KEEP(tmp_17); SNK_CHECK(42);
-    P* tmp_18 = py::dyn::is_exactly<Box>(e) ? static_cast<P*>(py::dyn::as_a<Box>(e)->v)
-            : py::dyn::object_attr<P>(site_v_2, e, false);  SNK_KEEP(tmp_18); SNK_CHECK(42);
-    P* tmp_19 = py::dyn::is_exactly<Box>(e) ? static_cast<P*>(py::dyn::as_a<Box>(e)->w)
-            : py::dyn::object_attr<P>(site_w_1, e, false);  SNK_KEEP(tmp_19); SNK_CHECK(42);
-    bool snk_u_3 = py::same_object(tmp_18, tmp_19);
-    P* tmp_20 = py::dyn::is_exactly<Box>(e) ? static_cast<P*>(py::dyn::as_a<Box>(e)->v)
-            : py::dyn::object_attr<P>(site_v_3, e, false);  SNK_KEEP(tmp_20); SNK_CHECK(42);
-    bool snk_u_4 = py::same_object(tmp_20, p);
-    py::print(tmp_17, snk_u_3, snk_u_4);  SNK_CHECK_GC(42);
+    Any tmp_17 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
+            : py::dyn::getattr(site_v_1, e);  SNK_KEEP(tmp_17); SNK_CHECK(42);
+    Any tmp_18 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
+            : py::dyn::getattr(site_v_2, e);  SNK_KEEP(tmp_18); SNK_CHECK(42);
+    Any tmp_19 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->w
+            : py::dyn::getattr(site_w_1, e);  SNK_KEEP(tmp_19); SNK_CHECK(42);
+    bool tmp_20 = py::dyn::is_same(tmp_18, tmp_19);  SNK_CHECK_GC(42);
+    Any tmp_21 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
+            : py::dyn::getattr(site_v_3, e);  SNK_KEEP(tmp_21); SNK_CHECK(42);
+    py::print(tmp_17, tmp_20, py::any_is(tmp_21, py::box(p)));  SNK_CHECK_GC(42);
     // L43: print(copy.deepcopy([p, (p, 1), {"a": p}]))
-    Any tmp_21 = py::box(p);  SNK_KEEP(tmp_21); SNK_GC();
-    Any tmp_22 = py::box(std::pair<Any, Any>{py::box(p), py::box(Int(1))});
-            SNK_KEEP(tmp_22); SNK_GC();
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(p)});
-            SNK_KEEP(tmp_23); SNK_CHECK_GC(43);
-    Any x = py::box(list<Any>{tmp_21, tmp_22, tmp_23});  SNK_KEEP(x); SNK_GC();
-    Any deepcopy_3 = ::snk::copy::deepcopy(x, Any());  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(43);
-    py::print(deepcopy_3);  SNK_CHECK_GC(43);
+    Any tmp_22 = py::box(p);  SNK_KEEP(tmp_22); SNK_GC();
+    Any tmp_23 = py::box(std::pair<Any, Any>{py::box(p), py::box(Int(1))});
+            SNK_KEEP(tmp_23); SNK_GC();
+    Any tmp_24 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(p)});
+            SNK_KEEP(tmp_24); SNK_CHECK_GC(43);
+    Any x = py::box(list<Any>{tmp_22, tmp_23, tmp_24});  SNK_KEEP(x); SNK_GC();
+    Any deepcopy_1 = ::snk::copy::deepcopy(x, Any());  SNK_KEEP(deepcopy_1); SNK_CHECK_GC(43);
+    py::print(deepcopy_1);  SNK_CHECK_GC(43);
     // L44: for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
     //          try:
     //              setattr(o, n, 1)
     //          except AttributeError as err:
     //              print(type(err).__name__, err)
-    Any tmp_24 = py::box(std::pair<P*, str>{p, "x"});  SNK_KEEP(tmp_24); SNK_GC();
-    Any tmp_25 = py::box(std::pair<Any, str>{a, "z"});  SNK_KEEP(tmp_25); SNK_GC();
-    Any tmp_26 = py::box(std::pair<F*, str>{f, "p"});  SNK_KEEP(tmp_26); SNK_GC();
-    Any tmp_27 = py::box(std::pair<Any, str>{g, "d"});  SNK_KEEP(tmp_27); SNK_GC();
-    P* tmp_28 = py::dyn::is_exactly<Box>(e) ? static_cast<P*>(py::dyn::as_a<Box>(e)->v)
-            : py::dyn::object_attr<P>(site_v_4, e, false);  SNK_KEEP(tmp_28); SNK_CHECK(44);
-    Any tmp_29 = py::box(std::pair<P*, str>{tmp_28, "ys"});  SNK_KEEP(tmp_29); SNK_GC();
+    Any tmp_25 = py::box(std::pair<P*, str>{p, "x"});  SNK_KEEP(tmp_25); SNK_GC();
+    Any tmp_26 = py::box(std::pair<Any, str>{a, "z"});  SNK_KEEP(tmp_26); SNK_GC();
+    Any tmp_27 = py::box(std::pair<F*, str>{f, "p"});  SNK_KEEP(tmp_27); SNK_GC();
+    Any tmp_28 = py::box(std::pair<Any, str>{g, "d"});  SNK_KEEP(tmp_28); SNK_GC();
+    Any tmp_29 = py::dyn::is_exactly<Box>(e) ? py::dyn::as_a<Box>(e)->v
+            : py::dyn::getattr(site_v_4, e);  SNK_KEEP(tmp_29); SNK_CHECK(44);
+    Any tmp_30 = py::box(std::pair<Any, str>{tmp_29, "ys"});  SNK_KEEP(tmp_30); SNK_GC();
     {
-        auto&& held_4 = list<Any>{tmp_24, tmp_25, tmp_26, tmp_27, tmp_29};  SNK_KEEP(held_4);
-        for (Any item44_8 : held_4) {  SNK_KEEP(item44_8); SNK_GC_POLL(44);
-            auto held_5 = py::dyn::as_pair(py::dyn::unpacked(item44_8, 2));  SNK_KEEP(held_5);
-            auto& [o, n] = held_5;  SNK_CHECK(44);
+        auto&& held_2 = list<Any>{tmp_25, tmp_26, tmp_27, tmp_28, tmp_30};  SNK_KEEP(held_2);
+        for (Any item44_8 : held_2) {  SNK_KEEP(item44_8); SNK_GC_POLL(44);
+            auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item44_8, 2));  SNK_KEEP(held_3);
+            auto& [o, n] = held_3;  SNK_CHECK(44);
             SNK_TRY {
                 py::dyn::run(py::dyn::Op(49), "setattr", {o, n, py::box(Int(1))});  SNK_CHECK(46);
             } SNK_EXCEPT(AttributeError, err) {
@@ -202,7 +208,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
     dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields =
@@ -295,7 +301,11 @@ static const py::dyn::Field snk_dyn_P_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
         static_cast<P*>(o)->z = py::stored<str>(o, x); }, true},
 };
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"_make", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<P*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<P*>(o)->repr_()); }},
@@ -315,7 +325,7 @@ static const py::dyn::DataField snk_dyn_P_data_[] = {
     {"z", 15},
 };
 static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 4,
-        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 4,
+        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
@@ -323,7 +333,7 @@ static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 4
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<P>(), a0_, a1_, a[2], a3_))); }, "P.__new__", 51, snk_dyn_P_data_,
-        4, &py::dyn::clone_object<P>, false, nullptr, &py::dyn::hash_kept<P>};
+        4, &py::dyn::clone_object<P>, false, &py::dyn::class_itself<P>, &py::dyn::hash_kept<P>};
 static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 // the names of class F for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_F_fields_[] = {
@@ -351,27 +361,21 @@ static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 3
 static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<P*>(static_cast<Box*>(o)->v)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<P>(v, false);
-        if (py::raised()) return; static_cast<Box*>(o)->v = x; }},
-    {"w", [](Object* o) -> Any { return py::box(static_cast<P*>(static_cast<Box*>(o)->w)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<P>(v, false);
-        if (py::raised()) return; static_cast<Box*>(o)->w = x; }},
+    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Box*>(o)->v; }),
+    py::dyn::any_field("w", [](Object* o) -> Any* { return &static_cast<Box*>(o)->w; }),
 };
 static const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
 static const py::dyn::Method snk_dyn_Box_methods_[] = {
     {"__init__", snk_dyn_Box_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<P>(a[0], false); if (py::raised()) return Any();
-        static_cast<Box*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_(a[0]);
+        return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2,
         snk_dyn_Box_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<P>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 

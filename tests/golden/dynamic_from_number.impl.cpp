@@ -41,10 +41,10 @@ void says(tuple_of<Any> _dyn_args)
     SNK_DEF("says", 15, void);
 
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
-            SNK_ROOTS(_dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (str) print_arg0);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(_dyn_args, args);
+            SNK_ROOTS(_dyn_args, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (str) print_arg0);
     SNK_TRY {
         // L17: print(repr(float.from_number(*args)))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
@@ -73,19 +73,19 @@ void snk_h_top()
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
     static constinit const py::dyn::Site site_from_number_2{"from_number"};
     static constinit const py::dyn::Site site_from_number_3{"from_number"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) tmp_13,
-                    (Any) tmp_14, (Any) held27, (Any) tmp_15, (Any) held27_2, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) held27_3);
+
     // L22: for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
     //          says(x)
-
-    Any tmp_1 = py::box(Int(1));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(true);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(2.5);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(str("1"));  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::box(py::bytes_literal<"1">());  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_1 = py::box(Int(1));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(true);  SNK_GC_WITH(tmp_1, tmp_2);
+    Any tmp_3 = py::box(2.5);  SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
+    Any tmp_4 = py::box(str("1"));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
+    Any tmp_5 = py::box(py::bytes_literal<"1">());  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (py::shadow::ErasedWide) held, (Any) x_1, (Any) tmp_13, (Any) tmp_14,
+                    (Any) held27, (Any) tmp_15, (Any) held27_2, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (Any) held27_3);
     Any tmp_6 = Any();  SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 = py::box(py::make<Index>());  SNK_KEEP(tmp_8); SNK_GC();
@@ -115,7 +115,7 @@ void snk_h_top()
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10, tmp_11, tmp_12};  SNK_KEEP(held);
 
-        for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             dynamic_from_number::x = x_item_1;  SNK_POLL(22);
 
 

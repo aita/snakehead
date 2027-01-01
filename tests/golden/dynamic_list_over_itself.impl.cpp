@@ -53,7 +53,7 @@ void snk_h_top()
 
     // L21: print(none(), again())
 
-    list<Int> none_1 = dynamic_list_over_itself::none();  SNK_KEEP(none_1); SNK_CHECK_GC(21);
+    list<Int> none_1 = dynamic_list_over_itself::none();  SNK_KEEP(none_1); SNK_CHECK(21);
     list<Int> again_1 = dynamic_list_over_itself::again();  SNK_CHECK(21);
     py::print(none_1, again_1);  SNK_DROP(none_1); SNK_CHECK_GC(21);
 }

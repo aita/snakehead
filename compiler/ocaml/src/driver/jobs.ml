@@ -1,11 +1,11 @@
 (* SPDX-License-Identifier: MIT *)
 (* The build's jobs (COMPILER.md "Build speed", S3): the compiler processes of a build, run by
-   up to N at a time, each as soon as the jobs it waits for have succeeded. A worker is a system
-   thread blocked in waitpid, which OCaml's Unix supports on Windows too.
+   up to N at a time, each as soon as the jobs it waits for have succeeded. Their ends come
+   through a pipe (Host_unix.tell_end), on Windows too.
 
    The output reads as a serial build's: each job's output (stdout and stderr) is kept in a file
    and printed whole, in the order the jobs are listed (a topological order), once the jobs
-   before it have been printed; --explain's line of a job is printed with it. When a job fails,
+   before it have been printed; -v's line of a job is printed with it. When a job fails,
    no job listed after it starts, the ones listed before it still run (as a serial build would
    have run them), and the build fails with the first failure in the list's order, printed
    last. A job's [on_success] that raises is that job's failure: no later job starts, the jobs
@@ -16,23 +16,26 @@
    for what it was making), and then the process ends by the signal. A compiler's own children
    are its own to end: GCC's cc1plus may run on for a moment. *)
 
+module Unix = Host_unix
+
 type t = {
   provides : string list;  (** the names other jobs wait for *)
   waits : string list;  (** the names this job waits for (a name no job in the list provides is ready) *)
-  label : string option;  (** the line --explain prints for it *)
+  label : string option;  (** the line -v prints for it *)
   name : string option;  (** what --timings calls it (default: its label, else its program) *)
   step : Toolchain.step;
+  weight : int;  (** how long it is likely to take, as the bytes of a source: the longest ones start first *)
   on_success : unit -> unit;  (** run in the scheduling thread when the job succeeded *)
 }
 
-let job ?(provides = []) ?(waits = []) ?label ?name ?(on_success = fun () -> ()) step =
-  { provides; waits; label; name; step; on_success }
+let job ?(provides = []) ?(waits = []) ?label ?name ?(weight = 0) ?(on_success = fun () -> ()) step =
+  { provides; waits; label; name; step; weight; on_success }
 
 (* The default number of jobs: SNAKEHEAD_JOBS, or the machine's cores. *)
 let default_count () =
   match Option.bind (Sys.getenv_opt "SNAKEHEAD_JOBS") int_of_string_opt with
   | Some n when n > 0 -> n
-  | _ -> max 1 (Domain.recommended_domain_count ())
+  | _ -> max 1 (Unix.processors ())
 
 type state = Pending | Running | Done of int * string  (** exit status, output *)
 
@@ -51,29 +54,29 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
       let ds = List.sort_uniq compare (List.filter_map (Hashtbl.find_opt provider) j.waits) in
       List.iter (fun d -> if d >= i then invalid_arg "Jobs.run: a job waits for one listed after it") ds;
       ds) js in
-  (* the priority: the longest chain of jobs waiting on this one (the critical path first), then
-     the list's order *)
-  let height = Array.make n 1 in
+  (* the priority: the longest chain of jobs waiting on this one, by their weights (the critical path first; a long job
+     begun last would run alone at the end), then the list's order. A job that is short costs a process all the same *)
+  let own i = 20_000 + js.(i).weight in
+  let height = Array.init n own in
   for i = n - 1 downto 0 do
-    List.iter (fun d -> height.(d) <- max height.(d) (height.(i) + 1)) waits.(i)
+    List.iter (fun d -> height.(d) <- max height.(d) (height.(i) + own d)) waits.(i)
   done;
   let state = Array.make n Pending in
-  let m = Mutex.create () in
-  let finished = Queue.create () in
   let running = ref 0 in
-  (* what the scheduling thread sleeps on: a byte per job finished and per signal. A pipe and not
-     a condition: a signal's handler may write to it. The handler's write never blocks (POSIX): a
-     full pipe wakes the reader already. It is closed once no job runs, as a thread that waits
-     for one writes to it. *)
-  let wake_r, wake_w = Unix.pipe ~cloexec:true () in
+  (* what the scheduling thread sleeps on: 32 bytes for each job finished (Host_unix.tell_end) and for each signal, blank ones.
+     A pipe and not a condition: a signal's handler may write to it. The handler's write never blocks (POSIX): a
+     full pipe wakes the reader already. It is closed once no job runs, as what waits for one writes to it. *)
+  let wake_r, wake_w = Unix.pipe () in
   if not Sys.win32 then Unix.set_nonblock wake_w;
-  let wake () = try ignore (Unix.write wake_w (Bytes.make 1 '.') 0 1) with Unix.Unix_error _ -> () in
+  let wake () = try ignore (Unix.write_substring wake_w (String.make 32 ' ') 0 32) with Unix.Unix_error _ -> () in
+  (* the jobs that could not be started, and each running one's log *)
+  let unstarted = ref [] and logs = Array.make n "" in
   Fun.protect ~finally:(fun () -> if !running = 0 then (Unix.close wake_r; Unix.close wake_w)) @@ fun () ->
   Toolchain.stoppable ~wake @@ fun got ->
   let pids = Array.make n None in
   let first_failed = ref n and printed = ref 0 in
   (* the exception an [on_success] raised, and the job it was of *)
-  let raised : (int * exn * Printexc.raw_backtrace) option ref = ref None in
+  let raised : (int * exn) option ref = ref None in
   (* the jobs waiting for each job, and how many of its waits each job still has *)
   let dependents = Array.make n [] in
   Array.iteri (fun i ds -> List.iter (fun d -> dependents.(d) <- i :: dependents.(d)) ds) waits;
@@ -92,22 +95,13 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
     | pid ->
       Unix.close fd;
       pids.(i) <- Some pid;
-      ignore (Thread.create (fun () ->
-          let code = match snd (Toolchain.waitpid pid) with Unix.WEXITED c -> c | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
-          let ended = Unix.gettimeofday () in
-          Mutex.lock m;
-          seconds.(i) <- ended -. started.(i);
-          Queue.push (i, code, log) finished;
-          (* (with the lock: the job is taken from the queue, and the pipe closed, after this) *)
-          wake ();
-          Mutex.unlock m) ())
+      logs.(i) <- log;
+      Unix.tell_end pid wake_w
     | exception Unix.Unix_error (e, _, _) ->
       Unix.close fd;
       Out_channel.with_open_bin log (fun oc -> output_string oc (s.prog ^ ": " ^ Unix.error_message e ^ "\n"));
-      Mutex.lock m;
-      Queue.push (i, 127, log) finished;
-      wake ();
-      Mutex.unlock m in
+      unstarted := (i, 127, log) :: !unstarted;
+      wake () in
   (* print the jobs done, in the list's order, up to the first one not done (or the failure) *)
   let print_done () =
     let continue = ref true in
@@ -120,16 +114,21 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
         incr printed
       | Pending | Running -> continue := false
     done in
-  (* the jobs finished, waiting for one at least; [] when a signal came. The pipe is read first,
-     so that it never holds more than a few bytes; one of a job already taken only goes round
-     again. *)
-  let buf = Bytes.create 64 in
+  (* the jobs finished, waiting for one at least; [] when a signal came *)
+  let buf = Bytes.create 3200 in
+  let finished record = match String.split_on_char ' ' (String.trim record) with
+    | [ pid; code; at ] ->
+      let pid = int_of_string pid in
+      Option.map (fun i ->
+          seconds.(i) <- (float_of_string at /. 1e6) -. started.(i);
+          (i, int_of_string code, logs.(i))) (List.find_opt (fun i -> pids.(i) = Some pid) (List.init n Fun.id))
+    | _ -> None in
   let rec take ~stopping =
-    (try ignore (Unix.read wake_r buf 0 64) with Unix.Unix_error (Unix.EINTR, _, _) -> ());
-    Mutex.lock m;
-    let items = List.of_seq (Queue.to_seq finished) in
-    Queue.clear finished;
-    Mutex.unlock m;
+    (* (each is written at once, and is so read: a pipe keeps up to 512 bytes together) *)
+    let got_bytes = try Unix.read wake_r buf 0 3200 with Unix.Unix_error (Unix.EINTR, _, _) -> 0 in
+    let ended = List.filter_map finished (List.init (got_bytes / 32) (fun k -> Bytes.sub_string buf (32 * k) 32)) in
+    let items = List.rev !unstarted @ ended in
+    unstarted := [];
     if items <> [] || (got () <> None && not stopping) then items else take ~stopping in
   let forget (i, _, log) =
     decr running;
@@ -164,8 +163,7 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
             List.iter (fun d -> remaining.(d) <- remaining.(d) - 1) dependents.(i);
             (try js.(i).on_success ()
              with e ->
-               let bt = Printexc.get_raw_backtrace () in
-               if Option.is_none !raised then raised := Some (i, e, bt);
+               if Option.is_none !raised then raised := Some (i, e);
                first_failed := min !first_failed i)
           end
           else first_failed := min !first_failed i) items;
@@ -175,7 +173,7 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
   loop ();
   print_done ();
   (match !raised with
-   | Some (i, e, bt) when i = !first_failed -> Printexc.raise_with_backtrace e bt
+   | Some (i, e) when i = !first_failed -> raise e
    | Some _ | None -> ());
   if !first_failed < n then
     match state.(!first_failed) with

@@ -90,6 +90,12 @@ struct Body : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Vec<T>* at, Vec<T>* speed, T mass);
+    inline void init_fresh_(Vec<T>* at, Vec<T>* speed, T mass)
+    {
+        this->at.fresh(at);
+        this->speed.fresh(speed);
+        this->mass = py::stored_fresh<T>(this, mass);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -289,8 +295,8 @@ template <> inline Vec<Int>* total<Int>(list<Vec<Int>*> vs, Vec<Int>* zero)
 {
     SNK_DEF("total", 63, Vec<Int>*);
 
-    Vec<Int>* out_ = zero;  SNK_ROOTS(vs, out_, (Vec<Int>*) v);
-    for (Vec<Int>* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(65);
+    Vec<Int>* out_ = zero;  SNK_ROOTS(vs, out_);
+    for (Vec<Int>* v : vs) {  SNK_GC_WITH(v); SNK_POLL(65);
         out_ = out_->operator+(v);  SNK_KEEP(out_); SNK_CHECK(66);
     }
     return out_;
@@ -300,8 +306,8 @@ template <> inline Vec<double>* total<double>(list<Vec<double>*> vs, Vec<double>
 {
     SNK_DEF("total", 63, Vec<double>*);
 
-    Vec<double>* out_ = zero;  SNK_ROOTS(vs, out_, (Vec<double>*) v);
-    for (Vec<double>* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(65);
+    Vec<double>* out_ = zero;  SNK_ROOTS(vs, out_);
+    for (Vec<double>* v : vs) {  SNK_GC_WITH(v); SNK_POLL(65);
         out_ = out_->operator+(v);  SNK_KEEP(out_); SNK_CHECK(66);
     }
     return out_;

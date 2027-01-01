@@ -14,7 +14,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <tuple>
 #include "snakehead/check.hpp"
 
 export module runtime_hunt;
@@ -78,6 +77,13 @@ struct Spelled : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int snk_u_repr_running_, Int snk_u_recursion_depth_, Spelled* other = nullptr);
+    inline void init_fresh_(Int snk_u_repr_running_, Int snk_u_recursion_depth_,
+            Spelled* other = nullptr)
+    {
+        this->snk_u_repr_running_ = py::stored_fresh<Int>(this, snk_u_repr_running_);
+        this->snk_u_recursion_depth_ = py::stored_fresh<Int>(this, snk_u_recursion_depth_);
+        this->other.fresh(other);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

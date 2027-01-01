@@ -92,6 +92,7 @@ SNK_SMALL Any of(Any x);
 
 // L16: lambda self, n:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, Any n);
 
     void trace_fields(py::Tracer&) const;

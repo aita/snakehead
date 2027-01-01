@@ -6,9 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <string>
-#include <type_traits>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_operator_order;
@@ -27,11 +24,11 @@ SNK_SMALL Any A::operator+(Any other)
 {
     SNK_DEF("__add__", 6, Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "A.add");  SNK_GC();
     // L8: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(8);
+            SNK_DROP(other); SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -45,9 +42,11 @@ Any A::snk_u_ZuZuradd_Zu(Any other)
 }
 
 // L14: def __sub__(self, other):
-SNK_SMALL str A::operator-(Any other)
+SNK_SMALL Any A::operator-(Any other)
 {
-    return "A.sub";
+    SNK_DEF("__sub__", 14, Any);
+
+    return py::box(str("A.sub"));
 }
 
 // L23: def __radd__(self, other):
@@ -60,31 +59,33 @@ SNK_SMALL Any Own::snk_u_ZuZuradd_Zu(Any other)
 }
 
 // L27: def __rsub__(self, other):
-SNK_SMALL str Own::snk_u_ZuZursub_Zu(Any other)
+SNK_SMALL Any Own::snk_u_ZuZursub_Zu(Any other)
 {
-    return "Own.rsub";
+    SNK_DEF("__rsub__", 27, Any);
+
+    return py::box(str("Own.rsub"));
 }
 
 // L32: def __radd__(self, other):
 SNK_SMALL Any Shy::snk_u_ZuZuradd_Zu(Any other)
 {
-    SNK_DEF("__radd__", 32, Any);  SNK_ROOTS(this, other, (Any) tmp_1);
+    SNK_DEF("__radd__", 32, Any);  SNK_ROOTS(this, other);
 
     py::print_with(" ", " ", "Shy.radd");  SNK_GC();
     // L34: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(34);
+            SNK_DROP(other); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L36: def __rsub__(self, other):
 SNK_SMALL Any Shy::snk_u_ZuZursub_Zu(Any other)
 {
-    SNK_DEF("__rsub__", 36, Any);  SNK_ROOTS(this, other, (Any) tmp_1);
+    SNK_DEF("__rsub__", 36, Any);  SNK_ROOTS(this, other);
 
     // L37: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(37);
+            SNK_DROP(other); SNK_CHECK(37); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -97,40 +98,35 @@ SNK_SMALL Any Other::snk_u_ZuZuradd_Zu(Any other)
 }
 
 // L45: def tried(what, f):
-void tried(str what, fn<std::variant<Int, str>()> f)
+void tried(Any what, Any f)
 {
-    SNK_DEF("tried", 45, void);  SNK_ROOTS(what, f, (std::variant<Int, str>) result_1);
+    SNK_DEF("tried", 45, void);  SNK_ROOTS(what, (Any) held47);
 
     SNK_TRY {
         // L47: print(what, f())
-        std::variant<Int, str> result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(47);
-        py::print(what, dynamic_operator_order::union_text_(result_1));
-                SNK_DROP(result_1); SNK_CHECK_GC(47);
+        Any held47 = py::dyn::call(f, {});  SNK_KEEP(held47); SNK_CHECK(47);
+        py::print_in_turn(what, held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
     } SNK_EXCEPT(TypeError, e) {
         py::print(what, "TypeError", py::text_of_exception(e));  SNK_CHECK_GC(49);
     } SNK_END_TRY
 }
 
-std::variant<Int, str> lambda_closure_0::operator()()
+Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 57, std::variant<Int, str>);
+    SNK_DEF("<lambda>", 57, Any);
 
     // L57: a + b
     Any tmp_1 = py::dyn::add(a->value, b->value);  SNK_CHECK(57); SNK_GC_WITH(tmp_1);
-    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_CHECK(57); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    return tmp_1;
 }
 
-std::variant<Int, str> lambda_closure_1::operator()()
+Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 58, std::variant<Int, str>);
+    SNK_DEF("<lambda>", 58, Any);
 
     // L58: a - b
     Any tmp_1 = py::dyn::sub(a->value, b->value);  SNK_CHECK(58); SNK_GC_WITH(tmp_1);
-    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_CHECK(58); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    return tmp_1;
 }
 
 // L52: def main():
@@ -138,30 +134,64 @@ void main()
 {
     SNK_DEF("main", 52, void);
 
+    Any vs = py::dyn::unbound();
     py::Cell<Any>* a = py::make<py::Cell<Any>>();
-    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     a->value = py::stored<Any>(a, py::dyn::unbound());
+    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     b->value = py::stored<Any>(b, py::dyn::unbound());
-            SNK_ROOTS(a, b, (list<Any>) vs, (Any) _dyn_a_54_4, (Any) _dyn_b_55_8, (str) tmp_1,
-                    (str) names);
-    list<Any> vs{py::box(py::make<A>()), py::box(py::make<Same>()), py::box(py::make<Own>()),
-            py::box(py::make<Shy>()), py::box(py::make<Other>()), py::box(Int(3))};
-            SNK_KEEP(vs); SNK_GC();
-    for (Any _dyn_a_54_4 : vs) {  SNK_KEEP(_dyn_a_54_4); SNK_GC_POLL(54);
+    Any names = py::dyn::unbound();
+    vs =
+            py::box(list<Any>{py::box(py::make<A>()), py::box(py::make<Same>()),
+            py::box(py::make<Own>()), py::box(py::make<Shy>()), py::box(py::make<Other>()),
+            py::box(Int(3))});  SNK_GC_WITH(vs, a, b, names);
+    Any _dyn_a_54_4;
+            SNK_ROOTS(vs, a, b, names, _dyn_a_54_4, (py::dyn::Loop) loop_1, (Any) _dyn_b_55_8,
+                    (py::dyn::Loop) loop_2, (str) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5);
+    // L54: for a in vs:
+    //          for b in vs:
+    //              names = type(a).__name__ + " " + type(b).__name__
+    //              tried(names + " +", lambda: a + b)
+    //              tried(names + " -", lambda: a - b)
+    py::dyn::Loop loop_1 = py::dyn::loop(vs);  SNK_KEEP(loop_1); SNK_CHECK_GC(54);
+    while (loop_1.next(_dyn_a_54_4)) {  SNK_KEEP(_dyn_a_54_4); SNK_GC_POLL(54);
         a->value = py::stored<Any>(a, _dyn_a_54_4);
-        for (Any _dyn_b_55_8 : vs) {  SNK_KEEP(_dyn_b_55_8); SNK_GC_POLL(55);
+        Any _dyn_b_55_8;  SNK_KEEP(_dyn_b_55_8);
+        // L55: for b in vs:
+        //          names = type(a).__name__ + " " + type(b).__name__
+        //          tried(names + " +", lambda: a + b)
+        //          tried(names + " -", lambda: a - b)
+        py::dyn::Loop loop_2 = py::dyn::loop(vs);  SNK_KEEP(loop_2); SNK_CHECK(55);
+        while (loop_2.next(_dyn_b_55_8)) {  SNK_KEEP(_dyn_b_55_8); SNK_GC_POLL(55);
             b->value = py::stored<Any>(b, _dyn_b_55_8);
             // L56: names = type(a).__name__ + " " + type(b).__name__
             str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a->value}));
                     SNK_KEEP(tmp_1); SNK_CHECK(56);
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->value}));
-                    SNK_CHECK(56);
-            str names = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(names); SNK_DROP(tmp_1);
-            dynamic_operator_order::tried(names + " +", lambda_closure_0{b, a});  SNK_CHECK(57);
-            dynamic_operator_order::tried(names + " -", lambda_closure_1{b, a});
-                    SNK_DROP(names); SNK_CHECK(58);
+                    SNK_KEEP(tmp_2); SNK_CHECK(56);
+            names = py::box(py::format(tmp_1, " ", tmp_2));  SNK_KEEP(names);
+            // L57: tried(names + " +", lambda: a + b)
+            Any tmp_3 = py::dyn::add(names, py::box(str(" +")));  SNK_KEEP(tmp_3); SNK_CHECK(57);
+            Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_0{b, a}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
+                    return &info; }(),
+                    [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+                    SNK_KEEP(tmp_4); SNK_CHECK(57);
+            dynamic_operator_order::tried(tmp_3, tmp_4);  SNK_CHECK(57);
+            // L58: tried(names + " -", lambda: a - b)
+            Any tmp_5 = py::dyn::add(names, py::box(str(" -")));  SNK_KEEP(tmp_5); SNK_CHECK(58);
+            Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_1{b, a}),
+                    []() -> const py::dyn::FuncInfo* {
+                     static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
+                    return &info; }(),
+                    [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+                    SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(58);
+            dynamic_operator_order::tried(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(58);
         }
+                SNK_DROP(_dyn_b_55_8, loop_2); SNK_CHECK(55);
     }
+            SNK_DROP(_dyn_a_54_4, a, b, loop_1, names, vs); SNK_CHECK_GC(54);
 }
 
 // dynamic_operator_order.py's top, which the initialisation runs.
@@ -169,7 +199,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_operator_order::main();  SNK_CHECK_GC(61);
+    dynamic_operator_order::main();  SNK_CHECK(61);
 }
 
 // The module's initialisation (dynamic_operator_order.py's top): it runs once, at the first import
@@ -269,7 +299,7 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
          return static_cast<A*>(o)->A::snk_u_ZuZuradd_Zu(a[0]); }},
     {"__sub__", snk_dyn_A_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<A*>(o)->operator-(a[0])); }},
+         return static_cast<A*>(o)->operator-(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 3,
         nullptr, 0, nullptr, nullptr, 0,
@@ -293,7 +323,7 @@ static const py::dyn::Method snk_dyn_Own_methods_[] = {
          return static_cast<Own*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
     {"__rsub__", snk_dyn_Own_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Own*>(o)->snk_u_ZuZursub_Zu(a[0])); }},
+         return static_cast<Own*>(o)->snk_u_ZuZursub_Zu(a[0]); }},
 };
 static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 2,
         nullptr, 0, nullptr, nullptr, 0,

@@ -1597,7 +1597,7 @@ namespace snk::shutil {
 // L449: def _size_of(name: str) -> int:
 Int _size_of(str name)
 {
-    Int result = 0;  SNK_ROOTS_IN(py::ctx(), name, result);
+    Int result = 0;  SNK_ROOTS_IN(py::ctx(), result);
     SNK_TRY {
         SNK_LIB_FRAME(void);
         // L451: return int(os.environ[name])
@@ -1607,7 +1607,7 @@ Int _size_of(str name)
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (KeyError, ValueError)) {
         result = 0;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(name); py::expect_none_left();
+    } SNK_END_GUARD  py::expect_none_left();
     return result;
 }
 
@@ -1646,16 +1646,15 @@ namespace snk::shutil {
         Int found_lines = 0;  SNK_KEEP(found_lines);
         SNK_TRY {
             ::snk::os::terminal_size* size = ::snk::os::get_terminal_size(1);  SNK_CHECK(483);
-            found_columns = size->columns;  SNK_KEEP(found_columns);
-            found_lines = size->lines;  SNK_KEEP(found_lines);
+            found_columns = size->columns;
+            found_lines = size->lines;
         } SNK_EXCEPT(OSError) {
         } SNK_END_TRY
         if (columns <= 0) {
             columns = found_columns != 0 ? found_columns : std::get<0>(fallback);
-                    SNK_KEEP(columns);
         }
         if (lines <= 0) {
-            lines = found_lines != 0 ? found_lines : std::get<1>(fallback);  SNK_KEEP(lines);
+            lines = found_lines != 0 ? found_lines : std::get<1>(fallback);
         }
     }
     return py::init(py::make<::snk::os::terminal_size>(), std::pair<Int, Int>{columns, lines});

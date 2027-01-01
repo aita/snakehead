@@ -28,12 +28,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::calendar::Calendar_itermonthdates*) Calendar_itermonthdates_1,
             (::snk::datetime::snk_h_type_date*) print_arg0, (Int) print_arg1,
-            (py::shadow::ErasedWide) held, (Any) week_item_1, (Any) week_1, (list<Any>) tmp_1,
-            (Any) one_item_1, (Any) one_1, (::snk::datetime::snk_h_type_date*) tmp_2,
-            (py::shadow::ErasedWide) held_2, (std::pair<Int, Int>) item19_4,
+            (py::shadow::ErasedWide) held, (list<Any>) tmp_1,
+            (::snk::datetime::snk_h_type_date*) tmp_2, (py::shadow::ErasedWide) held_2,
             (::snk::calendar::Calendar_itermonthdates*) Calendar_itermonthdates_2);
 
-    ::snk::calendar::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::calendar::snk_h_init();  SNK_CHECK(2);
     ::snk::datetime::snk_h_init();  SNK_CHECK(3);
 
     std_calendar_dates::c = py::stored_global<::snk::calendar::Calendar*>(
@@ -60,7 +59,7 @@ void snk_h_top()
     py::print(py::len(std_calendar_dates::weeks));  SNK_GC();
     {
         auto&& held = std_calendar_dates::weeks;  SNK_KEEP(held);
-        for (Any week_item_1 : held) {  SNK_KEEP(week_item_1); SNK_GC();
+        for (Any week_item_1 : held) {  SNK_GC_WITH(week_item_1);
             std_calendar_dates::week = week_item_1;  SNK_POLL(11);
             std_calendar_dates::snk_h_set_week = true;
             // L12: if isinstance(week, list):
@@ -68,19 +67,19 @@ void snk_h_top()
             //              if isinstance(one, datetime.date):
             //                  print(one.isoformat(), end=" ")
             //          print()
-            Any week_1 = std_calendar_dates::week;  SNK_KEEP(week_1);
+            Any week_1 = std_calendar_dates::week;
             if (py::any_is_list(week_1)) {
                 // L13: for one in week:
                 //          if isinstance(one, datetime.date):
                 //              print(one.isoformat(), end=" ")
                 Any week_2 = std_calendar_dates::week;
                 list<Any> tmp_1 = py::unbox_list(week_2, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(13);
-                for (Any one_item_1 : tmp_1) {  SNK_KEEP(one_item_1); SNK_GC();
+                for (Any one_item_1 : tmp_1) {  SNK_GC_WITH(one_item_1);
                     std_calendar_dates::one = one_item_1;  SNK_POLL(13);
                     std_calendar_dates::snk_h_set_one = true;
                     // L14: if isinstance(one, datetime.date):
                     //          print(one.isoformat(), end=" ")
-                    Any one_1 = std_calendar_dates::one;  SNK_KEEP(one_1);
+                    Any one_1 = std_calendar_dates::one;
                     if (py::any_is_object<::snk::datetime::snk_h_type_date>(one_1)) {
                         // L15: print(one.isoformat(), end=" ")
                         Any one_2 = std_calendar_dates::one;
@@ -90,12 +89,10 @@ void snk_h_top()
                         str isoformat_1 = tmp_2->isoformat();  SNK_DROP(tmp_2); SNK_CHECK(15);
                         py::print_with(" ", " ", isoformat_1);  SNK_CHECK(15);
                     }
-                            SNK_DROP(one_1);
                 }
                         SNK_DROP(tmp_1);
                 py::print();
             }
-                    SNK_DROP(week_1);
         }
     }
     // L17: year = calendar.Calendar().yeardatescalendar(2023, 4)
@@ -106,7 +103,7 @@ void snk_h_top()
     {
         auto&& held_2 = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 6},
                 std::pair<Int, Int>{9999, 0}};  SNK_KEEP(held_2);
-        for (std::pair<Int, Int> item19_4 : held_2) {  SNK_KEEP(item19_4); SNK_GC_POLL(19);
+        for (std::pair<Int, Int> item19_4 : held_2) {  SNK_GC_WITH(item19_4); SNK_POLL(19);
             // L19: for y, start in [(1, 6), (9999, 0)]:
             std::pair<Int, Int> values_1 = item19_4;
             std_calendar_dates::y = py::stored_global<Int>(values_1.first);

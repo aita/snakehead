@@ -638,10 +638,12 @@ template <class T> void Waiter_<T>::init_(Int awaited, bool first, bool stop_on_
 // L62: def add(self, future: "Future[T]", raised: bool) -> None:
 template <class T> void Waiter_<T>::add(Future<T>* future, bool raised)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, future, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->lock);  SNK_KEEP(held);
+        auto held = py::load(this->lock);
+                SNK_ROOTS_IN(py::ctx(), this, future, (py::shadow::ErasedWide) held);
+                SNK_KEEP(held);
         SNK_WITH(held, 63, bool) {
             py::load(this->finished).append(future);
             count(raised);  SNK_CHECK(65);
@@ -655,10 +657,10 @@ template <class T> void Waiter_<T>::count(bool raised)
 {
     SNK_LIB_FRAME(void);
 
-    py::store(this, this->awaited, py::stored<Int>(this, py::load(this->awaited) - 1));
-            SNK_ROOTS_IN(py::ctx(), this);
-    if (py::load(this->awaited) == 0 || py::load(this->first) || raised &&
-            py::load(this->stop_on_exception)) {
+    const bool snk_test_1 = py::shadow::update_test_at<true, py::shadow::Cmp::Eq, false>(this,
+            this->awaited, 1, 0);
+    if (snk_test_1 || py::load(this->first) || raised && py::load(this->stop_on_exception)) {
+                SNK_ROOTS_IN(py::ctx(), this);
         py::load(this->event)->set();  SNK_CHECK(70);
     }
 }
@@ -713,11 +715,12 @@ template <class T> void Future<T>::_call_back(py::fn<Any(Future<T>*)> fn)
 template <class T> void Future<T>::_invoke_callbacks()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held,
-            (py::fn<Any(Future<T>*)>) callback);
 
     {
-        auto held = py::load(this->_done_callbacks);  SNK_KEEP(held);
+        auto held = py::load(this->_done_callbacks);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held,
+                        (py::fn<Any(Future<T>*)>) callback);
+                SNK_KEEP(held);
         for (py::fn<Any(Future<T>*)> callback : held) {  SNK_KEEP(callback);
             _call_back(callback);  SNK_CHECK(94);
         }
@@ -731,10 +734,11 @@ template <class T> str Future<T>::repr_()
 
     py::Unrooted unrooted_;
     str result_1 = {};
-            SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held, (str) tmp_1,
-                    (str) shown, (BaseException*) value_1);
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
+                SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held, (str) tmp_1,
+                        (str) shown, (BaseException*) value_1);
+                SNK_KEEP(held);
         SNK_WITH(held, 97, bool) {
             // L98: shown = f"<Future at {id(self):#x} state={_SHOWN[self._state]}"
             str tmp_1 = py::format_int(py::id_of(this), "#x");  SNK_KEEP(tmp_1);
@@ -753,7 +757,7 @@ template <class T> str Future<T>::repr_()
                         "BaseException"), 102);
                 result_1 = py::format(shown, " raised ",
                         py::type_attr_name(py::type_of(py::not_none(value_1))), ">");
-                        SNK_KEEP(result_1); SNK_DROP(value_1);
+                        SNK_KEEP(result_1);
                 return;
             }
             result_1 = shown + ">";  SNK_KEEP(result_1);
@@ -804,9 +808,10 @@ template <class T> bool Future<T>::cancelled()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    bool result_1 = false;
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 123, bool) {
             result_1 = py::load(this->_state) == CANCELLED_ || py::load(this->_state) == NOTIFIED_;
         } SNK_END_WITH
@@ -821,9 +826,10 @@ template <class T> bool Future<T>::running()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    bool result_1 = false;
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 128, bool) {
             result_1 = py::load(this->_state) == RUNNING_;
         } SNK_END_WITH
@@ -838,9 +844,10 @@ template <class T> bool Future<T>::done()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    bool result_1 = false;
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 133, bool) {
             result_1 = py::load(this->_state) >= CANCELLED_;
         } SNK_END_WITH
@@ -886,9 +893,9 @@ template <class T> void Future<T>::add_done_callback(py::fn<Any(Future<T>*)> fn)
 //         end.
 template <class T> void Future<T>::_wait(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
-    if (py::load(this->_state) < CANCELLED_) {
+    if (py::load(this->_state) < CANCELLED_) {  SNK_ROOTS_IN(py::ctx(), this);
         py::load(this->_condition)->wait(timeout);  SNK_CHECK(157);
     }
     py::kept_t<decltype(_state)> snk_kept_1 = py::load(this->_state);
@@ -924,10 +931,11 @@ template <class T> T Future<T>::result(Optional<double> timeout)
     SNK_LIB_FRAME(T);
 
     T result_1 = {};
-            SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held,
-                    (BaseException*) value_1);
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
+                SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held,
+                        (BaseException*) value_1);
+                SNK_KEEP(held);
         SNK_WITH(held, 181, bool) {
             _wait(timeout);  SNK_CHECK(182);
             if (py::load(this->_exception) != none) {
@@ -968,9 +976,10 @@ template <class T> BaseException* Future<T>::exception(Optional<double> timeout)
     SNK_LIB_FRAME(BaseException*);
 
     BaseException* result_1 = nullptr;
-            SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held);
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
+                SNK_ROOTS_IN(py::ctx(), this, result_1, (py::shadow::ErasedWide) held);
+                SNK_KEEP(held);
         SNK_WITH(held, 204, bool) {
             _wait(timeout);  SNK_CHECK(205);
             result_1 = py::load(this->_exception);  SNK_KEEP(result_1);
@@ -996,11 +1005,12 @@ template <class T> bool Future<T>::set_running_or_notify_cancel()
     SNK_LIB_FRAME(bool);
 
     bool result_1 = false;
-            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (Waiter_<T>*) waiter,
-                    (::snk::io::TextIOWrapper*) self_1, (Int) tmp_1);
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held,
+                        (py::shadow::ErasedWide) held_2, (Waiter_<T>*) waiter,
+                        (::snk::io::TextIOWrapper*) self_1, (Int) tmp_1);
+                SNK_KEEP(held);
         SNK_WITH(held, 221, bool) {
             if (py::load(this->_state) == CANCELLED_) {
                 py::store(this, this->_state, py::stored<Int>(this, NOTIFIED_));
@@ -1027,7 +1037,7 @@ template <class T> bool Future<T>::set_running_or_notify_cancel()
                     SNK_CHECK(230);
             str value_1 = py::format("Future ", tmp_1, " in unexpected state: ", tmp_2, "\n");
                     SNK_CHECK(230);
-            self_1->write(value_1);  SNK_DROP(self_1); SNK_CHECK(230);
+            self_1->write(value_1);  SNK_CHECK(230);
             // L231: raise RuntimeError("Future in unexpected state")
             SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("Future in unexpected state"))),
                     231);
@@ -1205,21 +1215,20 @@ template <class T> list<Future<T>*> _distinct(Iterator<Future<T>*>* fs)
 
     set<Future<T>*> seen;
     list<Future<T>*> out_ = list<Future<T>*>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), fs, seen, out_, (Future<T>*) f,
-                    (Iterator<Future<T>*>*) generator_1);
     Future<T>* f = nullptr;
     // L286: for f in fs:
     //           if f not in seen:
     //               seen.add(f)
     //               out.append(f)
-    Iterator<Future<T>*>* generator_1 = fs;  SNK_KEEP(generator_1);
+    Iterator<Future<T>*>* generator_1 = fs;
+            SNK_ROOTS_IN(py::ctx(), fs, seen, out_, f, generator_1);
     while (generator_1->next(f)) {  SNK_KEEP(f);
         if (!seen.items().contains(f)) {
             seen.add(f);
             out_.append(f);
         }
     }
-            SNK_KEEP(f); SNK_CHECK(286);
+            SNK_CHECK(286);
     return out_;
 }
 

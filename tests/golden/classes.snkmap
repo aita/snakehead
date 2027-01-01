@@ -3,11 +3,11 @@ file classes.cppm classes.py
 0 86 main()
 37 16 class P:
 53 28 class Item:
-72 33 class Box:
-86 40 class Shelf:
-99 48 class Base:
-114 56 class Derived(Base):
-125 61 class Cursor:
+77 33 class Box:
+91 40 class Shelf:
+104 48 class Base:
+119 56 class Derived(Base):
+130 61 class Cursor:
 file classes.impl.cpp classes.py
 0 86 main()
 34 20 def __add__(self, o: "P") -> "P":
@@ -39,7 +39,7 @@ f 76 91 41 __init__
 120 66 self.x += x
 121 67 return self.x
 125 70 def main() -> None:
-136 71 p = P(1.0, -2.0) + P(0.5, 0.5)
+133 71 p = P(1.0, -2.0) + P(0.5, 0.5)
 137 72 print(p.x, p.y, p.norm1())
 138 73 b = Box(3)
 139 74 b.items.append(Item(2))

@@ -149,6 +149,11 @@ hint counts as none: of `n: range`, or `xs: Iterable[str]` of a field, the whole
 for, as that of a name without a hint. So it is where a name with a hint is given an `Any` that cannot be read as its type
 (`words: list[list[bytes]]`, given a list whose items' type only the run knows). One that the program contradicts (`-> int` of a function that can end without a value, `n: int = "a"`) is an error.
 
+In a program that loads modules while it runs, so does a hint of its dynamic code that says the items of a list (`rows: list[list[int]]`, `by: dict[str, list[int]]`) where such a module may get at that list: a `list[int]` would
+be a copy of the list that the module has. Inside a `Callable[[list[int]], int]` that list alone becomes an `Any`. The hint of a list that no loaded module can get at binds as in any program, and one that went still says what to
+expect: a list made there is stored by what its items are until another value goes in, and loops over it are as fast. Hints that name a type parameter (`list[T]`) stay, as does that of a name whose list a typed module is given and
+keeps; and all of them do where the program compiles with them alone.
+
 Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
 TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.
 `snakehead check --report=types` names every hint that was dropped, and why.
@@ -160,7 +165,7 @@ as plain machine values. A name with a type costs nothing extra. Where many name
 program that most of them come from (`most types are lost here, 25 of the 62 Anys: game.py:35: ...`): start there. So:
 
 1. **Keep dynamic code to the modules that need it.** Do not mark a whole program dynamic for one module.
-2. **Ask which names have no type.** `--untyped-warnings=warn` (or the word `untyped-warnings=warn` in the
+2. **Ask which names have no type.** `untyped = "warn"` in `[lints]` (or the word `untyped-warnings=warn` in the
    comment) names the first of them for each cause:
 
    <!-- from: examples/dynamic_warned.py -->

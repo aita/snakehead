@@ -1,0 +1,4 @@
+tests/cycles/infernames/nb.py:5: def twice(f: Callable[[int], int], n: int) -> int
+tests/cycles/infernames/na.py:4: items: list[float]
+tests/cycles/infernames/na.py:7: def double(n: int) -> int
+tests/cycles/infernames/na.py:11: def quad(n: int) -> int

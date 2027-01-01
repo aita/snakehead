@@ -32,11 +32,12 @@ constexpr const char* snk_file_ = "std_json_escapes.py";
 void shown(str s)
 {
     SNK_DEF("shown", 7, void);
-    SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) text, (str) whole, (Any) loads_1,
-            (bytes) tmp_1);
 
     {
-        auto&& held = list<bool>{true, false};  SNK_KEEP(held);
+        auto&& held = list<bool>{true, false};
+                SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) text, (str) whole, (Any) loads_1,
+                        (bytes) tmp_1);
+                SNK_KEEP(held);
         for (bool ascii : held) {  SNK_GC_POLL(8);
             str text = ::snk::json::dumps(py::box(s), false, ascii, true, true, Any(), Any(), Any(),
                     Any(), false, dict<str, Any>());  SNK_KEEP(text); SNK_CHECK(9);
@@ -72,8 +73,8 @@ void shown(str s)
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) s, (list<str>) comp, (str) tmp_1,
-            (list<str>) comp_2, (str) tmp_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) comp, (str) tmp_1, (list<str>) comp_2,
+            (str) tmp_2);
 
     {
         auto&& held = list<str>{"", "a", "plain", "\"", "\\", str(std::string_view("\000", 1)),
@@ -81,7 +82,7 @@ void main()
                 "\355\240\200", "a\nb\rc\td\014e\010f", str("x") * 125, str("x") * 126,
                 str("x") * 127, str("x") * 300, str("y") * 200 + "\"", str("é") * 100,
                 "mixed \"quotes\" \\ and 中文 😀 \177\001 end"};  SNK_KEEP(held); SNK_GC();
-        for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(16);
+        for (str s : held) {  SNK_GC_WITH(s); SNK_POLL(16);
             std_json_escapes::shown(s);  SNK_CHECK(19);
         }
     }
@@ -130,7 +131,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
 
     std_json_escapes::main();  SNK_CHECK(24);
 }

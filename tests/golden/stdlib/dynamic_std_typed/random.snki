@@ -60,4 +60,4 @@ def _snk_choice_of_range(start: int, stop: int, step: int) -> int: may raise Val
 def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError, MemoryError; may allocate
 def sample[T](population: Iterator[T], k: int) -> list[T]: may raise OverflowError, IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, Exception, KeyError, TypeError, AttributeError, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface df58ce5f8ed92e9b991c5512024ccea0
+cpp-interface bd40e0a677170d1a5163908cfbcbf01b

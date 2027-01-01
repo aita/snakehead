@@ -48,18 +48,16 @@ SNK_SMALL bool Loud::exit_(BaseException*)
 Int after()
 {
     SNK_DEF("after", 23, Int);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Int) result, (Int) y, (py::shadow::ErasedWide) held,
-            (Int) tmp_1);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<Quiet> quiet_obj;
+    Int result = 0;
     bool returning = false;
-    Int y = 1;  SNK_KEEP(y);
-    {
-        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+    Int y = 1;
+    {  SNK_ROOTS(quiet_obj, result, y);
+        auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH_ASKED(held, 25, void) {
             // L26: y = int("a")
-            Int tmp_1 = py::parse_int("a");  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+            Int tmp_1 = py::parse_int("a");  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
             y = tmp_1;  SNK_KEEP(y);
             result = 5;  SNK_KEEP(result);
             returning = true;
@@ -77,16 +75,14 @@ Int after()
 str narrowed()
 {
     SNK_DEF("narrowed", 31, str);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Optional<Int>) x, (py::shadow::ErasedWide) held,
-            (Int) tmp_1, (str) tmp_2);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    Optional<Int> x = Optional<Int>{py::nothing};  SNK_KEEP(x);
-    {
-        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+    py::stack<Quiet> quiet_obj;
+    Optional<Int> x = Optional<Int>{py::nothing};  SNK_ROOTS((py::stack<Quiet>) quiet_obj, x);
+    {  SNK_KEEP(quiet_obj);
+        auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 33, void) {
             // L34: print(int("b"))
-            Int tmp_1 = py::parse_int("b");  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
+            Int tmp_1 = py::parse_int("b");  SNK_CHECK(34); SNK_GC_WITH(tmp_1);
             py::print(tmp_1);  SNK_CHECK_GC(34);
             x = Optional<Int>{py::some, 1};  SNK_KEEP(x);
         } SNK_END_WITH
@@ -97,7 +93,7 @@ str narrowed()
     if (x == none) {
         value_1 = "none";
     } else {
-        str tmp_2 = py::to_str(*x + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
+        str tmp_2 = py::to_str(*x + 1);  SNK_CHECK(36); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;
     }
     return value_1;
@@ -107,16 +103,14 @@ str narrowed()
 Int loud(str text)
 {
     SNK_DEF("loud", 39, Int);
-    SNK_ROOTS(text, (py::stack<Loud>) loud_obj, (Int) result, (py::shadow::ErasedWide) held,
-            (Int) tmp_1);
 
-    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
-    Int result = 0;  SNK_KEEP(result);
-    {
-        auto&& held = loud_obj.make();  SNK_KEEP(held); SNK_GC();
+    py::stack<Loud> loud_obj;
+    Int result = 0;
+    {  SNK_ROOTS(text, loud_obj, result);
+        auto&& held = loud_obj.make();  SNK_GC();
         SNK_WITH(held, 40, void) {
             // L41: return int(text)
-            Int tmp_1 = py::parse_int(text);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+            Int tmp_1 = py::parse_int(text);  SNK_CHECK(41); SNK_GC_WITH(tmp_1);
             result = tmp_1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -127,11 +121,11 @@ Int loud(str text)
 // exit_literal.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) after_1, (str) narrowed_1, (str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) after_1, (str) narrowed_1);
 
     // L44: print(after(), narrowed(), loud("3"))
 
-    Int after_1 = exit_literal::after();  SNK_KEEP(after_1); SNK_CHECK_GC(44);
+    Int after_1 = exit_literal::after();  SNK_KEEP(after_1); SNK_CHECK(44);
     str narrowed_1 = exit_literal::narrowed();  SNK_KEEP(narrowed_1); SNK_CHECK(44);
     Int loud_1 = exit_literal::loud("3");  SNK_CHECK(44);
     py::print(after_1, narrowed_1, loud_1);  SNK_DROP(narrowed_1); SNK_CHECK_GC(44);
@@ -139,8 +133,8 @@ void snk_h_top()
         exit_literal::loud("c");  SNK_CHECK(46);
     } SNK_EXCEPT(ValueError, e) {
         // L48: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(48);
     } SNK_END_TRY
 }
 

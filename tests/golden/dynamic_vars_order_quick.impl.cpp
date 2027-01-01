@@ -69,16 +69,15 @@ list<Any> names(Some* p)
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> out_ = list<Any>::to_fill();
     Any item25_8;
-            SNK_ROOTS(out_, item25_8, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
     // L25: for k, v in vars(p).items():
     //          out.append(k)
-    Any tmp_1 = py::box(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-    Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(25);
+    Any tmp_1 = py::box(p);  SNK_CHECK(25); SNK_GC_WITH(p, out_, item25_8, tmp_1);
+            SNK_ROOTS(out_, item25_8, (py::dyn::Loop) loop_1);
+    Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_CHECK(25);
     Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(25);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
     while (loop_1.next(item25_8)) {  SNK_KEEP(item25_8); SNK_GC_POLL(25);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item25_8, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item25_8, 2));
         auto& [k, v] = held;  SNK_CHECK(25);
         out_.append(k);  SNK_CHECK(26);
     }
@@ -98,7 +97,7 @@ void main()
                     (Any) tmp_1, (Any) held35, (Any) held35_2, (Int) held35_3, (Any) tmp_2,
                     (Any) held35_4);
     // L33: print(names(b), names(e))
-    list<Any> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK_GC(33);
+    list<Any> names_1 = dynamic_vars_order_quick::names(b);  SNK_KEEP(names_1); SNK_CHECK(33);
     Any held33 = py::box(names_1);  SNK_KEEP(held33); SNK_GC();
     list<Any> names_2 = dynamic_vars_order_quick::names(e);  SNK_KEEP(names_2); SNK_CHECK(33);
     Any held33_2 = py::box(names_2);  SNK_KEEP(held33_2); SNK_GC();
@@ -128,7 +127,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 }
 
 // The module's initialisation (dynamic_vars_order_quick.py's top): it runs once, at the first

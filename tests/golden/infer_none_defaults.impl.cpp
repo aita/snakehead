@@ -28,10 +28,10 @@ constexpr const char* snk_file_ = "infer_none_defaults.py";
 // L18: def __init__(self, kids=None, meta=None):
 SNK_SMALL void Tree::init_(Optional<list<str>> kids, Optional<dict<str, Int>> meta)
 {
-    SNK_DEF("__init__", 18, void);  SNK_ROOTS(this, kids, meta);
+    SNK_DEF("__init__", 18, void);
 
     this->kids = py::stored<list<str>>(this, kids != none ? *kids : list<str>::to_fill());
-            SNK_DROP(kids); SNK_GC();
+            SNK_ROOTS(this, meta);
     this->meta = py::stored<dict<str, Int>>(this, py::truthy(meta) ? *meta : dict<str, Int>());
             SNK_DROP(meta); SNK_GC();
 }
@@ -48,8 +48,7 @@ SNK_SMALL void Tree::add(str k)
 // L5: def fib(n, memo=None):
 Int fib(std::int64_t n, Optional<dict<Int, Int>> memo)
 {
-    SNK_DEF_RECURSIVE("fib", 5, Int);
-    SNK_ROOTS(memo, (Int) item_1, (Int) value_1, (Int) fib_1, (Int) item_2);
+    SNK_DEF_RECURSIVE("fib", 5, Int);  SNK_ROOTS(memo, (Int) fib_1);
 
     if (memo == none) {
         memo = Optional<dict<Int, Int>>{py::some, dict<Int, Int>()};  SNK_KEEP(memo); SNK_GC();
@@ -57,23 +56,22 @@ Int fib(std::int64_t n, Optional<dict<Int, Int>> memo)
     if ((*memo).contains(n)) {
         // L9: return memo[n]
         Int item_1{};
-        SNK_REQUIRE((*memo).item(n, item_1), 9);  SNK_KEEP(item_1); SNK_GC();
+        SNK_REQUIRE((*memo).item(n, item_1), 9);
         return item_1;
     }
-            SNK_GC();
     // L10: memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (n < 2) {
-        value_1 = py::small(n);  SNK_KEEP(value_1);
+        value_1 = py::small(n);
     } else {
-        Int fib_1 = infer_none_defaults::fib(n - 1, memo);  SNK_KEEP(fib_1); SNK_CHECK(10);
+        Int fib_1 = infer_none_defaults::fib(n - 1, memo);  SNK_KEEP(fib_1); SNK_CHECK_GC(10);
         Int fib_2 = infer_none_defaults::fib(n - 2, memo);  SNK_CHECK(10);
-        value_1 = fib_1 + fib_2;  SNK_KEEP(value_1);
+        value_1 = fib_1 + fib_2;
     }
-    (*memo).set(n, value_1);  SNK_GC();
+    (*memo).set(n, value_1);
     // L11: return memo[n]
     Int item_2{};
-    SNK_REQUIRE((*memo).item(n, item_2), 11);  SNK_KEEP(item_2); SNK_DROP(memo); SNK_GC();
+    SNK_REQUIRE((*memo).item(n, item_2), 11);
     return item_2;
 }
 
@@ -83,13 +81,12 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L14: print(fib(20))
-    Int fib_1 = infer_none_defaults::fib(20, Optional<dict<Int, Int>>{py::nothing});
-            SNK_CHECK(14); SNK_GC_WITH(fib_1);
+    Int fib_1 = infer_none_defaults::fib(20, Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK(14);
     py::print(fib_1);  SNK_CHECK_GC(14);
 
     // L27: t = Tree()
     Tree* tree_1 = py::init_rooted(py::make<Tree>(), Optional<list<str>>{py::nothing},
-            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(27); SNK_GC_WITH(tree_1);
+            Optional<dict<str, Int>>{py::nothing});  SNK_CHECK(27);
     infer_none_defaults::t = py::stored_global<Tree*>(tree_1);  SNK_CHECK(27);
     infer_none_defaults::t->add("a");  SNK_CHECK(28);
     py::print(infer_none_defaults::t->kids, infer_none_defaults::t->meta);  SNK_CHECK_GC(29);

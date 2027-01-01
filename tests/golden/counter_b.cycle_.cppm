@@ -23,9 +23,7 @@ export namespace snk::counter_b {
 
 inline Int count{};
 inline Int first{};
-
-// L7: def current() -> int:
-SNK_SMALL Int current();
+inline SNK_SMALL Int current();
 inline void snk_h_trace(py::Tracer& snk_h_tracer, void*) noexcept;
 
 // counter_b.py's top, which the initialisation runs.
@@ -60,6 +58,12 @@ void snk_h_init();
 }  // namespace snk::counter_a
 
 export namespace snk::counter_b {
+
+// L7: def current() -> int:
+inline SNK_SMALL Int current()
+{
+    return counter_b::count;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

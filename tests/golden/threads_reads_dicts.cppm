@@ -95,34 +95,32 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
     K item_1 = py::unfilled<K>();
     SNK_REQUIRE(keys.item(below_2, item_1), 41);
     K key = item_1;
-            SNK_ROOTS(d, more, keys, key, (V) item_2, (V) item_3, (V) item_4,
-                    (py::shadow::ErasedWide) held, (K) other);
     if (k < 4) {
         // L43: d[key] = more[key]
-        V item_2 = py::unfilled<V>();
-        SNK_REQUIRE(more.item(key, item_2), 43);  SNK_KEEP(item_2); SNK_GC();
+        V item_2 = py::unfilled<V>();  SNK_ROOTS(d, more, key, item_2);
+        SNK_REQUIRE(more.item(key, item_2), 43);  SNK_KEEP(item_2); SNK_DROP(more); SNK_GC();
         d.set(key, item_2);
-    } else if (k == 4) {
+    } else if (k == 4) {  SNK_ROOTS(d, key);
         if (d.contains(key)) {
             d.erase(key);  SNK_CHECK_GC(46);
         }
-                SNK_GC();
+                SNK_DROP(d, key); SNK_GC();
     } else if (k == 5) {
         // L48: d.pop(key, more[key])
-        V item_3 = py::unfilled<V>();
-        SNK_REQUIRE(more.item(key, item_3), 48);  SNK_KEEP(item_3); SNK_GC();
-        d.pop(key, item_3);  SNK_DROP(item_3); SNK_GC();
+        V item_3 = py::unfilled<V>();  SNK_ROOTS(d, more, key, item_3);
+        SNK_REQUIRE(more.item(key, item_3), 48);  SNK_KEEP(item_3); SNK_DROP(more); SNK_GC();
+        d.pop(key, item_3);  SNK_DROP(d, item_3, key); SNK_GC();
     } else if (k == 6) {
-        if (py::len(d) > 0) {
-            d.popitem();  SNK_CHECK_GC(51);
+        if (py::len(d) > 0) {  SNK_ROOTS(d);
+            d.popitem();  SNK_DROP(d); SNK_CHECK_GC(51);
         }
-    } else if (k == 7) {
-        d.update(more);  SNK_GC();
+    } else if (k == 7) {  SNK_ROOTS(d);
+        d.update(more);  SNK_DROP(d); SNK_GC();
     } else if (k == 8) {
         // L55: d.setdefault(key, more[key])
-        V item_4 = py::unfilled<V>();
-        SNK_REQUIRE(more.item(key, item_4), 55);  SNK_KEEP(item_4); SNK_GC();
-        d.setdefault(key, item_4);  SNK_DROP(item_4); SNK_GC();
+        V item_4 = py::unfilled<V>();  SNK_ROOTS(d, more, key, item_4);
+        SNK_REQUIRE(more.item(key, item_4), 55);  SNK_KEEP(item_4); SNK_DROP(more); SNK_GC();
+        d.setdefault(key, item_4);  SNK_DROP(d, item_4, key); SNK_GC();
     } else {
         // L56: elif k == 9 and r.below(4) == 0:
         //          d.clear()
@@ -137,13 +135,14 @@ template <class K, class V> void change(dict<K, V> d, dict<K, V> more, list<K> k
             std::int64_t below_3 = r->below(4);  SNK_CHECK(56);
             and_1 = below_3 == 0;
         }
-        if (and_1) {
-            d.clear();  SNK_GC();
-        } else if (k == 10) {
-            d |= more;  SNK_KEEP(d); SNK_GC();
+        if (and_1) {  SNK_ROOTS(d);
+            d.clear();  SNK_DROP(d); SNK_GC();
+        } else if (k == 10) {  SNK_ROOTS(d, more);
+            d |= more;  SNK_DROP(d, more); SNK_GC();
         } else {
             {
-                auto held = keys.slice(0, 20);  SNK_KEEP(held); SNK_GC();
+                auto held = keys.slice(0, 20);  SNK_GC_WITH(d, more, keys, r, item_1, key, held);
+                        SNK_ROOTS(d, (py::shadow::ErasedWide) held, (K) other); SNK_KEEP(held);
                 for (K other : held) {  SNK_KEEP(other); SNK_GC_POLL(61);
                     if (d.contains(other)) {
                         d.pop(other);  SNK_CHECK(63);

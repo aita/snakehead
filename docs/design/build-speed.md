@@ -158,7 +158,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   | | dev | 5.13 | 0.60 | 0.28 |
   | | release | 7.43 | 0.77 | 0.53 |
 
-  Run time (best of five, `--no-debug`): aobench 128x128 0.123 s before, 0.397 s dev, 0.121 s
+  Run time (best of five, `debug = "none"`): aobench 128x128 0.123 s before, 0.397 s dev, 0.121 s
   release. Release is as fast as before, dev
   about three times slower, as expected of `-O0`.
 
@@ -215,7 +215,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - The implementation unit is `m.impl.cpp` and its object `m-impl.o`: a module's name has no
     `-`, so neither can be another module's file. It repeats the interface's headers and
     imports, and exists for every module, empty or not.
-  - The header form (`--cxx-modules=off`, and so GCC) makes the same split since B4b (
+  - The header form (`cxx-modules = false`, and so GCC) makes the same split since B4b (
     compilers without C++20 modules get the build-speed gains too): `m.hpp` holds
     the declarations, `m.cpp` the bodies, member functions among them, and an object is keyed by
     the headers it includes (comments blanked), not by the summaries. A release build without
@@ -224,7 +224,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     alone (an inferred signature, the file's new place) compiles that unit again, not its
     importers, whose keys hold the interface with its comments blanked.
   - **Decision 2's check.** `reentry` (tests/hosts/reentry) and `aobench`, `--release
-    --no-debug`, in WSL2 with clang 21.1.8 and ld.lld (a load of about 8 from other work), 15
+    --debug=none`, in WSL2 with clang 21.1.8 and ld.lld (a load of about 8 from other work), 15
     alternating runs each, new time over old (best runs), in two rounds:
     reentry 0.983 and 1.024 (10000 x 3000), aobench 0.989 and 1.098 (256,
     2): noise. The executables agree: `aobench` has `.text` sections of the same
@@ -234,7 +234,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - **Across modules, without link-time optimisation** (the review of B4b): those
     three are one module each, so they did not see what the split costs a call into another
     module. `tests/modules/vecbench` calls `vec.Vec`'s `dot` and `getx` from another module in
-    a loop (`vecbench.py 200000000`, `--release --no-debug`, WSL2, best of 5 runs, seconds;
+    a loop (`vecbench.py 200000000`, `--release --config 'profile.release.debug="none"'`, WSL2, best of 5 runs, seconds;
     "before" is the code before the split, "split" the split before the rule below,
     "now" with it; "no lld" is clang with `ld.lld` hidden, so `Toolchain.lto` is false):
 
@@ -326,7 +326,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - With clang this is the two-phase compile (`--precompile`, then `-c m.pcm`). MSVC writes the
   IFC and the object in one compile, and still runs in parallel once the IFCs it imports exist.
 - Each job's output is kept and printed whole, in the order the jobs were listed, so the
-  output of a parallel build reads like that of a serial one. `--explain` prints in that order
+  output of a parallel build reads like that of a serial one. `-v` prints in that order
   too.
 - The critical path is the deepest chain of `precompile` jobs. A BMI without bodies (S2) is
   smaller, and so is its import chain. In the chain program that path is 400 deep, which is the
@@ -347,10 +347,10 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     more for a large one, and a 16-thread machine runs 16 of them. Set `SNAKEHEAD_JOBS` (or
     pass `-j`) there; the default is not capped.
   - **The output** of each job (stdout and stderr, in one file) is printed whole when the jobs
-    listed before it have been printed, with its `--explain` line; MSVC's only when it fails,
+    listed before it have been printed, with its `-v` line; MSVC's only when it fails,
     as before. When a job fails, no job listed after it starts, the ones before it still run,
     and the build stops with the first failure in the list's order: what a serial build
-    prints. `tests/cache_test.py` checks that `-j 1` and `-j 3` print the same `--explain`
+    prints. `tests/cache_test.py` checks that `-j 1` and `-j 3` print the same `-v`
     lines, and that a build in which every compile fails prints the first failure alone.
   - **The cache under parallel and concurrent builds.** An object's `.key` is removed before
     its compile and written after it succeeded, whole (written beside and renamed), so a build
@@ -358,7 +358,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     compile, which the program's keys read instead of the runtime objects' times (those are
     not known before the jobs run). A build holds the build directory's lock
     (`<dir>/snakehead.lock`, released when the process ends) from its first look at the cache to
-    its link: two builds into one directory, as a build with and one without `--no-debug`
+    its link: two builds into one directory, as a build with and one without `debug = "none"`
     are, run one after the other (`note: waiting for another build in DIR`), so neither
     compiles an object the other is writing or keys it (cache_test runs two at once). Where the
     file system has no locks (`lockf` fails with ENOLCK, EINVAL, EOPNOTSUPP or ENOSYS) the build
@@ -569,6 +569,82 @@ Estimate for the clean build after S1 to S4, wide program, 4 cores: 400 modules 
 ÷ 4, plus the `precompile` jobs, plus the runtime. That is 30 s or more: still about 3 times
 Rust's. **The edit targets are within reach of S1 to S6. The clean-build target is not without
 S5 or S7**, and that is why they come last, decided on the measured numbers.
+
+## A large program
+
+**Status: built** (2026-12-31), but for what "Not done" names. Everything before this section is about modules of a hundred lines. This is about a program with modules of ten thousand:
+the checker that `python_of_ocaml` makes from the compiler's OCaml, 149 modules, 180 C++ sources and 65 MB of C++. Its aim is a clean build in a few
+minutes on four processors, and one after an edit in some tens of seconds.
+
+Clang 18, a Linux container of 4 processors; **one run a number, and the machine's own speed varied by a tenth or two**, so read them so.
+
+| seconds | before | now | OCaml's own (dune, the whole compiler) |
+|---|---:|---:|---:|
+| release, clean | about 1,200 (the sum of its stages) | 541 | 42 |
+| dev, clean | not measured | 375 | |
+| release, the body of one function edited | not measured | 106 | 17 (one module) |
+| dev, the same | not measured | 99 | |
+| nothing changed | the front end again, as the program has warnings | 0.1 | |
+
+| stage of the release build | before | now |
+|---|---:|---:|
+| the front end, up to the C++ (one processor before) | 445 | 92 |
+| compiling, seconds of processor | 1,675 | 997 |
+| the link (ThinLTO), seconds of processor | 1,103 | 566 |
+| the bitcode it reads | 1.69 GB | 0.39 GB |
+| the executable | 792 MB | 274 MB |
+
+**What the time was**, and what was done:
+
+- **The headers, 180 times.** The sources read 271 MB of generated headers between them, and instantiated what these use. They are precompiled once
+  (`Build.program_pch`), with `-fpch-instantiate-templates`: compiling took 1,176 s for 1,675. It gained nothing at first: an empty `bytes`, `str` or
+  `list` was no constant, so each `inline` variable of a header had an initialiser that every source which read the header made again. They are `constexpr` now.
+- **The debug information was three quarters of the bitcode.** With the lines alone (`debug = "lines"`, the default of a release build):
+  997 s for 1,176, and the link 566 s for 923. What an error's report reads is the same.
+- **LLVM checked its own work in the link** (`--disable-verify` now): 1,103 s to 923, with the constants above.
+- **The front end searched lists** whose length is the program's: private names, the instances of a generic class, function values by type, closures by the function
+  that holds them; and a line of two megabytes was copied for each of the lines it was broken into. Some fifteen places, each a table now. The C++ is the same to the byte.
+- **Lowering and printing by several processes** (`Workers`).
+- **A program with warnings was built again each time**, to give the warnings again. They are kept.
+
+**Tried, and left:**
+
+- **No link-time optimisation:** the link takes 5 s, but each source is optimised in full: 1,441 s of processor for 1,563, and the checker runs 5% slower.
+- **`-O2` for `-O3`:** the same time to compile.
+- **Fewer template instantiations in the shadow stack's headers:** no difference.
+- **`-fpch-codegen`** (what the precompiled header instantiates is compiled once, for dev): 22.6 s for 20.6 of one source. Its functions are 1,100 of the 15,600 such that the source has.
+- **Names for the unions:** most were there already ([readable-cpp.md](readable-cpp.md)); 27,000 are written out, 4.5 MB.
+
+**The whole compiler** (2027-01-01): since then `python_of_ocaml` translates all of the compiler, 385,000 statements, and with that program the front end was
+most of what a build after an edit took. Clang 18, the same kind of machine, `--release --debug=none --separate-methods` without link-time optimisation,
+as `tools/self_host.py` builds it; one run a number:
+
+| seconds | before | now |
+|---|---:|---:|
+| clean | 766 | 599 |
+| one function of `lower/analysis` edited (33 sources compiled) | 349 | 182 |
+| the front end alone, up to the C++ (`emit cpp`) | 254 | 96 |
+| dev, clean | not measured | 464 |
+| dev, a line more in `lower/analysis` (28 sources compiled before, 2 now) | 165, with most of the front end's gain in it | 106 |
+
+What the time was, and what was done; the C++ is the same but for the order of a few declarations:
+
+- **The second run of the analyses.** The rewrites of the HIR change few bodies (92 of 34,732 functions), and the raise sets were worked out from
+  nothing again. `Effects.raises_and_fails ~again` goes on from the solution before, with the changed bodies alone; where a cycle of calls is another, anew.
+- **Inference checked every body in each of its runs** once one function of the program had no hint. A typed body that names nothing that waits for a record
+  is left for the last run (`Infer.complete`, `Unchanged.is_complete`).
+- **Definite assignment compared every pair of the flags' states** of a function with many matches; they are sorted now: 15 s to 1.
+- **Tables whose keys all met.** The hash of a type was the same for every instance of a generic class, and this program is made of one list type. The key of
+  a function was a string made at each question.
+- **Sets and lists of classes** are joined by marks, the locals of definite assignment are Patricia tries (`Id_set`), and what the runtime may run for a type is one
+  node of the call graph and not an edge for each caller.
+
+A function so small that its body stands in its module's header has its Python lines there, so a line more in the module compiled every importer again. A dev build leaves
+these bodies in the source (`Decls.bodies_in_headers`). A release build has them, and pays that.
+
+**Not done.** An edit still costs the whole front end: it checks, analyses (twice) and prints every module each time, and what is left is spread over all of it: parsing 11 s, checking 14,
+the analyses 24, the rewrites and the second run 15, lowering and printing 27. Below that, what was found of the modules that did not change would have to be kept
+([separate-compilation.md](separate-compilation.md)). In dev half of the machine code made is of functions that other sources make too (S4).
 
 ## The tasks
 

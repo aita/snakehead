@@ -334,6 +334,7 @@ void show(tuple_of<Any> xs);
 
 // L67: orted([Num(3), Num(1), Num(2)])
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     bool operator()(Num* snk_h_left, Num* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -341,6 +342,7 @@ struct lambda_closure_0 {
 
 // L67: orted([Num(3), Num(1), Num(2)])
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     bool operator()(Num* snk_h_left, Num* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -348,6 +350,7 @@ struct lambda_closure_1 {
 
 // L67: orted([Num(3), Num(1), Num(2)])
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     bool operator()(Num* snk_h_left, Num* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -355,6 +358,7 @@ struct lambda_closure_2 {
 
 // L67: orted([Num(3), Num(1), Num(2)])
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     bool operator()(Num* snk_h_left, Num* snk_h_right);
 
     void trace_fields(py::Tracer&) const;

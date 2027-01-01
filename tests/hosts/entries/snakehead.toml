@@ -3,4 +3,4 @@
 [host]
 main = "entries_run.cpp"
 sources = ["tasks.cppm"]
-stubs = ["tasks.snkstub"]
+stubs = ["tasks.stubgen.py"]

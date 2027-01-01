@@ -132,6 +132,11 @@ struct Label : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name = "a", Int size = 1);
+    inline void init_fresh_(str name = "a", Int size = 1)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->size = py::stored_fresh<Int>(this, size);
+    }
 
     // L41: def show(self) -> str:
     SNK_SMALL str show();
@@ -174,6 +179,14 @@ struct Drone : Object {
     // (the __init__ @dataclass generates)
     void init_(Int hp = 3, double speed = 1.0, float small = static_cast<float>(0.5),
             Packed* owner = nullptr);
+    inline void init_fresh_(Int hp = 3, double speed = 1.0, float small = static_cast<float>(0.5),
+            Packed* owner = nullptr)
+    {
+        this->hp = py::stored_fresh<Int>(this, hp);
+        this->speed = speed;
+        this->small = small;
+        this->owner.fresh(owner);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

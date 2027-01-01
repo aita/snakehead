@@ -69,7 +69,7 @@ str nested(Int n)
 {
     SNK_DEF("nested", 28, str);
 
-    str text;  SNK_ROOTS(n, text, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    str text;  SNK_ROOTS(n);
     while (true) {  SNK_GC_POLL(29);
         // L30: for i in range(n):
         //          if i == 3:
@@ -82,10 +82,8 @@ str nested(Int n)
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(30);
+            Int i_big_1;
+            for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1); SNK_POLL(30);
                 if (i_big_1 == 3) {
                     break;
                 }
@@ -99,9 +97,9 @@ str nested(Int n)
         }
         // L33: text = f"{n} rounds"
         str value_1 = py::format(n, " rounds");  SNK_CHECK(33);
-        text = value_1;  SNK_KEEP(text);
+        text = value_1;
         while (n > 0) {  SNK_POLL(34);
-            n -= 2;  SNK_KEEP(n); SNK_GC_BIG(n);
+            n -= 2;  SNK_KEEP(n); SNK_GC_BIG_WITH(n, text);
             if (n == 4) {
                 break;
             }

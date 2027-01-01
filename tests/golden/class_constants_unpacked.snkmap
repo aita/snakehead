@@ -12,11 +12,11 @@ file class_constants_unpacked.impl.cpp class_constants_unpacked.py
 63 8 return [1]
 f 59 64 6 made
 67 11 W = 4
-79 16 X = Y = 7
-80 19 [S, T] = [W, W + 1]
-85 20 L = M = made()
-90 21 U = V = N + X
-96 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
+76 16 X = Y = 7
+77 19 [S, T] = [W, W + 1]
+84 20 L = M = made()
+89 21 U = V = N + X
+95 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
 102 37 print(E.A, E().B, E.X, E().both())
 104 38 C.L.append(2)
 105 39 print(C.M, E.L)

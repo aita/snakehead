@@ -8,7 +8,6 @@
 // itertools' permutations and combinations of every length, and tuples made of lists.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

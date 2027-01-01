@@ -3,9 +3,9 @@ file class_features.cppm class_features.py
 0 95 main()
 31 9 class Item:
 58 21 class Bag:
-75 27 class Key:
-97 42 class Point:
-119 56 class Money:
+81 27 class Key:
+103 42 class Point:
+130 56 class Money:
 file class_features.impl.cpp class_features.py
 0 95 main()
 g 37
@@ -35,19 +35,19 @@ f 121 131 59 __str__
 141 63 return "Money(" + str(self.cents) + ")"
 f 135 144 62 __repr__
 147 66 def main() -> None:
-174 67 a = Item("  Apple ", ["red"], 0)
-177 68 print(a, a.name, a.qty)
-180 69 b = Item("apple", ["red"])
-182 70 c = Item("apple", ["green"])
-184 71 print(a == b, a == c, a != c)
-185 72 bag1 = Bag([a, c], {"x": 1})
-188 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
-192 74 bag3 = Bag([b], {"x": 2})
-194 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
-197 76 items = [a, c]
-199 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
-207 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
-215 79 items.remove(Item("apple", ["red"]))
+175 67 a = Item("  Apple ", ["red"], 0)
+178 68 print(a, a.name, a.qty)
+181 69 b = Item("apple", ["red"])
+183 70 c = Item("apple", ["green"])
+185 71 print(a == b, a == c, a != c)
+186 72 bag1 = Bag([a, c], {"x": 1})
+189 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
+193 74 bag3 = Bag([b], {"x": 2})
+195 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
+198 76 items = [a, c]
+200 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
+208 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
+216 79 items.remove(Item("apple", ["red"]))
 218 80 print(items)
 219 81 k1 = Key(1, "a")
 220 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))

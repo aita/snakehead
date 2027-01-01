@@ -49,7 +49,7 @@ for file in docs/releases/*.md; do
     python3 "$work/dist.py" sums "$files"
     awk '{ print $2 }' "$files/SHA256SUMS" > "$work/names"
     for archive in $(cat "$work/names"); do
-        [[ $archive =~ ^snakehead(-vm)?[-_]${version//./\\.}[-_](linux|macos|windows|x86_64|aarch64|amd64|arm64)[-.] ]] || { echo "$version: $archive is of another version" >&2; exit 1; }
+        [[ $archive =~ ^snakehead[-_]${version//./\\.}[-_](linux|macos|windows|x86_64|aarch64|amd64|arm64)[-.] ]] || { echo "$version: $archive is of another version" >&2; exit 1; }
     done
     if [[ ${1:-} == --dry-run ]]; then
         echo "$version: would draft a release with"; cat "$files/SHA256SUMS"

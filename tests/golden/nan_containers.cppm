@@ -79,6 +79,10 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double w);
+    inline void init_fresh_(double w)
+    {
+        this->w = w;
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Box* snk_h_other) const;

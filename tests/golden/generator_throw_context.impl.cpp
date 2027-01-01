@@ -408,10 +408,10 @@ bool plain::next(Int& out)
 void show(Generator<Int, py::NoneType, py::NoneType>* g, ValueError* e)
 {
     SNK_DEF("show", 36, void);
-    SNK_ROOTS(g, e, (Int) tmp_1, (str) print_arg0, (str) print_arg3, (str) print_arg5);
+    SNK_ROOTS(g, e, (str) print_arg0, (str) print_arg3, (str) print_arg5);
 
     // L37: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    Int tmp_1 = py::next_or_stop(g);  SNK_CHECK(37); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(37);
     SNK_TRY {
         py::throw_into(g, e);  SNK_CHECK_GC(39);
@@ -436,49 +436,40 @@ void main()
     // L45: show(in_except(), ValueError("v"))
     Generator<Int, py::NoneType, py::NoneType>* g_1 =
             py::make<generator_throw_context::in_except>();
-            SNK_ROOTS(g_1, (ValueError*) e, (Generator<Int, py::NoneType, py::NoneType>*) g_2,
-                    (ValueError*) e_1, (Generator<Int, py::NoneType, py::NoneType>*) g_3,
-                    (ValueError*) e_2, (Generator<Int, py::NoneType, py::NoneType>*) g_4,
-                    (ValueError*) e_3, (Generator<Int, py::NoneType, py::NoneType>*) g_5,
-                    (ValueError*) e_4, (Generator<Int, py::NoneType, py::NoneType>*) g_6,
-                    (ValueError*) e_5, (Generator<Int, py::NoneType, py::NoneType>*) g0,
-                    (str) tmp_1, (Generator<Int, py::NoneType, py::NoneType>*) g1, (Int) v,
-                    (Generator<Int, py::NoneType, py::NoneType>*) generator_1, (str) tmp_2,
-                    (ValueError*) pre, (KeyError*) k,
-                    (Generator<Int, py::NoneType, py::NoneType>*) g, (Int) tmp_3, (str) print_arg3);
-    ValueError* e = py::exception_with<ValueError>(py::box(str("v")));  SNK_KEEP(e); SNK_GC();
-    generator_throw_context::show(g_1, e);  SNK_DROP(e, g_1); SNK_CHECK(45);
+    ValueError* e = py::exception_with<ValueError>(py::box(str("v")));  SNK_GC_WITH(g_1, e);
+            SNK_ROOTS((Generator<Int, py::NoneType, py::NoneType>*) g0,
+                    (Generator<Int, py::NoneType, py::NoneType>*) g1, (Int) v,
+                    (Generator<Int, py::NoneType, py::NoneType>*) generator_1, (ValueError*) pre,
+                    (KeyError*) k, (Generator<Int, py::NoneType, py::NoneType>*) g,
+                    (str) print_arg3);
+    generator_throw_context::show(g_1, e);  SNK_CHECK(45);
     // L46: show(in_finally(), ValueError("w"))
     Generator<Int, py::NoneType, py::NoneType>* g_2 =
-            py::make<generator_throw_context::in_finally>();  SNK_KEEP(g_2);
-    ValueError* e_1 = py::exception_with<ValueError>(py::box(str("w")));  SNK_KEEP(e_1); SNK_GC();
-    generator_throw_context::show(g_2, e_1);  SNK_DROP(e_1, g_2); SNK_CHECK(46);
+            py::make<generator_throw_context::in_finally>();
+    ValueError* e_1 = py::exception_with<ValueError>(py::box(str("w")));  SNK_GC_WITH(g_2, e_1);
+    generator_throw_context::show(g_2, e_1);  SNK_CHECK(46);
     // L47: show(outer(), ValueError("x"))
     Generator<Int, py::NoneType, py::NoneType>* g_3 = py::make<generator_throw_context::outer>();
-            SNK_KEEP(g_3);
-    ValueError* e_2 = py::exception_with<ValueError>(py::box(str("x")));  SNK_KEEP(e_2); SNK_GC();
-    generator_throw_context::show(g_3, e_2);  SNK_DROP(e_2, g_3); SNK_CHECK(47);
+    ValueError* e_2 = py::exception_with<ValueError>(py::box(str("x")));  SNK_GC_WITH(g_3, e_2);
+    generator_throw_context::show(g_3, e_2);  SNK_CHECK(47);
     // L48: show(plain(), ValueError("y"))
     Generator<Int, py::NoneType, py::NoneType>* g_4 = py::make<generator_throw_context::plain>();
-            SNK_KEEP(g_4);
-    ValueError* e_3 = py::exception_with<ValueError>(py::box(str("y")));  SNK_KEEP(e_3); SNK_GC();
-    generator_throw_context::show(g_4, e_3);  SNK_DROP(e_3, g_4); SNK_CHECK(48);
+    ValueError* e_3 = py::exception_with<ValueError>(py::box(str("y")));  SNK_GC_WITH(g_4, e_3);
+    generator_throw_context::show(g_4, e_3);  SNK_CHECK(48);
     SNK_TRY {
         // L50: raise KeyError("caller")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("caller"))), 50);
     } SNK_EXCEPT(KeyError) {
         // L52: show(plain(), ValueError("z"))
         Generator<Int, py::NoneType, py::NoneType>* g_5 =
-                py::make<generator_throw_context::plain>();  SNK_KEEP(g_5);
-        ValueError* e_4 = py::exception_with<ValueError>(py::box(str("z")));
-                SNK_KEEP(e_4); SNK_GC();
-        generator_throw_context::show(g_5, e_4);  SNK_DROP(e_4, g_5); SNK_CHECK(52);
+                py::make<generator_throw_context::plain>();
+        ValueError* e_4 = py::exception_with<ValueError>(py::box(str("z")));  SNK_GC_WITH(g_5, e_4);
+        generator_throw_context::show(g_5, e_4);  SNK_CHECK(52);
         // L53: show(in_except(), ValueError("u"))
         Generator<Int, py::NoneType, py::NoneType>* g_6 =
-                py::make<generator_throw_context::in_except>();  SNK_KEEP(g_6);
-        ValueError* e_5 = py::exception_with<ValueError>(py::box(str("u")));
-                SNK_KEEP(e_5); SNK_GC();
-        generator_throw_context::show(g_6, e_5);  SNK_DROP(e_5, g_6); SNK_CHECK(53);
+                py::make<generator_throw_context::in_except>();
+        ValueError* e_5 = py::exception_with<ValueError>(py::box(str("u")));  SNK_GC_WITH(g_6, e_5);
+        generator_throw_context::show(g_6, e_5);  SNK_CHECK(53);
         Generator<Int, py::NoneType, py::NoneType>* g0 = py::make<generator_throw_context::plain>();
                 SNK_KEEP(g0);
         SNK_TRY {
@@ -487,8 +478,8 @@ void main()
         } SNK_EXCEPT(ValueError, x) {
             // L58: print("unstarted | context", repr(x.__context__))
             str tmp_1 = py::exception_repr_or_none(py::exception_context(x));
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-            py::print("unstarted | context", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(58);
+                    SNK_CHECK(58); SNK_GC_WITH(tmp_1);
+            py::print("unstarted | context", tmp_1);  SNK_CHECK_GC(58);
         } SNK_END_GUARD  SNK_DROP(g0); SNK_PASS();
         Generator<Int, py::NoneType, py::NoneType>* g1 = py::make<generator_throw_context::plain>();
                 SNK_KEEP(g1);
@@ -506,8 +497,8 @@ void main()
         } SNK_EXCEPT(ValueError, x) {
             // L65: print("finished | context", repr(x.__context__))
             str tmp_2 = py::exception_repr_or_none(py::exception_context(x));
-                    SNK_KEEP(tmp_2); SNK_CHECK_GC(65);
-            py::print("finished | context", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(65);
+                    SNK_CHECK(65); SNK_GC_WITH(tmp_2);
+            py::print("finished | context", tmp_2);  SNK_CHECK_GC(65);
         } SNK_END_GUARD  SNK_DROP(g1); SNK_PASS();
     } SNK_END_TRY
     ValueError* pre = py::exception_with<ValueError>(py::box(str("unset")));
@@ -529,7 +520,7 @@ void main()
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<generator_throw_context::in_except>();
             SNK_KEEP(g);
     // L77: print(next(g))
-    Int tmp_3 = py::next_or_stop(g);  SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+    Int tmp_3 = py::next_or_stop(g);  SNK_CHECK(77); SNK_GC_WITH(tmp_3);
     py::print(tmp_3);  SNK_CHECK_GC(77);
     SNK_TRY {
         py::throw_into(g, k);  SNK_CHECK_GC(79);
@@ -547,7 +538,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_throw_context::main();  SNK_CHECK_GC(84);
+    generator_throw_context::main();  SNK_CHECK(84);
 }
 
 // The module's initialisation (generator_throw_context.py's top): it runs once, at the first import

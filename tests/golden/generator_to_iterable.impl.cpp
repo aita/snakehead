@@ -89,14 +89,14 @@ void snk_h_top()
     ::snk::itertools::pairwise<Int>* pairwise_1 =
             py::make<::snk::itertools::pairwise<Int>>(py::make<generator_to_iterable::gen>(4));
             SNK_ROOTS(comp, elt, pairwise_1, (list<Int>) comp_2, (Int) elt_2,
-                    (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1);
+                    (Iterator<Int>*) generator_1);
     SNK_TRY {
         while (pairwise_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(11);
 
 
             comp.append(elt);
         }
-                SNK_KEEP(elt); SNK_CHECK_GC(11);
+                SNK_CHECK(11);
     } SNK_FINALLY {
         py::close_generator(pairwise_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(pairwise_1, elt); SNK_PASS();
@@ -106,9 +106,8 @@ void snk_h_top()
 
     Generator<Int, py::NoneType, py::NoneType>* iterable = py::make<generator_to_iterable::gen>(9);
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
-            SNK_KEEP(islice_1); SNK_CHECK_GC(11);
-    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_CHECK(11);
+    Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(11);
 

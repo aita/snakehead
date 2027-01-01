@@ -52,12 +52,10 @@ void Shared::run(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(this, n, _from_1, _to_1, _range_1);
+        Int _big_1;  SNK_ROOTS(this, _range_1, _big_1, (py::shadow::ErasedWide) held);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(15);
             {
@@ -75,7 +73,7 @@ void Shared::run(Int n)
                     SNK_PASS();
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(this, (py::shadow::ErasedWide) held_2);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(15);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -102,18 +100,15 @@ void Shared::run(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Shared*) shared_1, (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
-            (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
-            (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-            (::snk::threading::Thread*) t_2);
+    SNK_ROOTS((list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
+            (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_1,
+            (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_2);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     // L24: s = Shared()
-    Shared* shared_1 = py::init_rooted(py::make<Shared>());  SNK_KEEP(shared_1); SNK_CHECK_GC(24);
-    py::store_global(field_ranges_threads::s, py::stored_global<Shared*>(shared_1));
-            SNK_DROP(shared_1); SNK_CHECK(24);
+    Shared* shared_1 = py::init_rooted(py::make<Shared>());  SNK_CHECK(24);
+    py::store_global(field_ranges_threads::s, py::stored_global<Shared*>(shared_1));  SNK_CHECK(24);
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_KEEP(comp);
     for (std::int64_t ZuZu25_5 = 0; ZuZu25_5 < 3; ) {  SNK_GC_POLL(25);
@@ -131,11 +126,12 @@ void snk_h_top()
     }
     py::store_global(field_ranges_threads::ts,
             py::stored_own_global<list<::snk::threading::Thread*>>(comp));  SNK_DROP(comp);
-    ::snk::threading::Thread* t_value;
+    ::snk::threading::Thread* t_value = nullptr;
     {
         auto held = py::load_own_global(field_ranges_threads::ts);  SNK_KEEP(held);
-        for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_KEEP(t_value_item_1); SNK_GC();
-            t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(26);
+        for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_GC_WITH(t_value_item_1);
+            t_value = t_value_item_1;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 26);
             py::store_global(field_ranges_threads::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(field_ranges_threads::snk_h_set_t, true);
@@ -147,9 +143,9 @@ void snk_h_top()
     }
     {
         auto held_2 = py::load_own_global(field_ranges_threads::ts);  SNK_KEEP(held_2);
-        for (::snk::threading::Thread* t_value_item_2 : held_2) {
-                    SNK_KEEP(t_value_item_2); SNK_GC();
-            t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(28);
+        for (::snk::threading::Thread* t_value_item_2 : held_2) {  SNK_GC_WITH(t_value_item_2);
+            t_value = t_value_item_2;
+            SNK_REQUIRE(SNK_POLLED_WITH(t_value), 28);
             py::store_global(field_ranges_threads::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(field_ranges_threads::snk_h_set_t, true);
@@ -159,7 +155,6 @@ void snk_h_top()
             t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(29);
         }
     }
-            SNK_DROP(t_value);
     py::print(py::load(py::load_global(field_ranges_threads::s)->clamped),
             py::load(py::load_global(field_ranges_threads::s)->masked),
             py::load(py::load_global(field_ranges_threads::s)->fixed),

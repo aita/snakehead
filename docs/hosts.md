@@ -35,7 +35,7 @@ class Ball(Node):
 | File | Written by | What it is |
 |---|---|---|
 | `arena.hpp` | you | the host's classes and functions |
-| `arena.snkstub` | you | what the C++ does not say: which functions allocate, which methods are properties |
+| `arena.stubgen.py` | you | what the C++ does not say: which functions allocate, which methods are properties |
 | `arena.pyi`, `arena_trace.cpp` | `snakehead stubgen` | the API as Python sees it, and the collector's tables; checked in, not edited |
 | `arena.py` | you | the same API in Python, so that a script also runs under CPython |
 | `snakehead.toml` | you | how the program is built |
@@ -79,7 +79,7 @@ struct Vec : snakehead::Object {
 - The constructor is the script's `Vec(1.0, 2.0)`, and `init`, with the same parameters, is what a script subclass's
   `super().__init__(...)` calls. Give the constructor's parameters defaults: a script class with an `__init__` of its own
   is made with none, then initialised. An `init` that makes script objects
-  needs `allocates=True` in the `.snkstub` ("The stub" below), under the name `ns::Class::init`. One that never reports an
+  needs `allocates=True` in the stub file ("The stub" below), under the name `ns::Class::init`. One that never reports an
   error may be claimed `noraise=True`, which makes `Vec(x, y)` cheaper in a hot loop.
 - **`snakehead_operators = true` makes methods with these names operators**, and only that: a script writes
   `a + b`, and `a.add(b)` does not exist.
@@ -122,7 +122,7 @@ private:
 ```
 
 - `layer` is a public field, which a script reads and writes directly. `pos` and `set_pos` become the property `node.pos`
-  (the `.snkstub` below says so). Each read makes a new `Vec`, so `node.pos.x = 1.0` changes a copy; a script writes
+  (the stub file below says so). Each read makes a new `Vec`, so `node.pos.x = 1.0` changes a copy; a script writes
   `node.pos = Vec(1.0, node.pos.y)`.
 - A script class overrides **virtual** methods, and the host calls them as any virtual: `node->update(dt)`. An override may
   raise, so call one through a host entry ("The frame loop" below).
@@ -161,7 +161,7 @@ private:
   `trace_fields`, which stubgen defines. That is what keeps the nodes alive. Stubgen leaves out a class with a raw pointer to
   a script object in a field, because the collector would not see it.
 - A `std::span<const T>` parameter takes several values (for objects, `std::span<Node* const>`). Named with `args=` in the
-  `.snkstub` it is Python's `*nodes`, and the parameters after it are keyword-only: `scene.place(a, b, layer=1)`. Without
+  stub file it is Python's `*nodes`, and the parameters after it are keyword-only: `scene.place(a, b, layer=1)`. Without
   `args=` it is `T | list[T]`, one value or a list of them. The span is valid during the call only.
 - The method is `place`, not `add`, because the class has the marker, so `add` would have to be `+`. Stubgen says so:
   "in a class with snakehead_operators this is `__add__` ... give a method that is something else another name".
@@ -169,7 +169,9 @@ private:
 ### The stub
 
 ```python
-# arena.snkstub
+# arena.stubgen.py
+from snakehead.stubs import function, stubgen
+
 stubgen(
     header="arena.hpp",
     namespace="arena",
@@ -186,7 +188,9 @@ stubgen(
 )
 ```
 
-`snakehead stubgen arena.snkstub` writes the stub (it needs clang). For `Scene`:
+`snakehead stubgen arena.stubgen.py` writes the stub (it needs clang), and so does `python arena.stubgen.py`, which runs that command. The
+compiler reads the file and does not run it: it has one call of `stubgen`, whose arguments are literals and `function(...)`. No `import` finds a
+file of such a name, so it may stand beside the host's own modules. For `Scene`:
 
 ```python
 @cpp("arena::Scene")
@@ -371,11 +375,11 @@ void run()
 
 [host]
 runner = "arena::run_program"
-stubs = ["arena.snkstub"]
+stubs = ["arena.stubgen.py"]
 ```
 
 ```
-snakehead stubgen arena.snkstub
+snakehead stubgen arena.stubgen.py
 snakehead run bounce.py
 ```
 
@@ -437,7 +441,7 @@ goes out when the process exits, also in a process that is not the runtime's own
 A host may take the lines itself: `snakehead::set_stream_sink(sink, data)`, or `set_line_sink`, whose sink gets a `std::FILE*`, `stdout` or `stderr`, for the stream.
 
 **`SNAKEHEAD_HASH_SEED`** ([Options](options.md#the-seed-of-the-hashes)) is read under a host too. A bad value does not end the host's process: the sink above, or stderr where there is none, is told
-once, and a random secret is taken. A host that wants one seed whatever the environment says builds with `--hash-seed N`.
+once, and a random secret is taken. A host that wants one seed whatever the environment says builds with `hash-seed = N` in `[build]`.
 
 ## The host API and the project file
 
@@ -455,7 +459,7 @@ implemented and tested.
   takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
   `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
 - **Which build form a host allows.** A `__cpp_module__` host needs the module form
-  (`--cxx-modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
+  (`cxx-modules = true`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
   deriving `snakehead::Object`, as `tests/vm/hosts/gauge/gauge.hpp`) needs the header form: the
   module form imports the runtime as the module `snakehead`, and the header would declare its
@@ -464,8 +468,8 @@ implemented and tested.
   the header's declarations are the same entities, which the compiler merges, and such a program
   builds in the module form. With clang 18 (which fails to merge a class with inline virtual
   members), clang 21 and later (which with libstdc++ 15 fails to merge the standard headers'
-  functions) and MSVC (not measured), `snakehead build --cxx-modules` builds it in the header form,
-  with a note, as it does for `--cc gcc`; `snakehead emit cpp --cxx-modules` reports it
+  functions) and MSVC (not measured), `snakehead build --config build.cxx-modules=true` builds it in the header form,
+  with a note, as it does for `--cc gcc`; `snakehead emit cpp --config build.cxx-modules=true` reports it
   (`tests/corpus_test.py`, RUNTIME_HEADER_HOSTS). A program whose host has `main` (`runner` or `main` in `[host]`) is
   built so with every compiler: its `main` is in no module, where clang 19 does not merge the two (`tests/hosts/arena`).
 - **An `int` at the boundary** is the host's `std::int64_t`. An argument is converted where the
@@ -565,7 +569,7 @@ implemented and tested.
   Button* button(std::span<const std::string_view> keys, std::span<const std::string_view> pad = {}) noexcept;
   ```
   ```python
-  functions={"ns::Controls::button": function(args="keys", allocates=True)}      # the .snkstub
+  functions={"ns::Controls::button": function(args="keys", allocates=True)}      # the stub file
   def button(self, *keys: str, pad: str | list[str] = []) -> Button: ...         # the stub
   controls.button("space", "w", pad="a")        controls.button(*names, pad=["b", "r2"])
   ```
@@ -673,7 +677,7 @@ implemented and tested.
   a script subclass without one takes the host class's constructors over (`using
   Sprite::Sprite;`), and passes them on to its own subclasses. A module variable of the stub, `keyboard: Annotated[Keyboard,
   cpp("ns::keyboard")]`, is the C++ variable itself wherever a script names it. Stubgen writes
-  all three with `attributes=True` in the `.snkstub`: the public fields of those types, the
+  all three with `attributes=True` in the stub file: the public fields of those types, the
   constructor with the most parameters (noexcept, with a method `init` of the same parameters)
   as `__init__`, the API namespace's variables holding a pointer to one of its classes, and
   parameters' default values (numbers, bools, `nullptr` as None, which makes the type `T |
@@ -681,7 +685,7 @@ implemented and tested.
   functions. Without it the stub is as before.
 - **Host classes' properties and nullable results** (G4, for the Python API's
   `node.children`, `node.parent`, `node.find(name)`, and with setters `node.x`, `node.scale`,
-  `node.z_index`). A method named in the `.snkstub` with
+  `node.z_index`). A method named in the stub file with
   `function(property=True)` is written `@property` in the stub: a script reads it as an
   attribute, `n.parent`, which calls the method on the object (a host method call, B17;
   `allocates=True` as for any method). It takes no arguments, returns a value and is not
@@ -752,7 +756,7 @@ implemented and tested.
   `__init__`: `functions={"ns::Vec::Vec": function(noraise=True)}` (or of `ns::Vec::init`), or
   `[[clang::annotate("snakehead::noraise")]]` before either. The claim is of both, and saves a test and a root where
   an object is made; a claimed one that reports an error is the fatal error (`tests/expect/noraise_init`). What else the
-  `.snkstub` says of a constructor is said of `ns::Vec::init`. An `int` argument past 64 bits is an `OverflowError` of the
+  stub file says of a constructor is said of `ns::Vec::init`. An `int` argument past 64 bits is an `OverflowError` of the
   call, claimed or not (`Effects.claimed_raises_overflow`): a `@noraise` function of the script's may pass one whose form
   or range shows that it fits (a constant, `len()`, `n` after `if 0 <= n < 1000:`), or in a `try`; any other is an error that names
   the argument (`Effects.converted`; `tests/rejects/host/host_noraise_int*.py`). A class whose stub has no `__init__` is made with its default constructor, which must
@@ -797,7 +801,7 @@ implemented and tested.
   "Runtime type information");
   **stubgen defines `trace_fields`** from the fields it reads in clang's AST: the base host
   class's part first (`snakehead::trace_base<Base>`), then each traced field. It writes the
-  definitions into the file the `.snkstub` names with `trace_output=`, checked in beside the
+  definitions into the file the stub file names with `trace_output=`, checked in beside the
   stub and compared by `stubgen --check` like it; the build compiles it after the host's
   module interfaces, as a module implementation unit (`module tree;`) or, for a header, as a
   source that includes it. A script class deriving from a host class traces the host part
@@ -806,7 +810,7 @@ implemented and tested.
   `fn` or `Handle`, a raw pointer to a heap class, a `member` of a class of another API), one
   that defines `trace_fields` itself, and one with traced fields that does not declare it;
   the reason is in the stub's closing comment (`tree::Cache`, `tree::Loose`, `tasks::Holder`).
-  With `descriptors=True` in the `.snkstub`, **stubgen also defines each class's `gc_type` and
+  With `descriptors=True` in the stub file, **stubgen also defines each class's `gc_type` and
   `descriptor`** in that file (step 1a): `snakehead::heap_type<T>()` (`heap_type<T,
   &T::finalize>()` when the class has a `finalize`) and `snakehead::describe<T, Ancestors...>("Name",
   "module")`, with the stub's Python name and module and the class's ancestors among the API's
@@ -828,11 +832,18 @@ implemented and tested.
   also count the script depth (`snakehead::script_depth()`, 0 at an idle point).
 - **No `__del__`** (SPEC.md 5.2 A6): a class defining it is rejected.
 - **`snakehead stubgen`** generates the stub from a header or a module interface unit, read by
-  `clang++ -Xclang -ast-dump=json`, as a `.snkstub` file directs (one Python module per file;
-  several may share a directory):
+  `clang++ -Xclang -ast-dump=json`, as a stub file `NAME.stubgen.py` directs (one Python module per file;
+  several may share a directory). clang is needed for this alone: a program built with MSVC or GCC has its stubs from
+  `--cc clang` too, and Xcode's clang will do. A module interface is read as plain C++, with `SNAKEHEAD_NO_MODULES`
+  defined and the runtime's header in place of `import snakehead;`, so that no clang has to build C++ modules;
+  only one that imports another module of yours is read as a module, with what `clang_args=` says of where that one is
+  (`-fmodule-file=...`). That takes the runtime's own module, which clang 20 does not build with MSVC's headers and
+  Xcode's clang cannot read, so stubgen is not expected to read such an interface on Windows or macOS (not tried):
 
   ```python
-  # host.snkstub
+  # host.stubgen.py
+  from snakehead.stubs import function, stubgen
+
   stubgen(
       module_interface="host.cppm",     # or header="host.hpp" with namespace="host"
       output="host.pyi",
@@ -858,8 +869,7 @@ implemented and tested.
   `__all__`, where present, decides instead. Members starting with `_` stay ordinary C++
   members (other classes of the module may use them) but are not offered to the host.
 - **The project file `snakehead.toml`**, found upward from the source, says how a program is
-  built; it and the `.snkstub` files are Python syntax with literals and a few known calls only,
-  never executed:
+  built:
 
   ```toml
   # or entry = "game::main" in [host]
@@ -867,7 +877,7 @@ implemented and tested.
   [host]
   main = "reentry_run.cpp"
   sources = ["host.cppm"]
-  stubs = ["host.snkstub"]
+  stubs = ["host.stubgen.py"]
   # the host's notices, appended to the program's
   notices = ["THIRD-PARTY-NOTICES.txt"]
 
@@ -965,10 +975,10 @@ implemented and tested.
   `-luser32`: clang's driver takes `user32.lib` for a file). A library file is for one toolchain, and Snakehead
   does not build it: a project that builds with several is generated for each.
 
-  **`snakehead stubgen` with explicit `.snkstub` files reads no project**: `snakehead stubgen
-  host.snkstub` takes the files' own `stubgen(...)` calls and none of a `snakehead.toml`'s
+  **`snakehead stubgen` with explicit files reads no project**: `snakehead stubgen
+  host.stubgen.py` takes the files' own `stubgen(...)` calls and none of a `snakehead.toml`'s
   `include_dirs`, so a header the C++ includes by a path relative to a directory such as the
-  checkout's root is not found. Such a host is generated with `snakehead stubgen --project FILE`,
+  checkout's root is not found. Such a host is generated with `snakehead stubgen --manifest-path FILE`,
   or with no file named, from the `snakehead.toml` found upward (its `stubs` in `[host]` and
   `include-dirs` in `[host]`).
 
@@ -976,7 +986,7 @@ implemented and tested.
   MSVC or clang on Windows with the static C runtime, `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`
   in CMake, which Snakehead's toolchains link), and write `include-dirs` its headers' root,
   its `defines` and `libraries` that file. `snakehead_gc` is not listed: the collector is
-  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's dev builds, and `--debug-checks`, define it with
+  in Snakehead's runtime. A library that uses the collector is a release build, without `SNAKEHEAD_GC_DEBUG` (Snakehead's dev builds, and `debug-checks = true`, define it with
   `SNAKEHEAD_DEBUG`) and, with MSVC, without `/D_HAS_EXCEPTIONS=0`; neither changes what the
   headers declare.
 

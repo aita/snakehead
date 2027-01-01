@@ -21,8 +21,7 @@ import math;
 namespace snk::dynamic_function_attributes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::NameError, py::Object, py::Optional, py::fn,
-        py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::NameError, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_function_attributes.py";
 
@@ -32,11 +31,11 @@ Any snk_u_Zudyn_attr_benchZddataZdof(Any other, Any has_other, Any there)
     SNK_DEF("_dyn_attr_bench$data$of", 0, Any);
 
     Any result = {};
-    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, there, result, found);
+    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
         found = dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata;  SNK_KEEP(found);
         // L0:
-        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK_GC(0);
+        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK(0);
         if (tmp_1) {
             result = py::box(true);  SNK_KEEP(result); SNK_GC();
             return;
@@ -44,9 +43,9 @@ Any snk_u_Zudyn_attr_benchZddataZdof(Any other, Any has_other, Any there)
         result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -62,21 +61,22 @@ Any snk_u_Zudyn_attr_benchZdrunsZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_bench$runs$of", 0, Any);
 
-    Any result = {};  SNK_ROOTS(other, has_other, there, result, (Int) found);
+    Any result = {};
+    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
-        Int found = dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns;  SNK_KEEP(found);
+        found = dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns;  SNK_KEEP(found);
         // L0:
-        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK_GC(0);
+        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK(0);
         if (tmp_1) {
             result = py::box(true);  SNK_KEEP(result); SNK_GC();
             return;
         }
-        result = py::box(found);  SNK_KEEP(result); SNK_GC();
+        result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -92,24 +92,25 @@ Any snk_u_Zudyn_attr_countZdnZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_count$n$of", 0, Any);
 
-    Any result = {};  SNK_ROOTS(other, has_other, there, result, (Int) found);
+    Any result = {};
+    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, there, result, (Any) found);
     SNK_TRY {
         // L0:
         SNK_REQUIRE(py::var_is_set(dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn,
                 py::FaultKind::NameError, "name '_dyn_attr_count$n' is not defined"), 0);  SNK_GC();
-        Int found = dynamic_function_attributes::snk_u_Zudyn_attr_countZdn;  SNK_KEEP(found);
+        found = dynamic_function_attributes::snk_u_Zudyn_attr_countZdn;  SNK_KEEP(found);
         // L0:
         bool tmp_1 = py::dyn::truth(there);  SNK_CHECK(0);
         if (tmp_1) {
             result = py::box(true);  SNK_KEEP(result); SNK_GC();
             return;
         }
-        result = py::box(found);  SNK_KEEP(result); SNK_GC();
+        result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -125,23 +126,22 @@ Any snk_u_Zudyn_attr_countZdofZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_count$of$of", 0, Any);
 
-    Any result = {};  SNK_ROOTS(other, has_other, there, result, (Optional<str>) found);
+    Any result = {};
+    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
-        Optional<str> found = dynamic_function_attributes::snk_u_Zudyn_attr_countZdof;
-                SNK_KEEP(found);
+        found = dynamic_function_attributes::snk_u_Zudyn_attr_countZdof;  SNK_KEEP(found);
         // L0:
-        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK_GC(0);
+        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK(0);
         if (tmp_1) {
             result = py::box(true);  SNK_KEEP(result); SNK_GC();
             return;
         }
-        result = std::visit([](const auto& v) { return py::box(v); }, found);
-                SNK_KEEP(result); SNK_DROP(found); SNK_GC();
+        result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -157,21 +157,22 @@ Any snk_u_Zudyn_attr_countedZddataZdof(Any other, Any has_other, Any there)
 {
     SNK_DEF("_dyn_attr_counted$data$of", 0, Any);
 
-    Any result = {};  SNK_ROOTS(other, has_other, there, result, (Int) found);
+    Any result = {};
+    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, result, (Any) found);
     SNK_TRY {
-        Int found = dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata;  SNK_KEEP(found);
+        found = dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata;  SNK_KEEP(found);
         // L0:
-        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK_GC(0);
+        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK(0);
         if (tmp_1) {
             result = py::box(true);  SNK_KEEP(result); SNK_GC();
             return;
         }
-        result = py::box(found);  SNK_KEEP(result); SNK_GC();
+        result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -188,7 +189,7 @@ Any snk_u_Zudyn_attr_fibZdcacheZdof(Any other, Any has_other, Any there)
     SNK_DEF("_dyn_attr_fib$cache$of", 0, Any);
 
     Any result = {};
-    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, there, result, found);
+    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, there, result, (Any) found);
     SNK_TRY {
         // L0:
         SNK_REQUIRE(py::var_is_set(dynamic_function_attributes::snk_h_set_Zudyn_attr_fibZdcache,
@@ -204,9 +205,9 @@ Any snk_u_Zudyn_attr_fibZdcacheZdof(Any other, Any has_other, Any there)
         result = found;  SNK_KEEP(result);
     } SNK_EXCEPT(NameError) {
         // L0:
-        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK(0);
         if (tmp_2) {
-            result = other;  SNK_KEEP(result);
+            result = other;
             return;
         }
         // L0:
@@ -217,12 +218,16 @@ Any snk_u_Zudyn_attr_fibZdcacheZdof(Any other, Any has_other, Any there)
     return result;
 }
 
+}  // namespace snk::dynamic_function_attributes
+
+namespace snk::dynamic_function_attributes {
+
 // L5: def bench(n):
-Any bench(Int n)
+Any bench(Any n)
 {
     SNK_DEF("bench", 5, Any);
-    SNK_ROOTS(n, (Any) _dyn_attr_benchdataof_1, (list<Int>) comp, (Any) tmp_1,
-            (Any) _dyn_attr_benchdataof_2, (Any) tmp_2, (Any) _dyn_attr_benchrunsof_1);
+    SNK_ROOTS(n, (Any) _dyn_attr_benchdataof_1, (Any) tmp_1, (Any) tmp_3,
+            (Any) _dyn_attr_benchdataof_2, (Any) tmp_4);
 
     // L6: if bench.data is None:
     //         bench.data = list(range(n))
@@ -231,71 +236,86 @@ Any bench(Int n)
             SNK_KEEP(_dyn_attr_benchdataof_1); SNK_CHECK_GC(6);
     if (_dyn_attr_benchdataof_1.is_none()) {
         // L7: bench.data = list(range(n))
-        list<Int> comp = py::range_list(0, n, 1);  SNK_KEEP(comp); SNK_GC();
-        Any tmp_1 = py::dyn::box_copy(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(7);
-        dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata = py::stored_global<Any>(tmp_1);
-                SNK_DROP(tmp_1); SNK_CHECK(7);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {n});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
+                SNK_DROP(tmp_1); SNK_CHECK(7); SNK_GC_WITH(tmp_2);
+        dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata = py::stored_global<Any>(tmp_2);
+                SNK_CHECK(7);
     }
             SNK_GC();
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZdrunsZdof(Any(), py::box(false),
             py::box(false));  SNK_CHECK_GC(8);
-    dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns += 1;
-    dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns =
-            py::stored_global<Int>(dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns);
+    // L8: bench.runs += 1
+    Any tmp_3 = py::dyn::iadd(dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns,
+            py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(8);
+    dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns = py::stored_global<Any>(tmp_3);
+            SNK_CHECK(8);
     // L9: return sum(bench.data), bench.runs
     Any _dyn_attr_benchdataof_2 = dynamic_function_attributes::snk_u_Zudyn_attr_benchZddataZdof(
             Any(), py::box(false), py::box(false));
             SNK_KEEP(_dyn_attr_benchdataof_2); SNK_CHECK_GC(9);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {_dyn_attr_benchdataof_2});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_attr_benchdataof_1, _dyn_attr_benchdataof_2, n);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sum", {_dyn_attr_benchdataof_2});
+            SNK_KEEP(tmp_4); SNK_DROP(_dyn_attr_benchdataof_1, _dyn_attr_benchdataof_2, n, tmp_3);
             SNK_CHECK_GC(9);
     Any _dyn_attr_benchrunsof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_benchZdrunsZdof(
             Any(), py::box(false), py::box(false));
-            SNK_KEEP(_dyn_attr_benchrunsof_1); SNK_CHECK_GC(9);
-    return py::box(std::pair<Any, Any>{tmp_2, _dyn_attr_benchrunsof_1});
+            SNK_CHECK(9); SNK_GC_WITH(_dyn_attr_benchrunsof_1);
+    return py::box(std::pair<Any, Any>{tmp_4, _dyn_attr_benchrunsof_1});
 }
 
 // L17: def fib(n):
-Any fib(Int n)
+Any fib(Any n)
 {
     SNK_DEF_RECURSIVE("fib", 17, Any);
 
-    Any r = py::dyn::unbound();
-            SNK_ROOTS(n, (Any) snk_u, (Any) _dyn_attr_fibcacheof_1, (Any) _dyn_attr_fibcacheof_2,
-                    (Any) tmp_2, (Any) value_3, (Any) fib_1, (Any) chained21_4,
-                    (Any) _dyn_attr_fibcacheof_3);
+    Any r = py::dyn::unbound();  SNK_ROOTS(n, (Any) fib_1, (Any) chained21_4);
     // L19: if n in fib.cache:
     //          return fib.cache[n]
-    Any snk_u = py::box(n);  SNK_KEEP(snk_u); SNK_GC();
     Any _dyn_attr_fibcacheof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
-            py::box(false), py::box(false));  SNK_KEEP(_dyn_attr_fibcacheof_1); SNK_CHECK_GC(19);
-    bool tmp_1 = py::dyn::is_in(snk_u, _dyn_attr_fibcacheof_1);
-            SNK_DROP(_dyn_attr_fibcacheof_1, snk_u); SNK_CHECK(19);
+            py::box(false), py::box(false));  SNK_CHECK(19); SNK_GC_WITH(_dyn_attr_fibcacheof_1);
+    bool tmp_1 = py::dyn::is_in(n, _dyn_attr_fibcacheof_1);  SNK_CHECK(19);
     if (tmp_1) {
         // L20: return fib.cache[n]
         Any _dyn_attr_fibcacheof_2 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(
                 Any(), py::box(false), py::box(false));
-                SNK_KEEP(_dyn_attr_fibcacheof_2); SNK_CHECK_GC(20);
-        Any tmp_2 = py::dyn::getitem(_dyn_attr_fibcacheof_2, py::box(n));
-                SNK_KEEP(tmp_2); SNK_DROP(_dyn_attr_fibcacheof_2); SNK_CHECK_GC(20);
+                SNK_CHECK(20); SNK_GC_WITH(_dyn_attr_fibcacheof_2);
+        Any tmp_2 = py::dyn::getitem(_dyn_attr_fibcacheof_2, n);  SNK_CHECK(20);
         return tmp_2;
     }
-    // L21: fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
-    Any value_3;  SNK_KEEP(value_3);
-    if (n < 2) {
-        value_3 = py::box(n);  SNK_KEEP(value_3); SNK_GC();
-    } else {
-        Any fib_1 = dynamic_function_attributes::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK(21);
-        Any fib_2 = dynamic_function_attributes::fib(n - 2);  SNK_CHECK(21);
-        Any tmp_3 = py::dyn::add(fib_1, fib_2);  SNK_DROP(fib_1); SNK_CHECK(21);
-        value_3 = tmp_3;  SNK_KEEP(value_3);
+    Any value_2;
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_1 = false;
+        if (!py::dyn::quick_lt(n, py::box(Int(2)), is_1))
+            break;
+        if (is_1) {
+            value_2 = n;
+            quick_2 = true;
+            break;
+        }
+        break;
     }
-    Any chained21_4 = value_3;  SNK_KEEP(chained21_4); SNK_DROP(value_3);
+            SNK_GC_WITH(value_2);
+    if (!quick_2) {
+        bool tmp_3 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(21);
+        Any value_3;
+        if (tmp_3) {
+            value_3 = n;
+        } else {
+            Any tmp_4 = py::dyn::sub(n, py::box(Int(1)));  SNK_CHECK(21); SNK_GC_WITH(tmp_4);
+            Any fib_1 = dynamic_function_attributes::fib(tmp_4);  SNK_KEEP(fib_1); SNK_CHECK(21);
+            Any tmp_5 = py::dyn::sub(n, py::box(Int(2)));  SNK_CHECK(21); SNK_GC_WITH(tmp_5);
+            Any fib_2 = dynamic_function_attributes::fib(tmp_5);  SNK_CHECK(21);
+            Any tmp_6 = py::dyn::add(fib_1, fib_2);  SNK_DROP(fib_1); SNK_CHECK(21);
+            value_3 = tmp_6;
+        }
+        value_2 = value_3;
+    }
+    Any chained21_4 = value_2;  SNK_KEEP(chained21_4);
     // L21: fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
     Any _dyn_attr_fibcacheof_3 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
-            py::box(false), py::box(false));  SNK_KEEP(_dyn_attr_fibcacheof_3); SNK_CHECK_GC(21);
-    py::dyn::setitem(_dyn_attr_fibcacheof_3, py::box(n), chained21_4);
-            SNK_DROP(_dyn_attr_fibcacheof_3, n); SNK_CHECK_GC(21);
+            py::box(false), py::box(false));  SNK_CHECK(21); SNK_GC_WITH(_dyn_attr_fibcacheof_3);
+    py::dyn::setitem(_dyn_attr_fibcacheof_3, n, chained21_4);  SNK_CHECK(21);
     r = chained21_4;
     return r;
 }
@@ -310,55 +330,59 @@ Any count()
     // L35: count.n += 1
     SNK_REQUIRE(py::var_is_set(dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn,
             py::FaultKind::NameError, "name '_dyn_attr_count$n' is not defined"), 35);  SNK_GC();
-    dynamic_function_attributes::snk_u_Zudyn_attr_countZdn += 1;
-    dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
-            py::stored_global<Int>(dynamic_function_attributes::snk_u_Zudyn_attr_countZdn);
+    Any tmp_1 = py::dyn::iadd(dynamic_function_attributes::snk_u_Zudyn_attr_countZdn,
+            py::box(Int(1)));  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+    dynamic_function_attributes::snk_u_Zudyn_attr_countZdn = py::stored_global<Any>(tmp_1);
+            SNK_CHECK(35);
+    dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = true;
     // L36: return count.n
     Any _dyn_attr_countnof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_countZdnZdof(Any(),
             py::box(false), py::box(false));  SNK_CHECK(36); SNK_GC_WITH(_dyn_attr_countnof_1);
     return _dyn_attr_countnof_1;
 }
 
-void start_closure_0::operator()(Int at)
+void start_closure_0::operator()(Any at)
 {
+    SNK_DEF("start", 46, void);
+
     // L47: count.n, count.of = at, "outer"
-    std::pair<Int, str> values_1 = std::pair<Int, str>{at, "outer"};
-    dynamic_function_attributes::snk_u_Zudyn_attr_countZdn = py::stored_global<Int>(values_1.first);
-    str unpacked47 = values_1.second;
-    dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = true;
+    std::pair<Any, Any> values_1 = std::pair<Any, Any>{at, py::box(str("outer"))};
+    dynamic_function_attributes::snk_u_Zudyn_attr_countZdn = py::stored_global<Any>(values_1.first);
     dynamic_function_attributes::snk_u_Zudyn_attr_countZdof =
-            py::stored_global<Optional<str>>(Optional<str>{py::some, unpacked47});
+            py::stored_global<Any>(values_1.second);
+    dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = true;
 }
 
 // L45: def outer():
 Any outer()
 {
-    SNK_DEF("outer", 45, Any);
+    SNK_DEF("outer", 45, Any);  SNK_ROOTS((fn<void(Any)>) start);
 
-    fn<void(Int)> start = start_closure_0{};  SNK_ROOTS(start);
+    fn<void(Any)> start = fn<void(Any)>::anew(start_closure_0{});  SNK_KEEP(start); SNK_GC();
 
-    start(Int(4));  SNK_DROP(start); SNK_CHECK_GC(49);
+    start(py::box(Int(4)));  SNK_DROP(start); SNK_CHECK_GC(49);
     // L50: return count()
     Any count_1 = dynamic_function_attributes::count();  SNK_CHECK(50);
     return count_1;
 }
 
 // L57: def shadowed(count):
-SNK_SMALL Any shadowed(Has* count)
+SNK_SMALL Any shadowed(Any count)
 {
     SNK_DEF("shadowed", 57, Any);
 
-    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(count, (Any) tmp_1);
+    static constinit const py::dyn::Site site_n_1{"n"};
     // L58: return count.n
-    Any tmp_1 = py::dyn::getattr(site_n_1, py::box(count));
-            SNK_KEEP(tmp_1); SNK_DROP(count); SNK_CHECK_GC(58);
+    Any tmp_1 = py::dyn::getattr(site_n_1, count);  SNK_CHECK(58);
     return tmp_1;
 }
 
 // L71: def counted():
-SNK_SMALL Int counted()
+SNK_SMALL Any counted()
 {
-    return 0;
+    SNK_DEF("counted", 71, Any);
+
+    return py::box(Int(0));
 }
 
 // L78: def by_import():
@@ -371,8 +395,9 @@ Any by_import()
 
     // L81: return counted(2.5), hasattr(counted, "data")
     Int floor_1 = ::snk::math::floor(std::variant<double, Int>{std::in_place_index<0>, 2.5});
-            SNK_CHECK(81);  SNK_ROOTS(floor_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    Any tmp_1 = py::box(floor_1);  SNK_KEEP(tmp_1); SNK_GC();
+            SNK_CHECK(81);
+    Any tmp_1 = py::box(floor_1);  SNK_GC_WITH(floor_1, tmp_1);
+            SNK_ROOTS(floor_1, tmp_1, (Any) tmp_2);
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::snk_h_called_floor_of_math>,
             fn<Any(Any)>>(dynamic_function_attributes::snk_h_called_floor_of_math,
@@ -382,7 +407,7 @@ Any by_import()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
     Any tmp_3 = py::box(py::dyn::hasattr_of(site_data_1, tmp_2));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(81);
+            SNK_DROP(tmp_2); SNK_CHECK(81); SNK_GC_WITH(tmp_3);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_3});
 }
 
@@ -418,27 +443,40 @@ void snk_h_top()
 
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcache =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_h_set_Zudyn_attr_fibZdcache = false;
+    dynamic_function_attributes::snk_u_Zudyn_attr_countZdof =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyncls_HasZd_n =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_h_set_Zudyncls_HasZd_n = false;
+    dynamic_function_attributes::_snk_target_66_4 = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_h_set_Zusnk_target_66_4 = false;
+    dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = false;
+    dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata =
+            py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) held14, (Any) held14_2, (Any) held25, (Any) held25_2, (str) tmp_1,
-                    (Any) held31, (Any) _dyn_attr_fibcacheof_1, (Int) held31_2, (Any) held31_3,
-                    (Any) _dyn_attr_fibcacheof_2, (Any) held31_4, (str) tmp_3, (Any) held54,
-                    (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held65, (list<Any>) comp,
-                    (Any) held65_2, (py::shadow::ErasedWide) held, (Int) _snk_target_66_4_item_1,
-                    (Any) held91, (Any) held91_2, (Any) held91_3, (Any) held91_4);
+            SNK_ROOTS((Any) held14, (Any) held14_2, (Any) held25, (Any) held25_2, (Any) held31,
+                    (Int) held31_2, (Any) held31_3, (Any) _dyn_attr_fibcacheof_2, (Any) held31_4,
+                    (Any) held54, (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held65,
+                    (list<Any>) comp, (Any) held65_2, (py::shadow::ErasedWide) held, (Any) held91,
+                    (Any) held91_2, (Any) held91_3, (Any) held91_4);
 
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata = py::stored_global<Any>(Any());
             SNK_GC();
-    dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns = 0;
+    dynamic_function_attributes::snk_u_Zudyn_attr_benchZdruns =
+            py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
     // L14: print(bench(3), bench(9))
-    Any held14 = dynamic_function_attributes::bench(3);  SNK_KEEP(held14); SNK_CHECK(14);
-    Any held14_2 = dynamic_function_attributes::bench(9);  SNK_KEEP(held14_2); SNK_CHECK(14);
+    Any held14 = dynamic_function_attributes::bench(py::box(Int(3)));
+            SNK_KEEP(held14); SNK_CHECK_GC(14);
+    Any held14_2 = dynamic_function_attributes::bench(py::box(Int(9)));
+            SNK_KEEP(held14_2); SNK_CHECK_GC(14);
     py::print_in_turn(held14, held14_2);  SNK_DROP(held14_2, held14); SNK_CHECK_GC(14);
 
     // L25: print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
@@ -451,11 +489,11 @@ void snk_h_top()
 
     py::print_in_turn(held25, held25_2);  SNK_DROP(held25_2, held25); SNK_CHECK_GC(25);
     SNK_TRY {
-        dynamic_function_attributes::fib(3);  SNK_CHECK(27);
+        dynamic_function_attributes::fib(py::box(Int(3)));  SNK_CHECK_GC(27);
     } SNK_EXCEPT(AttributeError, e) {
         // L29: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(29);
     } SNK_END_TRY
     // L30: fib.cache = {}
     Any tmp_2 = py::dyn::empty_dict();  SNK_CHECK(30);
@@ -463,11 +501,11 @@ void snk_h_top()
             SNK_CHECK(30);
     dynamic_function_attributes::snk_h_set_Zudyn_attr_fibZdcache = true;
     // L31: print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-    Any held31 = dynamic_function_attributes::fib(30);  SNK_KEEP(held31); SNK_CHECK(31);
+    Any held31 = dynamic_function_attributes::fib(py::box(Int(30)));
+            SNK_KEEP(held31); SNK_CHECK_GC(31);
     Any _dyn_attr_fibcacheof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
-            py::box(false), py::box(false));  SNK_KEEP(_dyn_attr_fibcacheof_1); SNK_CHECK_GC(31);
-    Int held31_2 = py::dyn::len(_dyn_attr_fibcacheof_1);
-            SNK_KEEP(held31_2); SNK_DROP(_dyn_attr_fibcacheof_1); SNK_CHECK(31);
+            py::box(false), py::box(false));  SNK_CHECK(31); SNK_GC_WITH(_dyn_attr_fibcacheof_1);
+    Int held31_2 = py::dyn::len(_dyn_attr_fibcacheof_1);  SNK_KEEP(held31_2); SNK_CHECK(31);
     Any held31_3 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(py::box(false),
             py::box(true), py::box(true));  SNK_KEEP(held31_3); SNK_CHECK_GC(31);
     Any _dyn_attr_fibcacheof_2 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
@@ -481,12 +519,12 @@ void snk_h_top()
         dynamic_function_attributes::count();  SNK_CHECK(40);
     } SNK_EXCEPT(AttributeError, e) {
         // L42: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(42);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(42); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(42);
     } SNK_END_TRY
 
-    dynamic_function_attributes::snk_u_Zudyn_attr_countZdof =
-            py::stored_global<Optional<str>>(Optional<str>{py::nothing});
+    dynamic_function_attributes::snk_u_Zudyn_attr_countZdof = py::stored_global<Any>(Any());
+            SNK_GC();
     // L54: print(outer(), count(), count.of, count.n)
     Any held54 = dynamic_function_attributes::outer();  SNK_KEEP(held54); SNK_CHECK(54);
     Any held54_2 = dynamic_function_attributes::count();  SNK_KEEP(held54_2); SNK_CHECK(54);
@@ -501,8 +539,8 @@ void snk_h_top()
     dynamic_function_attributes::snk_h_set_Zudyncls_HasZd_n = true;
 
     // L65: print(shadowed(Has()), [count() for _ in range(3)])
-    Any held65 = dynamic_function_attributes::shadowed(py::make<Has>());
-            SNK_KEEP(held65); SNK_CHECK(65);
+    Any held65 = dynamic_function_attributes::shadowed(py::box(py::make<Has>()));
+            SNK_KEEP(held65); SNK_CHECK_GC(65);
 
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
@@ -521,13 +559,21 @@ void snk_h_top()
     py::print_in_turn(held65, held65_2);  SNK_DROP(held65_2, held65); SNK_CHECK_GC(65);
     {
         auto&& held = list<Int>{10, 20};  SNK_KEEP(held);
-        for (Int _snk_target_66_4_item_1 : held) {  SNK_KEEP(_snk_target_66_4_item_1); SNK_GC();
-            dynamic_function_attributes::_snk_target_66_4 = _snk_target_66_4_item_1;  SNK_POLL(66);
+        for (Int snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1 : held) {
+                    SNK_GC_WITH(snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1);
+            dynamic_function_attributes::snk_u_Zudyn_Zusnk_target_66_4_66_0 =
+                    snk_u_Zudyn_Zusnk_target_66_4_66_0_item_1;  SNK_POLL(66);
+            dynamic_function_attributes::snk_h_set_Zudyn_Zusnk_target_66_4_66_0 = true;
+            // L66: count.n
+            Int _dyn_snk_target_66_4_66_0_1 =
+                    dynamic_function_attributes::snk_u_Zudyn_Zusnk_target_66_4_66_0;
+            dynamic_function_attributes::_snk_target_66_4 =
+                    py::stored_global<Any>(py::box(_dyn_snk_target_66_4_66_0_1));
             dynamic_function_attributes::snk_h_set_Zusnk_target_66_4 = true;
             // L66: count.n
-            Int _snk_target_66_4_1 = dynamic_function_attributes::_snk_target_66_4;
+            Any _snk_target_66_4_1 = dynamic_function_attributes::_snk_target_66_4;
             dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
-                    py::stored_global<Int>(_snk_target_66_4_1);
+                    py::stored_global<Any>(_snk_target_66_4_1);
             dynamic_function_attributes::snk_h_set_Zudyn_attr_countZdn = true;
             // L67: print(count())
             Any count_2 = dynamic_function_attributes::count();  SNK_CHECK(67);
@@ -535,7 +581,8 @@ void snk_h_top()
         }
     }
 
-    dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata = 1;
+    dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata =
+            py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
     dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data =
             py::stored_global<Any>(py::box(str("the class's")));  SNK_GC();
 

@@ -148,6 +148,7 @@ std::variant<double, Int> total(Any xs);
 
 // L94: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -155,6 +156,7 @@ struct lambda_closure_0 {
 
 // L94: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -162,6 +164,7 @@ struct lambda_closure_1 {
 
 // L94: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -169,6 +172,7 @@ struct lambda_closure_2 {
 
 // L94: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     std::variant<Vec*, double> operator()();
 
     void trace_fields(py::Tracer&) const;

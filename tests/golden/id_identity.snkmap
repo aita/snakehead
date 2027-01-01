@@ -41,11 +41,9 @@ l 83 84
 108 47 total += len(junk)
 111 48 same = True
 115 49 for k in range(len(keep)):
-129 50 if id(keep[k]) != ids[k]:
-135 51 same = False
-145 50 if id(keep[k]) != ids[k]:
-151 51 same = False
-158 52 print(same, total, len(set(ids)), len(below))
-f 47 160 15 main
-163 55 main()
-f 164 168 1 <module>
+121 50 if id(keep[k]) != ids[k]:
+127 51 same = False
+133 52 print(same, total, len(set(ids)), len(below))
+f 47 135 15 main
+138 55 main()
+f 139 143 1 <module>

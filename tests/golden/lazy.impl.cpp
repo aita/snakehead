@@ -26,7 +26,7 @@ SNK_SMALL list<Int> made()
 {
     SNK_DEF("made", 5, list<Int>);
 
-    ::snk::registry::log("lazy");  SNK_GC();
+    ::snk::registry::log("lazy");
     return list<Int>::to_fill();
 }
 
@@ -35,7 +35,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::registry::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::registry::snk_h_init();  SNK_CHECK(2);
 
     // L10: calls = made()
     list<Int> made_1 = lazy::made();  SNK_CHECK(10);

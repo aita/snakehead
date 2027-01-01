@@ -1,79 +1,79 @@
 snakehead-sourcemap 1
 file escape_kept_by_runtime.cppm escape_kept_by_runtime.py
-28 9 class K:
-45 22 class R:
-64 31 class T:
+27 9 class K:
+44 22 class R:
+63 31 class T:
 file escape_kept_by_runtime.impl.cpp escape_kept_by_runtime.py
-g 26
-g 32
-g 38
-44 10 def __init__(self, n: int) -> None:
-46 11 self.n = n
-50 13 def __hash__(self) -> int:
-53 14 KEPT.append(self)
-54 15 return self.n % 2
-58 17 def __eq__(self, o: object) -> bool:
-61 18 KEPT.append(self)
-62 19 return isinstance(o, K) and o.n == self.n
-66 23 def __init__(self, n: int) -> None:
-68 24 self.n = n
-72 26 def __repr__(self) -> str:
-77 27 REPR.append(self)
-79 28 return f"R{self.n}"
-f 73 81 26 __repr__
-84 32 def __init__(self, n: int) -> None:
-86 33 self.n = n
-90 35 def __str__(self) -> str:
-95 36 STR.append(self)
-97 37 return f"T{self.n}"
-f 91 99 35 __str__
-102 40 def use(how: int, n: int, s: set[K], d: dict[K, int], fs: frozenset[K], xs: list[K]) -> str:
-109 41 if how == 0: return str(K(n) in s)
-112 42 if how == 1: return str(K(n) not in s)
-115 43 if how == 2: return str(K(n) in d)
-118 44 if how == 3: return str(K(n) in fs)
-122 45 if how == 4: return str(K(n) in xs)
-125 46 if how == 5: return str(R(n))
-130 47 if how == 6: return f"{R(n)}"
-135 48 if how == 7: return "%s" % R(n)
-140 49 if how == 8: return format(R(n))
-145 50 if how == 9:
-147 51 print(R(n))
-149 52 return ""
-151 53 if how == 10: return f"{T(n)}"
-156 54 if how == 11: return format(T(n))
-161 55 if how == 12: return f"{R(n)!r}"
-167 56 if how == 13: return "{}".format(R(n))
-174 57 if how == 14: return str(d.get(K(n), 5))
-181 58 if how == 15: return str(xs.count(K(n)))
-188 59 if how == 16: return str([R(n)])
-194 60 if how == 17: return str(hash(K(n)))
-200 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
-209 62 if how == 19: return str(s & {K(n)} == s)
-213 63 if how == 21:
-214 64 r = R(n)
-216 65 print("a", r, sep=str(T(n)))
-220 66 return repr(r)
-223 67 if how == 22: return str((R(n), 1))
-230 68 return ""
-f 103 231 40 use
-234 71 def burn(n: int) -> int:
-240 72 k = R(n * 1000)
-242 73 return k.n if n == 0 else burn(n - 1) + k.n
-f 235 251 71 burn
-254 76 def main() -> None:
-262 77 for how in range(23):
-266 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
-275 79 KEPT.clear()
-277 80 print(how, use(how, how, s, d, fs, xs))
-279 81 burn(20)
-281 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
-306 83 REPR.clear()
-307 84 STR.clear()
-f 255 310 76 main
-313 4 KEPT: list["K"] = []
-318 5 REPR: list["R"] = []
-319 6 STR: list["T"] = []
-321 87 main()
-f 314 322 1 <module>
-326 4 KEPT: list["K"] = []
+g 25
+g 31
+g 37
+43 10 def __init__(self, n: int) -> None:
+45 11 self.n = n
+49 13 def __hash__(self) -> int:
+52 14 KEPT.append(self)
+53 15 return self.n % 2
+57 17 def __eq__(self, o: object) -> bool:
+60 18 KEPT.append(self)
+61 19 return isinstance(o, K) and o.n == self.n
+65 23 def __init__(self, n: int) -> None:
+67 24 self.n = n
+71 26 def __repr__(self) -> str:
+76 27 REPR.append(self)
+78 28 return f"R{self.n}"
+f 72 80 26 __repr__
+83 32 def __init__(self, n: int) -> None:
+85 33 self.n = n
+89 35 def __str__(self) -> str:
+94 36 STR.append(self)
+96 37 return f"T{self.n}"
+f 90 98 35 __str__
+101 40 def use(how: int, n: int, s: set[K], d: dict[K, int], fs: frozenset[K], xs: list[K]) -> str:
+105 41 if how == 0: return str(K(n) in s)
+108 42 if how == 1: return str(K(n) not in s)
+111 43 if how == 2: return str(K(n) in d)
+114 44 if how == 3: return str(K(n) in fs)
+117 45 if how == 4: return str(K(n) in xs)
+120 46 if how == 5: return str(R(n))
+125 47 if how == 6: return f"{R(n)}"
+130 48 if how == 7: return "%s" % R(n)
+135 49 if how == 8: return format(R(n))
+140 50 if how == 9:
+142 51 print(R(n))
+144 52 return ""
+146 53 if how == 10: return f"{T(n)}"
+151 54 if how == 11: return format(T(n))
+156 55 if how == 12: return f"{R(n)!r}"
+162 56 if how == 13: return "{}".format(R(n))
+169 57 if how == 14: return str(d.get(K(n), 5))
+175 58 if how == 15: return str(xs.count(K(n)))
+181 59 if how == 16: return str([R(n)])
+187 60 if how == 17: return str(hash(K(n)))
+193 61 if how == 18: return str({K(n): 1, K(n + 1): 2}.pop(K(n)))
+202 62 if how == 19: return str(s & {K(n)} == s)
+205 63 if how == 21:
+206 64 r = R(n)
+208 65 print("a", r, sep=str(T(n)))
+212 66 return repr(r)
+215 67 if how == 22: return str((R(n), 1))
+222 68 return ""
+f 102 223 40 use
+226 71 def burn(n: int) -> int:
+231 72 k = R(n * 1000)
+233 73 return k.n if n == 0 else burn(n - 1) + k.n
+f 227 242 71 burn
+245 76 def main() -> None:
+250 77 for how in range(23):
+253 78 s, d, fs, xs = {K(1), K(2)}, {K(1): 1, K(4): 2}, frozenset([K(3)]), [K(5), K(6)]
+260 79 KEPT.clear()
+262 80 print(how, use(how, how, s, d, fs, xs))
+265 81 burn(20)
+267 82 print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
+289 83 REPR.clear()
+290 84 STR.clear()
+f 246 293 76 main
+296 4 KEPT: list["K"] = []
+301 5 REPR: list["R"] = []
+302 6 STR: list["T"] = []
+304 87 main()
+f 297 305 1 <module>
+309 4 KEPT: list["K"] = []

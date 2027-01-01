@@ -69,7 +69,7 @@ void reads(bool r, Int n, Optional<Int> x)
     r = 1 < n && n < (r ? Int(99) : Int(0));
     py::print(r);  SNK_GC();
     x = Optional<Int>{py::some, x != none && assign_reads_itself::no() ? *x : n};
-            SNK_KEEP(x); SNK_DROP(n); SNK_GC();
+            SNK_KEEP(x); SNK_DROP(n);
     py::print(*x);  SNK_DROP(x); SNK_CHECK_GC(35);
     std::pair<bool, bool> t = std::pair<bool, bool>{assign_reads_itself::no() || r, r};
     py::print(t);  SNK_GC();
@@ -133,7 +133,7 @@ void nested(bool r, bool s, Int n)
     Int m = n;
     m = Int(assign_reads_itself::no() || m > 3);
     py::print(m);  SNK_CHECK_GC(67);
-    n = Int(0 < n && n < 5 && 5 < n + 3);  SNK_KEEP(n);
+    n = Int(0 < n && n < 5 && 5 < n + 3);
     py::print(n);  SNK_DROP(n); SNK_CHECK_GC(69);
     double f = 2.5;
     f = py::to_float(Int(assign_reads_itself::no() || f > 3.0));
@@ -193,7 +193,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    assign_reads_itself::reads(true, 7, Optional<Int>{py::nothing});  SNK_CHECK_GC(94);
+    assign_reads_itself::reads(true, 7, Optional<Int>{py::nothing});  SNK_CHECK(94);
     assign_reads_itself::raises();  SNK_CHECK(95);
     assign_reads_itself::g = true;
     assign_reads_itself::g = assign_reads_itself::no() || assign_reads_itself::g;

@@ -24,11 +24,11 @@ constexpr const char* snk_file_ = "slices_replaced.py";
 // L6: def check(xs: list[int], lo: int, hi: int, vs: list[int]) -> list[int]:
 SNK_SMALL list<Int> check(list<Int> xs, Int lo, Int hi, list<Int> vs)
 {
-    SNK_DEF("check", 6, list<Int>);  SNK_ROOTS(xs, lo, hi, vs, (list<Int>) ys);
+    SNK_DEF("check", 6, list<Int>);
 
     list<Int> ys = xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(ys); SNK_DROP(xs); SNK_GC();
-    ys.set_slice(lo, hi, vs);  SNK_DROP(hi, lo, vs); SNK_CHECK_GC(8);
+            SNK_GC_WITH(xs, lo, hi, vs, ys);  SNK_ROOTS(ys);
+    ys.set_slice(lo, hi, vs);  SNK_CHECK_GC(8);
     return ys;
 }
 
@@ -41,7 +41,7 @@ void snk_h_top()
             (py::RangeLoop<true>) ZuZu16_9_range_1, (Int) ZuZu16_9_big_1, (list<Int>) xs_3,
             (list<Int>) xs_5);
 
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::random::snk_h_init();  SNK_CHECK(3);
 
     ::snk::random::seed(Optional<Int>{py::some, 3});
 

@@ -13,18 +13,3 @@ module;
 module _dyn_class_parts;
 
 import snakehead;
-
-namespace snk::_dyn_class_parts {
-
-namespace py = snakehead;
-using py::Any;
-
-// L18: def attributes(f: Any, /) -> Any:
-// The dict of the attributes that the program gave the function f, f's own. None: f is no function
-//         of the program's
-SNK_SMALL Any attributes(Any f)
-{
-    return py::dyn::function_attributes(f);
-}
-
-}  // namespace snk::_dyn_class_parts

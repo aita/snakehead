@@ -14,62 +14,62 @@ file dict_tables.cppm dict_tables.py
 129 23 def place(k: K) -> int:
 137 29 def store(k: K, v: int) -> None:
 147 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
-167 19 r = Random(seed)
-168 20 d: dict[K, int] = {}
-169 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
+166 19 r = Random(seed)
+167 20 d: dict[K, int] = {}
+168 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
 171 23 def place(k: K) -> int:
-173 29 def store(k: K, v: int) -> None:
-175 36 sums = 0
-227 37 for step in range(steps):
-239 38 op = r.below(20)
-241 39 k = key(r.below(span))
-245 40 at = place(k)
-247 41 if op < 8:
-248 42 d[k] = step
-249 43 store(k, step)
-250 44 elif op < 11:
-252 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-264 46 assert (k in d) == (at >= 0), name
-267 47 try:
-269 48 sums += d[k]
-272 49 assert at >= 0
-l 268 275
-276 51 assert at < 0
-280 52 assert str(e) == repr(k), name
-l 276 286
-287 53 elif op < 14:
-288 54 if at >= 0:
-289 55 del d[k]
-290 56 held.pop(at)
-291 58 assert d.pop(k, -7) == -7
-294 59 elif op == 14:
-296 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-308 61 if at < 0:
-309 62 store(k, step)
-311 63 elif op == 15:
-312 64 d[k] = d.get(k, 0) + 1
-314 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-323 66 elif op == 16 and len(d) > 0:
-325 67 assert d.popitem() == held.pop(), name
-331 68 elif op == 17:
-332 69 own = d.copy()
-333 70 assert list(own.items()) == held, name
-336 71 own[k] = -step
-337 72 own.pop(k)
-338 73 assert (k in d) == (at >= 0)
-341 74 d = d.copy()
-342 75 elif op == 18:
-343 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-365 77 d.update(other)
-367 78 for k2, v2 in other.items():
-371 79 store(k2, v2)
-374 78 for k2, v2 in other.items():
-379 80 elif op == 19 and r.below(40) == 0:
-382 81 d.clear()
-383 82 held.clear()
-387 83 if step % 16 == 0:
-388 84 assert len(d) == len(held)
-392 85 assert [x for x in d] == [p[0] for p in held], name
+174 29 def store(k: K, v: int) -> None:
+176 36 sums = 0
+228 37 for step in range(steps):
+240 38 op = r.below(20)
+242 39 k = key(r.below(span))
+246 40 at = place(k)
+248 41 if op < 8:
+249 42 d[k] = step
+250 43 store(k, step)
+251 44 elif op < 11:
+253 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+265 46 assert (k in d) == (at >= 0), name
+268 47 try:
+270 48 sums += d[k]
+273 49 assert at >= 0
+l 269 276
+277 51 assert at < 0
+281 52 assert str(e) == repr(k), name
+l 277 287
+288 53 elif op < 14:
+289 54 if at >= 0:
+290 55 del d[k]
+291 56 held.pop(at)
+292 58 assert d.pop(k, -7) == -7
+295 59 elif op == 14:
+297 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+309 61 if at < 0:
+310 62 store(k, step)
+312 63 elif op == 15:
+313 64 d[k] = d.get(k, 0) + 1
+315 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+324 66 elif op == 16 and len(d) > 0:
+326 67 assert d.popitem() == held.pop(), name
+332 68 elif op == 17:
+333 69 own = d.copy()
+334 70 assert list(own.items()) == held, name
+337 71 own[k] = -step
+338 72 own.pop(k)
+339 73 assert (k in d) == (at >= 0)
+342 74 d = d.copy()
+343 75 elif op == 18:
+344 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+366 77 d.update(other)
+368 78 for k2, v2 in other.items():
+372 79 store(k2, v2)
+375 78 for k2, v2 in other.items():
+380 80 elif op == 19 and r.below(40) == 0:
+383 81 d.clear()
+384 82 held.clear()
+388 83 if step % 16 == 0:
+389 84 assert len(d) == len(held)
+393 85 assert [x for x in d] == [p[0] for p in held], name
 405 86 assert [v for v in d.values()] == [p[1] for p in held], name
 421 87 assert [(a, v) for a, v in d.items()] == held, name
 441 38 op = r.below(20)
@@ -126,318 +126,318 @@ l 478 488
 651 88 print(name, len(d), sums, list(d.items())[:3])
 f 148 653 18 drive
 655 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
-675 19 r = Random(seed)
-676 20 d: dict[K, int] = {}
-677 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
+674 19 r = Random(seed)
+675 20 d: dict[K, int] = {}
+676 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
 679 23 def place(k: K) -> int:
-681 29 def store(k: K, v: int) -> None:
-683 36 sums = 0
-735 37 for step in range(steps):
-747 38 op = r.below(20)
-749 39 k = key(r.below(span))
-753 40 at = place(k)
-755 41 if op < 8:
-756 42 d[k] = step
-757 43 store(k, step)
-758 44 elif op < 11:
-760 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-772 46 assert (k in d) == (at >= 0), name
-775 47 try:
-777 48 sums += d[k]
-780 49 assert at >= 0
-l 776 783
-784 51 assert at < 0
-788 52 assert str(e) == repr(k), name
-l 784 793
-794 53 elif op < 14:
-795 54 if at >= 0:
-796 55 del d[k]
-797 56 held.pop(at)
-798 58 assert d.pop(k, -7) == -7
-801 59 elif op == 14:
-803 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-815 61 if at < 0:
-816 62 store(k, step)
-818 63 elif op == 15:
-819 64 d[k] = d.get(k, 0) + 1
-821 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-830 66 elif op == 16 and len(d) > 0:
-832 67 assert d.popitem() == held.pop(), name
-838 68 elif op == 17:
-839 69 own = d.copy()
-840 70 assert list(own.items()) == held, name
-843 71 own[k] = -step
-844 72 own.pop(k)
-845 73 assert (k in d) == (at >= 0)
-848 74 d = d.copy()
-849 75 elif op == 18:
-850 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-872 77 d.update(other)
-874 78 for k2, v2 in other.items():
-878 79 store(k2, v2)
-881 78 for k2, v2 in other.items():
-886 80 elif op == 19 and r.below(40) == 0:
-889 81 d.clear()
-890 82 held.clear()
-894 83 if step % 16 == 0:
-895 84 assert len(d) == len(held)
-899 85 assert [x for x in d] == [p[0] for p in held], name
-912 86 assert [v for v in d.values()] == [p[1] for p in held], name
-928 87 assert [(a, v) for a, v in d.items()] == held, name
-948 38 op = r.below(20)
-950 39 k = key(r.below(span))
-954 40 at = place(k)
-956 41 if op < 8:
-957 42 d[k] = step
-958 43 store(k, step)
-959 44 elif op < 11:
-961 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-973 46 assert (k in d) == (at >= 0), name
-976 47 try:
-978 48 sums += d[k]
-981 49 assert at >= 0
-l 977 984
-985 51 assert at < 0
-989 52 assert str(e) == repr(k), name
-l 985 994
-995 53 elif op < 14:
-996 54 if at >= 0:
-997 55 del d[k]
-998 56 held.pop(at)
-999 58 assert d.pop(k, -7) == -7
-1002 59 elif op == 14:
-1004 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-1016 61 if at < 0:
-1017 62 store(k, step)
-1019 63 elif op == 15:
-1020 64 d[k] = d.get(k, 0) + 1
-1022 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-1031 66 elif op == 16 and len(d) > 0:
-1033 67 assert d.popitem() == held.pop(), name
-1039 68 elif op == 17:
-1040 69 own = d.copy()
-1041 70 assert list(own.items()) == held, name
-1044 71 own[k] = -step
-1045 72 own.pop(k)
-1046 73 assert (k in d) == (at >= 0)
-1049 74 d = d.copy()
-1050 75 elif op == 18:
-1051 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-1083 77 d.update(other)
-1085 78 for k2, v2 in other.items():
-1089 79 store(k2, v2)
-1092 78 for k2, v2 in other.items():
-1097 80 elif op == 19 and r.below(40) == 0:
-1100 81 d.clear()
-1101 82 held.clear()
-1105 83 if step % 16 == 0:
-1106 84 assert len(d) == len(held)
-1110 85 assert [x for x in d] == [p[0] for p in held], name
+682 29 def store(k: K, v: int) -> None:
+684 36 sums = 0
+736 37 for step in range(steps):
+748 38 op = r.below(20)
+750 39 k = key(r.below(span))
+754 40 at = place(k)
+756 41 if op < 8:
+757 42 d[k] = step
+758 43 store(k, step)
+759 44 elif op < 11:
+761 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+773 46 assert (k in d) == (at >= 0), name
+776 47 try:
+778 48 sums += d[k]
+781 49 assert at >= 0
+l 777 784
+785 51 assert at < 0
+789 52 assert str(e) == repr(k), name
+l 785 794
+795 53 elif op < 14:
+796 54 if at >= 0:
+797 55 del d[k]
+798 56 held.pop(at)
+799 58 assert d.pop(k, -7) == -7
+802 59 elif op == 14:
+804 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+816 61 if at < 0:
+817 62 store(k, step)
+819 63 elif op == 15:
+820 64 d[k] = d.get(k, 0) + 1
+822 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+831 66 elif op == 16 and len(d) > 0:
+833 67 assert d.popitem() == held.pop(), name
+839 68 elif op == 17:
+840 69 own = d.copy()
+841 70 assert list(own.items()) == held, name
+844 71 own[k] = -step
+845 72 own.pop(k)
+846 73 assert (k in d) == (at >= 0)
+849 74 d = d.copy()
+850 75 elif op == 18:
+851 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+873 77 d.update(other)
+875 78 for k2, v2 in other.items():
+879 79 store(k2, v2)
+882 78 for k2, v2 in other.items():
+887 80 elif op == 19 and r.below(40) == 0:
+890 81 d.clear()
+891 82 held.clear()
+895 83 if step % 16 == 0:
+896 84 assert len(d) == len(held)
+900 85 assert [x for x in d] == [p[0] for p in held], name
+913 86 assert [v for v in d.values()] == [p[1] for p in held], name
+929 87 assert [(a, v) for a, v in d.items()] == held, name
+949 38 op = r.below(20)
+951 39 k = key(r.below(span))
+955 40 at = place(k)
+957 41 if op < 8:
+958 42 d[k] = step
+959 43 store(k, step)
+960 44 elif op < 11:
+962 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+974 46 assert (k in d) == (at >= 0), name
+977 47 try:
+979 48 sums += d[k]
+982 49 assert at >= 0
+l 978 985
+986 51 assert at < 0
+990 52 assert str(e) == repr(k), name
+l 986 995
+996 53 elif op < 14:
+997 54 if at >= 0:
+998 55 del d[k]
+999 56 held.pop(at)
+1000 58 assert d.pop(k, -7) == -7
+1003 59 elif op == 14:
+1005 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+1017 61 if at < 0:
+1018 62 store(k, step)
+1020 63 elif op == 15:
+1021 64 d[k] = d.get(k, 0) + 1
+1023 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+1032 66 elif op == 16 and len(d) > 0:
+1034 67 assert d.popitem() == held.pop(), name
+1040 68 elif op == 17:
+1041 69 own = d.copy()
+1042 70 assert list(own.items()) == held, name
+1045 71 own[k] = -step
+1046 72 own.pop(k)
+1047 73 assert (k in d) == (at >= 0)
+1050 74 d = d.copy()
+1051 75 elif op == 18:
+1052 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+1084 77 d.update(other)
+1086 78 for k2, v2 in other.items():
+1090 79 store(k2, v2)
+1093 78 for k2, v2 in other.items():
+1098 80 elif op == 19 and r.below(40) == 0:
+1101 81 d.clear()
+1102 82 held.clear()
+1106 83 if step % 16 == 0:
+1107 84 assert len(d) == len(held)
+1111 85 assert [x for x in d] == [p[0] for p in held], name
 1124 86 assert [v for v in d.values()] == [p[1] for p in held], name
-1140 87 assert [(a, v) for a, v in d.items()] == held, name
-1158 88 print(name, len(d), sums, list(d.items())[:3])
-f 656 1160 18 drive
-1162 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
+1141 87 assert [(a, v) for a, v in d.items()] == held, name
+1159 88 print(name, len(d), sums, list(d.items())[:3])
+f 656 1161 18 drive
+1163 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
 1182 19 r = Random(seed)
 1183 20 d: dict[K, int] = {}
 1184 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
-1186 23 def place(k: K) -> int:
-1188 29 def store(k: K, v: int) -> None:
-1190 36 sums = 0
-1242 37 for step in range(steps):
-1254 38 op = r.below(20)
-1256 39 k = key(r.below(span))
-1260 40 at = place(k)
-1262 41 if op < 8:
-1263 42 d[k] = step
-1264 43 store(k, step)
-1265 44 elif op < 11:
-1267 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-1279 46 assert (k in d) == (at >= 0), name
-1282 47 try:
-1284 48 sums += d[k]
-1287 49 assert at >= 0
-l 1283 1290
-1291 51 assert at < 0
-1295 52 assert str(e) == repr(k), name
-l 1291 1300
-1301 53 elif op < 14:
-1302 54 if at >= 0:
-1303 55 del d[k]
-1304 56 held.pop(at)
-1305 58 assert d.pop(k, -7) == -7
-1308 59 elif op == 14:
-1310 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-1322 61 if at < 0:
-1323 62 store(k, step)
-1325 63 elif op == 15:
-1326 64 d[k] = d.get(k, 0) + 1
-1328 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-1337 66 elif op == 16 and len(d) > 0:
-1339 67 assert d.popitem() == held.pop(), name
-1345 68 elif op == 17:
-1346 69 own = d.copy()
-1347 70 assert list(own.items()) == held, name
-1350 71 own[k] = -step
-1351 72 own.pop(k)
-1352 73 assert (k in d) == (at >= 0)
-1355 74 d = d.copy()
-1356 75 elif op == 18:
-1357 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-1379 77 d.update(other)
-1381 78 for k2, v2 in other.items():
-1385 79 store(k2, v2)
-1388 78 for k2, v2 in other.items():
-1393 80 elif op == 19 and r.below(40) == 0:
-1396 81 d.clear()
-1397 82 held.clear()
-1402 83 if step % 16 == 0:
-1403 84 assert len(d) == len(held)
-1407 85 assert [x for x in d] == [p[0] for p in held], name
-1420 86 assert [v for v in d.values()] == [p[1] for p in held], name
-1436 87 assert [(a, v) for a, v in d.items()] == held, name
-1456 38 op = r.below(20)
-1458 39 k = key(r.below(span))
-1462 40 at = place(k)
-1464 41 if op < 8:
-1465 42 d[k] = step
-1466 43 store(k, step)
-1467 44 elif op < 11:
-1469 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-1481 46 assert (k in d) == (at >= 0), name
-1484 47 try:
-1486 48 sums += d[k]
-1489 49 assert at >= 0
-l 1485 1492
-1493 51 assert at < 0
-1497 52 assert str(e) == repr(k), name
-l 1493 1502
-1503 53 elif op < 14:
-1504 54 if at >= 0:
-1505 55 del d[k]
-1506 56 held.pop(at)
-1507 58 assert d.pop(k, -7) == -7
-1510 59 elif op == 14:
-1512 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-1524 61 if at < 0:
-1525 62 store(k, step)
-1527 63 elif op == 15:
-1528 64 d[k] = d.get(k, 0) + 1
-1530 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-1539 66 elif op == 16 and len(d) > 0:
-1541 67 assert d.popitem() == held.pop(), name
-1547 68 elif op == 17:
-1548 69 own = d.copy()
-1549 70 assert list(own.items()) == held, name
-1552 71 own[k] = -step
-1553 72 own.pop(k)
-1554 73 assert (k in d) == (at >= 0)
-1557 74 d = d.copy()
-1558 75 elif op == 18:
-1559 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-1591 77 d.update(other)
-1593 78 for k2, v2 in other.items():
-1597 79 store(k2, v2)
-1600 78 for k2, v2 in other.items():
-1605 80 elif op == 19 and r.below(40) == 0:
-1608 81 d.clear()
-1609 82 held.clear()
-1614 83 if step % 16 == 0:
-1615 84 assert len(d) == len(held)
-1619 85 assert [x for x in d] == [p[0] for p in held], name
-1632 86 assert [v for v in d.values()] == [p[1] for p in held], name
-1648 87 assert [(a, v) for a, v in d.items()] == held, name
-1666 88 print(name, len(d), sums, list(d.items())[:3])
-f 1163 1668 18 drive
-1670 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
-1697 19 r = Random(seed)
-1698 20 d: dict[K, int] = {}
-1699 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
-1702 23 def place(k: K) -> int:
-1704 29 def store(k: K, v: int) -> None:
-1706 36 sums = 0
-1758 37 for step in range(steps):
-1770 38 op = r.below(20)
-1772 39 k = key(r.below(span))
-1775 40 at = place(k)
-1777 41 if op < 8:
-1778 42 d[k] = step
-1779 43 store(k, step)
-1780 44 elif op < 11:
-1782 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-1794 46 assert (k in d) == (at >= 0), name
-1797 47 try:
-1799 48 sums += d[k]
-1802 49 assert at >= 0
-l 1798 1805
-1806 51 assert at < 0
-1810 52 assert str(e) == repr(k), name
-l 1806 1816
-1817 53 elif op < 14:
-1818 54 if at >= 0:
-1819 55 del d[k]
-1820 56 held.pop(at)
-1821 58 assert d.pop(k, -7) == -7
-1824 59 elif op == 14:
-1826 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-1838 61 if at < 0:
-1839 62 store(k, step)
-1841 63 elif op == 15:
-1842 64 d[k] = d.get(k, 0) + 1
-1844 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-1853 66 elif op == 16 and len(d) > 0:
-1855 67 assert d.popitem() == held.pop(), name
-1863 68 elif op == 17:
-1864 69 own = d.copy()
-1865 70 assert list(own.items()) == held, name
-1868 71 own[k] = -step
-1869 72 own.pop(k)
-1870 73 assert (k in d) == (at >= 0)
-1873 74 d = d.copy()
-1874 75 elif op == 18:
-1875 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-1896 77 d.update(other)
-1898 78 for k2, v2 in other.items():
-1902 79 store(k2, v2)
-1905 78 for k2, v2 in other.items():
-1910 80 elif op == 19 and r.below(40) == 0:
-1913 81 d.clear()
-1914 82 held.clear()
-1919 83 if step % 16 == 0:
-1920 84 assert len(d) == len(held)
-1924 85 assert [x for x in d] == [p[0] for p in held], name
-1939 86 assert [v for v in d.values()] == [p[1] for p in held], name
-1956 87 assert [(a, v) for a, v in d.items()] == held, name
-1976 38 op = r.below(20)
-1978 39 k = key(r.below(span))
-1981 40 at = place(k)
-1983 41 if op < 8:
-1984 42 d[k] = step
-1985 43 store(k, step)
-1986 44 elif op < 11:
-1988 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-2000 46 assert (k in d) == (at >= 0), name
-2003 47 try:
-2005 48 sums += d[k]
-2008 49 assert at >= 0
-l 2004 2011
-2012 51 assert at < 0
-2016 52 assert str(e) == repr(k), name
-l 2012 2022
-2023 53 elif op < 14:
-2024 54 if at >= 0:
-2025 55 del d[k]
-2026 56 held.pop(at)
-2027 58 assert d.pop(k, -7) == -7
-2030 59 elif op == 14:
-2032 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-2044 61 if at < 0:
-2045 62 store(k, step)
-2047 63 elif op == 15:
-2048 64 d[k] = d.get(k, 0) + 1
-2050 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-2059 66 elif op == 16 and len(d) > 0:
-2061 67 assert d.popitem() == held.pop(), name
+1187 23 def place(k: K) -> int:
+1190 29 def store(k: K, v: int) -> None:
+1192 36 sums = 0
+1244 37 for step in range(steps):
+1256 38 op = r.below(20)
+1258 39 k = key(r.below(span))
+1262 40 at = place(k)
+1264 41 if op < 8:
+1265 42 d[k] = step
+1266 43 store(k, step)
+1267 44 elif op < 11:
+1269 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+1281 46 assert (k in d) == (at >= 0), name
+1284 47 try:
+1286 48 sums += d[k]
+1289 49 assert at >= 0
+l 1285 1292
+1293 51 assert at < 0
+1297 52 assert str(e) == repr(k), name
+l 1293 1302
+1303 53 elif op < 14:
+1304 54 if at >= 0:
+1305 55 del d[k]
+1306 56 held.pop(at)
+1307 58 assert d.pop(k, -7) == -7
+1310 59 elif op == 14:
+1312 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+1324 61 if at < 0:
+1325 62 store(k, step)
+1327 63 elif op == 15:
+1328 64 d[k] = d.get(k, 0) + 1
+1330 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+1339 66 elif op == 16 and len(d) > 0:
+1341 67 assert d.popitem() == held.pop(), name
+1347 68 elif op == 17:
+1348 69 own = d.copy()
+1349 70 assert list(own.items()) == held, name
+1352 71 own[k] = -step
+1353 72 own.pop(k)
+1354 73 assert (k in d) == (at >= 0)
+1357 74 d = d.copy()
+1358 75 elif op == 18:
+1359 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+1381 77 d.update(other)
+1383 78 for k2, v2 in other.items():
+1387 79 store(k2, v2)
+1390 78 for k2, v2 in other.items():
+1395 80 elif op == 19 and r.below(40) == 0:
+1398 81 d.clear()
+1399 82 held.clear()
+1404 83 if step % 16 == 0:
+1405 84 assert len(d) == len(held)
+1409 85 assert [x for x in d] == [p[0] for p in held], name
+1421 86 assert [v for v in d.values()] == [p[1] for p in held], name
+1437 87 assert [(a, v) for a, v in d.items()] == held, name
+1457 38 op = r.below(20)
+1459 39 k = key(r.below(span))
+1463 40 at = place(k)
+1465 41 if op < 8:
+1466 42 d[k] = step
+1467 43 store(k, step)
+1468 44 elif op < 11:
+1470 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+1482 46 assert (k in d) == (at >= 0), name
+1485 47 try:
+1487 48 sums += d[k]
+1490 49 assert at >= 0
+l 1486 1493
+1494 51 assert at < 0
+1498 52 assert str(e) == repr(k), name
+l 1494 1503
+1504 53 elif op < 14:
+1505 54 if at >= 0:
+1506 55 del d[k]
+1507 56 held.pop(at)
+1508 58 assert d.pop(k, -7) == -7
+1511 59 elif op == 14:
+1513 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+1525 61 if at < 0:
+1526 62 store(k, step)
+1528 63 elif op == 15:
+1529 64 d[k] = d.get(k, 0) + 1
+1531 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+1540 66 elif op == 16 and len(d) > 0:
+1542 67 assert d.popitem() == held.pop(), name
+1548 68 elif op == 17:
+1549 69 own = d.copy()
+1550 70 assert list(own.items()) == held, name
+1553 71 own[k] = -step
+1554 72 own.pop(k)
+1555 73 assert (k in d) == (at >= 0)
+1558 74 d = d.copy()
+1559 75 elif op == 18:
+1560 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+1592 77 d.update(other)
+1594 78 for k2, v2 in other.items():
+1598 79 store(k2, v2)
+1601 78 for k2, v2 in other.items():
+1606 80 elif op == 19 and r.below(40) == 0:
+1609 81 d.clear()
+1610 82 held.clear()
+1615 83 if step % 16 == 0:
+1616 84 assert len(d) == len(held)
+1620 85 assert [x for x in d] == [p[0] for p in held], name
+1633 86 assert [v for v in d.values()] == [p[1] for p in held], name
+1649 87 assert [(a, v) for a, v in d.items()] == held, name
+1667 88 print(name, len(d), sums, list(d.items())[:3])
+f 1164 1669 18 drive
+1671 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
+1698 19 r = Random(seed)
+1699 20 d: dict[K, int] = {}
+1700 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
+1703 23 def place(k: K) -> int:
+1706 29 def store(k: K, v: int) -> None:
+1709 36 sums = 0
+1761 37 for step in range(steps):
+1773 38 op = r.below(20)
+1775 39 k = key(r.below(span))
+1778 40 at = place(k)
+1780 41 if op < 8:
+1781 42 d[k] = step
+1782 43 store(k, step)
+1783 44 elif op < 11:
+1785 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+1797 46 assert (k in d) == (at >= 0), name
+1800 47 try:
+1802 48 sums += d[k]
+1805 49 assert at >= 0
+l 1801 1808
+1809 51 assert at < 0
+1813 52 assert str(e) == repr(k), name
+l 1809 1819
+1820 53 elif op < 14:
+1821 54 if at >= 0:
+1822 55 del d[k]
+1823 56 held.pop(at)
+1824 58 assert d.pop(k, -7) == -7
+1827 59 elif op == 14:
+1829 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+1841 61 if at < 0:
+1842 62 store(k, step)
+1844 63 elif op == 15:
+1845 64 d[k] = d.get(k, 0) + 1
+1847 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+1856 66 elif op == 16 and len(d) > 0:
+1858 67 assert d.popitem() == held.pop(), name
+1865 68 elif op == 17:
+1866 69 own = d.copy()
+1867 70 assert list(own.items()) == held, name
+1870 71 own[k] = -step
+1871 72 own.pop(k)
+1872 73 assert (k in d) == (at >= 0)
+1875 74 d = d.copy()
+1876 75 elif op == 18:
+1877 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+1898 77 d.update(other)
+1900 78 for k2, v2 in other.items():
+1904 79 store(k2, v2)
+1907 78 for k2, v2 in other.items():
+1912 80 elif op == 19 and r.below(40) == 0:
+1915 81 d.clear()
+1916 82 held.clear()
+1921 83 if step % 16 == 0:
+1922 84 assert len(d) == len(held)
+1926 85 assert [x for x in d] == [p[0] for p in held], name
+1940 86 assert [v for v in d.values()] == [p[1] for p in held], name
+1957 87 assert [(a, v) for a, v in d.items()] == held, name
+1977 38 op = r.below(20)
+1979 39 k = key(r.below(span))
+1982 40 at = place(k)
+1984 41 if op < 8:
+1985 42 d[k] = step
+1986 43 store(k, step)
+1987 44 elif op < 11:
+1989 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+2001 46 assert (k in d) == (at >= 0), name
+2004 47 try:
+2006 48 sums += d[k]
+2009 49 assert at >= 0
+l 2005 2012
+2013 51 assert at < 0
+2017 52 assert str(e) == repr(k), name
+l 2013 2023
+2024 53 elif op < 14:
+2025 54 if at >= 0:
+2026 55 del d[k]
+2027 56 held.pop(at)
+2028 58 assert d.pop(k, -7) == -7
+2031 59 elif op == 14:
+2033 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+2045 61 if at < 0:
+2046 62 store(k, step)
+2048 63 elif op == 15:
+2049 64 d[k] = d.get(k, 0) + 1
+2051 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+2060 66 elif op == 16 and len(d) > 0:
+2062 67 assert d.popitem() == held.pop(), name
 2069 68 elif op == 17:
 2070 69 own = d.copy()
 2071 70 assert list(own.items()) == held, name
@@ -457,271 +457,271 @@ l 2012 2022
 2134 83 if step % 16 == 0:
 2135 84 assert len(d) == len(held)
 2139 85 assert [x for x in d] == [p[0] for p in held], name
-2156 86 assert [v for v in d.values()] == [p[1] for p in held], name
-2173 87 assert [(a, v) for a, v in d.items()] == held, name
-2191 88 print(name, len(d), sums, list(d.items())[:3])
-f 1672 2193 18 drive
-2195 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
-2226 19 r = Random(seed)
-2227 20 d: dict[K, int] = {}
-2228 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
-2231 23 def place(k: K) -> int:
-2233 29 def store(k: K, v: int) -> None:
-2236 36 sums = 0
-2288 37 for step in range(steps):
-2300 38 op = r.below(20)
-2302 39 k = key(r.below(span))
-2306 40 at = place(k)
-2308 41 if op < 8:
-2309 42 d[k] = step
-2310 43 store(k, step)
-2311 44 elif op < 11:
-2313 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-2325 46 assert (k in d) == (at >= 0), name
-2328 47 try:
-2330 48 sums += d[k]
-2333 49 assert at >= 0
-l 2329 2336
-2337 51 assert at < 0
-2341 52 assert str(e) == repr(k), name
-l 2337 2347
-2348 53 elif op < 14:
-2349 54 if at >= 0:
-2350 55 del d[k]
-2351 56 held.pop(at)
-2352 58 assert d.pop(k, -7) == -7
-2355 59 elif op == 14:
-2357 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-2369 61 if at < 0:
-2370 62 store(k, step)
-2372 63 elif op == 15:
-2373 64 d[k] = d.get(k, 0) + 1
-2375 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-2384 66 elif op == 16 and len(d) > 0:
-2386 67 assert d.popitem() == held.pop(), name
-2394 68 elif op == 17:
-2395 69 own = d.copy()
-2396 70 assert list(own.items()) == held, name
-2399 71 own[k] = -step
-2400 72 own.pop(k)
-2401 73 assert (k in d) == (at >= 0)
-2404 74 d = d.copy()
-2405 75 elif op == 18:
-2406 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-2429 77 d.update(other)
-2431 78 for k2, v2 in other.items():
-2435 79 store(k2, v2)
-2438 78 for k2, v2 in other.items():
-2443 80 elif op == 19 and r.below(40) == 0:
-2446 81 d.clear()
-2447 82 held.clear()
-2452 83 if step % 16 == 0:
-2453 84 assert len(d) == len(held)
-2457 85 assert [x for x in d] == [p[0] for p in held], name
-2474 86 assert [v for v in d.values()] == [p[1] for p in held], name
-2491 87 assert [(a, v) for a, v in d.items()] == held, name
-2512 38 op = r.below(20)
-2514 39 k = key(r.below(span))
-2518 40 at = place(k)
-2520 41 if op < 8:
-2521 42 d[k] = step
-2522 43 store(k, step)
-2523 44 elif op < 11:
-2525 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-2537 46 assert (k in d) == (at >= 0), name
-2540 47 try:
-2542 48 sums += d[k]
-2545 49 assert at >= 0
-l 2541 2548
-2549 51 assert at < 0
-2553 52 assert str(e) == repr(k), name
-l 2549 2559
-2560 53 elif op < 14:
-2561 54 if at >= 0:
-2562 55 del d[k]
-2563 56 held.pop(at)
-2564 58 assert d.pop(k, -7) == -7
-2567 59 elif op == 14:
-2569 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-2581 61 if at < 0:
-2582 62 store(k, step)
-2584 63 elif op == 15:
-2585 64 d[k] = d.get(k, 0) + 1
-2587 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-2596 66 elif op == 16 and len(d) > 0:
-2598 67 assert d.popitem() == held.pop(), name
-2606 68 elif op == 17:
-2607 69 own = d.copy()
-2608 70 assert list(own.items()) == held, name
-2611 71 own[k] = -step
-2612 72 own.pop(k)
-2613 73 assert (k in d) == (at >= 0)
-2616 74 d = d.copy()
-2617 75 elif op == 18:
-2618 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-2651 77 d.update(other)
-2653 78 for k2, v2 in other.items():
-2657 79 store(k2, v2)
-2660 78 for k2, v2 in other.items():
-2665 80 elif op == 19 and r.below(40) == 0:
-2668 81 d.clear()
-2669 82 held.clear()
-2674 83 if step % 16 == 0:
-2675 84 assert len(d) == len(held)
-2679 85 assert [x for x in d] == [p[0] for p in held], name
-2696 86 assert [v for v in d.values()] == [p[1] for p in held], name
-2713 87 assert [(a, v) for a, v in d.items()] == held, name
-2732 88 print(name, len(d), sums, list(d.items())[:3])
-f 2197 2734 18 drive
-2736 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
-2769 19 r = Random(seed)
-2770 20 d: dict[K, int] = {}
-2771 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
-2775 23 def place(k: K) -> int:
-2778 29 def store(k: K, v: int) -> None:
-2781 36 sums = 0
-2833 37 for step in range(steps):
-2845 38 op = r.below(20)
-2847 39 k = key(r.below(span))
-2851 40 at = place(k)
-2853 41 if op < 8:
-2854 42 d[k] = step
-2855 43 store(k, step)
-2856 44 elif op < 11:
-2858 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-2870 46 assert (k in d) == (at >= 0), name
-2873 47 try:
-2875 48 sums += d[k]
-2878 49 assert at >= 0
-l 2874 2881
-2882 51 assert at < 0
-2886 52 assert str(e) == repr(k), name
-l 2882 2892
-2893 53 elif op < 14:
-2894 54 if at >= 0:
-2895 55 del d[k]
-2896 56 held.pop(at)
-2897 58 assert d.pop(k, -7) == -7
-2900 59 elif op == 14:
-2902 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-2914 61 if at < 0:
-2915 62 store(k, step)
-2917 63 elif op == 15:
-2918 64 d[k] = d.get(k, 0) + 1
-2920 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-2929 66 elif op == 16 and len(d) > 0:
-2931 67 assert d.popitem() == held.pop(), name
-2939 68 elif op == 17:
-2940 69 own = d.copy()
-2941 70 assert list(own.items()) == held, name
-2944 71 own[k] = -step
-2945 72 own.pop(k)
-2946 73 assert (k in d) == (at >= 0)
-2949 74 d = d.copy()
-2950 75 elif op == 18:
-2951 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-2975 77 d.update(other)
-2977 78 for k2, v2 in other.items():
-2981 79 store(k2, v2)
-2984 78 for k2, v2 in other.items():
-2989 80 elif op == 19 and r.below(40) == 0:
-2992 81 d.clear()
-2993 82 held.clear()
-2998 83 if step % 16 == 0:
-2999 84 assert len(d) == len(held)
-3003 85 assert [x for x in d] == [p[0] for p in held], name
-3020 86 assert [v for v in d.values()] == [p[1] for p in held], name
-3037 87 assert [(a, v) for a, v in d.items()] == held, name
-3059 38 op = r.below(20)
-3061 39 k = key(r.below(span))
-3065 40 at = place(k)
-3067 41 if op < 8:
-3068 42 d[k] = step
-3069 43 store(k, step)
-3070 44 elif op < 11:
-3072 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
-3084 46 assert (k in d) == (at >= 0), name
-3087 47 try:
-3089 48 sums += d[k]
-3092 49 assert at >= 0
-l 3088 3095
-3096 51 assert at < 0
-3100 52 assert str(e) == repr(k), name
-l 3096 3106
-3107 53 elif op < 14:
-3108 54 if at >= 0:
-3109 55 del d[k]
-3110 56 held.pop(at)
-3111 58 assert d.pop(k, -7) == -7
-3114 59 elif op == 14:
-3116 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
-3128 61 if at < 0:
-3129 62 store(k, step)
-3131 63 elif op == 15:
-3132 64 d[k] = d.get(k, 0) + 1
-3134 65 store(k, held[at][1] + 1 if at >= 0 else 1)
-3143 66 elif op == 16 and len(d) > 0:
-3145 67 assert d.popitem() == held.pop(), name
-3153 68 elif op == 17:
-3154 69 own = d.copy()
-3156 70 assert list(own.items()) == held, name
-3159 71 own[k] = -step
-3160 72 own.pop(k)
-3161 73 assert (k in d) == (at >= 0)
-3164 74 d = d.copy()
-3165 75 elif op == 18:
-3166 76 other = {key(r.below(span)): i for i in range(r.below(12))}
-3201 77 d.update(other)
-3203 78 for k2, v2 in other.items():
-3207 79 store(k2, v2)
-3210 78 for k2, v2 in other.items():
-3215 80 elif op == 19 and r.below(40) == 0:
-3218 81 d.clear()
-3219 82 held.clear()
-3224 83 if step % 16 == 0:
-3225 84 assert len(d) == len(held)
-3229 85 assert [x for x in d] == [p[0] for p in held], name
-3248 86 assert [v for v in d.values()] == [p[1] for p in held], name
-3265 87 assert [(a, v) for a, v in d.items()] == held, name
-3285 88 print(name, len(d), sums, list(d.items())[:3])
-f 2738 3287 18 drive
-3290 91 def changed[K: (int, str, tuple[int, int])](name: str, key: Callable[[int], K]) -> None:
-3300 92 for n in (3, 9, 40):
-3303 93 d = {key(i): i for i in range(n)}
-3332 94 seen = 0
-3334 95 try:
-3335 96 for k in d:
-3337 97 seen += 1
-3339 98 d[key(1000)] = 1
-3342 96 for k in d:
-l 3335 3343
-3344 100 print(name, n, seen, e)
-l 3344 3345
-3346 101 d = {key(i): i for i in range(n)}
-3375 102 seen = 0
-3377 103 try:
-3378 104 for k, v in d.items():
-3386 105 seen += 1
-3387 106 del d[k]
-3390 104 for k, v in d.items():
-l 3378 3391
-3392 108 print(name, n, seen, e)
-l 3392 3393
-3394 109 d = {key(i): i for i in range(n)}
-3423 110 seen = 0
-3424 111 try:
-3425 112 for v in d.values():
-3429 113 seen += 1
-3430 114 if seen > 200:
-3431 115 break
-3434 116 del d[key(v if v < 1000 else v)]
-3437 117 d[key(1000 + v)] = 1000 + v
-3441 112 for v in d.values():
-l 3425 3442
-3443 119 print(name, n, seen, e)
-l 3443 3444
-3445 120 print(name, n, seen, len(d))
-f 3291 3448 91 changed
+2153 86 assert [v for v in d.values()] == [p[1] for p in held], name
+2170 87 assert [(a, v) for a, v in d.items()] == held, name
+2188 88 print(name, len(d), sums, list(d.items())[:3])
+f 1673 2190 18 drive
+2192 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
+2220 19 r = Random(seed)
+2221 20 d: dict[K, int] = {}
+2222 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
+2226 23 def place(k: K) -> int:
+2229 29 def store(k: K, v: int) -> None:
+2232 36 sums = 0
+2284 37 for step in range(steps):
+2296 38 op = r.below(20)
+2298 39 k = key(r.below(span))
+2302 40 at = place(k)
+2304 41 if op < 8:
+2305 42 d[k] = step
+2306 43 store(k, step)
+2307 44 elif op < 11:
+2309 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+2321 46 assert (k in d) == (at >= 0), name
+2324 47 try:
+2326 48 sums += d[k]
+2329 49 assert at >= 0
+l 2325 2332
+2333 51 assert at < 0
+2337 52 assert str(e) == repr(k), name
+l 2333 2343
+2344 53 elif op < 14:
+2345 54 if at >= 0:
+2346 55 del d[k]
+2347 56 held.pop(at)
+2348 58 assert d.pop(k, -7) == -7
+2351 59 elif op == 14:
+2353 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+2365 61 if at < 0:
+2366 62 store(k, step)
+2368 63 elif op == 15:
+2369 64 d[k] = d.get(k, 0) + 1
+2371 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+2380 66 elif op == 16 and len(d) > 0:
+2382 67 assert d.popitem() == held.pop(), name
+2389 68 elif op == 17:
+2390 69 own = d.copy()
+2391 70 assert list(own.items()) == held, name
+2394 71 own[k] = -step
+2395 72 own.pop(k)
+2396 73 assert (k in d) == (at >= 0)
+2399 74 d = d.copy()
+2400 75 elif op == 18:
+2401 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+2424 77 d.update(other)
+2426 78 for k2, v2 in other.items():
+2430 79 store(k2, v2)
+2433 78 for k2, v2 in other.items():
+2438 80 elif op == 19 and r.below(40) == 0:
+2441 81 d.clear()
+2442 82 held.clear()
+2447 83 if step % 16 == 0:
+2448 84 assert len(d) == len(held)
+2452 85 assert [x for x in d] == [p[0] for p in held], name
+2467 86 assert [v for v in d.values()] == [p[1] for p in held], name
+2484 87 assert [(a, v) for a, v in d.items()] == held, name
+2505 38 op = r.below(20)
+2507 39 k = key(r.below(span))
+2511 40 at = place(k)
+2513 41 if op < 8:
+2514 42 d[k] = step
+2515 43 store(k, step)
+2516 44 elif op < 11:
+2518 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+2530 46 assert (k in d) == (at >= 0), name
+2533 47 try:
+2535 48 sums += d[k]
+2538 49 assert at >= 0
+l 2534 2541
+2542 51 assert at < 0
+2546 52 assert str(e) == repr(k), name
+l 2542 2552
+2553 53 elif op < 14:
+2554 54 if at >= 0:
+2555 55 del d[k]
+2556 56 held.pop(at)
+2557 58 assert d.pop(k, -7) == -7
+2560 59 elif op == 14:
+2562 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+2574 61 if at < 0:
+2575 62 store(k, step)
+2577 63 elif op == 15:
+2578 64 d[k] = d.get(k, 0) + 1
+2580 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+2589 66 elif op == 16 and len(d) > 0:
+2591 67 assert d.popitem() == held.pop(), name
+2598 68 elif op == 17:
+2599 69 own = d.copy()
+2600 70 assert list(own.items()) == held, name
+2603 71 own[k] = -step
+2604 72 own.pop(k)
+2605 73 assert (k in d) == (at >= 0)
+2608 74 d = d.copy()
+2609 75 elif op == 18:
+2610 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+2643 77 d.update(other)
+2645 78 for k2, v2 in other.items():
+2649 79 store(k2, v2)
+2652 78 for k2, v2 in other.items():
+2657 80 elif op == 19 and r.below(40) == 0:
+2660 81 d.clear()
+2661 82 held.clear()
+2666 83 if step % 16 == 0:
+2667 84 assert len(d) == len(held)
+2671 85 assert [x for x in d] == [p[0] for p in held], name
+2686 86 assert [v for v in d.values()] == [p[1] for p in held], name
+2703 87 assert [(a, v) for a, v in d.items()] == held, name
+2722 88 print(name, len(d), sums, list(d.items())[:3])
+f 2194 2724 18 drive
+2726 18 def drive[K: (int, float, str, tuple[int, int], tuple[str, int, bool], tuple[tuple[int, str], float])](name: str, key: Callable[[int], K], seed: int, steps: int, span: int) -> None:
+2758 19 r = Random(seed)
+2759 20 d: dict[K, int] = {}
+2760 21 held: list[tuple[K, int]] = []   # (what d holds, in its order)
+2764 23 def place(k: K) -> int:
+2767 29 def store(k: K, v: int) -> None:
+2770 36 sums = 0
+2822 37 for step in range(steps):
+2834 38 op = r.below(20)
+2836 39 k = key(r.below(span))
+2840 40 at = place(k)
+2842 41 if op < 8:
+2843 42 d[k] = step
+2844 43 store(k, step)
+2845 44 elif op < 11:
+2847 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+2859 46 assert (k in d) == (at >= 0), name
+2862 47 try:
+2864 48 sums += d[k]
+2867 49 assert at >= 0
+l 2863 2870
+2871 51 assert at < 0
+2875 52 assert str(e) == repr(k), name
+l 2871 2881
+2882 53 elif op < 14:
+2883 54 if at >= 0:
+2884 55 del d[k]
+2885 56 held.pop(at)
+2886 58 assert d.pop(k, -7) == -7
+2889 59 elif op == 14:
+2891 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+2903 61 if at < 0:
+2904 62 store(k, step)
+2906 63 elif op == 15:
+2907 64 d[k] = d.get(k, 0) + 1
+2909 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+2918 66 elif op == 16 and len(d) > 0:
+2920 67 assert d.popitem() == held.pop(), name
+2928 68 elif op == 17:
+2929 69 own = d.copy()
+2930 70 assert list(own.items()) == held, name
+2933 71 own[k] = -step
+2934 72 own.pop(k)
+2935 73 assert (k in d) == (at >= 0)
+2938 74 d = d.copy()
+2939 75 elif op == 18:
+2940 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+2964 77 d.update(other)
+2966 78 for k2, v2 in other.items():
+2970 79 store(k2, v2)
+2973 78 for k2, v2 in other.items():
+2978 80 elif op == 19 and r.below(40) == 0:
+2981 81 d.clear()
+2982 82 held.clear()
+2987 83 if step % 16 == 0:
+2988 84 assert len(d) == len(held)
+2992 85 assert [x for x in d] == [p[0] for p in held], name
+3008 86 assert [v for v in d.values()] == [p[1] for p in held], name
+3025 87 assert [(a, v) for a, v in d.items()] == held, name
+3047 38 op = r.below(20)
+3049 39 k = key(r.below(span))
+3053 40 at = place(k)
+3055 41 if op < 8:
+3056 42 d[k] = step
+3057 43 store(k, step)
+3058 44 elif op < 11:
+3060 45 assert d.get(k, -1) == (held[at][1] if at >= 0 else -1), name
+3072 46 assert (k in d) == (at >= 0), name
+3075 47 try:
+3077 48 sums += d[k]
+3080 49 assert at >= 0
+l 3076 3083
+3084 51 assert at < 0
+3088 52 assert str(e) == repr(k), name
+l 3084 3094
+3095 53 elif op < 14:
+3096 54 if at >= 0:
+3097 55 del d[k]
+3098 56 held.pop(at)
+3099 58 assert d.pop(k, -7) == -7
+3102 59 elif op == 14:
+3104 60 assert d.setdefault(k, step) == (held[at][1] if at >= 0 else step)
+3116 61 if at < 0:
+3117 62 store(k, step)
+3119 63 elif op == 15:
+3120 64 d[k] = d.get(k, 0) + 1
+3122 65 store(k, held[at][1] + 1 if at >= 0 else 1)
+3131 66 elif op == 16 and len(d) > 0:
+3133 67 assert d.popitem() == held.pop(), name
+3141 68 elif op == 17:
+3142 69 own = d.copy()
+3144 70 assert list(own.items()) == held, name
+3147 71 own[k] = -step
+3148 72 own.pop(k)
+3149 73 assert (k in d) == (at >= 0)
+3152 74 d = d.copy()
+3153 75 elif op == 18:
+3154 76 other = {key(r.below(span)): i for i in range(r.below(12))}
+3189 77 d.update(other)
+3191 78 for k2, v2 in other.items():
+3195 79 store(k2, v2)
+3198 78 for k2, v2 in other.items():
+3203 80 elif op == 19 and r.below(40) == 0:
+3206 81 d.clear()
+3207 82 held.clear()
+3212 83 if step % 16 == 0:
+3213 84 assert len(d) == len(held)
+3217 85 assert [x for x in d] == [p[0] for p in held], name
+3234 86 assert [v for v in d.values()] == [p[1] for p in held], name
+3251 87 assert [(a, v) for a, v in d.items()] == held, name
+3271 88 print(name, len(d), sums, list(d.items())[:3])
+f 2728 3273 18 drive
+3276 91 def changed[K: (int, str, tuple[int, int])](name: str, key: Callable[[int], K]) -> None:
+3280 92 for n in (3, 9, 40):
+3290 93 d = {key(i): i for i in range(n)}
+3319 94 seen = 0
+3321 95 try:
+3322 96 for k in d:
+3324 97 seen += 1
+3326 98 d[key(1000)] = 1
+3329 96 for k in d:
+l 3322 3330
+3331 100 print(name, n, seen, e)
+l 3331 3332
+3333 101 d = {key(i): i for i in range(n)}
+3362 102 seen = 0
+3364 103 try:
+3365 104 for k, v in d.items():
+3373 105 seen += 1
+3374 106 del d[k]
+3377 104 for k, v in d.items():
+l 3365 3378
+3379 108 print(name, n, seen, e)
+l 3379 3380
+3381 109 d = {key(i): i for i in range(n)}
+3410 110 seen = 0
+3411 111 try:
+3412 112 for v in d.values():
+3416 113 seen += 1
+3417 114 if seen > 200:
+3418 115 break
+3421 116 del d[key(v if v < 1000 else v)]
+3424 117 d[key(1000 + v)] = 1000 + v
+3428 112 for v in d.values():
+l 3412 3429
+3430 119 print(name, n, seen, e)
+l 3430 3431
+3432 120 print(name, n, seen, len(d))
+f 3277 3435 91 changed
 file dict_tables.impl.cpp dict_tables.py
 23 10 def __init__(self, seed: int) -> None:
 25 11 self.x = seed
@@ -730,154 +730,142 @@ file dict_tables.impl.cpp dict_tables.py
 37 15 return (self.x >> 8) % n
 f 30 40 13 below
 42 23 def place(k: K) -> int:
-49 24 for i in range(len(held)):
-59 25 if held[i][0] == k:
-60 26 return i
-67 25 if held[i][0] == k:
-68 26 return i
-73 27 return -1
-f 43 74 23 place
-76 29 def store(k: K, v: int) -> None:
-81 30 at = place(k)
-83 31 if at < 0:
-84 32 held.append((k, v))
-87 34 held[at] = (held[at][0], v)
-f 77 91 29 store
-93 23 def place(k: K) -> int:
-100 24 for i in range(len(held)):
-110 25 if held[i][0] == k:
-111 26 return i
-118 25 if held[i][0] == k:
-119 26 return i
-124 27 return -1
-f 94 125 23 place
-127 29 def store(k: K, v: int) -> None:
-132 30 at = place(k)
-134 31 if at < 0:
-135 32 held.append((k, v))
-138 34 held[at] = (held[at][0], v)
-f 128 142 29 store
-144 23 def place(k: K) -> int:
-151 24 for i in range(len(held)):
-161 25 if held[i][0] == k:
-162 26 return i
-169 25 if held[i][0] == k:
-170 26 return i
-175 27 return -1
-f 145 176 23 place
-178 29 def store(k: K, v: int) -> None:
-183 30 at = place(k)
-185 31 if at < 0:
-186 32 held.append((k, v))
-189 34 held[at] = (held[at][0], v)
-f 179 193 29 store
-195 23 def place(k: K) -> int:
-202 24 for i in range(len(held)):
-212 25 if held[i][0] == k:
-213 26 return i
-220 25 if held[i][0] == k:
-221 26 return i
-226 27 return -1
-f 196 227 23 place
-229 29 def store(k: K, v: int) -> None:
-234 30 at = place(k)
-236 31 if at < 0:
-237 32 held.append((k, v))
-240 34 held[at] = (held[at][0], v)
-f 230 244 29 store
-246 23 def place(k: K) -> int:
-253 24 for i in range(len(held)):
-263 25 if held[i][0] == k:
-264 26 return i
-271 25 if held[i][0] == k:
-272 26 return i
-277 27 return -1
-f 247 278 23 place
-280 29 def store(k: K, v: int) -> None:
-285 30 at = place(k)
-287 31 if at < 0:
-288 32 held.append((k, v))
-291 34 held[at] = (held[at][0], v)
-f 281 295 29 store
-297 23 def place(k: K) -> int:
-304 24 for i in range(len(held)):
-314 25 if held[i][0] == k:
-315 26 return i
-322 25 if held[i][0] == k:
-323 26 return i
-328 27 return -1
-f 298 329 23 place
-331 29 def store(k: K, v: int) -> None:
-336 30 at = place(k)
-338 31 if at < 0:
-339 32 held.append((k, v))
-342 34 held[at] = (held[at][0], v)
-f 332 347 29 store
-350 123 def text(i: int) -> str:
-355 124 return "k" + str(i)
-f 351 357 123 text
-360 127 def long_text(i: int) -> str:
-365 128 return "/usr/share/a/common/start/of/many/names/" + str(i)
-f 361 368 127 long_text
-371 131 def wide_text(i: int) -> str:
-376 132 return "\u00e9\u4e2d" * (i % 30) + str(i)
-f 372 379 131 wide_text
-382 135 def whole(i: int) -> int:
-384 136 return i * 7919 - 5000
-388 139 def huge(i: int) -> int:
-390 140 return (i - 10) << (40 + i % 40)
-394 143 def low_bits(i: int) -> int:
-396 144 return i << 44
-400 147 def real(i: int) -> float:
-405 148 return i / 8 - 3.0
-f 401 408 147 real
-411 151 def pair(i: int) -> tuple[int, int]:
-413 152 return (i % 7 - 3, i // 7)
-417 155 def mixed(i: int) -> tuple[str, int, bool]:
-421 156 return ("n" + str(i % 5), (i // 5) << (i % 60), i % 2 == 0)
-f 418 423 155 mixed
-426 159 def nested(i: int) -> tuple[tuple[int, str], float]:
-432 160 return ((i % 4, long_text(i % 9)), i / 4)
-f 427 438 159 nested
-441 163 def numbers(seed: int, steps: int, span: int) -> None:
-445 164 drive("int", whole, seed, steps, span)
-447 165 drive("huge", huge, seed, steps, span)
-449 166 drive("low bits", low_bits, seed, steps, span)
-451 167 drive("float", real, seed, steps, span)
-f 442 453 163 numbers
-456 170 def texts(seed: int, steps: int, span: int) -> None:
-460 171 drive("str", text, seed, steps, span)
-462 172 drive("long str", long_text, seed, steps, span)
-464 173 drive("wide str", wide_text, seed, steps, span)
-466 174 drive("pair", pair, seed, steps, span)
-468 175 drive("mixed", mixed, seed, steps, span)
-470 176 drive("nested", nested, seed, steps, span)
-f 457 472 170 texts
-475 179 def main() -> None:
-482 180 if len(sys.argv) > 1:
-483 181 if sys.argv[1] == "numbers":
-484 182 numbers(3, 1500, 700)
-486 184 texts(3, 1500, 700)
-488 185 return
-491 186 for seed, span in ((1, 12), (2, 90)):
-496 187 numbers(seed, 1500, span)
-497 188 texts(seed, 1500, span)
-500 189 changed("int", whole)
-501 190 changed("str", long_text)
-502 191 changed("pair", pair)
-503 192 zeros: dict[float, str] = {0.0: "zero"}
-504 193 zeros[-0.0] = "minus"
-506 194 print(zeros, zeros[0.0], len(zeros))
-509 195 trues: dict[bool, int] = {True: 1, False: 0}
-511 196 print(trues[1 > 0], trues)
-514 197 grown: dict[int, int] = {}
-516 198 for i in range(50000):
-519 199 grown[i * 65536] = i
-523 200 print(sum(grown[i * 65536] for i in range(50000)), 3 in grown, len(grown))
-533 201 for i in range(0, 50000, 2):
-536 202 del grown[i * 65536]
-539 203 small = grown.copy()
-541 204 print(len(small), list(small)[0], sum(small.values()))
-f 476 546 179 main
-549 207 main()
-f 550 554 1 <module>
+46 24 for i in range(len(held)):
+49 25 if held[i][0] == k:
+50 26 return i
+54 27 return -1
+f 43 55 23 place
+57 29 def store(k: K, v: int) -> None:
+62 30 at = place(k)
+64 31 if at < 0:
+65 32 held.append((k, v))
+68 34 held[at] = (held[at][0], v)
+f 58 72 29 store
+74 23 def place(k: K) -> int:
+78 24 for i in range(len(held)):
+81 25 if held[i][0] == k:
+82 26 return i
+86 27 return -1
+f 75 87 23 place
+89 29 def store(k: K, v: int) -> None:
+94 30 at = place(k)
+96 31 if at < 0:
+97 32 held.append((k, v))
+100 34 held[at] = (held[at][0], v)
+f 90 104 29 store
+106 23 def place(k: K) -> int:
+110 24 for i in range(len(held)):
+113 25 if held[i][0] == k:
+114 26 return i
+118 27 return -1
+f 107 119 23 place
+121 29 def store(k: K, v: int) -> None:
+126 30 at = place(k)
+128 31 if at < 0:
+129 32 held.append((k, v))
+132 34 held[at] = (held[at][0], v)
+f 122 136 29 store
+138 23 def place(k: K) -> int:
+142 24 for i in range(len(held)):
+145 25 if held[i][0] == k:
+146 26 return i
+150 27 return -1
+f 139 151 23 place
+153 29 def store(k: K, v: int) -> None:
+158 30 at = place(k)
+160 31 if at < 0:
+161 32 held.append((k, v))
+164 34 held[at] = (held[at][0], v)
+f 154 168 29 store
+170 23 def place(k: K) -> int:
+174 24 for i in range(len(held)):
+177 25 if held[i][0] == k:
+178 26 return i
+182 27 return -1
+f 171 183 23 place
+185 29 def store(k: K, v: int) -> None:
+190 30 at = place(k)
+192 31 if at < 0:
+193 32 held.append((k, v))
+196 34 held[at] = (held[at][0], v)
+f 186 200 29 store
+202 23 def place(k: K) -> int:
+206 24 for i in range(len(held)):
+209 25 if held[i][0] == k:
+210 26 return i
+214 27 return -1
+f 203 215 23 place
+217 29 def store(k: K, v: int) -> None:
+222 30 at = place(k)
+224 31 if at < 0:
+225 32 held.append((k, v))
+228 34 held[at] = (held[at][0], v)
+f 218 233 29 store
+236 123 def text(i: int) -> str:
+241 124 return "k" + str(i)
+f 237 243 123 text
+246 127 def long_text(i: int) -> str:
+251 128 return "/usr/share/a/common/start/of/many/names/" + str(i)
+f 247 254 127 long_text
+257 131 def wide_text(i: int) -> str:
+262 132 return "\u00e9\u4e2d" * (i % 30) + str(i)
+f 258 265 131 wide_text
+268 135 def whole(i: int) -> int:
+270 136 return i * 7919 - 5000
+274 139 def huge(i: int) -> int:
+276 140 return (i - 10) << (40 + i % 40)
+280 143 def low_bits(i: int) -> int:
+282 144 return i << 44
+286 147 def real(i: int) -> float:
+291 148 return i / 8 - 3.0
+f 287 294 147 real
+297 151 def pair(i: int) -> tuple[int, int]:
+299 152 return (i % 7 - 3, i // 7)
+303 155 def mixed(i: int) -> tuple[str, int, bool]:
+307 156 return ("n" + str(i % 5), (i // 5) << (i % 60), i % 2 == 0)
+f 304 309 155 mixed
+312 159 def nested(i: int) -> tuple[tuple[int, str], float]:
+317 160 return ((i % 4, long_text(i % 9)), i / 4)
+f 313 323 159 nested
+326 163 def numbers(seed: int, steps: int, span: int) -> None:
+330 164 drive("int", whole, seed, steps, span)
+332 165 drive("huge", huge, seed, steps, span)
+334 166 drive("low bits", low_bits, seed, steps, span)
+336 167 drive("float", real, seed, steps, span)
+f 327 338 163 numbers
+341 170 def texts(seed: int, steps: int, span: int) -> None:
+345 171 drive("str", text, seed, steps, span)
+347 172 drive("long str", long_text, seed, steps, span)
+349 173 drive("wide str", wide_text, seed, steps, span)
+351 174 drive("pair", pair, seed, steps, span)
+353 175 drive("mixed", mixed, seed, steps, span)
+355 176 drive("nested", nested, seed, steps, span)
+f 342 357 170 texts
+360 179 def main() -> None:
+364 180 if len(sys.argv) > 1:
+365 181 if sys.argv[1] == "numbers":
+366 182 numbers(3, 1500, 700)
+368 184 texts(3, 1500, 700)
+370 185 return
+376 186 for seed, span in ((1, 12), (2, 90)):
+381 187 numbers(seed, 1500, span)
+382 188 texts(seed, 1500, span)
+385 189 changed("int", whole)
+386 190 changed("str", long_text)
+387 191 changed("pair", pair)
+388 192 zeros: dict[float, str] = {0.0: "zero"}
+389 193 zeros[-0.0] = "minus"
+391 194 print(zeros, zeros[0.0], len(zeros))
+394 195 trues: dict[bool, int] = {True: 1, False: 0}
+396 196 print(trues[1 > 0], trues)
+399 197 grown: dict[int, int] = {}
+401 198 for i in range(50000):
+404 199 grown[i * 65536] = i
+408 200 print(sum(grown[i * 65536] for i in range(50000)), 3 in grown, len(grown))
+418 201 for i in range(0, 50000, 2):
+421 202 del grown[i * 65536]
+424 203 small = grown.copy()
+426 204 print(len(small), list(small)[0], sum(small.values()))
+f 361 431 179 main
+434 207 main()
+f 435 439 1 <module>

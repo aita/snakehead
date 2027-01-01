@@ -42,10 +42,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-            SNK_ROOTS((std::variant<::snk::snakehead_files::PathLike*, str>) a,
-                    (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::BufferedReader*) tmp_2,
-                    (::snk::io::TextIOWrapper*) tmp_3, (Int) size_1);
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(2);
+            SNK_ROOTS((std::variant<::snk::snakehead_files::PathLike*, str>) a, (Int) size_1);
+    ::snk::os::snk_h_init();  SNK_CHECK(2);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(3);
 
     // L18: p = os.path.join(tempfile.mkdtemp(), "f")
@@ -69,9 +67,8 @@ void snk_h_top()
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    types_closable_files::w = py::stored_global<::snk::io::TextIOWrapper*>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(19);
+            SNK_CHECK(19); SNK_GC_WITH(tmp_1);
+    types_closable_files::w = py::stored_global<::snk::io::TextIOWrapper*>(tmp_1);  SNK_CHECK(19);
     types_closable_files::w->write("hello");  SNK_CHECK(20);
     types_closable_files::shut(list<::snk::_snakehead_protocols::Closable*>{
             py::make<::snk::_snakehead_protocols::Closable_of<::snk::io::TextIOWrapper*>>(
@@ -85,9 +82,8 @@ void snk_h_top()
     ::snk::io::BufferedReader* tmp_2 =
             py::overload_member<1>(open_2, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
-    types_closable_files::r = py::stored_global<::snk::io::BufferedReader*>(tmp_2);
-            SNK_DROP(tmp_2); SNK_CHECK(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_2);
+    types_closable_files::r = py::stored_global<::snk::io::BufferedReader*>(tmp_2);  SNK_CHECK(22);
     // L23: t = open(p)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_3 =
@@ -97,9 +93,8 @@ void snk_h_top()
     ::snk::io::TextIOWrapper* tmp_3 =
             py::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
-    types_closable_files::t = py::stored_global<::snk::io::TextIOWrapper*>(tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_3);
+    types_closable_files::t = py::stored_global<::snk::io::TextIOWrapper*>(tmp_3);  SNK_CHECK(23);
     // L24: print(size(r), size(t))
     Int size_1 = types_closable_files::size<::snk::io::BufferedReader*>(types_closable_files::r);
             SNK_KEEP(size_1); SNK_CHECK(24);

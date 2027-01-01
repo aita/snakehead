@@ -202,7 +202,7 @@ str after_call()
         return "nobody";
     }
     str before = module_var_narrowed::current->name;
-    module_var_narrowed::put(nullptr);  SNK_ROOTS(result, before, (str) tmp_1);
+    module_var_narrowed::put(nullptr);  SNK_ROOTS(result, before);
     SNK_TRY {
         // L50: return before + current.name
         SNK_REQUIRE(py::not_none_attr_ok(module_var_narrowed::current, "name"), 50);
@@ -210,8 +210,8 @@ str after_call()
                 SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
         // L52: return f"{before}, then {e}"
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-        result = py::format(before, ", then ", tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
+        result = py::format(before, ", then ", tmp_1);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -232,8 +232,8 @@ void snk_h_top()
     Int size_1 = module_var_narrowed::size(9);  SNK_CHECK(63);
             SNK_ROOTS(snk_u, snk_u_1, size_1, (str) kind_1, (list<str>) comp, (str) elt,
                     (module_var_narrowed::steps*) steps_1, (str) snk_u_2, (str) snk_u_3,
-                    (Int) size_2, (Int) size_3, (str) tmp_1, (str) tmp_2, (str) after_call_1);
-    str kind_1 = module_var_narrowed::kind();  SNK_KEEP(kind_1); SNK_CHECK_GC(63);
+                    (Int) size_2, (Int) size_3, (str) after_call_1);
+    str kind_1 = module_var_narrowed::kind();  SNK_KEEP(kind_1); SNK_CHECK(63);
 
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
@@ -263,12 +263,12 @@ void snk_h_top()
     module_var_narrowed::walk = py::stored_global<Iterator<str>*>(
             py::make<module_var_narrowed::steps>());
     // L69: print(next(walk))
-    str tmp_1 = py::next_or_stop(module_var_narrowed::walk);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(69);
+    str tmp_1 = py::next_or_stop(module_var_narrowed::walk);  SNK_CHECK(69); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(69);
     module_var_narrowed::limit = py::stored_global<Optional<Int>>(Optional<Int>{py::nothing});
     // L71: print(next(walk))
-    str tmp_2 = py::next_or_stop(module_var_narrowed::walk);  SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(71);
+    str tmp_2 = py::next_or_stop(module_var_narrowed::walk);  SNK_CHECK(71); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(71);
     // L72: print(after_call(), label())
     str after_call_1 = module_var_narrowed::after_call();  SNK_KEEP(after_call_1); SNK_CHECK(72);
     py::print(after_call_1, module_var_narrowed::label());

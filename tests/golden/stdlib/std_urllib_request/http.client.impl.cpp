@@ -202,8 +202,7 @@ str IncompleteRead::repr_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_name_1{"__name__"};
-    Any e = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, e, (Any) snk_u, (Any) tmp_2, (Int) tmp_3);
+    Any e = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, e, (Any) snk_u, (Any) tmp_2);
     if (!py::load(this->expected).is_none()) {
         e = py::dyn::mod(py::box(str(", %i more expected")), py::load(this->expected));
                 SNK_KEEP(e); SNK_CHECK(1541);
@@ -215,7 +214,7 @@ str IncompleteRead::repr_()
     Any snk_u = py::box(str("%s(%i bytes read%s)"));  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::type_of(py::box(this));  SNK_CHECK(1544);
     Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(1544);
-    Int tmp_3 = py::dyn::len(py::load(this->partial));  SNK_KEEP(tmp_3); SNK_CHECK(1545);
+    Int tmp_3 = py::dyn::len(py::load(this->partial));  SNK_CHECK(1545);
     Any snk_u_1 = py::box(std::tuple<Any, Any, Any>{tmp_2, py::box(
             py::line_arg(tmp_3)), e});  SNK_DROP(tmp_2);
     Any tmp_4 = py::dyn::mod(snk_u, snk_u_1);  SNK_CHECK(1544);
@@ -589,9 +588,8 @@ void HTTPResponse::begin()
     Any tr_enc = py::dyn::unbound();
     Any length = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, version, status, reason, skipped_headers, hdr, val,
-                    tr_enc, length, (Any) _read_status_1, (std::tuple<Any, Any, Any>) values_1,
-                    (Any) item459_16, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (Any) held460, (Any) tmp_14, (Int) tmp_18);
+                    tr_enc, length, (Any) _read_status_1, (Any) item459_16, (py::dyn::Loop) loop_1,
+                    (Any) held460, (Any) tmp_14);
     if (!py::load(this->headers).is_none()) {
         return;
     }
@@ -602,10 +600,10 @@ void HTTPResponse::begin()
         std::tuple<Any, Any, Any> values_1 =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(_read_status_1, 3));
-                SNK_KEEP(values_1); SNK_DROP(_read_status_1); SNK_CHECK(436);
+                SNK_DROP(_read_status_1); SNK_CHECK(436);
         version = std::get<0>(values_1);  SNK_KEEP(version);
         status = std::get<1>(values_1);  SNK_KEEP(status);
-        reason = std::get<2>(values_1);  SNK_KEEP(reason); SNK_DROP(values_1);
+        reason = std::get<2>(values_1);  SNK_KEEP(reason);
         // L437: if status != 100:
         //           break
         bool tmp_1 = py::dyn::ne(status, py::box(Int(100)));  SNK_CHECK(437);
@@ -681,7 +679,7 @@ void HTTPResponse::begin()
                 SNK_CHECK(459);
         py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_12);  SNK_KEEP(loop_1); SNK_CHECK(459);
         while (loop_1.next(item459_16)) {  SNK_KEEP(item459_16);
-            auto held = py::dyn::as_pair(py::dyn::unpacked(item459_16, 2));  SNK_KEEP(held);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item459_16, 2));
             auto& [_dyn_hdr_459_12, _dyn_val_459_12] = held;  SNK_CHECK(459);
             hdr = _dyn_hdr_459_12;  SNK_KEEP(hdr);
             val = _dyn_val_459_12;  SNK_KEEP(val);
@@ -741,7 +739,7 @@ void HTTPResponse::begin()
     if (and_2) {
         SNK_TRY {
             // L479: self.length = int(length)
-            Int tmp_18 = py::dyn::whole_of(length);  SNK_KEEP(tmp_18); SNK_CHECK(479);
+            Int tmp_18 = py::dyn::whole_of(length);  SNK_CHECK(479);
             py::store(this, this->length, py::stored<Any>(this, py::box(tmp_18)));
         } SNK_EXCEPT(ValueError) {
             py::store(this, this->length, py::stored<Any>(this, Any()));
@@ -825,7 +823,7 @@ Any HTTPResponse::_check_close()
         if (tmp_1) {
             Any snk_u = py::box(str("close"));  SNK_KEEP(snk_u);
             Any tmp_2 = py::dyn::callmethod(site_lower_1, conn, {});  SNK_CHECK(507);
-            bool tmp_3 = py::dyn::is_in(snk_u, tmp_2);  SNK_DROP(snk_u); SNK_CHECK(507);
+            bool tmp_3 = py::dyn::is_in(snk_u, tmp_2);  SNK_CHECK(507);
             if (tmp_3) {
                 return py::box(true);
             }
@@ -862,7 +860,7 @@ Any HTTPResponse::_check_close()
     if (tmp_9) {
         Any snk_u_2 = py::box(str("keep-alive"));  SNK_KEEP(snk_u_2);
         Any tmp_10 = py::dyn::callmethod(site_lower_3, pconn, {});  SNK_CHECK(525);
-        bool tmp_11 = py::dyn::is_in(snk_u_2, tmp_10);  SNK_DROP(snk_u_2); SNK_CHECK(525);
+        bool tmp_11 = py::dyn::is_in(snk_u_2, tmp_10);  SNK_CHECK(525);
         if (tmp_11) {
             return py::box(false);
         }
@@ -991,8 +989,7 @@ bytes HTTPResponse::read(Optional<Int> amt)
             Any aug_item591_16 = py::load(this->length);  SNK_KEEP(aug_item591_16);
             // L591: self.length -= len(s)
             Int tmp_6 = py::dyn::len(s);  SNK_KEEP(tmp_6); SNK_CHECK(591);
-            aug_item591_16 = py::dyn::isub(aug_item591_16, py::box(tmp_6));
-                    SNK_KEEP(aug_item591_16); SNK_CHECK(591);
+            aug_item591_16 = py::dyn::isub(aug_item591_16, py::box(tmp_6));  SNK_CHECK(591);
             py::store(this, this->length, py::stored<Any>(this, aug_item591_16));
                     SNK_DROP(aug_item591_16);
             // L592: if not self.length:
@@ -1205,7 +1202,7 @@ Any HTTPResponse::_get_chunk_left()
         if (tmp_2) {
             _read_and_discard_trailer();  SNK_CHECK(665);
             _close_conn();  SNK_CHECK(667);
-            chunk_left = Any();  SNK_KEEP(chunk_left);
+            chunk_left = Any();
         }
         py::store(this, this->chunk_left, py::stored<Any>(this, chunk_left));
     }
@@ -1452,8 +1449,7 @@ bytes HTTPResponse::read1(Optional<Int> n)
         Any aug_item735_12 = py::load(this->length);  SNK_KEEP(aug_item735_12);
         // L735: self.length -= len(result)
         Int tmp_6 = py::dyn::len(result);  SNK_KEEP(tmp_6); SNK_CHECK(735);
-        aug_item735_12 = py::dyn::isub(aug_item735_12, py::box(tmp_6));
-                SNK_KEEP(aug_item735_12); SNK_CHECK(735);
+        aug_item735_12 = py::dyn::isub(aug_item735_12, py::box(tmp_6));  SNK_CHECK(735);
         py::store(this, this->length, py::stored<Any>(this, aug_item735_12));
                 SNK_DROP(aug_item735_12);
         // L736: if not self.length:
@@ -1560,8 +1556,7 @@ bytes HTTPResponse::readline(Optional<Int> limit)
         Any aug_item762_12 = py::load(this->length);  SNK_KEEP(aug_item762_12);
         // L762: self.length -= len(result)
         Int tmp_6 = py::dyn::len(result);  SNK_KEEP(tmp_6); SNK_CHECK(762);
-        aug_item762_12 = py::dyn::isub(aug_item762_12, py::box(tmp_6));
-                SNK_KEEP(aug_item762_12); SNK_CHECK(762);
+        aug_item762_12 = py::dyn::isub(aug_item762_12, py::box(tmp_6));  SNK_CHECK(762);
         py::store(this, this->length, py::stored<Any>(this, aug_item762_12));
                 SNK_DROP(aug_item762_12);
         // L763: if not self.length:
@@ -1590,9 +1585,9 @@ Any HTTPResponse::_snk_line(Any limit)
     Any ahead = py::dyn::unbound();
     Any n = py::dyn::unbound();
     Any data = py::dyn::unbound();
+    parts = py::box(list<Any>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, limit, parts, ahead, n, data, (Any) tmp_3, (Any) boolop,
                     (Int) tmp_11);
-    parts = py::box(list<Any>::to_fill());  SNK_KEEP(parts);
     // L770: while limit != 0:
     //           ahead = self._peek_chunked(-1)
     //           if not ahead:
@@ -1625,7 +1620,7 @@ Any HTTPResponse::_snk_line(Any limit)
         bool tmp_4 = py::dyn::truth(boolop);  SNK_CHECK(774);
         if (!tmp_4) {
             Int tmp_5 = py::dyn::len(ahead);  SNK_CHECK(774);
-            boolop = py::box(tmp_5);  SNK_KEEP(boolop);
+            boolop = py::box(tmp_5);
         }
         n = boolop;  SNK_KEEP(n); SNK_DROP(boolop);
         // L775: data = self.read(n if limit < 0 else min(n, limit))
@@ -1707,8 +1702,7 @@ Any HTTPResponse::_read1_chunked(Any n)
     Any aug_item794_8 = py::load(this->chunk_left);  SNK_KEEP(aug_item794_8);
     // L794: self.chunk_left -= len(read)
     Int tmp_4 = py::dyn::len(read);  SNK_KEEP(tmp_4); SNK_CHECK(794);
-    aug_item794_8 = py::dyn::isub(aug_item794_8, py::box(tmp_4));
-            SNK_KEEP(aug_item794_8); SNK_CHECK(794);
+    aug_item794_8 = py::dyn::isub(aug_item794_8, py::box(tmp_4));  SNK_CHECK(794);
     py::store(this, this->chunk_left, py::stored<Any>(this, aug_item794_8));
             SNK_DROP(aug_item794_8);
     // L795: if not read:
@@ -1737,7 +1731,7 @@ Any HTTPResponse::_peek_chunked(Any n)
         Any _get_chunk_left_1 = _get_chunk_left();  SNK_CHECK(803);
         chunk_left = _get_chunk_left_1;  SNK_KEEP(chunk_left);
     } SNK_EXCEPT(IncompleteRead) {
-        result = py::box(py::bytes_literal<"">());  SNK_KEEP(result);
+        result = py::box(py::bytes_literal<"">());
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -1782,7 +1776,7 @@ Any HTTPResponse::getheader(str name, Any default_)
             SNK_KEEP(boolop); SNK_DROP(name); SNK_CHECK(835);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(835);
     if (!tmp_1) {
-        boolop = default_;  SNK_KEEP(boolop);
+        boolop = default_;
     }
     headers = boolop;  SNK_KEEP(headers); SNK_DROP(boolop);
     // L836: if isinstance(headers, (list, tuple)):
@@ -1974,11 +1968,11 @@ void HTTPConnection::init_(str host, Optional<Int> port, Any timeout, Any source
             &HTTPConnection::fields_set_, 0);
     py::store_set_field(py::stored<Any>(this, source_address), this,
             &HTTPConnection::source_address, &HTTPConnection::fields_set_, 1);
+    py::store_set_field(py::stored<Any>(this, py::box(blocksize)), this, &HTTPConnection::blocksize,
+            &HTTPConnection::fields_set_, 2);
             SNK_ROOTS_IN(py::ctx(), this, host, port, timeout, source_address, blocksize, name,
                     number, (Any) tmp_1, (Any) _get_hostport_1, (std::pair<Any, Any>) values_1,
                     (str) tmp_2, (Int) tmp_3);
-    py::store_set_field(py::stored<Any>(this, py::box(blocksize)), this, &HTTPConnection::blocksize,
-            &HTTPConnection::fields_set_, 2);
     py::store_set_field(py::stored<Any>(this, Any()), this, &HTTPConnection::sock,
             &HTTPConnection::fields_set_, 3);
     py::store_set_field(py::stored<Any>(this, py::box(list<Any>::to_fill())), this,
@@ -2079,9 +2073,9 @@ void HTTPConnection::set_tunnel(str host, Optional<Int> port, Any headers)
     // L991: if self.sock:
     //           raise RuntimeError("Can't set up tunnel for established connection")
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 3, "sock"), 991);
-            SNK_ROOTS_IN(py::ctx(), this, host, port, headers, (Any) _get_hostport_1,
-                    (py::shadow::ErasedWide) held, (Any) snk_u, (list<Any>) comp, (Any) header,
-                    (py::dyn::Loop) loop_1, (Any) snk_u_2, (Any) tmp_6, (Any) tmp_7);
+            SNK_ROOTS_IN(py::ctx(), this, host, port, headers, (Any) _get_hostport_1, (Any) snk_u,
+                    (list<Any>) comp, (Any) header, (py::dyn::Loop) loop_1, (Any) snk_u_2,
+                    (Any) tmp_6, (Any) tmp_7);
     bool tmp_1 =
             py::dyn::truth(
             py::load(py::get_field(this, &HTTPConnection::sock, &HTTPConnection::fields_set_, 3,
@@ -2096,8 +2090,7 @@ void HTTPConnection::set_tunnel(str host, Optional<Int> port, Any headers)
     Any _get_hostport_1 = _get_hostport(py::box(host),
             std::visit([](const auto& v) { return py::box(v); }, port));
             SNK_KEEP(_get_hostport_1); SNK_DROP(port); SNK_CHECK(994);
-    auto held = py::dyn::as_pair(py::dyn::unpacked(_get_hostport_1, 2));
-            SNK_KEEP(held); SNK_DROP(_get_hostport_1);
+    auto held = py::dyn::as_pair(py::dyn::unpacked(_get_hostport_1, 2));  SNK_DROP(_get_hostport_1);
     auto& [unpacked994, unpacked994_2] = held;  SNK_CHECK(994);
 
     py::store_set_field(py::stored<Any>(this, unpacked994), this, &HTTPConnection::_tunnel_host,
@@ -2248,7 +2241,7 @@ Any HTTPConnection::_get_hostport(Any host, Any port)
                     SNK_DROP(tmp_15); SNK_CHECK(1018);
             if (tmp_16) {
                 host = py::dyn::getslice(host, py::box(Int(1)), py::box(Int(-1)), Any());
-                        SNK_KEEP(host); SNK_CHECK(1019);
+                        SNK_CHECK(1019);
             }
         }
     }
@@ -2330,10 +2323,9 @@ void HTTPConnection::_tunnel()
                     code, message, (Any) _disallowed_in_url_1, (str) tmp_1, (Any) snk_u,
                     (Any) tmp_2, (Any) _wrap_ipv6_1, (Any) tmp_3, (Any) snk_u_1, (Any) tmp_4,
                     (Any) tmp_5, (Any) snk_u_2, (Any) tmp_6, (Any) tmp_7, (Any) item1038_12,
-                    (Any) tmp_8, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (str) tmp_10, (str) tmp_12, (Any) tmp_13, (Any) tmp_15, (Any) tmp_17,
-                    (Any) attribute_of_13, (Any) snk_u_3, (Any) attribute_value_13, (Any) tmp_18,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) tmp_20, (Any) _dyn_header_1059_16,
+                    (Any) tmp_8, (py::dyn::Loop) loop_1, (str) tmp_10, (str) tmp_12, (Any) tmp_13,
+                    (Any) tmp_15, (Any) tmp_17, (Any) attribute_of_13, (Any) snk_u_3,
+                    (Any) attribute_value_13, (Any) tmp_18, (Any) tmp_20, (Any) _dyn_header_1059_16,
                     (py::dyn::Loop) loop_2, (Any) held1060, (str) tmp_23, (Any) tmp_24,
                     (str) tmp_25);
     Any _disallowed_in_url_1 = client::_disallowed_in_url(
@@ -2396,7 +2388,7 @@ void HTTPConnection::_tunnel()
             SNK_KEEP(tmp_8); SNK_CHECK(1038);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_8);  SNK_KEEP(loop_1); SNK_CHECK_GC(1038);
     while (loop_1.next(item1038_12)) {  SNK_KEEP(item1038_12); SNK_GC_POLL(1038);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item1038_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item1038_12, 2));
         auto& [_dyn_header_1038_8, _dyn_value_1038_8] = held;  SNK_CHECK(1038);
         header = _dyn_header_1038_8;  SNK_KEEP(header);
         value = _dyn_value_1038_8;  SNK_KEEP(value);
@@ -2467,10 +2459,10 @@ void HTTPConnection::_tunnel()
         std::tuple<Any, Any, Any> values_1 =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_18, 3));
-                SNK_KEEP(values_1); SNK_DROP(tmp_18); SNK_CHECK_GC(1054);
-        _ = std::get<0>(values_1);  SNK_KEEP(_); SNK_GC();
-        code = std::get<1>(values_1);  SNK_KEEP(code); SNK_GC();
-        message = std::get<2>(values_1);  SNK_KEEP(message); SNK_DROP(values_1); SNK_GC();
+                SNK_DROP(tmp_18); SNK_CHECK(1054); SNK_GC_WITH(values_1);
+        _ = std::get<0>(values_1);  SNK_KEEP(_);
+        code = std::get<1>(values_1);  SNK_KEEP(code);
+        message = std::get<2>(values_1);  SNK_KEEP(message);
 
         // L1056: self._raw_proxy_headers = _read_headers(response.fp)
         Any tmp_19 = py::dyn::getattr(site_fp_1, response);  SNK_CHECK(1056);
@@ -2579,28 +2571,26 @@ void HTTPConnection::connect()
             py::load(py::get_field(this, &HTTPConnection::_create_connection,
             &HTTPConnection::fields_set_, 14, "_create_connection"));
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 12, "host"), 1086);
-            SNK_ROOTS(this, snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) tmp_7);
     Any tmp_1 = py::box(
             py::line_arg(
                     py::load(py::get_field(this, &HTTPConnection::host,
-                    &HTTPConnection::fields_set_, 12, "host"))));  SNK_KEEP(tmp_1);
-    SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 13, "port"), 1086);  SNK_GC();
+                    &HTTPConnection::fields_set_, 12, "host"))));
+    SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 13, "port"), 1086);
+            SNK_GC_WITH(this, snk_u, tmp_1);
     Any snk_u_1 = py::box(std::pair<Any, Any>{tmp_1, py::box(
             py::line_arg(
                     py::load(py::get_field(this, &HTTPConnection::port,
                     &HTTPConnection::fields_set_, 13, "port"))))});
-            SNK_KEEP(snk_u_1); SNK_DROP(tmp_1);
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 0, "timeout"), 1086);
-            SNK_GC();
+            SNK_GC_WITH(this, snk_u, tmp_1, snk_u_1);
     Any snk_u_2 =
             py::load(py::get_field(this, &HTTPConnection::timeout, &HTTPConnection::fields_set_, 0,
                     "timeout"));
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 1, "source_address"), 1086);
+            SNK_ROOTS(this, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7);
     Any tmp_2 = py::dyn::call(snk_u, {snk_u_1, snk_u_2,
             py::load(py::get_field(this, &HTTPConnection::source_address,
-                    &HTTPConnection::fields_set_, 1, "source_address"))});
-            SNK_DROP(snk_u, snk_u_1); SNK_CHECK(1085);
+                    &HTTPConnection::fields_set_, 1, "source_address"))});  SNK_CHECK(1085);
     py::store_set_field(py::stored<Any>(this, tmp_2), this, &HTTPConnection::sock,
             &HTTPConnection::fields_set_, 3);
     SNK_TRY {
@@ -2719,8 +2709,8 @@ void HTTPConnection::send(Any data)
     //                raise NotConnected()
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 3, "sock"), 1117);
             SNK_ROOTS(this, data, encode, datablock, d, (Any) tmp_1, (Any) tmp_4, (Any) tmp_6,
-                    (Any) tmp_9, (Any) _is_buffer_1, (Any) tmp_15, (Any) _dyn_d_1142_12,
-                    (py::dyn::Loop) loop_1, (Any) snk_u, (Any) tmp_17);
+                    (Any) tmp_9, (Any) _is_buffer_1, (Any) _dyn_d_1142_12, (py::dyn::Loop) loop_1,
+                    (Any) snk_u, (Any) tmp_17);
     if (
             py::load(py::get_field(this, &HTTPConnection::sock, &HTTPConnection::fields_set_, 3,
             "sock")).is_none()) {
@@ -2835,8 +2825,8 @@ void HTTPConnection::send(Any data)
         //            raise TypeError("data should be a bytes-like object "
         //                            "or an iterable, got %r" % type(data))
         Any tmp_15 = py::dyn::run(py::dyn::Op(49), "hasattr", {data, py::box(str("__iter__"))});
-                SNK_KEEP(tmp_15); SNK_CHECK_GC(1141);
-        bool tmp_16 = py::dyn::truth(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK(1141);
+                SNK_CHECK(1141); SNK_GC_WITH(tmp_15);
+        bool tmp_16 = py::dyn::truth(tmp_15);  SNK_CHECK(1141);
         if (tmp_16 && !py::dyn::is_str(data)) {
             Any _dyn_d_1142_12;  SNK_KEEP(_dyn_d_1142_12);
             // L1142: for d in data:
@@ -2858,7 +2848,7 @@ void HTTPConnection::send(Any data)
                     SNK_KEEP(snk_u); SNK_GC();
             Any tmp_17 = py::dyn::type_of(data);  SNK_KEEP(tmp_17); SNK_CHECK(1146);
             Any tmp_18 = py::dyn::mod(snk_u,
-                    py::line_arg(tmp_17));  SNK_DROP(snk_u, tmp_17); SNK_CHECK(1145);
+                    py::line_arg(tmp_17));  SNK_CHECK(1145);
             SNK_RAISE(py::exception_with<TypeError>(tmp_18), 1145);
         }
                 SNK_GC();
@@ -2983,7 +2973,7 @@ void HTTPConnection::_send_output(Any message_body, Any encode_chunked)
                             SNK_KEEP(snk_u);
                     Any tmp_8 = py::dyn::type_of(message_body);  SNK_KEEP(tmp_8); SNK_CHECK(1197);
                     Any tmp_9 = py::dyn::mod(snk_u,
-                            py::line_arg(tmp_8));  SNK_DROP(snk_u, tmp_8); SNK_CHECK(1195);
+                            py::line_arg(tmp_8));  SNK_CHECK(1195);
                     SNK_RAISE(py::exception_with<TypeError>(tmp_9), 1195);
                 }
             }
@@ -3079,9 +3069,8 @@ void HTTPConnection::putrequest(str method, str url, bool skip_host, bool skip_a
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 5,
             "_HTTPConnection__response"), 1226);
             SNK_ROOTS_IN(py::ctx(), this, method, url, request, netloc, netloc_enc, host, port,
-                    host_enc, (Any) boolop, (Any) tmp_6, (str) tmp_7,
-                    (::snk::urllib::parse::SplitResult*) urlsplit_1, (Any) header,
-                    (bytes) _strip_ipv6_iface_1, (Any) header_1, (str) tmp_15, (str) tmp_16);
+                    host_enc, (Any) boolop, (Any) tmp_6, (str) tmp_7, (Any) header, (Any) header_1,
+                    (str) tmp_15, (str) tmp_16);
     bool tmp_1 =
             py::dyn::truth(
             py::load(py::get_field(this, &HTTPConnection::snk_u_ZuHTTPConnection_Zuresponse,
@@ -3134,7 +3123,7 @@ void HTTPConnection::putrequest(str method, str url, bool skip_host, bool skip_a
 
     bool tmp_5 = py::dyn::truth(boolop);  SNK_CHECK(1258);
     if (!tmp_5) {
-        boolop = py::box(str("/"));  SNK_KEEP(boolop);
+        boolop = py::box(str("/"));
     }
 
     url = py::dyn::to_str(boolop);  SNK_KEEP(url); SNK_DROP(boolop); SNK_CHECK(1258);
@@ -3158,10 +3147,8 @@ void HTTPConnection::putrequest(str method, str url, bool skip_host, bool skip_a
             if (url.startswith("http")) {
                 // L1285: netloc = urlsplit(url).netloc
                 ::snk::urllib::parse::SplitResult* urlsplit_1 =
-                        ::snk::urllib::parse::urlsplit(url, "", true);
-                        SNK_KEEP(urlsplit_1); SNK_CHECK(1285);
-                netloc = py::box(py::load(urlsplit_1->netloc));
-                        SNK_KEEP(netloc); SNK_DROP(urlsplit_1);
+                        ::snk::urllib::parse::urlsplit(url, "", true);  SNK_CHECK(1285);
+                netloc = py::box(py::load(urlsplit_1->netloc));  SNK_KEEP(netloc);
             }
 
             // L1287: if netloc:
@@ -3195,10 +3182,8 @@ void HTTPConnection::putrequest(str method, str url, bool skip_host, bool skip_a
                 // L1289: self.putheader('Host', _strip_ipv6_iface(netloc_enc))
                 Any header = py::box(str("Host"));  SNK_KEEP(header);
                 bytes tmp_9 = py::dyn::to_bytes(netloc_enc);  SNK_CHECK(1289);
-                bytes _strip_ipv6_iface_1 = client::_strip_ipv6_iface(tmp_9);
-                        SNK_KEEP(_strip_ipv6_iface_1); SNK_CHECK(1289);
+                bytes _strip_ipv6_iface_1 = client::_strip_ipv6_iface(tmp_9);  SNK_CHECK(1289);
                 tuple_of<Any> values = tuple_of<Any>{py::box(_strip_ipv6_iface_1)};
-                        SNK_DROP(_strip_ipv6_iface_1);
                 putheader(header, values);  SNK_DROP(header); SNK_CHECK(1289);
             } else {
                 // L1291: if self._tunnel_host:
@@ -3377,8 +3362,8 @@ void HTTPConnection::putheader(Any header, tuple_of<Any> values)
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 6, "_HTTPConnection__state"),
             1369);
             SNK_ROOTS_IN(py::ctx(), this, header, values, words, i, one_value, value,
-                    (Any) _is_legal_header_name_1, (str) tmp_5, (Any) counted1379_28,
-                    (py::shadow::ErasedWide) held, (bytes) tmp_7, (bytes) tmp_10, (Any) tmp_13,
+                    (Any) _is_legal_header_name_1, (str) tmp_5, (Any) _dyn_i_1379_8,
+                    (Any) _dyn_one_value_1379_8, (bytes) tmp_7, (bytes) tmp_10, (Any) tmp_13,
                     (str) tmp_14);
     bool tmp_1 =
             py::dyn::ne(
@@ -3412,10 +3397,9 @@ void HTTPConnection::putheader(Any header, tuple_of<Any> values)
     words = py::dyn::run(py::dyn::Op(49), "list", {py::box(values)});
             SNK_KEEP(words); SNK_DROP(_is_legal_header_name_1); SNK_CHECK(1378);
     std::int64_t count1379_28 = 0;
-    for (Any counted1379_28 : values) {  SNK_KEEP(counted1379_28);
-        auto held = std::pair<Any, Any>{py::box(Int(count1379_28)), counted1379_28};
-                SNK_KEEP(held);
-        auto& [_dyn_i_1379_8, _dyn_one_value_1379_8] = held;
+    for (Any counted1379_28 : values) {
+        Any _dyn_i_1379_8 = py::box(Int(count1379_28));  SNK_KEEP(_dyn_i_1379_8);
+        Any _dyn_one_value_1379_8 = counted1379_28;  SNK_KEEP(_dyn_one_value_1379_8);
         count1379_28 += 1;
         i = _dyn_i_1379_8;  SNK_KEEP(i);
         one_value = _dyn_one_value_1379_8;  SNK_KEEP(one_value);
@@ -3492,13 +3476,12 @@ void HTTPConnection::endheaders(Any message_body, bool encode_chunked)
 void HTTPConnection::request(str method, str url, Any body, Any headers, bool encode_chunked)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, url, body, headers, (Any) method_1, (Any) url_1, (Any) value_1);
 
     // L1408: self._send_request(method, url, body, {} if headers is None else headers,
     //         encode_chunked)
-    Any method_1 = py::box(method);  SNK_KEEP(method_1);
-    Any url_1 = py::box(url);  SNK_KEEP(url_1); SNK_DROP(url);
-    Any value_1;  SNK_KEEP(value_1);
+    Any method_1 = py::box(method);
+    Any url_1 = py::box(url);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, body, headers, method_1, url_1, (Any) value_1);
     if (headers.is_none()) {
         Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(1408);
         value_1 = tmp_1;  SNK_KEEP(value_1);
@@ -3524,8 +3507,8 @@ void HTTPConnection::_send_request(Any method, Any url, Any body, Any headers, A
     Any k;
             SNK_ROOTS_IN(py::ctx(), this, method, url, body, headers, encode_chunked, header_names,
                     content_length, hdr, value, comp, k, (py::dyn::Loop) loop_1, (str) tmp_2,
-                    (str) tmp_3, (Any) tmp_8, (Any) header, (str) tmp_11, (Any) item1442_12,
-                    (py::dyn::Loop) loop_2, (py::shadow::ErasedWide) held);
+                    (str) tmp_3, (Any) tmp_8, (Any) header, (Any) item1442_12,
+                    (py::dyn::Loop) loop_2);
     // L1412: [k.lower() for k in headers]
     py::dyn::Loop loop_1 = py::dyn::loop(headers);  SNK_KEEP(loop_1); SNK_CHECK(1412);
     while (loop_1.next(k)) {  SNK_KEEP(k);
@@ -3604,9 +3587,8 @@ void HTTPConnection::_send_request(Any method, Any url, Any body, Any headers, A
             } else {
                 // L1438: self.putheader('Content-Length', str(content_length))
                 Any header = py::box(str("Content-Length"));  SNK_KEEP(header);
-                str tmp_11 = py::dyn::as_str(py::dyn::str_text(content_length));
-                        SNK_KEEP(tmp_11); SNK_CHECK(1438);
-                tuple_of<Any> values = tuple_of<Any>{py::box(tmp_11)};  SNK_DROP(tmp_11);
+                str tmp_11 = py::dyn::as_str(py::dyn::str_text(content_length));  SNK_CHECK(1438);
+                tuple_of<Any> values = tuple_of<Any>{py::box(tmp_11)};
                 putheader(header, values);  SNK_DROP(header); SNK_CHECK(1438);
             }
         }
@@ -3621,7 +3603,7 @@ void HTTPConnection::_send_request(Any method, Any url, Any body, Any headers, A
     py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_12);  SNK_KEEP(loop_2); SNK_CHECK(1442);
     while (loop_2.next(item1442_12)) {  SNK_KEEP(item1442_12);
 
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item1442_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item1442_12, 2));
         auto& [_dyn_hdr_1442_8, _dyn_value_1442_8] = held;  SNK_CHECK(1442);
 
         hdr = _dyn_hdr_1442_8;  SNK_KEEP(hdr);
@@ -4023,8 +4005,7 @@ Any _is_buffer(Any data)
     Any boolop = py::box(or_1);  SNK_KEEP(boolop);
     bool tmp_3 = py::dyn::truth(boolop);  SNK_CHECK(275);
     if (!tmp_3) {
-        boolop = py::box(py::dyn::hasattr_of(site_tobytes_1, data));
-                SNK_KEEP(boolop); SNK_CHECK(275);
+        boolop = py::box(py::dyn::hasattr_of(site_tobytes_1, data));  SNK_CHECK(275);
     }
     return boolop;
 }
@@ -4036,21 +4017,18 @@ bytes _strip_ipv6_iface(bytes enc_name)
 
     static constinit const py::dyn::Site site_partition_1{"partition"};
     Any percent = py::dyn::unbound();
-    Any _ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), enc_name, percent, _, (Any) tmp_1,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) unpacked279);
+    Any _ = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), enc_name, percent, _, (Any) tmp_1);
     // L279: enc_name, percent, _ = enc_name.partition(b"%")
     Any tmp_1 = py::dyn::callmethod(site_partition_1, py::box(enc_name),
             {py::box(py::bytes_literal<"%">())});  SNK_KEEP(tmp_1); SNK_CHECK(279);
     std::tuple<Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
             py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(tmp_1, 3));
-            SNK_KEEP(values_1); SNK_DROP(tmp_1); SNK_CHECK(279);
-    Any unpacked279 = std::get<0>(values_1);  SNK_KEEP(unpacked279);
+            SNK_DROP(tmp_1); SNK_CHECK(279);
+    Any unpacked279 = std::get<0>(values_1);
     percent = std::get<1>(values_1);  SNK_KEEP(percent);
-    _ = std::get<2>(values_1);  SNK_KEEP(_); SNK_DROP(values_1);
-    enc_name = py::dyn::to_bytes(unpacked279);
-            SNK_KEEP(enc_name); SNK_DROP(unpacked279); SNK_CHECK(279);
+    _ = std::get<2>(values_1);  SNK_KEEP(_);
+    enc_name = py::dyn::to_bytes(unpacked279);  SNK_KEEP(enc_name); SNK_CHECK(279);
     // L280: if percent:
     //           assert enc_name.startswith(b'['), enc_name
     //           enc_name += b']'
@@ -4060,7 +4038,7 @@ bytes _strip_ipv6_iface(bytes enc_name)
             // L281: assert enc_name.startswith(b'['), enc_name
             SNK_RAISE(py::exception_with<AssertionError>(py::box(enc_name)), 281);
         }
-        enc_name += py::bytes_literal<"]">();  SNK_KEEP(enc_name);
+        enc_name += py::bytes_literal<"]">();
     }
     return enc_name;
 }
@@ -4075,8 +4053,8 @@ Any _read_headers(Any fp)
     static constinit const py::dyn::Site site_append_1{"append"};
     Any headers = py::dyn::unbound();
     Any line = py::dyn::unbound();
+    headers = py::box(list<Any>::to_fill());
             SNK_ROOTS_IN(py::ctx(), fp, headers, line, (Any) tmp_1, (Int) tmp_3, (Int) tmp_5);
-    headers = py::box(list<Any>::to_fill());  SNK_KEEP(headers);
     while (true) {
         // L323: line = fp.readline(_MAXLINE + 1)
         Any tmp_1 = py::dyn::method_there(site_readline_1, fp);  SNK_KEEP(tmp_1); SNK_CHECK(323);
@@ -4215,7 +4193,7 @@ void snk_h_top()
             (::snk::http::HTTPStatus) member_of_62, (::snk::http::HTTPStatus) member_of_63,
             (::snk::http::HTTPStatus) member_of_64),
             ((::snk::http::HTTPStatus) member_of_65, (::snk::http::HTTPStatus) member_of_66,
-            (Any) tmp_1, (py::shadow::ErasedWide) held, (Int) _dyn_code_191_0_1, (Any) _code_1));
+            (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) _code_1));
 
     ::snk::io::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(82);
@@ -4689,7 +4667,6 @@ void snk_h_top()
             py::store_global(client::snk_h_set_Zudyn_Zucode_191_0, true);
             // L191: _code
             Int _dyn_code_191_0_1 = py::load_global(client::snk_u_Zudyn_Zucode_191_0);
-                    SNK_KEEP(_dyn_code_191_0_1);
             py::store_global(client::_code, py::stored_global<Any>(py::box(_dyn_code_191_0_1)));
             py::store_global(client::snk_h_set_Zucode, true);
             // L192: responses[_code] = phrase_of(_code)
@@ -4710,21 +4687,7 @@ void snk_h_top()
 
     // L267: _METHODS_EXPECTING_BODY = {'PATCH', 'POST', 'PUT'}
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "set_ofc",
-            {py::box(str("PATCH")), py::box(str("POST")), py::box(str("PUT"))});
-            SNK_DROP(member_of_1, member_of_10, member_of_11, member_of_12, member_of_13);
-            SNK_DROP(member_of_14, member_of_15, member_of_16, member_of_17, member_of_18);
-            SNK_DROP(member_of_19, member_of_2, member_of_20, member_of_21, member_of_22);
-            SNK_DROP(member_of_23, member_of_24, member_of_25, member_of_26, member_of_27);
-            SNK_DROP(member_of_28, member_of_29, member_of_3, member_of_30, member_of_31);
-            SNK_DROP(member_of_32, member_of_33, member_of_34, member_of_35, member_of_36);
-            SNK_DROP(member_of_37, member_of_38, member_of_39, member_of_4, member_of_40);
-            SNK_DROP(member_of_41, member_of_42, member_of_43, member_of_44, member_of_45);
-            SNK_DROP(member_of_46, member_of_47, member_of_48, member_of_49, member_of_5);
-            SNK_DROP(member_of_50, member_of_51, member_of_52, member_of_53, member_of_54);
-            SNK_DROP(member_of_55, member_of_56, member_of_57, member_of_58, member_of_59);
-            SNK_DROP(member_of_6, member_of_60, member_of_61, member_of_62, member_of_63);
-            SNK_DROP(member_of_64, member_of_65, member_of_66, member_of_7, member_of_8);
-            SNK_DROP(member_of_9, tmp_1); SNK_CHECK(267);
+            {py::box(str("PATCH")), py::box(str("POST")), py::box(str("PUT"))});  SNK_CHECK(267);
     py::store_global(client::METHODS_EXPECTING_BODY_, py::stored_global<Any>(tmp_4));
             SNK_CHECK(267);
 
