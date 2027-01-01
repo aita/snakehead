@@ -1657,7 +1657,7 @@ and cycle_variable st (u : unit_) m x =
 and import_target st (u : unit_) absolute (src : unit_ option) (a : A.alias) : target =
   if a.aname = "*" then error a.alias_loc "from %s import * must be the only name imported" absolute;
   let sub = absolute ^ "." ^ a.aname in
-  match Option.bind src (fun v -> resolve v a.aname) with
+  match Option.bind src (fun v -> resolve ~through:(let_through v a.aname a.alias_loc absolute) v a.aname) with
   | Some t -> t
   | None when find_file st sub <> None -> ignore (require st u sub a.alias_loc); Mod sub
   | None when is_namespace st sub -> Mod sub
@@ -1693,6 +1693,15 @@ and hidden (v : unit_) x =
   (Hashtbl.mem v.names x || Hashtbl.mem v.aliases x)
   && not (Hashtbl.mem Types.dynamic_mods v.cname)   (* (mypy reads no unhinted code so) *)
   && not (Hashtbl.mem v.exported x || (match all_names v.ast.body with Some ns -> List.mem x ns | None -> false))
+
+(* Whether the name [x] that [v]'s imports bind for itself alone is given to others after all: in the first load of a program with the
+   marker, as in the loads after it, where [v] is dynamic code. The first is that of an ordinary program and ends for it, once the flow
+   of types has had its turn ([absent_read]) *)
+and let_through (v : unit_) x loc m =
+  hidden v x && first_of_marked v && begin
+    if !absent_read = None then absent_read := (try not_reexported loc m x with err -> Some (!Syntax.Diag.file, err));
+    true
+  end
 
 (* Whether an import of a built-in module or host API in [v] binding [n] re-exports it ([as_itself]:
    imported as itself). *)
@@ -1781,7 +1790,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
         let found =
           match find_file st m with
           | Some _ when still_loading st u m && module_of env here <> None -> None
-          | Some _ -> resolve ~through:(made u) (require st u m loc) x
+          | Some _ -> let v = require st u m loc in resolve ~through:(made u || (not quiet && let_through v x loc m)) v x
           | None -> None in
         match found with
         | Some (Def _ as t) -> Some (bind_key u here t loc, tail)
@@ -1805,7 +1814,7 @@ and module_of_chain st (u : unit_) (env : env) (parts : string list) loc =
     | [] -> Some m
     | x :: tail ->
       let here = prefix ^ "." ^ x in
-      match (if find_file st m = None || still_loading st u m then None else resolve ~through:(made u) (require st u m loc) x) with
+      match (if find_file st m = None || still_loading st u m then None else let v = require st u m loc in resolve ~through:(made u || let_through v x loc m) v x) with
       | Some (Mod m') -> walk m' here tail
       | Some (Def _) -> None
       | None -> Option.bind (module_of env here) (fun m' -> walk m' here tail) in
@@ -4129,18 +4138,23 @@ and dynamic_copies () =
   let tuple = function Hir.TTuple _ | TTupleOf _ | TOptional (TTuple _ | TTupleOf _) -> true | _ -> false in
   let hidden t = not (Implicit.mentions_placeholder t) && (Types.copied t || tuple t || Types.unboxable t <> None) in
   let own (c : cls) = Syntax.Nested.own_name c.cname in
-  let set_any c = Hashtbl.mem Anys.reached Anys.Any_set || (Hashtbl.mem Anys.reached Anys.Set_known && Anys.may_be_set (own c)) in
-  let reached c n = Hashtbl.mem Anys.reached Anys.Any_read || (Hashtbl.mem Anys.reached Anys.Read_known && Anys.may_be_read (own c)) || Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
+  let path_of cmod = Hashtbl.fold (fun _ (u : unit_) p -> if u.cname = cmod then u.path else p) !all_units "" in
+  let reached n = Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
   List.iter (fun (c : cls) ->
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
+        (* (by a name that is computed) *)
+        let any r given known may_be = Hashtbl.mem Anys.reached r || Hashtbl.mem Anys.reached given && !Anys.computed_reaches (path_of c.cmod) c.cname
+                                       || Hashtbl.mem Anys.reached known && may_be (own c) in
+        let set_any = any Anys.Any_set Anys.Given_set Anys.Set_known Anys.may_be_set
+        and read_any = any Anys.Any_read Anys.Given_read Anys.Read_known Anys.may_be_read in
         (* (a field with a hint keeps its type: a list goes by reference) *)
-        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any c || hidden f.fty && reached c f.fname) then
+        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && (read_any || reached f.fname)) then
                       begin
                         (* (and `o.t is o.t`, where the program asks, would say False: its hint goes too) *)
                         if tuple f.fty then (if !Types.identity_asked then Hashtbl.replace Anys.remade f.fname () else Types.tuples_made := true);
                         Anys.reach (Anys.Set f.fname)
                       end) c.fields;
-        List.iter (fun (m : meth) -> if hidden m.msig.ret && reached c m.mname then
+        List.iter (fun (m : meth) -> if hidden m.msig.ret && (read_any || reached m.mname) then
                       Anys.reach (Anys.Result_of m.mname)) c.methods
       end) !all_classes
 

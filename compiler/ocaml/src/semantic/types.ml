@@ -1432,6 +1432,10 @@ let rec fresh (e : expr) =
       | _ -> false) -> true
   | Call (Builtin { bk = DynTo (TTuple _, _); _ }, [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Call (Func f, _, _); _ } ], _); _ } ], _) ->
     Stdmods.is_std_module f.fmod && not (copied e.ty)
+  (* (statements before a value that is there already, `d[k]` of an Any k or of a d that may be None: no comprehension, whose last
+     statement is its loop) *)
+  | Comp (b, r) when (match List.rev b with { s = Assign (r', _); _ } :: _ -> r' == r | _ -> false) ->
+    (match List.rev b with { s = Assign (_, x); _ } :: _ -> fresh x | _ -> false)
   | Comp _ | Arith _ -> flat
   | Local v when Hidden.is_comp v.vname -> flat   (* (a comprehension whose loops come before the statement, read this once) *)
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
@@ -1621,6 +1625,12 @@ let boxed_in_dynamic (t : ty) =
   | TFunc _ | TGen _ | TIter _ -> true
   | t -> table t || unboxable t = None
 
+(* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
+   namespace, which is its own unless the program gives it one (Flow.gives_namespace), copy for what it copies (Flow.call_fn), dataclasses' functions
+   for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
+let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
+let names_its_own () = List.mem !cur_mod own_names && Stdmods.is_std_module !cur_mod
+
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
   (match String.index_opt op ':' with
@@ -1643,8 +1653,8 @@ let note_reach op (args : expr list) =
       | ("builtin:getattr" | "builtin:method_held"), _ :: { e = Str n; _ } :: _ -> note (Read n)
       | "builtin:method_there", _ -> ()   (* (the call itself is noted) *)
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
-      | ("getattr" | "builtin:getattr"), _ -> note (if known () then Read_known else Any_read)
-      | ("setattr" | "builtin:setattr"), _ -> note (if known () then Set_known else Any_set)
+      | ("getattr" | "builtin:getattr"), _ -> note (if names_its_own () then Given_read else if known () then Read_known else Any_read)
+      | ("setattr" | "builtin:setattr"), _ -> note (if names_its_own () then Given_set else if known () then Set_known else Any_set)
       | _ -> ())
   end
 

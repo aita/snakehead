@@ -127,18 +127,20 @@ duum, frames a second at 320x200, three runs in turns:
 What it costs to compile: 33.6 s of the compiler alone, 1,101 KB of C++ and 1,295 KB of machine code for `engine.py`,
 and 3,485 KB for the whole program.
 
-pyperformance, milliseconds a call, the fastest:
+pyperformance, milliseconds a call, the fastest of three runs in turns (2027-01-01, `claude/05-originals-speed` at 521b0b883; a machine with 4 CPUs of a Xeon
+at 2.1 GHz):
 
-| program | Snakehead | no-bigint | VM with JIT | VM | PyPy | CPython | Snakehead / PyPy |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| richards | 2.86 | 2.79 | 4.42 | 25.74 | 0.97 | 24.65 | 2.95 |
-| nqueens | 17.28 | 16.42 | 32.97 | 49.49 | 28.11 | 51.27 | 0.61 |
-| fannkuch | 39.85 | 36.60 | 113.44 | 151.09 | 62.46 | 213.22 | 0.64 |
-| nbody | 13.97 | 13.27 | 43.87 | 94.59 | 6.38 | 54.13 | 2.19 |
-| chaos | 4.40 | 5.03 | 8.11 | 29.35 | 6.59 | 33.83 | 0.67 |
-| deltablue | 0.34 | 0.33 | 0.53 | 1.99 | 0.26 | 1.64 | 1.32 |
+| program | Snakehead | no-bigint | VM with JIT | VM | PyPy | CPython | Snakehead / PyPy | VM with JIT / PyPy |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| richards | 1.00 | 0.99 | 2.68 | 12.10 | 1.20 | 31.13 | 0.84 | 2.24 |
+| nqueens | 24.88 | 22.57 | 41.85 | 62.52 | 38.35 | 65.26 | 0.65 | 1.09 |
+| fannkuch | 49.52 | 46.24 | 142.92 | 191.04 | 80.16 | 268.21 | 0.62 | 1.78 |
+| nbody | 5.17 | 5.38 | 11.79 | 32.58 | 8.00 | 68.45 | 0.65 | 1.47 |
+| chaos | 3.82 | 4.75 | 9.55 | 27.25 | 8.60 | 42.71 | 0.44 | 1.11 |
+| deltablue | 0.20 | 0.20 | 0.49 | 1.93 | 0.32 | 2.06 | 0.63 | 1.52 |
 
-The geometric mean is 1.14 of PyPy's time.
+The geometric means are 0.63 of PyPy's time, and 1.49 for the VM with its JIT. What the same machine gave before is in
+[ORIGINALS.md](ORIGINALS.md).
 
 are-we-fast-yet, milliseconds an iteration, the fastest:
 
