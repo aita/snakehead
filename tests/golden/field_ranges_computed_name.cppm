@@ -6,8 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstddef>
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module field_ranges_computed_name;
@@ -17,10 +15,7 @@ import snakehead;
 namespace snk::field_ranges_computed_name {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-// reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "plain\000other\000turn\000";
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::field_ranges_computed_name
 
@@ -32,6 +27,7 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     Int plain{};
     Int other{};
+    Any dyn_attrs_{};
 
     // L6: def __init__(self):
     SNK_SMALL void init_();
@@ -41,27 +37,6 @@ struct Box : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-// Box's member table (step 1)
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof"
-#endif
-inline constexpr py::FieldType Box_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
-inline constexpr py::Member Box_members_[] =
-        {{0, py::MemberKind::Field, 1038, &Box_types_[0],
-        static_cast<std::uint32_t>(offsetof(Box, plain) - py::object_offset_of<Box>), 0, 0, 0, 0,
-        nullptr}, {6, py::MemberKind::Field, 1038, &Box_types_[1],
-        static_cast<std::uint32_t>(offsetof(Box, other) - py::object_offset_of<Box>), 0, 0, 0, 0,
-        nullptr}, {12, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t Box_by_name_[] = {1, 0, 2};
-inline constexpr py::MemberRef Box_vars_[] = {{0, 0}, {0, 1}};
-inline constexpr py::TypeTable Box_table_{reflect_pool_, Box_members_, Box_by_name_, 3, nullptr,
-        nullptr, nullptr, 0, Box_vars_, 2, 1};
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 inline Box* b{};
 inline str n{};

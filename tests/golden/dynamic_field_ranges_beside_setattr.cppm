@@ -73,7 +73,7 @@ struct Counter : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any level{};
+    Int level{};
     Any dyn_attrs_{};
 
     // L17: def __init__(self):
@@ -89,7 +89,7 @@ struct Base : Object {
 struct Options : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any jobs{};
+    Int jobs{};
 
     // L25: def __init__(self):
     SNK_SMALL void init_();

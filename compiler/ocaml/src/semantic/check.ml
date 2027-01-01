@@ -829,6 +829,18 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn "builtin:complex_zero" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name ("_dataclass_fields", _); _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_dataclasses.py) *)
     dyn "builtin:dataclass_fields" TAny loc [ to_any a.loc (check_expr fs a) ]
+  (* object.__setattr__(o, "x", v) where every class is an ordinary one: a value of another type than the field's, or a name that is computed,
+     makes the field dynamic code's *)
+  | A.Call ({ desc = A.Name (("_snk_of_attributes_put" | "_snk_of_attributes_store"), _); _ }, [ o; name; v ], [])
+    when Hashtbl.mem marked_mods !cur_mod && not (dynamic_now ()) && not (Hashtbl.mem Types.hinted_mods !cur_mod) && not (
+        let ty a = try Syntax.Diag.quietly (fun () -> Anys.unreached (fun () -> (as_bound (check_expr fs a)).ty)) with Syntax.Diag.Error _ -> TNone in
+        match name.desc, ty o with
+        | A.Constant (A.Str n), TClass c ->
+          (match List.find_map (fun (c : cls) -> List.find_opt (fun (f : field) -> f.fname = n) (generic_of c).fields) (c :: strict_ancestors c) with
+           | Some f -> equal_ty f.fty (ty v)
+           | None -> false)
+        | _ -> false) ->
+    error loc "__setattr__() may give an attribute a value of any type here"
   | A.Call ({ desc = A.Name (n, _); _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && (late_name () || (dynamic_now () && Stdmods.in_std_module ())) && builtin_name fs "vars") ->
     let x = to_any a.loc (check_expr fs a) in
     if n = "vars" then begin
@@ -8068,6 +8080,8 @@ and reflect_attr fs loc n (o : A.expr) (name : A.expr) (default : A.expr option)
 (* setattr(o, name, value) with a computed name: a strict store (R4), the value checked against
    the field's type at run time; through the field's own store (its write barrier). *)
 and reflect_setattr fs loc (o : A.expr) (name : A.expr) (v : A.expr) =
+  (* (a field takes any value there, and an object a name that its class does not have) *)
+  if Hashtbl.mem marked_mods !cur_mod && not (Hashtbl.mem Types.hinted_mods !cur_mod) then error loc "setattr() with a computed name, which dynamic code may give any name and value";
   let x = reflect_object fs "setattr() with a computed name" o in
   let c = match x.ty with TClass c | TOptional (TClass c) -> c | _ -> Exceptions.base_exc in
   List.iter (fun (k : cls) ->
@@ -14648,7 +14662,12 @@ and aug_by_item fs loc (target : A.expr) op (value : A.expr) =
   let pre, target = match target.desc with
     | A.Subscript (b, k) ->
       let pre_b, b = once (Hidden.prop_object b.loc) b in
-      let pre_k, k = once (Hidden.item_key k.loc) k in
+      let pre_k, k = match k.desc with
+        (* (d[a, b] += x of a dict of dynamic code: its key is made as an Any, which a tuple in a variable could not become) *)
+        | A.Tuple _ when mixed_now () && (match (check_expr_ fs b).ty with TDict _ -> false | _ -> true) ->
+          let n = Hidden.item_key k.loc in
+          (check_stmt fs { A.s = A.AnnAssign (a_name n loc, Dynamic.any_ann loc, Some k, true); sloc = loc }, a_name n k.loc)
+        | _ -> once (Hidden.item_key k.loc) k in
       (pre_b @ pre_k, { target with desc = A.Subscript (b, k) })
     | A.Attribute (b, f) ->
       let pre, b = once (Hidden.prop_object b.loc) b in

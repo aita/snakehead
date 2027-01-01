@@ -90,7 +90,7 @@ Where the solver stops following, it must take everything as possible:
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
 | `getattr(o, n)`, `hasattr(o, n)`, `setattr(o, n, v)` of a name that is computed | followed: the attributes of the classes that `o` may be of (section 22) |
 | `vars(o)`, `o.__dict__` | the fields of those classes hold anything, and leave |
-| the program lists names in another way (`dir()`, `globals()`, `vars()` of nothing or of a class), takes one by `delattr`, `attrgetter` or `setattr` on a class, uses `setattr` as a value or `snakehead.reflect`, has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`); `check --report=types` says which, and where |
+| the program lists names in another way (`locals()`, `vars()` of nothing), takes one by `attrgetter` or `setattr` on a class, uses `delattr` as a value or `snakehead.reflect`, has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`); `check --report=types` says which, and where |
 | a standard module computes a name | that of an object that the program gives it (section 22). A program that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str is not solved |
 
 An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
@@ -911,6 +911,20 @@ methods; a store puts `v` under each name of that class that it may be (`star`).
 `"visit_" + x`, `f"visit_{x}"` and `"visit_%s" % x` are the names that begin so. Any name may be `__class__` or `__init__` too, so its result is anything.
 `vars(o)` and `o.__dict__` (`dict_of`) store and read any field of those classes. Where `o` is anything but surely of a class (a parameter with a class as its hint, `self`, a local made once by a call of a class),
 all this is done to that class and those below it (`class_of_object`).
+
+What else may break a type goes the same way:
+
+| | what it reaches |
+|---|---|
+| `setattr(o, n, v)`, `object.__setattr__(o, n, v)` | the fields that `n` may name, of the classes of `o`. A field keeps its type where all that may come into it is of the type (`holds_only`) |
+| `delattr(o, n)` | the names that it may take away show what a class above has |
+| `getattr`, `setattr`, `hasattr` as a value (`map(getattr, xs, ns)`) | the classes of which an object is in a place that holds anything |
+| `dir(o)` | nothing: it gives names |
+| `vars(C)`, `C.__dict__` of a class | what the class holds leaves; nothing can be stored |
+| `globals()[n]`, `globals().get(n)` | the variables of that module leave; `globals()["n"] = v` is a store into `n` |
+| `eval(t)`, `exec(t)` of a text written in the program | the expression or the statements, in their place (`Syntax.Const_eval`) |
+| `setattr(C, n, v)` of a class, `delattr` as a value, `attrgetter(n)` computed, `snakehead.reflect` | **nothing is solved** |
+| `locals()` beyond what `Syntax.Locals_read` has, `o.__class__ = C`, `type(name, bases, dict)`, another `eval()` or `exec()` | no program: an error when it is compiled |
 
 **What a standard module does** (`Flow.reach_of`). The solver notes what the program gives each of them: the arguments of its functions, of its classes and of the methods of
 its objects, what is stored into one of those and into its variables, and what it is a decorator or a base class of. From there it goes through what containers hold, what fields hold and what functions

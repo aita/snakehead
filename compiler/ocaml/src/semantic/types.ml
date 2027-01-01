@@ -654,6 +654,8 @@ let read_only : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
    types are inferred, and an int never becomes a float in a place without a written hint, where an
    ordinary module converts it and CPython does not. *)
 let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* ... those of them whose functions have all their hints in the source: programs that are no dynamic code but by the marker *)
+let hinted_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 (* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
    conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
    to a type no hint gives, and a copy of a list made into an Any. *)
@@ -1629,8 +1631,8 @@ let boxed_in_dynamic (t : ty) =
    namespace, which is its own unless the program gives it one (Flow.gives_namespace), copy for what it copies (Flow.call_fn), dataclasses' functions
    for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
 let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
-(* (what the dict that vars(o) is does, the program does) *)
-let () = Anys.origin := (fun () -> if Stdmods.in_std_module () && !cur_mod <> "_dyn_vars" then !cur_mod else "")
+(* (what the dict that vars(o) is does, the program does; so does what object.__setattr__(o, n, v) is) *)
+let () = Anys.origin := (fun () -> if Stdmods.in_std_module () && !cur_mod <> "_dyn_vars" && !cur_mod <> "_dyn_attributes" then !cur_mod else "")
 
 (* What a dynamic operation may reach that the compiler does not see (Anys.close) *)
 let note_reach op (args : expr list) =
@@ -1655,6 +1657,7 @@ let note_reach op (args : expr list) =
       | "builtin:setattr", _ :: { e = Str n; _ } :: _ -> note (Set n)
       | ("getattr" | "builtin:getattr"), _ -> note Any_read
       | ("setattr" | "builtin:setattr"), _ -> note Any_set
+      | "builtin:__put__", _ when !cur_mod = "_dyn_attributes" -> note Any_set
       | _ -> ())
   end
 

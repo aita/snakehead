@@ -106,6 +106,20 @@ type unit_ = {
   mutable types_only : string list;  (** the names that only its `if TYPE_CHECKING:` blocks import *)
 }
 
+(* Whether each function of a module's source has all its hints, its result's too *)
+let all_hinted (b : A.stmt list) =
+  let hinted ~is_method (f : A.funcdef) =
+    let a = f.fargs in
+    let ps = a.posonlyargs @ a.args in
+    let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
+    let ps = if is_method && not static then (match ps with _ :: r -> r | [] -> []) else ps in
+    f.returns <> None && List.for_all (fun (x : A.arg) -> x.annotation <> None) (ps @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let rec all ~is_method b = List.for_all (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f -> hinted ~is_method f && all ~is_method:false f.body
+      | A.ClassDef c -> all ~is_method:true c.cbody
+      | _ -> List.for_all (all ~is_method:false) (Syntax.Ast_walk.blocks s)) b in
+  all ~is_method:false b
+
 (* Modules Snakehead knows itself, and the first parts of their names. *)
 let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "array"; "snakehead" ]
 
@@ -1164,6 +1178,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
+        let parsed = if Stdmods.in_dir u.path || in_loaded u.path || not (is_dynamic st.dialects ~name:u.pyname u.path src parsed) then parsed else Syntax.Const_eval.module_ parsed in
         (* (dataclasses' functions copy() values: the program's copy) *)
         let parsed = if in_loaded u.path || (!loaded <> None && u.pyname = "_dyn_dataclasses") then
             Syntax.Loaded.module_ ~file:u.path ~twins:(in_loaded u.path && not !Syntax.Loaded.native) ~own:own_of_loaded ~standard:Stdmods.has ~given:Given_std.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)
@@ -1215,6 +1230,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       Class_consts.one_meaning ~dynamic:(dynamic || marked) ast;
       if dynamic then Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt pool_errors u.path)
       else Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt Syntax.Ctxmgr.unannotated !Syntax.Diag.file);
+      if marked && not dynamic && all_hinted ast.body then Hashtbl.replace Types.hinted_mods u.cname ();
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
       (* `import typing as t` and the like (Syntax.Module_forms) *)
       let ast = Class_consts.plain_texts ~md:u.cname (Syntax.Module_forms.module_ ~dynamic (Syntax.Bare_locals.module_ ~dynamic ast)) in
@@ -4094,13 +4110,14 @@ and dynamic_copies () =
         (* (by a name that is computed) *)
         let by r = Anys.reached_of r (path_of c.cmod) c.cname in
         let set_by_any = List.filter (fun origin -> Anys.reaches_by ~origin Anys.Any_set (path_of c.cmod) c.cname) (Anys.from Anys.Any_set) in
-        let set_any n = List.exists (fun origin -> origin <> "" || !Dynamic.stores_so ~cname:(Syntax.Nested.own_name c.cname) n) set_by_any and read_any = by Anys.Any_read in
+        let set_any n = List.exists (fun origin -> origin <> "" || !Dynamic.stores_so ~cname:(Syntax.Nested.own_name c.cname) n) set_by_any in
+        let read_any = by Anys.Any_read in
         let reached n = by (Anys.Called n) || by (Anys.Read n) in
         let stored_by_std n = List.exists (fun o -> o <> "" && Anys.reaches_by ~origin:o (Anys.Set n) (path_of c.cmod) c.cname) (Anys.from (Anys.Set n)) in
         (* (copy.deepcopy stores lists and dicts of its own making into the copy: a typed list made of one would refuse a change) *)
         let deep_copied = !Anys.reaches ~origin:Flow.deep_copied ~computed:None (path_of c.cmod) c.cname in
         (* (a field with a hint keeps its type: a list goes by reference) *)
-        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any f.fname || stored_by_std f.fname || hidden f.fty && (read_any || deep_copied || reached f.fname)) then
+        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any f.fname && not (List.for_all (fun o -> o = "") set_by_any && Flow.holds_only (path_of c.cmod) c.cname f.fname f.fty) || stored_by_std f.fname || hidden f.fty && (read_any || deep_copied || reached f.fname)) then
                       begin
                         (* (and `o.t is o.t`, where the program asks, would say False: its hint goes too) *)
                         if tuple f.fty then (if !Types.identity_asked then Hashtbl.replace Anys.remade f.fname () else Types.tuples_made := true);
@@ -4114,7 +4131,7 @@ and load_program_once ~first ~again ~project source : program =
   incr Syntax.Check_counts.loads;
   Passes.given := None;   (* (an earlier load's program is not the one that an error of this is about) *)
   Dynamic.forget_stored (); Whose.reset ();
-  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.dialects; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
+  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.dialects; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Types.hinted_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Class_consts.reset ~again ~first; Dynamic.hooks_found := false;
   Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
   Hashtbl.reset mod_files;

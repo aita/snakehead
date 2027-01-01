@@ -43,80 +43,39 @@ SNK_SMALL Int Counter::step()
 // L17: def __init__(self):
 SNK_SMALL void Base::init_()
 {
-    SNK_DEF("__init__", 17, void);
-
-    this->level = py::stored<Any>(this, py::box(Int(0)));
+    this->level = 0;
 }
 
 // L20: def raise_level(self):
 SNK_SMALL void Base::raise_level()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const Any level_3 = this->level;
-            Any sum_1 = {};
-            if (!py::dyn::quick_add(level_3, py::box(Int(3)), sum_1))
-                break;
-            std::int64_t n_1 = 0;
-            if (!py::dyn::quick_small(sum_1, n_1))
-                break;
-            std::int64_t n_2 = 0;
-            if (!py::quick_mod(n_1, 10, n_2))
-                break;
-            py::quick_store<Any>(this, this->level, py::box(Int(n_2)));
-            return;
-        }
-    }
-    static constexpr py::Function fn_{"raise_level", snk_file_, 20};
-    SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
-    // L21: self.level = (self.level + 3) % 10
-    Any tmp_1 = py::dyn::add(this->level, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    Any tmp_2 = py::dyn::mod(tmp_1, py::box(Int(10)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
-    this->level = py::stored<Any>(this, tmp_2);
+    this->level = py::stored<Int>(this, py::own::mod<1>(this->level + 3, Int(10)));
 }
 
 // L25: def __init__(self):
 SNK_SMALL void Options::init_()
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2)) {
+    if (py::quick_room(1)) {
         while (true) {
-            py::quick_store<Any>(this, this->level, py::box(Int(0)));
-            py::quick_store<Any>(this, this->jobs, py::box(Int(1)));
+            py::quick_store<Int>(this, this->level, Int(0));
+            py::quick_store<Int>(this, this->jobs, Int(1));
             return;
         }
     }
     static constexpr py::Function fn_{"__init__", snk_file_, 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    Base::init_();  SNK_CHECK(26);
-    this->jobs = py::stored<Any>(this, py::box(Int(1)));
+    Base::init_();
+    this->jobs = 1;
 }
 
 // L29: def limit(self):
 SNK_SMALL void Options::limit()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const Any jobs_1 = this->jobs;
-            bool is_1 = false;
-            if (!py::dyn::quick_lt(py::box(Int(8)), jobs_1, is_1))
-                break;
-            const Any one_1 = is_1 ? py::box(Int(8)) : jobs_1;
-            py::quick_store<Any>(this, this->jobs, one_1);
-            return;
-        }
-    }
-    static constexpr py::Function fn_{"limit", snk_file_, 29};
-    SNK_FRAME(void);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
-    // L30: self.jobs = min(self.jobs, 8)
-    Any tmp_1 = py::dyn::lesser(this->jobs, py::box(Int(8)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-    this->jobs = py::stored<Any>(this, tmp_1);
+    SNK_DEF("limit", 29, void);
+
+    this->jobs = py::stored<Int>(this, py::min_of<Int>(this->jobs, 8));
 }
 
 // L33: def put(names):
@@ -167,7 +126,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_raise_level_1{"raise_level"};
             SNK_ROOTS((py::stack<Options>) options_obj, (std::variant<Int, str>) first_1,
                     (std::variant<Int, str>) first_2, (Options*) put_1, (Options*) o_1,
-                    (Any) snk_u_1, (Options*) o_2, (Base*) base_1, (Base*) b_1, (Any) snk_u_2,
+                    (Int) snk_u_1, (Options*) o_2, (Base*) b_1, (Int) snk_u_2,
                     (Options*) options_1);
     py::stack<Options> options_obj;  SNK_KEEP(options_obj);
 
@@ -200,24 +159,22 @@ void snk_h_top()
     // L51: print(c.k, o.jobs, o.level)
     std::int64_t snk_u = dynamic_field_ranges_beside_setattr::c->k;
     Options* o_1 = dynamic_field_ranges_beside_setattr::o;  SNK_KEEP(o_1);
-    Any snk_u_1 = o_1->jobs;  SNK_KEEP(snk_u_1);
+    Int snk_u_1 = o_1->jobs;  SNK_KEEP(snk_u_1);
     Options* o_2 = dynamic_field_ranges_beside_setattr::o;  SNK_KEEP(o_2);
     py::print(snk_u, snk_u_1, o_2->level);  SNK_CHECK_GC(51);
-    // L52: b = Base()
-    Base* base_1 = py::init(py::make<Base>());  SNK_KEEP(base_1); SNK_CHECK(52);
-    dynamic_field_ranges_beside_setattr::b = py::stored_global<Base*>(base_1);  SNK_CHECK(52);
+    dynamic_field_ranges_beside_setattr::b = py::stored_global<Base*>(py::init(py::make<Base>()));
     dynamic_field_ranges_beside_setattr::snk_h_set_b = true;
     // L53: b.raise_level()
     Base* b_1 = dynamic_field_ranges_beside_setattr::b;  SNK_KEEP(b_1);
     static_cast<void>(py::dyn::is_a_plainly<Base>(py::box(b_1))
             ? (static_cast<Base*>(b_1)->raise_level() , Any())
             : py::dyn::callmethod(site_raise_level_1, py::box(b_1), {}));
-            SNK_DROP(b_1, base_1, first_1, first_2, o_1, o_2, put_1, snk_u_1); SNK_CHECK_GC(53);
+            SNK_DROP(b_1, first_1, first_2, o_1, o_2, put_1); SNK_CHECK_GC(53);
     // L54: print(b.level, Options().jobs)
     Base* b_2 = dynamic_field_ranges_beside_setattr::b;
-    Any snk_u_2 = b_2->level;  SNK_KEEP(snk_u_2);
+    Int snk_u_2 = b_2->level;  SNK_KEEP(snk_u_2);
     Options* options_1 = py::init(options_obj.make());  SNK_KEEP(options_1); SNK_CHECK_GC(54);
-    py::print(snk_u_2, options_1->jobs);  SNK_DROP(options_1, snk_u_2); SNK_CHECK_GC(54);
+    py::print(snk_u_2, options_1->jobs);  SNK_DROP(options_1); SNK_CHECK_GC(54);
 }
 
 // The module's initialisation (dynamic_field_ranges_beside_setattr.py's top): it runs once, at the
@@ -299,7 +256,9 @@ static const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, snk_dyn_
 static const bool snk_dyn_Counter_registered_ = py::dyn::register_class(&snk_dyn_Counter_);
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Base_fields_[] = {
-    py::dyn::any_field("level", [](Object* o) -> Any* { return &static_cast<Base*>(o)->level; }),
+    {"level", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->level); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Base*>(o)->level = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Method snk_dyn_Base_methods_[] = {
     {"__init__", nullptr, 0,
@@ -318,7 +277,9 @@ static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, snk_dyn_Base_f
 static const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Base_);
 // the names of class Options for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Options_fields_[] = {
-    py::dyn::any_field("jobs", [](Object* o) -> Any* { return &static_cast<Options*>(o)->jobs; }),
+    {"jobs", [](Object* o) -> Any { return py::box(static_cast<Options*>(o)->jobs); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Options*>(o)->jobs = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Method snk_dyn_Options_methods_[] = {
     {"__init__", nullptr, 0,

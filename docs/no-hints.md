@@ -138,7 +138,7 @@ dynamic.py: 1 names without hints: 0 are Any (module variables 0 of 1), 0 hold A
 dynamic.py: ok
 ```
 
-Dynamic code is not all of Python either: `eval()` and `exec()` are still refused, and some forms that
+Dynamic code is not all of Python either: `eval()` and `exec()` take a text that is written in the program (`eval("a + b")`) and are refused for any other, and some forms that
 typed code has are not there yet ([Differences](differences.md#not-yet)).
 
 

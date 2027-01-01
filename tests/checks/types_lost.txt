@@ -1,4 +1,4 @@
-51 programs lose every type
+50 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -10,7 +10,6 @@ dynamic_except_computed: a T made into an Any would be another object
 dynamic_except_name_bound: a T is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is)
 dynamic_function_attributes: a T made into an Any would be copied
 dynamic_generator_kwargs: an Any value where only T was seen
-dynamic_globals_read: a T made into an Any would be another object
 dynamic_init_subclass: a T made into an Any would be copied
 dynamic_itertools_held: a T made into an Any would be another object
 dynamic_itertools_of_generators: a T made into an Any would be another object

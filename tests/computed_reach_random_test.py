@@ -68,6 +68,9 @@ def put(o, n, v):
     setattr(o, n, v)
 def put_b(o, n, v):
     setattr(o, "b_%s" % n, v)
+def put_name(n):
+    return "".join(list(n))
+SET = setattr
 def tries(f, *a):
     try:
         return show(f(*a))
@@ -91,6 +94,16 @@ def tries(f, *a):
             f"print(tries(lambda: {o}.put('one', {v})))", f"held.append({o})", f"print([every(x) for x in held][:2])",
             f"print(tries(lambda: {o}.a_get({v})), tries(lambda: {o}.b_get(2)))", f"tries(put, {o}, 'a_prop', {v})",
             f"print(tries(lambda: type({o})({v}).{n}))",
+            f"print([x for x in dir({o}) if x in NAMES] == sorted(set(dir({o})) & set(NAMES)))",
+            f"for n in dir({o}):\n    if n in NAMES: print(n, show(getattr({o}, n, 0)))",
+            f"print([show(x) for x in map(getattr, [{o}, {r.choice(objects)}], [{n!r}] * 2, [0] * 2)])",
+            f"tries(SET, {o}, {n!r}, {v})",
+            f"tries(lambda: object.__setattr__({o}, {n!r}, {v}))",
+            f"tries(lambda: object.__setattr__({o}, {r.choice(['put_name(' + repr(n) + ')', 'NAMES[1]'])}, {v}))",
+            f"print(sorted(k for k in vars({r.choice(classes)}) if k in NAMES))",
+            f"print(show(globals()[{o.split('[')[0]!r}]) == show({o.split('[')[0]}))",
+            f"print(show(globals().get(put_name({r.choice(objects)!r}), 0)))",
+            f"globals()['o0'] = {v}; print(show(o0)); o0 = {r.choice(classes)}(1)",
             f"print(every(copy.copy({o})))" if "copy" in used else f"print(every({o}))",
             f"print(show(functools.reduce(get, [{n!r}], {o})))" if "functools" in used else f"print(hasattr({o}, {n!r}))",
             (f"p = argparse.ArgumentParser(); p.add_argument('--a_one', default={r.choice([o, '3'])}, type=int); q = p.parse_args([]); "

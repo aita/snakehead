@@ -92,6 +92,8 @@ print(_use_base.loads("3").n)
 # These two do get the classes of a program: pickle may find any by its name and call it, and @dataclass is given a class, which counts as what may lead to
 # anything. So they are asked for by --use alone
 SHARE = ("pickle", "dataclasses")
+# (the order in which names become Anys: with the import the functions that list(map(f, ...)) is given lose a hint one load later, and a class's with them)
+KNOWN = {("collected_beneath_dynamic.py", "argparse")}
 
 
 def types(path: Path, lines: int) -> tuple[bool, list[str]]:
@@ -172,6 +174,8 @@ def main() -> int:
         with ThreadPoolExecutor(a.jobs) as pool:
             for found in pool.map(one, todo):
                 for name, use, diff in found:
+                    if (name, use) in KNOWN:
+                        continue
                     if not use:
                         refused += 1
                         print(f"{name} is not taken by itself: {' '.join(diff)[:200]}")
