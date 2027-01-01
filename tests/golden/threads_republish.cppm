@@ -10,7 +10,6 @@
 // (docs/design/threads-gc.md section 18): what is new in them, and below it, is shared as well.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

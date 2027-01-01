@@ -92,43 +92,18 @@ Int picks(list<Item*> items)
 
     Int t = 0;
     py::ListNote items_own_1 = items.look();
-    // L61: for i in range(len(items)):
-    //          WORLD.last = items[i]
-    //          t += WORLD.last.n
-    Int i_from_1 = Int(0);
-    Int i_to_1 = items.size_asked(items_own_1);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(items, t, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(items, t, i_range_1, i_big_1);
-            SNK_REQUIRE(SNK_POLLED_WITH(items, t, i_range_1, i_big_1), 61);
+    for (std::int64_t i = 0; i < items.size_asked(items_own_1).value(); ) {  SNK_GC_WITH(items, t);
+        SNK_REQUIRE(SNK_POLLED_WITH(items, t), 61);
+        const std::int64_t i_end_1 = py::range_block_end(i, items.size_asked(items_own_1).value(),
+                1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(items, t);
             // L62: WORLD.last = items[i]
             Item* item_1 = nullptr;
-            SNK_REQUIRE(items.item_proven(items_own_1, i_big_1.value(), item_1), 62);
+            SNK_REQUIRE(items.item_proven(items_own_1, i, item_1), 62);
             py::kept_t<decltype(py::load_global(threads_asked_types::WORLD)->last)> snk_kept_1 =
                     item_1;
             py::store(py::load_global(threads_asked_types::WORLD)->last, snk_kept_1);
             t = py::own::add<1>(t, py::load(snk_kept_1->n));
-        }
-                SNK_GC_WITH(items, t);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(items, t);
-            SNK_REQUIRE(SNK_POLLED_WITH(items, t), 61);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(items, t);
-                // L62: WORLD.last = items[i]
-                Item* item_2 = nullptr;
-                SNK_REQUIRE(items.item_proven(items_own_1, i, item_2), 62);
-                py::kept_t<decltype(py::load_global(threads_asked_types::WORLD)->last)> snk_kept_2 =
-                        item_2;
-                py::store(py::load_global(threads_asked_types::WORLD)->last, snk_kept_2);
-                t = py::own::add<1>(t, py::load(snk_kept_2->n));
-            }
         }
     }
     py::ListNote items_own_2 = items.look();
@@ -154,60 +129,27 @@ Int by_subclass(list<Item*> items, Bag* bag, Int turn)
     //              good += 1 if items[i].n >= 0 else 0
     //          except IndexError:
     //              good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(items);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(items, bag, turn, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(items, bag, turn, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(72);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(items).value();  SNK_ROOTS(items, bag, turn);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(72);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (i == 0) {
                 py::store(py::load_global(threads_asked_types::WORLD)->shape, bag);
                 py::store(py::load_global(threads_asked_types::WORLD)->ready,
                         py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L77: good += 1 if items[i].n >= 0 else 0
-                SNK_MISSED(py::reaches(items, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(items, i), missed);
                 Item* item_1 = nullptr;
-                SNK_REQUIRE(items.item(i_big_1, item_1), 77);
+                SNK_REQUIRE(items.item(i, item_1), 77);
                 good += (py::load(item_1->n) >= 0 ? Int(1) : Int(0)).value();
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_DROP(bag, items, turn); SNK_GC();
-    } else {  SNK_ROOTS(items, bag, turn);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(72);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 0) {
-                    py::store(py::load_global(threads_asked_types::WORLD)->shape, bag);
-                    py::store(py::load_global(threads_asked_types::WORLD)->ready,
-                            py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L77: good += 1 if items[i].n >= 0 else 0
-                    SNK_MISSED(py::reaches(items, i), missed);
-                    Item* item_2 = nullptr;
-                    SNK_REQUIRE(items.item(i, item_2), 77);
-                    good += (py::load(item_2->n) >= 0 ? Int(1) : Int(0)).value();
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
@@ -228,60 +170,27 @@ Int by_base(list<Item*> items, SmallBag* bag, Int turn)
     //              good += 1 if items[i].n >= 0 else 0
     //          except IndexError:
     //              good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(items);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(items, bag, turn, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(items, bag, turn, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(85);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(items).value();  SNK_ROOTS(items, bag, turn);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(85);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (i == 0) {
                 py::store(py::load_global(threads_asked_types::WORLD)->small, bag);
                 py::store(py::load_global(threads_asked_types::WORLD)->ready,
                         py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L90: good += 1 if items[i].n >= 0 else 0
-                SNK_MISSED(py::reaches(items, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(items, i), missed);
                 Item* item_1 = nullptr;
-                SNK_REQUIRE(items.item(i_big_1, item_1), 90);
+                SNK_REQUIRE(items.item(i, item_1), 90);
                 good += (py::load(item_1->n) >= 0 ? Int(1) : Int(0)).value();
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_DROP(bag, items, turn); SNK_GC();
-    } else {  SNK_ROOTS(items, bag, turn);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(85);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 0) {
-                    py::store(py::load_global(threads_asked_types::WORLD)->small, bag);
-                    py::store(py::load_global(threads_asked_types::WORLD)->ready,
-                            py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L90: good += 1 if items[i].n >= 0 else 0
-                    SNK_MISSED(py::reaches(items, i), missed);
-                    Item* item_2 = nullptr;
-                    SNK_REQUIRE(items.item(i, item_2), 90);
-                    good += (py::load(item_2->n) >= 0 ? Int(1) : Int(0)).value();
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
@@ -302,62 +211,28 @@ Int deeper(list<Item*> items, Link* link, Int turn)
     //              good += 1 if items[i].n >= 0 else 0
     //          except IndexError:
     //              good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(items);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(items, link, turn, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(items, link, turn, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(98);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(items).value();  SNK_ROOTS(items, link, turn);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(98);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (i == 0) {
                 py::load(py::load_global(threads_asked_types::WORLD)->pairs).append(
                         std::pair<Int, Link*>{1, link});
                 py::store(py::load_global(threads_asked_types::WORLD)->ready,
                         py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L103: good += 1 if items[i].n >= 0 else 0
-                SNK_MISSED(py::reaches(items, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(items, i), missed);
                 Item* item_1 = nullptr;
-                SNK_REQUIRE(items.item(i_big_1, item_1), 103);
+                SNK_REQUIRE(items.item(i, item_1), 103);
                 good += (py::load(item_1->n) >= 0 ? Int(1) : Int(0)).value();
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_DROP(items, link, turn); SNK_GC();
-    } else {  SNK_ROOTS(items, link, turn);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(98);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 0) {
-                    py::load(py::load_global(threads_asked_types::WORLD)->pairs).append(
-                            std::pair<Int, Link*>{1, link});
-                    py::store(py::load_global(threads_asked_types::WORLD)->ready,
-                            py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L103: good += 1 if items[i].n >= 0 else 0
-                    SNK_MISSED(py::reaches(items, i), missed);
-                    Item* item_2 = nullptr;
-                    SNK_REQUIRE(items.item(i, item_2), 103);
-                    good += (py::load(item_2->n) >= 0 ? Int(1) : Int(0)).value();
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
@@ -378,63 +253,28 @@ Int by_object(list<Item*> items, Bag* bag, Int turn)
     //               good += 1 if items[i].n >= 0 else 0
     //           except IndexError:
     //               good += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(items);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(items, bag, turn, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(items, bag, turn, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(111);
-            if (i_big_1 == 0) {
+    std::int64_t i_stop_1 = py::len(items).value();  SNK_ROOTS(items, bag, turn);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(111);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            if (i == 0) {
                 py::store(py::load_global(threads_asked_types::WORLD)->any,
                         py::stored<Any>(py::load_global(threads_asked_types::WORLD), py::box(bag)));
                 py::store(py::load_global(threads_asked_types::WORLD)->ready,
                         py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
             }
-            bool missed_1 = false;
+            bool missed = false;
             SNK_TRY {
                 // L116: good += 1 if items[i].n >= 0 else 0
-                SNK_MISSED(py::reaches(items, i_big_1), missed_1);
+                SNK_MISSED(py::reaches(items, i), missed);
                 Item* item_1 = nullptr;
-                SNK_REQUIRE(items.item(i_big_1, item_1), 116);
+                SNK_REQUIRE(items.item(i, item_1), 116);
                 good += (py::load(item_1->n) >= 0 ? Int(1) : Int(0)).value();
             } SNK_EXCEPT(IndexError) {
-                missed_1 = true;
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
-            if (missed_1) {
+            if (missed) {
                 good += 1;
-            }
-        }
-                SNK_DROP(bag, items, turn); SNK_GC();
-    } else {  SNK_ROOTS(items, bag, turn);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(111);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (i == 0) {
-                    py::store(py::load_global(threads_asked_types::WORLD)->any,
-                            py::stored<Any>(py::load_global(threads_asked_types::WORLD),
-                            py::box(bag)));
-                    py::store(py::load_global(threads_asked_types::WORLD)->ready,
-                            py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
-                }
-                bool missed = false;
-                SNK_TRY {
-                    // L116: good += 1 if items[i].n >= 0 else 0
-                    SNK_MISSED(py::reaches(items, i), missed);
-                    Item* item_2 = nullptr;
-                    SNK_REQUIRE(items.item(i, item_2), 116);
-                    good += (py::load(item_2->n) >= 0 ? Int(1) : Int(0)).value();
-                } SNK_EXCEPT(IndexError) {
-                    missed = true;
-                } SNK_END_GUARD  py::expect_none_left();
-                if (missed) {
-                    good += 1;
-                }
             }
         }
     }
@@ -449,103 +289,28 @@ Int grid(list<list<Item*>> rows)
 
     Int t = 0;
     py::ListNote rows_own_1 = rows.look();
-    // L125: for y in range(len(rows)):
-    //           row = rows[y]
-    //           for x in range(len(row)):
-    //               WORLD.last = row[x]
-    //               t += WORLD.last.n * y
-    Int y_from_1 = Int(0);
-    Int y_to_1 = rows.size_asked(rows_own_1);
-    std::int64_t y_a_1 = 0;
-    std::int64_t y_b_1 = 0;
-    bool y_cut_1 = false;
-    py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-    if (y_cut_1) {
-        py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-                SNK_GC_WITH(rows, t, y_range_1);
-        Int y_big_1;
-        for (; y_range_1.next(y_big_1); ) {  SNK_GC_WITH(rows, t, y_range_1, y_big_1);
-            SNK_REQUIRE(SNK_POLLED_WITH(rows, t, y_range_1, y_big_1), 125);
+    for (std::int64_t y = 0; y < rows.size_asked(rows_own_1).value(); ) {  SNK_GC_WITH(rows, t);
+        SNK_REQUIRE(SNK_POLLED_WITH(rows, t), 125);
+        const std::int64_t y_end_1 = py::range_block_end(y, rows.size_asked(rows_own_1).value(), 1);
+        for (; y < y_end_1; y++) {  SNK_GC_WITH(rows, t);
             // L126: row = rows[y]
             list<Item*> item_1 = py::unfilled<list<Item*>>();
-            SNK_REQUIRE(rows.item_proven(rows_own_1, y_big_1.value(), item_1), 126);
+            SNK_REQUIRE(rows.item_proven(rows_own_1, y, item_1), 126);
             list<Item*> row = item_1;
-            py::ListNote row_own_2 = row.look();
-            // L127: for x in range(len(row)):
-            //           WORLD.last = row[x]
-            //           t += WORLD.last.n * y
-            Int x_from_2 = Int(0);
-            Int x_to_2 = row.size_asked(row_own_2);
-            std::int64_t x_a_2 = 0;
-            std::int64_t x_b_2 = 0;
-            bool x_cut_2 = false;
-            py::range_bounds(x_from_2, x_to_2, 1, x_a_2, x_b_2, nullptr, &x_cut_2);
-            {
-                py::RangeLoop<true> x_range_2 = py::RangeLoop<true>(x_from_2, x_to_2, 1);
-                Int x_big_2;
-                for (; x_range_2.next(x_big_2); ) {
-                            SNK_GC_WITH(rows, t, y_range_1, y_big_1, row, x_range_2, x_big_2);
-                    SNK_REQUIRE(SNK_POLLED_WITH(rows, t, y_range_1, y_big_1, row, x_range_2,
-                            x_big_2), 127);
+            py::ListNote row_own_1 = row.look();
+            for (std::int64_t x = 0; x < row.size_asked(row_own_1).value(); ) {
+                        SNK_GC_WITH(rows, t, row);
+                SNK_REQUIRE(SNK_POLLED_WITH(rows, t, row), 127);
+                const std::int64_t x_end_1 =
+                        py::range_block_end(x, row.size_asked(row_own_1).value(), 1);
+                for (; x < x_end_1; x++) {  SNK_GC_WITH(rows, t, row);
                     // L128: WORLD.last = row[x]
                     Item* item_2 = nullptr;
-                    SNK_REQUIRE(row.item_proven(row_own_2, x_big_2.value(), item_2), 128);
+                    SNK_REQUIRE(row.item_proven(row_own_1, x, item_2), 128);
                     py::kept_t<decltype(py::load_global(
                             threads_asked_types::WORLD)->last)> snk_kept_1 = item_2;
                     py::store(py::load_global(threads_asked_types::WORLD)->last, snk_kept_1);
-                    t = py::own::add<3>(t, py::load(snk_kept_1->n) * y_big_1);
-                }
-            }
-        }
-                SNK_GC_WITH(t);
-    } else {
-        for (std::int64_t y = y_a_1; y < y_b_1; ) {  SNK_GC_WITH(rows, t);
-            SNK_REQUIRE(SNK_POLLED_WITH(rows, t), 125);
-            const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
-            for (; y < y_end_1; y++) {  SNK_GC_WITH(rows, t);
-                // L126: row = rows[y]
-                list<Item*> item_3 = py::unfilled<list<Item*>>();
-                SNK_REQUIRE(rows.item_proven(rows_own_1, y, item_3), 126);
-                list<Item*> row = item_3;
-                py::ListNote row_own_1 = row.look();
-                // L127: for x in range(len(row)):
-                //           WORLD.last = row[x]
-                //           t += WORLD.last.n * y
-                Int x_from_1 = Int(0);
-                Int x_to_1 = row.size_asked(row_own_1);
-                std::int64_t x_a_1 = 0;
-                std::int64_t x_b_1 = 0;
-                bool x_cut_1 = false;
-                py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-                if (x_cut_1) {
-                    py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
-                    Int x_big_1;
-                    for (; x_range_1.next(x_big_1); ) {
-                                SNK_GC_WITH(rows, t, row, x_range_1, x_big_1);
-                        SNK_REQUIRE(SNK_POLLED_WITH(rows, t, row, x_range_1, x_big_1), 127);
-                        // L128: WORLD.last = row[x]
-                        Item* item_4 = nullptr;
-                        SNK_REQUIRE(row.item_proven(row_own_1, x_big_1.value(), item_4), 128);
-                        py::kept_t<decltype(py::load_global(
-                                threads_asked_types::WORLD)->last)> snk_kept_2 = item_4;
-                        py::store(py::load_global(threads_asked_types::WORLD)->last, snk_kept_2);
-                        t = py::own::add<3>(t, py::load(snk_kept_2->n) * py::small(y));
-                    }
-                } else {
-                    for (std::int64_t x = x_a_1; x < x_b_1; ) {  SNK_GC_WITH(rows, t, row);
-                        SNK_REQUIRE(SNK_POLLED_WITH(rows, t, row), 127);
-                        const std::int64_t x_end_1 = py::range_block_end(x, x_b_1, 1);
-                        for (; x < x_end_1; x++) {  SNK_GC_WITH(rows, t, row);
-                            // L128: WORLD.last = row[x]
-                            Item* item_5 = nullptr;
-                            SNK_REQUIRE(row.item_proven(row_own_1, x, item_5), 128);
-                            py::kept_t<decltype(py::load_global(
-                                    threads_asked_types::WORLD)->last)> snk_kept_3 = item_5;
-                            py::store(py::load_global(threads_asked_types::WORLD)->last,
-                                    snk_kept_3);
-                            t = py::own::add<3>(t, py::load(snk_kept_3->n) * py::small(y));
-                        }
-                    }
+                    t = py::own::add<3>(t, py::load(snk_kept_1->n) * py::small(y));
                 }
             }
         }

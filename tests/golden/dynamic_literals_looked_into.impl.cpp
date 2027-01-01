@@ -195,13 +195,12 @@ std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>> orde
 {
     SNK_DEF("order", 78,
             std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>>);
-    SNK_ROOTS(log, (py::stack<py::fn_object<fn<str(str)>, note_closure_0>>) note_frame,
-            (str) result_1, (Any) tmp_2, (str) result_2, (str) result_3, (std::variant<Int, str>) b,
-            (str) result_4);
 
-    py::stack<py::fn_object<fn<str(str)>, note_closure_0>> note_frame;  SNK_KEEP(note_frame);
+    py::stack<py::fn_object<fn<str(str)>, note_closure_0>> note_frame;
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_get_2{"get"};
+            SNK_ROOTS(log, note_frame, (str) result_1, (Any) tmp_2, (str) result_2, (str) result_3,
+                    (std::variant<Int, str>) b, (str) result_4);
     fn<str(str)> note = py::in_frame(note_frame.make(note_closure_0{log}));
 
     // L83: a = note("n") in {"n", "m"}

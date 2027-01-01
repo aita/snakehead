@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+60 444 def copysign(x: float, y: float, /) -> float:
 file math.impl.cpp ../../stdlib/math.py
-53 444 def copysign(x: float, y: float, /) -> float:
-59 46 inf: Final = float("inf")
-67 47 nan: Final = float("nan")
-70 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-75 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file value_dataclass_own_eq.cppm value_dataclass_own_eq.py
 35 12 class Never:
 64 23 class Close:
@@ -67,22 +67,22 @@ f 178 234 87 never
 f 238 258 103 close
 261 110 def signed() -> None:
 265 111 a, b = Signed(Close(1.0), 0.0), Signed(Close(1.0), -0.0)
-272 112 print(a in [b], a in [a], [a, b].index(b), a == b, a == a)
-278 113 c = Signed(Close(math.nan), math.nan)
-282 114 print(c == c, c in [a, c], [c].count(c), Signed(Close(1.0), 0.0) in [a], Close(math.inf) in [Close(math.inf)])
-f 262 291 110 signed
-294 117 def point() -> None:
-304 118 t = Two(Never(1), 2)
-307 119 print(t == t, t == Two(Never(1), 3), t in [t], [t] == [t], {1: t} == {1: t}, {t: 5}[t], Two(Never(1), 2) in [t], Two(Never(1), 2) == t)
-319 120 p = Point(1, 2)
-321 121 print(p == p, p in [p], [Point(3, 4), p].index(p), {p: 1}[p], (p, 0) == (p, 0))
-329 122 h = Hashed(1, "a")
-331 123 print({h: 1}[Hashed(1, "a")], Hashed(1, "b") in {h}, h in [h], h == h)
-f 295 337 117 point
-340 6 import math
-346 126 never()
-347 127 close()
-348 128 signed()
-349 129 point()
-f 341 350 1 <module>
-354 6 import math
+269 112 print(a in [b], a in [a], [a, b].index(b), a == b, a == a)
+275 113 c = Signed(Close(math.nan), math.nan)
+279 114 print(c == c, c in [a, c], [c].count(c), Signed(Close(1.0), 0.0) in [a], Close(math.inf) in [Close(math.inf)])
+f 262 288 110 signed
+291 117 def point() -> None:
+298 118 t = Two(Never(1), 2)
+303 119 print(t == t, t == Two(Never(1), 3), t in [t], [t] == [t], {1: t} == {1: t}, {t: 5}[t], Two(Never(1), 2) in [t], Two(Never(1), 2) == t)
+316 120 p = Point(1, 2)
+318 121 print(p == p, p in [p], [Point(3, 4), p].index(p), {p: 1}[p], (p, 0) == (p, 0))
+326 122 h = Hashed(1, "a")
+328 123 print({h: 1}[Hashed(1, "a")], Hashed(1, "b") in {h}, h in [h], h == h)
+f 292 334 117 point
+337 6 import math
+343 126 never()
+344 127 close()
+345 128 signed()
+346 129 point()
+f 338 347 1 <module>
+351 6 import math

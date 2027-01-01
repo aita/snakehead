@@ -38,6 +38,9 @@ export namespace snk::time {
 //
 // Return the current time in seconds since the Epoch.
 // Fractions of a second may be present if the system clock provides them.
-SNK_SMALL double time();
+inline SNK_SMALL double time()
+{
+    return py::time::time();
+}
 
 }  // namespace snk::time

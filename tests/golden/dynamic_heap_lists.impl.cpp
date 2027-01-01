@@ -65,9 +65,9 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
         //              heappush(heap, (nd, w))
         list<std::pair<str, Int>> item_2 = py::unfilled<list<std::pair<str, Int>>>();
         SNK_REQUIRE(graph.item(v, item_2), 24);  SNK_KEEP(item_2);
-        for (auto held_2 : item_2) {  SNK_KEEP(held_2); SNK_GC();
+        for (auto held_2 : item_2) {  SNK_KEEP(held_2);
             auto& [w, c] = held_2;  SNK_POLL(24);
-            Int nd = d + c;  SNK_KEEP(nd);
+            Int nd = d + c;  SNK_KEEP(nd); SNK_GC_BIG(nd);
             // L26: if w not in dist or nd < dist[w]:
             //          dist[w] = nd
             //          heappush(heap, (nd, w))
@@ -77,7 +77,7 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
                 SNK_REQUIRE(dist.item(w, item_3), 26);
                 or_1 = nd < item_3;
             }
-            if (or_1) {
+            if (or_1) {  SNK_GC();
                 dist.set(w, nd);
                 ::snk::heapq::heappush<std::pair<Int, str>>(heap, std::pair<Int, str>{nd, w});
                         SNK_CHECK(28);

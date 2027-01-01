@@ -54,4 +54,4 @@ def field_size_limit(new_limit: int | None) -> int: may raise IndexError; noallo
 def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate; escapes row
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface 77650c4a86b451b31e520ed25ce930ad
+cpp-interface 71be5e10b034c8460eb2cba5aacf4c1c

@@ -23,4 +23,4 @@ def read(d: Data) -> None: may raise OverflowError, IndexError, ValueError, Recu
 def renew(d: Data, rounds: int) -> None: may raise KeyboardInterrupt, OverflowError, RecursionError, ValueError, IndexError; may allocate
 def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, OverflowError, ValueError, IndexError, AssertionError, KeyError; may allocate
 def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, OverflowError, ValueError, IndexError, AssertionError, KeyError; may allocate
-cpp-interface 0ac20e465fa8829577f3cdd34e2b9786
+cpp-interface 65da34fa946bc47a63bbbad35609d0dc

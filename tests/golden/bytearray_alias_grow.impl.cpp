@@ -35,35 +35,15 @@ Int grow(bytearray ba)
     // L11: for i in range(len(ba)):
     //          other += b"x"
     //          n += ba[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(ba);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(ba, other, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(ba, other, i_range_1, i_big_1); SNK_POLL(11);
+    std::int64_t i_stop_1 = py::len(ba).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(ba, other); SNK_POLL(11);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(ba, other);
             other += py::bytes_literal<"x">();
             // L13: n += ba[i]
             Int item_1{};
-            SNK_REQUIRE(ba.item(i_big_1, item_1), 13);
+            SNK_REQUIRE(ba.item(i, item_1), 13);
             n += item_1.value();
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(ba, other); SNK_POLL(11);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(ba, other);
-                other += py::bytes_literal<"x">();
-                // L13: n += ba[i]
-                Int item_2{};
-                SNK_REQUIRE(ba.item(i, item_2), 13);
-                n += item_2.value();
-            }
         }
     }
     return py::small(n);
@@ -82,28 +62,12 @@ void main()
     // L21: for _ in range(len(ba)):
     //          other *= 1
     //          other.append(33)
-    Int _from_1 = Int(0);
-    Int _to_1 = py::len(ba);
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(other, _range_1);
-        Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(other, _range_1, _big_1); SNK_POLL(21);
+    std::int64_t _stop_1 = py::len(ba).value();
+    for (std::int64_t _ = 0; _ < _stop_1; ) {  SNK_GC_WITH(other); SNK_POLL(21);
+        const std::int64_t _end_1 = py::range_block_end(_, _stop_1, 1);
+        for (; _ < _end_1; _++) {  SNK_GC_WITH(other);
             other *= 1;  SNK_CHECK(22);
             other.append(33);  SNK_CHECK(23);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(other); SNK_POLL(21);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(other);
-                other *= 1;  SNK_CHECK(22);
-                other.append(33);  SNK_CHECK(23);
-            }
         }
     }
     py::print(ba);  SNK_DROP(ba); SNK_GC();

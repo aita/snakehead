@@ -183,11 +183,10 @@ void attempt(Int k, Int a)
         py::print(tmp_16, tmp_17, value_4, py::ipow(a, 2), py::lshift(a, Int(3)),
                 py::rshift(a, Int(60)));  SNK_DROP(a, tmp_16); SNK_CHECK_GC(42);
     } else if (k == 19) {
-        Int count44_20 = a;
-                SNK_ROOTS(xs, count44_20, (Int) counted44_20, (py::shadow::ErasedWide) held);
+        Int count44_20 = a;  SNK_ROOTS(xs, count44_20, (Int) counted44_20);
         for (Int counted44_20 : xs) {  SNK_KEEP(counted44_20); SNK_GC_POLL(44);
-            auto held = std::pair<Int, Int>{count44_20, counted44_20};  SNK_KEEP(held);
-            auto& [i, v] = held;
+            Int i = count44_20;
+            Int v = counted44_20;
             count44_20 += 1;  SNK_KEEP(count44_20);
             py::print(i, v);  SNK_CHECK(45);
         }

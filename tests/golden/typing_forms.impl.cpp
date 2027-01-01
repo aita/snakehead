@@ -244,34 +244,37 @@ SNK_SMALL str show(More* m)
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Partial>) partial_obj,
-            (py::stack<More>) more_obj, (py::stack<More>) more_obj_1, (py::stack<Most>) most_obj,
-            (py::stack<Both>) both_obj, (py::stack<Scale>) scale_obj,
-            (py::stack<Scale>) scale_obj_1, (Point) p, (str) show_1);
 
-    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
-    py::stack<Partial> partial_obj;  SNK_KEEP(partial_obj);
-    py::stack<More> more_obj;  SNK_KEEP(more_obj);
-    py::stack<More> more_obj_1;  SNK_KEEP(more_obj_1);
-    py::stack<Most> most_obj;  SNK_KEEP(most_obj);
-    py::stack<Both> both_obj;  SNK_KEEP(both_obj);
-    py::stack<Scale> scale_obj;  SNK_KEEP(scale_obj);
-    py::stack<Scale> scale_obj_1;  SNK_KEEP(scale_obj_1);
-    Point p{3, 0.5};  SNK_KEEP(p);
-    py::print(p, p.x, p.y, p.eq_(Point{3, 0.5}), Point{2, 1.5}, Empty{});  SNK_CHECK_GC(62);
-    Movie* movie = movie_obj.make(py::KeyOrder<2>{0, 1}, "Alien", 1979);  SNK_GC();
+    py::stack<Movie> movie_obj;
+    py::stack<Partial> partial_obj;
+    py::stack<More> more_obj;
+    py::stack<More> more_obj_1;
+    py::stack<Most> most_obj;
+    py::stack<Both> both_obj;
+    py::stack<Scale> scale_obj;
+    py::stack<Scale> scale_obj_1;
+    Point p{3, 0.5};
+            SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Partial>) partial_obj,
+                    (py::stack<More>) more_obj, (py::stack<More>) more_obj_1,
+                    (py::stack<Most>) most_obj, (py::stack<Both>) both_obj,
+                    (py::stack<Scale>) scale_obj, (py::stack<Scale>) scale_obj_1, p, (str) show_1);
+    py::print(p, p.x, p.y, p.eq_(Point{3, 0.5}), Point{2, 1.5}, Empty{});
+            SNK_CHECK_GC(62); SNK_KEEP(movie_obj);
+    Movie* movie = movie_obj.make(py::KeyOrder<2>{0, 1}, "Alien", 1979);
+            SNK_GC(); SNK_KEEP(partial_obj);
     Partial* part = partial_obj.make(py::KeyOrder<2>{1}, str{}, 3);  SNK_GC();
     py::print(movie, movie->year, part,
             typing_forms::union_text_(py::has_key(part, 0) ? Optional<str>{py::some, part->name}
-            : Optional<str>{py::nothing}), py::has_key(part, 0));  SNK_CHECK_GC(65);
+            : Optional<str>{py::nothing}), py::has_key(part, 0));
+            SNK_CHECK_GC(65); SNK_KEEP(more_obj);
     More* more = more_obj.make(py::KeyOrder<4>{0, 2}, 1, str{}, "n", Point{});  SNK_GC();
     // L67: print(more, show(more), show({"id": 2, "at": p, "tag": "t"}))
-    str show_1 = typing_forms::show(more);  SNK_KEEP(show_1); SNK_CHECK(67);
+    str show_1 = typing_forms::show(more);  SNK_KEEP(show_1); SNK_CHECK(67); SNK_KEEP(more_obj_1);
     str show_2 = typing_forms::show(more_obj_1.make(py::KeyOrder<4>{0, 3, 1}, 2, "t", str{}, p));
             SNK_DROP(p); SNK_CHECK(67); SNK_GC_WITH(show_2);
-    py::print(more, show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(67);
+    py::print(more, show_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(67); SNK_KEEP(most_obj);
     Most* most = most_obj.make(py::KeyOrder<5>{4, 0}, 4, str{}, str{}, Point{}, true);  SNK_GC();
-    py::print(most, most->last);  SNK_CHECK_GC(69);
+    py::print(most, most->last);  SNK_CHECK_GC(69); SNK_KEEP(both_obj);
     Both* both = both_obj.make(py::KeyOrder<5>{0, 1, 4}, "Aliens", 1986, str{}, Int{}, 8.5);
             SNK_GC();
     py::key_add(both, 3)->size = 9;  SNK_GC();
@@ -286,9 +289,9 @@ void main()
     // L74: print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4,
     //         times=3))
     str item_1 = typing_forms::item(list<str>{"a", "b"}, 1);  SNK_CHECK(74);
-    double size_1 = typing_forms::size(-3, -2.5);  SNK_CHECK(74);
+    double size_1 = typing_forms::size(-3, -2.5);  SNK_CHECK(74); SNK_KEEP(scale_obj);
     double of_1 = py::init(scale_obj.make(), 2.0)->of<double>(3.9, 1);
-            SNK_CHECK(74); SNK_GC_WITH(item_1);
+            SNK_CHECK(74); SNK_GC_WITH(item_1); SNK_KEEP(scale_obj_1);
     double of_2 = py::init(scale_obj_1.make(), 0.5)->of<Int>(4, 3);
             SNK_CHECK(74); SNK_GC_WITH(item_1);
     py::print(item_1, size_1, of_1, of_2);  SNK_CHECK_GC(74);

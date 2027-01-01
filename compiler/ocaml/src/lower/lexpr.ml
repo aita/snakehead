@@ -1092,6 +1092,21 @@ let copied_operand (c : C.expr) = if Shadow.enabled () then C.Lined (C.mark_bulk
 (* The same of an int operator, which may make a big int (Cpp.mark_int) *)
 let int_operand (c : C.expr) = if Shadow.enabled () && !Syntax.Int_mode.bigint then C.Lined (C.mark_int, c) else c
 
+(* The target of a look at a container for a key or an item (`in`, get()): marked as what runs no code of the program's and
+   allocates nothing where hashing and comparing one is the runtime's alone. (In a program with threads the container's lock
+   may be waited for, while another thread collects.) *)
+let of_plain_keys (container : expr) (target : C.expr) =
+  let rec plain = function
+    | TInt | TBool | TFloat | TStr | TBytes | TNone | TFixed _ | TEnum _ -> true
+    | TLiteral (t, _) -> plain t
+    | TTuple ts -> List.for_all plain ts
+    | _ -> false in
+  let known = match container.ty with
+    | TDict (k, _) -> plain k
+    | TSet t | TFrozenSet t | TList t | TTupleOf t -> plain t
+    | _ -> false in
+  if known && Shadow.enabled () && not !Syntax.Threads.on then C.Lined (C.mark_pure, target) else target
+
 (* The mark on the target of a call of a function or method of the program's, for the shadow
    stack's pass: what its body, or for a method any override's, may do (Cpp.mark_pure ...). *)
 let call_mark (callee : callee) (target : C.expr) =
@@ -1405,6 +1420,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
   | CFunc n, _ -> C.Call (C.Id (Semantic.Ffi.destructor_runs n), cargs)
   | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
     C.Call (C.Dot (proven_call "proven_filled" cargs e.loc, "pop"), [])
+  | CMethod ("get_or_none" as n), _ -> C.Call (of_plain_keys (List.hd args) (C.Dot (List.hd cargs, n)), List.tl cargs)
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
   | CForm, Print (stderr, sep_end) ->
@@ -1421,7 +1437,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     let c = C.Call (C.Id "snakehead::text_has", [ text; Option.value (code_of_index x part) ~default:(as_str_object x part) ]) in
     if neg then C.Un ("!", c) else c
   | CForm, Contains neg ->
-    let c = C.Call (C.Dot (List.nth cargs 0, "contains"), [ List.nth cargs 1 ]) in
+    let c = C.Call (of_plain_keys (List.nth args 0) (C.Dot (List.nth cargs 0, "contains")), [ List.nth cargs 1 ]) in
     if neg then C.Un ("!", c) else c
   | CForm, DictLit ->
     let rec pairs = function k :: v :: rest -> C.Braced (None, [ k; v ]) :: pairs rest | _ -> [] in

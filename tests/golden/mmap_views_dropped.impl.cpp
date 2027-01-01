@@ -86,9 +86,9 @@ Int total(::snk::mmap::mmap* m)
 SNK_SMALL ::snk::snakehead_memoryview::memoryview* kept(::snk::mmap::mmap* m)
 {
     SNK_DEF("kept", 10, ::snk::snakehead_memoryview::memoryview*);
-    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS(m, memoryview_obj);
     // L11: return memoryview(m)[4:6]
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
             py::init_rooted(memoryview_obj.make(),
@@ -118,9 +118,9 @@ void shut(str what, ::snk::mmap::mmap* m)
 void part_of_released(::snk::mmap::mmap* m)
 {
     SNK_DEF("part_of_released", 22, void);
-    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS(m, memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
@@ -139,11 +139,10 @@ void part_of_released(::snk::mmap::mmap* m)
 void cast_of_released(::snk::mmap::mmap* m)
 {
     SNK_DEF("cast_of_released", 29, void);
-    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (::snk::snakehead_memoryview::memoryview*) _part_1,
-            (::snk::snakehead_memoryview::memoryview*) cast_1);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS(m, memoryview_obj, (::snk::snakehead_memoryview::memoryview*) _part_1,
+                    (::snk::snakehead_memoryview::memoryview*) cast_1);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
@@ -168,9 +167,9 @@ void cast_of_released(::snk::mmap::mmap* m)
 void of_a_view_in_use(::snk::mmap::mmap* m)
 {
     SNK_DEF("of_a_view_in_use", 37, void);
-    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS(m, memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* v =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,

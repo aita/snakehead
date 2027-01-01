@@ -292,22 +292,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_norm_1{"norm"};
-            SNK_ROOTS((py::stack<P_0>) p_0_obj, (py::stack<Token_2>) token_2_obj,
-                    (py::stack<Named_3>) named_3_obj, (Any) held8, (Any) held8_2, (P_0*) held8_4,
-                    (Any) held8_5, (Any) held8_7, (Any) held16, (Any) held16_2, (Any) print_arg0,
-                    (str) print_arg1, (Any) print_arg2, (Token_2*) print_arg3,
-                    (std::pair<Any, Any>) values_1, (Any) held23, (Any) held23_2, (Any) at_1,
-                    (Any) held39, (Any) held39_2, (Any) held39_3, (Any) held39_4,
-                    (Named_3*) held39_5, (Any) tmp_1, (Any) tmp_2, (Any) held39_8, (Any) held39_9,
-                    (Any) held39_10, (Any) held42, (Any) held42_2, (Any) held42_3, (Any) tmp_3,
-                    (str) held42_4, (Any) held42_5);
-    py::stack<P_0> p_0_obj;  SNK_KEEP(p_0_obj);
+    py::stack<P_0> p_0_obj;
     static constinit const py::dyn::Site site_norm_2{"norm"};
     static constinit const py::dyn::Site site_value_1{"value"};
-    py::stack<Token_2> token_2_obj;  SNK_KEEP(token_2_obj);
+    py::stack<Token_2> token_2_obj;
     static constinit const py::dyn::Site site_r2_1{"r2"};
     static constinit const py::dyn::Site site_origin_1{"origin"};
-    py::stack<Named_3> named_3_obj;  SNK_KEEP(named_3_obj);
+    py::stack<Named_3> named_3_obj;
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
     static constinit const py::dyn::Site site_r2_2{"r2"};
     dynamic_below_namedtuple::snk_u_Zudyncls_Base_0Zd_Zufields =
@@ -334,7 +325,16 @@ void snk_h_top()
             py::box(py::init_fresh(py::make<P_0>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
     // L8: print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple),
     //         p[0])
-    Any held8 = dynamic_below_namedtuple::p;  SNK_KEEP(held8);
+    Any held8 = dynamic_below_namedtuple::p;
+            SNK_ROOTS((py::stack<P_0>) p_0_obj, (py::stack<Token_2>) token_2_obj,
+                    (py::stack<Named_3>) named_3_obj, held8, (Any) held8_2, (P_0*) held8_4,
+                    (Any) held8_5, (Any) held8_7, (Any) held16, (Any) held16_2, (Any) print_arg0,
+                    (str) print_arg1, (Any) print_arg2, (Token_2*) print_arg3,
+                    (std::pair<Any, Any>) values_1, (Any) held23, (Any) held23_2, (Any) at_1,
+                    (Any) held39, (Any) held39_2, (Any) held39_3, (Any) held39_4,
+                    (Named_3*) held39_5, (Any) tmp_1, (Any) tmp_2, (Any) held39_8, (Any) held39_9,
+                    (Any) held39_10, (Any) held42, (Any) held42_2, (Any) held42_3, (Any) tmp_3,
+                    (str) held42_4, (Any) held42_5);
     Any held8_2 = py::dyn::is_exactly_plainly<P_0>(dynamic_below_namedtuple::p)
             ? py::dyn::as_a<P_0>(dynamic_below_namedtuple::p)->norm()
             : py::dyn::is_exactly_plainly<P_1>(dynamic_below_namedtuple::p)
@@ -342,7 +342,8 @@ void snk_h_top()
             : py::dyn::callmethod(site_norm_1, dynamic_below_namedtuple::p, {});
             SNK_KEEP(held8_2); SNK_CHECK(8);
     bool held8_3 = py::dyn::eq(dynamic_below_namedtuple::p,
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(8);
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
+            SNK_CHECK_GC(8); SNK_KEEP(p_0_obj);
     P_0* held8_4 = py::init_fresh(p_0_obj.make(), py::box(Int(1)), py::box(Int(3)));
             SNK_KEEP(held8_4); SNK_GC();
     Any held8_5 = py::dyn::run(py::dyn::Op(36), "_replace/x",
@@ -379,7 +380,7 @@ void snk_h_top()
     str print_arg1 = py::dyn::as_str(py::dyn::repr_text(dynamic_below_namedtuple::t));
             SNK_KEEP(print_arg1); SNK_CHECK(23);
     Any print_arg2 = py::dyn::getattr(site_value_1, dynamic_below_namedtuple::t);
-            SNK_KEEP(print_arg2); SNK_CHECK(23);
+            SNK_KEEP(print_arg2); SNK_CHECK(23); SNK_KEEP(token_2_obj);
     Token_2* print_arg3 = py::init_fresh(token_2_obj.make(), py::box(str("b")), py::box(Int(2)));
             SNK_KEEP(print_arg3); SNK_GC();
     py::print_in_turn(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3));
@@ -412,7 +413,7 @@ void snk_h_top()
             py::box(py::init_fresh(py::make<Point_3>(), py::box(Int(1)), py::box(Int(1)))));
             SNK_KEEP(held39_3); SNK_CHECK_GC(39);
     Any held39_4 = py::dyn::getattr(site_origin_1, dynamic_below_namedtuple::p);
-            SNK_KEEP(held39_4); SNK_CHECK(39);
+            SNK_KEEP(held39_4); SNK_CHECK(39); SNK_KEEP(named_3_obj);
     Named_3* held39_5 = py::init_fresh(named_3_obj.make(), py::box(str("z")));
             SNK_KEEP(held39_5); SNK_GC();
     bool held39_6 = py::dyn::lt(dynamic_below_namedtuple::p,

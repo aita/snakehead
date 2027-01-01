@@ -203,12 +203,12 @@ list<Int> lines(py::Traceback* tb)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<BadEnter>) badenter_obj, (Int) v, (std_traceback_generators::gen*) gen_1,
-            (std_traceback_generators::gen2*) gen2_1, (Iterator<Int>*) g,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
-    py::stack<BadEnter> badenter_obj;  SNK_KEEP(badenter_obj);
-    Int v;  SNK_KEEP(v);
+    py::stack<BadEnter> badenter_obj;
+    Int v;
+            SNK_ROOTS((py::stack<BadEnter>) badenter_obj, v, (std_traceback_generators::gen*) gen_1,
+                    (std_traceback_generators::gen2*) gen2_1, (Iterator<Int>*) g,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     SNK_TRY {
         std_traceback_generators::gen* gen_1 = py::make<std_traceback_generators::gen>(0);
                 SNK_KEEP(gen_1);
@@ -274,7 +274,7 @@ void main()
     }
             SNK_PASS();
     SNK_TRY {
-        {
+        {  SNK_KEEP(badenter_obj);
             auto&& held_3 = badenter_obj.make();  SNK_GC();
             SNK_WITH(held_3, 67, BadEnter*) {
                 py::print("no");  SNK_GC();

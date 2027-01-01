@@ -177,16 +177,16 @@ Int Base::snk_h_get0_sides()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Low>) low_obj, (py::stack<Quiet>) quiet_obj, (Base*) base_1, (Low*) low_1,
-            (str) show_1, (str) show_2, (str) show_4, (str) show_6, (Base*) attribute_value_8,
-            (Int) attribute_value_12, (Int) attribute_value_13);
 
-    py::stack<Low> low_obj;  SNK_KEEP(low_obj);
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
+    py::stack<Low> low_obj;
+    py::stack<Quiet> quiet_obj;
     class_attribute_defaults::snk_h_class_BaseZd_scale = 1.5;
     class_attribute_defaults::snk_h_class_BaseZd_owner = py::stored_global<Base*>(nullptr);
-
+            SNK_ROOTS((py::stack<Low>) low_obj, (py::stack<Quiet>) quiet_obj, (Base*) base_1,
+                    (Low*) low_1, (str) show_1, (str) show_2, (str) show_4, (str) show_6,
+                    (Base*) attribute_value_8, (Int) attribute_value_12, (Int) attribute_value_13);
     // L38: a, b, q = Base(), Low(), Quiet()
+
     Base* base_1 = py::init_rooted(py::make<Base>());  SNK_KEEP(base_1); SNK_CHECK(38);
     Low* low_1 = py::init_rooted(py::make<Low>());  SNK_KEEP(low_1); SNK_CHECK(38);
     Quiet* quiet_1 = py::init_rooted(py::make<Quiet>());  SNK_CHECK(38);
@@ -211,7 +211,7 @@ void snk_h_top()
     str show_4 = class_attribute_defaults::a->show();  SNK_KEEP(show_4); SNK_CHECK(45);
     str show_5 = class_attribute_defaults::b->show();  SNK_CHECK(45);
     py::print(show_4, show_5, snk_h_class_BaseZd_count, Low::snk_h_value_count, "base", "low");
-            SNK_DROP(show_4); SNK_CHECK_GC(45);
+            SNK_DROP(show_4); SNK_CHECK_GC(45); SNK_KEEP(low_obj);
     // L46: print(Low().show(), type(b).label)
     Low* low_2 = py::init_rooted(low_obj.make());  SNK_CHECK_GC(46);
     str show_6 = low_2->show();  SNK_KEEP(show_6); SNK_CHECK(46);
@@ -280,6 +280,7 @@ void snk_h_top()
         attribute_value_12 = class_attribute_defaults::q->snk_h_get0_sides();
                 SNK_KEEP(attribute_value_12);
     }
+            SNK_KEEP(quiet_obj);
     Quiet* attribute_of_13 = py::init_rooted(quiet_obj.make());  SNK_CHECK_GC(56);
     Int attribute_value_13;
     if (py::field_is_set(attribute_of_13, &Base::fields_set_, 4)) {

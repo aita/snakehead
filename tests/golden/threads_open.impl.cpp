@@ -156,8 +156,7 @@ void whole(Data* d)
 void own_places(Data* d, Int me)
 {
     SNK_DEF_RECURSIVE("own_places", 63, void);
-    SNK_ROOTS(d, me, (Int) s, (Int) i, (Int) big, (Int) item_1, (py::RangeLoop<true>) i_range_2,
-            (list<Int>) a, (list<Int>) b);
+    SNK_ROOTS(d, me, (Int) s, (Int) i, (Int) big, (Int) item_1, (list<Int>) a, (list<Int>) b);
 
     py::load_global(threads_open::GO)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(65);
     Int s;  SNK_KEEP(s);
@@ -187,23 +186,23 @@ void own_places(Data* d, Int me)
                 threads_open::wrong("a big int");
             }
             SNK_REQUIRE(py::load(d->own).put(me, py::small(r * 100 + me.value())), 74);
-            Int i_from_2 = me;
-            Int i_to_2 = Int(SIZE);
-            py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 2);
-                    SNK_KEEP(i_range_2);
-            for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(75);
-                // L76: if d.own[i] != r * 100 + i or d.reals[i] != r + 0.5:
-                //          wrong("a store that is gone")
-                Int item_2{};
-                SNK_REQUIRE(py::load(d->own).item(i, item_2), 76);
-                bool or_1 = item_2 != py::small(r * 100 + i.value());
-                if (!or_1) {
-                    double item_3{};
-                    SNK_REQUIRE(py::load(d->reals).item(i, item_3), 76);
-                    or_1 = item_3 != static_cast<double>(r) + 0.5;
-                }
-                if (or_1) {
-                    threads_open::wrong("a store that is gone");
+            for (std::int64_t i_i_1 = me.value(); i_i_1 < SIZE; ) {  SNK_GC_POLL(75);
+                const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, SIZE, 2);
+                for (; i_i_1 < i_i_1_end_1; i_i_1 += 2) {
+                    i = i_i_1;  SNK_KEEP(i);
+                    // L76: if d.own[i] != r * 100 + i or d.reals[i] != r + 0.5:
+                    //          wrong("a store that is gone")
+                    Int item_2{};
+                    SNK_REQUIRE(py::load(d->own).item(i, item_2), 76);
+                    bool or_1 = item_2 != py::small(r * 100 + i.value());
+                    if (!or_1) {
+                        double item_3{};
+                        SNK_REQUIRE(py::load(d->reals).item(i, item_3), 76);
+                        or_1 = item_3 != static_cast<double>(r) + 0.5;
+                    }
+                    if (or_1) {  SNK_GC();
+                        threads_open::wrong("a store that is gone");
+                    }
                 }
             }
             list<Int> a = me == 0 ? py::load(d->left) : py::load(d->right);  SNK_KEEP(a);
@@ -215,8 +214,8 @@ void own_places(Data* d, Int me)
             py::replace(s, Int(0));  SNK_KEEP(s);
             py::ListNote a_own_1 = a.look();
             py::ListNote b_own_1 = b.look();
-            for (std::int64_t i_i_1 = 0; i_i_1 < SIZE; i_i_1++) {  SNK_GC();
-                i = i_i_1;  SNK_KEEP(i);
+            for (std::int64_t i_i_2 = 0; i_i_2 < SIZE; i_i_2++) {  SNK_GC();
+                i = i_i_2;  SNK_KEEP(i);
                 // L86: s += a[i] + b[i]
                 Int item_4{};
                 SNK_REQUIRE(a.item_asked(a_own_1, i, item_4), 86);
@@ -327,33 +326,14 @@ Int alone(Data* d)
     for (std::int64_t r = 0; r < 400; ) {  SNK_GC_POLL(139);
         const std::int64_t r_end_1 = py::range_block_end(r, 400, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
-            // L140: for i in range(len(xs)):
-            //           total += xs[i]
-            Int i_from_1 = Int(0);
-            Int i_to_1 = xs.size_asked(xs_own_1);
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                Int i_big_1;
-                for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1);
-                    SNK_REQUIRE(SNK_POLLED_WITH(i_range_1, i_big_1), 140);
+            for (std::int64_t i = 0; i < xs.size_asked(xs_own_1).value(); ) {  SNK_GC_POLL(140);
+                const std::int64_t i_end_1 =
+                        py::range_block_end(i, xs.size_asked(xs_own_1).value(), 1);
+                for (; i < i_end_1; i++) {  SNK_GC();
                     // L141: total += xs[i]
                     Int item_1{};
-                    SNK_REQUIRE(xs.item_proven(xs_own_1, i_big_1.value(), item_1), 141);
+                    SNK_REQUIRE(xs.item_proven(xs_own_1, i, item_1), 141);
                     total = py::own::add<1>(total, item_1);  SNK_KEEP(total);
-                }
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(140);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC();
-                        // L141: total += xs[i]
-                        Int item_2{};
-                        SNK_REQUIRE(xs.item_proven(xs_own_1, i, item_2), 141);
-                        total = py::own::add<1>(total, item_2);  SNK_KEEP(total);
-                    }
                 }
             }
             if (py::mod64(r, 50) == 0) {

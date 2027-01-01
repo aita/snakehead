@@ -53,73 +53,40 @@ void work(list<Cell*> xs, Int k, Int rounds)
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_GC_WITH(xs, k, rounds, r_from_1, r_to_1, r_range_1);
-        Int r_big_1;
-                SNK_ROOTS(xs, k, r_range_1, r_big_1, (Int) i_from_2, (Int) i_to_2,
-                        (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
+        Int r_big_1;  SNK_ROOTS(xs, k, r_range_1, r_big_1);
         for (; r_range_1.next(r_big_1); ) {
                     SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1); SNK_GC_POLL(15);
             // L16: for i in range(len(xs)):
             //          if i % 4 == k:
             //              xs[i] = Cell(r)
-            Int i_from_2 = Int(0);
-            Int i_to_2 = py::len(xs);
-            std::int64_t i_a_2 = 0;
-            std::int64_t i_b_2 = 0;
-            bool i_cut_2 = false;
-            py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-                    SNK_KEEP(i_from_2, i_to_2);
-            {
-                py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-                        SNK_KEEP(i_range_2);
-                Int i_big_2;  SNK_KEEP(i_big_2);
-                for (; i_range_2.next(i_big_2); ) {
-                            SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(16);
-                    if (py::small(py::mod64(i_big_2.value(), 4)) == k) {
+            std::int64_t i_stop_2 = py::len(xs).value();
+            for (std::int64_t i = 0; i < i_stop_2; ) {  SNK_GC_POLL(16);
+                const std::int64_t i_end_2 = py::range_block_end(i, i_stop_2, 1);
+                for (; i < i_end_2; i++) {
+                    if (py::small(py::mod64(i, 4)) == k) {  SNK_GC();
                         // L18: xs[i] = Cell(r)
                         Cell* cell_1 = py::init_rooted(py::make<Cell>(), r_big_1);  SNK_CHECK(18);
-                        SNK_REQUIRE(xs.put(i_big_2, cell_1), 18);
+                        SNK_REQUIRE(xs.put(i, cell_1), 18);
                     }
                 }
             }
         }
                 SNK_DROP(k, xs); SNK_GC();
-    } else {
-                SNK_ROOTS(xs, k, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                        (Int) i_big_1);
+    } else {  SNK_ROOTS(xs, k);
         for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(15);
             const std::int64_t r_end_1 = py::range_block_end(r, r_b_1, 1);
             for (; r < r_end_1; r++) {  SNK_GC();
                 // L16: for i in range(len(xs)):
                 //          if i % 4 == k:
                 //              xs[i] = Cell(r)
-                Int i_from_1 = Int(0);
-                Int i_to_1 = py::len(xs);
-                std::int64_t i_a_1 = 0;
-                std::int64_t i_b_1 = 0;
-                bool i_cut_1 = false;
-                py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                        SNK_KEEP(i_from_1, i_to_1);
-                if (i_cut_1) {
-                    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                            SNK_KEEP(i_range_1);
-                    Int i_big_1;  SNK_KEEP(i_big_1);
-                    for (; i_range_1.next(i_big_1); ) {
-                                SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
-                        if (py::small(py::mod64(i_big_1.value(), 4)) == k) {
+                std::int64_t i_stop_1 = py::len(xs).value();
+                for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(16);
+                    const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+                    for (; i < i_end_1; i++) {
+                        if (py::small(py::mod64(i, 4)) == k) {  SNK_GC();
                             // L18: xs[i] = Cell(r)
                             Cell* cell_2 = py::init_rooted(py::make<Cell>(), r);  SNK_CHECK(18);
-                            SNK_REQUIRE(xs.put(i_big_1, cell_2), 18);
-                        }
-                    }
-                } else {
-                    for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(16);
-                        const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                        for (; i < i_end_1; i++) {
-                            if (py::small(py::mod64(i, 4)) == k) {  SNK_GC();
-                                // L18: xs[i] = Cell(r)
-                                Cell* cell_3 = py::init_rooted(py::make<Cell>(), r);  SNK_CHECK(18);
-                                SNK_REQUIRE(xs.put(i, cell_3), 18);
-                            }
+                            SNK_REQUIRE(xs.put(i, cell_2), 18);
                         }
                     }
                 }

@@ -35,10 +35,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Iterator<tuple_of<Int>>*) generator_1, (list<str>) comp,
             (py::shadow::ErasedWide) held, (str) path_item_1, (str) path_1,
-            (py::RangeLoop<true>) i_range_1, (py::shadow::ErasedWide) held_2, (str) c_item_1,
-            (::snk::datetime::datetime*) self_1, (str) tmp_2, (str) c_1, (Int) i_2,
-            (py::shadow::ErasedWide) held_3, (str) text_item_1, (::snk::datetime::datetime*) self_2,
-            (::snk::datetime::datetime*) fromisoformat_1);
+            (py::shadow::ErasedWide) held_2, (str) c_item_1, (::snk::datetime::datetime*) self_1,
+            (str) tmp_2, (str) c_1, (Int) i_2, (py::shadow::ErasedWide) held_3, (str) text_item_1,
+            (::snk::datetime::datetime*) self_2, (::snk::datetime::datetime*) fromisoformat_1);
 
     ::snk::posixpath::snk_h_init();  SNK_CHECK(5);
     ::snk::zlib::snk_h_init();
@@ -123,37 +122,37 @@ void snk_h_top()
     }
     std_normpath_all::good = py::stored_global<str>("2024-05-17T12:30:05.123456");
     std_normpath_all::bad = 0;
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(std_normpath_all::good);
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_KEEP(i_range_1); SNK_GC();
-    for (; i_range_1.next(std_normpath_all::i); ) {  SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
-        std_normpath_all::snk_h_set_i = true;
-        {
-            auto&& held_2 = str("x/:é٣").each_char();  SNK_KEEP(held_2);
-            for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
-                std_normpath_all::c = c_item_1;  SNK_POLL(36);
-                std_normpath_all::snk_h_set_c = true;
-                SNK_TRY {
-                    // L38: datetime.fromisoformat(good[:i] + c + good[i + 1 :])
-                    ::snk::datetime::datetime* self_1 =
-                            py::class_object<::snk::datetime::datetime>();  SNK_KEEP(self_1);
-                    Int i_1 = std_normpath_all::i;
-                    str tmp_2 = std_normpath_all::good.slice(0, i_1);  SNK_KEEP(tmp_2);
-                    str c_1 = std_normpath_all::c;  SNK_KEEP(c_1);
-                    Int i_2 = std_normpath_all::i;  SNK_KEEP(i_2);
-                    self_1->fromisoformat(py::format(tmp_2, c_1,
-                            std_normpath_all::good.slice(i_2 + 1,
-                            py::len(std_normpath_all::good))));
-                            SNK_DROP(c_1, self_1, tmp_2); SNK_CHECK(38);
-                } SNK_EXCEPT(ValueError) {
-                    std_normpath_all::bad += 1;
-                    std_normpath_all::bad = py::stored_global<Int>(std_normpath_all::bad);
-                } SNK_END_TRY
+    std::int64_t i_stop_1 = py::len(std_normpath_all::good).value();
+    for (std::int64_t i_i_1 = 0; i_i_1 < i_stop_1; ) {  SNK_GC_POLL(35);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, i_stop_1, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
+            std_normpath_all::i = i_i_1;
+            std_normpath_all::snk_h_set_i = true;
+            {
+                auto&& held_2 = str("x/:é٣").each_char();  SNK_KEEP(held_2);
+                for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
+                    std_normpath_all::c = c_item_1;  SNK_POLL(36);
+                    std_normpath_all::snk_h_set_c = true;
+                    SNK_TRY {
+                        // L38: datetime.fromisoformat(good[:i] + c + good[i + 1 :])
+                        ::snk::datetime::datetime* self_1 =
+                                py::class_object<::snk::datetime::datetime>();  SNK_KEEP(self_1);
+                        Int i_1 = std_normpath_all::i;
+                        str tmp_2 = std_normpath_all::good.slice(0, i_1);  SNK_KEEP(tmp_2);
+                        str c_1 = std_normpath_all::c;  SNK_KEEP(c_1);
+                        Int i_2 = std_normpath_all::i;  SNK_KEEP(i_2);
+                        self_1->fromisoformat(py::format(tmp_2, c_1,
+                                std_normpath_all::good.slice(i_2 + 1,
+                                py::len(std_normpath_all::good))));
+                                SNK_DROP(c_1, self_1, tmp_2); SNK_CHECK(38);
+                    } SNK_EXCEPT(ValueError) {
+                        std_normpath_all::bad += 1;
+                        std_normpath_all::bad = py::stored_global<Int>(std_normpath_all::bad);
+                    } SNK_END_TRY
+                }
             }
         }
     }
-            SNK_GC();
     py::print(std_normpath_all::bad);  SNK_CHECK_GC(41);
     {
         auto&& held_3 = list<str>{"2024-05-17", "20240517T123005", "2024-W20-5T12",

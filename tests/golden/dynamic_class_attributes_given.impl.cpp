@@ -287,23 +287,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_make_1{"make"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
-            SNK_ROOTS_GROUPS(((py::stack<P_5>) p_5_obj, (Any) held9, (Any) held9_2, (Any) held9_3,
-                    (Any) held9_4, (Any) held9_5, (Any) held9_6, (Any) held9_7, (Any) held18,
-                    (Any) held18_2, (Any) held18_3, (Any) held21, (Any) held21_2, (Any) held21_3,
-                    (Any) held27, (Any) held27_2, (Any) held27_3, (Any) held39, (Any) held39_2,
-                    (Any) held39_3, (Any) held39_4, (Any) held39_5, (Any) held40, (Any) held40_2,
-                    (Any) held40_3, (Any) held40_4, (Any) held40_5, (Any) held40_6, (Any) held40_7,
-                    (Any) held41, (Any) held41_2, (Any) held41_3, (Any) held42, (Any) held42_2,
-                    (const py::Descriptor*) object42_57, (Any) aug_item42_57, (Any) held42_3,
-                    (Any) held42_4, (Any) held43, (Any) held43_2, (list<Any>) each_1,
-                    (const py::Descriptor*) build_1, (Any) held57, (const py::Descriptor*) build_2,
-                    (Any) held57_2, (Any) held57_3, (Any) held57_4, (Any) held64, (Any) held64_2,
-                    (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held71, (Any) held71_2,
-                    (Any) held71_3, (Any) held71_4, (Any) held71_5, (Any) held71_6,
-                    (const py::Descriptor*) object76_0, (Any) aug_item76_0, (Any) held76,
-                    (Any) held76_2, (Any) held76_3, (Any) held89),
-                    ((Any) held89_2, (Any) held89_3));
-    py::stack<P_5> p_5_obj;  SNK_KEEP(p_5_obj);
+    py::stack<P_5> p_5_obj;
     static constinit const py::dyn::Site site_n_3{"n"};
     static constinit const py::dyn::Site site_n_4{"n"};
     static constinit const py::dyn::Site site_n_5{"n"};
@@ -343,6 +327,22 @@ void snk_h_top()
     dynamic_class_attributes_given::snk_u_Zudyncls_B_0Zd_count =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_attributes_given::snk_h_set_Zudyncls_B_0Zd_count = false;
+            SNK_ROOTS_GROUPS(((py::stack<P_5>) p_5_obj, (Any) held9, (Any) held9_2, (Any) held9_3,
+                    (Any) held9_4, (Any) held9_5, (Any) held9_6, (Any) held9_7, (Any) held18,
+                    (Any) held18_2, (Any) held18_3, (Any) held21, (Any) held21_2, (Any) held21_3,
+                    (Any) held27, (Any) held27_2, (Any) held27_3, (Any) held39, (Any) held39_2,
+                    (Any) held39_3, (Any) held39_4, (Any) held39_5, (Any) held40, (Any) held40_2,
+                    (Any) held40_3, (Any) held40_4, (Any) held40_5, (Any) held40_6, (Any) held40_7,
+                    (Any) held41, (Any) held41_2, (Any) held41_3, (Any) held42, (Any) held42_2,
+                    (const py::Descriptor*) object42_57, (Any) aug_item42_57, (Any) held42_3,
+                    (Any) held42_4, (Any) held43, (Any) held43_2, (list<Any>) each_1,
+                    (const py::Descriptor*) build_1, (Any) held57, (const py::Descriptor*) build_2,
+                    (Any) held57_2, (Any) held57_3, (Any) held57_4, (Any) held64, (Any) held64_2,
+                    (Any) held64_3, (Any) held64_4, (Any) held64_5, (Any) held71, (Any) held71_2,
+                    (Any) held71_3, (Any) held71_4, (Any) held71_5, (Any) held71_6,
+                    (const py::Descriptor*) object76_0, (Any) aug_item76_0, (Any) held76,
+                    (Any) held76_2, (Any) held76_3, (Any) held89),
+                    ((Any) held89_2, (Any) held89_3));
     // L9: print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
     Any held9 = py::class_object<A_0>()->inc();  SNK_KEEP(held9); SNK_CHECK_GC(9);
     Any held9_2 = py::class_object<A_0>()->inc();  SNK_KEEP(held9_2); SNK_CHECK_GC(9);
@@ -558,7 +558,7 @@ void snk_h_top()
     Any held64_3 = py::dyn::getattr(site_n_1, py::box(&P_5::descriptor));
             SNK_KEEP(held64_3); SNK_CHECK_GC(64);
     Any held64_4 = py::dyn::getattr(site_n_2, py::box(py::make<P_5>()));
-            SNK_KEEP(held64_4); SNK_CHECK_GC(64);
+            SNK_KEEP(held64_4); SNK_CHECK_GC(64); SNK_KEEP(p_5_obj);
     Any held64_5 = p_5_obj.make()->inc();  SNK_KEEP(held64_5); SNK_CHECK_GC(64);
     py::print_in_turn(held64, held64_2, held64_3, held64_4, held64_5);
             SNK_DROP(held64_2, held64_3, held64_4, held64_5, held64); SNK_CHECK_GC(64);

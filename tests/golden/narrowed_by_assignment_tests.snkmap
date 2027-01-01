@@ -48,18 +48,18 @@ f 60 69 25 truth2
 117 64 return 0
 f 106 118 57 eq
 121 67 def tr(x: P | None) -> int:
-129 68 x = P(1)
-130 69 try:
-131 70 x = None
-133 71 raise ValueError("a")
-l 131 134
-135 73 if x is None:
-136 74 return 7
-139 75 return x.v
-l 135 140
+128 68 x = P(1)
+129 69 try:
+130 70 x = None
+132 71 raise ValueError("a")
+l 130 133
+134 73 if x is None:
+135 74 return 7
+138 75 return x.v
+l 134 139
 141 77 x = P(4)
 142 78 print(x.v)
-l 141 143
+l 140 143
 144 69 try:
 f 122 145 67 tr
 148 81 def loop() -> int:

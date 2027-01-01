@@ -72,6 +72,7 @@ struct gen final : Generator<V*, py::NoneType, py::NoneType> {
 
 // L24: lambda v:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(V* v);
 
     void trace_fields(py::Tracer&) const;
@@ -79,6 +80,7 @@ struct lambda_closure_0 {
 
 // L24: lambda v:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any v);
 
     void trace_fields(py::Tracer&) const;

@@ -155,40 +155,17 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
     //              old = self.values[i]
     //              self.values[i] = value
     //              return Found(False, None, old)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(this->nodes);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(this, n, value, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(this, n, value, i_range_1, i_big_1); SNK_POLL(25);
-            if (this->nodes.unchecked(i_big_1.value())->n == n) {
+    std::int64_t i_stop_1 = py::len(this->nodes).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(this, n, value); SNK_POLL(25);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {
+            if (this->nodes.unchecked(i)->n == n) {  SNK_GC_WITH(this, n, value);
                 // L27: old = self.values[i]
                 T item_1 = py::unfilled<T>();
-                SNK_REQUIRE(this->values.item(i_big_1, item_1), 27);
+                SNK_REQUIRE(this->values.item(i, item_1), 27);
                 T old = item_1;
-                this->values.set_unchecked(i_big_1.value(), value);
+                this->values.set_unchecked(i, value);
                 return {false, none, py::some_of<T>(old)};
-            }
-        }
-                SNK_GC_WITH(this, n, value);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, n, value); SNK_POLL(25);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (this->nodes.unchecked(i)->n == n) {  SNK_GC_WITH(this, n, value);
-                    // L27: old = self.values[i]
-                    T item_2 = py::unfilled<T>();
-                    SNK_REQUIRE(this->values.item(i, item_2), 27);
-                    T old = item_2;
-                    this->values.set_unchecked(i, value);
-                    return {false, none, py::some_of<T>(old)};
-                }
             }
         }
     }

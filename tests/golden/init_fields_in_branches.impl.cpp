@@ -228,10 +228,10 @@ SNK_SMALL bool Quiet::exit_(BaseException*)
 // L109: def __init__(self, xs: list[int]) -> None:
 void Scan::init_(list<Int> xs)
 {
-    SNK_DEF("__init__", 109, void);  SNK_ROOTS(this, xs, (py::stack<Quiet>) quiet_obj);
+    SNK_DEF("__init__", 109, void);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    {
+    py::stack<Quiet> quiet_obj;  SNK_ROOTS(this, xs, (py::stack<Quiet>) quiet_obj);
+    {  SNK_KEEP(quiet_obj);
         auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 110, void) {
             // L111: self.first = xs[0]
@@ -299,28 +299,28 @@ str attrs(Swapped* o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Tag>) tag_obj, (py::stack<Tag>) tag_obj_1, (py::stack<Parsed>) parsed_obj,
-            (py::stack<Early>) early_obj, (py::stack<Early>) early_obj_1,
-            (py::stack<Early>) early_obj_2, (py::stack<Child>) child_obj,
-            (py::stack<Child>) child_obj_1, (py::stack<Either<Int>>) either_obj,
-            (py::stack<Either<str>>) either_obj_1, (py::stack<Pair>) pair_obj,
-            (py::shadow::ErasedWide) held, (str) t_item_1, (str) t_1, (Parsed*) p_2, (Int) snk_u_1,
-            (Int) snk_u_2, (py::shadow::ErasedWide) held_2,
-            (std::variant<Int, str, std::monostate>) v_item_1,
-            (std::variant<Int, str, std::monostate>) v_1, (Kind*) m_3, (Int) snk_u_6,
-            (Int) snk_u_7);
 
-    py::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
-    py::stack<Tag> tag_obj_1;  SNK_KEEP(tag_obj_1);
-    py::stack<Parsed> parsed_obj;  SNK_KEEP(parsed_obj);
-    py::stack<Early> early_obj;  SNK_KEEP(early_obj);
-    py::stack<Early> early_obj_1;  SNK_KEEP(early_obj_1);
-    py::stack<Early> early_obj_2;  SNK_KEEP(early_obj_2);
-    py::stack<Child> child_obj;  SNK_KEEP(child_obj);
-    py::stack<Child> child_obj_1;  SNK_KEEP(child_obj_1);
-    py::stack<Either<Int>> either_obj;  SNK_KEEP(either_obj);
-    py::stack<Either<str>> either_obj_1;  SNK_KEEP(either_obj_1);
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
+    py::stack<Tag> tag_obj;
+    py::stack<Tag> tag_obj_1;
+    py::stack<Parsed> parsed_obj;
+    py::stack<Early> early_obj;
+    py::stack<Early> early_obj_1;
+    py::stack<Early> early_obj_2;
+    py::stack<Child> child_obj;
+    py::stack<Child> child_obj_1;
+    py::stack<Either<Int>> either_obj;
+    py::stack<Either<str>> either_obj_1;
+    py::stack<Pair> pair_obj;
+            SNK_ROOTS(tag_obj, tag_obj_1, (py::stack<Parsed>) parsed_obj,
+                    (py::stack<Early>) early_obj, (py::stack<Early>) early_obj_1,
+                    (py::stack<Early>) early_obj_2, (py::stack<Child>) child_obj,
+                    (py::stack<Child>) child_obj_1, (py::stack<Either<Int>>) either_obj,
+                    (py::stack<Either<str>>) either_obj_1, (py::stack<Pair>) pair_obj,
+                    (py::shadow::ErasedWide) held, (str) t_item_1, (str) t_1, (Parsed*) p_2,
+                    (Int) snk_u_1, (Int) snk_u_2, (py::shadow::ErasedWide) held_2,
+                    (std::variant<Int, str, std::monostate>) v_item_1,
+                    (std::variant<Int, str, std::monostate>) v_1, (Kind*) m_3, (Int) snk_u_6,
+                    (Int) snk_u_7);
 
     py::print(py::init(tag_obj.make(), Optional<str>{py::nothing})->label,
             py::init(tag_obj_1.make(), Optional<str>{py::some, "x"})->label);  SNK_CHECK_GC(141);
@@ -344,6 +344,7 @@ void snk_h_top()
         }
     }
     SNK_TRY {
+                SNK_KEEP(parsed_obj);
         py::init_rooted(parsed_obj.make(), "500");  SNK_CHECK_GC(146);
     } SNK_EXCEPT(ValueError, e) {
         // L148: print(e)
@@ -357,17 +358,18 @@ void snk_h_top()
     // L150: print(attrs(Swapped(False)))
     str attrs_2 = init_fields_in_branches::attrs(py::init(py::make<Swapped>(), false));
             SNK_CHECK(150);
-    py::print(attrs_2);  SNK_CHECK_GC(150);
+    py::print(attrs_2);  SNK_CHECK_GC(150); SNK_KEEP(early_obj);
     // L151: print(Early(0).rest, Early(3).n)
     Early* value_1 = py::init(early_obj.make(), 0);
     SNK_REQUIRE(py::field_set_ok(value_1, &Early::fields_set_, 1, "rest"), 151);  SNK_GC();
     Int snk_u_1 = py::get_field(value_1, &Early::rest, &Early::fields_set_, 1, "rest");
-            SNK_KEEP(snk_u_1);
+            SNK_KEEP(snk_u_1, early_obj_1);
     Early* value_2 = py::init(early_obj_1.make(), 3);
     SNK_REQUIRE(py::field_set_ok(value_2, &Early::fields_set_, 0, "n"), 151);  SNK_GC();
     py::print(snk_u_1, py::get_field(value_2, &Early::n, &Early::fields_set_, 0, "n"));
             SNK_CHECK_GC(151);
     SNK_TRY {
+                SNK_KEEP(early_obj_2);
         // L153: print(Early(3).rest)
         Early* value_3 = py::init(early_obj_2.make(), 3);
         SNK_REQUIRE(py::field_set_ok(value_3, &Early::fields_set_, 1, "rest"), 153);  SNK_GC();
@@ -377,12 +379,13 @@ void snk_h_top()
         // L155: print(e)
         str tmp_2 = py::exception_str(e);  SNK_CHECK(155); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(155);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(child_obj);
     // L156: print(Child(1, "x").n, Child(1, None).n)
     Child* child_1 = py::init_rooted(child_obj.make(), 1, Optional<str>{py::some, "x"});
             SNK_CHECK(156);
     SNK_REQUIRE(py::field_set_ok(child_1, &Base::fields_set_, 0, "n"), 156);  SNK_GC();
-    Int snk_u_2 = py::get_field(child_1, &Base::n, &Base::fields_set_, 0, "n");  SNK_KEEP(snk_u_2);
+    Int snk_u_2 = py::get_field(child_1, &Base::n, &Base::fields_set_, 0, "n");
+            SNK_KEEP(snk_u_2, child_obj_1);
     Child* child_2 = py::init_rooted(child_obj_1.make(), 1, Optional<str>{py::nothing});
             SNK_CHECK(156);
     SNK_REQUIRE(py::field_set_ok(child_2, &Base::fields_set_, 0, "n"), 156);  SNK_GC();
@@ -424,7 +427,8 @@ void snk_h_top()
             "last");  SNK_KEEP(snk_u_7);
     SNK_REQUIRE(py::field_set_ok(init_fields_in_branches::w, &Scan::fields_set_, 1, "found"), 162);
     py::print(snk_u_6, snk_u_7, py::get_field(init_fields_in_branches::w, &Scan::found,
-            &Scan::fields_set_, 1, "found"));  SNK_CHECK_GC(162);
+            &Scan::fields_set_, 1, "found"));
+            SNK_CHECK_GC(162); SNK_KEEP(either_obj, either_obj_1);
     py::print(py::init(either_obj.make(), Optional<Int>{py::nothing}, 3)->v,
             py::init(either_obj_1.make(), Optional<str>{py::some, "a"}, "b")->v);
             SNK_CHECK_GC(163);
@@ -433,7 +437,7 @@ void snk_h_top()
             std::pair<Int, Int>{3, 4}}));
     // L165: print(pair.a, pair.b, Pair(None).a)
     Int snk_u_8 = init_fields_in_branches::pair->a;
-    Int snk_u_9 = init_fields_in_branches::pair->b;
+    Int snk_u_9 = init_fields_in_branches::pair->b;  SNK_KEEP(pair_obj);
     Int snk_u_10 = py::init(pair_obj.make(), Optional<std::pair<Int, Int>>{py::nothing})->a;
             SNK_GC_WITH(snk_u_8, snk_u_9, snk_u_10);
     py::print(snk_u_8, snk_u_9, snk_u_10);  SNK_CHECK_GC(165);

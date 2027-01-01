@@ -35,7 +35,6 @@ module;
 
 #include <cstdint>
 #include <tuple>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -799,8 +798,8 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZucopy_Zu()
 // Reverse *IN PLACE*.
 template <class T> void deque<T>::reverse()
 {
-    auto [unpacked251, unpacked251_2] =
-            std::pair<list<T>, list<T>>{py::load(this->_right), py::load(this->_left)};
+    list<T> unpacked251 = py::load(this->_right);
+    list<T> unpacked251_2 = py::load(this->_left);
     py::store(this, this->_left, py::stored<list<T>>(this, unpacked251));
     py::store(this, this->_right, py::stored<list<T>>(this, unpacked251_2));
 }

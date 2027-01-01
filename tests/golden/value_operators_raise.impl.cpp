@@ -89,11 +89,12 @@ Int Deep::operator+(Int o)
 {
     SNK_DEF_RECURSIVE("__add__", 142, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (py::stack<Deep>) deep_obj);
-    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
+    py::Unrooted unrooted_;
+    py::stack<Deep> deep_obj;
     if (this->n == 0) {
         return o;
     }
+            SNK_ROOTS(this, o, deep_obj);
     // L145: return Deep(self.n - 1) + (o + 1)
     Int _add_1 = py::init(deep_obj.make(), this->n - 1)->operator+(o + 1);
             SNK_DROP(o); SNK_CHECK(145); SNK_GC_WITH(_add_1);
@@ -343,10 +344,11 @@ void frozen(const F& v)
 // L148: def deep(seen: list[str]) -> None:
 void deep(list<str> seen)
 {
-    SNK_DEF("deep", 148, void);  SNK_ROOTS(seen, (py::stack<Deep>) deep_obj);
+    SNK_DEF("deep", 148, void);
 
-    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
+    py::stack<Deep> deep_obj;  SNK_ROOTS(seen, (py::stack<Deep>) deep_obj);
     SNK_TRY {
+                SNK_KEEP(deep_obj);
         py::init(deep_obj.make(), 100000)->operator+(1);  SNK_CHECK_GC(150);
         seen.append("after a recursion");
     } SNK_EXCEPT(RecursionError) {
@@ -358,14 +360,13 @@ void deep(list<str> seen)
 void main()
 {
     SNK_DEF("main", 156, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (list<str>) seen, (F) _sub_2);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;  SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (list<str>) seen, (F) _sub_2);
     value_operators_raise::own(py::init(v_obj.make(), 3));  SNK_CHECK_GC(157);
     value_operators_raise::frozen(F{3});  SNK_CHECK(158);
     list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
-    value_operators_raise::deep(seen);  SNK_CHECK(160);
+    value_operators_raise::deep(seen);  SNK_CHECK(160); SNK_KEEP(v_obj_1);
     // L161: print(seen, V(3) + 1, (F(3) - 1 - 1).x)
     Int _add_1 = py::init(v_obj_1.make(), 3)->operator+(1);  SNK_CHECK(161); SNK_GC_WITH(_add_1);
     F _sub_1 = F{3}.operator-(1);  SNK_CHECK(161);

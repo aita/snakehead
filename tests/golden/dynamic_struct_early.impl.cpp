@@ -30,12 +30,13 @@ constexpr const char* snk_file_ = "dynamic_struct_early.py";
 SNK_SMALL std::tuple<Int> field()
 {
     SNK_DEF("field", 9, std::tuple<Int>);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (tuple_of<Any>) unpack_from_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj,
+                    (tuple_of<Any>) unpack_from_1);
     // L10: return struct.Struct(LAST).unpack_from(D)
     SNK_REQUIRE(py::var_is_set(dynamic_struct_early::snk_h_set_LAST, py::FaultKind::NameError,
-            "name 'LAST' is not defined"), 10);  SNK_GC();
+            "name 'LAST' is not defined"), 10);  SNK_GC(); SNK_KEEP(struct_obj);
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(struct_obj.make(),
             std::variant<bytes, str>{std::in_place_index<1>, dynamic_struct_early::LAST});

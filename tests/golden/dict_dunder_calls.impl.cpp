@@ -170,17 +170,17 @@ Int M::hash_()
 void calls()
 {
     SNK_DEF("calls", 27, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (V*) a, (V*) b, (V*) c, (dict<V*, Int>) d, (Int) item_1,
-            (Int) item_2, (Int) item_3, (Int) item_4, (Optional<Int>) tmp_1, (Optional<Int>) tmp_2,
-            (Int) tmp_3, (Int) tmp_4, (Int) tmp_6, (Int) tmp_7, (dict<V*, Int>) e,
-            (dict<V*, Int>) tmp_12, (dict<V*, Int>) snk_u, (dict<V*, Int>) held47,
-            (dict<V*, Int>) held47_2);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    V* a = py::init(py::make<V>(), 1, 1);  SNK_KEEP(a);
-    V* b = py::init(py::make<V>(), 2, 1);  SNK_KEEP(b);
-    V* c = py::init(py::make<V>(), 3, 9);  SNK_KEEP(c);
-    dict<V*, Int> d = dict<V*, Int>{{a, 1}, {b, 2}, {c, 3}};  SNK_KEEP(d); SNK_CHECK(31);
+    py::stack<V> v_obj;
+    V* a = py::init(py::make<V>(), 1, 1);
+    V* b = py::init(py::make<V>(), 2, 1);
+    V* c = py::init(py::make<V>(), 3, 9);
+    dict<V*, Int> d = dict<V*, Int>{{a, 1}, {b, 2}, {c, 3}};  SNK_CHECK(31);
+            SNK_ROOTS((py::stack<V>) v_obj, a, b, c, d, (Int) item_1, (Int) item_2, (Int) item_3,
+                    (Int) item_4, (Optional<Int>) tmp_1, (Optional<Int>) tmp_2, (Int) tmp_3,
+                    (Int) tmp_4, (Int) tmp_6, (Int) tmp_7, (dict<V*, Int>) e,
+                    (dict<V*, Int>) tmp_12, (dict<V*, Int>) snk_u, (dict<V*, Int>) held47,
+                    (dict<V*, Int>) held47_2);
     py::print(d);  SNK_CHECK_GC(32);
     // L33: print(d[a], d[b], d[V(2, 1)])
     Int item_1{};
@@ -211,7 +211,7 @@ void calls()
     // L40: print(d.pop(V(5, 1)), d.pop(V(6, 1), 9), a in d, V(7, 17) in d)
     Int tmp_6 = d.pop(py::init(py::make<V>(), 5, 1));  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
     Int tmp_7 = d.pop(py::init(py::make<V>(), 6, 1), 9);  SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
-    bool tmp_8 = d.contains(a);  SNK_CHECK_GC(40);
+    bool tmp_8 = d.contains(a);  SNK_CHECK_GC(40); SNK_KEEP(v_obj);
     bool tmp_9 = d.contains(py::init(v_obj.make(), 7, 17));  SNK_CHECK_GC(40);
     py::print(tmp_6, tmp_7, tmp_8, tmp_9);  SNK_CHECK_GC(40);
     d.erase(a);  SNK_CHECK_GC(41);

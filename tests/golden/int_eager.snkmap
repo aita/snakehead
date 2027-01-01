@@ -47,258 +47,258 @@ l 214 216
 217 41 try:
 f 206 218 38 finally_after_return
 221 57 def with_after_return(k: int) -> int:
-228 58 x = BIG * k
-229 59 with Manager():
-232 60 x = x * 2
-233 61 return x
-l 231 234
-236 59 with Manager():
-f 222 238 57 with_after_return
-241 64 def chained(a: int, b: int) -> bool:
-243 66 return 0 < a * b < BIG * BIG
-247 69 def keyed(a: int, b: int) -> dict[int, int]:
-251 70 d: dict[int, int] = {}
-252 71 d[a * b] = 1
-253 72 d[a * b] += 1
-254 73 return d
-f 248 255 69 keyed
-258 76 def tupled(a: int, b: int) -> tuple[int, int]:
-262 77 q, r = divmod(a * b, BIG + 1)
-263 78 return q, r
-f 259 264 76 tupled
-267 81 def aliased(k: int) -> list[int]:
-271 82 x = BIG * k
-272 83 y = x  # x's value is y's too: x is not exclusive
-273 84 keep = [x]
-274 85 x = x + 1
-275 86 keep.append(y)
-276 87 keep.append(x)
-277 88 return keep
-f 268 278 81 aliased
-281 91 def stored(k: int) -> list[int]:
-285 92 out: list[int] = []
-286 93 x = BIG * k
-287 94 for _ in range(3):
-288 95 out.append(x)  # held by the list: x is not exclusive
-289 96 x = x * 3
-291 97 return out
-f 282 292 91 stored
-294 102 def f() -> int:
-296 103 return x + 1
-300 100 def captured(k: int) -> int:
-306 101 x = BIG * k
-307 102 def f() -> int:
-309 105 return f()
-f 301 310 100 captured
-313 108 def counts(k: int) -> list[int]:
-317 109 out: list[int] = []
-319 110 for i in range(3):
-320 111 t = BIG * (i + k)  # a fresh variable each time round
-321 112 t = t * t
-322 113 out.append(t % 1000003)
-324 114 return out
-f 314 325 108 counts
-328 117 def squares(a: int, b: int) -> int:
-330 118 return (a * b) * (a * b) - (a * b + 1) * (a * b - 1)
-335 121 def shrinking(k: int) -> list[int]:
-339 124 out: list[int] = []
-340 125 x = BIG**3 * k
-341 126 while x > 1:
-343 127 x //= 7
-346 128 x = x >> 3
-347 129 out.append(x % 1009)
-349 130 y = BIG * k
-350 131 y = y * y * y  # past its cell's capacity: a new one
-351 132 y = y - y  # 0: a small word
-352 133 y = y + BIG * BIG
-354 134 y %= BIG + 3
-360 135 y **= 2
-364 136 y <<= 5
-367 137 out.append(y + 0)  # read by +: y stays exclusive
-368 138 return out
-f 336 369 121 shrinking
-372 141 def inplace(n: int) -> int:
-376 142 s = BIG * BIG
-382 143 for i in range(n):
-393 144 s = s * 3
-394 145 s = s - BIG
-395 146 s = s + s  # both operands one cell
-396 147 s = s // 2
-403 144 s = s * 3
-404 145 s = s - BIG
-405 146 s = s + s  # both operands one cell
-406 147 s = s // 2
-410 148 return s
-f 373 411 141 inplace
-414 151 def fib(n: int) -> int:
-418 153 a = 0
-419 154 b = 1
-425 155 for _ in range(n):
-436 156 t = a + b
-437 157 a = b
-439 158 b = t
-447 156 t = a + b
-448 157 a = b
-450 158 b = t
-455 159 return a
-f 415 456 151 fib
-459 162 def moved_then_read(k: int, flag: bool) -> int:
-461 164 b = BIG * k
-462 165 a = b
-463 166 if flag:
-464 167 b = b + 1
-466 168 return a + b
-470 171 def moved_in_loop(n: int) -> int:
-474 173 y = BIG * 3
-475 174 total = 0
-481 175 for i in range(n):
-493 176 total = total + y
-494 177 x = y
-496 178 y = x + i
-503 176 total = total + y
-504 177 x = y
-506 178 y = x + i
-510 179 return total + y
-f 471 511 171 moved_in_loop
-514 182 def moved_then_break(n: int) -> int:
-518 184 b = BIG
-519 185 a = 0
-525 186 for i in range(n):
-536 187 a = b
-537 188 if i == 2:
-538 189 break
-540 190 b = a * 2
-545 187 a = b
-546 188 if i == 2:
-547 189 break
-549 190 b = a * 2
-552 191 return a + b
-f 515 553 182 moved_then_break
-556 194 def declared_in_loop(n: int) -> int:
-560 196 total = 0
-565 197 for i in range(n):
-577 198 y = BIG + i
-578 199 total = total + (y & 255)
-585 198 y = BIG + i
-586 199 total = total + (y & 255)
-591 200 return total
-f 557 592 194 declared_in_loop
-595 203 def divided(k: int) -> int:
-600 205 q = (BIG * k + 1) // (BIG + k)
-605 206 r = (BIG * k + 7) % (BIG * 3)
-609 207 return q + r
-f 596 610 203 divided
-613 210 def divided_by_zero(k: int) -> str:
-618 212 try:
-620 213 return str((BIG * k + 1) // (k - k))
-l 619 625
-627 215 return str(e)
-l 626 629
-630 212 try:
-f 614 631 210 divided_by_zero
-634 218 def large(n: int) -> int:
-638 220 x = 3 ** 2000
-659 221 for i in range(n):
-670 222 x = x * 7 + i
-681 223 y = 5 ** 40000
-1127 224 y = y * 3
-1128 225 return (x + y) % 1000003
-f 635 1129 218 large
-1132 235 def fib_pairs(n: int) -> int:
-1136 237 a = 0
-1137 238 b = 1
-1140 239 for _ in range(n):
-1152 240 a, b = b, a + b
-1170 241 return a
-f 1133 1171 235 fib_pairs
-1174 244 def rotations(n: int) -> list[int]:
-1178 246 a = BIG + 1
-1179 247 b = BIG * 2
-1180 248 c = BIG * 3
-1186 249 for _ in range(n):
-1198 250 a, b, c = b, c, a
-1203 251 a, b = b, a
-1207 252 c, a = a * 2 - a, 5
-1211 253 a, c = c + BIG, a
-1221 250 a, b, c = b, c, a
-1226 251 a, b = b, a
-1230 252 c, a = a * 2 - a, 5
-1234 253 a, c = c + BIG, a
-1240 254 return [a, b, c]
-f 1175 1241 244 rotations
-1244 257 def raising(n: int) -> list[int]:
-1248 259 a = BIG * 3
-1249 260 b = BIG * 5
-1250 261 out: list[int] = []
-1251 262 for d in range(n, -2, -1):
-1258 263 try:
-1261 264 a, b = b // d, a + b
-l 1260 1268
-l 1269 1270
-1271 263 try:
-1272 266 out.append(-1)
-1274 267 out.append(a % 1000003)
-1278 268 return out + [b % 1000003]
-f 1245 1279 257 raising
-1282 271 def held_elsewhere(n: int) -> list[int]:
-1286 273 keep: list[int] = []
-1287 274 a = BIG + 2
-1288 275 b = BIG + 3
-1292 276 for _ in range(n):
-1303 277 keep.append(a)
-1305 278 a, b = b, a + b
-1314 277 keep.append(a)
-1316 278 a, b = b, a + b
-1323 279 return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
-f 1283 1328 271 held_elsewhere
-1331 282 def packed(bits: int) -> int:
-1335 285 x = 1
-1336 286 state = 88172645463325252
-1337 287 while x.bit_length() < bits:
-1338 288 state = (state * 6364136223846793005 + 1442695040888963407) % (2**64)
-1340 289 x = (x << 61) | (state >> 3)
-1342 290 return x % 1000003 + x.bit_length()
-f 1332 1343 282 packed
-1346 293 def masked_or(n: int) -> int:
-1350 295 x = BIG
-1353 296 for _ in range(n):
-1364 297 x = (x << 7) | 5
-1375 298 y = (x << 3) & 255
-1376 299 return x % 1000003 + y
-f 1347 1377 293 masked_or
-1380 302 def main() -> None:
-1389 303 print(accumulate(1000))
-1392 304 print(accumulate_aug(1000))
-1395 305 print(doubled(100))
-1398 306 print(finally_after_return(3))
-1401 307 print(with_after_return(5))
-1403 308 print(chained(BIG, 7), chained(-BIG, 7))
-1406 309 print(keyed(BIG, 3))
-1409 310 print(tupled(BIG * 7, BIG))
-1413 311 print(aliased(2))
-1416 312 print(stored(2))
-1419 313 print(captured(4))
-1422 314 print(counts(1))
-1424 315 print(squares(BIG, 5))
-1426 316 print(list(gen(2)))
-1435 317 print(shrinking(5))
-1438 318 print(inplace(40))
-1441 319 print(fib(300), fib(1))
-1444 320 print(moved_then_read(2, True), moved_then_read(2, False))
-1447 321 print(moved_in_loop(5))
-1450 322 print(moved_then_break(5), moved_then_break(1))
-1455 323 print(declared_in_loop(50))
-1458 324 print(divided(5))
-1461 325 print(divided_by_zero(3))
-1464 326 print(large(50))
-1466 327 big = BIG * 9
-1467 328 small = big - big
-1468 329 big = big * big
-1469 330 print(big, small, -big + big * 2)
-1472 331 print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
-1480 332 print(packed(20000), packed(10), masked_or(40), masked_or(0))
-f 1381 1485 302 main
-1488 10 BIG = 2**80
-1497 335 main()
-f 1489 1498 1 <module>
-1502 10 BIG = 2**80
+227 58 x = BIG * k
+228 59 with Manager():
+231 60 x = x * 2
+232 61 return x
+l 230 233
+235 59 with Manager():
+f 222 237 57 with_after_return
+240 64 def chained(a: int, b: int) -> bool:
+242 66 return 0 < a * b < BIG * BIG
+246 69 def keyed(a: int, b: int) -> dict[int, int]:
+250 70 d: dict[int, int] = {}
+251 71 d[a * b] = 1
+252 72 d[a * b] += 1
+253 73 return d
+f 247 254 69 keyed
+257 76 def tupled(a: int, b: int) -> tuple[int, int]:
+261 77 q, r = divmod(a * b, BIG + 1)
+262 78 return q, r
+f 258 263 76 tupled
+266 81 def aliased(k: int) -> list[int]:
+270 82 x = BIG * k
+271 83 y = x  # x's value is y's too: x is not exclusive
+272 84 keep = [x]
+273 85 x = x + 1
+274 86 keep.append(y)
+275 87 keep.append(x)
+276 88 return keep
+f 267 277 81 aliased
+280 91 def stored(k: int) -> list[int]:
+284 92 out: list[int] = []
+285 93 x = BIG * k
+286 94 for _ in range(3):
+287 95 out.append(x)  # held by the list: x is not exclusive
+288 96 x = x * 3
+290 97 return out
+f 281 291 91 stored
+293 102 def f() -> int:
+295 103 return x + 1
+299 100 def captured(k: int) -> int:
+304 101 x = BIG * k
+305 102 def f() -> int:
+307 105 return f()
+f 300 308 100 captured
+311 108 def counts(k: int) -> list[int]:
+315 109 out: list[int] = []
+317 110 for i in range(3):
+318 111 t = BIG * (i + k)  # a fresh variable each time round
+319 112 t = t * t
+320 113 out.append(t % 1000003)
+322 114 return out
+f 312 323 108 counts
+326 117 def squares(a: int, b: int) -> int:
+328 118 return (a * b) * (a * b) - (a * b + 1) * (a * b - 1)
+333 121 def shrinking(k: int) -> list[int]:
+337 124 out: list[int] = []
+338 125 x = BIG**3 * k
+339 126 while x > 1:
+341 127 x //= 7
+344 128 x = x >> 3
+345 129 out.append(x % 1009)
+347 130 y = BIG * k
+348 131 y = y * y * y  # past its cell's capacity: a new one
+349 132 y = y - y  # 0: a small word
+350 133 y = y + BIG * BIG
+352 134 y %= BIG + 3
+358 135 y **= 2
+362 136 y <<= 5
+365 137 out.append(y + 0)  # read by +: y stays exclusive
+366 138 return out
+f 334 367 121 shrinking
+370 141 def inplace(n: int) -> int:
+374 142 s = BIG * BIG
+380 143 for i in range(n):
+391 144 s = s * 3
+392 145 s = s - BIG
+393 146 s = s + s  # both operands one cell
+394 147 s = s // 2
+401 144 s = s * 3
+402 145 s = s - BIG
+403 146 s = s + s  # both operands one cell
+404 147 s = s // 2
+408 148 return s
+f 371 409 141 inplace
+412 151 def fib(n: int) -> int:
+416 153 a = 0
+417 154 b = 1
+423 155 for _ in range(n):
+434 156 t = a + b
+435 157 a = b
+437 158 b = t
+445 156 t = a + b
+446 157 a = b
+448 158 b = t
+453 159 return a
+f 413 454 151 fib
+457 162 def moved_then_read(k: int, flag: bool) -> int:
+459 164 b = BIG * k
+460 165 a = b
+461 166 if flag:
+462 167 b = b + 1
+464 168 return a + b
+468 171 def moved_in_loop(n: int) -> int:
+472 173 y = BIG * 3
+473 174 total = 0
+479 175 for i in range(n):
+491 176 total = total + y
+492 177 x = y
+494 178 y = x + i
+501 176 total = total + y
+502 177 x = y
+504 178 y = x + i
+508 179 return total + y
+f 469 509 171 moved_in_loop
+512 182 def moved_then_break(n: int) -> int:
+516 184 b = BIG
+517 185 a = 0
+523 186 for i in range(n):
+534 187 a = b
+535 188 if i == 2:
+536 189 break
+538 190 b = a * 2
+543 187 a = b
+544 188 if i == 2:
+545 189 break
+547 190 b = a * 2
+550 191 return a + b
+f 513 551 182 moved_then_break
+554 194 def declared_in_loop(n: int) -> int:
+558 196 total = 0
+563 197 for i in range(n):
+575 198 y = BIG + i
+576 199 total = total + (y & 255)
+583 198 y = BIG + i
+584 199 total = total + (y & 255)
+589 200 return total
+f 555 590 194 declared_in_loop
+593 203 def divided(k: int) -> int:
+598 205 q = (BIG * k + 1) // (BIG + k)
+603 206 r = (BIG * k + 7) % (BIG * 3)
+607 207 return q + r
+f 594 608 203 divided
+611 210 def divided_by_zero(k: int) -> str:
+616 212 try:
+618 213 return str((BIG * k + 1) // (k - k))
+l 617 623
+625 215 return str(e)
+l 624 627
+628 212 try:
+f 612 629 210 divided_by_zero
+632 218 def large(n: int) -> int:
+636 220 x = 3 ** 2000
+657 221 for i in range(n):
+668 222 x = x * 7 + i
+679 223 y = 5 ** 40000
+1125 224 y = y * 3
+1126 225 return (x + y) % 1000003
+f 633 1127 218 large
+1130 235 def fib_pairs(n: int) -> int:
+1134 237 a = 0
+1135 238 b = 1
+1138 239 for _ in range(n):
+1150 240 a, b = b, a + b
+1168 241 return a
+f 1131 1169 235 fib_pairs
+1172 244 def rotations(n: int) -> list[int]:
+1176 246 a = BIG + 1
+1177 247 b = BIG * 2
+1178 248 c = BIG * 3
+1184 249 for _ in range(n):
+1196 250 a, b, c = b, c, a
+1201 251 a, b = b, a
+1205 252 c, a = a * 2 - a, 5
+1209 253 a, c = c + BIG, a
+1219 250 a, b, c = b, c, a
+1224 251 a, b = b, a
+1228 252 c, a = a * 2 - a, 5
+1232 253 a, c = c + BIG, a
+1238 254 return [a, b, c]
+f 1173 1239 244 rotations
+1242 257 def raising(n: int) -> list[int]:
+1246 259 a = BIG * 3
+1247 260 b = BIG * 5
+1248 261 out: list[int] = []
+1249 262 for d in range(n, -2, -1):
+1256 263 try:
+1259 264 a, b = b // d, a + b
+l 1258 1266
+l 1267 1268
+1269 263 try:
+1270 266 out.append(-1)
+1272 267 out.append(a % 1000003)
+1276 268 return out + [b % 1000003]
+f 1243 1277 257 raising
+1280 271 def held_elsewhere(n: int) -> list[int]:
+1284 273 keep: list[int] = []
+1285 274 a = BIG + 2
+1286 275 b = BIG + 3
+1290 276 for _ in range(n):
+1301 277 keep.append(a)
+1303 278 a, b = b, a + b
+1312 277 keep.append(a)
+1314 278 a, b = b, a + b
+1321 279 return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
+f 1281 1326 271 held_elsewhere
+1329 282 def packed(bits: int) -> int:
+1333 285 x = 1
+1334 286 state = 88172645463325252
+1335 287 while x.bit_length() < bits:
+1336 288 state = (state * 6364136223846793005 + 1442695040888963407) % (2**64)
+1338 289 x = (x << 61) | (state >> 3)
+1340 290 return x % 1000003 + x.bit_length()
+f 1330 1341 282 packed
+1344 293 def masked_or(n: int) -> int:
+1348 295 x = BIG
+1351 296 for _ in range(n):
+1362 297 x = (x << 7) | 5
+1373 298 y = (x << 3) & 255
+1374 299 return x % 1000003 + y
+f 1345 1375 293 masked_or
+1378 302 def main() -> None:
+1387 303 print(accumulate(1000))
+1390 304 print(accumulate_aug(1000))
+1393 305 print(doubled(100))
+1396 306 print(finally_after_return(3))
+1399 307 print(with_after_return(5))
+1401 308 print(chained(BIG, 7), chained(-BIG, 7))
+1404 309 print(keyed(BIG, 3))
+1407 310 print(tupled(BIG * 7, BIG))
+1411 311 print(aliased(2))
+1414 312 print(stored(2))
+1417 313 print(captured(4))
+1420 314 print(counts(1))
+1422 315 print(squares(BIG, 5))
+1424 316 print(list(gen(2)))
+1433 317 print(shrinking(5))
+1436 318 print(inplace(40))
+1439 319 print(fib(300), fib(1))
+1442 320 print(moved_then_read(2, True), moved_then_read(2, False))
+1445 321 print(moved_in_loop(5))
+1448 322 print(moved_then_break(5), moved_then_break(1))
+1453 323 print(declared_in_loop(50))
+1456 324 print(divided(5))
+1459 325 print(divided_by_zero(3))
+1462 326 print(large(50))
+1464 327 big = BIG * 9
+1465 328 small = big - big
+1466 329 big = big * big
+1467 330 print(big, small, -big + big * 2)
+1470 331 print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
+1478 332 print(packed(20000), packed(10), masked_or(40), masked_or(0))
+f 1379 1483 302 main
+1486 10 BIG = 2**80
+1495 335 main()
+f 1487 1496 1 <module>
+1500 10 BIG = 2**80

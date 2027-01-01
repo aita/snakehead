@@ -22,17 +22,17 @@ f 45 50 25 trace
 67 37 return v
 f 60 68 34 must
 71 40 def main() -> None:
-79 41 print(pair(trace("a", 1), trace("b", 2)))
+77 41 print(pair(trace("a", 1), trace("b", 2)))
 83 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
 87 43 print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-91 44 c = Counter()
-93 45 c.n += c.bump(5)
-96 46 print("counter", c.n)
-98 47 print(0 < c.bump(1) < 20, c.n)
-106 48 try:
-108 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-116 50 print("ok", ok)
-l 107 117
-118 52 print("empty")
-l 118 119
-f 72 120 40 main
+92 44 c = Counter()
+94 45 c.n += c.bump(5)
+97 46 print("counter", c.n)
+99 47 print(0 < c.bump(1) < 20, c.n)
+107 48 try:
+109 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
+117 50 print("ok", ok)
+l 108 118
+119 52 print("empty")
+l 119 120
+f 72 121 40 main

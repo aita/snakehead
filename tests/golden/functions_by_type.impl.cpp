@@ -331,25 +331,25 @@ Int lambda_closure_12::operator()(Int x)
 void main()
 {
     SNK_DEF("main", 111, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Louder>) louder_obj,
-            (py::stack<Holder>) holder_obj_1,
-            (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_4>>) lambda_frame,
-            (py::stack<Items<str>>) items_obj,
-            (py::stack<py::fn_object<fn<str(str, list<Int>)>, lambda_closure_9>>) lambda_frame_1,
-            (py::stack<py::fn_object<fn<Int()>, lambda_closure_11>>) lambda_frame_2, (Int) total_1,
-            (list<Int>) seen, (Int) big, (Int) twice_1, (Int) twice_2, (Int) twice_3, (Int) pick_1,
-            (Int) changed_1, (Int) changed_2, (Int) defaulted_1, (list<str>) joined, (str) prefix,
-            (list<fn<Int(Int)>>) fs, (list<Int>) comp, (fn<Int(Int)>) f_2);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Louder> louder_obj;  SNK_KEEP(louder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
-    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_4>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<Items<str>> items_obj;  SNK_KEEP(items_obj);
+    py::stack<Holder> holder_obj;
+    py::stack<Louder> louder_obj;
+    py::stack<Holder> holder_obj_1;
+    py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_4>> lambda_frame;
+    py::stack<Items<str>> items_obj;
     py::stack<py::fn_object<fn<str(str, list<Int>)>, lambda_closure_9>> lambda_frame_1;
-            SNK_KEEP(lambda_frame_1);
     py::stack<py::fn_object<fn<Int()>, lambda_closure_11>> lambda_frame_2;
-            SNK_KEEP(lambda_frame_2);
+            SNK_ROOTS(holder_obj, (py::stack<Louder>) louder_obj, (py::stack<Holder>) holder_obj_1,
+                    (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_4>>) lambda_frame,
+                    (py::stack<Items<str>>) items_obj,
+                    (
+                    py::stack<py::fn_object<fn<str(str, list<Int>)>,
+                    lambda_closure_9>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_11>>) lambda_frame_2,
+                    (Int) total_1, (list<Int>) seen, (Int) big, (Int) twice_1, (Int) twice_2,
+                    (Int) twice_3, (Int) pick_1, (Int) changed_1, (Int) changed_2,
+                    (Int) defaulted_1, (list<str>) joined, (str) prefix, (list<fn<Int(Int)>>) fs,
+                    (list<Int>) comp, (fn<Int(Int)>) f_2);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(112);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(113);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -360,14 +360,14 @@ void main()
     // L115: print(h.has(3), h.has(9), h.total(), Louder().total())
     bool has_1 = h->has(3);  SNK_CHECK(115);
     bool has_2 = h->has(9);  SNK_CHECK(115);
-    Int total_1 = h->total();  SNK_KEEP(total_1); SNK_CHECK(115);
+    Int total_1 = h->total();  SNK_KEEP(total_1); SNK_CHECK(115); SNK_KEEP(louder_obj);
     Louder* louder_1 = py::init_rooted(louder_obj.make());  SNK_CHECK_GC(115);
     Int total_2 = louder_1->total();  SNK_CHECK(115);
     py::print(has_1, has_2, total_1, total_2);  SNK_CHECK_GC(115);
     list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
     // L117: h.each(seen.append)
     fn<void(Int)> result_1 = lambda_closure_2{}(seen);  SNK_CHECK(117); SNK_GC_WITH(result_1);
-    h->each(result_1);  SNK_CHECK(117);
+    h->each(result_1);  SNK_CHECK(117); SNK_KEEP(holder_obj_1);
     Holder* other = py::init_rooted(holder_obj_1.make());  SNK_CHECK_GC(118);
     h->each(py::bind_method(other->items, &Items<Int>::add));  SNK_CHECK_GC(119);
     py::print(seen, other->items->xs);  SNK_DROP(seen); SNK_CHECK_GC(120);
@@ -386,7 +386,7 @@ void main()
     // L125: print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5),
     //         twice(inside(double), 4))
     Int twice_1 = functions_by_type::twice(functions_by_type::double_, big);
-            SNK_KEEP(twice_1); SNK_CHECK(125);
+            SNK_KEEP(twice_1); SNK_CHECK(125); SNK_KEEP(lambda_frame);
     Int twice_2 = functions_by_type::twice(py::in_frame(lambda_frame.make(lambda_closure_4{big})),
             1);  SNK_KEEP(twice_2); SNK_CHECK(125);
     Int twice_3 = functions_by_type::twice(h->last, 5);  SNK_KEEP(twice_3); SNK_CHECK(125);
@@ -409,7 +409,7 @@ void main()
             SNK_KEEP(defaulted_1); SNK_CHECK(127);
     Int defaulted_2 = functions_by_type::defaulted(4, functions_by_type::away);  SNK_CHECK(127);
     py::print(changed_1, changed_2, defaulted_1, defaulted_2);  SNK_CHECK_GC(127);
-    functions_by_type::down(lambda_closure_6{}, 3);  SNK_CHECK(128);
+    functions_by_type::down(lambda_closure_6{}, 3);  SNK_CHECK(128); SNK_KEEP(items_obj);
     Items<str>* names = py::init_rooted(items_obj.make());  SNK_CHECK_GC(129);
     names->add("a");
     names->add("b");
@@ -418,7 +418,7 @@ void main()
     // L134: print(joined, names.some(lambda s: s > "a"))
     bool some_1 = names->some(lambda_closure_8{});  SNK_CHECK(134);
     py::print(joined, some_1);  SNK_DROP(joined); SNK_CHECK_GC(134);
-    str prefix = str("p") * 3;  SNK_KEEP(prefix); SNK_GC();
+    str prefix = str("p") * 3;  SNK_KEEP(prefix); SNK_GC(); SNK_KEEP(lambda_frame_1);
     // L136: print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
     list<str> texts_1 = functions_by_type::texts(
             py::in_frame(lambda_frame_1.make(lambda_closure_9{prefix})), 4);
@@ -435,7 +435,7 @@ void main()
         Int twice_5 = functions_by_type::twice(f_2, -3);  SNK_CHECK(138);
         comp.append(twice_5);
     }
-            SNK_DROP(fs);
+            SNK_DROP(fs); SNK_KEEP(lambda_frame_2);
     Int make_1 = functions_by_type::make(py::in_frame(lambda_frame_2.make(lambda_closure_11{big})));
             SNK_CHECK(138);
     py::print(comp, make_1);  SNK_DROP(comp); SNK_CHECK_GC(138);

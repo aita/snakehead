@@ -34,7 +34,7 @@ f 90 97 34 another
 105 40 return chorus(*cats, end="!")
 f 101 108 39 passed_on
 111 48 def main() -> None:
-121 49 cats = [Cat("Tom", 9), Kitten("Kit", 8)]
+117 49 cats = [Cat("Tom", 9), Kitten("Kit", 8)]
 125 50 print(chorus(*cats))
 129 51 print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
 135 52 held = kept(*cats)

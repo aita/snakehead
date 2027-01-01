@@ -1983,22 +1983,22 @@ Any _seconds_of(Any text)
     static constinit const py::dyn::Site site_index_1{"index"};
     static constinit const py::dyn::Site site_lower_2{"lower"};
     static constinit const py::dyn::Site site_index_2{"index"};
-            SNK_ROOTS_IN(py::ctx(), text, (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
-                    (Any) result, (Any) words, (Any) months, (Any) clock, (Any) w, (Any) year,
-                    (Any) day, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Int) tmp_9, (Any) tmp_10, (Any) tmp_12,
-                    (Any) _dyn_w_654_4, (Any) tmp_13, (Any) tmp_14, (py::dyn::Loop) loop_1,
-                    (Int) tmp_26, (Any) tmp_27, (Any) tmp_30, (Int) tmp_32, (Any) tmp_35,
-                    (Int) tmp_37, (Any) tmp_38, (Int) tmp_40, (Any) tmp_41, (Int) tmp_43);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj;  SNK_KEEP(date_obj);
-    Any result = {};  SNK_KEEP(result);
+    py::stack<::snk::datetime::snk_h_type_date> date_obj;
+    Any result = {};
     bool returning = false;
-    Any words = py::dyn::unbound();  SNK_KEEP(words);
-    Any months = py::dyn::unbound();  SNK_KEEP(months);
-    Any clock = py::dyn::unbound();  SNK_KEEP(clock);
-    Any w = py::dyn::unbound();  SNK_KEEP(w);
-    Any year = py::dyn::unbound();  SNK_KEEP(year);
-    Any day = py::dyn::unbound();  SNK_KEEP(day);
+    Any words = py::dyn::unbound();
+    Any months = py::dyn::unbound();
+    Any clock = py::dyn::unbound();
+    Any w = py::dyn::unbound();
+    Any year = py::dyn::unbound();
+    Any day = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), text, (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
+                    result, words, months, clock, w, year, day, (Any) tmp_1, (Any) tmp_2,
+                    (Int) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Int) tmp_9,
+                    (Any) tmp_10, (Any) tmp_12, (Any) _dyn_w_654_4, (Any) tmp_13, (Any) tmp_14,
+                    (py::dyn::Loop) loop_1, (Int) tmp_26, (Any) tmp_27, (Any) tmp_30, (Int) tmp_32,
+                    (Any) tmp_35, (Int) tmp_37, (Any) tmp_38, (Int) tmp_40, (Any) tmp_41,
+                    (Int) tmp_43);
     // L647: words = text.replace("-", " ").replace(",", " ").split()
     Any tmp_1 = py::dyn::callmethod(site_replace_1, text, {py::box(str("-")), py::box(str(" "))});
             SNK_KEEP(tmp_1); SNK_CHECK(647);
@@ -2100,7 +2100,7 @@ Any _seconds_of(Any text)
         Any tmp_31 = py::dyn::add(tmp_30, py::box(Int(1)));  SNK_DROP(tmp_30); SNK_CHECK(663);
         Int tmp_32 = py::dyn::to_int(tmp_31);  SNK_KEEP(tmp_32); SNK_CHECK(663);
         Any tmp_33 = py::dyn::getitem(words, py::box(Int(1)));  SNK_CHECK(663);
-        Int tmp_34 = py::dyn::whole_of(tmp_33);  SNK_CHECK(663);
+        Int tmp_34 = py::dyn::whole_of(tmp_33);  SNK_CHECK(663); SNK_KEEP(date_obj);
         ::snk::datetime::snk_h_type_date* date_1 =
                 py::init(date_obj.make(), tmp_26, tmp_32, tmp_34);  SNK_CHECK(663);
         Int toordinal_1 = date_1->toordinal();  SNK_CHECK(663);

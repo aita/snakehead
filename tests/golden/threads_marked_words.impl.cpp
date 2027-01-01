@@ -13,7 +13,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -189,13 +188,13 @@ void move(World* w, Int me, Int rounds)
                     static_cast<std::int64_t>(r_big_1.low_bits() * 11ULL + me.low_bits() *
                     5ULL & 63ULL), item_2), 54);
             Slot* b = item_2;  SNK_KEEP(b);
-            auto held_2 = std::pair<Leaf*, Leaf*>{py::load(a->leaf), held};
-            auto& [unpacked56, unpacked56_2] = held_2;
+            Leaf* unpacked56 = py::load(a->leaf);
+            Leaf* unpacked56_2 = held;
             held = unpacked56;  SNK_KEEP(held);
             py::store(a, a->leaf, unpacked56_2);
             threads_marked_words::check(held);  SNK_CHECK(57);
-            auto held_3 = std::pair<Leaf*, Leaf*>{held, py::load(b->leaf)};
-            auto& [unpacked58, unpacked58_2] = held_3;
+            Leaf* unpacked58 = held;
+            Leaf* unpacked58_2 = py::load(b->leaf);
             py::store(b, b->leaf, unpacked58);
             held = unpacked58_2;  SNK_KEEP(held);
             threads_marked_words::check(held);  SNK_CHECK(59);
@@ -296,13 +295,13 @@ void move(World* w, Int me, Int rounds)
                         static_cast<std::int64_t>(static_cast<std::uint64_t>(r) * 11ULL +
                         me.low_bits() * 5ULL & 63ULL), item_7), 54);
                 Slot* b = item_7;  SNK_KEEP(b);
-                auto held_4 = std::pair<Leaf*, Leaf*>{py::load(a->leaf), held};
-                auto& [unpacked56, unpacked56_2] = held_4;
+                Leaf* unpacked56 = py::load(a->leaf);
+                Leaf* unpacked56_2 = held;
                 held = unpacked56;  SNK_KEEP(held);
                 py::store(a, a->leaf, unpacked56_2);
                 threads_marked_words::check(held);  SNK_CHECK(57);
-                auto held_5 = std::pair<Leaf*, Leaf*>{held, py::load(b->leaf)};
-                auto& [unpacked58, unpacked58_2] = held_5;
+                Leaf* unpacked58 = held;
+                Leaf* unpacked58_2 = py::load(b->leaf);
                 py::store(b, b->leaf, unpacked58);
                 held = unpacked58_2;  SNK_KEEP(held);
                 threads_marked_words::check(held);  SNK_CHECK(59);

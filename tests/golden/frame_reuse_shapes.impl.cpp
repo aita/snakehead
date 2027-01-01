@@ -141,9 +141,9 @@ SNK_SMALL Acc* fresh(Int n)
 // L39: def through_call() -> int:
 Int through_call()
 {
-    SNK_DEF("through_call", 39, Int);  SNK_ROOTS((py::stack<Acc>) acc_obj);
+    SNK_DEF("through_call", 39, Int);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    py::stack<Acc> acc_obj;  SNK_ROOTS(acc_obj);
     Acc* a = py::init(acc_obj.make(), 1, list<Int>{1});  SNK_GC_WITH(a);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_WITH(a); SNK_POLL(41);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -162,9 +162,9 @@ Int through_call()
 // L46: def through_field() -> int:
 Int through_field()
 {
-    SNK_DEF("through_field", 46, Int);  SNK_ROOTS((py::stack<Acc>) acc_obj);
+    SNK_DEF("through_field", 46, Int);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    py::stack<Acc> acc_obj;  SNK_ROOTS(acc_obj);
     Acc* a = py::init(acc_obj.make(), 1, list<Int>{1});  SNK_GC_WITH(a);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_WITH(a); SNK_POLL(48);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -181,9 +181,9 @@ Int through_field()
 // L53: def in_finally() -> int:
 Int in_finally()
 {
-    SNK_DEF("in_finally", 53, Int);  SNK_ROOTS((py::stack<Sub>) sub_obj, (Sub*) a);
+    SNK_DEF("in_finally", 53, Int);
 
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
+    py::stack<Sub> sub_obj;  SNK_ROOTS(sub_obj, (Sub*) a);
     Sub* a = py::init_rooted(sub_obj.make(), 0);  SNK_KEEP(a); SNK_CHECK_GC(54);
     SNK_TRY {
         for (std::int64_t i = 1; i < 9; ) {  SNK_GC_POLL(56);
@@ -205,9 +205,8 @@ Int in_finally()
 Int in_with()
 {
     SNK_DEF("in_with", 73, Int);
-    SNK_ROOTS((py::stack<Sub>) sub_obj, (Sub*) a, (py::shadow::ErasedWide) held);
 
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
+    py::stack<Sub> sub_obj;  SNK_ROOTS(sub_obj, (Sub*) a, (py::shadow::ErasedWide) held);
     Sub* a = py::init_rooted(sub_obj.make(), 0);  SNK_KEEP(a); SNK_CHECK_GC(74);
     {
         auto&& held = py::make<Guard>();  SNK_KEEP(held);
@@ -234,20 +233,22 @@ Int in_with()
 Int nested()
 {
     SNK_DEF("nested", 81, Int);
-    SNK_ROOTS((py::stack<Acc>) acc_obj, (py::stack<Acc>) acc_obj_1, (py::stack<Acc>) acc_obj_2);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
-    py::stack<Acc> acc_obj_1;  SNK_KEEP(acc_obj_1);
-    py::stack<Acc> acc_obj_2;  SNK_KEEP(acc_obj_2);
+    py::stack<Acc> acc_obj;
+    py::stack<Acc> acc_obj_1;
+    py::stack<Acc> acc_obj_2;
     Int total = 0;
+            SNK_ROOTS((py::stack<Acc>) acc_obj, (py::stack<Acc>) acc_obj_1,
+                    (py::stack<Acc>) acc_obj_2);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(total); SNK_POLL(83);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(total); SNK_KEEP(acc_obj);
             Acc* a = py::init(acc_obj.make(), py::small(i), list<Int>{i});
             for (std::int64_t j = 0; j < 3; ) {  SNK_GC_WITH(total, a); SNK_POLL(85);
                 const std::int64_t j_end_1 = py::range_block_end(j, 3, 1);
-                for (; j < j_end_1; j++) {  SNK_GC_WITH(total, a);
+                for (; j < j_end_1; j++) {  SNK_GC_WITH(total, a); SNK_KEEP(acc_obj_1);
                     Acc* b = py::init(acc_obj_1.make(), a->n + py::small(j), list<Int>{j});
+                            SNK_KEEP(acc_obj_2);
                     a = py::init(acc_obj_2.make(), b->n + 1, b->big);
                     total = py::own::add<3>(total, a->n * b->n);
                 }
@@ -264,9 +265,9 @@ Int nested()
 // L93: def in_while() -> int:
 Int in_while()
 {
-    SNK_DEF("in_while", 93, Int);  SNK_ROOTS((py::stack<Acc>) acc_obj);
+    SNK_DEF("in_while", 93, Int);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    py::stack<Acc> acc_obj;  SNK_ROOTS(acc_obj);
     Acc* a = py::init(acc_obj.make(), 1, list<Int>{1});  SNK_GC_WITH(a);
     while (a->n < 100) {  SNK_GC_WITH(a); SNK_POLL(95);
         Acc* old = a;
@@ -282,9 +283,9 @@ Int in_while()
 // L101: def conditional(k: int) -> int:
 Int conditional(Int k)
 {
-    SNK_DEF("conditional", 101, Int);  SNK_ROOTS((py::stack<Acc>) acc_obj);
+    SNK_DEF("conditional", 101, Int);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    py::stack<Acc> acc_obj;  SNK_ROOTS(acc_obj);
     Acc* a = py::init(acc_obj.make(), 1, list<Int>{1});  SNK_GC_WITH(k, a);
     for (std::int64_t i = 0; i < 6; ) {  SNK_GC_WITH(k, a); SNK_POLL(103);
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
@@ -303,9 +304,9 @@ Int conditional(Int k)
 // L108: def two_locals() -> int:
 Int two_locals()
 {
-    SNK_DEF("two_locals", 108, Int);  SNK_ROOTS((py::stack<Acc>) acc_obj);
+    SNK_DEF("two_locals", 108, Int);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    py::stack<Acc> acc_obj;  SNK_ROOTS(acc_obj);
     Acc* a = py::init(acc_obj.make(), 1, list<Int>{1});  SNK_GC_WITH(a);
     Acc* b = py::init(py::make<Acc>(), 2, list<Int>{2});
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_WITH(a, b); SNK_POLL(111);
@@ -348,9 +349,9 @@ Int values()
 // L126: def nested_objects() -> int:
 Int nested_objects()
 {
-    SNK_DEF("nested_objects", 126, Int);  SNK_ROOTS((py::stack<Pair>) pair_obj);
+    SNK_DEF("nested_objects", 126, Int);
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
+    py::stack<Pair> pair_obj;  SNK_ROOTS(pair_obj);
     Pair* p = py::init_fresh(pair_obj.make(), py::init(py::make<Acc>(), 1, list<Int>{1}), 0);
             SNK_GC_WITH(p);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_WITH(p); SNK_POLL(128);
@@ -428,9 +429,9 @@ Int targets()
 
 Int step_closure_0::operator()(Int k)
 {
-    SNK_DEF("step", 169, Int);  SNK_ROOTS((py::stack<Acc>) acc_obj);
+    SNK_DEF("step", 169, Int);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
+    py::stack<Acc> acc_obj;  SNK_ROOTS(acc_obj);
     Acc* b = py::init(acc_obj.make(), k, list<Int>{k});  SNK_GC_WITH(b);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(b); SNK_POLL(171);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
@@ -451,15 +452,15 @@ Int closure()
 {
     SNK_DEF("closure", 166, Int);
 
+    py::stack<py::fn_object<fn<Int(Int)>, step_closure_0>> step_frame;
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_1>> lambda_frame;
     py::Cell<Acc*>* a = py::make<py::Cell<Acc*>>();
-            SNK_ROOTS(a, (py::stack<py::fn_object<fn<Int(Int)>, step_closure_0>>) step_frame,
-                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_1>>) lambda_frame, (Int) t,
-                    (Int) tmp_1);
-    py::stack<py::fn_object<fn<Int(Int)>, step_closure_0>> step_frame;  SNK_KEEP(step_frame);
-    py::stack<py::fn_object<fn<Int()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
     a->value = py::stored<Acc*>(a, py::init(py::make<Acc>(), 1, list<Int>{1}));
+            SNK_ROOTS(step_frame,
+                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_1>>) lambda_frame, a,
+                    (Int) t, (Int) tmp_1);
 
-    fn<Int(Int)> step = py::in_frame(step_frame.make(step_closure_0{a}));
+    fn<Int(Int)> step = py::in_frame(step_frame.make(step_closure_0{a}));  SNK_KEEP(lambda_frame);
     fn<Int()> get = py::in_frame(lambda_frame.make(lambda_closure_1{a}));
     Int t = 0;  SNK_KEEP(t);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(176);

@@ -12,41 +12,41 @@ g 54
 78 20 return "temp " + str(self.celsius) + " " + self.label
 f 74 83 19 describe
 86 23 def main() -> None:
-95 24 t = Temp(20.0)
-97 25 print(t.celsius, t.label, t.count, t.describe())
-106 26 try:
-108 27 print(t.tags)
-l 107 110
-111 29 print("read:", e)
-l 111 112
-113 30 try:
-115 31 print(repr(t))
-l 114 117
-118 33 print("repr:", e)
-l 118 119
-120 34 keys: list[str] = []
-125 35 for k, val in vars(t).items():
-133 36 keys.append(k)
-136 35 for k, val in vars(t).items():
-137 37 print(keys)
-138 38 t.label = "z"
-140 39 keys2: list[str] = []
-143 40 for k, val in vars(t).items():
-151 41 keys2.append(k)
-155 42 print(keys2)
-156 43 t.tags = ["a", "b"]
-159 44 print(t.tags, repr(t))
-164 45 v = Temp(20.0)
-165 46 v.label = "z"
-167 47 v.tags = ["a", "b"]
-170 48 print(t == v)
-172 49 u = Temp(1.0)
-173 50 try:
-175 51 print(u == t)
-l 174 177
-178 53 print("eq:", e)
-l 178 179
-180 54 u.label = "z"
-182 55 u.tags = ["a", "b"]
-185 56 print(u == t, repr(u))
-f 87 188 23 main
+92 24 t = Temp(20.0)
+94 25 print(t.celsius, t.label, t.count, t.describe())
+104 26 try:
+106 27 print(t.tags)
+l 105 108
+109 29 print("read:", e)
+l 109 110
+111 30 try:
+113 31 print(repr(t))
+l 112 115
+116 33 print("repr:", e)
+l 116 117
+118 34 keys: list[str] = []
+123 35 for k, val in vars(t).items():
+131 36 keys.append(k)
+134 35 for k, val in vars(t).items():
+135 37 print(keys)
+136 38 t.label = "z"
+138 39 keys2: list[str] = []
+141 40 for k, val in vars(t).items():
+149 41 keys2.append(k)
+153 42 print(keys2)
+154 43 t.tags = ["a", "b"]
+157 44 print(t.tags, repr(t))
+162 45 v = Temp(20.0)
+163 46 v.label = "z"
+165 47 v.tags = ["a", "b"]
+168 48 print(t == v)
+170 49 u = Temp(1.0)
+171 50 try:
+173 51 print(u == t)
+l 172 175
+176 53 print("eq:", e)
+l 176 177
+178 54 u.label = "z"
+180 55 u.tags = ["a", "b"]
+183 56 print(u == t, repr(u))
+f 87 186 23 main

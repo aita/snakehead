@@ -295,62 +295,26 @@ str quote_from_bytes(bytes bs, str safe)
     //              out.append(c)
     //          else:
     //              out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(bs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) b, (str) c, (str) item_1,
-                    (str) item_2, (str) item_3, (str) item_4);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            Int b = bs.unchecked(i_big_1.value());  SNK_KEEP(b);
-            str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
-            if (b < 128 &&
-                    (
-                    py::text_has(
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~", c) ||
-                    safe.contains(c))) {
-                out_.append(c);
-            } else {
-                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-                str item_1{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_1), 87);
-                        SNK_KEEP(item_1);
-                str item_2{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_2), 87);
-                        SNK_KEEP(item_2);
-                out_.append(py::format("%", item_1, item_2));  SNK_DROP(item_1, item_2);
-            }
-                    SNK_DROP(c);
+    std::int64_t i_stop_1 = py::len(bs).value();
+            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, (Int) b, (str) c, (str) item_1, (str) item_2);
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        Int b = bs.unchecked(i);  SNK_KEEP(b);
+        str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
+        if (b < 128 &&
+                (py::text_has("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~",
+                c) || safe.contains(c))) {
+            out_.append(c);
+        } else {
+            // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
+            str item_1{};
+            SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_1), 87);
+                    SNK_KEEP(item_1);
+            str item_2{};
+            SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_2), 87);
+                    SNK_KEEP(item_2);
+            out_.append(py::format("%", item_1, item_2));  SNK_DROP(item_1, item_2);
         }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            Int b = bs.unchecked(i);  SNK_KEEP(b);
-            str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
-            if (b < 128 &&
-                    (
-                    py::text_has(
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~", c) ||
-                    safe.contains(c))) {
-                out_.append(c);
-            } else {
-                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-                str item_3{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_3), 87);
-                        SNK_KEEP(item_3);
-                str item_4{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_4), 87);
-                        SNK_KEEP(item_4);
-                out_.append(py::format("%", item_3, item_4));  SNK_DROP(item_3, item_4);
-            }
-                    SNK_DROP(c);
-        }
+                SNK_DROP(c);
     }
             SNK_DROP(bs, safe);
     return str("").join(out_);
@@ -398,21 +362,6 @@ str quote(std::variant<bytes, str> string, str safe, Optional<str> encoding, Opt
     // L115: return quote_from_bytes(data, safe)
     str quote_from_bytes_1 = parse::quote_from_bytes(data, safe);  SNK_CHECK(115);
     return quote_from_bytes_1;
-}
-
-// L118: def quote_plus(string: str | bytes, safe: str = "", encoding: str | None = None, errors:
-//         str | None = None) -> str:
-// Like quote(), but also replace ' ' with '+', as required for quoting
-// HTML form values.
-SNK_SMALL str quote_plus(std::variant<bytes, str> string, str safe, Optional<str> encoding,
-        Optional<str> errors)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), safe, (str) quote_1);
-
-    // L122: return quote(string, safe + " ", encoding, errors).replace(" ", "+")
-    str quote_1 = parse::quote(string, safe + " ", encoding, errors);
-            SNK_KEEP(quote_1); SNK_DROP(safe); SNK_CHECK(122);
-    return quote_1.replace(" ", "+");
 }
 
 }  // namespace snk::urllib::parse
@@ -533,20 +482,6 @@ str unquote(str string, str encoding, str errors)
     return str("").join(out_);
 }
 
-// L182: def unquote_plus(string: str, encoding: str = "utf-8", errors: str = "replace") -> str:
-// Like unquote(), but also replace plus signs by spaces, as required for
-// unquoting HTML form values.
-//
-// unquote_plus('%7e/abc+def') -> '~/abc def'
-SNK_SMALL str unquote_plus(str string, str encoding, str errors)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), string, encoding, errors);
-
-    // L188: return unquote(string.replace("+", " "), encoding, errors)
-    str unquote_1 = parse::unquote(string.replace("+", " "), encoding, errors);  SNK_CHECK(188);
-    return unquote_1;
-}
-
 // L200: def parse_qsl(qs: str, keep_blank_values: bool = False, strict_parsing: bool = False,
 //         encoding: str = "utf-8", errors: str = "replace", max_num_fields: int | None = None,
 //         separator: str = "&") -> list[tuple[str, str]]:
@@ -621,9 +556,7 @@ dict<str, list<str>> parse_qs(str qs, bool keep_blank_values, bool strict_parsin
 {
     SNK_LIB_FRAME(dict<str, list<str>>);
 
-    dict<str, list<str>> result;
-            SNK_ROOTS_IN(py::ctx(), result, (list<std::pair<str, str>>) parse_qsl_1,
-                    (py::shadow::ErasedWide) held);
+    dict<str, list<str>> result;  SNK_ROOTS_IN(py::ctx(), result);
     // L235: for name, value in parse_qsl(qs, keep_blank_values, strict_parsing, encoding, errors,
     //         max_num_fields, separator):
     //           if name in result:
@@ -632,8 +565,8 @@ dict<str, list<str>> parse_qs(str qs, bool keep_blank_values, bool strict_parsin
     //               result[name] = [value]
     list<std::pair<str, str>> parse_qsl_1 =
             parse::parse_qsl(qs, keep_blank_values, strict_parsing, encoding, errors,
-            max_num_fields, separator);  SNK_KEEP(parse_qsl_1); SNK_CHECK(235);
-    for (auto held : parse_qsl_1) {  SNK_KEEP(held);
+            max_num_fields, separator);  SNK_CHECK(235);
+    for (auto held : parse_qsl_1) {
         auto& [name, value] = held;
         if (result.contains(name)) {
             // L237: result[name].append(value)

@@ -225,33 +225,13 @@ void main()
     std::int64_t i;
     // L55: for i in range(1, len(xs), HI):
     //          big.append(i)
-    Int i_from_1 = Int(1);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, std::int64_t{9223372036854775807}, i_a_1, i_b_1, nullptr,
-            &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 =
-                py::RangeLoop<true>(i_from_1, i_to_1, std::int64_t{9223372036854775807});
-                SNK_GC_WITH(value_1, xs, big, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(value_1, xs, big, i_from_1, i_to_1, i_range_1, i_big_1);
-                    SNK_POLL(55);
-            big.append(i_big_1);
-        }
-                SNK_GC_WITH(value_1, xs, big, i_from_1, i_to_1);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                    SNK_GC_WITH(value_1, xs, big, i_from_1, i_to_1); SNK_POLL(55);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1,
-                    std::int64_t{9223372036854775807});
-            for (; i < i_end_1; i = py::range_step(i, std::int64_t{9223372036854775807}, i_end_1)) {
-                        SNK_GC_WITH(value_1, xs, big, i_from_1, i_to_1);
-                big.append(i);
-            }
+    std::int64_t i_stop_1 = py::len(xs).value();
+    for (std::int64_t i = 1; i < i_stop_1; ) {  SNK_GC_WITH(value_1, xs, big); SNK_POLL(55);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1,
+                std::int64_t{9223372036854775807});
+        for (; i < i_end_1; i = py::range_step(i, std::int64_t{9223372036854775807}, i_end_1)) {
+                    SNK_GC_WITH(value_1, xs, big);
+            big.append(i);
         }
     }
             SNK_ROOTS(xs, (list<Int>) forward_1, (list<Int>) forward_3, (list<Int>) forward_4,

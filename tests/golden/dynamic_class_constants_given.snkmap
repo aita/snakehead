@@ -288,31 +288,31 @@ f 195 203 26 <lambda>
 309 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
 325 14 W.UP = V(10)
 328 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
-350 22 print(total(W(0), 3000), total(V(0), 3000))
-355 23 w = W(1)
-358 24 w.UP = V(7)
-362 25 print(w.UP.x, W.UP.x, vars(w).keys())
-379 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 382
-383 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 387
-388 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 392
-393 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-404 27 try: print(f())
-l 405 408
-409 28 except AttributeError as e: print(e)
-l 409 411
-414 30 try: print(V.LATE)
-l 415 419
-421 31 except AttributeError as e: print(e)
-l 420 423
-424 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
-444 33 V.LATE = 4; print(V.LATE, W.LATE)
-451 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
-f 207 471 1 <module>
-475 0 
-g 542
-g 545
-g 548
-g 551
+351 22 print(total(W(0), 3000), total(V(0), 3000))
+356 23 w = W(1)
+359 24 w.UP = V(7)
+363 25 print(w.UP.x, W.UP.x, vars(w).keys())
+380 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 383
+384 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 388
+389 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 393
+394 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+405 27 try: print(f())
+l 406 409
+410 28 except AttributeError as e: print(e)
+l 410 412
+415 30 try: print(V.LATE)
+l 416 420
+422 31 except AttributeError as e: print(e)
+l 421 424
+425 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
+445 33 V.LATE = 4; print(V.LATE, W.LATE)
+452 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
+f 207 472 1 <module>
+476 0 
+g 543
+g 546
+g 549
+g 552

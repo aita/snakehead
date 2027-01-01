@@ -8,5 +8,5 @@ g 35
 g 41
 47 12 def main() -> None:
 52 13 d = {P(1, 2): 3}
-54 14 print(P(1, 2) in d, d[P(1, 2)])
-f 48 59 12 main
+55 14 print(P(1, 2) in d, d[P(1, 2)])
+f 48 60 12 main

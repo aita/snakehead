@@ -26,7 +26,10 @@ inline dict<str, Int> RULES = dict<str, Int>::of_object(nullptr);
 inline Int DONE{};
 
 // L8: def rule_count() -> int:
-SNK_SMALL Int rule_count();
+inline SNK_SMALL Int rule_count()
+{
+    return py::len(rules::RULES) + rules::DONE;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -2316,9 +2316,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     // L267: p = "." if path is None else fspath(path)
     str value_1;
             SNK_ROOTS_IN(py::ctx(), path, (str) p, (py::shadow::ErasedWide) held,
-                    (list<DirEntry*>) comp, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) name_1, (str) item_1,
-                    (str) name, (str) item_2);
+                    (list<DirEntry*>) comp, (str) name, (str) item_1);
     if (path == none) {
         value_1 = ".";
     } else {
@@ -2332,34 +2330,14 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     auto& [kinds, names] = held;  SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     list<DirEntry*> comp = list<DirEntry*>::to_fill();  SNK_KEEP(comp);
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(names);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            str name_1 = names.unchecked(i_big_1.value());  SNK_KEEP(name_1);
-            str item_1{};
-            SNK_REQUIRE(kinds.item(i_big_1, item_1), 269);  SNK_KEEP(item_1);
-            DirEntry* direntry_1 = py::init_rooted(py::make<DirEntry>(), p, name_1, item_1);
-                    SNK_DROP(item_1, name_1); SNK_CHECK(269);
-            comp.append(direntry_1);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            str name = names.unchecked(i);  SNK_KEEP(name);
-            str item_2{};
-            SNK_REQUIRE(kinds.item(i, item_2), 269);  SNK_KEEP(item_2);
-            DirEntry* direntry_2 = py::init_rooted(py::make<DirEntry>(), p, name, item_2);
-                    SNK_DROP(item_2, name); SNK_CHECK(269);
-            comp.append(direntry_2);
-        }
+    std::int64_t i_stop_1 = py::len(names).value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        str name = names.unchecked(i);  SNK_KEEP(name);
+        str item_1{};
+        SNK_REQUIRE(kinds.item(i, item_1), 269);  SNK_KEEP(item_1);
+        DirEntry* direntry_1 = py::init_rooted(py::make<DirEntry>(), p, name, item_1);
+                SNK_DROP(item_1, name); SNK_CHECK(269);
+        comp.append(direntry_1);
     }
     return py::init(py::make<ScandirIterator>(), comp);
 }
@@ -2383,15 +2361,6 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
         OSError* path_error_1 = ::snk::snakehead_files::path_error(r, p);  SNK_CHECK(374);
         SNK_RAISE(path_error_1, 374);
     }
-}
-
-// L377: def remove(path: StrPath) -> None:
-// Remove a file (same as unlink()).
-SNK_SMALL void remove(std::variant<::snk::snakehead_files::PathLike*, str> path)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), path);
-
-    os::unlink(path);  SNK_CHECK(379);
 }
 
 // L382: def rename(src: StrPath, dst: StrPath) -> None:
@@ -2737,18 +2706,6 @@ void ftruncate(Int fd, Int length)
     }
 }
 
-// L604: def isatty(fd: int, /) -> bool:
-// Return True if the fd is connected to a terminal.
-SNK_SMALL bool isatty(Int fd)
-{
-    SNK_LIB_FRAME(bool);
-
-    // L606: return lib.sys_isatty(fd) != 0
-    Int sys_isatty_1 = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_isatty_, fd));
-            SNK_CHECK(606);
-    return sys_isatty_1 != 0;
-}
-
 // L609: def dup(fd: int, /) -> int:
 // Return a duplicate of a file descriptor.
 Int dup(Int fd)
@@ -2793,30 +2750,6 @@ SNK_SMALL Optional<str> getenv(str key, Optional<str> default_)
     return ::snk::snakehead_osbase::environ_->get(key, default_);
 }
 
-// L649: def getpid() -> int:
-// Return the current process id.
-SNK_SMALL Int getpid()
-{
-    SNK_LIB_FRAME(Int);
-
-    // L651: return lib.sys_pid(0)
-    Int sys_pid_1 = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pid_, Int(0)));
-            SNK_CHECK(651);
-    return sys_pid_1;
-}
-
-// L654: def getppid() -> int:
-// Return the parent's process id.
-SNK_SMALL Int getppid()
-{
-    SNK_LIB_FRAME(Int);
-
-    // L656: return lib.sys_pid(1)
-    Int sys_pid_1 = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pid_, Int(1)));
-            SNK_CHECK(656);
-    return sys_pid_1;
-}
-
 // L664: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 bytes urandom(Int size)
@@ -2839,18 +2772,6 @@ bytes urandom(Int size)
     // L671: return taken(n)
     bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_CHECK(671);
     return taken_1;
-}
-
-// L674: def cpu_count() -> int | None:
-// Return the number of logical CPUs in the system.
-//
-// Return None if indeterminable.
-SNK_SMALL Optional<Int> cpu_count()
-{
-    SNK_LIB_FRAME(Optional<Int>);
-
-    Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_cpus_));  SNK_CHECK(678);
-    return n > 0 ? Optional<Int>{py::some, n} : Optional<Int>{py::nothing};
 }
 
 // L682: def strerror(code: int, /) -> str:

@@ -28,4 +28,4 @@ class Item: heap
   def __init__(n: int) -> None: noalloc; escapes n
 def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt, MemoryError, UnboundLocalError; may allocate
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt, MemoryError, UnboundLocalError; may allocate
-cpp-interface db0e62b299ab67d16aa0a2dec4d8e2c5
+cpp-interface 174c98cb337142d249b5920e1da79766

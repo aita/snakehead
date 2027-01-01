@@ -54,24 +54,8 @@ SNK_SMALL bytes _qp_text(bytes data, bool quotetabs, bool istext, bool header)
 list<Int> _values(bytes alphabet)
 {
     list<Int> table = list<Int>::filled(256, 64);
-    // L65: for i in range(len(alphabet)):
-    //          table[alphabet[i]] = i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(alphabet);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
-        }
+    for (std::int64_t i = 0; i < py::len(alphabet).value(); i++) {
+        table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
     }
     return table;
 }
@@ -97,17 +81,6 @@ bytes a2b_hex(bytes hexstr)
         SNK_RAISE(py::exception_with<Error>(py::box(str("Non-hexadecimal digit found"))), 109);
     }
     return out_;
-}
-
-// L113: def unhexlify(hexstr: bytes, /) -> bytes:
-// Binary data of hexadecimal representation.
-SNK_SMALL bytes unhexlify(bytes hexstr)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L115: return a2b_hex(hexstr)
-    bytes a2b_hex_1 = binascii::a2b_hex(hexstr);  SNK_CHECK(115);
-    return a2b_hex_1;
 }
 
 }  // namespace snk::binascii
@@ -143,52 +116,15 @@ Int crc32(bytes data, Int value)
     Int crc =
             py::small(static_cast<std::int64_t>(value.low_bits() & 4294967295ULL) ^ std::int64_t{
             4294967295});
-    // L192: for i in range(len(data)):
-    //           crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(data);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            // L193: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-            Int item_1{};
-            SNK_REQUIRE(binascii::CRC_.item(
-                    static_cast<std::int64_t>((
-                    crc.low_bits() ^ data.unchecked(i_big_1.value()).low_bits()) & 255ULL), item_1),
-                    193);
-            py::replace(crc, py::own::xor_<2>(item_1, py::rshift(crc, Int(8))));
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L193: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-            Int item_2{};
-            SNK_REQUIRE(binascii::CRC_.item(
-                    static_cast<std::int64_t>((
-                    crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL), item_2), 193);
-            py::replace(crc, py::own::xor_<2>(item_2, py::rshift(crc, Int(8))));
-        }
+    for (std::int64_t i = 0; i < py::len(data).value(); i++) {
+        // L193: crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+        Int item_1{};
+        SNK_REQUIRE(binascii::CRC_.item(
+                static_cast<std::int64_t>((crc.low_bits() ^ data.unchecked(i).low_bits()) & 255ULL),
+                item_1), 193);
+        py::replace(crc, py::own::xor_<2>(item_1, py::rshift(crc, Int(8))));
     }
     return crc ^ std::int64_t{4294967295};
-}
-
-// L197: def a2b_qp(data: bytes, header: bool = False) -> bytes:
-// Decode a string of qp-encoded data.
-SNK_SMALL bytes a2b_qp(bytes data, bool header)
-{
-    return py::binascii::qp_data(data, header);
-}
-
-// L202: def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False)
-//         -> bytes:
-// Encode a string using quoted-printable encoding.
-SNK_SMALL bytes b2a_qp(bytes data, bool quotetabs, bool istext, bool header)
-{
-    return py::binascii::qp_text(data, quotetabs, istext, header);
 }
 
 // ../../stdlib/binascii.py's top, which the initialisation runs.

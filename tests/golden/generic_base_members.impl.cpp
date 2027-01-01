@@ -72,18 +72,19 @@ Int held()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<IntBox>) intbox_obj, (py::stack<Pair<str, double>>) pair_obj,
-            (py::stack<IntBox>) intbox_obj_1, (Int) set_1, (Int) snk_u, (Below<Int>*) below_1,
-            (Int) snk_u_1, (Below<str>*) below_2, (str) get_1, (Text*) text_1, (Text*) tmp_4,
-            (Text*) tmp_5, (Below<Int>*) self_narrowed, (Int) get_3, (Below<Int>*) self_narrowed_2,
-            (Below<Int>*) below_5, (Box<Int>*) self_result_3, (Text*) text_3,
-            (Box<str>*) self_result_4, (Int) swap_in_1);
 
-    py::stack<IntBox> intbox_obj;  SNK_KEEP(intbox_obj);
-    py::stack<Pair<str, double>> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<IntBox> intbox_obj_1;  SNK_KEEP(intbox_obj_1);
-
+    py::stack<IntBox> intbox_obj;
+    py::stack<Pair<str, double>> pair_obj;
+    py::stack<IntBox> intbox_obj_1;
+            SNK_ROOTS((py::stack<IntBox>) intbox_obj, (py::stack<Pair<str, double>>) pair_obj,
+                    (py::stack<IntBox>) intbox_obj_1, (Int) set_1, (Int) snk_u,
+                    (Below<Int>*) below_1, (Int) snk_u_1, (Below<str>*) below_2, (str) get_1,
+                    (Text*) text_1, (Text*) tmp_4, (Text*) tmp_5, (Below<Int>*) self_narrowed,
+                    (Int) get_3, (Below<Int>*) self_narrowed_2, (Below<Int>*) below_5,
+                    (Box<Int>*) self_result_3, (Text*) text_3, (Box<str>*) self_result_4,
+                    (Int) swap_in_1);
     // L83: b = IntBox(1)
+
     IntBox* intbox_1 = py::init_rooted(py::make<IntBox>(), 1);  SNK_CHECK(83);
     generic_base_members::b = py::stored_global<IntBox*>(intbox_1);  SNK_CHECK(83);
     // L84: print(b.set(5), b.item, b.add(3), b.items)
@@ -181,13 +182,13 @@ void snk_h_top()
 
     // L107: print(held())
     Int held_1 = generic_base_members::held();  SNK_CHECK(107);
-    py::print(held_1);  SNK_CHECK_GC(107);
-
+    py::print(held_1);  SNK_CHECK_GC(107); SNK_KEEP(intbox_obj);
     // L109: print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
+
     IntBox* intbox_2 = py::init_rooted(intbox_obj.make(), 1);  SNK_CHECK_GC(109);
-    Int swap_in_1 = generic_base_members::swap_in<Int>(intbox_2, 2);  SNK_KEEP(swap_in_1);
+    Int swap_in_1 = generic_base_members::swap_in<Int>(intbox_2, 2);  SNK_KEEP(swap_in_1, pair_obj);
     Pair<str, double>* pair_1 = py::init_rooted(pair_obj.make(), "a", 2.5);  SNK_CHECK_GC(109);
-    double swap_in_2 = generic_base_members::swap_in<double>(pair_1, 1.5);
+    double swap_in_2 = generic_base_members::swap_in<double>(pair_1, 1.5);  SNK_KEEP(intbox_obj_1);
     IntBox* intbox_3 = py::init_rooted(intbox_obj_1.make(), 3);  SNK_CHECK_GC(109);
     py::print(swap_in_1, swap_in_2, generic_base_members::value_or<Int>(intbox_3, 4));
             SNK_CHECK_GC(109);

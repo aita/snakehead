@@ -29,12 +29,52 @@ using py::Any, py::dict, py::str, py::tuple_of;
 export namespace snk::_dyn_builtins {
 
 // L11: def abs_(x, /):
-SNK_SMALL Any abs_(Any x);
+inline SNK_SMALL Any abs_(Any x)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double real_1 = 0.0;
+        if (!py::dyn::quick_float(x, real_1))
+            break;
+        const double real_2 = std::fabs(real_1);
+        return py::box(real_2);
+    }
+    SNK_LIB_FRAME(Any);
+    // L12: return abs(x)
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(12);
+    return tmp_1;
+}
 
 // L73: def max_(*args, **kwds):
-SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+inline SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any args = py::box(_dyn_args);
+
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1);
+    // L74: return max(*args, **kwds)
+    Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(74);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
+    return tmp_2;
+}
 
 // L97: def pow_(base, exp, mod=None):
-SNK_SMALL Any pow_(Any base, Any exp, Any mod = Any());
+inline SNK_SMALL Any pow_(Any base, Any exp, Any mod = Any())
+{
+    SNK_LIB_FRAME(Any);
+
+    // L98: return pow(base, exp) if mod is None else pow(base, exp, mod)
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), base, exp, mod, value_1);
+    if (mod.is_none()) {
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp});  SNK_CHECK(98);
+        value_1 = tmp_1;
+    } else {
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "pow", {base, exp, mod});  SNK_CHECK(98);
+        value_1 = tmp_2;
+    }
+    return value_1;
+}
 
 }  // namespace snk::_dyn_builtins

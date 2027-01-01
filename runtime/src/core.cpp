@@ -81,7 +81,6 @@ void* cell_in_place(std::size_t bytes, const GcType* type)
     void* p = snakehead::gc::detail::take_cell(heap, bytes);
     if (p == nullptr) [[unlikely]]
         return object_cell(bytes, type, 0);
-    ctx().allocations += 1;
     return p;
 }
 }  // namespace detail

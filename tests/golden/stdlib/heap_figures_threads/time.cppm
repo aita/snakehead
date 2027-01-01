@@ -40,6 +40,11 @@ export namespace snk::time {
 //
 // Delay execution for a given number of seconds.  The argument may be
 // a floating-point number for subsecond precision.
-SNK_SMALL void sleep(std::variant<double, Int> secs);
+inline SNK_SMALL void sleep(std::variant<double, Int> secs)
+{
+    SNK_LIB_FRAME(void);
+
+    py::time::sleep(secs);  SNK_CHECK(78);
+}
 
 }  // namespace snk::time

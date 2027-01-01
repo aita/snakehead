@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -287,7 +288,7 @@ def main() -> int:
         (Path(tmp) / "https.py").write_text("# snakehead: dynamic\nfrom urllib.request import urlopen\nprint(urlopen)\n", encoding="utf-8")
         r = c.run("build", "https.py", "--cc", args.cc, "-o", "b1", env=c.nothing)
         c.check("no OpenSSL: an error at the import that needs it, that says what to install",
-                r.returncode == 1 and r.stderr.startswith("https.py:2:1: error: https and TLS need OpenSSL 3, which was not found: install it (")
+                r.returncode == 1 and re.sub(r"^note: compiling the standard library [^\n]*\n", "", r.stderr).startswith("https.py:2:1: error: https and TLS need OpenSSL 3, which was not found: install it (")
                 and "libssl-dev" in r.stderr, r.stderr)
         empty = Path(tmp) / "empty"
         empty.mkdir()

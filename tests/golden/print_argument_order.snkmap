@@ -22,6 +22,6 @@ f 43 48 15 g
 71 25 print(P(1), g())
 75 26 print(P(2), q.n)
 79 27 print(P(3), g(), sep="-")
-83 28 print(P(4), g(), end="!")
-86 29 print()
-f 52 87 20 main
+84 28 print(P(4), g(), end="!")
+87 29 print()
+f 52 88 20 main

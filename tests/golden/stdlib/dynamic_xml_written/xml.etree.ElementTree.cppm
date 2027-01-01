@@ -61,6 +61,8 @@ module;
 export module xml.etree.ElementTree;
 
 import snakehead;
+import xml;
+import xml.etree;
 
 namespace snk::xml::etree::ElementTree {
 
@@ -75,7 +77,7 @@ export namespace snk::xml::etree::ElementTree {
 struct XMLPullParser;
 struct Element;
 struct C14NWriterTarget;
-Any iselement(Any element);
+inline Any iselement(Any element);
 
 }  // namespace snk::xml::etree::ElementTree
 
@@ -365,12 +367,14 @@ struct lambda_closure_6 {
 
 // L1013: lambda x:
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
     void trace_fields(py::Tracer&) const;
 };
 
 // L1013: lambda x:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
     void trace_fields(py::Tracer&) const;
 };
@@ -580,12 +584,14 @@ struct C14NWriterTarget;
 
 // L2116: lambda n:
 struct lambda_closure_9 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };
 
 // L2116: lambda n:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };
@@ -864,7 +870,15 @@ struct C14NWriterTarget_Zuiter_namespaces final : Generator<Any, Any, Any> {
 
 // L135: def iselement(element):
 // Return True if *element* appears to be an Element.
-SNK_SMALL Any iselement(Any element);
+inline SNK_SMALL Any iselement(Any element)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_tag_1{"tag"};  SNK_ROOTS_IN(py::ctx(), element);
+    // L137: return hasattr(element, 'tag')
+    Any tmp_1 = py::box(py::dyn::hasattr_of(site_tag_1, element));  SNK_CHECK(137);
+    return tmp_1;
+}
 
 }  // namespace snk::xml::etree::ElementTree
 
@@ -904,6 +918,7 @@ SNK_SMALL bool _snk_plain(str s, bool attribute);
 
 // L1111: lambda x:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -911,6 +926,7 @@ struct lambda_closure_1 {
 
 // L1111: lambda x:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -922,6 +938,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
 
 // L1166: lambda x:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -929,6 +946,7 @@ struct lambda_closure_3 {
 
 // L1166: lambda x:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -974,9 +992,21 @@ Any tostring(Any element, Any encoding = Any(), Any method = Any(), Any xml_decl
 
 // L1331: def tostringlist(element, encoding=None, method=None, *, xml_declaration=None,
 //         default_namespace=None, short_empty_elements=True):
-SNK_SMALL Any tostringlist(Any element, Any encoding = Any(), Any method = Any(),
+inline SNK_SMALL Any tostringlist(Any element, Any encoding = Any(), Any method = Any(),
         Any xml_declaration = Any(), Any default_namespace = Any(),
-        Any short_empty_elements = py::box(true));
+        Any short_empty_elements = py::box(true))
+{
+    SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
+            short_empty_elements);
+
+    // L1334: return [tostring(element, encoding, method, xml_declaration=xml_declaration,
+    //                         default_namespace=default_namespace,
+    //         short_empty_elements=short_empty_elements)]
+    Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(element, encoding, method,
+            xml_declaration, default_namespace, short_empty_elements);  SNK_CHECK(1334);
+    return py::box(list<Any>{tostring_1});
+}
 
 // L1338: def dump(elem):
 void dump(Any elem);
@@ -1043,6 +1073,7 @@ export namespace snk::xml::etree::ElementTree {
 
 // L1997: reversed
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

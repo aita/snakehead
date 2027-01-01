@@ -32,44 +32,44 @@ file operator_.cppm ../../stdlib/operator.py
 160 98 return a | b
 165 101 def xor[T: (bool, int)](a: T, b: T, /) -> T:
 167 103 return a ^ b
-188 126 def pos[T: (int, float)](a: T, /) -> T:
-190 128 return +a
-193 126 def pos[T: (int, float)](a: T, /) -> T:
-195 128 return +a
-200 131 def abs[T: (int, float)](a: T, /) -> T:
-202 135 return a if a > 0 else 0 - a
-205 131 def abs[T: (int, float)](a: T, /) -> T:
-207 135 return a if a > 0 else 0 - a
-212 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
-214 140 return b in a
-219 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
-221 145 n = 0
-222 146 for x in a:
-223 147 if x == b:
-224 148 n += 1
-227 149 return n
-232 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
-236 154 i = 0
-237 155 for x in a:
-238 156 if x == b:
-239 157 return i
-241 158 i += 1
-244 159 raise ValueError("sequence.index(x): x not in sequence")
-250 162 def getitem[T](a: list[T], b: int, /) -> T:
-255 164 return a[b]
-262 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
-266 169 a[b] = c
-271 172 def delitem[T](a: list[T], b: int, /) -> None:
-275 174 del a[b]
+172 106 def invert(a: int, /) -> int:
+174 108 return ~a
+179 111 def lshift(a: int, b: int, /) -> int:
+184 113 return a << b
+191 116 def rshift(a: int, b: int, /) -> int:
+196 118 return a >> b
+203 121 def index(a: int, /) -> int:
+205 123 return a
+210 126 def pos[T: (int, float)](a: T, /) -> T:
+212 128 return +a
+215 126 def pos[T: (int, float)](a: T, /) -> T:
+217 128 return +a
+222 131 def abs[T: (int, float)](a: T, /) -> T:
+224 135 return a if a > 0 else 0 - a
+227 131 def abs[T: (int, float)](a: T, /) -> T:
+229 135 return a if a > 0 else 0 - a
+234 138 def contains[T: Ordered](a: list[T], b: T, /) -> bool:
+236 140 return b in a
+241 143 def countOf[T: Ordered](a: list[T], b: T, /) -> int:
+243 145 n = 0
+244 146 for x in a:
+245 147 if x == b:
+246 148 n += 1
+249 149 return n
+254 152 def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
+258 154 i = 0
+259 155 for x in a:
+260 156 if x == b:
+261 157 return i
+263 158 i += 1
+266 159 raise ValueError("sequence.index(x): x not in sequence")
+272 162 def getitem[T](a: list[T], b: int, /) -> T:
+277 164 return a[b]
+284 167 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+288 169 a[b] = c
+293 172 def delitem[T](a: list[T], b: int, /) -> None:
+297 174 del a[b]
 file operator_.impl.cpp ../../stdlib/operator.py
-39 106 def invert(a: int, /) -> int:
-41 108 return ~a
-46 111 def lshift(a: int, b: int, /) -> int:
-51 113 return a << b
-58 116 def rshift(a: int, b: int, /) -> int:
-63 118 return a >> b
-70 121 def index(a: int, /) -> int:
-72 123 return a
 file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
 49 34 def capwords(s: str, sep: str | None = None) -> str:

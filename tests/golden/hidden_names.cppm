@@ -12,7 +12,6 @@
 //         here.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 

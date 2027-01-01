@@ -102,6 +102,7 @@ struct Box;
 
 // L65: lambda n:
 struct lambda_closure_86 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };

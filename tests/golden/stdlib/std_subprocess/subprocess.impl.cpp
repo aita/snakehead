@@ -1919,18 +1919,18 @@ void _snk_class_Popen_bytes::init_(
         list<Int> pass_fds, Int umask, Optional<Int> process_group)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
-            pass_fds, umask, process_group, (py::stack<Pipes_>) _pipes_obj,
-            (::snk::io::FileIO*) raw, (::snk::io::BufferedWriter*) into,
-            (::snk::io::BufferedReader*) outof);
 
-    py::stack<Pipes_> _pipes_obj;  SNK_KEEP(_pipes_obj);
+    py::stack<Pipes_> _pipes_obj;
     // L721: super().__init__(_command(args, shell), "", "")
     std::variant<list<str>, str> _command_1 = subprocess::_command(args, shell);  SNK_CHECK(721);
+            SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd,
+                    env, pass_fds, umask, process_group, (py::stack<Pipes_>) _pipes_obj,
+                    (::snk::io::FileIO*) raw, (::snk::io::BufferedWriter*) into,
+                    (::snk::io::BufferedReader*) outof);
     Popen<bytes>::init_(_command_1, "", "");  SNK_CHECK(721);
     this->stdin_ = nullptr;
     this->stdout_ = nullptr;
-    this->stderr_ = nullptr;
+    this->stderr_ = nullptr;  SNK_KEEP(_pipes_obj);
     Pipes_* pipes = py::init_rooted(_pipes_obj.make());
     SNK_TRY {
         pipes->open(stdin_, stdout_, stderr_);  SNK_CHECK(727);
@@ -2133,21 +2133,20 @@ void _snk_class_Popen_str::init_(
         Optional<str> errors)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
-            pass_fds, umask, process_group, encoding, errors, (py::stack<Pipes_>) _pipes_obj,
-            (std::variant<list<str>, str>) _command_1, (::snk::io::BufferedWriter*) raw,
-            (::snk::io::TextIOWrapper*) into, (::snk::io::TextIOWrapper*) outof);
 
-    py::stack<Pipes_> _pipes_obj;  SNK_KEEP(_pipes_obj);
+    py::stack<Pipes_> _pipes_obj;
     // L824: super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
-    std::variant<list<str>, str> _command_1 = subprocess::_command(args, shell);
-            SNK_KEEP(_command_1); SNK_CHECK(824);
+    std::variant<list<str>, str> _command_1 = subprocess::_command(args, shell);  SNK_CHECK(824);
+            SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd,
+                    env, pass_fds, umask, process_group, encoding, errors,
+                    (py::stack<Pipes_>) _pipes_obj, _command_1, (::snk::io::BufferedWriter*) raw,
+                    (::snk::io::TextIOWrapper*) into, (::snk::io::TextIOWrapper*) outof);
     Popen<str>::init_(_command_1, py::truthy(encoding) ? *encoding : "utf-8",
             py::truthy(errors) ? *errors : "strict");
             SNK_DROP(_command_1, encoding, errors); SNK_CHECK(824);
     this->stdin_ = nullptr;
     this->stdout_ = nullptr;
-    this->stderr_ = nullptr;
+    this->stderr_ = nullptr;  SNK_KEEP(_pipes_obj);
     Pipes_* pipes = py::init_rooted(_pipes_obj.make());
     SNK_TRY {
         pipes->open(stdin_, stdout_, stderr_);  SNK_CHECK(830);
@@ -3365,27 +3364,6 @@ std::pair<Int, str> getstatusoutput(std::variant<list<str>, str> cmd, Optional<s
         data = data.slice(0, -1);
     }
     return {exitcode, data};
-}
-
-// L1372: def getoutput(cmd: _Command, *, encoding: str | None = None, errors: str | None = None) ->
-//         str:
-// Return output (stdout or stderr) of executing cmd in a shell.
-//
-// Like getstatusoutput(), except the exit status is ignored and the return
-// value is a string containing the command's output.  Example:
-//
-// >>> import subprocess
-// >>> subprocess.getoutput('ls /bin/ls')
-// '/bin/ls'
-SNK_SMALL str getoutput(std::variant<list<str>, str> cmd, Optional<str> encoding,
-        Optional<str> errors)
-{
-    SNK_LIB_FRAME(str);
-
-    // L1382: return getstatusoutput(cmd, encoding=encoding, errors=errors)[1]
-    std::pair<Int, str> getstatusoutput_1 = subprocess::getstatusoutput(cmd, encoding, errors);
-            SNK_CHECK(1382);
-    return std::get<1>(getstatusoutput_1);
 }
 
 // ../../stdlib/subprocess.py's top, which the initialisation runs.

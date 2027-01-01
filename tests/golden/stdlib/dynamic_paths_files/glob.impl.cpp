@@ -313,23 +313,19 @@ namespace snk::glob {
 list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool include_hidden)
 {
     SNK_LIB_FRAME(list<str>);
-    SNK_ROOTS_IN(py::ctx(), dirname, basename,
-            (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (str) _join_1,
-            (list<str>) found, (str) normcase_1, (list<str>) comp, (list<str>) _names_1,
-            (str) name);
 
-    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     if (!::snk::snakehead_pattern::has_magic(basename)) {
         // L113: there = os.path.lexists(_join(dirname, basename)) if basename else
         //         os.path.isdir(dirname)
         bool value_1;
-        if (py::len(basename) != 0) {
+        if (py::len(basename) != 0) {  SNK_ROOTS_IN(py::ctx(), dirname, basename, (str) _join_1);
             str _join_1 = glob::_join(dirname, basename);  SNK_KEEP(_join_1);
             bool lexists_1 = ::snk::posixpath::lexists(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                     _join_1});  SNK_CHECK(113);
             value_1 = lexists_1;
-        } else {
+        } else {  SNK_ROOTS_IN(py::ctx(), dirname, basename);
             bool isdir_1 = ::snk::posixpath::isdir(
                     std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, dirname});  SNK_CHECK(113);
@@ -339,10 +335,10 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
         return there ? list<str>{basename} : list<str>::to_fill();
     }
     if (recursive && basename == "**") {
-        list<str> found = list<str>::to_fill();  SNK_KEEP(found);
+        list<str> found = list<str>::to_fill();
         // L117: if not dirname or os.path.isdir(dirname):
         //           found.append("")
-        bool or_1 = py::len(dirname) == 0;
+        bool or_1 = py::len(dirname) == 0;  SNK_ROOTS_IN(py::ctx(), dirname, found);
         if (!or_1) {
             bool isdir_2 = ::snk::posixpath::isdir(
                     std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -363,10 +359,13 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
         or_2 = code_1 == U'.';
     }
     bool hidden = or_2;
+            SNK_ROOTS_IN(py::ctx(), dirname, basename,
+                    (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (str) normcase_1,
+                    (list<str>) comp, (list<str>) _names_1, (str) name);
     // L122: pattern = Pattern(os.path.normcase(basename), False)
     str normcase_1 = ::snk::os::path::normcase(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, basename});
-            SNK_KEEP(normcase_1); SNK_DROP(basename);
+            SNK_KEEP(normcase_1); SNK_DROP(basename); SNK_KEEP(pattern_obj);
     ::snk::snakehead_pattern::Pattern* pattern =
             py::init_rooted(pattern_obj.make(), normcase_1, false, "");
             SNK_DROP(normcase_1); SNK_CHECK(122);

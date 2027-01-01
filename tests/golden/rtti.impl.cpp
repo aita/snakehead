@@ -136,12 +136,12 @@ bool Tank::eq_(const Unit* other_) const
 void structural()
 {
     SNK_DEF("structural", 74, void);
-    SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Tank>) tank_obj,
-            (const py::Descriptor*) print_arg2, (list<Unit*>) units, (Unit*) u, (str) print_arg1_2,
-            (Int) value_1, (Int) print_arg5);
 
-    py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
-    py::stack<Tank> tank_obj;  SNK_KEEP(tank_obj);
+    py::stack<Movie> movie_obj;
+    py::stack<Tank> tank_obj;
+            SNK_ROOTS(movie_obj, (py::stack<Tank>) tank_obj, (const py::Descriptor*) print_arg2,
+                    (list<Unit*>) units, (Unit*) u, (str) print_arg1_2, (Int) value_1,
+                    (Int) print_arg5);
     Movie* m = movie_obj.make(py::KeyOrder<1>{0}, "Alien");  SNK_GC();
     str mode = "fast";
     // L77: print(type(m), type(m) is dict, type(mode), type(mode) is str)
@@ -158,7 +158,7 @@ void structural()
     for (Unit* u : units) {  SNK_KEEP(u); SNK_GC_POLL(79);
         // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u,
         //         "LIMIT"), getattr(u, "armor", -1))
-        str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2);
+        str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2, tank_obj);
         bool print_arg2_2 = u->eq_(py::init_fresh(tank_obj.make(), "t", 9));
         Int value_1;  SNK_KEEP(value_1);
         if (py::is<Tank>(u)) {
@@ -290,27 +290,25 @@ void attributes(Shape* s)
 void main()
 {
     SNK_DEF("main", 135, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
-            (py::stack<Holder>) holder_obj_2, (py::stack<Holder>) holder_obj_3,
-            (list<Shape*>) shapes, (Shape*) s, (str) describe_1, (str) exact_1,
-            (const py::Descriptor*) print_arg0, (str) print_arg1, (str) print_arg2,
-            (str) print_arg3, (str) tmp_1, (const py::Descriptor*) t,
-            (const py::Descriptor*) print_arg0_2, (str) print_arg1_2,
-            (const py::Descriptor*) print_arg3_2, (str) print_arg5,
-            (const py::Descriptor*) print_arg1_3, (const py::Descriptor*) print_arg2_3,
-            (const py::Descriptor*) print_arg3_3, (const py::Descriptor*) print_arg4_2,
-            (const py::Descriptor*) print_arg5_2);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
-    py::stack<Holder> holder_obj_2;  SNK_KEEP(holder_obj_2);
-    py::stack<Holder> holder_obj_3;  SNK_KEEP(holder_obj_3);
+    py::stack<Holder> holder_obj;
+    py::stack<Holder> holder_obj_1;
+    py::stack<Holder> holder_obj_2;
+    py::stack<Holder> holder_obj_3;
     // L136: shapes: list[Shape] = [Circle(2.0), Square(3.0), Cube(4.0, 5), Shape("blob")]
     Circle* circle_1 = py::init(py::make<Circle>(), 2.0);  SNK_CHECK(136);
     Square* square_1 = py::init(py::make<Square>(), 3.0);  SNK_CHECK(136);
     Cube* cube_1 = py::init(py::make<Cube>(), 4.0, 5);  SNK_CHECK(136);
     list<Shape*> shapes{circle_1, square_1, cube_1, py::init(py::make<Shape>(), "blob")};
-            SNK_KEEP(shapes);
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
+                    (py::stack<Holder>) holder_obj_2, (py::stack<Holder>) holder_obj_3, shapes,
+                    (Shape*) s, (str) describe_1, (str) exact_1, (const py::Descriptor*) print_arg0,
+                    (str) print_arg1, (str) print_arg2, (str) print_arg3, (str) tmp_1,
+                    (const py::Descriptor*) t, (const py::Descriptor*) print_arg0_2,
+                    (str) print_arg1_2, (const py::Descriptor*) print_arg3_2, (str) print_arg5,
+                    (const py::Descriptor*) print_arg1_3, (const py::Descriptor*) print_arg2_3,
+                    (const py::Descriptor*) print_arg3_3, (const py::Descriptor*) print_arg4_2,
+                    (const py::Descriptor*) print_arg5_2);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(137);
         // L138: print(describe(s), "|", exact(s), "|", either(s))
         str describe_1 = rtti::describe(s);  SNK_KEEP(describe_1); SNK_CHECK(138);
@@ -341,12 +339,13 @@ void main()
             SNK_DROP(t); SNK_CHECK_GC(144);
     // L145: print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))),
     //         held(Holder(None)))
-    Square* square_2 = py::init(py::make<Square>(), 7.0);  SNK_CHECK(145);
+    Square* square_2 = py::init(py::make<Square>(), 7.0);  SNK_CHECK(145); SNK_KEEP(holder_obj);
     double held_1 = rtti::held(py::init(holder_obj.make(), square_2));  SNK_CHECK_GC(145);
-    Circle* circle_2 = py::init(py::make<Circle>(), 2.5);  SNK_CHECK(145);
+    Circle* circle_2 = py::init(py::make<Circle>(), 2.5);  SNK_CHECK(145); SNK_KEEP(holder_obj_1);
     double held_2 = rtti::held(py::init(holder_obj_1.make(), circle_2));  SNK_CHECK_GC(145);
-    Circle* circle_3 = py::init(py::make<Circle>(), 0.5);  SNK_CHECK(145);
-    double held_3 = rtti::held(py::init(holder_obj_2.make(), circle_3));  SNK_CHECK_GC(145);
+    Circle* circle_3 = py::init(py::make<Circle>(), 0.5);  SNK_CHECK(145); SNK_KEEP(holder_obj_2);
+    double held_3 = rtti::held(py::init(holder_obj_2.make(), circle_3));
+            SNK_CHECK_GC(145); SNK_KEEP(holder_obj_3);
     double held_4 = rtti::held(py::init(holder_obj_3.make(), nullptr));  SNK_CHECK_GC(145);
     py::print(held_1, held_2, held_3, held_4);  SNK_GC();
     py::print(shapes.unchecked(2) != none, py::is<Square>(shapes.unchecked(2)));

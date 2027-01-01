@@ -54,25 +54,25 @@ l 235 236
 348 535 return None
 file itertools.impl.cpp ../../stdlib/itertools.py
 file tee_again.cppm tee_again.py
-29 7 def counted(log: list[int]) -> Iterator[int]:
-54 13 def again(held: list[Iterator[int]]) -> Iterator[int]:
+28 7 def counted(log: list[int]) -> Iterator[int]:
+53 13 def again(held: list[Iterator[int]]) -> Iterator[int]:
 file tee_again.impl.cpp tee_again.py
-39 8 for i in range(4):
-40 9 log.append(i)
-42 10 yield i * 10
-c 30 50 7 counted
-91 14 yield 1
-100 15 try:
-101 16 print(next(held[0], 0))
-l 101 120
-122 18 print("RuntimeError:", e)
-l 121 137
-139 19 yield 2
-c 80 151 13 again
-178 22 def main() -> None:
-198 23 a = tee("xyz", 1)[0]
-204 24 t = tee(a)
-206 25 b, c = t[0], t[1]
+38 8 for i in range(4):
+39 9 log.append(i)
+41 10 yield i * 10
+c 29 49 7 counted
+90 14 yield 1
+99 15 try:
+100 16 print(next(held[0], 0))
+l 100 119
+121 18 print("RuntimeError:", e)
+l 120 136
+138 19 yield 2
+c 79 150 13 again
+177 22 def main() -> None:
+197 23 a = tee("xyz", 1)[0]
+203 24 t = tee(a)
+205 25 b, c = t[0], t[1]
 213 26 print(next(a), next(b), next(c))
 218 27 d = tee(b, 1)[0]
 223 28 print(list(d), next(b), list(a), list(b), list(c), list(d))
@@ -89,7 +89,7 @@ c 80 151 13 again
 351 39 for x in tee([1.5, 2.5])[0]:
 358 40 print(x)
 360 39 for x in tee([1.5, 2.5])[0]:
-f 179 361 22 main
+f 178 361 22 main
 364 4 from itertools import tee
 368 43 main()
 f 365 369 1 <module>

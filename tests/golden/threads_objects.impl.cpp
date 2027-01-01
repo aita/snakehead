@@ -271,26 +271,27 @@ void fail(Int n)
 void main()
 {
     SNK_DEF_RECURSIVE("main", 112, void);
-    SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj,
-            (py::stack<::snk::threading::Lock>) lock_obj,
-            (py::stack<::snk::threading::Event>) event_obj, (py::stack<Point>) point_obj,
-            (Account*) a, (list<Worker*>) comp, (list<Worker*>) ws, (Worker*) w, (Worker*) w_item_1,
-            (Worker*) w_item_2, (Int) snk_u, (Int) snk_u_1, (Int) sum_of_comp,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (fn<void()>) _call0_1,
-            (::snk::threading::Thread*) spinner, (Queue*) q,
-            (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) ps, (list<::snk::threading::Thread*>) comp_4,
-            (fn<void()>) _call2_2, (list<::snk::threading::Thread*>) cs,
-            (::snk::threading::Thread*) t, (py::shadow::ErasedWide) held_3,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (::snk::threading::Thread*) t_item_3, (str) snk_u_2, (str) snk_u_3,
-            (fn<void()>) _call0_2, (Worker*) item_3, (fn<void()>) _call1_1, (Point*) last,
-            (str) tmp_1);
 
-    py::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
-    py::stack<::snk::threading::Lock> lock_obj;  SNK_KEEP(lock_obj);
-    py::stack<::snk::threading::Event> event_obj;  SNK_KEEP(event_obj);
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
+    py::stack<::snk::threading::Thread> thread_obj;
+    py::stack<::snk::threading::Lock> lock_obj;
+    py::stack<::snk::threading::Event> event_obj;
+    py::stack<Point> point_obj;
+            SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj,
+                    (py::stack<::snk::threading::Lock>) lock_obj,
+                    (py::stack<::snk::threading::Event>) event_obj, (py::stack<Point>) point_obj,
+                    (Account*) a, (list<Worker*>) comp, (list<Worker*>) ws, (Worker*) w,
+                    (Worker*) w_item_1, (Worker*) w_item_2, (Int) snk_u, (Int) snk_u_1,
+                    (Int) sum_of_comp, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (fn<void()>) _call0_1,
+                    (::snk::threading::Thread*) spinner, (Queue*) q,
+                    (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call2_1,
+                    (list<::snk::threading::Thread*>) ps, (list<::snk::threading::Thread*>) comp_4,
+                    (fn<void()>) _call2_2, (list<::snk::threading::Thread*>) cs,
+                    (::snk::threading::Thread*) t, (py::shadow::ErasedWide) held_3,
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+                    (::snk::threading::Thread*) t_item_3, (str) snk_u_2, (str) snk_u_3,
+                    (fn<void()>) _call0_2, (Worker*) item_3, (fn<void()>) _call1_1, (Point*) last,
+                    (str) tmp_1);
     Account* a = py::init_rooted(py::make<Account>(), "ada");  SNK_KEEP(a); SNK_CHECK_GC(114);
     list<Worker*> comp = list<Worker*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 1; i < 5; ) {  SNK_GC_POLL(115);
@@ -406,12 +407,13 @@ void main()
     SNK_REQUIRE(cs.item(1, item_2), 138);  SNK_DROP(cs);
     str snk_u_3 = py::load(item_2->name);  SNK_KEEP(snk_u_3);
     fn<void()> _call0_2 = ::snk::threading::_call0<bool>(threads_objects::main, false);
-            SNK_KEEP(_call0_2);
+            SNK_KEEP(_call0_2, thread_obj);
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(thread_obj.make(), _call0_2, Optional<str>{py::nothing}, "main");
             SNK_DROP(_call0_2); SNK_CHECK_GC(138);
     str snk_u_4 = py::load(thread_3->name);
-    py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(138);
+    py::print(snk_u_2, snk_u_3, snk_u_4);
+            SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(138); SNK_KEEP(lock_obj);
     ::snk::threading::Lock* lock = py::init(lock_obj.make());  SNK_GC();
     // L140: print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
     bool acquire_1 = lock->acquire(true, -1.0);  SNK_CHECK(140);
@@ -434,7 +436,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(ws); SNK_PASS();
     // L150: print(go.wait(0.01), Event().wait(0.01))
     bool wait_1 = py::load_global(threads_objects::go)->wait(Optional<double>{py::some, 0.01});
-            SNK_CHECK(150);
+            SNK_CHECK(150); SNK_KEEP(event_obj);
     bool wait_2 = py::init_rooted(event_obj.make())->wait(Optional<double>{py::some, 0.01});
             SNK_CHECK_GC(150);
     py::print(wait_1, wait_2);  SNK_GC();
@@ -449,6 +451,7 @@ void main()
     if (!(last != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(155);
     }
+            SNK_KEEP(point_obj);
     // L156: print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
     bool snk_u_5 = last->eq_(py::init_fresh(point_obj.make(), 1, 0.5, "x"));  SNK_GC();
     str tmp_1 = str(repr_text(last));  SNK_KEEP(tmp_1); SNK_DROP(last); SNK_CHECK_GC(156);

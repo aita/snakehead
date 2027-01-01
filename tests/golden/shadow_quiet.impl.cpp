@@ -188,9 +188,9 @@ Int check(Node* node, Int limit)
 // L76: def through_base(c: Counter, k: int) -> int:
 SNK_SMALL Int through_base(Counter* c, Int k)
 {
-    SNK_DEF("through_base", 76, Int);  SNK_ROOTS(c, (py::stack<Node>) node_obj, (Int) got);
+    SNK_DEF("through_base", 76, Int);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;  SNK_ROOTS(c, node_obj, (Int) got);
     Node* held = py::init(node_obj.make(), k, py::init(py::make<Node>(), k + 1, nullptr));
             SNK_GC_WITH(k);
     Int got = c->bump(k);  SNK_KEEP(got); SNK_DROP(c); SNK_CHECK(78);
@@ -493,7 +493,7 @@ void main()
                     (Node*) n, (Int) print_arg1, (Int) print_arg2, (list<Node*>) kept,
                     (list<std::pair<Int, Int>>) comp_3, (Node*) k_2, (Int) tmp_1,
                     (list<Bag*>) comp_4, (list<Int>) comp_6, (Counter*) counted151_40,
-                    (py::shadow::ErasedWide) held, (list<Int>) comp_7, (Counter*) c_3);
+                    (list<Int>) comp_7, (Counter*) c_3);
     for (std::int64_t k = 0; k < 12; ) {  SNK_GC_POLL(139);
         const std::int64_t k_end_1 = py::range_block_end(k, 12, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -573,8 +573,8 @@ void main()
     list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     std::int64_t count151_40 = 0;
     for (Counter* counted151_40 : counters) {  SNK_KEEP(counted151_40); SNK_GC_POLL(151);
-        auto held = std::pair<Int, Counter*>{count151_40, counted151_40};  SNK_KEEP(held);
-        auto& [k_4, c_2] = held;
+        Int k_4 = py::small(count151_40);
+        Counter* c_2 = counted151_40;
         count151_40 += 1;
         Int big_locals_1 = shadow_quiet::big_locals(c_2, k_4);  SNK_CHECK(151);
         comp_6.append(big_locals_1);

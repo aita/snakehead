@@ -64,10 +64,8 @@ SNK_SMALL bool check(Int given)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<State>) state_obj, (Block*) block_1, (State*) state_2,
-            (State*) with_pending_1);
 
-    py::stack<State> state_obj;  SNK_KEEP(state_obj);
+    py::stack<State> state_obj;
 
     dynamic_field_of_base_joined::x =
             py::stored_global<list<std::variant<Int, str, std::monostate>>>(
@@ -75,6 +73,7 @@ void snk_h_top()
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "a"},
             std::variant<Int, str, std::monostate>{std::in_place_index<2>}});
+            SNK_ROOTS(state_obj, (Block*) block_1, (State*) state_2, (State*) with_pending_1);
     // L30: b = Block(None, State(), x[0])
     State* state_1 = py::init(state_obj.make());  SNK_CHECK_GC(30);
     Block* block_1 = py::init(py::make<Block>(), nullptr, state_1,

@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include "snakehead/check.hpp"
 
 export module set_dunder_calls;

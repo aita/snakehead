@@ -61,14 +61,15 @@ Int lambda_closure_1::operator()(Node* x)
 void main()
 {
     SNK_DEF("main", 41, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (Node*) r, (Int) snk_u, (Node*) mk_2,
-            (py::shadow::ErasedWide) held, (list<bool>) comp, (list<bool>) comp_2);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3, (Node*) r, (Int) snk_u,
+                    (Node*) mk_2, (py::shadow::ErasedWide) held, (list<bool>) comp,
+                    (list<bool>) comp_2);
     py::print(generic_none_union_nested::pair<std::variant<Int, str>>(
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
@@ -78,7 +79,7 @@ void main()
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, generic_none_union_nested::u(0)),
-            2));  SNK_CHECK_GC(42);
+            2));  SNK_CHECK_GC(42); SNK_KEEP(box_obj, box_obj_1);
     py::print(generic_none_union_nested::union_text_(
             box_obj.make()->get<std::variant<Int, str>>(
             std::visit([](const auto& x) {
@@ -90,13 +91,13 @@ void main()
             std::visit([](const auto& x) {
              return std::variant<Int, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, generic_none_union_nested::u(0)),
-            generic_none_union_nested::u(2))));  SNK_CHECK_GC(43);
+            generic_none_union_nested::u(2))));  SNK_CHECK_GC(43); SNK_KEEP(box_obj_2);
     // L44: r = Box().first(mk(3))
     Box* self_1 = box_obj_2.make();  SNK_GC();
     Node* mk_1 = generic_none_union_nested::mk(3);  SNK_CHECK(44);
     Node* r = self_1->first<Node*>(mk_1);  SNK_KEEP(r);
     // L45: print(r is None, r.v if r is not None else 0, Box().first(mk(0)) is None)
-    Int snk_u = r != none ? r->v : Int(0);  SNK_KEEP(snk_u);
+    Int snk_u = r != none ? r->v : Int(0);  SNK_KEEP(snk_u, box_obj_3);
     Box* self_2 = box_obj_3.make();  SNK_GC();
     Node* mk_2 = generic_none_union_nested::mk(0);  SNK_KEEP(mk_2); SNK_CHECK(45);
     py::print(r == none, snk_u, self_2->first<Node*>(mk_2) == none);

@@ -47,30 +47,33 @@ template <> Int Text<bytes>::code(Int i)
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1,
-            (py::stack<Text<str>>) text_obj_2, (py::stack<Text<bytes>>) text_obj_3,
-            (py::stack<Text<str>>) text_obj_4, (py::stack<Text<bytes>>) text_obj_5, (str) plain_1,
-            (str) plain_2, (str) part_1, (Int) code_1, (str) ends_1, (bytes) ends_2,
-            (str) encoded_1, (str) kind_1);
 
-    py::stack<Text<str>> text_obj;  SNK_KEEP(text_obj);
-    py::stack<Text<bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
-    py::stack<Text<str>> text_obj_2;  SNK_KEEP(text_obj_2);
-    py::stack<Text<bytes>> text_obj_3;  SNK_KEEP(text_obj_3);
-    py::stack<Text<str>> text_obj_4;  SNK_KEEP(text_obj_4);
-    py::stack<Text<bytes>> text_obj_5;  SNK_KEEP(text_obj_5);
+    py::stack<Text<str>> text_obj;
+    py::stack<Text<bytes>> text_obj_1;
+    py::stack<Text<str>> text_obj_2;
+    py::stack<Text<bytes>> text_obj_3;
+    py::stack<Text<str>> text_obj_4;
+    py::stack<Text<bytes>> text_obj_5;
+            SNK_ROOTS(text_obj, (py::stack<Text<bytes>>) text_obj_1,
+                    (py::stack<Text<str>>) text_obj_2, (py::stack<Text<bytes>>) text_obj_3,
+                    (py::stack<Text<str>>) text_obj_4, (py::stack<Text<bytes>>) text_obj_5,
+                    (str) plain_1, (str) plain_2, (str) part_1, (Int) code_1, (str) ends_1,
+                    (bytes) ends_2, (str) encoded_1, (str) kind_1);
     // L53: print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1),
     //         Text(b"abc").part(2))
-    str plain_1 = py::init(text_obj.make(), "abc")->plain();  SNK_KEEP(plain_1); SNK_CHECK_GC(53);
+    str plain_1 = py::init(text_obj.make(), "abc")->plain();
+            SNK_KEEP(plain_1); SNK_CHECK_GC(53); SNK_KEEP(text_obj_1);
     str plain_2 = py::init(text_obj_1.make(), py::bytes_literal<"abc">())->plain();
-            SNK_KEEP(plain_2); SNK_CHECK_GC(53);
-    str part_1 = py::init(text_obj_2.make(), "abc")->part(1);  SNK_KEEP(part_1); SNK_CHECK_GC(53);
+            SNK_KEEP(plain_2); SNK_CHECK_GC(53); SNK_KEEP(text_obj_2);
+    str part_1 = py::init(text_obj_2.make(), "abc")->part(1);
+            SNK_KEEP(part_1); SNK_CHECK_GC(53); SNK_KEEP(text_obj_3);
     bytes part_2 = py::init(text_obj_3.make(), py::bytes_literal<"abc">())->part(2);
             SNK_CHECK(53); SNK_GC_WITH(part_2);
     py::print(plain_1, plain_2, part_1, part_2);
-            SNK_DROP(part_1, plain_1, plain_2); SNK_CHECK_GC(53);
+            SNK_DROP(part_1, plain_1, plain_2); SNK_CHECK_GC(53); SNK_KEEP(text_obj_4);
     // L54: print(Text("abc").code(1), Text(b"abc").code(1))
-    Int code_1 = py::init(text_obj_4.make(), "abc")->code(1);  SNK_KEEP(code_1); SNK_CHECK_GC(54);
+    Int code_1 = py::init(text_obj_4.make(), "abc")->code(1);
+            SNK_KEEP(code_1); SNK_CHECK_GC(54); SNK_KEEP(text_obj_5);
     Int code_2 = py::init(text_obj_5.make(), py::bytes_literal<"abc">())->code(1);
             SNK_CHECK(54); SNK_GC_WITH(code_2);
     py::print(code_1, code_2);  SNK_CHECK_GC(54);

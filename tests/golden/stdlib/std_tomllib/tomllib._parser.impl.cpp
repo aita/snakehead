@@ -1508,17 +1508,6 @@ Any parse_key_part(Any src, Any pos)
     SNK_RAISE(tomldecodeerror_1, 457);
 }
 
-// L460: def parse_one_line_basic_str(src, pos):
-SNK_SMALL Any parse_one_line_basic_str(Any src, Any pos)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos);
-
-    pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(461);
-    // L462: return parse_basic_str(src, pos, multiline=False)
-    Any parse_basic_str_1 = _parser::parse_basic_str(src, pos, py::box(false));  SNK_CHECK(462);
-    return parse_basic_str_1;
-}
-
 // L465: def parse_array(src, pos, parse_float):
 Any parse_array(Any src, Any pos, Any parse_float)
 {
@@ -1880,17 +1869,6 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
-}
-
-// L550: def parse_basic_str_escape_multiline(src, pos):
-SNK_SMALL Any parse_basic_str_escape_multiline(Any src, Any pos)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), src, pos);
-
-    // L551: return parse_basic_str_escape(src, pos, multiline=True)
-    Any parse_basic_str_escape_1 = _parser::parse_basic_str_escape(src, pos, py::box(true));
-            SNK_CHECK(551);
-    return parse_basic_str_escape_1;
 }
 
 // L554: def parse_hex_char(src, pos, hex_len):

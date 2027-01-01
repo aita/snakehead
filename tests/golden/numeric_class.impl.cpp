@@ -523,19 +523,10 @@ template <> Vec<std::int32_t>* Body<std::int32_t>::push()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Vec<Int>>) vec_obj, (py::stack<Grid>) grid_obj,
-            (py::stack<Vec<Int>>) vec_obj_1, (Vec<Int>*) print_arg0, (Vec<double>*) print_arg1,
-            (Vec<Int>*) print_arg2, (Vec<Int>*) print_arg3, (Vec<Int>*) print_arg5,
-            (Int) print_arg8, (Vec<std::int8_t>*) print_arg0_2, (Vec<std::int8_t>*) print_arg1_2,
-            (Vec<std::int8_t>*) print_arg3_2, (Vec<double>*) print_arg0_3,
-            (Vec<double>*) print_arg1_3, (Body<double>*) print_arg2_3,
-            (Vec<std::int32_t>*) print_arg0_4, (Vec<std::uint8_t>*) item_1,
-            (Vec<std::uint8_t>*) print_arg2_4, (Vec<Int>*) twice_2, (Vec<Int>*) print_arg0_5,
-            (Vec<double>*) print_arg1_5, (Vec<Int>*) print_arg2_5);
 
-    py::stack<Vec<Int>> vec_obj;  SNK_KEEP(vec_obj);
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
-    py::stack<Vec<Int>> vec_obj_1;  SNK_KEEP(vec_obj_1);
+    py::stack<Vec<Int>> vec_obj;
+    py::stack<Grid> grid_obj;
+    py::stack<Vec<Int>> vec_obj_1;
 
     // L70: a, b = Vec(1, 2), Vec(1.5, 2.5)
     std::pair<Vec<Int>*, Vec<double>*> values_1 =
@@ -546,6 +537,16 @@ void snk_h_top()
     numeric_class::c = py::stored_global<Vec<std::int8_t>*>(
             py::init(py::make<Vec<std::int8_t>>(), static_cast<std::int8_t>(100),
             static_cast<std::int8_t>(-100)));
+            SNK_ROOTS((py::stack<Vec<Int>>) vec_obj, (py::stack<Grid>) grid_obj,
+                    (py::stack<Vec<Int>>) vec_obj_1, (Vec<Int>*) print_arg0,
+                    (Vec<double>*) print_arg1, (Vec<Int>*) print_arg2, (Vec<Int>*) print_arg3,
+                    (Vec<Int>*) print_arg5, (Int) print_arg8, (Vec<std::int8_t>*) print_arg0_2,
+                    (Vec<std::int8_t>*) print_arg1_2, (Vec<std::int8_t>*) print_arg3_2,
+                    (Vec<double>*) print_arg0_3, (Vec<double>*) print_arg1_3,
+                    (Body<double>*) print_arg2_3, (Vec<std::int32_t>*) print_arg0_4,
+                    (Vec<std::uint8_t>*) item_1, (Vec<std::uint8_t>*) print_arg2_4,
+                    (Vec<Int>*) twice_2, (Vec<Int>*) print_arg0_5, (Vec<double>*) print_arg1_5,
+                    (Vec<Int>*) print_arg2_5);
     // L72: print(
     //          a + a,
     //          b - b,
@@ -567,7 +568,7 @@ void snk_h_top()
     Vec<Int>* print_arg3 = numeric_class::a->scale(3);  SNK_KEEP(print_arg3); SNK_CHECK(76);
     double print_arg4 = numeric_class::b->dot(numeric_class::b);
     Vec<Int>* print_arg5 = numeric_class::a->twice();  SNK_KEEP(print_arg5); SNK_CHECK(78);
-    bool print_arg6 = numeric_class::a->eq_(numeric_class::a);
+    bool print_arg6 = numeric_class::a->eq_(numeric_class::a);  SNK_KEEP(vec_obj);
     bool print_arg7 = numeric_class::a->eq_(py::init(vec_obj.make(), 1, 3));  SNK_GC();
     Int print_arg8 = numeric_class::a->x;  SNK_KEEP(print_arg8);
     Vec<double>* twice_1 = numeric_class::b->twice();  SNK_CHECK(82);
@@ -609,6 +610,7 @@ void snk_h_top()
     Vec<std::int32_t>* print_arg0_4 = numeric_class::q->at;  SNK_KEEP(print_arg0_4);
     Vec<std::int32_t>* push_1 = numeric_class::q->push();  SNK_CHECK(91);
     std::int64_t print_arg1_4 = static_cast<std::int64_t>(push_1->dot(numeric_class::q->at));
+            SNK_KEEP(grid_obj);
     Grid* grid_1 = py::init_rooted(grid_obj.make());  SNK_CHECK_GC(91);
     Vec<std::uint8_t>* item_1 = nullptr;
     SNK_REQUIRE(grid_1->cells.item(0, item_1), 91);  SNK_KEEP(item_1);
@@ -622,7 +624,7 @@ void snk_h_top()
             py::init(py::make<Vec<Int>>(), 0, 0));
             SNK_KEEP(print_arg0_5); SNK_DROP(twice_2); SNK_CHECK(92);
     Vec<double>* print_arg1_5 = numeric_class::total<double>(list<Vec<double>*>{numeric_class::b},
-            numeric_class::b);  SNK_KEEP(print_arg1_5); SNK_CHECK(92);
+            numeric_class::b);  SNK_KEEP(print_arg1_5); SNK_CHECK(92); SNK_KEEP(vec_obj_1);
     Vec<Int>* print_arg2_5 = py::init(vec_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,

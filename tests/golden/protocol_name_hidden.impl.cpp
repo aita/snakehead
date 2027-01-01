@@ -70,17 +70,18 @@ SNK_SMALL Int loc(Int Shape)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Other>) other_obj, (py::stack<Sq>) sq_obj, (Int) tot_1);
 
-    py::stack<Other> other_obj;  SNK_KEEP(other_obj);
-    py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
-
+    py::stack<Other> other_obj;
+    py::stack<Sq> sq_obj;
+            SNK_ROOTS((py::stack<Other>) other_obj, (py::stack<Sq>) sq_obj, (Int) tot_1);
     // L38: print(tot([Sq(2), Sq(3)]), Other().Shape, loc(5), name(Sq(1)))
+
     Int tot_1 = protocol_name_hidden::tot(
             list<snk_h_type_Shape*>{py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 2)),
-            py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 3))});  SNK_KEEP(tot_1); SNK_CHECK(38);
+            py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 3))});
+            SNK_KEEP(tot_1); SNK_CHECK(38); SNK_KEEP(other_obj);
     std::int64_t snk_u = py::init(other_obj.make())->Shape;  SNK_GC();
-    Int loc_1 = protocol_name_hidden::loc(5);  SNK_CHECK(38);
+    Int loc_1 = protocol_name_hidden::loc(5);  SNK_CHECK(38); SNK_KEEP(sq_obj);
     str name_1 = protocol_name_hidden::name<Sq*>(py::init(sq_obj.make(), 1));
             SNK_CHECK(38); SNK_GC_WITH(loc_1, name_1);
     py::print(tot_1, snk_u, loc_1, name_1);  SNK_CHECK_GC(38);

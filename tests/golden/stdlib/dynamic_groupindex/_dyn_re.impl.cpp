@@ -1808,23 +1808,6 @@ Any compile(Any pattern, Int flags)
     return p;
 }
 
-// L442: def finditer(pattern, string, flags: int = 0):
-// Return an iterator over all non-overlapping matches in the
-// string.  For each match, the iterator returns a Match object.
-//
-// Empty matches are included in the result.
-SNK_SMALL Any finditer(Any pattern, Any string, Int flags)
-{
-    SNK_LIB_FRAME(Any);
-
-    static constinit const py::dyn::Site site_finditer_1{"finditer"};
-            SNK_ROOTS_IN(py::ctx(), string);
-    // L447: return compile(pattern, flags).finditer(string)
-    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(447);
-    Any tmp_1 = py::dyn::callmethod(site_finditer_1, compile_1, {string});  SNK_CHECK(447);
-    return tmp_1;
-}
-
 // ../../stdlib/_dyn_re.py's top, which the initialisation runs.
 void snk_h_top()
 {

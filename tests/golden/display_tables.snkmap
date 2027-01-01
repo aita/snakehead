@@ -36,44 +36,44 @@ f 161 190 77 rows_of_words
 222 91 print(points())
 226 92 print(grid(), list(grid())[0])
 235 93 print(fixed())
-239 94 a, b = Table(), Table()
-243 95 a.primes.append(23)
-244 96 a.names["x"] = 0
-246 97 print(a.primes, b.primes, a.names["x"], b.names["x"])
-253 99 seen: list[list[int]] = []
-254 100 for i in range(3):
-255 101 row = [1, 2, 3, 4, 5, 6, 7, 8]
-268 102 row[i] = 0
-269 103 seen.append(row)
-271 104 print(seen)
-273 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
-290 107 print(
-304 111 print(
-332 114 for n, name in [
-348 124 if n % 3 == 0:
-349 125 print(n, name)
-354 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
-358 127 print(rows_of_words())
-360 128 try:
-362 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
-l 361 366
-368 131 print(e)
-l 367 370
-371 132 try:
-373 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
-l 372 390
-392 135 print(e)
-l 391 394
-f 194 395 85 main
-398 7 CODES = {
-406 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
-411 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
-419 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
-432 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
-434 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
-447 24 FLAGS = [True, False, True, True, False, False, True, False]
-460 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
-f 399 463 1 <module>
-467 7 CODES = {
-486 85 def main() -> None:
-491 139 main()
+238 94 a, b = Table(), Table()
+240 95 a.primes.append(23)
+241 96 a.names["x"] = 0
+243 97 print(a.primes, b.primes, a.names["x"], b.names["x"])
+250 99 seen: list[list[int]] = []
+251 100 for i in range(3):
+252 101 row = [1, 2, 3, 4, 5, 6, 7, 8]
+265 102 row[i] = 0
+266 103 seen.append(row)
+268 104 print(seen)
+270 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
+287 107 print(
+301 111 print(
+329 114 for n, name in [
+345 124 if n % 3 == 0:
+346 125 print(n, name)
+351 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
+355 127 print(rows_of_words())
+357 128 try:
+359 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
+l 358 363
+365 131 print(e)
+l 364 367
+368 132 try:
+370 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
+l 369 387
+389 135 print(e)
+l 388 391
+f 194 392 85 main
+395 7 CODES = {
+403 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
+408 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
+416 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
+429 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
+431 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
+444 24 FLAGS = [True, False, True, True, False, False, True, False]
+457 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
+f 396 460 1 <module>
+464 7 CODES = {
+483 85 def main() -> None:
+488 139 main()

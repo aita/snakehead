@@ -17,7 +17,7 @@ file namedtuple_as_object.impl.cpp namedtuple_as_object.py
 107 36 return "no tuple"
 f 64 108 29 n
 111 44 def main() -> None:
-123 45 p = P(1, "a")
+119 45 p = P(1, "a")
 127 46 for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)), n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
 147 47 print(o)
 150 48 held: object = p

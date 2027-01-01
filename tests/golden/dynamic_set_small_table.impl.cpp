@@ -108,10 +108,10 @@ void main()
 {
     SNK_DEF("main", 30, void);
 
-    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     s->value = py::stored<Any>(s, py::dyn::unbound());
     Any t = py::dyn::unbound();
     Any d = py::dyn::unbound();

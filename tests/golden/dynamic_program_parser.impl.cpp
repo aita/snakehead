@@ -9,7 +9,6 @@
 module;
 
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -35,8 +34,9 @@ constexpr const char* snk_file_ = "dynamic_program_parser.py";
 // L5: def __init__(self, kind, val, pos):
 SNK_SMALL void Token::init_(Any kind, Any val, Any pos)
 {
-    std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{kind, val, pos};
-    auto& [unpacked5, unpacked5_2, unpacked5_3] = held;
+    Any unpacked5 = kind;
+    Any unpacked5_2 = val;
+    Any unpacked5_3 = pos;
     this->kind = py::stored<Any>(this, unpacked5);
     this->val = py::stored<Any>(this, unpacked5_2);
     this->pos = py::stored<Any>(this, unpacked5_3);

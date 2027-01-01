@@ -75,8 +75,8 @@ list<std::pair<Int, str>> pairs(str xs)
     {  SNK_ROOTS(xs, comp);
         auto held = xs.each_char();  SNK_GC_WITH(held);
         for (str counted11_31 : held) {  SNK_GC_WITH(held, counted11_31); SNK_POLL(11);
-            auto held_2 = std::pair<Int, str>{count11_31, counted11_31};
-            auto& [i, x] = held_2;
+            Int i = py::small(count11_31);
+            str x = counted11_31;
             count11_31 += 1;
             comp.append(std::pair<Int, str>{i, x});
         }

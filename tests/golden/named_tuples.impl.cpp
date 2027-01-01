@@ -224,22 +224,22 @@ SNK_SMALL Point shift(const Point& p, Int dx)
 void main()
 {
     SNK_DEF("main", 39, void);
-    SNK_ROOTS((py::stack<Grade>) grade_obj, (py::stack<Grade>) grade_obj_1,
-            (py::stack<Grade>) grade_obj_2, (py::stack<Grade>) grade_obj_3,
-            (py::stack<Person>) person_obj, (py::stack<Person>) person_obj_1,
-            (py::stack<Person>) person_obj_2, (Point) p, (Point) q, (py::shadow::ErasedWide) held,
-            (list<Point>) points, (Int) total, (const Point&) item50_8, (set<Point>) seen,
-            (Person*) ann, (Person*) older, (Marked) m, (set<Marked>) marks);
 
-    py::stack<Grade> grade_obj;  SNK_KEEP(grade_obj);
-    py::stack<Grade> grade_obj_1;  SNK_KEEP(grade_obj_1);
-    py::stack<Grade> grade_obj_2;  SNK_KEEP(grade_obj_2);
-    py::stack<Grade> grade_obj_3;  SNK_KEEP(grade_obj_3);
-    py::stack<Person> person_obj;  SNK_KEEP(person_obj);
-    py::stack<Person> person_obj_1;  SNK_KEEP(person_obj_1);
-    py::stack<Person> person_obj_2;  SNK_KEEP(person_obj_2);
-    Point p{3, -4};  SNK_KEEP(p);
-    Point q{1, 0};  SNK_KEEP(q);
+    py::stack<Grade> grade_obj;
+    py::stack<Grade> grade_obj_1;
+    py::stack<Grade> grade_obj_2;
+    py::stack<Grade> grade_obj_3;
+    py::stack<Person> person_obj;
+    py::stack<Person> person_obj_1;
+    py::stack<Person> person_obj_2;
+    Point p{3, -4};
+    Point q{1, 0};
+            SNK_ROOTS((py::stack<Grade>) grade_obj, (py::stack<Grade>) grade_obj_1,
+                    (py::stack<Grade>) grade_obj_2, (py::stack<Grade>) grade_obj_3,
+                    (py::stack<Person>) person_obj, (py::stack<Person>) person_obj_1,
+                    (py::stack<Person>) person_obj_2, p, q, (py::shadow::ErasedWide) held,
+                    (list<Point>) points, (Int) total, (const Point&) item50_8, (set<Point>) seen,
+                    (Person*) ann, (Person*) older, (Marked) m, (set<Marked>) marks);
     py::print(p, q, p.norm1(), q.y);  SNK_CHECK_GC(42);
     py::print(p.x, p.y, p.y, 2);  SNK_CHECK_GC(43);
     auto held = as_tuple_(p);  SNK_KEEP(held); SNK_GC();
@@ -255,7 +255,7 @@ void main()
         auto& [a, b] = held_2;
         total += a * b;  SNK_KEEP(total);
     }
-            SNK_DROP(points);
+            SNK_DROP(points); SNK_KEEP(grade_obj, grade_obj_1, grade_obj_2, grade_obj_3);
     py::print(total, py::init_fresh(grade_obj.make(), "math",
             3)->lt_(py::init_fresh(grade_obj_1.make(), "math", 4)),
             py::init_fresh(grade_obj_2.make(), "art",
@@ -265,13 +265,13 @@ void main()
     dict<Grade*, str> best = dict<Grade*, str>{
             {py::init_fresh(py::make<Grade>(), "art", 9), "top"}};
     best.set(py::init_fresh(py::make<Grade>(), "art", 9), "still top");
-    py::print(best);  SNK_CHECK_GC(57);
+    py::print(best);  SNK_CHECK_GC(57); SNK_KEEP(person_obj);
     Person* ann = py::init_fresh(person_obj.make(), "Ann", 31, list<str>{"a"});
             SNK_KEEP(ann); SNK_GC();
-    ann->tags.append("b");
+    ann->tags.append("b");  SNK_KEEP(person_obj_1);
     py::print(ann, ann->name,
             ann->eq_(py::init_fresh(person_obj_1.make(), "Ann", 31, list<str>{"a", "b"})));
-            SNK_CHECK_GC(60);
+            SNK_CHECK_GC(60); SNK_KEEP(person_obj_2);
     Person* older = py::init_fresh(person_obj_2.make(), ann->name, 32, ann->tags);
             SNK_KEEP(older); SNK_GC();
     py::print(older->age, py::len(older->tags), older->eq_(ann));

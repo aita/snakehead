@@ -201,13 +201,13 @@ str ask(Int port, str method, str path, Optional<bytes> body)
 Any start_closure_0::operator()(str status, list<std::pair<str, str>> headers)
 {
     SNK_DEF("start", 53, Any);
-    SNK_ROOTS(status, headers, (py::stack<::snk::wsgiref::headers::Headers>) headers_obj,
-            (Any) tmp_1, (Optional<str>) _getitem_1);
 
-    py::stack<::snk::wsgiref::headers::Headers> headers_obj;  SNK_KEEP(headers_obj);
+    py::stack<::snk::wsgiref::headers::Headers> headers_obj;
+            SNK_ROOTS(status, headers, (py::stack<::snk::wsgiref::headers::Headers>) headers_obj,
+                    (Any) tmp_1, (Optional<str>) _getitem_1);
     // L54: got.append(f"{status} {Headers(headers)['x-path']}")
     Any tmp_1 = py::dyn::box_list(headers, "list[tuple[str, str]]");
-            SNK_KEEP(tmp_1); SNK_DROP(headers); SNK_CHECK_GC(54);
+            SNK_KEEP(tmp_1); SNK_DROP(headers); SNK_CHECK_GC(54); SNK_KEEP(headers_obj);
     ::snk::wsgiref::headers::Headers* headers_1 = py::init_rooted(headers_obj.make(), tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK_GC(54);
     Optional<str> _getitem_1 = headers_1->snk_u_ZuZugetitem_Zu("x-path");
@@ -246,35 +246,36 @@ void work_closure_3::operator()(Int i)
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS(
-            (
-            py::stack<py::fn_object<fn<Any(str, list<std::pair<str, str>>)>,
-            start_closure_0>>) start_frame,
-            (py::stack<::snk::http::cookies::SimpleCookie>) simplecookie_obj, (dict<str, Any>) env,
-            (str) request_uri_1, (list<str>) got, (list<bytes>) app_1,
-            (::snk::threading::Thread*) t, (Any) tmp_1,
-            (::snk::wsgiref::simple_server::WSGIServer*) make_server_1,
-            (::snk::socketserver::BaseServer*) self_result,
-            (::snk::wsgiref::simple_server::WSGIServer*) s, (Int) port, (fn<void()>) _call0_1,
-            (Any) tmp_2, (::snk::wsgiref::simple_server::WSGIServer*) make_server_2,
-            (::snk::socketserver::BaseServer*) self_result_2,
-            (::snk::wsgiref::simple_server::WSGIServer*) s2, (Int) port2, (fn<void()>) _call0_2,
-            (list<str>) out_, (fn<void(Int)>) work, (list<::snk::threading::Thread*>) comp,
-            (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) workers,
-            (::snk::threading::Thread*) w, (::snk::threading::Thread*) w_item_1,
-            (::snk::threading::Thread*) w_item_2, (str) line, (str) output_1,
-            (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_1);
 
     py::stack<py::fn_object<fn<Any(str, list<std::pair<str, str>>)>, start_closure_0>> start_frame;
-            SNK_KEEP(start_frame);
-    py::stack<::snk::http::cookies::SimpleCookie> simplecookie_obj;  SNK_KEEP(simplecookie_obj);
-    dict<str, Any> env;  SNK_KEEP(env);
+    py::stack<::snk::http::cookies::SimpleCookie> simplecookie_obj;
+    dict<str, Any> env;
+            SNK_ROOTS(
+                    (
+                    py::stack<py::fn_object<fn<Any(str, list<std::pair<str, str>>)>,
+                    start_closure_0>>) start_frame,
+                    (py::stack<::snk::http::cookies::SimpleCookie>) simplecookie_obj, env,
+                    (str) request_uri_1, (list<str>) got, (list<bytes>) app_1,
+                    (::snk::threading::Thread*) t, (Any) tmp_1,
+                    (::snk::wsgiref::simple_server::WSGIServer*) make_server_1,
+                    (::snk::socketserver::BaseServer*) self_result,
+                    (::snk::wsgiref::simple_server::WSGIServer*) s, (Int) port,
+                    (fn<void()>) _call0_1, (Any) tmp_2,
+                    (::snk::wsgiref::simple_server::WSGIServer*) make_server_2,
+                    (::snk::socketserver::BaseServer*) self_result_2,
+                    (::snk::wsgiref::simple_server::WSGIServer*) s2, (Int) port2,
+                    (fn<void()>) _call0_2, (list<str>) out_, (fn<void(Int)>) work,
+                    (list<::snk::threading::Thread*>) comp, (fn<void()>) _call1_1,
+                    (list<::snk::threading::Thread*>) workers, (::snk::threading::Thread*) w,
+                    (::snk::threading::Thread*) w_item_1, (::snk::threading::Thread*) w_item_2,
+                    (str) line, (str) output_1,
+                    (::snk::http::cookies::Morsel*) own_11_ZuZugetitem_ZuZuBaseCookie_1);
     ::snk::wsgiref::util::setup_testing_defaults(py::box(env));  SNK_CHECK_GC(49);
     // L50: print(request_uri(env))
     str request_uri_1 = ::snk::wsgiref::util::request_uri(py::box(env), true);
             SNK_KEEP(request_uri_1); SNK_CHECK_GC(50);
     py::print(request_uri_1);  SNK_CHECK_GC(50);
-    list<str> got = list<str>::to_fill();  SNK_KEEP(got);
+    list<str> got = list<str>::to_fill();  SNK_KEEP(got, start_frame);
 
     fn<Any(str, list<std::pair<str, str>>)> start =
             py::in_frame(start_frame.make(start_closure_0{got}));
@@ -436,7 +437,7 @@ void main()
                 SNK_DROP(out_);
         s2->shutdown();  SNK_CHECK(82);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(83);
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_PASS(); SNK_KEEP(simplecookie_obj);
     ::snk::http::cookies::SimpleCookie* jar = py::init_rooted(simplecookie_obj.make(), Any());
             SNK_CHECK_GC(84);
     jar->snk_u_ZuZusetitem_Zu("a", py::box(str("b c")));  SNK_CHECK_GC(85);

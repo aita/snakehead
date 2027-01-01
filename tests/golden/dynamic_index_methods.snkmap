@@ -8,11 +8,11 @@ file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+34 197 def getitem(a, b, /):
+52 199 return a[b]
+58 202 def setitem(a, b, c, /):
+62 204 a[b] = c
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-31 197 def getitem(a, b, /):
-49 199 return a[b]
-55 202 def setitem(a, b, c, /):
-59 204 a[b] = c
 file dynamic_index_methods.cppm dynamic_index_methods.py
 33 8 class Seen:
 52 22 class ByInt:
@@ -117,7 +117,7 @@ f 331 342 116 store_any
 368 122 return a + b
 f 346 370 121 takes
 373 0 
-404 125 both = ByBoth()
+392 125 both = ByBoth()
 405 126 both["p"] = 1.5
 407 127 both[1, 2] = "s"
 410 128 kept = Kept()

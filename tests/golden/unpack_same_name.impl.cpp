@@ -56,8 +56,7 @@ void locals_()
 
     auto held = unpack_same_name::ints();
     auto& [unpacked26, b, a] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
             SNK_KEEP(held);
     py::print(a, b);  SNK_CHECK_GC(27);
     // L28: a, b, a = b, a, a + 10
@@ -69,8 +68,8 @@ void locals_()
     auto held_2 = unpack_same_name::three(4);  SNK_KEEP(held_2);
     auto& [unpacked30, name, _] = held_2;  SNK_CHECK(30);
     py::print(name, _);  SNK_CHECK_GC(31);
-    auto held_3 = std::pair<Int, Int>{7, 8};  SNK_KEEP(held_3);
-    auto& [unpacked32, q] = held_3;
+    Int unpacked32 = 7;
+    Int q = 8;
     py::print(q);  SNK_CHECK_GC(33);
 }
 
@@ -95,7 +94,7 @@ void loops()
         }
     }
             SNK_ROOTS(_, (py::shadow::ErasedWide) held_2, (std::tuple<Int, Int, Int>) counted41_24,
-                    (py::shadow::ErasedWide) held_10, (py::shadow::ErasedWide) held_11);
+                    (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10);
     py::print(total);  SNK_CHECK_GC(40);
     std::int64_t count41_24 = 0;
     {
@@ -103,8 +102,8 @@ void loops()
                 std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_2);
         for (std::tuple<Int, Int, Int> counted41_24 : held_2) {
                     SNK_KEEP(counted41_24); SNK_GC_POLL(41);
-            auto held_3 = std::pair<Int, std::tuple<Int, Int, Int>>{count41_24, counted41_24};
-            auto& [unpacked41, unpacked41_2] = held_3;
+            Int unpacked41 = py::small(count41_24);
+            std::tuple<Int, Int, Int> unpacked41_2 = counted41_24;
             Int i = unpacked41;
             // L41: for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
             std::tuple<Int, Int, Int> values_2 = unpacked41_2;
@@ -118,10 +117,10 @@ void loops()
     // L43: print([m for _, m, _ in [ints(), (4, 5, 6)]])
     list<Int> comp = list<Int>::to_fill();
     {
-        auto held_4 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
+        auto held_3 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};
-        for (auto held_5 : held_4) {  SNK_GC_WITH(comp, held_4, held_5);
-            auto& [unpacked43_17_0, m, ZuZu43_10] = held_5;  SNK_POLL(43);
+        for (auto held_4 : held_3) {  SNK_GC_WITH(comp, held_3, held_4);
+            auto& [unpacked43_17_0, m, ZuZu43_10] = held_4;  SNK_POLL(43);
             comp.append(m);
         }
     }
@@ -129,10 +128,10 @@ void loops()
     // L44: print({k: k for _, _, k in [ints(), (4, 5, 6)]})
     dict<Int, Int> comp_2;
     {
-        auto held_6 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
+        auto held_5 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};
-        for (auto held_7 : held_6) {  SNK_GC_WITH(comp_2, held_6, held_7);
-            auto& [unpacked44_20_0, ZuZu44_10, k] = held_7;  SNK_POLL(44);
+        for (auto held_6 : held_5) {  SNK_GC_WITH(comp_2, held_5, held_6);
+            auto& [unpacked44_20_0, ZuZu44_10, k] = held_6;  SNK_POLL(44);
             comp_2.set(k, k);
         }
     }
@@ -140,19 +139,18 @@ void loops()
     // L45: print(sum(m for _, m, _ in [ints()]))
     Int sum_of_comp = 0;
     {
-        auto held_8 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints()};
-        for (auto held_9 : held_8) {  SNK_GC_WITH(sum_of_comp, held_8, held_9);
-            auto& [unpacked45_20_0, m_2, ZuZu45_13] = held_9;  SNK_POLL(45);
+        auto held_7 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints()};
+        for (auto held_8 : held_7) {  SNK_GC_WITH(sum_of_comp, held_7, held_8);
+            auto& [unpacked45_20_0, m_2, ZuZu45_13] = held_8;  SNK_POLL(45);
             sum_of_comp += m_2;
         }
     }
     py::print(sum_of_comp);  SNK_CHECK_GC(45);
     // L46: for w, w in {"a": "b", "c": "d"}.items():
     {
-        auto&& held_10 = dict<str, str>{{"a", "b"}, {"c", "d"}}.items();
-                SNK_KEEP(held_10); SNK_GC();
-        for (auto held_11 : held_10) {  SNK_KEEP(held_11); SNK_GC();
-            auto& [unpacked46, w] = held_11;  SNK_POLL(46);
+        auto&& held_9 = dict<str, str>{{"a", "b"}, {"c", "d"}}.items();  SNK_KEEP(held_9); SNK_GC();
+        for (auto held_10 : held_9) {  SNK_KEEP(held_10); SNK_GC();
+            auto& [unpacked46, w] = held_10;  SNK_POLL(46);
             py::print(w);  SNK_CHECK(47);
         }
     }
@@ -163,19 +161,19 @@ SNK_SMALL void nested()
 {
     SNK_DEF("nested", 50, void);
 
-    auto held = std::tuple<Int, std::pair<Int, Int>, Int>{1, std::pair<Int, Int>{2, 3}, 4};
-    auto& [unpacked51, unpacked51_2, unpacked51_3] = held;
+    Int unpacked51 = 1;
+    std::pair<Int, Int> unpacked51_2 = std::pair<Int, Int>{2, 3};
+    Int unpacked51_3 = 4;
     Int k = unpacked51;
     // L51: k, (k, m), k = 1, (2, 3), 4
     std::pair<Int, Int> values_1 = unpacked51_2;
     k = values_1.first;
     Int m = values_1.second;
-    k = unpacked51_3;  SNK_ROOTS((py::shadow::ErasedWide) held_2);
+    k = unpacked51_3;  SNK_ROOTS((Noisy*) o);
     py::print(k, m);  SNK_CHECK_GC(52);
-    auto held_2 = std::pair<Noisy*, Noisy*>{py::init(py::make<Noisy>(), "one"),
-            py::init(py::make<Noisy>(), "two")};  SNK_KEEP(held_2);
-    auto& [unpacked53, o] = held_2;
-    py::print(o->name);  SNK_CHECK_GC(54);
+    Noisy* unpacked53 = py::init(py::make<Noisy>(), "one");
+    Noisy* o = py::init(py::make<Noisy>(), "two");  SNK_KEEP(o);
+    py::print(o->name);  SNK_DROP(o); SNK_CHECK_GC(54);
 }
 
 // unpack_same_name.py's top, which the initialisation runs.

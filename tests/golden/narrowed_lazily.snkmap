@@ -32,7 +32,7 @@ f 70 79 23 lazy_g
 90 49 return x.k
 f 83 91 46 loc
 94 11 cur: N | None = None
-102 14 g: N | None = None
+101 14 g: N | None = None
 105 30 print(lazy(), lazy(), lazy_g())
 109 31 if g is None:
 110 32 g = N(8)

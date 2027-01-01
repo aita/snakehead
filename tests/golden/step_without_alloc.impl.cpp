@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module step_without_alloc;
@@ -341,14 +340,15 @@ void Runtime::init_(Int k, Op* o, list<Op*> os, list<Int> ns)
 void Makes::init_(Int k)
 {
     SNK_DEF("__init__", 187, void);
-    SNK_ROOTS(this, (py::stack<Factory>) factory_obj, (py::stack<Post>) post_obj);
 
-    py::stack<Factory> factory_obj;  SNK_KEEP(factory_obj);
-    py::stack<Post> post_obj;  SNK_KEEP(post_obj);
+    py::stack<Factory> factory_obj;
+    py::stack<Post> post_obj;
     this->k = py::stored<Int>(this, k);
+            SNK_ROOTS(this, (py::stack<Factory>) factory_obj, (py::stack<Post>) post_obj);
     // L189: Factory()
-    Inner* inner_1 = py::init_rooted(py::make<Inner>());  SNK_CHECK(189); SNK_GC_WITH(inner_1);
-    py::init(factory_obj.make(), inner_1);  SNK_GC();
+    Inner* inner_1 = py::init_rooted(py::make<Inner>());
+            SNK_CHECK(189); SNK_GC_WITH(inner_1); SNK_KEEP(factory_obj);
+    py::init(factory_obj.make(), inner_1);  SNK_GC(); SNK_KEEP(post_obj);
     py::init_rooted(post_obj.make(), 1);  SNK_CHECK_GC(190);
     SNK_TRY {
         // L192: raise Failed(14)
@@ -391,15 +391,14 @@ Int step(Int k)
 void main()
 {
     SNK_DEF("main", 211, void);
-    SNK_ROOTS((py::stack<Enters>) enters_obj, (py::shadow::ErasedWide) held, (list<Derived*>) comp,
-            (list<Below*>) comp_3, (list<PostBelow*>) comp_5, (list<Operators*>) comp_7,
-            (list<Calls*>) comp_9, (list<Withs*>) comp_11, (list<Runtime*>) comp_13,
-            (list<Makes*>) comp_15, (list<Control*>) comp_17);
 
-    py::stack<Enters> enters_obj;  SNK_KEEP(enters_obj);
-    auto held = std::pair<Op*, SubOp*>{py::init(py::make<Op>(), 1), py::init(py::make<SubOp>(), 2)};
-            SNK_KEEP(held);
-    auto& [o, p] = held;
+    py::stack<Enters> enters_obj;
+    Op* o = py::init(py::make<Op>(), 1);
+    SubOp* p = py::init(py::make<SubOp>(), 2);
+            SNK_ROOTS(enters_obj, o, p, (list<Derived*>) comp, (list<Below*>) comp_3,
+                    (list<PostBelow*>) comp_5, (list<Operators*>) comp_7, (list<Calls*>) comp_9,
+                    (list<Withs*>) comp_11, (list<Runtime*>) comp_13, (list<Makes*>) comp_15,
+                    (list<Control*>) comp_17);
     Enters* e = enters_obj.make();  SNK_GC();
     list<Derived*> comp = list<Derived*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 100; i < 105; ) {  SNK_GC_POLL(215);
@@ -512,6 +511,7 @@ void main()
             comp_13.append(runtime_1);
         }
     }
+            SNK_DROP(p);
     list<Runtime*> runtime = comp_13;  SNK_DROP(comp_13);
     // L228: print([x.k for x in runtime])
     list<Int> comp_14 = list<Int>::with_room(py::room_of(runtime));
@@ -545,6 +545,7 @@ void main()
             comp_17.append(control_1);
         }
     }
+            SNK_DROP(o);
     list<Control*> control = comp_17;  SNK_DROP(comp_17);
     // L232: print([x.k for x in control])
     list<Int> comp_18 = list<Int>::with_room(py::room_of(control));

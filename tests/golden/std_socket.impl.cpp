@@ -395,16 +395,16 @@ void tcp(Any family, str host)
 void udp(Any family, str host)
 {
     SNK_DEF("udp", 89, void);
-    SNK_ROOTS(family, host, (py::stack<::snk::socket::socket>) socket_obj,
-            (::snk::socket::socket*) b, (Any) data, (Any) getsockname_1, (Int) sendto_1,
-            (std::pair<bytes, Any>) recvfrom_1, (Any) data_1, (Any) flags_or_address,
-            (Int) sendto_2, (Any) snk_u, (Any) tmp_1, (bytearray) buf, (Int) snk_u_2,
-            (bytes) snk_u_3, (Any) getpeername_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
-    py::stack<::snk::socket::socket> socket_obj;  SNK_KEEP(socket_obj);
+    py::stack<::snk::socket::socket> socket_obj;
     static constinit const py::dyn::Site site_recv_1{"recv"};
     static constinit const py::dyn::Site site_recvfrom_1{"recvfrom"};
     static constinit const py::dyn::Site site_recv_2{"recv"};
+            SNK_ROOTS(family, host, socket_obj, (::snk::socket::socket*) b, (Any) data,
+                    (Any) getsockname_1, (Int) sendto_1, (std::pair<bytes, Any>) recvfrom_1,
+                    (Any) data_1, (Any) flags_or_address, (Int) sendto_2, (Any) snk_u, (Any) tmp_1,
+                    (bytearray) buf, (Int) snk_u_2, (bytes) snk_u_3, (Any) getpeername_1,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
     ::snk::socket::socket* a = py::init_rooted(socket_obj.make(), family,
             py::box(::snk::snakehead_sockets::SOCK_DGRAM_), -1, Optional<Int>{py::nothing});
             SNK_CHECK_GC(90);
@@ -473,6 +473,8 @@ void unix()
 
     static constinit const py::dyn::Site site_bind_1{"bind"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
+    py::stack<::snk::socket::socket> socket_obj;
+    static constinit const py::dyn::Site site_send_1{"send"};
             SNK_ROOTS((py::stack<::snk::socket::socket>) socket_obj, (str) d, (str) path,
                     (::snk::socket::socket*) s, (Any) getsockname_1, (Any) getsockname_2,
                     (::snk::socket::socket*) c, (py::shadow::ErasedWide) held, (str) tmp_3,
@@ -488,8 +490,6 @@ void unix()
                     (::snk::snakehead_sockets::AddressFamily) family_2, (Int) held149,
                     (Any) held149_2, (Any) held149_3, (::snk::socket::socket*) d2, (Any) held157,
                     (Any) held157_2, (Int) held157_3, (Any) tmp_14);
-    py::stack<::snk::socket::socket> socket_obj;  SNK_KEEP(socket_obj);
-    static constinit const py::dyn::Site site_send_1{"send"};
     str d = ::snk::tempfile::mkdtemp(Optional<str>{py::nothing}, Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>});  SNK_KEEP(d); SNK_CHECK(111);
@@ -646,7 +646,7 @@ void unix()
     bytes recv_5 = a->recv(10, 0);  SNK_CHECK(153);
     py::print(recv_5);  SNK_GC();
     fd = d2->detach();  SNK_KEEP(fd); SNK_CHECK(154);
-    py::print(d2->fileno(), fd >= 0);  SNK_CHECK_GC(155);
+    py::print(d2->fileno(), fd >= 0);  SNK_CHECK_GC(155); SNK_KEEP(socket_obj);
     ::snk::socket::socket* e = py::init_rooted(socket_obj.make(), py::box(Int(-1)),
             py::box(Int(-1)), -1, Optional<Int>{py::some, fd});  SNK_CHECK_GC(156);
     // L157: print(e.family, e.type, e.proto)

@@ -58,6 +58,7 @@ fn<Int(Int)> grow(list<Int> xs);
 
 // L32: def key(x):
 struct key_closure_1 {
+    static constexpr bool made_anew = true;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;

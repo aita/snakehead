@@ -119,6 +119,7 @@ Optional<str> failed(Any f, tuple_of<Any> _dyn_args);
 // L105: iter(e) first = next(steps) fill(e, 2) print(e, same is e, same, list(keys), len(e), "k1"
 //         in e, e["k0"], first) try:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;
@@ -126,6 +127,7 @@ struct lambda_closure_0 {
 
 // L132: iter(u) print(next(walk) in n.tags, sorted(walk)[-1]) if __name__ == "__main__":
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

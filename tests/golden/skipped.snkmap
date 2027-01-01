@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file parts.cppm parts.py
-28 5 class Part:
+30 5 class Part:
+47 15 def show(p: Part) -> str:
+52 16 return p.label + " / " + str(p.n)
+f 48 58 15 show
 file parts.impl.cpp parts.py
-26 6 def __init__(self, n: int) -> None:
-30 7 self.n = n
-31 8 self.label = ""
-34 9 self.label = self.describe()
-f 27 36 6 __init__
-39 11 def describe(self) -> str:
-44 12 return "part " + str(self.n)
-f 40 48 11 describe
-51 15 def show(p: Part) -> str:
-56 16 return p.label + " / " + str(p.n)
-f 52 62 15 show
+24 6 def __init__(self, n: int) -> None:
+28 7 self.n = n
+29 8 self.label = ""
+32 9 self.label = self.describe()
+f 25 34 6 __init__
+37 11 def describe(self) -> str:
+42 12 return "part " + str(self.n)
+f 38 46 11 describe
 file skipped.cppm skipped.py
 0 37 main()
 31 9 class Maybe(Part):

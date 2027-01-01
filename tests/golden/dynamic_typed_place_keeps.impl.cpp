@@ -58,10 +58,10 @@ SNK_SMALL Int handed(Int k)
 // L34: def boxed(k):
 SNK_SMALL Int boxed(Int k)
 {
-    SNK_DEF("boxed", 34, Int);  SNK_ROOTS((py::stack<Box>) box_obj, (N*) b);
+    SNK_DEF("boxed", 34, Int);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    N* b = py::init(py::make<N>(), k + 20);  SNK_KEEP(b);
+    py::stack<Box> box_obj;
+    N* b = py::init(py::make<N>(), k + 20);  SNK_ROOTS(box_obj, b);
     return py::init_rooted(box_obj.make(), b)->o->n;
 }
 

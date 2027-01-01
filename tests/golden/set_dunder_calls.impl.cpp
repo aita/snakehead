@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include "snakehead/check.hpp"
 
 module set_dunder_calls;
@@ -61,20 +60,20 @@ bool K::eq_(K* other)
 void main()
 {
     SNK_DEF("main", 27, void);
-    SNK_ROOTS((py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, (set<K*>) s,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (K*) k, (set<K*>) t,
-            (Int) tmp_9, (Int) tmp_10, (Int) tmp_11);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    py::stack<K> k_obj_1;  SNK_KEEP(k_obj_1);
-    py::stack<K> k_obj_2;  SNK_KEEP(k_obj_2);
-    set<K*> s;  SNK_KEEP(s);
-    auto held = std::tuple<K*, K*, K*>{py::init(py::make<K>(), 1, 5), py::init(py::make<K>(), 2, 5),
-            py::init(py::make<K>(), 3, 13)};  SNK_KEEP(held);
-    auto& [a, b, c] = held;
+    py::stack<K> k_obj;
+    py::stack<K> k_obj_1;
+    py::stack<K> k_obj_2;
+    set<K*> s;
+    K* a = py::init(py::make<K>(), 1, 5);
+    K* b = py::init(py::make<K>(), 2, 5);
+    K* c = py::init(py::make<K>(), 3, 13);
+            SNK_ROOTS((py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, s, a, b,
+                    c, (py::shadow::ErasedWide) held, (K*) k, (set<K*>) t, (Int) tmp_9,
+                    (Int) tmp_10, (Int) tmp_11);
     {
-        auto&& held_2 = list<K*>{a, b, c, a, py::init(py::make<K>(), 1, 5)};  SNK_KEEP(held_2);
-        for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(30);
+        auto&& held = list<K*>{a, b, c, a, py::init(py::make<K>(), 1, 5)};  SNK_KEEP(held);
+        for (K* k : held) {  SNK_KEEP(k); SNK_GC_POLL(30);
             s.add(k);  SNK_CHECK(31);
             // L32: print(len(s))
             Int tmp_1 = py::len(s);  SNK_CHECK(32);
@@ -82,8 +81,8 @@ void main()
         }
     }
     // L33: print(a in s, K(2, 5) in s, K(7, 7) in s)
-    bool tmp_2 = s.contains(a);  SNK_CHECK_GC(33);
-    bool tmp_3 = s.contains(py::init(k_obj.make(), 2, 5));  SNK_CHECK_GC(33);
+    bool tmp_2 = s.contains(a);  SNK_CHECK_GC(33); SNK_KEEP(k_obj);
+    bool tmp_3 = s.contains(py::init(k_obj.make(), 2, 5));  SNK_CHECK_GC(33); SNK_KEEP(k_obj_1);
     bool tmp_4 = s.contains(py::init(k_obj_1.make(), 7, 7));  SNK_CHECK_GC(33);
     py::print(tmp_2, tmp_3, tmp_4);  SNK_GC();
     s.discard(b);  SNK_CHECK_GC(34);
@@ -113,6 +112,7 @@ void main()
         py::print("gone", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(50);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(k_obj_2);
         // L52: print(K(99, 5) in s)
         bool tmp_8 = s.contains(py::init(k_obj_2.make(), 99, 5));  SNK_CHECK_GC(52);
         py::print(tmp_8);  SNK_GC();

@@ -217,11 +217,10 @@ str changed()
 {
     SNK_DEF("changed", 51, str);
 
+    py::stack<py::fn_object<fn<str()>, turn_closure_0>> turn_frame;
     py::Cell<str>* a = py::make<py::Cell<str>>();
-            SNK_ROOTS(a, (py::stack<py::fn_object<fn<str()>, turn_closure_0>>) turn_frame,
-                    (str) tmp_1, (str) tmp_2, (str) tmp_3);
-    py::stack<py::fn_object<fn<str()>, turn_closure_0>> turn_frame;  SNK_KEEP(turn_frame);
     a->value = py::stored<str>(a, "a");
+            SNK_ROOTS(turn_frame, a, (str) tmp_1, (str) tmp_2, (str) tmp_3);
 
     fn<str()> turn = py::in_frame(turn_frame.make(turn_closure_0{a}));
 
@@ -380,12 +379,12 @@ str named(Int n)
 void main()
 {
     SNK_DEF("main", 139, void);
-    SNK_ROOTS((py::stack<Name>) name_obj, (py::stack<Name>) name_obj_1, (str) tag_1,
-            (list<str>) comp, (str) elt, (opt_concat::lines*) lines_1, (str) total_1, (str) long_1,
-            (str) past_1, (str) said_1, (str) said_2);
 
-    py::stack<Name> name_obj;  SNK_KEEP(name_obj);
-    py::stack<Name> name_obj_1;  SNK_KEEP(name_obj_1);
+    py::stack<Name> name_obj;
+    py::stack<Name> name_obj_1;
+            SNK_ROOTS((py::stack<Name>) name_obj, (py::stack<Name>) name_obj_1, (str) tag_1,
+                    (list<str>) comp, (str) elt, (opt_concat::lines*) lines_1, (str) total_1,
+                    (str) long_1, (str) past_1, (str) said_1, (str) said_2);
     py::print(opt_concat::HEAD);  SNK_CHECK_GC(140);
     opt_concat::texts("left", "ß", 12, 0.1, true);  SNK_CHECK(141);
     opt_concat::texts("", "", -3, -0.0, false);  SNK_CHECK(142);
@@ -393,8 +392,9 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
             5, {0u, 668304384u, 172751547u, 175927511u, 7523u}}; return py::bigint::constant_int(k);
-            }()), 1e300, true);  SNK_CHECK_GC(143);
-    opt_concat::order(py::init_fresh(name_obj.make(), "Ada", "Lovelace"));  SNK_CHECK_GC(144);
+            }()), 1e300, true);  SNK_CHECK_GC(143); SNK_KEEP(name_obj);
+    opt_concat::order(py::init_fresh(name_obj.make(), "Ada", "Lovelace"));
+            SNK_CHECK_GC(144); SNK_KEEP(name_obj_1);
     // L145: print(Name("Alan", "Turing").tag(3), changed())
     str tag_1 = py::init_fresh(name_obj_1.make(), "Alan", "Turing")->tag(3);
             SNK_KEEP(tag_1); SNK_CHECK_GC(145);

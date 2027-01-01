@@ -7,7 +7,6 @@
 // fnmatch of every short pattern of these pieces against every short name.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module std_fnmatch_all;

@@ -58,12 +58,12 @@ void aliases()
     std::uint64_t a_room = 0;
     std::uint64_t k_room = 0;
     std::uint64_t s_room = 0;
-            SNK_ROOTS((py::stack<Box>) box_obj, (str) s, (str) t, (list<str>) held, (str) a,
-                    (dict<str, Int>) d, (str) k, (std::pair<str, Int>) pair);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
     s_room = 0;
-    str s = "";  SNK_KEEP(s);
+    str s = "";
     std::int64_t i;
+            SNK_ROOTS((py::stack<Box>) box_obj, s, (str) t, (list<str>) held, (str) a,
+                    (dict<str, Int>) d, (str) k, (std::pair<str, Int>) pair);
     for (std::int64_t i = 0; i < 6; i++) {  SNK_GC();
         s = py::own::append(s, s_room, py::to_str(Int(i)));
         str t = py::own::share(s, s_room);  SNK_KEEP(t);
@@ -90,7 +90,7 @@ void aliases()
         d.set(py::own::share(k, k_room), i);
         k = py::own::append(k, k_room, "y");  SNK_KEEP(k);
     }
-    py::print(d, py::own::share(k, k_room));  SNK_DROP(d); SNK_CHECK_GC(48);
+    py::print(d, py::own::share(k, k_room));  SNK_DROP(d); SNK_CHECK_GC(48); SNK_KEEP(box_obj);
     Box* box = py::init(box_obj.make(), py::own::share(k, k_room));  SNK_GC();
     k = py::own::append(k, k_room, "z");  SNK_KEEP(k); SNK_GC();
     py::print(box->text, py::own::share(k, k_room));  SNK_CHECK_GC(51);
@@ -340,21 +340,21 @@ void closures()
 {
     SNK_DEF("closures", 131, void);
 
+    py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame_1;
     py::Cell<str>* s = py::make<py::Cell<str>>();
-            SNK_ROOTS(s, (py::stack<py::fn_object<fn<str()>, lambda_closure_0>>) lambda_frame,
-                    (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1,
-                    (str) fixed);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
     s->value = py::stored<str>(s, "c");
-    s->value = py::stored<str>(s, s->value + "d");  SNK_GC();
+    s->value = py::stored<str>(s, s->value + "d");  SNK_GC_WITH(s);
+            SNK_ROOTS(lambda_frame,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1, s,
+                    (str) fixed);
     fn<str()> early = py::in_frame(lambda_frame.make(lambda_closure_0{s}));
     s->value = py::stored<str>(s, s->value + "e");  SNK_GC();
     // L136: print(early(), s)
     str snk_u = early();  SNK_GC_WITH(snk_u);
     py::print(snk_u, s->value);  SNK_DROP(s); SNK_CHECK_GC(136);
     str fixed = "g";
-    fixed += "h";  SNK_KEEP(fixed);
+    fixed += "h";  SNK_KEEP(fixed, lambda_frame_1);
     fn<str()> later = py::in_frame(lambda_frame_1.make(lambda_closure_1{fixed}));
     py::print(later() + "i", fixed);  SNK_DROP(fixed); SNK_CHECK_GC(140);
 }

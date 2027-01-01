@@ -140,7 +140,6 @@ void slices(Int k)
     Int total = 0;
             SNK_ROOTS(mine, pairs, total, (list<Node*>) cut, (Int) sum_of_comp, (Node*) item_3,
                     (Node*) item_4, (Node*) fresh_1, (Node*) gone, (Node*) last, (list<Node*>) comp,
-                    (Int) j_from_1, (Int) j_to_1, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
                     (Node*) kept, (list<Node*>) again, (py::shadow::ErasedWide) held);
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(67);
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
@@ -187,32 +186,14 @@ void slices(Int k)
             total += whole_3;  SNK_KEEP(total);
             list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
             // L83: [fresh(j) for j in range(len(mine[1::50]))]
-            Int j_from_1 = Int(0);
             list<Node*> tmp_1 = mine.slice(1, nullptr, 50);  SNK_CHECK(83);
-            Int j_to_1 = py::len(tmp_1);
-            std::int64_t j_a_1 = 0;
-            std::int64_t j_b_1 = 0;
-            bool j_cut_1 = false;
-            py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                    SNK_KEEP(j_from_1, j_to_1);
-            if (j_cut_1) {
-                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                        SNK_KEEP(j_range_1);
-                Int j_big_1;  SNK_KEEP(j_big_1);
-                for (; j_range_1.next(j_big_1); ) {
-                            SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(83);
+            std::int64_t j_stop_1 = py::len(tmp_1).value();
+            for (std::int64_t j_2 = 0; j_2 < j_stop_1; ) {  SNK_GC_POLL(83);
+                const std::int64_t j_end_1_2 = py::range_block_end(j_2, j_stop_1, 1);
+                for (; j_2 < j_end_1_2; j_2++) {  SNK_GC();
                     // L83: [fresh(j) for j in range(len(mine[1::50]))]
-                    Node* fresh_2 = threads_long_list::fresh(j_big_1);  SNK_CHECK(83);
+                    Node* fresh_2 = threads_long_list::fresh(py::small(j_2));  SNK_CHECK(83);
                     comp.append(fresh_2);
-                }
-            } else {
-                for (std::int64_t j_2 = j_a_1; j_2 < j_b_1; ) {  SNK_GC_POLL(83);
-                    const std::int64_t j_end_1_2 = py::range_block_end(j_2, j_b_1, 1);
-                    for (; j_2 < j_end_1_2; j_2++) {  SNK_GC();
-                        // L83: [fresh(j) for j in range(len(mine[1::50]))]
-                        Node* fresh_3 = threads_long_list::fresh(py::small(j_2));  SNK_CHECK(83);
-                        comp.append(fresh_3);
-                    }
                 }
             }
             mine.set_slice(1, nullptr, 50, comp);  SNK_DROP(comp); SNK_CHECK(83);
@@ -220,8 +201,8 @@ void slices(Int k)
                 const std::int64_t j_end_1 = py::range_block_end(j, 32, 1);
                 for (; j < j_end_1; j++) {  SNK_GC();
                     // L85: mine.append(fresh(j + i))
-                    Node* fresh_4 = threads_long_list::fresh(py::small(j + i));  SNK_CHECK(85);
-                    mine.append(fresh_4);
+                    Node* fresh_3 = threads_long_list::fresh(py::small(j + i));  SNK_CHECK(85);
+                    mine.append(fresh_3);
                 }
             }
             // L86: mine.remove(mine[7])
@@ -230,8 +211,8 @@ void slices(Int k)
             mine.remove(item_7);  SNK_CHECK(86);
             pairs.sort_by(lambda_closure_0{}, py::mod64(i, 2) == 0);  SNK_CHECK(88);
             // L89: pairs.append((i, fresh(i)))
-            Node* fresh_5 = threads_long_list::fresh(py::small(i));  SNK_CHECK(89);
-            pairs.append(std::pair<Int, Node*>{i, fresh_5});
+            Node* fresh_4 = threads_long_list::fresh(py::small(i));  SNK_CHECK(89);
+            pairs.append(std::pair<Int, Node*>{i, fresh_4});
             // L90: total += whole(pairs.pop(3)[1])
             std::pair<Int, Node*> tmp_2 = pairs.pop(3);  SNK_CHECK(90);
             Int whole_4 = threads_long_list::whole(std::get<1>(tmp_2));  SNK_CHECK(90);

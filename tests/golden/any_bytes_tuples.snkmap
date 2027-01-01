@@ -53,15 +53,15 @@ f 135 171 36 parts
 240 63 for p in parts(3):
 242 64 if isinstance(p, tuple):
 244 65 a, b = p[0], p[1]
-253 66 print(kind(a), kind(b))
-260 67 print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
-267 68 d: dict[str, Any] = {"b": b"1", "t": (1, 2)}
-270 69 print(kind(d["b"]), kind(d["t"]))
-277 70 try:
-279 71 narrow(bytes, d["t"])
-l 278 282
-284 73 print(e)
-l 283 286
-f 175 287 55 main
-290 76 main()
-f 291 295 1 <module>
+254 66 print(kind(a), kind(b))
+261 67 print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
+268 68 d: dict[str, Any] = {"b": b"1", "t": (1, 2)}
+271 69 print(kind(d["b"]), kind(d["t"]))
+278 70 try:
+280 71 narrow(bytes, d["t"])
+l 279 283
+285 73 print(e)
+l 284 287
+f 175 288 55 main
+291 76 main()
+f 292 296 1 <module>

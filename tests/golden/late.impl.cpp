@@ -21,8 +21,6 @@ namespace snk::late {
 namespace py = snakehead;
 using py::Int, py::list, py::str;
 
-constexpr const char* snk_file_ = "late.py";
-
 // L8: def longest() -> int:
 Int longest()
 {
@@ -47,17 +45,6 @@ Int longest()
         max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(9);
     }
     return max_of_comp + ::snk::sizes::SIZE;
-}
-
-// L12: def count() -> int:
-SNK_SMALL Int count()
-{
-    SNK_DEF("count", 12, Int);
-
-    // L13: return len(WORDS) + longest()
-    Int tmp_1 = py::len(late::WORDS);  SNK_ROOTS(tmp_1);
-    Int longest_1 = late::longest();  SNK_CHECK(13);
-    return tmp_1 + longest_1;
 }
 
 // late.py's top, which the initialisation runs.

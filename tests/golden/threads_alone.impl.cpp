@@ -118,13 +118,12 @@ Int fill(Int n)
 list<bool> waits()
 {
     SNK_DEF("waits", 39, list<bool>);
-    SNK_ROOTS((py::stack<::snk::threading::Event>) event_obj,
-            (py::stack<::snk::threading::Condition>) condition_obj,
-            (py::stack<::snk::threading::RLock>) rlock_obj, (list<bool>) out_);
 
-    py::stack<::snk::threading::Event> event_obj;  SNK_KEEP(event_obj);
-    py::stack<::snk::threading::Condition> condition_obj;  SNK_KEEP(condition_obj);
-    py::stack<::snk::threading::RLock> rlock_obj;  SNK_KEEP(rlock_obj);
+    py::stack<::snk::threading::Event> event_obj;
+    py::stack<::snk::threading::Condition> condition_obj;
+    py::stack<::snk::threading::RLock> rlock_obj;
+            SNK_ROOTS(event_obj, (py::stack<::snk::threading::Condition>) condition_obj,
+                    (py::stack<::snk::threading::RLock>) rlock_obj, (list<bool>) out_);
     ::snk::threading::Event* done = py::init_rooted(event_obj.make());  SNK_GC();
     // L41: out = [done.wait(0.001)]
     bool wait_1 = done->wait(Optional<double>{py::some, 0.001});  SNK_CHECK(41);
@@ -132,7 +131,7 @@ list<bool> waits()
     done->set();  SNK_CHECK(42);
     // L43: out.append(done.wait())
     bool wait_2 = done->wait(Optional<double>{py::nothing});  SNK_CHECK(43);
-    out_.append(wait_2);
+    out_.append(wait_2);  SNK_KEEP(condition_obj);
     ::snk::threading::Condition* changed =
             py::init_rooted(condition_obj.make(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
@@ -142,7 +141,7 @@ list<bool> waits()
         bool wait_3 = changed->wait(Optional<double>{py::some, 0.001});  SNK_CHECK(46);
         out_.append(wait_3);
         changed->notify_all();  SNK_CHECK(47);
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_PASS(); SNK_KEEP(rlock_obj);
     ::snk::threading::RLock* again = py::init_rooted(rlock_obj.make());  SNK_GC();
     SNK_WITH(again, 49, bool) {
         SNK_WITH(again, 49, bool) {
@@ -173,9 +172,8 @@ list<bool> waits()
 Int queued()
 {
     SNK_DEF("queued", 62, Int);
-    SNK_ROOTS((py::stack<::snk::queue::Queue<Int>>) queue_obj, (Int) get_1, (Int) get_2);
 
-    py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_KEEP(queue_obj);
+    py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_ROOTS(queue_obj, (Int) get_1, (Int) get_2);
     ::snk::queue::Queue<Int>* q = py::init_rooted(queue_obj.make(), 3);  SNK_CHECK_GC(63);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);

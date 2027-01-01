@@ -113,6 +113,7 @@ Any flags(Int n);
 
 // L93: max(seen) + 2 if seen else 1
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

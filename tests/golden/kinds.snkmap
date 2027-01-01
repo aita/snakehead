@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file creatures.cppm creatures.py
-29 7 class Animal:
-44 15 class Dog(Animal):
-59 24 class Puppy(Dog):
-72 31 class Tag:
-99 37 class Badge(Tag):
-122 41 class Spot(NamedTuple):
+31 7 class Animal:
+46 15 class Dog(Animal):
+61 24 class Puppy(Dog):
+74 31 class Tag:
+101 37 class Badge(Tag):
+124 41 class Spot(NamedTuple):
+140 46 def tricks_of(a: Animal) -> int:
+142 48 if isinstance(a, Dog):
+143 49 return a.tricks
+145 50 return -1
+149 53 def kind(a: Animal) -> str:
+153 54 return type(a).__module__ + "." + type(a).__qualname__
+f 150 155 53 kind
 file creatures.impl.cpp creatures.py
-27 8 def __init__(self, name: str) -> None:
-29 9 self.name = name
-33 11 def sound(self) -> str:
-35 12 return "..."
-39 16 def __init__(self, name: str, tricks: int) -> None:
-43 17 super().__init__(name)
-44 18 self.tricks = tricks
-f 40 45 16 __init__
-48 20 def sound(self) -> str:
-50 21 return "woof"
-54 25 def __init__(self, name: str) -> None:
-58 26 super().__init__(name, 0)
-59 27 self.age_weeks = 8
-f 55 60 25 __init__
-g 69
-g 75
-g 81
-g 94
-g 100
-g 108
-114 46 def tricks_of(a: Animal) -> int:
-116 48 if isinstance(a, Dog):
-117 49 return a.tricks
-119 50 return -1
-123 53 def kind(a: Animal) -> str:
-127 54 return type(a).__module__ + "." + type(a).__qualname__
-f 124 129 53 kind
+25 8 def __init__(self, name: str) -> None:
+27 9 self.name = name
+31 11 def sound(self) -> str:
+33 12 return "..."
+37 16 def __init__(self, name: str, tricks: int) -> None:
+41 17 super().__init__(name)
+42 18 self.tricks = tricks
+f 38 43 16 __init__
+46 20 def sound(self) -> str:
+48 21 return "woof"
+52 25 def __init__(self, name: str) -> None:
+56 26 super().__init__(name, 0)
+57 27 self.age_weeks = 8
+f 53 58 25 __init__
+g 67
+g 73
+g 79
+g 92
+g 98
+g 106
 file kinds.cppm kinds.py
 0 85 main()
 32 13 class Cat(Animal):
@@ -75,26 +75,26 @@ f 79 110 28 describe
 138 50 setattr(a, "name", a.name.upper())
 f 114 139 40 attributes
 142 58 def tags() -> None:
-151 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
-154 60 for t in all_tags:
-156 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
-161 62 if isinstance(t, Medal):
-162 63 print("medal", t.metal, t.level)
-164 64 elif isinstance(t, Badge):
-165 65 print("badge", t.level)
-168 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
-180 67 s = Spot(1, 2)
-182 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
-f 143 194 58 tags
-197 71 def main() -> None:
-203 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
-214 73 for a in zoo:
-216 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-223 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
-230 76 attributes(a)
-231 77 print(a.name)
-233 78 leo = zoo[3]
-235 79 print(getattr(leo, "mane"))
-238 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-239 81 tags()
-f 198 240 71 main
+147 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
+153 60 for t in all_tags:
+155 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
+160 62 if isinstance(t, Medal):
+161 63 print("medal", t.metal, t.level)
+163 64 elif isinstance(t, Badge):
+164 65 print("badge", t.level)
+167 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
+179 67 s = Spot(1, 2)
+181 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+f 143 193 58 tags
+196 71 def main() -> None:
+202 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+213 73 for a in zoo:
+215 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
+222 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
+229 76 attributes(a)
+230 77 print(a.name)
+232 78 leo = zoo[3]
+234 79 print(getattr(leo, "mane"))
+237 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+238 81 tags()
+f 197 239 71 main

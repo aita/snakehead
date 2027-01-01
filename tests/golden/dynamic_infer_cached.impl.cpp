@@ -91,7 +91,7 @@ Int snk_h_cached_fib(Int how, Int n)
 {
     SNK_LIB_FRAME(Int);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
 
     if (dynamic_infer_cached::snk_h_cache_fib.contains(key)) {
         dynamic_infer_cached::snk_h_hits_fib += 1;
@@ -107,6 +107,7 @@ Int snk_h_cached_fib(Int how, Int n)
     dynamic_infer_cached::snk_h_misses_fib += 1;
     dynamic_infer_cached::snk_h_misses_fib =
             py::stored_global<Int>(dynamic_infer_cached::snk_h_misses_fib);
+            SNK_ROOTS_IN(py::ctx(), key);
 
     Int result = dynamic_infer_cached::_decorated_fib(n);  SNK_CHECK(7);
 
@@ -176,12 +177,13 @@ str snk_h_cached_join(Int how, str a, str b)
     SNK_LIB_FRAME(str);
 
     std::tuple<Int, str, str> key = std::tuple<Int, str, str>{how, a, b};
-    str result;  SNK_ROOTS_IN(py::ctx(), a, b, key, (str) result);
+    str result;
 
     if (dynamic_infer_cached::snk_h_cache_join.contains(key)) {
         dynamic_infer_cached::snk_h_hits_join += 1;
         dynamic_infer_cached::snk_h_hits_join =
                 py::stored_global<Int>(dynamic_infer_cached::snk_h_hits_join);
+                SNK_ROOTS_IN(py::ctx(), key);
 
         result = dynamic_infer_cached::snk_h_cache_join.pop(key);  SNK_CHECK(12);
 
@@ -193,9 +195,9 @@ str snk_h_cached_join(Int how, str a, str b)
     dynamic_infer_cached::snk_h_misses_join += 1;
     dynamic_infer_cached::snk_h_misses_join =
             py::stored_global<Int>(dynamic_infer_cached::snk_h_misses_join);
+            SNK_ROOTS_IN(py::ctx(), key, (str) result);
 
-    result = dynamic_infer_cached::_decorated_join(a, b);
-            SNK_KEEP(result); SNK_DROP(a, b); SNK_CHECK(12);
+    result = dynamic_infer_cached::_decorated_join(a, b);  SNK_KEEP(result); SNK_CHECK(12);
 
     if (!dynamic_infer_cached::snk_h_cache_join.contains(key)) {
         if (py::len(dynamic_infer_cached::snk_h_cache_join) >= 2) {

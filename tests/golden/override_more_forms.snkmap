@@ -42,7 +42,7 @@ f 199 219 42 through
 222 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]
 239 49 for node in nodes:
 245 50 print(through(node))
-252 51 print(Total().size(1, 2, 3), Twice().size(1, 2, 3), Total().text("x"), Total().visit(3, 3), Twice().visit(3))
-269 52 print(Loud().size(1, 2, 9, loud=True))
-f 223 272 1 <module>
-276 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]
+253 51 print(Total().size(1, 2, 3), Twice().size(1, 2, 3), Total().text("x"), Total().visit(3, 3), Twice().visit(3))
+273 52 print(Loud().size(1, 2, 9, loud=True))
+f 223 276 1 <module>
+280 48 nodes: list[Node] = [Node(), Total(), Twice(), Loud()]

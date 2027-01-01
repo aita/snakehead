@@ -157,10 +157,10 @@ bool swapped(Int x, Optional<Int> a, Optional<Int> b)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((py::stack<Walk>) walk_obj, (Any) held27, (Any) held27_2, (Any) held27_3,
-            (Any) held27_4, (Any) held27_7);
 
-    py::stack<Walk> walk_obj;  SNK_KEEP(walk_obj);
+    py::stack<Walk> walk_obj;
+            SNK_ROOTS((py::stack<Walk>) walk_obj, (Any) held27, (Any) held27_2, (Any) held27_3,
+                    (Any) held27_4, (Any) held27_7);
     // L27: print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1),
     //         Walk().go(3))
     Any held27 = recursion_defaults::through(3, Any());  SNK_KEEP(held27); SNK_CHECK_GC(27);
@@ -174,7 +174,7 @@ void main()
     bool held27_5 = recursion_defaults::swapped(3, Optional<Int>{py::nothing},
             Optional<Int>{py::nothing});  SNK_CHECK(27);
     bool held27_6 = recursion_defaults::swapped(3, Optional<Int>{py::some, 1},
-            Optional<Int>{py::nothing});  SNK_CHECK(27);
+            Optional<Int>{py::nothing});  SNK_CHECK(27); SNK_KEEP(walk_obj);
     Any held27_7 = walk_obj.make()->go(3, Any());  SNK_KEEP(held27_7); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3, held27_4, held27_5, held27_6, held27_7);
             SNK_DROP(held27, held27_2, held27_3, held27_4, held27_7); SNK_CHECK_GC(27);
@@ -184,19 +184,21 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Steps>) steps_obj, (py::stack<Steps>) steps_obj_1, (Any) by_name_1);
 
-    py::stack<Steps> steps_obj;  SNK_KEEP(steps_obj);
-    py::stack<Steps> steps_obj_1;  SNK_KEEP(steps_obj_1);
+    py::stack<Steps> steps_obj;
+    py::stack<Steps> steps_obj_1;
     recursion_defaults::snk_u_Zudyndef_grownZd_acc = py::stored_global<Any>(py::dyn::unbound());
 
     recursion_defaults::snk_u_Zudyndef_grownZd_acc =
             py::stored_global<Any>(py::box(std::tuple<>{}));  SNK_GC();
+            SNK_ROOTS((py::stack<Steps>) steps_obj, (py::stack<Steps>) steps_obj_1,
+                    (Any) by_name_1);
 
-    recursion_defaults::main();  SNK_CHECK(30);
-
+    recursion_defaults::main();  SNK_CHECK(30); SNK_KEEP(steps_obj);
     // L44: print(Steps().by_name(1), Steps().by_place(1))
-    Any by_name_1 = steps_obj.make()->by_name(1, Any());  SNK_KEEP(by_name_1); SNK_CHECK_GC(44);
+
+    Any by_name_1 = steps_obj.make()->by_name(1, Any());
+            SNK_KEEP(by_name_1); SNK_CHECK_GC(44); SNK_KEEP(steps_obj_1);
     Any by_place_1 = steps_obj_1.make()->by_place(1, Any());
             SNK_CHECK(44); SNK_GC_WITH(by_place_1);
     py::print(by_name_1, by_place_1);  SNK_DROP(by_name_1); SNK_CHECK_GC(44);

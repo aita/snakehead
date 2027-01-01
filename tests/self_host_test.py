@@ -66,7 +66,7 @@ def answer(compiler: list[str], command: list[str], timeout: float, typed: str |
         for name, text in (("output", r.stdout), ("errors", r.stderr)):
             found[name] = text.replace(made.encode(), b"@").replace(os.fsencode(compiler[-1]), b"snakehead").decode("utf-8", "replace")
         # (the self-hosted compiler has the VM in itself)
-        found["errors"] = "".join(line for line in found["errors"].splitlines(keepends=True) if not line.startswith("note: building the register VM"))
+        found["errors"] = "".join(line for line in found["errors"].splitlines(keepends=True) if "building the register VM with" not in line)
         for f in sorted(Path(made).rglob("*")):
             if f.is_file() and typed is None:
                 found[str(f.relative_to(made))] = hashlib.sha256(f.read_bytes().replace(made.encode(), b"@")).hexdigest()

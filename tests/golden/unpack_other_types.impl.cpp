@@ -43,10 +43,10 @@ void f(Optional<Int> a, Optional<Int> b)
     py::print(unpack_other_types::union_text_(a), unpack_other_types::union_text_(b));
             SNK_CHECK_GC(9);
     if (a != none && b != none) {
-        auto held = std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{*b, *a}, *a};
-        auto& [unpacked11, unpacked11_2] = held;
-        auto held_2 = unpacked11;
-        auto& [unpacked11_3, unpacked11_4] = held_2;
+        std::pair<Int, Int> unpacked11 = std::pair<Int, Int>{*b, *a};
+        Int unpacked11_2 = *a;
+        auto held = unpacked11;
+        auto& [unpacked11_3, unpacked11_4] = held;
         a = Optional<Int>{py::some, unpacked11_3};  SNK_KEEP(a);
         b = Optional<Int>{py::some, unpacked11_4};  SNK_KEEP(b);
         Int c = unpacked11_2;  SNK_KEEP(c);
@@ -98,8 +98,8 @@ void h(std::variant<Int, str> s, double x, list<std::pair<Int, str>> xs)
     auto [unpacked43, t] = item_1;
     s = std::variant<Int, str>{std::in_place_index<0>, unpacked43};
     py::print(*std::get_if<0>(&s), t);  SNK_CHECK(44);
-    auto [unpacked45, unpacked45_2] =
-            std::pair<str, std::pair<Int, Int>>{"k", std::pair<Int, Int>{n + 1, 2}};
+    str unpacked45 = "k";
+    std::pair<Int, Int> unpacked45_2 = std::pair<Int, Int>{n + 1, 2};
     s = std::variant<Int, str>{std::in_place_index<1>, unpacked45};
     // L45: s, (n, x) = "k", (n + 1, 2)
     std::pair<Int, Int> values_3 = unpacked45_2;

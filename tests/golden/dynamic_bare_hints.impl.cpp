@@ -173,8 +173,8 @@ Any numbered(Any s, tuple_of<Any> t)
             SNK_DROP(s); SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(67);
     while (loop_1.next(counted67_16)) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
-        auto held = std::pair<Any, Any>{py::box(count67_16), counted67_16};
-        auto& [_dyn_i_67_4, _dyn_x_67_4] = held;
+        Any _dyn_i_67_4 = py::box(count67_16);
+        Any _dyn_x_67_4 = counted67_16;
         count67_16 += 1;  SNK_KEEP(count67_16);
         i = _dyn_i_67_4;  SNK_KEEP(i);
         x = _dyn_x_67_4;  SNK_KEEP(x);
@@ -246,6 +246,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_items_4{"items"};
     static constinit const py::dyn::Site site_cells_1{"cells"};
     static constinit const py::dyn::Site site_append_2{"append"};
+    py::stack<Point> point_obj;
+    static constinit const py::dyn::Site site_order_1{"order"};
+    static constinit const py::dyn::Site site_append_3{"append"};
+    static constinit const py::dyn::Site site_order_2{"order"};
             SNK_ROOTS((py::stack<Point>) point_obj, (Any) tmp_1, (Any) tmp_2, (Bag*) bag_1,
                     (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) snk_u_1, (Any) tmp_6,
                     (Any) held82, (Any) tmp_7, (Any) tmp_8, (Any) held82_2, (Any) held82_3,
@@ -261,10 +265,6 @@ void snk_h_top()
                     (str) shown_4, (Any) tmp_21, (Any) held107, (Any) held107_2, (Any) held107_3,
                     (tuple_of<Any>) collect_1, (Any) held107_4, (list<Any>) cells_1, (Any) tmp_22,
                     (list<Any>) cells_2, (Any) tmp_24, (list<Any>) cells_3, (Any) tmp_26);
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    static constinit const py::dyn::Site site_order_1{"order"};
-    static constinit const py::dyn::Site site_append_3{"append"};
-    static constinit const py::dyn::Site site_order_2{"order"};
     ::snk::_dyn_collections::snk_h_init();
     dynamic_bare_hints::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
@@ -431,7 +431,7 @@ void snk_h_top()
             ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_17)->append(Any()) , Any())
             : py::dyn::callmethod(site_append_2, tmp_17, {Any()}));  SNK_CHECK_GC(93);
     // L94: print(r, Point((1, "p"), ["t", 5]))
-    Any held94 = dynamic_bare_hints::r;  SNK_KEEP(held94);
+    Any held94 = dynamic_bare_hints::r;  SNK_KEEP(held94, point_obj);
     Point* held94_2 = py::init_fresh(point_obj.make(),
             tuple_of<Any>{py::box(Int(1)), py::box(str("p"))},
             list<Any>{py::box(str("t")), py::box(Int(5))});  SNK_KEEP(held94_2); SNK_GC();

@@ -30,11 +30,11 @@ file generic_none_union_nested.impl.cpp generic_none_union_nested.py
 f 41 48 35 mk
 50 48 print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None for x in each(mk(1), lambda x: 0 if x is None else x.v)])
 61 41 def main() -> None:
-72 42 print(pair(u(2), 1), pair(u(0), 2))
-82 43 print(Box().get(u(2), u(0)), Box().get(u(0), u(2)))
-95 44 r = Box().first(mk(3))
-99 45 print(r is None, r.v if r is not None else 0, Box().first(mk(0)) is None)
-105 46 n, k = pair(mk(2), 5)
-108 47 print(n.v if n is not None else 0, k)
-111 48 print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None for x in each(mk(1), lambda x: 0 if x is None else x.v)])
-f 62 126 41 main
+73 42 print(pair(u(2), 1), pair(u(0), 2))
+83 43 print(Box().get(u(2), u(0)), Box().get(u(0), u(2)))
+96 44 r = Box().first(mk(3))
+100 45 print(r is None, r.v if r is not None else 0, Box().first(mk(0)) is None)
+106 46 n, k = pair(mk(2), 5)
+109 47 print(n.v if n is not None else 0, k)
+112 48 print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None for x in each(mk(1), lambda x: 0 if x is None else x.v)])
+f 62 127 41 main

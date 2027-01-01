@@ -2756,7 +2756,7 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
     SNK_ROOTS_IN(py::ctx(), cmd, mode, path, (py::shadow::ErasedWide) held, (list<str>) places,
             (str) where, (list<str>) files, (str) source, (list<str>) comp, (list<str>) tmp_1,
             (str) ext, (list<str>) pathext, (str) normcmd, (list<bool>) comp_4, (str) ext_3,
-            (set<str>) seen, (str) place, (str) normdir, (str) thefile, (str) found);
+            (set<str>) seen, (str) place, (str) thefile, (str) found);
 
     auto held = ::snk::os::path::split(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -2852,7 +2852,7 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
     for (str place : places) {  SNK_KEEP(place);
         str normdir = ::snk::os::path::normcase(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                place});  SNK_KEEP(normdir);
+                place});
         if (!seen.contains(normdir)) {
             seen.add(normdir);
             for (str thefile : files) {  SNK_KEEP(thefile);
@@ -2871,7 +2871,6 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
                         SNK_DROP(found);
             }
         }
-                SNK_DROP(normdir);
     }
     return Optional<str>{py::nothing};
 }

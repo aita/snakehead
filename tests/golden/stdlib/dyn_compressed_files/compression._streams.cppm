@@ -40,7 +40,7 @@ using py::BaseException, py::EOFError, py::Generator, py::Int, py::Iterator, py:
 export namespace snk::compression::_streams {
 
 struct CompressedFile;
-EOFError* end_of_file();
+inline EOFError* end_of_file();
 
 // L56: class Decoder:
 // A module's decompressor, of one stream, for a DecompressReader.
@@ -228,7 +228,11 @@ struct _finishing final : Generator<py::NoneType, py::NoneType, py::NoneType> {
 export namespace snk::compression::_streams {
 
 // L20: def end_of_file() -> EOFError:
-SNK_SMALL EOFError* end_of_file();
+inline SNK_SMALL EOFError* end_of_file()
+{
+    return py::exception_with<EOFError>(
+            py::box(str("Compressed file ended before the end-of-stream marker was reached")));
+}
 
 // L24: def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
 // The file given, or the one of that name, opened: mode is of bytes, and not known when it is

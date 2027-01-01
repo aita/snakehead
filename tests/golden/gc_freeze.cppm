@@ -7,7 +7,6 @@
 // gc.freeze(): what is alive stays, and what the program changes of it keeps what it refers to.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

@@ -503,26 +503,29 @@ void loops(str path)
 void statements(str path)
 {
     SNK_DEF("statements", 58, void);
-    SNK_ROOTS(path, (py::stack<::snk::pathlib::Path>) path_obj,
-            (py::stack<::snk::pathlib::Path>) path_obj_1, (Int) before,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) tmp_2,
-            (str) _snk_then_close_read_1, (Int) getsize_1, (Int) free_1,
-            (::snk::io::BufferedReader*) tmp_3, (bytes) _snk_then_close_read_2,
-            (::snk::io::TextIOWrapper*) tmp_4, (str) _snk_then_close_readline_1,
-            (::snk::io::TextIOWrapper*) tmp_5, (list<str>) _snk_then_close_readlines_1,
-            (Int) free_2, (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) tmp_7,
-            (Int) snk_u, (::snk::io::BufferedReader*) tmp_8, (bytes) snk_u_1,
-            (::snk::io::TextIOWrapper*) tmp_9, (::snk::io::TextIOWrapper*) file, (Int) print_arg2,
-            (::snk::io::TextIOWrapper*) tmp_10, (Int) print_arg2_2,
-            (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) tmp_12,
-            (str) _snk_then_close_read_5, (list<str>) snk_u_3, (::snk::io::TextIOWrapper*) tmp_13,
-            (Int) getsize_2, (Int) free_7, (::snk::io::TextIOWrapper*) tmp_14,
-            (str) _snk_then_close_readline_2, (Int) free_8, (str) line,
-            (::snk::io::TextIOBase_Zusnk_then_close_iterate*) TextIOBase_snk_then_close_iterate_1,
-            (Int) free_9);
 
-    py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
-    py::stack<::snk::pathlib::Path> path_obj_1;  SNK_KEEP(path_obj_1);
+    py::stack<::snk::pathlib::Path> path_obj;
+    py::stack<::snk::pathlib::Path> path_obj_1;
+            SNK_ROOTS(path, (py::stack<::snk::pathlib::Path>) path_obj,
+                    (py::stack<::snk::pathlib::Path>) path_obj_1, (Int) before,
+                    (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) tmp_2,
+                    (str) _snk_then_close_read_1, (Int) getsize_1, (Int) free_1,
+                    (::snk::io::BufferedReader*) tmp_3, (bytes) _snk_then_close_read_2,
+                    (::snk::io::TextIOWrapper*) tmp_4, (str) _snk_then_close_readline_1,
+                    (::snk::io::TextIOWrapper*) tmp_5, (list<str>) _snk_then_close_readlines_1,
+                    (Int) free_2, (::snk::io::TextIOWrapper*) tmp_6,
+                    (::snk::io::TextIOWrapper*) tmp_7, (Int) snk_u,
+                    (::snk::io::BufferedReader*) tmp_8, (bytes) snk_u_1,
+                    (::snk::io::TextIOWrapper*) tmp_9, (::snk::io::TextIOWrapper*) file,
+                    (Int) print_arg2, (::snk::io::TextIOWrapper*) tmp_10, (Int) print_arg2_2,
+                    (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) tmp_12,
+                    (str) _snk_then_close_read_5, (list<str>) snk_u_3,
+                    (::snk::io::TextIOWrapper*) tmp_13, (Int) getsize_2, (Int) free_7,
+                    (::snk::io::TextIOWrapper*) tmp_14, (str) _snk_then_close_readline_2,
+                    (Int) free_8, (str) line,
+                    (
+                    ::snk::io::TextIOBase_Zusnk_then_close_iterate*) TextIOBase_snk_then_close_iterate_1,
+                    (Int) free_9);
     Int before = io_unnamed::free();  SNK_KEEP(before); SNK_CHECK(59);
     // L60: open(path, "w").write("one\ntwo\nthree\n")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -724,7 +727,7 @@ void statements(str path)
     Int free_7 = io_unnamed::free();  SNK_KEEP(free_7); SNK_CHECK(76);
     py::print(getsize_2, free_7 - before);  SNK_CHECK_GC(76);
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            path + ".new"});  SNK_CHECK_GC(77);
+            path + ".new"});  SNK_CHECK_GC(77); SNK_KEEP(path_obj);
     // L78: print(Path(path).open().readline(), free() - before)
     ::snk::pathlib::Path* path_1 = py::init_rooted(path_obj.make(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
@@ -743,7 +746,7 @@ void statements(str path)
     Int free_8 = io_unnamed::free();  SNK_KEEP(free_8); SNK_CHECK(78);
     py::print(_snk_then_close_readline_2, free_8 - before);
             SNK_DROP(_snk_then_close_readline_2); SNK_CHECK_GC(78);
-    str line;  SNK_KEEP(line);
+    str line;  SNK_KEEP(line, path_obj_1);
     // L79: for line in Path(path).open():
     //          print(line.strip())
     ::snk::pathlib::Path* path_2 = py::init_rooted(path_obj_1.make(),

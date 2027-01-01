@@ -57,25 +57,25 @@ l 154 157
 l 158 159
 160 68 try:
 164 22 def inner(*args, **kwds):
-178 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-183 24 return func(*args, **kwds)
-l 181 187
-191 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-196 77 def helper(*args, **kwds):
-204 78 return GeneratorContextManager(func, args, kwds)
-211 74 def contextmanager(func):
-215 77 def helper(*args, **kwds):
-219 80 return helper
-g 226
-227 80 return helper
-233 0 
-239 84 _snk_which = 1
-242 116 _snk_which = 2
-248 0 
-g 314
-g 317
-g 320
-g 323
+176 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+181 24 return func(*args, **kwds)
+l 179 185
+189 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+194 77 def helper(*args, **kwds):
+202 78 return GeneratorContextManager(func, args, kwds)
+209 74 def contextmanager(func):
+213 77 def helper(*args, **kwds):
+217 80 return helper
+g 224
+225 80 return helper
+231 0 
+237 84 _snk_which = 1
+240 116 _snk_which = 2
+246 0 
+g 312
+g 315
+g 318
+g 321
 file contextlib.cppm ../../stdlib/contextlib.py
 61 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py

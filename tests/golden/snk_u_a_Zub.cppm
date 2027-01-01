@@ -21,6 +21,9 @@ using py::Int;
 export namespace snk::snk_u_a_Zub {
 
 // L1: def twice(x: int) -> int:
-SNK_SMALL Int twice(Int x);
+inline SNK_SMALL Int twice(Int x)
+{
+    return x * 2;
+}
 
 }  // namespace snk::snk_u_a_Zub

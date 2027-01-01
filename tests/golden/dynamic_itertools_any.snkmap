@@ -254,6 +254,8 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 385 376 def repeat(object, times=None):
 426 389 def _pairs(iterator):
 468 403 def _products(pools):
+542 398 def pairwise(iterable, /):
+547 400 return _pairs(iter(iterable))
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 37 286 def __init__(self, iterable):
 41 287 it = iter(iterable)
@@ -423,25 +425,23 @@ l 1280 1282
 1589 320 return ()
 1592 321 first = _tee(iterable)
 1595 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
-1629 398 def pairwise(iterable, /):
-1634 400 return _pairs(iter(iterable))
-1639 412 def product(*iterables, repeat=1):
-1644 413 """Cartesian product of input iterables.  Equivalent to nested for-loops."""
-1649 414 if repeat < 0:
-1652 415 raise ValueError("repeat argument cannot be negative")
-1656 416 pools = [tuple(pool) for pool in iterables] * repeat
-1668 417 if not pools:
-1671 418 return iter([()])
-1675 419 return _products(pools)
-1679 0 
-1686 17 _missing = object()
-1692 0 
-g 1985
-g 1988
-g 2011
-g 2014
-g 2017
-g 2020
+1628 412 def product(*iterables, repeat=1):
+1633 413 """Cartesian product of input iterables.  Equivalent to nested for-loops."""
+1638 414 if repeat < 0:
+1641 415 raise ValueError("repeat argument cannot be negative")
+1645 416 pools = [tuple(pool) for pool in iterables] * repeat
+1657 417 if not pools:
+1660 418 return iter([()])
+1664 419 return _products(pools)
+1668 0 
+1675 17 _missing = object()
+1681 0 
+g 1974
+g 1977
+g 2000
+g 2003
+g 2006
+g 2009
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 178 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py

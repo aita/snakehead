@@ -8,7 +8,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module std_fnmatch_all;
@@ -101,8 +100,8 @@ void snk_h_top()
                     for (str counted13_45 : found_1) {
                                 SNK_GC_WITH(sum_of_comp, count13_45, found_1, counted13_45);
                                 SNK_POLL(13);
-                        auto held = std::pair<Int, str>{count13_45, counted13_45};
-                        auto& [i, x] = held;
+                        Int i = count13_45;
+                        str x = counted13_45;
                         count13_45 += 1;
                         sum_of_comp += py::len(x) * i;
                     }

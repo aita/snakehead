@@ -19,40 +19,40 @@ c 29 108 17 g
 134 30 def inner() -> int:
 136 31 return n + len(more)
 140 27 def outer(xs: list[int]) -> int:
-147 28 n, *more = xs
-159 30 def inner() -> int:
-161 33 return inner()
-f 141 162 27 outer
-165 36 def summed(*args: int) -> int:
-169 37 if not args:
-170 38 return 0
-172 39 x, *others = args
-186 40 return x + summed(*others)
-f 166 189 36 summed
-192 54 def rebound() -> int:
-196 56 n = len(rest)
-197 57 first, *rest = [n, 7, 8, 9]
-208 58 return n
-f 193 209 54 rebound
-211 64 def read() -> list[int]:
-213 65 return rest
-217 61 def shared() -> list[int]:
-225 62 a, *rest = [5, 6]
-237 64 def read() -> list[int]:
-239 67 a, *rest = [6, 7]
-254 68 return read()
-f 218 255 61 shared
-258 6 first, *rest = [1, 2, 3]
-282 7 print(first, rest)
-283 8 *lead, tail = "a", "b", "c"
-288 9 print(lead, tail)
-289 10 for a, *b in [[1, 2], [3]]:
-306 11 print(a, b)
-312 12 xs, i = [0, 1, 2], 0
-316 13 i, *xs[1:] = [7, 8, 9]
-330 14 print(xs, i)
-333 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
-351 51 print(same([1, 2]), same(["a", "b"]))
-357 71 print(rebound(), first, rest, shared(), rest)
-f 259 363 1 <module>
-367 6 first, *rest = [1, 2, 3]
+145 28 n, *more = xs
+156 30 def inner() -> int:
+158 33 return inner()
+f 141 159 27 outer
+162 36 def summed(*args: int) -> int:
+166 37 if not args:
+167 38 return 0
+169 39 x, *others = args
+183 40 return x + summed(*others)
+f 163 186 36 summed
+189 54 def rebound() -> int:
+193 56 n = len(rest)
+194 57 first, *rest = [n, 7, 8, 9]
+205 58 return n
+f 190 206 54 rebound
+208 64 def read() -> list[int]:
+210 65 return rest
+214 61 def shared() -> list[int]:
+219 62 a, *rest = [5, 6]
+233 64 def read() -> list[int]:
+235 67 a, *rest = [6, 7]
+250 68 return read()
+f 215 251 61 shared
+254 6 first, *rest = [1, 2, 3]
+278 7 print(first, rest)
+279 8 *lead, tail = "a", "b", "c"
+284 9 print(lead, tail)
+285 10 for a, *b in [[1, 2], [3]]:
+302 11 print(a, b)
+308 12 xs, i = [0, 1, 2], 0
+312 13 i, *xs[1:] = [7, 8, 9]
+326 14 print(xs, i)
+329 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
+347 51 print(same([1, 2]), same(["a", "b"]))
+353 71 print(rebound(), first, rest, shared(), rest)
+f 255 359 1 <module>
+363 6 first, *rest = [1, 2, 3]

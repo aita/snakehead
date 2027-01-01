@@ -23,12 +23,12 @@ f 71 82 34 stop
 94 55 RATE += 1
 95 56 return RATE
 100 59 def types(a: int | str, b: list[str] | None, c: dict[str, tuple[int, ...]], mode: Literal["r", "w"], d: Any) -> None:
-109 61 if isinstance(a, int):
-110 62 assert_type(a, int)
-112 64 assert_type(a, str)
-115 66 if b is not None:
-116 67 assert_type(b, list[str])
-120 69 assert_type(c["k"], tuple[int, ...])
+108 61 if isinstance(a, int):
+109 62 assert_type(a, int)
+111 64 assert_type(a, str)
+114 66 if b is not None:
+115 67 assert_type(b, list[str])
+119 69 assert_type(c["k"], tuple[int, ...])
 124 72 assert_type(Box(1), Box[int])
 125 73 assert_type(Box("s").item, str)
 126 74 assert_type(size(1), int)

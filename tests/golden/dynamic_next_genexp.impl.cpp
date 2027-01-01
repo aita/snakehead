@@ -1017,22 +1017,24 @@ Any lambda_closure_2::operator()(Any _value)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<T>) t_obj, (std::variant<double, Int, str, std::monostate>) held8,
-            (std::variant<double, Int, str, std::monostate>) held8_2,
-            (std::variant<double, Int, str, std::monostate>) held8_3,
-            (std::variant<double, Int, str>) held8_4, (fn<Iterator<Any>*(Any)>) _genexpr_8_63,
-            (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) result_1, (Any) genexpr_8_63, (Any) held8_5,
-            (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) x,
-            (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_11_12, (Any) tmp_4, (Iterator<Any>*) result_2,
-            (Any) genexpr_11_12, (list<str>) comp_2, (dict<str, Int>) d_1, (str) part_next,
-            (str) held13, (list<str>) comp_3, (dict<str, Int>) d_2, (str) part_next_2,
-            (str) held13_2, (dict<str, Int>) d_3, (Any) tmp_6, (Any) tmp_7, (Any) held13_3,
-            (list<str>) comp_4, (str) held13_4, (Optional<Int>) f_1, (Optional<Int>) f_2);
 
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<T> t_obj;
     dynamic_next_genexp::t = py::stored_global<T*>(
             py::init(py::make<T>(), list<Any>{py::box(Int(3)), py::box(str("a")), py::box(2.5)}));
             SNK_GC();
+            SNK_ROOTS((py::stack<T>) t_obj, (std::variant<double, Int, str, std::monostate>) held8,
+                    (std::variant<double, Int, str, std::monostate>) held8_2,
+                    (std::variant<double, Int, str, std::monostate>) held8_3,
+                    (std::variant<double, Int, str>) held8_4,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_8_63, (Any) tmp_1, (Any) tmp_2,
+                    (Iterator<Any>*) result_1, (Any) genexpr_8_63, (Any) held8_5, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Any) x,
+                    (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_11_12, (Any) tmp_4,
+                    (Iterator<Any>*) result_2, (Any) genexpr_11_12, (list<str>) comp_2,
+                    (dict<str, Int>) d_1, (str) part_next, (str) held13, (list<str>) comp_3,
+                    (dict<str, Int>) d_2, (str) part_next_2, (str) held13_2, (dict<str, Int>) d_3,
+                    (Any) tmp_6, (Any) tmp_7, (Any) held13_3, (list<str>) comp_4, (str) held13_4,
+                    (Optional<Int>) f_1, (Optional<Int>) f_2);
     // L8: print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in
     //         enumerate(t.xs) if x == 2.5), -1))
     std::variant<double, Int, str, std::monostate> held8 =
@@ -1058,6 +1060,7 @@ void snk_h_top()
             dynamic_next_genexp::union_text_(held8_4));  SNK_CHECK_GC(8);
     py::print(held8_5);  SNK_CHECK_GC(8);
     SNK_TRY {
+                SNK_KEEP(t_obj);
         py::init(t_obj.make(), list<Any>::to_fill())->first();  SNK_CHECK_GC(9);
     } SNK_EXCEPT(StopIteration, e) {
         // L10: print("stop", repr(e))

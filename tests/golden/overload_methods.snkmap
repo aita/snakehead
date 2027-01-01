@@ -59,18 +59,18 @@ g 144
 166 94 return Date(n)
 f 162 167 92 at
 170 97 a = Date(10)
-189 98 b = Date(3)
-191 99 d = a - b
-199 100 print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
-225 101 print(at(9) - at(5), at(9) - Delta(5))
-242 102 print(d / 2, d / Delta(2))
-255 103 a -= Delta(1)
-263 104 print(a)
-266 105 print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
-281 106 s = Stamp(20, 5)
-284 107 print(s - b, s - Delta(1), s.back())
-300 108 print(Vec(1.0, 2.0) * 2.0, Vec(1.0, 2.0) * Vec(3.0, 4.0))
-307 109 shelf = Shelf(["p", "q", "r"])
-310 110 print(shelf[2], shelf["a"].upper())
-f 171 317 1 <module>
-321 97 a = Date(10)
+181 98 b = Date(3)
+192 99 d = a - b
+200 100 print(d, d.days, (a - d).day, a - Delta(4), a + (a - b))
+226 101 print(at(9) - at(5), at(9) - Delta(5))
+243 102 print(d / 2, d / Delta(2))
+257 103 a -= Delta(1)
+265 104 print(a)
+268 105 print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
+283 106 s = Stamp(20, 5)
+286 107 print(s - b, s - Delta(1), s.back())
+302 108 print(Vec(1.0, 2.0) * 2.0, Vec(1.0, 2.0) * Vec(3.0, 4.0))
+309 109 shelf = Shelf(["p", "q", "r"])
+312 110 print(shelf[2], shelf["a"].upper())
+f 171 319 1 <module>
+323 97 a = Date(10)

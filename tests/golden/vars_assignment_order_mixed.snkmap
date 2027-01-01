@@ -41,17 +41,17 @@ f 103 109 58 __init__
 128 48 return out
 f 113 129 44 names
 132 63 def main() -> None:
-143 64 a = Leaf(True)
-144 65 b = Leaf(False)
-146 66 print(names(a), names(b), names(Root()))
-151 67 retag(b, "p")
-153 68 print(names(b), b.tag)
-157 69 retag(a, "q")
-159 70 print(names(a), a.tag)
-163 71 s: Slot = Skips(True)
-164 72 t: Slot = Skips(False)
-166 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-171 74 t.b = 2
-172 75 t.a = 1
-174 76 print(repr(t), s == t)
-f 133 177 63 main
+139 64 a = Leaf(True)
+140 65 b = Leaf(False)
+145 66 print(names(a), names(b), names(Root()))
+150 67 retag(b, "p")
+152 68 print(names(b), b.tag)
+156 69 retag(a, "q")
+158 70 print(names(a), a.tag)
+162 71 s: Slot = Skips(True)
+163 72 t: Slot = Skips(False)
+165 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+170 74 t.b = 2
+171 75 t.a = 1
+173 76 print(repr(t), s == t)
+f 133 176 63 main

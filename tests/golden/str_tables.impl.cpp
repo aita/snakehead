@@ -178,11 +178,11 @@ void mapping()
 void lookups()
 {
     SNK_DEF("lookups", 57, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (Point*) p, (list<Int>) xs, (std::pair<Int, str>) t,
-            (dict<str, Int>) d, (dict<Int, str>) n, (Int) tmp_1, (Int) tmp_5, (str) item_3,
-            (str) item_4, (list<Point*>) pts);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
+    py::stack<Point> point_obj;
+            SNK_ROOTS(point_obj, (Point*) p, (list<Int>) xs, (std::pair<Int, str>) t,
+                    (dict<str, Int>) d, (dict<Int, str>) n, (Int) tmp_1, (Int) tmp_5, (str) item_3,
+                    (str) item_4, (list<Point*>) pts);
     Point* p = py::init_fresh(point_obj.make(), 3, 2.5, "q");  SNK_KEEP(p); SNK_GC();
     list<Int> xs{10, 20, 30};  SNK_KEEP(xs);
     std::pair<Int, str> t = std::pair<Int, str>{7, "seven"};  SNK_KEEP(t);

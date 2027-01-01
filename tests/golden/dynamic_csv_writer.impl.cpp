@@ -222,6 +222,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_writerow_6{"writerow"};
     static constinit const py::dyn::Site site_writerows_2{"writerows"};
     static constinit const py::dyn::Site site_writerows_3{"writerows"};
+    py::stack<::snk::_dyn_csv::DictWriter> dictwriter_obj;
+    static constinit const py::dyn::Site site_writerows_4{"writerows"};
             SNK_ROOTS((py::stack<::snk::_dyn_csv::DictWriter>) dictwriter_obj,
                     (::snk::io::StringIO*) stringio_1, (Any) writer_1, (str) getvalue_1,
                     (::snk::io::StringIO*) stringio_2, (Any) writer_2, (Any) tmp_1, (Any) tmp_2,
@@ -237,8 +239,6 @@ void snk_h_top()
                     (Any) held17, (::snk::_dyn_csv::DictReader*) r_2, (Any) held17_2,
                     (::snk::_dyn_csv::DictReader*) r_3, (Any) held17_3,
                     (::snk::_dyn_csv::DictReader*) dictreader_2);
-    py::stack<::snk::_dyn_csv::DictWriter> dictwriter_obj;  SNK_KEEP(dictwriter_obj);
-    static constinit const py::dyn::Site site_writerows_4{"writerows"};
     ::snk::csv::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::_dyn_csv::snk_h_init();
@@ -364,7 +364,7 @@ void snk_h_top()
         ::snk::io::StringIO* stringio_4 =
                 py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
                 Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_4); SNK_CHECK(14);
-        Any f = py::box(stringio_4);  SNK_KEEP(f); SNK_GC();
+        Any f = py::box(stringio_4);  SNK_KEEP(f); SNK_GC(); SNK_KEEP(dictwriter_obj);
         ::snk::_dyn_csv::DictWriter* dictwriter_2 =
                 py::init_rooted(dictwriter_obj.make(), f, py::box(list<Any>{py::box(str("a"))}),
                 py::box(str("")), py::box(str("raise")),

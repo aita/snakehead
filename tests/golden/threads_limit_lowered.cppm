@@ -8,7 +8,6 @@
 // A limit that one thread lowers holds in another for the next call, whatever its depth was.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 

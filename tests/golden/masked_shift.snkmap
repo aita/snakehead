@@ -26,22 +26,22 @@ f 74 87 37 mods
 96 43 return [a % b, 0 % b, 5 % b, -5 % b]
 f 92 105 41 lowest
 108 46 def main() -> None:
-119 47 for x in [0, 1, -1, 12345, -12345, 1 << 40, -(1 << 40), BIG, LOW, BIG - 1, LOW + 1]:
-125 48 for n in [0, 1, 5, 13, 31, 32, 33, 62, 63, 64, 70, 200]:
-145 49 print(x, n, masked(x, n))
-151 51 print((BIG << 13) & M32, (LOW << 5) & M32, M32 & (BIG << 62), (BIG << 63) & M63, (-1 << 64) & M63)
-152 53 log: list[int] = []
-155 54 print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
-165 56 print((12345 << 13) & -256, -256 & (-12345 << 13), (1 << 62) & LOW)
-167 58 mask = M32
-168 59 print((12345 << 13) & mask)
-169 60 rng = Rng(2463534242)
-171 61 print([rng.next() for _ in range(8)], rng.state)
-180 62 rng = Rng(BIG)   # a state past 32 bits: its high bits stay, the shifts' do not
-182 63 print([rng.next() for _ in range(4)])
-193 64 for a in [0, 1, 7, 8, 12345, BIG, BIG - 1]:
-197 65 for b in [1, 2, 7, 8, 12345, BIG]:
-203 66 print(a, b, mods(a, b))
-209 67 for b in [7, -7, BIG, -1, LOW]:
-215 68 print(b, lowest(LOW, b), lowest(b, LOW))
-f 109 221 46 main
+120 47 for x in [0, 1, -1, 12345, -12345, 1 << 40, -(1 << 40), BIG, LOW, BIG - 1, LOW + 1]:
+126 48 for n in [0, 1, 5, 13, 31, 32, 33, 62, 63, 64, 70, 200]:
+146 49 print(x, n, masked(x, n))
+152 51 print((BIG << 13) & M32, (LOW << 5) & M32, M32 & (BIG << 62), (BIG << 63) & M63, (-1 << 64) & M63)
+153 53 log: list[int] = []
+156 54 print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
+166 56 print((12345 << 13) & -256, -256 & (-12345 << 13), (1 << 62) & LOW)
+168 58 mask = M32
+169 59 print((12345 << 13) & mask)
+170 60 rng = Rng(2463534242)
+172 61 print([rng.next() for _ in range(8)], rng.state)
+181 62 rng = Rng(BIG)   # a state past 32 bits: its high bits stay, the shifts' do not
+183 63 print([rng.next() for _ in range(4)])
+194 64 for a in [0, 1, 7, 8, 12345, BIG, BIG - 1]:
+198 65 for b in [1, 2, 7, 8, 12345, BIG]:
+204 66 print(a, b, mods(a, b))
+210 67 for b in [7, -7, BIG, -1, LOW]:
+216 68 print(b, lowest(LOW, b), lowest(b, LOW))
+f 109 222 46 main

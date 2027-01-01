@@ -16,6 +16,8 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 405 813 class Connection:
 548 504 def __iter__(self) -> Iterator[Any]:
 585 775 def __iter__(self) -> Iterator[Any]:
+757 1090 def complete_statement(statement: str) -> bool:
+759 1092 return _complete(statement)
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 390 def __init__(self, message: str = "") -> None:
 62 391 super().__init__(message)
@@ -561,66 +563,64 @@ l 1842 1846
 2658 810 return upper
 2673 1079 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
 2682 1086 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
-2689 1090 def complete_statement(statement: str) -> bool:
-2691 1092 return _complete(statement)
-2695 0 
-2702 346 sqlite_version: str = _version()
-2705 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2716 349 _ERROR_NAMES: dict[int, str] = {
-2827 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2830 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2836 0 
-g 3231
-g 3267
-g 3272
-g 3275
-g 3278
-g 3281
-g 3284
-g 3287
+2688 0 
+2695 346 sqlite_version: str = _version()
+2698 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2709 349 _ERROR_NAMES: dict[int, str] = {
+2820 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2823 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2829 0 
+g 3224
+g 3260
+g 3265
+g 3268
+g 3271
+g 3274
+g 3277
+g 3280
+g 3350
+g 3354
 g 3357
-g 3361
-g 3364
-g 3367
-g 3370
-g 3375
-g 3380
-g 3385
+g 3360
+g 3363
+g 3368
+g 3373
+g 3378
+g 3383
 g 3390
-g 3397
+g 3394
+g 3398
 g 3401
 g 3405
 g 3408
-g 3412
-g 3415
-g 3421
-g 3424
-g 3427
-g 3430
-g 3433
-g 3436
-g 3526
-g 3539
+g 3414
+g 3417
+g 3420
+g 3423
+g 3426
+g 3429
+g 3519
+g 3532
+g 3535
+g 3538
 g 3542
-g 3545
-g 3549
-g 3554
+g 3547
+g 3550
 g 3557
-g 3564
-g 3568
-g 3572
-g 3578
-g 3583
-g 3589
-g 3594
-g 3597
-g 3600
-g 3603
+g 3561
+g 3565
+g 3571
+g 3576
+g 3582
+g 3587
+g 3590
+g 3593
+g 3596
+g 3599
+g 3602
 g 3606
-g 3609
-g 3613
-g 3618
-g 3621
+g 3611
+g 3614
 file std_sqlite3.cppm std_sqlite3.py
 56 185 def parameters_that_use(cur: sqlite3.Cursor, how: int) -> Iterator[list[Any]]:
 134 361 con.row_factory = lambda cursor, row: [row, "made"]
@@ -949,55 +949,55 @@ f 1053 1057 361 <lambda>
 1103 342 for row in con.execute(sql):
 1109 343 if isinstance(row, sqlite3.Row):
 1111 344 key, name = row["ID"], row["name"]
-1122 345 if isinstance(key, int) and isinstance(name, str):
-1125 346 print(key + 1, name.upper(), len(row), row.keys(), show(row[0]), show(row[-2]), [show(v) for v in row][:2])
-l 1153 1158
-l 1159 1160
-1166 347 kept.append(row)
-1169 348 missing: list[Any] = ["no such", 3, -4]
-1171 349 for wrong in missing:
-1172 350 try:
-1174 351 print(show(row[wrong]))
-l 1173 1181
-1183 353 print(e)
-l 1182 1185
-1191 354 again = [row for row in con.execute(sql).fetchall() if isinstance(row, sqlite3.Row)]
-1208 355 print(len(again), again[0] == kept[0], again[1] == kept[0], hash(again[0]) == hash(kept[0]))
-1229 356 print(values_of(before.execute(sql).fetchone()))   # (made before the store)
-1237 357 before.row_factory = lengths
-g 1245
-1246 357 before.row_factory = lengths
-1251 358 got = before.execute(sql).fetchone()
-1255 359 if isinstance(got, list):
-1257 360 print([show(v) for v in got])
-1268 361 con.row_factory = lambda cursor, row: [row, "made"]
-g 1273
-1274 361 con.row_factory = lambda cursor, row: [row, "made"]
-1282 362 for row in con.execute("select 5"):
-1288 363 if isinstance(row, list):
-1290 364 print(values_of(row[0]), show(row[1]))
-1303 365 con.row_factory = None
-1305 366 print(rows(con.execute("select 6")))
-f 1061 1311 336 factories
-1314 369 def main() -> None:
-1318 370 con = sqlite3.connect(":memory:")
-1321 371 values(con)
-1322 372 parameters(con)
-1323 373 cursors(con)
-1324 374 errors(con)
-1325 375 con.close()
-1326 376 factories()
-1327 377 nones()
-1328 378 levels()
-1329 379 recursion()
-1330 380 dropped()
-1331 381 transactions()
-1332 382 shared()
-1333 383 many()
-1335 384 print(sqlite3.complete_statement("select 1;"), sqlite3.complete_statement("select 1"))
-1338 385 print(sqlite3.apilevel, sqlite3.paramstyle, sqlite3.sqlite_version != "", sqlite3.SQLITE_CONSTRAINT_UNIQUE)
-f 1315 1340 369 main
-1343 3 import sqlite3
-1349 388 main()
-f 1344 1350 1 <module>
-1354 3 import sqlite3
+1120 345 if isinstance(key, int) and isinstance(name, str):
+1123 346 print(key + 1, name.upper(), len(row), row.keys(), show(row[0]), show(row[-2]), [show(v) for v in row][:2])
+l 1151 1156
+l 1157 1158
+1165 347 kept.append(row)
+1168 348 missing: list[Any] = ["no such", 3, -4]
+1170 349 for wrong in missing:
+1171 350 try:
+1173 351 print(show(row[wrong]))
+l 1172 1180
+1182 353 print(e)
+l 1181 1184
+1190 354 again = [row for row in con.execute(sql).fetchall() if isinstance(row, sqlite3.Row)]
+1207 355 print(len(again), again[0] == kept[0], again[1] == kept[0], hash(again[0]) == hash(kept[0]))
+1228 356 print(values_of(before.execute(sql).fetchone()))   # (made before the store)
+1236 357 before.row_factory = lengths
+g 1244
+1245 357 before.row_factory = lengths
+1250 358 got = before.execute(sql).fetchone()
+1254 359 if isinstance(got, list):
+1256 360 print([show(v) for v in got])
+1267 361 con.row_factory = lambda cursor, row: [row, "made"]
+g 1272
+1273 361 con.row_factory = lambda cursor, row: [row, "made"]
+1281 362 for row in con.execute("select 5"):
+1287 363 if isinstance(row, list):
+1289 364 print(values_of(row[0]), show(row[1]))
+1302 365 con.row_factory = None
+1304 366 print(rows(con.execute("select 6")))
+f 1061 1310 336 factories
+1313 369 def main() -> None:
+1317 370 con = sqlite3.connect(":memory:")
+1320 371 values(con)
+1321 372 parameters(con)
+1322 373 cursors(con)
+1323 374 errors(con)
+1324 375 con.close()
+1325 376 factories()
+1326 377 nones()
+1327 378 levels()
+1328 379 recursion()
+1329 380 dropped()
+1330 381 transactions()
+1331 382 shared()
+1332 383 many()
+1334 384 print(sqlite3.complete_statement("select 1;"), sqlite3.complete_statement("select 1"))
+1337 385 print(sqlite3.apilevel, sqlite3.paramstyle, sqlite3.sqlite_version != "", sqlite3.SQLITE_CONSTRAINT_UNIQUE)
+f 1314 1339 369 main
+1342 3 import sqlite3
+1348 388 main()
+f 1343 1349 1 <module>
+1353 3 import sqlite3

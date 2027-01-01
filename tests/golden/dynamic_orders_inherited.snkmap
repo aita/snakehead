@@ -19,6 +19,6 @@ f 85 91 12 __le__
 f 95 102 12 __ge__
 105 3 from functools import total_ordering
 129 11 print(A(12) > A(5), A(1) < A(2), A(1) <= A(1), A(1) >= A(2))
-143 14 print(Z(1) < Z(2), Z(1) <= Z(1), Z(3) >= Z(3))
-f 106 153 1 <module>
-157 3 from functools import total_ordering
+146 14 print(Z(1) < Z(2), Z(1) <= Z(1), Z(3) >= Z(3))
+f 106 158 1 <module>
+162 3 from functools import total_ordering

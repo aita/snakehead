@@ -314,14 +314,10 @@ Int bounds(list<Int> xs)
     SNK_DEF("bounds", 90, Int);
 
     Int t = 0;
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_GC_WITH(xs, t, i_from_1, i_to_1, i_range_1);
-    {
-        Int i;
-        for (; i_range_1.next(i); ) {
-                    SNK_GC_WITH(xs, t, i_from_1, i_to_1, i_range_1, i); SNK_POLL(92);
+    for (std::int64_t i_i_1 = 0; i_i_1 < py::len(xs).value(); ) {  SNK_GC_WITH(xs, t); SNK_POLL(92);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, py::len(xs).value(), 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC_WITH(xs, t);
+            Int i = i_i_1;
             t = py::own::add<1>(t, xs.unchecked(i.value()));
             // L94: if (i := i + 1) < len(xs):
             //          t += xs[i] * 10
@@ -330,11 +326,10 @@ Int bounds(list<Int> xs)
                 t = py::own::add<3>(t, xs.unchecked(i.value()) * 10);
             }
         }
-                SNK_GC_WITH(xs, t, i_from_1, i_to_1, i_range_1);
     }
     std::int64_t n = py::len(xs).value();
     std::int64_t j = 0;
-    while (j < n) {  SNK_GC_WITH(xs, t, i_from_1, i_to_1, i_range_1); SNK_POLL(98);
+    while (j < n) {  SNK_GC_WITH(xs, t); SNK_POLL(98);
         // L99: t += xs[j] if (n := n - 1) > j else 0
         n = n - 1;
         t = py::own::add<1>(t, n > j ? xs.unchecked(j) : Int(0));
@@ -426,10 +421,11 @@ void held()
 void main()
 {
     SNK_DEF("main", 122, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Int) use_global_1, (fn<Int()>) s, (Int) result_1,
-            (list<Int>) comp, (Int) elt, (assignment_expr_shared::chain*) chain_1, (Int) bounds_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Int) use_global_1, (fn<Int()>) s, (Int) result_1,
+                    (list<Int>) comp, (Int) elt, (assignment_expr_shared::chain*) chain_1,
+                    (Int) bounds_1);
     assignment_expr_shared::held();  SNK_CHECK(123);
     // L124: print(use_global(3), use_global(0), count)
     Int use_global_1 = assignment_expr_shared::use_global(3);
@@ -452,7 +448,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(chain_1); SNK_CHECK(127);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(127);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(127); SNK_KEEP(node_obj);
     // L128: print(deep(Node(1, Node(2, Node(3, Node(4))))))
     Int deep_1 = assignment_expr_shared::deep(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 2,

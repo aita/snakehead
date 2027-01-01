@@ -28,7 +28,7 @@ f 61 106 22 joined
 115 34 return joined(rounds).hex()
 f 111 117 32 in_a_job
 120 37 def main() -> None:
-133 38 print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
+127 38 print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
 139 39 print(joined(9))
 141 40 kept = [pick(k) for k in range(6)]
 149 41 for _ in range(3):

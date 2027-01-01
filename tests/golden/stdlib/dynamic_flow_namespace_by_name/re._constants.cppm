@@ -199,36 +199,131 @@ inline constexpr py::TypeTable PatternError_table_{reflect_pool_, PatternError_m
 SNK_SMALL list<str> opnames();
 
 // L168: def atnames() -> list[str]:
-SNK_SMALL list<str> atnames();
+inline SNK_SMALL list<str> atnames()
+{
+    return [] {
+        static constexpr py::TextRow snk_rows_[] = {
+            "AT_BEGINNING",
+            "AT_BEGINNING_LINE",
+            "AT_BEGINNING_STRING",
+            "AT_BOUNDARY",
+            "AT_NON_BOUNDARY",
+            "AT_END",
+            "AT_END_LINE",
+            "AT_END_STRING",
+            "AT_LOC_BOUNDARY",
+            "AT_LOC_NON_BOUNDARY",
+            "AT_UNI_BOUNDARY",
+            "AT_UNI_NON_BOUNDARY",
+        };
+        return py::of_rows<list<str>>(snk_rows_);
+    }();
+}
 
 // L174: def chnames() -> list[str]:
-SNK_SMALL list<str> chnames();
+inline SNK_SMALL list<str> chnames()
+{
+    return [] {
+        static constexpr py::TextRow snk_rows_[] = {
+            "CATEGORY_DIGIT",
+            "CATEGORY_NOT_DIGIT",
+            "CATEGORY_SPACE",
+            "CATEGORY_NOT_SPACE",
+            "CATEGORY_WORD",
+            "CATEGORY_NOT_WORD",
+            "CATEGORY_LINEBREAK",
+            "CATEGORY_NOT_LINEBREAK",
+            "CATEGORY_LOC_WORD",
+            "CATEGORY_LOC_NOT_WORD",
+            "CATEGORY_UNI_DIGIT",
+            "CATEGORY_UNI_NOT_DIGIT",
+            "CATEGORY_UNI_SPACE",
+            "CATEGORY_UNI_NOT_SPACE",
+            "CATEGORY_UNI_WORD",
+            "CATEGORY_UNI_NOT_WORD",
+            "CATEGORY_UNI_LINEBREAK",
+            "CATEGORY_UNI_NOT_LINEBREAK",
+        };
+        return py::of_rows<list<str>>(snk_rows_);
+    }();
+}
 
 // L185: def op_ignore(op: int) -> int:
-SNK_SMALL Int op_ignore(Int op);
+inline SNK_SMALL Int op_ignore(Int op)
+{
+    return op == LITERAL ? Int(LITERAL_IGNORE) : Int(NOT_LITERAL_IGNORE);
+}
 
 // L189: def op_locale_ignore(op: int) -> int:
-SNK_SMALL Int op_locale_ignore(Int op);
+inline SNK_SMALL Int op_locale_ignore(Int op)
+{
+    return op == LITERAL ? Int(LITERAL_LOC_IGNORE) : Int(NOT_LITERAL_LOC_IGNORE);
+}
 
 // L193: def op_unicode_ignore(op: int) -> int:
-SNK_SMALL Int op_unicode_ignore(Int op);
+inline SNK_SMALL Int op_unicode_ignore(Int op)
+{
+    return op == LITERAL ? Int(LITERAL_UNI_IGNORE) : Int(NOT_LITERAL_UNI_IGNORE);
+}
 
 // L197: def at_multiline(at: int) -> int:
-SNK_SMALL Int at_multiline(Int at);
+inline SNK_SMALL Int at_multiline(Int at)
+{
+    if (at == AT_BEGINNING) {
+        return AT_BEGINNING_LINE;
+    }
+    if (at == AT_END) {
+        return AT_END_LINE;
+    }
+    return at;
+}
 
 // L205: def at_locale(at: int) -> int:
-SNK_SMALL Int at_locale(Int at);
+inline SNK_SMALL Int at_locale(Int at)
+{
+    if (at == AT_BOUNDARY) {
+        return AT_LOC_BOUNDARY;
+    }
+    if (at == AT_NON_BOUNDARY) {
+        return AT_LOC_NON_BOUNDARY;
+    }
+    return at;
+}
 
 // L213: def at_unicode(at: int) -> int:
-SNK_SMALL Int at_unicode(Int at);
+inline SNK_SMALL Int at_unicode(Int at)
+{
+    if (at == AT_BOUNDARY) {
+        return AT_UNI_BOUNDARY;
+    }
+    if (at == AT_NON_BOUNDARY) {
+        return AT_UNI_NON_BOUNDARY;
+    }
+    return at;
+}
 
 // L221: def ch_locale(ch: int) -> int:
-SNK_SMALL Int ch_locale(Int ch);
+inline SNK_SMALL Int ch_locale(Int ch)
+{
+    if (ch == CATEGORY_WORD) {
+        return CATEGORY_LOC_WORD;
+    }
+    if (ch == CATEGORY_NOT_WORD) {
+        return CATEGORY_LOC_NOT_WORD;
+    }
+    return ch;
+}
 
 // L229: def ch_unicode(ch: int) -> int:
-SNK_SMALL Int ch_unicode(Int ch);
+inline SNK_SMALL Int ch_unicode(Int ch)
+{
+    return ch < CATEGORY_LOC_WORD ? CATEGORY_UNI_DIGIT + ch : ch;
+}
 
 // L234: def ch_negate(ch: int) -> int:
-SNK_SMALL Int ch_negate(Int ch);
+inline SNK_SMALL Int ch_negate(Int ch)
+{
+    return static_cast<std::int64_t>(ch.low_bits() & 1ULL) == 0 ? ch + 1 : ch - 1;
+}
 
 }  // namespace snk::re::_constants

@@ -163,32 +163,32 @@ void Post::post_init_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Below>) below_obj, (py::stack<Twice>) twice_obj,
-            (py::stack<Twice>) twice_obj_1, (py::stack<Twice>) twice_obj_2,
-            (py::stack<Twice>) twice_obj_3, (py::stack<Twice>) twice_obj_4,
-            (py::stack<Twice>) twice_obj_5, (list<Any>) comp, (Any) snk_u, (list<Any>) comp_2,
-            (Any) snk_u_1, (Twice*) self_1, (Twice*) self_2, (Pair*) print_arg0,
-            (Pair*) print_arg1);
 
-    py::stack<Below> below_obj;  SNK_KEEP(below_obj);
-    py::stack<Twice> twice_obj;  SNK_KEEP(twice_obj);
-    py::stack<Twice> twice_obj_1;  SNK_KEEP(twice_obj_1);
-    py::stack<Twice> twice_obj_2;  SNK_KEEP(twice_obj_2);
-    py::stack<Twice> twice_obj_3;  SNK_KEEP(twice_obj_3);
-    py::stack<Twice> twice_obj_4;  SNK_KEEP(twice_obj_4);
-    py::stack<Twice> twice_obj_5;  SNK_KEEP(twice_obj_5);
+    py::stack<Below> below_obj;
+    py::stack<Twice> twice_obj;
+    py::stack<Twice> twice_obj_1;
+    py::stack<Twice> twice_obj_2;
+    py::stack<Twice> twice_obj_3;
+    py::stack<Twice> twice_obj_4;
+    py::stack<Twice> twice_obj_5;
     dynamic_dataclass_super_init::snk_u_Zudyncls_CountedZd_made =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_super_init::snk_u_Zudyncls_CountedZd_made =
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
 
     // L47: print([Below(i).k for i in range(100, 105)], Counted.made)
-    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS((py::stack<Below>) below_obj, (py::stack<Twice>) twice_obj,
+                    (py::stack<Twice>) twice_obj_1, (py::stack<Twice>) twice_obj_2,
+                    (py::stack<Twice>) twice_obj_3, (py::stack<Twice>) twice_obj_4,
+                    (py::stack<Twice>) twice_obj_5, comp, (Any) snk_u, (list<Any>) comp_2,
+                    (Any) snk_u_1, (Twice*) self_1, (Twice*) self_2, (Pair*) print_arg0,
+                    (Pair*) print_arg1);
 
     for (std::int64_t i = 100; i < 105; ) {  SNK_GC_POLL(47);
 
         const std::int64_t i_end_1 = py::range_block_end(i, 105, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC(); SNK_KEEP(below_obj);
 
             Below* below_1 = py::init_rooted(below_obj.make(), py::small(i));  SNK_CHECK(47);
             comp.append(py::box(below_1->k));  SNK_CHECK(47);
@@ -203,7 +203,7 @@ void snk_h_top()
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(48);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
-        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC(); SNK_KEEP(twice_obj);
             Twice* twice_1 = py::init_rooted(twice_obj.make(), py::small(i_2));  SNK_CHECK(48);
             comp_2.append(py::box(twice_1->k));  SNK_CHECK(48);
         }
@@ -211,16 +211,18 @@ void snk_h_top()
     Any snk_u_1 = py::box(comp_2);  SNK_KEEP(snk_u_1); SNK_DROP(comp_2); SNK_GC();
     Int tmp_2 = py::unbox_int(dynamic_dataclass_super_init::snk_u_Zudyncls_CountedZd_made, nullptr);
             SNK_CHECK(48); SNK_GC_WITH(tmp_2);
-    py::print(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(48);
+    py::print(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(48); SNK_KEEP(twice_obj_2);
     // L49: print(Twice(1).same(Twice(1)), Twice(1).same(Twice(2)), Twice(1).same(3))
     Twice* twice_2 = py::init_rooted(twice_obj_2.make(), 1);  SNK_CHECK_GC(49);
-    Twice* self_1 = twice_2;  SNK_KEEP(self_1);
+    Twice* self_1 = twice_2;  SNK_KEEP(self_1, twice_obj_1);
     Twice* twice_3 = py::init_rooted(twice_obj_1.make(), 1);  SNK_CHECK_GC(49);
-    bool same_1 = self_1->same<Twice*>(twice_3);  SNK_DROP(self_1); SNK_CHECK(49);
+    bool same_1 = self_1->same<Twice*>(twice_3);
+            SNK_DROP(self_1); SNK_CHECK(49); SNK_KEEP(twice_obj_4);
     Twice* twice_4 = py::init_rooted(twice_obj_4.make(), 1);  SNK_CHECK_GC(49);
-    Twice* self_2 = twice_4;  SNK_KEEP(self_2);
+    Twice* self_2 = twice_4;  SNK_KEEP(self_2, twice_obj_3);
     Twice* twice_5 = py::init_rooted(twice_obj_3.make(), 2);  SNK_CHECK_GC(49);
-    bool same_2 = self_2->same<Twice*>(twice_5);  SNK_DROP(self_2); SNK_CHECK(49);
+    bool same_2 = self_2->same<Twice*>(twice_5);
+            SNK_DROP(self_2); SNK_CHECK(49); SNK_KEEP(twice_obj_5);
     Twice* twice_6 = py::init_rooted(twice_obj_5.make(), 1);  SNK_CHECK_GC(49);
     bool same_3 = twice_6->same<Int>(3);  SNK_CHECK(49);
     py::print(same_1, same_2, same_3);  SNK_GC();

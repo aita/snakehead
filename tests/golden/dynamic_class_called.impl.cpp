@@ -383,6 +383,14 @@ void main()
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_args_1{"args"};
+    py::stack<Bare> bare_obj;
+    static constinit const py::dyn::Site site_args_2{"args"};
+    static constinit const py::dyn::Site site_x_4{"x"};
+    static constinit const py::dyn::Site site_x_5{"x"};
+    static constinit const py::dyn::Site site_x_6{"x"};
+    py::stack<Pair> pair_obj;
+    py::stack<Pair> pair_obj_1;
+    static constinit const py::dyn::Site site_x_7{"x"};
             SNK_ROOTS((py::stack<Bare>) bare_obj, (py::stack<Pair>) pair_obj,
                     (py::stack<Pair>) pair_obj_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) make, (Any) made,
@@ -397,14 +405,6 @@ void main()
                     (Any) held126_3, (Pair*) tcall_value_5, (const py::Descriptor*) tcall_type_5,
                     (list<Any>) tcall_arg0_5, (str) tcall_arg1, (Pair*) pair, (Pair*) held129,
                     (Any) x);
-    py::stack<Bare> bare_obj;  SNK_KEEP(bare_obj);
-    static constinit const py::dyn::Site site_args_2{"args"};
-    static constinit const py::dyn::Site site_x_4{"x"};
-    static constinit const py::dyn::Site site_x_5{"x"};
-    static constinit const py::dyn::Site site_x_6{"x"};
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    static constinit const py::dyn::Site site_x_7{"x"};
     // L110: print(type(K0)([N(9)][0]).x.n)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 110);  SNK_GC();
@@ -465,7 +465,7 @@ void main()
     const py::Descriptor* tcall_type_2 =
             list<const py::Descriptor*>{&Bare::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_2);
     std::int64_t tcall_arg0_2 = 30;
-    if (tcall_type_2 == &Bare::descriptor) {
+    if (tcall_type_2 == &Bare::descriptor) {  SNK_KEEP(bare_obj);
         tcall_value_2 = py::init_rooted(bare_obj.make(), py::box(Int(tcall_arg0_2)));
                 SNK_KEEP(tcall_value_2); SNK_CHECK_GC(119);
     } else {
@@ -534,7 +534,7 @@ void main()
             list<const py::Descriptor*>{&Pair::descriptor}.unchecked(0);  SNK_KEEP(tcall_type_5);
     list<Any> tcall_arg0_5{py::box(Int(1))};  SNK_KEEP(tcall_arg0_5); SNK_GC();
     str tcall_arg1 = py::to_str(Int(2));  SNK_KEEP(tcall_arg1); SNK_GC();
-    if (tcall_type_5 == &Pair::descriptor) {
+    if (tcall_type_5 == &Pair::descriptor) {  SNK_KEEP(pair_obj);
         tcall_value_5 = py::init_fresh(pair_obj.make(), py::box(tcall_arg0_5), py::box(tcall_arg1));
                 SNK_KEEP(tcall_value_5); SNK_GC();
     } else {
@@ -550,7 +550,7 @@ void main()
             SNK_DROP(tcall_type_3, tcall_type_4, tcall_type_5, tcall_value, tcall_value_2);
             SNK_DROP(tcall_value_3, tcall_value_4, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
     Pair* pair = tcall_value_5;  SNK_KEEP(pair); SNK_DROP(tcall_value_5);
-    dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(128);
+    dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(128); SNK_KEEP(pair_obj_1);
     // L129: print(pair, pair._replace(b=[3]))
     Pair* held129 = py::init_fresh(pair_obj_1.make(), pair->a, py::box(list<Any>{py::box(Int(3))}));
             SNK_KEEP(held129); SNK_GC();

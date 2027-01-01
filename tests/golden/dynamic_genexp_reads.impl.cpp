@@ -3273,10 +3273,10 @@ void loop()
 {
     SNK_DEF("loop", 50, void);
 
-    py::Cell<Int>* i = py::make<py::Cell<Int>>();
-    py::Cell<Int>* k = py::make<py::Cell<Int>>();
     list<Any> gs = list<Any>::to_fill();
-            SNK_ROOTS(i, k, gs, (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_54_18,
+    py::Cell<Int>* k = py::make<py::Cell<Int>>();
+    py::Cell<Int>* i = py::make<py::Cell<Int>>();
+            SNK_ROOTS(gs, k, i, (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_54_18,
                     (list<Any>) comp, (Any) g);
     for (std::int64_t i_value = 0; i_value < 3; ) {  SNK_GC_POLL(52);
         const std::int64_t i_value_end_1 = py::range_block_end(i_value, 3, 1);
@@ -3334,8 +3334,8 @@ void clauses()
     SNK_DEF("clauses", 58, void);
 
     py::Cell<Int>* lo = py::make<py::Cell<Int>>();
-    py::Cell<Int>* m = py::make<py::Cell<Int>>();
     lo->value = 0;
+    py::Cell<Int>* m = py::make<py::Cell<Int>>();
     m->value = 2;
     // L61: g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
     fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_61_8 = _genexpr_61_8_closure_15{};
@@ -3532,12 +3532,12 @@ void later()
 {
     SNK_DEF("later", 86, void);
 
-    py::Cell<Any>* late = py::make<py::Cell<Any>>();
     Any g = py::dyn::unbound();
+    py::Cell<Any>* late = py::make<py::Cell<Any>>();
     late->value = py::stored<Any>(late, py::dyn::unbound());
     // L87: g = (x + late for x in [1])
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_87_8 = _genexpr_87_8_closure_28{};
-            SNK_ROOTS(late, (Any) g, _genexpr_87_8, (Any) tmp_1, (Iterator<Any>*) result_1,
+            SNK_ROOTS((Any) g, late, _genexpr_87_8, (Any) tmp_1, (Iterator<Any>*) result_1,
                     (Any) genexpr_87_8);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
@@ -3580,19 +3580,17 @@ void unpacked()
 {
     SNK_DEF("unpacked", 92, void);
 
+    Int a_value = 1;
+    Int b_value = 2;
     py::Cell<Int>* a = py::make<py::Cell<Int>>();
-    py::Cell<Int>* b = py::make<py::Cell<Int>>();
-    auto held = std::pair<Int, Int>{1, 2};
-    auto& [a_value, b_value] = held;
     a->value = py::stored<Int>(a, a_value);
+    py::Cell<Int>* b = py::make<py::Cell<Int>>();
     b->value = py::stored<Int>(b, b_value);
     // L94: g = (x + a * b for x in [0])
     fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_94_8 = _genexpr_94_8_closure_30{};
-            SNK_ROOTS(a, b, (py::shadow::ErasedWide) held,
-                    (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_94_8, (Any) tmp_1,
-                    (fn<Any()>) tmp_2, (fn<Any()>) tmp_3, (Iterator<Any>*) result_1,
-                    (Any) genexpr_94_8, (Any) g, (std::pair<Int, Int>) values_1);
-            SNK_KEEP(held, _genexpr_94_8);
+            SNK_ROOTS(a_value, b_value, a, b, _genexpr_94_8, (Any) tmp_1, (fn<Any()>) tmp_2,
+                    (fn<Any()>) tmp_3, (Iterator<Any>*) result_1, (Any) genexpr_94_8, (Any) g,
+                    (std::pair<Int, Int>) values_1);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(0))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
     fn<Any()> tmp_2 = lambda_closure_31{a};  SNK_KEEP(tmp_2);
@@ -3603,8 +3601,8 @@ void unpacked()
     Any g = genexpr_94_8;  SNK_KEEP(g);
     // L95: a, b = 3, 4
     std::pair<Int, Int> values_1 = std::pair<Int, Int>{3, 4};  SNK_KEEP(values_1);
-    a_value = values_1.first;
-    b_value = values_1.second;  SNK_KEEP(held);
+    a_value = values_1.first;  SNK_KEEP(a_value);
+    b_value = values_1.second;  SNK_KEEP(b_value);
     a->value = py::stored<Int>(a, a_value);
     b->value = py::stored<Int>(b, b_value);
     // L96: print(list(g))

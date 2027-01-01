@@ -21,12 +21,6 @@ using py::Int, py::dict, py::str;
 
 constexpr const char* snk_file_ = "rules.py";
 
-// L8: def rule_count() -> int:
-SNK_SMALL Int rule_count()
-{
-    return py::len(rules::RULES) + rules::DONE;
-}
-
 // rules.py's top, which the initialisation runs.
 void snk_h_top()
 {

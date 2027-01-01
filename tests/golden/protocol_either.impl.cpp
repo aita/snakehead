@@ -61,10 +61,10 @@ SNK_SMALL S* pick(bool c)
 void main()
 {
     SNK_DEF("main", 50, void);
-    SNK_ROOTS((py::stack<Held>) held_obj, (H*) h, (Int) next_1, (Int) one_1, (Int) next_3);
 
-    py::stack<Held> held_obj;  SNK_KEEP(held_obj);
-    H* h = py::init(py::make<H>(), 1);  SNK_KEEP(h);
+    py::stack<Held> held_obj;
+    H* h = py::init(py::make<H>(), 1);
+            SNK_ROOTS((py::stack<Held>) held_obj, h, (Int) next_1, (Int) one_1, (Int) next_3);
     // L52: print(pick(True).next(), pick(False).next())
     S* pick_1 = protocol_either::pick(true);  SNK_CHECK(52);
     Int next_1 = pick_1->next();  SNK_KEEP(next_1); SNK_CHECK(52);
@@ -81,7 +81,7 @@ void main()
     Int next_3 = two_1->next();  SNK_KEEP(next_3); SNK_CHECK(54);
     S* two_2 = protocol_either::two<G*, H*>(py::make<G>(), h, false);  SNK_CHECK(54);
     Int next_4 = two_2->next();  SNK_CHECK(54);
-    py::print(next_3, next_4, h->n);  SNK_CHECK_GC(54);
+    py::print(next_3, next_4, h->n);  SNK_CHECK_GC(54); SNK_KEEP(held_obj);
     Held* held = py::init(held_obj.make(), py::make<S_of<G*>>(py::make<G>()));  SNK_GC();
     // L56: print(held.other(h, True).next(), held.other(h, False).next(), h.n)
     Int next_5 = held->other(py::make<S_of<H*>>(h), true)->next();  SNK_CHECK(56);

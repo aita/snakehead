@@ -682,9 +682,7 @@ bytes memoryview::_bytes()
 // L384: def tolist(self) -> list[int]:
 list<Int> memoryview::tolist()
 {
-    SNK_LIB_FRAME(list<Int>);
-    SNK_ROOTS_IN(py::ctx(), this, (bytes) data, (list<Int>) comp, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_LIB_FRAME(list<Int>);  SNK_ROOTS_IN(py::ctx(), this, (bytes) data, (list<Int>) comp);
 
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(385);
     if (py::load(this->_kind) == 1) {
@@ -695,30 +693,13 @@ list<Int> memoryview::tolist()
     py::ListNote comp_own_1 = comp.look();
     // L389: [_word(data, _NOTHING, _FIXED, i64(0), stop, self._kind, i) for i in range(len(data) //
     //         self._width())]
-    Int i_from_1 = Int(0);
     Int floordiv_1{};
     SNK_REQUIRE(py::floordiv(py::len(data), _width(), floordiv_1), 389);
-    Int i_to_1 = floordiv_1;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            comp.append(py::views::word(data, py::load_global(snakehead_memoryview::NOTHING_),
-                    py::load_global(snakehead_memoryview::FIXED_), static_cast<std::int64_t>(0),
-                    stop, py::load(this->_kind), i_big_1), py::Asked{comp_own_1});
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            comp.append(py::views::word(data, py::load_global(snakehead_memoryview::NOTHING_),
-                    py::load_global(snakehead_memoryview::FIXED_), static_cast<std::int64_t>(0),
-                    stop, py::load(this->_kind), i), py::Asked{comp_own_1});
-        }
+    std::int64_t i_stop_1 = floordiv_1.value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        comp.append(py::views::word(data, py::load_global(snakehead_memoryview::NOTHING_),
+                py::load_global(snakehead_memoryview::FIXED_), static_cast<std::int64_t>(0), stop,
+                py::load(this->_kind), i), py::Asked{comp_own_1});
     }
     return comp;
 }
@@ -962,15 +943,16 @@ bool memoryview::_same_bytes(std::variant<bytearray, bytes> other)
 {
     SNK_LIB_FRAME(bool);
 
+    py::stack<memoryview> memoryview_obj;
     if (py::load(this->_released)) {
         return false;
     }
     if (py::load(this->_kind) != 1) {
                 SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<memoryview>) memoryview_obj,
                         (list<Int>) tolist_1);
-        py::stack<memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
         // L472: return self.tolist() == memoryview(other).tolist()
-        list<Int> tolist_1 = tolist();  SNK_KEEP(tolist_1); SNK_CHECK(472);
+        list<Int> tolist_1 = tolist();
+                SNK_KEEP(tolist_1); SNK_CHECK(472); SNK_KEEP(memoryview_obj);
         memoryview* memoryview_1 = py::init_rooted(memoryview_obj.make(),
                 std::visit([](const auto& x) {
                  return std::variant<Memory*, bytearray, bytes, memoryview*>{
@@ -1424,18 +1406,6 @@ Int _size(str code)
 
 namespace snk::snakehead_memoryview {
 
-// L121: def copied(at: i64, n: int) -> bytes:
-SNK_SMALL bytes copied(std::int64_t at, Int n)
-{
-    SNK_ROOTS_IN(py::ctx(), n);
-
-    return py::views::copied(at, static_cast<std::int64_t>(n.low_bits()));
-}
-
-}  // namespace snk::snakehead_memoryview
-
-namespace snk::snakehead_memoryview {
-
 // L126: def _copied(at: i64, n: i64, /) -> bytes:
 SNK_SMALL bytes _copied(std::int64_t at, std::int64_t n)
 {
@@ -1444,16 +1414,6 @@ SNK_SMALL bytes _copied(std::int64_t at, std::int64_t n)
 
 // L130: def _put(at: i64, data: bytes, /) -> None:
 SNK_SMALL void _put(std::int64_t at, bytes data)
-{
-    py::views::put(at, data);
-}
-
-}  // namespace snk::snakehead_memoryview
-
-namespace snk::snakehead_memoryview {
-
-// L133: def put(at: i64, data: bytes) -> None:
-SNK_SMALL void put(std::int64_t at, bytes data)
 {
     py::views::put(at, data);
 }

@@ -149,6 +149,7 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again);
 
 // L63: lambda data:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     bytes operator()(bytes data);
 
     void trace_fields(py::Tracer&) const;
@@ -156,6 +157,7 @@ struct lambda_closure_10 {
 
 // L64: lambda data:
 struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
     bytes operator()(bytes data);
 
     void trace_fields(py::Tracer&) const;
@@ -163,6 +165,7 @@ struct lambda_closure_11 {
 
 // L65: lambda data:
 struct lambda_closure_12 {
+    static constexpr bool made_anew = true;
     bytes operator()(bytes data);
 
     void trace_fields(py::Tracer&) const;
@@ -170,6 +173,7 @@ struct lambda_closure_12 {
 
 // L66: lambda data:
 struct lambda_closure_13 {
+    static constexpr bool made_anew = true;
     bytes operator()(bytes data);
 
     void trace_fields(py::Tracer&) const;
@@ -233,6 +237,7 @@ struct lambda_closure_20 {
 
 // L88: lambda:
 struct lambda_closure_21 {
+    static constexpr bool made_anew = true;
     str operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -240,6 +245,7 @@ struct lambda_closure_21 {
 
 // L88: lambda:
 struct lambda_closure_22 {
+    static constexpr bool made_anew = true;
     str operator()();
 
     void trace_fields(py::Tracer&) const;

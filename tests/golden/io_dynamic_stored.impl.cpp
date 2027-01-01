@@ -78,17 +78,17 @@ SNK_SMALL void put(Out* o, str n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj, (str) d_1,
-            (str) d_2, (Int) write_1, (str) p_2, (str) p_3, (::snk::io::TextIOWrapper*) tmp_1,
-            (str) _snk_then_close_read_1, (str) p_4, (::snk::io::TextIOWrapper*) tmp_2, (Out*) o_1,
-            (Out*) o_3, (Any) held30, (Out*) o_4, (Any) held30_2, (Any) held30_3);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
     static constinit const py::dyn::Site site_size_1{"size"};
     ::snk::io::snk_h_init();
+            SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
+                    (str) d_1, (str) d_2, (Int) write_1, (str) p_2, (str) p_3,
+                    (::snk::io::TextIOWrapper*) tmp_1, (str) _snk_then_close_read_1, (str) p_4,
+                    (::snk::io::TextIOWrapper*) tmp_2, (Out*) o_1, (Out*) o_3, (Any) held30,
+                    (Out*) o_4, (Any) held30_2, (Any) held30_3);
     ::snk::os::snk_h_init();  SNK_CHECK(4);
-    ::snk::tempfile::snk_h_init();  SNK_CHECK(5);
+    ::snk::tempfile::snk_h_init();  SNK_CHECK(5); SNK_KEEP(temporarydirectory_obj);
 
     // L23: with tempfile.TemporaryDirectory() as d:
     //          p = os.path.join(d, "t.txt")

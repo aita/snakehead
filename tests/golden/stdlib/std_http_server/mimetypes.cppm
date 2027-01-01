@@ -72,12 +72,14 @@ struct MimeTypes;
 
 // L399: lambda p:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     std::pair<str, str> operator()(str p);
     void trace_fields(py::Tracer&) const;
 };
 
 // L407: lambda p:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     std::pair<str, str> operator()(str p);
     void trace_fields(py::Tracer&) const;
 };

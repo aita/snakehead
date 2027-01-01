@@ -88,6 +88,7 @@ SNK_SMALL K* ident(K* x);
 
 // L28: str
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     str operator()(Int snk_h_key);
 
     void trace_fields(py::Tracer&) const;

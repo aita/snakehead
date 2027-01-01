@@ -365,6 +365,9 @@ using RootsOf = std::conditional_t<(slot_bytes<Ts...>() > cleared_slots),
                                    FrameOf<std::index_sequence_for<Ts...>, Ts...>>;
 template <class... Ts>
 using Roots = RootsOf<held_t<std::remove_cvref_t<Ts>>...>;
+// (the frame of a safe point's own, in its slow path: cleared, however many it holds)
+template <class... Ts>
+using PointRoots = FrameOf<std::index_sequence_for<Ts...>, held_t<std::remove_cvref_t<Ts>>...>;
 
 // The frame's link, also kept in a local of its own whose address does not escape, so that
 // unlinking is one store and reads nothing back. A fatal error's jump runs no
@@ -627,7 +630,7 @@ SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... li
 template <class... Ts>
 SNAKEHEAD_COLD void step_with(Ts... live)
 {
-    Roots<Ts...> roots(ctx());
+    PointRoots<Ts...> roots(ctx());
     const Unlink unlink{ctx(), roots.prev};
     if (NoStep::is(roots.prev))   // (of the function whose safe point this is)
         roots.prev = roots.prev->prev;
@@ -639,7 +642,7 @@ SNAKEHEAD_COLD void step_with(Ts... live)
 template <class... Ts>
 SNAKEHEAD_COLD bool poll_with(Ts... live)
 {
-    Roots<Ts...> roots(ctx());
+    PointRoots<Ts...> roots(ctx());
     const Unlink unlink{ctx(), roots.prev};
     if (NoStep::is(roots.prev))
         roots.prev = roots.prev->prev;

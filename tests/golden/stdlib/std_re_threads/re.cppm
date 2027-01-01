@@ -934,45 +934,20 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
     //           if part is not None:
     //               out.append(part)
     //           out.append(t.literals[k + 1])
-    Int k_from_1 = Int(0);
-    Int k_to_1 = py::len(py::load(t->groups));
-    std::int64_t k_a_1 = 0;
-    std::int64_t k_b_1 = 0;
-    bool k_cut_1 = false;
-    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, t, out_, k_from_1, k_to_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
-    if (k_cut_1) {
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1);
-        Int k_big_1;  SNK_KEEP(k_big_1);
-        for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-            // L338: part = self._part(t.groups[k])
-            Int item_2{};
-            SNK_REQUIRE(py::load(t->groups).item(k_big_1, item_2), 338);
-            Optional<AnyStr> part = _part(item_2);  SNK_CHECK(338);
-            if (part != none) {
-                out_.append(py::value_of<AnyStr>(part));
-            }
-            // L341: out.append(t.literals[k + 1])
-            AnyStr item_3 = py::unfilled<AnyStr>();
-            SNK_REQUIRE(py::load(t->literals).item(k_big_1.value() + 1, item_3), 341);
-            out_.append(item_3);
+    std::int64_t k_stop_1 = py::len(py::load(t->groups)).value();
+            SNK_ROOTS_IN(py::ctx(), this, t, out_);
+    for (std::int64_t k = 0; k < k_stop_1; k++) {
+        // L338: part = self._part(t.groups[k])
+        Int item_2{};
+        SNK_REQUIRE(py::load(t->groups).item(k, item_2), 338);
+        Optional<AnyStr> part = _part(item_2);  SNK_CHECK(338);
+        if (part != none) {
+            out_.append(py::value_of<AnyStr>(part));
         }
-    } else {
-        for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-            // L338: part = self._part(t.groups[k])
-            Int item_4{};
-            SNK_REQUIRE(py::load(t->groups).item(k, item_4), 338);
-            Optional<AnyStr> part = _part(item_4);  SNK_CHECK(338);
-            if (part != none) {
-                out_.append(py::value_of<AnyStr>(part));
-            }
-            // L341: out.append(t.literals[k + 1])
-            AnyStr item_5 = py::unfilled<AnyStr>();
-            SNK_REQUIRE(py::load(t->literals).item(k + 1, item_5), 341);
-            out_.append(item_5);
-        }
+        // L341: out.append(t.literals[k + 1])
+        AnyStr item_3 = py::unfilled<AnyStr>();
+        SNK_REQUIRE(py::load(t->literals).item(k + 1, item_3), 341);
+        out_.append(item_3);
     }
             SNK_DROP(t);
     // L342: return _joined(self.string, out)

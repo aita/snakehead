@@ -399,13 +399,12 @@ void smallest_int()
 void flag_updates()
 {
     SNK_DEF("flag_updates", 106, void);
-    SNK_ROOTS((py::stack<Perms>) perms_obj, (Perm) x, (Bits) g);
 
-    py::stack<Perms> perms_obj;  SNK_KEEP(perms_obj);
+    py::stack<Perms> perms_obj;
     Perm x = Perm::R;
-    x = x | Perm::X;  SNK_KEEP(x);
+    x = x | Perm::X;  SNK_ROOTS((py::stack<Perms>) perms_obj, x, (Bits) g);
     x = x & enum_invert_(Perm::R);  SNK_KEEP(x); SNK_GC();
-    x = x ^ Perm::W;  SNK_KEEP(x);
+    x = x ^ Perm::W;  SNK_KEEP(x, perms_obj);
     Perms* o = py::init_rooted(perms_obj.make());  SNK_CHECK_GC(113);
     o->p = o->p | Perm::W;
     // L115: o.all[1] ^= Perm.W | Perm.X
@@ -478,11 +477,11 @@ SNK_SMALL Shade* maybe_shade(Int k)
 void subclass_branches()
 {
     SNK_DEF("subclass_branches", 162, void);
-    SNK_ROOTS((py::stack<Light>) light_obj, (py::stack<Dark>) dark_obj, (Shade*) b, (Shade*) p,
-            (str) name_1, (list<str>) comp, (str) value_1);
 
-    py::stack<Light> light_obj;  SNK_KEEP(light_obj);
-    py::stack<Dark> dark_obj;  SNK_KEEP(dark_obj);
+    py::stack<Light> light_obj;
+    py::stack<Dark> dark_obj;
+            SNK_ROOTS(light_obj, dark_obj, (Shade*) b, (Shade*) p, (str) name_1, (list<str>) comp,
+                    (str) value_1);
     Shade* b = py::len("x") == 1 ? static_cast<Shade*>(light_obj.make())
             : static_cast<Shade*>(dark_obj.make());  SNK_KEEP(b); SNK_GC();
     Shade* p = hunted::maybe_shade(2);  SNK_KEEP(p);
@@ -614,16 +613,16 @@ void converted_with_spec()
 void self_holding_dataclass()
 {
     SNK_DEF("self_holding_dataclass", 232, void);
-    SNK_ROOTS((py::stack<Twig>) twig_obj, (py::stack<Twig>) twig_obj_1, (Twig*) a, (Twig*) b,
-            (Int) print_arg3);
 
-    py::stack<Twig> twig_obj;  SNK_KEEP(twig_obj);
-    py::stack<Twig> twig_obj_1;  SNK_KEEP(twig_obj_1);
+    py::stack<Twig> twig_obj;
+    py::stack<Twig> twig_obj_1;
+            SNK_ROOTS(twig_obj, (py::stack<Twig>) twig_obj_1, (Twig*) a, (Twig*) b,
+                    (Int) print_arg3);
     Twig* a = py::init_fresh(twig_obj.make(), 0,
             list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()),
             py::init_fresh(py::make<Twig>(), 2,
             list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>::to_fill())})});
-            SNK_KEEP(a); SNK_GC();
+            SNK_KEEP(a); SNK_GC(); SNK_KEEP(twig_obj_1);
     Twig* b = py::init_fresh(twig_obj_1.make(), 0,
             list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>::to_fill()),
             py::init_fresh(py::make<Twig>(), 2,

@@ -78,26 +78,24 @@ fn<Int()> shared(Int n)
 {
     SNK_DEF("shared", 17, fn<Int()>);
 
-    py::Cell<Int>* a = py::make<py::Cell<Int>>();
-    py::Cell<Int>* b = py::make<py::Cell<Int>>();
-    auto held = std::pair<Int, Int>{
+    Int a_value =
             (
             []() noexcept { static constexpr py::bigint::Constant<11> k{&py::bigint::Big::gc_type,
             11, 11, {720941217u, 803994746u, 175825445u, 993902009u, 906409603u, 258341137u,
             875757527u, 618569148u, 111067674u, 418446017u, 130392u}};
-            return py::bigint::constant_int(k); }()) + n,
+            return py::bigint::constant_int(k); }()) + n;
+    Int b_value =
             (
             []() noexcept { static constexpr py::bigint::Constant<16> k{&py::bigint::Big::gc_type,
             16, 16, {1018802913u, 235545044u, 1020522857u, 577572506u, 144607198u, 557126936u,
             498753734u, 153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u,
-            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) + n};
-    auto& [a_value, b_value] = held;
+            378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) + n;
+    py::Cell<Int>* a = py::make<py::Cell<Int>>();
     a->value = py::stored<Int>(a, a_value);
+    py::Cell<Int>* b = py::make<py::Cell<Int>>();
     b->value = py::stored<Int>(b, b_value);
     fn<Int()> get = lambda_closure_0{b, a};
-            SNK_ROOTS(n, a, b, (py::shadow::ErasedWide) held, (fn<Int()>) get, (list<Int>) keep,
-                    (Int) x, (Int) y);
-            SNK_KEEP(held, get);
+            SNK_ROOTS(n, a_value, b_value, a, b, get, (list<Int>) keep, (Int) x, (Int) y);
     for (std::int64_t i = 0; i < 6; ) {  SNK_GC_POLL(20);
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -105,8 +103,8 @@ fn<Int()> shared(Int n)
             std::pair<Int, Int> values_1 =
                     std::pair<Int, Int>{py::own::add<1>(a->value * 3, py::small(i)),
                     py::own::add<1>(b->value * 5, a->value)};
-            a_value = values_1.first;
-            b_value = values_1.second;  SNK_KEEP(held);
+            a_value = values_1.first;  SNK_KEEP(a_value);
+            b_value = values_1.second;  SNK_KEEP(b_value);
             a->value = py::stored<Int>(a, a_value);
             b->value = py::stored<Int>(b, b_value);
             py::print(get() % 1000003);
@@ -127,8 +125,8 @@ fn<Int()> shared(Int n)
             36959859u, 633672584u, 581356651u, 92509886u, 9184925u, 56172087u, 1058152476u,
             1072506991u, 276132082u, 537636843u, 76223451u, 607123001u, 410104114u, 334034797u,
             378766409u, 68632952u, 748311885u, 3u}}; return py::bigint::constant_int(k); }()) + n};
-    a_value = values_2.first;
-    b_value = values_2.second;
+    a_value = values_2.first;  SNK_KEEP(a_value);
+    b_value = values_2.second;  SNK_KEEP(b_value);
     a->value = py::stored<Int>(a, a_value);  SNK_DROP(a);
     b->value = py::stored<Int>(b, b_value);  SNK_DROP(b);
     Int x =

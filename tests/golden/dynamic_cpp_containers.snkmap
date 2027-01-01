@@ -69,28 +69,28 @@ l 387 388
 f 287 389 53 groups
 392 71 def walks():
 397 72 r = range(2, 20, 3)
-411 73 print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)), sum(range(101)))
-428 74 for i, ch in enumerate("abc", 1):
-435 75 print(i, ch, end=" ")
-438 76 for p, q in zip([1, 2, 3], "xy"):
-453 77 print(p, q, end=" ")
-457 78 print(list(reversed([1, 2, 3])), list(reversed("ab")))
-482 79 it = iter([10, 20])
-485 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
-504 81 n = 0
-505 82 if n:
-506 83 late = 1
-509 84 try:
-511 85 print(late)
-l 510 520
-521 87 print("UnboundLocalError:", e)
-l 521 522
-523 88 words = "to be or not".split()
-526 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
-f 393 540 71 walks
-543 92 pairs()
-548 93 tables()
-549 94 groups()
-550 95 walks()
-f 544 551 1 <module>
-555 92 pairs()
+410 73 print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)), sum(range(101)))
+427 74 for i, ch in enumerate("abc", 1):
+434 75 print(i, ch, end=" ")
+437 76 for p, q in zip([1, 2, 3], "xy"):
+452 77 print(p, q, end=" ")
+456 78 print(list(reversed([1, 2, 3])), list(reversed("ab")))
+481 79 it = iter([10, 20])
+484 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
+503 81 n = 0
+504 82 if n:
+505 83 late = 1
+508 84 try:
+510 85 print(late)
+l 509 519
+520 87 print("UnboundLocalError:", e)
+l 520 521
+522 88 words = "to be or not".split()
+525 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
+f 393 539 71 walks
+542 92 pairs()
+547 93 tables()
+548 94 groups()
+549 95 walks()
+f 543 550 1 <module>
+554 92 pairs()

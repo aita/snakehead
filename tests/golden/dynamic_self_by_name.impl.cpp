@@ -196,16 +196,16 @@ void snk_h_top()
     static constinit const py::dyn::Site site_made_2{"made"};
     static constinit const py::dyn::Site site_free_1{"free"};
     static constinit const py::dyn::Site site_only_1{"only"};
+    py::stack<C> c_obj;
+    py::stack<B> b_obj;
+    dynamic_self_by_name::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_self_by_name::f = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_self_by_name::snk_h_set_f = false;
             SNK_ROOTS((py::stack<C>) c_obj, (py::stack<B>) b_obj, (Any) tmp_1, (Any) f_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (py::shadow::ErasedWide) held, (Any) g_item_1, (Any) g_1, (Any) g_2, (Any) g_3,
                     (Any) g_4, (Any) held56, (Any) held56_2, (Any) held56_3, (Any) tmp_8,
                     (Any) tmp_9, (Any) tmp_10, (py::shadow::ErasedWide) held_2, (Any) call_item_1);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    dynamic_self_by_name::a = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_self_by_name::f = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_self_by_name::snk_h_set_f = false;
 
     dynamic_self_by_name::says(py::box(&B::descriptor), dict<str, Any>{{"self", py::box(Int(1))}});
             SNK_CHECK_GC(48);
@@ -266,11 +266,12 @@ void snk_h_top()
                     SNK_DROP(g_4); SNK_CHECK(55);
         }
     }
+            SNK_KEEP(c_obj);
     // L56: print(C(self=1, cls=2).kw, B(kw=1).kw, a.func(kw=2))
     C* c_1 =
             py::init(c_obj.make(), dict<str, Any>{{"self", py::box(Int(1))},
             {"cls", py::box(Int(2))}});  SNK_CHECK_GC(56);
-    Any held56 = c_1->kw;  SNK_KEEP(held56);
+    Any held56 = c_1->kw;  SNK_KEEP(held56, b_obj);
     B* b_1 = py::init(b_obj.make(), dict<str, Any>{{"kw", py::box(Int(1))}});  SNK_CHECK_GC(56);
     Any held56_2 = b_1->kw;  SNK_KEEP(held56_2);
     Any held56_3 = py::dyn::run(py::dyn::Op(36), "func/kw",

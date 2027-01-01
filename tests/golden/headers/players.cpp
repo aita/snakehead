@@ -2766,18 +2766,15 @@ void claimed()
 {
     SNK_DEF("claimed", 183, void);
 
-    auto held = std::pair<pads::Names*, pads::Seats*>{py::make<pads::Names>(),
-            py::make<pads::Seats>()};
-    auto& [names, seats] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) i,
-                    (str) _getitem_1, (pads::Pad*) _getitem_2, (list<str>) comp,
-                    (pads::Names*) container192_22, (Int) index192_22_from_1,
-                    (Int) index192_22_to_1, (py::RangeLoop<true>) index192_22_range_1,
-                    (Int) index192_22_big_1);
-            SNK_KEEP(held);
+    pads::Names* names = py::make<pads::Names>();
+    pads::Seats* seats = py::make<pads::Seats>();
+            SNK_ROOTS(names, seats, (py::shadow::ErasedWide) held, (Int) i, (str) _getitem_1,
+                    (pads::Pad*) _getitem_2, (list<str>) comp, (pads::Names*) container192_22,
+                    (Int) index192_22_from_1, (Int) index192_22_to_1,
+                    (py::RangeLoop<true>) index192_22_range_1, (Int) index192_22_big_1);
     {
-        auto&& held_2 = list<Int>{2, 3, -4};  SNK_KEEP(held_2);
-        for (Int i : held_2) {  SNK_KEEP(i); SNK_GC_POLL(186);
+        auto&& held = list<Int>{2, 3, -4};  SNK_KEEP(held);
+        for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(186);
             SNK_TRY {
                 // L188: print(names[i], end=" ")
                 str _getitem_1 =
@@ -2852,7 +2849,7 @@ void claimed()
     Int tmp_1 =
             py::len_result(
             py::host_call(py::host_noraise([](pads::Seats* o, auto... a) { return o->len(a...); }),
-            seats));  SNK_DROP(container192_22); SNK_CHECK(192); SNK_GC_WITH(tmp_1);
+            seats));  SNK_DROP(names, seats, container192_22); SNK_CHECK(192); SNK_GC_WITH(tmp_1);
     py::print(comp, tmp_1);  SNK_DROP(comp); SNK_CHECK_GC(192);
 }
 
@@ -2861,14 +2858,13 @@ void squads()
 {
     SNK_DEF("squads", 195, void);
 
-    auto held = std::pair<Squad*, Squad*>{py::make<Squad>(), py::make<Squad>()};
-    auto& [a, b] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (pads::Pad*) pad_1, (str) snk_u, (Int) snk_u_1,
-                    (Int) snk_u_3, (Int) tmp_1, (pads::Pad*) _getitem_1, (Int) snk_u_4,
-                    (list<Int>) comp, (Squad*) container198_79, (Int) index198_79_from_1,
-                    (Int) index198_79_to_1, (py::RangeLoop<true>) index198_79_range_1,
-                    (Int) index198_79_big_1, (Int) tmp_3);
-            SNK_KEEP(held);
+    Squad* a = py::make<Squad>();
+    Squad* b = py::make<Squad>();
+            SNK_ROOTS(a, b, (pads::Pad*) pad_1, (str) snk_u, (Int) snk_u_1, (Int) snk_u_3,
+                    (Int) tmp_1, (pads::Pad*) _getitem_1, (Int) snk_u_4, (list<Int>) comp,
+                    (Squad*) container198_79, (Int) index198_79_from_1, (Int) index198_79_to_1,
+                    (py::RangeLoop<true>) index198_79_range_1, (Int) index198_79_big_1,
+                    (Int) tmp_3);
     // L197: a.plug(Pad(1))
     pads::Pad* pad_1 = py::host_call_allocating([](auto... a) { return py::make<pads::Pad>(a...); },
             1, 0.0);  SNK_KEEP(pad_1); SNK_CHECK_GC(197);
@@ -2941,20 +2937,20 @@ void squads()
     bool snk_u_8 = list<Squad*>{a}.contains(b);  SNK_GC();
     Int tmp_3 = list<Squad*>{b, a}.index(a);  SNK_KEEP(tmp_3); SNK_CHECK_GC(199);
     py::print(snk_u_5, snk_u_6, snk_u_7, snk_u_8, tmp_3, list<Squad*>{a, b}.count(b));
-            SNK_CHECK_GC(199);
+            SNK_DROP(a, b); SNK_CHECK_GC(199);
 }
 
 // L202: def main() -> None:
 void main()
 {
     SNK_DEF("main", 202, void);
-    SNK_ROOTS((py::stack<Room>) room_obj, (Team*) team, (Int) tmp_1, (Int) tmp_2,
-            (pads::Pad*) pad_1, (pads::Pad*) pad_2, (str) snk_u, (Int) tmp_3, (list<Int>) ids_1,
-            (pads::Pad*) _getitem_1, (Int) snk_u_1, (Int) total_1, (Int) swap_1, (Int) garbage_1,
-            (list<Int>) comp, (Deck*) deck_1, (Deck*) deck_2, (Int) tmp_4, (pads::Pads*) ports_1,
-            (pads::Pad*) _getitem_2);
 
-    py::stack<Room> room_obj;  SNK_KEEP(room_obj);
+    py::stack<Room> room_obj;
+            SNK_ROOTS((py::stack<Room>) room_obj, (Team*) team, (Int) tmp_1, (Int) tmp_2,
+                    (pads::Pad*) pad_1, (pads::Pad*) pad_2, (str) snk_u, (Int) tmp_3,
+                    (list<Int>) ids_1, (pads::Pad*) _getitem_1, (Int) snk_u_1, (Int) total_1,
+                    (Int) swap_1, (Int) garbage_1, (list<Int>) comp, (Deck*) deck_1, (Deck*) deck_2,
+                    (Int) tmp_4, (pads::Pads*) ports_1, (pads::Pad*) _getitem_2);
     players::basics();  SNK_CHECK(203);
     players::changing();  SNK_CHECK(204);
     players::as_iterable();  SNK_CHECK(205);
@@ -2994,7 +2990,7 @@ void main()
     double sum_x_1 = players::sum_x(team);  SNK_CHECK(212);
     py::print(snk_u, tmp_3, ids_1, snk_u_1, total_1, sum_x_1);  SNK_CHECK_GC(212);
     players::claimed();  SNK_CHECK(213);
-    players::squads();  SNK_CHECK(214);
+    players::squads();  SNK_CHECK(214); SNK_KEEP(room_obj);
     // L215: print(Room().swap(), garbage(5))
     Room* room_1 = py::init_rooted(room_obj.make());  SNK_CHECK_GC(215);
     Int swap_1 = room_1->swap();  SNK_KEEP(swap_1); SNK_CHECK(215);

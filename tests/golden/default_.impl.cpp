@@ -10,16 +10,3 @@ module;
 module default_;
 
 import snakehead;
-
-namespace snk::default_ {
-
-namespace py = snakehead;
-using py::str;
-
-// L1: def pick() -> str:
-SNK_SMALL str pick()
-{
-    return "default";
-}
-
-}  // namespace snk::default_

@@ -183,21 +183,22 @@ void lookups::snk_h_release()
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((py::stack<::snk::contextlib::closing<Resource*>>) closing_obj,
-            (py::stack<::snk::contextlib::closing<Resource*>>) closing_obj_1,
-            (py::stack<::snk::contextlib::NullContext_>) _nullcontext_obj,
-            (py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
-            (py::stack<::snk::contextlib::nullcontext<str>>) nullcontext_obj_1, (list<Int>) items_1,
-            (list<Int>) comp, (Int) elt, (contextlib_suppress::lookups*) lookups_1, (Resource*) r,
-            (Resource*) same, (Int) seven, (str) s, (py::shadow::ErasedWide) held_6,
-            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8);
 
-    py::stack<::snk::contextlib::closing<Resource*>> closing_obj;  SNK_KEEP(closing_obj);
-    py::stack<::snk::contextlib::closing<Resource*>> closing_obj_1;  SNK_KEEP(closing_obj_1);
-    py::stack<::snk::contextlib::NullContext_> _nullcontext_obj;  SNK_KEEP(_nullcontext_obj);
-    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;  SNK_KEEP(nullcontext_obj);
-    py::stack<::snk::contextlib::nullcontext<str>> nullcontext_obj_1;  SNK_KEEP(nullcontext_obj_1);
+    py::stack<::snk::contextlib::closing<Resource*>> closing_obj;
+    py::stack<::snk::contextlib::closing<Resource*>> closing_obj_1;
+    py::stack<::snk::contextlib::NullContext_> _nullcontext_obj;
+    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;
+    py::stack<::snk::contextlib::nullcontext<str>> nullcontext_obj_1;
     bool missed = false;
+            SNK_ROOTS((py::stack<::snk::contextlib::closing<Resource*>>) closing_obj,
+                    (py::stack<::snk::contextlib::closing<Resource*>>) closing_obj_1,
+                    (py::stack<::snk::contextlib::NullContext_>) _nullcontext_obj,
+                    (py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
+                    (py::stack<::snk::contextlib::nullcontext<str>>) nullcontext_obj_1,
+                    (list<Int>) items_1, (list<Int>) comp, (Int) elt,
+                    (contextlib_suppress::lookups*) lookups_1, (Resource*) r, (Resource*) same,
+                    (Int) seven, (str) s, (py::shadow::ErasedWide) held_6,
+                    (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8);
     SNK_TRY {
         dict<str, Int> d;
         // L58: print(d["missing"])
@@ -299,7 +300,7 @@ void main()
             SNK_KEEP(elt); SNK_DROP(lookups_1); SNK_CHECK(87);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(87);
     Resource* r = py::init(py::make<Resource>(), "a");  SNK_KEEP(r);
-    {
+    {  SNK_KEEP(closing_obj);
         auto&& held = py::init(closing_obj.make(), r);  SNK_GC();
         SNK_WITH(held, 89, Resource* same) {
                     SNK_KEEP(same);
@@ -309,7 +310,7 @@ void main()
             SNK_PASS();
     py::print(r->closed);  SNK_GC();
     SNK_TRY {
-        {
+        {  SNK_KEEP(closing_obj_1);
             auto&& held_2 = py::init(closing_obj_1.make(), py::init(py::make<Resource>(), "b"));
                     SNK_GC();
             SNK_WITH(held_2, 93, Resource*) {
@@ -323,14 +324,14 @@ void main()
         str tmp_3 = py::exception_repr(e);  SNK_CHECK(96); SNK_GC_WITH(tmp_3);
         py::print("after", tmp_3);  SNK_CHECK_GC(96);
     } SNK_END_TRY
-    {
+    {  SNK_KEEP(_nullcontext_obj);
         auto&& held_3 = _nullcontext_obj.make();  SNK_GC();
         py::with_(held_3, [&](void) {
             py::print("nothing");  SNK_GC();
         });
     }
             py::expect_none_left(); SNK_GC();
-    {
+    {  SNK_KEEP(nullcontext_obj);
         auto&& held_4 = py::init(nullcontext_obj.make(), 7);  SNK_GC();
         SNK_WITH(held_4, 99, Int seven) {
                     SNK_KEEP(seven);
@@ -338,7 +339,7 @@ void main()
         } SNK_END_WITH
     }
             SNK_PASS();
-    {
+    {  SNK_KEEP(nullcontext_obj_1);
         auto&& held_5 = py::init(nullcontext_obj_1.make(), "s");  SNK_GC();
         SNK_WITH(held_5, 101, str s) {
                     SNK_KEEP(s);

@@ -376,47 +376,49 @@ SNK_SMALL void show(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<S>) s_obj, (py::stack<N>) n_obj,
-            (py::stack<snk_h_type_R>) r_obj, (py::stack<snk_h_type_R>) r_obj_1,
-            (py::stack<snk_h_type_T>) t_obj, (py::stack<D>) d_obj, (py::stack<L>) l_obj,
-            (py::stack<snk_h_type_A>) a_obj, (py::stack<Kept>) kept_obj, (V*) _add_1, (Any) tmp_1,
-            (Any) reduce_1, (Any) tmp_2, (S*) _add_2, (Any) tmp_3, (Any) reduce_2, (Any) tmp_4,
-            (N*) _sub_1, (list<Any>) comp, (Any) q, (Any) tmp_5, (Any) starmap_1,
-            (py::dyn::Loop) loop_1, (snk_h_type_R*) _rmul_1, (snk_h_type_R*) _mul_1, (Any) prod_1,
-            (Any) tmp_7, (snk_h_type_T*) _add_3, (Any) tmp_8, (Any) reduce_3, (Any) tmp_9,
-            (D*) _add_4, (Any) tmp_10, (list<Any>) item_1, (Any) reduce_4, (Any) tmp_11,
-            (L*) _add_5, (Any) tmp_12, (Any) reduce_5, (Any) tmp_13, (snk_h_type_A*) _add_6,
-            (Int) tmp_14, (list<Any>) comp_2, (Any) q_2, (Any) tmp_15,
-            (::snk::_dyn_itertools::accumulate*) accumulate_1, (Kept*) _add_7, (Kept*) arg_1,
-            (Int) held136, (Any) tmp_17, (Any) tmp_18, (Any) held136_2);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
+    py::stack<V> v_obj;
     static constinit const py::dyn::Site site_x_1{"x"};
-    py::stack<S> s_obj;  SNK_KEEP(s_obj);
+    py::stack<S> s_obj;
     static constinit const py::dyn::Site site_x_2{"x"};
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
+    py::stack<N> n_obj;
     static constinit const py::dyn::Site site_x_3{"x"};
-    py::stack<snk_h_type_R> r_obj;  SNK_KEEP(r_obj);
-    py::stack<snk_h_type_R> r_obj_1;  SNK_KEEP(r_obj_1);
+    py::stack<snk_h_type_R> r_obj;
+    py::stack<snk_h_type_R> r_obj_1;
     static constinit const py::dyn::Site site_x_4{"x"};
-    py::stack<snk_h_type_T> t_obj;  SNK_KEEP(t_obj);
+    py::stack<snk_h_type_T> t_obj;
     static constinit const py::dyn::Site site_x_5{"x"};
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<D> d_obj;
     static constinit const py::dyn::Site site_x_6{"x"};
-    py::stack<L> l_obj;  SNK_KEEP(l_obj);
+    py::stack<L> l_obj;
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_x_7{"x"};
-    py::stack<snk_h_type_A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<snk_h_type_A> a_obj;
     static constinit const py::dyn::Site site_x_8{"x"};
-    py::stack<Kept> kept_obj;  SNK_KEEP(kept_obj);
+    py::stack<Kept> kept_obj;
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_x_9{"x"};
     ::snk::math::snk_h_init();  SNK_CHECK(0);
+            SNK_ROOTS((py::stack<V>) v_obj, (py::stack<S>) s_obj, (py::stack<N>) n_obj,
+                    (py::stack<snk_h_type_R>) r_obj, (py::stack<snk_h_type_R>) r_obj_1,
+                    (py::stack<snk_h_type_T>) t_obj, (py::stack<D>) d_obj, (py::stack<L>) l_obj,
+                    (py::stack<snk_h_type_A>) a_obj, (py::stack<Kept>) kept_obj, (V*) _add_1,
+                    (Any) tmp_1, (Any) reduce_1, (Any) tmp_2, (S*) _add_2, (Any) tmp_3,
+                    (Any) reduce_2, (Any) tmp_4, (N*) _sub_1, (list<Any>) comp, (Any) q,
+                    (Any) tmp_5, (Any) starmap_1, (py::dyn::Loop) loop_1, (snk_h_type_R*) _rmul_1,
+                    (snk_h_type_R*) _mul_1, (Any) prod_1, (Any) tmp_7, (snk_h_type_T*) _add_3,
+                    (Any) tmp_8, (Any) reduce_3, (Any) tmp_9, (D*) _add_4, (Any) tmp_10,
+                    (list<Any>) item_1, (Any) reduce_4, (Any) tmp_11, (L*) _add_5, (Any) tmp_12,
+                    (Any) reduce_5, (Any) tmp_13, (snk_h_type_A*) _add_6, (Int) tmp_14,
+                    (list<Any>) comp_2, (Any) q_2, (Any) tmp_15,
+                    (::snk::_dyn_itertools::accumulate*) accumulate_1, (Kept*) _add_7,
+                    (Kept*) arg_1, (Int) held136, (Any) tmp_17, (Any) tmp_18, (Any) held136_2);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(6);
     dynamic_flow_containers_leave::mixed = py::stored_global<Any>(py::dyn::unbound());
-
+            SNK_KEEP(v_obj);
     // L87: show((V(1) + 2.5).x)
+
     V* _add_1 = py::init(v_obj.make(), py::box(Int(1)))->operator+(py::box(2.5));
             SNK_KEEP(_add_1); SNK_CHECK_GC(87);
     dynamic_flow_containers_leave::show(_add_1->x);  SNK_CHECK(87);
@@ -433,7 +435,7 @@ void snk_h_top()
             py::box(list<Any>{py::box(py::init(py::make<V>(), py::box(Int(1)))), py::box(Int(2))}),
             py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_CHECK_GC(88);
     Any tmp_2 = py::dyn::getattr(site_x_1, reduce_1);  SNK_KEEP(tmp_2); SNK_CHECK(88);
-    dynamic_flow_containers_leave::show(tmp_2);  SNK_CHECK(88);
+    dynamic_flow_containers_leave::show(tmp_2);  SNK_CHECK(88); SNK_KEEP(s_obj);
     // L89: show((S(1) + 2).x)
     S* _add_2 = py::init(s_obj.make(), py::box(Int(1)))->operator+(py::box(Int(2)));
             SNK_KEEP(_add_2); SNK_CHECK_GC(89);
@@ -452,7 +454,7 @@ void snk_h_top()
             py::box(str("abc")), py::box(str("de"))}), py::dyn::omitted_value());
             SNK_KEEP(reduce_2); SNK_CHECK_GC(90);
     Any tmp_4 = py::dyn::getattr(site_x_2, reduce_2);  SNK_KEEP(tmp_4); SNK_CHECK(90);
-    dynamic_flow_containers_leave::show(tmp_4);  SNK_CHECK(90);
+    dynamic_flow_containers_leave::show(tmp_4);  SNK_CHECK(90); SNK_KEEP(n_obj);
     // L91: show((N(1) - 2).x)
     N* _sub_1 = py::init(n_obj.make(), py::box(Int(1)))->operator-(py::box(Int(2)));
             SNK_KEEP(_sub_1); SNK_CHECK_GC(91);
@@ -479,12 +481,12 @@ void snk_h_top()
         comp.append(tmp_6);  SNK_CHECK(92);
     }
             SNK_KEEP(q); SNK_CHECK_GC(92);
-    dynamic_flow_containers_leave::show(py::box(comp));  SNK_CHECK_GC(92);
+    dynamic_flow_containers_leave::show(py::box(comp));  SNK_CHECK_GC(92); SNK_KEEP(r_obj);
     // L93: show((2 * R(1)).x)
     snk_h_type_R* _rmul_1 = py::init(r_obj.make(),
             py::box(Int(1)))->snk_u_ZuZurmul_Zu(py::box(Int(2)));
             SNK_KEEP(_rmul_1); SNK_CHECK_GC(93);
-    dynamic_flow_containers_leave::show(_rmul_1->x);  SNK_CHECK(93);
+    dynamic_flow_containers_leave::show(_rmul_1->x);  SNK_CHECK(93); SNK_KEEP(r_obj_1);
     // L94: show((R(1) * 2).x)
     snk_h_type_R* _mul_1 = py::init(r_obj_1.make(), py::box(Int(1)))->operator*(py::box(Int(2)));
             SNK_KEEP(_mul_1); SNK_CHECK_GC(94);
@@ -494,7 +496,7 @@ void snk_h_top()
             py::box(list<Any>{py::box(py::init(py::make<snk_h_type_R>(), py::box(Int(4))))}),
             py::box(2.5));  SNK_KEEP(prod_1); SNK_CHECK_GC(95);
     Any tmp_7 = py::dyn::getattr(site_x_4, prod_1);  SNK_KEEP(tmp_7); SNK_CHECK(95);
-    dynamic_flow_containers_leave::show(tmp_7);  SNK_CHECK(95);
+    dynamic_flow_containers_leave::show(tmp_7);  SNK_CHECK(95); SNK_KEEP(t_obj);
     // L96: show((T(1) + 2.5).x)
     snk_h_type_T* _add_3 = py::init(t_obj.make(), py::box(Int(1)))->operator+(py::box(2.5));
             SNK_KEEP(_add_3); SNK_CHECK_GC(96);
@@ -513,7 +515,7 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(py::init(py::make<snk_h_type_T>(), py::box(Int(1)))),
             py::box(Int(2))}), py::dyn::omitted_value());  SNK_KEEP(reduce_3); SNK_CHECK_GC(97);
     Any tmp_9 = py::dyn::getattr(site_x_5, reduce_3);  SNK_KEEP(tmp_9); SNK_CHECK(97);
-    dynamic_flow_containers_leave::show(tmp_9);  SNK_CHECK(97);
+    dynamic_flow_containers_leave::show(tmp_9);  SNK_CHECK(97); SNK_KEEP(d_obj);
     // L98: show((D(1) + 2.5).x)
     D* _add_4 = py::init(d_obj.make(), py::box(Int(1)))->operator+(py::box(2.5));
             SNK_KEEP(_add_4); SNK_CHECK_GC(98);
@@ -537,7 +539,7 @@ void snk_h_top()
     Any reduce_4 = ::snk::_dyn_functools::reduce(tmp_10, py::box(item_1), py::dyn::omitted_value());
             SNK_KEEP(reduce_4); SNK_CHECK_GC(100);
     Any tmp_11 = py::dyn::getattr(site_x_6, reduce_4);  SNK_KEEP(tmp_11); SNK_CHECK(100);
-    dynamic_flow_containers_leave::show(tmp_11);  SNK_CHECK(100);
+    dynamic_flow_containers_leave::show(tmp_11);  SNK_CHECK(100); SNK_KEEP(l_obj);
     // L101: show((L(1) + 2.5).x)
     L* _add_5 = py::init(l_obj.make(), py::box(Int(1)))->operator+(py::box(2.5));
             SNK_KEEP(_add_5); SNK_CHECK_GC(101);
@@ -559,7 +561,7 @@ void snk_h_top()
     Any reduce_5 = ::snk::_dyn_functools::reduce(tmp_12, dynamic_flow_containers_leave::box->xs,
             py::dyn::omitted_value());  SNK_KEEP(reduce_5); SNK_CHECK_GC(104);
     Any tmp_13 = py::dyn::getattr(site_x_7, reduce_5);  SNK_KEEP(tmp_13); SNK_CHECK(104);
-    dynamic_flow_containers_leave::show(tmp_13);  SNK_CHECK(104);
+    dynamic_flow_containers_leave::show(tmp_13);  SNK_CHECK(104); SNK_KEEP(a_obj);
     // L105: show((A(1) + 2.5).x)
     snk_h_type_A* _add_6 = py::init(a_obj.make(), py::box(Int(1)))->operator+(py::box(2.5));
             SNK_KEEP(_add_6); SNK_CHECK_GC(105);
@@ -602,9 +604,10 @@ void snk_h_top()
     } SNK_FINALLY {
         py::close_generator(accumulate_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(accumulate_1, q_2); SNK_PASS();
-    dynamic_flow_containers_leave::show(py::box(comp_2));  SNK_DROP(comp_2); SNK_CHECK_GC(108);
-
+    dynamic_flow_containers_leave::show(py::box(comp_2));
+            SNK_DROP(comp_2); SNK_CHECK_GC(108); SNK_KEEP(kept_obj);
     // L130: print((Kept(1) + 2.5).x)
+
     Kept* _add_7 = py::init(kept_obj.make(), py::box(Int(1)))->operator+(py::box(2.5));
             SNK_KEEP(_add_7); SNK_CHECK_GC(130);
     py::print(_add_7->x);  SNK_DROP(_add_7); SNK_CHECK_GC(130);

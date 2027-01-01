@@ -149,31 +149,31 @@ SNK_SMALL str show(Base* b)
 void main()
 {
     SNK_DEF("main", 52, void);
-    SNK_ROOTS((py::stack<Maybe>) maybe_obj, (py::stack<Maybe>) maybe_obj_1,
-            (py::stack<Retry>) retry_obj, (py::stack<Base>) base_obj, (py::stack<Bare>) bare_obj,
-            (py::stack<Never>) never_obj);
 
-    py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
-    py::stack<Retry> retry_obj;  SNK_KEEP(retry_obj);
-    py::stack<Base> base_obj;  SNK_KEEP(base_obj);
-    py::stack<Bare> bare_obj;  SNK_KEEP(bare_obj);
-    py::stack<Never> never_obj;  SNK_KEEP(never_obj);
+    py::stack<Maybe> maybe_obj;
+    py::stack<Maybe> maybe_obj_1;
+    py::stack<Retry> retry_obj;
+    py::stack<Base> base_obj;
+    py::stack<Bare> bare_obj;
+    py::stack<Never> never_obj;
+            SNK_ROOTS(maybe_obj, (py::stack<Maybe>) maybe_obj_1, (py::stack<Retry>) retry_obj,
+                    (py::stack<Base>) base_obj, (py::stack<Bare>) bare_obj,
+                    (py::stack<Never>) never_obj);
     Maybe* m = py::init_rooted(maybe_obj.make(), 3, true);  SNK_CHECK_GC(53);
     // L54: print(show(m), m.ready)
     str show_1 = super_init_skipped::show(m);  SNK_CHECK(54);
-    py::print(show_1, m->ready);  SNK_CHECK_GC(54);
+    py::print(show_1, m->ready);  SNK_CHECK_GC(54); SNK_KEEP(maybe_obj_1);
     // L55: print(Maybe(4, False).ready)
     Maybe* maybe_1 = py::init_rooted(maybe_obj_1.make(), 4, false);  SNK_CHECK_GC(55);
-    py::print(maybe_1->ready);  SNK_GC();
+    py::print(maybe_1->ready);  SNK_GC(); SNK_KEEP(retry_obj);
     Retry* r = py::init_rooted(retry_obj.make(), 3);  SNK_CHECK_GC(56);
     // L57: print(show(r), r.tries)
     str show_2 = super_init_skipped::show(r);  SNK_CHECK(57);
-    py::print(show_2, r->tries);  SNK_CHECK_GC(57);
+    py::print(show_2, r->tries);  SNK_CHECK_GC(57); SNK_KEEP(base_obj);
     // L58: print(show(Base(5)))
     Base* base_1 = py::init_rooted(base_obj.make(), 5);  SNK_CHECK_GC(58);
     str show_3 = super_init_skipped::show(base_1);  SNK_CHECK(58);
-    py::print(show_3);  SNK_CHECK_GC(58);
+    py::print(show_3);  SNK_CHECK_GC(58); SNK_KEEP(bare_obj);
     Bare* b = py::init(bare_obj.make());  SNK_GC();
     // L60: print(b.n)
     SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 60);
@@ -181,7 +181,7 @@ void main()
     py::set_field(b, &Base::label, &Base::fields_set_, 1) = py::stored<str>(b, "set later");
     // L62: print(show(b))
     str show_4 = super_init_skipped::show(b);  SNK_CHECK(62);
-    py::print(show_4);  SNK_CHECK_GC(62);
+    py::print(show_4);  SNK_CHECK_GC(62); SNK_KEEP(never_obj);
     Never* nv = py::init(never_obj.make());  SNK_GC();
     py::print(nv->extra);  SNK_CHECK_GC(64);
     // L65: print(nv.n)

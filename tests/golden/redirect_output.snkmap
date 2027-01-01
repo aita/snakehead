@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 115 class IOBase:
@@ -1400,42 +1400,42 @@ file redirect_output.impl.cpp redirect_output.py
 33 10 return n * 2
 f 28 34 7 report
 37 13 def captured(n: int) -> tuple[int, str, str]:
-51 14 out = io.StringIO()
-54 15 err = io.StringIO()
-58 16 with redirect_stdout(out), redirect_stderr(err):
-65 17 r = report(n)
-l 63 67
-69 16 with redirect_stdout(out), redirect_stderr(err):
-l 60 70
-74 18 return r, out.getvalue(), err.getvalue()
-f 38 77 13 captured
-80 2 import io
-106 21 print(captured(3))
-109 22 both = io.StringIO()
-113 23 with redirect_stdout(both) as same:
-118 24 print("one", end="")
-120 25 print("", both.getvalue())
-122 26 both.write("own\n")
-123 27 print("two")
-124 28 with redirect_stderr(both):
-128 29 print("three", file=sys.stderr)
-l 127 129
-131 28 with redirect_stderr(both):
-l 115 132
-134 23 with redirect_stdout(both) as same:
-136 30 print(same is both, repr(both.getvalue()))
-140 31 try:
-141 32 with redirect_stdout(both):
-145 33 print("four")
-147 34 raise ValueError("out")
-l 144 148
-150 32 with redirect_stdout(both):
-l 141 151
-153 36 print(e, both.getvalue().split())
-l 152 157
-160 37 with redirect_stdout(sys.stderr):
-165 38 print("to the errors")
-l 164 166
-168 37 with redirect_stdout(sys.stderr):
-f 81 169 1 <module>
-173 2 import io
+50 14 out = io.StringIO()
+53 15 err = io.StringIO()
+57 16 with redirect_stdout(out), redirect_stderr(err):
+64 17 r = report(n)
+l 62 66
+68 16 with redirect_stdout(out), redirect_stderr(err):
+l 59 69
+73 18 return r, out.getvalue(), err.getvalue()
+f 38 76 13 captured
+79 2 import io
+101 21 print(captured(3))
+104 22 both = io.StringIO()
+108 23 with redirect_stdout(both) as same:
+113 24 print("one", end="")
+115 25 print("", both.getvalue())
+117 26 both.write("own\n")
+118 27 print("two")
+119 28 with redirect_stderr(both):
+123 29 print("three", file=sys.stderr)
+l 122 124
+126 28 with redirect_stderr(both):
+l 110 127
+129 23 with redirect_stdout(both) as same:
+131 30 print(same is both, repr(both.getvalue()))
+135 31 try:
+136 32 with redirect_stdout(both):
+140 33 print("four")
+142 34 raise ValueError("out")
+l 139 143
+145 32 with redirect_stdout(both):
+l 136 146
+148 36 print(e, both.getvalue().split())
+l 147 152
+155 37 with redirect_stdout(sys.stderr):
+160 38 print("to the errors")
+l 159 161
+163 37 with redirect_stdout(sys.stderr):
+f 80 164 1 <module>
+168 2 import io

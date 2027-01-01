@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 39 def getattr_(obj, name, /, *default):
+38 40 return getattr(obj, name, *default)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 39 def getattr_(obj, name, /, *default):
-34 40 return getattr(obj, name, *default)
-42 81 def next_(iterator, /, *default):
-51 82 if len(default) == 0:
-54 83 return next(iterator)
-59 84 if len(default) == 1:
-62 85 return next(iterator, default[0])
-68 86 raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
+27 81 def next_(iterator, /, *default):
+36 82 if len(default) == 0:
+39 83 return next(iterator)
+44 84 if len(default) == 1:
+47 85 return next(iterator, default[0])
+53 86 raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
 file dynamic_early_calls.cppm dynamic_early_calls.py
 29 11 class Base:
 41 16 class Deep(Base):
@@ -16,11 +16,11 @@ file dynamic_early_calls.cppm dynamic_early_calls.py
 96 58 def __iter__(self):
 127 73 gen = (V8 for i in [1])
 184 69 tried(lambda o: o.zz(), q)
-191 70 tried(lambda o: o == 1, q)
-201 73 gen = (V8 for i in [1])
-208 75 table = [lambda: V9]
-222 89 tried(lambda o: o.zz(), q)
-229 90 tried(lambda o: o == 1, q)
+192 70 tried(lambda o: o == 1, q)
+203 73 gen = (V8 for i in [1])
+211 75 table = [lambda: V9]
+227 89 tried(lambda o: o.zz(), q)
+235 90 tried(lambda o: o == 1, q)
 file dynamic_early_calls.impl.cpp dynamic_early_calls.py
 25 12 def go(self):
 31 13 return self.step() + 1

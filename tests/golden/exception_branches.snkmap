@@ -493,51 +493,51 @@ l 1296 1297
 1299 394 t -= 1
 f 1286 1301 389 add
 1304 386 def closure(d: dict[int, int], k: int) -> int:
-1311 387 t = 0
-1313 389 def add() -> None:
-1315 396 add()
-1316 397 add()
-1317 398 return t
-f 1305 1318 386 closure
-1321 401 def below(d: dict[int, int], k: int) -> int:
-1326 402 try:
-1329 403 return key(d, k) + d[k] + deep(d, k)
-l 1328 1334
-l 1335 1336
-1337 402 try:
-1338 405 return -7
-1340 402 try:
-f 1322 1341 401 below
-1344 408 def deep(d: dict[int, int], k: int) -> int:
-1349 409 return d[k + 1]
-f 1345 1352 408 deep
-1355 412 def tail(d: dict[int, int], k: int) -> None:
-1360 413 try:
-1363 414 print("got", d[k])
-1366 415 return
-l 1362 1367
-l 1368 1370
-1371 413 try:
-1375 418 print("missing", k)
-f 1356 1376 412 tail
-1379 421 def main() -> None:
-1383 422 d = {1: 2, 2: 3, 3: 4}
-1392 423 for k in range(-1, 6):
-1397 424 print(k, key(d, k), order(d, k), below(d, k), either(d, k), closure(d, k), last(d, k), inner_finally(d, k), managed(d, k))
-1413 425 tail(d, k)
-1418 426 print(names({"a": "b"}, "a"), names({"a": "b"}, "é"), pairs({(1, "x"): 2.5}, 1, "x"), pairs({(1, "x"): 2.5}, 1, "y"))
-1431 427 print(count("a b a c b a".split()), nested({1: {"a": 2}}, 1, "a"), nested({1: {"a": 2}}, 1, "b"), nested({1: {"a": 2}}, 2, "a"))
-1442 428 for i in range(-5, 5):
-1448 429 print(i, item([1, 2, 3], i), store([1, 2, 3], i), letters("héé", i), octets(b"abc", i), many((4, 5, 6), i), far([1], i), share(7, i), part(1.0, i))
-1469 430 print(raised(4), raised(20), [constructed(i) for i in range(2)], digits(12), digits(10**5000), of_errno())
-1553 431 print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1): 5}, 3))
-1563 432 seen(d)
-1564 433 context(d)
-1565 434 held(d)
-1567 435 print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
-f 1380 1581 421 main
-1584 4 import traceback
-1590 438 for _ in range(3):
-1597 439 main()
-f 1585 1600 1 <module>
-1604 4 import traceback
+1310 387 t = 0
+1312 389 def add() -> None:
+1314 396 add()
+1315 397 add()
+1316 398 return t
+f 1305 1317 386 closure
+1320 401 def below(d: dict[int, int], k: int) -> int:
+1325 402 try:
+1328 403 return key(d, k) + d[k] + deep(d, k)
+l 1327 1333
+l 1334 1335
+1336 402 try:
+1337 405 return -7
+1339 402 try:
+f 1321 1340 401 below
+1343 408 def deep(d: dict[int, int], k: int) -> int:
+1348 409 return d[k + 1]
+f 1344 1351 408 deep
+1354 412 def tail(d: dict[int, int], k: int) -> None:
+1359 413 try:
+1362 414 print("got", d[k])
+1365 415 return
+l 1361 1366
+l 1367 1369
+1370 413 try:
+1374 418 print("missing", k)
+f 1355 1375 412 tail
+1378 421 def main() -> None:
+1382 422 d = {1: 2, 2: 3, 3: 4}
+1391 423 for k in range(-1, 6):
+1396 424 print(k, key(d, k), order(d, k), below(d, k), either(d, k), closure(d, k), last(d, k), inner_finally(d, k), managed(d, k))
+1412 425 tail(d, k)
+1417 426 print(names({"a": "b"}, "a"), names({"a": "b"}, "é"), pairs({(1, "x"): 2.5}, 1, "x"), pairs({(1, "x"): 2.5}, 1, "y"))
+1430 427 print(count("a b a c b a".split()), nested({1: {"a": 2}}, 1, "a"), nested({1: {"a": 2}}, 1, "b"), nested({1: {"a": 2}}, 2, "a"))
+1441 428 for i in range(-5, 5):
+1447 429 print(i, item([1, 2, 3], i), store([1, 2, 3], i), letters("héé", i), octets(b"abc", i), many((4, 5, 6), i), far([1], i), share(7, i), part(1.0, i))
+1468 430 print(raised(4), raised(20), [constructed(i) for i in range(2)], digits(12), digits(10**5000), of_errno())
+1552 431 print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1): 5}, 3))
+1562 432 seen(d)
+1563 433 context(d)
+1564 434 held(d)
+1566 435 print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
+f 1379 1580 421 main
+1583 4 import traceback
+1589 438 for _ in range(3):
+1596 439 main()
+f 1584 1599 1 <module>
+1603 4 import traceback

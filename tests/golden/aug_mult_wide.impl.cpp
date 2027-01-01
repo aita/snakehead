@@ -53,12 +53,10 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
-    py::Cell<Int>* k = py::make<py::Cell<Int>>();
-            SNK_ROOTS(k, (py::stack<C>) c_obj,
-                    (py::stack<py::fn_object<fn<void()>, inner_closure_0>>) inner_frame,
-                    (list<Int>) xs, (dict<Int, Int>) d, (list<Int>) acc);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<py::fn_object<fn<void()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<C> c_obj;
+    py::stack<py::fn_object<fn<void()>, inner_closure_0>> inner_frame;
+            SNK_ROOTS(c_obj, (py::stack<py::fn_object<fn<void()>, inner_closure_0>>) inner_frame,
+                    (list<Int>) xs, (dict<Int, Int>) d, (py::Cell<Int>*) k, (list<Int>) acc);
     C* c = py::init_rooted(c_obj.make());  SNK_CHECK_GC(21);
     c->v *= std::int64_t{1099511627776};
     list<Int> xs{3, -1};  SNK_KEEP(xs);
@@ -76,7 +74,8 @@ void main()
     target_1.set(1, item_2 * std::int64_t{8589934593});
     std::int64_t n = 3;
     n *= std::int64_t{1099511627776};
-    k->value = 0;
+    py::Cell<Int>* k = py::make<py::Cell<Int>>();  SNK_KEEP(k);
+    k->value = 0;  SNK_KEEP(inner_frame);
 
     fn<void()> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));
 

@@ -43,30 +43,11 @@ Int place_closure_0::operator()(Int k)
 {
     SNK_DEF("place", 21, Int);
 
-    // L22: for i in range(len(held)):
-    //          if held[i][0] == k:
-    //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(held);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
-            if (std::get<0>(held.unchecked(i_big_1.value())) == k) {
-                return i_big_1;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (std::get<0>(held.unchecked(i)) == k) {
-                    return py::small(i);
-                }
+    for (std::int64_t i = 0; i < py::len(held).value(); ) {  SNK_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(held).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (std::get<0>(held.unchecked(i)) == k) {
+                return py::small(i);
             }
         }
     }
@@ -94,30 +75,11 @@ Int place_closure_2::operator()(double k)
 {
     SNK_DEF("place", 21, Int);
 
-    // L22: for i in range(len(held)):
-    //          if held[i][0] == k:
-    //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(held);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
-            if (std::get<0>(held.unchecked(i_big_1.value())) == k) {
-                return i_big_1;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (std::get<0>(held.unchecked(i)) == k) {
-                    return py::small(i);
-                }
+    for (std::int64_t i = 0; i < py::len(held).value(); ) {  SNK_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(held).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (std::get<0>(held.unchecked(i)) == k) {
+                return py::small(i);
             }
         }
     }
@@ -145,30 +107,11 @@ Int place_closure_4::operator()(str k)
 {
     SNK_DEF("place", 21, Int);
 
-    // L22: for i in range(len(held)):
-    //          if held[i][0] == k:
-    //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(held);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
-            if (std::get<0>(held.unchecked(i_big_1.value())) == k) {
-                return i_big_1;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (std::get<0>(held.unchecked(i)) == k) {
-                    return py::small(i);
-                }
+    for (std::int64_t i = 0; i < py::len(held).value(); ) {  SNK_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(held).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (std::get<0>(held.unchecked(i)) == k) {
+                return py::small(i);
             }
         }
     }
@@ -196,30 +139,11 @@ Int place_closure_6::operator()(std::pair<Int, Int> k)
 {
     SNK_DEF("place", 21, Int);
 
-    // L22: for i in range(len(held)):
-    //          if held[i][0] == k:
-    //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(held);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
-            if (py::py_eq(std::get<0>(held.unchecked(i_big_1.value())), k)) {
-                return i_big_1;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
-                    return py::small(i);
-                }
+    for (std::int64_t i = 0; i < py::len(held).value(); ) {  SNK_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(held).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
+                return py::small(i);
             }
         }
     }
@@ -247,30 +171,11 @@ Int place_closure_8::operator()(std::tuple<str, Int, bool> k)
 {
     SNK_DEF("place", 21, Int);
 
-    // L22: for i in range(len(held)):
-    //          if held[i][0] == k:
-    //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(held);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
-            if (py::py_eq(std::get<0>(held.unchecked(i_big_1.value())), k)) {
-                return i_big_1;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
-                    return py::small(i);
-                }
+    for (std::int64_t i = 0; i < py::len(held).value(); ) {  SNK_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(held).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
+                return py::small(i);
             }
         }
     }
@@ -298,30 +203,11 @@ Int place_closure_10::operator()(std::pair<std::pair<Int, str>, double> k)
 {
     SNK_DEF("place", 21, Int);
 
-    // L22: for i in range(len(held)):
-    //          if held[i][0] == k:
-    //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(held);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(22);
-            if (py::py_eq(std::get<0>(held.unchecked(i_big_1.value())), k)) {
-                return i_big_1;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
-                    return py::small(i);
-                }
+    for (std::int64_t i = 0; i < py::len(held).value(); ) {  SNK_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(held).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (py::py_eq(std::get<0>(held.unchecked(i)), k)) {
+                return py::small(i);
             }
         }
     }

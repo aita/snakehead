@@ -20,16 +20,16 @@ f 67 74 16 sm
 81 30 return value
 f 77 83 29 show
 86 28 def late() -> None:
-95 29 def show() -> int:
-97 32 try:
-99 33 print(show())
-l 98 101
-103 35 print(e)
-l 102 105
-106 36 value: int = 3
-109 37 print((value := 4), show())
-f 87 114 28 late
-117 40 print(low(6), low(3), sm(1.5), Later().run())
-130 41 late()
-f 118 131 1 <module>
-135 40 print(low(6), low(3), sm(1.5), Later().run())
+93 29 def show() -> int:
+95 32 try:
+97 33 print(show())
+l 96 99
+101 35 print(e)
+l 100 103
+104 36 value: int = 3
+107 37 print((value := 4), show())
+f 87 112 28 late
+115 40 print(low(6), low(3), sm(1.5), Later().run())
+127 41 late()
+f 116 128 1 <module>
+132 40 print(low(6), low(3), sm(1.5), Later().run())

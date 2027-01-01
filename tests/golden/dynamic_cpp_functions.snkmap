@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+33 11 def abs_(x, /):
+45 12 return abs(x)
+50 69 def len_(obj, /):
+61 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-29 11 def abs_(x, /):
-41 12 return abs(x)
-46 69 def len_(obj, /):
-57 70 return len(obj)
 file dynamic_cpp_functions.cppm dynamic_cpp_functions.py
 54 21 def counter(start):
 79 28 def evens(limit: int) -> Iterator[int]:
 106 15 def both(x):
 121 45 inc = lambda v, by=1: v + by
-128 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
-142 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-185 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-192 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-199 66 nums.sort(key=lambda v: -v, reverse=True)
+129 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
+145 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+188 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+196 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+204 66 nums.sort(key=lambda v: -v, reverse=True)
 file dynamic_cpp_functions.impl.cpp dynamic_cpp_functions.py
 41 22 n = start
 42 23 while True:
