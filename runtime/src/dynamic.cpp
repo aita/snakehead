@@ -2599,6 +2599,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     } else if (m.attr != nullptr) {   // (a property goes before the object's own attributes, which cannot have its name)
         a->field = m.attr;
         a->what = m.attr->set == &property_set ? Answer::ByCall : Answer::OfClass;
+        a->puts = a->what == Answer::ByCall && m.attr->put != nullptr && !is_fixed(type);
         a->global = a->asks ? nullptr : m.attr->global;
     } else if (a->extras >= 0 && own_of_exception(type, name)) {   // (never among them)
         a->extras = -1;
@@ -11974,6 +11975,11 @@ void setattr_of(const Site& s, Any o, Any v)
     Object* const p = o.object_unchecked();
     if (a->what == Answer::Slot) {
         store(*reinterpret_cast<Any*>(reinterpret_cast<char*>(p) + a->offset), stored<Any>(p, v));
+        return;
+    }
+    if (a->puts && a->type == o.type()) {
+        a->field->put(p, v);
+        settle();
         return;
     }
     if ((a->what == Answer::ByCall || (a->what == Answer::Asked && a->field != nullptr)) && a->field->set != nullptr && a->field->set != &property_set) {

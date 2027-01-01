@@ -5753,8 +5753,9 @@ bool plain_word(const Image* im, std::uint32_t t, Word v, Word* out)
 
 // o.name and o.name = v of a script class's field from dynamic code, done in the loop (a field
 // of type Any stored as it is); false for the general path (dyn_getattr, dyn_setattr). The
-// field is found through e (null: by name).
-SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out)
+// field is found through e (null: by name). A property's function is run here too, whatever it raises then
+// pending: *ran says so, as e may be another place's after it. (runs: false where none may be, then the general path's too)
+SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out, bool* ran = nullptr, bool runs = true)
 {
     const VClass* c = script_class(x[0]);
     if (c == nullptr)
@@ -5777,6 +5778,11 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
         }
         if (e != nullptr) {
             *e = FieldEntry{c, i};
+            if (i == -1 && !c->namedtuple && (op == DOp::SetAttr || class_value(c, name) == nullptr) && is_property(c, name)) {
+                bool passed = false;
+                if (class_attr_place(c, name, &passed) < 0 && !passed && seen_method(c, name) != nullptr && !has_method(x[0], "__getattr__"))
+                    e->runs = op == DOp::GetAttr ? seen_method(c, name) : find_method(c, "$set_" + std::string(name));
+            }
             const auto offset = [&](int k) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(fields_of(x[0].p) + k) - reinterpret_cast<const char*>(x[0].p)); };
             if (i >= 0 && c->image != nullptr && static_cast<std::size_t>(i) < c->field_types.size()) {
                 const std::uint32_t t = c->field_types[static_cast<std::size_t>(i)];
@@ -5788,6 +5794,26 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
                 e->own = c->attrs_slot < 0 ? -1 : offset(c->attrs_slot);
             }
         }
+    }
+    if (e != nullptr && e->runs != nullptr) {
+        if (!runs)
+            return false;
+        const Func* const f = e->runs;
+        if (ran != nullptr)
+            *ran = true;
+        if (op == DOp::GetAttr) {
+            Word self = x[0];
+            const Word r = call_function(f, &self, 1);
+            if (!raised())   // (what the register holds stays where it raised)
+                *out = f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
+            return true;
+        }
+        Word a[2] = {x[0], f->ptypes[1] == 0 ? x[1] : dyn_convert(x[1], f->image, f->ptypes[1] - 1, nullptr, lent_to(f, 1))};
+        if (!raised())
+            (void)call_function(f, a, 2);
+        if (!raised())
+            out->u = 0;
+        return true;
     }
     // (a field that is not set, and where one is written for the first time: read_field, record_set)
     if (c->set_slot >= 0 && (i < 0 || !field_is_set(x[0].p, static_cast<std::uint32_t>(i))))

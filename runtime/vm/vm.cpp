@@ -1332,6 +1332,7 @@ struct FieldEntry {
     std::int32_t at = -1, own = -1;
     std::uint8_t how = 0;   // how a field that is read becomes an Any (field_boxes)
     const Word* global = nullptr;
+    const Func* runs = nullptr;   // a property's getter (a SetAttr's: its setter), where nothing else answers to the name
 };
 inline Word& word_at(Object* o, std::int32_t offset) { return *reinterpret_cast<Word*>(reinterpret_cast<char*>(o) + offset); }
 struct MethodEntry {
