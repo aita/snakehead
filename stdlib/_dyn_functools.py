@@ -246,6 +246,10 @@ def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 
     wrapper is the function to be updated
     wrapped is the original function"""
+    if assigned is WRAPPER_ASSIGNMENTS:
+        assigned = None
+    if updated is WRAPPER_UPDATES:
+        updated = None
     if (
         assigned is None
         and type(wrapper).__name__ == "function"
@@ -261,6 +265,8 @@ def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
                     setattr(wrapper, attr, _doc_of(wrapped))
                 except TypeError:
                     pass  # (nothing of the program reads a __doc__)
+            elif attr in _NOT_SET:
+                pass  # (a function's own here)
             elif hasattr(wrapped, attr):
                 setattr(wrapper, attr, getattr(wrapped, attr))
         wrapper.__wrapped__ = wrapped
@@ -281,8 +287,11 @@ def _copy_attributes(wrapper, wrapped):
 
 
 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+_NOT_SET = ("__module__", "__annotate__", "__type_params__")
+WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+WRAPPER_UPDATES = ("__dict__",)
 
 
-def wraps(wrapped, assigned=None, updated=None):
+def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
     """Decorator factory to apply update_wrapper() to a wrapper function"""
     return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)

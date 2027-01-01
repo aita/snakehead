@@ -353,29 +353,29 @@ SNK_SMALL Any cache(Any user_function)
 
 namespace snk::_dyn_functools {
 
-// L275: def _copy_attributes(wrapper, wrapped):
+// L281: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped)
 {
     SNK_LIB_FRAME(void);
 
     Any theirs = py::dyn::unbound();
     Any name = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_279_8,
+            SNK_ROOTS_IN(py::ctx(), wrapper, wrapped, theirs, name, (Any) _dyn_name_285_8,
                     (py::dyn::Loop) loop_1, (Any) tmp_1);
     theirs = py::dyn::function_attributes(wrapped);  SNK_KEEP(theirs);
     if (!theirs.is_none()) {
-        Any _dyn_name_279_8;  SNK_KEEP(_dyn_name_279_8);
-        // L279: for name in theirs:
+        Any _dyn_name_285_8;  SNK_KEEP(_dyn_name_285_8);
+        // L285: for name in theirs:
         //           setattr(wrapper, name, theirs[name])
-        py::dyn::Loop loop_1 = py::dyn::loop(theirs);  SNK_KEEP(loop_1); SNK_CHECK(279);
-        while (loop_1.next(_dyn_name_279_8)) {  SNK_KEEP(_dyn_name_279_8);
-            name = _dyn_name_279_8;  SNK_KEEP(name);
-            // L280: setattr(wrapper, name, theirs[name])
-            Any tmp_1 = py::dyn::getitem(theirs, name);  SNK_KEEP(tmp_1); SNK_CHECK(280);
+        py::dyn::Loop loop_1 = py::dyn::loop(theirs);  SNK_KEEP(loop_1); SNK_CHECK(285);
+        while (loop_1.next(_dyn_name_285_8)) {  SNK_KEEP(_dyn_name_285_8);
+            name = _dyn_name_285_8;  SNK_KEEP(name);
+            // L286: setattr(wrapper, name, theirs[name])
+            Any tmp_1 = py::dyn::getitem(theirs, name);  SNK_KEEP(tmp_1); SNK_CHECK(286);
             py::dyn::run(py::dyn::Op(49), "setattr", {wrapper, name, tmp_1});
-                    SNK_DROP(tmp_1); SNK_CHECK(280);
+                    SNK_DROP(tmp_1); SNK_CHECK(286);
         }
-                SNK_KEEP(_dyn_name_279_8); SNK_CHECK(279);
+                SNK_KEEP(_dyn_name_285_8); SNK_CHECK(285);
     }
 }
 
@@ -393,6 +393,11 @@ void snk_h_top()
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::NOT_SET_ = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::WRAPPER_ASSIGNMENTS = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::WRAPPER_UPDATES = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_assigned = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_updated = py::stored_global<Any>(py::dyn::unbound());
 
     // L18: _missing = object()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(18);
@@ -410,6 +415,22 @@ void snk_h_top()
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{py::box(str("__name__")),
             py::box(str("__qualname__")), py::box(str("__doc__"))}));
+    _dyn_functools::NOT_SET_ = py::stored_global<Any>(
+            py::box(std::tuple<Any, Any, Any>{py::box(str("__module__")),
+            py::box(str("__annotate__")), py::box(str("__type_params__"))}));
+    _dyn_functools::WRAPPER_ASSIGNMENTS =
+            py::stored_global<Any>(py::box(
+            std::tuple<Any, Any, Any, Any, Any, Any>{py::box(str("__module__")),
+            py::box(str("__name__")), py::box(str("__qualname__")), py::box(str("__doc__")),
+            py::box(str("__annotate__")), py::box(str("__type_params__"))}));
+    _dyn_functools::WRAPPER_UPDATES =
+            py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("__dict__"))}));
+
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_assigned =
+            py::stored_global<Any>(_dyn_functools::WRAPPER_ASSIGNMENTS);
+
+    _dyn_functools::snk_u_Zudyndef_wrapsZd_updated =
+            py::stored_global<Any>(_dyn_functools::WRAPPER_UPDATES);
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first

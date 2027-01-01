@@ -831,11 +831,16 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 558 0 
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
-23 6 def prod(iterable, /, *, start=1):
-27 7 """Calculate the product of all the elements in the input iterable.
-31 14 for x in iterable:
-34 15 start = start * x
-37 16 return start
+31 13 def prod(iterable, /, *, start=1):
+35 14 """Calculate the product of all the elements in the input iterable.
+39 21 for x in iterable:
+42 22 start = start * x
+45 23 return start
+49 9 import math
+54 0 
+59 32 _end = object()
+63 94 _numbers = (float, int, bool)
+75 9 import math
 file _dyn_random.cppm ../../stdlib/_dyn_random.py
 file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 38 16 def choice(seq):
@@ -5761,25 +5766,26 @@ f 380 441 93 places
 f 444 449 106 <lambda>
 452 0 
 461 6 import heapq
-462 8 import random
-463 9 import re
-465 11 from collections import Counter, OrderedDict, defaultdict, deque
-468 105 print(shortest([[(1, 4), (2, 1)], [(3, 1)], [(1, 2), (3, 5)], []], 0, 4))
-476 106 print(mixed_heap([3, 1.5, 2]), shadowed(lambda h, x: h.append(x * 2), [1]), tasks())
-489 107 print(words("a bb a cc bb a ddd"))
-492 108 kinds()
-493 109 places()
-494 110 try:
-495 111 heapq.heappush(odd(True), 1)
-l 495 497
-499 113 print(e)
-l 498 501
-504 114 try:
-505 115 heapq.heappop([])
-l 505 506
-508 117 print(e)
-l 507 510
-f 453 511 1 <module>
-515 0 
-g 563
-g 567
+462 7 import math
+463 8 import random
+464 9 import re
+466 11 from collections import Counter, OrderedDict, defaultdict, deque
+469 105 print(shortest([[(1, 4), (2, 1)], [(3, 1)], [(1, 2), (3, 5)], []], 0, 4))
+477 106 print(mixed_heap([3, 1.5, 2]), shadowed(lambda h, x: h.append(x * 2), [1]), tasks())
+490 107 print(words("a bb a cc bb a ddd"))
+493 108 kinds()
+494 109 places()
+495 110 try:
+496 111 heapq.heappush(odd(True), 1)
+l 496 498
+500 113 print(e)
+l 499 502
+505 114 try:
+506 115 heapq.heappop([])
+l 506 507
+509 117 print(e)
+l 508 511
+f 453 512 1 <module>
+516 0 
+g 564
+g 568

@@ -645,6 +645,8 @@ let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 (* What each module is written in (Syntax.Dialect): one of dynamic code whose types are all known is no dynamic_mods'. None said: the default.
    Lifetime: one load *)
 let dialects : (string, Syntax.Dialect.t) Hashtbl.t = Hashtbl.create 4
+(* The private names of a module, by its C++ name, that a module of dynamic code reads all the same (from m import _x): exported. Lifetime: one load *)
+let opened : (string * string, unit) Hashtbl.t = Hashtbl.create 4
 let dialect_of m = Option.value (Hashtbl.find_opt dialects m) ~default:Syntax.Dialect.default
 
 (* The keys of TypedDicts that are ReadOnly[...]: the class's module and name, the key. Lifetime: one program *)

@@ -52,8 +52,8 @@ Any log(Any f)
     fn<Any(tuple_of<Any>, dict<str, Any>)> _decorated_w = _decorated_w_closure_3{f};
             SNK_ROOTS(f, w, _decorated_w, (Any) wraps_1, (Any) tmp_1);
     // L5: functools.wraps(f)
-    Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
-            SNK_KEEP(wraps_1); SNK_CHECK_GC(5);
+    Any wraps_1 = ::snk::_dyn_functools::wraps(f, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(5);
     Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(_decorated_w),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
@@ -140,8 +140,8 @@ Any twice(Any f)
     fn<Any(Any)> snk_u_Zudecorated_wZd_2 = snk_u_Zudecorated_wZd_2_closure_5{f};
             SNK_ROOTS(f, snk_u_Zudecorated_wZd_3, snk_u_Zudecorated_wZd_4, w,
                     snk_u_Zudecorated_wZd_2, (Any) tmp_1);
-    snk_u_Zudecorated_wZd_3 = ::snk::_dyn_functools::wraps(f, Any(), Any());
-            SNK_KEEP(snk_u_Zudecorated_wZd_3); SNK_CHECK_GC(19);
+    snk_u_Zudecorated_wZd_3 = ::snk::_dyn_functools::wraps(f, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(snk_u_Zudecorated_wZd_3); SNK_CHECK_GC(19);
     // L19: functools.wraps(f)
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(snk_u_Zudecorated_wZd_2),
             []() -> const py::dyn::FuncInfo* {
@@ -459,8 +459,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"late", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_17); SNK_CHECK_GC(38);
-    Any wraps_1 = ::snk::_dyn_functools::wraps(tmp_17, Any(), Any());
-            SNK_KEEP(wraps_1); SNK_CHECK_GC(38);
+    Any wraps_1 = ::snk::_dyn_functools::wraps(tmp_17, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(38);
     Any tmp_18 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};

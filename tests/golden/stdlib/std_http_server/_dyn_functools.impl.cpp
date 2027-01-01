@@ -213,6 +213,14 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_functools::_kwd_mark, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(_dyn_functools::ASSIGNED_, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_functools::NOT_SET_, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_functools::WRAPPER_ASSIGNMENTS,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_functools::WRAPPER_UPDATES, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_functools::snk_u_Zudyndef_wrapsZd_assigned,
+            py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(_dyn_functools::snk_u_Zudyndef_wrapsZd_updated,
+            py::stored_global<Any>(py::dyn::unbound()));
 
     // L18: _missing = object()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(18);
@@ -231,6 +239,23 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::tuple<Any, Any, Any>{py::box(str("__name__")), py::box(str("__qualname__")),
             py::box(str("__doc__"))})));
+    py::store_global(_dyn_functools::NOT_SET_,
+            py::stored_global<Any>(py::box(
+            std::tuple<Any, Any, Any>{py::box(str("__module__")), py::box(str("__annotate__")),
+            py::box(str("__type_params__"))})));
+    py::store_global(_dyn_functools::WRAPPER_ASSIGNMENTS,
+            py::stored_global<Any>(py::box(
+            std::tuple<Any, Any, Any, Any, Any, Any>{py::box(str("__module__")),
+            py::box(str("__name__")), py::box(str("__qualname__")), py::box(str("__doc__")),
+            py::box(str("__annotate__")), py::box(str("__type_params__"))})));
+    py::store_global(_dyn_functools::WRAPPER_UPDATES,
+            py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("__dict__"))})));
+
+    py::store_global(_dyn_functools::snk_u_Zudyndef_wrapsZd_assigned,
+            py::stored_global<Any>(py::load_global(_dyn_functools::WRAPPER_ASSIGNMENTS)));
+
+    py::store_global(_dyn_functools::snk_u_Zudyndef_wrapsZd_updated,
+            py::stored_global<Any>(py::load_global(_dyn_functools::WRAPPER_UPDATES)));
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first

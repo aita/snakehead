@@ -459,6 +459,7 @@ void snk_h_top()
                     (Any) held106_3, (Any) words_1, (str) tmp_1, (str) tmp_2);
     ::snk::random::snk_h_init();  SNK_CHECK_GC(0);
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK(6);
+    ::snk::_dyn_math::snk_h_init();  SNK_CHECK(7);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(8);
     ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(9);

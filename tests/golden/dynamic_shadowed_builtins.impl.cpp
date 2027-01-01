@@ -529,8 +529,8 @@ Any deco(Any f)
     fn<Any(tuple_of<Any>, py::dict<str, Any>)> _decorated_inner = _decorated_inner_closure_1{f};
             SNK_ROOTS(f, inner, _decorated_inner, (Any) wraps_1, (Any) tmp_1);
     // L18: w(f)
-    Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
-            SNK_KEEP(wraps_1); SNK_CHECK_GC(18);
+    Any wraps_1 = ::snk::_dyn_functools::wraps(f, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(18);
     Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, py::dict<str, Any>)>(_decorated_inner),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
@@ -569,8 +569,8 @@ Any deco2(Any f)
             snk_u_Zudecorated_innerZd_2_closure_2{f};
             SNK_ROOTS(f, inner, snk_u_Zudecorated_innerZd_2, (Any) wraps_1, (Any) tmp_1);
     // L22: ft.wraps(f)
-    Any wraps_1 = ::snk::_dyn_functools::wraps(f, Any(), Any());
-            SNK_KEEP(wraps_1); SNK_CHECK_GC(22);
+    Any wraps_1 = ::snk::_dyn_functools::wraps(f, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(22);
     Any tmp_1 =
             py::dyn::function(fn<Any(tuple_of<Any>, py::dict<str, Any>)>(
             snk_u_Zudecorated_innerZd_2),

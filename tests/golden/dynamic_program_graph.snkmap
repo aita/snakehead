@@ -983,17 +983,21 @@ l 228 232
 268 15 from _dyn_class_parts import attributes as _attributes
 272 16 from _dyn_docs import doc_of as _doc_of
 273 0 
-279 18 _missing = object()
-282 21 def reduce(function, iterable, initial=_missing, /):
-286 38 _kwd_mark = (object(),)
-291 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-298 15 from _dyn_class_parts import attributes as _attributes
-g 347
-348 15 from _dyn_class_parts import attributes as _attributes
-g 352
-353 15 from _dyn_class_parts import attributes as _attributes
-g 357
-358 15 from _dyn_class_parts import attributes as _attributes
+284 18 _missing = object()
+287 21 def reduce(function, iterable, initial=_missing, /):
+291 38 _kwd_mark = (object(),)
+296 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+299 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+302 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+307 292 WRAPPER_UPDATES = ("__dict__",)
+310 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+319 15 from _dyn_class_parts import attributes as _attributes
+g 368
+369 15 from _dyn_class_parts import attributes as _attributes
+g 373
+374 15 from _dyn_class_parts import attributes as _attributes
+g 378
+379 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py

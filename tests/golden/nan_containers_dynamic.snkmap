@@ -11,7 +11,7 @@ file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 43 41 class CacheInfo:
 66 52 class _lru_cache_wrapper:
-101 121 def decorating_function(user_function):
+106 121 def decorating_function(user_function):
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 41 42 def __init__(self, hits, misses, maxsize, currsize):
 43 43 self.hits = hits
@@ -80,34 +80,38 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 g 397
 404 127 def cache(user_function, /):
 409 129 return _lru_cache_wrapper(user_function, None, False)
-420 275 def _copy_attributes(wrapper, wrapped):
-424 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-428 277 theirs = _attributes(wrapped)
-429 278 if theirs is not None:
-433 279 for name in theirs:
-437 280 setattr(wrapper, name, theirs[name])
+420 281 def _copy_attributes(wrapper, wrapped):
+424 282 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+428 283 theirs = _attributes(wrapped)
+429 284 if theirs is not None:
+433 285 for name in theirs:
+437 286 setattr(wrapper, name, theirs[name])
 450 15 from _dyn_class_parts import attributes as _attributes
 454 16 from _dyn_docs import doc_of as _doc_of
 455 0 
-461 18 _missing = object()
-464 21 def reduce(function, iterable, initial=_missing, /):
-468 38 _kwd_mark = (object(),)
-473 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-480 15 from _dyn_class_parts import attributes as _attributes
-g 553
-554 15 from _dyn_class_parts import attributes as _attributes
-g 556
-557 15 from _dyn_class_parts import attributes as _attributes
-g 594
-595 15 from _dyn_class_parts import attributes as _attributes
-g 597
-598 15 from _dyn_class_parts import attributes as _attributes
-g 602
-603 15 from _dyn_class_parts import attributes as _attributes
-g 605
-606 15 from _dyn_class_parts import attributes as _attributes
-g 608
-609 15 from _dyn_class_parts import attributes as _attributes
+466 18 _missing = object()
+469 21 def reduce(function, iterable, initial=_missing, /):
+473 38 _kwd_mark = (object(),)
+478 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+481 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+484 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+489 292 WRAPPER_UPDATES = ("__dict__",)
+492 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+501 15 from _dyn_class_parts import attributes as _attributes
+g 574
+575 15 from _dyn_class_parts import attributes as _attributes
+g 577
+578 15 from _dyn_class_parts import attributes as _attributes
+g 615
+616 15 from _dyn_class_parts import attributes as _attributes
+g 618
+619 15 from _dyn_class_parts import attributes as _attributes
+g 623
+624 15 from _dyn_class_parts import attributes as _attributes
+g 626
+627 15 from _dyn_class_parts import attributes as _attributes
+g 629
+630 15 from _dyn_class_parts import attributes as _attributes
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):

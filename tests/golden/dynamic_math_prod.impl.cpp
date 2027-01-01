@@ -43,6 +43,7 @@ void snk_h_top()
     ::snk::math::snk_h_init();  SNK_CHECK(0);
             SNK_ROOTS((Any) held5, (Any) held5_2, (Any) held5_3, (list<Int>) from2_product,
                     (Int) total1_product, (Int) held5_4, (Int) held5_6);
+    ::snk::_dyn_math::snk_h_init();  SNK_CHECK_GC(3);
     // L5: print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3),
     //         math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
     Any held5 = dynamic_math_prod::p(py::box(list<Any>{py::box(Int(1)), py::box(2.5)}));

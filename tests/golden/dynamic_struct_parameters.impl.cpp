@@ -234,6 +234,7 @@ double ii_closure_7::operator()()
     SNK_DEF("ii", 35, double);
 
     ::snk::math::snk_h_init();  SNK_CHECK(36);
+    ::snk::_dyn_math::snk_h_init();  SNK_CHECK_GC(36);
     return ::snk::math::pi;
 }
 

@@ -1160,6 +1160,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
         let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
+            let parsed = if dynamic then Syntax.Type_aliases.module_ parsed else parsed in
             Syntax.Complex_forms.module_ ~dynamic ~loaded:(in_loaded u.path) (Syntax.Except_star.module_ ~dynamic parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
         (* (dataclasses' functions copy() values: the program's copy) *)
@@ -2356,7 +2357,7 @@ let numbers_first st =
 let is_private_in (u : unit_) n =
   (match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n)
   && not (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.in_dir u.path))
-  && not (Context.sets_for_loaded n)
+  && not (Context.sets_for_loaded n) && not (Hashtbl.mem Types.opened (u.cname, n))
 
 (* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
    class (stdlib/heapq.py) *)
@@ -2446,6 +2447,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
           else match Hashtbl.find_opt u.names k with
             | Some (Def (m, x), loc) ->
               let v = Hashtbl.find st.units m in
+              if is_private_in v x && Types.dialect_of u.cname = Syntax.Dialect.Python && not (Stdmods.in_dir v.path) then Hashtbl.replace Types.opened (v.cname, x) ();
               if is_private_in v x && not (u == root && !Context.test_names <> None) (* (the runner's, which the compiler wrote) *) then begin
                 Syntax.Diag.file := u.display;
                 error loc "%s is private to module %s (it starts with _ or is not in __all__): it is not exported from %s's C++ module"
@@ -4033,7 +4035,7 @@ and load_program_once ~first ~again ~project source : program =
   incr Syntax.Check_counts.loads;
   Passes.given := None;   (* (an earlier load's program is not the one that an error of this is about) *)
   Dynamic.forget_stored (); Whose.reset ();
-  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.dialects; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
+  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.dialects; Hashtbl.reset Types.opened; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
   Class_consts.reset ~again ~first; Dynamic.hooks_found := false;
   Def_defaults.reset ~again ~standard:(fun file -> not first && Stdmods.in_dir file);
   Hashtbl.reset mod_files;

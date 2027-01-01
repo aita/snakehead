@@ -20,14 +20,14 @@ let names = [
   ("heapq", [ "heappush"; "heappop"; "heapify"; "heapreplace"; "heappushpop"; "nsmallest"; "nlargest"; "merge";
              "heappush_max"; "heappop_max"; "heapify_max"; "heapreplace_max"; "heappushpop_max" ]);
   ("bisect", [ "bisect"; "bisect_left"; "bisect_right"; "insort"; "insort_left"; "insort_right" ]);
-  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key"; "wraps"; "update_wrapper"; "singledispatch" ]);
+  ("functools", [ "cache"; "lru_cache"; "partial"; "reduce"; "cmp_to_key"; "wraps"; "update_wrapper"; "singledispatch"; "WRAPPER_ASSIGNMENTS"; "WRAPPER_UPDATES" ]);
   ("operator", [ "lt"; "le"; "eq"; "ne"; "ge"; "gt"; "add"; "sub"; "mul"; "truediv"; "floordiv"; "mod"; "neg"; "pos"; "abs"; "and_"; "or_"; "xor";
                  "invert"; "lshift"; "rshift"; "not_"; "truth"; "is_"; "is_not"; "concat"; "contains"; "countOf"; "indexOf"; "getitem"; "setitem";
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "purge"; "escape" ]);
   ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager"; "asynccontextmanager"; "AsyncGeneratorContextManager"; "aclosing"; "ExitStack" ]);
-  ("math", [ "prod" ]);
+  ("math", [ "prod"; "sumprod" ]);
   ("string", [ "Template"; "Formatter" ]);
   ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
   ("colorsys", [ "rgb_to_yiq"; "yiq_to_rgb"; "rgb_to_hls"; "hls_to_rgb"; "rgb_to_hsv"; "hsv_to_rgb" ]);

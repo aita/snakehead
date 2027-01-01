@@ -253,8 +253,8 @@ Any d_closure_4::operator()(Any fn)
     py::fn<Any(tuple_of<Any>, dict<str, Any>)> _decorated_w = _decorated_w_closure_3{tag, fn};
             SNK_ROOTS(fn, w, _decorated_w, (Any) wraps_1, (Any) tmp_1);
     // L21: functools.wraps(fn)
-    Any wraps_1 = ::snk::_dyn_functools::wraps(fn, Any(), Any());
-            SNK_KEEP(wraps_1); SNK_CHECK_GC(21);
+    Any wraps_1 = ::snk::_dyn_functools::wraps(fn, py::dyn::omitted_value(),
+            py::dyn::omitted_value());  SNK_KEEP(wraps_1); SNK_CHECK_GC(21);
     Any tmp_1 = py::dyn::function(py::fn<Any(tuple_of<Any>, dict<str, Any>)>(_decorated_w),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};

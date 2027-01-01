@@ -762,21 +762,25 @@ g 183
 243 15 from _dyn_class_parts import attributes as _attributes
 247 16 from _dyn_docs import doc_of as _doc_of
 248 0 
-254 18 _missing = object()
-257 21 def reduce(function, iterable, initial=_missing, /):
-261 38 _kwd_mark = (object(),)
-266 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-273 15 from _dyn_class_parts import attributes as _attributes
-g 332
-333 15 from _dyn_class_parts import attributes as _attributes
-g 335
-336 15 from _dyn_class_parts import attributes as _attributes
-g 338
-339 15 from _dyn_class_parts import attributes as _attributes
-g 343
-344 15 from _dyn_class_parts import attributes as _attributes
-g 348
-349 15 from _dyn_class_parts import attributes as _attributes
+259 18 _missing = object()
+262 21 def reduce(function, iterable, initial=_missing, /):
+266 38 _kwd_mark = (object(),)
+271 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+274 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+277 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+282 292 WRAPPER_UPDATES = ("__dict__",)
+285 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+294 15 from _dyn_class_parts import attributes as _attributes
+g 353
+354 15 from _dyn_class_parts import attributes as _attributes
+g 356
+357 15 from _dyn_class_parts import attributes as _attributes
+g 359
+360 15 from _dyn_class_parts import attributes as _attributes
+g 364
+365 15 from _dyn_class_parts import attributes as _attributes
+g 369
+370 15 from _dyn_class_parts import attributes as _attributes
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file dynamic_import_names.cppm dynamic_import_names.py

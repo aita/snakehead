@@ -96,6 +96,11 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 inline Any ASSIGNED_{};
+inline Any NOT_SET_{};
+inline Any WRAPPER_ASSIGNMENTS{};
+inline Any WRAPPER_UPDATES{};
+inline Any snk_u_Zudyndef_wrapsZd_assigned{};
+inline Any snk_u_Zudyndef_wrapsZd_updated{};
 
 // L127: def cache(user_function, /):
 // Simple lightweight unbounded cache.  Sometimes called "memoize".
@@ -105,7 +110,7 @@ SNK_SMALL Any cache(Any user_function);
 
 namespace snk::_dyn_functools {
 
-// L275: def _copy_attributes(wrapper, wrapped):
+// L281: def _copy_attributes(wrapper, wrapped):
 void _copy_attributes(Any wrapper, Any wrapped);
 
 }  // namespace snk::_dyn_functools
@@ -119,6 +124,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyndef_reduceZd_initial);
     py::trace(tracer, _kwd_mark);
     py::trace(tracer, ASSIGNED_);
+    py::trace(tracer, NOT_SET_);
+    py::trace(tracer, WRAPPER_ASSIGNMENTS);
+    py::trace(tracer, WRAPPER_UPDATES);
+    py::trace(tracer, snk_u_Zudyndef_wrapsZd_assigned);
+    py::trace(tracer, snk_u_Zudyndef_wrapsZd_updated);
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.

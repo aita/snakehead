@@ -92,34 +92,38 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 329 105 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
 341 127 def cache(user_function, /):
 346 129 return _lru_cache_wrapper(user_function, None, False)
-357 275 def _copy_attributes(wrapper, wrapped):
-361 276 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
-365 277 theirs = _attributes(wrapped)
-366 278 if theirs is not None:
-370 279 for name in theirs:
-374 280 setattr(wrapper, name, theirs[name])
+357 281 def _copy_attributes(wrapper, wrapped):
+361 282 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+365 283 theirs = _attributes(wrapped)
+366 284 if theirs is not None:
+370 285 for name in theirs:
+374 286 setattr(wrapper, name, theirs[name])
 387 15 from _dyn_class_parts import attributes as _attributes
 391 16 from _dyn_docs import doc_of as _doc_of
 392 0 
-398 18 _missing = object()
-401 21 def reduce(function, iterable, initial=_missing, /):
-405 38 _kwd_mark = (object(),)
-410 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-417 15 from _dyn_class_parts import attributes as _attributes
-g 483
-484 15 from _dyn_class_parts import attributes as _attributes
-g 486
-487 15 from _dyn_class_parts import attributes as _attributes
-g 524
-525 15 from _dyn_class_parts import attributes as _attributes
-g 527
-528 15 from _dyn_class_parts import attributes as _attributes
-g 532
-533 15 from _dyn_class_parts import attributes as _attributes
-g 535
-536 15 from _dyn_class_parts import attributes as _attributes
-g 538
-539 15 from _dyn_class_parts import attributes as _attributes
+403 18 _missing = object()
+406 21 def reduce(function, iterable, initial=_missing, /):
+410 38 _kwd_mark = (object(),)
+415 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+418 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+421 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+426 292 WRAPPER_UPDATES = ("__dict__",)
+429 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+438 15 from _dyn_class_parts import attributes as _attributes
+g 504
+505 15 from _dyn_class_parts import attributes as _attributes
+g 507
+508 15 from _dyn_class_parts import attributes as _attributes
+g 545
+546 15 from _dyn_class_parts import attributes as _attributes
+g 548
+549 15 from _dyn_class_parts import attributes as _attributes
+g 553
+554 15 from _dyn_class_parts import attributes as _attributes
+g 556
+557 15 from _dyn_class_parts import attributes as _attributes
+g 559
+560 15 from _dyn_class_parts import attributes as _attributes
 file traceback.cppm ../../stdlib/traceback.py
 96 90 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py

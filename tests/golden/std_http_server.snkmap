@@ -2510,17 +2510,21 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 206 15 from _dyn_class_parts import attributes as _attributes
 210 16 from _dyn_docs import doc_of as _doc_of
 211 0 
-218 18 _missing = object()
-221 21 def reduce(function, iterable, initial=_missing, /):
-225 38 _kwd_mark = (object(),)
-230 283 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
-238 15 from _dyn_class_parts import attributes as _attributes
-g 286
-287 15 from _dyn_class_parts import attributes as _attributes
-g 291
-292 15 from _dyn_class_parts import attributes as _attributes
-g 296
-297 15 from _dyn_class_parts import attributes as _attributes
+226 18 _missing = object()
+229 21 def reduce(function, iterable, initial=_missing, /):
+233 38 _kwd_mark = (object(),)
+238 289 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+242 290 _NOT_SET = ("__module__", "__annotate__", "__type_params__")
+246 291 WRAPPER_ASSIGNMENTS = ("__module__", "__name__", "__qualname__", "__doc__", "__annotate__", "__type_params__")
+251 292 WRAPPER_UPDATES = ("__dict__",)
+254 295 def wraps(wrapped, assigned=WRAPPER_ASSIGNMENTS, updated=WRAPPER_UPDATES):
+263 15 from _dyn_class_parts import attributes as _attributes
+g 311
+312 15 from _dyn_class_parts import attributes as _attributes
+g 316
+317 15 from _dyn_class_parts import attributes as _attributes
+g 321
+322 15 from _dyn_class_parts import attributes as _attributes
 file http.cppm ../../stdlib/http/__init__.py
 file http.impl.cpp ../../stdlib/http/__init__.py
 37 233 def phrase(self) -> str:

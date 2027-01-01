@@ -417,6 +417,7 @@ void snk_h_top()
     ::snk::math::snk_h_init();  SNK_CHECK(0);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(6);
+    ::snk::_dyn_math::snk_h_init();  SNK_CHECK(7);
     dynamic_flow_containers_leave::mixed = py::stored_global<Any>(py::dyn::unbound());
 
     // L87: show((V(1) + 2.5).x)
