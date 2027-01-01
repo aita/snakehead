@@ -176,27 +176,28 @@ template <class K, class V> Optional<V> Tree<K, V>::get(K key)
 
     static constinit const py::dyn::Site site_compare_to_1{"compare_to"};
     static constinit const py::dyn::Site site_compare_to_2{"compare_to"};
-    Node<K, V>* cur = this->root;  SNK_ROOTS(key, cur, (Any) tmp_2, (Any) c);
+    Node<K, V>* cur = this->root;  SNK_ROOTS(key, cur, (Any) tmp_2, (Any) tmp_3);
     while (cur != none) {  SNK_GC_POLL(51);
         // L52: c = key.compare_to(cur.key)
         Any tmp_1 = py::box(key);  SNK_CHECK(52);
         Any tmp_2 = py::dyn::method_there(site_compare_to_1, tmp_1);
                 SNK_KEEP(tmp_2); SNK_CHECK(52);
-        Any tmp_3 = py::box(cur->key);  SNK_CHECK(52);
-        Any c = py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3});
-                SNK_KEEP(c); SNK_DROP(tmp_2); SNK_CHECK(52);
-        // L53: if c == 0:
-        //          return cur.value
-        bool tmp_4 = py::dyn::eq(c, py::box(Int(0)));  SNK_CHECK(53);
-        if (tmp_4) {
+        Any tmp_3 = py::box(cur->key);  SNK_KEEP(tmp_3); SNK_CHECK(52);
+        Any tmp_4 = py::dyn::is_exactly_plainly<Name>(tmp_2)
+                ? (py::dyn::is_exactly<Name>(tmp_3)
+                ? py::box(py::dyn::as_a<Name>(tmp_2)->compare_to(py::dyn::as_a<Name>(tmp_3)))
+                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
+                : py::dyn::is_a_plainly<Key>(tmp_2)
+                ? (py::dyn::is_a<Key>(tmp_3)
+                ? py::box(py::dyn::as_a<Key>(tmp_2)->compare_to(py::dyn::as_a<Key>(tmp_3)))
+                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
+                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3});
+                SNK_DROP(tmp_2, tmp_3); SNK_CHECK(52);
+        Int c = py::unbox_int(tmp_4, nullptr);  SNK_CHECK(52);
+        if (c == 0) {
             return py::some_of<V>(cur->value);
         }
-        // L55: if c < 0:
-        //          cur = cur.left
-        //      else:
-        //          cur = cur.right
-        bool tmp_5 = py::dyn::lt(c, py::box(Int(0)));  SNK_DROP(c); SNK_CHECK(55);
-        if (tmp_5) {
+        if (c < 0) {
             cur = cur->left;  SNK_KEEP(cur);
         } else {
             cur = cur->right;  SNK_KEEP(cur);
@@ -216,7 +217,7 @@ template <class K, class V> void Tree<K, V>::put(K key, V value)
         this->root = py::init(py::make<Node<K, V>>(), key, value);
         return;
     }
-            SNK_ROOTS(this, key, value, (Node<K, V>*) cur, (Any) tmp_2, (Any) c);
+            SNK_ROOTS(this, key, value, (Node<K, V>*) cur, (Any) tmp_2, (Any) tmp_3);
     // L65: cur = self.root
     SNK_REQUIRE(py::not_none_ok(this->root, "field 'root' of 'Tree'", "Node"), 65);  SNK_GC();
     Node<K, V>* cur = py::not_none(this->root);  SNK_KEEP(cur);
@@ -225,29 +226,23 @@ template <class K, class V> void Tree<K, V>::put(K key, V value)
         Any tmp_1 = py::box(key);  SNK_CHECK(67);
         Any tmp_2 = py::dyn::method_there(site_compare_to_1, tmp_1);
                 SNK_KEEP(tmp_2); SNK_CHECK(67);
-        Any tmp_3 = py::box(cur->key);  SNK_CHECK(67);
-        Any c = py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3});
-                SNK_KEEP(c); SNK_DROP(tmp_2); SNK_CHECK(67);
-        // L68: if c == 0:
-        //          cur.value = value
-        //          return
-        bool tmp_4 = py::dyn::eq(c, py::box(Int(0)));  SNK_CHECK(68);
-        if (tmp_4) {
+        Any tmp_3 = py::box(cur->key);  SNK_KEEP(tmp_3); SNK_CHECK(67);
+        Any tmp_4 = py::dyn::is_exactly_plainly<Name>(tmp_2)
+                ? (py::dyn::is_exactly<Name>(tmp_3)
+                ? py::box(py::dyn::as_a<Name>(tmp_2)->compare_to(py::dyn::as_a<Name>(tmp_3)))
+                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
+                : py::dyn::is_a_plainly<Key>(tmp_2)
+                ? (py::dyn::is_a<Key>(tmp_3)
+                ? py::box(py::dyn::as_a<Key>(tmp_2)->compare_to(py::dyn::as_a<Key>(tmp_3)))
+                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3}))
+                : py::dyn::callmethod(site_compare_to_2, tmp_2, {tmp_3});
+                SNK_DROP(tmp_2, tmp_3); SNK_CHECK(67);
+        Int c = py::unbox_int(tmp_4, nullptr);  SNK_CHECK(67);
+        if (c == 0) {
             cur->value = py::stored<V>(cur, value);
             return;
         }
-        // L71: if c < 0:
-        //          if cur.left is None:
-        //              cur.left = Node(key, value)
-        //              return
-        //          cur = cur.left
-        //      else:
-        //          if cur.right is None:
-        //              cur.right = Node(key, value)
-        //              return
-        //          cur = cur.right
-        bool tmp_5 = py::dyn::lt(c, py::box(Int(0)));  SNK_DROP(c); SNK_CHECK(71);
-        if (tmp_5) {
+        if (c < 0) {
             if (cur->left == none) {
                 cur->left = py::init(py::make<Node<K, V>>(), key, value);
                 return;

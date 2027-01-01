@@ -16,88 +16,88 @@ file dynamic_hints_params.cppm dynamic_hints_params.py
 179 50 cur = self.root
 180 51 while cur is not None:
 182 52 c = key.compare_to(cur.key)
-190 53 if c == 0:
-192 54 return cur.value
-198 55 if c < 0:
-200 56 cur = cur.left
-202 58 cur = cur.right
-205 59 return None
-f 174 206 49 get
-209 61 def put(self, key: K, value: V) -> None:
-215 62 if self.root is None:
-216 63 self.root = Node(key, value)
-217 64 return
-221 65 cur = self.root
-223 66 while True:
-225 67 c = key.compare_to(cur.key)
-234 68 if c == 0:
-236 69 cur.value = value
-237 70 return
-249 71 if c < 0:
-251 72 if cur.left is None:
-252 73 cur.left = Node(key, value)
-253 74 return
-256 75 cur = cur.left
-259 77 if cur.right is None:
-260 78 cur.right = Node(key, value)
-261 79 return
-264 80 cur = cur.right
-f 210 268 61 put
-271 82 def first(self):
-276 83 return self.root.key
-f 272 278 82 first
-292 96 class P:
-310 108 class Q:
-321 123 return all(map(lambda y: y != x, self.items))
-334 112 class Bag[T]:
-356 113 def __init__(self) -> None:
-360 114 self.items: list[T] = []
-f 357 361 113 __init__
-364 116 def has(self, x: T) -> bool:
-368 117 for y in self.items:
-371 118 if y == x:
-373 119 return True
-376 120 return False
-f 365 377 116 has
-380 122 def lacks(self, x: T) -> bool:
-385 123 return all(map(lambda y: y != x, self.items))
-l 392 394
-l 395 396
-f 381 406 122 lacks
-409 125 def add(self, x: T) -> None:
-415 126 if not self.has(x):
-417 127 self.items.append(x)
-f 410 419 125 add
-435 170 return self.has_some(lambda it: it == x)
-448 155 class Set[T]:
-470 156 def __init__(self, n: int = 4):
-474 157 self.items: list[T] = []
-f 471 475 156 __init__
-478 159 def has_some(self, fn: Callable[[T], bool]) -> bool:
-482 160 for x in self.items:
-485 161 if fn(x):
-487 162 return True
-490 163 return False
-f 479 491 159 has_some
-494 165 def add(self, x: T) -> None:
-500 166 if not self.contains(x):
-502 167 self.items.append(x)
-f 495 504 165 add
-507 169 def contains(self, x: T) -> bool:
-512 170 return self.has_some(lambda it: it == x)
-f 508 514 169 contains
-530 175 return self.has_some(lambda it: it is x)
-543 173 class IdSet(Set):
-558 174 def contains(self, x: Any) -> bool:
-575 175 return self.has_some(lambda it: it is x)
-f 571 578 174 contains
-594 178 class PP:
-630 123 return all(map(lambda y: y != x, self.items))
-f 631 637 123 <lambda>
-639 170 return self.has_some(lambda it: it == x)
-f 640 646 170 <lambda>
-648 175 return self.has_some(lambda it: it is x)
-f 649 656 175 <lambda>
+197 53 if c == 0:
+198 54 return cur.value
+200 55 if c < 0:
+201 56 cur = cur.left
+203 58 cur = cur.right
+206 59 return None
+f 174 207 49 get
+210 61 def put(self, key: K, value: V) -> None:
+216 62 if self.root is None:
+217 63 self.root = Node(key, value)
+218 64 return
+222 65 cur = self.root
+224 66 while True:
+226 67 c = key.compare_to(cur.key)
+241 68 if c == 0:
+242 69 cur.value = value
+243 70 return
+245 71 if c < 0:
+246 72 if cur.left is None:
+247 73 cur.left = Node(key, value)
+248 74 return
+251 75 cur = cur.left
+254 77 if cur.right is None:
+255 78 cur.right = Node(key, value)
+256 79 return
+259 80 cur = cur.right
+f 211 263 61 put
+266 82 def first(self):
+271 83 return self.root.key
+f 267 273 82 first
+287 96 class P:
+305 108 class Q:
+316 123 return all(map(lambda y: y != x, self.items))
+329 112 class Bag[T]:
+351 113 def __init__(self) -> None:
+355 114 self.items: list[T] = []
+f 352 356 113 __init__
+359 116 def has(self, x: T) -> bool:
+363 117 for y in self.items:
+366 118 if y == x:
+368 119 return True
+371 120 return False
+f 360 372 116 has
+375 122 def lacks(self, x: T) -> bool:
+380 123 return all(map(lambda y: y != x, self.items))
+l 387 389
+l 390 391
+f 376 401 122 lacks
+404 125 def add(self, x: T) -> None:
+410 126 if not self.has(x):
+412 127 self.items.append(x)
+f 405 414 125 add
+430 170 return self.has_some(lambda it: it == x)
+443 155 class Set[T]:
+465 156 def __init__(self, n: int = 4):
+469 157 self.items: list[T] = []
+f 466 470 156 __init__
+473 159 def has_some(self, fn: Callable[[T], bool]) -> bool:
+477 160 for x in self.items:
+480 161 if fn(x):
+482 162 return True
+485 163 return False
+f 474 486 159 has_some
+489 165 def add(self, x: T) -> None:
+495 166 if not self.contains(x):
+497 167 self.items.append(x)
+f 490 499 165 add
+502 169 def contains(self, x: T) -> bool:
+507 170 return self.has_some(lambda it: it == x)
+f 503 509 169 contains
+525 175 return self.has_some(lambda it: it is x)
+538 173 class IdSet(Set):
+553 174 def contains(self, x: Any) -> bool:
+570 175 return self.has_some(lambda it: it is x)
+f 566 573 174 contains
+589 178 class PP:
+625 123 return all(map(lambda y: y != x, self.items))
+f 626 632 123 <lambda>
+634 170 return self.has_some(lambda it: it == x)
+f 635 641 170 <lambda>
+643 175 return self.has_some(lambda it: it is x)
+f 644 651 175 <lambda>
 file dynamic_hints_params.impl.cpp dynamic_hints_params.py
 26 11 def __init__(self, v: int) -> None:
 28 12 self.number = v

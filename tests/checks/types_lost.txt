@@ -1,4 +1,4 @@
-31 programs lose every type
+32 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -12,6 +12,7 @@ dynamic_function_attributes: a T made into an Any would be copied
 dynamic_function_own_attributes: ?fn:dynamic_function_own_attributes._decorated_g where Any is expected: a ?fn:dynamic_function_own_attributes._decorated_g cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)
 dynamic_generator_kwargs: an Any value where only T was seen
 dynamic_globals_read: a T made into an Any would be another object
+dynamic_hints_param_flow: Best[Left] where Any is expected: an instance of a generic class could not be narrowed back (isinstance names no type arguments)
 dynamic_init_subclass: a T made into an Any would be copied
 dynamic_itertools_held: a T made into an Any would be another object
 dynamic_itertools_of_generators: a T made into an Any would be another object
