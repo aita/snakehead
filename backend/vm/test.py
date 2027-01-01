@@ -3860,7 +3860,119 @@ def zipped(xs, ys, n):
     return s
 
 
+class A:
+    def __init__(self, v):
+        self.v = v
+        self.next = None
+
+    def name(self):
+        return "A"
+
+
+class B:
+    def __init__(self, v):
+        self.pad = 0
+        self.v = v
+        self.next = None
+
+    def name(self):
+        return "B" + str(self.v)
+
+
+class C(A):
+    def __init__(self, v):
+        self.w = 1.5
+        A.__init__(self, v)
+
+
+class D:
+    def __init__(self, v):
+        self.a = self.b = self.c = None
+        self.next = None
+        self.v = v
+        self.name = lambda: "own"
+
+
+class E(D):
+    @property
+    def twice(self):
+        return self.v * 2
+
+
+class F:
+    v = "F"
+    next = None
+    name = "no method"
+
+
+def made(kind, v):
+    if kind == "A":
+        return A(v)
+    if kind == "B":
+        return B(v)
+    if kind == "C":
+        return C(v)
+    return D(v) if kind == "D" else E(v)
+
+
+def ring(kinds, n):
+    first = at = made(kinds[0], 0)
+    for i in range(1, n):
+        x = made(kinds[i % len(kinds)], i)
+        at.next = x
+        at = x
+    at.next = first
+    return first
+
+
+def summed(x, n):
+    # (up to six classes at one place; a name that is a field, a method, a property or a class's)
+    s = 0
+    for i in range(n):
+        v = x.v
+        if isinstance(v, int):
+            s += v
+            x.v = v ^ 1
+        x = x.next
+        if x is None:
+            break
+    return s
+
+
+def named(x, n):
+    out = []
+    for i in range(n):
+        f = x.name
+        out.append(f() if callable(f) else f)
+        x = x.next
+    return "".join(out[-20:])
+
+
+def bits(a, b, n):
+    s = 0
+    for i in range(n):
+        s ^= (a & i) | (b ^ i)
+        s |= i & 3
+        s &= (1 << 20) - 1
+        a = a ^ s
+        if i % 50 == 49:
+            a, b = b, a
+    return s, a, b
+
+
 def main():
+    for kinds in ("A", "AB", "ABC", "ABCD", "ABCDE", "BEADCAB"):
+        x = ring(kinds, 12)
+        print(summed(x, 90), named(x, 90), summed(x, 7), x.v)
+    x = ring("ABC", 5)
+    x.next.next.next = F()
+    print(summed(x, 90))
+    print(bits(5, 9, 200), bits(-5, 1 << 46, 200), bits(1 << 61, -(1 << 62), 200), bits(True, 3, 120), bits(1 << 70, 3, 120))
+    for a, b in ((1.5, 2), ({1, 2}, {2, 3})):
+        try:
+            print(bits(a, b, 3))
+        except TypeError as e:
+            print(e)
     rows = [(1, 2), (3, 4), [5, 6], (7, 8)]
     print(pairs(rows, 40), pairs(rows + [(1.5, 2)], 40), pairs([(True, 1 << 70), (2 ** 47, -(2 ** 47))], 30))
     bodies = [(([1.0, 2.0, 3.0], [0.5, 1], 2.0), (i, "n" * i)) for i in range(4)]

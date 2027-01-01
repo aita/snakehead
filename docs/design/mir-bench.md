@@ -512,3 +512,26 @@ The owner's question: why is it slow? `are-we-fast-yet` without hints, the faste
 - **The place matters only where the walls do**: without them the four are within 3%, with them 10 to 30% apart, and not in the same order from one version to the next. So it is most likely how the processor foresees those jumps, and a head at a multiple of 64 is no remedy. **The 6% are of that size and no regression of the code.**
 - **The walls are 6 to 9 of 40 to 44 ms.** In whole programs, with the balls standing still: MIR 42.7 to 34.7 ms, PyPy 51.9 to 35.1 (the fastest of three runs, in which the machine was noisy). So with PyPy too the rest is level.
 - **What can go without knowing more**: the second length (about 2 ms), and one question to the VM where there are two (at most half of 3.5). Together 3 to 4 ms, 7 to 9%. What the fields hold (small ints, no `None`) is another 6 to 8, and is only to be had where the class promises it. Twice PyPy is not in this loop.
+
+## 16. `nbody` and `richards` as their authors wrote them (2027-01-01, after the merge of `claude/05-next` at `4a6f35cfa`)
+
+`pyperformance`'s originals beside the `pyperf.py` of `claude/05-bench-originals`, the fastest of four runs by turns, ms; nothing else ran. "Before" is the VM of `d738226a9` with the same images:
+
+| | before | now | PyPy | PyPy / before | PyPy / now |
+|---|---:|---:|---:|---:|---:|
+| richards | 2.652 | 2.099 | 1.098 | 0.41 | 0.52 |
+| nqueens | 15.397 | 14.758 | 33.418 | 2.17 | 2.26 |
+| fannkuch | 37.815 | 36.886 | 65.855 | 1.74 | 1.79 |
+| nbody | 43.291 | 12.194 | 6.443 | 0.15 | 0.53 |
+| chaos | 7.042 | 6.938 | 7.705 | 1.09 | 1.11 |
+| deltablue | 0.361 | 0.286 | 0.288 | 0.80 | 1.00 |
+
+**The mean is 1.04 of PyPy** (0.77 before on this machine; 0.70 in section 14, on another). Twice PyPy is not reached but by `nqueens`.
+
+- **A loop whose values are taken apart** was refused for a mark on its step that only says that they are (`RESUME`, 0x200). `a, b = x` (`Unpack`) is in the code now (`unit.py`, `unpack`): of a tuple, or of a list of `Any`s, of so many items, the items are read and no tuple is made; the VM does the rest.
+  A guard on what an item is leaves where all are in their variables, as an iterator must not be asked twice.
+- **An attribute of an `Any` is found by up to four classes in the code**, where it was two (`known_class`, `mir_dyn`): `richards` has four kinds of tasks. `&`, `|` and `^` of small ints are in the code too.
+- **What is left in `nbody`**: a third of the time is the C library's `pow`, 200,000 times a round, which PyPy calls too, and which stays (the owner). So twice PyPy is not to be had there, as PyPy's own round is largely that. The rest is the code: each `v[0] -= x` asks for the list's type and length, and for the number's, twice.
+- **What is left in `richards`**: half is in `schedule`, its calls of a method by four classes among it (two are found in the code, the others by `mir_target`, 7%). Not looked into further.
+
+**Tested**: `test.py apart` is new (all that can be taken apart, iterators, loops in which the lists change, one to six classes at one place, bits of ints of all sizes), 158 ways, with the stress collector too; the other programs; some 350 random ones; the repository's, where none differs.

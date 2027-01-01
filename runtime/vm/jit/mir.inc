@@ -623,7 +623,16 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
             if (at % 8 != 0 || at / 8 > 0x1fff || how == 0)
                 return answer(known, v);
             const std::uint64_t place = cls | (at / 8 | how % 4 << 13) << 48;
-            if (how != 4 || op == DOp::GetAttr || c->image->types[t].tag == T_ANY) {
+            if (op == DOp::GetAttr) {
+                // (four classes; the third's and the fourth's words have the top bit set, as a method's are there else: below. A fifth takes the second's place)
+                constexpr std::uint64_t top = std::uint64_t{1} << 63;
+                int i = 0;
+                while (i < 4 && cell->place[i] != 0 && ((cell->place[i] ^ place) << 16 != 0 || (i >= 2 && (cell->place[i] & top) == 0)))
+                    i++;
+                if (i >= 2 && i < 4 && cell->place[2] != 0 && (cell->place[2] & top) == 0)
+                    i = 4;
+                cell->place[i < 4 ? i : 1] = i >= 2 && i < 4 ? place | top : place;
+            } else if (how != 4 || c->image->types[t].tag == T_ANY) {
                 // (two of them: the third takes the second's place)
                 cell->place[cell->place[0] == 0 || (cell->place[0] ^ place) << 16 == 0 ? 0 : 1] = place;
             } else if (anyw::is_ref(x[1])) {   // (an object of the type that it is declared for: this one's; the sign: or None)
@@ -636,7 +645,7 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         }
         // (a method as a value; the cell has the last one's class and function, while no class's objects were given their own)
         if (!known && op == DOp::GetAttr && !raised()) {
-            const std::uint64_t key = cls | (mir_epoch & 0xffff) << 48;
+            const std::uint64_t key = cls | (mir_epoch & 0x7fff) << 48;
             const std::string_view name = const_name(im, w >> 8);
             const auto* f = cell->place[2] == key ? reinterpret_cast<const Func*>(cell->place[3]) : nullptr;
             if (f == nullptr && field_of(c, name) < 0 && class_value(c, name) == nullptr && !c->namedtuple && !is_property(c, name))

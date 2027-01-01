@@ -629,6 +629,8 @@ class Unit(Front):
         if first <= K_FLOAT and second <= K_FLOAT:
             if op == DYN2 and what == D_POW and K_INT not in [first, second] and K_FLOAT in [first, second]:
                 return K_FLOAT
+            if op == DYN2 and self.bits_of(what) and first == K_SMALL and second == K_SMALL:
+                return K_SMALL
             if op != DYN2 or what not in OF_VM:
                 return UNSET
         if op == DYN and what == D_BUILTIN:
@@ -753,6 +755,9 @@ class Unit(Front):
             return
         if op == ANYIS and self.told(pc) >= 0:
             self.env[a] = m.number(T_I8, self.told(pc))
+            return
+        if op == DYN2 and gives == K_SMALL and self.bits_of(what):  # (small ints as they are: twice their value)
+            self.env[a] = self.core(self.bits_of(what), [self.have(b), self.have(c)])
             return
         if op == DYN2 and gives == K_FLOAT and what == D_POW:
             self.fails()
@@ -911,7 +916,7 @@ class Unit(Front):
             m.enter([on], no, 0)
             if op == DYN and what == D_SETATTR and (self.get(b + 1) == K_ANY or self.get(b + 1) == K_NONE or self.k.mir[self.get(b + 1)] == self.k.ref):
                 ways.append(self.sets_object(pc, x, b + 1))
-            cell = self.known_class(pc, x, slow, 4 if op == DYNTO or there else 2)
+            cell = self.known_class(pc, x, slow, 4 if op == DYNTO or there or what == D_GETATTR else 2, op == DYN and what == D_GETATTR)
             if op == DYNTO or there:
                 ways.append(m.go(-1, [x]))
             else:
@@ -971,6 +976,11 @@ class Unit(Front):
             if exact >= 0:
                 out = m.enter([e for e in [exact, m.go(-1, [out])] if e >= 0], [self.passed(self.regs_after[a])], 1)[0]
         self.env[a] = out
+
+    def bits_of(self, what: int) -> str:
+        """The operation of &, | and ^, and of their like in place; "": another."""
+        what -= D_IADD if what >= D_IADD else 0
+        return ["and", "either", "xor"][what - 10] if 10 <= what <= 12 else ""
 
     def parts_of(self, pc: int) -> int:
         """How many values an assignment takes apart; 0: more than nine, or some go into a list."""
@@ -1229,15 +1239,20 @@ class Unit(Front):
         m.enter(other, no, 0)
         return out
 
-    def known_class(self, pc: int, x: int, slow: list[int], ways: int = 2) -> int:
-        """Goes on if the object's type is one of those (two, or four) that were met here first: what the cell has of it."""
+    def known_class(self, pc: int, x: int, slow: list[int], ways: int = 2, marked: bool = False) -> int:
+        """Goes on if the object's type is one of those (two, or four) that were met here first: what the cell has of it. `marked`: the third's and the
+        fourth's words have the top bit set, or are none of these (mir_dyn, GetAttr)."""
         m = self.b
         no: list[int] = []
         found: list[int] = []
         t = self.core("load word", [x])
         for i in range(ways):
             cell = self.core("load word", [self.offset(self.place(CELL + pc), 8 * i)])
-            other = self.core("shl", [self.core("xor", [t, cell]), m.number(T_I64, 16)])
+            if marked and i >= 2:
+                cell = self.core("xor", [cell, m.number(T_I64, -(1 << 63))])
+                other = self.core("and", [self.core("xor", [t, cell]), m.number(T_I64, -(1 << 63) | 0xFFFFFFFFFFFF)])
+            else:
+                other = self.core("shl", [self.core("xor", [t, cell]), m.number(T_I64, 16)])
             on, left = m.branch(self.core("none of", [other, m.number(T_I64, 0)]), -1, [cell], -1, no)
             found.append(on)
             if i == ways - 1:
