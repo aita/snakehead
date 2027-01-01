@@ -1170,7 +1170,8 @@ and load_unit_anew ~again ~may st (u : unit_) =
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
             if dynamic && not (Enum_twins.is_twin u.pyname) then Syntax.Plain_hints.refuse_fixed parsed;
             (* (a typed module's Enums as dynamic code has them, Enum_twins, keep its hints) *)
-            let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname) in
+            (* (and so does what the compiler writes for the modules that the program loads: Driver.Exports, Driver.Adapters) *)
+            let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname || made u) in
             if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
             if !Syntax.Plain_hints.on && not (in_loaded u.path) then
               (if dynamic then Syntax.Crossing_names.note_python u.pyname else Syntax.Crossing_names.note_typed) ~absolute:(from_module u) parsed;
